@@ -1,16 +1,18 @@
 [
   {
     "id": "linked-1",
-    "text": "Voor het huis aan de Zwaluwhofstraat 23: hoeveel kost de laatste wijziging aan de geplande werken extra?",
+    "text": "Het internet thuis ligt plat. Wat moet ik doen?",
+    "answer": "for 30 seconds",
     "expected": [
-      "personal/projects/bathroom-renovation.md"
+      "personal/howto/wifi-router-reset.md"
     ],
     "set": "linked",
-    "via": "personal/household/home.md"
+    "via": "personal/household/utilities.md"
   },
   {
     "id": "linked-2",
-    "text": "Voor onze Ford Puma met nummerplaat 1-ABC-123: welk bedrag moet ik elk jaar voor de dekking voorzien?",
+    "text": "Wanneer vervalt de verzekering van de Puma?",
+    "answer": "vervalt op 4 maart",
     "expected": [
       "personal/household/insurance.md"
     ],
@@ -19,25 +21,18 @@
   },
   {
     "id": "linked-3",
-    "text": "Bij mijn abonnementen, naast Flimmerdoos en Reps, staat een verwijzing voor internet: hoeveel goedkoper werd dat na de overstap?",
+    "text": "Wanneer is het volgende gesprek met juf Ines?",
+    "answer": "donderdag 26 november 2026 om 18:30",
     "expected": [
-      "personal/household/utilities.md"
+      "personal/household/kids.md"
     ],
     "set": "linked",
-    "via": "personal/finance/subscriptions.md"
+    "via": "personal/notes/meeting-school-2026-10.md"
   },
   {
     "id": "linked-4",
-    "text": "Onze glasvezel 500 Mbit van Nettie werkt niet: hoe lang moet ik de stroom onderbreken?",
-    "expected": [
-      "personal/howto/wifi-router-reset.md"
-    ],
-    "set": "linked",
-    "via": "personal/household/utilities.md"
-  },
-  {
-    "id": "linked-5",
-    "text": "Voor de Fleetboard-pipeline van ruwe GPS-punten naar ritten: welk schema zet ik als eerste uit als ik alles opnieuw moet maken?",
+    "text": "Hoe bouw ik de ritten van Fleetboard opnieuw op?",
+    "answer": "trips_hourly",
     "expected": [
       "personal/work/howto-rebuild-trips.md"
     ],
@@ -45,8 +40,19 @@
     "via": "personal/work/project-fleetboard.md"
   },
   {
+    "id": "linked-5",
+    "text": "Welke maat moet de loopjas voor Sofie hebben?",
+    "answer": "maat S",
+    "expected": [
+      "personal/household/sofie.md"
+    ],
+    "set": "linked",
+    "via": "personal/notes/gift-ideas.md"
+  },
+  {
     "id": "linked-6",
-    "text": "Bij de onboarding van een nieuwe collega in fleetboard-pipelines: wat is de achternaam van de buddy?",
+    "text": "Wie is de buddy bij de onboarding, en wat is zijn functie?",
+    "answer": "senior data engineer",
     "expected": [
       "personal/work/team.md"
     ],
@@ -55,39 +61,53 @@
   },
   {
     "id": "linked-7",
-    "text": "Lode Vanhecke uit Mechelen noemt een hobby in zijn profiel: welke verhouding gebruikt hij voor dat deeg?",
+    "text": "Met welke auto rijden we naar Asturië?",
+    "answer": "Ford Puma",
     "expected": [
-      "personal/howto/sourdough.md"
+      "personal/household/car.md"
     ],
     "set": "linked",
-    "via": "personal/profile/about-lode.md"
+    "via": "personal/projects/trip-asturias.md"
   },
   {
     "id": "linked-8",
-    "text": "Voor mijn idee van een dashboardje voor de energiemeters: hoeveel vermogen is er al op het dak geplaatst?",
+    "text": "Wat is het telefoonnummer van de loodgieter voor de badkamerverbouwing?",
+    "answer": "000 00 00 02",
+    "expected": [
+      "personal/profile/contacts.md"
+    ],
+    "set": "linked",
+    "via": "personal/projects/bathroom-renovation.md"
+  },
+  {
+    "id": "linked-9",
+    "text": "Hoeveel sparen we per maand voor de badkamerverbouwing?",
+    "answer": "500 voor de badkamer",
+    "expected": [
+      "personal/finance/budget-2026.md"
+    ],
+    "set": "linked",
+    "via": "personal/projects/bathroom-renovation.md"
+  },
+  {
+    "id": "linked-10",
+    "text": "Wat kost ons abonnement voor internet per maand?",
+    "answer": "49 euro per maand",
     "expected": [
       "personal/household/utilities.md"
     ],
     "set": "linked",
-    "via": "personal/projects/ideas.md"
+    "via": "personal/finance/subscriptions.md"
   },
   {
-    "id": "linked-9",
-    "text": "Op mijn lijst cadeaus staan een dinosaurus-puzzel en een boekenbon: welke uitvoering moet de jas op die lijst hebben?",
+    "id": "linked-11",
+    "text": "Wat zei de kinesist over de rug waardoor ik de deadlift oversloeg?",
+    "answer": "core-oefeningen",
     "expected": [
-      "personal/household/sofie.md"
+      "personal/profile/health.md"
     ],
     "set": "linked",
-    "via": "personal/notes/gift-ideas.md"
-  },
-  {
-    "id": "linked-10",
-    "text": "Bij het gesprek op 14 oktober was de afspraak elke avond 10 minuten lezen: op welk tijdstip zien we haar weer?",
-    "expected": [
-      "personal/household/kids.md"
-    ],
-    "set": "linked",
-    "via": "personal/notes/meeting-school-2026-10.md"
+    "via": "personal/logs/training.md"
   },
   {
     "session": [
@@ -101,6 +121,7 @@
       {
         "id": "follow-1",
         "text": "En hoeveel komt erbij door de laatste wijziging?",
+        "answer": "640 euro",
         "expected": [
           "personal/projects/bathroom-renovation.md"
         ],
@@ -120,6 +141,7 @@
       {
         "id": "follow-2",
         "text": "En wanneer was dat precies?",
+        "answer": "4 maart 2026",
         "expected": [
           "personal/household/car.md"
         ],
@@ -139,6 +161,7 @@
       {
         "id": "follow-3",
         "text": "En hoe bereik ik hen als er iets misloopt?",
+        "answer": "000 00 00 04",
         "expected": [
           "personal/household/insurance.md"
         ],
@@ -150,14 +173,15 @@
     "session": [
       {
         "id": "follow-4-start",
-        "text": "Hoe zit het met energie en internet?",
+        "text": "Bij welke provider zitten we voor internet?",
         "expected": [
           "personal/household/utilities.md"
         ]
       },
       {
         "id": "follow-4",
-        "text": "Hoeveel scheelt dat eigenlijk?",
+        "text": "Hoeveel was het vroeger?",
+        "answer": "62 euro",
         "expected": [
           "personal/household/utilities.md"
         ],
@@ -169,14 +193,15 @@
     "session": [
       {
         "id": "follow-5-start",
-        "text": "Wat weet je over de vaccinaties van Mouche de kat?",
+        "text": "Wanneer is Mouche voor het laatst gevaccineerd?",
         "expected": [
           "personal/household/cat-mouche.md"
         ]
       },
       {
         "id": "follow-5",
-        "text": "En op welke datum was dat voor het laatst?",
+        "text": "En bij wie was dat?",
+        "answer": "dr. Sanne Willems",
         "expected": [
           "personal/household/cat-mouche.md"
         ],
@@ -196,6 +221,7 @@
       {
         "id": "follow-6",
         "text": "En wat pas ik daaraan aan?",
+        "answer": "20 g meer water",
         "expected": [
           "personal/howto/sourdough.md"
         ],
@@ -214,7 +240,8 @@
       },
       {
         "id": "follow-7",
-        "text": "En wat moet ik daarvoor opzijzetten?",
+        "text": "En waar slapen we?",
+        "answer": "Casa del Río",
         "expected": [
           "personal/projects/trip-asturias.md"
         ],
@@ -233,7 +260,8 @@
       },
       {
         "id": "follow-8",
-        "text": "En waar wil ik nu naartoe?",
+        "text": "En wat was mijn beste resultaat?",
+        "answer": "82,5 x 5",
         "expected": [
           "personal/logs/training.md"
         ],
@@ -245,14 +273,15 @@
     "session": [
       {
         "id": "follow-9-start",
-        "text": "Wat hebben we in de moestuin gekweekt?",
+        "text": "Wat hebben we dit jaar in de moestuin geteeld?",
         "expected": [
           "personal/projects/vegetable-garden.md"
         ]
       },
       {
         "id": "follow-9",
-        "text": "En wat komt daar nadien in?",
+        "text": "En hoeveel heeft dat opgeleverd?",
+        "answer": "14 kg tomaten",
         "expected": [
           "personal/projects/vegetable-garden.md"
         ],
@@ -272,6 +301,7 @@
       {
         "id": "follow-10",
         "text": "En hoeveel kost die cursus?",
+        "answer": "1,180 euro",
         "expected": [
           "personal/work/one-on-one-greet.md"
         ],
@@ -291,8 +321,10 @@
       {
         "id": "change-1",
         "text": "Wat is de nieuwe deadline voor Fleetboard?",
+        "answer": "18 januari 2027",
         "expected": [
-          "personal/work/project-fleetboard.md"
+          "personal/work/project-fleetboard.md",
+          "personal/work/decisions-2026.md"
         ],
         "set": "change_of_subject"
       }
@@ -310,6 +342,7 @@
       {
         "id": "change-2",
         "text": "Hoeveel zout gaat in mijn zuurdesembrood?",
+        "answer": "10 g zout",
         "expected": [
           "personal/howto/sourdough.md"
         ],
@@ -329,8 +362,10 @@
       {
         "id": "change-3",
         "text": "Hoe laat heeft Noor zwemles op woensdag?",
+        "answer": "17:00",
         "expected": [
-          "personal/household/kids.md"
+          "personal/household/kids.md",
+          "personal/household/weekly-schedule.md"
         ],
         "set": "change_of_subject"
       }
@@ -348,6 +383,7 @@
       {
         "id": "change-4",
         "text": "Wat kost mijn glasvezelabonnement bij Nettie?",
+        "answer": "49 euro per maand",
         "expected": [
           "personal/household/utilities.md"
         ],
@@ -367,6 +403,7 @@
       {
         "id": "change-5",
         "text": "Wanneer heb ik mijn belastingaangifte ingediend?",
+        "answer": "28 juni 2026",
         "expected": [
           "personal/howto/tax-return.md"
         ],

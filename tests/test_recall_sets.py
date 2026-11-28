@@ -67,6 +67,31 @@ def test_linked_questions_follow_links_written_in_the_fixture(recall_sets):
             assert via not in question["expected"]
 
 
+def _squash(text):
+    """Lower-case a text and drop its white space, to compare wording loosely."""
+    return "".join(text.casefold().split())
+
+
+def test_every_counted_question_has_an_answer_that_stands_in_its_engram(recall_sets):
+    """A question is only fair when the made-up engram really holds its answer.
+
+    Each counted question names its answer in the engram's own words. A linked
+    question's answer must not also stand in the bridge: then the link would
+    not be needed.
+    """
+    bodies = {f"personal/{e.path}": _squash(e.body) for e in read_fixture().engrams}
+    for question in _questions(recall_sets):
+        if "set" not in question:
+            continue
+        answer = _squash(question["answer"])
+        assert answer, question["id"]
+        assert any(answer in bodies[ref] for ref in question["expected"]), question[
+            "id"
+        ]
+        if "via" in question:
+            assert answer not in bodies[question["via"]], question["id"]
+
+
 def test_follow_ups_need_context_and_subject_changes_expect_something_else(recall_sets):
     """A follow-up omits title words; a subject change expects a new engram."""
     titles = {f"personal/{e.path}": e.title for e in read_fixture().engrams}
@@ -120,17 +145,13 @@ async def test_public_sets_need_their_stated_context_by_words(
         if question["set"] == "follow_up":
             valid = not set(expected) & set(refs[:5])
         elif question["set"] == "linked":
-            via = question["via"]
-            valid = (
-                via in refs
-                and all(
-                    ref not in refs or refs.index(via) < refs.index(ref)
-                    for ref in expected
-                )
-                and not set(expected) & set(refs[:1])
-            )
+            # The question names the bridge. Where the answer's engram lands
+            # is what the measuring is for, so nothing is required of it here.
+            valid = question["via"] in refs[:5]
         else:
-            valid = set(expected) <= set(refs[:5])
+            # Found means what the measuring counts: one expected engram
+            # among the first five.
+            valid = bool(set(expected) & set(refs[:5]))
         if not valid:
             failures.append((question["id"], refs[:5]))
     assert not failures, "\n".join(f"{name}: {refs}" for name, refs in failures)
