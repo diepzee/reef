@@ -209,7 +209,9 @@ newer export, recreate the local database first.
 ## Priming and spreading
 
 `tests/fixtures/recall_sets.json` uses the made-up test account. It has three
-sets: 10 linked questions, 10 follow-up pairs, and 5 changes of subject.
+sets: 11 linked questions, 10 follow-up pairs, and 5 changes of subject. Every
+counted question names its answer, and a test finds that answer in the
+made-up engram.
 Each linked question names the bridge in `via`. In a pair, the first question
 supplies context; only the second counts in its named set. Both still count
 in the overall totals.
