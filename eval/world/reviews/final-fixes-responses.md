@@ -1,0 +1,7 @@
+
+## Unit rounds (review `final-fixes-r1-sol.md`)
+
+1. [blocking] G3 round 4 missing. Fixed. The table now has a row "G3 close check": record round 4, eight units, 11 items judged (E-career 1, E-house-a 1, E-money 2, E-people 1, E-travel 2, E-work-b 1, X-a 1, X-b 2), X-a 1 and X-b 1 sent back, from `G3-close-sol.md` and the eight `*-r4.toml` records with snapshot `a2031244…`. The line that called this round already recorded now says the section "G3 closed" names only the two files sent back.
+2. [blocking] Five instead of six sent back. Fixed. paraphrase-b (S19 round 4) and updated (S20 round 4) now lead with 6, as the records and the writer's responses say, with "5 blocking findings" in brackets. The same check found one more case: two_engrams in S16 round 1. Its responses say "Four questions sent back" and the record has four; the row now says 4 (3 blocking findings). The "How to read" text explains the rule.
+3. [blocking] Validation results for S17 and S22 round 1. Fixed. Both rows now give the writer's check after the fixes: `validate --stage questions --items` showed nothing about `slots/Q0-7.toml` and `slots/Q0-8.toml`. No other slot response (Q0-1 to Q0-6) reports a `validate` result.
+4. [minor] The G5 lines on round 9 and the ruling 16 review. Not changed. The task allows changes only to the section added under ruling 19. That section's notes already state both differences and the right values.

@@ -9,8 +9,10 @@ Run from the repository root::
     uv run python scripts/eval/world.py export [--out DIR]
 
 ``export`` writes ``export.json``, which ``scripts/eval/seed.py --private``
-loads, and ``questions.json``, which ``scripts/measure_recall.py`` reads. By
-default it writes them in ``eval/world/build/``, which git ignores.
+loads, ``questions.json``, which ``scripts/measure_recall.py`` reads, and
+``recall_sets.json``, the questions as sets and sessions for the measuring
+script of RUG-25. By default it writes them in ``eval/world/build/``, which
+git ignores.
 
 ``validate`` prints one line per criterion, ``<id> <holds|fails|stale>
 <measure>``, and exits with 0 only when every line holds. ``stale`` means a
@@ -3465,6 +3467,23 @@ def _inner(ref: str, space: str) -> str:
     return path if target_space == space else f"{target_space}:{path}"
 
 
+def _expected(world: World, digest: str, refs: list[str]) -> list[str]:
+    """Write expected items as the measuring scripts read them.
+
+    :param world: the world
+    :param digest: the export's digest
+    :param refs: engram and file refs
+    :returns: an engram as its ref, a file as ``<space>/file/<key>``
+    """
+    expected = []
+    for ref in refs:
+        if (item := world.files.get(ref)) is not None:
+            expected.append(f"{item.space}/file/{file_key(digest, item.filename)}")
+        else:
+            expected.append(ref)
+    return expected
+
+
 def export_world(world: World) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Write a world in the two formats Reef's scripts read.
 
@@ -3484,7 +3503,7 @@ def export_world(world: World) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         for ref in list(world.engrams) + list(world.files)
         if not is_day(checks.entries.get(ref, {}).get("date"))
     ]
-    for ref, item in world.files.items():
+    for ref in world.files:
         attached = checks.entries.get(ref, {}).get("attached_to")
         if not isinstance(attached, str) or attached not in world.engrams:
             missing.append(f"{ref} (attached_to)")
@@ -3531,17 +3550,10 @@ def export_world(world: World) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     }
     questions = []
     for turn in sorted(checks.turns, key=lambda t: t.id):
-        expected = []
-        for ref in turn.refs:
-            if ref in world.files:
-                item = world.files[ref]
-                expected.append(f"{item.space}/file/{file_key(digest, item.filename)}")
-            else:
-                expected.append(ref)
         entry: dict[str, Any] = {
             "id": turn.id,
             "text": turn.text,
-            "expected": expected,
+            "expected": _expected(world, digest, turn.refs),
             "kind": turn.family,
         }
         if any(ref in world.files for ref in turn.refs):
@@ -3550,18 +3562,75 @@ def export_world(world: World) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return export, questions
 
 
-def write_export(world: World, out: Path) -> tuple[Path, Path]:
-    """Write ``export.json`` and ``questions.json`` into a folder.
+def export_sets(world: World, digest: str) -> list[dict[str, Any]]:
+    """Write the questions as sets and sessions (ruling 18).
+
+    A single question becomes ``{"id", "text", "expected", "answer",
+    "set"}``, with ``set`` its family and ``answer`` its check phrase. A
+    conversation becomes ``{"session": [...]}``, its turns in order. A
+    ``linked`` question expects only the item its check phrase stands in;
+    every other question expects what ``questions.json`` gives it. Items
+    come in the order of their question's or conversation's id.
+
+    :param world: the world, from ``world_schema.load_world``
+    :param digest: the export's digest, for the keys of files
+    :returns: ``recall_sets.json``, as parsed JSON
+    :raises ValueError: when the check phrase of a linked question stands in
+        none or more than one of its expected items
+    """
+    checks = Checks(world)
+    entries: dict[str, list[Turn]] = defaultdict(list)
+    for turn in checks.turns:
+        entries[turn.entry].append(turn)
+    wrong = []
+    items: list[dict[str, Any]] = []
+    for entry_id in sorted(entries):
+        questions = []
+        for turn in sorted(entries[entry_id], key=lambda t: t.number or 0):
+            check = turn.data.get("check")
+            refs = turn.refs
+            if turn.family == "linked":
+                refs = [
+                    ref
+                    for ref in refs
+                    if isinstance(check, str) and checks.holds_phrase(ref, check)
+                ]
+                if len(refs) != 1:
+                    wrong.append(turn.id)
+            question: dict[str, Any] = {
+                "id": turn.id,
+                "text": turn.text,
+                "expected": _expected(world, digest, refs),
+            }
+            if isinstance(check, str) and check:
+                question["answer"] = check
+            question["set"] = turn.family
+            questions.append(question)
+        if entries[entry_id][0].number is not None:
+            items.append({"session": questions})
+        else:
+            items.append(questions[0])
+    if wrong:
+        raise ValueError(
+            "the check phrase stands in not exactly one expected item of: "
+            + ", ".join(wrong)
+        )
+    return items
+
+
+def write_export(world: World, out: Path) -> tuple[Path, ...]:
+    """Write ``export.json``, ``questions.json`` and ``recall_sets.json``.
 
     :param world: the world
     :param out: the folder; made when it is missing
-    :returns: the paths of the two files
-    :raises ValueError: as :func:`export_world` does
+    :returns: the paths of the three files
+    :raises ValueError: as :func:`export_world` and :func:`export_sets` do
     """
     export, questions = export_world(world)
+    sets = export_sets(world, export["digest"])
     out.mkdir(parents=True, exist_ok=True)
-    paths = (out / "export.json", out / "questions.json")
-    for path, data in zip(paths, (export, questions), strict=True):
+    paths = (out / "export.json", out / "questions.json", out / "recall_sets.json")
+    for path, data in zip(paths, (export, questions, sets), strict=True):
         path.write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )

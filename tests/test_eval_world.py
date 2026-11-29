@@ -3196,6 +3196,139 @@ def test_export_needs_a_manifest_entry_per_item(
     assert "gezin/huis/dak-offerte-extra.md" in capsys.readouterr().err
 
 
+def _recall_sets_hold(
+    world: world_schema.World, questions: list[dict], sets: list[dict]
+) -> None:
+    """Assert what ruling 18 asks of ``recall_sets.json``.
+
+    Every item has its form. Each conversation is one session with its
+    turns in order. Every turn of ``questions.json`` is there exactly once,
+    and expects what it expects there, except a linked question: it expects
+    one item, and its check phrase stands in that item.
+
+    :param world: the world the files were written from
+    :param questions: ``questions.json``, parsed
+    :param sets: ``recall_sets.json``, parsed
+    """
+    assert world_schema.check_recall_sets(sets) == []
+    checks = world_tool.Checks(world)
+    turns = {turn.id: turn for turn in checks.turns}
+    found = []
+    for item in sets:
+        if "session" not in item:
+            found.append(item)
+            assert turns[item["id"]].number is None
+            continue
+        session = [turns[q["id"]] for q in item["session"]]
+        assert len({turn.entry for turn in session}) == 1
+        assert [turn.number for turn in session] == list(range(1, len(session) + 1))
+        assert len(session) == sum(t.entry == session[0].entry for t in checks.turns)
+        found += item["session"]
+    assert sorted(q["id"] for q in found) == sorted(q["id"] for q in questions)
+    flat = {q["id"]: q for q in questions}
+    for question in found:
+        turn = turns[question["id"]]
+        assert question["set"] == turn.family == flat[turn.id]["kind"]
+        assert question["text"] == flat[turn.id]["text"]
+        assert question["answer"] == turn.data["check"]
+        if turn.family != "linked":
+            assert question["expected"] == flat[turn.id]["expected"]
+            continue
+        assert len(question["expected"]) == 1
+        assert question["expected"][0] in flat[turn.id]["expected"]
+        [ref] = [
+            r
+            for r, out in zip(turn.refs, flat[turn.id]["expected"], strict=True)
+            if out == question["expected"][0]
+        ]
+        assert checks.holds_phrase(ref, turn.data["check"])
+
+
+def test_export_writes_the_recall_sets(tiny: Path) -> None:
+    """``export`` writes ``recall_sets.json``, the same bytes each time.
+
+    :param tiny: a copy of the examples
+    """
+    assert world_tool.main(["--world", str(tiny), "export"]) == 0
+    build = tiny / "build"
+    first = (build / "recall_sets.json").read_bytes()
+    sets = json.loads(first)
+    questions = json.loads((build / "questions.json").read_text())
+    _recall_sets_hold(world_schema.load_world(tiny), questions, sets)
+    [session] = [item["session"] for item in sets if "session" in item]
+    assert [q["id"] for q in session] == ["follow_up-a-01-1", "follow_up-a-01-2"]
+    linked = next(i for i in sets if i.get("id") == "linked-01")
+    assert linked["expected"] == ["personal/people/bram-vercauteren.md"]
+    assert linked["answer"] == "000 00 00 12"
+    assert world_tool.main(["--world", str(tiny), "export"]) == 0
+    assert (build / "recall_sets.json").read_bytes() == first
+
+
+def test_export_stops_when_a_linked_check_phrase_is_not_in_one_item(
+    tiny: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A linked check phrase in both expected items stops the export, by id.
+
+    :param tiny: a copy of the examples
+    :param capsys: pytest's output capture
+    """
+    path = tiny / "engrams/personal/career/one-on-one-2026-04-14.md"
+    path.write_text(path.read_text() + "\nGSM: 000 00 00 12\n", encoding="utf-8")
+    assert world_tool.main(["--world", str(tiny), "export"]) == 1
+    assert "linked-01" in capsys.readouterr().err
+
+
+def test_a_broken_recall_set_is_caught() -> None:
+    """Each fault in the form of ``recall_sets.json`` is named."""
+    question = {
+        "id": "plain-a-01",
+        "text": "Hoeveel kost het dak?",
+        "expected": ["gezin/huis/dak-offerte-2026-05.md"],
+        "answer": "16.900 euro",
+        "set": "plain",
+    }
+    assert world_schema.check_recall_sets([question]) == []
+    assert_caught(world_schema.check_recall_sets({}), "a JSON list")
+    assert_caught(
+        world_schema.check_recall_sets([question | {"set": "x"}]), "set is a family"
+    )
+    assert_caught(
+        world_schema.check_recall_sets([question | {"kind": "plain"}]), "unknown key"
+    )
+    assert_caught(
+        world_schema.check_recall_sets([question | {"expected": []}]),
+        "expected is a list of refs",
+    )
+    assert_caught(
+        world_schema.check_recall_sets(
+            [question | {"expected": ["gezin/file/dak.html"]}]
+        ),
+        "is not <space>/file/",
+    )
+    assert_caught(
+        world_schema.check_recall_sets([{"session": [question]}]), "two or more"
+    )
+    assert_caught(
+        world_schema.check_recall_sets([{"session": [question, question]}]),
+        "occurs more than once",
+    )
+    assert_caught(
+        world_schema.check_recall_sets(
+            [{"session": [question, question | {"id": "x"}], "set": "plain"}]
+        ),
+        "only the key 'session'",
+    )
+
+
+def test_the_real_world_recall_sets() -> None:
+    """The real world's ``recall_sets.json`` holds what ruling 18 asks."""
+    world = world_schema.load_world(world_tool.WORLD)
+    export, questions = world_tool.export_world(world)
+    sets = world_tool.export_sets(world, export["digest"])
+    _recall_sets_hold(world, questions, sets)
+    assert world_tool.export_sets(world, export["digest"]) == sets
+
+
 def test_only_an_export_with_the_marker_is_the_world() -> None:
     """The world's export has the marker; an ordinary schema-2 export has not."""
     export = json.loads((EXAMPLES / "export.json").read_text())

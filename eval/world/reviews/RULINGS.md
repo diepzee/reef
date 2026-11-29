@@ -257,3 +257,57 @@ that rounds.md records each round. It misses the rounds of stage 4b, the
 final sweep of the files and the tool reviews. The integrator adds them
 from Sol's reviews and the records: per round the units, the items judged
 and the items sent back. No number is estimated.
+
+## 29 November 2026, the final verdict
+
+Gate G5 holds on its fourth attempt. I ran it myself as well: all 18
+lines of `validate` hold, 269 tests pass with the gate, lint is clean. I
+checked the sets export against the question files with my own script,
+not the tool's: 284 of 284 turns, 41 of 41 conversations, and each of the
+eight `linked` questions expects the card that holds its answer.
+
+Sol's last review holds one point: rounds.md did not record Sol's own
+first review of the last fixes. The integrator added that row at the gate.
+A log cannot be reviewed for recording its own last review without end, so
+this point is closed (**ruling 20**).
+
+**Verdict: the eval world is up to par as the yardstick, with the limits
+below stated.**
+
+What it is: 250 engrams and 18 files of one made-up household, 1,279
+checked facts, and 243 questions (284 turns) in eleven families. Opus
+wrote every item and Sol judged every item. I read all 243 questions and
+a sample of the engrams. The questions are ones a person asks; the notes
+read like notes.
+
+What it can show today, with a search by words alone: 75% of the turns
+are found in the first five. The room for the memory engine is in
+`cross_language` (8% found), `file` (60%), `paraphrase` (68%), the second
+turn of a `follow_up` (14 of 26), the card of a `linked` question (2 of
+8), and in first place: 46 of 81 single-note questions have their answer
+on top.
+
+Its limits:
+
+1. `linked` has eight questions. One question is 12.5 points. A result on
+   spreading from this family alone is a hint, not a proof.
+2. In the first five, six families are already above 80% with words
+   alone. A change that reorders results has to be read at first place,
+   not only in the first five.
+3. Many single-note questions ask two things in one sentence. That is
+   natural, but it is more frequent here than in real use, and it gives a
+   word search more to hold on to.
+4. The world is in Dutch and English, one household, 17 months. It says
+   nothing about a memory of thousands of engrams or about many people.
+5. B6 was measured without embeddings and without the reranker, because
+   no embedding service runs locally. The rates in production will be
+   higher.
+6. The checking tool is 10,400 lines of code and tests. It works and it
+   caught real slips, but it is more machinery than a data set of this
+   size needs. It should not grow further.
+
+Criteria I changed along the way, each with its reason in the rulings
+above: B1 and B6 early on (they could not be met as worded), `paraphrase`
+(redefined, 40 to 20, ruling 9), `linked` (12 to 8, ruling 10), and C1
+(the sets export, ruling 18). In rulings 10 and 15 I did not follow Sol.
+The owner can overturn any of these.

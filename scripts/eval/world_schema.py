@@ -8,8 +8,8 @@ Whether the world meets the acceptance criteria (A1 to B6) is checked on top
 of this by ``world.py validate``.
 
 Use :func:`load_world` to read a world folder, then :func:`check_schema`.
-:func:`check_export` and :func:`check_questions_export` check the two files
-``world.py export`` writes.
+:func:`check_export`, :func:`check_questions_export` and
+:func:`check_recall_sets` check the three files ``world.py export`` writes.
 """
 
 import re
@@ -2100,6 +2100,23 @@ def _export_file(alias: str, item: object, paths: set, report) -> None:
         report(f"{where}: attached_to names no engram path in {alias}")
 
 
+def expected_ref_problem(ref: str) -> str | None:
+    """Check one expected ref of an exported question.
+
+    An engram is ``<space>/<path>``; a file is
+    ``<space>/file/world-<digest 12>/<filename>``.
+
+    :param ref: the ref
+    :returns: what is wrong, or None
+    """
+    space, _, rest = ref.partition("/")
+    if rest.startswith("file/"):
+        if space not in SPACES or not _FILE_KEY.fullmatch(rest[5:]):
+            return f"{ref!r} is not <space>/file/world-<12 hex>/<name>"
+        return None
+    return engram_ref_problem(ref)
+
+
 def check_questions_export(data: object) -> list[str]:
     """Check the form of ``questions.json``, as ``measure_recall.py`` reads it.
 
@@ -2131,17 +2148,10 @@ def check_questions_export(data: object) -> list[str]:
         if not _is_str_list(expected) or not expected:
             report(f"{where}: expected is a list of refs")
             continue
-        files = False
         for ref in expected:
-            space, _, rest = ref.partition("/")
-            if rest.startswith("file/"):
-                files = True
-                if space not in SPACES or not _FILE_KEY.fullmatch(rest[5:]):
-                    report(
-                        f"{where}: {ref!r} is not <space>/file/world-<12 hex>/<name>"
-                    )
-            elif (problem := engram_ref_problem(ref)) is not None:
+            if (problem := expected_ref_problem(ref)) is not None:
                 report(f"{where}: {problem}")
+        files = any(ref.partition("/")[2].startswith("file/") for ref in expected)
         if files != ("answer" in entry):
             report(f"{where}: answer is there exactly when a file is expected")
         if "answer" in entry and not _is_text(entry["answer"]):
@@ -2149,4 +2159,70 @@ def check_questions_export(data: object) -> list[str]:
     for question_id, count in ids.items():
         if count > 1:
             report(f"{question_id}: id occurs more than once")
+    return problems
+
+
+def _recall_question_problems(entry: object, where: str) -> list[str]:
+    """Check one question of ``recall_sets.json``.
+
+    :param entry: the question
+    :param where: where it stands, for the messages
+    :returns: what is wrong
+    """
+    if not isinstance(entry, dict):
+        return [f"{where}: a question is an object"]
+    where = f"{where} {entry.get('id')}"
+    problems = [
+        f"{where}: unknown key {key!r}"
+        for key in sorted(entry.keys() - {"id", "text", "expected", "answer", "set"})
+    ]
+    if not _is_text(entry.get("id")) or not _is_text(entry.get("text")):
+        problems.append(f"{where}: id and text are strings")
+    if entry.get("set") not in FAMILIES:
+        problems.append(f"{where}: set is a family")
+    if "answer" in entry and not _is_text(entry["answer"]):
+        problems.append(f"{where}: answer is a string")
+    expected = entry.get("expected")
+    if not _is_str_list(expected) or not expected:
+        return [*problems, f"{where}: expected is a list of refs"]
+    for ref in expected:
+        if (problem := expected_ref_problem(ref)) is not None:
+            problems.append(f"{where}: {problem}")
+    return problems
+
+
+def check_recall_sets(data: object) -> list[str]:
+    """Check the form of ``recall_sets.json``, as the measuring script reads it.
+
+    An item is a single question, ``{"id", "text", "expected", "answer",
+    "set"}`` with ``answer`` optional, or a conversation, ``{"session":
+    [question, ...]}`` with at least two questions. ``set`` is a family. An
+    id occurs once in the whole file.
+
+    :param data: the parsed file
+    :returns: what is wrong; empty when all is well
+    """
+    if not isinstance(data, list):
+        return ["the sets are a JSON list"]
+    problems: list[str] = []
+    ids: Counter[object] = Counter()
+    for number, item in enumerate(data, 1):
+        where = f"item {number}"
+        if isinstance(item, dict) and "session" in item:
+            session = item["session"]
+            if item.keys() != {"session"}:
+                problems.append(f"{where}: a session has only the key 'session'")
+            if not isinstance(session, list) or len(session) < 2:
+                problems.append(f"{where}: a session is a list of two or more")
+                continue
+            entries = session
+        else:
+            entries = [item]
+        for entry in entries:
+            problems += _recall_question_problems(entry, where)
+            if isinstance(entry, dict):
+                ids[entry.get("id")] += 1
+    for question_id, count in ids.items():
+        if count > 1:
+            problems.append(f"{question_id}: id occurs more than once")
     return problems

@@ -990,3 +990,293 @@ engrams and 8 files) and `build/questions.json` (284 turns with `id`,
 Every line of `validate` holds, B6 included, the tests pass with and
 without the gate, and lint passes. Gate G5 passes on the tool's lines.
 D2 is a gap in the records, not in the world.
+
+## 2026-11-29 · rounds completed (ruling 19)
+
+This section adds every review round that rounds.md did not record yet.
+No world content changed. Every number comes from a file in `reviews/`.
+
+Already in rounds.md, so not repeated here: T1 and R1, rounds 1 to 3
+(G0 and G1); the final sweep of the questions (round 12). The G3 close
+check is in the table: the section "G3 closed" names only the two files
+it sent back, not the whole round.
+
+How to read the table:
+
+- **Record round** is the `round` field of the `*-r<n>.toml` records the
+  review wrote. "None" means the review wrote no record.
+- **Judged** is the number of items in each unit's record for that round.
+  For the first round of S5 to S8, the record lists only items with a
+  comment, so the number comes from its header line "Reviewed … facts and
+  … outlines".
+- **Sent back** is, per unit, the number of blocking findings in Sol's
+  note. In brackets: the items with `fix` or `bad` on any point in the
+  record, where that number differs. One finding can cover more than one
+  item, and some records mark minor findings as `fix`. Where the writer's
+  responses state how many items went back, and the record agrees, that
+  number leads and the blocking findings go in brackets. This holds for
+  two_engrams in S16 round 1, paraphrase-b in S19 round 4 and updated in
+  S20 round 4.
+- **Sol's verdict line** is the header of Sol's note: verdict, findings,
+  blocking.
+
+| Sitting or review | Record round | Units | Judged | Sent back | Sol's verdict line | File |
+| --- | --- | --- | --- | --- | --- | --- |
+| Plan, round 1 | none | the plan | not recorded: the note has no count | not recorded: the note has no blocking or sent-back line | revise, 15 findings | `plan-round-1-sol.md` |
+| Plan, round 2 | none | the plan | not recorded: the note has no count | not recorded: the note has no blocking or sent-back line | revise, 13 findings | `plan-round-2-sol.md` |
+| Plan, round 3 | none | the plan | not recorded: the note has no count | not recorded: the note has no blocking or sent-back line | revise, 12 findings | `plan-round-3-sol.md` |
+| Plan, round 4 | none | the plan | not recorded: the note has no count | 7 | revise, 7 findings, 7 blocking | `plan-round-4-sol.md` |
+| S4, round 1 | 1 | L0 | 18 | L0 8 (10) | revise, 11 findings, 8 blocking | `S4-r1-sol.md`, `L0-r1.toml` |
+| S4, round 2 | 2 | L0 | 18 | L0 6 | revise, 6 findings, 6 blocking | `S4-r2-sol.md`, `L0-r2.toml` |
+| S4, round 3 | 3 | L0 | 4 | L0 4 | revise, 5 findings, 4 blocking | `S4-r3-sol.md`, `L0-r3.toml` |
+| S5, round 1 | 1 | F-work-a, F-work-b, F-career | 371: F-work-a 125, F-work-b 125, F-career 121 | F-work-a 8, F-work-b 2, F-career 5 | revise, 18 findings, 15 blocking | `S5-r1-sol.md`, `F-*-r1.toml` |
+| S5, round 2 | 2 | F-work-a, F-work-b, F-career | 17: F-work-a 8, F-work-b 3, F-career 6 | F-work-a 1, F-work-b 1, F-career 1 | revise, 3 findings, 3 blocking | `S5-r2-sol.md`, `F-*-r2.toml` |
+| S5, round 3 | 3 | F-work-a, F-work-b, F-career | 3: one per unit | none | accept, 0 findings, 0 blocking | `S5-r3-sol.md`, `F-*-r3.toml` |
+| S6, round 1 | 1 | F-house-a, F-house-b, F-money, F-kids | 433: F-house-a 94, F-house-b 81, F-money 143, F-kids 115 | F-house-a 1 (7), F-money 2 (6), F-kids 3 (4); F-house-b 0 (2) | revise, 20 findings, 6 blocking | `S6-r1-sol.md`, `F-*-r1.toml` |
+| S6, round 2 | 2 | F-house-a, F-money, F-kids | 6: F-house-a 1, F-money 2, F-kids 3 | F-kids 2 | revise, 2 findings, 2 blocking | `S6-r2-sol.md`, `F-*-r2.toml` |
+| S6, round 3 | 3 | F-kids | 4 | F-kids 1 (2) | revise, 2 findings, 1 blocking | `S6-r3-sol.md`, `F-kids-r3.toml` |
+| S7, round 1 | 1 | F-running, F-choir, F-travel | 404: F-running 147, F-choir 113, F-travel 144 | F-running 4 (18), F-choir 1 (11), F-travel 1 (8) | revise, 21 findings, 6 blocking | `S7-r1-sol.md`, `F-*-r1.toml` |
+| S7, round 2 | 2 | F-running, F-choir, F-travel | 11: F-running 9, F-choir 1, F-travel 1 | none | accept, 1 finding, 0 blocking | `S7-r2-sol.md`, `F-*-r2.toml` |
+| S8, round 1 | 1 | F-everyday-a, F-everyday-b, F-people | 289: F-everyday-a 100, F-everyday-b 99, F-people 90 | F-everyday-a 11 (14), F-everyday-b 4 (6), F-people 2 (5) | revise, 26 findings, 17 blocking | `S8-r1-sol.md`, `F-*-r1.toml` |
+| S8, round 2 | 2 | F-everyday-a, F-everyday-b, F-people | 17: F-everyday-a 11, F-everyday-b 4, F-people 2 | none (F-everyday-a 1, F-people 1) | accept, 2 findings, 0 blocking | `S8-r2-sol.md`, `F-*-r2.toml` |
+| G2 close check | none | not named in the note | not recorded: the note is a header only | none | accept, 0 findings, 0 blocking | `G2-close-sol.md` |
+| S9, round 1 | 1 | E-work-a, E-work-b, E-career, X-a | 74: E-work-a 22, E-work-b 22, E-career 20, X-a 10 | E-work-a 6, E-work-b 14, E-career 8, X-a 9 | revise, 37 findings, 37 blocking | `S9-r1-sol.md`, `*-r1.toml` |
+| S9, round 2 | 2 | E-work-a, E-work-b, E-career, X-a | 38: E-work-a 7, E-work-b 14, E-career 8, X-a 9 | E-career 2 (3), X-a 3 | revise, 6 findings, 5 blocking | `S9-r2-sol.md`, `*-r2.toml` |
+| S9, round 3 | 3 | E-work-b, E-career, X-a | 9: E-work-b 1, E-career 5, X-a 3 | E-career 1, X-a 1 | revise, 2 findings, 2 blocking | `S9-r3-sol.md`, `*-r3.toml` |
+| S10, round 1 | 1 | E-house-a, E-house-b, E-money, E-kids | 68: E-house-a 14, E-house-b 14, E-money 22, E-kids 18 | E-house-a 5, E-house-b 3, E-money 6, E-kids 5 | revise, 19 findings, 19 blocking | `S10-r1-sol.md`, `*-r1.toml` |
+| S10, round 2 | 2 | E-house-a, E-house-b, E-money, E-kids | 24: E-house-a 6, E-house-b 5, E-money 8, E-kids 5 | E-house-a 2, E-house-b 1, E-money 2 | revise, 5 findings, 5 blocking | `S10-r2-sol.md`, `*-r2.toml` |
+| S10, round 3 | 3 | E-house-a, E-house-b, E-money | 6: E-house-a 2, E-house-b 1, E-money 3 | E-house-a 1, E-money 2 | revise, 3 findings, 3 blocking | `S10-r3-sol.md`, `*-r3.toml` |
+| S11, round 1 | 1 | E-running-a, E-running-b, E-choir, E-travel | 70: E-running-a 13, E-running-b 13, E-choir 22, E-travel 22 | E-running-a 3, E-running-b 6, E-choir 3, E-travel 6 | revise, 18 findings, 18 blocking | `S11-r1-sol.md`, `*-r1.toml` |
+| S11, round 2 | 2 | E-running-a, E-running-b, E-choir, E-travel | 28: E-running-a 3, E-running-b 7, E-choir 7, E-travel 11 | E-running-b 1, E-travel 4 | revise, 5 findings, 5 blocking | `S11-r2-sol.md`, `*-r2.toml` |
+| S11, round 3 | 3 | E-running-b, E-travel | 6: E-running-b 2, E-travel 4 | E-travel 2 | revise, 2 findings, 2 blocking | `S11-r3-sol.md`, `*-r3.toml` |
+| S12, round 1 | 1 | E-everyday-a, E-everyday-b, E-people, X-b | 56: E-everyday-a 17, E-everyday-b 16, E-people 15, X-b 8 | E-everyday-a 7, E-everyday-b 10, E-people 7, X-b 7 | revise, 31 findings, 31 blocking | `S12-r1-sol.md`, `*-r1.toml` |
+| S12, round 2 | 2 | E-everyday-a, E-everyday-b, E-people, X-b | 36: E-everyday-a 9, E-everyday-b 11, E-people 9, X-b 7 | E-everyday-a 1, E-everyday-b 2, X-b 4 | revise, 7 findings, 7 blocking | `S12-r2-sol.md`, `*-r2.toml` |
+| S12, round 3 | 3 | E-everyday-a, E-everyday-b, E-people, X-b | 13: E-everyday-a 5, E-everyday-b 3, E-people 1, X-b 4 | X-b 2 | revise, 2 findings, 2 blocking | `S12-r3-sol.md`, `*-r3.toml` |
+| G3 close check | 4 | E-career, E-house-a, E-money, E-people, E-travel, E-work-b, X-a, X-b | 11: E-career 1, E-house-a 1, E-money 2, E-people 1, E-travel 2, E-work-b 1, X-a 1, X-b 2 | X-a 1, X-b 1 | revise, 2 findings, 2 blocking | `G3-close-sol.md`, `E-*-r4.toml`, `X-*-r4.toml` |
+| S13, round 1 | 1 | linked | 12 | linked 7 | revise, 7 findings, 7 blocking | `S13-r1-sol.md`, `linked-r1.toml` |
+| S13, round 2 | 2 | linked | 3 | linked 3 | revise, 3 findings, 3 blocking | `S13-r2-sol.md`, `linked-r2.toml` |
+| S13, round 3 | 3 | linked | 3 | linked 3 | revise, 3 findings, 3 blocking | `S13-r3-sol.md`, `linked-r3.toml` |
+| S14 and S15, round 1 | none | Q0-1 to Q0-6 (slot ledgers) | not recorded: slot reviews write no record, and the note gives no count | Q0-1 5, Q0-2 4, Q0-3 3, Q0-4 2, Q0-5 3, Q0-6 5 | revise, 34 findings, 22 blocking | `S14-S15-r1-sol.md` |
+| S14 and S15, round 2 | none | Q0-1, Q0-2, Q0-3, Q0-5 | not recorded: as round 1 | Q0-1 1, Q0-2 1, Q0-3 1, Q0-5 2 | revise, 6 findings, 5 blocking | `S14-S15-r2-sol.md` |
+| S14 and S15, round 3 | none | Q0-1 to Q0-6 | not recorded: as round 1 | none | accept, 0 findings, 0 blocking | `S14-S15-r3-sol.md` |
+| S16, round 1 | 1 | plain-a, paraphrase-a, plain-b, cross_language, identifier, updated, replaced, follow_up-a, follow_up-b, change_of_subject, file, two_engrams | 106: plain-a 23, paraphrase-a 23, plain-b 6, and 6 in each of the other nine units | plain-a 11, paraphrase-a 23, plain-b 3, cross_language 1 (3), updated 2 (3), replaced 5, follow_up-a 3, follow_up-b 3, file 1 (2), two_engrams 4 (3 blocking findings) | revise, 60 findings, 55 blocking | `S16-r1-sol.md`, `*-r1.toml` |
+| S16, round 2 | 2 | plain-a, paraphrase-a, plain-b, cross_language, updated, replaced, follow_up-b, file, two_engrams | 50: plain-a 6, paraphrase-a 21, plain-b 3, cross_language 3, updated 3, replaced 5, follow_up-b 3, file 2, two_engrams 4 | plain-a 5 (4), paraphrase-a 21 (2), plain-b 2, updated 1, replaced 3, follow_up-b 2; two_engrams 0 (1) | revise, 40 findings, 34 blocking | `S16-r2-sol.md`, `*-r2.toml` |
+| S16, round 3 | 3 | plain-a, plain-b, replaced, follow_up-b, two_engrams | 13: plain-a 4, plain-b 2, replaced 4, follow_up-b 2, two_engrams 1 | plain-a 4, plain-b 1, replaced 2, follow_up-b 1; two_engrams 0 (1) | revise, 12 findings, 8 blocking | `S16-r3-sol.md`, `*-r3.toml` |
+| S17, round 1 | none | Q0-7 (slot ledger) | not recorded: slot reviews write no record, and the note gives no count | Q0-7 11 | revise, 13 findings, 11 blocking | `S17-r1-sol.md`; same review also in `Q0-7-r1-sol.md`. Check after the fixes: `validate --stage questions --items` showed nothing about `slots/Q0-7.toml` (`Q0-7-responses.md`) |
+| S17, round 2 | none | Q0-7 | not recorded: as round 1 | Q0-7 2 | revise, 2 findings, 2 blocking | `S17-r2-sol.md` |
+| S18, round 4 | 4 | plain-a, plain-b | 22: plain-a 8, plain-b 14 | plain-b 5 | revise, 5 findings, 5 blocking | `S18-r4-sol.md`, `plain-*-r4.toml` |
+| S18, round 5 | 5 | plain-b | 5 | plain-b 2 | revise, 2 findings, 2 blocking | `S18-r5-sol.md`, `plain-b-r5.toml` |
+| S18, round 6 | none | plain-a, plain-b | 0: both questions of round 5 were dropped under ruling 8 | none | accept, 0 findings, 0 blocking | `S18-r6-sol.md` |
+| S19, round 4 | 4 | paraphrase-a, paraphrase-b | 36: paraphrase-a 11, paraphrase-b 25 | paraphrase-b 6 (5 blocking findings) | revise, 14 findings, 5 blocking | `S19-r4-sol.md`, `paraphrase-*-r4.toml` |
+| S19, round 5 | 5 | paraphrase-b | 6 | paraphrase-b 1 | revise, 1 finding, 1 blocking | `S19-r5-sol.md`, `paraphrase-b-r5.toml` |
+| S19, round 6 | none | paraphrase-a, paraphrase-b | 0: the question of round 5 was dropped under ruling 8 | none | accept, 0 findings, 0 blocking | `S19-r6-sol.md` |
+| S20, round 4 | 4 | cross_language, identifier, updated, replaced, file | 70: cross_language 20, identifier 13, updated 15, replaced 8, file 14 | cross_language 2, identifier 1, updated 6 (5 blocking findings), file 3 | revise, 46 findings, 11 blocking | `S20-r4-sol.md`, `*-r4.toml` |
+| S20, round 5 | 5 | cross_language, identifier, updated, file | 11: cross_language 2, identifier 1, updated 5, file 3 | none | accept, 6 findings, 0 blocking | `S20-r5-sol.md`, `*-r5.toml` |
+| S21, round 4 | 4 | follow_up-b, change_of_subject, two_engrams | 41: follow_up-b 24, change_of_subject 10, two_engrams 7 | follow_up-b 7, change_of_subject 2 | revise, 35 findings, 9 blocking | `S21-r4-sol.md`, `*-r4.toml` |
+| S21, round 5 | 5 | follow_up-b, change_of_subject | 2: one per unit | none | accept, 0 findings, 0 blocking | `S21-r5-sol.md`, `*-r5.toml` |
+| S22, round 1 | none | Q0-8 (slot ledger) | not recorded: slot reviews write no record, and the note gives no count | Q0-8 3 | revise, 5 findings, 3 blocking | `S22-r1-sol.md`. Check after the fixes: `validate --stage questions --items` showed nothing about `slots/Q0-8.toml` (`Q0-8-responses.md`) |
+| S22, round 2 | none | Q0-8 | not recorded: as round 1 | none | accept, 0 findings, 0 blocking | `S22-r2-sol.md` |
+| S23, round 7 | 7 | paraphrase-b, updated, replaced | 9: 3 per unit | none | accept, 4 findings, 0 blocking | `S23-r7-sol.md`, `*-r7.toml` |
+| Final sweep of the files, round 9 | 9 | X-a, X-b | 2: X-a 1, X-b 1 | X-b 1 | revise, 1 finding, 1 blocking | `final-sweep-r9-sol.md`, `X-*-r9.toml` |
+| Final sweep of the files, round 10 | 10 | X-b | 1 | none | accept, 0 findings, 0 blocking | `final-sweep-r10-sol.md`, `X-b-r10.toml` |
+| Tool review of rulings 9 to 15, round 1 | none | tool-rulings | not recorded: a tool review writes no record, and the note gives no count | tool-rulings 3 | revise, 4 findings, 3 blocking | `tool-rulings-r1-sol.md` |
+| Tool review of rulings 9 to 15, round 2 | none | tool-rulings | not recorded: as round 1 | tool-rulings 2 | revise, 2 findings, 2 blocking | `tool-rulings-r2-sol.md` |
+| Tool review of ruling 16, round 1 | none | tool-ruling-16 | not recorded: as above | none | accept, 3 findings, 0 blocking | `tool-ruling-16-r1-sol.md` |
+
+Notes:
+
+- No record has round 6, 8 or 11. Round 6 of S18 and S19 judged nothing
+  and wrote no record. The files do not say why the record numbers skip
+  8 and 11.
+- The round 3 records of E-kids and E-work-a, which the G3 section names,
+  are no longer in `reviews/`. So S9 and S10, round 3, list no record for
+  those two units.
+- `S17-r1-sol.md` and `Q0-7-r1-sol.md` hold the same review of Q0-7: the
+  same header and the same 13 findings, worded slightly differently.
+- The tool review of rulings 9 to 15 ends at round 2 with verdict
+  "revise" and 2 blocking findings. No later note exists, and
+  `tool-rulings-responses.md` answers only round 1.
+- Two earlier lines in this file differ from the notes. G5, attempt 2,
+  gives verdict "accept" for both final-sweep notes; `final-sweep-r9-sol.md`
+  says "revise". G5, attempt 3, gives 2 minor findings for the ruling 16
+  tool review; `tool-ruling-16-r1-sol.md` gives 3. Those lines are left as
+  they were.
+
+## 2026-11-29 · G5, attempt 4
+
+This attempt follows the fixes of rulings 18 and 19. No world content
+changed: no engram, file, fact, manifest, slot or question. I ran the
+tests, lint, `validate --items`, `stats` and `export`, checked
+`build/recall_sets.json` against `build/questions.json`, and checked
+ACCEPTANCE.md line by line.
+
+### Review rounds since the last section
+
+Two review rounds ran on the fixes of rulings 18 and 19 after the section
+"rounds completed" was written. No record (`*.toml`) was written for them.
+They are recorded here so that rounds.md misses no round.
+
+| Review | Units | Judged | Sent back | Sol's verdict line | File |
+| --- | --- | --- | --- | --- | --- |
+| Final fixes, round 1 | export-sets, rounds | not recorded: the note gives no count | rounds (3 blocking findings) | revise, 5 findings, 3 blocking | `final-fixes-r1-sol.md` |
+| Final fixes, round 2 | rounds | not recorded: the note gives no count | rounds (1 blocking finding) | revise, 1 finding, 1 blocking | `final-fixes-r2-sol.md` |
+
+- Round 1: the writer fixed findings 1 to 3 and left finding 4 (minor)
+  as it was (`final-fixes-responses.md`). The responses do not answer
+  finding 5 (minor, unit export-sets: the real-world test checks the sets
+  against a flat export built from the same turn list).
+- Round 2: its one blocking finding is that rounds.md did not record
+  round 1. The table above records it. No response to round 2 exists,
+  and no third round has run.
+
+### B6 record: `build/b6.json`
+
+Written by `test_b6_on_the_real_world` on Reef's test database, with the
+same settings as attempt 3. The last run (without the gate variable)
+wrote it. Input digest of `eval/world/`: `7ffa2583bc8c…`. The results are
+the same as in attempts 1 to 3.
+
+| Family | Turns | Found | Rate |
+| --- | --- | --- | --- |
+| plain | 59 | 54 | 91.5% |
+| paraphrase | 22 | 15 | 68.2% |
+| cross_language | 26 | 2 | 7.7% |
+| identifier | 19 | 17 | 89.5% |
+| updated | 22 | 21 | 95.5% |
+| replaced | 14 | 13 | 92.9% |
+| follow_up | 52 | 36 | 69.2% |
+| change_of_subject | 30 | 25 | 83.3% |
+| linked | 8 | 6 | 75.0% |
+| file | 20 | 12 | 60.0% |
+| two_engrams | 12 | 12 | 100% |
+| **All** | **284** | **213** | **75.0%** |
+
+Against B6: `plain` at least 42 of 59: 54. Holds. All turns between 100
+and 227 of 284: 213. Holds.
+
+### `validate --items`
+
+Exit code 0. Every line holds, and no failing item is listed.
+
+```
+schema holds problems=0 need=0 review items of dropped questions=62 review entries of dropped or renamed ids=6
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need good>=95% bad=0
+B1 holds turns=284 problems=0 need=0
+B2 holds turns=284 problems=0 need=0
+B3 holds cap=3 need<=4 expected=188/250 (75.2%) need>=50% clustered turns=198/284 (69.7%) need>=40% families short=0
+B4 holds turns=284 with a relative day=0 need=0
+B5 holds good per family: plain 59/59; paraphrase 22/22; cross_language 26/26; identifier 19/19; updated 22/22; replaced 14/14; follow_up 26/26; change_of_subject 15/15; linked 8/8; file 20/20; two_engrams 12/12 need>=95% points set aside by a ruling=3
+B6 holds plain=54/59 need>=42 all=213/284 need 100-227
+```
+
+### Family sizes (`stats`)
+
+`stats` exits 0. Conversation families count conversations; turns in
+brackets.
+
+| Family | In the set | At least |
+| --- | --- | --- |
+| plain | 59 | 40 |
+| paraphrase | 22 | 20 |
+| cross_language | 26 | 20 |
+| identifier | 19 | 15 |
+| updated | 22 | 20 |
+| replaced | 14 | 12 |
+| follow_up | 26 (52 turns) | 25 |
+| change_of_subject | 15 (30 turns) | 12 |
+| linked | 8 | 8 |
+| file | 20 | 15 |
+| two_engrams | 12 | 12 |
+
+243 entries, 284 turns. World: 250 engrams (personal 175, gezin 75), 18
+files (html 6, md 2, txt 10), 1,279 facts.
+
+### `export` and `build/recall_sets.json`
+
+`export` exits 0 and wrote `export.json`, `questions.json` (284 turns)
+and `recall_sets.json` (243 entries).
+
+| Set | Single questions | Sessions | Turns |
+| --- | --- | --- | --- |
+| plain | 59 | 0 | 59 |
+| paraphrase | 22 | 0 | 22 |
+| cross_language | 26 | 0 | 26 |
+| identifier | 19 | 0 | 19 |
+| updated | 22 | 0 | 22 |
+| replaced | 14 | 0 | 14 |
+| follow_up | 0 | 26 | 52 |
+| change_of_subject | 0 | 15 | 30 |
+| linked | 8 | 0 | 8 |
+| file | 20 | 0 | 20 |
+| two_engrams | 12 | 0 | 12 |
+| **All** | **202** | **41** | **284** |
+
+My own check, separate from the tests:
+
+- The turn ids are exactly those of `questions.json`: 284 ids, none twice,
+  the same set and the same order.
+- Every session has two turns of one family. Every item has the keys
+  `id`, `text`, `expected`, `answer`, `set`. Text and family match
+  `questions.json`.
+- Outside `linked`, `expected` equals that of `questions.json`.
+- Each of the 8 `linked` questions expects one item, the person's card,
+  which is one of its two items in `questions.json`. Its check phrase
+  stands in that card's text.
+
+### Tests and lint
+
+- `EVAL_WORLD_GATE=G5 just test-py tests/test_eval_world.py`: 269 passed.
+  `test_the_real_world_validates`, `test_the_real_world_recall_sets` and
+  `test_b6_on_the_real_world` ran and passed.
+- `just test-py tests/test_eval_world.py`: 269 passed.
+- `just lint`: passes (ruff check: all checks passed; ruff format: 321
+  files already formatted).
+
+### ACCEPTANCE.md, line by line
+
+| Line | Holds | Evidence |
+| --- | --- | --- |
+| A1 | yes | validate: 250 engrams, gezin 75, 18 files |
+| A2 | yes | validate: anchors 1490/1490, facts stated 1279/1279 |
+| A3 | yes | validate: 268/268 good, current records |
+| A4 | yes | validate: 0 problems |
+| A5 | yes | validate: 268/268 good |
+| A6 | yes | validate: 17 months, last 2026-11-30 |
+| A7 | yes | validate: 7 kinds; nl 58.4%, en 41.6%; median 191; 12.0% over 600, 12.0% under 80 |
+| A8 | yes | validate: average 2.11, 21 without links, 0 broken |
+| A9 | yes | validate: 172/250 (68.8%) |
+| A10 | yes | validate: 15 replaced, 31 updated |
+| A11 | yes | validate: 268/268 good, 0 bad |
+| B1 | yes | validate: 284 turns, 0 problems |
+| B2 | yes | validate: 0 problems |
+| B3 | yes | validate: cap 3; 188/250 (75.2%) expected; 198/284 (69.7%) clustered; no family short |
+| B4 | yes | validate: 0 |
+| B5 | yes | validate: every family 100% good; 3 points set aside by ruling 14 |
+| B6 | yes | validate and gate test: plain 54/59, all 213/284 |
+| C1 | yes | validate prints one line per (M) line; `stats` prints counts; `export` writes `export.json`, `questions.json` and `recall_sets.json`; the sets hold one set per family, each conversation as one session, and a `linked` question expecting only its card (my check above and `test_the_real_world_recall_sets`) |
+| C2 | yes | `test_the_real_world_validates` and `test_b6_on_the_real_world` exist and pass |
+| C3 | yes | 269 passed with and without the gate; lint passes |
+| C4 | yes | README has "How to add to the world" and "How to run the checks"; the export line names `recall_sets.json` |
+| D1 | yes | 153 review records, every one writer `claude-opus-5.5`, reviewer `gpt-6.2-sol`; 70 notes by Sol (`*-sol.md`), the two final-fixes notes among them; the README names both models |
+| D2 | yes, with this section | Every Sol note and every record round is in rounds.md: T1 and R1 in "G0 and G1", the pilot and counts in the G4 sections, round 12 in "G5, attempt 3", the rest in "rounds completed". Before this section, final fixes rounds 1 and 2 were missing; the table at the top of this section records them |
+| D3 | yes | dropped drafts stay in `drafts/` (361 drafts, 243 entries kept); items past four rounds are reported: two files (rounds 9 and 10) and linked-04, -06, -14 (rulings 10 and 14) |
+
+### What is still open
+
+- Final fixes, round 2, ends with verdict "revise" and one blocking
+  finding. That finding is about rounds.md, and this section answers it,
+  but Sol has not seen this section.
+- Finding 5 of round 1 (minor, export-sets) has no response.
+
+Every line of `validate` holds, the tests pass with and without the gate,
+lint passes, and every line of sections A to D holds. Gate G5 passes.

@@ -120,6 +120,7 @@ uv run python scripts/eval/world.py validate --stage facts  # only what exists b
 uv run python scripts/eval/world.py validate --items      # also list the failing items
 uv run python scripts/eval/world.py stats                 # counts and spreads
 uv run python scripts/eval/world.py stats --usage         # B3 needs and the ledger
+uv run python scripts/eval/world.py export                # build/: export.json, questions.json, recall_sets.json (sets and sessions, ruling 18)
 just test-py tests/test_eval_world.py                     # the tests, B6 included
 just lint
 ```
