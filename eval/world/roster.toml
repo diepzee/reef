@@ -448,6 +448,12 @@ aliases = ["Kopenhagen"]
 roles = ["de werkreis in februari", "the February work trip"]
 
 [[place]]
+id = "pl-zaventem"
+name = "Zaventem"
+aliases = []
+roles = []
+
+[[place]]
 id = "pl-durbuy"
 name = "Durbuy"
 aliases = []

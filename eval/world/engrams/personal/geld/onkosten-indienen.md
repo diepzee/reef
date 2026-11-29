@@ -38,8 +38,8 @@ het geweigerd, geen discussie. Dus meteen doen, of minstens dezelfde week.
 
 - Een maaltijd alleen als ik op verplaatsing ben, niet op kantoor.
 - Een rit en de parking op dezelfde nota zetten, niet apart.
-- Bonnetjes uit het buitenland: zelf omrekenen naar euro, met de koers
-  van het kaartafschrift. Het bedrag in de vreemde munt erbij zetten,
-  anders komt het terug.
+- Bonnetjes uit het buitenland: het bedrag in de vreemde munt ingeven,
+  zoals op het bonnetje. Niet zelf omrekenen, het portaal doet dat met de
+  koers van het kaartafschrift.
 
 Wat ik al ingediend heb: [[geld/onkosten-werk-2026.md]].

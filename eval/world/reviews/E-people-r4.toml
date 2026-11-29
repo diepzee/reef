@@ -1,0 +1,15 @@
+unit = "E-people"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "gezin/people/stijn-moerman.md"
+revision = "f5b6679d6223ed5863649d4354db3f1d2b0b4aa99b67379b2e0996128c0dca28"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The card gives the fact-backed hourly rate and links to the maintenance log. The backlink to the quote is gone."
+names = [
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]

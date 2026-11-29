@@ -1,4 +1,7 @@
-Factuur
+Factuur wasmachine, overgetypt
+
+Overgetypt van de papieren factuur, voor de garantie. Het papier zit in
+de map.
 
 Nummer: vf26-0417
 Datum: 13 augustus 2026
@@ -16,7 +19,5 @@ ophalen oude wasmachine                               25,00 euro
 ---------------------------------------------------  ------------
 totaal factuur, btw inbegrepen                       709,00 euro
 
-Wij danken u voor uw aankoop.
-
 Garantie: twee jaar, tot 13 augustus 2028.
-Deze factuur geldt als garantiebewijs, dus goed bijhouden.
+De factuur geldt als garantiebewijs, dus het papier goed bijhouden.

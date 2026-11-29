@@ -15,3 +15,10 @@
 - `personal/reizen/copenhagen-2026-02-expenses.md`: rejected. The dates of `money-103` and `career-084` sit in F-money and F-career, which are fixed for this unit; this log states neither amount, and its dates (sent 16 February, back and sent again 17 February) agree with both of those notes. The dinner line now also says the dinner stays off the claim, to match the daily allowance.
 - `personal/reizen/how-to-book-work-travel.md`: fixed. Foreign receipts are entered in the local currency and the portal converts them, as the money how-to says; finance's monthly cutoff is now only about when a claim is paid, separate from the 30-day refusal rule; the meal-cap anchor uses the fact's own scope, "Meals on a work trip", with the trips-abroad exception after it.
 - `personal/reizen/travel-documents.md`: fixed. The travel assistance card is now "added later", without a date.
+
+## Round 3
+
+Sitting summary: `reviews/S11-r3-sol.md`. Fixed across units, as set out in ruling 7.
+
+- personal/reizen/copenhagen-2026-02-expenses.md: fixed in the fact base, the text is unchanged. money-103 (386.40 euro) is now dated 16 February and career-084 (412.60 euro) 17 February, as in this log.
+- personal/reizen/how-to-book-work-travel.md: fixed. The meal line now reads "Meals on a work trip in Belgium are paid back up to 45 euro a day"; travel-067 and its anchor say "in Belgium" too. The conversion rule is unchanged and onkosten-indienen.md now follows it. mentions gains pl-belgium.

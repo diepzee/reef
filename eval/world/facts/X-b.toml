@@ -102,3 +102,27 @@ date = 2026-03-09
 value = "26-0388"
 type = "code"
 attribute = "car-stock-number"
+
+# The travel desk itinerary names the airport in Belgium for both flights.
+
+[[fact]]
+id = "travel-700"
+domain = "travel"
+statement = "The flight to Copenhagen on 10 February 2026 leaves from the airport at Zaventem."
+about = ["p-elke", "pl-zaventem", "pl-copenhagen"]
+origin = "X-b"
+date = 2026-01-19
+value = "Zaventem"
+type = "name"
+attribute = "outbound-departure-airport"
+
+[[fact]]
+id = "travel-701"
+domain = "travel"
+statement = "The flight back from Copenhagen on 13 February 2026 lands at the airport at Zaventem."
+about = ["p-elke", "pl-zaventem", "pl-copenhagen"]
+origin = "X-b"
+date = 2026-01-19
+value = "Zaventem"
+type = "name"
+attribute = "return-arrival-airport"

@@ -1,0 +1,13 @@
+unit = "X-a"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "personal/file/peilnet-2-2-changelog.txt"
+revision = "8c41f3ec27159142edefc97e7a9131e6617f71c5a64418665a12d4cb70afdeeb"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The new wording says no readings are missed after reconnection. ADR-004 (work-045 and work-047) limits replay to readings still in the 72-hour buffer, which drops the oldest readings when full. Say the fix restores replay of retained readings."
+names = []

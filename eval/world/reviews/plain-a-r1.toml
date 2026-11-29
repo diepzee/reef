@@ -1,0 +1,342 @@
+unit = "plain-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-a-01"
+revision = "d1f7d8fa7364612e2a3b4f5b8ec28cfe9ac07515ea38c6498287301417a383e6"
+verdicts = { B5 = "good" }
+reason = "B5. The environment list labels the customer demo URL. Plan §7 (near). `release-notes-peilnet-2-2.md` covers a production release and gives no demo environment or URL."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Peilnet has a demo environment with a URL."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-02"
+revision = "239d5f4b0e5cae7dcee317556f2b008f44ce7eb47f4c68d79ee110d3c602c25c"
+verdicts = { B5 = "good" }
+reason = "B5. The ADR gives 25 September 2025, monthly Postgres partitions, and the reason for avoiding a second database."
+premises = ["The team made a decision on where to store Peilnet readings and had a reason for that choice."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-03"
+revision = "28d417fd4008649ed2cba1ebcd2bff3c692163e6f1c035f7227222e11116ea43"
+verdicts = { B5 = "good" }
+reason = "B5. The ADR says up to 72 hours offline, with the oldest readings dropped first. Plan §7 (near). `adr-003-alarm-check.md` covers alarm evaluation, and `peilnet-sensor-specs.md` describes the sensor and its reporting cadence. Neither gives a competing outage-buffer answer."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["A gateway can hold readings offline for a limited period before losing them."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-04"
+revision = "4317b1f0aef6fde8cefd5e62f28b2c7c9af59e739f808de33a76969dbffdf675"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The grounded facts omit the storage and raw-reading retention discussion, a main section of the 15 October sync."
+suggestion = "Ground the storage discussion as well or ask about the specific topics recorded in the facts."
+premises = ["There was a Peilnet sync in mid-October 2025 and Elke attended or was part of the team."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-05"
+revision = "17c4747fe8bf1323ff120366c805af6ed6698e0420a3f82ccb0dcd6b47833d1e"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The facts identify the release date, battery display and issue count, but they omit the export change that the release note calls out for customers and the other changes asked for by “what was in it?”"
+suggestion = "Ask for the release date and headline feature, or ground the other main changes."
+premises = ["Peilnet 2.1 came out and included identifiable changes."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-06"
+revision = "2cd36a15a1c2a4cd64a7390ac85b5013c316b8ed85c66d755b9b96db4ff385cb"
+verdicts = { B5 = "good" }
+reason = "B5. The July kick-off records 11 September 2026 as the installation deadline, distinct from go-live."
+premises = ["Sensors are due to be installed at Vlaamse Kreken by a deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-07"
+revision = "350c76298a7272e594851b6558e7da1786a871c64f9f887b8ce18596bbc4e827"
+verdicts = { B5 = "good" }
+reason = "B5. The 100-plus tier is 495 euro per sensor per year. The nearby deals cover smaller installations."
+premises = ["Peilnet has a per-sensor price applicable to a customer with about 150 sensors."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-08"
+revision = "1fd34514e089ca78cb2946db4719e44b2c673803431910213a392108f743fffb"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The retro also assigns a battery brief rewrite and a release-night checklist. The facts only ground the dashboard and pond test, while the question asks for everything the team agreed to do differently."
+suggestion = "Ask specifically what changed about testing and monitoring sensors, or ground the rest of the retro actions."
+premises = ["A Dender-Oost pilot was followed by a retro where the team agreed to change something."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-09"
+revision = "bae84f3f71f82de2390fbab4c51f519f12f19746149d5935fdfb4b51a0c65a32"
+verdicts = { B5 = "bad" }
+reason = "B5 True, No assumption. The Vlaamse Kreken contract and July payslip independently give the office address. The question does not explicitly ask for the Peilnet team's floor and introduces a specific customer visit absent from the notes. Plan §7 (near). `how-to-book-work-travel.md` and `expense-claims.md` give travel and reimbursement rules rather than office directions."
+suggestion = "Ask what floor the Peilnet team is on, using the visit as a conditional if needed."
+premises = ["A customer is visiting the office for the first time. There is a place to direct them to."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "plain-a-10"
+revision = "d6ba7086145491a7d39cd0af219fccbf67a36b375f808eae160d5f117437707f"
+verdicts = { B5 = "good" }
+reason = "B5. The alarm note gives the default triggers for P1–P3, including the silent-sensor case for P3."
+premises = ["Peilnet has more than one alarm level and each has a trigger."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-11"
+revision = "7503f094409bf6d89e1fef65034fcbe434153dc68b6db3014231f6e1a87e19c7"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The review records the date and raise but identifies just one objective and says the others were still to be written up."
+suggestion = "Ask for the principal objective alongside the date and raise."
+premises = ["Elke had a 2025 review with Hilde, got a raise and set objectives with her."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-12"
+revision = "521682d76bf95c481b4b02d28a8bc4fcdab8ca7fde3d07bc7efd91327d469d4a"
+verdicts = { B5 = "good" }
+reason = "B5. The June one-on-one records the approved dates and nine leave days, as well as the handover."
+premises = ["Bram and Elke held a one-on-one in June and agreed on her summer leave there."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-13"
+revision = "edb53e76c791fcf43f483ea859c79c96514e3798c7ed4a163a7bb8380ef00b66"
+verdicts = { B5 = "good" }
+reason = "B5. The role profile gives the PM3 salary band and identifies PM4 as the next grade."
+premises = ["Elke has a job grade with a pay range and there is a grade above it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-14"
+revision = "98d7daf5094719b62cfef8de61cb8af70e17496f5a6e473ecf0f16002a9c004c"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The question asks what was in the quote, which includes the quoted €4,980 total. The facts ground area, thickness and Rd only."
+suggestion = "Ask for the insulation specifications, or add the quoted total to the grounded facts."
+premises = ["They received an attic-insulation quote. Elke needs its details for a grant."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-15"
+revision = "3458081fe07dc39143a870ed839240cf443313f9db16ab1859e22cea3a937803"
+verdicts = { B5 = "fix" }
+reason = "B5 True. “Wat dekt” can ask about insured risks. The note lists fire, storm, water, glass breakage and contents theft, while the facts only ground the insured amounts. Plan §7 (near). `verzekeringen-hoeksteen.md` supplies a customer number and contact details without a competing coverage answer."
+suggestion = "Ask for the amounts covered for the building and contents."
+premises = ["Their home policy covers both the building and contents."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-16"
+revision = "562e71e903cab10bcc1490d6f569d92b912f2d3b072997e785278690f8fa8750"
+verdicts = { B5 = "fix" }
+reason = "B5 True, No assumption. The €412.40 invoice includes cleaning the rainwater tank and supplying and installing the pump. The notes do not give a separate installation charge. Plan §7 (near). `klusjes-huis-2026.md` only mentions checking the pump filter and offers no competing cost or warranty."
+suggestion = "Ask for the combined invoice and the pump's warranty period."
+premises = ["The rainwater tank has a new pump with a warranty. A plumber installed it and charged for installation."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "plain-a-17"
+revision = "28c04d33be25f0f6539f1e004f7e5cd33603f5193e73903dec64a909f2c83789"
+verdicts = { B5 = "good" }
+reason = "B5. The energy scan is the source that gives label D. Plan §7 (near). `offerte-zolderisolatie-2026.md`, `offerte-zonnepanelen-2026.md` and `hypotheek-gesprek-2026-10-07.md` give no competing house label or score."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Their house has an energy label."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-18"
+revision = "1cb4de969b886823b2a3fc101f9bafd8797e698e18aab12d29745cf07d5a530a"
+verdicts = { B5 = "good" }
+reason = "B5. The 2025 service note gives 38 ppm and recommends replacing the ignition electrode within a year. The later service note gives a different reading."
+premises = ["The technician serviced the boiler in 2025, took readings and gave advice."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-19"
+revision = "b0c98c46cb6f2b0c5c7fc83119e0f73eb382e4a5cbb2837c54f4de2424197084"
+verdicts = { B5 = "good" }
+reason = "B5. The 2027 budget lists €1,150 for groceries and €365 for other household costs per month."
+premises = ["Their 2027 budget sets monthly sums for groceries and household costs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-20"
+revision = "ab04657bdcc6ee6b5a600f293a4f2b4e361e7a8481cf48cbb37f37b67c98f5b2"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The balance is a 31 August 2026 snapshot. The note records recurring transfers, so it cannot answer the present-tense balance question. Plan §7 (near). `spaarbank-ijzerberg.md` gives bank contact details and no balance or rate."
+suggestion = "Ask for the balance as at 31 August 2026 along with the recorded rate."
+premises = ["They have a joint savings account with an interest rate and a balance."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-21"
+revision = "3615f2163cf54cf633467c516ff92f0c974b9d3078b34673f9556dfc2e5e4837"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The note gives boxes for pension savings and childcare, and the deadline for the online return for 2025 income. “Welk vak … is wat” does not specify the entries or return year."
+suggestion = "Name the two entries and the return for 2025 income."
+premises = ["Elke filed or worked on a tax return with relevant boxes and a filing deadline."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-22"
+revision = "1a8822d1df43dd8b597f1d7ff8a7b9a83a59f0226acabee5cdacfb1814ff68f3"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The note gives the appointment and the date the card was ready. It does not say when Elke actually collected it. Plan §7 (near). `travel-documents.md` carries expiry information. It offers no competing renewal price or wait time."
+suggestion = "Ask how long it took for the new card to be ready."
+premises = ["Elke obtained a new identity card that cost money and took time to receive."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-23"
+revision = "368d7c7ff816e53be3540f5ed791b9944135a7fdbed5b255da2a5208ec2f00b9"
+verdicts = { B5 = "good" }
+reason = "B5. Okan's card states exactly which four days he works and identifies Wednesday as his day off."
+premises = ["Okan works on identifiable days of the week."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

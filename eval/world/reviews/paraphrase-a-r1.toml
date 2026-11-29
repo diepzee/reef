@@ -1,0 +1,351 @@
+unit = "paraphrase-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "paraphrase-a-01"
+revision = "85986e51c5f607df0b317a497fa020bc72a54f3f15732816e8b21d7b02996330"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits, No assumption. “Clears” is shared with the ADR. The notes describe alarm levels and the reset rule without identifying a red warning. Plan §7 (near). `adr-004-gateway-buffer.md` explains outage recovery and gives no competing alarm clearance rule."
+suggestion = "Use a spare or move this to plain. Remove the colour premise unless the source defines it."
+premises = ["A red warning can persist after the creek goes down. There is a clearance condition."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-02"
+revision = "56b8e49b3dbc07fc46d660010c63cafa503bb9ef3a8d6783de1ccab30e90cf34"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Certificates”, “expire” and the renew/renewed stem occur in the ADR. Plan §7 (near). `adr-006-reading-interval.md` concerns sensor sampling intervals and gives no competing certificate-renewal practice."
+suggestion = "Move to plain or use a spare with natural wording without those overlaps."
+premises = ["The team has certificates that expire and a current practice for renewing them in advance."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-03"
+revision = "188a3723fcf6f6993ccad919fbe9bf5e333f20349e4abb524578932348687b5b"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Field” and the alert/alerts stem occur in the ADR."
+suggestion = "Move to plain or use a spare."
+premises = ["Field crews can receive phone alerts tied to warnings."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-04"
+revision = "18b66eb904c3951f162fb3db991e0119b92c59dbe6702a435f28fe1dd594a1a6"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Release” and “freeze” occur in the sync note along with the year."
+suggestion = "Move to plain or use a spare."
+premises = ["There was a release freeze over Christmas 2025 with dates."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-05"
+revision = "6862d1e173d085bd5ebb6565bb27cf2b204c302c0aad41f1f4c919a3ff44f860"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Gateway” and the year 2026 occur in the sync note. Plan §7 (near). `peilnet-sync-2026-09-16.md` discusses installations and alerts and gives no competing leave timing."
+suggestion = "Move to plain or use a spare."
+premises = ["There is an identifiable gateway engineer who took leave in summer 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-06"
+revision = "58c1f795e445aa4e2dd6f9f81ef1dd1ec668ee9c4858d1e247de537e6ee82d32"
+verdicts = { B5 = "fix" }
+reason = "B5 True, Fits. “Alerts”, “first” and “week” occur in the sync note. The grounding gives Dender-Oost's requested start date and omits its separate request to choose which sites receive texts, although the question asks what the customer wants."
+suggestion = "Ask which start date Dender-Oost requested or ground both requests, and move to plain or use a spare."
+premises = ["New phone alerts had a first week of use. There is an identifiable other customer with a current request."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-07"
+revision = "62636de760e9bffffc20f33953a6255f47ab86dcb8c63d98257b3af6f2aa2ed1"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Budget”, “work”, “start” and 2027 occur in the roadmap."
+suggestion = "Move to plain or use a spare."
+premises = ["Elke submitted a 2027 budget. There is a next major version with a planned start."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-08"
+revision = "39025ccfe64fe8a48bc1604fd04ff8d1d85d9b3c8d0909a03080d9d346b2061f"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Bram”, “data”, “customer” and “second half” occur in the goals note."
+suggestion = "Move to plain or use a spare."
+premises = ["Elke and Bram set second-half 2026 targets for data reliability and signing a new customer."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-09"
+revision = "ce02f94f673dc9d71cb9fc1fbfb3611944c590660417fff4e3ac3356b872d637"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Water level”, “sensors” and “gateway” occur in the spec."
+suggestion = "Move to plain or use a spare."
+premises = ["The team's water-level readings have a stated accuracy. Multiple sensors can share a gateway."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-10"
+revision = "bba6317580cbd9e7a97d7cdd54e6ef8078cdb0fa2006db23cbf7353c66d4aeb7"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Pilot”, “customer”, “uptime” and “sensors” occur in the pilot close-out."
+suggestion = "Move to plain or use a spare."
+premises = ["Elke briefed the customer on uptime and sensor failures at a pilot wrap-up."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-11"
+revision = "c88697dfc43865ccd591e55438b8a90df8db92aa256b372b8929b7b304e24cdf"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Opslag”, “vragen”, “juni” and “score” occur in the review prep."
+suggestion = "Move to plain or use a spare."
+premises = ["Elke had an annual review in June, wanted to ask for a raise and gave herself a score."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-12"
+revision = "ccd03a24673a6b283b59536f9492349690fb4ddfb4a6c32d62d51d36d61070bf"
+verdicts = { B5 = "fix" }
+reason = "B5 True, Fits, No assumption. “Receipts” occurs in the note. Mileage itself is entered as kilometres, and the 5th working day is the payroll cutoff. `onkosten-indienen.md` and `how-to-book-work-travel.md` separately give a 30-day claim limit. “Need” does not distinguish these. Plan §7 (near). `copenhagen-2026-02-expenses.md` records a trip claim and gives no competing mileage deadline."
+suggestion = "Ask for the cutoff for having the mileage claim paid in the next payroll, or choose one clearly grounded deadline from a spare."
+premises = ["The company requires mileage receipts and has a deadline for them."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-13"
+revision = "b460a8a890383e9057a14cf6eef4630d2293d33b4c8fbda626fbe064f622feba"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “One-on-ones” overlaps the note's “one-on-one”. Plan §7 (near). `one-on-one-topics.md` is an agenda and gives no meeting duration."
+suggestion = "Move to plain or use a spare."
+premises = ["Elke has recurring one-on-ones with Bram with an established duration."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-14"
+revision = "14002f14294746d9f39ca660ab7738c632b0ba42c62862d500925fa95307b9f5"
+verdicts = { B5 = "fix" }
+reason = "B5 True, Fits. “Sleuteltje” matches “sleutel”, and “verwarming”, “druk” and “ketel” are literal overlaps. The question leaves the action referred to by “daarna” unstated."
+suggestion = "Name the action the pressure applies to and move to plain, or use a spare."
+premises = ["There is a key for the heating with a known location. There is an action after which the boiler should be at a target pressure."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-15"
+revision = "27f2c307a3578b1669df4aa1cfc45a623dfd9bc2e93da1dec54a0358b6079a00"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Bureau” and “zolder” occur in both the question and the decision note."
+suggestion = "Move to plain or use a spare."
+premises = ["They opted against putting their home office in the attic, chose a room and set a furnishing budget."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-16"
+revision = "22f4dd3d1ffcb3709ae15c88cf42825242b734360e98c0409092191f91ab37d1"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Geschil” and the bedrag/bedragen stem overlap the decision note. The coverage starts after the contractors' three-month wait, separate from the add-on start date."
+suggestion = "Move to plain or use a spare."
+premises = ["They have cover for a dispute with the roofing firm, with a limit and a start date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-17"
+revision = "665ac93fd22950a038c81f5435b4af154e2e63de4d825c89791decdd97278595"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Stad” and “container” occur in the checklist, along with the aanvraag wording."
+suggestion = "Move to plain or use a spare."
+premises = ["The roofing job needs a container in a street parking spot. They must apply to the city by a deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-18"
+revision = "6e5ab1d6d0567e68aaaa7a7cad09804226f4acd4a39c601839304f102a9061b5"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Dak” and “panelen” occur in the quote. The note ties the postponement to the roof replacement."
+suggestion = "Move to plain or use a spare."
+premises = ["They considered panels for their roof, got a price, and postponed the project for a reason."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-19"
+revision = "52ac8d179409835cb6275b767b93faf910228a2ab8c6c225dd4752874371c75d"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Expert”, “verzekering”, “lek” and “badkamer” occur in the damage log. Plan §7 (near). `verzekeringen-hoeksteen.md` is an insurer contact card with no inspection visit or date."
+suggestion = "Move to plain or use a spare."
+premises = ["An insurance expert visited to inspect after the bathroom leak."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-20"
+revision = "72ec68a44b34c1a2f652e568f5b5f4f4113bb416e5dbe4c58183e6555fc87ecc"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. “Jaar” and “levert” survive the project's distinctive-word filter and occur in the retirement note."
+suggestion = "Use a spare if the overlap cannot be removed naturally."
+premises = ["Elke sets money aside each year for retirement and receives a tax benefit for it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-21"
+revision = "771ec96abee4efdf480091432545a0bc91c81f2d2bda62c127e0ea751c05c7d3"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits, No assumption. “Sportclub” and “vragen”/“terugvragen” overlap. The note uses an old phone subscription as its example and lists a sports club only as a type of subscription. It records no improper sports-club debit to Elke."
+suggestion = "Ask conditionally about reversing a direct debit after cancellation, or use a grounded spare."
+premises = ["The sports club debited her account improperly. She can request a refund within a deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-22"
+revision = "76ef280839afe36c0e8fa85c0b80581772969475bb370c38c93fb9639235b44e"
+verdicts = { B5 = "fix" }
+reason = "B5 True, Fits. “Geld”, “Tuur” and “Mila” occur in the note. The only balances are from 30 June 2026, with a standing transfer continuing afterward. Plan §7 (near). `spaarbank-ijzerberg.md` is a bank contact card with no competing balance."
+suggestion = "Ask for the dated balances and move to plain, or use a spare."
+premises = ["Tuur and Mila each have money in the bank. The question sounds like a request for current balances."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-23"
+revision = "634e921c535c681d1848a26773b4583f7a3271014cce4ed996a6550b987667df"
+verdicts = { B5 = "fix" }
+reason = "B5 True, Fits, No assumption. “2025”, “kinderopvang” and “aanvaard” occur in the assessment. The assessment sets the final refund and says where it will be paid. It does not confirm that the cash has arrived."
+suggestion = "Ask what refund the final assessment shows, and move to plain or use a spare."
+premises = ["The household got a final tax refund for 2025 and childcare expenses were accepted."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "fix"
+stable = "good"

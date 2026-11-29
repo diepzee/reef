@@ -1,0 +1,421 @@
+# Slots of batch Q0-4: the families updated and replaced.
+#
+# updated: 26 slots for the unit updated, which writes 24: upd-01 to
+# upd-24 without upd-22, and the spares upd-25, upd-26 and upd-27, of
+# which the unit takes one in place of upd-22. Each slot expects the engram that
+# holds the dated update line, and its pool is the update's new fact (upd-27 also holds the new fact of the same
+# engram's other update, which its brief does not ask). The 23 planned slots expect 23 different engrams. Each
+# brief sets a moment where Elke wants the value as it stands after the
+# update: a bill to check, a lesson to drive to, a form to fill in.
+#
+# Left out on purpose: five updates whose new value also stands in an
+# engram that would not be expected (career-023, career-073, running-080,
+# everyday-286, and work-067 in ADR-006, whose 5 minutes the Peilnet 2.2
+# release notes also give; upd-22 was dropped for it in round 1, and no
+# unused update is left to take its place), one whose engram was replaced later, so its value is no
+# longer current (career-013 in the 2025 contract), and the tax
+# simulation (money-069), whose refund the filed return and the
+# assessment overtake with other amounts.
+#
+# replaced: 15 slots are planned for the unit replaced, one per replaced
+# pair; two more are the 10% spare: rep-16 and rep-17, each on a second
+# fact of a pair a planned slot already uses. Each slot expects the newer
+# engram of the pair and names the older one as near. The first pool fact
+# is the one the brief asks for. Pools hold only facts that changed with
+# the replacement and were not updated after it, so the answer is the
+# current value. Exception: rep-12 asks about the wool programme's spin
+# speed on the new washing machine (everyday-046), because id-09 of Q0-3
+# already asks for the model, the one fact that supersedes; the old
+# engram gives another speed for the same programme. Its pool also holds
+# the model (everyday-045).
+#
+# Pool facts are stated by the expected engram and by no other engram.
+# So rep-04 asks the gas price (house-053): the supplier decision also
+# gives the new electricity price.
+# Four replaced slots ask a fact that the engram's attached file also
+# states (rep-02, rep-03, rep-04, rep-06); the file is given as near.
+#
+# Each slot asks in the language of the expected engram, so that no
+# question turns into a cross_language one: updated 21 Dutch, 5 English;
+# replaced 12 Dutch, 5 English. Planned turns per engram stay at three or
+# fewer across the ledger.
+
+# ============================================================ updated
+
+# --- house and money ---
+
+[[slot]]
+id = "upd-01"
+family = "updated"
+brief = "In October Elke looks at what the supermarket has cost them so far this month. She wants to know how much the family budget now allows for groceries each month. She asks in Dutch."
+pool = ["money-021"]
+near = ["gezin/geld/begroting-2026.md", "gezin/geld/begroting-2027.md"]
+expect = ["gezin/geld/begroting-2026-herzien.md"]
+
+[[slot]]
+id = "upd-02"
+family = "updated"
+brief = "Elke asks her manager for time off for the signing of the new mortgage loan. She wants to know which day the signing is now. She asks in Dutch."
+pool = ["money-066"]
+near = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", "gezin/geld/hypotheekofferte-demervallei-2026-10.md"]
+expect = ["gezin/geld/beslissing-herfinanciering.md"]
+
+[[slot]]
+id = "upd-03"
+family = "updated"
+brief = "Elke wonders whether the children's savings accounts still pay enough to leave the money there. She wants to know the base rate those accounts pay now. She asks in Dutch."
+pool = ["money-090"]
+near = ["gezin/geld/spaarrekeningen.md", "personal/geld/pensioensparen.md"]
+expect = ["gezin/geld/spaarrekeningen-kinderen.md"]
+
+[[slot]]
+id = "upd-04"
+family = "updated"
+brief = "Elke moves money aside for the roof work. She wants to know what share of the price the roofer wants paid up front. She asks in Dutch."
+pool = ["house-008"]
+near = ["gezin/huis/dak-offerte-2026-02.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+expect = ["gezin/huis/dak-offerte-2026-05.md"]
+
+[[slot]]
+id = "upd-05"
+family = "updated"
+brief = "Going through the bank statement, Elke wonders whether the monthly amount for gas and electricity is right. She wants to know what the monthly advance is now. She asks in Dutch."
+pool = ["house-055"]
+near = ["gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+expect = ["gezin/huis/energiecontract-zonnedauw-2026.md"]
+
+[[slot]]
+id = "upd-06"
+family = "updated"
+brief = "Elke and Mila browse a furniture shop for Mila's bedroom. Elke wants to know how much they may spend on the bedroom in all. She asks in Dutch."
+pool = ["house-286"]
+near = ["gezin/huis/kamer-tuur-2026.md", "gezin/huis/beslissing-bureau-logeerkamer.md"]
+expect = ["gezin/huis/kamer-mila-2026.md"]
+
+[[slot]]
+id = "upd-07"
+family = "updated"
+brief = "Elke enters the autumn service of the central heating boiler into the household accounts. She wants the amount they paid for it in the end. She asks in Dutch."
+pool = ["house-270"]
+near = ["gezin/huis/onderhoud-cv-ketel-2025.md", "gezin/huis/regenwaterput-pomp-2026.md"]
+expect = ["gezin/huis/onderhoud-cv-ketel-2026.md"]
+
+# --- children ---
+
+[[slot]]
+id = "upd-08"
+family = "updated"
+brief = "Elke asks for a morning off in spring to take Mila to her allergy test. She wants to know which day the test is now. She asks in Dutch."
+pool = ["kids-070"]
+near = ["gezin/kinderen/kinderarts-tuur-2026-01.md", "gezin/kinderen/beslissing-oren-tuur-2026-10.md"]
+expect = ["gezin/kinderen/doktersbezoek-mila-2026-03.md"]
+
+[[slot]]
+id = "upd-09"
+family = "updated"
+brief = "Mila needs a packed lunch and a rain jacket for her class trip this autumn. Elke wants to know which day the trip is now. She asks in Dutch."
+pool = ["kids-027"]
+near = ["gezin/kinderen/oudercontact-mila-2025-11.md", "gezin/kinderen/rapportgesprek-mila-2026-06.md"]
+expect = ["gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
+
+[[slot]]
+id = "upd-10"
+family = "updated"
+brief = "Elke and Joris split who drives Mila to her instrument lesson at the music academy this week. Elke wants to know on which day and at what time that lesson is now. She asks in Dutch."
+pool = ["kids-050"]
+near = ["gezin/kinderen/zwembrevetten-mila.md", "gezin/kinderen/zwemles-tuur-2025-2026.md"]
+expect = ["gezin/kinderen/muziekacademie-mila.md"]
+
+# --- travel ---
+
+[[slot]]
+id = "upd-11"
+family = "updated"
+brief = "After the summer, Elke and Joris settle what the holiday cost. Elke wants the full price of the chalet stay, everything included. She asks in Dutch."
+pool = ["travel-011"]
+near = ["gezin/reizen/gerardmer-2026-terugblik.md", "gezin/reizen/boeking-chalet-winter-2027.md"]
+expect = ["gezin/reizen/boeking-chalet-zomer-2026.md"]
+
+[[slot]]
+id = "upd-12"
+family = "updated"
+brief = "Elke books a taxi to the airport for the city trip to Porto. She wants to know what time the outbound flight leaves now. She asks in Dutch."
+pool = ["travel-029"]
+near = ["gezin/reizen/porto-2026.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+expect = ["personal/reizen/boeking-porto-2026.md"]
+
+# --- career ---
+
+[[slot]]
+id = "upd-13"
+family = "updated"
+brief = "Late in October Elke plans the coming weeks in her calendar. She wants to know which day her next one-on-one with Bram is now. She asks in English."
+pool = ["career-075"]
+near = ["personal/career/one-on-one-2026-11-24.md", "personal/career/one-on-one-topics.md"]
+expect = ["personal/career/one-on-one-2026-10-06.md"]
+
+# --- choir ---
+
+[[slot]]
+id = "upd-14"
+family = "updated"
+brief = "A neighbour wants to come and hear Elke sing at the Christmas concert. Elke wants to tell her what a ticket costs now. She asks in Dutch."
+pool = ["choir-069"]
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/lenteconcert-2026.md"]
+expect = ["personal/koor/kerstconcert-2026.md"]
+
+[[slot]]
+id = "upd-15"
+family = "updated"
+brief = "Elke writes a short look back on the choir's season for the members' newsletter. She wants the final number of tickets sold for the spring concert. She asks in Dutch."
+pool = ["choir-059"]
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/kerstconcert-2026.md"]
+expect = ["personal/koor/lenteconcert-2026.md"]
+
+[[slot]]
+id = "upd-16"
+family = "updated"
+brief = "One evening in October Elke arrives at the music academy for choir practice. She wants to know which room the choir uses now. She asks in Dutch."
+pool = ["choir-039"]
+near = ["personal/koor/repetitie-2026-11-12.md", "personal/koor/repetities-mei-2026.md"]
+expect = ["personal/koor/repetities-september-2026.md"]
+
+# --- running ---
+
+[[slot]]
+id = "upd-17"
+family = "updated"
+brief = "A race sign-up form asks for a recent 10 km time. Elke wants her official time of the 10 km in Leuven. She asks in Dutch."
+pool = ["running-003"]
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+expect = ["personal/lopen/10km-leuven-2025.md"]
+
+[[slot]]
+id = "upd-18"
+family = "updated"
+brief = "Elke does her knee exercises on the living-room floor. She wants to know how many step-downs she does per set now. She asks in Dutch."
+pool = ["running-057"]
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/herstelschema-2026.md"]
+expect = ["personal/lopen/kine-oefeningen-knie.md"]
+
+# --- everyday ---
+
+[[slot]]
+id = "upd-19"
+family = "updated"
+brief = "Elke shops for Sinterklaas presents for Mila and Tuur. She wants to know how much she and Joris agreed to spend per child this year. She asks in Dutch."
+pool = ["everyday-290"]
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-kerst-2025.md"]
+expect = ["personal/thuis/cadeaus-sinterklaas-2026.md"]
+
+[[slot]]
+id = "upd-20"
+family = "updated"
+brief = "The coffee tastes bitter again. Elke wonders how often she is supposed to descale the coffee machine these days. She asks in Dutch."
+pool = ["everyday-061"]
+near = ["personal/thuis/dishwasher-log.md", "personal/thuis/appliance-warranties.md"]
+expect = ["personal/thuis/koffiemachine-ontkalken.md"]
+
+[[slot]]
+id = "upd-21"
+family = "updated"
+brief = "On a Sunday morning Elke makes pancake batter with Tuur. She wants to know how much milk goes in. She asks in Dutch."
+pool = ["everyday-021"]
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recept-lasagne.md"]
+expect = ["personal/thuis/recept-pannenkoeken.md"]
+
+# --- work ---
+
+[[slot]]
+id = "upd-23"
+family = "updated"
+brief = "Finance asks Elke to check the next invoice to the polder board. She wants to know how many sensors their contract covers now. She asks in English."
+pool = ["work-287"]
+near = ["personal/work/customer-dender-oost-2026-06.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+expect = ["personal/work/customer-vlaamse-kreken.md"]
+
+[[slot]]
+id = "upd-24"
+family = "updated"
+brief = "A customer asks when the new alerts in Peilnet will be available. Elke checks when the alerts project is due to launch now. She asks in English."
+pool = ["work-277"]
+near = ["personal/work/adr-008-text-message-alerts.md", "personal/work/project-brief-battery-life-2026-05.md"]
+expect = ["personal/work/project-brief-peilnet-alerts.md"]
+
+# --- spare ---
+
+[[slot]]
+id = "upd-25"
+family = "updated"
+brief = "In late February Elke prepares slides for the mid-term review of the pilot with the Dender water board. She wants to know which day that review takes place now. She asks in English."
+pool = ["work-043"]
+near = ["personal/work/peilnet-sync-2026-03-04.md", "personal/work/project-brief-dender-oost-pilot.md", "personal/work/customer-dender-oost-2026-01.md"]
+expect = ["personal/work/peilnet-sync-2026-02-04.md"]
+
+[[slot]]
+id = "upd-26"
+family = "updated"
+brief = "Finance asks Elke what the contract with the polder board brings in per year since it grew. She looks up the yearly amount. She asks in English."
+pool = ["work-290"]
+near = ["personal/work/customer-dender-oost-2026-06.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+expect = ["personal/work/customer-vlaamse-kreken.md"]
+
+[[slot]]
+id = "upd-27"
+family = "updated"
+brief = "In October Elke sets up the standing orders at the bank again. She wants to know how much goes from the joint account to savings each month now. She asks in Dutch."
+pool = ["money-022", "money-021"]
+near = ["gezin/geld/begroting-2026.md", "gezin/geld/begroting-2027.md", "gezin/geld/spaarrekeningen.md"]
+expect = ["gezin/geld/begroting-2026-herzien.md"]
+
+# ============================================================ replaced
+
+# --- house and money ---
+
+[[slot]]
+id = "rep-01"
+family = "replaced"
+brief = "Elke checks a month of household spending against this year's budget. She wants to know how much the budget sets aside each month for other household costs. She asks in Dutch."
+pool = ["money-019"]
+near = ["gezin/geld/begroting-2026.md", "gezin/geld/begroting-2027.md"]
+expect = ["gezin/geld/begroting-2026-herzien.md"]
+
+[[slot]]
+id = "rep-02"
+family = "replaced"
+brief = "In late October Elke and Joris still weigh the two mortgage offers. Elke wants to know how long the latest offer from their own bank stays valid. She asks in Dutch."
+pool = ["money-055"]
+near = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md", "gezin/geld/hypotheekofferte-demervallei-2026-10.md", "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"]
+expect = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"]
+
+[[slot]]
+id = "rep-03"
+family = "replaced"
+brief = "Joris asks what the roof will cost them in the end. Elke looks up the total of the roofer's latest quote. She asks in Dutch."
+pool = ["house-005"]
+near = ["gezin/huis/dak-offerte-2026-02.md", "gezin/huis/offerte-zolderisolatie-2026.md", "gezin/file/dak-offerte-2026-05-details.html"]
+expect = ["gezin/huis/dak-offerte-2026-05.md"]
+
+[[slot]]
+id = "rep-04"
+family = "replaced"
+brief = "Joris thinks a small electric heater in the bathroom might be cheaper than turning up the central heating. Elke looks up what they pay for gas per kWh under their current contract. She asks in Dutch."
+pool = ["house-053"]
+near = ["gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md", "gezin/file/zonnedauw-contractvoorwaarden.txt"]
+expect = ["gezin/huis/energiecontract-zonnedauw-2026.md"]
+
+[[slot]]
+id = "rep-05"
+family = "replaced"
+brief = "Elke compares their family liability insurance with an offer from another insurer. She wants to know how much of a claim they pay themselves under their current policy. She asks in Dutch."
+pool = ["house-254", "house-252"]
+near = ["gezin/huis/familiale-verzekering-2025.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/beslissing-rechtsbijstand-2026.md"]
+expect = ["gezin/huis/familiale-verzekering-2026.md"]
+
+# --- children and travel ---
+
+[[slot]]
+id = "rep-06"
+family = "replaced"
+brief = "Elke fills in the family calendar for the new school year. She wants to know when Tuur has his swimming lesson this year. She asks in Dutch."
+pool = ["kids-034", "kids-035", "kids-036"]
+near = ["gezin/kinderen/zwemles-tuur-2025-2026.md", "gezin/kinderen/zwembrevetten-mila.md", "gezin/file/zwemclub-uurrooster-2026-2027.html"]
+expect = ["gezin/kinderen/zwemles-tuur-2026-2027.md"]
+
+[[slot]]
+id = "rep-07"
+family = "replaced"
+brief = "Rita asks what the ski trip will cost the family. Elke looks up what they budgeted for the trip in all. She asks in Dutch."
+pool = ["travel-107", "travel-108", "travel-109"]
+near = ["gezin/reizen/skireis-2027-eerste-plan.md", "gezin/reizen/boeking-chalet-winter-2027.md", "gezin/geld/begroting-2027.md"]
+expect = ["gezin/reizen/skireis-2027.md"]
+
+# --- career ---
+
+[[slot]]
+id = "rep-08"
+family = "replaced"
+brief = "Elke plans her holidays for next year. She wants to know how many days of paid leave she has under her current contract. She asks in Dutch."
+pool = ["career-018", "career-019", "career-020"]
+near = ["personal/career/contract-kwelwater-2025.md", "personal/career/decision-new-contract-2026-04.md"]
+expect = ["personal/career/contract-kwelwater-2026.md"]
+
+[[slot]]
+id = "rep-09"
+family = "replaced"
+brief = "Elke blocks an afternoon to prepare her yearly review with Bram. She wants to know which day the review is now. She asks in English."
+pool = ["career-048"]
+near = ["personal/career/review-2026-prep.md", "personal/career/review-2025.md"]
+expect = ["personal/career/review-2026.md"]
+
+# --- choir and running ---
+
+[[slot]]
+id = "rep-10"
+family = "replaced"
+brief = "Elke practises at home for the Christmas concert. She wants to know which piece the concert now opens with. She asks in Dutch."
+pool = ["choir-079", "choir-080", "choir-097"]
+near = ["personal/koor/repertoire-kerst-2026.md", "personal/koor/repertoire-kerst-2025.md", "personal/koor/kerstconcert-2026.md"]
+expect = ["personal/koor/repertoire-kerst-2026-definitief.md"]
+
+[[slot]]
+id = "rep-11"
+family = "replaced"
+brief = "Elke is running again after her knee injury and plans her weeks. She wants to know the most kilometres a week her running plan now goes up to. She asks in Dutch."
+pool = ["running-063"]
+near = ["personal/lopen/training-plan-spring-2026.md", "personal/lopen/training-plan-half-marathon.md", "personal/lopen/physio-log-2026.md"]
+expect = ["personal/lopen/herstelschema-2026.md"]
+
+# --- everyday ---
+
+[[slot]]
+id = "rep-12"
+family = "replaced"
+brief = "Elke puts Joris's wool sweater in the washing machine. She wants to know how fast the wool programme of their machine spins at most. She asks in Dutch."
+pool = ["everyday-046", "everyday-083", "everyday-045"]
+near = ["personal/thuis/wasmachine-2025.md", "personal/thuis/appliance-warranties.md"]
+expect = ["personal/thuis/wasmachine-2026.md"]
+
+# --- work ---
+
+[[slot]]
+id = "rep-13"
+family = "replaced"
+brief = "A customer asks how long Peilnet keeps the raw readings of its sensors. Elke wants to give the rule that holds now. She asks in English."
+pool = ["work-052"]
+near = ["personal/work/adr-002-raw-reading-retention.md", "personal/work/adr-001-time-series-storage.md"]
+expect = ["personal/work/adr-005-raw-reading-retention-24-months.md"]
+
+[[slot]]
+id = "rep-14"
+family = "replaced"
+brief = "Elke prepares a slide on the water board in the Dender region for a sales meeting. She wants to know how many sensors they have in use now. She asks in English."
+pool = ["work-280", "work-281"]
+near = ["personal/work/customer-dender-oost-2026-01.md", "personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md"]
+expect = ["personal/work/customer-dender-oost-2026-06.md"]
+
+[[slot]]
+id = "rep-15"
+family = "replaced"
+brief = "Arno asks whether the team can buy more test sensors for the battery project. Elke wants to know how much budget the project has now. She asks in English."
+pool = ["work-270", "work-269", "work-271"]
+near = ["personal/work/project-brief-battery-life-2026-02.md", "personal/work/project-brief-peilnet-alerts.md"]
+expect = ["personal/work/project-brief-battery-life-2026-05.md"]
+
+# --- spare ---
+
+[[slot]]
+id = "rep-16"
+family = "replaced"
+brief = "Bram asks Elke for a status update on the battery project. She wants to know by when the work is now due. She asks in English."
+pool = ["work-271", "work-269", "work-270"]
+near = ["personal/work/project-brief-battery-life-2026-02.md", "personal/work/project-brief-peilnet-alerts.md"]
+expect = ["personal/work/project-brief-battery-life-2026-05.md"]
+
+[[slot]]
+id = "rep-17"
+family = "replaced"
+brief = "Elke compares the ski passes for the winter holiday with what a friend paid. She wants to know what the family ski pass costs them. She asks in Dutch."
+pool = ["travel-108", "travel-107", "travel-109"]
+near = ["gezin/reizen/skireis-2027-eerste-plan.md", "gezin/reizen/boeking-chalet-winter-2027.md"]
+expect = ["gezin/reizen/skireis-2027.md"]

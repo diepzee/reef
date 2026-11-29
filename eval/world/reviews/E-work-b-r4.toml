@@ -1,0 +1,20 @@
+unit = "E-work-b"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "personal/work/customer-vlaamse-kreken.md"
+revision = "933b5867c91ccb3432681111c904844c99a970d85bf786d6e368d61825d8d6fe"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The signed contract, contact and go-live match the facts. The dated expansion updates the sensor count and annual total consistently."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Sofie Mortelmans", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]

@@ -1,9 +1,0 @@
-# S6 round 3. Round 2 carried no blockers into this unit.
-
-unit = "F-money"
-round = 3
-writer = "claude-opus-5.5"
-reviewer = "gpt-6.2-sol"
-date = 2026-11-29
-snapshot = "e152e62dc41fde67156b473d6efcdfa9a7eb6e92b9b3dddf9e66be72a5d5447d"
-item = []

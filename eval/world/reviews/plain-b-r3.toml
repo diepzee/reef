@@ -1,0 +1,36 @@
+unit = "plain-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-b-08"
+revision = "806f48639e976b49f754b240bf879afaedf9f68bb4b2e0668bf61493b9d6e3fd"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §3. The facts give the race date and finish time. The question asks how the race went, and the race note also says Elke ran evenly and finished without cramps. Neither part of that account of her performance is grounded. The Leuven and Heverlee notes give results for other races."
+suggestion = "Draft a question for the finish time, or use a slot whose pool can ground how the race went."
+premises = ["Elke ran a race in Aalst in November 2025."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-09"
+revision = "48b26e9bde2c0e2c30fa8177777bfd1bbd6e25c62d0b3f7796b39c8cb9e63044"
+verdicts = { B5 = "good" }
+reason = "The fuelling note gives the first gel at 40 minutes, further gels every 35 minutes and about 500 ml per hour. The Heverlee note gives race-day gel timing by kilometre. Plan §7: the packing list gives a gel count and the training plan says to practise. Neither gives a competing timing or amount to drink."
+suggestion = "Keep the race-day timing and remove the packing list and training plan from near, or replace them with comparable guidance."
+premises = ["Elke takes gels and drinks on long runs.", "There is guidance for when she should take the gels and how much she should drink."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

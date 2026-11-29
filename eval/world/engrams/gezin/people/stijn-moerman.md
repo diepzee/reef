@@ -39,4 +39,3 @@ meer wordt. Daarom ook dat we hem blijven vragen.
 
 Zie ook:
 - [[huis/onderhoud-sanitair-log.md]]
-- [[huis/offerte-badkamer-2026.md]]

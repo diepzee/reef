@@ -29,10 +29,9 @@ month after, and finance will ask why.
 Work trip 10 to 13 February 2026.
 - daily allowance for Denmark: 92 euro a day
 - taxis: 44.60 euro, each with its own receipt
-- total claim: 412.60 euro
 
 Later: came back from finance on 17 February, something to fix. Sent it
-in again the same day. The total above is the right one.
+in again the same day, total claim: 412.60 euro. That one is the right one.
 
 ## Do not claim
 

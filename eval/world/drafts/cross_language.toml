@@ -1,0 +1,49 @@
+# Drafts of unit cross_language, pilot of gate G4: the first six slots,
+# xl-01 to xl-06. Written from each slot's brief alone, before any engram,
+# fact or manifest was opened.
+
+[[draft]]
+slot = "xl-01"
+from = "xl-01"
+brief = "On a rainy afternoon Mila wants to bake the custard tarts from the Porto cooking class with Elke. Elke needs to know how hot the oven must be and how long they bake. She asks in Dutch."
+why = "She is about to bake with Mila and needs the oven setting and the baking time."
+text = "Op hoeveel graden moeten de pastéis de nata in de oven, en hoe lang?"
+
+[[draft]]
+slot = "xl-03"
+from = "xl-03"
+brief = "The oven no longer heats up properly. Joris asks whether it is still under warranty, and where they keep the receipts of their appliances. She asks in Dutch."
+why = "The oven is broken; before calling for repair she wants to know about the warranty and where the receipt is."
+text = "Is onze oven nog onder garantie, en waar bewaren we de kastickets van onze toestellen?"
+
+[[draft]]
+slot = "xl-04"
+from = "xl-04"
+brief = "Joris wants to take the cargo bike to the bike shop. He asks whether it has had its first check yet, and what the shop charged when Elke's own bike was serviced last spring. She asks in Dutch."
+why = "Joris is taking the cargo bike in and wants to know if the first check is done and what a service cost last time."
+text = "Heeft de bakfiets zijn eerste nazicht al gehad, en wat rekende de fietsenmaker voor het onderhoud van mijn fiets in de lente?"
+
+[[draft]]
+slot = "xl-06"
+from = "xl-06"
+brief = "Elke's mother phones and asks how the half marathon in October went. Elke wants her exact finishing time and how the two halves of the race compared. She asks in Dutch."
+why = "Her mother asks about the race on the phone; she wants the exact time and how she split it."
+text = "Wat was mijn exacte tijd op de halve marathon in oktober, en hoe liep ik de eerste helft tegenover de tweede?"
+
+# Round 1: xl-02 and xl-05 were dropped after Sol's review. These two are
+# new drafts from the spare slots xl-26 and xl-27, again written from the
+# brief alone before any engram was opened.
+
+[[draft]]
+slot = "xl-26"
+from = "xl-26"
+brief = "After a team lunch, a colleague from abroad asks Elke for her pumpkin soup. She wants to tell him how many people it feeds and how long it has to cook. She asks in English."
+why = "A colleague wants her soup recipe; she wants to tell him how many it serves and the cooking time."
+text = "How many people does my pumpkin soup serve, and how long does it have to cook?"
+
+[[draft]]
+slot = "xl-27"
+from = "xl-27"
+brief = "A friend from the choir wants to run the half marathon in Heverlee next year and asks Elke how early she signed up for it. She asks in Dutch."
+why = "A choir friend wants to run the race next year and asks when Elke registered."
+text = "Wanneer heb ik me ingeschreven voor de halve marathon in Heverlee?"

@@ -1,0 +1,103 @@
+# Drafts of unit plain-b, pilot of gate G4: the first six entries, slots
+# plain-25 to plain-30. Each written from the slot's brief alone, before
+# any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "plain-25"
+from = "plain-25"
+brief = "Elke goes through her bank statement and wants to know what her subscriptions cost her each month."
+why = "She sees the monthly debits on her statement and wants the total her subscriptions come to."
+text = "Hoeveel betaal ik per maand aan abonnementen?"
+
+[[draft]]
+slot = "plain-26"
+from = "plain-26"
+brief = "Elke has to drive to Vlaamse Kreken again and wants to claim the kilometres. She checks her log of work expenses for the distance and what she claimed after her last trip there."
+why = "She is about to drive there again and wants to fill in the claim the same way as last time."
+text = "How far is it to Vlaamse Kreken, and what did I claim for my last trip there?"
+
+[[draft]]
+slot = "plain-27"
+from = "plain-27"
+brief = "Elke and Joris wonder how far Tuur has come with reading. Elke looks back at what his teacher in first year said at the parent meeting in the autumn of 2025."
+why = "She wants to compare how Tuur reads now with what his teacher said about it back then."
+text = "Wat zei de juf van Tuur over zijn lezen op het oudercontact in het najaar van 2025?"
+
+[[draft]]
+slot = "plain-28"
+from = "plain-28"
+brief = "Rita asks on the phone which swimming badges Mila already has. Elke checks her notes on Mila's swimming."
+why = "Her mother asks, and she wants to answer straight away."
+text = "Welke zwembrevetten heeft Mila al?"
+
+[[draft]]
+slot = "plain-29"
+from = "plain-29"
+brief = "The ear doctor wants to know about Tuur's ear infection in January 2026. Elke looks back at her notes from when he was ill then."
+why = "The ear doctor asks about it, and she wants the details she wrote down at the time."
+text = "Wat heb ik genoteerd over de oorontsteking van Tuur in januari 2026?"
+
+[[draft]]
+slot = "plain-30"
+from = "plain-30"
+brief = "Elke plans her days off for the school year 2026-27. She wants the school holidays and the day the school is closed."
+why = "She wants to plan her days off around the days the children have no school."
+text = "Wanneer zijn de schoolvakanties in 2026-2027, en op welke dag is de school nog dicht?"
+
+# Written after the plain-26 draft was dropped at grounding (its engram is
+# Dutch, so the English draft would be cross_language, and no free slot
+# expects that engram). Drafted from the spare slot's brief alone.
+
+[[draft]]
+slot = "plain-36"
+from = "plain-36"
+brief = "The half marathon is behind her and winter is coming. Elke wonders what she had planned for her running in the months ahead."
+why = "With the race done she wants to know what she set out to do next, before she starts again."
+text = "What did I plan for my running after the half marathon?"
+
+# Round 1: the plain-30 question was dropped (Sol: the calendar holds only
+# part of the school year, and no other note has the rest, so its grounding
+# cannot be fixed). A first replacement was drafted from spare plain-40, but
+# plain-a took that slot in the same round, so it was dropped unused. This
+# one is drafted from the spare slot plain-45's brief alone, before any
+# engram was opened.
+
+[[draft]]
+slot = "plain-45"
+from = "plain-45"
+brief = "The bill for the travel assistance comes in. Elke wants to remember how they chose between the two kinds of cover and what each would cost."
+why = "The bill for the travel assistance has come in, and she wants to recall why they took this cover and what the other one would have cost."
+text = "How did we choose between the two travel insurance options, and what did each cost?"
+
+# Round 2: the plain-27 and plain-45 questions were dropped (Sol: each asks
+# for things the notes say but no fact holds, the teacher's reading advice
+# and the reasons for the yearly cover; a question unit cannot add facts).
+# No spare slot is left, so these two are drafted from slots plain-32 and
+# plain-33 of this unit's own range, each from the brief alone, before any
+# engram was opened.
+
+[[draft]]
+slot = "plain-32"
+from = "plain-32"
+brief = "Elke thinks about entering the race in Aalst again. She wants to look back at how her race there went in November 2025."
+why = "Before she signs up again she wants to know how the race in Aalst went last time."
+text = "Hoe ging mijn wedstrijd in Aalst in november 2025?"
+
+[[draft]]
+slot = "plain-33"
+from = "plain-33"
+brief = "Elke's shin hurts again after a hard week. She checks her training log of November 2025, when it happened after a race."
+why = "Her shin hurts again, and she wants to see what she wrote the last time it did."
+text = "What did I write about my shin pain in November 2025?"
+
+# The plain-33 draft was dropped at grounding: the race note of Aalst also
+# writes about the shin, and only the five days of rest are a fact. This
+# one is drafted from slot plain-34's brief alone, before any engram was
+# opened.
+
+[[draft]]
+slot = "plain-34"
+from = "plain-34"
+brief = "Elke gets ready for her longest training run so far. She wonders when to take her gels and how much to drink."
+why = "She is about to run further than ever and wants her own rule for gels and water."
+text = "When should I take my gels on a long run, and how much should I drink?"

@@ -1,0 +1,7 @@
+# Questions of unit paraphrase-b, pilot of gate G4.
+#
+# None. All nine drafts in drafts/paraphrase-b.toml (six from para-25 to
+# para-30, three from the spares para-33, para-50 and para-51) share
+# distinctive words with their expected engram, so they fit `plain`, not
+# `paraphrase` (B2). No free slot of another family expects those engrams,
+# so each was dropped, unreworded, as section 5 of the plan says.

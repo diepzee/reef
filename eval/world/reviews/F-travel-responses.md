@@ -7,3 +7,9 @@
 - 19 (travel-014): rejected: the unit is at the plan's cap of 120 facts, and the 3 euro rate and the free stay for children already stand in travel-014's statement, so A3 holds; an E unit can add them in its own range if a question needs them.
 - 20 (packing lists): fixed: the outline now names the trip-specific things each of the four lists holds for Elke to tick off, with no new facts.
 - 21 (gezin/reizen/porto-2026.md): fixed: the Porto plan now links to the 2026 family budget (gezin/geld/begroting-2026.md), whose holiday line pays for the trip, instead of the chalet booking.
+
+## Engrams stage, round 3
+
+Fact changes for the open items of ruling 7.
+
+- travel-067: the 45 euro meal cap now holds for work trips in Belgium; abroad the daily allowance applies. For E-travel's how-to-book-work-travel.md.

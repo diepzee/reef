@@ -83,3 +83,82 @@ one unit: an amount that differs between a note and a log, a link that
 lets a linked pair be bypassed. One worker fixes them across units, the
 two empty round-3 records are removed, and Sol rechecks only the items
 that changed. After that the corpus is frozen for question writing.
+
+## 29 November 2026, after build stage 4a (the pilot)
+
+The slot ledger is accepted (280 slots, Sol's findings 34, 6, 0). The
+pilot wrote 112 questions. After three rounds 73 are left: 64 good, 7 with
+a "fix", 2 bad. 55 were dropped. Searched by words alone, 64 of 88 turns
+are found in the first five (72.7%); `plain` 20 of 23 (87.0%).
+
+I read every pilot question. They are questions a person would ask. Two
+of my own rules cost good questions, and two of my family sizes were
+guesses that the world does not carry. Where a ruling below and the plan
+differ, the ruling holds.
+
+**Ruling 8: a question may be redrafted once to remove a fault.** The rule
+"the wording never changes" was there to stop a writer bending a question
+toward or away from the words of its answer. It also threw away good
+questions for small faults: 55 of 112 in the pilot. From now on, when a
+reviewer finds a fault on True, No assumption or Stable, the writer may
+redraft that question once to remove the fault: leave out the part the
+notes do not answer, name the year or the date, or ask for a value that
+only the expected item holds. A redraft is never made to change which
+words the question shares with its answer, and a family test is no reason
+to redraft. A redrafted question is reviewed again. A second fault on the
+same question drops it. Natural stays as it was: a question that is not
+natural is dropped, not polished.
+
+**Ruling 9: `paraphrase` means "asks by description, not by the note's
+name".** My criterion said a paraphrase question shares no distinctive
+word with its answer. The writers wrote 34 natural questions and none
+passed; they rightly refused to reword them. I measured the 34 drafts:
+only 4 share no word that is rare in this world. A natural question about
+a note nearly always uses some word of that note. That rule was the same
+mistake that produced riddles before, so it goes.
+
+- A `paraphrase` question shares no word with the title or the file name
+  of its expected engram (numbers aside). It may share words with the
+  body. Example: "Waar ligt het sleuteltje voor de verwarming?" for the
+  note "Radiatoren ontluchten". 18 of the 34 drafts are of this kind.
+- A question that does name its note is `plain`.
+- The family follows from the draft. No question is reworded to enter or
+  leave a family.
+- `plain` and `paraphrase` slots are one pool: a slot of either family may
+  hold a question of either.
+- The 20 questions held aside in paraphrase-a and the 9 drafts of
+  paraphrase-b come back, each in the family it falls in.
+- Smallest size: 20, down from 40. `plain` stays at 40.
+- B6 loses its bound on `paraphrase` (at most 40% found). Whether this
+  family is harder for a word search than `plain` is measured and
+  reported, not forced. B6 keeps `plain` at least 70% and all turns
+  between 35% and 80%, and records the rate of every family.
+
+**Ruling 10: the `linked` family has eight questions, and its smallest
+size is eight.** Of 18 planned pairs, 8 passed the removal test as
+questions. Sol holds three of them (linked-04, -06, -14) because the
+person's card links back to the note that names the role, so a reader
+could work out the role from the card. I do not follow that: the card
+still does not state the role, the question's words still do not find the
+card, and a link back is the very join this family is about. Taking those
+links out would make the cards less like real notes. The three stand as
+good. No pair is added to reach twelve: questions that truly need a link
+are rare, and that is a finding about this world, not a gap to fill. With
+eight questions, one question is 12.5 points; results on this family are
+read with that in mind.
+
+**Ruling 11: slots may be topped up.** A dropped question uses up its
+slot, and the spares (10%) ran out in the pilot. The slot writer adds a
+batch Q0-7, and later batches if a family is still short, so that each
+family has enough free slots to reach its smallest size. Top-up slots
+follow the same rules as the first six batches, and Sol reviews them.
+
+**Ruling 12: records of dropped questions do not fail the schema line.**
+A review record that names a question which stands in a drafts file but no
+longer in a questions file is history, not an error. Any other unknown id
+still fails.
+
+**Ruling 13: after the last review round, what is not good goes.** A
+question whose latest record is not good on all five points after the last
+round is dropped (criterion D3). The family sizes are then counted on what
+is left.

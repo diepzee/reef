@@ -28,7 +28,7 @@ description = "Changelog Peilnet 2.2, with the issue numbers and the upgrade nig
 date = 2026-09-04
 facts = [
   { id = "work-311", anchor = "Issue 388: battery levels drift in frost" },
-  { id = "work-312", anchor = "Issue 402: missed sensor readings were not resent after an outage" },
+  { id = "work-312", anchor = "Issue 402: gateways did not resend buffered readings after an outage" },
   { id = "work-313", anchor = "Expected downtime: about 40 minutes" },
   { id = "work-314", anchor = "The upgrade to Peilnet 2.2 runs on the night of Sunday 6 September 2026" },
   { id = "work-305", anchor = "Release date: 7 September 2026" },

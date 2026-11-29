@@ -286,12 +286,12 @@ kind = "how"
 language = "en"
 date = 2026-02-20
 cluster = ""
-mentions = ["o-kwelwater", "pl-copenhagen"]
+mentions = ["o-kwelwater", "pl-belgium", "pl-copenhagen"]
 facts = [
   { id = "travel-064", anchor = "Request work travel through the travel desk at least 21 days ahead" },
   { id = "travel-065", anchor = "A work trip over 1,500 euro needs a director's sign-off" },
   { id = "travel-066", anchor = "Hand in the expense claim within 30 days of coming back" },
-  { id = "travel-067", anchor = "Meals on a work trip are paid back up to 45 euro a day" },
+  { id = "travel-067", anchor = "Meals on a work trip in Belgium are paid back up to 45 euro a day" },
   { id = "travel-068", anchor = "Hotel: at most 180 euro a night" },
   { id = "travel-069", anchor = "Train is the rule for trips under 6 hours by train" },
 ]

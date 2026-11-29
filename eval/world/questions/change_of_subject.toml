@@ -1,0 +1,188 @@
+# Conversations of unit change_of_subject, pilot of gate G4: the first six,
+# each turn its draft, grounded after every draft was saved.
+
+[[conversation]]
+id = "change_of_subject-01"
+slot = "cos-01"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-01-1"
+language = "en"
+text = "Which day of the month did I usually meet with Hilde?"
+why = "She wants to tell Bram what the old rhythm with Hilde was."
+facts = ["career-034"]
+check = "third Tuesday of the month"
+near = ["personal/career/one-on-one-2026-04-14.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/career/one-on-one-log-hilde.md"
+facts = ["career-034"]
+
+[[conversation.turn]]
+id = "change_of_subject-01-2"
+language = "en"
+text = "How much should I drink per hour on my long run?"
+why = "She packs her bottles for the weekend's long run."
+facts = ["running-091"]
+check = "500 ml per hour"
+near = ["personal/lopen/training-plan-half-marathon.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/fuelling-long-runs.md"
+facts = ["running-091"]
+
+[[conversation]]
+id = "change_of_subject-02"
+slot = "cos-02"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-02-1"
+language = "en"
+text = "What date did I present the new Peilnet to the whole company?"
+why = "She wants the date of the company-wide demo for her list of wins."
+facts = ["career-079"]
+check = "2025-11-27"
+near = ["personal/career/review-2026.md", "personal/career/review-2026-prep.md", "personal/career/one-on-one-log-hilde.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/career/wins-log.md"
+facts = ["career-079"]
+
+[[conversation.turn]]
+id = "change_of_subject-02-2"
+language = "en"
+text = "When does Mila's ID card expire?"
+why = "She checks that Mila's card still holds for the trip abroad."
+facts = ["travel-081"]
+check = "valid until 30 September 2027"
+near = []
+
+[[conversation.turn.expect]]
+ref = "personal/reizen/travel-documents.md"
+facts = ["travel-081"]
+
+[[conversation]]
+id = "change_of_subject-03"
+slot = "cos-03"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-03-1"
+language = "nl"
+text = "Sinds wanneer loopt mijn anciënniteit bij Kwelwater?"
+why = "The calculator asks for one date: the start of her seniority."
+facts = ["career-008"]
+check = "2 september 2019"
+near = ["personal/career/contract-kwelwater-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/career/contract-kwelwater-2025.md"
+facts = ["career-008"]
+
+[[conversation.turn]]
+id = "change_of_subject-03-2"
+language = "nl"
+text = "Hoe laag mag de druk van de verwarming zakken voor ik water moet bijvullen?"
+why = "She sees the gauge is low and wants to know whether to top up now."
+facts = ["house-308"]
+check = "minstens 1,5 bar"
+near = ["gezin/huis/onderhoud-cv-ketel-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/radiatoren-ontluchten.md"
+facts = ["house-308"]
+
+[[conversation]]
+id = "change_of_subject-04"
+slot = "cos-04"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-04-1"
+language = "nl"
+text = "Aan welk stuk hebben we het meest gewerkt in mijn eerste maand bij het koor?"
+why = "She wants to answer the new alto with the piece from her own start."
+facts = ["choir-022"]
+check = "bijna altijd het wiegelied"
+near = ["personal/koor/repetities-november-2025.md", "personal/koor/thuis-oefenen.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/repetities-oktober-2025.md"
+facts = ["choir-022"]
+
+[[conversation.turn]]
+id = "change_of_subject-04-2"
+language = "nl"
+text = "Hoeveel kost mijn muziekabonnement per maand?"
+why = "She checks a line on her bank statement."
+facts = ["money-114"]
+check = "muziek: 10,99 euro"
+near = ["personal/geld/domiciliering-stopzetten.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/geld/abonnementen.md"
+facts = ["money-114"]
+
+[[conversation]]
+id = "change_of_subject-05"
+slot = "cos-05"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-05-1"
+language = "nl"
+text = "Wanneer wordt het nieuwe bed van Tuur geleverd?"
+why = "She wants to give Tuur a day."
+facts = ["house-294"]
+check = "12 december 2026"
+near = ["gezin/huis/kamer-mila-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/kamer-tuur-2026.md"
+facts = ["house-294"]
+
+[[conversation.turn]]
+id = "change_of_subject-05-2"
+language = "nl"
+text = "Hoe laat moeten we er zijn voor het kerstconcert van 2026?"
+why = "She plans the evening of the concert around the call time."
+facts = ["choir-066"]
+check = "zangers verzamelen om 13:45"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/repetitie-2026-11-12.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/kerstconcert-2026.md"
+facts = ["choir-066"]
+
+[[conversation]]
+id = "change_of_subject-06"
+slot = "cos-06"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-06-1"
+language = "en"
+text = "When a gateway comes back online, how many stored readings does it send at a time?"
+why = "She wants the batch size to answer the engineer."
+facts = ["work-047"]
+check = "batches of 500"
+near = ["personal/work/adr-006-reading-interval.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/adr-004-gateway-buffer.md"
+facts = ["work-047"]
+
+[[conversation.turn]]
+id = "change_of_subject-06-2"
+language = "en"
+text = "How many eggs go into the shakshuka?"
+why = "She checks whether she has enough eggs for dinner."
+facts = ["everyday-026"]
+check = "6 eggs"
+near = ["personal/thuis/recipe-pastel-de-nata.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/recipe-shakshuka.md"
+facts = ["everyday-026"]

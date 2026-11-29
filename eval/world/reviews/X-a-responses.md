@@ -15,3 +15,15 @@
 - personal/file/peilnet-2-2-changelog.txt: fixed: the issue 402 passage no longer says who failed to resend; it says the readings did not reach the platform and now come in once the connection is back, which fits both work-312 and ADR-004; work-312 itself is F-work-b's fact and stays as it is.
 - gezin/file/onderhoudsrapport-cv-ketel-2026.txt: fixed: the report now says the maintenance certificate with this number comes separately, and that it is the certificate you keep.
 - gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html: fixed: the offer now states the amount lent, "bedrag van het krediet: 241.600 euro", grounded in the new fact money-700 in facts/X-a.toml; it matches the rate, term, monthly payment and total interest exactly.
+
+## Round 3
+
+Sitting summary: `reviews/S9-r3-sol.md`. Fixed across units, as set out in ruling 7.
+
+- personal/file/peilnet-2-2-changelog.txt: fixed. Issue 402 now reads "gateways did not resend buffered readings after an outage", as in ADR-004 (work-045, work-047). work-312 and its anchor say the same. A closing "so no readings are missed" keeps the lower-case "missed" in the world, which the name check needs.
+
+## Round 4
+
+Recheck: `reviews/G3-close-sol.md`, point 1.
+
+- personal/file/peilnet-2-2-changelog.txt: fixed. Issue 402 no longer promises that no readings are missed. It now says the gateway resends the readings still in its buffer once the connection is back, so those are no longer missed. This fits ADR-004 (work-045, work-047): the buffer holds up to 72 hours and drops the oldest when full. The anchor of work-312 is unchanged.

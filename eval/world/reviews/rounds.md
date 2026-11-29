@@ -170,3 +170,262 @@ Totals: 268 items, 258 good, 9 `fix`, 0 `bad`, 1 stale.
 G3 does not hold. The schema line fails: the round 3 records of E-kids
 and E-work-a have no `[[item]]`. A3, A5 and A11 fail or read stale:
 9 `fix` verdicts in 7 units, and one stale record in E-work-b.
+
+## 2026-11-29 · G3 closed
+
+Command: `world.py validate --stage world --items`. Snapshot:
+`reviews/snapshots/47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba.json`.
+
+```
+schema fails problems=1 need=0
+  reviews/X-b-r4.toml [personal/file/copenhagen-2026-02-itinerary.txt]: names: 'pl-brussels-airport' is no roster id
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 stale good=266/268 fix=0 bad=0 missing=0 stale=2 need fix=0 bad=0
+  personal/file/copenhagen-2026-02-itinerary.txt: review is out of date
+  personal/file/peilnet-2-2-changelog.txt: review is out of date
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 stale good=266/268 fix=0 bad=0 missing=0 stale=2 need fix=0 bad=0
+  personal/file/copenhagen-2026-02-itinerary.txt: review is out of date
+  personal/file/peilnet-2-2-changelog.txt: review is out of date
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 stale good=266/268 fix=0 bad=0 missing=0 stale=2 need good>=95% bad=0
+  personal/file/copenhagen-2026-02-itinerary.txt: review is out of date
+  personal/file/peilnet-2-2-changelog.txt: review is out of date
+```
+
+### What is left
+
+No item has a `fix` or `bad` verdict. Two items have a stale record.
+Both were changed after their round 4 review, on the advice of the
+G3 close check (`G3-close-sol.md`, verdict "revise"):
+
+- `personal/file/peilnet-2-2-changelog.txt` (X-a). Issue 402 promised
+  that no readings are missed. It now says the gateway resends what is
+  still in its buffer, as ADR-004 says. The file needs a new review.
+- `personal/file/copenhagen-2026-02-itinerary.txt` (X-b). The flights
+  named "Brussels Airport", a real brand. They now use a place
+  description instead. The file needs a new review.
+
+The schema line fails because the X-b round 4 record still names
+`pl-brussels-airport`, a roster id that the same change removed. A new
+X-b review of the itinerary will replace that record.
+
+### Gate status
+
+G3 does not hold yet. Schema fails (1 problem). A3, A5 and A11 are
+stale (2 items). All other lines hold. Next: review the two changed
+files again in X-a and X-b.
+
+
+## 2026-11-29 · G4 pilot
+
+Writer for every unit: Claude Opus 5.5 (`claude-opus-5.5`). Reviewer for
+every unit: OpenAI GPT-6.2 Sol (`gpt-6.2-sol`). Counts use each item's
+latest verdict across the unit's records (worst point). No world content
+changed in this step.
+
+### `validate --stage questions --items`
+
+Exit code 1.
+
+```
+schema fails problems=86 need=0
+  reviews/F-work-a-r1.toml [work-065]: names no item of the world
+  reviews/L0-r1.toml [l-08]: names no item of the world
+  reviews/L0-r1.toml [l-17]: names no item of the world
+  reviews/L0-r2.toml [l-08]: names no item of the world
+  reviews/L0-r2.toml [l-17]: names no item of the world
+  reviews/X-b-r4.toml [personal/file/copenhagen-2026-02-itinerary.txt]: names: 'pl-brussels-airport' is no roster id
+  reviews/cross_language-r1.toml [cross_language-02]: names no item of the world
+  reviews/cross_language-r1.toml [cross_language-05]: names no item of the world
+  reviews/follow_up-a-r1.toml [follow_up-a-01]: names no item of the world
+  reviews/follow_up-a-r1.toml [follow_up-a-03]: names no item of the world
+  reviews/follow_up-a-r1.toml [follow_up-a-04]: names no item of the world
+  reviews/follow_up-b-r1.toml [follow_up-b-01]: names no item of the world
+  reviews/follow_up-b-r1.toml [follow_up-b-02]: names no item of the world
+  reviews/follow_up-b-r1.toml [follow_up-b-05]: names no item of the world
+  reviews/follow_up-b-r2.toml [follow_up-b-07]: names no item of the world
+  reviews/follow_up-b-r2.toml [follow_up-b-08]: names no item of the world
+  reviews/linked-r1.toml [linked-02]: names no item of the world
+  reviews/linked-r1.toml [linked-07]: names no item of the world
+  reviews/linked-r1.toml [linked-09]: names no item of the world
+  reviews/linked-r1.toml [linked-12]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-01]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-02]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-03]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-04]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-05]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-06]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-07]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-08]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-09]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-10]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-11]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-12]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-13]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-14]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-15]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-16]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-17]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-18]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-19]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-20]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-21]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-22]: names no item of the world
+  reviews/paraphrase-a-r1.toml [paraphrase-a-23]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-02]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-03]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-04]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-05]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-07]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-08]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-09]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-10]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-11]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-13]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-14]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-15]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-16]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-17]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-18]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-19]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-20]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-22]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-23]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-24]: names no item of the world
+  reviews/paraphrase-a-r2.toml [paraphrase-a-25]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-04]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-05]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-08]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-09]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-15]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-16]: names no item of the world
+  reviews/plain-a-r1.toml [plain-a-22]: names no item of the world
+  reviews/plain-a-r2.toml [plain-a-22]: names no item of the world
+  reviews/plain-b-r1.toml [plain-b-02]: names no item of the world
+  reviews/plain-b-r1.toml [plain-b-05]: names no item of the world
+  reviews/plain-b-r2.toml [plain-b-02]: names no item of the world
+  reviews/plain-b-r2.toml [plain-b-07]: names no item of the world
+  reviews/replaced-r1.toml [replaced-01]: names no item of the world
+  reviews/replaced-r1.toml [replaced-02]: names no item of the world
+  reviews/replaced-r1.toml [replaced-06]: names no item of the world
+  reviews/replaced-r2.toml [replaced-06]: names no item of the world
+  reviews/two_engrams-r1.toml [two_engrams-01]: names no item of the world
+  reviews/two_engrams-r1.toml [two_engrams-04]: names no item of the world
+  reviews/two_engrams-r1.toml [two_engrams-06]: names no item of the world
+  reviews/updated-r1.toml [updated-02]: names no item of the world
+  reviews/updated-r1.toml [updated-04]: names no item of the world
+  reviews/updated-r2.toml [updated-08]: names no item of the world
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 stale good=266/268 fix=0 bad=0 missing=0 stale=2 need fix=0 bad=0
+  personal/file/copenhagen-2026-02-itinerary.txt: review is out of date
+  personal/file/peilnet-2-2-changelog.txt: review is out of date
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 stale good=266/268 fix=0 bad=0 missing=0 stale=2 need fix=0 bad=0
+  personal/file/copenhagen-2026-02-itinerary.txt: review is out of date
+  personal/file/peilnet-2-2-changelog.txt: review is out of date
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 stale good=266/268 fix=0 bad=0 missing=0 stale=2 need good>=95% bad=0
+  personal/file/copenhagen-2026-02-itinerary.txt: review is out of date
+  personal/file/peilnet-2-2-changelog.txt: review is out of date
+B1 holds turns=96 problems=0 need=0
+B2 holds turns=96 problems=0 need=0
+B3 holds cap=3 need<=4 (minima not checked; add --complete)
+B4 holds turns=96 with a relative day=0 need=0
+B5 fails good per family: plain 18/23; cross_language 6/6; identifier 6/6; updated 5/5; replaced 4/6; follow_up 8/9; change_of_subject 6/6; linked 5/8; file 6/6; two_engrams 5/6 need>=95%
+  plain-a-11: B5 fix: B5 True. The review gives 12 June 2025, the 3% raise and the main pilot objective. It explicitly says the other objectives still had to be written up.
+  plain-a-20: B5 fix: B5 True. Removing the obsolete standing-order fact fixes the grounding error. The recorded €21,380 balance is still from 31 August 2026, and the question asks how much is in the account at the time of asking.
+  plain-a-21: B5 fix: B5 True. The facts identify the pension savings and childcare boxes and the online deadline for income year 2025. The question leaves the entries, income year and filing method unspecified. Removing the service-voucher fact does not resolve that scope mismatch.
+  plain-a-24: B5 fix: B5 True and plan §§3 and 5. Removing choir-014 brings the grounding within the slot pool. The draft still asks what the meeting said about the finances and members, and the removed €110 membership fee was a financial decision voted on at that meeting.
+  plain-b-08: B5 fix: B5 True and plan §3. The facts give the race date and finish time. The question asks how the race went, and the race note also says Elke ran evenly and finished without cramps. Neither part of that account of her performance is grounded. The Leuven and Heverlee notes give results for other races.
+  replaced-03: B5 bad: B5 True. The file dak-offerte-2026-05-details.html gives the same €16,900 for the latest quote, LD 26/287. The separate roof work plan independently gives the €4,225 deposit and €12,675 remainder, which sum to €16,900.
+  replaced-04: B5 bad: B5 True. The stored file zonnedauw-contractvoorwaarden.txt independently gives the active contract rate of €0.101 per kWh for gas.
+  follow_up-b-11: B5 fix: B5 No assumption, turn 1. The dishwasher log records streaks in February and the change to rinse-aid setting 4. The turn asserts that streaks have since returned. Turn 2 depends on the dishwasher context and the log gives six weeks. Plan §§3 and 7: the warranty and vacuum notes give no competing rinse-aid setting. For turn 2 the water softener is a different appliance with the same six-week answer, and the vacuum note is about filter cleaning.
+  linked-04: B5 fix: B5 Fits (plan §4). With the contract decision engram removed, the Contract link on Nathalie's card still ties her and her extension to Elke's new contract by its path. Have E-people remove that link and rerun the removal test.
+  linked-06: B5 fix: B5 Fits (plan §4). With the roof plan engram removed, Koen's card still links to its path under 'Wat er gepland is'. The signed May quote links to the same path, tying Koen's card to the family's roof work. Have E-people remove the link from the card and rerun the removal test.
+  linked-14: B5 fix: B5 Fits (plan §4). With the training plan engram removed, the 'The plan for October' link on Jens's card still points by name to Elke's half-marathon training plan. That link and the running-club context identify the coach's card. Have E-people remove the link from the card and rerun the removal test.
+  two_engrams-02: B5 fix: B5 Stable. Both premiums are needed for the €8.60 increase. “Vorig jaar” picks the comparison year relative to when the question is asked. Nothing in the question anchors it to the 2025 and 2026 premiums.
+```
+
+### Review: sitting S16, after round 3
+
+"Items" are the entries in the question set now. "Dropped" are entries
+that a record reviewed but that are no longer in the set (taken out,
+moved or renumbered). Their old records cause most of the "names no
+item of the world" lines above.
+
+| Unit | Rounds | Items | Good | Fix | Bad | Dropped | Left |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| plain-a | 3 | 17 | 13 | 4 | 0 | 7 | `fix`: plain-a-11, -20, -21, -24 (B5 True) |
+| paraphrase-a | 2 | 0 | 0 | 0 | 0 | 25 | every draft fits plain; all held out as comments |
+| plain-b | 3 | 6 | 5 | 1 | 0 | 3 | `fix`: plain-b-08 (B5 True) |
+| paraphrase-b | 0 | 0 | 0 | 0 | 0 | 0 | no question, no record |
+| cross_language | 2 | 6 | 6 | 0 | 0 | 2 | 0 |
+| identifier | 1 | 6 | 6 | 0 | 0 | 0 | 0 |
+| updated | 2 | 5 | 5 | 0 | 0 | 3 | 0 |
+| replaced | 3 | 6 | 4 | 0 | 2 | 3 | `bad`: replaced-03, replaced-04 (a file gives the same answer) |
+| follow_up-a | 1 | 3 | 3 | 0 | 0 | 3 | 0 |
+| follow_up-b | 3 | 6 | 5 | 1 | 0 | 5 | `fix`: follow_up-b-11 (No assumption) |
+| change_of_subject | 1 | 6 | 6 | 0 | 0 | 0 | 0 |
+| file | 2 | 6 | 6 | 0 | 0 | 1 | 0 |
+| two_engrams | 3 | 6 | 5 | 1 | 0 | 3 | `fix`: two_engrams-02 (Stable) |
+
+Totals: 73 items, 64 good, 7 `fix`, 2 `bad`, 55 dropped. Linked (8
+items: 5 good, 3 `fix`) belongs to S13 and is not in these totals.
+
+### Pilot: `world_load.py pilot`
+
+Run on 2026-11-29 on the local test database (`reef_test`), with the
+test-suite lock held. It loaded 250 engrams and 18 files and searched
+88 turns: every question of the twelve S16 units above. Linked was not
+searched. Output: `build/pilot.json`.
+
+Settings read back: `search_engrams(principal, text, limit=5,
+semantic=False, rerank=False, files=True)`, `REEF_FILE_TEXT` on,
+`REEF_SEARCH_FILES_IN_FIVE` 3, `REEF_FILE_TEXT_PAGE_CHARS` 20,000,
+embedding URL empty, `REEF_SEARCH_MAX_RESULTS` 50, effective limit 5.
+
+"Found" means an expected engram or file is in the first five results.
+
+| Family | Turns | Found | Rate |
+| --- | --- | --- | --- |
+| plain | 23 | 20 | 87.0% |
+| paraphrase | 0 | 0 | none measured |
+| cross_language | 6 | 1 | 16.7% |
+| identifier | 6 | 4 | 66.7% |
+| updated | 5 | 5 | 100% |
+| replaced | 6 | 4 | 66.7% |
+| follow_up | 18 | 13 | 72.2% |
+| change_of_subject | 12 | 9 | 75.0% |
+| linked | 0 | 0 | not in the pilot |
+| file | 6 | 2 | 33.3% |
+| two_engrams | 6 | 6 | 100% |
+| **All** | **88** | **64** | **72.7%** |
+
+Plain turns not found: plain-a-02, plain-b-03, plain-b-06. Paraphrase
+turns found: none, because there are no paraphrase turns.
+
+Against B6:
+
+- Plain, at least 70%: 87.0%. Holds.
+- Paraphrase, at most 40%: not measured. The set holds no paraphrase
+  question, so this bound cannot be checked.
+- All turns, between 35% and 80%: 72.7%. Holds.
+
+### Gate status
+
+The pilot does not pass. Plain and all turns are inside B6's bounds,
+but paraphrase has no question to measure. Two pilot questions have a
+`bad` verdict (replaced-03, replaced-04), and seven have a `fix`
+verdict. Validate also fails on the schema line (86 problems) and on
+B5; A3, A5 and A11 are stale for two files.

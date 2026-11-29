@@ -1,0 +1,99 @@
+# Questions of unit replaced, pilot of gate G4, grounded from their drafts.
+# Each text is its draft, word for word. Each question expects the newer
+# engram of a replaced pair; the older engram is given as near. A file
+# attached to the expected engram states the same value from the same
+# source, so it is not a near (round 1).
+# Round 1: replaced-01 and replaced-02 were dropped; rep-16 and rep-17,
+# the spare slots, take their places.
+# Round 2: replaced-06 was dropped (Stable: "dit schooljaar" turns with the
+# calendar, and the wording may not change); rep-07 takes its place.
+
+[[question]]
+id = "replaced-03"
+slot = "rep-03"
+family = "replaced"
+language = "nl"
+text = "Wat is het totaalbedrag van de laatste offerte voor het dak?"
+why = "Joris wants one number for the roof."
+facts = ["house-005"]
+check = "Totaal 16.900 euro"
+near = ["gezin/huis/dak-offerte-2026-02.md", "gezin/huis/offerte-zolderisolatie-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+facts = ["house-005"]
+
+[[question]]
+id = "replaced-04"
+slot = "rep-04"
+family = "replaced"
+language = "nl"
+text = "Hoeveel betalen we nu per kWh voor gas?"
+why = "She wants the gas price to compare with an electric heater."
+facts = ["house-053"]
+check = "gas: 0,101 euro per kWh"
+near = ["gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+
+[[question.expect]]
+ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
+facts = ["house-053"]
+
+[[question]]
+id = "replaced-05"
+slot = "rep-05"
+family = "replaced"
+language = "nl"
+text = "Hoe hoog is de vrijstelling op onze familiale verzekering?"
+why = "She compares the own risk with that of the other offer."
+facts = ["house-254"]
+check = "vrijstelling: 289 euro per schadegeval"
+near = ["gezin/huis/familiale-verzekering-2025.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/beslissing-rechtsbijstand-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/familiale-verzekering-2026.md"
+facts = ["house-254"]
+
+[[question]]
+id = "replaced-07"
+slot = "rep-07"
+family = "replaced"
+language = "nl"
+text = "Wat is ons totale budget voor de skireis?"
+why = "Her mother asked what the trip costs; Elke wants the total they set aside."
+facts = ["travel-107"]
+check = "Nieuw budget voor de skireis: 2.900 euro in totaal"
+near = ["gezin/reizen/skireis-2027-eerste-plan.md", "gezin/geld/begroting-2027.md", "gezin/reizen/boeking-chalet-winter-2027.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/skireis-2027.md"
+facts = ["travel-107"]
+
+[[question]]
+id = "replaced-16"
+slot = "rep-16"
+family = "replaced"
+language = "en"
+text = "What's the deadline for the battery project now?"
+why = "She needs the current deadline to give Bram a status update."
+facts = ["work-271"]
+check = "Deadline: 30 September 2026"
+near = ["personal/work/project-brief-battery-life-2026-02.md", "personal/work/project-brief-peilnet-alerts.md"]
+
+[[question.expect]]
+ref = "personal/work/project-brief-battery-life-2026-05.md"
+facts = ["work-271"]
+
+[[question]]
+id = "replaced-17"
+slot = "rep-17"
+family = "replaced"
+language = "nl"
+text = "Hoeveel kost de skipas voor ons gezin?"
+why = "She wants their own price to compare with what a friend paid."
+facts = ["travel-108"]
+check = "familiepas voor 6 dagen: 648 euro"
+near = ["gezin/reizen/skireis-2027-eerste-plan.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/skireis-2027.md"
+facts = ["travel-108"]

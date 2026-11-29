@@ -1,0 +1,45 @@
+# Drafts of unit two_engrams. Each was saved before any engram, fact or
+# manifest was opened. Pilot drafts two-01, two-04 and two-06 were dropped
+# in round 1; drafts two-15, two-16 and two-17 replace them.
+
+[[draft]]
+slot = "two-02"
+from = "two-02"
+brief = "The debit for the family liability insurance looks higher than Elke remembers. She wants to know how much the yearly premium went up compared with the year before. She asks in Dutch."
+why = "The debit looks higher than she remembers, and she wants to see by how much."
+text = "Hoeveel is de premie van onze familiale verzekering gestegen tegenover vorig jaar?"
+
+[[draft]]
+slot = "two-03"
+from = "two-03"
+brief = "Tuur complains that his sister has the bigger bedroom and wants to swap. Elke wants to know how much bigger Mila's room really is than Tuur's. She asks in Dutch."
+why = "Tuur wants to swap rooms, and she wants the real difference before she answers him."
+text = "Hoeveel groter is de kamer van Mila eigenlijk dan die van Tuur?"
+
+[[draft]]
+slot = "two-05"
+from = "two-05"
+brief = "Elke and Joris look back on buying the new car. She wants to compare what the 2026 budget kept aside for a new car with what was in the end taken from their savings for it. She asks in Dutch."
+why = "She and Joris compare what they planned for the car with what it took from their savings."
+text = "Hoeveel hadden we in de begroting van 2026 voorzien voor een nieuwe auto, en hoeveel hebben we uiteindelijk van ons spaargeld gehaald?"
+
+[[draft]]
+slot = "two-17"
+from = "two-17"
+brief = "At the end of the summer Elke compares her running with the summer before. She wants to know how her longest run in July 2026 compares with her longest run in July 2025. She asks in English."
+why = "At the end of the summer she wants to see whether her longest July run got longer than the year before."
+text = "What was my longest run in July 2026, and how does that compare with July 2025?"
+
+[[draft]]
+slot = "two-16"
+from = "two-16"
+brief = "Elke plans another conference trip that will cost a bit more than the one to Copenhagen. She wants to know how far the Copenhagen trip in the end stayed below the amount above which a director has to approve a work trip. She asks in English."
+why = "Her next conference trip will cost a bit more, so she wants to know how much room Copenhagen left under the director's approval limit."
+text = "How far below the limit for director approval did my Copenhagen trip end up?"
+
+[[draft]]
+slot = "two-15"
+from = "two-15"
+brief = "Elke sets her running goals for next spring. She wants to compare her 10 km goal for 2027 with the 10 km goal of her plan for last spring. She asks in English."
+why = "She sets her goals for next spring and wants to see how the new 10 km goal compares with the last one."
+text = "How does my 10 km goal for 2027 compare with the one in my spring 2026 plan?"

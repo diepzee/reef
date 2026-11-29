@@ -14,3 +14,16 @@
 - personal/file/copenhagen-2026-02-itinerary.txt: fixed: both flights now give their route, Belgium to Copenhagen and back; no airport is named, because the roster is fixed and holds none.
 - personal/file/wasmachine-factuur-2026-08.txt: rejected: a seller needs a name, and a name must be in the roster (A4), which is fixed and holds no appliance shop; the invoice keeps its number, date, customer and lines.
 - personal/file/bestelbon-auto-2026-03.txt: fixed: the order form now names the car by the garage's stock number 26-0388, added as fact everyday-700 and listed in the manifest.
+
+## Round 3
+
+Sitting summary: `reviews/S12-r3-sol.md`. Fixed across units, as set out in ruling 7.
+
+- personal/file/copenhagen-2026-02-itinerary.txt: fixed. Both flights now name Brussels Airport for the end in Belgium. Two new facts back it: travel-700 (outbound leaves from Brussels Airport) and travel-701 (return lands at Brussels Airport). The roster gains the place pl-brussels-airport.
+- personal/file/wasmachine-factuur-2026-08.txt: fixed. The file is now Elke's typed copy of the paper invoice ("Factuur wasmachine, overgetypt"), so it no longer poses as an issued invoice. The shop's thank-you line is gone. Every fact and anchor is unchanged.
+
+## Round 4
+
+Recheck: `reviews/G3-close-sol.md`, point 2.
+
+- personal/file/copenhagen-2026-02-itinerary.txt: fixed. Both flights now name "the airport at Zaventem" instead of the brand "Brussels Airport". The roster place is now pl-zaventem ("Zaventem"). travel-700 and travel-701 name the airport at Zaventem, with the value "Zaventem", and their manifest anchors follow the new wording.

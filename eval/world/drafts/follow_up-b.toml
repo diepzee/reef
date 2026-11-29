@@ -1,0 +1,108 @@
+# Drafts of unit follow_up-b, pilot of gate G4: the first six of its
+# fourteen slots, fu-16 to fu-21 (follow_up-a takes fu-01 to fu-15).
+# Round 1: fu-16, fu-17 and fu-20 were dropped after review; the spare
+# slots fu-30 to fu-32 were already taken by follow_up-a, so this unit's
+# own next slots take their place: fu-22, fu-23 and fu-25. The draft of
+# fu-24 was written and dropped: its second turn has to name the second
+# outage, so it stands alone (see reviews/follow_up-b-responses.md).
+# Round 2: fu-22 and fu-23 were dropped after review (B5 True); this unit's
+# own unused slots fu-26 and fu-27 take their place. One
+# draft per turn, written from the turn's brief alone and saved before any
+# engram, fact or manifest was opened. A turn's brief is named as
+# "<slot>#<turn>".
+
+[[draft]]
+slot = "fu-18"
+turn = 1
+from = "fu-18#1"
+brief = "The concert working group asks Elke how many chairs to put out for the Christmas concert of 2026. She wants to know how many people came to the Christmas concert of 2025. She asks in Dutch."
+why = "Last year's audience tells them how many chairs to put out."
+text = "Hoeveel mensen zaten er op het kerstconcert van 2025?"
+
+[[draft]]
+slot = "fu-18"
+turn = 2
+from = "fu-18#2"
+brief = "Right after asking about the audience, she wants to know how many tickets she sold herself for that concert. She asks in Dutch."
+why = "The same concert; she does not name it again."
+text = "En hoeveel kaarten heb ik zelf verkocht?"
+
+[[draft]]
+slot = "fu-19"
+turn = 1
+from = "fu-19#1"
+brief = "Elke drafts a budget for the choir's next concert for the working group. She wants to know how much money the Christmas concert of 2025 left the choir, as reported at the members' meeting. She asks in Dutch."
+why = "The last concert's profit is her starting point for the new budget."
+text = "Hoeveel winst heeft het kerstconcert van 2025 het koor opgeleverd?"
+
+[[draft]]
+slot = "fu-19"
+turn = 2
+from = "fu-19#2"
+brief = "Right after asking about that profit, she wants to know how much money there was in the account at the end of 2025. She asks in Dutch."
+why = "The same report; she wants the choir's balance next."
+text = "En hoeveel stond er eind 2025 op de rekening?"
+
+[[draft]]
+slot = "fu-21"
+turn = 1
+from = "fu-21#1"
+brief = "A neighbour has just had an energy check of his house and asks Elke how theirs came out. She wants to know which energy label their house got. She asks in Dutch."
+why = "The neighbour wants to compare; she needs their own label."
+text = "Welk energielabel heeft ons huis gekregen?"
+
+[[draft]]
+slot = "fu-21"
+turn = 2
+from = "fu-21#2"
+brief = "Right after asking about the label, she wants to know in which order the adviser said they should do the works on the house. She asks in Dutch."
+why = "The same energy check; she wants the order of the works."
+text = "En in welke volgorde raadde de adviseur aan om de werken te doen?"
+
+[[draft]]
+slot = "fu-25"
+turn = 1
+from = "fu-25#1"
+brief = "At the end of November Joris asks how much they agreed to spend on the children each month next year. Elke looks it up in their plan for 2027. She asks in Dutch."
+why = "Joris asks; she looks up the monthly amount for the children."
+text = "Hoeveel hebben we in de begroting van 2027 per maand voor de kinderen voorzien?"
+
+[[draft]]
+slot = "fu-25"
+turn = 2
+from = "fu-25#2"
+brief = "Right after asking about the children, she wants to know how much the same plan keeps each month for the car. She asks in Dutch."
+why = "The same budget; the car is the next line she checks."
+text = "En hoeveel voor de auto?"
+
+[[draft]]
+slot = "fu-26"
+turn = 1
+from = "fu-26#1"
+brief = "Joris works from home for a day and is annoyed by the robot vacuum. Elke wants to know when it is set to run. She asks in English."
+why = "Joris wants it out of his way; she needs the times it runs."
+text = "When is the robot vacuum set to run?"
+
+[[draft]]
+slot = "fu-26"
+turn = 2
+from = "fu-26#2"
+brief = "Right after asking about its schedule, she wants to know when its main brush was last replaced. She asks in English."
+why = "The same machine; she does not name it again."
+text = "And when did I last replace the main brush?"
+
+[[draft]]
+slot = "fu-27"
+turn = 1
+from = "fu-27#1"
+brief = "The glasses come out of the dishwasher with streaks again. Elke wants to know which rinse-aid setting she chose the last time this happened. She asks in English."
+why = "The streaks are back; she wants the setting she used to fix it before."
+text = "The glasses have streaks again. What did I set the rinse aid to last time?"
+
+[[draft]]
+slot = "fu-27"
+turn = 2
+from = "fu-27#2"
+brief = "Right after asking about the rinse aid, she wants to know how often its salt has to be topped up. She asks in English."
+why = "The same machine; the salt is the next thing she checks."
+text = "And how often does the salt need topping up?"

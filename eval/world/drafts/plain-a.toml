@@ -1,0 +1,205 @@
+# Drafts of unit plain-a, written from each slot's brief alone and saved
+# before any engram, fact or manifest was opened. The draft of plain-14 is
+# dropped: its note is in English, so a Dutch question is cross-language,
+# and no free slot of that family fits it. plain-24 was drafted afresh in its
+# place, from its brief alone, before its items were opened. The draft of
+# plain-09 is dropped too: it says "that night", and no engram says the
+# delay was at night. plain-51 was drafted afresh in its place, the same way.
+# The draft of plain-19 is dropped as well: its text is word for word turn 1
+# of cos-05, written by another unit, and B1 allows no text twice.
+# plain-50 was drafted afresh in its place, the same way.
+
+[[draft]]
+slot = "plain-01"
+from = "plain-01"
+brief = "Elke writes to a customer who wants to try Peilnet before buying. She needs the web address of the demo environment to paste in the mail."
+why = "She pastes the link in a mail to a customer who wants to try Peilnet."
+text = "What's the URL of the Peilnet demo environment?"
+
+[[draft]]
+slot = "plain-02"
+from = "plain-02"
+brief = "A new engineer asks Elke why Peilnet keeps its readings where it does. She looks up what the team decided about storing the readings, and when."
+why = "A new engineer asks why the readings are stored where they are."
+text = "When did we decide where Peilnet stores its readings, and why?"
+
+[[draft]]
+slot = "plain-03"
+from = "plain-03"
+brief = "A gateway at a customer site lost its line over a weekend. Elke wants to know how long a gateway holds on to readings before they are lost."
+why = "A customer's gateway was offline all weekend; she wants to know if readings were lost."
+text = "How long can a gateway keep readings when it's offline before they're lost?"
+
+[[draft]]
+slot = "plain-04"
+from = "plain-04"
+brief = "Elke writes a look-back on the first months of Peilnet v2. She checks her notes of the sync meeting in mid-October 2025."
+why = "She writes a look-back on Peilnet v2 and wants that meeting's notes."
+text = "What did we discuss at the Peilnet sync in mid-October 2025?"
+
+[[draft]]
+slot = "plain-05"
+from = "plain-05"
+brief = "Elke prepares a review of the spring releases for Bram. She wants to know when Peilnet 2.1 came out and what it brought."
+why = "She lists the spring releases for her manager."
+text = "When did Peilnet 2.1 come out, and what was in it?"
+
+[[draft]]
+slot = "plain-06"
+from = "plain-06"
+brief = "Elke plans the installers' summer. She goes back to her notes of the kick-off meeting with Vlaamse Kreken to see when the sensors have to go in."
+why = "She plans the installers' summer around the deadline."
+text = "By when do the sensors at Vlaamse Kreken need to be in?"
+
+[[draft]]
+slot = "plain-07"
+from = "plain-07"
+brief = "A large water board with well over a hundred sensors asks Elke for a price. She wants Peilnet's price per sensor for a customer of that size."
+why = "A large water board asks for a price."
+text = "What's the Peilnet price per sensor for a customer with about 150 sensors?"
+
+[[draft]]
+slot = "plain-08"
+from = "plain-08"
+brief = "The sensors for a new customer are about to be installed. Elke wants to recall what the team agreed to do differently after the Dender-Oost pilot, at the retro in May 2026."
+why = "A new install is coming and she wants to apply the lessons."
+text = "What did we agree to do differently at the retro after the Dender-Oost pilot?"
+
+[[draft]]
+slot = "plain-09"
+from = "plain-09"
+brief = "Elke prepares a meeting with Dender-Oost. She expects them to bring up the recent night when their readings came in late after a Peilnet update. She looks up how long their data stopped coming through that time."
+why = "She expects Dender-Oost to bring up that night in their meeting."
+text = "How long did Dender-Oost get no readings that night after the Peilnet update?"
+
+[[draft]]
+slot = "plain-10"
+from = "plain-10"
+brief = "A customer is coming to the Kwelwater office for the first time and asks Elke where to go. She checks her practical note about the office."
+why = "A customer asks how to find the office."
+text = "A customer's visiting the office for the first time. Where should I tell them to go?"
+
+[[draft]]
+slot = "plain-11"
+from = "plain-11"
+brief = "A customer calls about an alarm that went off on a stream that rose fast. Elke wants to explain when each Peilnet alarm level goes off."
+why = "A customer asks why an alarm went off on a fast-rising stream."
+text = "When does each Peilnet alarm level go off?"
+
+[[draft]]
+slot = "plain-12"
+from = "plain-12"
+brief = "Elke prepares for her yearly review of 2026. She looks back at the review of 2025 with Hilde: when it was, her raise and the objectives they set."
+why = "She prepares her 2026 review and wants last year's as a starting point."
+text = "When was my 2025 review with Hilde, what raise did I get and what objectives did we set?"
+
+[[draft]]
+slot = "plain-13"
+from = "plain-13"
+brief = "Elke fills in her leave overview for 2026. She checks what she and Bram agreed about her summer leave at their one-on-one in June."
+why = "She fills in her leave overview for 2026."
+text = "What did Bram and I agree about my summer leave in the June one-on-one?"
+
+[[draft]]
+slot = "plain-14"
+from = "plain-14"
+brief = "A neighbour thinks of buying a cargo bike for the school run and asks Elke about theirs: what it cost, the extras and how far it goes on one charge."
+why = "Een buur denkt aan een bakfiets en vraagt naar de hunne."
+text = "Wat heeft onze bakfiets gekost, met welke extra's, en hoe ver rijdt hij op één lading?"
+
+[[draft]]
+slot = "plain-15"
+from = "plain-15"
+brief = "Elke thinks about asking for a raise. She wants to know the lowest and highest pay for her job grade, and which grade comes after hers."
+why = "She thinks about asking for a raise."
+text = "What's the pay range for my job grade, and what's the next grade up?"
+
+[[draft]]
+slot = "plain-16"
+from = "plain-16"
+brief = "Elke fills in the online form for the renovation grant. She needs the details of the attic insulation they had a quote for."
+why = "Ze vult het premieformulier in en heeft de gegevens van de offerte nodig."
+text = "Wat stond er juist in de offerte voor de isolatie van de zolder? Ik heb het nodig voor de premie."
+
+[[draft]]
+slot = "plain-17"
+from = "plain-17"
+brief = "Joris wonders whether the house is insured well enough before the roof is renewed. Elke looks up what the home insurance covers for the building and the contents."
+why = "Joris vraagt zich af of het huis goed genoeg verzekerd is voor de dakwerken."
+text = "Wat dekt onze woningverzekering voor het gebouw en de inboedel?"
+
+[[draft]]
+slot = "plain-18"
+from = "plain-18"
+brief = "The pump of the rainwater tank makes a strange noise in the autumn. Elke wants to know how long the new pump is under warranty and what the plumber charged when he fitted it."
+why = "De pomp maakt lawaai; ze wil weten of het nog onder garantie valt."
+text = "Hoelang heeft de nieuwe pomp van de regenput garantie? En wat heeft de loodgieter aangerekend voor de plaatsing?"
+
+[[draft]]
+slot = "plain-19"
+from = "plain-19"
+brief = "Tuur asks every evening when his new bed is coming. Elke checks her notes on redoing his room."
+why = "Tuur vraagt elke avond wanneer zijn bed komt."
+text = "Wanneer wordt het nieuwe bed van Tuur geleverd?"
+
+[[draft]]
+slot = "plain-20"
+from = "plain-20"
+brief = "A form for the mortgage asks for the energy label of the house. Elke looks it up in her notes of the energy scan."
+why = "Een formulier voor de hypotheek vraagt het energielabel."
+text = "Welk energielabel heeft ons huis?"
+
+[[draft]]
+slot = "plain-21"
+from = "plain-21"
+brief = "The boiler technician has booked his next visit. Elke wants to remember what he measured and advised at the boiler service of 2025."
+why = "De technieker komt binnenkort terug; ze wil weten wat hij de vorige keer zei."
+text = "Wat heeft de technieker gemeten en aangeraden bij het onderhoud van de ketel in 2025?"
+
+[[draft]]
+slot = "plain-22"
+from = "plain-22"
+brief = "Elke does the weekly shopping and wonders how much a month the family budget for 2027 sets aside for groceries and the other household costs."
+why = "Ze doet de boodschappen en wil weten hoeveel er per maand voorzien is."
+text = "Hoeveel voorzien we per maand in het budget van 2027 voor boodschappen en het huishouden?"
+
+[[draft]]
+slot = "plain-23"
+from = "plain-23"
+brief = "Elke sees an advert from another bank with a high savings rate. She checks what the joint savings account pays and how much is in it."
+why = "Ze ziet reclame van een andere bank en vergelijkt."
+text = "Hoeveel rente geeft onze gezamenlijke spaarrekening, en hoeveel staat erop?"
+[[draft]]
+slot = "plain-24"
+from = "plain-24"
+brief = "A friend asks Elke for help with her tax return. Elke checks her own how-to from the last return: which box is which, and the deadline."
+why = "Een vriendin vraagt hulp bij haar aangifte; Elke kijkt in haar eigen stappenplan van vorig jaar."
+text = "Welk vak op de belastingaangifte is wat, en tegen wanneer moest ze binnen?"
+
+[[draft]]
+slot = "plain-51"
+from = "plain-51"
+brief = "Elke wants to plan a half-day workshop with Okan. She checks which days of the week he works."
+why = "She wants to plan a half-day workshop with him."
+text = "Which days of the week does Okan work?"
+
+[[draft]]
+slot = "plain-50"
+from = "plain-50"
+brief = "Joris has to renew his identity card. Elke checks her own notes from when she renewed hers: what it cost and how long it took."
+why = "Joris moet zijn identiteitskaart vernieuwen; Elke weet nog dat zij het ook moest doen."
+text = "Wat kostte mijn nieuwe identiteitskaart, en hoelang duurde het voor ik ze had?"
+
+# Round 1: the questions from plain-04, plain-05, plain-08, plain-10,
+# plain-17 and plain-18 are dropped after review; their drafts stay here as
+# a record. plain-40, a spare, was drafted afresh from its brief alone,
+# before its items were opened.
+# Round 2: the question from plain-50 is dropped after review; its draft
+# stays here as a record. No spare plain slot is left to draft afresh from.
+
+[[draft]]
+slot = "plain-40"
+from = "plain-40"
+brief = "Elke helps prepare the choir's next general meeting. She rereads her notes of the meeting in January 2026 about the choir's money and members."
+why = "Ze helpt de volgende algemene vergadering voorbereiden en wil weten wat er de vorige keer over geld en leden gezegd werd."
+text = "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over de kas en de leden?"

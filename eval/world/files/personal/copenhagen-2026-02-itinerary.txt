@@ -8,8 +8,8 @@ Status: booked
 
 FLIGHTS
 
-Flight out, Belgium to Copenhagen: Tuesday 10 February 2026, departs 07:10
-Flight back, Copenhagen to Belgium: Friday 13 February 2026, departs Copenhagen 18:35
+Flight out, from the airport at Zaventem to Copenhagen: Tuesday 10 February 2026, departs 07:10
+Flight back, from Copenhagen to the airport at Zaventem: Friday 13 February 2026, departs Copenhagen 18:35
 
 HOTEL
 

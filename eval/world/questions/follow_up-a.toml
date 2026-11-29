@@ -1,0 +1,96 @@
+# Questions of unit follow_up-a, pilot of gate G4. Each text equals its
+# draft. Round 1: follow_up-a-01, -03 and -04 were dropped after review.
+# The spare slots went to follow_up-b, so they have no replacement.
+
+[[conversation]]
+id = "follow_up-a-02"
+slot = "fu-02"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-a-02-1"
+language = "nl"
+text = "Hoeveel had Mila voor wiskunde op haar herfstrapport van het derde leerjaar?"
+why = "She compares Mila's new report with the one from a year before."
+facts = ["kids-003"]
+check = "wiskunde: 74%"
+near = ["gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/oudercontact-tuur-2025-11.md", "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/oudercontact-mila-2025-11.md"
+facts = ["kids-003"]
+
+[[conversation.turn]]
+id = "follow_up-a-02-2"
+language = "nl"
+text = "En voor taal?"
+why = "The same report; she now wants the second subject."
+facts = ["kids-004"]
+check = "taal: 88%"
+near = ["gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/oudercontact-tuur-2025-11.md", "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/oudercontact-mila-2025-11.md"
+facts = ["kids-004"]
+
+[[conversation]]
+id = "follow_up-a-05"
+slot = "fu-05"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-a-05-1"
+language = "nl"
+text = "Hoeveel zou de herstelling van onze oude wasmachine gekost hebben?"
+why = "A friend asks whether repair was worth it; Elke wants the repair price."
+facts = ["everyday-042"]
+check = "afvoerpomp: 340 euro"
+near = ["personal/thuis/wasmachine-2025.md", "personal/thuis/wasmachine-2026.md", "personal/file/wasmachine-factuur-2026-08.txt"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/beslissing-wasmachine.md"
+facts = ["everyday-042"]
+
+[[conversation.turn]]
+id = "follow_up-a-05-2"
+language = "nl"
+text = "En op welke dag is die kapotgegaan?"
+why = "The same machine; she wants the day it broke."
+facts = ["everyday-041"]
+check = "30 juli 2026"
+near = ["personal/thuis/wasmachine-2025.md", "personal/thuis/wasmachine-2026.md", "personal/file/wasmachine-factuur-2026-08.txt"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/beslissing-wasmachine.md"
+facts = ["everyday-041"]
+
+[[conversation]]
+id = "follow_up-a-06"
+slot = "fu-06"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-a-06-1"
+language = "nl"
+text = "Wat hebben we Mila gegeven voor Kerstmis 2025?"
+why = "She does not want to give Mila the same present twice."
+facts = ["everyday-284"]
+check = "schaatsen"
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-sinterklaas-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/cadeaus-kerst-2025.md"
+facts = ["everyday-284"]
+
+[[conversation.turn]]
+id = "follow_up-a-06-2"
+language = "nl"
+text = "En hoeveel hadden we per kind voorzien?"
+why = "The same presents; she wants the budget per child."
+facts = ["everyday-283"]
+check = "40 euro per kind"
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-sinterklaas-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/cadeaus-kerst-2025.md"
+facts = ["everyday-283"]

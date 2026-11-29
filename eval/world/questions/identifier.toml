@@ -1,0 +1,92 @@
+# Questions of unit identifier, pilot: the first six drafts, grounded. Each
+# text is its draft, word for word.
+
+[[question]]
+id = "identifier-01"
+slot = "id-01"
+family = "identifier"
+language = "nl"
+text = "Wat is het nummer van onze elektriciteitsmeter?"
+why = "The person on the phone needs the meter number for the yearly reading."
+facts = ["house-063"]
+check = "1SAG4471203"
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/energiecontract-netvonk-2025.md"]
+
+[[question.expect]]
+ref = "gezin/huis/meterstanden-doorgeven.md"
+facts = ["house-063"]
+
+[[question]]
+id = "identifier-02"
+slot = "id-02"
+family = "identifier"
+language = "nl"
+text = "Wat is ons klantnummer bij de verzekering?"
+why = "The voice menu of the insurer asks for her client number."
+facts = ["house-073"]
+check = "hk-310452"
+near = ["gezin/huis/woningverzekering-2026.md", "gezin/huis/familiale-verzekering-2026.md", "gezin/huis/waterschade-badkamer-2026.md", "gezin/huis/energiecontract-zonnedauw-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/verzekeringen-hoeksteen.md"
+facts = ["house-073"]
+
+[[question]]
+id = "identifier-03"
+slot = "id-03"
+family = "identifier"
+language = "nl"
+text = "Wat was ons klantnummer bij onze vorige energieleverancier?"
+why = "She wants the customer number at hand before she rings the old supplier about the final bill."
+facts = ["house-043"]
+check = "nv-552190"
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/meterstanden-doorgeven.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+
+[[question.expect]]
+ref = "gezin/huis/energiecontract-netvonk-2025.md"
+facts = ["house-043"]
+
+[[question]]
+id = "identifier-04"
+slot = "id-04"
+family = "identifier"
+language = "nl"
+text = "Wat is het lidnummer van Tuur bij de zwemclub?"
+why = "The sign-up form for the gala asks for Tuur's membership number."
+facts = ["kids-033"]
+check = "22914"
+near = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/zwembrevetten-mila.md", "gezin/kinderen/muziekacademie-mila.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/zwemles-tuur-2025-2026.md"
+facts = ["kids-033"]
+
+[[question]]
+id = "identifier-05"
+slot = "id-05"
+family = "identifier"
+language = "en"
+text = "What was my bib number at the half marathon?"
+why = "The photo site finds her pictures by her bib number."
+facts = ["running-106"]
+check = "2316"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/race-day-packing-list.md", "personal/lopen/10km-aalst-2025.md"]
+
+[[question.expect]]
+ref = "personal/lopen/half-marathon-heverlee-2026.md"
+facts = ["running-106"]
+
+[[question]]
+id = "identifier-06"
+slot = "id-06"
+family = "identifier"
+language = "nl"
+text = "Wat is mijn lidnummer bij de loopclub?"
+why = "The shop gives a club discount and asks for her membership number."
+facts = ["running-014"]
+check = "mv-25-0418"
+near = ["personal/lopen/trainingslog-2026-11.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[question.expect]]
+ref = "personal/lopen/ac-molenveld-lidmaatschap.md"
+facts = ["running-014"]

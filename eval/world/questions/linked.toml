@@ -1,0 +1,190 @@
+# Questions of unit linked (gate GL). Each question is its pair's draft,
+# copied verbatim and grounded: the role engram supplies the bridge fact, the
+# card the asked fact. The id carries the pair's number.
+#
+# Dropped after the removal test of plan section 4 (their drafts stay in
+# drafts/linked.toml as written). Without the role engram, another item names
+# the person in the role the question asks about:
+# - l-01: Bram is the reviewer on Elke's yearly review form for 2026
+#   (personal/file/review-2026-form.html), as Hilde, her manager then, was in
+#   2025; he also sets her goals (work/goals-2026-second-half.md).
+# - l-03: many work notes give Lotte the screens and wireframes
+#   (work/peilnet-v2-kickoff-2025-09-08.md and others); the question asks for
+#   "our designer", not only the designer of the alerts.
+# - l-05: "One-on-ones with Hilde" (career/one-on-one-log-hilde.md) and the
+#   review of 2025 make her Elke's manager until she left.
+# - l-10: the card's own name says the role ("Spaarbank"), the reason l-08 was
+#   dropped; it is the only bank card and the only one with opening hours.
+#
+# Dropped in round 1, after Sol's removal test (linked-r1.toml). The other
+# routes are ordinary notes about the person's own work, so taking them out
+# would bend the world to pass the test:
+# - l-02: the v2 kick-off gives Okan the move of the v1 history, and the sync
+#   of 16 September 2026 the weekly report and the sensor health dashboard,
+#   as l-03 does for Lotte.
+# - l-07: the bathroom quote (huis/offerte-badkamer-2026.md) and the rainwater
+#   pump note (huis/regenwaterput-pomp-2026.md) show Stijn at plumbing jobs.
+# - l-09: Femke's card shows a bank adviser by itself (the bank's office,
+#   appointments, documents beforehand, a direct line instead of the general
+#   one), and the refinancing decision asks her about the mortgage insurance.
+# - l-12: the asked fact itself, consultation hours, marks a doctor; the card
+#   says "dokter Haesaert" and is the only doctor's card in the world.
+#
+# Kept in round 1, waiting for E-people to take a link out of the card (plan
+# section 4: the domain's E unit removes the leak): linked-04 (Nathalie's
+# "Contract:" line), linked-06 (Koen's "Wat er gepland is:" line), linked-14
+# (Jens's "The plan for October:" line). Still open in round 2
+# (linked-r2.toml): the three lines are still in the cards, and this unit may
+# not edit E-people's files.
+
+[[question]]
+id = "linked-04"
+slot = "l-04"
+family = "linked"
+language = "en"
+text = "What's our HR partner's extension again?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["career-241", "people-238"]
+check = "internal extension 2147"
+near = ["personal/people/bram-vercauteren.md"]
+
+[[question.expect]]
+ref = "personal/career/decision-new-contract-2026-04.md"
+facts = ["career-241"]
+
+[[question.expect]]
+ref = "personal/people/nathalie-ostyn.md"
+facts = ["people-238"]
+
+[[question]]
+id = "linked-06"
+slot = "l-06"
+family = "linked"
+language = "nl"
+text = "Wat is het gsm-nummer van de dakwerker?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["house-240", "people-240"]
+check = "000 00 00 20"
+near = ["gezin/people/stijn-moerman.md"]
+
+[[question.expect]]
+ref = "gezin/huis/dakwerken-planning-2027.md"
+facts = ["house-240"]
+
+[[question.expect]]
+ref = "gezin/people/koen-de-paepe.md"
+facts = ["people-240"]
+
+[[question]]
+id = "linked-11"
+slot = "l-11"
+family = "linked"
+language = "nl"
+text = "Wat was het mailadres van Mila's juf in het derde leerjaar?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["kids-240", "people-243"]
+check = "sarah.verlinde@bramenpad.example"
+near = ["gezin/people/femke-claes.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/rapportgesprek-mila-2026-06.md"
+facts = ["kids-240"]
+
+[[question.expect]]
+ref = "gezin/people/sarah-verlinde.md"
+facts = ["people-243"]
+
+[[question]]
+id = "linked-13"
+slot = "l-13"
+family = "linked"
+language = "en"
+text = "What's my physio's address?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["running-240", "people-245"]
+check = "Lindenhoflaan 7, 3001 Heverlee"
+near = ["personal/people/jens-raes.md"]
+
+[[question.expect]]
+ref = "personal/lopen/physio-log-2026.md"
+facts = ["running-240"]
+
+[[question.expect]]
+ref = "personal/people/ann-bauwelinck.md"
+facts = ["people-245"]
+
+[[question]]
+id = "linked-14"
+slot = "l-14"
+family = "linked"
+language = "en"
+text = "What's the coach's phone number?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["running-241", "people-246"]
+check = "000 00 00 31"
+near = ["personal/people/ann-bauwelinck.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-plan-half-marathon.md"
+facts = ["running-241"]
+
+[[question.expect]]
+ref = "personal/people/jens-raes.md"
+facts = ["people-246"]
+
+[[question]]
+id = "linked-15"
+slot = "l-15"
+family = "linked"
+language = "nl"
+text = "Wat is het mailadres van de dirigent?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["choir-240", "people-247"]
+check = "marc.theunis@vijfklank.example"
+near = ["personal/people/ilse-wauters.md"]
+
+[[question.expect]]
+ref = "personal/koor/repetitie-2026-11-12.md"
+facts = ["choir-240"]
+
+[[question.expect]]
+ref = "personal/people/marc-theunis.md"
+facts = ["people-247"]
+
+[[question]]
+id = "linked-16"
+slot = "l-16"
+family = "linked"
+language = "nl"
+text = "Heb je het nummer van de pianiste?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["choir-241", "people-248"]
+check = "000 00 00 33"
+near = ["personal/people/marc-theunis.md"]
+
+[[question.expect]]
+ref = "personal/koor/lenteconcert-2026.md"
+facts = ["choir-241"]
+
+[[question.expect]]
+ref = "personal/people/ilse-wauters.md"
+facts = ["people-248"]
+
+[[question]]
+id = "linked-18"
+slot = "l-18"
+family = "linked"
+language = "nl"
+text = "Wat is het nummer van de garagist?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["everyday-240", "people-249"]
+check = "000 00 00 34"
+near = ["personal/people/jens-raes.md"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-onderhoud-2026-09.md"
+facts = ["everyday-240"]
+
+[[question.expect]]
+ref = "personal/people/tom-lievrouw.md"
+facts = ["people-249"]

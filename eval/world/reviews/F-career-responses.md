@@ -22,3 +22,9 @@ Finding numbers are those of `S5-r2-sol.md`.
 Numbers follow `reviews/S4-r3-sol.md`.
 
 - 1 (l-04) fixed: the outline's rules, the comment above `decision-new-contract-2026-04.md` and the comment on `career-241` now give the bridge anchor as "the HR partner [[people/nathalie-ostyn.md]]"; the outline adds that bare "HR" is the department's word (`career-044`) and that no note but the source writes "HR partner".
+
+## Engrams stage, round 3
+
+Fact changes for the open items of ruling 7.
+
+- career-084: now the corrected Copenhagen claim, sent in again on 17 February 2026, and dated 17 February (was 16 February). For E-career's expense-claims.md.

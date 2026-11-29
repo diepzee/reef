@@ -1,0 +1,93 @@
+unit = "identifier"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "identifier-01"
+revision = "c3025977b04c9f8a34065fec7454677a02cfd31e5d8ff941ae31532111b6b95c"
+verdicts = { B5 = "good" }
+reason = "B5. The meter guide supplies the exact electricity meter number, distinct from account numbers and readings."
+premises = ["Their electricity meter has an identifiable number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-02"
+revision = "93ebd5501501c2cb64a444892b0ec5b2972432ee7a76f1939eeacb20661173ba"
+verdicts = { B5 = "good" }
+reason = "B5. Hoeksteen's card gives the customer number. Policy and claim numbers refer to different things."
+premises = ["They have a customer number with an identifiable insurer."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-03"
+revision = "c4f12e941a8b477f077565641be606648843c1d2e97078f47e661f7a5490f3fb"
+verdicts = { B5 = "good" }
+reason = "B5. The previous contract gives the exact Netvonk customer number. The new contract confirms the supplier change. Plan §7 (near). `keuze-energieleverancier-2025.md` gives tariffs and the switch date, with no competing customer number."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["They had a previous energy supplier that gave them a customer number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-04"
+revision = "3a6ea429cd46047ad51477ca17aa46ea030b96ccc42728cbc4262806f143c7f9"
+verdicts = { B5 = "good" }
+reason = "B5. The 2025–26 swimming note has the exact membership number. The new year's note points back and gives no different number. Plan §7 (near). `zwembrevetten-mila.md` lists badges, not a competing membership number."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Tuur belongs to a swimming club and has a member number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-05"
+revision = "d5a846864258a6b07534ce45a449fa4682a1de8da74bfe08b5d44a0739ecbbb4"
+verdicts = { B5 = "good" }
+reason = "B5. The half-marathon result records bib 2316 explicitly."
+premises = ["Elke ran an identifiable half marathon and wore a bib with a number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-06"
+revision = "aa83537dc051c8d1a24449de9e8074463ceb48256f147236e726298eaf064284"
+verdicts = { B5 = "good" }
+reason = "B5. The club membership note states the exact AC Molenveld member number. Plan §7 (near). `trainingslog-2026-11.md` records workouts, and `half-marathon-heverlee-2026.md` gives a race bib. The training log has no competing identifier."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Elke belongs to a running club and has a member number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

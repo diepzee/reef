@@ -343,7 +343,7 @@ facts = [
   { id = "career-081", anchor = "submit by the 5th working day of the next month" },
   { id = "career-082", anchor = "0.4269 euro per km from July 2025 to June 2026" },
   { id = "career-083", anchor = "daily allowance for Denmark: 92 euro a day" },
-  { id = "career-084", anchor = "total claim: 412.60 euro" },
+  { id = "career-084", anchor = "Sent it in again the same day, total claim: 412.60 euro" },
   { id = "career-092", anchor = "taxis: 44.60 euro" },
   { id = "career-036", anchor = "Work trip 10 to 13 February 2026" },
   { id = "travel-500", anchor = "came back from finance on 17 February" },

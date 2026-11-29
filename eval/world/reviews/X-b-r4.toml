@@ -1,0 +1,30 @@
+unit = "X-b"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "personal/file/copenhagen-2026-02-itinerary.txt"
+revision = "0b7bc5079a953a1158970116f86d0db464b03ca62089aac8db10ef1335b646b1"
+verdicts = { A3 = "good", A5 = "fix", A11 = "good" }
+reason = "A5: The new flight endpoints use Brussels Airport, the recognisable brand of the real airport operator. Use an unbranded geographic description for the airport in both directions and align the roster, travel-700, travel-701 and their manifest anchors."
+names = [
+  { text = "Brussels Airport", roster = "pl-brussels-airport" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/file/wasmachine-factuur-2026-08.txt"
+revision = "e8f5baaffa06ec52db38e2d2e28d011436e63cfebdee5b20dce9cedb47f746cf"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The file reads as a personal transcription of the paper invoice. The invoice details and anchors remain intact."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]

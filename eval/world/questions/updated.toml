@@ -1,0 +1,79 @@
+# Questions of unit updated, pilot of gate G4: each draft, grounded.
+# Round 1: updated-02 and updated-04 dropped; updated-07 (upd-26) and
+# updated-08 (upd-27) take their places.
+# Round 2: updated-08 dropped (True); no spare left.
+
+[[question]]
+id = "updated-01"
+slot = "upd-01"
+family = "updated"
+language = "nl"
+text = "Hoeveel mogen we nu per maand aan boodschappen uitgeven?"
+why = "She is checking the month's grocery spending against the budget and needs the current monthly amount."
+facts = ["money-021"]
+check = "boodschappen naar 1.100 euro"
+near = ["gezin/geld/begroting-2026.md", "gezin/geld/begroting-2027.md"]
+
+[[question.expect]]
+ref = "gezin/geld/begroting-2026-herzien.md"
+facts = ["money-021"]
+
+[[question]]
+id = "updated-03"
+slot = "upd-03"
+family = "updated"
+language = "nl"
+text = "Hoeveel basisrente krijgen de spaarrekeningen van de kinderen nu nog?"
+why = "She wants the current base rate to judge whether the children's savings can stay where they are."
+facts = ["money-090"]
+check = "basisrente verlaagd naar 1%"
+near = ["gezin/geld/spaarrekeningen.md", "personal/geld/pensioensparen.md"]
+
+[[question.expect]]
+ref = "gezin/geld/spaarrekeningen-kinderen.md"
+facts = ["money-090"]
+
+[[question]]
+id = "updated-05"
+slot = "upd-05"
+family = "updated"
+language = "nl"
+text = "Hoeveel is ons maandelijks voorschot voor gas en elektriciteit nu?"
+why = "She is checking the bank statement and wants the monthly advance as it stands now."
+facts = ["house-055"]
+check = "voorschot opgetrokken naar 179 euro per maand"
+near = ["gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+
+[[question.expect]]
+ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
+facts = ["house-055"]
+
+[[question]]
+id = "updated-06"
+slot = "upd-06"
+family = "updated"
+language = "nl"
+text = "Hoeveel mogen we in totaal uitgeven aan de kamer van Mila?"
+why = "She is in the shop with Mila and wants the total they may spend on the bedroom."
+facts = ["house-286"]
+check = "budget nu 1050 euro"
+near = ["gezin/huis/kamer-tuur-2026.md", "gezin/huis/beslissing-bureau-logeerkamer.md"]
+
+[[question.expect]]
+ref = "gezin/huis/kamer-mila-2026.md"
+facts = ["house-286"]
+
+[[question]]
+id = "updated-07"
+slot = "upd-26"
+family = "updated"
+language = "en"
+text = "How much does the Vlaamse Kreken contract bring in per year now?"
+why = "Finance wants the yearly amount of the Vlaamse Kreken contract as it stands after it grew."
+facts = ["work-290"]
+check = "37,440 euro a year"
+near = ["personal/work/customer-dender-oost-2026-06.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+
+[[question.expect]]
+ref = "personal/work/customer-vlaamse-kreken.md"
+facts = ["work-290"]

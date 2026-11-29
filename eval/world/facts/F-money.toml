@@ -1156,10 +1156,10 @@ attribute = "own-account-balance"
 [[fact]]
 id = "money-103"
 domain = "money"
-statement = "Elke claims 386.40 euro of expenses for the Copenhagen trip."
+statement = "On 16 February 2026 Elke first submits 386.40 euro of expenses for the Copenhagen trip."
 about = ["p-elke", "o-kwelwater"]
 origin = "F-money"
-date = 2026-02-17
+date = 2026-02-16
 value = "386.4"
 type = "amount"
 attribute = "expense-claim-copenhagen"

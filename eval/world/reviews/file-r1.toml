@@ -1,0 +1,94 @@
+unit = "file"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "file-01"
+revision = "514d2a27ba295035a0260a15496a0aa07896e2a0b350b52a19c6ec4acf36f991"
+verdicts = { B5 = "good" }
+reason = "B5. The May quote attachment prices the tile line at €6,300. The engram gives the total, not the line price."
+premises = ["There is a quote from May with a line item for the roof tiles."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-02"
+revision = "ecdef2a09f98a9a2b4b1816e421550874bd90df4eb8e75a0415a5ab63cc0564f"
+verdicts = { B5 = "fix" }
+reason = "B5 Natural. “Hoeveel opzegtermijn heb ik” is unnatural Dutch. Ask which notice period applies or how much notice she has to give.  Plan §7 (near). `keuze-energieleverancier-2025.md` gives the decision to switch and no competing notice period."
+suggestion = "Ask “Welke opzegtermijn geldt bij Zonnedauw?”"
+premises = ["Elke has an agreement with Zonnedauw that specifies a notice period."]
+
+[[item.points]]
+natural = "fix"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-03"
+revision = "8928257ba02a6b097642110f9b6bc38845b2e5f188216edace6c7074e02891a1"
+verdicts = { B5 = "good" }
+reason = "B5. Only the 2026 service report states the exact certificate number. Plan §7 (near). `onderhoud-cv-ketel-2026.md` points to the service report and does not give an alternate certificate number."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["The boiler's latest service produced a certificate with a number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-04"
+revision = "e05bacdf642834d84120a864e6ad7fcccfdb6519e2349843c31e8fc7e2fe434f"
+verdicts = { B5 = "good" }
+reason = "B5. The revised mortgage attachment states total interest of €80,960. The engram refers the reader to the attachment."
+premises = ["There is a new loan with a defined term and a total interest cost."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-05"
+revision = "ab4434abd55cb6b5905b8320c30644817bb02294b0ee8fd8d1cd5ef532604409"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. “Dit jaar” changes which tax year to look up. The file distinguishes the 2026 assessment from the 2027 estimate."
+suggestion = "Ask for the 2026 property tax assessment."
+premises = ["They had a property tax bill or assessment this year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "file-06"
+revision = "158b836ff6b05c84a1cad6356d043e153e24316fe1e30dbb77abc699d6184415"
+verdicts = { B5 = "good" }
+reason = "B5. The medication schedule gives 5 ml three times per day. The visit note refers to the schedule for the dose. Plan §7 (near). `doktersbezoek-mila-2026-03.md` concerns Mila's allergy and has no competing antibiotic dose or schedule."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Tuur took an antibiotic in January with a prescribed dose and dosing frequency."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

@@ -1,0 +1,416 @@
+# Slots of batch Q0-3: the families cross_language and identifier.
+#
+# cross_language: 24 slots are planned for the unit cross_language; three
+# more are the 10% spare: xl-25, xl-26 and xl-27. Each brief ends with the
+# language Elke asks in, which differs from the expected engram's. 13 slots
+# ask in English about a Dutch engram, 14 ask in Dutch about an English
+# one. Each situation gives a reason for the language: an English one at
+# work or with colleagues, a Dutch one at home or with family.
+#
+# identifier: 18 slots are planned for the unit identifier; two more are
+# the 10% spare: id-19 and id-20. Each brief sets a moment where Elke needs
+# an exact code, number or e-mail address, such as a form or a phone call
+# that asks for it. Each asks in the language of the expected engram, so
+# that it does not turn into a cross_language question: 13 in Dutch, 7 in
+# English.
+#
+# Every slot expects one engram. No engram is expected twice in this batch,
+# except personal/lopen/half-marathon-heverlee-2026.md (xl-06 and id-05,
+# about different facts). Most expected engrams are expected by no slot of
+# Q0-1 or Q0-2 and by no linked pair; where one is, this batch asks about a
+# fact that the earlier slot or pair does not.
+#
+# Pool facts are stated by the expected engram. The first pool fact of each
+# slot is the one its brief asks for, and no other engram states it. Some
+# later pool facts are also stated elsewhere: in xl-03, xl-09, xl-10,
+# xl-11, xl-13, xl-20, xl-23, xl-24, xl-27 and id-03, and on a file in
+# id-10. One exception: in id-09 the asked fact, everyday-045 (the model),
+# also stands on the washing-machine invoice, a file, given as near.
+
+# ============================================================ cross_language
+
+# --- Dutch questions about English engrams ---
+
+[[slot]]
+id = "xl-01"
+family = "cross_language"
+brief = "On a rainy afternoon Mila wants to bake the custard tarts from the Porto cooking class with Elke. Elke needs to know how hot the oven must be and how long they bake. She asks in Dutch."
+pool = ["everyday-032", "everyday-033", "everyday-034"]
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recept-lasagne.md", "personal/thuis/recipe-granola.md"]
+expect = ["personal/thuis/recipe-pastel-de-nata.md"]
+
+[[slot]]
+id = "xl-02"
+family = "cross_language"
+brief = "Elke and Joris sit down at the weekend to plan next week's dinners. Joris asks which evenings were his to cook in the plan they made this autumn. She asks in Dutch."
+pool = ["everyday-075", "everyday-074", "everyday-077"]
+near = ["personal/thuis/recept-stoofvlees.md", "personal/thuis/recept-pompoensoep.md"]
+expect = ["personal/thuis/meal-planning.md"]
+
+[[slot]]
+id = "xl-03"
+family = "cross_language"
+brief = "The oven no longer heats up properly. Joris asks whether it is still under warranty, and where they keep the receipts of their appliances. She asks in Dutch."
+pool = ["everyday-070", "everyday-071", "everyday-068"]
+near = ["personal/thuis/koffiemachine-ontkalken.md", "personal/thuis/dishwasher-log.md", "personal/thuis/wasmachine-2026.md", "personal/thuis/robot-vacuum-log.md"]
+expect = ["personal/thuis/appliance-warranties.md"]
+
+[[slot]]
+id = "xl-04"
+family = "cross_language"
+brief = "Joris wants to take the cargo bike to the bike shop. He asks whether it has had its first check yet, and what the shop charged when Elke's own bike was serviced last spring. She asks in Dutch."
+pool = ["everyday-321", "everyday-320", "everyday-296"]
+near = ["personal/thuis/bike-flat-tyre.md", "personal/thuis/auto-onderhoud-2026-09.md"]
+expect = ["personal/thuis/bike-log.md"]
+
+[[slot]]
+id = "xl-05"
+family = "cross_language"
+brief = "Elke has to spend two days with a customer elsewhere in Belgium with a night in between, and at dinner Joris asks what Kwelwater lets her spend. Elke looks up how much the hotel may cost per night and how much she can claim for meals each day. She asks in Dutch."
+pool = ["travel-068", "travel-067", "travel-064", "travel-065"]
+near = ["personal/career/expense-claims.md", "personal/geld/onkosten-indienen.md", "personal/reizen/copenhagen-2026-02.md"]
+expect = ["personal/reizen/how-to-book-work-travel.md"]
+
+[[slot]]
+id = "xl-06"
+family = "cross_language"
+brief = "Elke's mother phones and asks how the half marathon in October went. Elke wants her exact finishing time and how the two halves of the race compared. She asks in Dutch."
+pool = ["running-105", "running-108", "running-109"]
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/10km-aalst-2025.md", "personal/lopen/trainingslog-2026-10.md", "personal/lopen/half-marathon-signup-decision.md"]
+expect = ["personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[slot]]
+id = "xl-07"
+family = "cross_language"
+brief = "Joris plans a return to the lake in the Vosges next summer and asks how long the loop around it is, and how often Elke ran it during the holiday. She asks in Dutch."
+pool = ["running-087", "running-088", "running-085"]
+near = ["gezin/reizen/gerardmer-2026.md", "gezin/reizen/gerardmer-2026-terugblik.md", "personal/lopen/training-2026-09.md"]
+expect = ["personal/lopen/training-2026-07.md"]
+
+[[slot]]
+id = "xl-08"
+family = "cross_language"
+brief = "At Sunday lunch in Aalst, Elke's mother asks how fast Elke ran the test over ten kilometres before the half marathon, in September. She asks in Dutch."
+pool = ["running-101", "running-099", "running-100"]
+near = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/kilometers-per-maand.md", "personal/lopen/10km-aalst-2025.md"]
+expect = ["personal/lopen/training-2026-09.md"]
+
+[[slot]]
+id = "xl-09"
+family = "cross_language"
+brief = "Joris goes through the health insurance refunds and asks what one visit to the physio costs these days. She asks in Dutch."
+pool = ["running-095", "running-094", "running-096"]
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/kine-oefeningen-knie.md"]
+expect = ["personal/lopen/physio-check-ups-decision.md"]
+
+[[slot]]
+id = "xl-10"
+family = "cross_language"
+brief = "Over dinner Joris asks whether Elke can take another course next year. She wants to know what Bram said about next year's training budget at their last one-on-one in November. She asks in Dutch."
+pool = ["career-077", "career-078", "career-076"]
+near = ["personal/career/opleidingsbudget.md", "personal/career/one-on-one-2026-10-06.md", "personal/career/one-on-one-topics.md"]
+expect = ["personal/career/one-on-one-2026-11-24.md"]
+
+[[slot]]
+id = "xl-11"
+family = "cross_language"
+brief = "Joris asks whether Elke still thinks of leaving Kwelwater, now that the reorganisation is long done. She wants to recall when she had planned to weigh up that choice again. She asks in Dutch."
+pool = ["career-033", "career-032", "career-031"]
+near = ["personal/career/one-on-one-log-hilde.md", "personal/career/one-on-one-2026-10-06.md"]
+expect = ["personal/career/decision-stay-after-reorganisation-2026-03.md"]
+
+[[slot]]
+id = "xl-12"
+family = "cross_language"
+brief = "At a family party Elke's mother asks how big the project is that Elke has run since last autumn. Elke wants its budget and how many people work on it. She asks in Dutch."
+pool = ["work-251", "work-253", "work-250"]
+near = ["personal/work/project-brief-peilnet-alerts.md", "personal/work/project-brief-dender-oost-pilot.md", "personal/work/peilnet-roadmap-2027.md"]
+expect = ["personal/work/project-brief-peilnet-v2.md"]
+
+# --- English questions about Dutch engrams ---
+
+[[slot]]
+id = "xl-13"
+family = "cross_language"
+brief = "At a work lunch, a colleague who sings in a choir in Brussels asks Elke how big her own choir is. Elke checks how many singers it has this season. She asks in English."
+pool = ["choir-009", "choir-002", "choir-014"]
+near = ["personal/koor/repetities-september-2026.md", "personal/koor/kerstconcert-2026.md"]
+expect = ["personal/koor/koor-vijfklank.md"]
+
+[[slot]]
+id = "xl-14"
+family = "cross_language"
+brief = "Elke has her team over for dinner and makes her lasagne. A colleague from abroad who speaks no Dutch helps her in the kitchen and asks how hot the oven must be and how long the dish goes in. She asks in English."
+pool = ["everyday-001", "everyday-002", "everyday-003", "everyday-004"]
+near = ["personal/thuis/recipe-pastel-de-nata.md", "personal/thuis/recept-stoofvlees.md", "personal/thuis/recept-pompoensoep.md"]
+expect = ["personal/thuis/recept-lasagne.md"]
+
+[[slot]]
+id = "xl-15"
+family = "cross_language"
+brief = "A colleague who is redoing his bathroom asks Elke what their own shower job cost. She wants the total of that quote and how much tiling it covered. She asks in English."
+pool = ["house-033", "house-034", "house-035"]
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-zolderisolatie-2026.md", "gezin/huis/waterschade-badkamer-2026.md"]
+expect = ["gezin/huis/offerte-badkamer-2026.md"]
+
+[[slot]]
+id = "xl-16"
+family = "cross_language"
+brief = "A colleague is going to Porto with his family and asks Elke for tips. She wants to recall what the boat trip on the river cost them, and what they paid to park at the airport. She asks in English."
+pool = ["travel-036", "travel-039", "travel-038"]
+near = ["personal/reizen/boeking-porto-2026.md", "gezin/reizen/gerardmer-2026.md", "personal/reizen/packing-list-city-trip.md"]
+expect = ["gezin/reizen/porto-2026.md"]
+
+[[slot]]
+id = "xl-17"
+family = "cross_language"
+brief = "A colleague thinks of two weeks in the Vosges next summer and asks Elke what such a holiday costs a family. She wants what the summer trip came to in the end, and how much of it went on food. She asks in English."
+pool = ["travel-093", "travel-095", "travel-094"]
+near = ["gezin/reizen/gerardmer-2026.md", "gezin/reizen/boeking-chalet-zomer-2026.md", "gezin/reizen/porto-2026.md"]
+expect = ["gezin/reizen/gerardmer-2026-terugblik.md"]
+
+[[slot]]
+id = "xl-18"
+family = "cross_language"
+brief = "A colleague is looking for a second-hand car and asks Elke how she and Joris went about choosing theirs. She wants to recall the most they would spend and how old the car could be. She asks in English."
+pool = ["everyday-271", "everyday-277", "everyday-275", "everyday-273"]
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/auto-grijze-break.md"]
+expect = ["personal/thuis/beslissing-nieuwe-auto.md"]
+
+[[slot]]
+id = "xl-19"
+family = "cross_language"
+brief = "Energy bills come up at lunch with colleagues. Elke wants to recall how much a year the family expected to save by changing supplier, and for how long the new prices stay fixed. She asks in English."
+pool = ["house-050", "house-049", "house-045"]
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/energiecontract-netvonk-2025.md"]
+expect = ["gezin/huis/keuze-energieleverancier-2025.md"]
+
+[[slot]]
+id = "xl-20"
+family = "cross_language"
+brief = "Elke writes to a runner she met at the Copenhagen conference about her first autumn with the running club. She wants her longest run and how often she ran in September 2025. She asks in English."
+pool = ["running-023", "running-022", "running-021"]
+near = ["personal/lopen/kilometers-per-maand.md", "personal/lopen/training-2025-07.md", "personal/lopen/training-2025-11.md"]
+expect = ["personal/lopen/trainingslog-2025-09.md"]
+
+[[slot]]
+id = "xl-21"
+family = "cross_language"
+brief = "A colleague who just ran his first marathon asks Elke how long she rested after her half marathon, and when she had started to ease off before it. She asks in English."
+pool = ["running-115", "running-114", "running-113"]
+near = ["personal/lopen/trainingslog-2026-11.md", "personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/training-2026-09.md"]
+expect = ["personal/lopen/trainingslog-2026-10.md"]
+
+[[slot]]
+id = "xl-22"
+family = "cross_language"
+brief = "In late November a colleague who runs asks Elke at the coffee machine how far she has run in 2026. Elke checks her total up to the middle of November. She asks in English."
+pool = ["running-131", "running-130", "running-129"]
+near = ["personal/lopen/training-2026-09.md", "personal/lopen/trainingslog-2026-11.md", "personal/lopen/running-goals-2027.md"]
+expect = ["personal/lopen/kilometers-per-maand.md"]
+
+[[slot]]
+id = "xl-23"
+family = "cross_language"
+brief = "Bram asks Elke in a chat message whether she has any training money left for this year after her course. Before she answers him, she checks. She asks in English."
+pool = ["career-072", "career-071", "career-070"]
+near = ["personal/career/opleidingsbudget.md", "personal/career/one-on-one-2026-11-24.md", "personal/career/one-on-one-2026-10-06.md"]
+expect = ["personal/career/beslissing-opleiding-2026.md"]
+
+[[slot]]
+id = "xl-24"
+family = "cross_language"
+brief = "A colleague who just moved in with his partner asks Elke how she and Joris share the household costs. She wants to recall what part of the shared costs she pays, and since when each of them has an own account. She asks in English."
+pool = ["money-100", "money-099", "money-009"]
+near = ["personal/geld/eigen-rekening-log.md", "gezin/geld/begroting-2026.md", "gezin/geld/begroting-2027.md"]
+expect = ["personal/geld/beslissing-eigen-rekening.md"]
+
+# --- spare ---
+
+[[slot]]
+id = "xl-25"
+family = "cross_language"
+brief = "Joris asks Elke what the update her team put out in November actually brought, and how many problems it fixed. She asks in Dutch."
+pool = ["work-310", "work-309", "work-308"]
+near = ["personal/work/release-notes-peilnet-2-2.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/peilnet-sync-2026-11-18.md"]
+expect = ["personal/work/release-notes-peilnet-2-3.md"]
+
+[[slot]]
+id = "xl-26"
+family = "cross_language"
+brief = "After a team lunch, a colleague from abroad asks Elke for her pumpkin soup. She wants to tell him how many people it feeds and how long it has to cook. She asks in English."
+pool = ["everyday-018", "everyday-016", "everyday-017"]
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recept-stoofvlees.md", "personal/thuis/meal-planning.md"]
+expect = ["personal/thuis/recept-pompoensoep.md"]
+
+[[slot]]
+id = "xl-27"
+family = "cross_language"
+brief = "A friend from the choir wants to run the half marathon in Heverlee next year and asks Elke how early she signed up for it. She asks in Dutch."
+pool = ["running-070", "running-072", "running-071"]
+near = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/training-plan-half-marathon.md"]
+expect = ["personal/lopen/half-marathon-signup-decision.md"]
+
+# ============================================================ identifier
+
+[[slot]]
+id = "id-01"
+family = "identifier"
+brief = "Elke is on the phone with the grid operator about the yearly meter reading, and the person on the line asks for the number of the electricity meter. She asks in Dutch."
+pool = ["house-063", "house-064", "house-065"]
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/energiecontract-netvonk-2025.md"]
+expect = ["gezin/huis/meterstanden-doorgeven.md"]
+
+[[slot]]
+id = "id-02"
+family = "identifier"
+brief = "Elke rings the firm that insures the house and the family, and the voice menu asks for her client number there. She asks in Dutch."
+pool = ["house-073", "house-243", "house-074"]
+near = ["gezin/huis/woningverzekering-2026.md", "gezin/huis/familiale-verzekering-2026.md", "gezin/huis/waterschade-badkamer-2026.md"]
+expect = ["gezin/huis/verzekeringen-hoeksteen.md"]
+
+[[slot]]
+id = "id-03"
+family = "identifier"
+brief = "A letter comes from the family's old energy supplier about something on the final bill. Before she rings them, Elke wants the customer number they had there. She asks in Dutch."
+pool = ["house-043", "house-042", "house-044"]
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/meterstanden-doorgeven.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+expect = ["gezin/huis/energiecontract-netvonk-2025.md"]
+
+[[slot]]
+id = "id-04"
+family = "identifier"
+brief = "Elke signs Tuur up online for a swimming gala at his club, and the form asks for his membership number. She asks in Dutch."
+pool = ["kids-033", "kids-032", "kids-030"]
+near = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/zwembrevetten-mila.md", "gezin/kinderen/muziekacademie-mila.md"]
+expect = ["gezin/kinderen/zwemles-tuur-2025-2026.md"]
+
+[[slot]]
+id = "id-05"
+family = "identifier"
+brief = "Elke looks for her photos of the half marathon on the organiser's website, which finds them by the number she wore on her shirt. She asks in English."
+pool = ["running-106", "running-105", "running-111"]
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/race-day-packing-list.md", "personal/lopen/10km-aalst-2025.md"]
+expect = ["personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[slot]]
+id = "id-06"
+family = "identifier"
+brief = "At the running shop Elke can get a discount for club members, and the shop asks for her membership number at the club. She asks in Dutch."
+pool = ["running-014", "running-012", "running-013"]
+near = ["personal/lopen/trainingslog-2026-11.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+expect = ["personal/lopen/ac-molenveld-lidmaatschap.md"]
+
+[[slot]]
+id = "id-07"
+family = "identifier"
+brief = "Elke makes the practical sheet for the ski trip in February. She needs the code of the little box that holds the keys at the chalet. She asks in Dutch."
+pool = ["travel-241", "travel-002", "travel-006"]
+near = ["gezin/reizen/durbuy-2025.md", "gezin/reizen/boeking-chalet-winter-2027.md", "gezin/reizen/skireis-2027.md"]
+expect = ["gezin/reizen/chalet-bruyere-haute.md"]
+
+[[slot]]
+id = "id-08"
+family = "identifier"
+brief = "Elke writes to the owner of the chalet to ask whether the family can arrive a little earlier in February. She wants the booking number to put in the mail. She asks in Dutch."
+pool = ["travel-021", "travel-020", "travel-023"]
+near = ["gezin/reizen/boeking-chalet-zomer-2026.md", "personal/reizen/boeking-porto-2026.md", "gezin/reizen/chalet-bruyere-haute.md"]
+expect = ["gezin/reizen/boeking-chalet-winter-2027.md"]
+
+[[slot]]
+id = "id-09"
+family = "identifier"
+brief = "Elke wants to order a new drain filter for the washing machine online, and the shop asks which model it is. She asks in Dutch."
+pool = ["everyday-045", "everyday-048", "everyday-046"]
+near = ["personal/thuis/wasmachine-2025.md", "personal/thuis/beslissing-wasmachine.md", "personal/file/wasmachine-factuur-2026-08.txt"]
+expect = ["personal/thuis/wasmachine-2026.md"]
+
+[[slot]]
+id = "id-10"
+family = "identifier"
+brief = "Elke applies online for a parking permit for her street, and the form asks for the number plate of the blue car. She asks in Dutch."
+pool = ["everyday-255", "everyday-256", "everyday-257"]
+near = ["personal/thuis/auto-grijze-break.md", "personal/thuis/auto-onderhoud-2026-09.md", "personal/thuis/beslissing-nieuwe-auto.md"]
+expect = ["personal/thuis/auto-blauwe-hybride.md"]
+
+[[slot]]
+id = "id-11"
+family = "identifier"
+brief = "The insurer's expert sends a mail about the water-damage claim for the leak in the bathroom. Elke wants to answer and quote the number of the claim. She asks in Dutch."
+pool = ["house-071", "house-070", "house-072"]
+near = ["gezin/huis/verzekeringen-hoeksteen.md", "gezin/huis/onderhoud-sanitair-log.md", "gezin/huis/woningverzekering-2026.md"]
+expect = ["gezin/huis/waterschade-badkamer-2026.md"]
+
+[[slot]]
+id = "id-12"
+family = "identifier"
+brief = "The drain of the bathroom sink is blocked, and Elke wants to call Stijn Moerman to come and look. She needs his phone number. She asks in Dutch."
+pool = ["people-046", "people-047", "people-061"]
+near = ["gezin/people/koen-de-paepe.md", "gezin/huis/onderhoud-sanitair-log.md", "gezin/people/leen-haesaert.md"]
+expect = ["gezin/people/stijn-moerman.md"]
+
+[[slot]]
+id = "id-13"
+family = "identifier"
+brief = "Finance asks Elke to correct some of her hours from the autumn of 2025. She needs the cost code the team booked the work on the second version of Peilnet on. She asks in English."
+pool = ["work-006", "work-004", "work-104"]
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-sync-2025-09-17.md", "personal/work/peilnet-v2-build-log.md"]
+expect = ["personal/work/peilnet-v2-kickoff-2025-09-08.md"]
+
+[[slot]]
+id = "id-14"
+family = "identifier"
+brief = "Elke writes a look-back on the first weeks of Peilnet at Vlaamse Kreken. She wants the name of the sensor that stayed silent when the site went live. She asks in English."
+pool = ["work-080", "work-079", "work-090"]
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/peilnet-incident-log.md", "personal/work/peilnet-sync-2026-11-18.md"]
+expect = ["personal/work/peilnet-sync-2026-09-16.md"]
+
+[[slot]]
+id = "id-15"
+family = "identifier"
+brief = "Elke wants to invite Hilde Verhaegen for a coffee now that Hilde works for another firm. She needs Hilde's new work e-mail address. She asks in English."
+pool = ["people-004", "people-001", "people-006"]
+near = ["personal/people/bram-vercauteren.md", "personal/career/references-2026-05.md", "personal/career/one-on-one-log-hilde.md"]
+expect = ["personal/people/hilde-verhaegen.md"]
+
+[[slot]]
+id = "id-16"
+family = "identifier"
+brief = "Elke fills in the insurance part of the ski-trip sheet. She needs the policy number of the family's travel cover. She asks in English."
+pool = ["travel-077", "travel-074", "travel-075"]
+near = ["gezin/huis/familiale-verzekering-2026.md", "gezin/reizen/skireis-2027.md", "gezin/huis/woningverzekering-2026.md"]
+expect = ["personal/reizen/decision-travel-insurance.md"]
+
+[[slot]]
+id = "id-17"
+family = "identifier"
+brief = "Elke runs late for a design review and wants to call Lotte Wynendaele to say so. She needs Lotte's phone number. She asks in English."
+pool = ["people-017", "people-018", "people-019"]
+near = ["personal/people/okan-sevindik.md", "personal/people/nathalie-ostyn.md", "personal/work/project-brief-peilnet-alerts.md"]
+expect = ["personal/people/lotte-wynendaele.md"]
+
+[[slot]]
+id = "id-18"
+family = "identifier"
+brief = "Elke's knee hurts again after a long run, and she wants to ring Ann Bauwelinck's practice for an appointment. She needs the phone number. She asks in English."
+pool = ["people-024", "people-028", "people-026"]
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/physio-check-ups-decision.md", "personal/people/jens-raes.md"]
+expect = ["personal/people/ann-bauwelinck.md"]
+
+# --- spare ---
+
+[[slot]]
+id = "id-19"
+family = "identifier"
+brief = "Elke cannot make it to choir practice this week and wants to send Marc Theunis a text. She needs his mobile number. She asks in Dutch."
+pool = ["people-032", "people-034", "people-035"]
+near = ["personal/people/ilse-wauters.md", "personal/koor/koor-vijfklank.md", "personal/koor/repetities-september-2026.md"]
+expect = ["personal/people/marc-theunis.md"]
+
+[[slot]]
+id = "id-20"
+family = "identifier"
+brief = "Tuur has been coughing for a week, and Elke wants to ring Leen Haesaert's practice to book a visit. She needs the phone number. She asks in Dutch."
+pool = ["people-058", "people-059", "people-060"]
+near = ["gezin/kinderen/doktersbezoek-mila-2026-03.md", "gezin/people/stijn-moerman.md", "gezin/file/medicatieschema-tuur-2026-01.txt"]
+expect = ["gezin/people/leen-haesaert.md"]

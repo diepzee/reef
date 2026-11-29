@@ -707,7 +707,7 @@ attribute = "issue-number"
 [[fact]]
 id = "work-312"
 domain = "work"
-statement = "Issue 402, fixed in Peilnet 2.2, is sensors not resending missed readings after an outage."
+statement = "Issue 402, fixed in Peilnet 2.2, is gateways not resending buffered readings after an outage."
 about = ["o-kwelwater"]
 origin = "F-work-b"
 date = 2026-09-07

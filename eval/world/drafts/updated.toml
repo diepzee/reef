@@ -1,0 +1,48 @@
+# Drafts of unit updated, pilot of gate G4: the first six slots of the
+# family. Each was written from its slot's brief alone and saved before
+# any engram, fact or manifest was opened.
+#
+# Round 1: upd-02 and upd-04 were dropped after review (their questions
+# assumed an event still to come that had already passed). Their places
+# are taken by the spares upd-26 and upd-27. The draft of the spare upd-25
+# was written too, but dropped at grounding: the sync of 4 March 2026 also
+# gives the day of the review, and the review was long past by the
+# freeze. With upd-22 dropped earlier, no spare is left.
+#
+# Round 2: upd-27 dropped after review (True: "opzij" also covers the
+# roof pot of 250 euro a month). No spare is left to replace it.
+
+[[draft]]
+slot = "upd-01"
+from = "upd-01"
+brief = "In October Elke looks at what the supermarket has cost them so far this month. She wants to know how much the family budget now allows for groceries each month. She asks in Dutch."
+why = "She is checking the month's grocery spending against the budget and needs the current monthly amount."
+text = "Hoeveel mogen we nu per maand aan boodschappen uitgeven?"
+
+[[draft]]
+slot = "upd-03"
+from = "upd-03"
+brief = "Elke wonders whether the children's savings accounts still pay enough to leave the money there. She wants to know the base rate those accounts pay now. She asks in Dutch."
+why = "She wants the current base rate to judge whether the children's savings can stay where they are."
+text = "Hoeveel basisrente krijgen de spaarrekeningen van de kinderen nu nog?"
+
+[[draft]]
+slot = "upd-05"
+from = "upd-05"
+brief = "Going through the bank statement, Elke wonders whether the monthly amount for gas and electricity is right. She wants to know what the monthly advance is now. She asks in Dutch."
+why = "She is checking the bank statement and wants the monthly advance as it stands now."
+text = "Hoeveel is ons maandelijks voorschot voor gas en elektriciteit nu?"
+
+[[draft]]
+slot = "upd-06"
+from = "upd-06"
+brief = "Elke and Mila browse a furniture shop for Mila's bedroom. Elke wants to know how much they may spend on the bedroom in all. She asks in Dutch."
+why = "She is in the shop with Mila and wants the total they may spend on the bedroom."
+text = "Hoeveel mogen we in totaal uitgeven aan de kamer van Mila?"
+
+[[draft]]
+slot = "upd-26"
+from = "upd-26"
+brief = "Finance asks Elke what the contract with the polder board brings in per year since it grew. She looks up the yearly amount. She asks in English."
+why = "Finance wants the yearly amount of the Vlaamse Kreken contract as it stands after it grew."
+text = "How much does the Vlaamse Kreken contract bring in per year now?"

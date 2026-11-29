@@ -1,0 +1,50 @@
+unit = "plain-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-b-02"
+revision = "07dc93bd6d540c316a92293f25f9c68d2a600785257bdee9e5769957dbe89698"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §3. The added eye-test fact helps. The grounded facts still omit the teacher’s main reading feedback that 14 letters was normal for that point in the year and that they should read books together without forcing it. The Dutch is natural in context."
+premises = ["Tuur had a teacher who discussed his reading at a parent meeting in autumn 2025."]
+suggestion = "Ground the teacher’s reading feedback or draft a narrower question."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-04"
+revision = "575fdb59416c14a53cbb6393cc7bb15527dd85f3ec0a8b144dc7e3a06aef8a8d"
+verdicts = { B5 = "good" }
+reason = "The grounded facts now cover fever onset and peak, visit, diagnosis, antibiotic and weight. The medication schedule would answer only the treatment portion. The near items concern other visits."
+premises = ["Tuur had an ear infection in January 2026.", "Elke made notes about it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-07"
+revision = "bec582849afa32b40283c7a7173a8f4e4d2b5742155b99d98910b8b42bc1d25f"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §3. The facts give the €96 annual price, €38 Porto option and which policy they took. They omit the reasons in the engram, including expected trips, break-even and ease of keeping one policy. The two near notes give neither a competing decision nor an option price."
+premises = ["They chose between two travel insurance options.", "There were reasons for the decision and a price for each option."]
+suggestion = "Ground the reasons for choosing annual cover or draft a question that asks which option they chose and what each cost. Replace the near items with comparable decision or price records."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"

@@ -1,0 +1,150 @@
+unit = "follow_up-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "follow_up-b-01"
+revision = "a080dcf5cdc9e9d323fc913718853432fca107168b2d360c5bd2a35710db11de"
+verdicts = { B5 = "fix" }
+reason = "B5 True, No assumption, Fits. The Porto itinerary says parking would cost €64 and departure from home was planned for 06:45. It still lists parking to reserve. Neither paid cost nor actual departure is documented, and the booking has a different departure time for the flight itself."
+suggestion = "Ask for the planned parking cost and planned time to leave home, or ground both actuals in a trip record."
+premises = ["T1: The household went to Porto and paid for airport parking.", "T2: They set off that morning on the outbound journey and the question seeks the departure time."]
+alone = "unclear"
+together = "unclear"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-02"
+revision = "e632714ef76651e5f633ba9a35342c33cd38890d892745b0da8cf77b5ec24763"
+verdicts = { B5 = "fix" }
+reason = "B5 True. Both amounts are in the estimate sent to the travel desk. The expenses note gives an actual total without itemising the paid conference fee or airfare."
+suggestion = "Ask for the budgeted fee and return fare, or ground the actual prices in a receipt."
+premises = ["T1: Elke attended or booked an identifiable conference in Copenhagen with a fee.", "T2: The Copenhagen trip had a return flight with a cost."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-03"
+revision = "599e6a0720e942835c739dfba685915a352482da2bcc13229cc856d563982c27"
+verdicts = { B5 = "good" }
+reason = "B5. The concert note records the audience of 186 and Elke's 14 ticket sales. Turn 2 needs the concert named in turn 1. Plan §7 (near). For turn 1, `kerstconcert-2026.md` and `lenteconcert-2026.md` do not give attendee counts for their own concerts. Allocated or sold tickets are different measures."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: There was a Christmas concert in 2025 with a countable audience.", "T2: Elke personally sold tickets to that concert."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-04"
+revision = "d88673445b53721d7076ecec4f48ab5150cfff67686181dcf9c8787c371102d8"
+verdicts = { B5 = "good" }
+reason = "B5. The members' meeting gives €1,160 profit and a €2,340 year-end balance. Turn 1 identifies whose account is meant. Plan §7 (near). For turn 2, `koorkosten.md` is Elke's personal expense log and gives no competing choir account balance."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: The 2025 Christmas concert made a profit for the choir.", "T2: The choir has an account with a balance at the end of 2025."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-05"
+revision = "ef6d42f18eddf79717f8c80d4225e627fa817b98b43c25f7e5c37bdd4180d71e"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. Turn 2 names “our sprints” and is a standalone question about the team's sprint length. The first turn supplies no missing referent the speaker needs to ask about it."
+suggestion = "Draft a second turn whose subject only becomes clear after the first question."
+premises = ["T1: Peilnet has a weekly meeting with a regular start time.", "T2: Elke's team works in sprints of a standard duration."]
+alone = "clear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-06"
+revision = "fa15c274e18349a214dd9c68a2adda387fc2b5e1c82015e56680bacc089c4407"
+verdicts = { B5 = "good" }
+reason = "B5. The scan gives the energy label and the adviser's order for the works. The second question gets its house and adviser context from the first. Plan §7 (near). For turn 1, both quotes give renovation plans and no competing energy label or score."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: Their house received an energy label.", "T2: An adviser recommended a sequence for the works on the house."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

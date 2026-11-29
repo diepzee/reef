@@ -12,7 +12,7 @@ Written after Copenhagen, while it's fresh. Lost time on things that should have
 - Request work travel through the travel desk at least 21 days ahead. Later is possible, but then you're asking for a favour and the prices are worse.
 - A work trip over 1,500 euro needs a director's sign-off. Below that, the usual approval is enough.
 - Hand in the expense claim within 30 days of coming back. After that it gets refused, no discussion. Finance's monthly cutoff is something else: it only decides in which month the claim gets paid, see [[career/expense-claims.md]].
-- Meals on a work trip are paid back up to 45 euro a day. Anything above that is on me. That's for trips here; abroad it's the daily allowance per country instead, and then meals don't go on the claim at all.
+- Meals on a work trip in Belgium are paid back up to 45 euro a day. Anything above that is on me. Abroad it's the daily allowance per country instead, and then meals don't go on the claim at all.
 - Hotel: at most 180 euro a night. The travel desk won't book above it without a reason in writing.
 - Train is the rule for trips under 6 hours by train. Above that you may fly, but say why in the request.
 

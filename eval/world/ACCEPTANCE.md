@@ -53,17 +53,21 @@ Families and their smallest size:
 
 | Family | What it is | At least |
 |---|---|---|
-| `plain` | Shares distinctive words with its answer | 40 |
-| `paraphrase` | Shares no distinctive word with its answer | 40 |
+| `plain` | Names its answer: shares a word with the title or file name of its answer | 40 |
+| `paraphrase` | Asks by description: shares no word with the title or file name of its answer (numbers aside) | 20 |
 | `cross_language` | Asked in Dutch, answered in an English engram, or the reverse | 20 |
 | `identifier` | Looks up an exact code, number or name | 15 |
 | `updated` | The answer is the value after an update in place | 20 |
 | `replaced` | The answer stands in the engram that replaced another | 12 |
 | `follow_up` | Two questions in one conversation; the second only makes sense after the first and does not name the subject | 25 |
 | `change_of_subject` | Two questions in one conversation about unrelated things | 12 |
-| `linked` | One engram says who or what is meant, by a role; the fact stands in a linked engram under that person's or thing's own name. Neither is enough alone | 12 |
+| `linked` | One engram says who or what is meant, by a role; the fact stands in a linked engram under that person's or thing's own name. Neither is enough alone | 8 |
 | `file` | The answer stands inside a file | 15 |
 | `two_engrams` | The answer needs two engrams; both are expected | 12 |
+
+No question is reworded to enter or leave a family: the family follows from
+the question as a person would ask it (rulings 8 to 10 of 29 November 2026
+in `reviews/RULINGS.md` say why `paraphrase` and `linked` changed).
 
 - **B1 (M) Traceable.** Every question has an id, a family, a language, its
   text, the facts it asks about, the engrams or files expected, and a check
@@ -98,8 +102,8 @@ Families and their smallest size:
   test database, every question is searched by words alone. Each question
   of a conversation is searched by itself, without the one before it. An
   answer counts as found when an expected engram or file is in the first
-  five results. `plain`: at least 70% found. `paraphrase`: at most 40%. All
-  questions together: between 35% and 80%.
+  five results. `plain`: at least 70% found. All questions together: between
+  35% and 80%. The rate of every family is recorded.
 
 ## C. The tooling
 

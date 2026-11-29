@@ -1,0 +1,95 @@
+# Questions of unit cross_language, pilot of gate G4: the drafts of
+# xl-01 to xl-06, grounded. Each text is its draft, word for word.
+
+[[question]]
+id = "cross_language-01"
+slot = "xl-01"
+family = "cross_language"
+language = "nl"
+text = "Op hoeveel graden moeten de pastéis de nata in de oven, en hoe lang?"
+why = "She is about to bake with Mila and needs the oven setting and the baking time."
+facts = ["everyday-032", "everyday-033"]
+check = "250 degrees"
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recept-lasagne.md", "personal/thuis/recipe-granola.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recipe-pastel-de-nata.md"
+facts = ["everyday-032", "everyday-033"]
+
+[[question]]
+id = "cross_language-03"
+slot = "xl-03"
+family = "cross_language"
+language = "nl"
+text = "Is onze oven nog onder garantie, en waar bewaren we de kastickets van onze toestellen?"
+why = "The oven is broken; before calling for repair she wants to know about the warranty and where the receipt is."
+facts = ["everyday-070", "everyday-071"]
+check = "Oven: warranty ended on 15 March 2026"
+near = ["personal/thuis/koffiemachine-ontkalken.md", "personal/thuis/dishwasher-log.md", "personal/thuis/wasmachine-2026.md", "personal/thuis/robot-vacuum-log.md"]
+
+[[question.expect]]
+ref = "personal/thuis/appliance-warranties.md"
+facts = ["everyday-070", "everyday-071"]
+
+[[question]]
+id = "cross_language-04"
+slot = "xl-04"
+family = "cross_language"
+language = "nl"
+text = "Heeft de bakfiets zijn eerste nazicht al gehad, en wat rekende de fietsenmaker voor het onderhoud van mijn fiets in de lente?"
+why = "Joris is taking the cargo bike in and wants to know if the first check is done and what a service cost last time."
+facts = ["everyday-321", "everyday-320"]
+check = "cargo bike's first check at 500 km"
+near = ["personal/thuis/bike-flat-tyre.md", "personal/thuis/auto-onderhoud-2026-09.md"]
+
+[[question.expect]]
+ref = "personal/thuis/bike-log.md"
+facts = ["everyday-321", "everyday-320"]
+
+[[question]]
+id = "cross_language-06"
+slot = "xl-06"
+family = "cross_language"
+language = "nl"
+text = "Wat was mijn exacte tijd op de halve marathon in oktober, en hoe liep ik de eerste helft tegenover de tweede?"
+why = "Her mother asks about the race on the phone; she wants the exact time and how she split it."
+facts = ["running-105", "running-108", "running-109"]
+check = "2:04:37"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/10km-aalst-2025.md", "personal/lopen/trainingslog-2026-10.md", "personal/lopen/half-marathon-signup-decision.md"]
+
+[[question.expect]]
+ref = "personal/lopen/half-marathon-heverlee-2026.md"
+facts = ["running-105", "running-108", "running-109"]
+
+# Round 1: cross_language-02 and -05 were dropped after Sol's review.
+# Their places go to the spare slots xl-26 and xl-27, drafted afresh.
+
+[[question]]
+id = "cross_language-07"
+slot = "xl-26"
+family = "cross_language"
+language = "en"
+text = "How many people does my pumpkin soup serve, and how long does it have to cook?"
+why = "A colleague wants her soup recipe; she wants to tell him how many it serves and the cooking time."
+facts = ["everyday-018", "everyday-016"]
+check = "25 minuten koken"
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recept-stoofvlees.md", "personal/thuis/meal-planning.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recept-pompoensoep.md"
+facts = ["everyday-018", "everyday-016"]
+
+[[question]]
+id = "cross_language-08"
+slot = "xl-27"
+family = "cross_language"
+language = "nl"
+text = "Wanneer heb ik me ingeschreven voor de halve marathon in Heverlee?"
+why = "A choir friend wants to run the race next year and asks when Elke registered."
+facts = ["running-070"]
+check = "Decided 2 July 2026"
+near = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/training-plan-half-marathon.md", "personal/lopen/training-2026-07.md"]
+
+[[question.expect]]
+ref = "personal/lopen/half-marathon-signup-decision.md"
+facts = ["running-070"]

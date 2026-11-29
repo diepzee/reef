@@ -1,0 +1,775 @@
+# Slots of batch Q0-5: the families follow_up and change_of_subject.
+#
+# follow_up: 29 slots are planned for the units follow_up-a and
+# follow_up-b; three more are the 10% spare: fu-30, fu-31 and fu-32. Both
+# turns of a slot expect the same engram and ask two different facts of
+# it. The second brief says what she asks next, so its writer knows the
+# conversation; the question itself must leave the subject out, and no
+# word of the engram's title may stand in it (B2). Titles were checked for
+# small words a second turn would need: engrams whose title holds "en",
+# "of", "on", "with" or "niet" are not used here, and no second brief
+# uses a word of the title.
+#
+# change_of_subject: 14 slots are planned for the unit change_of_subject;
+# two more are the 10% spare: cos-15 and cos-16. The two turns expect two
+# engrams of two different domains, in the same language, so that the
+# conversation keeps one language and no turn becomes a cross_language
+# question.
+#
+# Each brief ends with the language Elke asks in: the language of the
+# expected engram. follow_up: 18 Dutch, 14 English. change_of_subject: 8
+# Dutch, 8 English.
+#
+# The first pool fact of each turn is the one its brief asks for. It is
+# stated by the expected engram and by no other engram or file. Later pool
+# facts are stated by the expected engram; a few also stand elsewhere
+# (career-045 and career-078 in cos-01's neighbour wins-log, the shared
+# rehearsal and budget facts), which is why they are not asked.
+#
+# Ledger: this batch takes the engrams that no earlier batch or pair
+# expects first (16 of them: 12 in follow_up, 4 in change_of_subject),
+# then engrams expected once. After it no engram has more than three
+# planned turns. 18 follow_up slots and 14 change_of_subject turns expect
+# an engram in a cluster. Replaced engrams are left out, except the 2025
+# contract in cos-03: its seniority date stands in no other engram and
+# did not change.
+
+# ============================================================ follow_up
+
+# --- house ---
+
+[[slot]]
+id = "fu-01"
+family = "follow_up"
+near = ["gezin/huis/onderhoud-sanitair-log.md", "gezin/huis/checklist-dakwerken.md"]
+
+[[slot.turn]]
+brief = "On a grey Saturday in November Elke plans the jobs around the house for the weekend. She wants to know by when the gutters have to be cleaned. She asks in Dutch."
+pool = ["house-313", "house-314", "house-315"]
+expect = ["gezin/huis/klusjes-huis-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the gutters, she wants to know whether the outside tap has been shut off for the winter yet, and on which day. She asks in Dutch."
+pool = ["house-315", "house-313", "house-314"]
+expect = ["gezin/huis/klusjes-huis-2026.md"]
+
+[[slot]]
+id = "fu-21"
+family = "follow_up"
+near = ["gezin/huis/offerte-zolderisolatie-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[slot.turn]]
+brief = "A neighbour has just had an energy check of his house and asks Elke how theirs came out. She wants to know which energy label their house got. She asks in Dutch."
+pool = ["house-302", "house-301", "house-300"]
+expect = ["gezin/huis/energiescan-2025.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the label, she wants to know in which order the adviser said they should do the works on the house. She asks in Dutch."
+pool = ["house-307", "house-304", "house-306"]
+expect = ["gezin/huis/energiescan-2025.md"]
+
+[[slot]]
+id = "fu-28"
+family = "follow_up"
+near = ["gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/file/onderhoudsrapport-cv-ketel-2026.txt", "gezin/huis/regenwaterput-pomp-2026.md"]
+
+[[slot.turn]]
+brief = "Elke reads the report of this autumn's boiler service and wants to compare it with the visit of October 2025. She wants to know how much carbon monoxide the technician measured then. She asks in Dutch."
+pool = ["house-265", "house-264", "house-267"]
+expect = ["gezin/huis/onderhoud-cv-ketel-2025.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the measurement, she wants to know which part the technician said back then should be replaced. She asks in Dutch."
+pool = ["house-267", "house-265", "house-264"]
+expect = ["gezin/huis/onderhoud-cv-ketel-2025.md"]
+
+[[slot]]
+id = "fu-32"
+family = "follow_up"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-badkamer-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[slot.turn]]
+brief = "Joris fills in the application for the renovation grant and asks Elke how much grant they counted on for insulating the attic. She looks it up. She asks in Dutch."
+pool = ["house-032", "house-028", "house-030"]
+expect = ["gezin/huis/offerte-zolderisolatie-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the grant, she wants to know what the quote for that job comes to in all. She asks in Dutch."
+pool = ["house-028", "house-032", "house-031"]
+expect = ["gezin/huis/offerte-zolderisolatie-2026.md"]
+
+# --- money ---
+
+[[slot]]
+id = "fu-03"
+family = "follow_up"
+near = ["personal/geld/beslissing-eigen-rekening.md", "gezin/geld/spaarrekeningen.md"]
+
+[[slot.turn]]
+brief = "Elke has her eye on a new winter coat and checks whether her own money covers it. She wants to know how much was on her own account at the end of October. She asks in Dutch."
+pool = ["money-102", "money-101", "money-030"]
+expect = ["personal/geld/eigen-rekening-log.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the balance, she wants to know how much she spent from it on her mother's Mother's Day present. She asks in Dutch."
+pool = ["money-101", "money-102", "money-030"]
+expect = ["personal/geld/eigen-rekening-log.md"]
+
+[[slot]]
+id = "fu-25"
+family = "follow_up"
+near = ["gezin/geld/begroting-2026-herzien.md", "gezin/geld/begroting-2026.md"]
+
+[[slot.turn]]
+brief = "At the end of November Joris asks how much they agreed to spend on the children each month next year. Elke looks it up in their plan for 2027. She asks in Dutch."
+pool = ["money-028", "money-029", "money-031"]
+expect = ["gezin/geld/begroting-2027.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the children, she wants to know how much the same plan keeps each month for the car. She asks in Dutch."
+pool = ["money-029", "money-028", "money-027"]
+expect = ["gezin/geld/begroting-2027.md"]
+
+# --- kids ---
+
+[[slot]]
+id = "fu-02"
+family = "follow_up"
+near = ["gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/oudercontact-tuur-2025-11.md", "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
+
+[[slot.turn]]
+brief = "Mila brings home her first report of fourth year. Elke wants to compare it with the autumn report of third year and asks what Mila scored for maths then. She asks in Dutch."
+pool = ["kids-003", "kids-004", "kids-001"]
+expect = ["gezin/kinderen/oudercontact-mila-2025-11.md"]
+
+[[slot.turn]]
+brief = "Right after asking about maths on that report, she wants to know the score for language on it. She asks in Dutch."
+pool = ["kids-004", "kids-003", "kids-002"]
+expect = ["gezin/kinderen/oudercontact-mila-2025-11.md"]
+
+[[slot]]
+id = "fu-14"
+family = "follow_up"
+near = ["gezin/kinderen/lentefeest-tuur-2026.md", "gezin/kinderen/schoolbenodigdheden-2026-2027.md"]
+
+[[slot.turn]]
+brief = "Tuur's first school bill of the new school year comes in and seems high. Elke wants to know what his bill for the first term of the year before came to. She asks in Dutch."
+pool = ["kids-119", "kids-120", "kids-121"]
+expect = ["gezin/kinderen/schoolrekeningen-2025-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about Tuur's bill, she wants to know what Mila's bill for that same term was. She asks in Dutch."
+pool = ["kids-115", "kids-116", "kids-117"]
+expect = ["gezin/kinderen/schoolrekeningen-2025-2026.md"]
+
+[[slot]]
+id = "fu-22"
+family = "follow_up"
+near = ["gezin/kinderen/schoolrekeningen-2025-2026.md"]
+
+[[slot.turn]]
+brief = "A friend is planning the party for her son's lentefeest and asks Elke what Tuur's party cost them. Elke wants the total. She asks in Dutch."
+pool = ["kids-093", "kids-092", "kids-091"]
+expect = ["gezin/kinderen/lentefeest-tuur-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the total, she wants to know how much of it went to the caterer. She asks in Dutch."
+pool = ["kids-094", "kids-093", "kids-095"]
+expect = ["gezin/kinderen/lentefeest-tuur-2026.md"]
+
+[[slot]]
+id = "fu-23"
+family = "follow_up"
+near = ["gezin/kinderen/zwembrevetten-mila.md", "gezin/kinderen/zwemles-tuur-2026-2027.md"]
+
+[[slot.turn]]
+brief = "Elke starts to sort out who looks after the children next summer. She wants to know in which week Mila went to the swimming camp this summer. She asks in Dutch."
+pool = ["kids-100", "kids-101", "kids-102"]
+expect = ["gezin/kinderen/zomeropvang-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the swimming camp, she wants to know what it cost. She asks in Dutch."
+pool = ["kids-101", "kids-100", "kids-104"]
+expect = ["gezin/kinderen/zomeropvang-2026.md"]
+
+# --- choir ---
+
+[[slot]]
+id = "fu-04"
+family = "follow_up"
+near = ["personal/koor/repetities-november-2025.md", "personal/koor/repetities-oktober-2025.md"]
+
+[[slot.turn]]
+brief = "With the Christmas concert a few weeks away, Elke wants a routine for practising at home. She wants to know how often a week she aimed to practise before the spring concert. She asks in Dutch."
+pool = ["choir-084", "choir-082", "choir-083"]
+expect = ["personal/koor/thuis-oefenen.md"]
+
+[[slot.turn]]
+brief = "Right after asking about that aim, she wants to know how many times she really did it in December 2025. She asks in Dutch."
+pool = ["choir-083", "choir-084", "choir-092"]
+expect = ["personal/koor/thuis-oefenen.md"]
+
+[[slot]]
+id = "fu-18"
+family = "follow_up"
+near = ["personal/koor/kerstconcert-2026.md", "personal/koor/lenteconcert-2026.md"]
+
+[[slot.turn]]
+brief = "The concert working group asks Elke how many chairs to put out for the Christmas concert of 2026. She wants to know how many people came to the Christmas concert of 2025. She asks in Dutch."
+pool = ["choir-051", "choir-050", "choir-047"]
+expect = ["personal/koor/kerstconcert-2025.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the audience, she wants to know how many tickets she sold herself for that concert. She asks in Dutch."
+pool = ["choir-050", "choir-051", "choir-052"]
+expect = ["personal/koor/kerstconcert-2025.md"]
+
+[[slot]]
+id = "fu-19"
+family = "follow_up"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/koorkosten.md"]
+
+[[slot.turn]]
+brief = "Elke drafts a budget for the choir's next concert for the working group. She wants to know how much money the Christmas concert of 2025 left the choir, as reported at the members' meeting. She asks in Dutch."
+pool = ["choir-019", "choir-018", "choir-017"]
+expect = ["personal/koor/ledenvergadering-2026-01-22.md"]
+
+[[slot.turn]]
+brief = "Right after asking about that profit, she wants to know how much money there was in the account at the end of 2025. She asks in Dutch."
+pool = ["choir-018", "choir-019", "choir-020"]
+expect = ["personal/koor/ledenvergadering-2026-01-22.md"]
+
+# --- everyday ---
+
+[[slot]]
+id = "fu-05"
+family = "follow_up"
+near = ["personal/thuis/wasmachine-2025.md", "personal/thuis/wasmachine-2026.md", "personal/file/wasmachine-factuur-2026-08.txt"]
+
+[[slot.turn]]
+brief = "A friend's washing machine stops draining and she asks Elke whether repairing theirs would have been worth it. Elke wants to know what the repair of their old machine would have cost. She asks in Dutch."
+pool = ["everyday-042", "everyday-041", "everyday-044"]
+expect = ["personal/thuis/beslissing-wasmachine.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the repair, she wants to know on which day it broke down. She asks in Dutch."
+pool = ["everyday-041", "everyday-042", "everyday-044"]
+expect = ["personal/thuis/beslissing-wasmachine.md"]
+
+[[slot]]
+id = "fu-06"
+family = "follow_up"
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-sinterklaas-2026.md"]
+
+[[slot.turn]]
+brief = "Elke starts on the Christmas presents for 2026 and does not want to give the same thing twice. She wants to know what Mila got for Christmas 2025. She asks in Dutch."
+pool = ["everyday-284", "everyday-283", "everyday-288"]
+expect = ["personal/thuis/cadeaus-kerst-2025.md"]
+
+[[slot.turn]]
+brief = "Right after asking about Mila's present, she wants to know how much they had set aside per child for those presents. She asks in Dutch."
+pool = ["everyday-283", "everyday-284", "everyday-287"]
+expect = ["personal/thuis/cadeaus-kerst-2025.md"]
+
+[[slot]]
+id = "fu-29"
+family = "follow_up"
+near = ["personal/thuis/cadeaus-sinterklaas-2026.md", "personal/thuis/cadeaus-kerst-2025.md"]
+
+[[slot.turn]]
+brief = "Elke and Joris choose Tuur's present for Sinterklaas 2026 in a toy shop. She wants to know what Tuur got from the Sint in 2025. She asks in Dutch."
+pool = ["everyday-280", "everyday-279", "everyday-281"]
+expect = ["personal/thuis/cadeaus-sinterklaas-2025.md"]
+
+[[slot.turn]]
+brief = "Right after asking about Tuur's present, she wants to know how much her mother paid towards it. She asks in Dutch."
+pool = ["everyday-282", "everyday-281", "everyday-280"]
+expect = ["personal/thuis/cadeaus-sinterklaas-2025.md"]
+
+[[slot]]
+id = "fu-15"
+family = "follow_up"
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recept-stoofvlees.md"]
+
+[[slot.turn]]
+brief = "At the end of a hectic week Elke and Joris wonder whether planning their evening meals still works for them. She wants to know on how many evenings a week the plan has them cook. She asks in English."
+pool = ["everyday-074", "everyday-079", "everyday-073"]
+expect = ["personal/thuis/meal-planning.md"]
+
+[[slot.turn]]
+brief = "Right after that, she wants to know on how many evenings a week they really cooked, on average, since September. She asks in English."
+pool = ["everyday-079", "everyday-074", "everyday-078"]
+expect = ["personal/thuis/meal-planning.md"]
+
+[[slot]]
+id = "fu-26"
+family = "follow_up"
+near = ["personal/thuis/dishwasher-log.md", "personal/thuis/appliance-warranties.md"]
+
+[[slot.turn]]
+brief = "Joris works from home for a day and is annoyed by the robot vacuum. Elke wants to know when it is set to run. She asks in English."
+pool = ["everyday-066", "everyday-065", "everyday-067"]
+expect = ["personal/thuis/robot-vacuum-log.md"]
+
+[[slot.turn]]
+brief = "Right after asking about its schedule, she wants to know when its main brush was last replaced. She asks in English."
+pool = ["everyday-067", "everyday-066", "everyday-085"]
+expect = ["personal/thuis/robot-vacuum-log.md"]
+
+[[slot]]
+id = "fu-27"
+family = "follow_up"
+near = ["personal/thuis/robot-vacuum-log.md", "gezin/huis/waterontharder-zout.md", "personal/thuis/appliance-warranties.md"]
+
+[[slot.turn]]
+brief = "The glasses come out of the dishwasher with streaks again. Elke wants to know which rinse-aid setting she chose the last time this happened. She asks in English."
+pool = ["everyday-058", "everyday-059", "everyday-057"]
+expect = ["personal/thuis/dishwasher-log.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the rinse aid, she wants to know how often its salt has to be topped up. She asks in English."
+pool = ["everyday-059", "everyday-058", "everyday-054"]
+expect = ["personal/thuis/dishwasher-log.md"]
+
+# --- travel ---
+
+[[slot]]
+id = "fu-16"
+family = "follow_up"
+near = ["personal/reizen/boeking-porto-2026.md", "gezin/reizen/gerardmer-2026.md"]
+
+[[slot.turn]]
+brief = "Elke and Joris think about flying somewhere next spring and weigh the cost of getting to the airport. She wants to know what the airport parking cost for the Porto trip. She asks in Dutch."
+pool = ["travel-039", "travel-038", "travel-037"]
+expect = ["gezin/reizen/porto-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the parking, she wants to know at what time they left home that morning. She asks in Dutch."
+pool = ["travel-038", "travel-039", "travel-033"]
+expect = ["gezin/reizen/porto-2026.md"]
+
+[[slot]]
+id = "fu-17"
+family = "follow_up"
+near = ["personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/decision-copenhagen-train-or-plane.md"]
+
+[[slot.turn]]
+brief = "Okan wants to go to the water management conference in Copenhagen next year and asks Elke what it cost her. She wants to know what the conference fee was. She asks in English."
+pool = ["travel-051", "travel-050", "travel-047"]
+expect = ["personal/reizen/copenhagen-2026-02.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the fee, she wants to know what her return flight for that trip cost. She asks in English."
+pool = ["travel-050", "travel-051", "travel-048"]
+expect = ["personal/reizen/copenhagen-2026-02.md"]
+
+# --- work ---
+
+[[slot]]
+id = "fu-07"
+family = "follow_up"
+near = ["personal/work/peilnet-roadmap-2027.md", "personal/work/goals-2026-second-half.md", "personal/work/release-notes-peilnet-2-2.md"]
+
+[[slot.turn]]
+brief = "Elke writes the look back on 2026 for the team and wants to show how far the plans slipped. She wants to know for which date the roadmap made at the end of 2025 planned Peilnet 2.2. She asks in English."
+pool = ["work-340", "work-339", "work-341"]
+expect = ["personal/work/peilnet-roadmap-2026.md"]
+
+[[slot.turn]]
+brief = "Right after asking about that release, she wants to know by when that plan expected a new customer, not counting Dender-Oost, to have signed. She asks in English."
+pool = ["work-341", "work-340", "work-342"]
+expect = ["personal/work/peilnet-roadmap-2026.md"]
+
+[[slot]]
+id = "fu-08"
+family = "follow_up"
+near = ["personal/work/peilnet-sync-2025-10-15.md", "personal/work/peilnet-v2-build-log.md", "personal/work/peilnet-sync-2026-11-18.md"]
+
+[[slot.turn]]
+brief = "Work on Peilnet v2 started a year ago, and Elke prepares a short talk for the team about how it all began, with Okan moving the old data across. She wants to know how many issues were open at the first sync of September 2025, where that move was on the agenda. She asks in English."
+pool = ["work-008", "work-009", "work-010"]
+expect = ["personal/work/peilnet-sync-2025-09-17.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the issues, she wants to know by when that move was meant to be finished. She asks in English."
+pool = ["work-009", "work-008", "work-010"]
+expect = ["personal/work/peilnet-sync-2025-09-17.md"]
+
+[[slot]]
+id = "fu-09"
+family = "follow_up"
+near = ["personal/work/peilnet-sync-2026-03-04.md", "personal/work/peilnet-sync-2026-06-24.md", "personal/work/project-brief-battery-life-2026-05.md"]
+
+[[slot.turn]]
+brief = "Bram asks Elke what the team's work looked like when he took over in April 2026, just as Arno was put partly on the battery work. She wants to know how many issues were open at the first sync after the reorganisation, in the middle of April. She asks in English."
+pool = ["work-063", "work-064", "work-093"]
+expect = ["personal/work/peilnet-sync-2026-04-15.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the issues, she wants to know how much of his week that battery work would take. She asks in English."
+pool = ["work-093", "work-063", "work-064"]
+expect = ["personal/work/peilnet-sync-2026-04-15.md"]
+
+[[slot]]
+id = "fu-10"
+family = "follow_up"
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/file/peilnet-storage-estimate.md"]
+
+[[slot.turn]]
+brief = "A customer's IT manager worries that the Peilnet charts will be slow with many sensors. Elke wants to know how fast the chart queries answered in the load test of the new version. She asks in English."
+pool = ["work-035", "work-034", "work-087"]
+expect = ["personal/work/peilnet-v2-build-log.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the speed, she wants to know with how many simulated sensors that test ran. She asks in English."
+pool = ["work-034", "work-035", "work-087"]
+expect = ["personal/work/peilnet-v2-build-log.md"]
+
+[[slot]]
+id = "fu-11"
+family = "follow_up"
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/pilot-retro-2026-05-06.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md"]
+
+[[slot.turn]]
+brief = "Elke sets up a pilot for a possible third customer and starts from the Dender-Oost pilot. She wants to know what level of data uptime they agreed would count as a success. She asks in English."
+pool = ["work-261", "work-260", "work-259"]
+expect = ["personal/work/project-brief-dender-oost-pilot.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the success level, she wants to know what budget the project had. She asks in English."
+pool = ["work-260", "work-261", "work-259"]
+expect = ["personal/work/project-brief-dender-oost-pilot.md"]
+
+[[slot]]
+id = "fu-12"
+family = "follow_up"
+near = ["personal/work/release-notes-peilnet-2-1.md", "personal/work/release-notes-peilnet-2-3.md", "personal/work/peilnet-sync-2025-12-03.md"]
+
+[[slot.turn]]
+brief = "A new engineer asks Elke how long the new Peilnet has been in use. She wants to know on which day version 2.0 came out. She asks in English."
+pool = ["work-300", "work-301", "work-255"]
+expect = ["personal/work/release-notes-peilnet-2-0.md"]
+
+[[slot.turn]]
+brief = "Right after asking about that day, she wants to know how many issues that version closed. She asks in English."
+pool = ["work-301", "work-300", "work-255"]
+expect = ["personal/work/release-notes-peilnet-2-0.md"]
+
+[[slot]]
+id = "fu-20"
+family = "follow_up"
+near = ["personal/work/peilnet-sync-2025-09-17.md", "personal/work/peilnet-sync-2026-11-18.md"]
+
+[[slot.turn]]
+brief = "Elke writes a welcome note for an engineer who starts on the team next month. She wants to know at what time the weekly Peilnet meeting begins. She asks in English."
+pool = ["work-104", "work-001", "work-004"]
+expect = ["personal/work/peilnet-v2-kickoff-2025-09-08.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the meeting, she wants to know how long the team's sprints last. She asks in English."
+pool = ["work-004", "work-104", "work-003"]
+expect = ["personal/work/peilnet-v2-kickoff-2025-09-08.md"]
+
+[[slot]]
+id = "fu-24"
+family = "follow_up"
+near = ["personal/work/adr-007-certificate-renewal.md", "personal/work/adr-005-raw-reading-retention-24-months.md"]
+
+[[slot.turn]]
+brief = "Bram asks Elke for the worst outages of the year for a report to the board. She wants to know how long the app was down when a certificate ran out. She asks in English."
+pool = ["work-334", "work-333", "work-331"]
+expect = ["personal/work/peilnet-incident-log.md"]
+
+[[slot.turn]]
+brief = "Right after asking about that outage, she wants to know how many minutes of readings were lost when the database disk filled up. She asks in English."
+pool = ["work-333", "work-334", "work-336"]
+expect = ["personal/work/peilnet-incident-log.md"]
+
+[[slot]]
+id = "fu-30"
+family = "follow_up"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-dender-oost-2026-06.md", "personal/file/vlaamse-kreken-contract-terms.md"]
+
+[[slot.turn]]
+brief = "A new customer asks how long it takes to put all the sensors in the field. Elke wants to know by when the installation at Vlaamse Kreken had to be finished. She asks in English."
+pool = ["work-297", "work-296", "work-298"]
+expect = ["personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the installation, she wants to know over how many places along the water those sensors are spread. She asks in English."
+pool = ["work-298", "work-297", "work-299"]
+expect = ["personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+
+# --- running ---
+
+[[slot]]
+id = "fu-13"
+family = "follow_up"
+near = ["personal/lopen/physio-check-ups-decision.md", "personal/lopen/kine-oefeningen-knie.md"]
+
+[[slot.turn]]
+brief = "Elke's right knee aches again after a long run and she thinks about going back for treatment. She wants to know how many sessions the doctor's prescription allowed in the spring. She asks in English."
+pool = ["running-049", "running-055", "running-048"]
+expect = ["personal/lopen/physio-log-2026.md"]
+
+[[slot.turn]]
+brief = "Just after asking about the prescription, she wants to know how many of those sessions she actually used. She asks in English."
+pool = ["running-055", "running-049", "running-054"]
+expect = ["personal/lopen/physio-log-2026.md"]
+
+[[slot]]
+id = "fu-31"
+family = "follow_up"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[slot.turn]]
+brief = "On a visit, Elke's mother asks how her race in Aalst went in November 2025. Elke wants to know her finish time there. She asks in Dutch."
+pool = ["running-030", "running-031", "running-029"]
+expect = ["personal/lopen/10km-aalst-2025.md"]
+
+[[slot.turn]]
+brief = "Right after asking about the time, she wants to know what the entry fee for that race was, as she may run it again. She asks in Dutch."
+pool = ["running-031", "running-030", "running-032"]
+expect = ["personal/lopen/10km-aalst-2025.md"]
+
+# ============================================================ change_of_subject
+
+[[slot]]
+id = "cos-01"
+family = "change_of_subject"
+near = ["personal/career/one-on-one-2026-04-14.md", "personal/career/wins-log.md", "personal/lopen/training-plan-half-marathon.md"]
+
+[[slot.turn]]
+brief = "Elke and Bram talk about how often they should meet one to one. She wants to know on which day of the month she used to meet Hilde. She asks in English."
+pool = ["career-034", "career-037", "career-040"]
+expect = ["personal/career/one-on-one-log-hilde.md"]
+
+[[slot.turn]]
+brief = "Then she turns to her long run at the weekend and wants to know how much she should drink per hour on it. She asks in English."
+pool = ["running-091", "running-090", "running-089"]
+expect = ["personal/lopen/fuelling-long-runs.md"]
+
+[[slot]]
+id = "cos-02"
+family = "change_of_subject"
+near = ["personal/career/review-2026.md", "personal/career/one-on-one-2026-11-24.md"]
+
+[[slot.turn]]
+brief = "Elke fills in her self-assessment for next year's review and lists what she achieved. She wants to know on which day she showed the new Peilnet to the whole company. She asks in English."
+pool = ["career-079", "career-045", "career-078"]
+expect = ["personal/career/wins-log.md"]
+
+[[slot.turn]]
+brief = "Then, thinking of the ski trip in February, she wants to know until when Mila's identity card is valid. She asks in English."
+pool = ["travel-081", "travel-082", "travel-080"]
+expect = ["personal/reizen/travel-documents.md"]
+
+[[slot]]
+id = "cos-03"
+family = "change_of_subject"
+near = ["personal/career/contract-kwelwater-2026.md", "gezin/huis/onderhoud-cv-ketel-2026.md"]
+
+[[slot.turn]]
+brief = "Elke fills in an online pension calculator, which asks since when she has worked for her employer. She wants to know the start date of her seniority at Kwelwater. She asks in Dutch."
+pool = ["career-008", "career-012", "career-007"]
+expect = ["personal/career/contract-kwelwater-2025.md"]
+
+[[slot.turn]]
+brief = "Then she notices the pressure on the heating has dropped and wants to know how low it may go before she must add water. She asks in Dutch."
+pool = ["house-308", "house-309", "house-310"]
+expect = ["gezin/huis/radiatoren-ontluchten.md"]
+
+[[slot]]
+id = "cos-04"
+family = "change_of_subject"
+near = ["personal/koor/repetities-november-2025.md", "personal/koor/thuis-oefenen.md", "personal/geld/domiciliering-stopzetten.md"]
+
+[[slot.turn]]
+brief = "A new alto in the choir asks Elke what they sang when she herself had just joined. Elke wants to know which piece the rehearsals worked on most in her first month. She asks in Dutch."
+pool = ["choir-022", "choir-023", "choir-001"]
+expect = ["personal/koor/repetities-oktober-2025.md"]
+
+[[slot.turn]]
+brief = "Then, going through her bank statement, she wants to know what her music subscription costs a month. She asks in Dutch."
+pool = ["money-114", "money-115", "money-116"]
+expect = ["personal/geld/abonnementen.md"]
+
+[[slot]]
+id = "cos-05"
+family = "change_of_subject"
+near = ["gezin/huis/kamer-mila-2026.md", "personal/koor/kerstconcert-2025.md", "personal/koor/repetitie-2026-11-12.md"]
+
+[[slot.turn]]
+brief = "Tuur asks at breakfast when his new bed will come. Elke wants to know the delivery date. She asks in Dutch."
+pool = ["house-294", "house-293", "house-292"]
+expect = ["gezin/huis/kamer-tuur-2026.md"]
+
+[[slot.turn]]
+brief = "Then she turns to the Christmas concert of 2026 and wants to know at what time the singers have to be there. She asks in Dutch."
+pool = ["choir-066", "choir-065", "choir-064"]
+expect = ["personal/koor/kerstconcert-2026.md"]
+
+[[slot]]
+id = "cos-06"
+family = "change_of_subject"
+near = ["personal/work/adr-006-reading-interval.md", "personal/thuis/recipe-pastel-de-nata.md"]
+
+[[slot.turn]]
+brief = "An engineer asks Elke how a gateway catches up after its connection has been down for a while. She wants to know how many stored readings it sends at a time. She asks in English."
+pool = ["work-047", "work-045", "work-046"]
+expect = ["personal/work/adr-004-gateway-buffer.md"]
+
+[[slot.turn]]
+brief = "Then she thinks about dinner and wants to know how many eggs go into the shakshuka. She asks in English."
+pool = ["everyday-026", "everyday-027", "everyday-025"]
+expect = ["personal/thuis/recipe-shakshuka.md"]
+
+[[slot]]
+id = "cos-07"
+family = "change_of_subject"
+near = ["gezin/kinderen/zomeropvang-2026.md", "gezin/geld/spaarrekeningen.md"]
+
+[[slot.turn]]
+brief = "Elke wants to put in her leave for the end of the year. She wants to know when the children's Christmas holidays begin. She asks in Dutch."
+pool = ["kids-127", "kids-125", "kids-128"]
+expect = ["gezin/kinderen/schoolkalender-2026-2027.md"]
+
+[[slot.turn]]
+brief = "Then, unrelated, she wants to know how much now goes into her pension savings each month. She asks in Dutch."
+pool = ["money-096", "money-097", "money-118"]
+expect = ["personal/geld/pensioensparen.md"]
+
+[[slot]]
+id = "cos-08"
+family = "change_of_subject"
+near = ["personal/reizen/how-to-book-work-travel.md", "personal/lopen/training-plan-half-marathon.md"]
+
+[[slot.turn]]
+brief = "A colleague is about to travel to Denmark for work and asks Elke what Kwelwater pays per day there. She asks in English."
+pool = ["career-083", "career-082", "career-081"]
+expect = ["personal/career/expense-claims.md"]
+
+[[slot.turn]]
+brief = "Then she gets ready for her interval session that evening and wants to know her target time for each repeat. She asks in English."
+pool = ["running-020", "running-019", "running-017"]
+expect = ["personal/lopen/warm-up-and-intervals.md"]
+
+[[slot]]
+id = "cos-09"
+family = "change_of_subject"
+near = ["gezin/kinderen/zwembrevetten-mila.md", "gezin/reizen/gerardmer-2026.md"]
+
+[[slot.turn]]
+brief = "Joris plans his own afternoons and asks when Mila has her music theory class. Elke looks it up. She asks in Dutch."
+pool = ["kids-048", "kids-046", "kids-047"]
+expect = ["gezin/kinderen/muziekacademie-mila.md"]
+
+[[slot.turn]]
+brief = "Then she thinks of a weekend away and wants to know what the two nights at the gîte in Durbuy cost them. She asks in Dutch."
+pool = ["travel-042", "travel-043", "travel-045"]
+expect = ["gezin/reizen/durbuy-2025.md"]
+
+[[slot]]
+id = "cos-10"
+family = "change_of_subject"
+near = ["personal/work/adr-008-text-message-alerts.md", "personal/work/peilnet-sensor-specs.md"]
+
+[[slot.turn]]
+brief = "A customer asks Elke how close to the top of the bank the water may come before the highest alarm goes off. She wants the default margin. She asks in English."
+pool = ["work-026", "work-025", "work-023"]
+expect = ["personal/work/peilnet-alarm-levels.md"]
+
+[[slot.turn]]
+brief = "Then she plans next year's vegetable garden and wants to know how many tomato plants she put in in 2026. She asks in English."
+pool = ["everyday-316", "everyday-313", "everyday-317"]
+expect = ["personal/thuis/growing-vegetables.md"]
+
+[[slot]]
+id = "cos-11"
+family = "change_of_subject"
+near = ["personal/koor/concertkledij.md", "gezin/kinderen/zomeropvang-2026.md"]
+
+[[slot.turn]]
+brief = "Elke adds up what the choir cost her in her first season. She wants to know what she paid for the choir scarf she wears at concerts. She asks in Dutch."
+pool = ["choir-012", "choir-011", "choir-013"]
+expect = ["personal/koor/koorkosten.md"]
+
+[[slot.turn]]
+brief = "Then Mila asks when she got her swimming badge for a hundred metres. Elke looks it up. She asks in Dutch."
+pool = ["kids-044", "kids-042", "kids-045"]
+expect = ["gezin/kinderen/zwembrevetten-mila.md"]
+
+[[slot]]
+id = "cos-12"
+family = "change_of_subject"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-dender-oost-2026-01.md", "personal/lopen/10km-aalst-2025.md"]
+
+[[slot.turn]]
+brief = "Elke updates the sheet with what each customer brings in a year. She wants to know what the yearly contract with Dender-Oost is worth. She asks in English."
+pool = ["work-283", "work-282", "work-284"]
+expect = ["personal/work/customer-dender-oost-2026-06.md"]
+
+[[slot.turn]]
+brief = "Then she turns to her running and wants to know what goal she set herself for the spring of 2027. She asks in English."
+pool = ["running-140", "running-139", "running-138"]
+expect = ["personal/lopen/running-goals-2027.md"]
+
+[[slot]]
+id = "cos-13"
+family = "change_of_subject"
+near = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", "gezin/geld/hypotheekofferte-demervallei-2026-10.md", "personal/thuis/recept-pompoensoep.md"]
+
+[[slot.turn]]
+brief = "Rita asks whether moving the mortgage was worth the trouble. Elke wants to know how much they save each month with the new loan. She asks in Dutch."
+pool = ["money-061", "money-062", "money-064"]
+expect = ["gezin/geld/beslissing-herfinanciering.md"]
+
+[[slot.turn]]
+brief = "Then she starts cooking her mother's beef stew and wants to know how much beer goes into it. She asks in Dutch."
+pool = ["everyday-011", "everyday-010", "everyday-015"]
+expect = ["personal/thuis/recept-stoofvlees.md"]
+
+[[slot]]
+id = "cos-14"
+family = "change_of_subject"
+near = ["personal/work/adr-003-alarm-check.md", "personal/work/peilnet-sync-2026-11-18.md", "personal/thuis/recipe-pastel-de-nata.md"]
+
+[[slot.turn]]
+brief = "A water board worker complains that his phone keeps buzzing with alerts from one sensor. Elke wants to know how long Peilnet waits before it texts again about that same sensor. She asks in English."
+pool = ["work-077", "work-075", "work-103"]
+expect = ["personal/work/adr-008-text-message-alerts.md"]
+
+[[slot.turn]]
+brief = "Then she writes her shopping list and wants to know how many oats one batch of granola needs. She asks in English."
+pool = ["everyday-030", "everyday-031", "everyday-029"]
+expect = ["personal/thuis/recipe-granola.md"]
+
+[[slot]]
+id = "cos-15"
+family = "change_of_subject"
+near = ["gezin/people/sarah-verlinde.md", "personal/thuis/auto-blauwe-hybride.md"]
+
+[[slot.turn]]
+brief = "On the phone, Elke's mother asks how big Mila's class is this school year. Elke wants to know the number of pupils. She asks in Dutch."
+pool = ["kids-025", "kids-022", "kids-023"]
+expect = ["gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
+
+[[slot.turn]]
+brief = "Then she glances at the car's dashboard and wants to know at what mileage the next service is due. She asks in Dutch."
+pool = ["everyday-269", "everyday-268", "everyday-266"]
+expect = ["personal/thuis/auto-onderhoud-2026-09.md"]
+
+[[slot]]
+id = "cos-16"
+family = "change_of_subject"
+near = ["personal/career/contract-kwelwater-2026.md", "personal/thuis/cargo-bike-list.md"]
+
+[[slot.turn]]
+brief = "Elke thinks about how far her pay can still rise in her current grade. She wants to know where the salary band of her grade ends. She asks in English."
+pool = ["career-028", "career-027", "career-029"]
+expect = ["personal/career/role-senior-product-manager.md"]
+
+[[slot.turn]]
+brief = "Then she books her bike in for its spring check-up and wants to know what the last one cost. She asks in English."
+pool = ["everyday-320", "everyday-318", "everyday-319"]
+expect = ["personal/thuis/bike-log.md"]

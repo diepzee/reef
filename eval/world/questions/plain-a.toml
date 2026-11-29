@@ -1,0 +1,263 @@
+# Questions of unit plain-a: each draft, grounded. The text is the draft's,
+# word for word. plain-09, plain-14 and plain-19 have no question: their drafts were
+# dropped (see drafts/plain-a.toml).
+# Round 1: plain-a-04, -05, -08, -09, -15 and -16 are dropped after review
+# (see reviews/plain-a-responses.md). Their ids are not reused.
+# plain-a-24 is new, from the spare slot plain-40.
+# Round 2: plain-a-22 is dropped after review. No spare slot is left, so it
+# has no replacement.
+
+[[question]]
+id = "plain-a-01"
+slot = "plain-01"
+family = "plain"
+language = "en"
+text = "What's the URL of the Peilnet demo environment?"
+why = "She pastes the link in a mail to a customer who wants to try Peilnet."
+facts = ["work-098"]
+check = "demo.peilnet.kwelwater.example"
+near = ["personal/work/adr-007-certificate-renewal.md", "personal/work/release-notes-peilnet-2-2.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-environments.md"
+facts = ["work-098"]
+
+[[question]]
+id = "plain-a-02"
+slot = "plain-02"
+family = "plain"
+language = "en"
+text = "When did we decide where Peilnet stores its readings, and why?"
+why = "A new engineer asks why the readings are stored where they are."
+facts = ["work-011", "work-012", "work-096"]
+check = "25 September 2025"
+near = ["personal/work/adr-002-raw-reading-retention.md", "personal/work/adr-005-raw-reading-retention-24-months.md", "personal/file/peilnet-storage-estimate.md"]
+
+[[question.expect]]
+ref = "personal/work/adr-001-time-series-storage.md"
+facts = ["work-011", "work-012", "work-096"]
+
+[[question]]
+id = "plain-a-03"
+slot = "plain-03"
+family = "plain"
+language = "en"
+text = "How long can a gateway keep readings when it's offline before they're lost?"
+why = "A customer's gateway was offline all weekend; she wants to know if readings were lost."
+facts = ["work-045"]
+check = "72 hours"
+near = ["personal/work/adr-003-alarm-check.md", "personal/work/peilnet-incident-log.md", "personal/work/peilnet-sensor-specs.md"]
+
+[[question.expect]]
+ref = "personal/work/adr-004-gateway-buffer.md"
+facts = ["work-045"]
+
+[[question]]
+id = "plain-a-06"
+slot = "plain-06"
+family = "plain"
+language = "en"
+text = "By when do the sensors at Vlaamse Kreken need to be in?"
+why = "She plans the installers' summer around the deadline."
+facts = ["work-297"]
+check = "11 September 2026"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md", "personal/work/peilnet-sync-2026-09-16.md"]
+
+[[question.expect]]
+ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+facts = ["work-297"]
+
+[[question]]
+id = "plain-a-07"
+slot = "plain-07"
+family = "plain"
+language = "en"
+text = "What's the Peilnet price per sensor for a customer with about 150 sensors?"
+why = "A large water board asks for a price."
+facts = ["work-330"]
+check = "495 euro"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-dender-oost-2026-06.md", "personal/file/vlaamse-kreken-contract-terms.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-pricing.md"
+facts = ["work-330"]
+
+[[question]]
+id = "plain-a-10"
+slot = "plain-11"
+family = "plain"
+language = "en"
+text = "When does each Peilnet alarm level go off?"
+why = "A customer asks why an alarm went off on a fast-rising stream."
+facts = ["work-024", "work-025", "work-026", "work-100"]
+check = "5 cm in an hour"
+near = ["personal/work/adr-003-alarm-check.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/adr-008-text-message-alerts.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-alarm-levels.md"
+facts = ["work-024", "work-025", "work-026", "work-100"]
+
+[[question]]
+id = "plain-a-11"
+slot = "plain-12"
+family = "plain"
+language = "en"
+text = "When was my 2025 review with Hilde, what raise did I get and what objectives did we set?"
+why = "She prepares her 2026 review and wants last year's as a starting point."
+facts = ["career-001", "career-003", "career-005"]
+check = "3% from 1 July 2025"
+near = ["personal/career/review-2026.md", "personal/career/review-2026-prep.md"]
+
+[[question.expect]]
+ref = "personal/career/review-2025.md"
+facts = ["career-001", "career-003", "career-005"]
+
+[[question]]
+id = "plain-a-12"
+slot = "plain-13"
+family = "plain"
+language = "en"
+text = "What did Bram and I agree about my summer leave in the June one-on-one?"
+why = "She fills in her leave overview for 2026."
+facts = ["career-064", "career-065"]
+check = "13 to 24 July 2026"
+near = ["personal/career/one-on-one-2026-04-14.md", "personal/career/one-on-one-2026-10-06.md", "personal/career/verlof-aanvragen.md"]
+
+[[question.expect]]
+ref = "personal/career/one-on-one-2026-06-23.md"
+facts = ["career-064", "career-065"]
+
+[[question]]
+id = "plain-a-13"
+slot = "plain-15"
+family = "plain"
+language = "en"
+text = "What's the pay range for my job grade, and what's the next grade up?"
+why = "She thinks about asking for a raise."
+facts = ["career-026", "career-027", "career-028", "career-029"]
+check = "PM4"
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/decision-new-contract-2026-04.md", "personal/file/loonbrief-2026-07.txt"]
+
+[[question.expect]]
+ref = "personal/career/role-senior-product-manager.md"
+facts = ["career-026", "career-027", "career-028", "career-029"]
+
+[[question]]
+id = "plain-a-14"
+slot = "plain-16"
+family = "plain"
+language = "nl"
+text = "Wat stond er juist in de offerte voor de isolatie van de zolder? Ik heb het nodig voor de premie."
+why = "Ze vult het premieformulier in en heeft de gegevens van de offerte nodig."
+facts = ["house-028", "house-029", "house-030", "house-031"]
+check = "20 cm isolatie"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/energiescan-2025.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/offerte-zolderisolatie-2026.md"
+facts = ["house-028", "house-029", "house-030", "house-031"]
+
+[[question]]
+id = "plain-a-17"
+slot = "plain-20"
+family = "plain"
+language = "nl"
+text = "Welk energielabel heeft ons huis?"
+why = "Een formulier voor de hypotheek vraagt het energielabel."
+facts = ["house-302"]
+check = "energielabel: D"
+near = ["gezin/huis/offerte-zolderisolatie-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md", "gezin/geld/hypotheek-gesprek-2026-10-07.md"]
+
+[[question.expect]]
+ref = "gezin/huis/energiescan-2025.md"
+facts = ["house-302"]
+
+[[question]]
+id = "plain-a-18"
+slot = "plain-21"
+family = "plain"
+language = "nl"
+text = "Wat heeft de technieker gemeten en aangeraden bij het onderhoud van de ketel in 2025?"
+why = "De technieker komt binnenkort terug; ze wil weten wat hij de vorige keer zei."
+facts = ["house-265", "house-267"]
+check = "38 ppm"
+near = ["gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/file/onderhoudsrapport-cv-ketel-2026.txt", "gezin/huis/radiatoren-ontluchten.md"]
+
+[[question.expect]]
+ref = "gezin/huis/onderhoud-cv-ketel-2025.md"
+facts = ["house-265", "house-267"]
+
+[[question]]
+id = "plain-a-19"
+slot = "plain-22"
+family = "plain"
+language = "nl"
+text = "Hoeveel voorzien we per maand in het budget van 2027 voor boodschappen en het huishouden?"
+why = "Ze doet de boodschappen en wil weten hoeveel er per maand voorzien is."
+facts = ["money-023", "money-031"]
+check = "1.150 euro"
+near = ["gezin/geld/begroting-2026.md", "gezin/geld/begroting-2026-herzien.md", "gezin/file/begroting-2027-jaarkosten.txt"]
+
+[[question.expect]]
+ref = "gezin/geld/begroting-2027.md"
+facts = ["money-023", "money-031"]
+
+[[question]]
+id = "plain-a-20"
+slot = "plain-23"
+family = "plain"
+language = "nl"
+text = "Hoeveel rente geeft onze gezamenlijke spaarrekening, en hoeveel staat erop?"
+why = "Ze ziet reclame van een andere bank en vergelijkt."
+facts = ["money-083", "money-084", "money-085"]
+check = "0,75%"
+near = ["gezin/geld/spaarrekeningen-kinderen.md", "personal/geld/pensioensparen.md"]
+
+[[question.expect]]
+ref = "gezin/geld/spaarrekeningen.md"
+facts = ["money-083", "money-084", "money-085"]
+
+[[question]]
+id = "plain-a-21"
+slot = "plain-24"
+family = "plain"
+language = "nl"
+text = "Welk vak op de belastingaangifte is wat, en tegen wanneer moest ze binnen?"
+why = "Een vriendin vraagt hulp bij haar aangifte; Elke kijkt in haar eigen stappenplan van vorig jaar."
+facts = ["money-076", "money-077", "money-078"]
+check = "vak 1384"
+near = ["gezin/geld/belastingaangifte-2025-checklist.md", "gezin/geld/aanslagbiljet-2025.md", "personal/geld/fiscale-attesten-2025.md"]
+
+[[question.expect]]
+ref = "gezin/geld/belastingaangifte-2025-invullen.md"
+facts = ["money-076", "money-077", "money-078"]
+
+[[question]]
+id = "plain-a-23"
+slot = "plain-51"
+family = "plain"
+language = "en"
+text = "Which days of the week does Okan work?"
+why = "She wants to plan a half-day workshop with him."
+facts = ["people-236"]
+check = "Wednesday is his day off"
+near = ["personal/people/lotte-wynendaele.md", "personal/people/bram-vercauteren.md"]
+
+[[question.expect]]
+ref = "personal/people/okan-sevindik.md"
+facts = ["people-236"]
+
+[[question]]
+id = "plain-a-24"
+slot = "plain-40"
+family = "plain"
+language = "nl"
+text = "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over de kas en de leden?"
+why = "Ze helpt de volgende algemene vergadering voorbereiden en wil weten wat er de vorige keer over geld en leden gezegd werd."
+facts = ["choir-008", "choir-018", "choir-019"]
+check = "Op de rekening eind 2025: 2340 euro"
+near = ["personal/koor/koor-vijfklank.md", "personal/koor/koorkosten.md"]
+
+[[question.expect]]
+ref = "personal/koor/ledenvergadering-2026-01-22.md"
+facts = ["choir-008", "choir-018", "choir-019"]

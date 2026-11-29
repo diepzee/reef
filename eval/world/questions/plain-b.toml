@@ -1,0 +1,99 @@
+# Questions of unit plain-b, pilot of gate G4: each draft, grounded. The
+# text of each question is its draft, word for word. The plain-26 draft
+# was dropped at grounding; plain-b-06 comes from the spare slot plain-36.
+# Round 1: the plain-30 question (plain-b-05) was dropped; plain-b-07 comes
+# from the spare slot plain-45.
+# Round 2: plain-b-02 (slot plain-27) and plain-b-07 (slot plain-45) were
+# dropped, because no fact holds the teacher's reading advice or the
+# reasons for the yearly cover. plain-b-08 comes from slot plain-32 and
+# plain-b-09 from slot plain-34; the plain-33 draft was dropped at grounding.
+
+[[question]]
+id = "plain-b-01"
+slot = "plain-25"
+family = "plain"
+language = "nl"
+text = "Hoeveel betaal ik per maand aan abonnementen?"
+why = "She sees the monthly debits on her statement and wants the total her subscriptions come to."
+facts = ["money-116"]
+check = "Samen 42,48 euro per maand"
+near = ["personal/geld/domiciliering-stopzetten.md", "personal/geld/eigen-rekening-log.md"]
+
+[[question.expect]]
+ref = "personal/geld/abonnementen.md"
+facts = ["money-116"]
+
+[[question]]
+id = "plain-b-03"
+slot = "plain-28"
+family = "plain"
+language = "nl"
+text = "Welke zwembrevetten heeft Mila al?"
+why = "Her mother asks, and she wants to answer straight away."
+facts = ["kids-042", "kids-044", "kids-045"]
+check = "brevet 200 meter"
+near = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/zwemles-tuur-2025-2026.md", "gezin/kinderen/zomeropvang-2026.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/zwembrevetten-mila.md"
+facts = ["kids-042", "kids-044", "kids-045"]
+
+[[question]]
+id = "plain-b-04"
+slot = "plain-29"
+family = "plain"
+language = "nl"
+text = "Wat heb ik genoteerd over de oorontsteking van Tuur in januari 2026?"
+why = "The ear doctor asks about it, and she wants the details she wrote down at the time."
+facts = ["kids-055", "kids-056", "kids-057", "kids-058", "kids-059", "kids-062"]
+check = "middenoorontsteking links"
+near = ["gezin/kinderen/beslissing-oren-tuur-2026-10.md", "gezin/kinderen/doktersbezoek-mila-2026-03.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+facts = ["kids-055", "kids-056", "kids-057", "kids-058", "kids-059", "kids-062"]
+
+[[question]]
+id = "plain-b-06"
+slot = "plain-36"
+family = "plain"
+language = "en"
+text = "What did I plan for my running after the half marathon?"
+why = "With the race done she wants to know what she set out to do next, before she starts again."
+facts = ["running-138", "running-139", "running-140"]
+check = "3 easy runs a week"
+near = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/trainingslog-2026-11.md"]
+
+[[question.expect]]
+ref = "personal/lopen/running-goals-2027.md"
+facts = ["running-138", "running-139", "running-140"]
+
+[[question]]
+id = "plain-b-08"
+slot = "plain-32"
+family = "plain"
+language = "nl"
+text = "Hoe ging mijn wedstrijd in Aalst in november 2025?"
+why = "Before she signs up again she wants to know how the race in Aalst went last time."
+facts = ["running-029", "running-030"]
+check = "Tijd: 0:56:12"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[question.expect]]
+ref = "personal/lopen/10km-aalst-2025.md"
+facts = ["running-029", "running-030"]
+
+[[question]]
+id = "plain-b-09"
+slot = "plain-34"
+family = "plain"
+language = "en"
+text = "When should I take my gels on a long run, and how much should I drink?"
+why = "She is about to run further than ever and wants her own rule for gels and water."
+facts = ["running-089", "running-090", "running-091"]
+check = "First gel after 40 minutes"
+near = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/race-day-packing-list.md", "personal/lopen/training-plan-half-marathon.md"]
+
+[[question.expect]]
+ref = "personal/lopen/fuelling-long-runs.md"
+facts = ["running-089", "running-090", "running-091"]

@@ -1,0 +1,44 @@
+# Drafts of unit identifier, pilot: the first six entries, saved before any
+# engram, fact or manifest was opened.
+
+[[draft]]
+slot = "id-01"
+from = "id-01"
+brief = "Elke is on the phone with the grid operator about the yearly meter reading, and the person on the line asks for the number of the electricity meter. She asks in Dutch."
+why = "The person on the phone needs the meter number for the yearly reading."
+text = "Wat is het nummer van onze elektriciteitsmeter?"
+
+[[draft]]
+slot = "id-02"
+from = "id-02"
+brief = "Elke rings the firm that insures the house and the family, and the voice menu asks for her client number there. She asks in Dutch."
+why = "The voice menu of the insurer asks for her client number."
+text = "Wat is ons klantnummer bij de verzekering?"
+
+[[draft]]
+slot = "id-03"
+from = "id-03"
+brief = "A letter comes from the family's old energy supplier about something on the final bill. Before she rings them, Elke wants the customer number they had there. She asks in Dutch."
+why = "She wants the customer number at hand before she rings the old supplier about the final bill."
+text = "Wat was ons klantnummer bij onze vorige energieleverancier?"
+
+[[draft]]
+slot = "id-04"
+from = "id-04"
+brief = "Elke signs Tuur up online for a swimming gala at his club, and the form asks for his membership number. She asks in Dutch."
+why = "The sign-up form for the gala asks for Tuur's membership number."
+text = "Wat is het lidnummer van Tuur bij de zwemclub?"
+
+[[draft]]
+slot = "id-05"
+from = "id-05"
+brief = "Elke looks for her photos of the half marathon on the organiser's website, which finds them by the number she wore on her shirt. She asks in English."
+why = "The photo site finds her pictures by her bib number."
+text = "What was my bib number at the half marathon?"
+
+[[draft]]
+slot = "id-06"
+from = "id-06"
+brief = "At the running shop Elke can get a discount for club members, and the shop asks for her membership number at the club. She asks in Dutch."
+why = "The shop gives a club discount and asks for her membership number."
+text = "Wat is mijn lidnummer bij de loopclub?"

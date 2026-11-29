@@ -343,7 +343,7 @@ date = 2026-09-16
 cluster = ""
 mentions = ["o-dender-oost", "o-kwelwater", "o-vlaamse-kreken", "pl-copenhagen"]
 facts = [
-  { id = "money-103", anchor = "Kopenhagen: alles samen 386,40 euro ingediend" },
+  { id = "money-103", anchor = "Kopenhagen: alles samen 386,40 euro ingediend, gisterenavond nog via het portaal" },
   { id = "money-104", anchor = "Kilometervergoeding dit halfjaar: 0,43 euro per km" },
   { id = "money-105", anchor = "kilometervergoeding vanaf vandaag 0,44 euro per km" },
   { id = "money-106", anchor = "184 km heen en terug" },

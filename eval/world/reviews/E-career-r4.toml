@@ -1,0 +1,17 @@
+unit = "E-career"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "personal/career/expense-claims.md"
+revision = "40be850ddd9c72a851e8041f87e22028037d946152c5f81c7a42f015a5b95673"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The corrected 412.60 euro total appears in the 17 February resubmission and matches career-084 and its anchor."
+names = [
+  { text = "Belgium", roster = "pl-belgium" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+]

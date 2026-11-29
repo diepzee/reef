@@ -20,9 +20,10 @@ Fixed
 -----
 - Issue 388: battery levels drift in frost. The battery level jumped up and
   down on cold nights and set off false low-battery warnings.
-- Issue 402: missed sensor readings were not resent after an outage.
+- Issue 402: gateways did not resend buffered readings after an outage.
   Readings taken while the connection was down did not always reach the
-  platform afterwards. They now come in once the connection is back.
+  platform afterwards. Once the connection is back, the gateway now resends
+  the readings still in its buffer, so those are no longer missed.
 - Export: the readings export now keeps the time zone of the site.
 - Sensor list: sorting by last reading works again.
 - Sensor list: long sensor names no longer push the battery column off

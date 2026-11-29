@@ -11,3 +11,9 @@ Writer: claude-opus-5.5. Reviewer: gpt-6.2-sol. Record: `E-people-r1.toml`; summ
 - personal/people/ilse-wauters.md: fixed. The March session is now named as a separate alto rehearsal of the choir itself, not one of her Sunday practices.
 - gezin/people/femke-claes.md: fixed. The people-053 anchor now reads "Wil alle documenten per mail, minstens 2 werkdagen voor een afspraak".
 - gezin/people/sarah-verlinde.md: fixed. The one-question-per-mail rule is gone; the card says to write short and concrete.
+
+## Round 3
+
+Sitting summary: `reviews/S10-r3-sol.md`. Fixed across units, as set out in ruling 7.
+
+- gezin/people/stijn-moerman.md: changed for E-house-a's open item. The link to huis/offerte-badkamer-2026.md is gone, so no reverse link leads from the quote to the card (pair l-07).

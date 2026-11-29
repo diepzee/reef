@@ -1,0 +1,117 @@
+# Questions of unit two_engrams, each draft grounded with its text unchanged.
+# Round 1: two_engrams-01, -04 and -06 were dropped; -15, -16 and -17 come
+# from spare slots, each id numbered after its slot.
+
+[[question]]
+id = "two_engrams-02"
+slot = "two-02"
+family = "two_engrams"
+language = "nl"
+text = "Hoeveel is de premie van onze familiale verzekering gestegen tegenover vorig jaar?"
+why = "The debit looks higher than she remembers, and she wants to see by how much."
+facts = ["house-251", "house-252"]
+check = "141,20 euro per jaar"
+near = ["gezin/huis/woningverzekering-2026.md", "gezin/geld/begroting-2026.md", "gezin/huis/beslissing-rechtsbijstand-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/familiale-verzekering-2025.md"
+facts = ["house-251"]
+
+[[question.expect]]
+ref = "gezin/huis/familiale-verzekering-2026.md"
+facts = ["house-252"]
+
+[[question]]
+id = "two_engrams-03"
+slot = "two-03"
+family = "two_engrams"
+language = "nl"
+text = "Hoeveel groter is de kamer van Mila eigenlijk dan die van Tuur?"
+why = "Tuur wants to swap rooms, and she wants the real difference before she answers him."
+facts = ["house-284", "house-290"]
+check = "oppervlakte: 11,2 m²"
+near = ["gezin/huis/beslissing-bureau-logeerkamer.md", "gezin/huis/klusjes-huis-2026.md", "gezin/huis/offerte-badkamer-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/kamer-mila-2026.md"
+facts = ["house-284"]
+
+[[question.expect]]
+ref = "gezin/huis/kamer-tuur-2026.md"
+facts = ["house-290"]
+
+[[question]]
+id = "two_engrams-05"
+slot = "two-05"
+family = "two_engrams"
+language = "nl"
+text = "Hoeveel hadden we in de begroting van 2026 voorzien voor een nieuwe auto, en hoeveel hebben we uiteindelijk van ons spaargeld gehaald?"
+why = "She and Joris compare what they planned for the car with what it took from their savings."
+facts = ["money-015", "everyday-263"]
+check = "15.000 euro van de spaarrekening"
+near = ["gezin/geld/begroting-2026-herzien.md", "gezin/geld/spaarrekeningen.md", "personal/thuis/beslissing-nieuwe-auto.md"]
+
+[[question.expect]]
+ref = "gezin/geld/begroting-2026.md"
+facts = ["money-015"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-blauwe-hybride.md"
+facts = ["everyday-263"]
+
+[[question]]
+id = "two_engrams-15"
+slot = "two-15"
+family = "two_engrams"
+language = "en"
+text = "How does my 10 km goal for 2027 compare with the one in my spring 2026 plan?"
+why = "She sets her goals for next spring and wants to see how the new 10 km goal compares with the last one."
+facts = ["running-140", "running-042"]
+check = "10 km under 52 minutes"
+near = ["personal/lopen/herstelschema-2026.md", "personal/lopen/10km-aalst-2025.md", "personal/lopen/10km-leuven-2025.md"]
+
+[[question.expect]]
+ref = "personal/lopen/running-goals-2027.md"
+facts = ["running-140"]
+
+[[question.expect]]
+ref = "personal/lopen/training-plan-spring-2026.md"
+facts = ["running-042"]
+
+[[question]]
+id = "two_engrams-16"
+slot = "two-16"
+family = "two_engrams"
+language = "en"
+text = "How far below the limit for director approval did my Copenhagen trip end up?"
+why = "Her next conference trip will cost a bit more, so she wants to know how much room Copenhagen left under the director's approval limit."
+facts = ["travel-063", "travel-065"]
+check = "1,284 euro in all"
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/career/expense-claims.md"]
+
+[[question.expect]]
+ref = "personal/reizen/copenhagen-2026-02-expenses.md"
+facts = ["travel-063"]
+
+[[question.expect]]
+ref = "personal/reizen/how-to-book-work-travel.md"
+facts = ["travel-065"]
+
+[[question]]
+id = "two_engrams-17"
+slot = "two-17"
+family = "two_engrams"
+language = "en"
+text = "What was my longest run in July 2026, and how does that compare with July 2025?"
+why = "At the end of the summer she wants to see whether her longest July run got longer than the year before."
+facts = ["running-085", "running-009"]
+check = "15 km, longest run of the month"
+near = ["personal/lopen/training-2025-11.md", "personal/lopen/trainingslog-2026-11.md", "personal/lopen/training-2026-09.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2026-07.md"
+facts = ["running-085"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2025-07.md"
+facts = ["running-009"]

@@ -1,0 +1,197 @@
+# Conversations of unit follow_up-b, pilot of gate G4: slots fu-16 to
+# fu-21. Each turn's text is its draft, word for word. Both turns expect
+# the same engram and ask two different facts of it; the slot's near
+# items are kept for both turns, except in the round-1 conversations
+# (07 to 09), where each turn has its own near items.
+# Round 1: follow_up-b-01, -02 and -05 were dropped after review. The
+# spare slots were taken by follow_up-a, so 07, 08 and 09 come from this
+# unit's own next slots: fu-22, fu-23 and fu-25.
+# Round 2: follow_up-b-07 (fu-22) and -08 (fu-23) were dropped after
+# review (B5 True). 10 and 11 come from this unit's own unused slots fu-26
+# and fu-27, with each turn's own near items.
+
+[[conversation]]
+id = "follow_up-b-03"
+slot = "fu-18"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-03-1"
+language = "nl"
+text = "Hoeveel mensen zaten er op het kerstconcert van 2025?"
+why = "Last year's audience tells them how many chairs to put out."
+facts = ["choir-051"]
+check = "186 mensen in de zaal"
+near = ["personal/koor/kerstconcert-2026.md", "personal/koor/lenteconcert-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/kerstconcert-2025.md"
+facts = ["choir-051"]
+
+[[conversation.turn]]
+id = "follow_up-b-03-2"
+language = "nl"
+text = "En hoeveel kaarten heb ik zelf verkocht?"
+why = "The same concert; she does not name it again."
+facts = ["choir-050"]
+check = "14 kaarten verkocht"
+near = ["personal/koor/kerstconcert-2026.md", "personal/koor/lenteconcert-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/kerstconcert-2025.md"
+facts = ["choir-050"]
+
+[[conversation]]
+id = "follow_up-b-04"
+slot = "fu-19"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-04-1"
+language = "nl"
+text = "Hoeveel winst heeft het kerstconcert van 2025 het koor opgeleverd?"
+why = "The last concert's profit is her starting point for the new budget."
+facts = ["choir-019"]
+check = "1160 euro winst"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/koorkosten.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/ledenvergadering-2026-01-22.md"
+facts = ["choir-019"]
+
+[[conversation.turn]]
+id = "follow_up-b-04-2"
+language = "nl"
+text = "En hoeveel stond er eind 2025 op de rekening?"
+why = "The same report; she wants the choir's balance next."
+facts = ["choir-018"]
+check = "2340 euro"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/koorkosten.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/ledenvergadering-2026-01-22.md"
+facts = ["choir-018"]
+
+[[conversation]]
+id = "follow_up-b-06"
+slot = "fu-21"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-06-1"
+language = "nl"
+text = "Welk energielabel heeft ons huis gekregen?"
+why = "The neighbour wants to compare; she needs their own label."
+facts = ["house-302"]
+check = "energielabel: D"
+near = ["gezin/huis/offerte-zolderisolatie-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/energiescan-2025.md"
+facts = ["house-302"]
+
+[[conversation.turn]]
+id = "follow_up-b-06-2"
+language = "nl"
+text = "En in welke volgorde raadde de adviseur aan om de werken te doen?"
+why = "The same energy check; she wants the order of the works."
+facts = ["house-307"]
+check = "eerst dak en zolder, dan de ramen achteraan"
+near = ["gezin/huis/offerte-zolderisolatie-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/energiescan-2025.md"
+facts = ["house-307"]
+
+[[conversation]]
+id = "follow_up-b-09"
+slot = "fu-25"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-09-1"
+language = "nl"
+text = "Hoeveel hebben we in de begroting van 2027 per maand voor de kinderen voorzien?"
+why = "Joris asks; she looks up the monthly amount for the children."
+facts = ["money-028"]
+check = "Kinderen: 300 euro"
+near = ["gezin/geld/begroting-2026-herzien.md", "gezin/geld/begroting-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/geld/begroting-2027.md"
+facts = ["money-028"]
+
+[[conversation.turn]]
+id = "follow_up-b-09-2"
+language = "nl"
+text = "En hoeveel voor de auto?"
+why = "The same budget; the car is the next line she checks."
+facts = ["money-029"]
+check = "Auto: 210 euro"
+near = ["gezin/geld/begroting-2026-herzien.md", "gezin/geld/begroting-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/geld/begroting-2027.md"
+facts = ["money-029"]
+
+[[conversation]]
+id = "follow_up-b-10"
+slot = "fu-26"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-10-1"
+language = "en"
+text = "When is the robot vacuum set to run?"
+why = "Joris wants it out of his way; she needs the times it runs."
+facts = ["everyday-066"]
+check = "Schedule: weekdays at 10:00"
+near = ["personal/thuis/appliance-warranties.md", "personal/thuis/dishwasher-log.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/robot-vacuum-log.md"
+facts = ["everyday-066"]
+
+[[conversation.turn]]
+id = "follow_up-b-10-2"
+language = "en"
+text = "And when did I last replace the main brush?"
+why = "The same machine; she does not name it again."
+facts = ["everyday-067"]
+check = "2026-06-20 — replaced the main brush"
+near = ["personal/thuis/dishwasher-log.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/robot-vacuum-log.md"
+facts = ["everyday-067"]
+
+[[conversation]]
+id = "follow_up-b-11"
+slot = "fu-27"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-11-1"
+language = "en"
+text = "The glasses have streaks again. What did I set the rinse aid to last time?"
+why = "The streaks are back; she wants the setting she used to fix it before."
+facts = ["everyday-058"]
+check = "Turned the rinse-aid dose up to 4"
+near = ["personal/thuis/appliance-warranties.md", "personal/thuis/robot-vacuum-log.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/dishwasher-log.md"
+facts = ["everyday-058"]
+
+[[conversation.turn]]
+id = "follow_up-b-11-2"
+language = "en"
+text = "And how often does the salt need topping up?"
+why = "The same machine; the salt is the next thing she checks."
+facts = ["everyday-059"]
+check = "the salt reservoir needs a refill about every 6 weeks"
+near = ["gezin/huis/waterontharder-zout.md", "personal/thuis/robot-vacuum-log.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/dishwasher-log.md"
+facts = ["everyday-059"]

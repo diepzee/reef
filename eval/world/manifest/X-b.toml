@@ -110,6 +110,8 @@ facts = [
   { id = "travel-055", anchor = "Tuesday 10 February 2026, departs 07:10" },
   { id = "travel-056", anchor = "Friday 13 February 2026, departs Copenhagen 18:35" },
   { id = "travel-057", anchor = "Confirmation number: 88213" },
+  { id = "travel-700", anchor = "Flight out, from the airport at Zaventem to Copenhagen" },
+  { id = "travel-701", anchor = "Flight back, from Copenhagen to the airport at Zaventem" },
 ]
 
 # -------------------------------------------------------------- everyday
@@ -117,7 +119,7 @@ facts = [
 [[file]]
 ref = "personal/file/wasmachine-factuur-2026-08.txt"
 attached_to = "personal/thuis/wasmachine-2026.md"
-description = "Factuur nieuwe wasmachine, augustus 2026"
+description = "Overgetypte factuur van de nieuwe wasmachine, augustus 2026"
 date = 2026-08-13
 facts = [
   { id = "everyday-043", anchor = "wasmachine lw-8260, trommel 9 kg 649,00 euro" },

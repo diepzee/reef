@@ -991,10 +991,10 @@ attribute = "per-diem-denmark"
 [[fact]]
 id = "career-084"
 domain = "career"
-statement = "Elke's expense claim for the Copenhagen trip totals 412.60 euro."
+statement = "Elke's corrected expense claim for the Copenhagen trip, sent in again on 17 February 2026, totals 412.60 euro."
 about = ["p-elke", "pl-copenhagen"]
 origin = "F-career"
-date = 2026-02-16
+date = 2026-02-17
 value = "412.6"
 type = "amount"
 attribute = "copenhagen-claim"

@@ -1,0 +1,49 @@
+unit = "updated"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "updated-01"
+revision = "459abc4159f70ce09ae3bff61249a8b1745670e80ae777e6a89f4d5f7f5626d8"
+verdicts = { B5 = "good" }
+reason = "The 14 September in-place update sets groceries at €1,100 per month at the freeze. The earlier budget and the future 2027 budget are different versions. The 2027 note defers the change until the new year."
+premises = ["There is a monthly household grocery allowance currently in force."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-07"
+revision = "83de5ce62e99c6ffe58957310edfcf8272fa4d6aff19bf71a02a492d6e7402c0"
+verdicts = { B5 = "good" }
+reason = "The 21 October in-place update sets annual revenue to €37,440 for 72 sensors. The July note only supports the earlier €31,200, and the other contract is Dender-Oost."
+premises = ["There is a Vlaamse Kreken contract with a current annual revenue amount."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-08"
+revision = "d5e70320140ccddb46e54bd7a1deae4ddec0daccfdaeee7a105bbd29e2c1b105"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The update gives €300 to the ordinary savings account. The same budget also sets aside €250 a month for the roof. The question asks how much gets put aside from the joint account without naming which destination."
+premises = ["They regularly put money aside from the joint account.", "The current transfer has a monthly amount."]
+suggestion = "Draft a question asking for the current monthly transfer to the ordinary joint savings account."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"

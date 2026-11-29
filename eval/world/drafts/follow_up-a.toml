@@ -1,0 +1,52 @@
+# Drafts of unit follow_up-a, pilot of gate G4: one draft per turn,
+# written from the turn's brief alone, before any engram was opened.
+# Round 1: fu-01, fu-03 and fu-04 were dropped after review. The spare
+# slots fu-30 to fu-32 went to follow_up-b, so they have no replacement.
+
+[[draft]]
+slot = "fu-02"
+turn = 1
+from = "fu-02#1"
+brief = "Mila brings home her first report of fourth year. Elke wants to compare it with the autumn report of third year and asks what Mila scored for maths then. She asks in Dutch."
+why = "She compares Mila's new report with the one from a year before."
+text = "Hoeveel had Mila voor wiskunde op haar herfstrapport van het derde leerjaar?"
+
+[[draft]]
+slot = "fu-02"
+turn = 2
+from = "fu-02#2"
+brief = "Right after asking about maths on that report, she wants to know the score for language on it. She asks in Dutch."
+why = "The same report; she now wants the second subject."
+text = "En voor taal?"
+
+[[draft]]
+slot = "fu-05"
+turn = 1
+from = "fu-05#1"
+brief = "A friend's washing machine stops draining and she asks Elke whether repairing theirs would have been worth it. Elke wants to know what the repair of their old machine would have cost. She asks in Dutch."
+why = "A friend asks whether repair was worth it; Elke wants the repair price."
+text = "Hoeveel zou de herstelling van onze oude wasmachine gekost hebben?"
+
+[[draft]]
+slot = "fu-05"
+turn = 2
+from = "fu-05#2"
+brief = "Right after asking about the repair, she wants to know on which day it broke down. She asks in Dutch."
+why = "The same machine; she wants the day it broke."
+text = "En op welke dag is die kapotgegaan?"
+
+[[draft]]
+slot = "fu-06"
+turn = 1
+from = "fu-06#1"
+brief = "Elke starts on the Christmas presents for 2026 and does not want to give the same thing twice. She wants to know what Mila got for Christmas 2025. She asks in Dutch."
+why = "She does not want to give Mila the same present twice."
+text = "Wat hebben we Mila gegeven voor Kerstmis 2025?"
+
+[[draft]]
+slot = "fu-06"
+turn = 2
+from = "fu-06#2"
+brief = "Right after asking about Mila's present, she wants to know how much they had set aside per child for those presents. She asks in Dutch."
+why = "The same presents; she wants the budget per child."
+text = "En hoeveel hadden we per kind voorzien?"

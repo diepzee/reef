@@ -741,7 +741,7 @@ attribute = "expense-claim-deadline-days"
 [[fact]]
 id = "travel-067"
 domain = "travel"
-statement = "At Kwelwater, meals on a work trip are paid back up to 45 euro a day."
+statement = "At Kwelwater, meals on a work trip in Belgium are paid back up to 45 euro a day."
 about = ["o-kwelwater"]
 origin = "F-travel"
 period = [2026-01-01, 2026-11-30]

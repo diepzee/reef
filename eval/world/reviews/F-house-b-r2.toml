@@ -1,9 +1,0 @@
-# S6 round 2. Round 1 recorded no blockers for this unit, and the linked roof-plan fix leaves this unit intact.
-
-unit = "F-house-b"
-round = 2
-writer = "claude-opus-5.5"
-reviewer = "gpt-6.2-sol"
-date = 2026-11-29
-snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
-item = []

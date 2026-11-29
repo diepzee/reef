@@ -1,0 +1,77 @@
+unit = "follow_up-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "follow_up-b-07"
+revision = "09e76956136d298b81aef947761e8a438f910c61f627409bd1b2e8b78b1ca1ef"
+verdicts = { B5 = "fix" }
+reason = "B5 True, turn 1. The €712 total explicitly excludes the €12 school charge. Both events are part of Tuur’s lentefeest, so the unqualified total can be €724. Turn 2 relies on turn 1 and its €384 is grounded."
+premises = ["Turn 1: Tuur had a lentefeest at the family’s expense, with a total cost.", "Turn 2: Part of that total was paid to a caterer."]
+suggestion = "Draft turn 1 to ask for the party at home and keep turn 2 dependent on it. Use a near item for turn 2 with a competing catering cost or omit it where permitted."
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-08"
+revision = "4077a3d7aa4adc7d8f2eb35e7bad0bbbf0100d8cc730c87642a40c1ac93d6600"
+verdicts = { B5 = "bad" }
+reason = "B5 True and plan §7, turn 1. The swimming badge note gives 10 July 2026 as the camp’s last day, which independently identifies the week of 6 July. Turn 2 needs the camp named in turn 1 and the €135 is grounded."
+premises = ["Turn 1: Mila attended a swimming camp in 2026, in an identifiable week.", "Turn 2: That camp had a cost."]
+suggestion = "Ask for a camp detail the badge note cannot supply and keep the second question dependent on turn 1."
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-09"
+revision = "28b16bedbfadd35050e43dfda48c32f87b059e03a5e8765dfe2c5de5dc4d390c"
+verdicts = { B5 = "good" }
+reason = "The 2027 budget gives €300 for the children and €210 for the car per month. Turn 2 needs the year, budget and monthly frame supplied by turn 1. The 2026 budgets give other monthly amounts."
+premises = ["Turn 1: They have a 2027 budget with a monthly allocation for the children.", "Turn 2: The same budget has a monthly allocation for the car."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

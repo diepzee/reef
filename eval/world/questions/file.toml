@@ -1,0 +1,93 @@
+# Questions of unit file, pilot of gate G4: each draft, grounded. Text equals the draft.
+
+[[question]]
+id = "file-01"
+slot = "file-01"
+family = "file"
+language = "nl"
+text = "Hoeveel kosten alleen de dakpannen in de offerte van mei?"
+why = "She and Joris wonder whether cheaper tiles would make much difference on the roof job."
+facts = ["house-016"]
+check = "dakpannen: 6.300 euro"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/dak-offerte-2026-02.md", "gezin/huis/dakwerken-planning-2027.md"]
+
+[[question.expect]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+facts = ["house-016"]
+
+[[question]]
+id = "file-02"
+slot = "file-02"
+family = "file"
+language = "nl"
+text = "Hoeveel opzegtermijn heb ik bij Zonnedauw?"
+why = "A salesman at the door offers a cheaper deal; first she wants to know how fast she can leave Zonnedauw."
+facts = ["house-062"]
+check = "opzegtermijn van één maand"
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/keuze-energieleverancier-2025.md", "gezin/huis/energiecontract-netvonk-2025.md"]
+
+[[question.expect]]
+ref = "gezin/file/zonnedauw-contractvoorwaarden.txt"
+facts = ["house-062"]
+
+[[question]]
+id = "file-03"
+slot = "file-03"
+family = "file"
+language = "nl"
+text = "Wat is het nummer van het attest van het laatste onderhoud van de ketel?"
+why = "The premium form asks for the certificate number of the latest boiler service."
+facts = ["house-279"]
+check = "ON-2026-04417"
+near = ["gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/huis/onderhoud-cv-ketel-2025.md"]
+
+[[question.expect]]
+ref = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+facts = ["house-279"]
+
+[[question]]
+id = "file-04"
+slot = "file-04"
+family = "file"
+language = "nl"
+text = "Hoeveel intrest betalen we in totaal over de hele looptijd van de nieuwe lening?"
+why = "Joris asks over dinner how much interest they will pay in all on the new loan."
+facts = ["money-058"]
+check = "80.960 euro"
+near = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md", "gezin/geld/beslissing-herfinanciering.md"]
+
+[[question.expect]]
+ref = "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"
+facts = ["money-058"]
+
+[[question]]
+id = "file-06"
+slot = "file-06"
+family = "file"
+language = "nl"
+text = "Hoeveel moest Tuur in januari van zijn antibioticum nemen, en hoeveel keer per dag?"
+why = "Tuur gets an antibiotic again; she wants to compare the new prescription with January's."
+facts = ["kids-060"]
+check = "5 ml om 8:00, 14:00 en 20:00"
+near = ["gezin/kinderen/kinderarts-tuur-2026-01.md", "gezin/kinderen/beslissing-oren-tuur-2026-10.md", "gezin/kinderen/doktersbezoek-mila-2026-03.md"]
+
+[[question.expect]]
+ref = "gezin/file/medicatieschema-tuur-2026-01.txt"
+facts = ["kids-060"]
+
+# Round 1: file-05 dropped; spare file-20 grounded in its place.
+
+[[question]]
+id = "file-20"
+slot = "file-20"
+family = "file"
+language = "en"
+text = "What's the notice period for ending the Vlaamse Kreken contract?"
+why = "Bram asks in a planning meeting what happens if Vlaamse Kreken wants to stop."
+facts = ["work-317"]
+check = "Either party may end the contract with 6 months' notice"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", "personal/work/customer-dender-oost-2026-06.md"]
+
+[[question.expect]]
+ref = "personal/file/vlaamse-kreken-contract-terms.md"
+facts = ["work-317"]

@@ -1,0 +1,28 @@
+unit = "E-travel"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02-expenses.md"
+revision = "78862e012bfcaa9b2055c368509715b01900f2fd3dbdf454440c3fd973ab8e9b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 16 February submission and the 17 February correction agree with the revised facts. The 1,284 euro figure is the whole trip cost."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+]
+
+[[item]]
+id = "personal/reizen/how-to-book-work-travel.md"
+revision = "33e6043871a68013c3f5e590516864ddfb4ae3109126e362f4a45b1407ba431f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The domestic scope of the 45 euro cap is explicit in the guide, travel-067 and its anchor. The foreign-currency procedure agrees with the Dutch expense guide."
+names = [
+  { text = "Belgium", roster = "pl-belgium" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]

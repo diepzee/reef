@@ -52,3 +52,11 @@ Review: `R1-r2-sol.md`.
 18. fixed: a comment above the suppliers says which terms mean Netvonk up to 31 December 2025 and which mean each supplier from 1 January 2026, and Netvonk's list now holds both sets.
 19. fixed: Sarah's and Karolien's comments now give t-04 as the start, 30 June 2026 as the end, and t-24 as a meeting within the period.
 20. fixed: Nathalie's `roles` list holds "HR" once.
+
+## Engrams stage, round 3
+
+- New place pl-brussels-airport ("Brussels Airport"), for X-b's Copenhagen itinerary (ruling 7).
+
+## Round 4
+
+- The place pl-brussels-airport ("Brussels Airport") is now pl-zaventem ("Zaventem"), so no file names the airport operator's brand (`reviews/G3-close-sol.md`, point 2).

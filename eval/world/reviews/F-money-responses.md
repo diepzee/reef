@@ -17,3 +17,9 @@ Finding numbers are those of `S6-r1-sol.md`.
 Numbers follow `reviews/S4-r3-sol.md`.
 
 - 2 (l-10) fixed: `gezin/geld/spaarbank-ijzerberg.md` no longer links `spaarrekeningen-kinderen.md`, and the children's savings log now links `spaarrekeningen.md` instead of the card; its outline note bars "de bank", IJzerberg's name and the card link, and `money-088` to `money-092` no longer list IJzerberg in `about`.
+
+## Engrams stage, round 3
+
+Fact changes for the open items of ruling 7.
+
+- money-103: now the first submission, on 16 February 2026, and dated 16 February (was 17 February). For E-money and E-travel.

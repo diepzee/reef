@@ -1,0 +1,73 @@
+# Drafts of unit paraphrase-b, pilot of gate G4: the first six entries.
+# Each draft was written from its slot's brief alone, before any engram,
+# fact or manifest was opened.
+
+[[draft]]
+slot = "para-25"
+from = "para-25"
+brief = "Tuur has a sore ear again. Elke wants to know when he is due back at the doctor, and what she and Joris decided in the autumn about the small operation. She asks in Dutch."
+why = "Tuur's ear plays up again; she wants the next appointment and what they settled on about the operation."
+text = "Wanneer moet Tuur terug naar de dokter voor zijn oor, en wat hadden we in het najaar beslist over die kleine operatie?"
+
+[[draft]]
+slot = "para-26"
+from = "para-26"
+brief = "Elke starts to plan who looks after the children next summer. She looks back at what the town's play days cost them this year. She asks in Dutch."
+why = "She plans next summer's childcare and wants to know what the play days cost this year."
+text = "Hoeveel hebben we in 2026 betaald voor de speelpleinwerking?"
+
+[[draft]]
+slot = "para-27"
+from = "para-27"
+brief = "Joris makes the yearly overview of what the children cost. He asks Elke what the school charged for each of them over the last school year. She asks in Dutch."
+why = "Joris needs the school bills per child for the yearly overview of the children's costs."
+text = "Hoeveel heeft de school vorig schooljaar aangerekend voor Mila en voor Tuur?"
+
+[[draft]]
+slot = "para-28"
+from = "para-28"
+brief = "Tuur's new teacher asks how fluently he could read when the last school year ended. Elke looks back at what his teacher told them in June. She asks in Dutch."
+why = "The new teacher wants to know how well Tuur read at the end of last year; she looks up what the old teacher said."
+text = "Wat zei de juf in juni over hoe vlot Tuur kan lezen?"
+
+[[draft]]
+slot = "para-29"
+from = "para-29"
+brief = "Elke goes to the athletics track alone on a weekday evening. She wants to remember how long to loosen up first, and what pace to aim for on each fast lap. She asks in English."
+why = "She trains on the track alone and wants the warm-up time and the pace for the fast laps."
+text = "How long should I warm up before intervals on the track, and what pace do I run the fast laps at?"
+
+[[draft]]
+slot = "para-30"
+from = "para-30"
+brief = "Elke's physio asks on what day the trouble in her leg first came up last winter. Elke looks back at her notes of that month. She asks in English."
+why = "The physio wants the day the leg trouble started; she looks it up in her notes."
+text = "What day did my leg first start hurting?"
+
+# The six drafts above all share words with their answer, so they fit
+# plain, not paraphrase. No free slot expects their engrams, so they are
+# dropped (section 5, step 3). The drafts below were written afresh from
+# spare slots' briefs alone, before any engram was opened. They too share
+# words with their answer and are dropped. No question was written; the
+# drafts stay here as the pilot's record.
+
+[[draft]]
+slot = "para-33"
+from = "para-33"
+brief = "Elke plans her running for next summer and looks back at her very first summer after her first race: how far her longest outing went that July. She asks in English."
+why = "She plans next summer's running and wants to compare with her longest run of that first summer."
+text = "How far was my longest run in July 2025?"
+
+[[draft]]
+slot = "para-50"
+from = "para-50"
+brief = "Rita asks on the phone how far Elke has come with putting her old albums on the computer, and how many there were to do. She asks in English."
+why = "Her mother asks about the photo albums; Elke wants the count done and the total."
+text = "How many of mum's old photo albums have I scanned so far, and how many are there in total?"
+
+[[draft]]
+slot = "para-51"
+from = "para-51"
+brief = "The children want the crunchy oat breakfast from the oven again. Elke checks how hot the oven goes, and how long a jar of it stays good. She asks in English."
+why = "She makes the granola again and needs the oven temperature and how long it keeps."
+text = "What temperature does the granola go in the oven at, and how long does a jar keep?"

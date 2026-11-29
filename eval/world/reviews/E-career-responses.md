@@ -20,3 +20,9 @@ Record: `reviews/E-career-r2.toml`. Sitting summary: `reviews/S9-r2-sol.md`.
 - personal/career/one-on-one-2026-11-24.md: fixed. The December look back is gone ("no date for a look back yet"), and "no complaints" is replaced by the false alarms in week one and Vlaamse Kreken saying so, as in the 18 November sync.
 - personal/career/one-on-one-topics.md: fixed. The topic now reads "the objective says launch by 31 December", asks whether the false alarms count in June, and the career-094 anchor is "launch by 31 December".
 - personal/career/expense-claims.md: fixed in part, rejected in part. The cause (allowance left on Belgium) is gone; the "Later" line now only says the claim came back on 17 February and went in again that day, which is travel-500 and is listed in the manifest. Changing career-084 to 17 February is rejected: the facts are fixed for this unit, and the note gives 412.60 euro as the total Elke worked out on 16 February, which the resubmission does not change.
+
+## Round 3
+
+Sitting summary: `reviews/S9-r3-sol.md`. Fixed across units, as set out in ruling 7.
+
+- personal/career/expense-claims.md: fixed. The 412.60 euro total now stands in the 17 February line: the claim came back that day and went in again with that total. career-084 is now the corrected claim, dated 17 February, and its anchor is "Sent it in again the same day, total claim: 412.60 euro". money-103 (386.40 euro) is dated 16 February, the first submission.

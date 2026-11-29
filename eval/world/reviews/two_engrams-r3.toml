@@ -1,0 +1,21 @@
+unit = "two_engrams"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "two_engrams-02"
+revision = "16b0682f0a819433d5bb17ddf1ae267bc87b8e6685274386034c414cd94696b5"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. Both premiums are needed for the €8.60 increase. “Vorig jaar” picks the comparison year relative to when the question is asked. Nothing in the question anchors it to the 2025 and 2026 premiums."
+suggestion = "Name the 2025 and 2026 premiums in a new draft."
+premises = ["Elke's household has family liability insurance.", "The premium for that insurance is higher than it was the previous year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"

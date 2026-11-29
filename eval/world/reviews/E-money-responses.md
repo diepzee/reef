@@ -17,3 +17,10 @@ Record: `E-money-r2.toml`; summary findings 4 and 5 of `S10-r2-sol.md`.
 
 - `personal/geld/onkosten-werk-2026.md` fixed in the note, rejected for the facts: the 17 February entry now says the claim sent the evening before came back that afternoon and went in again the same day, as `travel-062`, `travel-500` and the Copenhagen notes tell it; the fact dates of `money-103` (F-money) and `career-084` (F-career) belong to fixed fact files outside this unit, so they are reported to the integrator instead of changed here.
 - `personal/geld/onkosten-indienen.md` fixed: Elke now converts foreign receipts to euro herself at the card-statement rate and adds the foreign amount, the same procedure as `reizen/how-to-book-work-travel.md` (my round-1 response wrongly said that note let the portal convert).
+
+## Round 3
+
+Sitting summary: `reviews/S10-r3-sol.md`. Fixed across units, as set out in ruling 7.
+
+- personal/geld/onkosten-werk-2026.md: fixed in the fact base, the text is unchanged. money-103 (386.40 euro, the first submission) is now dated 16 February and career-084 (412.60 euro, the corrected claim) 17 February. The money-103 anchor now holds "gisterenavond nog via het portaal", so it ties the amount to the evening of the 16th.
+- personal/geld/onkosten-indienen.md: fixed. Foreign receipts: Elke enters the amount in the foreign currency and does not convert it; the portal converts it with the rate of the card statement. This is the same rule as in how-to-book-work-travel.md.

@@ -8,3 +8,9 @@
 ## Round 2
 
 - 2 (personal/work/customer-vlaamse-kreken.md): fixed. The outline now competes with customer-dender-oost-2026-06.md on price-per-sensor, 520 euro in work-288 against 540 euro in work-282, so both sides measure the same thing.
+
+## Engrams stage, round 3
+
+Fact changes for the open items of ruling 7.
+
+- work-312: issue 402 is now gateways not resending buffered readings, as in ADR-004. For X-a's Peilnet 2.2 changelog.

@@ -1,0 +1,99 @@
+# Drafts of unit change_of_subject, pilot of gate G4: the first six
+# conversations, one draft per turn, written from each turn's brief alone
+# and saved before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "cos-01"
+turn = 1
+from = "cos-01#1"
+brief = "Elke and Bram talk about how often they should meet one to one. She wants to know on which day of the month she used to meet Hilde. She asks in English."
+why = "She wants to tell Bram what the old rhythm with Hilde was."
+text = "Which day of the month did I usually meet with Hilde?"
+
+[[draft]]
+slot = "cos-01"
+turn = 2
+from = "cos-01#2"
+brief = "Then she turns to her long run at the weekend and wants to know how much she should drink per hour on it. She asks in English."
+why = "She packs her bottles for the weekend's long run."
+text = "How much should I drink per hour on my long run?"
+
+[[draft]]
+slot = "cos-02"
+turn = 1
+from = "cos-02#1"
+brief = "Elke fills in her self-assessment for next year's review and lists what she achieved. She wants to know on which day she showed the new Peilnet to the whole company. She asks in English."
+why = "She wants the date of the company-wide demo for her list of wins."
+text = "What date did I present the new Peilnet to the whole company?"
+
+[[draft]]
+slot = "cos-02"
+turn = 2
+from = "cos-02#2"
+brief = "Then, thinking of the ski trip in February, she wants to know until when Mila's identity card is valid. She asks in English."
+why = "She checks that Mila's card still holds for the trip abroad."
+text = "When does Mila's ID card expire?"
+
+[[draft]]
+slot = "cos-03"
+turn = 1
+from = "cos-03#1"
+brief = "Elke fills in an online pension calculator, which asks since when she has worked for her employer. She wants to know the start date of her seniority at Kwelwater. She asks in Dutch."
+why = "The calculator asks for one date: the start of her seniority."
+text = "Sinds wanneer loopt mijn anciënniteit bij Kwelwater?"
+
+[[draft]]
+slot = "cos-03"
+turn = 2
+from = "cos-03#2"
+brief = "Then she notices the pressure on the heating has dropped and wants to know how low it may go before she must add water. She asks in Dutch."
+why = "She sees the gauge is low and wants to know whether to top up now."
+text = "Hoe laag mag de druk van de verwarming zakken voor ik water moet bijvullen?"
+
+[[draft]]
+slot = "cos-04"
+turn = 1
+from = "cos-04#1"
+brief = "A new alto in the choir asks Elke what they sang when she herself had just joined. Elke wants to know which piece the rehearsals worked on most in her first month. She asks in Dutch."
+why = "She wants to answer the new alto with the piece from her own start."
+text = "Aan welk stuk hebben we het meest gewerkt in mijn eerste maand bij het koor?"
+
+[[draft]]
+slot = "cos-04"
+turn = 2
+from = "cos-04#2"
+brief = "Then, going through her bank statement, she wants to know what her music subscription costs a month. She asks in Dutch."
+why = "She checks a line on her bank statement."
+text = "Hoeveel kost mijn muziekabonnement per maand?"
+
+[[draft]]
+slot = "cos-05"
+turn = 1
+from = "cos-05#1"
+brief = "Tuur asks at breakfast when his new bed will come. Elke wants to know the delivery date. She asks in Dutch."
+why = "She wants to give Tuur a day."
+text = "Wanneer wordt het nieuwe bed van Tuur geleverd?"
+
+[[draft]]
+slot = "cos-05"
+turn = 2
+from = "cos-05#2"
+brief = "Then she turns to the Christmas concert of 2026 and wants to know at what time the singers have to be there. She asks in Dutch."
+why = "She plans the evening of the concert around the call time."
+text = "Hoe laat moeten we er zijn voor het kerstconcert van 2026?"
+
+[[draft]]
+slot = "cos-06"
+turn = 1
+from = "cos-06#1"
+brief = "An engineer asks Elke how a gateway catches up after its connection has been down for a while. She wants to know how many stored readings it sends at a time. She asks in English."
+why = "She wants the batch size to answer the engineer."
+text = "When a gateway comes back online, how many stored readings does it send at a time?"
+
+[[draft]]
+slot = "cos-06"
+turn = 2
+from = "cos-06#2"
+brief = "Then she thinks about dinner and wants to know how many eggs go into the shakshuka. She asks in English."
+why = "She checks whether she has enough eggs for dinner."
+text = "How many eggs go into the shakshuka?"
