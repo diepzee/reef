@@ -43,8 +43,10 @@ from world_schema import (
     FAMILIES,
     FROZEN,
     PHONE,
+    POINTS,
     REVIEWER,
     STAGES,
+    VERDICTS,
     WRITER,
     World,
     check_schema,
@@ -144,18 +146,19 @@ LOG_ENTRIES = 2
 
 MINIMA = {
     "plain": 40,
-    "paraphrase": 40,
+    "paraphrase": 20,
     "cross_language": 20,
     "identifier": 15,
     "updated": 20,
     "replaced": 12,
     "follow_up": 25,
     "change_of_subject": 12,
-    "linked": 12,
+    "linked": 8,
     "file": 15,
     "two_engrams": 12,
 }
-"""B3: the smallest size of each family."""
+"""B3: the smallest size of each family (``paraphrase`` and ``linked`` as
+rulings 9 and 10 in ``reviews/RULINGS.md`` set them)."""
 
 LEDGER_TURNS = 307
 """The planned number of turns, which the ledger's targets are scaled from."""
@@ -205,7 +208,6 @@ class Bar:
     expected_share: float = 0.5
     clustered_turn_share: float = 0.40
     plain_found: float = 0.70
-    paraphrase_found: float = 0.40
     all_found: tuple[float, float] = (0.35, 0.80)
 
 
@@ -221,12 +223,14 @@ class Line:
     :param status: ``holds``, ``fails`` or ``stale``
     :param measure: what was measured and what is needed
     :param items: the items that fail, one line each
+    :param set_aside: reviewed points the owner's rulings count as good
     """
 
     id: str
     status: str
     measure: str
     items: list[str] = field(default_factory=list)
+    set_aside: int = 0
 
     def __str__(self) -> str:
         """Write the line as ``validate`` prints it.
@@ -892,7 +896,11 @@ class Checks:
         """
         problems = [str(p) for p in check_schema(self.world, stage)]
         status = "fails" if problems else "holds"
-        return Line("schema", status, f"problems={len(problems)} need=0", problems)
+        measure = f"problems={len(problems)} need=0"
+        if stage in (None, "questions"):
+            dropped = len(world_schema.dropped_items(self.world))
+            measure += f" review items of dropped questions={dropped}"
+        return Line("schema", status, measure, problems)
 
     # --- A: the world ------------------------------------------------------------
 
@@ -1817,6 +1825,7 @@ class Checks:
         """
         missing, stale, wrong, verdicts = [], [], [], Counter()
         items = []
+        set_aside = 0
         digest = self.snapshot["digest"] if final else None
         for item_id in item_ids:
             found = self.records.get(item_id)
@@ -1833,6 +1842,9 @@ class Checks:
                 wrong.append(item_id)
                 continue
             verdict = (entry.get("verdicts") or {}).get(criterion)
+            if criterion == "B5":
+                verdict, aside = self.ruled_verdict(item_id, entry)
+                set_aside += aside
             if verdict is None:
                 missing.append(item_id)
                 continue
@@ -1863,7 +1875,54 @@ class Checks:
             f"good={good}/{n} fix={verdicts['fix']} bad={verdicts['bad']} "
             f"missing={len(missing) + len(wrong)} stale={len(stale)}"
         )
-        return Line(criterion, status, measure, items)
+        return Line(criterion, status, measure, items, set_aside)
+
+    @cached_property
+    def overrides(self) -> dict[str, dict[str, int]]:
+        """Read the owner's rulings on reviewed points (ruling 14).
+
+        :returns: per question or conversation id, per B5 point, the ruling
+        """
+        found: dict[str, dict[str, int]] = defaultdict(dict)
+        for row in self.world.overrides:
+            item, point = row.data.get("item"), row.data.get("point")
+            ruling = row.data.get("ruling")
+            if isinstance(item, str) and point in POINTS and isinstance(ruling, int):
+                found[item][point] = ruling
+        return dict(found)
+
+    def ruled_verdict(
+        self, item_id: str, entry: dict[str, Any]
+    ) -> tuple[str | None, int]:
+        """Give an item's B5 verdict once the owner's rulings count their points good.
+
+        A ruled point counts as good in every turn's points of the record.
+        When that sets a point aside, the verdict is the worst point that is
+        left; otherwise it is the reviewer's verdict as written.
+
+        :param item_id: a question or conversation id
+        :param entry: its latest review entry
+        :returns: the verdict, and how many points were set aside
+        """
+        verdict = (entry.get("verdicts") or {}).get("B5")
+        ruled = self.overrides.get(item_id, {})
+        raw = entry.get("points")
+        points = (
+            [p for p in raw if isinstance(p, dict)] if isinstance(raw, list) else []
+        )
+        aside = sum(
+            1 for p in points for point in ruled if p.get(point) in ("fix", "bad")
+        )
+        if not aside:
+            return verdict, 0
+        values = [
+            "good" if point in ruled else p.get(point)
+            for p in points
+            for point in POINTS
+        ]
+        known = [v for v in values if v in VERDICTS]
+        worst = max(known, key=VERDICTS.index) if known else verdict
+        return worst, aside
 
     def a3(self) -> Line:
         """A3 (J): no engram or file states a fact the fact base lacks.
@@ -2055,36 +2114,54 @@ class Checks:
             items,
         )
 
-    def _item_tokens(self, ref: str) -> set[str]:
-        """Give the distinctive tokens of an item's title and body, or pages.
+    def name_words(self, ref: str) -> set[str]:
+        """Give the words of an item's title and file name (ruling 9).
+
+        The file name is the last part of the ref without its extension. A
+        word is a distinctive token that holds a letter, so numbers are left
+        out. A stored file has no title, so only its name counts.
 
         :param ref: an engram or file ref
-        :returns: the tokens
+        :returns: the words
         """
-        return set().union(*(distinctive(text) for text in self.texts(ref)), set())
+        engram = self.world.engrams.get(ref)
+        name = ref.rpartition("/")[2].rpartition(".")[0] or ref.rpartition("/")[2]
+        return _wording(engram.title if engram else "") | _wording(name)
+
+    def _named(self, turn: Turn) -> set[str]:
+        """Give the question's words that name an expected item by title or file name.
+
+        :param turn: the question
+        :returns: the question's words that match
+        """
+        mine = _wording(turn.text)
+        return set().union(
+            *(shared_tokens(mine, self.name_words(ref)) for ref in turn.refs), set()
+        )
 
     def _b2_plain(self, turn: Turn, *_: object) -> list[str]:
-        """A plain question shares a distinctive word with an expected item.
+        """A plain question shares a word with an expected item's title or file name.
 
         :param turn: the question
         :returns: what is wrong
         """
-        mine = distinctive(turn.text)
-        if any(shared_tokens(mine, self._item_tokens(ref)) for ref in turn.refs):
+        if self._named(turn):
             return []
-        return ["shares no distinctive word with its answer"]
+        return ["shares no word with the title or file name of its answer"]
 
     def _b2_paraphrase(self, turn: Turn, *_: object) -> list[str]:
-        """A paraphrase shares no distinctive word with any expected item.
+        """A paraphrase shares no word with any expected item's title or file name.
+
+        It may share words with the body (ruling 9).
 
         :param turn: the question
         :returns: what is wrong
         """
-        mine = distinctive(turn.text)
-        shared = set().union(
-            *(shared_tokens(mine, self._item_tokens(ref)) for ref in turn.refs), set()
-        )
-        return [f"shares {', '.join(sorted(shared))} with its answer"] if shared else []
+        shared = self._named(turn)
+        if not shared:
+            return []
+        words = ", ".join(sorted(shared))
+        return [f"shares {words} with the title or file name of its answer"]
 
     def _b2_cross_language(self, turn: Turn, *_: object) -> list[str]:
         """A cross-language question differs in language from every expected engram.
@@ -2459,27 +2536,48 @@ class Checks:
             for family, line in lines
         )
         items = [i for _, line in lines for i in line.items]
+        aside = sum(line.set_aside for _, line in lines)
         return Line(
             "B5",
             status,
-            f"good per family: {measure} need>={self.bar.good_share:.0%}",
+            f"good per family: {measure} need>={self.bar.good_share:.0%} "
+            f"points set aside by a ruling={aside}",
             items,
+            aside,
         )
 
-    def b6_bounds(self) -> tuple[int, int, int, int]:
+    def b6_bounds(self) -> tuple[int, int, int]:
         """Compute B6's bounds from the current counts of turns.
 
-        :returns: the least plain turns found, the most paraphrase turns
-            found, and the least and most of all turns found
+        ``paraphrase`` has no bound since ruling 9; its rate is only recorded.
+
+        :returns: the least plain turns found, and the least and most of all
+            turns found
         """
         totals = Counter(turn.family for turn in self.turns)
         n = len(self.turns)
         return (
             math.ceil(self.bar.plain_found * totals["plain"]),
-            math.floor(self.bar.paraphrase_found * totals["paraphrase"]),
             math.ceil(self.bar.all_found[0] * n),
             math.floor(self.bar.all_found[1] * n),
         )
+
+    def found_per_family(
+        self, turns: list[dict[str, Any]]
+    ) -> tuple[Counter[str], Counter[str]]:
+        """Count per family the searched turns and those that found an answer.
+
+        :param turns: the record's turns, each with ``id``, ``family`` and ``hits``
+        :returns: the turns and the turns found, per family
+        """
+        expected = {turn.id: set(turn.refs) for turn in self.turns}
+        totals: Counter[str] = Counter()
+        found: Counter[str] = Counter()
+        for turn in turns:
+            totals[turn["family"]] += 1
+            refs = {hit["ref"] for hit in turn["hits"][:B6_LIMIT]}
+            found[turn["family"]] += bool(refs & expected.get(turn["id"], set()))
+        return totals, found
 
     def b6(self, path: Path | None = None) -> Line:
         """B6: the record of the word search holds the bounds.
@@ -2493,11 +2591,8 @@ class Checks:
         :returns: the line
         """
         path = path or self.world.root / B6_RECORD
-        plain_need, para_most, low, high = self.b6_bounds()
-        need = (
-            f"turns={len(self.turns)} need plain>={plain_need} "
-            f"paraphrase<={para_most} all {low}-{high}"
-        )
+        plain_need, low, high = self.b6_bounds()
+        need = f"turns={len(self.turns)} need plain>={plain_need} all {low}-{high}"
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -2532,17 +2627,12 @@ class Checks:
             else:
                 items.append(f"{turn.id}: not found in the first {B6_LIMIT}")
         n, total = len(self.turns), sum(found.values())
-        ok = (
-            found["plain"] >= plain_need
-            and found["paraphrase"] <= para_most
-            and low <= total <= high
-        )
+        ok = found["plain"] >= plain_need and low <= total <= high
         return Line(
             "B6",
             "holds" if ok else "fails",
             f"plain={found['plain']}/{totals['plain']} need>={plain_need} "
-            f"paraphrase={found['paraphrase']}/{totals['paraphrase']} "
-            f"need<={para_most} all={total}/{n} need {low}-{high}",
+            f"all={total}/{n} need {low}-{high}",
             items,
         )
 
@@ -3011,7 +3101,27 @@ def stats_lines(checks: Checks) -> list[str]:
         f"questions {sum(sizes.values())} entries, {len(checks.turns)} turns: "
         + ", ".join(f"{f} {sizes[f]}/{turns[f]}" for f in FAMILIES)
     )
+    lines.append(b6_rates_line(checks))
     return lines
+
+
+def b6_rates_line(checks: Checks) -> str:
+    """Give the share of turns found per family, from the B6 record.
+
+    :param checks: the checks of the world
+    :returns: one line; it says so when there is no usable record
+    """
+    try:
+        record = json.loads((checks.world.root / B6_RECORD).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return f"B6 found per family: no record at {B6_RECORD}"
+    if (problem := record_problem(record)) is not None:
+        return f"B6 found per family: malformed record ({problem})"
+    totals, found = checks.found_per_family(record["turns"])
+    rates = ", ".join(
+        f"{f} {found[f]}/{totals[f]} ({_share(found[f], totals[f])})" for f in FAMILIES
+    )
+    return f"B6 found per family (B6 {checks.b6().status}): {rates}"
 
 
 def usage_lines(checks: Checks) -> list[str]:

@@ -54,7 +54,7 @@ Families and their smallest size:
 | Family | What it is | At least |
 |---|---|---|
 | `plain` | Names its answer: shares a word with the title or file name of its answer | 40 |
-| `paraphrase` | Asks by description: shares no word with the title or file name of its answer (numbers aside) | 20 |
+| `paraphrase` | Asks by description: shares no word with the title or file name of its answer (numbers and stop words such as "de" or "the" aside) | 20 |
 | `cross_language` | Asked in Dutch, answered in an English engram, or the reverse | 20 |
 | `identifier` | Looks up an exact code, number or name | 15 |
 | `updated` | The answer is the value after an update in place | 20 |

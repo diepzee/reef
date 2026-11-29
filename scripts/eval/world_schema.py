@@ -110,6 +110,13 @@ VERDICTS = ("good", "fix", "bad")
 POINTS = ("natural", "true", "fits", "no_assumption", "stable")
 """B5's five points, as keys of a review record."""
 
+POOLED = frozenset({"plain", "paraphrase"})
+"""Families whose slots are one pool: a slot of either holds a question of
+either (ruling 9 in ``reviews/RULINGS.md``)."""
+
+OVERRIDES = "reviews/overrides.toml"
+"""Where the owner's rulings on reviewed points stand (ruling 14)."""
+
 CLARITY = ("clear", "unclear")
 """Values of ``alone`` and ``together`` in a follow_up review."""
 
@@ -266,6 +273,7 @@ class World:
     questions: list[Row] = field(default_factory=list)
     conversations: list[Row] = field(default_factory=list)
     reviews: list[Row] = field(default_factory=list)
+    overrides: list[Row] = field(default_factory=list)
     present: set[str] = field(default_factory=set)
     problems: list[Problem] = field(default_factory=list)
 
@@ -453,6 +461,7 @@ def load_world(root: Path) -> World:
             "word": world.words,
         },
         "links/pairs.toml": {"pair": world.pairs},
+        OVERRIDES: {"override": world.overrides},
     }
     for name, tables in single.items():
         path = root / name
@@ -474,6 +483,8 @@ def load_world(root: Path) -> World:
             if (top := _toml(world, path)) is not None:
                 _rows(world, path, tables, top)
     for path in sorted((root / "reviews").glob("*.toml")):
+        if _rel(world, path) == OVERRIDES:
+            continue
         if (top := _toml(world, path)) is not None:
             world.reviews.append(Row(_rel(world, path), path.stem, top))
     for space_dir in sorted((root / "engrams").glob("*")):
@@ -912,6 +923,7 @@ class _Checker:
             self.draft_rows()
             self.question_rows()
         self.reviews()
+        self.override_rows()
         return self.problems
 
     def required(self) -> None:
@@ -1631,6 +1643,9 @@ class _Checker:
     ) -> None:
         """Check that a question's slot exists and has its family.
 
+        ``plain`` and ``paraphrase`` slots are one pool (ruling 9): a slot of
+        either family holds a question of either.
+
         :param data: the question or conversation
         :param report: where problems go
         :param conversation: whether it is a conversation
@@ -1652,7 +1667,9 @@ class _Checker:
         slot = self.slots.get(slot_id) if isinstance(slot_id, str) else None
         if slot is None:
             report(f"slot {slot_id!r} is no slot")
-        elif slot.data.get("family") != family:
+        elif slot.data.get("family") != family and not (
+            {family, slot.data.get("family")} <= POOLED
+        ):
             report(f"family differs from its slot's, {slot.data.get('family')!r}")
 
     def reviews(self) -> None:
@@ -1737,6 +1754,7 @@ class _Checker:
             and isinstance(item_id, str)
             and item_id not in known
             and not _CRITERION.fullmatch(item_id)
+            and not dropped_question(self.world, item_id, row.data.get("unit"))
         ):
             report("names no item of the world")
         revision = entry.get("revision")
@@ -1766,6 +1784,75 @@ class _Checker:
         for name in ("alone", "together"):
             if name in entry and entry[name] not in CLARITY:
                 report(f"{name} must be one of {', '.join(CLARITY)}")
+
+    def override_rows(self) -> None:
+        """Check ``reviews/overrides.toml``: the owner's rulings on reviewed points.
+
+        Each entry names a question or conversation, one of B5's points, and
+        the number of the ruling. Whether the item exists is checked from
+        stage ``questions`` on, as for review records.
+        """
+        seen: Counter[tuple[object, object]] = Counter()
+        for row in self.world.overrides:
+            data = row.data
+            report = _Report(self.problems, row.source, str(data.get("item", "")))
+            if not _fields(
+                data, {"item": "text", "point": "text", "ruling": "int"}, {}, report
+            ):
+                continue
+            if data["point"] not in POINTS:
+                report(f"point must be one of {', '.join(POINTS)}")
+            if data["ruling"] < 1:
+                report("ruling is the number of a ruling, 1 or more")
+            items = {r.id for r in self.world.questions + self.world.conversations}
+            if self.at("questions") and data["item"] not in items:
+                report("names no question or conversation")
+            seen[data["item"], data["point"]] += 1
+        for (item, point), count in seen.items():
+            if count > 1:
+                self.problems.append(
+                    Problem(OVERRIDES, str(item), f"point {point} is overruled twice")
+                )
+
+
+def dropped_question(world: World, item_id: str, unit: object) -> bool:
+    """Tell whether an id is that of a question that was dropped (ruling 12).
+
+    Such an id has the form ``<unit>-<number>`` of a question id, its unit
+    has a drafts file with at least one draft, the record that names it is
+    that unit's own record, and it stands in no questions file any more.
+
+    A draft carries no question id, so the drafts file cannot show which
+    number a dropped question had; the unit is the closest evidence there is.
+
+    :param world: the world
+    :param item_id: an id a review record names
+    :param unit: the ``unit`` of the record that names it
+    :returns: whether it is a dropped question's id
+    """
+    prefix, sep, number = item_id.rpartition("-")
+    return (
+        bool(sep)
+        and number.isdigit()
+        and prefix == unit
+        and prefix in {row.unit for row in world.drafts}
+        and item_id not in {r.id for r in world.questions + world.conversations}
+    )
+
+
+def dropped_items(world: World) -> list[tuple[str, str]]:
+    """List the review items that name a dropped question (ruling 12).
+
+    :param world: the world
+    :returns: per item, the record it stands in and the question's id
+    """
+    return [
+        (row.source, entry["id"])
+        for row in world.reviews
+        for entry in _tables(row.data.get("item"))
+        if isinstance(entry.get("id"), str)
+        and dropped_question(world, entry["id"], row.data.get("unit"))
+    ]
 
 
 def stage_of(where: str) -> str:

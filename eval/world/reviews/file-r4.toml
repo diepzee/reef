@@ -1,0 +1,212 @@
+unit = "file"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "file-05"
+revision = "024221be4eb8146c6a2235ee48115afe19603f56668ec2fd7373d872a1c54205"
+verdicts = { B5 = "good" }
+reason = "The annual-costs file gives the 2026 property tax assessment as €1,096. The year is explicit in the redraft."
+premises = ["The household owed property tax in 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-07"
+revision = "02e3e1d34325085540a842ab1d58c82f9cf9bfaa536c1b55fbc8104486862c97"
+verdicts = { B5 = "good" }
+reason = "The club's 2026–27 schedule puts Tuur in group 3 and specifies 45 minutes per lesson. Plan §7. The two Tuur swimming notes and Mila's swimming note give lesson start times and fees, with no competing lesson length."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Tuur takes a swimming lesson with a defined duration."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-08"
+revision = "c8ff5e452a33fae860920bcf4bbf75bf02a18c566475281656a625fae7ef4ea1"
+verdicts = { B5 = "good" }
+reason = "The chalet's summer rental terms give €14 per bed for linen. Plan §7. The chalet booking, property note and packing list give rent, optional extras or what to pack, with no competing linen rental price."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The chalet offers bed linen for rent."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-09"
+revision = "0585435d042dd3fdc49ccbe3c486b78ccf9f45bdd24fecc061c630b4bbf15360"
+verdicts = { B5 = "good" }
+reason = "The August invoice gives vf26-0417 for the new machine. The related notes reference the invoice or record other machine details. Plan §7. The current washer note, purchase decision and warranty list give model, repair and warranty details, with no competing invoice number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household bought a new washing machine and received a numbered invoice."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-10"
+revision = "af68440b5b456142aefe7aa930138b9f3e3c0f498903a15122f8738946f57043"
+verdicts = { B5 = "good" }
+reason = "The order form prices the winter tyres on rims at €690. The blue hybrid note confirms the combined purchase was paid. Plan §7. The hybrid and car decision notes give the car's all-in price or budget. The maintenance log gives a repair bill. They have no competing tyre price."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke bought winter tyres with her car and paid for them."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-11"
+revision = "042e503c2e1a5c4e6bc9a8e604eac103298d7b6ca6df331df1df0229832732b5"
+verdicts = { B5 = "good" }
+reason = "The July 2026 payslip shows net pay of €3,542.43. The raise took effect on 1 July, so this is the first monthly slip at the new rate."
+premises = ["Elke got a raise and has a first payslip after it showing net pay."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-12"
+revision = "5462d82515a28b0763fe0da1effad9c5a22db249dcc78fc3d81a2b5dea0794ab"
+verdicts = { B5 = "good" }
+reason = "The printed rehearsal schedule explicitly gives Thursday 7 January 2027 as the first rehearsal back."
+premises = ["The choir resumes rehearsals in 2027."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-13"
+revision = "9f143da718339455c8ecfe19db902a0263bc951bb218ab9c987d0ca19de04006"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The file's 12 GB is a sizing example for 150 sensors at 15-minute intervals. The file says 150 is not a forecast, and the roadmap records 112 in the field in November. The wording asks how much storage the readings will take without identifying the sizing scenario. Plan §7. The retention and storage ADRs give a retention period, monthly cost or reading frequency, with no competing estimate for how much disk space the raw readings take."
+suggestion = "Ask for the storage estimate at 150 sensors under the 24-month retention rule. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The team now retains raw readings for longer than before.", "The retained readings require disk space."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-14"
+revision = "9352b59de71591b16bf1e749e88cc670bb911abb1ab26793c335fdcc0f62019c"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The 2.2 changelog forecasts about 40 minutes, but the upgrade had passed by the freeze and the 16 September sync records that it actually took 38 minutes. Plan §7. The three release notes give release dates and changes, with no competing duration. The 16 September sync gives the actual duration of the same upgrade."
+suggestion = "Ask what downtime was estimated before the 2.2 upgrade. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Peilnet has a 2.2 upgrade with planned downtime."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "file-15"
+revision = "f3664d87b67dc17d7c371e50d13a2180e08905af7e22f91627f09de82732d48e"
+verdicts = { B5 = "good" }
+reason = "The contract annex sets a four-hour response time for critical faults, day and night. Plan §7. The two Vlaamse Kreken notes and the Dender-Oost contract give customer arrangements, with no competing critical-fault response time."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["There is a required response time for critical faults at Vlaamse Kreken."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-16"
+revision = "e87fbd12138a6898de4ede08272221d8b047f0fe359dd242ecb9e358cd21f90f"
+verdicts = { B5 = "good" }
+reason = "The 2026 review form assigns 30% to the alerts launch. The review note refers to the form for the weights and gives none. Plan §7. The review, review prep and June one-on-one give objectives, ratings or deadlines, with no competing weight for the alerts launch."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke's 2026 objectives include the alerts launch and assign it a weight."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-17"
+revision = "03a1a570c9f504912f3285348df4e4e7cf983dcf431ab3ac7ec4d089c56c0e88"
+verdicts = { B5 = "good" }
+reason = "The half-marathon schedule gives 28 km for recovery week 4, the first recovery week. The knee comeback plan's 28 km refers to its peak week."
+premises = ["Elke had a half marathon schedule with a first recovery week and a mileage target for it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-18"
+revision = "71064b28a2c279e4297a9323673060684762969d47b08d5bdd46578cf342497f"
+verdicts = { B5 = "good" }
+reason = "The booked itinerary gives travel desk request 26-0147. The travel notes discuss the trip or the request procedure. Plan §7. The trip plan, expenses and travel instructions give trip costs or the process for obtaining a request number, with no competing request number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The travel desk issued a request number for the Copenhagen trip."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-21"
+revision = "397e1f7eeeb2eb8efa0a0a2475e08164ee44626d90c3352d49b60cbea4bbfc08"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The only Copenhagen return flight in the corpus was booked for 13 February 2026 at 18:35, before the freeze. The question assumes it is still to depart."
+suggestion = "Ask what time the February 2026 return flight was scheduled to leave."
+premises = ["Elke booked a return flight from Copenhagen."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"

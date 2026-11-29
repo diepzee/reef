@@ -1,0 +1,133 @@
+# Slots of batch Q0-8: a second top-up of the ledger, under ruling 11.
+#
+# After review three families are one question short: paraphrase 19 of 20,
+# updated 19 of 20, replaced 11 of 12. This batch gives each three new
+# slots, so one more drop per family can still be made up.
+#
+# paraphrase: each slot asks about one log or meeting note by what
+# happened, and its title holds no word a person would use for that:
+# "Sanitair: wat er gedaan is", "Training November 2025" and "Sync Peilnet,
+# 15 October". No brief tells the writer which words to avoid. The family
+# follows from the draft (ruling 9).
+#
+# updated: every update in place whose new fact no slot asks yet was
+# checked again. Three can carry a question with one answer:
+# - money-069, the last spring simulation of the 2025 tax refund. The June
+#   calculation (1.418 euro) and the assessment (1.371 euro) are other
+#   values, in near. Q0-7 left this out for those later values; the brief
+#   here asks for the March simulation with the childcare certificate
+#   only, which no other item gives.
+# - career-013, the salary of the 2025 contract after indexation. No other
+#   item gives it.
+# - career-075, the day the one-on-one after 6 October 2026 was moved to.
+#   upd-13 asked the same fact as "my next one-on-one", which the note of
+#   24 November also answers; this brief names the one-on-one meant, as
+#   upd-28 did for the signing date.
+# Left out, as in Q0-7: the ADR-006 interval (also in the 2.2 release
+# notes), the one-on-one cadence and Rita's present (each stated by a
+# second engram), the half-marathon target and the engrams already at
+# three planned turns. Mila's flute lesson (kids-050) was left out too:
+# the note is for school year 2025-26, so a question asked on 30 November
+# 2026 about her lesson day would rest on a schedule the notes do not
+# confirm.
+#
+# replaced: most changed values of the fifteen pairs also stand in a file
+# attached to the newer engram, and Sol dropped rep-03, rep-04 and rep-09
+# for that. These three slots ask a value that only the newer engram
+# holds; under the task's rule for limited material, two of them ask a
+# second fact of a pair already asked:
+# - rep-20, the concert order of the final Christmas programme 2026
+#   (choir-097, changed from choir-096). rep-10 asked the opening piece.
+# - rep-21, the signing day of the contract of 2026 (career-014, no value
+#   in the old contract). rep-08 asked the holiday days.
+# - rep-22, the family liability premium from July 2026 (house-252,
+#   changed from house-251). rep-05 asked the deductible. two_engrams-02
+#   also uses house-252, as the second half of a comparison.
+#
+# The first pool fact of each slot is the one its brief asks for, and the
+# expected engram is the only engram or file that states it. Later pool
+# facts are stated by the expected engram; some also stand elsewhere.
+#
+# Ledger: one new engram (the tax checklist); the other eight were expected
+# once or twice before. After this batch none has more than three planned
+# turns. Eight of the nine slots expect a clustered engram; the plumbing
+# log of para-52 is in no cluster. Each brief ends with the language Elke
+# asks in, the language of the expected engram: Dutch 6, English 3.
+
+# ============================================================ paraphrase
+
+[[slot]]
+id = "para-52"
+family = "paraphrase"
+brief = "The first frost is forecast, and Joris asks what it cost them last winter when the tap at the back of the house froze and its pipe burst. Elke looks it up. She asks in Dutch."
+pool = ["house-067", "house-066", "house-069"]
+near = ["gezin/huis/klusjes-huis-2026.md", "gezin/people/stijn-moerman.md", "gezin/huis/waterschade-badkamer-2026.md"]
+expect = ["gezin/huis/onderhoud-sanitair-log.md"]
+
+[[slot]]
+id = "para-53"
+family = "paraphrase"
+brief = "After a race Elke feels her shin again. She remembers the same pain after the 10 km in Aalst in 2025, and wants to know how many days she did not run then. She asks in English."
+pool = ["running-036", "running-034", "running-035"]
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/kilometers-per-maand.md", "personal/lopen/training-plan-spring-2026.md"]
+expect = ["personal/lopen/training-2025-11.md"]
+
+[[slot]]
+id = "para-54"
+family = "paraphrase"
+brief = "Elke writes a look back on the first weeks of the Peilnet v2 build in autumn 2025. She wants to know which sensor firmware the live data feed needed at the least, as the team noted it just after the feed first ran on staging. She asks in English."
+pool = ["work-019", "work-018", "work-017"]
+near = ["personal/work/peilnet-v2-build-log.md", "personal/work/peilnet-v2-kickoff-2025-09-08.md", "personal/work/peilnet-sync-2025-09-17.md"]
+expect = ["personal/work/peilnet-sync-2025-10-15.md"]
+
+# ============================================================ updated
+
+[[slot]]
+id = "upd-29"
+family = "updated"
+brief = "The tax assessment on income 2025 has come in. Elke wants to compare its refund with the simulation they made in March, after the certificate for childcare came in. She asks in Dutch."
+pool = ["money-069"]
+near = ["gezin/geld/aanslagbiljet-2025.md", "gezin/geld/belastingaangifte-2025-invullen.md"]
+expect = ["gezin/geld/belastingaangifte-2025-checklist.md"]
+
+[[slot]]
+id = "upd-30"
+family = "updated"
+brief = "Elke works out how much her new contract of May 2026 raised her pay. She wants the gross monthly salary her old contract paid her in the first months of 2026, just before the switch. She asks in Dutch."
+pool = ["career-013"]
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/decision-new-contract-2026-04.md", "personal/career/review-2025.md"]
+expect = ["personal/career/contract-kwelwater-2025.md"]
+
+[[slot]]
+id = "upd-31"
+family = "updated"
+brief = "Elke sorts out her calendar for autumn 2026. The one-on-one with Bram that was planned for the end of October was moved, and she wants to know to which day. She asks in English."
+pool = ["career-075"]
+near = ["personal/career/one-on-one-2026-11-24.md", "personal/career/one-on-one-topics.md", "personal/career/one-on-one-2026-06-23.md"]
+expect = ["personal/career/one-on-one-2026-10-06.md"]
+
+# ============================================================ replaced
+
+[[slot]]
+id = "rep-20"
+family = "replaced"
+brief = "Elke clears the old scores out of her choir folder and puts the ones for the Christmas concert of December 2026 in the order they will be sung. She wants that order as it stands now. She asks in Dutch."
+pool = ["choir-097", "choir-081", "choir-080"]
+near = ["personal/koor/repertoire-kerst-2026.md", "personal/koor/repertoire-kerst-2025.md", "personal/koor/kerstconcert-2026.md"]
+expect = ["personal/koor/repertoire-kerst-2026-definitief.md"]
+
+[[slot]]
+id = "rep-21"
+family = "replaced"
+brief = "Elke is at the office and fills in a form that asks when she signed the employment contract she works under now. Her signed copy is in a folder at home. She asks in Dutch."
+pool = ["career-014", "career-015", "career-021"]
+near = ["personal/career/contract-kwelwater-2025.md", "personal/career/decision-new-contract-2026-04.md"]
+expect = ["personal/career/contract-kwelwater-2026.md"]
+
+[[slot]]
+id = "rep-22"
+family = "replaced"
+brief = "Elke goes through the household's fixed costs and wants to know what the family liability insurance itself costs a year now, without the legal aid. She asks in Dutch."
+pool = ["house-252", "house-254", "house-260"]
+near = ["gezin/huis/familiale-verzekering-2025.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/beslissing-rechtsbijstand-2026.md"]
+expect = ["gezin/huis/familiale-verzekering-2026.md"]

@@ -1,0 +1,9 @@
+# Example of the owner's rulings on reviewed points (ruling 14). Each
+# entry names a question or conversation, one of B5's five points
+# (natural, true, fits, no_assumption, stable) and the ruling's number.
+# validate counts that point of the item's latest record as good.
+
+[[override]]
+item = "linked-01"
+point = "fits"
+ruling = 10

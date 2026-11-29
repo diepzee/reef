@@ -24,3 +24,22 @@ Review: `reviews/S16-r2-sol.md`, record `reviews/replaced-r2.toml`. Sol judged t
 - `replaced-16`: good; unchanged.
 - `replaced-17`: minor point accepted. The chalet booking is taken out of `near`; it gives no ski-pass price. No other item gives one, so the first ski plan (about 520 euro) is the only `near`.
 - `replaced-05`: not reviewed this round; unchanged.
+
+## Stage 4b
+
+Review: `reviews/S16-r3-sol.md`, record `reviews/replaced-r3.toml`.
+
+- `replaced-03`: dropped. True was bad twice: `dak-offerte-2026-05-details.html` gives the same total, 16.900 euro. Ruling 8 allows a redraft that asks for a value only the expected engram holds, but the slot's pool has only the total (`house-005`), so no redraft fits the slot. The draft stays in `drafts/replaced.toml` with no question.
+- `replaced-04`: dropped, for the same reason. `zonnedauw-contractvoorwaarden.txt` gives the same gas price, 0,101 euro per kWh, and the pool has only that fact (`house-053`). The draft stays with no question.
+- `replaced-07`: good; minor point taken. The chalet booking left `near`, because it gives only the rent. `near` is now the first ski plan (2.600 euro) and the 2027 budget (4.800 euro for holidays).
+- New drafts from the 10 free slots (`rep-08` to `rep-15`, `rep-18`, `rep-19`), each written from the brief alone and saved before any engram was opened. Seven are grounded as questions: `replaced-08`, `-10`, `-12`, `-14`, `-15`, `-18`, `-19`.
+- `rep-09` dropped at grounding. "What day is my yearly review with Bram now?" The file `review-2026-form.html` also gives 11 June 2026.
+- `rep-11` dropped at grounding. "Hoeveel kilometer per week loop ik nu maximaal volgens mijn schema?" On 30 November 2026 "nu" points to the later half-marathon plan (48 km), not to the recovery plan (28 km), so the question has two answers.
+- `rep-13` dropped at grounding. "How long do we keep raw sensor readings in Peilnet?" The file `peilnet-storage-estimate.md` and the note `peilnet-sync-2026-04-15.md` also give the 24 months.
+- The unit now has 11 questions; `replaced` needs 12. All replaced slots are used, so one more top-up slot is needed (ruling 11).
+- Open items after `replaced-r4.toml`: none. All 11 questions are good on every B5 point; `validate` shows `replaced 11/11`. `replaced-19` keeps its `near` (Sol's note there was a suggestion, with every point good).
+- New drafts from the 3 free slots of Q0-8 (`rep-20`, `rep-21`, `rep-22`), each written from the brief alone and saved before any engram was opened. All three are grounded as questions; none dropped.
+- `replaced-20` (`rep-20`): "In welke volgorde zingen we de stukken op het kerstconcert?" `choir-097`, check the order line in `repertoire-kerst-2026-definitief.md`. No other item gives this order. `near`: the first 2026 programme and the 2025 programme, each with another order. The concert note is left out of `near`: it gives no order.
+- `replaced-21` (`rep-21`): "Wanneer heb ik mijn huidige contract getekend?" `career-014`, check "Getekend op 20 april 2026" in `contract-kwelwater-2026.md`. No other item gives the signing day. `near`: the 2025 contract and the decision note, which gives 24 April 2026 as the deadline to sign.
+- `replaced-22` (`rep-22`): "Hoeveel betalen we nu per jaar voor de familiale, zonder rechtsbijstand?" `house-252`, check "premie familiale: 141,20 euro per jaar" in `familiale-verzekering-2026.md`. No other item or file gives 141,20 euro. `near`: the 2025 policy (132,60 euro), the legal-aid decision (38,50 euro extra) and the home insurance (486,30 euro a year).
+- The unit now has 14 questions; `replaced` needs 12.

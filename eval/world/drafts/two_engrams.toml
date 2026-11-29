@@ -1,13 +1,15 @@
 # Drafts of unit two_engrams. Each was saved before any engram, fact or
 # manifest was opened. Pilot drafts two-01, two-04 and two-06 were dropped
-# in round 1; drafts two-15, two-16 and two-17 replace them.
+# in round 1; drafts two-15, two-16 and two-17 replace them. Draft two-02
+# was redrafted once under ruling 8 (stage 4b): it named "vorig jaar", now
+# 2026 and 2025.
 
 [[draft]]
 slot = "two-02"
 from = "two-02"
 brief = "The debit for the family liability insurance looks higher than Elke remembers. She wants to know how much the yearly premium went up compared with the year before. She asks in Dutch."
 why = "The debit looks higher than she remembers, and she wants to see by how much."
-text = "Hoeveel is de premie van onze familiale verzekering gestegen tegenover vorig jaar?"
+text = "Hoeveel is de premie van onze familiale verzekering in 2026 gestegen tegenover 2025?"
 
 [[draft]]
 slot = "two-03"
@@ -43,3 +45,76 @@ from = "two-15"
 brief = "Elke sets her running goals for next spring. She wants to compare her 10 km goal for 2027 with the 10 km goal of her plan for last spring. She asks in English."
 why = "She sets her goals for next spring and wants to see how the new 10 km goal compares with the last one."
 text = "How does my 10 km goal for 2027 compare with the one in my spring 2026 plan?"
+
+# Stage 4b: drafts from the free two_engrams slots of Q0-6 and Q0-7, each
+# written from the brief alone and saved before any engram was opened.
+
+[[draft]]
+slot = "two-07"
+from = "two-07"
+brief = "Elke's mother came to last year's Christmas concert and asks whether this year's will be longer. Elke wants to know how many more pieces the final Christmas programme has than last year's. She asks in Dutch."
+why = "Her mother wants to know whether this Christmas concert will be longer than the one she came to, so Elke counts the extra pieces."
+text = "Hoeveel stukken meer zingen we op het kerstconcert van 2026 dan op dat van 2025?"
+
+[[draft]]
+slot = "two-08"
+from = "two-08"
+brief = "Elke packs for a conference abroad and wants to reuse the cabin bag she packed for the family trip to Porto. She wants to know whether the weight allowed on that trip is more or less than the limit on her own list for work trips. She asks in English."
+why = "She wants to reuse the Porto cabin bag for a work trip and needs to know if its weight fits her work limit."
+text = "Was the cabin bag limit on our Porto trip more or less than the limit on my packing list for work trips?"
+
+[[draft]]
+slot = "two-09"
+from = "two-09"
+brief = "Elke updates the budget for the ski trip and wants to know how much more the ski passes cost than they first estimated. She asks in Dutch."
+why = "She updates the ski trip budget and wants to see how far the passes went over the first estimate."
+text = "Hoeveel duurder zijn de skipassen dan we eerst hadden geschat?"
+
+[[draft]]
+slot = "two-10"
+from = "two-10"
+brief = "Elke wants to ask for her days off for the ski trip in good time. She needs the dates of the stay in the chalet and how far ahead she must ask for leave at work. She asks in Dutch."
+why = "She wants to ask for leave for the ski trip in time, so she needs the chalet dates and the notice her work asks for."
+text = "Van wanneer tot wanneer zitten we in het chalet, en hoe lang op voorhand moet ik mijn verlof aanvragen?"
+
+[[draft]]
+slot = "two-11"
+from = "two-11"
+brief = "Elke prepares a slide on how Dender-Oost grew as a customer. She wants to know how many more sensors they have under the yearly contract than during the pilot. She asks in English."
+why = "For a slide on Dender-Oost's growth she wants the jump in sensors from the pilot to the yearly contract."
+text = "How many more sensors does Dender-Oost have under the yearly contract than during the pilot?"
+
+[[draft]]
+slot = "two-12"
+from = "two-12"
+brief = "Bram asks Elke how much the budget of the battery project went up when the brief was rewritten in the spring. She asks in English."
+why = "Bram asks how much the battery project's budget grew with the rewritten brief, and she wants both figures."
+text = "How much did the budget for the battery project go up with the rewritten brief?"
+
+[[draft]]
+slot = "two-13"
+from = "two-13"
+brief = "Elke writes a short look back on the year of Peilnet releases. She wants to compare how many issues release 2.1 and release 2.2 each closed. She asks in English."
+why = "For a look back on the year of releases she wants the number of issues each of the two releases closed."
+text = "How many issues did we close in Peilnet 2.1, and how many in 2.2?"
+
+[[draft]]
+slot = "two-14"
+from = "two-14"
+brief = "Elke builds her case for a promotion and wants to show how her rating moved from the yearly review of 2025 to the one of 2026. She asks in English."
+why = "For her promotion case she wants to show how her rating moved from one yearly review to the next."
+text = "What rating did I get in my 2025 yearly review, and what in 2026?"
+
+[[draft]]
+slot = "two-18"
+from = "two-18"
+brief = "Elke starts packing for the ski trip, and Joris asks whether they take as many days of clothes as on the summer holiday. Elke wants both numbers of days. She asks in Dutch."
+why = "Joris asks if they pack as many days of clothes for skiing as for the summer holiday, and she wants both numbers."
+text = "Voor hoeveel dagen nemen we kleren mee op skireis, en voor hoeveel dagen was dat op onze zomervakantie van 2026?"
+
+[[draft]]
+slot = "two-19"
+from = "two-19"
+brief = "Elke sets the holiday money for 2027 and looks back at Gérardmer. She wants to know what they had budgeted for that holiday and what it cost in the end. She asks in Dutch."
+why = "She sets the holiday money for 2027 and looks back at what Gérardmer was budgeted at and what it cost."
+text = "Hoeveel hadden we voor Gérardmer gebudgetteerd, en wat heeft het uiteindelijk gekost?"

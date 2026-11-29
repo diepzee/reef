@@ -1,7 +1,425 @@
-# Questions of unit paraphrase-b, pilot of gate G4.
+# Questions of unit paraphrase-b: each draft, grounded. The text is the
+# draft's, word for word.
 #
-# None. All nine drafts in drafts/paraphrase-b.toml (six from para-25 to
-# para-30, three from the spares para-33, para-50 and para-51) share
-# distinctive words with their expected engram, so they fit `plain`, not
-# `paraphrase` (B2). No free slot of another family expects those engrams,
-# so each was dropped, unreworded, as section 5 of the plan says.
+# The pilot dropped all nine drafts in drafts/paraphrase-b.toml only
+# because they share words with their answer. Ruling 9 brings them back:
+# plain and para slots are one pool, and each question is in the family
+# the tool's rule gives. Each is grounded from its slot's pool.
+
+[[question]]
+id = "paraphrase-b-01"
+slot = "para-25"
+family = "plain"
+language = "nl"
+text = "Wanneer moet Tuur terug naar de dokter voor zijn oor, en wat hadden we in het najaar beslist over die kleine operatie?"
+why = "Tuur's ear plays up again; she wants the next appointment and what they settled on about the operation."
+facts = ["kids-080", "kids-077"]
+check = "Controle gepland op 3 maart 2027"
+near = ["gezin/kinderen/kinderarts-tuur-2026-01.md", "gezin/kinderen/doktersbezoek-mila-2026-03.md", "gezin/kinderen/zwemles-tuur-2026-2027.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
+facts = ["kids-080", "kids-077"]
+
+[[question]]
+id = "paraphrase-b-02"
+slot = "para-26"
+family = "paraphrase"
+language = "nl"
+text = "Hoeveel kostte de speelpleinwerking in 2026?"
+why = "She plans next summer's childcare and wants to know what the play days cost this year."
+facts = ["kids-105"]
+check = "Voor die drie dagen samen 45 euro"
+near = ["gezin/kinderen/zwembrevetten-mila.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/zomeropvang-2026.md"
+facts = ["kids-105"]
+
+[[question]]
+id = "paraphrase-b-03"
+slot = "para-27"
+family = "plain"
+language = "nl"
+text = "Hoeveel heeft de school in het schooljaar 2025-26 aangerekend voor Mila en voor Tuur?"
+why = "Joris needs the school bills per child for the yearly overview of the children's costs."
+facts = ["kids-118", "kids-122"]
+check = "totaal schooljaar: 138,50 euro"
+near = ["gezin/kinderen/lentefeest-tuur-2026.md", "gezin/kinderen/schoolbenodigdheden-2026-2027.md", "gezin/geld/begroting-2026-herzien.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+facts = ["kids-118", "kids-122"]
+
+[[question]]
+id = "paraphrase-b-04"
+slot = "para-28"
+family = "plain"
+language = "nl"
+text = "Wat zei de juf in juni over hoe vlot Tuur kan lezen?"
+why = "The new teacher wants to know how well Tuur read at the end of last year; she looks up what the old teacher said."
+facts = ["kids-019"]
+check = "leest nu 42 woorden per minuut"
+near = ["gezin/kinderen/oudercontact-tuur-2025-11.md", "gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/oudercontact-mila-2025-11.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/rapportgesprek-tuur-2026-06.md"
+facts = ["kids-019"]
+
+[[question]]
+id = "paraphrase-b-05"
+slot = "para-29"
+family = "plain"
+language = "en"
+text = "How long should I warm up before intervals on the track, and what pace do I run the fast laps at?"
+why = "She trains on the track alone and wants the warm-up time and the pace for the fast laps."
+facts = ["running-017", "running-020"]
+check = "Target per 800 m: 4:20"
+near = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/training-plan-spring-2026.md", "personal/lopen/heart-rate-zones.md", "personal/lopen/ac-molenveld-lidmaatschap.md"]
+
+[[question.expect]]
+ref = "personal/lopen/warm-up-and-intervals.md"
+facts = ["running-017", "running-020"]
+
+[[question]]
+id = "paraphrase-b-06"
+slot = "para-30"
+family = "paraphrase"
+language = "en"
+text = "What day did my knee first start hurting?"
+why = "The physio wants the day the leg trouble started; she looks it up in her notes."
+facts = ["running-046"]
+check = "28 January"
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/training-2025-11.md", "personal/lopen/kine-oefeningen-knie.md", "personal/lopen/herstelschema-2026.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2026-01.md"
+facts = ["running-046"]
+
+[[question]]
+id = "paraphrase-b-07"
+slot = "para-33"
+family = "plain"
+language = "en"
+text = "How far was my longest run in July 2025?"
+why = "She plans next summer's running and wants to compare with her longest run of that first summer."
+facts = ["running-009"]
+check = "Longest run so far: 12 km"
+near = ["personal/lopen/trainingslog-2025-09.md", "personal/lopen/training-2026-07.md", "personal/lopen/kilometers-per-maand.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2025-07.md"
+facts = ["running-009"]
+
+# Round 5 (S19): paraphrase-b-08 (para-50) dropped. A second fault on True
+# after its one redraft (ruling 8). Its draft stays in the drafts file.
+
+[[question]]
+id = "paraphrase-b-09"
+slot = "para-51"
+family = "plain"
+language = "en"
+text = "What temperature does the granola go in the oven at, and how long does a jar keep?"
+why = "She makes the granola again and needs the oven temperature and how long it keeps."
+facts = ["everyday-028", "everyday-031"]
+check = "Keeps 3 weeks in a closed jar"
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recipe-pastel-de-nata.md", "personal/thuis/recipe-shakshuka.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recipe-granola.md"
+facts = ["everyday-028", "everyday-031"]
+
+# Round 4 (S19): paraphrase-b-02, -03, -06, -08, -15 and -17 redrafted once
+# under ruling 8; the drafts file keeps each old text as a comment.
+
+# Stage 4b: the free paraphrase slots. Each draft was saved before any
+# engram was opened, then grounded here. The text is the draft's, word for word.
+
+[[question]]
+id = "paraphrase-b-10"
+slot = "para-31"
+family = "paraphrase"
+language = "nl"
+text = "Op welke dag liep ik na mijn blessure voor het eerst weer tien kilometer zonder pijn?"
+why = "A club friend comes back from an injury; Elke wants the day she herself first ran ten kilometres again without pain."
+facts = ["running-069"]
+check = "eerste 10 km zonder pijn sinds de blessure"
+near = ["personal/lopen/herstelschema-2026.md", "personal/lopen/physio-log-2026.md", "personal/lopen/training-2026-07.md", "personal/lopen/kilometers-per-maand.md"]
+
+[[question.expect]]
+ref = "personal/lopen/trainingslog-2026-05.md"
+facts = ["running-069"]
+
+[[question]]
+id = "paraphrase-b-11"
+slot = "para-32"
+family = "plain"
+language = "nl"
+text = "Hoeveel hebben mijn nieuwe loopschoenen gekost, en wat was mijn langste loop in november 2026?"
+why = "Joris asks what the new running shoes cost; Elke also wants her longest run of November 2026."
+facts = ["running-120", "running-119"]
+check = "nieuwe loopschoenen gekocht, 149 euro"
+near = ["personal/lopen/training-2025-07.md", "personal/lopen/trainingslog-2026-10.md", "personal/lopen/kilometers-per-maand.md"]
+
+[[question.expect]]
+ref = "personal/lopen/trainingslog-2026-11.md"
+facts = ["running-120", "running-119"]
+
+[[question]]
+id = "paraphrase-b-12"
+slot = "para-34"
+family = "plain"
+language = "nl"
+text = "Waar stond ik op het podium bij het kerstconcert van 2025, en welk stuk hebben we op de laatste repetitie in de zaal daarvoor het langst geoefend?"
+why = "The Christmas concert is near; she wants her place on stage in 2025 and the piece they worked on longest at the last rehearsal in the hall."
+facts = ["choir-029", "choir-028"]
+check = "tweede rij, uiterst links"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/repertoire-kerst-2025.md", "personal/koor/repetities-november-2025.md", "personal/koor/kerstconcert-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/generale-repetitie-2025-12-18.md"
+facts = ["choir-029", "choir-028"]
+
+[[question]]
+id = "paraphrase-b-13"
+slot = "para-35"
+family = "plain"
+language = "nl"
+text = "Met welk lied begon en eindigde het kerstconcert van 2025, en hoeveel liedjes zongen we in totaal?"
+why = "A new singer asks about the December 2025 concert: the first and last song, and how many songs."
+facts = ["choir-071", "choir-073", "choir-072"]
+check = "de kerstcanon als laatste"
+near = ["personal/koor/repertoire-kerst-2026-definitief.md", "personal/koor/repertoire-kerst-2026.md", "personal/koor/kerstconcert-2025.md", "personal/koor/repertoire-lente-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/repertoire-kerst-2025.md"
+facts = ["choir-071", "choir-073", "choir-072"]
+
+[[question]]
+id = "paraphrase-b-14"
+slot = "para-36"
+family = "plain"
+language = "nl"
+text = "Aan welk moeilijk stuk werkten we in de weken voor het lenteconcert van 2026, en wanneer was de generale repetitie?"
+why = "Looking ahead to next spring, she wants the hard piece of the weeks before the 2026 spring concert and the date of the dress rehearsal."
+facts = ["choir-034", "choir-036"]
+check = "generale repetitie op donderdag 11 juni"
+near = ["personal/koor/repetities-maart-2026.md", "personal/koor/lenteconcert-2026.md", "personal/koor/repertoire-lente-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/repetities-mei-2026.md"
+facts = ["choir-034", "choir-036"]
+
+[[question]]
+id = "paraphrase-b-15"
+slot = "para-38"
+family = "plain"
+language = "nl"
+text = "Hoe laat moest ik er zijn voor het optreden op de opendeurdag van de muziekacademie, en hoeveel liedjes zouden we zingen?"
+why = "A friend heard the choir at the music school's open day; Elke wants the time she had to be there and the number of songs."
+facts = ["choir-062", "choir-063"]
+check = "Verzamelen om 13:30"
+near = ["personal/koor/kerstconcert-2026.md", "personal/koor/lenteconcert-2026.md", "personal/koor/repetities-september-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/opendeur-vijverhof-2026.md"
+facts = ["choir-062", "choir-063"]
+
+[[question]]
+id = "paraphrase-b-16"
+slot = "para-39"
+family = "paraphrase"
+language = "en"
+text = "What did my hotel cost per night at the water conference, and how much was the registration fee?"
+why = "A colleague goes to the same conference; Elke wants the hotel price per night and the registration fee."
+facts = ["travel-048", "travel-051"]
+check = "Conference fee: 260 euro"
+near = ["personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/decision-copenhagen-train-or-plane.md", "personal/reizen/how-to-book-work-travel.md", "personal/career/expense-claims.md"]
+
+[[question.expect]]
+ref = "personal/reizen/copenhagen-2026-02.md"
+facts = ["travel-048", "travel-051"]
+
+[[question]]
+id = "paraphrase-b-17"
+slot = "para-40"
+family = "plain"
+language = "en"
+text = "What did the whole Copenhagen trip come to, everything included, when I sent in the expense claim?"
+why = "Bram wants the final cost of the Copenhagen trip to the firm, everything included."
+facts = ["travel-063"]
+check = "The whole trip comes to 1,284 euro in all"
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/career/expense-claims.md", "personal/reizen/how-to-book-work-travel.md"]
+
+[[question.expect]]
+ref = "personal/reizen/copenhagen-2026-02-expenses.md"
+facts = ["travel-063"]
+
+[[question]]
+id = "paraphrase-b-18"
+slot = "para-41"
+family = "plain"
+language = "nl"
+text = "Hoeveel kilometer is het naar Gérardmer, en waar hadden we gepland dat ik het stuur zou overnemen?"
+why = "Planning another drive south, Joris wants the distance to Gérardmer and where Elke was to take over the wheel."
+facts = ["travel-089", "travel-087"]
+check = "ik neem over na 250 km"
+near = ["gezin/reizen/gerardmer-2026-terugblik.md", "gezin/reizen/skireis-2027.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/gerardmer-2026.md"
+facts = ["travel-089", "travel-087"]
+
+[[question]]
+id = "paraphrase-b-19"
+slot = "para-42"
+family = "plain"
+language = "nl"
+text = "Hoeveel kostten de vliegtuigtickets en het pension voor ons vieren in Porto?"
+why = "Thinking of another city break, she wants what the flights and the guesthouse cost for the four of them in Porto."
+facts = ["travel-027", "travel-031"]
+check = "Heen en terug voor ons vieren: 732 euro"
+near = ["gezin/reizen/porto-2026.md", "personal/reizen/packing-list-city-trip.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+
+[[question.expect]]
+ref = "personal/reizen/boeking-porto-2026.md"
+facts = ["travel-027", "travel-031"]
+
+[[question]]
+id = "paraphrase-b-20"
+slot = "para-43"
+family = "paraphrase"
+language = "en"
+text = "What did I pay for the raised herb bed, and what are its measurements?"
+why = "A neighbour wants a raised herb box like hers; she wants the price and the size."
+facts = ["everyday-315"]
+check = "raised garden bed of 120 by 80 cm, 79 euro"
+near = ["personal/thuis/afvalophaling.md", "personal/thuis/meal-planning.md"]
+
+[[question.expect]]
+ref = "personal/thuis/growing-vegetables.md"
+facts = ["everyday-315"]
+
+[[question]]
+id = "paraphrase-b-21"
+slot = "para-45"
+family = "plain"
+language = "en"
+text = "How often should I clean the robot vacuum's filter, and when is it set to run?"
+why = "The robot vacuum leaves crumbs; she wants how often to clean its filter and when it runs on its own."
+facts = ["everyday-069", "everyday-066"]
+check = "dust filter needs cleaning every 4 weeks"
+near = ["personal/thuis/dishwasher-log.md", "personal/thuis/appliance-warranties.md", "personal/thuis/koffiemachine-ontkalken.md"]
+
+[[question.expect]]
+ref = "personal/thuis/robot-vacuum-log.md"
+facts = ["everyday-069", "everyday-066"]
+
+[[question]]
+id = "paraphrase-b-22"
+slot = "para-46"
+family = "paraphrase"
+language = "nl"
+text = "Hoe lang moet ik grasvlekken laten weken, en waarin?"
+why = "Tuur has grass stains again; she wants how long to soak the trousers and in what."
+facts = ["everyday-304"]
+check = "30 minuten weken in water met azijn"
+near = ["personal/thuis/wasmachine-2026.md", "personal/thuis/wasmachine-2025.md"]
+
+[[question.expect]]
+ref = "personal/thuis/vlekken-verwijderen.md"
+facts = ["everyday-304"]
+
+[[question]]
+id = "paraphrase-b-23"
+slot = "para-47"
+family = "plain"
+language = "en"
+text = "How long does the sauce simmer for shakshuka before the eggs go in?"
+why = "She makes shakshuka and wants how long the sauce simmers before the eggs go in."
+facts = ["everyday-025"]
+check = "Let the sauce simmer for 20 minutes"
+near = ["personal/thuis/recipe-granola.md", "personal/thuis/recipe-pastel-de-nata.md", "personal/thuis/recept-lasagne.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recipe-shakshuka.md"
+facts = ["everyday-025"]
+
+[[question]]
+id = "paraphrase-b-24"
+slot = "para-48"
+family = "plain"
+language = "nl"
+text = "Hoeveel fietsen kunnen er op de fietsdrager, en tot wanneer is de verbanddoos in de auto goed?"
+why = "A bike day out: Joris wants how many bikes fit on the carrier, Elke when the car's first-aid kit expires."
+facts = ["everyday-312", "everyday-311"]
+check = "verbandkoffer: vervalt op 31 mei 2027"
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/auto-onderhoud-2026-09.md", "personal/thuis/cargo-bike-list.md", "gezin/reizen/gerardmer-2026-terugblik.md"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-uitrusting.md"
+facts = ["everyday-312", "everyday-311"]
+
+[[question]]
+id = "paraphrase-b-25"
+slot = "para-49"
+family = "plain"
+language = "nl"
+text = "Op hoeveel graden en hoe lang moet het bananenbrood in de oven?"
+why = "Overripe bananas: she wants the oven temperature and baking time for banana bread."
+facts = ["everyday-005", "everyday-006"]
+check = "Oven voorverwarmen op 175 graden"
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recipe-granola.md", "personal/thuis/recept-pannenkoeken.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recept-bananenbrood.md"
+facts = ["everyday-005", "everyday-006"]
+
+# Stage 4b, batch Q0-8: the free paraphrase slots. Each draft was saved
+# before any engram was opened, then grounded here. The text is the
+# draft's, word for word.
+
+[[question]]
+id = "paraphrase-b-26"
+slot = "para-52"
+family = "paraphrase"
+language = "nl"
+text = "Wat heeft het ons gekost toen de buitenkraan achteraan bevroor en de leiding sprong?"
+why = "Frost is coming; Joris wants to know what the frozen outside tap and the burst pipe cost them."
+facts = ["house-067"]
+check = "Leiding van de buitenkraan hersteld, 120 euro"
+near = ["gezin/huis/klusjes-huis-2026.md", "gezin/people/stijn-moerman.md", "gezin/huis/waterschade-badkamer-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+facts = ["house-067"]
+
+[[question]]
+id = "paraphrase-b-27"
+slot = "para-53"
+family = "paraphrase"
+language = "en"
+text = "How many days did I stop running because of my shin after the 10 km in Aalst in 2025?"
+why = "Her shin hurts again after a race; she wants how many days she rested after the same pain following the Aalst 10 km of 2025."
+facts = ["running-036"]
+check = "5 days of rest, no running at all"
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/kilometers-per-maand.md", "personal/lopen/training-2026-07.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2025-11.md"
+facts = ["running-036"]
+
+[[question]]
+id = "paraphrase-b-28"
+slot = "para-54"
+family = "paraphrase"
+language = "en"
+text = "What was the minimum sensor firmware the live data feed needed when it first ran on staging?"
+why = "For a look back on the Peilnet v2 build, she wants the lowest sensor firmware the live feed needed when it first ran on staging."
+facts = ["work-019"]
+check = "It needs sensor firmware 4.2 or later"
+near = ["personal/work/peilnet-v2-build-log.md", "personal/work/peilnet-v2-kickoff-2025-09-08.md", "personal/work/peilnet-sync-2025-09-17.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sync-2025-10-15.md"
+facts = ["work-019"]

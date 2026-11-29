@@ -73,7 +73,7 @@ id = "plain-b-08"
 slot = "plain-32"
 family = "plain"
 language = "nl"
-text = "Hoe ging mijn wedstrijd in Aalst in november 2025?"
+text = "Welke tijd liep ik op mijn wedstrijd in Aalst in november 2025?"
 why = "Before she signs up again she wants to know how the race in Aalst went last time."
 facts = ["running-029", "running-030"]
 check = "Tijd: 0:56:12"
@@ -97,3 +97,179 @@ near = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/race-da
 [[question.expect]]
 ref = "personal/lopen/fuelling-long-runs.md"
 facts = ["running-089", "running-090", "running-091"]
+
+# Stage 4b: plain-b-08 redrafted once under ruling 8. New questions from
+# the free plain slots of Q0-1 and Q0-7, each its draft word for word.
+# Dropped at grounding: plain-35, plain-43 and plain-48 (the English or
+# Dutch draft asks about a note in the other language, so it fits
+# cross_language, not plain).
+
+# Round 4 (S18): plain-b-10, -12, -13, -16 and -19 redrafted once under
+# ruling 8, each to remove the fault on True. plain-b-12 now asks for the
+# season 2025-26 only (choir-010 to -013); plain-b-13 drops the dress
+# rehearsal from near, as it gives no ticket figures.
+
+[[question]]
+id = "plain-b-10"
+slot = "plain-31"
+family = "plain"
+language = "nl"
+text = "Hoeveel heeft het feest thuis voor het lentefeest van Tuur gekost?"
+why = "A friend plans the same party for her son and wants to know what Tuur's cost."
+facts = ["kids-093"]
+check = "Kosten van het feest thuis, alles bij elkaar: 712 euro"
+near = ["gezin/kinderen/schoolrekeningen-2025-2026.md", "gezin/geld/begroting-2026.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/lentefeest-tuur-2026.md"
+facts = ["kids-093"]
+
+[[question]]
+id = "plain-b-11"
+slot = "plain-37"
+family = "plain"
+language = "nl"
+text = "Wat stond er op het programma van het lenteconcert van 2026?"
+why = "She wants to put the songs of the concert in the photo book."
+facts = ["choir-095"]
+check = "lentelied, meilied, zeemanslied, molenaarsdans"
+near = ["personal/koor/repertoire-kerst-2025.md", "personal/koor/repertoire-kerst-2026-definitief.md", "personal/koor/lenteconcert-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/repertoire-lente-2026.md"
+facts = ["choir-095"]
+
+[[question]]
+id = "plain-b-12"
+slot = "plain-38"
+family = "plain"
+language = "nl"
+text = "Wat heeft het koor mij gekost in het seizoen 2025-26?"
+why = "Joris asks, and she wants to give him the costs she keeps track of."
+facts = ["choir-010", "choir-011", "choir-012", "choir-013"]
+check = "Totaal seizoen 2025-26: 137 euro"
+near = ["personal/koor/koor-vijfklank.md", "personal/koor/concertkledij.md", "personal/koor/ledenvergadering-2026-01-22.md"]
+
+[[question.expect]]
+ref = "personal/koor/koorkosten.md"
+facts = ["choir-010", "choir-011", "choir-012", "choir-013"]
+
+[[question]]
+id = "plain-b-14"
+slot = "plain-41"
+family = "plain"
+language = "nl"
+text = "Waar hebben we gelogeerd in Durbuy, in oktober 2025?"
+why = "Friends want a tip for a place to stay, and she wants to name where they stayed."
+facts = ["travel-041"]
+check = "Gîte du Vieux Saule"
+near = ["gezin/reizen/porto-2026.md", "gezin/reizen/gerardmer-2026.md", "gezin/reizen/chalet-bruyere-haute.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/durbuy-2025.md"
+facts = ["travel-041"]
+
+[[question]]
+id = "plain-b-15"
+slot = "plain-42"
+family = "plain"
+language = "nl"
+text = "Hoeveel hebben we al betaald van de huur van het chalet voor de skireis, en hoeveel moet er nog betaald worden?"
+why = "She looks at the joint account and wants to know what part of the rent is paid and what is still due."
+facts = ["travel-022", "travel-024"]
+check = "voorschot 30%: 354 euro"
+near = ["gezin/reizen/boeking-chalet-zomer-2026.md", "gezin/reizen/skireis-2027.md", "gezin/reizen/chalet-bruyere-haute.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/boeking-chalet-winter-2027.md"
+facts = ["travel-022", "travel-024"]
+
+[[question]]
+id = "plain-b-16"
+slot = "plain-44"
+family = "plain"
+language = "en"
+text = "How long is the train to Copenhagen, and what did a return ticket cost when I checked?"
+why = "A colleague asks about the train, and she wants what she found out for her own trip."
+facts = ["travel-070", "travel-071"]
+check = "A return train ticket costs 342 euro"
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/reizen/how-to-book-work-travel.md", "personal/file/copenhagen-2026-02-itinerary.txt"]
+
+[[question.expect]]
+ref = "personal/reizen/decision-copenhagen-train-or-plane.md"
+facts = ["travel-070", "travel-071"]
+
+[[question]]
+id = "plain-b-17"
+slot = "plain-46"
+family = "plain"
+language = "nl"
+text = "Hoeveel vlees en bier gaat er in het stoofvlees van mama?"
+why = "She is in the shop and needs the amounts for the recipe."
+facts = ["everyday-009", "everyday-011"]
+check = "een flesje bruin bier van 33 cl"
+near = ["personal/thuis/recept-pompoensoep.md", "personal/thuis/recept-lasagne.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recept-stoofvlees.md"
+facts = ["everyday-009", "everyday-011"]
+
+[[question]]
+id = "plain-b-18"
+slot = "plain-47"
+family = "plain"
+language = "en"
+text = "What did I change on the dishwasher the last time the glasses had streaks?"
+why = "She sees streaks on the glasses and wants to do what helped before."
+facts = ["everyday-058"]
+check = "Turned the rinse-aid dose up to 4"
+near = ["personal/thuis/robot-vacuum-log.md", "personal/thuis/appliance-warranties.md", "personal/thuis/wasmachine-2026.md"]
+
+[[question.expect]]
+ref = "personal/thuis/dishwasher-log.md"
+facts = ["everyday-058"]
+
+[[question]]
+id = "plain-b-20"
+slot = "plain-52"
+family = "plain"
+language = "nl"
+text = "Wat was de nummerplaat van onze oude grijze break?"
+why = "A form asks for the plate of the old car."
+facts = ["everyday-250"]
+check = "1KQT417"
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/beslissing-nieuwe-auto.md"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-grijze-break.md"
+facts = ["everyday-250"]
+
+[[question]]
+id = "plain-b-21"
+slot = "plain-53"
+family = "plain"
+language = "nl"
+text = "Met welk jaarverbruik aan gas hebben we eind 2025 de leveranciers vergeleken?"
+why = "A neighbour asks, and she wants the yearly gas use they worked from when they compared suppliers."
+facts = ["house-046"]
+check = "gas: ongeveer 11.800 kWh per jaar"
+near = ["gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/meterstanden-doorgeven.md"]
+
+[[question.expect]]
+ref = "gezin/huis/keuze-energieleverancier-2025.md"
+facts = ["house-046"]
+
+[[question]]
+id = "plain-b-22"
+slot = "plain-54"
+family = "plain"
+language = "nl"
+text = "Hoeveel jaar liep onze oude woonlening nog bij het eerste gesprek over de herfinanciering?"
+why = "Joris asks, and she wants the years left on the old loan at the first talk."
+facts = ["money-040"]
+check = "Looptijd: nog 21 jaar"
+near = ["gezin/geld/beslissing-herfinanciering.md", "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", "gezin/geld/hypotheekofferte-demervallei-2026-10.md"]
+
+[[question.expect]]
+ref = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+facts = ["money-040"]

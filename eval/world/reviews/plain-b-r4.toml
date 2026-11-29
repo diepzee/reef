@@ -1,0 +1,209 @@
+unit = "plain-b"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-b-08"
+revision = "b44a83015bd748104295182c1db0af73d221b10014f97ce37582513a24bf7a62"
+verdicts = { B5 = "good" }
+reason = "The Aalst race note is the only source of the 56:12 finish time. The training log refers to the race without giving that time. Both near races have different times."
+premises = ["I ran a race in Aalst in November 2025.", "I had a recorded finishing time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-10"
+revision = "8c0882ea1fdff038d58a08f590577c7388b484b47bda2c85ad47d22d3f42432d"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The question asks the cost of Tuur’s lentefeest. The expected note gives €712 for the home celebration and expressly excludes the €12 school charge in schoolrekeningen-2025-2026.md."
+suggestion = "Use the ruling 8 redraft to ask for the cost of the party at home."
+premises = ["Tuur had a lentefeest that incurred costs."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-11"
+revision = "a47ce85c8570273528af1b5d43a0961564cb158849bee31228ed545bf722540d"
+verdicts = { B5 = "good" }
+reason = "The repertoire note gives all nine pieces in order. The concert note names individual pieces, and the other two near items give Christmas programmes."
+premises = ["There was a spring concert in 2026 with a programme."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-12"
+revision = "7be2f29a2dd053290531a52e77fd30cc7f8fd92181fcc1c6102a3a106187ac1b"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §§3 and 5. The question spans the costs in both seasons. Its answer uses choir-014 for the €110 fee, outside slot plain-38’s pool. The in-pool choir-015 records when it was paid without giving the amount."
+suggestion = "Use the ruling 8 redraft to ask for the cost of the completed 2025–26 season, which the pool supports."
+premises = ["Being in the choir costs me money."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-13"
+revision = "e0cc5f4b42affde575f039a96f88afa43a21a20c11b2354dd08a593cee3fb4a3"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The expected note gives the €12 price and 186 attendees. The 14 tickets were Elke’s own sales as of the dress rehearsal. The question asks how many we sold, and the choir’s total is absent. Plan §7 near check found that the dress rehearsal note gives no alternative ticket count, price or attendance."
+suggestion = "Ask how many tickets Elke herself sold, retaining the price and attendance if desired. Remove the dress rehearsal from near or use a comparable sales note."
+premises = ["We sold tickets for the 2025 Christmas concert.", "The concert had a ticket price and an audience."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-14"
+revision = "2715a103a2dfadd29d047c0f8d07110a8cf465c485316dbbdcfcfb1d9d1ab459"
+verdicts = { B5 = "good" }
+reason = "The October 2025 Durbuy note names Gîte du Vieux Saule. The Porto note corroborates the trip and the near items name other accommodation."
+premises = ["We stayed somewhere in Durbuy in October 2025."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-15"
+revision = "e5c314255730d1818a94822e6c0151cdcdc38373ec5fad69dcdba4b8929b600e"
+verdicts = { B5 = "good" }
+reason = "The winter booking records €1,180 rent and a €354 payment, leaving €826. The summer booking and its contract give different amounts. The ski plan and chalet card cover other costs, including the chalet deposit on arrival."
+premises = ["We rented a chalet for the ski trip.", "We have paid part of the rent and some is still outstanding."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-16"
+revision = "b8ab2712af5672015d846d6ad63b23f3e308f3fc6c3e57142de3761a15065e59"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The grounded facts give the 13-hour rail journey and €342 return fare. The open wording also asks for the practical outcome of the comparison. The decision note says the train meant a full day of travel each way and Elke decided to fly."
+suggestion = "Use the ruling 8 redraft to ask specifically for the rail journey time and return fare."
+premises = ["I looked into going to Copenhagen by train and found information about it."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-17"
+revision = "652e312499b38e9d852bb324eb1fad1f9118b9a6806d89b65a4b646c7bcfa804"
+verdicts = { B5 = "good" }
+reason = "The recipe says 1.2 kg of beef and one 33 cl bottle of brown beer. The two near items are other recipes with different ingredients and amounts."
+premises = ["Mum has a stoofvlees recipe that uses meat and beer."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-18"
+revision = "4d80afb391991c886707670cb512c047e58ba758c5906846a3e3f411107dfc7c"
+verdicts = { B5 = "good" }
+reason = "The dishwasher log gives the rinse-aid adjustment to 4 after streaks. Plan §7 near check found that the warranty list gives a date and a link, and the washer note concerns settings on a different appliance."
+suggestion = "Remove the warranty list and washer note from near unless replaced with plausible competing troubleshooting records."
+premises = ["The glasses had streaks on a previous occasion.", "I changed something on the dishwasher in response on the most recent such occasion."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-19"
+revision = "85ff8d509f559b54c41771625325a6ab93bbea661694c6d86392198d58910b56"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The 2025 note gives the €60 budget and lists intended gifts. Its to-do list still calls for ordering Mila’s drawing case. The 2026 note confirms Tuur’s bike, but no engram confirms that Mila received the drawing case."
+suggestion = "Use the ruling 8 redraft to ask which gifts were on the 2025 Sinterklaas list and what the budget was."
+premises = ["The children got Sinterklaas gifts in 2025.", "There was a budget per child."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-20"
+revision = "620e4129191b139da4bb23adb633b1cab349086621a4fa2e372bcaebda25e120"
+verdicts = { B5 = "good" }
+reason = "The old car note alone gives 1KQT417. The hybrid note gives a different plate. The replacement decision is about the same grey car but contains no alternative plate."
+suggestion = "For plan §7, keep the hybrid’s plate as the competing value and remove the replacement decision from near."
+premises = ["We previously had a grey estate car with a number plate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-21"
+revision = "ff287a6df6e6d0b4586e7acf36229f71386f00df7b64582b0bbafb04ffb4bca9"
+verdicts = { B5 = "good" }
+reason = "The November 2025 comparison used about 11,800 kWh per year for gas. The contracts give tariffs and the meter note gives cumulative readings rather than annual consumption."
+premises = ["We compared suppliers in late 2025.", "We used an annual gas consumption figure for the comparison."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-22"
+revision = "3f3e4f8fe9e1091ec51325ebc3e4e41d098fbc32bf1e5d5b713b467b25795514"
+verdicts = { B5 = "good" }
+reason = "The exploratory meeting on 7 October puts the old mortgage at 21 years remaining. The later decision says just over twenty years. The offers concern the replacement loan. The 252 months in the revised offer file is for the new loan."
+premises = ["We had an old home loan and discussed refinancing it.", "The old loan still had a remaining term at the first refinancing discussion."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

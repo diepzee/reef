@@ -173,7 +173,8 @@ family = "follow_up"
 [[conversation.turn]]
 id = "follow_up-b-11-1"
 language = "en"
-text = "The glasses have streaks again. What did I set the rinse aid to last time?"
+# Redrafted once under ruling 8 (stage 4b). Before: "The glasses have streaks again. What did I set the rinse aid to last time?"
+text = "What did I set the rinse aid to last time?"
 why = "The streaks are back; she wants the setting she used to fix it before."
 facts = ["everyday-058"]
 check = "Turned the rinse-aid dose up to 4"
@@ -195,3 +196,533 @@ near = ["gezin/huis/waterontharder-zout.md", "personal/thuis/robot-vacuum-log.md
 [[conversation.turn.expect]]
 ref = "personal/thuis/dishwasher-log.md"
 facts = ["everyday-059"]
+
+# Stage 4b: conversations from the free follow_up slots. Each turn's
+# text is its draft, word for word; near items are the slot's.
+
+[[conversation]]
+id = "follow_up-b-15"
+slot = "fu-11"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-15-1"
+language = "en"
+text = "What data uptime did we agree would count as success for the Dender-Oost pilot?"
+why = "She copies the success criterion from the first pilot."
+facts = ["work-261"]
+check = "data uptime is at least 98 percent"
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/pilot-retro-2026-05-06.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/project-brief-dender-oost-pilot.md"
+facts = ["work-261"]
+
+[[conversation.turn]]
+id = "follow_up-b-15-2"
+language = "en"
+text = "And what was its budget?"
+why = "The same pilot; she wants its budget next."
+facts = ["work-260"]
+check = "Our budget:** 38,000 euro"
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/pilot-retro-2026-05-06.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/project-brief-dender-oost-pilot.md"
+facts = ["work-260"]
+
+[[conversation]]
+id = "follow_up-b-16"
+slot = "fu-13"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-16-1"
+language = "en"
+text = "How many sessions did the doctor's prescription for my knee allow?"
+why = "Her knee aches again; she wants to know what the prescription allowed."
+facts = ["running-049"]
+check = "The prescription is for 9 sessions"
+near = ["personal/lopen/physio-check-ups-decision.md", "personal/lopen/kine-oefeningen-knie.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/physio-log-2026.md"
+facts = ["running-049"]
+
+[[conversation.turn]]
+id = "follow_up-b-16-2"
+language = "en"
+text = "And how many of those did I actually use?"
+why = "The same prescription; she wants how many she has left unused."
+facts = ["running-055"]
+check = "Used 8 of the 9 sessions"
+near = ["personal/lopen/physio-check-ups-decision.md", "personal/lopen/kine-oefeningen-knie.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/physio-log-2026.md"
+facts = ["running-055"]
+
+[[conversation]]
+id = "follow_up-b-17"
+slot = "fu-14"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-17-1"
+language = "nl"
+text = "Hoeveel was de schoolrekening van Tuur voor het eerste trimester van 2025-2026?"
+why = "The new bill seems high; she compares it with last year's first term."
+facts = ["kids-119"]
+check = "trimester 1: 31,40 euro"
+near = ["gezin/kinderen/lentefeest-tuur-2026.md", "gezin/kinderen/schoolbenodigdheden-2026-2027.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+facts = ["kids-119"]
+
+[[conversation.turn]]
+id = "follow_up-b-17-2"
+language = "nl"
+text = "En die van Mila?"
+why = "The same term; she wants Mila's bill next to Tuur's."
+facts = ["kids-115"]
+check = "trimester 1: 47,20 euro"
+near = ["gezin/kinderen/lentefeest-tuur-2026.md", "gezin/kinderen/schoolbenodigdheden-2026-2027.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+facts = ["kids-115"]
+
+[[conversation]]
+id = "follow_up-b-19"
+slot = "fu-30"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-19-1"
+language = "en"
+text = "By when did the sensor installation at Vlaamse Kreken have to be finished?"
+why = "A new customer asks how long installing takes; she starts from the deadline at Vlaamse Kreken."
+facts = ["work-297"]
+check = "It must be finished by 11 September 2026"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-dender-oost-2026-06.md", "personal/file/vlaamse-kreken-contract-terms.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+facts = ["work-297"]
+
+[[conversation.turn]]
+id = "follow_up-b-19-2"
+language = "en"
+text = "And over how many sites along the water were they spread?"
+why = "The same installation; she wants how many sites it covered."
+facts = ["work-298"]
+check = "The sensors stand at 20 measuring sites"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-dender-oost-2026-06.md", "personal/file/vlaamse-kreken-contract-terms.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+facts = ["work-298"]
+
+[[conversation]]
+id = "follow_up-b-20"
+slot = "fu-31"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-20-1"
+language = "nl"
+text = "Wat was mijn eindtijd in de loop van Aalst in november 2025?"
+why = "Her mother asks how the race went; she wants her time."
+facts = ["running-030"]
+check = "Tijd: 0:56:12"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/10km-aalst-2025.md"
+facts = ["running-030"]
+
+[[conversation.turn]]
+id = "follow_up-b-20-2"
+language = "nl"
+text = "En hoeveel kostte het inschrijvingsgeld?"
+why = "The same race; she may run it again and wants the fee."
+facts = ["running-031"]
+check = "Inschrijving 10 euro"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/10km-aalst-2025.md"
+facts = ["running-031"]
+
+[[conversation]]
+id = "follow_up-b-21"
+slot = "fu-32"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-21-1"
+language = "nl"
+text = "Op hoeveel premie rekenden we voor de isolatie van de zolder?"
+why = "Joris needs the grant amount for the application."
+facts = ["house-032"]
+check = "renovatiepremie van 840 euro"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-badkamer-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/offerte-zolderisolatie-2026.md"
+facts = ["house-032"]
+
+[[conversation.turn]]
+id = "follow_up-b-21-2"
+language = "nl"
+text = "En hoeveel komt de offerte in totaal?"
+why = "The same job; she wants the full price of the quote."
+facts = ["house-028"]
+check = "totaal 4.980 euro, btw inbegrepen"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-badkamer-2026.md", "gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/offerte-zolderisolatie-2026.md"
+facts = ["house-028"]
+
+[[conversation]]
+id = "follow_up-b-22"
+slot = "fu-33"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-22-1"
+language = "nl"
+text = "Hoeveel kilometer heb ik in februari 2026 gelopen?"
+why = "She tells the physio how little she ran while injured."
+facts = ["running-125"]
+check = "februari 2026: 22 km"
+near = ["personal/lopen/trainingslog-2026-11.md", "personal/lopen/physio-log-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/kilometers-per-maand.md"
+facts = ["running-125"]
+
+[[conversation.turn]]
+id = "follow_up-b-22-2"
+language = "nl"
+text = "En in maart?"
+why = "The same figure for the next month."
+facts = ["running-126"]
+check = "maart 2026: 9 km"
+near = ["personal/lopen/trainingslog-2026-11.md", "personal/lopen/physio-log-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/kilometers-per-maand.md"
+facts = ["running-126"]
+
+[[conversation]]
+id = "follow_up-b-23"
+slot = "fu-34"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-23-1"
+language = "nl"
+text = "Hoeveel eieren gaan er in het pannenkoekenbeslag?"
+why = "She starts the batter and needs the number of eggs."
+facts = ["everyday-022"]
+check = "3 eieren"
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recept-bananenbrood.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/recept-pannenkoeken.md"
+facts = ["everyday-022"]
+
+[[conversation.turn]]
+id = "follow_up-b-23-2"
+language = "nl"
+text = "En hoeveel stuks geeft dat?"
+why = "The same batter; with extra children she wants to know how far it goes."
+facts = ["everyday-024"]
+check = "Geeft een stuk of 14 pannenkoeken"
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recept-bananenbrood.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/recept-pannenkoeken.md"
+facts = ["everyday-024"]
+
+[[conversation]]
+id = "follow_up-b-24"
+slot = "fu-35"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-24-1"
+language = "nl"
+text = "Welk borstnummer had ik bij mijn eerste 10 km in Leuven?"
+why = "She cannot find the bib and wants its number for the frame."
+facts = ["running-005"]
+check = "Borstnummer 1187"
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/10km-leuven-2025.md"
+facts = ["running-005"]
+
+[[conversation.turn]]
+id = "follow_up-b-24-2"
+language = "nl"
+text = "En wat was mijn eindtijd daar?"
+why = "The same race; the time goes next to the bib."
+facts = ["running-003"]
+check = "mijn chiptijd is 0:58:36"
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/10km-leuven-2025.md"
+facts = ["running-003"]
+
+[[conversation]]
+id = "follow_up-b-25"
+slot = "fu-36"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-25-1"
+language = "nl"
+text = "Wat had Mila op haar verlanglijstje voor Sinterklaas 2026?"
+why = "Her mother wants a present idea; she looks up Mila's wish."
+facts = ["everyday-291"]
+check = "fototoestel voor kinderen"
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-kerst-2025.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+facts = ["everyday-291"]
+
+[[conversation.turn]]
+id = "follow_up-b-25-2"
+language = "nl"
+text = "En op welke dag vieren we thuis?"
+why = "The same Sinterklaas; her mother wants to come on the day."
+facts = ["everyday-292"]
+check = "Vieren thuis, op zondag 6 december"
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-kerst-2025.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+facts = ["everyday-292"]
+
+[[conversation]]
+id = "follow_up-b-26"
+slot = "fu-37"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-26-1"
+language = "nl"
+text = "Hoeveel was de toeristenbelasting voor ons verblijf in Gérardmer?"
+why = "She checks the statements against the tourist tax of the stay."
+facts = ["travel-014"]
+check = "Toeristenbelasting: 84 euro"
+near = ["gezin/reizen/boeking-chalet-winter-2027.md", "gezin/reizen/gerardmer-2026-terugblik.md", "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"]
+
+[[conversation.turn.expect]]
+ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
+facts = ["travel-014"]
+
+[[conversation.turn]]
+id = "follow_up-b-26-2"
+language = "nl"
+text = "En op welke dag hebben we het voorschot betaald?"
+why = "The same stay; she needs the date of the advance to find it."
+facts = ["travel-012"]
+check = "588 euro, betaald op 22 januari 2026"
+near = ["gezin/reizen/boeking-chalet-winter-2027.md", "gezin/reizen/gerardmer-2026-terugblik.md", "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"]
+
+[[conversation.turn.expect]]
+ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
+facts = ["travel-012"]
+
+[[conversation]]
+id = "follow_up-b-27"
+slot = "fu-38"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-27-1"
+language = "nl"
+text = "In hoeveel water moet het zakje ontkalker voor de koffiemachine?"
+why = "Sachet in hand, she needs the amount of water."
+facts = ["everyday-062"]
+check = "Zakje ontkalker in 500 ml water oplossen"
+near = ["personal/thuis/appliance-warranties.md", "personal/thuis/wasmachine-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/koffiemachine-ontkalken.md"
+facts = ["everyday-062"]
+
+[[conversation.turn]]
+id = "follow_up-b-27-2"
+language = "nl"
+text = "En hoelang duurt het programma?"
+why = "The same descaling; she must stay close while it runs."
+facts = ["everyday-063"]
+check = "duurt 25 minuten"
+near = ["personal/thuis/appliance-warranties.md", "personal/thuis/wasmachine-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/koffiemachine-ontkalken.md"
+facts = ["everyday-063"]
+
+[[conversation]]
+id = "follow_up-b-29"
+slot = "fu-40"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-29-1"
+language = "nl"
+text = "Op welke dag was het oudercontact van Tuur in de herfst van 2025?"
+why = "The new invitations come in; she looks up last year's date."
+facts = ["kids-006"]
+check = "oudercontact Tuur – 25/11/2025"
+near = ["gezin/kinderen/oudercontact-mila-2025-11.md", "gezin/kinderen/rapportgesprek-tuur-2026-06.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/oudercontact-tuur-2025-11.md"
+facts = ["kids-006"]
+
+[[conversation.turn]]
+id = "follow_up-b-29-2"
+language = "nl"
+text = "En met welke leerkracht heb ik daar gepraat?"
+why = "The same meeting; she wants the teacher's name."
+facts = ["kids-011"]
+check = "Juf dit jaar: Karolien Pauwels"
+near = ["gezin/kinderen/oudercontact-mila-2025-11.md", "gezin/kinderen/rapportgesprek-tuur-2026-06.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/oudercontact-tuur-2025-11.md"
+facts = ["kids-011"]
+
+[[conversation]]
+id = "follow_up-b-30"
+slot = "fu-41"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-30-1"
+language = "en"
+text = "What was the Dender-Oost pilot's data uptime in February 2026?"
+why = "Geert asks how the pilot did in February."
+facts = ["work-049"]
+check = "Pilot data uptime in February: 97.8 percent"
+near = ["personal/work/peilnet-sync-2026-02-04.md", "personal/work/customer-dender-oost-2026-01.md", "personal/work/pilot-retro-2026-05-06.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-sync-2026-03-04.md"
+facts = ["work-049"]
+
+[[conversation.turn]]
+id = "follow_up-b-30-2"
+language = "en"
+text = "And since when have they been getting the weekly export?"
+why = "Geert's second question; she does not name the water board again."
+facts = ["work-050"]
+check = "From 9 March a weekly CSV export of readings goes to Dender-Oost"
+near = ["personal/work/peilnet-sync-2026-02-04.md", "personal/work/customer-dender-oost-2026-01.md", "personal/work/pilot-retro-2026-05-06.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-sync-2026-03-04.md"
+facts = ["work-050"]
+
+[[conversation]]
+id = "follow_up-b-32"
+slot = "fu-43"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-32-1"
+language = "en"
+text = "How many sensors sent readings on the first day of the go-live at Vlaamse Kreken?"
+why = "Her note on the go-live starts with the first day's readings."
+facts = ["work-079"]
+check = "On day one at Vlaamse Kreken, 59 of the 60 sensors sent readings"
+near = ["personal/work/peilnet-sync-2026-11-18.md", "personal/work/customer-vlaamse-kreken.md", "personal/career/wins-log.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-sync-2026-09-16.md"
+facts = ["work-079"]
+
+[[conversation.turn]]
+id = "follow_up-b-32-2"
+language = "en"
+text = "And how many issues were open at the first team meeting after that?"
+why = "The same note; she wants the open issues at the next team meeting."
+facts = ["work-078"]
+check = "27 open issues"
+near = ["personal/work/peilnet-sync-2026-11-18.md", "personal/work/customer-vlaamse-kreken.md", "personal/career/wins-log.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-sync-2026-09-16.md"
+facts = ["work-078"]
+
+[[conversation]]
+id = "follow_up-b-33"
+slot = "fu-44"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-33-1"
+language = "en"
+text = "From which day does Dender-Oost want alerts by text message?"
+why = "She plans the work around New Year and needs the start of the text alerts."
+facts = ["work-091"]
+check = "Dender-Oost wants text-message alerts from 4 January 2027"
+near = ["personal/work/peilnet-sync-2026-09-16.md", "personal/work/peilnet-roadmap-2027.md", "personal/work/release-notes-peilnet-2-3.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-sync-2026-11-18.md"
+facts = ["work-091"]
+
+[[conversation.turn]]
+id = "follow_up-b-33-2"
+language = "en"
+text = "And when is our last team meeting before then?"
+why = "She wants the go-ahead on the agenda of the last meeting before that day."
+facts = ["work-085"]
+check = "The last Peilnet sync of 2026 is on 16 December"
+near = ["personal/work/peilnet-sync-2026-09-16.md", "personal/work/peilnet-roadmap-2027.md", "personal/work/release-notes-peilnet-2-3.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-sync-2026-11-18.md"
+facts = ["work-085"]
+
+[[conversation]]
+id = "follow_up-b-34"
+slot = "fu-45"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-b-34-1"
+language = "en"
+text = "What target time did my plan for the October 2026 half marathon start from, before I changed it?"
+why = "Planning her spring races, she looks back at where the last plan started."
+facts = ["running-079"]
+check = "Target time: 2:05:00"
+near = ["personal/lopen/herstelschema-2026.md", "personal/lopen/training-2026-09.md", "personal/lopen/half-marathon-heverlee-2026.md", "personal/file/half-marathon-schedule-2026.txt"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/training-plan-half-marathon.md"
+facts = ["running-079"]
+
+[[conversation.turn]]
+id = "follow_up-b-34-2"
+language = "en"
+text = "And at what pace did it have me do the tempo runs?"
+why = "The same plan; she wants the tempo pace."
+facts = ["running-081"]
+check = "Tempo pace 5:35 per km"
+near = ["personal/lopen/herstelschema-2026.md", "personal/lopen/training-2026-09.md", "personal/lopen/half-marathon-heverlee-2026.md", "personal/file/half-marathon-schedule-2026.txt"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/training-plan-half-marathon.md"
+facts = ["running-081"]

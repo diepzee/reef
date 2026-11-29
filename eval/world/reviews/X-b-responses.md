@@ -27,3 +27,9 @@ Sitting summary: `reviews/S12-r3-sol.md`. Fixed across units, as set out in ruli
 Recheck: `reviews/G3-close-sol.md`, point 2.
 
 - personal/file/copenhagen-2026-02-itinerary.txt: fixed. Both flights now name "the airport at Zaventem" instead of the brand "Brussels Airport". The roster place is now pl-zaventem ("Zaventem"). travel-700 and travel-701 name the airport at Zaventem, with the value "Zaventem", and their manifest anchors follow the new wording.
+
+## Final sweep
+
+Review: `reviews/final-sweep-r9-sol.md`, point 1.
+
+- personal/file/copenhagen-2026-02-itinerary.txt: fixed. The itinerary now tells Elke to claim taxi receipts with the request number, and says the daily allowance for Denmark covers meals, so meals are not claimed. This matches the trip note and the travel rules. No fact, anchor or question changes.

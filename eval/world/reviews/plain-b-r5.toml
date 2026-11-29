@@ -1,0 +1,81 @@
+unit = "plain-b"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-b-10"
+revision = "ddd92b0f616ce7f442bbb50a4edd7f4a2a73f2b90309cee40b14932831c7d8db"
+verdicts = { B5 = "good" }
+reason = "The lentefeest note gives €712 for the party at home. The school bill gives €12 for the school part. The family budget lists general household and child costs without a charge for Tuur's party."
+suggestion = "Plan §7: remove begroting-2026.md from near. Keep the school bill as a plausible alternative cost for Tuur's lentefeest."
+premises = ["Tuur had a lentefeest.", "There was a party at home for Tuur's lentefeest, and it incurred costs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-12"
+revision = "9694d40b1480c1e1b778219d1363f1915913d78317c8d08a8213dd44f27b1879"
+verdicts = { B5 = "good" }
+reason = "The costs note gives a total of €137 for 2025–26, made up of €95 dues, €18 for the folder and scores, and €24 for the scarf. The choir card and meeting note give next season's €110 dues. The clothing note names the scarf without pricing it."
+suggestion = "Plan §7: remove concertkledij.md from near because it gives no competing cost."
+premises = ["Elke was involved in the choir in the 2025–26 season and incurred costs for it that season."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-13"
+revision = "04676b87337bd6857d35694d704e8d4a35a081b6799e4182f9ebd1af020eb297"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The note gives €12 per ticket and 186 attendees. It explicitly dates Elke's 14 sales to the dress rehearsal. The redraft asks for her own sales across the event without specifying that cutoff. The 2026 Christmas and spring concert notes give different prices or sales figures for other events."
+suggestion = "Drop the question under ruling 8. The grounded sales count answers a question about the tally at the dress rehearsal."
+premises = ["The choir gave a Christmas concert in 2025.", "Elke sold tickets for it at a price.", "People attended the concert."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-16"
+revision = "a8d02a719672d07c741c37bac0935fbe70fbea8dde081279c60d66fff3ca4aa7"
+verdicts = { B5 = "good" }
+reason = "The decision note gives about 13 hours from Leuven and a quoted return fare of €342. The trip note gives a competing return flight fare of €386. The booking guide gives a general six-hour rail threshold, and the itinerary gives flight departure dates and times."
+suggestion = "Plan §7: remove how-to-book-work-travel.md and copenhagen-2026-02-itinerary.txt from near. Neither gives a competing duration or return fare for the trip."
+premises = ["Copenhagen is reachable by train from the departure point understood in this situation.", "Elke previously checked the train option and the price of a return ticket."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-19"
+revision = "4cb41aebaa91010eb8a396893d32615e3824f9da3dec8eee82cbd169aabfb336"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §3. The note lists Mila's drawing case and Tuur's bike and sets a €60 budget per child. It also lists a bike bell for Tuur and a possible sketchbook for Mila. The grounded facts cover only the two main gifts. The 2026 Sinterklaas and 2025 Christmas lists give different gifts and budgets."
+suggestion = "Drop the question under ruling 8. The slot pool has no facts for the additional items on the list."
+premises = ["There was a Sinterklaas gift list for the children in 2025.", "The list included gifts, and there was a per-child budget."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"

@@ -1,0 +1,20 @@
+# The owner's rulings on reviewed points (ruling 14 in RULINGS.md).
+# Each entry names a question, one of B5's five points and the ruling's
+# number. validate counts that point of the item's latest record as good
+# and prints how many points were set aside this way. Only the owner's
+# rulings go here.
+
+[[override]]
+item = "linked-04"
+point = "fits"
+ruling = 10
+
+[[override]]
+item = "linked-06"
+point = "fits"
+ruling = 10
+
+[[override]]
+item = "linked-14"
+point = "fits"
+ruling = 10

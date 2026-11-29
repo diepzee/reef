@@ -1,0 +1,119 @@
+unit = "replaced"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "replaced-07"
+revision = "92ffa74ee71e3ec789aaf6ba5baa5e04ffbbfa7facdee0646083ca588bcca7b9"
+verdicts = { B5 = "good" }
+reason = "The replacement trip plan gives the current €2,900 budget. The first plan has €2,600 and the household budget gives €4,800 for all holidays."
+premises = ["The household has an overall budget for its ski trip."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-08"
+revision = "9cf2081ac1f6e40b95a57252110d61682559aa00d310b39d571e85c5811a71fe"
+verdicts = { B5 = "good" }
+reason = "The current Kwelwater contract gives 28 days' leave per year, replacing the old contract's 26."
+premises = ["Elke has a current employment contract that specifies paid leave."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-10"
+revision = "0b88cd7cdaa636e381533b677253eb75250c12cc235afbf94faafabf61ab0533"
+verdicts = { B5 = "good" }
+reason = "The definitive Christmas programme opens with the winterhymne. The earlier and previous-year programmes have different openers."
+premises = ["The choir has a Christmas concert with a set opening piece."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-12"
+revision = "041d9c4f9b3c617ffac3624729d8abf1ec63d86473a2ae3ead298d02e2920b39"
+verdicts = { B5 = "good" }
+reason = "The current washer's note gives a maximum of 600 rpm on wool, down from 800 on the old machine."
+premises = ["The current household washing machine has a wool cycle that spins."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-14"
+revision = "b22b8b5d03d5ea2c52dfca2b1a3131c3adcf483d82d95f7011abb224a14abb22"
+verdicts = { B5 = "good" }
+reason = "The June replacement customer note says 40 sensors are in use. The pilot had 24 and the interim meeting records a request for 40."
+premises = ["Dender-Oost has operating sensors."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-15"
+revision = "08fc5ed45be292e3b22bea03a41c284505a4f15caf99b4330464df40bb064bd5"
+verdicts = { B5 = "good" }
+reason = "The May rewrite records €52,000 for the battery project, replacing the February budget of €45,000."
+premises = ["The battery project has a budget."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-18"
+revision = "b3729cce2fd187bc3998d8698494c07953ee6033a736a41a3ca826b14ffd30fe"
+verdicts = { B5 = "good" }
+reason = "The current washer's note identifies F05 as a drainage fault. The old machine used E21."
+premises = ["The household's current washing machine displays an error code for failure to drain."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-19"
+revision = "07451b82a01bce84d70bd8a9be71d88654fb2361c3bddf03a5c360622fee69df"
+verdicts = { B5 = "good" }
+reason = "The replacing ADR gives the newly agreed warning threshold of 80% full. The incident log explains the earlier warning came too late. Plan §7. The older retention ADR gives no disk alarm threshold. The incident log says a warning came too late and calls for an earlier one without specifying a competing threshold."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The database disk has an alarm with an activation threshold."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

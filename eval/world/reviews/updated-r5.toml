@@ -1,0 +1,78 @@
+unit = "updated"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "updated-09"
+revision = "a1d39d867aff6bf5125c9462105ba50ab26af17cf77e37e0d6158d6d8249c486"
+verdicts = { B5 = "good" }
+reason = "The November credit note brings the October boiler service charge to €145.22. The question asks what the service ultimately cost. The previous year's invoice and the technician's report show different charges, €137.80 and €169.60."
+premises = ["The household's boiler was serviced.", "The service had a final cost."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-10"
+revision = "b1a24a943304a925c37bbdc0cf4ad260c1a816d9b916b2ea7425f5175ac68e45"
+verdicts = { B5 = "good" }
+reason = "The March note moves Mila's allergy test from 15 to 22 April 2026. The wording asks for the final scheduled date without assuming the test took place or is still ahead. The Tuur notes refer to other medical appointments."
+premises = ["Mila had an allergy test scheduled.", "There was a final scheduled day for that test."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-11"
+revision = "0ec956257fb849446e9373d334a9f6c7774c4f06ca0fad3ae50cbd9cb8dd48be"
+verdicts = { B5 = "good" }
+reason = "The meeting note moves Mila's class trip from 9 to 16 October 2026. The question asks for the final scheduled date. For the plan §7 near check, the school calendar's 7 October date is a teacher training day and gives no competing class trip date."
+suggestion = "Replace the calendar with a school note giving a competing class trip date, keeping a near entry as required for the clustered engram."
+premises = ["Mila was due to go on a class trip.", "There was a final scheduled day for her trip."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-13"
+revision = "d3f86019bb213c7fd54f678c36e7f959fb3ea596ce85a66d32e4d8431b14d2e1"
+verdicts = { B5 = "good" }
+reason = "The airline's change in the Porto booking gives 09:15 as the final scheduled outbound time. The Copenhagen itinerary gives a competing departure time of 07:10. For the plan §7 near check, the Porto plan's 06:45 is when the family planned to leave home, and it gives no flight time."
+suggestion = "Remove the Porto plan from near and keep the Copenhagen itinerary."
+premises = ["The household had an outbound flight to Porto.", "There was a final scheduled departure time for that flight."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-19"
+revision = "3ea762b9662565264a2363293e8f14104ee5a6c9293913d2fdb738492560496d"
+verdicts = { B5 = "good" }
+reason = "The updated 2026 Sinterklaas budget is €80 per child. Naming 2026 fixes the reference in time, and the question asks for the applicable budget. The 2025 Sinterklaas and Christmas lists give different per-child gift budgets."
+premises = ["There was a per-child Sinterklaas spending limit for 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

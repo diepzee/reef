@@ -170,3 +170,57 @@ The tool counts that point as good and prints how many points were set
 aside this way, so nobody can miss it. Only the owner's rulings go in that
 file. It starts with the three `linked` questions of ruling 10 (point
 Fits).
+
+## 29 November 2026, the tool change for rulings 9 to 14
+
+Sol reviewed the tool change twice and holds two points. The writer
+rejected both with reasons, and I follow the writer.
+
+**Ruling 15: the tool change is accepted.**
+
+- Stop words do not count for ruling 9. Sol wants "voor" and "de" in a
+  title to make a question `plain`. Then nearly every question would share
+  "de" or "the" with some title and the `paraphrase` family would not
+  exist. "Word" in ruling 9 means what the tool always meant: a token of
+  three or more characters that is no stop word, and here also no number.
+  ACCEPTANCE.md now says so.
+- A record of a dropped question is accepted when it stands in its own
+  unit's record and that unit has a drafts file. Sol wants proof that
+  links the id to one draft. Drafts carry no question id, and adding one
+  would change every drafts file for a bookkeeping gain. The count of such
+  records is printed, which is enough.
+
+## 29 November 2026, after build stage 4b
+
+All questions are written and reviewed: 243 entries, 284 turns, every one
+judged good by Sol on all five points; no family is short. Gate G5 fails
+on two lines, both bookkeeping:
+
+- The schema line has six problems: old review records name a fact
+  (work-065) and two pairs (l-08, l-17) that were dropped later, and one
+  record names a roster id that was renamed (pl-brussels-airport, now
+  pl-zaventem).
+- B5 reads "out of date" for all 243 questions, because the final sweep
+  changed three lines of one file (the Copenhagen itinerary) after the
+  questions were reviewed. The plan's final sweep of the questions has not
+  run.
+
+**Ruling 16: a review record is history; what was dropped or renamed
+since is listed, not erased.** Nobody edits an old record. One file,
+`reviews/history.toml`, lists the ids that were dropped after a review
+(with where that was decided) and the ids that were renamed (old and
+new). The tool accepts a record entry that names a listed id, and prints
+how many it accepted. An unknown id that is not listed still fails. The
+file starts with work-065 (dropped, F-work-a responses), l-08 and l-17
+(dropped, ruling 6) and pl-brussels-airport (renamed to pl-zaventem,
+X-b responses, round 4).
+
+**Ruling 17: the world is frozen; the questions get their final sweep.**
+From now on no engram, file, fact, manifest, slot or question wording
+changes. Sol does the final sweep of the plan's section 7 for the
+questions: it reads what changed between the snapshot of its reviews and
+the final snapshot (one file), judges anew every question that expects
+that file, names it as a neighbour or could be answered by it, and
+carries its own earlier verdict over for every other question. Sol writes
+those records; nobody fills in a verdict for it. A question that is not
+good after this sweep is dropped (ruling 13), not repaired.

@@ -1,0 +1,9 @@
+VERDICT: revise
+FINDINGS: 4
+BLOCKING: 3
+SENT BACK: tool-rulings
+
+1. [blocking] **tool-rulings** · `scripts/eval/world_schema.py`, `dropped_question` · **Ruling 12, plan §3.** The new test accepts `plain-a-07` as dropped even though `eval/world/examples/drafts/plain-a.toml` contains only the draft for `plain-01`. Require evidence of the specific retained draft. Test both a genuinely dropped question and an unknown numeric ID in the same unit.
+2. [blocking] **tool-rulings** · `scripts/eval/world.py`, `_named`, and `eval/world/questions/paraphrase-a.toml`, `paraphrase-a-17` · **Ruling 9, section B family definitions.** The checker discards “voor” and “de”, which the held question shares with “Checklist voor de dakwerken”. It would classify the restored draft as `paraphrase`. Apply the title and filename comparison without the old distinctive-word filter, continue excluding numbers, and add this draft to the test.
+3. [blocking] **tool-rulings** · `scripts/eval/world_load.py`, `b6_record`, and `eval/world/build/b6.json`, `rates.linked` · **Ruling 10, B6.** The record reports six hits in eight linked turns alongside a plan for 15 turns and a projection of 11.2 hits. That gives the next writer a superseded target. Record the measured family counts and rates and test the linked entry.
+4. [minor] **tool-rulings** · `tests/test_eval_world.py`, `test_b5_counts_a_point_the_owner_overruled_as_good` · **Rulings 10 and 14.** The test exercises the example `linked-01`, leaving the three delivered overrides untested. Assert that `eval/world/reviews/overrides.toml` applies ruling 10 to Fits on `linked-04`, `linked-06` and `linked-14`.

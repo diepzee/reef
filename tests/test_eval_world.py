@@ -103,6 +103,7 @@ def test_every_format_has_an_example() -> None:
         "timeline.toml",
         "roster.toml",
         "links/pairs.toml",
+        "reviews/overrides.toml",
         "export.json",
         "questions.json",
     ]:
@@ -122,6 +123,8 @@ def test_every_format_has_an_example() -> None:
         assert list((EXAMPLES / folder).glob(pattern)), folder
     world = world_schema.load_world(EXAMPLES)
     assert world.conversations and world.questions and world.reviews
+    assert world.overrides
+    assert all(row.source != world_schema.OVERRIDES for row in world.reviews)
     assert any(engram.replaces for engram in world.engrams.values())
     assert any("updates" in row.data for row in world.manifest_engrams)
 
@@ -658,9 +661,9 @@ BROKEN = [
     (
         "questions/plain-a.toml",
         'family = "plain"',
-        'family = "paraphrase"',
+        'family = "identifier"',
         "questions",
-        "family differs from its slot's",
+        "family differs from its slot's, 'plain'",
     ),
     (
         "questions/follow_up-a.toml",
@@ -731,6 +734,48 @@ BROKEN = [
         'stable = "ok"\n\n[[item.points]]',
         "roster",
         "each point is one of",
+    ),
+    (
+        "reviews/follow_up-a-r1.toml",
+        'id = "follow_up-a-01"',
+        'id = "follow_up-b-01"',
+        "questions",
+        "names no item of the world",
+    ),
+    (
+        "reviews/overrides.toml",
+        'point = "fits"',
+        'point = "Fits"',
+        "roster",
+        "point must be one of natural, true, fits",
+    ),
+    (
+        "reviews/overrides.toml",
+        "ruling = 10",
+        'ruling = "10"',
+        "roster",
+        "'ruling' must be a number",
+    ),
+    (
+        "reviews/overrides.toml",
+        "ruling = 10",
+        "ruling = 0",
+        "roster",
+        "ruling is the number of a ruling",
+    ),
+    (
+        "reviews/overrides.toml",
+        'item = "linked-01"',
+        'item = "linked-99"',
+        "questions",
+        "[linked-99]: names no question or conversation",
+    ),
+    (
+        "reviews/overrides.toml",
+        "ruling = 10\n",
+        'ruling = 10\n\n[[override]]\nitem = "linked-01"\npoint = "fits"\nruling = 9\n',
+        "roster",
+        "point fits is overruled twice",
     ),
 ]
 
@@ -1940,6 +1985,99 @@ def test_b5_counts_only_with_the_current_snapshot(tiny: Path) -> None:
     assert lines(tiny, "questions")["B5"].status == "fails"
 
 
+def _review_linked(root: Path, points: dict[str, str], verdict: str) -> None:
+    """Write a round-3 record of ``linked-01`` with its five points.
+
+    :param root: the world folder
+    :param points: the points that are not good
+    :param verdict: the B5 verdict
+    """
+    found = checks(root)
+    marks = {point: points.get(point, "good") for point in world_schema.POINTS}
+    text = [
+        'unit = "linked"',
+        "round = 3",
+        f'writer = "{world_schema.WRITER}"',
+        f'reviewer = "{world_schema.REVIEWER}"',
+        "date = 2026-11-29",
+        f'snapshot = "{found.snapshot["digest"]}"',
+        "",
+        "[[item]]",
+        'id = "linked-01"',
+        f'revision = "{found.revision("linked-01")}"',
+        f'verdicts = {{ B5 = "{verdict}" }}',
+        'reason = "B5 Fits."',
+        "",
+        "[[item.points]]",
+        *(f'{point} = "{mark}"' for point, mark in marks.items()),
+        "",
+    ]
+    (root / "reviews" / "linked-r3.toml").write_text("\n".join(text), encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("points", "verdict", "overrides", "status", "aside"),
+    [
+        ({"fits": "fix"}, "fix", True, "holds", 1),
+        ({"fits": "bad"}, "bad", True, "holds", 1),
+        ({"fits": "fix"}, "fix", False, "fails", 0),
+        ({"fits": "fix", "true": "fix"}, "fix", True, "fails", 1),
+        ({"true": "fix"}, "fix", True, "fails", 0),
+        ({}, "good", True, "holds", 0),
+    ],
+)
+def test_b5_counts_a_point_the_owner_overruled_as_good(
+    tiny: Path,
+    points: dict[str, str],
+    verdict: str,
+    overrides: bool,
+    status: str,
+    aside: int,
+) -> None:
+    """Ruling 14: ``reviews/overrides.toml`` sets aside one point of one item.
+
+    The example sets aside ``fits`` of ``linked-01`` by ruling 10. Any other
+    point still counts as the reviewer marked it, and the line says how many
+    points were set aside.
+
+    :param tiny: a copy of the examples
+    :param points: the points of the record that are not good
+    :param verdict: the record's B5 verdict
+    :param overrides: whether the overrides file stays
+    :param status: B5's status
+    :param aside: the points set aside
+    """
+    if not overrides:
+        (tiny / world_schema.OVERRIDES).unlink()
+    review_all(tiny, {"B5": "good"}, snapshot=checks(tiny).snapshot["digest"])
+    _review_linked(tiny, points, verdict)
+    line = lines(tiny, "questions")["B5"]
+    assert line.status == status, (str(line), line.items)
+    assert line.measure.endswith(f" points set aside by a ruling={aside}"), str(line)
+
+
+def test_the_overrides_hold_ruling_10() -> None:
+    """Ruling 14 starts the file with ruling 10's three linked questions, point Fits."""
+    world = world_schema.load_world(EXAMPLES.parent)
+    assert {
+        (r.data["item"], r.data["point"], r.data["ruling"]) for r in world.overrides
+    } == {
+        ("linked-04", "fits", 10),
+        ("linked-06", "fits", 10),
+        ("linked-14", "fits", 10),
+    }
+    assert world_tool.Checks(world).overrides == {
+        "linked-04": {"fits": 10},
+        "linked-06": {"fits": 10},
+        "linked-14": {"fits": 10},
+    }
+    assert not [
+        p
+        for p in world_schema.check_schema(world, "questions")
+        if p.where == world_schema.OVERRIDES
+    ]
+
+
 # --- B1 to B4 --------------------------------------------------------------------
 
 
@@ -2164,12 +2302,153 @@ def test_b2_family_rules(tiny: Path) -> None:
     found = checks(tiny).b2()
     assert_fails(found, "follow_up-a-01-2: shares an expected item with turn one")
     assert_fails(found, "follow_up-a-01-2: shares a domain with turn one")
-    assert_fails(found, "plain-a-01: shares dak, offerte, totaal with its answer")
+    assert_fails(
+        found, "plain-a-01: shares dak, offerte with the title or file name of its"
+    )
     assert_fails(found, "file-01: expects exactly two engrams")
     assert_fails(
         found, "cross-nl: gezin/huis/dak-offerte-2026-05.md is in the question's"
     )
     assert not any(i.startswith("cross:") for i in found.items), found.items
+
+
+QUOTE_REF = "gezin/huis/dak-offerte-2026-05.md"
+DETAILS_REF = "gezin/file/dak-offerte-2026-05-details.html"
+
+
+@pytest.mark.parametrize(
+    ("text", "ref", "named"),
+    [
+        ("Hoeveel is het voorschot in totaal?", QUOTE_REF, ""),
+        ("Wat kost de offerte?", QUOTE_REF, "offerte"),
+        ("Wat kost het werk in 2026?", QUOTE_REF, ""),
+        ("Wat kost het in mei?", QUOTE_REF, "mei"),
+        ("Hoeveel kosten de dakgoten?", DETAILS_REF, ""),
+        ("Waar staan de details?", DETAILS_REF, "details"),
+    ],
+)
+def test_b2_plain_and_paraphrase_go_by_title_and_file_name(
+    tiny: Path, text: str, ref: str, named: str
+) -> None:
+    """Ruling 9: only words of the title and file name count; body and numbers not.
+
+    :param tiny: a copy of the examples
+    :param text: the question
+    :param ref: the expected item
+    :param named: the word it shares with the title or file name, or ``""``
+    """
+    for family in ("plain", "paraphrase"):
+        add_question(
+            tiny,
+            id=family,
+            family=family,
+            text=text,
+            fact="house-002",
+            check="x",
+            ref=ref,
+        )
+    items = [
+        i for i in checks(tiny).b2().items if i.startswith(("plain:", "paraphrase:"))
+    ]
+    if named:
+        assert items == [
+            f"paraphrase: shares {named} with the title or file name of its answer"
+        ]
+    else:
+        assert items == [
+            "plain: shares no word with the title or file name of its answer"
+        ]
+
+
+def test_b2_words_too_common_to_name_a_note_do_not_count(tiny: Path) -> None:
+    """Ruling 9: stop words shared with a title do not make a question plain.
+
+    The held draft of ``paraphrase-a-17`` shares only "voor" and "de" with
+    the title "Checklist voor de dakwerken": it asks by description, so it is
+    ``paraphrase``. A word as plain as "dakwerken" names the note.
+
+    :param tiny: a copy of the examples
+    """
+    edit(
+        tiny,
+        f"engrams/{QUOTE_REF}",
+        'title = "Offerte dak, mei 2026"',
+        'title = "Checklist voor de dakwerken"',
+    )
+    texts = {
+        "para": "Tegen wanneer moeten we bij de stad de parkeerplaats voor de "
+        "container aanvragen?",
+        "named": "Wat staat er op de checklist voor de container?",
+    }
+    for key, text in texts.items():
+        add_question(
+            tiny,
+            id=key,
+            family="paraphrase",
+            text=text,
+            fact="house-002",
+            check="x",
+            ref=QUOTE_REF,
+        )
+    items = [i for i in checks(tiny).b2().items if i.startswith(("para:", "named:"))]
+    assert items == [
+        "named: shares checklist with the title or file name of its answer"
+    ]
+
+
+def test_plain_and_paraphrase_slots_are_one_pool(tiny: Path) -> None:
+    """Ruling 9: a plain slot holds a paraphrase; other families still match.
+
+    :param tiny: a copy of the examples
+    """
+    edit(tiny, "questions/plain-a.toml", 'family = "plain"', 'family = "paraphrase"')
+    assert problems(tiny, "questions") == []
+    edit(tiny, "slots/Q0-1.toml", 'family = "plain"', 'family = "identifier"')
+    assert_caught(problems(tiny, "questions"), "family differs from its slot's")
+
+
+def test_records_of_dropped_questions_are_counted_not_failed(tiny: Path) -> None:
+    """Ruling 12: a record of a question that has only a draft is history.
+
+    The id must be a question id of a unit with a drafts file, and the record
+    that names it must be that unit's own. A draft holds no question id, so
+    two numbers of one unit cannot be told apart. A live question is not
+    counted; another unit's id, or an id named in another unit's record,
+    still fails.
+
+    :param tiny: a copy of the examples
+    """
+    record = (tiny / "reviews" / "follow_up-a-r1.toml").read_text(encoding="utf-8")
+    plain = record.replace('unit = "follow_up-a"', 'unit = "plain-a"').replace(
+        'id = "follow_up-a-01"', 'id = "plain-a-07"'
+    )
+    (tiny / "reviews" / "plain-a-r1.toml").write_text(plain, encoding="utf-8")
+    assert problems(tiny, "questions") == []
+    schema = lines(tiny, "questions")["schema"]
+    assert str(schema) == (
+        "schema holds problems=0 need=0 review items of dropped questions=1"
+    )
+    edit(tiny, "reviews/plain-a-r1.toml", 'id = "plain-a-07"', 'id = "plain-a-01"')
+    assert lines(tiny, "questions")["schema"].measure.endswith("questions=0")
+    for wrong in ("plain-a-x7", "plain-b-07"):
+        edit(tiny, "reviews/plain-a-r1.toml", 'id = "plain-a-01"', f'id = "{wrong}"')
+        assert_caught(problems(tiny, "questions"), "names no item of the world")
+        edit(tiny, "reviews/plain-a-r1.toml", f'id = "{wrong}"', 'id = "plain-a-01"')
+    edit(
+        tiny,
+        "reviews/follow_up-a-r1.toml",
+        'id = "follow_up-a-01"',
+        'id = "plain-a-07"',
+    )
+    assert_caught(problems(tiny, "questions"), "names no item of the world")
+
+
+def test_the_smallest_sizes_follow_rulings_9_and_10() -> None:
+    """``paraphrase`` needs 20 and ``linked`` 8; the others are as before."""
+    assert world_tool.MINIMA["paraphrase"] == 20
+    assert world_tool.MINIMA["linked"] == 8
+    assert world_tool.MINIMA["plain"] == 40
+    assert dict(world_tool.BAR.minima) == world_tool.MINIMA
 
 
 def test_b2_a_role_term_for_two_cards_fails(tiny: Path) -> None:
@@ -2459,7 +2738,7 @@ def test_b6_reads_the_record_and_applies_the_bounds(tiny: Path) -> None:
     write_b6(tiny, {"plain-a-01", "file-01", "follow_up-a-01-1"})
     found = lines(tiny)["B6"]
     assert found.status == "holds", str(found)
-    assert found.measure == "plain=1/1 need>=1 paraphrase=0/0 need<=0 all=3/5 need 2-4"
+    assert found.measure == "plain=1/1 need>=1 all=3/5 need 2-4"
     write_b6(tiny, {"file-01", "follow_up-a-01-1"})
     assert lines(tiny)["B6"].status == "fails"
     write_b6(tiny, {turn.id for turn in checks(tiny).turns})
@@ -2509,17 +2788,17 @@ def test_b6_is_stale_after_a_change_and_fails_when_malformed(tiny: Path) -> None
     [
         (
             {"plain-a-01", "file-01"},
-            "plain=1/1 need>=1 paraphrase=0/0 need<=0 all=2/5 need 2-4",
+            "plain=1/1 need>=1 all=2/5 need 2-4",
             True,
         ),
         (
             {"plain-a-01"},
-            "plain=1/1 need>=1 paraphrase=0/0 need<=0 all=1/5 need 2-4",
+            "plain=1/1 need>=1 all=1/5 need 2-4",
             False,
         ),
         (
             {"plain-a-01", "file-01", "linked-01", "follow_up-a-01-1"},
-            "plain=1/1 need>=1 paraphrase=0/0 need<=0 all=4/5 need 2-4",
+            "plain=1/1 need>=1 all=4/5 need 2-4",
             True,
         ),
         (
@@ -2530,12 +2809,12 @@ def test_b6_is_stale_after_a_change_and_fails_when_malformed(tiny: Path) -> None
                 "follow_up-a-01-1",
                 "follow_up-a-01-2",
             },
-            "plain=1/1 need>=1 paraphrase=0/0 need<=0 all=5/5 need 2-4",
+            "plain=1/1 need>=1 all=5/5 need 2-4",
             False,
         ),
         (
             {"file-01", "linked-01"},
-            "plain=0/1 need>=1 paraphrase=0/0 need<=0 all=2/5 need 2-4",
+            "plain=0/1 need>=1 all=2/5 need 2-4",
             False,
         ),
     ],
@@ -2555,17 +2834,16 @@ def test_b6_each_bound_both_ways(
     assert (line.measure, line.status == "holds") == (measure, holds)
 
 
-def test_b6_paraphrase_bound_both_ways(tiny: Path) -> None:
-    """A paraphrase found counts against its bound; one not found passes.
+def test_b6_has_no_bound_on_paraphrase(tiny: Path) -> None:
+    """Ruling 9: a paraphrase found or not found, B6 holds on the other bounds.
 
     :param tiny: a copy of the examples
     """
-    for name in ("questions/plain-a.toml", "slots/Q0-1.toml"):
-        edit(tiny, name, 'family = "plain"', 'family = "paraphrase"')
+    edit(tiny, "questions/plain-a.toml", 'family = "plain"', 'family = "paraphrase"')
     write_b6(tiny, {"plain-a-01", "file-01"})
     line = lines(tiny)["B6"]
-    assert line.measure == "plain=0/0 need>=0 paraphrase=1/1 need<=0 all=2/5 need 2-4"
-    assert line.status == "fails"
+    assert line.measure == "plain=0/0 need>=0 all=2/5 need 2-4"
+    assert line.status == "holds"
     write_b6(tiny, {"file-01", "linked-01"})
     assert lines(tiny)["B6"].status == "holds"
 
@@ -2622,8 +2900,7 @@ def test_a_missing_record_still_gives_numbers(tiny: Path) -> None:
     """
     line = lines(tiny)["B6"]
     assert str(line) == (
-        "B6 fails record=missing at build/b6.json turns=5 "
-        "need plain>=1 paraphrase<=0 all 2-4"
+        "B6 fails record=missing at build/b6.json turns=5 need plain>=1 all 2-4"
     )
 
 
@@ -2678,6 +2955,26 @@ def test_stats_counts_and_snapshots(
     ]
     snapshot = json.loads((tiny / second).read_text())
     assert snapshot["revisions"]["plain-a-01"] == checks(tiny).revision("plain-a-01")
+
+
+def test_stats_gives_the_b6_rate_of_every_family(
+    tiny: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Ruling 9: ``stats`` gives the share found of each family from the record.
+
+    :param tiny: a copy of the examples
+    :param capsys: pytest's output capture
+    """
+    world_tool.main(["--world", str(tiny), "stats"])
+    assert "B6 found per family: no record at build/b6.json" in capsys.readouterr().out
+    write_b6(tiny, {"plain-a-01", "file-01"})
+    world_tool.main(["--world", str(tiny), "stats"])
+    last = capsys.readouterr().out.splitlines()[-1]
+    assert last.startswith("B6 found per family (B6 holds): plain 1/1 (100.0%), ")
+    for family in world_schema.FAMILIES:
+        assert f" {family} " in last, family
+    assert "paraphrase 0/0 (-)" in last
+    assert "linked 0/1 (0.0%)" in last
 
 
 def test_stats_usage_words_and_watch(
@@ -3159,17 +3456,51 @@ async def test_b6_searches_a_tiny_world_and_writes_its_record(
     assert "gezin/file/dak-offerte-2026-05-details.html" in hits["file-01"]
     record = world_load.b6_record(inputs, tiny, repo, turns)
     assert world_tool.record_problem(record) is None
+    assert set(record["rates"]) == {*world_schema.FAMILIES, "all"}
+    assert record["rates"]["plain"]["found"] == 1
     world_load.write_json(tiny / world_tool.B6_RECORD, record)
     line = checks(tiny).b6()
     assert str(line) == B6_TINY, (str(line), hits)
     rates = world_load.rates(checks(tiny), turns)
     assert rates["all"]["turns"] == len(turns)
-    assert rates["plain"]["planned"] == 46
+    assert world_load.projected(rates)["plain"]["planned"] == 46
 
 
-B6_TINY = "B6 fails plain=1/1 need>=1 paraphrase=0/0 need<=0 all=5/5 need 2-4"
+B6_TINY = "B6 fails plain=1/1 need>=1 all=5/5 need 2-4"
 """What B6 says of the examples, searched in the test database: every turn is
 found, which is over the upper bound of 80%."""
+
+
+def test_the_b6_record_gives_measured_rates_only(tiny: Path) -> None:
+    """Rulings 9 and 10: the record gives each family's turns, found and share.
+
+    It holds no planned size and no projection, which the rulings outdated;
+    only the pilot's diagnostic adds those.
+
+    :param tiny: a copy of the examples
+    """
+    found = checks(tiny)
+    turns = [
+        {
+            "id": turn.id,
+            "family": turn.family,
+            "hits": [{"ref": ref} for ref in turn.refs][: 1 if i else 0],
+        }
+        for i, turn in enumerate(found.turns)
+    ]
+    rates = world_load.rates(found, turns)
+    linked = sum(turn.family == "linked" for turn in found.turns)
+    assert linked
+    assert rates["linked"] == {"turns": linked, "found": linked, "share": 1.0}
+    assert rates["all"] == {
+        "turns": len(turns),
+        "found": len(turns) - 1,
+        "share": round((len(turns) - 1) / len(turns), 3),
+    }
+    assert rates["paraphrase"] == {"turns": 0, "found": 0, "share": None}
+    pilot = world_load.projected(rates)
+    assert pilot["linked"]["planned"] == world_load.PLANNED_TURNS["linked"]
+    assert pilot["linked"]["projected"] == world_load.PLANNED_TURNS["linked"]
 
 
 def test_a_record_is_refused_when_an_input_moves(tiny: Path) -> None:

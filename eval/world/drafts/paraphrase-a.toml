@@ -153,7 +153,9 @@ slot = "para-23"
 from = "para-23"
 brief = "Tuur asks at breakfast how much money he has in the bank, and whether his sister has more. Elke looks up the last time she noted what the children have. She asks in Dutch."
 why = "Tuur asks at breakfast."
-text = "Hoeveel geld hebben Tuur en Mila op de bank?"
+# Redrafted once under ruling 8 (B5 True, round 2). Before:
+# "Hoeveel geld hebben Tuur en Mila op de bank?"
+text = "Hoeveel geld hadden Tuur en Mila eind juni 2026 op de bank?"
 
 [[draft]]
 slot = "para-24"

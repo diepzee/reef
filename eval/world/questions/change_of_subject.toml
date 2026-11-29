@@ -186,3 +186,285 @@ near = ["personal/thuis/recipe-pastel-de-nata.md"]
 [[conversation.turn.expect]]
 ref = "personal/thuis/recipe-shakshuka.md"
 facts = ["everyday-026"]
+
+# Stage 4b: conversations for slots cos-07 to cos-16, each turn its draft
+# word for word, grounded after all ten drafts were saved.
+
+[[conversation]]
+id = "change_of_subject-07"
+slot = "cos-07"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-07-1"
+language = "nl"
+text = "Wanneer begint de kerstvakantie van de kinderen in 2026?"
+why = "She needs the first day of the holidays to put in her leave."
+facts = ["kids-127"]
+check = "kerstvakantie: 21 december tot 3 januari"
+near = ["gezin/kinderen/zomeropvang-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/schoolkalender-2026-2027.md"
+facts = ["kids-127"]
+
+[[conversation.turn]]
+id = "change_of_subject-07-2"
+language = "nl"
+text = "Hoeveel gaat er nu elke maand naar mijn pensioensparen?"
+why = "She checks the monthly amount that now goes to her pension savings."
+facts = ["money-096"]
+check = "87,50 euro per maand"
+near = ["gezin/geld/spaarrekeningen.md", "personal/geld/fiscale-attesten-2025.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/geld/pensioensparen.md"
+facts = ["money-096"]
+
+[[conversation]]
+id = "change_of_subject-08"
+slot = "cos-08"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-08-1"
+language = "en"
+text = "What does Kwelwater pay per day for a work trip to Denmark?"
+why = "A colleague going to Denmark wants the daily allowance."
+facts = ["career-083"]
+check = "daily allowance for Denmark: 92 euro a day"
+near = ["personal/reizen/how-to-book-work-travel.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/career/expense-claims.md"
+facts = ["career-083"]
+
+[[conversation.turn]]
+id = "change_of_subject-08-2"
+language = "en"
+text = "What's my target time for each repeat in the interval session?"
+why = "She wants her target pace before the interval session."
+facts = ["running-020"]
+check = "Target per 800 m: 4:20"
+near = ["personal/lopen/training-plan-half-marathon.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/warm-up-and-intervals.md"
+facts = ["running-020"]
+
+[[conversation]]
+id = "change_of_subject-09"
+slot = "cos-09"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-09-1"
+language = "nl"
+text = "Wanneer had Mila notenleer in het schooljaar 2025-2026?"
+why = "Joris plans his afternoons and asks when Mila's music theory class was; the note gives the 2025-26 timetable."
+facts = ["kids-048"]
+check = "Notenleer: woensdag 13:30"
+near = ["gezin/kinderen/zwembrevetten-mila.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/muziekacademie-mila.md"
+facts = ["kids-048"]
+
+[[conversation.turn]]
+id = "change_of_subject-09-2"
+language = "nl"
+text = "Wat hebben de twee nachten in de gîte in Durbuy ons gekost?"
+why = "She thinks of another weekend away and checks what Durbuy cost."
+facts = ["travel-042"]
+check = "Twee nachten voor 340 euro"
+near = ["gezin/reizen/gerardmer-2026.md", "gezin/reizen/porto-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/reizen/durbuy-2025.md"
+facts = ["travel-042"]
+
+[[conversation]]
+id = "change_of_subject-10"
+slot = "cos-10"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-10-1"
+language = "en"
+text = "By default, how close to the top of the bank can the water get before the highest alarm goes off?"
+why = "A customer asks about the highest alarm; she wants the default margin."
+facts = ["work-026"]
+check = "By default at 10 cm below top of bank"
+near = ["personal/work/adr-008-text-message-alerts.md", "personal/work/peilnet-sensor-specs.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/peilnet-alarm-levels.md"
+facts = ["work-026"]
+
+[[conversation.turn]]
+id = "change_of_subject-10-2"
+language = "en"
+text = "How many tomato plants did I put in in 2026?"
+why = "She plans next year's garden from this year's planting."
+facts = ["everyday-316"]
+check = "2026: eight tomato plants"
+near = ["personal/thuis/recipe-shakshuka.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/growing-vegetables.md"
+facts = ["everyday-316"]
+
+[[conversation]]
+id = "change_of_subject-11"
+slot = "cos-11"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-11-1"
+language = "nl"
+text = "Hoeveel heb ik betaald voor de sjaal van het koor?"
+why = "She adds up her choir costs and wants the price of the scarf."
+facts = ["choir-012"]
+check = "bordeaux sjaal voor het concert: 24 euro"
+near = ["personal/koor/concertkledij.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/koor/koorkosten.md"
+facts = ["choir-012"]
+
+[[conversation.turn]]
+id = "change_of_subject-11-2"
+language = "nl"
+text = "Wanneer heeft Mila haar zwembrevet van 100 meter gehaald?"
+why = "Mila asks when she got her badge."
+facts = ["kids-044"]
+check = "2026-05-30 – brevet 100 meter"
+near = ["gezin/kinderen/muziekacademie-mila.md", "gezin/kinderen/zomeropvang-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/zwembrevetten-mila.md"
+facts = ["kids-044"]
+
+[[conversation]]
+id = "change_of_subject-12"
+slot = "cos-12"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-12-1"
+language = "en"
+text = "What is the yearly contract with Dender-Oost worth?"
+why = "She fills in the yearly value per customer."
+facts = ["work-283"]
+check = "21,600 euro a year"
+near = ["personal/work/customer-dender-oost-2026-01.md", "personal/work/customer-vlaamse-kreken.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/work/customer-dender-oost-2026-06.md"
+facts = ["work-283"]
+
+[[conversation.turn]]
+id = "change_of_subject-12-2"
+language = "en"
+text = "What's my running goal for spring 2027?"
+why = "She looks up the running goal she set for next spring."
+facts = ["running-140"]
+check = "Spring 2027: 10 km under 52 minutes"
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/lopen/running-goals-2027.md"
+facts = ["running-140"]
+
+[[conversation]]
+id = "change_of_subject-13"
+slot = "cos-13"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-13-1"
+language = "nl"
+text = "Hoeveel besparen we per maand met de nieuwe lening?"
+why = "Her mother asks if the new mortgage was worth it; she wants the monthly saving."
+facts = ["money-061"]
+check = "we besparen 132 euro per maand"
+near = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", "gezin/geld/hypotheekofferte-demervallei-2026-10.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/geld/beslissing-herfinanciering.md"
+facts = ["money-061"]
+
+[[conversation.turn]]
+id = "change_of_subject-13-2"
+language = "nl"
+text = "Hoeveel bier moet er in het stoofvlees van mama?"
+why = "She cooks her mother's stew and checks the beer."
+facts = ["everyday-011"]
+check = "een flesje bruin bier van 33 cl"
+near = ["personal/thuis/recept-pompoensoep.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/recept-stoofvlees.md"
+facts = ["everyday-011"]
+
+[[conversation]]
+id = "change_of_subject-15"
+slot = "cos-15"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-15-1"
+language = "nl"
+text = "Hoeveel kinderen zitten er in de klas van Mila in het vierde leerjaar?"
+why = "Her mother asks how big Mila's class is."
+facts = ["kids-025"]
+check = "23 leerlingen"
+near = ["gezin/kinderen/oudercontact-mila-2025-11.md", "gezin/kinderen/rapportgesprek-mila-2026-06.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"
+facts = ["kids-025"]
+
+[[conversation.turn]]
+id = "change_of_subject-15-2"
+language = "nl"
+text = "Bij hoeveel kilometer moet de auto voor de volgende onderhoudsbeurt?"
+why = "She sees the dashboard and wants the next service mileage."
+facts = ["everyday-269"]
+check = "Volgende onderhoud bij 75.000 km"
+near = ["personal/thuis/auto-blauwe-hybride.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/auto-onderhoud-2026-09.md"
+facts = ["everyday-269"]
+
+[[conversation]]
+id = "change_of_subject-16"
+slot = "cos-16"
+family = "change_of_subject"
+
+[[conversation.turn]]
+id = "change_of_subject-16-1"
+language = "en"
+text = "Where does the salary band for my grade top out?"
+why = "She wonders how far her pay can rise in her grade."
+facts = ["career-028"]
+check = "4,700 to 5,900 euro gross a month"
+near = ["personal/career/contract-kwelwater-2026.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/career/role-senior-product-manager.md"
+facts = ["career-028"]
+
+[[conversation.turn]]
+id = "change_of_subject-16-2"
+language = "en"
+text = "What did the last check-up of my bike cost?"
+why = "She books the bike's spring check-up and wants last time's price."
+facts = ["everyday-320"]
+check = "spring service at the bike shop, 65 euro"
+near = ["personal/thuis/cargo-bike-list.md"]
+
+[[conversation.turn.expect]]
+ref = "personal/thuis/bike-log.md"
+facts = ["everyday-320"]

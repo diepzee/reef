@@ -1,0 +1,20 @@
+unit = "X-b"
+round = 10
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "personal/file/copenhagen-2026-02-itinerary.txt"
+revision = "a8ca3494d5494b925b3a21a767e13ee2f8963570dd4cddfc84b1865ca15dc9b2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "Final sweep recheck, reviews/final-sweep-r10-sol.md: accepted, no findings."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Zaventem", roster = "pl-zaventem" },
+]

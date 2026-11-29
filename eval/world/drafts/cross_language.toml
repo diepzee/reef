@@ -47,3 +47,167 @@ from = "xl-27"
 brief = "A friend from the choir wants to run the half marathon in Heverlee next year and asks Elke how early she signed up for it. She asks in Dutch."
 why = "A choir friend wants to run the race next year and asks when Elke registered."
 text = "Wanneer heb ik me ingeschreven voor de halve marathon in Heverlee?"
+
+# Stage 4b: the rest of the free cross_language slots, xl-02, xl-05, xl-07
+# to xl-25 and xl-28. Each written from its slot's brief alone, before any
+# engram, fact or manifest was opened. The pilot drafts of xl-02 and xl-05
+# were not kept when they were dropped, so no draft named those slots; they
+# are drafted afresh here.
+
+[[draft]]
+slot = "xl-02"
+from = "xl-02"
+brief = "Elke and Joris sit down at the weekend to plan next week's dinners. Joris asks which evenings were his to cook in the plan they made this autumn. She asks in Dutch."
+why = "They are planning the week's dinners and Joris wants to know which evenings were his in the autumn plan."
+text = "Op welke avonden kookt Joris in ons weekmenu van het najaar van 2026?"
+
+[[draft]]
+slot = "xl-05"
+from = "xl-05"
+brief = "Elke has to spend two days with a customer elsewhere in Belgium with a night in between, and at dinner Joris asks what Kwelwater lets her spend. Elke looks up how much the hotel may cost per night and how much she can claim for meals each day. She asks in Dutch."
+why = "She has a two-day customer visit in Belgium and wants the hotel limit and the daily meal allowance."
+text = "Hoeveel mag een hotel per nacht kosten bij een werkreis in België, en hoeveel mag ik per dag voor eten inbrengen?"
+
+[[draft]]
+slot = "xl-07"
+from = "xl-07"
+brief = "Joris plans a return to the lake in the Vosges next summer and asks how long the loop around it is, and how often Elke ran it during the holiday. She asks in Dutch."
+why = "Joris plans to go back to the lake and wants the length of the loop and how often she ran it."
+text = "Hoe lang is het rondje rond het meer in Gérardmer, en hoe vaak heb ik het gelopen tijdens de vakantie daar?"
+
+[[draft]]
+slot = "xl-08"
+from = "xl-08"
+brief = "At Sunday lunch in Aalst, Elke's mother asks how fast Elke ran the test over ten kilometres before the half marathon, in September. She asks in Dutch."
+why = "Her mother asks about the 10 km test run in September before the half marathon."
+text = "Hoe snel liep ik de 10 km-test in september, voor de halve marathon?"
+
+[[draft]]
+slot = "xl-09"
+from = "xl-09"
+brief = "Joris goes through the health insurance refunds and asks what one visit to the physio costs these days. She asks in Dutch."
+why = "Joris checks the insurance refunds and wants the price of one physio visit."
+text = "Wat kost één bezoek bij de kine?"
+
+[[draft]]
+slot = "xl-10"
+from = "xl-10"
+brief = "Over dinner Joris asks whether Elke can take another course next year. She wants to know what Bram said about next year's training budget at their last one-on-one in November. She asks in Dutch."
+why = "She wants to know if another course fits next year, so she looks up what Bram said about the training budget."
+text = "Wat zei Bram in de one-on-one van november over mijn opleidingsbudget voor 2027?"
+
+[[draft]]
+slot = "xl-11"
+from = "xl-11"
+brief = "Joris asks whether Elke still thinks of leaving Kwelwater, now that the reorganisation is long done. She wants to recall when she had planned to weigh up that choice again. She asks in Dutch."
+why = "Joris asks if she still thinks of leaving; she wants the date she set to think it over again."
+text = "Wanneer wilde ik opnieuw bekijken of ik bij Kwelwater blijf?"
+
+[[draft]]
+slot = "xl-12"
+from = "xl-12"
+brief = "At a family party Elke's mother asks how big the project is that Elke has run since last autumn. Elke wants its budget and how many people work on it. She asks in Dutch."
+why = "Her mother asks how big her project is; she wants the budget and the size of the team."
+text = "Wat is het budget van Peilnet v2, en hoeveel mensen werken eraan?"
+
+[[draft]]
+slot = "xl-13"
+from = "xl-13"
+brief = "At a work lunch, a colleague who sings in a choir in Brussels asks Elke how big her own choir is. Elke checks how many singers it has this season. She asks in English."
+why = "A colleague asks how big her choir is; she wants the number of singers this season."
+text = "How many singers does Vijfklank have in the 2026-2027 season?"
+
+[[draft]]
+slot = "xl-14"
+from = "xl-14"
+brief = "Elke has her team over for dinner and makes her lasagne. A colleague from abroad who speaks no Dutch helps her in the kitchen and asks how hot the oven must be and how long the dish goes in. She asks in English."
+why = "A colleague helps her cook and asks for the oven heat and the baking time of the lasagne."
+text = "How hot does the oven need to be for my lasagne, and how long does it go in?"
+
+[[draft]]
+slot = "xl-15"
+from = "xl-15"
+brief = "A colleague who is redoing his bathroom asks Elke what their own shower job cost. She wants the total of that quote and how much tiling it covered. She asks in English."
+why = "A colleague redoing his bathroom asks what their shower job cost and how much tiling was in it."
+text = "What was the total of the quote for our shower, and how much tiling did it cover?"
+
+[[draft]]
+slot = "xl-16"
+from = "xl-16"
+brief = "A colleague is going to Porto with his family and asks Elke for tips. She wants to recall what the boat trip on the river cost them, and what they paid to park at the airport. She asks in English."
+why = "A colleague goes to Porto; she wants the price of the river boat trip and the airport parking."
+# Redrafted once under ruling 8 (S20 round 4, True and No assumption): it now asks for the prices in the Porto plan; the plan gives them, not that they were paid.
+# Before: "What did the boat trip on the river in Porto cost us, and what did we pay for parking at the airport?"
+text = "What did our Porto plan say the boat trip on the river and the airport parking would cost?"
+
+[[draft]]
+slot = "xl-17"
+from = "xl-17"
+brief = "A colleague thinks of two weeks in the Vosges next summer and asks Elke what such a holiday costs a family. She wants what the summer trip came to in the end, and how much of it went on food. She asks in English."
+why = "A colleague asks what a holiday in the Vosges costs; she wants the final total and the food part."
+text = "What did our holiday in Gérardmer cost in the end, and how much of that was food?"
+
+[[draft]]
+slot = "xl-18"
+from = "xl-18"
+brief = "A colleague is looking for a second-hand car and asks Elke how she and Joris went about choosing theirs. She wants to recall the most they would spend and how old the car could be. She asks in English."
+why = "A colleague looks for a used car; she wants the budget limit and the age limit they set."
+text = "When we looked for a second-hand car, what was the most we wanted to spend and how old could it be?"
+
+[[draft]]
+slot = "xl-19"
+from = "xl-19"
+brief = "Energy bills come up at lunch with colleagues. Elke wants to recall how much a year the family expected to save by changing supplier, and for how long the new prices stay fixed. She asks in English."
+why = "Energy bills come up at lunch; she wants the yearly saving they expected and how long the prices are fixed."
+text = "How much a year did we expect to save by switching to Zonnedauw, and how long are the prices fixed?"
+
+[[draft]]
+slot = "xl-20"
+from = "xl-20"
+brief = "Elke writes to a runner she met at the Copenhagen conference about her first autumn with the running club. She wants her longest run and how often she ran in September 2025. She asks in English."
+why = "She writes to a runner friend and wants her longest run and number of runs in September 2025."
+text = "What was my longest run in September 2025, and how many times did I run that month?"
+
+[[draft]]
+slot = "xl-21"
+from = "xl-21"
+brief = "A colleague who just ran his first marathon asks Elke how long she rested after her half marathon, and when she had started to ease off before it. She asks in English."
+why = "A colleague asks about rest after a race; she wants her rest after the half marathon and when her taper started."
+text = "How long did I rest after the half marathon, and when did I start tapering before it?"
+
+[[draft]]
+slot = "xl-22"
+from = "xl-22"
+brief = "In late November a colleague who runs asks Elke at the coffee machine how far she has run in 2026. Elke checks her total up to the middle of November. She asks in English."
+why = "A colleague asks how far she has run this year; she wants her total up to mid-November."
+text = "How many kilometres had I run in 2026 by mid-November?"
+
+[[draft]]
+slot = "xl-23"
+from = "xl-23"
+brief = "Bram asks Elke in a chat message whether she has any training money left for this year after her course. Before she answers him, she checks. She asks in English."
+why = "Bram asks if she has training money left; she checks before she answers."
+text = "How much of my 2026 training budget is left after my course?"
+
+[[draft]]
+slot = "xl-24"
+from = "xl-24"
+brief = "A colleague who just moved in with his partner asks Elke how she and Joris share the household costs. She wants to recall what part of the shared costs she pays, and since when each of them has an own account. She asks in English."
+why = "A colleague asks how they split costs; she wants her share and since when they each have their own account."
+text = "What share of our joint costs do I pay, and since when do Joris and I each have our own account?"
+
+[[draft]]
+slot = "xl-25"
+from = "xl-25"
+brief = "Joris asks Elke what the update her team put out in November actually brought, and how many problems it fixed. She asks in Dutch."
+why = "Joris asks what the November update of her team brought and how many problems it fixed."
+# Redrafted once under ruling 8 (S20 round 4, True and No assumption): it now asks how many issues were closed; the note gives that, not how many bugs were fixed.
+# Before: "Wat bracht de Peilnet-update van november, en hoeveel bugs loste die op?"
+text = "Wat bracht de Peilnet-update van november, en hoeveel issues werden er gesloten?"
+
+[[draft]]
+slot = "xl-28"
+from = "xl-28"
+brief = "A friend is about to negotiate a new job and asks Elke what she asked for in her own contract talks in April 2026. Elke wants to know the gross monthly salary she asked for then. She asks in Dutch; the note is in English."
+why = "A friend negotiates a new job; she wants the gross monthly salary she asked for in April 2026."
+text = "Welk bruto maandloon heb ik gevraagd bij mijn contractgesprek in april 2026?"

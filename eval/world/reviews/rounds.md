@@ -429,3 +429,376 @@ but paraphrase has no question to measure. Two pilot questions have a
 `bad` verdict (replaced-03, replaced-04), and seven have a `fix`
 verdict. Validate also fails on the schema line (86 problems) and on
 B5; A3, A5 and A11 are stale for two files.
+
+## 2026-11-29 · G4 count 1
+
+Ruling 13 applied. I ran `validate --stage questions --items` and read the
+latest review record of all 234 questions and conversations, point by
+point. Each record is up to date, has the current snapshot, and is good
+on all five points. The three `linked` questions of ruling 10 (linked-04,
+-06, -14) carry a "fix" on Fits; ruling 14 sets that point aside in
+`overrides.toml`, so they count as good.
+
+Dropped: none. No question file changed.
+
+Count after ruling 13. Conversation families count conversations.
+
+| Family | Good in the set | At least | Short |
+| --- | --- | --- | --- |
+| plain | 59 | 40 | 0 |
+| paraphrase | 19 | 20 | 1 |
+| cross_language | 26 | 20 | 0 |
+| identifier | 19 | 15 | 0 |
+| updated | 19 | 20 | 1 |
+| replaced | 11 | 12 | 1 |
+| follow_up | 26 | 25 | 0 |
+| change_of_subject | 15 | 12 | 0 |
+| linked | 8 | 8 | 0 |
+| file | 20 | 15 | 0 |
+| two_engrams | 12 | 12 | 0 |
+
+Three families are one short: `paraphrase`, `updated` and `replaced`.
+
+Validate, `--stage questions`:
+
+```
+B1 holds turns=275 problems=0 need=0
+B2 holds turns=275 problems=0 need=0
+B3 holds cap=3 need<=4 (minima not checked; add --complete)
+B4 holds turns=275 with a relative day=0 need=0
+B5 holds good per family: plain 59/59; paraphrase 19/19; cross_language 26/26; identifier 19/19; updated 19/19; replaced 11/11; follow_up 26/26; change_of_subject 15/15; linked 8/8; file 20/20; two_engrams 12/12 need>=95% points set aside by a ruling=3
+```
+
+With `--complete`, B3 checks the smallest sizes:
+
+```
+B3 fails cap=3 need<=4 expected=183/250 (73.2%) need>=50% clustered turns=190/275 (69.1%) need>=40% families short=3
+```
+
+Other lines in the same run: the schema line fails (6 problems: five
+review entries name items that no longer exist, `work-065`, `l-08` and
+`l-17`; one X-b record names `pl-brussels-airport`, which is no roster
+id). A3, A5 and A11 are stale for two files
+(`copenhagen-2026-02-itinerary.txt`, `peilnet-2-2-changelog.txt`).
+
+## 2026-11-29 · G4 count 2
+
+Ruling 13 applied again. I ran `validate --stage questions --items`. B5
+lists no failing item: all 243 questions and conversations have a latest
+record that is up to date, has the current snapshot, and is good on all
+five points. The three `linked` questions of ruling 10 (linked-04, -06,
+-14) count as good on Fits through `overrides.toml` (ruling 14).
+
+Dropped: none. No question file changed.
+
+Count after ruling 13. Conversation families count conversations.
+
+| Family | Good in the set | At least | Short |
+| --- | --- | --- | --- |
+| plain | 59 | 40 | 0 |
+| paraphrase | 22 | 20 | 0 |
+| cross_language | 26 | 20 | 0 |
+| identifier | 19 | 15 | 0 |
+| updated | 22 | 20 | 0 |
+| replaced | 14 | 12 | 0 |
+| follow_up | 26 | 25 | 0 |
+| change_of_subject | 15 | 12 | 0 |
+| linked | 8 | 8 | 0 |
+| file | 20 | 15 | 0 |
+| two_engrams | 12 | 12 | 0 |
+
+No family is short. `linked` and `two_engrams` are exactly at their
+smallest size.
+
+Validate, `--stage questions`:
+
+```
+B1 holds turns=284 problems=0 need=0
+B2 holds turns=284 problems=0 need=0
+B3 holds cap=3 need<=4 (minima not checked; add --complete)
+B4 holds turns=284 with a relative day=0 need=0
+B5 holds good per family: plain 59/59; paraphrase 22/22; cross_language 26/26; identifier 19/19; updated 22/22; replaced 14/14; follow_up 26/26; change_of_subject 15/15; linked 8/8; file 20/20; two_engrams 12/12 need>=95% points set aside by a ruling=3
+```
+
+With `--complete`, B3 checks the smallest sizes:
+
+```
+B3 holds cap=3 need<=4 expected=188/250 (75.2%) need>=50% clustered turns=198/284 (69.7%) need>=40% families short=0
+```
+
+Other lines in the same run are as in count 1: the schema line fails (6
+problems: five review entries name `work-065`, `l-08` and `l-17`, which
+no longer exist; one X-b record names `pl-brussels-airport`, which is no
+roster id; 62 records of dropped questions are accepted under ruling 12).
+A3, A5 and A11 are stale for two files
+(`copenhagen-2026-02-itinerary.txt`, `peilnet-2-2-changelog.txt`).
+
+## 2026-11-29 · G5, attempt 1
+
+No world content changed in this step. I wrote the B6 record, ran
+`validate --items`, `stats`, `export`, the tests and lint.
+
+### B6 record: `build/b6.json`
+
+Written by `test_b6_on_the_real_world` through `just test-py`, which holds
+the test-suite lock and runs on Reef's test database (`reef_test`). The
+world was loaded with `world_load.load_export` as the test's `graph`
+fixture person, with `personal` and shared `gezin`. Every turn was
+searched by itself.
+
+Settings read back: `search_engrams(principal, text, limit=5,
+semantic=False, rerank=False, files=True)`, `REEF_FILE_TEXT` on,
+`REEF_SEARCH_FILES_IN_FIVE` 3, `REEF_FILE_TEXT_PAGE_CHARS` 20,000,
+embedding URL empty, `REEF_SEARCH_MAX_RESULTS` 50, effective limit 5.
+Input digest of `eval/world/`: `6d30fef77aaf…`.
+
+"Found" means an expected engram or file is in the first five results.
+
+| Family | Turns | Found | Rate |
+| --- | --- | --- | --- |
+| plain | 59 | 54 | 91.5% |
+| paraphrase | 22 | 15 | 68.2% |
+| cross_language | 26 | 2 | 7.7% |
+| identifier | 19 | 17 | 89.5% |
+| updated | 22 | 21 | 95.5% |
+| replaced | 14 | 13 | 92.9% |
+| follow_up | 52 | 36 | 69.2% |
+| change_of_subject | 30 | 25 | 83.3% |
+| linked | 8 | 6 | 75.0% |
+| file | 20 | 12 | 60.0% |
+| two_engrams | 12 | 12 | 100% |
+| **All** | **284** | **213** | **75.0%** |
+
+Against B6: `plain` at least 70% (42 of 59): 54. Holds. All turns
+between 35% and 80% (100 to 227 of 284): 213. Holds. Ruling 9 sets no
+bound on `paraphrase`.
+
+Not found, for the record:
+
+- plain: paraphrase-a-03, paraphrase-b-15, plain-b-03, plain-b-06,
+  plain-b-15.
+- paraphrase: paraphrase-a-05, -11, -14, -20, -24, paraphrase-b-22,
+  plain-a-02.
+- cross_language: 24 of 26; only cross_language-08 and -14 are found.
+  A search by words alone rarely crosses languages.
+- file: file-01, -02, -03, -06, -07, -10, -18, -21.
+- identifier: identifier-03, -04. linked: linked-14, -18. replaced:
+  replaced-17. updated: updated-11.
+- change_of_subject: -02-1, -04-1, -05-2, -07-1, -08-1.
+- follow_up: a-05-2, a-06-1, a-06-2, b-09-2, b-11-1, b-11-2, b-17-2,
+  b-20-2, b-21-2, b-22-2, b-25-2, b-26-1, b-26-2, b-29-2, b-33-1,
+  b-33-2.
+
+### `validate --items`
+
+Exit code 1. The 243 lines "review is out of date" under B5 are shortened
+here to one line.
+
+```
+schema fails problems=8 need=0 review items of dropped questions=62
+  reviews/F-work-a-r1.toml [work-065]: names no item of the world
+  reviews/L0-r1.toml [l-08]: names no item of the world
+  reviews/L0-r1.toml [l-17]: names no item of the world
+  reviews/L0-r2.toml [l-08]: names no item of the world
+  reviews/L0-r2.toml [l-17]: names no item of the world
+  reviews/X-a-r9.toml [personal/file/peilnet-2-2-changelog.txt]: 'reason' must be a string that is not empty
+  reviews/X-b-r10.toml [personal/file/copenhagen-2026-02-itinerary.txt]: 'reason' must be a string that is not empty
+  reviews/X-b-r4.toml [personal/file/copenhagen-2026-02-itinerary.txt]: names: 'pl-brussels-airport' is no roster id
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need good>=95% bad=0
+B1 holds turns=284 problems=0 need=0
+B2 holds turns=284 problems=0 need=0
+B3 holds cap=3 need<=4 expected=188/250 (75.2%) need>=50% clustered turns=198/284 (69.7%) need>=40% families short=0
+B4 holds turns=284 with a relative day=0 need=0
+B5 stale good per family: plain 0/59; paraphrase 0/22; cross_language 0/26; identifier 0/19; updated 0/22; replaced 0/14; follow_up 0/26; change_of_subject 0/15; linked 0/8; file 0/20; two_engrams 0/12 need>=95% points set aside by a ruling=0
+  (243 lines: every question and conversation, "review is out of date")
+B6 holds plain=54/59 need>=42 all=213/284 need 100-227
+```
+
+### Family sizes (`stats`)
+
+`stats` exits 0. Conversation families count conversations; turns in
+brackets.
+
+| Family | In the set | At least |
+| --- | --- | --- |
+| plain | 59 | 40 |
+| paraphrase | 22 | 20 |
+| cross_language | 26 | 20 |
+| identifier | 19 | 15 |
+| updated | 22 | 20 |
+| replaced | 14 | 12 |
+| follow_up | 26 (52 turns) | 25 |
+| change_of_subject | 15 (30 turns) | 12 |
+| linked | 8 | 8 |
+| file | 20 | 15 |
+| two_engrams | 12 | 12 |
+
+243 entries, 284 turns. World: 250 engrams (personal 175, gezin 75), 18
+files, 1,279 facts.
+
+`export` exits 0 and wrote `build/export.json` and `build/questions.json`.
+
+### Tests and lint
+
+- `just test-py tests/test_eval_world.py`: 258 passed.
+- With `EVAL_WORLD_GATE=G5`, as gate G5 requires: 257 passed, 1 failed.
+  `test_the_real_world_validates` fails because the schema line and B5
+  do not hold.
+- `just lint`: passes (ruff check and format).
+
+### What does not hold, and why
+
+1. **schema: 8 problems.** Six were known at G4: five review entries name
+   `work-065`, `l-08` and `l-17`, which no longer exist, and one X-b
+   record names `pl-brussels-airport`, which is no roster id. Two are new:
+   the latest records `X-a-r9.toml` (peilnet-2-2-changelog.txt) and
+   `X-b-r10.toml` (copenhagen-2026-02-itinerary.txt) have an empty
+   `reason`.
+2. **B5: stale for all 243 questions and conversations.** Every question
+   record carries snapshot `47ebd327…`. The current snapshot is
+   `9fd8bb4e…`. `stats --diff` between them gives one change:
+   `personal/file/copenhagen-2026-02-itinerary.txt`. Four questions that
+   expect that file or name it as `near` also changed revision: file-18,
+   file-21, plain-b-16, updated-13. The final sweep of section 7 has not
+   run: Sol has not judged the questions against the final snapshot.
+3. **Gate test.** `test_the_real_world_validates` fails at G5 for the two
+   reasons above.
+
+B6 holds, and so does every other line. Gate G5 does not pass.
+
+## 2026-11-29 · G5, attempt 2
+
+No world content changed in this step. I wrote the B6 record, ran
+`validate --items`, `stats`, `export`, the tests and lint.
+
+### B6 record: `build/b6.json`
+
+Written by `test_b6_on_the_real_world` through `just test-py` (with
+`EVAL_WORLD_GATE=G5`), which holds the test-suite lock and runs on Reef's
+test database (`reef_test`). The world was loaded with
+`world_load.load_export` as the test's `graph` fixture person, with
+`personal` and shared `gezin`, and every turn was searched by itself with
+`world_load.search_turns`. The test passed: B6 holds. The full test run
+below wrote the same record again.
+
+Settings read back: `search_engrams(principal, text, limit=5,
+semantic=False, rerank=False, files=True)`, `REEF_FILE_TEXT` on,
+`REEF_SEARCH_FILES_IN_FIVE` 3, `REEF_FILE_TEXT_PAGE_CHARS` 20,000,
+embedding URL empty, `REEF_SEARCH_MAX_RESULTS` 50, effective limit 5.
+Input digest of `eval/world/`: `6d30fef77aaf…`, the same as in attempt 1.
+
+"Found" means an expected engram or file is in the first five results.
+
+| Family | Turns | Found | Rate |
+| --- | --- | --- | --- |
+| plain | 59 | 54 | 91.5% |
+| paraphrase | 22 | 15 | 68.2% |
+| cross_language | 26 | 2 | 7.7% |
+| identifier | 19 | 17 | 89.5% |
+| updated | 22 | 21 | 95.5% |
+| replaced | 14 | 13 | 92.9% |
+| follow_up | 52 | 36 | 69.2% |
+| change_of_subject | 30 | 25 | 83.3% |
+| linked | 8 | 6 | 75.0% |
+| file | 20 | 12 | 60.0% |
+| two_engrams | 12 | 12 | 100% |
+| **All** | **284** | **213** | **75.0%** |
+
+Against B6: `plain` at least 70% (42 of 59): 54. Holds. All turns
+between 35% and 80% (100 to 227 of 284): 213. Holds. Ruling 9 sets no
+bound on `paraphrase`.
+
+The turns not found are the same 71 as in attempt 1.
+
+### `validate --items`
+
+Exit code 1. The 243 lines "review is out of date" under B5 are shortened
+here to one line.
+
+```
+schema fails problems=6 need=0 review items of dropped questions=62
+  reviews/F-work-a-r1.toml [work-065]: names no item of the world
+  reviews/L0-r1.toml [l-08]: names no item of the world
+  reviews/L0-r1.toml [l-17]: names no item of the world
+  reviews/L0-r2.toml [l-08]: names no item of the world
+  reviews/L0-r2.toml [l-17]: names no item of the world
+  reviews/X-b-r4.toml [personal/file/copenhagen-2026-02-itinerary.txt]: names: 'pl-brussels-airport' is no roster id
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need good>=95% bad=0
+B1 holds turns=284 problems=0 need=0
+B2 holds turns=284 problems=0 need=0
+B3 holds cap=3 need<=4 expected=188/250 (75.2%) need>=50% clustered turns=198/284 (69.7%) need>=40% families short=0
+B4 holds turns=284 with a relative day=0 need=0
+B5 stale good per family: plain 0/59; paraphrase 0/22; cross_language 0/26; identifier 0/19; updated 0/22; replaced 0/14; follow_up 0/26; change_of_subject 0/15; linked 0/8; file 0/20; two_engrams 0/12 need>=95% points set aside by a ruling=0
+  (243 lines: every question and conversation, "review is out of date")
+B6 holds plain=54/59 need>=42 all=213/284 need 100-227
+```
+
+### Family sizes (`stats`)
+
+`stats` exits 0. Conversation families count conversations; turns in
+brackets.
+
+| Family | In the set | At least |
+| --- | --- | --- |
+| plain | 59 | 40 |
+| paraphrase | 22 | 20 |
+| cross_language | 26 | 20 |
+| identifier | 19 | 15 |
+| updated | 22 | 20 |
+| replaced | 14 | 12 |
+| follow_up | 26 (52 turns) | 25 |
+| change_of_subject | 15 (30 turns) | 12 |
+| linked | 8 | 8 |
+| file | 20 | 15 |
+| two_engrams | 12 | 12 |
+
+243 entries, 284 turns. World: 250 engrams (personal 175, gezin 75), 18
+files, 1,279 facts.
+
+`export` exits 0 and wrote `build/export.json` and `build/questions.json`.
+
+### Tests and lint
+
+- `just test-py tests/test_eval_world.py`: 258 passed.
+- With `EVAL_WORLD_GATE=G5`: 257 passed, 1 failed.
+  `test_the_real_world_validates` fails because the schema line and B5
+  do not hold. `test_b6_on_the_real_world` passes.
+- `just lint`: passes (ruff check and format).
+
+### What does not hold, and why
+
+1. **schema: 6 problems.** The two empty `reason` fields of attempt 1
+   are gone. The six problems known since G4 remain: five review entries
+   name `work-065`, `l-08` and `l-17`, which no longer exist (F-work-a-r1,
+   L0-r1, L0-r2), and `X-b-r4.toml` names `pl-brussels-airport`, which is
+   no roster id. Ruling 12 covers only records of dropped questions, not
+   these.
+2. **B5: stale for all 243 questions and conversations.** Every question
+   record still carries an older snapshot (`47ebd327…`); the current one
+   is `9fd8bb4e…`. Sol's final sweep notes (`final-sweep-r9-sol.md`,
+   `final-sweep-r10-sol.md`, verdict "accept") are not question records
+   with the final snapshot, so the tool cannot count them.
+3. **Gate test.** `test_the_real_world_validates` fails at G5 for the two
+   reasons above.
+
+B6 holds, and so does every other line. Gate G5 does not pass.

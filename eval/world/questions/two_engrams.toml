@@ -7,7 +7,7 @@ id = "two_engrams-02"
 slot = "two-02"
 family = "two_engrams"
 language = "nl"
-text = "Hoeveel is de premie van onze familiale verzekering gestegen tegenover vorig jaar?"
+text = "Hoeveel is de premie van onze familiale verzekering in 2026 gestegen tegenover 2025?"
 why = "The debit looks higher than she remembers, and she wants to see by how much."
 facts = ["house-251", "house-252"]
 check = "141,20 euro per jaar"
@@ -115,3 +115,119 @@ facts = ["running-085"]
 [[question.expect]]
 ref = "personal/lopen/training-2025-07.md"
 facts = ["running-009"]
+
+# Stage 4b: new questions from the free slots two-07 to two-19.
+
+[[question]]
+id = "two_engrams-07"
+slot = "two-07"
+family = "two_engrams"
+language = "nl"
+text = "Hoeveel stukken meer zingen we op het kerstconcert van 2026 dan op dat van 2025?"
+why = "Her mother wants to know whether this Christmas concert will be longer than the one she came to, so Elke counts the extra pieces."
+facts = ["choir-072", "choir-080"]
+check = "Nu 11 stukken"
+near = ["personal/koor/repertoire-kerst-2026.md", "personal/koor/repertoire-lente-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/repertoire-kerst-2025.md"
+facts = ["choir-072"]
+
+[[question.expect]]
+ref = "personal/koor/repertoire-kerst-2026-definitief.md"
+facts = ["choir-080"]
+
+[[question]]
+id = "two_engrams-08"
+slot = "two-08"
+family = "two_engrams"
+language = "en"
+text = "Was the cabin bag limit on our Porto trip more or less than the limit on my packing list for work trips?"
+why = "She wants to reuse the Porto cabin bag for a work trip and needs to know if its weight fits her work limit."
+facts = ["travel-118", "travel-116"]
+check = "at most 10 kg"
+near = ["personal/reizen/boeking-porto-2026.md", "gezin/reizen/paklijst-zomer.md"]
+
+[[question.expect]]
+ref = "personal/reizen/packing-list-city-trip.md"
+facts = ["travel-118"]
+
+[[question.expect]]
+ref = "personal/reizen/packing-list-work-trip.md"
+facts = ["travel-116"]
+
+[[question]]
+id = "two_engrams-09"
+slot = "two-09"
+family = "two_engrams"
+language = "nl"
+text = "Hoeveel duurder zijn de skipassen dan we eerst hadden geschat?"
+why = "She updates the ski trip budget and wants to see how far the passes went over the first estimate."
+facts = ["travel-104", "travel-108"]
+check = "familiepas voor 6 dagen: 648 euro"
+near = ["gezin/reizen/boeking-chalet-winter-2027.md", "personal/reizen/paklijst-ski.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/skireis-2027-eerste-plan.md"
+facts = ["travel-104"]
+
+[[question.expect]]
+ref = "gezin/reizen/skireis-2027.md"
+facts = ["travel-108"]
+
+[[question]]
+id = "two_engrams-12"
+slot = "two-12"
+family = "two_engrams"
+language = "en"
+text = "How much did the budget for the battery project go up with the rewritten brief?"
+why = "Bram asks how much the battery project's budget grew with the rewritten brief, and she wants both figures."
+facts = ["work-266", "work-270"]
+check = "Budget: 52,000 euro"
+near = ["personal/work/project-brief-peilnet-alerts.md", "personal/work/peilnet-sensor-specs.md"]
+
+[[question.expect]]
+ref = "personal/work/project-brief-battery-life-2026-02.md"
+facts = ["work-266"]
+
+[[question.expect]]
+ref = "personal/work/project-brief-battery-life-2026-05.md"
+facts = ["work-270"]
+
+[[question]]
+id = "two_engrams-18"
+slot = "two-18"
+family = "two_engrams"
+language = "nl"
+text = "Voor hoeveel dagen nemen we kleren mee op skireis, en voor hoeveel dagen was dat op onze zomervakantie van 2026?"
+why = "Joris asks if they pack as many days of clothes for skiing as for the summer holiday, and she wants both numbers."
+facts = ["travel-113", "travel-111"]
+check = "Kleren voor 5 dagen"
+near = ["personal/reizen/packing-list-city-trip.md", "personal/reizen/packing-list-work-trip.md"]
+
+[[question.expect]]
+ref = "personal/reizen/paklijst-ski.md"
+facts = ["travel-113"]
+
+[[question.expect]]
+ref = "gezin/reizen/paklijst-zomer.md"
+facts = ["travel-111"]
+
+[[question]]
+id = "two_engrams-19"
+slot = "two-19"
+family = "two_engrams"
+language = "nl"
+text = "Hoeveel hadden we voor Gérardmer gebudgetteerd, en wat heeft het uiteindelijk gekost?"
+why = "She sets the holiday money for 2027 and looks back at what Gérardmer was budgeted at and what it cost."
+facts = ["travel-090", "travel-093"]
+check = "3.612 euro in totaal"
+near = ["gezin/reizen/porto-2026.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/gerardmer-2026.md"
+facts = ["travel-090"]
+
+[[question.expect]]
+ref = "gezin/reizen/gerardmer-2026-terugblik.md"
+facts = ["travel-093"]

@@ -1,0 +1,298 @@
+unit = "cross_language"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "cross_language-09"
+revision = "af4beec4a16ff17f37c724648280a69450428f32b4834a927e6ba63197181a5e"
+verdicts = { B5 = "good" }
+reason = "The September meal plan assigns Joris Tuesday and Thursday evenings. The November review retained the plan."
+premises = ["There is an autumn 2026 weekly meal plan for the household.", "Joris is assigned to cook on some evenings."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-10"
+revision = "682c8c61c35465f80cd37ed23bb8e8c970182ef6cef3ec668bec9461e6a39b46"
+verdicts = { B5 = "good" }
+reason = "The English travel policy sets a nightly hotel cap of €180 and reimburses domestic meals up to €45 per day. Plan §7. onkosten-indienen.md explains submitting meal and hotel claims and gives mileage rates, with neither a nightly hotel limit nor a daily food allowance."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Work trips within Belgium have a nightly hotel limit and a daily meal allowance or reimbursement limit."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-11"
+revision = "f3b65e41fa9d2982784ab35c87f08dfa3cb64c6d908bd357f93ba617718fb8c8"
+verdicts = { B5 = "good" }
+reason = "The July running log records a 6.6 km lake loop and five laps during the Gérardmer holiday. Plan §7. gerardmer-2026.md mentions the lake as an outing, with no loop length or running count."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["There is a loop around the lake in Gérardmer.", "Elke holidayed there and ran the loop."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-12"
+revision = "8be78554df8a75161bf36fb4fe44e08bbcedd9a034bdb428db6f7baf71c741b3"
+verdicts = { B5 = "good" }
+reason = "The September log gives 52:48 for the 10 km time trial on 19 September, before Heverlee. Plan §7. kilometers-per-maand.md gives monthly distance, with no competing 10 km time or pace."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke ran a 10 km test in September before the half marathon."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-13"
+revision = "ac478c56aef68a8e8b7457a1ab65a22f3be5e1cb1427b648a8582d557ebc5715"
+verdicts = { B5 = "good" }
+reason = "The physio decision gives €34 per session since summer. The earlier treatment log gives the spring rate of €32. Plan §7. kine-oefeningen-knie.md gives exercise sets and holds, with no competing visit price."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke visits a physiotherapist whose fee per visit she wants to know."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-14"
+revision = "3d3c0d3c971b4d0caa27810b31455b8e20e2f366e50c140192ba1207272b607c"
+verdicts = { B5 = "good" }
+reason = "The 24 November meeting note records Bram's 2027 training budget of €1,800 per person. Plan §7. one-on-one-2026-10-06.md gives a 2026 course fee. one-on-one-topics.md lists December agenda items. Neither gives a competing training budget."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke had a one-on-one with Bram in November.", "Bram discussed Elke's 2027 training budget in that meeting."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-15"
+revision = "9a24cd5842a7c231a7557e7fff44e5ba25715d3b042a657363d6ad8688b33f79"
+verdicts = { B5 = "good" }
+reason = "The stay decision sets 1 October 2026. The references note only corroborates the month, and the October check-in describes thinking about it, rather than setting the date."
+premises = ["Elke intended to revisit whether to stay at Kwelwater."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-16"
+revision = "7464b196e1e1d1e1896be8d8f499f391527049b924676db6d5d67848630c7db9"
+verdicts = { B5 = "good" }
+reason = "The v2 brief gives a €240,000 project budget and a four-person team."
+premises = ["Peilnet v2 has a budget and people working on it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-17"
+revision = "a507ee0df6fb474f79491b911ad69238fe7ebb2c57cad51233428fb371e4c61f"
+verdicts = { B5 = "good" }
+reason = "The Dutch choir note gives 37 singers for the 2026–27 season. Plan §7. repetities-september-2026.md and kerstconcert-2026.md give rehearsal and concert arrangements, with no competing singer count."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Vijfklank has a 2026–2027 season and singers in that season."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-18"
+revision = "b372655ef7420b9239a19078c62ef997d1a5a3b82f20b57c430514b8720b916a"
+verdicts = { B5 = "good" }
+reason = "The Dutch lasagne recipe specifies 190 °C and 45 minutes. The other recipes give different cooking times or temperatures."
+premises = ["Elke has a lasagne recipe that goes in the oven."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-19"
+revision = "f600dc89f7eae9836a422c0c217452bf2fc9107fca3004242135ca0fe52597cb"
+verdicts = { B5 = "good" }
+reason = "The shower repair quote gives €3,260 including VAT and identifies 6 m² of tiling. Plan §7. waterschade-badkamer-2026.md records the claim and leak, with no competing quote total or tiled area."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household received a quote for its shower.", "The quote includes tiling."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-20"
+revision = "2ad0101f2d875f8e53f6ac9c080b9f9ddd97f34d5247467aeac4f4dcdf1ded18"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The Porto plan lists €60 for the boat trip and €64 for parking before departure. It still says to confirm the trip and reserve the parking. It does not establish that Elke took the boat or paid those amounts. Plan §7. packing-list-city-trip.md gives a baggage limit. gerardmer-2026.md budgets for a different holiday and gives neither a boat trip nor an airport parking price."
+suggestion = "Ask for the prices in the Porto plan, or use a source that records the actual payments. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke's party took a paid river boat trip in Porto.", "They paid for parking at an airport, with Porto understood from context."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "cross_language-21"
+revision = "d6c4a96507501b4d4555031722e8b8f1f6b1b1ab5effc523b8efa069774ea073"
+verdicts = { B5 = "good" }
+reason = "The Dutch trip retrospective gives a final total of €3,612, of which €762 went on food. Plan §7. boeking-chalet-zomer-2026.md gives rent and tourist tax only, with no competing whole-trip total or food spend."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household took a holiday in Gérardmer and spent money on food during it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-22"
+revision = "70edb72ece102e9a2d067e10b70fbf407510fb773532a8ecf51ea185b8fd65be"
+verdicts = { B5 = "good" }
+reason = "The car decision gives an all-in limit of €23,000 and an age limit of five years."
+premises = ["Elke and her household looked for a second-hand car with spending and age limits."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-23"
+revision = "d1c5a782bb2f2e18d1765e95a74208d394dce3affcc087dd117d23ef578fea5e"
+verdicts = { B5 = "good" }
+reason = "The September 2025 log gives the longest run as 14 km and lists 14 runs that month. Plan §7. kilometers-per-maand.md records total mileage for the month, with neither an alternative longest run nor a run count."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke ran in September 2025."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-24"
+revision = "af4737479e647e5a9466f45456f85068d782bf7ae8d70b87858f2c9e00a0f273"
+verdicts = { B5 = "good" }
+reason = "The monthly running ledger gives 888 km through 15 November 2026. The November log reports a full-month figure. Plan §7. running-goals-2027.md gives training goals, with no competing mileage total."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke ran in 2026 and is asking for a cumulative total to mid-November."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-25"
+revision = "2652a02374369f99c044c5327bf590e9ea68d5ab2e63ccfecbbb9eba40bbfaf4"
+verdicts = { B5 = "good" }
+reason = "The course decision earmarks €1,350 and records €150 remaining from the 2026 budget. The later meeting notes confirm that it was booked and completed."
+premises = ["Elke had a training budget for 2026.", "A course used part of that budget."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-26"
+revision = "6ec5b158d8c9673ed671da103c85d20e54f6a20e2f0e90b806bccf4883a59f1e"
+verdicts = { B5 = "good" }
+reason = "The decision records Elke's 55% share and the start date for both private accounts, 1 September 2025. Her separate account log corroborates her own first transfer only."
+premises = ["Elke pays a share of joint costs.", "Elke and Joris each have their own account."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-27"
+revision = "77772447d48e58c52c2810da6412d9a11ed51a1123364adaadc6fb475deb8e96"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The November release note records nine issues closed. It does not give a count of bugs fixed. The November sync explicitly distinguishes closing issues from fixing them. Plan §7. project-brief-peilnet-alerts.md describes the same alerts and gives no competing issue count."
+suggestion = "Ask how many issues the November release closed. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["There was a Peilnet update in November.", "It fixed bugs."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "cross_language-28"
+revision = "111d725f495ffeeb32f4070a7e575d965a48ab3e454a0faef16370034b81ade6"
+verdicts = { B5 = "good" }
+reason = "The English contract decision records €5,300 gross as Elke's ask. The two contracts show amounts offered or agreed."
+premises = ["Elke had a contract discussion in April 2026.", "She asked for a gross monthly salary in that discussion."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

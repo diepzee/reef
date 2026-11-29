@@ -6,6 +6,8 @@
 # plain-a-24 is new, from the spare slot plain-40.
 # Round 2: plain-a-22 is dropped after review. No spare slot is left, so it
 # has no replacement.
+# Stage 4b: plain-a-11, -20, -21 and -24 are redrafted once under ruling 8
+# (see drafts/plain-a.toml and reviews/plain-a-responses.md).
 
 [[question]]
 id = "plain-a-01"
@@ -25,7 +27,7 @@ facts = ["work-098"]
 [[question]]
 id = "plain-a-02"
 slot = "plain-02"
-family = "plain"
+family = "paraphrase"
 language = "en"
 text = "When did we decide where Peilnet stores its readings, and why?"
 why = "A new engineer asks why the readings are stored where they are."
@@ -102,15 +104,15 @@ id = "plain-a-11"
 slot = "plain-12"
 family = "plain"
 language = "en"
-text = "When was my 2025 review with Hilde, what raise did I get and what objectives did we set?"
+text = "When was my 2025 review with Hilde, and what raise did I get?"
 why = "She prepares her 2026 review and wants last year's as a starting point."
-facts = ["career-001", "career-003", "career-005"]
+facts = ["career-001", "career-003"]
 check = "3% from 1 July 2025"
 near = ["personal/career/review-2026.md", "personal/career/review-2026-prep.md"]
 
 [[question.expect]]
 ref = "personal/career/review-2025.md"
-facts = ["career-001", "career-003", "career-005"]
+facts = ["career-001", "career-003"]
 
 [[question]]
 id = "plain-a-12"
@@ -130,7 +132,7 @@ facts = ["career-064", "career-065"]
 [[question]]
 id = "plain-a-13"
 slot = "plain-15"
-family = "plain"
+family = "paraphrase"
 language = "en"
 text = "What's the pay range for my job grade, and what's the next grade up?"
 why = "She thinks about asking for a raise."
@@ -160,7 +162,7 @@ facts = ["house-028", "house-029", "house-030", "house-031"]
 [[question]]
 id = "plain-a-17"
 slot = "plain-20"
-family = "plain"
+family = "paraphrase"
 language = "nl"
 text = "Welk energielabel heeft ons huis?"
 why = "Een formulier voor de hypotheek vraagt het energielabel."
@@ -190,7 +192,7 @@ facts = ["house-265", "house-267"]
 [[question]]
 id = "plain-a-19"
 slot = "plain-22"
-family = "plain"
+family = "paraphrase"
 language = "nl"
 text = "Hoeveel voorzien we per maand in het budget van 2027 voor boodschappen en het huishouden?"
 why = "Ze doet de boodschappen en wil weten hoeveel er per maand voorzien is."
@@ -207,22 +209,22 @@ id = "plain-a-20"
 slot = "plain-23"
 family = "plain"
 language = "nl"
-text = "Hoeveel rente geeft onze gezamenlijke spaarrekening, en hoeveel staat erop?"
+text = "Hoeveel rente geeft onze gezamenlijke spaarrekening?"
 why = "Ze ziet reclame van een andere bank en vergelijkt."
-facts = ["money-083", "money-084", "money-085"]
+facts = ["money-084", "money-085"]
 check = "0,75%"
 near = ["gezin/geld/spaarrekeningen-kinderen.md", "personal/geld/pensioensparen.md"]
 
 [[question.expect]]
 ref = "gezin/geld/spaarrekeningen.md"
-facts = ["money-083", "money-084", "money-085"]
+facts = ["money-084", "money-085"]
 
 [[question]]
 id = "plain-a-21"
 slot = "plain-24"
 family = "plain"
 language = "nl"
-text = "Welk vak op de belastingaangifte is wat, en tegen wanneer moest ze binnen?"
+text = "In welk vak op de belastingaangifte komen het pensioensparen en de kinderopvang, en tegen wanneer moest de online aangifte over 2025 binnen?"
 why = "Een vriendin vraagt hulp bij haar aangifte; Elke kijkt in haar eigen stappenplan van vorig jaar."
 facts = ["money-076", "money-077", "money-078"]
 check = "vak 1384"
@@ -252,12 +254,12 @@ id = "plain-a-24"
 slot = "plain-40"
 family = "plain"
 language = "nl"
-text = "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over de kas en de leden?"
+text = "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over het saldo en het aantal leden?"
 why = "Ze helpt de volgende algemene vergadering voorbereiden en wil weten wat er de vorige keer over geld en leden gezegd werd."
-facts = ["choir-008", "choir-018", "choir-019"]
+facts = ["choir-008", "choir-018"]
 check = "Op de rekening eind 2025: 2340 euro"
 near = ["personal/koor/koor-vijfklank.md", "personal/koor/koorkosten.md"]
 
 [[question.expect]]
 ref = "personal/koor/ledenvergadering-2026-01-22.md"
-facts = ["choir-008", "choir-018", "choir-019"]
+facts = ["choir-008", "choir-018"]

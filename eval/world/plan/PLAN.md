@@ -1,5 +1,19 @@
 # Plan for the eval world
 
+> **Changed by rulings 8 to 14** (29 November 2026, `reviews/RULINGS.md`).
+> Where a ruling and this plan differ, the ruling holds.
+>
+> - Ruling 8: a question may be redrafted once to remove a fault on True, No assumption or Stable (sections 5 and 7).
+> - Ruling 9: `paraphrase` shares no word with the title or file name of an expected engram, `plain` shares one; the body no longer counts (section 6, Words).
+> - Ruling 9: `plain` and `paraphrase` slots are one pool (sections 3 and 5).
+> - Ruling 9: `paraphrase` needs 20, not 40 (section 5, Ledger and B3).
+> - Ruling 9: B6 has no bound on `paraphrase`; the B6 record and `stats` give every family's rate (section 6, B6).
+> - Ruling 10: `linked` needs 8, not 12; GL opens G4 with 8 good (sections 4 and 5).
+> - Ruling 11: slots may be topped up with batch Q0-7 and later ones (section 5, Units).
+> - Ruling 12: a record of a dropped question is not a schema problem; `validate` counts them (section 3).
+> - Ruling 13: after the last round, a question not good on all five points is dropped (section 7).
+> - Ruling 14: `reviews/overrides.toml` holds the owner's rulings on reviewed points; `validate` counts them on the B5 line (sections 3 and 6).
+
 Decisions for every worker. Ids such as A1 and B6 are criteria in
 `ACCEPTANCE.md`. Examples are not part of the world. Paths are under
 `eval/world/` unless they start with `scripts/`, `src/` or `tests/`.

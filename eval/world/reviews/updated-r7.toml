@@ -1,0 +1,48 @@
+unit = "updated"
+round = 7
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "updated-24"
+revision = "2982e94d152a940bf2e420c2ff708978137d96ac5e855fce359794989dcaf16e"
+verdicts = { B5 = "good" }
+reason = "The 10 March update gives a projected €1,395 refund. March and the childcare certificate identify the updated simulation. The assessment and filing notes give the separately scoped amounts of €1,371 and €1,418."
+premises = ["There was a tax simulation in March 2026.", "The simulation included the childcare certificate and projected a refund for the household."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-25"
+revision = "a5eb958f6333eb89d9ad7bf93105d246a6b6bc48e01a1d60150a9854b99f5194"
+verdicts = { B5 = "good" }
+reason = "The 1 January indexation gives €4,957.19 gross per month, the applicable rate for the old contract at the start of 2026. The 2025 review gives the pre-indexation rate and the two newer notes give rates under the replacement contract."
+premises = ["Elke was employed under her old contract at the start of 2026.", "She received a gross monthly salary under that contract."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-26"
+revision = "432e2455acba3645786db960c2512133cb4c98d6daa9f75efeace064e2e00cd9"
+verdicts = { B5 = "good" }
+reason = "The October one-on-one note moves the 27 October appointment with Bram to 3 November. The wording asks for the rescheduled date. The near items give July or December dates for other one-on-ones."
+premises = ["Elke had a one-on-one with Bram planned for the end of October.", "That appointment was moved to another day."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

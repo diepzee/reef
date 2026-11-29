@@ -11,8 +11,8 @@ Run the pilot from the repository root, on the local database only::
 
 It loads the world as ``world-<digest 12>@reef.local``, searches the chosen
 turns (or every turn of the chosen questions) as B6 does, and writes
-``eval/world/build/pilot.json``: the record's shape, plus the share found
-per family and that share projected to the planned sizes. ``validate``
+``eval/world/build/pilot.json``: the record's shape, whose share found per
+family it projects to the planned sizes. ``validate``
 never reads it.
 """
 
@@ -20,7 +20,6 @@ import argparse
 import asyncio
 import json
 import sys
-from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -85,7 +84,9 @@ PLANNED_TURNS = {
     "file": 18,
     "two_engrams": 15,
 }
-"""Turns per family at the planned sizes (section 5 of the plan): 307 in all."""
+"""Turns per family at the sizes section 5 of the plan gave before rulings 9
+and 10: 307 in all. Only the pilot's diagnostic projection uses them; the B6
+record does not."""
 
 PILOT = Path("build") / "pilot.json"
 """Where the pilot writes, inside the world folder."""
@@ -514,7 +515,8 @@ def b6_record(
     :param world_root: the world folder
     :param repo: the repository root
     :param turns: the searched turns, from :func:`search_turns`
-    :returns: ``inputs``, ``settings`` and ``turns``
+    :returns: ``inputs``, ``settings``, ``turns``, and ``rates``, the share
+        found of every family (ruling 9)
     :raises LoadError: when an input changed while the search ran
     """
     now = world_tool.input_digests(world_root, repo)
@@ -524,7 +526,13 @@ def b6_record(
             f"{', '.join(changed) or 'the inputs'} changed during the search; "
             "run it again"
         )
-    return {"inputs": inputs, "settings": pinned_settings(), "turns": turns}
+    checks = world_tool.Checks(world_schema.load_world(world_root), repo=repo)
+    return {
+        "inputs": inputs,
+        "settings": pinned_settings(),
+        "turns": turns,
+        "rates": rates(checks, turns),
+    }
 
 
 def write_json(path: Path, data: object) -> None:
@@ -537,41 +545,50 @@ def write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
 
 
+def projected(measured: dict[str, Any]) -> dict[str, Any]:
+    """Add to measured rates the planned turns and the found turns projected to them.
+
+    This is the pilot's diagnostic only (plan section 6, Pilot).
+
+    :param measured: the rates, from :func:`rates`
+    :returns: the same rates, each with ``planned`` and ``projected``
+    """
+    out: dict[str, Any] = {}
+    total = 0.0
+    for family in world_schema.FAMILIES:
+        share = measured[family]["share"]
+        planned = PLANNED_TURNS.get(family, 0)
+        guess = round(share * planned, 1) if share is not None else None
+        total += guess or 0.0
+        out[family] = measured[family] | {"planned": planned, "projected": guess}
+    out["all"] = measured["all"] | {
+        "planned": sum(PLANNED_TURNS.values()),
+        "projected": round(total, 1),
+    }
+    return out
+
+
 def rates(checks: world_tool.Checks, turns: list[dict[str, Any]]) -> dict[str, Any]:
     """Count per family how many turns found an expected item.
 
+    Only what was measured is recorded: no planned sizes and no projection,
+    since rulings 9 and 10 changed the sizes the plan gave.
+
     :param checks: the world's checks, for the expected items
     :param turns: the searched turns
-    :returns: per family the turns, those found, the share found, the planned
-        turns and the found turns projected to them; and ``all``
+    :returns: per family the turns, those found and the share found; and
+        ``all``
     """
-    expected = {turn.id: set(turn.refs) for turn in checks.turns}
-    asked: Counter[str] = Counter()
-    found: Counter[str] = Counter()
-    for turn in turns:
-        asked[turn["family"]] += 1
-        refs = {hit["ref"] for hit in turn["hits"][: world_tool.B6_LIMIT]}
-        found[turn["family"]] += bool(refs & expected.get(turn["id"], set()))
+    asked, found = checks.found_per_family(turns)
     out: dict[str, Any] = {}
-    projected = 0.0
-    for family in world_schema.FAMILIES:
-        share = found[family] / asked[family] if asked[family] else None
-        planned = PLANNED_TURNS.get(family, 0)
-        guess = round(share * planned, 1) if share is not None else None
-        projected += guess or 0.0
+    for family in [*world_schema.FAMILIES, "all"]:
+        n = sum(asked.values()) if family == "all" else asked[family]
+        hits = sum(found.values()) if family == "all" else found[family]
         out[family] = {
-            "turns": asked[family],
-            "found": found[family],
-            "share": round(share, 3) if share is not None else None,
-            "planned": planned,
-            "projected": guess,
+            "turns": n,
+            "found": hits,
+            "share": round(hits / n, 3) if n else None,
         }
-    out["all"] = {
-        "turns": sum(asked.values()),
-        "found": sum(found.values()),
-        "planned": sum(PLANNED_TURNS.values()),
-        "projected": round(projected, 1),
-    }
     return out
 
 
@@ -616,7 +633,7 @@ async def pilot(world_root: Path, chosen: list[str]) -> Path:
     finally:
         await DB.close_connection_pool()
     record = b6_record(inputs, world_root, world_tool.REPO, searched)
-    record["rates"] = rates(checks, searched)
+    record["rates"] = projected(record["rates"])
     path = world_root / PILOT
     write_json(path, record)
     print(f"wrote {loaded.engrams} engrams and {loaded.files} files")

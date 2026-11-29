@@ -16,3 +16,12 @@ Review: `reviews/S16-r1-sol.md`, record `reviews/follow_up-a-r1.toml`. Three fin
 No replacements. I drafted the spares `fu-30`, `fu-31` and `fu-32` from their briefs, then found that `follow_up-b` had drafted the same three spares for its own drops. Two drafts for one slot fail the schema, so I took mine out and left the spares to `follow_up-b`. The family stays above its minimum: 15 + 14 planned conversations, minus 3 here and 3 in `follow_up-b`, plus 3 spares there, gives 26 of the 25 needed. If any of those fail later, there is no spare left.
 
 Result: 3 conversations (`follow_up-a-02`, `-05`, `-06`), all judged good. The record still lists the three dropped ones, so `validate` reports "names no item of the world" for them, as it does for every unit with a drop.
+
+## Stage 4b
+
+Check: `validate --stage questions --items` on 29 November 2026 lists no item of this unit. The latest record is `reviews/follow_up-a-r1.toml` (sitting S16-r1); S16-r2 and S16-r3 held nothing of this unit. No question was changed.
+
+- `follow_up-a-02`: good on all five points in both turns, record current. Kept as it is.
+- `follow_up-a-05`: good on all five points in both turns, record current. Kept as it is.
+- `follow_up-a-06`: good on all five points in both turns, record current. Kept as it is.
+- `follow_up-a-01`, `-03`, `-04`: dropped in round 1, before ruling 8. They stay dropped. Ruling 11 says a dropped question uses up its slot, and `-01` and `-04` failed on Fits, which ruling 8 does not cover.

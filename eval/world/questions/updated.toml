@@ -2,6 +2,8 @@
 # Round 1: updated-02 and updated-04 dropped; updated-07 (upd-26) and
 # updated-08 (upd-27) take their places.
 # Round 2: updated-08 dropped (True); no spare left.
+# S20 round 4: updated-12 dropped (Fits); updated-09, -10, -11, -13 and -19
+# redrafted once under ruling 8.
 
 [[question]]
 id = "updated-01"
@@ -77,3 +79,261 @@ near = ["personal/work/customer-dender-oost-2026-06.md", "personal/work/customer
 [[question.expect]]
 ref = "personal/work/customer-vlaamse-kreken.md"
 facts = ["work-290"]
+
+# Stage 4b: the new drafts of the free slots, grounded. upd-11, upd-13 and
+# upd-24 were dropped at grounding; see updated-responses.md.
+
+[[question]]
+id = "updated-09"
+slot = "upd-07"
+family = "updated"
+language = "nl"
+text = "Hoeveel kostte het onderhoud van de cv-ketel uiteindelijk?"
+why = "She is entering the boiler service in the accounts and needs what they paid in the end."
+facts = ["house-270"]
+check = "factuur nu 145,22 euro"
+near = ["gezin/huis/onderhoud-cv-ketel-2025.md", "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"]
+
+[[question.expect]]
+ref = "gezin/huis/onderhoud-cv-ketel-2026.md"
+facts = ["house-270"]
+
+[[question]]
+id = "updated-10"
+slot = "upd-08"
+family = "updated"
+language = "nl"
+text = "Op welke dag zou de allergietest van Mila uiteindelijk doorgaan?"
+why = "She needs the day of the allergy test to ask for the morning off."
+facts = ["kids-070"]
+check = "allergietest verplaatst naar 22 april 2026"
+near = ["gezin/kinderen/kinderarts-tuur-2026-01.md", "gezin/kinderen/beslissing-oren-tuur-2026-10.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/doktersbezoek-mila-2026-03.md"
+facts = ["kids-070"]
+
+[[question]]
+id = "updated-11"
+slot = "upd-09"
+family = "updated"
+language = "nl"
+text = "Op welke dag zou Mila uiteindelijk op klasuitstap gaan?"
+why = "She needs the day of the class trip to have lunch and rain jacket ready."
+facts = ["kids-027"]
+check = "klasuitstap verplaatst naar 16 oktober"
+near = ["gezin/kinderen/schoolkalender-2026-2027.md"]
+
+[[question.expect]]
+ref = "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"
+facts = ["kids-027"]
+
+[[question]]
+id = "updated-13"
+slot = "upd-12"
+family = "updated"
+language = "nl"
+text = "Hoe laat zou onze vlucht naar Porto uiteindelijk vertrekken?"
+why = "She is booking the taxi and needs the departure time of the flight out."
+facts = ["travel-029"]
+check = "die vertrekt nu om 09:15"
+near = ["gezin/reizen/porto-2026.md", "personal/file/copenhagen-2026-02-itinerary.txt"]
+
+[[question.expect]]
+ref = "personal/reizen/boeking-porto-2026.md"
+facts = ["travel-029"]
+
+[[question]]
+id = "updated-14"
+slot = "upd-14"
+family = "updated"
+language = "nl"
+text = "Hoeveel kost een kaartje voor het kerstconcert nu?"
+why = "A neighbour wants to come and she needs the ticket price."
+facts = ["choir-069"]
+check = "prijs opgetrokken naar 14 euro per kaart"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/lenteconcert-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/kerstconcert-2026.md"
+facts = ["choir-069"]
+
+[[question]]
+id = "updated-15"
+slot = "upd-15"
+family = "updated"
+language = "nl"
+text = "Hoeveel kaarten hebben we uiteindelijk verkocht voor het lenteconcert?"
+why = "She is writing the season's look back and needs the final ticket count."
+facts = ["choir-059"]
+check = "eindtelling 171 kaarten verkocht"
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/kerstconcert-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/lenteconcert-2026.md"
+facts = ["choir-059"]
+
+[[question]]
+id = "updated-16"
+slot = "upd-16"
+family = "updated"
+language = "nl"
+text = "In welk lokaal repeteert het koor nu?"
+why = "She has arrived for practice and needs the room."
+facts = ["choir-039"]
+check = "vanaf oktober in lokaal 0.03"
+near = ["personal/koor/repetitie-2026-11-12.md", "personal/koor/repetities-mei-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/repetities-september-2026.md"
+facts = ["choir-039"]
+
+[[question]]
+id = "updated-17"
+slot = "upd-17"
+family = "updated"
+language = "nl"
+text = "Wat was mijn officiële tijd op de 10 km van Leuven?"
+why = "A sign-up form asks for her 10 km time and she wants the official one."
+facts = ["running-003"]
+check = "mijn chiptijd is 0:58:36"
+near = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+
+[[question.expect]]
+ref = "personal/lopen/10km-leuven-2025.md"
+facts = ["running-003"]
+
+[[question]]
+id = "updated-18"
+slot = "upd-18"
+family = "updated"
+language = "nl"
+text = "Hoeveel step-downs doe ik nu per reeks?"
+why = "She is doing her knee exercises and needs the number per set."
+facts = ["running-057"]
+check = "step-downs naar 3 x 15"
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/herstelschema-2026.md"]
+
+[[question.expect]]
+ref = "personal/lopen/kine-oefeningen-knie.md"
+facts = ["running-057"]
+
+[[question]]
+id = "updated-19"
+slot = "upd-19"
+family = "updated"
+language = "nl"
+text = "Hoeveel mogen we in 2026 per kind uitgeven aan Sinterklaas?"
+why = "She is shopping for presents and needs the agreed amount per child."
+facts = ["everyday-290"]
+check = "budget opgetrokken naar 80 euro per kind"
+near = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-kerst-2025.md"]
+
+[[question.expect]]
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+facts = ["everyday-290"]
+
+[[question]]
+id = "updated-20"
+slot = "upd-20"
+family = "updated"
+language = "nl"
+text = "Hoe vaak moet ik de koffiemachine nu ontkalken?"
+why = "The coffee is bitter and she wants to know how often to descale."
+facts = ["everyday-061"]
+check = "voortaan om de 2 maanden"
+near = ["personal/thuis/dishwasher-log.md", "personal/thuis/appliance-warranties.md"]
+
+[[question.expect]]
+ref = "personal/thuis/koffiemachine-ontkalken.md"
+facts = ["everyday-061"]
+
+[[question]]
+id = "updated-21"
+slot = "upd-21"
+family = "updated"
+language = "nl"
+text = "Hoeveel melk moet er in het pannenkoekenbeslag?"
+why = "She is making batter and needs the amount of milk."
+facts = ["everyday-021"]
+check = "nu 600 ml melk"
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recept-lasagne.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recept-pannenkoeken.md"
+facts = ["everyday-021"]
+
+[[question]]
+id = "updated-22"
+slot = "upd-23"
+family = "updated"
+language = "en"
+text = "How many sensors does the Vlaamse Kreken contract cover now?"
+why = "She is checking the invoice and needs the number of sensors the contract covers."
+facts = ["work-287"]
+check = "now 72 sensors"
+near = ["personal/work/customer-dender-oost-2026-06.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+
+[[question.expect]]
+ref = "personal/work/customer-vlaamse-kreken.md"
+facts = ["work-287"]
+
+[[question]]
+id = "updated-23"
+slot = "upd-28"
+family = "updated"
+language = "nl"
+text = "Op welke dag zouden we de nieuwe lening uiteindelijk tekenen?"
+why = "She is writing the key dates on the folder and needs the last set signing day."
+facts = ["money-066"]
+check = "ondertekening verschoven naar 17 november 2026"
+near = ["gezin/geld/hypotheek-gesprek-2026-10-07.md", "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"]
+
+[[question.expect]]
+ref = "gezin/geld/beslissing-herfinanciering.md"
+facts = ["money-066"]
+
+[[question]]
+id = "updated-24"
+slot = "upd-29"
+family = "updated"
+language = "nl"
+text = "Hoeveel zouden we terugkrijgen volgens de belastingsimulatie van maart 2026, met het attest van de kinderopvang erbij?"
+why = "The assessment is in and she wants the refund the March simulation gave, to compare."
+facts = ["money-069"]
+check = "Nieuwe simulatie met opvang: 1.395 euro terug"
+near = ["gezin/geld/aanslagbiljet-2025.md", "gezin/geld/belastingaangifte-2025-invullen.md"]
+
+[[question.expect]]
+ref = "gezin/geld/belastingaangifte-2025-checklist.md"
+facts = ["money-069"]
+
+[[question]]
+id = "updated-25"
+slot = "upd-30"
+family = "updated"
+language = "nl"
+text = "Hoeveel verdiende ik bruto per maand met mijn oude contract, begin 2026?"
+why = "She works out her raise and needs the old gross monthly pay of early 2026."
+facts = ["career-013"]
+check = "brutoloon nu 4.957,19 euro per maand"
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/decision-new-contract-2026-04.md", "personal/career/review-2025.md"]
+
+[[question.expect]]
+ref = "personal/career/contract-kwelwater-2025.md"
+facts = ["career-013"]
+
+[[question]]
+id = "updated-26"
+slot = "upd-31"
+family = "updated"
+language = "en"
+text = "Which day was my one-on-one with Bram at the end of October moved to?"
+why = "She is sorting out her calendar and needs the new day of the moved one-on-one."
+facts = ["career-075"]
+check = "moved to 3 November"
+near = ["personal/career/one-on-one-2026-11-24.md", "personal/career/one-on-one-topics.md", "personal/career/one-on-one-2026-06-23.md"]
+
+[[question.expect]]
+ref = "personal/career/one-on-one-2026-10-06.md"
+facts = ["career-075"]

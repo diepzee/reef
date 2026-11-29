@@ -90,3 +90,202 @@ near = ["personal/lopen/trainingslog-2026-11.md", "personal/lopen/half-marathon-
 [[question.expect]]
 ref = "personal/lopen/ac-molenveld-lidmaatschap.md"
 facts = ["running-014"]
+
+# Stage 4b: the drafts of id-07 to id-20, grounded. Each text is its
+# draft, word for word. The draft of id-09 is dropped: the invoice file
+# states the same model, so it has no question here.
+
+[[question]]
+id = "identifier-07"
+slot = "id-07"
+family = "identifier"
+language = "nl"
+text = "Wat is de code van het sleutelkastje bij het chalet?"
+why = "She is filling in the ski-trip sheet and needs the key-box code at the chalet."
+facts = ["travel-241"]
+check = "4172"
+near = ["gezin/reizen/durbuy-2025.md", "gezin/reizen/boeking-chalet-winter-2027.md", "gezin/reizen/skireis-2027.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/chalet-bruyere-haute.md"
+facts = ["travel-241"]
+
+[[question]]
+id = "identifier-08"
+slot = "id-08"
+family = "identifier"
+language = "nl"
+text = "Wat is ons boekingsnummer voor het chalet in februari?"
+why = "She puts the booking number in her mail to the chalet owner."
+facts = ["travel-021"]
+check = "2027-031"
+near = ["gezin/reizen/boeking-chalet-zomer-2026.md", "personal/reizen/boeking-porto-2026.md", "gezin/reizen/chalet-bruyere-haute.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/boeking-chalet-winter-2027.md"
+facts = ["travel-021"]
+
+[[question]]
+id = "identifier-10"
+slot = "id-10"
+family = "identifier"
+language = "nl"
+text = "Wat is de nummerplaat van de blauwe auto?"
+why = "The permit form asks for the number plate of the blue car."
+facts = ["everyday-255"]
+check = "2HNV952"
+near = ["personal/thuis/auto-grijze-break.md", "personal/thuis/auto-onderhoud-2026-09.md", "personal/thuis/beslissing-nieuwe-auto.md"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-blauwe-hybride.md"
+facts = ["everyday-255"]
+
+[[question]]
+id = "identifier-11"
+slot = "id-11"
+family = "identifier"
+language = "nl"
+text = "Wat is het dossiernummer van de waterschade in de badkamer?"
+why = "She answers the expert's mail and quotes the claim number."
+facts = ["house-071"]
+check = "hs-26-07731"
+near = ["gezin/huis/verzekeringen-hoeksteen.md", "gezin/huis/onderhoud-sanitair-log.md", "gezin/huis/woningverzekering-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/waterschade-badkamer-2026.md"
+facts = ["house-071"]
+
+[[question]]
+id = "identifier-12"
+slot = "id-12"
+family = "identifier"
+language = "nl"
+text = "Wat is het telefoonnummer van Stijn Moerman?"
+why = "She wants to call the plumber about the blocked sink."
+facts = ["people-046"]
+check = "000 00 00 21"
+near = ["gezin/people/koen-de-paepe.md", "gezin/huis/onderhoud-sanitair-log.md", "gezin/people/leen-haesaert.md"]
+
+[[question.expect]]
+ref = "gezin/people/stijn-moerman.md"
+facts = ["people-046"]
+
+[[question]]
+id = "identifier-13"
+slot = "id-13"
+family = "identifier"
+language = "en"
+text = "What's the cost code for the Peilnet v2 work?"
+why = "Finance wants hours corrected, and she needs the cost code of Peilnet v2."
+facts = ["work-006"]
+check = "kw-pn2-2025"
+near = []
+
+[[question.expect]]
+ref = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+facts = ["work-006"]
+
+[[question]]
+id = "identifier-14"
+slot = "id-14"
+family = "identifier"
+language = "en"
+text = "Which sensor stayed silent when Vlaamse Kreken went live?"
+why = "For the look-back she wants the name of the sensor that stayed silent at go-live."
+facts = ["work-080"]
+check = "VK-044"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/peilnet-incident-log.md", "personal/work/peilnet-sync-2026-11-18.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sync-2026-09-16.md"
+facts = ["work-080"]
+
+[[question]]
+id = "identifier-15"
+slot = "id-15"
+family = "identifier"
+language = "en"
+text = "What's Hilde's new work email address?"
+why = "She wants to mail Hilde at her new firm to meet for coffee."
+facts = ["people-004"]
+check = "hilde.verhaegen@hydrolune.example"
+near = ["personal/people/bram-vercauteren.md", "personal/career/references-2026-05.md", "personal/career/one-on-one-log-hilde.md"]
+
+[[question.expect]]
+ref = "personal/people/hilde-verhaegen.md"
+facts = ["people-004"]
+
+[[question]]
+id = "identifier-16"
+slot = "id-16"
+family = "identifier"
+language = "en"
+text = "What's the policy number of our travel insurance?"
+why = "The ski-trip sheet needs the policy number of the travel insurance."
+facts = ["travel-077"]
+check = "48813"
+near = ["gezin/huis/familiale-verzekering-2026.md", "gezin/reizen/skireis-2027.md", "gezin/huis/woningverzekering-2026.md"]
+
+[[question.expect]]
+ref = "personal/reizen/decision-travel-insurance.md"
+facts = ["travel-077"]
+
+[[question]]
+id = "identifier-17"
+slot = "id-17"
+family = "identifier"
+language = "en"
+text = "What's Lotte's phone number?"
+why = "She runs late and wants to call Lotte."
+facts = ["people-017"]
+check = "000 00 00 13"
+near = ["personal/people/okan-sevindik.md", "personal/people/nathalie-ostyn.md", "personal/work/project-brief-peilnet-alerts.md"]
+
+[[question.expect]]
+ref = "personal/people/lotte-wynendaele.md"
+facts = ["people-017"]
+
+[[question]]
+id = "identifier-18"
+slot = "id-18"
+family = "identifier"
+language = "en"
+text = "What's the phone number of Ann Bauwelinck's practice?"
+why = "Her knee hurts and she wants to book with Ann's practice."
+facts = ["people-024"]
+check = "000 00 00 30"
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/physio-check-ups-decision.md", "personal/people/jens-raes.md"]
+
+[[question.expect]]
+ref = "personal/people/ann-bauwelinck.md"
+facts = ["people-024"]
+
+[[question]]
+id = "identifier-19"
+slot = "id-19"
+family = "identifier"
+language = "nl"
+text = "Wat is het gsm-nummer van Marc Theunis?"
+why = "She wants to text Marc that she cannot come to practice."
+facts = ["people-032"]
+check = "000 00 00 32"
+near = ["personal/people/ilse-wauters.md", "personal/koor/koor-vijfklank.md", "personal/koor/repetities-september-2026.md"]
+
+[[question.expect]]
+ref = "personal/people/marc-theunis.md"
+facts = ["people-032"]
+
+[[question]]
+id = "identifier-20"
+slot = "id-20"
+family = "identifier"
+language = "nl"
+text = "Wat is het telefoonnummer van de praktijk van Leen Haesaert?"
+why = "Tuur keeps coughing and she wants to book a visit with Leen Haesaert."
+facts = ["people-058"]
+check = "000 00 00 23"
+near = ["gezin/kinderen/doktersbezoek-mila-2026-03.md", "gezin/people/stijn-moerman.md", "gezin/file/medicatieschema-tuur-2026-01.txt"]
+
+[[question.expect]]
+ref = "gezin/people/leen-haesaert.md"
+facts = ["people-058"]

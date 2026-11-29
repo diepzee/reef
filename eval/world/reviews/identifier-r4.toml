@@ -1,0 +1,201 @@
+unit = "identifier"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "identifier-07"
+revision = "99889fdcb46e9b977dbc4fc52e1655f94af641775d8a5dfeb116b91027d0d7e4"
+verdicts = { B5 = "good" }
+reason = "The chalet note gives key-box code 4172. The Durbuy note gives 1906 for another property. Plan §7. boeking-chalet-winter-2027.md and skireis-2027.md give booking and trip details, with no competing key-box code."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The chalet has a key box with an access code."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-08"
+revision = "8ba635d61ca7bfe06655493fe4cbca8196d5773df8261e7afbd1eb6fbf458094"
+verdicts = { B5 = "good" }
+reason = "The February chalet booking gives reference 2027-031. The summer and Porto bookings carry different references. Plan §7. chalet-bruyere-haute.md gives a key-box code but no competing booking number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household booked a chalet for February and has a booking number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-10"
+revision = "87763ef46c1ec1686e2fdda471cf5d0e75624a38d373e3fb3a4bce405b603b08"
+verdicts = { B5 = "good" }
+reason = "The blue hybrid's note gives plate 2HNV952. The older grey car's note has a different plate. Plan §7. auto-onderhoud-2026-09.md and beslissing-nieuwe-auto.md give maintenance and purchase details, with no competing plate."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household has a blue car with a number plate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-11"
+revision = "f5a2fc926adee23b9e33a8a8651d73bd08de174ef06062b002078dfd949b273e"
+verdicts = { B5 = "good" }
+reason = "The water damage log gives claim number hs-26-07731. The insurer and policy notes give other insurance identifiers. Plan §7. onderhoud-sanitair-log.md describes the repair, with no competing claim or policy number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["There was water damage in the bathroom.", "A claim or case was opened and has a number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-12"
+revision = "3df8ec33ca79601181c3bf986b022807ec2c0c01ca92bf5b765f9d7e6c0cd75b"
+verdicts = { B5 = "good" }
+reason = "Stijn Moerman's card gives his phone number, 000 00 00 21. Plan §7. onderhoud-sanitair-log.md names the plumber and lists repairs, with no competing phone number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Stijn Moerman has a phone number Elke can use."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-13"
+revision = "9532a7720a57b5324e063f497fb02b89f4147ebef6531cff5c852b501293d395"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The kick-off assigns kw-pn2-2025 for v2 hours, and a follow-up asks finance to check that the code is open. The note does not establish how the hours were actually booked. Plan §7. The v2 brief, the 17 September sync and the build log give project and engineering details, with no competing time-booking code."
+suggestion = "Ask which cost code was assigned to Peilnet v2 work. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The team booked work on Peilnet v2 against a cost code."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "identifier-14"
+revision = "3d6baae8603846a19793540cdf297710e29d07fa4836cfa749394266dc42670e"
+verdicts = { B5 = "good" }
+reason = "The first post-launch sync identifies VK-044 as silent on day one. The incident log describes five sensors going silent a week later. Plan §7. customer-vlaamse-kreken.md and peilnet-sync-2026-11-18.md describe the launch and later alert work, with no competing sensor identity."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Vlaamse Kreken went live.", "A sensor stayed silent at go-live."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-15"
+revision = "2592d04a66fda745ab51dd66c0b6ed9bafe87095290186b906f23482b0c1aabd"
+verdicts = { B5 = "good" }
+reason = "Hilde's card records her Hydrolune work address from 1 April and says her Kwelwater address stopped working. Plan §7. references-2026-05.md and one-on-one-log-hilde.md mention Hilde, with no competing work address."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Hilde has a new work email address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-16"
+revision = "69cfc449f23611da7e653aa26987b6e1584e58de3a87ad78489d7853f3c2b0b1"
+verdicts = { B5 = "good" }
+reason = "The family travel assistance decision specifies policy number 48813. The other policies cover home or family liability. Plan §7. skireis-2027.md gives ski-trip arrangements, with no competing insurance policy number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household has travel insurance with a policy number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-17"
+revision = "e3e75c67b1bcb5fd41dae622b9b0db0158d12559a59df12bdc3b82c09c7c3739"
+verdicts = { B5 = "good" }
+reason = "Lotte Wynendaele's card gives her number, 000 00 00 13. Plan §7. project-brief-peilnet-alerts.md names Lotte, with no competing phone number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Lotte has a phone number Elke can use."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-18"
+revision = "b4463c0f3798fa0dde9580a28cdd333e8ea7c077f5662740df78f926e1a91bd5"
+verdicts = { B5 = "good" }
+reason = "Ann Bauwelinck's card gives 000 00 00 30 and says to make practice appointments on that number. Plan §7. physio-log-2026.md and physio-check-ups-decision.md describe visits and charges, with no competing practice number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Ann Bauwelinck has a practice with a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-19"
+revision = "2a93629949f8a0c2a99f3bb4b87c6cb5622fda154e24116c5c03b4d68acd85cd"
+verdicts = { B5 = "good" }
+reason = "Marc Theunis's card records 000 00 00 32 as his mobile number. Plan §7. koor-vijfklank.md and repetities-september-2026.md give choir and rehearsal details, with no competing mobile number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Marc Theunis has a mobile phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-20"
+revision = "954e5fc842ae6af8de3ff511cdfe76e447babb36e0206fc13f632fb023a1b1f1"
+verdicts = { B5 = "good" }
+reason = "Leen Haesaert's card gives 000 00 00 23 for calling the practice and describes telephone booking. Plan §7. doktersbezoek-mila-2026-03.md and medicatieschema-tuur-2026-01.txt record treatment details, with no competing practice number."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Leen Haesaert has a practice with a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

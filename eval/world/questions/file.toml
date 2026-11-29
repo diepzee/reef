@@ -91,3 +91,216 @@ near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meet
 [[question.expect]]
 ref = "personal/file/vlaamse-kreken-contract-terms.md"
 facts = ["work-317"]
+
+# Stage 4b: the remaining free slots, grounded. Text equals the draft.
+# file-19 is not grounded: dropped (see reviews/file-responses.md).
+
+[[question]]
+id = "file-05"
+slot = "file-05"
+family = "file"
+language = "nl"
+text = "Hoeveel was onze onroerende voorheffing in 2026?"
+why = "She sets money aside for next year's property tax and starts from what the 2026 bill was."
+facts = ["money-036"]
+check = "aanslag 2026: 1.096 euro"
+near = ["gezin/geld/begroting-2027.md", "gezin/geld/begroting-2026.md", "gezin/geld/begroting-2026-herzien.md"]
+
+[[question.expect]]
+ref = "gezin/file/begroting-2027-jaarkosten.txt"
+facts = ["money-036"]
+
+[[question]]
+id = "file-07"
+slot = "file-07"
+family = "file"
+language = "nl"
+text = "Hoe lang duurt de zwemles van Tuur?"
+why = "She plans Wednesday afternoon and needs to know when to pick Tuur up from swimming."
+facts = ["kids-039"]
+check = "Een les van groep 3 duurt 45 minuten"
+near = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/zwemles-tuur-2025-2026.md", "gezin/kinderen/zwembrevetten-mila.md"]
+
+[[question.expect]]
+ref = "gezin/file/zwemclub-uurrooster-2026-2027.html"
+facts = ["kids-039"]
+
+[[question]]
+id = "file-08"
+slot = "file-08"
+family = "file"
+language = "nl"
+text = "Wat kost het om beddengoed te huren in het chalet?"
+why = "She is packing and weighs bringing their own sheets against renting them at the chalet."
+facts = ["travel-017"]
+check = "Beddengoed huren: 14 euro per bed"
+near = ["gezin/reizen/boeking-chalet-zomer-2026.md", "gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/paklijst-zomer.md"]
+
+[[question.expect]]
+ref = "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"
+facts = ["travel-017"]
+
+[[question]]
+id = "file-09"
+slot = "file-09"
+family = "file"
+language = "nl"
+text = "Wat is het factuurnummer van de nieuwe wasmachine?"
+why = "The new washing machine leaks; the shop asks for her invoice number on the phone."
+facts = ["everyday-053"]
+check = "Nummer: vf26-0417"
+near = ["personal/thuis/wasmachine-2026.md", "personal/thuis/beslissing-wasmachine.md", "personal/thuis/appliance-warranties.md"]
+
+[[question.expect]]
+ref = "personal/file/wasmachine-factuur-2026-08.txt"
+facts = ["everyday-053"]
+
+[[question]]
+id = "file-10"
+slot = "file-10"
+family = "file"
+language = "nl"
+text = "Hoeveel heb ik betaald voor de winterbanden bij mijn auto?"
+why = "A colleague buying a car asks what her winter tyres cost."
+facts = ["everyday-328"]
+check = "set winterbanden op velgen 690 euro"
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/beslissing-nieuwe-auto.md", "personal/thuis/auto-onderhoud-2026-09.md"]
+
+[[question.expect]]
+ref = "personal/file/bestelbon-auto-2026-03.txt"
+facts = ["everyday-328"]
+
+[[question]]
+id = "file-11"
+slot = "file-11"
+family = "file"
+language = "nl"
+text = "Hoeveel kreeg ik netto op mijn eerste loonbrief na mijn opslag?"
+why = "She checks what reached her account with the first pay after her raise."
+facts = ["career-090"]
+check = "Netto te betalen 3.542,43"
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/review-2026.md", "personal/career/contract-kwelwater-2025.md"]
+
+[[question.expect]]
+ref = "personal/file/loonbrief-2026-07.txt"
+facts = ["career-090"]
+
+[[question]]
+id = "file-12"
+slot = "file-12"
+family = "file"
+language = "nl"
+text = "Wanneer begint het koor in 2027 weer met repeteren?"
+why = "She fills in the family calendar for early 2027 and needs the choir's first rehearsal."
+facts = ["choir-088"]
+check = "De eerste repetitie in 2027 is op donderdag 7 januari"
+near = ["personal/koor/repetities-september-2026.md", "personal/koor/repetitie-2026-11-12.md", "personal/koor/koor-vijfklank.md"]
+
+[[question.expect]]
+ref = "personal/file/repetitieschema-najaar-2026.html"
+facts = ["choir-088"]
+
+[[question]]
+id = "file-13"
+slot = "file-13"
+family = "file"
+language = "en"
+text = "How much disk space did Okan estimate for 24 months of raw readings?"
+why = "Operations asks how much disk the raw readings need with the longer retention."
+facts = ["work-059"]
+check = "24 months of raw readings take about 12 gigabytes"
+near = ["personal/work/adr-005-raw-reading-retention-24-months.md", "personal/work/adr-002-raw-reading-retention.md", "personal/work/adr-001-time-series-storage.md"]
+
+[[question.expect]]
+ref = "personal/file/peilnet-storage-estimate.md"
+facts = ["work-059"]
+
+[[question]]
+id = "file-14"
+slot = "file-14"
+family = "file"
+language = "en"
+text = "How long did we expect Peilnet to be offline for the 2.2 upgrade?"
+why = "She warns the customers about the upgrade night and needs the length of the outage."
+facts = ["work-313"]
+check = "Expected downtime: about 40 minutes"
+near = ["personal/work/release-notes-peilnet-2-2.md", "personal/work/peilnet-sync-2026-09-16.md"]
+
+[[question.expect]]
+ref = "personal/file/peilnet-2-2-changelog.txt"
+facts = ["work-313"]
+
+[[question]]
+id = "file-15"
+slot = "file-15"
+family = "file"
+language = "en"
+text = "How fast do we have to respond to a critical fault at Vlaamse Kreken?"
+why = "A gauge at Vlaamse Kreken is down on a Friday evening; she checks how fast they must respond."
+facts = ["work-318"]
+check = "Kwelwater answers a critical fault within 4 hours"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", "personal/work/customer-dender-oost-2026-06.md"]
+
+[[question.expect]]
+ref = "personal/file/vlaamse-kreken-contract-terms.md"
+facts = ["work-318"]
+
+[[question]]
+id = "file-16"
+slot = "file-16"
+family = "file"
+language = "en"
+text = "How much does the alerts launch count for in my 2026 objectives?"
+why = "Her autumn is full and she ranks her objectives by how much each one weighs."
+facts = ["career-061"]
+check = "Peilnet alerts launched by 31 December 2026 weight 30%"
+near = ["personal/career/review-2026.md", "personal/career/review-2026-prep.md", "personal/career/one-on-one-2026-06-23.md"]
+
+[[question.expect]]
+ref = "personal/file/review-2026-form.html"
+facts = ["career-061"]
+
+[[question]]
+id = "file-17"
+slot = "file-17"
+family = "file"
+language = "en"
+text = "How many kilometres was the first recovery week in my half marathon schedule?"
+why = "She drafts a spring schedule and wants to copy the first recovery week of the autumn one."
+facts = ["running-702"]
+check = "Week 4 17 August - 23 August recovery 28 km"
+near = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/training-plan-spring-2026.md", "personal/lopen/herstelschema-2026.md"]
+
+[[question.expect]]
+ref = "personal/file/half-marathon-schedule-2026.txt"
+facts = ["running-702"]
+
+[[question]]
+id = "file-18"
+slot = "file-18"
+family = "file"
+language = "en"
+text = "What was the travel desk's request number for the Copenhagen trip?"
+why = "Finance returned her Copenhagen expense claim and wants the travel desk's request number."
+facts = ["travel-054"]
+check = "Request number: 26-0147"
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/how-to-book-work-travel.md"]
+
+[[question.expect]]
+ref = "personal/file/copenhagen-2026-02-itinerary.txt"
+facts = ["travel-054"]
+
+[[question]]
+id = "file-21"
+slot = "file-21"
+family = "file"
+language = "en"
+text = "What time was my flight home from Copenhagen in February 2026?"
+why = "She checks out of the Copenhagen hotel and plans when to leave for the airport."
+facts = ["travel-056"]
+check = "departs Copenhagen 18:35"
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/decision-copenhagen-train-or-plane.md"]
+
+[[question.expect]]
+ref = "personal/file/copenhagen-2026-02-itinerary.txt"
+facts = ["travel-056"]

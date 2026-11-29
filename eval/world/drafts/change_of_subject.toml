@@ -97,3 +97,171 @@ from = "cos-06#2"
 brief = "Then she thinks about dinner and wants to know how many eggs go into the shakshuka. She asks in English."
 why = "She checks whether she has enough eggs for dinner."
 text = "How many eggs go into the shakshuka?"
+
+# Stage 4b: drafts for the free slots cos-07 to cos-16, written from each
+# turn's brief alone and saved before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "cos-07"
+turn = 1
+from = "cos-07#1"
+brief = "Elke wants to put in her leave for the end of the year. She wants to know when the children's Christmas holidays begin. She asks in Dutch."
+why = "She needs the first day of the holidays to put in her leave."
+text = "Wanneer begint de kerstvakantie van de kinderen in 2026?"
+
+[[draft]]
+slot = "cos-07"
+turn = 2
+from = "cos-07#2"
+brief = "Then, unrelated, she wants to know how much now goes into her pension savings each month. She asks in Dutch."
+why = "She checks the monthly amount that now goes to her pension savings."
+text = "Hoeveel gaat er nu elke maand naar mijn pensioensparen?"
+
+[[draft]]
+slot = "cos-08"
+turn = 1
+from = "cos-08#1"
+brief = "A colleague is about to travel to Denmark for work and asks Elke what Kwelwater pays per day there. She asks in English."
+why = "A colleague going to Denmark wants the daily allowance."
+text = "What does Kwelwater pay per day for a work trip to Denmark?"
+
+[[draft]]
+slot = "cos-08"
+turn = 2
+from = "cos-08#2"
+brief = "Then she gets ready for her interval session that evening and wants to know her target time for each repeat. She asks in English."
+why = "She wants her target pace before the interval session."
+text = "What's my target time for each repeat in the interval session?"
+
+# Redrafted once under ruling 8 (S21 round 4, True and No assumption): the
+# note gives the timetable of school year 2025-26 only, so it now names that
+# year. Before: "Wanneer heeft Mila notenleer?"
+[[draft]]
+slot = "cos-09"
+turn = 1
+from = "cos-09#1"
+brief = "Joris plans his own afternoons and asks when Mila has her music theory class. Elke looks it up. She asks in Dutch."
+why = "Joris plans his afternoons and asks when Mila's music theory class was; the note gives the 2025-26 timetable."
+text = "Wanneer had Mila notenleer in het schooljaar 2025-2026?"
+
+[[draft]]
+slot = "cos-09"
+turn = 2
+from = "cos-09#2"
+brief = "Then she thinks of a weekend away and wants to know what the two nights at the gîte in Durbuy cost them. She asks in Dutch."
+why = "She thinks of another weekend away and checks what Durbuy cost."
+text = "Wat hebben de twee nachten in de gîte in Durbuy ons gekost?"
+
+[[draft]]
+slot = "cos-10"
+turn = 1
+from = "cos-10#1"
+brief = "A customer asks Elke how close to the top of the bank the water may come before the highest alarm goes off. She wants the default margin. She asks in English."
+why = "A customer asks about the highest alarm; she wants the default margin."
+text = "By default, how close to the top of the bank can the water get before the highest alarm goes off?"
+
+[[draft]]
+slot = "cos-10"
+turn = 2
+from = "cos-10#2"
+brief = "Then she plans next year's vegetable garden and wants to know how many tomato plants she put in in 2026. She asks in English."
+why = "She plans next year's garden from this year's planting."
+text = "How many tomato plants did I put in in 2026?"
+
+[[draft]]
+slot = "cos-11"
+turn = 1
+from = "cos-11#1"
+brief = "Elke adds up what the choir cost her in her first season. She wants to know what she paid for the choir scarf she wears at concerts. She asks in Dutch."
+why = "She adds up her choir costs and wants the price of the scarf."
+text = "Hoeveel heb ik betaald voor de sjaal van het koor?"
+
+[[draft]]
+slot = "cos-11"
+turn = 2
+from = "cos-11#2"
+brief = "Then Mila asks when she got her swimming badge for a hundred metres. Elke looks it up. She asks in Dutch."
+why = "Mila asks when she got her badge."
+text = "Wanneer heeft Mila haar zwembrevet van 100 meter gehaald?"
+
+[[draft]]
+slot = "cos-12"
+turn = 1
+from = "cos-12#1"
+brief = "Elke updates the sheet with what each customer brings in a year. She wants to know what the yearly contract with Dender-Oost is worth. She asks in English."
+why = "She fills in the yearly value per customer."
+text = "What is the yearly contract with Dender-Oost worth?"
+
+[[draft]]
+slot = "cos-12"
+turn = 2
+from = "cos-12#2"
+brief = "Then she turns to her running and wants to know what goal she set herself for the spring of 2027. She asks in English."
+why = "She looks up the running goal she set for next spring."
+text = "What's my running goal for spring 2027?"
+
+[[draft]]
+slot = "cos-13"
+turn = 1
+from = "cos-13#1"
+brief = "Rita asks whether moving the mortgage was worth the trouble. Elke wants to know how much they save each month with the new loan. She asks in Dutch."
+why = "Her mother asks if the new mortgage was worth it; she wants the monthly saving."
+text = "Hoeveel besparen we per maand met de nieuwe lening?"
+
+[[draft]]
+slot = "cos-13"
+turn = 2
+from = "cos-13#2"
+brief = "Then she starts cooking her mother's beef stew and wants to know how much beer goes into it. She asks in Dutch."
+why = "She cooks her mother's stew and checks the beer."
+text = "Hoeveel bier moet er in het stoofvlees van mama?"
+
+# cos-14: conversation change_of_subject-14 dropped (S21 round 4, turn 2 not
+# Natural: "how many oats"). No free change_of_subject slot is left.
+[[draft]]
+slot = "cos-14"
+turn = 1
+from = "cos-14#1"
+brief = "A water board worker complains that his phone keeps buzzing with alerts from one sensor. Elke wants to know how long Peilnet waits before it texts again about that same sensor. She asks in English."
+why = "A water board worker gets too many texts about one sensor."
+text = "How long does Peilnet wait before it texts again about the same sensor?"
+
+[[draft]]
+slot = "cos-14"
+turn = 2
+from = "cos-14#2"
+brief = "Then she writes her shopping list and wants to know how many oats one batch of granola needs. She asks in English."
+why = "She writes her shopping list for granola."
+text = "How many oats do I need for one batch of granola?"
+
+[[draft]]
+slot = "cos-15"
+turn = 1
+from = "cos-15#1"
+brief = "On the phone, Elke's mother asks how big Mila's class is this school year. Elke wants to know the number of pupils. She asks in Dutch."
+why = "Her mother asks how big Mila's class is."
+text = "Hoeveel kinderen zitten er in de klas van Mila in het vierde leerjaar?"
+
+[[draft]]
+slot = "cos-15"
+turn = 2
+from = "cos-15#2"
+brief = "Then she glances at the car's dashboard and wants to know at what mileage the next service is due. She asks in Dutch."
+why = "She sees the dashboard and wants the next service mileage."
+text = "Bij hoeveel kilometer moet de auto voor de volgende onderhoudsbeurt?"
+
+[[draft]]
+slot = "cos-16"
+turn = 1
+from = "cos-16#1"
+brief = "Elke thinks about how far her pay can still rise in her current grade. She wants to know where the salary band of her grade ends. She asks in English."
+why = "She wonders how far her pay can rise in her grade."
+text = "Where does the salary band for my grade top out?"
+
+[[draft]]
+slot = "cos-16"
+turn = 2
+from = "cos-16#2"
+brief = "Then she books her bike in for its spring check-up and wants to know what the last one cost. She asks in English."
+why = "She books the bike's spring check-up and wants last time's price."
+text = "What did the last check-up of my bike cost?"

@@ -45,3 +45,117 @@ from = "file-20"
 brief = "In a planning meeting Bram asks what happens if Vlaamse Kreken wants to stop. Elke checks how much notice either side must give to end the contract. She asks in English."
 why = "Bram asks in a planning meeting what happens if Vlaamse Kreken wants to stop."
 text = "What's the notice period for ending the Vlaamse Kreken contract?"
+
+# Stage 4b: the remaining free slots of the family, Q0-6 and Q0-7.
+# Written from each slot's brief alone, before any engram, fact or file was opened.
+
+[[draft]]
+slot = "file-05"
+from = "file-05"
+brief = "Elke sets money aside for next year's property tax and wants to know how much this year's property tax bill was. She asks in Dutch."
+why = "She sets money aside for next year's property tax and starts from what the 2026 bill was."
+text = "Hoeveel was onze onroerende voorheffing in 2026?"
+
+[[draft]]
+slot = "file-07"
+from = "file-07"
+brief = "Elke plans a Wednesday afternoon and wants to know how long Tuur's swimming lesson lasts, so she knows when to pick him up. She asks in Dutch."
+why = "She plans Wednesday afternoon and needs to know when to pick Tuur up from swimming."
+text = "Hoe lang duurt de zwemles van Tuur?"
+
+[[draft]]
+slot = "file-08"
+from = "file-08"
+brief = "Packing for the summer holiday in the chalet, Elke wonders whether to bring their own sheets or rent them there. She wants to know what renting bed linen costs. She asks in Dutch."
+why = "She is packing and weighs bringing their own sheets against renting them at the chalet."
+text = "Wat kost het om beddengoed te huren in het chalet?"
+
+[[draft]]
+slot = "file-09"
+from = "file-09"
+brief = "The new washing machine leaks and Elke calls the shop. They ask for the number of her invoice. She asks in Dutch."
+why = "The new washing machine leaks; the shop asks for her invoice number on the phone."
+text = "Wat is het factuurnummer van de nieuwe wasmachine?"
+
+[[draft]]
+slot = "file-10"
+from = "file-10"
+brief = "A colleague is buying a car and asks Elke what she paid for the set of winter tyres that came with hers. She asks in Dutch."
+why = "A colleague buying a car asks what her winter tyres cost."
+text = "Hoeveel heb ik betaald voor de winterbanden bij mijn auto?"
+
+[[draft]]
+slot = "file-11"
+from = "file-11"
+brief = "Elke checks the first payslip after her raise and wants to know how much was paid into her account that month. She asks in Dutch."
+why = "She checks what reached her account with the first pay after her raise."
+text = "Hoeveel kreeg ik netto op mijn eerste loonbrief na mijn opslag?"
+
+[[draft]]
+slot = "file-12"
+from = "file-12"
+brief = "Elke fills in the family calendar for the start of next year and wants to know when the choir starts rehearsing again after the Christmas concert. She asks in Dutch."
+why = "She fills in the family calendar for early 2027 and needs the choir's first rehearsal."
+text = "Wanneer begint het koor in 2027 weer met repeteren?"
+
+[[draft]]
+slot = "file-13"
+from = "file-13"
+brief = "The operations team asks Elke how much disk space the raw readings will take now that they are kept longer. She looks in Okan's storage estimate. She asks in English."
+why = "Operations asks how much disk the raw readings need with the longer retention."
+# Redrafted once under ruling 8 (S20 round 4, True): it now asks for Okan's estimate for 24 months, the one sizing figure, not what the readings will take.
+# Before: "How much disk space will the raw readings take now that we keep them longer?"
+text = "How much disk space did Okan estimate for 24 months of raw readings?"
+
+[[draft]]
+slot = "file-14"
+from = "file-14"
+brief = "Elke writes to the customers before the night of the Peilnet 2.2 upgrade. She wants to tell them how long Peilnet will be offline. She asks in English."
+why = "She warns the customers about the upgrade night and needs the length of the outage."
+# Redrafted once under ruling 8 (S20 round 4, True and No assumption): the upgrade is past, so it now asks how long the outage was expected to be, not how long it will be.
+# Before: "How long will Peilnet be offline during the 2.2 upgrade?"
+text = "How long did we expect Peilnet to be offline for the 2.2 upgrade?"
+
+[[draft]]
+slot = "file-15"
+from = "file-15"
+brief = "A gauge at Vlaamse Kreken goes down on a Friday evening. Elke wants to know how fast Kwelwater must react to a critical fault under that contract. She asks in English."
+why = "A gauge at Vlaamse Kreken is down on a Friday evening; she checks how fast they must respond."
+text = "How fast do we have to respond to a critical fault at Vlaamse Kreken?"
+
+[[draft]]
+slot = "file-16"
+from = "file-16"
+brief = "Elke's autumn is full, and she decides which of her yearly objectives gets her hours first. She wants to know how much the alerts launch counts towards next year's rating on this year's review form. She asks in English."
+why = "Her autumn is full and she ranks her objectives by how much each one weighs."
+text = "How much does the alerts launch count for in my 2026 objectives?"
+
+[[draft]]
+slot = "file-17"
+from = "file-17"
+brief = "Elke drafts her own training schedule for next spring and wants to copy the first recovery week of her autumn half marathon schedule. She wants to know how many kilometres that week had. She asks in English."
+why = "She drafts a spring schedule and wants to copy the first recovery week of the autumn one."
+text = "How many kilometres was the first recovery week in my half marathon schedule?"
+
+[[draft]]
+slot = "file-18"
+from = "file-18"
+brief = "Finance sends Elke's expense claim for the Copenhagen trip back and asks for the travel desk's request number. She asks in English."
+why = "Finance returned her Copenhagen expense claim and wants the travel desk's request number."
+text = "What was the travel desk's request number for the Copenhagen trip?"
+
+[[draft]]
+slot = "file-19"
+from = "file-19"
+brief = "A friend from the running club trains for her first half marathon and asks Elke how much she cut back in the first week of her taper. Elke wants to know how many kilometres that week had. She asks in English."
+why = "A club friend asks how far she cut back in the first taper week before her half marathon."
+text = "How many kilometres did I run in the first week of my taper?"
+
+[[draft]]
+slot = "file-21"
+from = "file-21"
+brief = "On the last day of the work trip to Copenhagen in February 2026, Elke checks out of the hotel and plans when to leave for the airport. She wants the time her booked flight home departs. She asks in English."
+why = "She checks out of the Copenhagen hotel and plans when to leave for the airport."
+# Redrafted once under ruling 8 (S20 round 4, No assumption): the flight was in February 2026, so it now names the date and does not treat the flight as still to come.
+# Before: "What time does my flight home from Copenhagen leave?"
+text = "What time was my flight home from Copenhagen in February 2026?"

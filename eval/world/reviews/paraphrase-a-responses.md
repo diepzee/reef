@@ -61,3 +61,14 @@ Review: `reviews/S16-r2-sol.md`, record `reviews/paraphrase-a-r2.toml`. Sol judg
 - `paraphrase-a-25` (`para-44`) [slot, near]: accepted. `one-on-one-2026-10-06.md` is taken out of `near`. Held out.
 
 **Needs a decision outside this unit**, as in round 1. This unit now adds no question at all, and the `paraphrase` family has none toward its 40. Natural questions about these notes share words with them, so the family's word rule looks out of reach without bending wording, which the owner forbids. Two choices for the integrator or the owner: (1) turn the 20 `para` slots of the held-out questions into `plain` slots in `slots/Q0-2.toml`, and restore the questions from the comments unchanged; (2) decide whether the `paraphrase` definition or minimum changes. The records `paraphrase-a-r1.toml` and `paraphrase-a-r2.toml` now name items that are not in the set ("names no item of the world"); only the integrator or reviewer can clear those.
+
+## Stage 4b
+
+Last records: `reviews/paraphrase-a-r2.toml` (S16-r3 judged no question of this unit). Under ruling 9 the 20 held-out questions are back, unchanged, each in the family the tool gives (9 `paraphrase`, 11 `plain`). Their r2 records are good on all five points but out of date, because the family or `near` changed; they need a recheck only. One question in the set had an open point, and five dropped questions have open records.
+
+- `paraphrase-a-22` (`para-23`) [True, r2]: redrafted once under ruling 8, by naming the date. Before: "Hoeveel geld hebben Tuur en Mila op de bank?" Now: "Hoeveel geld hadden Tuur en Mila eind juni 2026 op de bank?" The balances of 30 June 2026 (`money-091`, `money-092`) are the last ones noted, and no other item gives them (`world.py find 1.836`, `1.402`). Grounding, `check` and `near` unchanged; the draft carries the old text as a comment. Still `plain` (Mila, Tuur in the title).
+- `paraphrase-a-23` (`para-24`) [True, No assumption, r1 and r2]: stays dropped. Two rounds found the same fault, so under ruling 8 it does not come back.
+- `paraphrase-a-01` (`para-01`) [Fits, No assumption, r1]: stays dropped. Its slot is free, and in this stage another unit of the family takes the free slots, so this unit does not redraft on it.
+- `paraphrase-a-06` (`para-06`) [True, r1]: stays dropped, for the same reason: its slot is free for the other unit.
+- `paraphrase-a-12` (`para-13`) [True, No assumption, r1]: stays dropped, for the same reason.
+- `paraphrase-a-21` (`para-22`) [No assumption, r1]: stays dropped, for the same reason.

@@ -7,36 +7,10 @@
 # the spare slots, take their places.
 # Round 2: replaced-06 was dropped (Stable: "dit schooljaar" turns with the
 # calendar, and the wording may not change); rep-07 takes its place.
-
-[[question]]
-id = "replaced-03"
-slot = "rep-03"
-family = "replaced"
-language = "nl"
-text = "Wat is het totaalbedrag van de laatste offerte voor het dak?"
-why = "Joris wants one number for the roof."
-facts = ["house-005"]
-check = "Totaal 16.900 euro"
-near = ["gezin/huis/dak-offerte-2026-02.md", "gezin/huis/offerte-zolderisolatie-2026.md"]
-
-[[question.expect]]
-ref = "gezin/huis/dak-offerte-2026-05.md"
-facts = ["house-005"]
-
-[[question]]
-id = "replaced-04"
-slot = "rep-04"
-family = "replaced"
-language = "nl"
-text = "Hoeveel betalen we nu per kWh voor gas?"
-why = "She wants the gas price to compare with an electric heater."
-facts = ["house-053"]
-check = "gas: 0,101 euro per kWh"
-near = ["gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md"]
-
-[[question.expect]]
-ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
-facts = ["house-053"]
+# Stage 4b: replaced-03 and replaced-04 were dropped (B5 True: the file
+# attached to each expected engram gives the same value, and the slot's
+# pool has no value only the engram holds). The chalet booking left the
+# near of replaced-07. New questions from rep-08 to rep-19 follow.
 
 [[question]]
 id = "replaced-05"
@@ -62,7 +36,7 @@ text = "Wat is ons totale budget voor de skireis?"
 why = "Her mother asked what the trip costs; Elke wants the total they set aside."
 facts = ["travel-107"]
 check = "Nieuw budget voor de skireis: 2.900 euro in totaal"
-near = ["gezin/reizen/skireis-2027-eerste-plan.md", "gezin/geld/begroting-2027.md", "gezin/reizen/boeking-chalet-winter-2027.md"]
+near = ["gezin/reizen/skireis-2027-eerste-plan.md", "gezin/geld/begroting-2027.md"]
 
 [[question.expect]]
 ref = "gezin/reizen/skireis-2027.md"
@@ -97,3 +71,157 @@ near = ["gezin/reizen/skireis-2027-eerste-plan.md"]
 [[question.expect]]
 ref = "gezin/reizen/skireis-2027.md"
 facts = ["travel-108"]
+
+[[question]]
+id = "replaced-08"
+slot = "rep-08"
+family = "replaced"
+language = "nl"
+text = "Hoeveel vakantiedagen heb ik volgens mijn huidige contract?"
+why = "She plans next year's holidays and needs her number of leave days."
+facts = ["career-018"]
+check = "Verlof: 28 dagen per jaar"
+near = ["personal/career/contract-kwelwater-2025.md"]
+
+[[question.expect]]
+ref = "personal/career/contract-kwelwater-2026.md"
+facts = ["career-018"]
+
+[[question]]
+id = "replaced-10"
+slot = "rep-10"
+family = "replaced"
+language = "nl"
+text = "Met welk stuk openen we het kerstconcert?"
+why = "She wants to practise the first piece first."
+facts = ["choir-079"]
+check = "We openen met de winterhymne"
+near = ["personal/koor/repertoire-kerst-2026.md", "personal/koor/repertoire-kerst-2025.md"]
+
+[[question.expect]]
+ref = "personal/koor/repertoire-kerst-2026-definitief.md"
+facts = ["choir-079"]
+
+[[question]]
+id = "replaced-12"
+slot = "rep-12"
+family = "replaced"
+language = "nl"
+text = "Aan hoeveel toeren centrifugeert het wolprogramma van onze wasmachine?"
+why = "She does not want the sweater to shrink or felt."
+facts = ["everyday-046"]
+check = "Op wol centrifugeert hij max 600 toeren"
+near = ["personal/thuis/wasmachine-2025.md"]
+
+[[question.expect]]
+ref = "personal/thuis/wasmachine-2026.md"
+facts = ["everyday-046"]
+
+[[question]]
+id = "replaced-14"
+slot = "rep-14"
+family = "replaced"
+language = "en"
+text = "How many sensors do we have running at Dender-Oost now?"
+why = "She needs the current number of sensors for a sales slide."
+facts = ["work-280"]
+check = "40 in use from 1 June 2026"
+near = ["personal/work/customer-dender-oost-2026-01.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md"]
+
+[[question.expect]]
+ref = "personal/work/customer-dender-oost-2026-06.md"
+facts = ["work-280"]
+
+[[question]]
+id = "replaced-15"
+slot = "rep-15"
+family = "replaced"
+language = "en"
+text = "What's the budget for the battery project now?"
+why = "Arno wants to buy test sensors; she checks what the project can spend."
+facts = ["work-270"]
+check = "Budget: 52,000 euro"
+near = ["personal/work/project-brief-battery-life-2026-02.md", "personal/work/project-brief-peilnet-alerts.md"]
+
+[[question.expect]]
+ref = "personal/work/project-brief-battery-life-2026-05.md"
+facts = ["work-270"]
+
+[[question]]
+id = "replaced-18"
+slot = "rep-18"
+family = "replaced"
+language = "nl"
+text = "Welke code geeft onze wasmachine als het water niet wegpompt?"
+why = "Joris watches the test wash and should know which code means the water does not drain."
+facts = ["everyday-047"]
+check = "f05: afvoerfout. Eerst de filter nakijken"
+near = ["personal/thuis/wasmachine-2025.md"]
+
+[[question.expect]]
+ref = "personal/thuis/wasmachine-2026.md"
+facts = ["everyday-047"]
+
+[[question]]
+id = "replaced-19"
+slot = "rep-19"
+family = "replaced"
+language = "en"
+text = "At what point does the database disk alarm go off now?"
+why = "Arno asked when the disk alarm fires under the current retention decision."
+facts = ["work-056"]
+check = "A disk alarm goes off when the database disk is 80 percent full"
+near = ["personal/work/adr-002-raw-reading-retention.md", "personal/work/peilnet-incident-log.md"]
+
+[[question.expect]]
+ref = "personal/work/adr-005-raw-reading-retention-24-months.md"
+facts = ["work-056"]
+
+# Stage 4b, second part: questions from the Q0-8 slots rep-20 to rep-22,
+# grounded after their drafts were saved. Each value stands only in the
+# expected engram; `near` holds neighbours that give a different value.
+
+[[question]]
+id = "replaced-20"
+slot = "rep-20"
+family = "replaced"
+language = "nl"
+text = "In welke volgorde zingen we de stukken op het kerstconcert?"
+why = "She puts the scores in her folder in the order they will be sung."
+facts = ["choir-097"]
+check = "Volgorde: winterhymne, wiegelied, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, herdersdans, kerstcanon, slotkoraal"
+near = ["personal/koor/repertoire-kerst-2026.md", "personal/koor/repertoire-kerst-2025.md"]
+
+[[question.expect]]
+ref = "personal/koor/repertoire-kerst-2026-definitief.md"
+facts = ["choir-097"]
+
+[[question]]
+id = "replaced-21"
+slot = "rep-21"
+family = "replaced"
+language = "nl"
+text = "Wanneer heb ik mijn huidige contract getekend?"
+why = "A form at work asks the signing date, and her copy is at home."
+facts = ["career-014"]
+check = "Getekend op 20 april 2026"
+near = ["personal/career/contract-kwelwater-2025.md", "personal/career/decision-new-contract-2026-04.md"]
+
+[[question.expect]]
+ref = "personal/career/contract-kwelwater-2026.md"
+facts = ["career-014"]
+
+[[question]]
+id = "replaced-22"
+slot = "rep-22"
+family = "replaced"
+language = "nl"
+text = "Hoeveel betalen we nu per jaar voor de familiale, zonder rechtsbijstand?"
+why = "She lists the fixed costs and wants the yearly premium of the liability insurance alone."
+facts = ["house-252"]
+check = "premie familiale: 141,20 euro per jaar"
+near = ["gezin/huis/familiale-verzekering-2025.md", "gezin/huis/beslissing-rechtsbijstand-2026.md", "gezin/huis/woningverzekering-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/familiale-verzekering-2026.md"
+facts = ["house-252"]

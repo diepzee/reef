@@ -91,7 +91,9 @@ slot = "plain-12"
 from = "plain-12"
 brief = "Elke prepares for her yearly review of 2026. She looks back at the review of 2025 with Hilde: when it was, her raise and the objectives they set."
 why = "She prepares her 2026 review and wants last year's as a starting point."
-text = "When was my 2025 review with Hilde, what raise did I get and what objectives did we set?"
+# Redrafted once under ruling 8 (B5 True, rounds 1 to 3). Before:
+# "When was my 2025 review with Hilde, what raise did I get and what objectives did we set?"
+text = "When was my 2025 review with Hilde, and what raise did I get?"
 
 [[draft]]
 slot = "plain-13"
@@ -168,13 +170,18 @@ slot = "plain-23"
 from = "plain-23"
 brief = "Elke sees an advert from another bank with a high savings rate. She checks what the joint savings account pays and how much is in it."
 why = "Ze ziet reclame van een andere bank en vergelijkt."
-text = "Hoeveel rente geeft onze gezamenlijke spaarrekening, en hoeveel staat erop?"
+# Redrafted once under ruling 8 (B5 True, rounds 1 to 3). Before:
+# "Hoeveel rente geeft onze gezamenlijke spaarrekening, en hoeveel staat erop?"
+text = "Hoeveel rente geeft onze gezamenlijke spaarrekening?"
+
 [[draft]]
 slot = "plain-24"
 from = "plain-24"
 brief = "A friend asks Elke for help with her tax return. Elke checks her own how-to from the last return: which box is which, and the deadline."
 why = "Een vriendin vraagt hulp bij haar aangifte; Elke kijkt in haar eigen stappenplan van vorig jaar."
-text = "Welk vak op de belastingaangifte is wat, en tegen wanneer moest ze binnen?"
+# Redrafted once under ruling 8 (B5 True, rounds 1 to 3). Before:
+# "Welk vak op de belastingaangifte is wat, en tegen wanneer moest ze binnen?"
+text = "In welk vak op de belastingaangifte komen het pensioensparen en de kinderopvang, en tegen wanneer moest de online aangifte over 2025 binnen?"
 
 [[draft]]
 slot = "plain-51"
@@ -202,4 +209,6 @@ slot = "plain-40"
 from = "plain-40"
 brief = "Elke helps prepare the choir's next general meeting. She rereads her notes of the meeting in January 2026 about the choir's money and members."
 why = "Ze helpt de volgende algemene vergadering voorbereiden en wil weten wat er de vorige keer over geld en leden gezegd werd."
-text = "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over de kas en de leden?"
+# Redrafted once under ruling 8 (B5 True, rounds 2 and 3). Before:
+# "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over de kas en de leden?"
+text = "Wat werd er op de algemene vergadering van het koor in januari 2026 gezegd over het saldo en het aantal leden?"

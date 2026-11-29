@@ -81,7 +81,10 @@ slot = "plain-32"
 from = "plain-32"
 brief = "Elke thinks about entering the race in Aalst again. She wants to look back at how her race there went in November 2025."
 why = "Before she signs up again she wants to know how the race in Aalst went last time."
-text = "Hoe ging mijn wedstrijd in Aalst in november 2025?"
+# Redrafted once under ruling 8 (S16 round 3, True): it now asks for the
+# finish time, a value only the race note holds. Before:
+# "Hoe ging mijn wedstrijd in Aalst in november 2025?"
+text = "Welke tijd liep ik op mijn wedstrijd in Aalst in november 2025?"
 
 [[draft]]
 slot = "plain-33"
@@ -101,3 +104,133 @@ from = "plain-34"
 brief = "Elke gets ready for her longest training run so far. She wonders when to take her gels and how much to drink."
 why = "She is about to run further than ever and wants her own rule for gels and water."
 text = "When should I take my gels on a long run, and how much should I drink?"
+
+# Stage 4b: the free plain slots of Q0-1 and Q0-7. Each drafted from the
+# slot's brief alone, and all saved before any engram, fact or manifest
+# was opened. Q0-1 gives no language: the writer chose Dutch for home and
+# family matters and English for running, work travel, the dishwasher and
+# the car.
+
+[[draft]]
+slot = "plain-31"
+from = "plain-31"
+brief = "A friend plans a lentefeest for her son and asks what Tuur's party cost. Elke checks her notes on the party."
+why = "A friend plans the same party for her son and wants to know what Tuur's cost."
+# Redrafted once under ruling 8 (S18 round 4, True): it now asks for the party at home, the cost the note gives; the school charge is not in it.
+# Before: "Hoeveel heeft het lentefeest van Tuur gekost?"
+text = "Hoeveel heeft het feest thuis voor het lentefeest van Tuur gekost?"
+
+[[draft]]
+slot = "plain-35"
+from = "plain-35"
+brief = "A colleague wants to start running with a club. Elke checks when and where AC Molenveld trains and what her membership cost."
+why = "A colleague wants to join a running club, and she wants to tell him when and where hers trains and what it costs."
+text = "When and where does AC Molenveld train, and how much was my membership?"
+
+[[draft]]
+slot = "plain-37"
+from = "plain-37"
+brief = "Elke makes a photo book of the choir's spring concert of 2026 and wants the programme."
+why = "She wants to put the songs of the concert in the photo book."
+text = "Wat stond er op het programma van het lenteconcert van 2026?"
+
+[[draft]]
+slot = "plain-38"
+from = "plain-38"
+brief = "Joris asks what the choir costs Elke. She looks at her list of choir costs."
+why = "Joris asks, and she wants to give him the costs she keeps track of."
+# Redrafted once under ruling 8 (S18 round 4, True): it now asks for the finished season 2025-26, which the slot's pool covers.
+# Before: "Wat kost het koor mij allemaal?"
+text = "Wat heeft het koor mij gekost in het seizoen 2025-26?"
+
+[[draft]]
+slot = "plain-39"
+from = "plain-39"
+brief = "Elke sells tickets for the Christmas concert of 2026. She looks back at how the Christmas concert of 2025 went: tickets, price and audience."
+why = "She sells tickets for this year's concert and wants last year's numbers to compare."
+# Redrafted once under ruling 8 (S18 round 4, True): it now asks for the tickets Elke sold herself; the note gives no total for the choir.
+# Before: "Hoeveel tickets hebben we verkocht voor het kerstconcert van 2025, aan welke prijs, en hoeveel volk was er?"
+text = "Hoeveel tickets heb ik verkocht voor het kerstconcert van 2025, aan welke prijs, en hoeveel volk was er?"
+# Dropped in round 5 (S18, True, second fault): the note gives Elke's sales only up to the dress rehearsal.
+
+[[draft]]
+slot = "plain-41"
+from = "plain-41"
+brief = "Friends ask for a good place to stay in Durbuy. Elke checks her notes of the family weekend there in October 2025."
+why = "Friends want a tip for a place to stay, and she wants to name where they stayed."
+text = "Waar hebben we gelogeerd in Durbuy, in oktober 2025?"
+
+[[draft]]
+slot = "plain-42"
+from = "plain-42"
+brief = "Elke checks the joint account and wants to know how much of the chalet rent for the ski trip is paid already and how much is still to come."
+why = "She looks at the joint account and wants to know what part of the rent is paid and what is still due."
+text = "Hoeveel hebben we al betaald van de huur van het chalet voor de skireis, en hoeveel moet er nog betaald worden?"
+
+[[draft]]
+slot = "plain-43"
+from = "plain-43"
+brief = "Elke dreams of a trip outside Europe in 2027. She checks whose passport or identity card is still valid."
+why = "For a trip in 2027 she wants to know until when each of their papers is valid."
+text = "Tot wanneer zijn onze paspoorten en identiteitskaarten geldig?"
+
+[[draft]]
+slot = "plain-44"
+from = "plain-44"
+brief = "A colleague has to go to Copenhagen for work and asks Elke whether the train is an option. She checks what she worked out for her own trip."
+why = "A colleague asks about the train, and she wants what she found out for her own trip."
+# Redrafted once under ruling 8 (S18 round 4, True): it now asks for the two values the note holds, the journey time and the return fare, not for the outcome of the comparison.
+# Before: "What did I find out about going to Copenhagen by train?"
+text = "How long is the train to Copenhagen, and what did a return ticket cost when I checked?"
+
+[[draft]]
+slot = "plain-46"
+from = "plain-46"
+brief = "Elke does the shopping for her mother's stoofvlees on Sunday. She wants to know how much meat and beer the recipe takes."
+why = "She is in the shop and needs the amounts for the recipe."
+text = "Hoeveel vlees en bier gaat er in het stoofvlees van mama?"
+
+[[draft]]
+slot = "plain-47"
+from = "plain-47"
+brief = "The glasses come out of the dishwasher with streaks again. Elke checks her dishwasher notes for what she changed the last time."
+why = "She sees streaks on the glasses and wants to do what helped before."
+text = "What did I change on the dishwasher the last time the glasses had streaks?"
+
+[[draft]]
+slot = "plain-48"
+from = "plain-48"
+brief = "Elke stands at the petrol station with the blue hybrid and wants to pump up the tyres. She also wonders when its first service is due."
+why = "She is at the pump and needs the tyre pressure, and she thinks of the first service too."
+text = "What tyre pressure does the blue hybrid need, and when is its first service due?"
+
+[[draft]]
+slot = "plain-49"
+from = "plain-49"
+brief = "Elke starts the Sinterklaas list for 2026. She looks at what the children got for Sinterklaas in 2025 and what the budget per child was."
+why = "She starts this year's list and wants last year's gifts and budget as a guide."
+# Redrafted once under ruling 8 (S18 round 4, True): it now asks what was on the list, not what the children got; no note confirms that Mila got the drawing case.
+# Before: "Wat kregen de kinderen van Sinterklaas in 2025, en hoeveel was het budget per kind?"
+text = "Welke cadeaus stonden er op de lijst voor Sinterklaas 2025, en hoeveel was het budget per kind?"
+# Dropped in round 5 (S18, True, second fault): the list also holds a bike bell and a possible sketchbook, which no fact covers.
+
+[[draft]]
+slot = "plain-52"
+from = "plain-52"
+brief = "Elke fills in a form about their old grey estate car and needs its number plate. She asks in Dutch."
+why = "A form asks for the plate of the old car."
+text = "Wat was de nummerplaat van onze oude grijze break?"
+
+[[draft]]
+slot = "plain-53"
+from = "plain-53"
+brief = "A neighbour is comparing gas and electricity suppliers and asks how much gas Elke's family uses. Elke looks up the yearly gas use they worked from when they compared suppliers in late 2025. She asks in Dutch."
+why = "A neighbour asks, and she wants the yearly gas use they worked from when they compared suppliers."
+text = "Met welk jaarverbruik aan gas hebben we eind 2025 de leveranciers vergeleken?"
+
+[[draft]]
+slot = "plain-54"
+from = "plain-54"
+brief = "Joris sorts the papers of the mortgage refinancing. He asks Elke how many years the old home loan still had to run at their first talk about refinancing it. She asks in Dutch."
+why = "Joris asks, and she wants the years left on the old loan at the first talk."
+text = "Hoeveel jaar liep onze oude woonlening nog bij het eerste gesprek over de herfinanciering?"
