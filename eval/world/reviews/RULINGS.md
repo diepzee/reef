@@ -162,3 +162,11 @@ still fails.
 question whose latest record is not good on all five points after the last
 round is dropped (criterion D3). The family sizes are then counted on what
 is left.
+
+**Ruling 14: an owner's ruling on a reviewed point is written down where
+the tool reads it.** When a ruling sets a reviewer's point aside, the
+item, the point and the ruling's number go in `reviews/overrides.toml`.
+The tool counts that point as good and prints how many points were set
+aside this way, so nobody can miss it. Only the owner's rulings go in that
+file. It starts with the three `linked` questions of ruling 10 (point
+Fits).
