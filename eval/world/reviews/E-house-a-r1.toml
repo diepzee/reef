@@ -1,0 +1,153 @@
+unit = "E-house-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "gezin/huis/dak-offerte-2026-02.md"
+revision = "b67babc7c577a318f82c393e9e2eacdf490606563b2a5b782aedca417cbc147f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Dakwerken Leiendal", roster = "o-leiendal" },
+  { text = "Leiendal", roster = "o-leiendal" },
+]
+
+[[item]]
+id = "gezin/huis/dak-offerte-2026-05.md"
+revision = "ffdfdedab69970921993367f2df0ba0036c7295b6f45e3a8529bfabff31fcab9"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The note says they considered asking a third firm, but the fact base gives both roof quotes to Dakwerken Leiendal and records no second firm in that comparison."
+suggestion = "Change ‘een derde firma’ to ‘een andere firma’."
+names = [
+  { text = "Dakwerken Leiendal", roster = "o-leiendal" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leiendal", roster = "o-leiendal" },
+]
+
+[[item]]
+id = "gezin/huis/offerte-zolderisolatie-2026.md"
+revision = "43b5a0cad6a3a0ea84e2c133fad12010a9060d1e770b2ad209e21f7e8c3a1128"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leiendal", roster = "o-leiendal" },
+]
+
+[[item]]
+id = "gezin/huis/offerte-badkamer-2026.md"
+revision = "9eedb00f76ded112662ab331b555770be54c28e7da5efa2cc447777e44b46a42"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11, plan §4: The bathroom quote names Stijn and links directly to his rate card for the same shower-drain repair recorded in the l-07 source, providing another route to his hourly rate."
+suggestion = "Keep Stijn’s name on his quote and remove the direct card link and the card’s backlink to the quote."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]
+
+[[item]]
+id = "gezin/huis/offerte-zonnepanelen-2026.md"
+revision = "1806d06290ef8317fd849a2153d8e7d971aae44c079256509ed68262c1b29da7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Zonnedauw Energie", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/huis/energiecontract-netvonk-2025.md"
+revision = "6190f26bf6f3dd431d5bfe9caba75e1caa92070b4710001469b1ef8806bd9da5"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Netvonk", roster = "o-netvonk" },
+]
+
+[[item]]
+id = "gezin/huis/keuze-energieleverancier-2025.md"
+revision = "cc172416093c756f40e81fcc95b7e80cd8769f4b5e6b190ec9d6621821b2addd"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The fact base gives the decision date and comparison but does not record that they compared prices on two evenings or that Elke recalculated them twice."
+suggestion = "Keep the comparison and drop the two counts."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Netvonk", roster = "o-netvonk" },
+  { text = "Zonnedauw", roster = "o-zonnedauw" },
+  { text = "Zonnedauw Energie", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/huis/energiecontract-zonnedauw-2026.md"
+revision = "680d62e8dbfb89b016fc0646e0c5c86b90229ade4b321c9b9f85fe09a5c1e7a4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Netvonk", roster = "o-netvonk" },
+  { text = "Zonnedauw", roster = "o-zonnedauw" },
+  { text = "Zonnedauw Energie", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/huis/meterstanden-doorgeven.md"
+revision = "0d497e2cb58d1cc87c5bc537e32e58a118dfd4020880f4f522631d2c0da70636"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Netvonk", roster = "o-netvonk" },
+  { text = "Zonnedauw", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/huis/dakwerken-planning-2027.md"
+revision = "2e26bc34263d72d68de9f3f04b654714de519b646893780da8747282b0f49874"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The note puts the reserved €22,000 on the joint savings account, but the €21,380 August balance in money-083 leaves €5,880 after the untouched buffer and roof extras, short of the €17,775 still needed for the signed work and insulation."
+suggestion = "Reconcile the source of the €22,000 reserve with the August savings note and its separate roof extras fund."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leiendal", roster = "o-leiendal" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/huis/checklist-dakwerken.md"
+revision = "f16d7305af9e7d01a391f936632592b0bc40a1e1c0fc6e9274faeaf228f35401"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "gezin/huis/onderhoud-sanitair-log.md"
+revision = "5896eca7baf78297e917265c7ff2a581c1288421b308979a6ffd854d5f6bdf78"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = []
+
+[[item]]
+id = "gezin/huis/waterschade-badkamer-2026.md"
+revision = "177e3ad63e4695f899d0ecd8a3463e65f715fa16625b4bbdf9ee25c21e343c77"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The note sets the loss adjuster’s appointment in the morning, and house-072 only fixes the date."
+suggestion = "Drop ‘in de voormiddag’ or put the appointment window in the fact base."
+names = [
+  { text = "Hoeksteen", roster = "o-hoeksteen" },
+]
+
+[[item]]
+id = "gezin/huis/verzekeringen-hoeksteen.md"
+revision = "74660fe7756a3512120b0667453fe6a62eb748f1eff257ba614fae43bd155805"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Verzekeringen Hoeksteen", roster = "o-hoeksteen" },
+]

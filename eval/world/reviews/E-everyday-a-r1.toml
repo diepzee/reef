@@ -1,0 +1,169 @@
+unit = "E-everyday-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/thuis/recept-lasagne.md"
+revision = "c063a18b494c2ff5b66b2ded904d639aaf314a6e8604bcca3c565c68d26afcdb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recept-bananenbrood.md"
+revision = "cded590fb4250aa3d4a7b4664038541600518dd66e57e3ab1f8878652bd2dc60"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "personal/thuis/recept-stoofvlees.md"
+revision = "83597574fe5901ecf5fb8cb97089d789d5109a3855a39b525621158d36efe8b0"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The recipe adds one clove and a spoonful of brown sugar or syrup without facts for those quantities."
+suggestion = "Ground the clove and spoonful quantities in the fact base or leave the quantities open."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/thuis/recept-pompoensoep.md"
+revision = "a1cbf0734d102f4064df1ec81e539e965627e2453d648e6b903ca4cf8973d44a"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The recipe calls for one stock cube, a quantity absent from the fact base."
+suggestion = "Ground the single cube or say to use stock."
+names = [
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recept-pannenkoeken.md"
+revision = "ed2e86e2e7fa0a29f8bca2f0310ddc3d7cccae6903cabccba2c148eeca815ad3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recipe-shakshuka.md"
+revision = "6aa97513fd311b5981244e23ab14f90ce26589b6368cdfa2a032d06a7170f79d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recipe-granola.md"
+revision = "2c5684c1fa2f0a57a035e0225fd948eaee2b1a58df617ed18f9c81d71a03b4c6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recipe-pastel-de-nata.md"
+revision = "fc0cc7d4e6dde15131a34e2e032e08464409b39d92ed6294741f2839db9e8dad"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The recipe specifies one slice of pastry per muffin cup without a fact for that quantity."
+suggestion = "Ground the pastry quantity or describe lining the cups."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Porto", roster = "pl-porto" },
+]
+
+[[item]]
+id = "personal/thuis/wasmachine-2025.md"
+revision = "aeb9f931cda66c274f9b512fc15aa3a182e06fbca33024bf3cce8352d7419d5e"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "personal/thuis/wasmachine-2026.md"
+revision = "16019360387618b7e73544e3b577d6da7d17f2c412043b83920d76e74eafd7ea"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = []
+
+[[item]]
+id = "personal/thuis/dishwasher-log.md"
+revision = "2325bd0caec5c90dfb006c841dd9f7f43e513951ebd3d3d6396ab9d77a9d65df"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The everyday-057 anchor gives the date and E24 code but omits the kinked drain hose that the fact identifies as the cause."
+suggestion = "Extend the anchor through the diagnosis."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/koffiemachine-ontkalken.md"
+revision = "93e5f5e6569e1ecaf5c5f76f4044e321ad501823a3064d6ac6fefc82eafbf9e7"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The instructions prescribe one additional plain-water rinse after the programme without a fact for that step."
+suggestion = "Ground the extra rinse or remove the count."
+names = []
+
+[[item]]
+id = "personal/thuis/robot-vacuum-log.md"
+revision = "392df5afddb36efaea573d30537ca8c35aa33343cbc414f551584eb5090806bb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = []
+
+[[item]]
+id = "personal/thuis/appliance-warranties.md"
+revision = "e4615393f587a8b346f6e3141d9fae6972ea1b5f0f5067a6cc3c3897a2d3a4eb"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The checklist sets a calendar reminder one month before warranty expiry without a fact for that interval."
+suggestion = "Ground the one-month lead time or just say to set a reminder."
+names = []
+
+[[item]]
+id = "personal/thuis/beslissing-wasmachine.md"
+revision = "5fcdeb907452e0e0c31b673484158f3cb714851aeec8139d0b3f6731d931e149"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/meal-planning.md"
+revision = "613a23958f191efe78ca3b23ecf04901f57bd941c2c89a4bc41d54bd78216991"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The plan adds a limit of one new dinner per week and a rule against choosing the same dinner twice in a row, both absent from the fact base."
+suggestion = "Ground both rules or leave the frequency open."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/afvalophaling.md"
+revision = "83a8bd25e87bdffe6310e0e241cf4d2d9a381d0b3d008a9df3309cb70450c76c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = []

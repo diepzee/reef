@@ -1,0 +1,52 @@
+unit = "E-career"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "5e5951288fb402852cd5ecc54ef003efd750724e8a9fffcc236734f7874e2e32"
+
+[[item]]
+id = "personal/career/decision-new-contract-2026-04.md"
+revision = "c139d565069b88cbc63b51cfa20348ec392f96a73f8649e6252324e15b00a3c4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The phone call remains undated, and the HR partner link still anchors career-241."
+names = [
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-04-14.md"
+revision = "7d7707a2b1e2f7d3f927a7164bf74991c67a6945e8d495dc017b1eaf5fa66f45"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The agenda timing remains general, and the item is unchanged since round 2."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-11-24.md"
+revision = "6261eb0a8d9e6e46a47d46d5c703f01f70d13b765912c6e6de2965b42d7d21ba"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The follow-up has no date, and the note reflects Vlaamse Kreken’s feedback from the 18 November sync."
+names = [
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-topics.md"
+revision = "688e072463edd364e78bcb3704079f2abd5b0c55302870be798b2a37bd7aba06"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The note and the career-094 anchor now state the launch deadline as the objective."
+names = [
+]
+
+[[item]]
+id = "personal/career/expense-claims.md"
+revision = "97b975452f36af73c4122de028698c52bba82cc3f432db674e64f012a5737758"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the note and career-084 still give €412.60 as the total of the 16 February claim, while the expense log records €386.40 as the original submission and travel-500 places the resubmission on 17 February."
+suggestion = "Put the €412.60 total in the 17 February correction and align career-084 and its anchor with that resubmission."
+names = [
+  { text = "Belgium", roster = "pl-belgium" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+]

@@ -1,0 +1,239 @@
+# Manifest of unit E-house-a: the engrams of outline F-house-a, per engram
+# the facts it states, each with an anchor that stands in its text.
+
+# --------------------------------------------------------- cluster offerte
+
+[[engram]]
+ref = "gezin/huis/dak-offerte-2026-02.md"
+kind = "ref"
+language = "nl"
+date = 2026-02-18
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-05.md", attribute = "quote-total" }
+mentions = ["o-leiendal"]
+facts = [
+  { id = "house-001", anchor = "Totaal 18.400 euro, btw inbegrepen" },
+  { id = "house-002", anchor = "Offerte ld 26/114" },
+  { id = "house-003", anchor = "Geldig tot 31 maart 2026" },
+  { id = "house-004", anchor = "Achterste dakvlak, 64 m²" },
+]
+
+[[engram]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+kind = "ref"
+language = "nl"
+date = 2026-05-26
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-02.md", attribute = "quote-total" }
+replaces = ["gezin/huis/dak-offerte-2026-02.md"]
+updates = [
+  { old = "house-007", new = "house-008", line = 2026-06-03 },
+]
+mentions = ["o-leiendal", "p-joris"]
+facts = [
+  { id = "house-004", anchor = "het achterste dakvlak, 64 m²" },
+  { id = "house-005", anchor = "Totaal 16.900 euro, btw inbegrepen" },
+  { id = "house-006", anchor = "nummer ld 26/287" },
+  { id = "house-007", anchor = "Voorschot van 30%, te betalen binnen 10 dagen na ondertekening" },
+  { id = "house-008", anchor = "voorschot verlaagd naar 25%" },
+  { id = "house-009", anchor = "Nieuwe zinken goten zitten er nu in: 1.450 euro" },
+  { id = "house-010", anchor = "Geldig tot 15 juli 2026" },
+  { id = "house-011", anchor = "Btw aan 6%" },
+  { id = "house-012", anchor = "Getekend op 5 juni 2026, Joris en ik samen" },
+]
+
+[[engram]]
+ref = "gezin/huis/offerte-zolderisolatie-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-06-02
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-05.md", attribute = "quote-total" }
+mentions = ["o-leiendal", "p-joris"]
+facts = [
+  { id = "house-028", anchor = "totaal 4.980 euro, btw inbegrepen" },
+  { id = "house-029", anchor = "20 cm isolatie" },
+  { id = "house-030", anchor = "zoldervloer van 42 m²" },
+  { id = "house-031", anchor = "rd-waarde 5,3" },
+  { id = "house-032", anchor = "renovatiepremie van 840 euro" },
+]
+
+[[engram]]
+ref = "gezin/huis/offerte-badkamer-2026.md"
+kind = "meet"
+language = "nl"
+date = 2026-09-03
+cluster = "offerte"
+competes = { ref = "gezin/huis/offerte-zolderisolatie-2026.md", attribute = "quote-total" }
+mentions = ["p-stijn", "p-joris"]
+facts = [
+  { id = "house-033", anchor = "Totaal 3.260 euro, btw inbegrepen" },
+  { id = "house-034", anchor = "Alle tegels rond de douche moeten eraf, het gaat om 6 m²" },
+  { id = "house-035", anchor = "Hij start op 21 september 2026" },
+]
+
+[[engram]]
+ref = "gezin/huis/offerte-zonnepanelen-2026.md"
+kind = "dec"
+language = "nl"
+date = 2026-03-22
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-02.md", attribute = "quote-total" }
+mentions = ["o-zonnedauw", "p-joris"]
+facts = [
+  { id = "house-036", anchor = "totaal 7.460 euro, btw inbegrepen" },
+  { id = "house-037", anchor = "samen 4,1 kWp" },
+  { id = "house-075", anchor = "10 panelen" },
+  { id = "house-038", anchor = "opbrengst ongeveer 3.900 kWh per jaar" },
+  { id = "house-039", anchor = "we wachten met zonnepanelen tot het dak opnieuw gedaan is" },
+]
+
+# ------------------------------------------------- cluster energy-contract
+
+[[engram]]
+ref = "gezin/huis/energiecontract-netvonk-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-06-20
+cluster = "energy-contract"
+competes = { ref = "gezin/huis/energiecontract-zonnedauw-2026.md", attribute = "electricity-price" }
+mentions = ["o-netvonk", "p-joris"]
+facts = [
+  { id = "house-040", anchor = "elektriciteit: 0,342 euro per kWh" },
+  { id = "house-041", anchor = "gas: 0,118 euro per kWh" },
+  { id = "house-042", anchor = "196 euro per maand, voor gas en elektriciteit samen" },
+  { id = "house-043", anchor = "Klantnummer: nv-552190" },
+  { id = "house-044", anchor = "Contract loopt tot 31 december 2025" },
+]
+
+[[engram]]
+ref = "gezin/huis/keuze-energieleverancier-2025.md"
+kind = "dec"
+language = "nl"
+date = 2025-11-22
+cluster = "energy-contract"
+competes = { ref = "gezin/huis/energiecontract-zonnedauw-2026.md", attribute = "electricity-price" }
+mentions = ["o-zonnedauw", "o-netvonk", "p-joris"]
+facts = [
+  { id = "house-040", anchor = "elektriciteit 0,342 euro per kWh" },
+  { id = "house-041", anchor = "gas 0,118 euro per kWh" },
+  { id = "house-044", anchor = "Het contract bij Netvonk loopt tot 31 december 2025" },
+  { id = "house-045", anchor = "elektriciteit: ongeveer 3.650 kWh per jaar" },
+  { id = "house-046", anchor = "gas: ongeveer 11.800 kWh per jaar" },
+  { id = "house-047", anchor = "elektriciteit aan 0,329 euro per kWh" },
+  { id = "house-048", anchor = "Elektriciteit aan 0,287 euro per kWh" },
+  { id = "house-049", anchor = "ze zetten hun prijzen vast voor 3 jaar" },
+  { id = "house-050", anchor = "scheelt overstappen naar Zonnedauw ongeveer 400 euro per jaar" },
+  { id = "house-051", anchor = "We stappen over naar Zonnedauw Energie vanaf 1 januari 2026" },
+]
+
+[[engram]]
+ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-01-05
+cluster = "energy-contract"
+competes = { ref = "gezin/huis/energiecontract-netvonk-2025.md", attribute = "electricity-price" }
+replaces = ["gezin/huis/energiecontract-netvonk-2025.md"]
+updates = [
+  { old = "house-054", new = "house-055", line = 2026-06-18 },
+]
+mentions = ["o-zonnedauw", "o-netvonk", "p-joris"]
+facts = [
+  { id = "house-052", anchor = "elektriciteit: 0,287 euro per kWh" },
+  { id = "house-053", anchor = "gas: 0,101 euro per kWh" },
+  { id = "house-054", anchor = "168 euro per maand, gas en elektriciteit samen" },
+  { id = "house-055", anchor = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen" },
+  { id = "house-056", anchor = "Klantnummer: zd-0048213" },
+  { id = "house-057", anchor = "Prijzen, vast tot 31 december 2028" },
+  { id = "house-058", anchor = "Klantendienst: 000 00 00 40" },
+]
+
+# ------------------------------------------------------------ no cluster
+
+[[engram]]
+ref = "gezin/huis/meterstanden-doorgeven.md"
+kind = "how"
+language = "nl"
+date = 2026-01-02
+cluster = ""
+mentions = ["o-zonnedauw", "o-netvonk"]
+facts = [
+  { id = "house-056", anchor = "Klantnummer: zd-0048213" },
+  { id = "house-063", anchor = "meternummer 1SAG4471203" },
+  { id = "house-064", anchor = "elektriciteit: 41.207 kWh" },
+  { id = "house-065", anchor = "gas: 8.812,4 m³" },
+]
+
+[[engram]]
+ref = "gezin/huis/dakwerken-planning-2027.md"
+kind = "proj"
+language = "nl"
+date = 2026-06-08
+cluster = ""
+mentions = ["o-leiendal", "p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "house-240", anchor = "de dakwerker [[people/koen-de-paepe.md]]" },
+  { id = "house-019", anchor = "Start van de werken: 1 februari 2027" },
+  { id = "house-020", anchor = "Klaar tegen 12 februari 2027" },
+  { id = "house-021", anchor = "Voorschot betaald op 8 juni 2026: 4.225 euro" },
+  { id = "house-022", anchor = "Nog te betalen na de werken: 12.675 euro" },
+  { id = "house-023", anchor = "Apart gezet voor het dak en de zolderisolatie samen: 22.000 euro" },
+  { id = "house-024", anchor = "De zolderisolatie gebeurt tijdens de dakwerken" },
+]
+
+[[engram]]
+ref = "gezin/huis/checklist-dakwerken.md"
+kind = "list"
+language = "nl"
+date = 2026-11-08
+cluster = ""
+mentions = ["pl-leuven", "p-joris"]
+facts = [
+  { id = "house-019", anchor = "beginnen op 1 februari 2027" },
+  { id = "house-025", anchor = "De stelling komt op 29 januari 2027" },
+  { id = "house-026", anchor = "zolder helemaal leeg tegen 30 januari 2027" },
+  { id = "house-027", anchor = "de parkeervergunning voor de container voor het huis aanvragen, uiterlijk 15 januari 2027" },
+]
+
+[[engram]]
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+kind = "log"
+language = "nl"
+date = 2026-10-02
+cluster = ""
+mentions = []
+facts = [
+  { id = "house-241", anchor = "de loodgieter [[people/stijn-moerman.md]]" },
+  { id = "house-066", anchor = "19/08/2025: keukenkraan drupte al weken. Nieuwe cartouche gestoken, 85 euro" },
+  { id = "house-067", anchor = "27/01/2026: buitenkraan aan de achterkant bevroren, leiding gesprongen. Leiding van de buitenkraan hersteld, 120 euro" },
+  { id = "house-068", anchor = "23/09/2026: herstelling van de badkamer afgewerkt" },
+  { id = "house-069", anchor = "02/10/2026: boiler ontkalkt, 110 euro" },
+]
+
+[[engram]]
+ref = "gezin/huis/waterschade-badkamer-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-09-01
+cluster = ""
+mentions = ["o-hoeksteen"]
+facts = [
+  { id = "house-242", anchor = "schade aangegeven bij onze woningverzekering, Hoeksteen" },
+  { id = "house-070", anchor = "22/08/2026: bruine vlek op het plafond van de woonkamer, recht onder de badkamer. Lek onder de douche" },
+  { id = "house-071", anchor = "Dossiernummer hs-26-07731" },
+  { id = "house-072", anchor = "De expert komt kijken op 1 september 2026" },
+]
+
+[[engram]]
+ref = "gezin/huis/verzekeringen-hoeksteen.md"
+kind = "ref"
+language = "nl"
+date = 2025-06-20
+cluster = ""
+mentions = ["o-hoeksteen"]
+facts = [
+  { id = "house-243", anchor = "Schade melden: 000 00 00 41" },
+  { id = "house-073", anchor = "Klantnummer: hk-310452" },
+  { id = "house-074", anchor = "klanten@hoeksteen.example" },
+]

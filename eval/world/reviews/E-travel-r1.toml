@@ -1,0 +1,249 @@
+unit = "E-travel"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "gezin/reizen/durbuy-2025.md"
+revision = "c20d3227ea9f5f188bc20e910b2703d3689c969f60d0b153dfb85200cb7e60c4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Ardennen", roster = "pl-ardennes" },
+  { text = "Durbuy", roster = "pl-durbuy" },
+  { text = "Gîte du Vieux Saule", roster = "pl-durbuy-gite" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02.md"
+revision = "2c670d32e306959bff3e180e2f3a49e4b1dff92a5de0f3577c4a7a0b032a0dc0"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The €1,150 estimate already equals the flight, conference fee and hotel exactly, but the note calls it all-in while putting taxis and meals on top."
+suggestion = "Clarify what the estimate covers and align travel-049 with that scope, without changing the actual total in the expense diary."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "gezin/reizen/porto-2026.md"
+revision = "a359480fec71c3db28dd7c71fd73f9581c1d78716053d0c747d5fc04450647a9"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 The fact base does not say that Porto was the children’s first flight or the family’s first trip with them to a city abroad."
+suggestion = "Remove the two firsts or add facts for them."
+names = [
+  { text = "Casa da Ribeira Azul", roster = "pl-porto-guesthouse" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Porto", roster = "pl-porto" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/reizen/gerardmer-2026.md"
+revision = "ca047b253ab95ba7925f0341b24455ac5562b675fc0eba68fdca2b910936e9a9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Vogezen", roster = "pl-vosges" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/reizen/gerardmer-2026-terugblik.md"
+revision = "167afccc9e396022d603af08031c445745d80da463c57ec2a32cf63e1b9316f3"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The waterfall anchor says 9 km round trip while travel-097 describes 9 km to the waterfall, the note suggests first pricing a bike rack despite the three-bike rack recorded for March 2026 in everyday-312, and the described costs plus the updated booking total leave €211.50 of the stated final total unexplained."
+suggestion = "Make the hike distance explicitly round trip in the fact, specify a rack that fits four bikes, and identify the remaining grounded costs or describe the list as partial."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/reizen/skireis-2027-eerste-plan.md"
+revision = "6a1b881fcf5b2ae9e7956314d24d6d91bce686c798a516c77db9bad652c7a890"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/reizen/skireis-2027.md"
+revision = "d73bd6ed39c2bea531f14299406869629f1af4faa10e2561834fc14dfd2dc7df"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/reizen/boeking-chalet-zomer-2026.md"
+revision = "084c94354562b73025b965279a933ff86a1634d0603d07fbd77aa5b60f1990b9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/reizen/boeking-chalet-winter-2027.md"
+revision = "0a7e54f4c5a9684d2b13455ada3cefe723580d84df074e952b135b62712c4899"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/reizen/boeking-porto-2026.md"
+revision = "44c90dea926904fd5122e88cfcd0114c99617589d67a50a393a3a95fcf0859ed"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Casa da Ribeira Azul", roster = "pl-porto-guesthouse" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Porto", roster = "pl-porto" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/reizen/paklijst-zomer.md"
+revision = "f767978cbd647d692e4803ea3252155ef5db14d9aa55573eaf0529b5311174b3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/reizen/paklijst-ski.md"
+revision = "3592a3b73c1c4bd5520a3c6b0d869c37d38ddb1b705333c4f66ab55780b0c16f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "personal/reizen/packing-list-work-trip.md"
+revision = "5e156c1e5a83a24e3f7107734795a064e72ddbf3682ec71b8b76e096622df3d1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/reizen/packing-list-city-trip.md"
+revision = "c2ffe9ef5c82db69d895f605fdb72950be1df0a14f737a100eb4fed445afcfe8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Porto", roster = "pl-porto" },
+]
+
+[[item]]
+id = "gezin/reizen/chalet-bruyere-haute.md"
+revision = "e56519ce10e40e25de3a359d78f3658cd4008783af61a2b1249c5a8e3abd6ca7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+]
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02-expenses.md"
+revision = "a415498cd3e7ad21fe0b196cd1ece5c154ff5694565c8fa35054ac9dfd2cc1d6"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The diary records submission on 16 February under travel-062, while the money log records submission of the Copenhagen claim on 17 February under money-103, with no distinction between claim versions in these entries."
+suggestion = "Reconcile the submission dates across travel, money and career, or identify the original and corrected submissions if they are separate."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+]
+
+[[item]]
+id = "personal/reizen/how-to-book-work-travel.md"
+revision = "bb5e10eca1e2649d7b29cb89775f7e7009e4fcd060261b9129b59c32ce9ef2bb"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The 30-day cutoff and flat meal rule conflict with the fifth-working-day deadline and Danish per diem in career-081 and career-083, and the note says the claim tool converts foreign receipts while the money how-to tells Elke to convert them herself."
+suggestion = "Give the actual filing rule and distinguish per-diem trips from reimbursed meals, then align the conversion instructions across the notes."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/reizen/decision-copenhagen-train-or-plane.md"
+revision = "8c704c26c331ec929973988fd478737c9af6e23b8a94bb727a971fe053ca5755"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/reizen/decision-travel-insurance.md"
+revision = "c54f9f1323e553d842170b5cc66b93ec4beba9101582bda0f6bcb3b2364bb260"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Ardennes", roster = "pl-ardennes" },
+  { text = "Porto", roster = "pl-porto" },
+]
+
+[[item]]
+id = "personal/reizen/travel-documents.md"
+revision = "6444d284e39ac04cce5e184fe1027f02999132388535018fb101345c416d331e"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The note says the 2 February check preceded every booking for the year even though the summer chalet was booked on 20 January, and it already lists the card for the policy chosen on 10 March."
+suggestion = "Remove the claim that nothing was booked yet, and date the insurance-card addition after the policy decision."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/reizen/before-leaving-checklist.md"
+revision = "4619cbeee0f2ebfd1a672c390513d46cdde94a5bdef10fb92e93be43c709ccc1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/reizen/summer-2027-ideas.md"
+revision = "f252fa15446672967e858d9345b304d7ccde236c2c411491b26f3143f1cf7ae9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Denmark", roster = "pl-denmark" },
+  { text = "Joris", roster = "p-joris" },
+]

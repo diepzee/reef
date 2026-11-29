@@ -1,0 +1,14 @@
+# Facts added by unit E-travel (ids 500-599).
+# The Copenhagen expense diary needs the resubmission that the money log
+# records on 17 February; this is it.
+
+[[fact]]
+id = "travel-500"
+domain = "travel"
+statement = "On 17 February 2026 the Copenhagen expense claim comes back from finance and Elke sends it in again the same day."
+about = ["p-elke", "o-kwelwater"]
+origin = "E-travel"
+date = 2026-02-17
+value = "2026-02-17"
+type = "date"
+attribute = "expense-claim-resubmitted"

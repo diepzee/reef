@@ -33,6 +33,11 @@
 # card these rows could move to. Their facts (house-242, house-243,
 # travel-240, travel-241) stay as ordinary facts of F-house-a and F-travel;
 # only the rules those outlines set for these two pairs fall away.
+#
+# Sixteen pairs, not the eighteen of plan section 4 (L0): the owner's
+# ruling 6 (reviews/RULINGS.md, 29 November 2026) accepts sixteen. Criterion
+# B needs twelve linked questions, so four are in reserve. No pair is added
+# to make up the number.
 
 # 1. Source written 2026-10-06.
 # bridge career-240: Bram Vercauteren is Elke's manager from 1 April 2026

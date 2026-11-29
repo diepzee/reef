@@ -140,17 +140,17 @@ length = "middle"
 links = ["gezin/geld/spaarbank-ijzerberg.md", "gezin/geld/spaarrekeningen-kinderen.md", "gezin/geld/begroting-2026-herzien.md"]
 facts = ["money-241", "money-083", "money-084", "money-085", "money-086", "money-087", "money-016", "money-088"]
 
-# Card of pair l-10. Holds no role term: never 'de bank', 'onze bank', 'the bank' or 'our bank'. The only item with the office hours.
+# Card of pair l-10. Holds no role term: never 'de bank', 'onze bank', 'the bank' or 'our bank'. The only item with the office hours. Does not link the children's savings log (removal test, pair l-10).
 [[engram]]
 ref = "gezin/geld/spaarbank-ijzerberg.md"
 kind = "ref"
 language = "nl"
 cluster = ""
 length = "short"
-links = ["gezin/geld/spaarrekeningen-kinderen.md"]
+links = []
 facts = ["money-242", "money-093", "money-094"]
 
-# Log of Mila's and Tuur's savings accounts from September 2025. Update line 2026-10-01: rate 1.25 to 1 percent. No 'de bank' here (pair l-10).
+# Log of Mila's and Tuur's savings accounts from September 2025. Update line 2026-10-01: rate 1.25 to 1 percent. Pair l-10: no 'de bank' or 'onze bank', does not name IJzerberg and does not link its card; it links the source, spaarrekeningen.md, instead.
 [[engram]]
 ref = "gezin/geld/spaarrekeningen-kinderen.md"
 kind = "log"
@@ -158,7 +158,7 @@ language = "nl"
 cluster = "savings"
 competes = { ref = "gezin/geld/spaarrekeningen.md", attribute = "savings-base-rate" }
 length = "middle"
-links = ["gezin/geld/spaarbank-ijzerberg.md", "gezin/geld/begroting-2026.md"]
+links = ["gezin/geld/spaarrekeningen.md", "gezin/geld/begroting-2026.md"]
 role = "updated"
 facts = ["money-088", "money-089", "money-090", "money-091", "money-092"]
 

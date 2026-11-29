@@ -1,0 +1,67 @@
+unit = "E-choir"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "609ef84a5bd566026992198a9d3e8302e59b3a9b3c53714c295a948ceae7f858"
+
+[[item]]
+id = "personal/koor/koor-vijfklank.md"
+revision = "6b8be21cadeaadd7aa4c816d601fc008866b79db3d1e516f28af82f935656fff"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The anchor describes Thursday as the usual rehearsal night, which allows the breaks in the schedule."
+names = [
+  { text = "Koor Vijfklank", roster = "o-vijfklank" },
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+]
+
+[[item]]
+id = "personal/koor/thuis-oefenen.md"
+revision = "d43ea72aab842808f72c6b73a054e7678548d79eee9fa90e6598c268e9333f0e"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The note keeps the canon deadline without asserting a performance on that date, and the choir-023 anchor now includes the missed rehearsal."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/koor/repetities-mei-2026.md"
+revision = "c51e7691e59ace65047d0d2da2f71dac66f9925cf5b3f0229a89de9fb182d81d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 7 May entry records work on the vogelpsalm without assigning a date to the start of ticket sales."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2025.md"
+revision = "6db4154e85cdfce569a2977c04cbe6f722aea208602d526f20872c2d312820e0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-lente-2026.md"
+revision = "1273b1ba397ad0e80c27e639a422a3820c4fbe645f54f06c8acc101da7f10b14"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2026.md"
+revision = "d361dccbe39feea6c2d7d117bd99394068ae31646dac3d1a80b0e1a7bc4d3cd1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2026-definitief.md"
+revision = "378a676e4146809414779e5c43f566c2e46fc977d09148419bf6902b2641e691"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+]

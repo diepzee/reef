@@ -1,0 +1,287 @@
+# Manifest of unit E-everyday-a: per engram, the facts it states.
+# Recipes, appliances, the washing-machine decision, meal planning and
+# waste collection, all in personal/thuis/. The file of this batch belongs
+# to unit X-b.
+
+# ------------------------------------------------------------- recipes
+
+[[engram]]
+ref = "personal/thuis/recept-lasagne.md"
+kind = "how"
+language = "nl"
+date = 2025-11-11
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-bananenbrood.md", attribute = "oven-temperature" }
+mentions = ["p-mila", "p-tuur"]
+facts = [
+  { id = "everyday-001", anchor = "190 graden" },
+  { id = "everyday-002", anchor = "190 graden, 45 minuten" },
+  { id = "everyday-003", anchor = "Voor 6 personen" },
+  { id = "everyday-004", anchor = "In porties in de diepvries, blijft tot 3 maanden goed" },
+]
+
+[[engram]]
+ref = "personal/thuis/recept-bananenbrood.md"
+kind = "how"
+language = "nl"
+date = 2025-09-21
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-lasagne.md", attribute = "oven-temperature" }
+mentions = ["p-mila"]
+facts = [
+  { id = "everyday-005", anchor = "Oven voorverwarmen op 175 graden" },
+  { id = "everyday-006", anchor = "60 minuten bakken" },
+  { id = "everyday-007", anchor = "3 heel rijpe bananen" },
+  { id = "everyday-008", anchor = "In een cakevorm van 25 cm" },
+]
+
+[[engram]]
+ref = "personal/thuis/recept-stoofvlees.md"
+kind = "how"
+language = "nl"
+date = 2025-12-14
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-pompoensoep.md", attribute = "recipe-servings" }
+mentions = ["p-rita", "pl-aalst", "p-mila", "p-tuur", "p-joris"]
+facts = [
+  { id = "everyday-009", anchor = "1,2 kg stoofvlees van het rund" },
+  { id = "everyday-010", anchor = "3 uur op een zacht vuurtje laten sudderen" },
+  { id = "everyday-011", anchor = "een flesje bruin bier van 33 cl" },
+  { id = "everyday-012", anchor = "Het recept van oma Rita" },
+  { id = "everyday-013", anchor = "Voor 6 personen" },
+  { id = "everyday-014", anchor = "Op zaterdag 13 december 2025 bij mama in Aalst samen gemaakt" },
+  { id = "everyday-015", anchor = "2 sneetjes bruin brood met mosterd bovenop het stoofvlees leggen" },
+]
+
+[[engram]]
+ref = "personal/thuis/recept-pompoensoep.md"
+kind = "how"
+language = "nl"
+date = 2026-10-25
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-stoofvlees.md", attribute = "recipe-servings" }
+mentions = ["p-tuur"]
+facts = [
+  { id = "everyday-016", anchor = "25 minuten koken" },
+  { id = "everyday-017", anchor = "1 butternut van ongeveer 1 kg" },
+  { id = "everyday-018", anchor = "voor 4 personen" },
+]
+
+[[engram]]
+ref = "personal/thuis/recept-pannenkoeken.md"
+kind = "how"
+language = "nl"
+date = 2025-08-17
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-lasagne.md", attribute = "recipe-servings" }
+updates = [
+  { old = "everyday-020", new = "everyday-021", line = 2026-03-18 },
+]
+mentions = ["p-joris", "p-tuur", "p-mila"]
+facts = [
+  { id = "everyday-019", anchor = "250 g bloem" },
+  { id = "everyday-020", anchor = "500 ml melk" },
+  { id = "everyday-021", anchor = "nu 600 ml melk. Ze worden dunner" },
+  { id = "everyday-022", anchor = "3 eieren" },
+  { id = "everyday-023", anchor = "Voor 4 personen" },
+  { id = "everyday-024", anchor = "Geeft een stuk of 14 pannenkoeken" },
+]
+
+[[engram]]
+ref = "personal/thuis/recipe-shakshuka.md"
+kind = "how"
+language = "en"
+date = 2026-01-21
+cluster = "recipe"
+competes = { ref = "personal/thuis/recipe-granola.md", attribute = "oven-temperature" }
+mentions = ["p-mila", "p-tuur"]
+facts = [
+  { id = "everyday-025", anchor = "Let the sauce simmer for 20 minutes" },
+  { id = "everyday-026", anchor = "With 6 eggs it's enough for all of us" },
+  { id = "everyday-027", anchor = "2 tins of chopped tomatoes" },
+  { id = "everyday-086", anchor = "Into the oven at 200 degrees" },
+]
+
+[[engram]]
+ref = "personal/thuis/recipe-granola.md"
+kind = "how"
+language = "en"
+date = 2026-04-06
+cluster = "recipe"
+competes = { ref = "personal/thuis/recipe-pastel-de-nata.md", attribute = "oven-temperature" }
+mentions = ["p-tuur", "p-mila"]
+facts = [
+  { id = "everyday-028", anchor = "Oven at 160 degrees" },
+  { id = "everyday-029", anchor = "In the oven for 25 minutes, stir halfway" },
+  { id = "everyday-030", anchor = "500 g oats" },
+  { id = "everyday-031", anchor = "Keeps 3 weeks in a closed jar" },
+]
+
+[[engram]]
+ref = "personal/thuis/recipe-pastel-de-nata.md"
+kind = "how"
+language = "en"
+date = 2026-05-24
+cluster = "recipe"
+competes = { ref = "personal/thuis/recipe-granola.md", attribute = "oven-temperature" }
+mentions = ["pl-porto", "p-joris"]
+facts = [
+  { id = "everyday-032", anchor = "250 degrees" },
+  { id = "everyday-033", anchor = "14 minutes, until the tops get black spots" },
+  { id = "everyday-034", anchor = "Makes 12, in a muffin tin" },
+  { id = "everyday-035", anchor = "From the cooking class in Porto on 16 May 2026" },
+]
+
+# ------------------------------------------------------------ appliances
+
+[[engram]]
+ref = "personal/thuis/wasmachine-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-07-06
+cluster = "appliance"
+competes = { ref = "personal/thuis/wasmachine-2026.md", attribute = "washing-machine-model" }
+mentions = ["p-joris", "p-mila"]
+facts = [
+  { id = "everyday-036", anchor = "Model wm-7140" },
+  { id = "everyday-037", anchor = "Op wol centrifugeert hij max 800 toeren" },
+  { id = "everyday-038", anchor = "e21: probleem met de afvoer. Kan een verstopte filter zijn" },
+  { id = "everyday-039", anchor = "Filter kuisen (elke 8 weken)" },
+  { id = "everyday-040", anchor = "trommel van 7 kg" },
+  { id = "everyday-082", anchor = "wolprogramma wast op 30 graden" },
+]
+
+[[engram]]
+ref = "personal/thuis/wasmachine-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-08-14
+cluster = "appliance"
+competes = { ref = "personal/thuis/wasmachine-2025.md", attribute = "washing-machine-model" }
+replaces = ["personal/thuis/wasmachine-2025.md"]
+mentions = []
+facts = [
+  { id = "everyday-045", anchor = "Model lw-8260, vanaf 13 augustus 2026" },
+  { id = "everyday-046", anchor = "Op wol centrifugeert hij max 600 toeren" },
+  { id = "everyday-047", anchor = "f05: afvoerfout. Eerst de filter nakijken" },
+  { id = "everyday-048", anchor = "Trommel van 9 kg" },
+  { id = "everyday-049", anchor = "Garantie tot 13 augustus 2028" },
+  { id = "everyday-083", anchor = "wolprogramma wast op 30 graden" },
+]
+
+[[engram]]
+ref = "personal/thuis/dishwasher-log.md"
+kind = "log"
+language = "en"
+date = 2026-02-07
+cluster = "appliance"
+competes = { ref = "personal/thuis/robot-vacuum-log.md", attribute = "appliance-warranty-end" }
+mentions = ["p-joris"]
+facts = [
+  { id = "everyday-054", anchor = "2025-06-21 — bought the dishwasher" },
+  { id = "everyday-055", anchor = "bought the dishwasher, 529 euro" },
+  { id = "everyday-056", anchor = "Warranty until 21 June 2027" },
+  { id = "everyday-057", anchor = "2025-10-04 — error e24, drain hose kinked behind the unit" },
+  { id = "everyday-058", anchor = "Turned the rinse-aid dose up to 4" },
+  { id = "everyday-059", anchor = "the salt reservoir needs a refill about every 6 weeks" },
+]
+
+[[engram]]
+ref = "personal/thuis/koffiemachine-ontkalken.md"
+kind = "how"
+language = "nl"
+date = 2025-09-14
+cluster = "appliance"
+competes = { ref = "personal/thuis/wasmachine-2026.md", attribute = "appliance-warranty-end" }
+updates = [
+  { old = "everyday-060", new = "everyday-061", line = 2026-06-07 },
+]
+mentions = []
+facts = [
+  { id = "everyday-060", anchor = "om de 3 maanden ontkalken" },
+  { id = "everyday-061", anchor = "voortaan om de 2 maanden" },
+  { id = "everyday-062", anchor = "Zakje ontkalker in 500 ml water oplossen" },
+  { id = "everyday-063", anchor = "duurt 25 minuten" },
+  { id = "everyday-064", anchor = "Garantie tot 2 december 2026" },
+]
+
+[[engram]]
+ref = "personal/thuis/robot-vacuum-log.md"
+kind = "log"
+language = "en"
+date = 2026-06-20
+cluster = "appliance"
+competes = { ref = "personal/thuis/dishwasher-log.md", attribute = "appliance-warranty-end" }
+mentions = []
+facts = [
+  { id = "everyday-065", anchor = "bought the robot vacuum, 289 euro" },
+  { id = "everyday-066", anchor = "Schedule: weekdays at 10:00" },
+  { id = "everyday-067", anchor = "2026-06-20 — replaced the main brush" },
+  { id = "everyday-068", anchor = "Warranty until 28 November 2027" },
+  { id = "everyday-069", anchor = "dust filter needs cleaning every 4 weeks" },
+  { id = "everyday-085", anchor = "2025-11-28 — bought the robot vacuum" },
+]
+
+[[engram]]
+ref = "personal/thuis/appliance-warranties.md"
+kind = "list"
+language = "en"
+date = 2026-08-14
+cluster = "appliance"
+competes = { ref = "personal/thuis/dishwasher-log.md", attribute = "appliance-warranty-end" }
+mentions = []
+facts = [
+  { id = "everyday-049", anchor = "Washing machine, the new one: warranty until 13 August 2028" },
+  { id = "everyday-056", anchor = "Dishwasher: warranty until 21 June 2027" },
+  { id = "everyday-064", anchor = "Coffee machine: warranty until 2 December 2026" },
+  { id = "everyday-068", anchor = "Robot vacuum: warranty until 28 November 2027" },
+  { id = "everyday-070", anchor = "Oven: warranty ended on 15 March 2026" },
+  { id = "everyday-071", anchor = "blue folder in the hall cupboard" },
+]
+
+# ------------------------------------------------------ outside a cluster
+
+[[engram]]
+ref = "personal/thuis/beslissing-wasmachine.md"
+kind = "dec"
+language = "nl"
+date = 2026-08-03
+cluster = ""
+mentions = ["p-joris"]
+facts = [
+  { id = "everyday-041", anchor = "Op 30 juli 2026 viel de wasmachine in panne" },
+  { id = "everyday-042", anchor = "Prijs voor een nieuwe afvoerpomp: 340 euro" },
+  { id = "everyday-043", anchor = "Gekozen model: 649 euro" },
+  { id = "everyday-044", anchor = "Op 3 augustus 2026 met Joris beslist: een nieuwe kopen, niet herstellen" },
+  { id = "everyday-084", anchor = "Filter gekuist zoals in [[thuis/wasmachine-2025.md]], maar e21 blijft staan" },
+]
+
+[[engram]]
+ref = "personal/thuis/meal-planning.md"
+kind = "proj"
+language = "en"
+date = 2026-11-08
+cluster = ""
+mentions = ["p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "everyday-072", anchor = "Started on 6 September 2026" },
+  { id = "everyday-073", anchor = "The week's menu is planned on Sunday evening" },
+  { id = "everyday-074", anchor = "The week has 5 cooked dinners and 2 leftover nights" },
+  { id = "everyday-075", anchor = "Joris cooks on Tuesday and Thursday" },
+  { id = "everyday-076", anchor = "The big grocery shop is on Saturday morning" },
+  { id = "everyday-077", anchor = "Mila and Tuur each choose 1 dinner a week" },
+  { id = "everyday-078", anchor = "Sat down with Joris on 8 November 2026 to decide whether we keep it. We keep it." },
+  { id = "everyday-079", anchor = "we managed 4 cooked dinners a week on average" },
+]
+
+[[engram]]
+ref = "personal/thuis/afvalophaling.md"
+kind = "ref"
+language = "nl"
+date = 2025-06-15
+cluster = ""
+mentions = []
+facts = [
+  { id = "everyday-080", anchor = "pmd-zak: om de twee weken op dinsdag" },
+  { id = "everyday-081", anchor = "gft-bak: elke vrijdag" },
+]

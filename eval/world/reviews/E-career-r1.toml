@@ -1,0 +1,204 @@
+unit = "E-career"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/career/review-2025.md"
+revision = "146df5c7bb5ca5f59acbe95f8d0d860be2a989985adeeb60d776ec6383b1b208"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the note attributes the formal label “meets expectations” to a score of 3 out of 5, while career-002 records only the numeric rating."
+suggestion = "Keep the numeric rating and Hilde’s “solid 3” comment, or ground the rubric label."
+names = [
+  { text = "Hilde", roster = "p-hilde" },
+]
+
+[[item]]
+id = "personal/career/review-2026-prep.md"
+revision = "0b680e1fb6e32dddd42c40fc2c901da4cea6ae1ae7817d6d70ad41ecba7448a1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/career/review-2026.md"
+revision = "dec0359654aed5bde174c4d34f17a73f5b0abaac7f67b8aac86c53a5e3f265b8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/contract-kwelwater-2025.md"
+revision = "b1045c5027f810ac73b4de9cfaec397aa0bea8671d77fc6414b9e7eb9c84e12c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/career/contract-kwelwater-2026.md"
+revision = "684194b9e513545f5b11f8c70f53e60f0937211b65c0369fb5996088dadfd9ea"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/career/decision-new-contract-2026-04.md"
+revision = "20ad167903091e8ab13a4fe2f7a653bd47a22a7e6ba9508c8e57282f3e5951aa"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the contract decision dates the call with the HR partner to 16 April via “the next day,” while career-044 dates only the draft and career-241 identifies the contact."
+suggestion = "Keep the call and the role link, and omit or ground the call date."
+names = [
+]
+
+[[item]]
+id = "personal/career/one-on-one-log-hilde.md"
+revision = "473717bda0a8f493f5159d4fb1b7044e199b766305c7136c00c20da82f73a74a"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the log adds a one-page brief specified by Hilde and dates the Copenhagen trip report to 16 February via “the day before,” while travel-062 establishes that date for the expense claim."
+suggestion = "Keep the brief and the trip report without the unlisted page limit or report submission date."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-04-14.md"
+revision = "c7c8ae7c203e06ea4d554760c35d0977b86769bfc9906240212317fe153a6631"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the one-on-one note requires the agenda in the shared document the day before, while the facts record cadence and duration only."
+suggestion = "Keep the shared agenda without an exact deadline, or ground that deadline."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-06-23.md"
+revision = "9ed9d7a558569ae9fa3aeff402ac04164a957f133bffffaf47874a74dd013beb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-10-06.md"
+revision = "92bf4bddccededa7741ac484c8e1faa61100bf2e2ab87d71b2282fd8eb4db522"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-11-24.md"
+revision = "b0a3bc9583ec3a35fc2cd93865a1f04b935e102ebbafa0eea3cb6b96200b5102"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the 24 November note still describes the Peilnet alerts launch as pending, although work-277 and work-308 put the launch on 10 November."
+suggestion = "Use the alerts section to record follow-up after the launch."
+names = [
+]
+
+[[item]]
+id = "personal/career/one-on-one-topics.md"
+revision = "7bbaef5fd5fbda99a34a10f14b80fd167440070d0f1ef1e2b8f1f32be7eea594"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the career-094 anchor makes the 31 December review objective sound like a pending launch date, even though the alerts went live on 10 November under work-277 and work-308."
+suggestion = "Frame the December discussion around how the launch met the objective or what remains to follow up, and update the anchor."
+names = [
+]
+
+[[item]]
+id = "personal/career/decision-stay-after-reorganisation-2026-03.md"
+revision = "0c527a17d61801d917aea8310b2e46588771663bb3773e3ecf3c1c0009992a7a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/career/role-senior-product-manager.md"
+revision = "680fe44a820a13588f3b53db2bb7f99204a96e434cf93a7de4ae994e709ea92c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+]
+
+[[item]]
+id = "personal/career/references-2026-05.md"
+revision = "1f267726f76670752371b5e1777e9cb25a52db0689c653034a24d7b88b52d94a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/opleidingsbudget.md"
+revision = "30d99681a6cd9cc28c8a2ff60e0b7effe275e991cec7c22a03aec79e668b4274"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/career/beslissing-opleiding-2026.md"
+revision = "6a24464c86ab960109ef0d86a163060c8f100769b0669664c3c01c001d7a1ce3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/career/wins-log.md"
+revision = "76ab1eb133c3c6ab4461e0d3fe022fec23dfd3f1d00f62c9a2da4da6a33307f1"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the wins log says the first week at Vlaamse Kreken had no incidents, although work-080 records silent sensor VK-044 on day one and work-090 records its antenna replacement three days later."
+suggestion = "Keep the on-time go-live and describe the first-week sensor exception."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/verlof-aanvragen.md"
+revision = "9e61de2ca8ddd6e070f835c082673f16349b96e9f3028870974d9f04376d4ff8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+]
+
+[[item]]
+id = "personal/career/expense-claims.md"
+revision = "0f2404fa822a97c41d0e7fd781306b5943f8d88bcc0bd4fd0f36fbe9a2ae8882"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11, the note adds unlisted one-claim-per-trip-or-month and one-line-per-expense rules, and its €412.60 Copenhagen total conflicts with the €386.40 claim in money-103."
+suggestion = "Reconcile the cross-domain claim totals and remove or ground the two filing rules."
+names = [
+  { text = "Belgium", roster = "pl-belgium" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+]

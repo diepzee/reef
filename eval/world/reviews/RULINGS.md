@@ -69,3 +69,17 @@ rechecks only those.
 dropped because their removal test could not pass honestly. Criterion B
 needs twelve linked questions, so sixteen pairs leave four in reserve. No
 pair is added to make up the number.
+
+## 29 November 2026, after build stage 3
+
+All 250 engrams and 18 files are written. Every line the tool can judge
+alone holds. Sol judged each of the 268 items; after three rounds 258 are
+good on every point (96.3%), none is bad, nine still have a "fix" and one
+record is out of date.
+
+**Ruling 7: the nine open items are fixed before questions are written.**
+As in stage 2, they stayed open because each needs a change in more than
+one unit: an amount that differs between a note and a log, a link that
+lets a linked pair be bypassed. One worker fixes them across units, the
+two empty round-3 records are removed, and Sol rechecks only the items
+that changed. After that the corpus is frozen for question writing.

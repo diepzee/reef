@@ -1,0 +1,15 @@
+# Facts added by unit X-a (ids 700-799).
+# A credit offer states the amount it lends. The F unit gave only the
+# balance of the old loan; the revised IJzerberg offer lends exactly that.
+
+[[fact]]
+id = "money-700"
+domain = "money"
+statement = "Spaarbank IJzerberg's revised refinancing offer of 21 October 2026 is for a credit of 241,600 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "X-a"
+date = 2026-10-21
+value = "241600"
+type = "amount"
+attribute = "mortgage-offer-amount"
+event = "t-28"

@@ -7,8 +7,8 @@
 [[fact]]
 id = "kids-001"
 domain = "kids"
-statement = "The autumn parent meeting about Mila, with Sarah Verlinde, is on 20 November 2025."
-about = ["p-mila", "p-sarah", "o-bramenpad"]
+statement = "The autumn parent meeting about Mila is on 20 November 2025."
+about = ["p-mila", "o-bramenpad"]
 origin = "F-kids"
 date = 2025-11-20
 value = "2025-11-20"
@@ -19,7 +19,7 @@ attribute = "school-meeting-date"
 id = "kids-002"
 domain = "kids"
 statement = "The autumn parent meeting about Mila starts at 16:40."
-about = ["p-mila", "p-sarah"]
+about = ["p-mila"]
 origin = "F-kids"
 date = 2025-11-20
 value = "16:40"
@@ -613,8 +613,8 @@ attribute = "child-weight-kg"
 [[fact]]
 id = "kids-065"
 domain = "kids"
-statement = "Mila sees Leen Haesaert on 11 March 2026."
-about = ["p-mila", "p-leen"]
+statement = "Mila sees the doctor on 11 March 2026."
+about = ["p-mila"]
 origin = "F-kids"
 date = 2026-03-11
 value = "2026-03-11"
@@ -635,8 +635,8 @@ attribute = "child-weight-kg"
 [[fact]]
 id = "kids-068"
 domain = "kids"
-statement = "On 11 March 2026 Leen Haesaert suspects hay fever in Mila."
-about = ["p-mila", "p-leen"]
+statement = "On 11 March 2026 the doctor suspects hay fever in Mila."
+about = ["p-mila"]
 origin = "F-kids"
 date = 2026-03-11
 value = "vermoedelijk hooikoorts"
@@ -1088,12 +1088,25 @@ plan = true
 [[fact]]
 id = "kids-129"
 domain = "kids"
-statement = "Mila and Tuur miss school from Monday 15 to Friday 19 February 2027 for the ski trip; Elke tells the school in writing beforehand."
+statement = "Mila and Tuur miss school from Monday 15 to Friday 19 February 2027 for the ski trip."
 about = ["p-mila", "p-tuur", "o-bramenpad"]
 origin = "F-kids"
 period = [2027-02-15, 2027-02-19]
 value = "2027-02-15"
 type = "date"
 attribute = "school-absence-start"
+event = "t-34"
+plan = true
+
+[[fact]]
+id = "kids-130"
+domain = "kids"
+statement = "Elke is to tell the school in writing by Friday 5 February 2027 that Mila and Tuur will miss school from 15 to 19 February."
+about = ["p-elke", "p-mila", "p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2027-02-05
+value = "2027-02-05"
+type = "date"
+attribute = "school-absence-notice-by"
 event = "t-34"
 plan = true

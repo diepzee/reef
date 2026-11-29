@@ -1,0 +1,24 @@
+VERDICT: revise
+FINDINGS: 19
+BLOCKING: 19
+SENT BACK: E-house-a, E-house-b, E-money, E-kids
+
+1. [blocking] **E-house-a** `gezin/huis/dak-offerte-2026-05.md` — **A3.** “Een derde firma” implies two firms were already considered. Both roof quotes came from Leiendal. Use “een andere firma.”
+2. [blocking] **E-house-a** `gezin/huis/offerte-badkamer-2026.md` — **A11, plan §4.** The quote links Stijn’s rate card to the same shower repair recorded in the l-07 source, giving readers a second route to his hourly rate. Keep Stijn’s name on the quote and remove the links between the quote and card.
+3. [blocking] **E-house-a** `gezin/huis/keuze-energieleverancier-2025.md` — **A3.** The fact base has no record of two evenings comparing prices or Elke recalculating them twice. Drop both counts.
+4. [blocking] **E-house-a** `gezin/huis/dakwerken-planning-2027.md` — **A11.** The August joint savings balance leaves €5,880 after the untouched buffer and the roof-extras fund. The signed roof and insulation work still needs €17,775 after the deposit. Reconcile the source of the €22,000 reserve with the savings note.
+5. [blocking] **E-house-a** `gezin/huis/waterschade-badkamer-2026.md` — **A3.** `house-072` fixes the adjuster’s appointment date. The note adds a morning time window. Record that window in the fact base or drop it.
+6. [blocking] **E-house-b** `gezin/huis/onderhoud-cv-ketel-2026.md` — **A11.** The log sends readers to `klusjes-huis-2026.md` for the October 2027 service deadline. That list records only the completed 2026 service. Add the deadline to the list or remove the pointer.
+7. [blocking] **E-house-b** `gezin/huis/beslissing-bureau-logeerkamer.md` — **A11.** The 12 April note treats the roof quote as open after its 31 March expiry. Its `house-299` anchor also records a paint choice while buying paint is still pending. Correct the quote status and align the paint fact with the decision or document the completed painting.
+8. [blocking] **E-house-b** `gezin/huis/radiatoren-ontluchten.md` — **A3.** The half-hour wait and quarter-turn are absent from the fact base. Ground both quantities or omit them.
+9. [blocking] **E-money** `gezin/geld/begroting-2026.md` — **A3, A11.** The two-month spending trigger and monthly statement review are unlisted. The note also calls the €190 budget line the contract advance, which `house-054` sets at €168. Ground or remove the review cadence and distinguish the allowance from the advance.
+10. [blocking] **E-money** `gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md` — **A11, plan §4.** The revised offer links Femke’s card while describing her handling the competing quote and sending the revised terms. This gives readers a second route to her direct line in l-09. Attribute the email to IJzerberg and remove the card link.
+11. [blocking] **E-money** `gezin/geld/belastingaangifte-2025-invullen.md` — **A3, A11.** The half-hour spent on the card reader is unlisted, and step 7 repeats the service-voucher rule in consecutive clauses. Drop the duration, state the rule once, and update its anchor.
+12. [blocking] **E-money** `personal/geld/onkosten-werk-2026.md` — **A11.** The Copenhagen entry records a €386.40 claim on 17 February. `travel-062` gives 16 February and `career-084` gives €412.60. Reconcile the date and amount or identify which submission each figure belongs to.
+13. [blocking] **E-money** `personal/geld/onkosten-indienen.md` — **A11.** This note tells Elke to convert foreign receipts to euros manually. `how-to-book-work-travel.md` tells her to enter the original currency and let the portal convert it. Align the instructions or specify when each applies.
+14. [blocking] **E-money** `personal/geld/domiciliering-stopzetten.md` — **A3.** The note says blocking applies to exactly one payment. The fact base gives no such limit. Ground the limit or omit it.
+15. [blocking] **E-kids** `gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md` — **A3.** The one-week notice period for tests is absent from the fact base. Record it as a fact or drop it.
+16. [blocking] **E-kids** `gezin/kinderen/beslissing-oren-tuur-2026-10.md` — **A11.** The `kids-079` anchor puts 23.1 kg immediately after the January visit reference. January’s weight was 21.6 kg. Put 23.1 kg beside the 14 October visit and anchor it there.
+17. [blocking] **E-kids** `gezin/kinderen/luizen-2025-2026.md` — **A3.** Combing every other evening adds an unlisted frequency. Ground it or say to keep combing for a while.
+18. [blocking] **E-kids** `gezin/kinderen/lentefeest-tuur-2026.md` — **A11.** The `kids-091` anchor puts 24 guests in the planning section beside unresolved RSVPs. Confirm that 24 people attended in the post-party recap and anchor the fact there.
+19. [blocking] **E-kids** `gezin/kinderen/schoolrekeningen-2025-2026.md` — **A11.** The note lists copies and workbooks among the charges and says the school pays for them itself. Clarify who bears the cost.

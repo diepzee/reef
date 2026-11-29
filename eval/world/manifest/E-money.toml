@@ -1,0 +1,406 @@
+# Manifest of unit E-money: per engram, the facts it states.
+
+[[engram]]
+ref = "gezin/geld/begroting-2026.md"
+kind = "proj"
+language = "nl"
+date = 2025-12-28
+cluster = "yearly-budget"
+competes = { ref = "gezin/geld/begroting-2026-herzien.md", attribute = "groceries-budget-monthly" }
+mentions = ["p-elke", "p-joris"]
+facts = [
+  { id = "money-001", anchor = "Boodschappen: 950 euro" },
+  { id = "money-002", anchor = "Naar de spaarrekening: 600 euro" },
+  { id = "money-003", anchor = "Hypotheek: 1.412 euro" },
+  { id = "money-004", anchor = "Gas en elektriciteit: 190 euro" },
+  { id = "money-005", anchor = "Internet, gsm's en water: 148 euro" },
+  { id = "money-006", anchor = "Verzekeringen: 160 euro" },
+  { id = "money-007", anchor = "Kinderen (opvang, clubs, school): 260 euro" },
+  { id = "money-008", anchor = "Auto: 240 euro" },
+  { id = "money-009", anchor = "elk 150 euro per maand naar onze eigen rekening" },
+  { id = "money-010", anchor = "Andere huishoudkosten: 440 euro" },
+  { id = "money-011", anchor = "Elke: 2.600 euro per maand" },
+  { id = "money-012", anchor = "Joris: 2.100 euro per maand" },
+  { id = "money-013", anchor = "Totaal: 4.700 euro per maand" },
+  { id = "money-014", anchor = "Vakantie: 4.200 euro voor het hele jaar, van de spaarrekening" },
+  { id = "money-015", anchor = "8.000 euro opzij voor een nieuwe auto" },
+  { id = "money-016", anchor = "Een buffer van 15.000 euro waar we niet aankomen" },
+]
+
+[[engram]]
+ref = "gezin/geld/begroting-2026-herzien.md"
+kind = "proj"
+language = "nl"
+date = 2026-06-28
+cluster = "yearly-budget"
+competes = { ref = "gezin/geld/begroting-2027.md", attribute = "groceries-budget-monthly" }
+replaces = ["gezin/geld/begroting-2026.md"]
+updates = [
+  { old = "money-017", new = "money-021", line = 2026-09-14 },
+  { old = "money-018", new = "money-022", line = 2026-09-14 },
+]
+mentions = ["p-elke", "p-joris"]
+facts = [
+  { id = "money-017", anchor = "Boodschappen: 1.050 euro" },
+  { id = "money-018", anchor = "Naar de spaarrekening: 350 euro" },
+  { id = "money-019", anchor = "Andere huishoudkosten: 340 euro" },
+  { id = "money-020", anchor = "Dakpot: 250 euro, nieuw vanaf juli" },
+  { id = "money-021", anchor = "boodschappen naar 1.100 euro" },
+  { id = "money-022", anchor = "spaarrekening naar 300 euro" },
+  { id = "money-003", anchor = "Hypotheek: 1.412 euro" },
+  { id = "money-004", anchor = "Gas en elektriciteit: 190 euro" },
+  { id = "money-005", anchor = "Internet, gsm's en water: 148 euro" },
+  { id = "money-006", anchor = "Verzekeringen: 160 euro" },
+  { id = "money-007", anchor = "Kinderen (opvang, clubs, school): 260 euro" },
+  { id = "money-008", anchor = "Auto: 240 euro" },
+  { id = "money-009", anchor = "Eigen rekeningen: elk 150 euro per maand" },
+  { id = "money-011", anchor = "Elke 2.600 euro" },
+  { id = "money-012", anchor = "Joris 2.100 euro" },
+  { id = "money-013", anchor = "Totaal blijft 4.700 euro per maand" },
+]
+
+[[engram]]
+ref = "gezin/geld/begroting-2027.md"
+kind = "proj"
+language = "nl"
+date = 2026-11-27
+cluster = "yearly-budget"
+competes = { ref = "gezin/geld/begroting-2026.md", attribute = "groceries-budget-monthly" }
+mentions = ["p-joris"]
+facts = [
+  { id = "money-023", anchor = "Boodschappen: 1.150 euro" },
+  { id = "money-024", anchor = "Naar de spaarrekening: 550 euro" },
+  { id = "money-053", anchor = "Hypotheek: 1.280 euro, de nieuwe lening" },
+  { id = "money-025", anchor = "Gas en elektriciteit: 175 euro" },
+  { id = "money-026", anchor = "Internet, gsm's en water: blijft 148 euro" },
+  { id = "money-027", anchor = "Verzekeringen: 172 euro" },
+  { id = "money-028", anchor = "Kinderen: 300 euro" },
+  { id = "money-029", anchor = "Auto: 210 euro" },
+  { id = "money-030", anchor = "vanaf januari elk 175 euro" },
+  { id = "money-031", anchor = "Andere huishoudkosten: 365 euro" },
+  { id = "money-032", anchor = "Totaal 4.700 euro per maand, zoals in 2026" },
+  { id = "money-033", anchor = "Vakantie: 4.800 euro, de skireis inbegrepen" },
+  { id = "money-034", anchor = "Dakpot: staat op 1.250 euro eind november" },
+]
+
+[[engram]]
+ref = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+kind = "ref"
+language = "nl"
+date = 2026-10-07
+cluster = ""
+mentions = ["p-joris"]
+facts = [
+  { id = "money-240", anchor = "onze adviseur [[people/femke-claes.md]]" },
+  { id = "money-038", anchor = "Nog te betalen: 241.600 euro (stand 7 oktober)" },
+  { id = "money-039", anchor = "Vaste rente van 3,95%" },
+  { id = "money-040", anchor = "Looptijd: nog 21 jaar" },
+  { id = "money-041", anchor = "wederbeleggingsvergoeding van drie maanden intrest" },
+  { id = "money-042", anchor = "Gesprek herfinanciering, 7 oktober 2026" },
+  { id = "money-003", anchor = "Maandaflossing: 1.412 euro" },
+]
+
+[[engram]]
+ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md"
+kind = "ref"
+language = "nl"
+date = 2026-10-09
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", attribute = "mortgage-offer-rate" }
+mentions = ["o-demervallei", "o-ijzerberg"]
+facts = [
+  { id = "money-043", anchor = "Vaste rentevoet 3,15%" },
+  { id = "money-044", anchor = "Maandaflossing 1.312 euro" },
+  { id = "money-045", anchor = "Dossierkosten 500 euro" },
+  { id = "money-046", anchor = "Geldig tot 23 oktober 2026" },
+]
+
+[[engram]]
+ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
+kind = "ref"
+language = "nl"
+date = 2026-10-21
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-demervallei-2026-10.md", attribute = "mortgage-offer-rate" }
+replaces = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md"]
+mentions = ["o-demervallei", "o-ijzerberg", "p-joris"]
+facts = [
+  { id = "money-052", anchor = "Vaste rentevoet 2,89%" },
+  { id = "money-053", anchor = "Maandaflossing 1.280 euro" },
+  { id = "money-054", anchor = "Dossierkosten 250 euro" },
+  { id = "money-055", anchor = "Geldig tot 6 november 2026" },
+  { id = "money-056", anchor = "Wederbeleggingsvergoeding op de oude lening: 2.386 euro" },
+  { id = "money-038", anchor = "Over te nemen saldo van de huidige lening: 241.600 euro" },
+]
+
+[[engram]]
+ref = "gezin/geld/hypotheekofferte-demervallei-2026-10.md"
+kind = "ref"
+language = "nl"
+date = 2026-10-16
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md", attribute = "mortgage-offer-rate" }
+mentions = ["o-demervallei", "o-ijzerberg", "p-joris"]
+facts = [
+  { id = "money-047", anchor = "Vaste rentevoet 2,99%" },
+  { id = "money-048", anchor = "Maandaflossing 1.292 euro" },
+  { id = "money-049", anchor = "notaris en registratie: samen ongeveer 3.850 euro" },
+  { id = "money-050", anchor = "beide lonen op een rekening bij Demervallei" },
+  { id = "money-051", anchor = "Dossierkosten 400 euro" },
+  { id = "money-038", anchor = "Over te nemen: 241.600 euro" },
+]
+
+[[engram]]
+ref = "gezin/geld/beslissing-herfinanciering.md"
+kind = "dec"
+language = "nl"
+date = 2026-10-26
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-demervallei-2026-10.md", attribute = "mortgage-offer-rate" }
+updates = [
+  { old = "money-065", new = "money-066", line = 2026-11-05 },
+]
+mentions = ["o-demervallei", "o-ijzerberg", "p-joris"]
+facts = [
+  { id = "money-060", anchor = "herfinancieren bij Spaarbank IJzerberg" },
+  { id = "money-061", anchor = "we besparen 132 euro per maand" },
+  { id = "money-062", anchor = "terugverdiend na 20 maanden" },
+  { id = "money-063", anchor = "55 maanden voor we de kosten terugverdienen" },
+  { id = "money-064", anchor = "eenmalige kosten: 2.636 euro" },
+  { id = "money-065", anchor = "Ondertekening bij Spaarbank IJzerberg: 12 november 2026" },
+  { id = "money-066", anchor = "ondertekening verschoven naar 17 november 2026" },
+  { id = "money-067", anchor = "Eerste aflossing van de nieuwe lening: 1 december 2026" },
+  { id = "money-052", anchor = "rentevoet 2,89%" },
+  { id = "money-053", anchor = "2,89%, 1.280 euro per maand" },
+  { id = "money-056", anchor = "wederbeleggingsvergoeding van 2.386 euro" },
+  { id = "money-054", anchor = "dossierkosten 250 euro" },
+  { id = "money-047", anchor = "rentevoet 2,99%" },
+  { id = "money-048", anchor = "2,99%, 1.292 euro per maand" },
+  { id = "money-049", anchor = "nieuwe akte van ongeveer 3.850 euro" },
+  { id = "money-051", anchor = "dossierkosten 400 euro" },
+  { id = "money-003", anchor = "3,95%, 1.412 euro per maand" },
+  { id = "money-039", anchor = "Vaste rente van 3,95%" },
+]
+
+[[engram]]
+ref = "gezin/geld/belastingaangifte-2025-checklist.md"
+kind = "list"
+language = "nl"
+date = 2026-02-24
+cluster = "tax-return"
+competes = { ref = "gezin/geld/belastingaangifte-2025-invullen.md", attribute = "tax-refund-income-2025" }
+updates = [
+  { old = "money-068", new = "money-069", line = 2026-03-10 },
+]
+mentions = ["p-joris"]
+facts = [
+  { id = "money-068", anchor = "zonder opvang: 1.240 euro terug" },
+  { id = "money-069", anchor = "Nieuwe simulatie met opvang: 1.395 euro terug" },
+  { id = "money-070", anchor = "attest kinderopvang binnen, 486 euro" },
+  { id = "money-071", anchor = "hypotheekattest: 9.870 euro intrest betaald in 2025" },
+  { id = "money-072", anchor = "attest pensioensparen (ik): 1.020 euro gestort" },
+  { id = "money-073", anchor = "dienstencheques: 1.350 euro uitgegeven in 2025" },
+  { id = "money-080", anchor = "attest giften: 120 euro" },
+]
+
+[[engram]]
+ref = "gezin/geld/belastingaangifte-2025-invullen.md"
+kind = "how"
+language = "nl"
+date = 2026-06-18
+cluster = "tax-return"
+competes = { ref = "gezin/geld/aanslagbiljet-2025.md", attribute = "tax-refund-income-2025" }
+mentions = ["o-ijzerberg", "p-joris"]
+facts = [
+  { id = "money-074", anchor = "Ingediend op 18 juni 2026" },
+  { id = "money-075", anchor = "1.418 euro terug" },
+  { id = "money-076", anchor = "15 juli 2026 voor de online aangifte" },
+  { id = "money-077", anchor = "Kinderopvang: in vak 1384" },
+  { id = "money-078", anchor = "Pensioensparen: in vak 1361" },
+  { id = "money-079", anchor = "dienstencheques niet meer aftrekbaar vanaf 2025" },
+  { id = "money-080", anchor = "Giften: 120 euro voor 2025" },
+  { id = "money-070", anchor = "Voor 2025 samen 486 euro" },
+  { id = "money-071", anchor = "Voor 2025 was dat 9.870 euro intrest" },
+  { id = "money-072", anchor = "Voor 2025 was het 1.020 euro" },
+  { id = "money-073", anchor = "We gaven er 1.350 euro aan uit in 2025" },
+]
+
+[[engram]]
+ref = "gezin/geld/aanslagbiljet-2025.md"
+kind = "ref"
+language = "nl"
+date = 2026-09-22
+cluster = "tax-return"
+competes = { ref = "gezin/geld/belastingaangifte-2025-checklist.md", attribute = "tax-refund-income-2025" }
+mentions = ["p-joris"]
+facts = [
+  { id = "money-081", anchor = "Terugbetaling: 1.371 euro terug" },
+  { id = "money-082", anchor = "ze aanvaarden er maar 382 euro van" },
+  { id = "money-075", anchor = "nog 1.418 euro terug" },
+  { id = "money-070", anchor = "Wij gaven 486 euro aan kinderopvang op" },
+]
+
+[[engram]]
+ref = "gezin/geld/spaarrekeningen.md"
+kind = "list"
+language = "nl"
+date = 2026-08-31
+cluster = "savings"
+competes = { ref = "gezin/geld/spaarrekeningen-kinderen.md", attribute = "savings-base-rate" }
+mentions = ["p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "money-241", anchor = "de bank [[geld/spaarbank-ijzerberg.md]]" },
+  { id = "money-083", anchor = "Saldo op 31 augustus 2026: 21.380 euro" },
+  { id = "money-084", anchor = "Basisrente 0,75%" },
+  { id = "money-085", anchor = "Getrouwheidspremie 0,5%" },
+  { id = "money-086", anchor = "Doorlopende opdracht: 350 euro per maand" },
+  { id = "money-087", anchor = "Dakpot: 500 euro eind augustus" },
+  { id = "money-016", anchor = "Buffer: 15.000 euro" },
+  { id = "money-088", anchor = "doorlopende opdracht van 25 euro per maand per kind" },
+]
+
+[[engram]]
+ref = "gezin/geld/spaarbank-ijzerberg.md"
+kind = "ref"
+language = "nl"
+date = 2026-03-02
+cluster = ""
+mentions = ["o-ijzerberg", "pl-kessel-lo"]
+facts = [
+  { id = "money-242", anchor = "Open op weekdagen van 9.00 tot 12.30, dinsdag en donderdag ook van 14.00 tot 17.00" },
+  { id = "money-093", anchor = "Tel. 000 00 00 42" },
+  { id = "money-094", anchor = "IJzerbergplein 6, 3010 Kessel-Lo" },
+]
+
+[[engram]]
+ref = "gezin/geld/spaarrekeningen-kinderen.md"
+kind = "log"
+language = "nl"
+date = 2026-06-30
+cluster = "savings"
+competes = { ref = "gezin/geld/spaarrekeningen.md", attribute = "savings-base-rate" }
+updates = [
+  { old = "money-089", new = "money-090", line = 2026-10-01 },
+]
+mentions = ["p-mila", "p-tuur"]
+facts = [
+  { id = "money-088", anchor = "Doorlopende opdracht van 25 euro per maand per kind" },
+  { id = "money-089", anchor = "basisrente 1,25%" },
+  { id = "money-090", anchor = "basisrente verlaagd naar 1%" },
+  { id = "money-091", anchor = "Mila: 1.836 euro" },
+  { id = "money-092", anchor = "Tuur: 1.402 euro" },
+]
+
+[[engram]]
+ref = "personal/geld/pensioensparen.md"
+kind = "dec"
+language = "nl"
+date = 2026-09-12
+cluster = "savings"
+competes = { ref = "gezin/geld/spaarrekeningen.md", attribute = "monthly-transfer" }
+mentions = ["o-ijzerberg", "p-joris"]
+facts = [
+  { id = "money-095", anchor = "Tot nu stortte ik 85 euro per maand" },
+  { id = "money-096", anchor = "Vanaf oktober wordt dat 87,50 euro per maand" },
+  { id = "money-097", anchor = "het plafond dat ik kies: 1.050 euro per jaar" },
+  { id = "money-098", anchor = "30% belastingvermindering" },
+  { id = "money-072", anchor = "In 2025 stortte ik 1.020 euro" },
+  { id = "money-118", anchor = "eenmalig 22,50 euro bijgestort" },
+]
+
+[[engram]]
+ref = "personal/geld/beslissing-eigen-rekening.md"
+kind = "dec"
+language = "nl"
+date = 2025-08-30
+cluster = ""
+mentions = ["p-joris"]
+facts = [
+  { id = "money-009", anchor = "Iedere maand gaat er 150 euro van de gezamenlijke rekening naar elk van onze eigen rekeningen" },
+  { id = "money-099", anchor = "De eigen rekeningen starten op 1 september 2025" },
+  { id = "money-100", anchor = "Ik betaal 55% van de gezamenlijke kosten, in verhouding tot ons inkomen" },
+]
+
+[[engram]]
+ref = "personal/geld/eigen-rekening-log.md"
+kind = "log"
+language = "nl"
+date = 2026-11-27
+cluster = ""
+mentions = ["p-joris"]
+facts = [
+  { id = "money-009", anchor = "150 euro per maand, vanaf nu elke maand" },
+  { id = "money-101", anchor = "moederdag: cadeau voor mama, 60 euro" },
+  { id = "money-102", anchor = "2026-10-31 saldo 1.284 euro" },
+  { id = "money-030", anchor = "vanaf januari 2027 elk 175 euro per maand" },
+]
+
+[[engram]]
+ref = "personal/geld/onkosten-werk-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-09-16
+cluster = ""
+mentions = ["o-dender-oost", "o-kwelwater", "o-vlaamse-kreken", "pl-copenhagen"]
+facts = [
+  { id = "money-103", anchor = "Kopenhagen: alles samen 386,40 euro ingediend" },
+  { id = "money-104", anchor = "Kilometervergoeding dit halfjaar: 0,43 euro per km" },
+  { id = "money-105", anchor = "kilometervergoeding vanaf vandaag 0,44 euro per km" },
+  { id = "money-106", anchor = "184 km heen en terug" },
+  { id = "money-107", anchor = "Rit naar Polderbestuur Vlaamse Kreken: 300 km heen en terug" },
+  { id = "money-108", anchor = "ingediend: 132 euro kilometervergoeding voor de go-live" },
+]
+
+[[engram]]
+ref = "personal/geld/onkosten-indienen.md"
+kind = "how"
+language = "nl"
+date = 2026-07-01
+cluster = ""
+mentions = ["o-kwelwater"]
+facts = [
+  { id = "money-109", anchor = "onkosten moeten binnen 30 dagen ingediend zijn" },
+  { id = "money-104", anchor = "In het eerste halfjaar 2026: 0,43 euro per km" },
+  { id = "money-105", anchor = "Vanaf 1 juli 2026: 0,44 euro per km" },
+]
+
+[[engram]]
+ref = "personal/geld/domiciliering-stopzetten.md"
+kind = "how"
+language = "nl"
+date = 2026-01-31
+cluster = ""
+mentions = []
+facts = [
+  { id = "money-110", anchor = "Het oude abonnement kostte 19 euro per maand" },
+  { id = "money-117", anchor = "stopt op 31 januari 2026" },
+  { id = "money-111", anchor = "kan je binnen 8 weken terugvragen" },
+  { id = "money-112", anchor = "Vanaf 1 februari 2026 kost mijn nieuwe abonnement 12 euro per maand" },
+]
+
+[[engram]]
+ref = "personal/geld/fiscale-attesten-2025.md"
+kind = "list"
+language = "nl"
+date = 2026-02-20
+cluster = ""
+mentions = ["o-kwelwater", "p-joris"]
+facts = [
+  { id = "money-072", anchor = "Gestort in 2025: 1.020 euro" },
+  { id = "money-080", anchor = "attest giften 2025 met 120 euro" },
+]
+
+[[engram]]
+ref = "personal/geld/abonnementen.md"
+kind = "list"
+language = "nl"
+date = 2026-02-01
+cluster = ""
+mentions = []
+facts = [
+  { id = "money-112", anchor = "gsm: 12 euro" },
+  { id = "money-113", anchor = "digitale krant: 16,50 euro" },
+  { id = "money-114", anchor = "muziek: 10,99 euro" },
+  { id = "money-115", anchor = "cloudopslag: 2,99 euro" },
+  { id = "money-116", anchor = "Samen 42,48 euro per maand" },
+]

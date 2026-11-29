@@ -1,0 +1,230 @@
+# Manifest of unit E-house-b: the engrams of outline F-house-b, per engram the
+# facts it states with an anchor. The file of the outline belongs to X-a.
+
+# -------------------------------------------------------- insurance-policy
+
+[[engram]]
+ref = "gezin/huis/familiale-verzekering-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-07-01
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/familiale-verzekering-2026.md", attribute = "insurance-premium" }
+mentions = ["o-hoeksteen", "p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "house-250", anchor = "polisnummer fam-208117" },
+  { id = "house-251", anchor = "premie: 132,60 euro per jaar" },
+  { id = "house-253", anchor = "vrijstelling: 279 euro per schadegeval" },
+]
+
+[[engram]]
+ref = "gezin/huis/familiale-verzekering-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-06-26
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/familiale-verzekering-2025.md", attribute = "insurance-premium" }
+replaces = ["gezin/huis/familiale-verzekering-2025.md"]
+mentions = ["o-hoeksteen", "p-joris"]
+facts = [
+  { id = "house-250", anchor = "het polisnummer blijft fam-208117" },
+  { id = "house-252", anchor = "premie familiale: 141,20 euro per jaar" },
+  { id = "house-254", anchor = "vrijstelling: 289 euro per schadegeval, na indexering" },
+  { id = "house-260", anchor = "rechtsbijstand: 38,50 euro per jaar" },
+]
+
+[[engram]]
+ref = "gezin/huis/woningverzekering-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-03-01
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/familiale-verzekering-2025.md", attribute = "insurance-premium" }
+mentions = ["o-hoeksteen", "p-joris"]
+facts = [
+  { id = "house-255", anchor = "polis won-114562" },
+  { id = "house-256", anchor = "premie: 486,30 euro per jaar, vanaf 1 maart 2026" },
+  { id = "house-257", anchor = "herbouwwaarde van 412.000 euro" },
+  { id = "house-258", anchor = "inhoud: verzekerd voor 85.000 euro" },
+]
+
+[[engram]]
+ref = "gezin/huis/beslissing-rechtsbijstand-2026.md"
+kind = "dec"
+language = "nl"
+date = 2026-06-14
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/woningverzekering-2026.md", attribute = "insurance-premium" }
+mentions = ["o-hoeksteen", "p-joris"]
+facts = [
+  { id = "house-259", anchor = "Rechtsbijstand erbij vanaf 1 juli 2026" },
+  { id = "house-260", anchor = "extra premie van 38,50 euro per jaar" },
+  { id = "house-261", anchor = "dekt kosten tot 15.000 euro per geschil" },
+  { id = "house-262", anchor = "geschillen met aannemers pas na een wachttijd van 3 maanden" },
+]
+
+# ------------------------------------------------------------- maintenance
+
+[[engram]]
+ref = "gezin/huis/onderhoud-cv-ketel-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-10-14
+cluster = "maintenance"
+competes = { ref = "gezin/huis/onderhoud-cv-ketel-2026.md", attribute = "maintenance-visit-invoice" }
+mentions = []
+facts = [
+  { id = "house-263", anchor = "Jaarlijks onderhoud gedaan op 14 oktober 2025" },
+  { id = "house-264", anchor = "Factuur 137,80 euro" },
+  { id = "house-265", anchor = "koolmonoxide in de rookgassen: 38 ppm" },
+  { id = "house-266", anchor = "condensatieketel, geplaatst in 2014" },
+  { id = "house-267", anchor = "ontstekingselektrode vervangen binnen het jaar" },
+]
+
+[[engram]]
+ref = "gezin/huis/onderhoud-cv-ketel-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-10-05
+cluster = "maintenance"
+competes = { ref = "gezin/huis/onderhoud-cv-ketel-2025.md", attribute = "maintenance-visit-invoice" }
+updates = [
+  { old = "house-269", new = "house-270", line = 2026-11-04 },
+]
+mentions = ["p-joris"]
+facts = [
+  { id = "house-600", anchor = "5/10 — onderhoud ingepland voor 20 oktober" },
+  { id = "house-268", anchor = "20/10 — onderhoud gedaan" },
+  { id = "house-269", anchor = "factuur 169,60 euro" },
+  { id = "house-270", anchor = "factuur nu 145,22 euro" },
+  { id = "house-271", anchor = "Koolmonoxide nu 22 ppm" },
+  { id = "house-272", anchor = "Ontstekingselektrode vervangen" },
+  { id = "house-273", anchor = "volgende beurt: voor 31 oktober 2027" },
+]
+
+[[engram]]
+ref = "gezin/huis/regenwaterput-pomp-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-04-24
+cluster = "maintenance"
+competes = { ref = "gezin/huis/onderhoud-cv-ketel-2026.md", attribute = "maintenance-visit-invoice" }
+mentions = ["p-stijn"]
+facts = [
+  { id = "house-280", anchor = "put onder de tuin, 5000 liter" },
+  { id = "house-281", anchor = "Op 6 april 2026 gaf de pomp van de regenwaterput het op" },
+  { id = "house-282", anchor = "Factuur van Stijn: 412,40 euro" },
+  { id = "house-283", anchor = "waarborg op de nieuwe pomp: 2 jaar" },
+]
+
+# -------------------------------------------------------------------- room
+
+[[engram]]
+ref = "gezin/huis/beslissing-bureau-logeerkamer.md"
+kind = "dec"
+language = "nl"
+date = 2026-04-12
+cluster = "room"
+competes = { ref = "gezin/huis/kamer-mila-2026.md", attribute = "room-makeover-budget" }
+mentions = ["p-joris"]
+facts = [
+  { id = "house-295", anchor = "We maken het bureau in de logeerkamer, niet op de zolder" },
+  { id = "house-296", anchor = "10,4 m²" },
+  { id = "house-297", anchor = "Budget: 1400 euro voor alles" },
+  { id = "house-298", anchor = "op 19 juli 2025 was het daar 34 graden" },
+  { id = "house-299", anchor = "muren: gebroken wit" },
+]
+
+[[engram]]
+ref = "gezin/huis/kamer-mila-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-06-30
+cluster = "room"
+competes = { ref = "gezin/huis/kamer-tuur-2026.md", attribute = "room-makeover-budget" }
+updates = [
+  { old = "house-285", new = "house-286", line = 2026-08-17 },
+]
+mentions = ["p-joris", "p-mila"]
+facts = [
+  { id = "house-284", anchor = "oppervlakte: 11,2 m²" },
+  { id = "house-285", anchor = "budget: 850 euro" },
+  { id = "house-286", anchor = "budget nu 1050 euro" },
+  { id = "house-287", anchor = "kleur: saliegroen" },
+  { id = "house-288", anchor = "schilderen: 8 augustus 2026" },
+  { id = "house-289", anchor = "hoogslaper met bureau eronder, 549 euro" },
+]
+
+[[engram]]
+ref = "gezin/huis/kamer-tuur-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-11-08
+cluster = "room"
+competes = { ref = "gezin/huis/kamer-mila-2026.md", attribute = "room-makeover-budget" }
+mentions = ["p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "house-290", anchor = "oppervlakte: 9,6 m²" },
+  { id = "house-291", anchor = "budget: 600 euro" },
+  { id = "house-292", anchor = "kleur: okergeel" },
+  { id = "house-293", anchor = "stapelbed, 329 euro" },
+  { id = "house-294", anchor = "levering stapelbed: 12 december 2026" },
+]
+
+# ------------------------------------------------------------- unclustered
+
+[[engram]]
+ref = "gezin/huis/energiescan-2025.md"
+kind = "meet"
+language = "nl"
+date = 2025-11-19
+cluster = ""
+mentions = ["o-netvonk", "p-joris"]
+facts = [
+  { id = "house-300", anchor = "19 november 2025, in de voormiddag" },
+  { id = "house-301", anchor = "score: 342 kWh/m² per jaar" },
+  { id = "house-302", anchor = "energielabel: D" },
+  { id = "house-303", anchor = "Het huis is gebouwd in 1978" },
+  { id = "house-304", anchor = "zou de score dalen tot 268 kWh/m² per jaar" },
+  { id = "house-305", anchor = "50 euro, ter plaatse betaald" },
+  { id = "house-306", anchor = "r-waarde van minstens 4,5" },
+  { id = "house-307", anchor = "eerst dak en zolder, dan de ramen achteraan, pas daarna een warmtepomp" },
+]
+
+[[engram]]
+ref = "gezin/huis/radiatoren-ontluchten.md"
+kind = "how"
+language = "nl"
+date = 2025-10-26
+cluster = ""
+mentions = []
+facts = [
+  { id = "house-308", anchor = "minstens 1,5 bar" },
+  { id = "house-309", anchor = "maximum 2 bar" },
+  { id = "house-310", anchor = "schuif van de halkast" },
+]
+
+[[engram]]
+ref = "gezin/huis/waterontharder-zout.md"
+kind = "how"
+language = "nl"
+date = 2025-09-14
+cluster = ""
+mentions = []
+facts = [
+  { id = "house-311", anchor = "om de 6 weken" },
+  { id = "house-312", anchor = "8 franse graden" },
+]
+
+[[engram]]
+ref = "gezin/huis/klusjes-huis-2026.md"
+kind = "list"
+language = "nl"
+date = 2026-11-15
+cluster = ""
+mentions = ["p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "house-313", anchor = "dakgoten kuisen, voor 30 november 2026" },
+  { id = "house-314", anchor = "rookmelders getest op 14 november 2026" },
+  { id = "house-315", anchor = "buitenkraan afgesloten voor de winter, 8 november 2026" },
+]

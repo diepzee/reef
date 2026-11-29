@@ -1,0 +1,216 @@
+unit = "E-kids"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "gezin/kinderen/oudercontact-mila-2025-11.md"
+revision = "d01aa06b3edf728cab95f1540725a4593e62ea1c2b1bfe2a8394042541d074d4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "gezin/kinderen/oudercontact-tuur-2025-11.md"
+revision = "3749d90e5d4757974d35068a791450fa6f5851be83700be9fabcea2ee7435858"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Karolien", roster = "p-karolien" },
+  { text = "Karolien Pauwels", roster = "p-karolien" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/rapportgesprek-mila-2026-06.md"
+revision = "03e18c52807783a57ad78259f0d6366c58f5eb8eccc5dae69bece10992dd1770"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "gezin/kinderen/rapportgesprek-tuur-2026-06.md"
+revision = "01a222e3959124380d39913b19e948cd1944b030ce8018ce20f07308c7f67cc9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "juf Karolien", roster = "p-karolien" },
+]
+
+[[item]]
+id = "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"
+revision = "47760561486f604c46aa5d84174798d2e32e83de1b62161eeab81c72b1cac0a3"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The note says tests are announced a week in advance, a notice period absent from the fact base."
+suggestion = "Drop the one-week lead time or record it as a fact."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Wim Baert", roster = "p-wim" },
+  { text = "meester Wim", roster = "p-wim" },
+]
+
+[[item]]
+id = "gezin/kinderen/zwemles-tuur-2025-2026.md"
+revision = "6c5135a21ed034e939941e759a4ebd6a318363e520ffb1226bdda111e4bb4760"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "Zwemclub De Waterhoentjes", roster = "o-waterhoentjes" },
+]
+
+[[item]]
+id = "gezin/kinderen/zwemles-tuur-2026-2027.md"
+revision = "ed379a201eb904f77051dee199314f9858c4c31985a9dd899b54db284adc2750"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "De Waterhoentjes", roster = "o-waterhoentjes" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/zwembrevetten-mila.md"
+revision = "8723aa50e790987c9841456435cbd6c192608833947e9554561f46a89c22c016"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "De Waterhoentjes", roster = "o-waterhoentjes" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/muziekacademie-mila.md"
+revision = "ccbc6102f656db6270d5c433316fe0e7b7a453debd4d105ba165218bb1f8e613"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+]
+
+[[item]]
+id = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+revision = "0235763156f9df735bfc75b840296c8120db37d323098585f146c265f77efb7a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/doktersbezoek-mila-2026-03.md"
+revision = "154efba360bdf41610a8cf5b871fed8a6cc7ec7977febb28b33aa4f19447bbba"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
+revision = "2b3f2ebb1f46bea873a19e7345e50ea5d577821c171748abce2f42a6982da1a4"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The kids-079 anchor ‘Gewicht op dat bezoek: 23,1 kg’ immediately follows the reference to the January visit, which recorded 21.6 kg, though 23.1 kg belongs to the 14 October visit."
+suggestion = "Put the weight beside the October visit date and anchor it there."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/luizen-2025-2026.md"
+revision = "24f909337e8c545be977ce22276e71b4cdb55ea09f75ea57bbc2d5cf8d78039d"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The instruction to comb every other evening adds a frequency absent from the fact base."
+suggestion = "Ground the frequency or say to keep combing for a while."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/lentefeest-tuur-2026.md"
+revision = "c1a9fb1fc9a768514ca9dda957790a347fb15bdf084f630b2aee67578423feb6"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The kids-091 anchor puts 24 guests in the pre-party planning section beside unresolved RSVPs, so the note never confirms the fact that 24 people came."
+suggestion = "Confirm the actual headcount in the post-party recap and anchor kids-091 there."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Karolien", roster = "p-karolien" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/zomeropvang-2026.md"
+revision = "5425d7398e4afeef15a28b67e88818de5675a2bae46dfdd8cf10c0c6dde13201"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "De Waterhoentjes", roster = "o-waterhoentjes" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/kinderen/schoolbenodigdheden-2026-2027.md"
+revision = "0c6bfb4ebb3c581e3b25a720f116ce83172a563f05d16aef2608b50edbac36d8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+revision = "de6edc3fdc92e77f63fe6c7af7b8fd53beb7fb8a7fd45ce467a2ba661d15c5e8"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The note lists copies and workbooks among the charges while saying the school pays for those items itself."
+suggestion = "Clarify whether the school covers the costs or passes them on in the bill."
+names = [
+  { text = "Basisschool Het Bramenpad", roster = "o-bramenpad" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/schoolkalender-2026-2027.md"
+revision = "f4f6d5d6852ff44011ef7773e6d729ae1e89282a2c83762be50c719defce90ed"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Bramenpad", roster = "o-bramenpad" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]

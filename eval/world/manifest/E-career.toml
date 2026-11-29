@@ -1,0 +1,350 @@
+# Manifest of unit E-career: the 20 engrams of personal/career/.
+# Facts are in facts/F-career.toml; this unit adds none.
+
+# --------------------------------------------------------- review cluster
+
+[[engram]]
+ref = "personal/career/review-2025.md"
+kind = "meet"
+language = "en"
+date = 2025-06-12
+cluster = "review"
+competes = { ref = "personal/career/review-2026.md", attribute = "review-rating" }
+mentions = ["p-hilde"]
+facts = [
+  { id = "career-001", anchor = "Review with Hilde, 12 June 2025" },
+  { id = "career-002", anchor = "Rating: 3 out of 5" },
+  { id = "career-003", anchor = "Raise: 3% from 1 July 2025" },
+  { id = "career-004", anchor = "New gross: 4,850 euro a month" },
+  { id = "career-005", anchor = "first Peilnet pilot customer signed by 31 March 2026" },
+  { id = "career-006", anchor = "Next review: June 2026" },
+]
+
+[[engram]]
+ref = "personal/career/review-2026-prep.md"
+kind = "list"
+language = "nl"
+date = 2026-06-02
+cluster = "review"
+competes = { ref = "personal/career/review-2026.md", attribute = "review-date" }
+mentions = ["o-dender-oost"]
+facts = [
+  { id = "career-002", anchor = "vorig jaar: 3 op 5" },
+  { id = "career-047", anchor = "Review: dinsdag 9 juni" },
+  { id = "career-049", anchor = "geef ik mezelf 4 op 5" },
+  { id = "career-050", anchor = "opslag: 4% vragen" },
+  { id = "career-051", anchor = "volgende stap: lead product manager" },
+]
+
+[[engram]]
+ref = "personal/career/review-2026.md"
+kind = "meet"
+language = "en"
+date = 2026-06-11
+cluster = "review"
+competes = { ref = "personal/career/review-2025.md", attribute = "review-rating" }
+replaces = ["personal/career/review-2026-prep.md"]
+mentions = ["o-vlaamse-kreken"]
+facts = [
+  { id = "career-048", anchor = "Review moved to Thursday 11 June" },
+  { id = "career-052", anchor = "Rating 4 out of 5" },
+  { id = "career-022", anchor = "Raise: 2.5% from 1 July 2026" },
+  { id = "career-023", anchor = "Gross after the raise: 5,278.75 euro a month from 1 July" },
+  { id = "career-053", anchor = "Lead product manager: to be looked at in the yearly review of June 2027" },
+  { id = "career-054", anchor = "Peilnet live at Vlaamse Kreken by 15 September 2026" },
+  { id = "career-055", anchor = "Four objectives this time" },
+  { id = "career-094", anchor = "Peilnet alerts launched by 31 December 2026" },
+  { id = "career-095", anchor = "Peilnet roadmap 2027 written by 30 November 2026" },
+]
+
+# ------------------------------------------------------- contract cluster
+
+[[engram]]
+ref = "personal/career/contract-kwelwater-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-07-01
+cluster = "contract"
+competes = { ref = "personal/career/contract-kwelwater-2026.md", attribute = "gross-monthly-salary" }
+updates = [
+  { old = "career-004", new = "career-013", line = 2026-01-01 },
+]
+mentions = ["o-kwelwater", "pl-leuven"]
+facts = [
+  { id = "career-004", anchor = "Brutoloon: 4.850 euro per maand, vanaf 1 juli 2025" },
+  { id = "career-007", anchor = "Functie: product manager" },
+  { id = "career-008", anchor = "Anciënniteit: 2 september 2019" },
+  { id = "career-009", anchor = "Verlof: 26 dagen per jaar" },
+  { id = "career-010", anchor = "Maaltijdcheques: 8 euro per cheque" },
+  { id = "career-011", anchor = "Onkostenvergoeding: 100 euro netto per maand" },
+  { id = "career-012", anchor = "indexering van 2,21%" },
+  { id = "career-013", anchor = "brutoloon nu 4.957,19 euro per maand" },
+]
+
+[[engram]]
+ref = "personal/career/contract-kwelwater-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-04-20
+cluster = "contract"
+competes = { ref = "personal/career/contract-kwelwater-2025.md", attribute = "gross-monthly-salary" }
+replaces = ["personal/career/contract-kwelwater-2025.md"]
+updates = [
+  { old = "career-017", new = "career-023", line = 2026-07-01 },
+]
+mentions = ["o-kwelwater"]
+facts = [
+  { id = "career-014", anchor = "Getekend op 20 april 2026" },
+  { id = "career-015", anchor = "Vanaf 1 mei 2026" },
+  { id = "career-016", anchor = "Functie: senior product manager" },
+  { id = "career-017", anchor = "Brutoloon: 5.150 euro per maand" },
+  { id = "career-018", anchor = "Verlof: 28 dagen per jaar" },
+  { id = "career-019", anchor = "Maaltijdcheques: 10 euro per cheque" },
+  { id = "career-020", anchor = "Onkostenvergoeding: 150 euro netto per maand" },
+  { id = "career-021", anchor = "Mobiliteitsbudget: 600 euro per maand" },
+  { id = "career-022", anchor = "opslag van 2,5% na de review" },
+  { id = "career-023", anchor = "brutoloon nu 5.278,75 euro per maand" },
+]
+
+[[engram]]
+ref = "personal/career/decision-new-contract-2026-04.md"
+kind = "dec"
+language = "en"
+date = 2026-04-17
+cluster = "contract"
+competes = { ref = "personal/career/contract-kwelwater-2025.md", attribute = "job-title" }
+mentions = []
+facts = [
+  { id = "career-241", anchor = "the HR partner [[people/nathalie-ostyn.md]]" },
+  { id = "career-015", anchor = "start: 1 May 2026" },
+  { id = "career-016", anchor = "title: senior product manager" },
+  { id = "career-017", anchor = "gross: 5,150 euro a month" },
+  { id = "career-021", anchor = "mobility budget: 600 euro a month" },
+  { id = "career-024", anchor = "asked for 5,300 euro gross" },
+  { id = "career-025", anchor = "signed by 24 April 2026" },
+  { id = "career-044", anchor = "HR sent the draft of the new contract on 15 April 2026" },
+]
+
+# ----------------------------------------------------- one-on-one cluster
+
+[[engram]]
+ref = "personal/career/one-on-one-log-hilde.md"
+kind = "log"
+language = "en"
+date = 2026-03-17
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-04-14.md", attribute = "next-one-on-one" }
+mentions = ["o-dender-oost", "o-kwelwater", "p-hilde", "pl-copenhagen"]
+facts = [
+  { id = "career-034", anchor = "third Tuesday of the month" },
+  { id = "career-035", anchor = "Peilnet v2 started on 8 September" },
+  { id = "career-036", anchor = "Back from Copenhagen, 10 to 13 February" },
+  { id = "career-037", anchor = "December one moved to Thursday 11 December" },
+  { id = "career-038", anchor = "Training budget for 2026 is 1,500 euro per person" },
+  { id = "career-039", anchor = "Pilot at Dender-Oost started on 12 January" },
+  { id = "career-040", anchor = "Next one-on-one: 17 March" },
+  { id = "career-041", anchor = "her last day is 31 March" },
+  { id = "career-031", anchor = "The reorganisation is real and takes effect on 1 April" },
+]
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-04-14.md"
+kind = "meet"
+language = "en"
+date = 2026-04-14
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-log-hilde.md", attribute = "next-one-on-one" }
+updates = [
+  { old = "career-042", new = "career-073", line = 2026-09-01 },
+]
+mentions = ["o-dender-oost"]
+facts = [
+  { id = "career-042", anchor = "every two weeks, on Tuesday" },
+  { id = "career-098", anchor = "30 minutes, no slides" },
+  { id = "career-043", anchor = "Next one-on-one: 28 April" },
+  { id = "career-097", anchor = "The close-out meeting with Dender-Oost is set for 28 April" },
+  { id = "career-100", anchor = "the close-out meeting is mine" },
+  { id = "career-031", anchor = "The reorganisation took effect on 1 April 2026" },
+  { id = "career-073", anchor = "every three weeks from September" },
+]
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-06-23.md"
+kind = "meet"
+language = "en"
+date = 2026-06-23
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-04-14.md", attribute = "next-one-on-one" }
+mentions = []
+facts = [
+  { id = "career-064", anchor = "approved: 13 to 24 July 2026" },
+  { id = "career-065", anchor = "9 days of leave" },
+  { id = "career-066", anchor = "Next one-on-one: 7 July" },
+  { id = "career-094", anchor = "launched by 31 December" },
+]
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-10-06.md"
+kind = "meet"
+language = "en"
+date = 2026-10-06
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-11-24.md", attribute = "next-one-on-one" }
+updates = [
+  { old = "career-074", new = "career-075", line = 2026-10-21 },
+]
+mentions = ["o-vlaamse-kreken"]
+facts = [
+  { id = "career-240", anchor = "my manager [[people/bram-vercauteren.md]]" },
+  { id = "career-073", anchor = "Every three weeks since September" },
+  { id = "career-074", anchor = "Next one-on-one: 27 October" },
+  { id = "career-075", anchor = "moved to 3 November" },
+  { id = "career-096", anchor = "Peilnet went live at Vlaamse Kreken on 15 September" },
+  { id = "career-070", anchor = "the product discovery course is booked, 1,350 euro" },
+]
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-11-24.md"
+kind = "meet"
+language = "en"
+date = 2026-11-24
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-10-06.md", attribute = "next-one-on-one" }
+mentions = ["o-vlaamse-kreken"]
+facts = [
+  { id = "career-076", anchor = "Next one-on-one: 15 December" },
+  { id = "career-077", anchor = "the training budget for 2027 goes up to 1,800 euro per person" },
+  { id = "career-078", anchor = "finished the product discovery course on 12 November" },
+  { id = "career-053", anchor = "a move to lead product manager will be looked at in the yearly review of June 2027" },
+]
+
+[[engram]]
+ref = "personal/career/one-on-one-topics.md"
+kind = "list"
+language = "en"
+date = 2026-11-26
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-10-06.md", attribute = "next-one-on-one" }
+mentions = []
+facts = [
+  { id = "career-076", anchor = "next one-on-one on 15 December" },
+  { id = "career-099", anchor = "what to show for lead product manager" },
+  { id = "career-094", anchor = "launch by 31 December" },
+]
+
+# ------------------------------------------------------------ unclustered
+
+[[engram]]
+ref = "personal/career/decision-stay-after-reorganisation-2026-03.md"
+kind = "dec"
+language = "en"
+date = 2026-03-24
+cluster = ""
+mentions = ["o-dender-oost", "o-kwelwater", "p-hilde"]
+facts = [
+  { id = "career-031", anchor = "The reorganisation takes effect on 1 April 2026" },
+  { id = "career-032", anchor = "Stay at Kwelwater." },
+  { id = "career-033", anchor = "Look at it again on 1 October 2026" },
+  { id = "career-041", anchor = "Hilde's last day at Kwelwater is 31 March" },
+]
+
+[[engram]]
+ref = "personal/career/role-senior-product-manager.md"
+kind = "ref"
+language = "en"
+date = 2026-05-04
+cluster = ""
+mentions = []
+facts = [
+  { id = "career-016", anchor = "Title: senior product manager, from 1 May 2026" },
+  { id = "career-026", anchor = "Grade: PM3" },
+  { id = "career-027", anchor = "Band: 4,700 to" },
+  { id = "career-028", anchor = "to 5,900 euro gross a month" },
+  { id = "career-029", anchor = "Lead product manager: PM4" },
+  { id = "career-030", anchor = "Scope: Peilnet monitoring and the alerts project" },
+]
+
+[[engram]]
+ref = "personal/career/references-2026-05.md"
+kind = "ref"
+language = "en"
+date = 2026-05-12
+cluster = ""
+mentions = ["o-dender-oost", "o-kwelwater", "o-vlaamse-kreken", "p-geert", "pl-leuven"]
+facts = [
+  { id = "career-242", anchor = "my old manager [[people/hilde-verhaegen.md]]" },
+  { id = "career-046", anchor = "Geert Van Laere, Dender-Oost. Asked him at the end of the pilot, he agreed on 8 May" },
+]
+
+[[engram]]
+ref = "personal/career/opleidingsbudget.md"
+kind = "ref"
+language = "nl"
+date = 2026-01-15
+cluster = ""
+mentions = ["o-kwelwater"]
+facts = [
+  { id = "career-038", anchor = "1.500 euro per persoon" },
+  { id = "career-067", anchor = "3 opleidingsdagen per jaar" },
+  { id = "career-068", anchor = "minstens 4 weken voor de start aanvragen" },
+  { id = "career-069", anchor = "binnen 12 maanden na een opleiding van meer dan 1.000 euro vertrekt, betaalt een deel terug" },
+]
+
+[[engram]]
+ref = "personal/career/beslissing-opleiding-2026.md"
+kind = "dec"
+language = "nl"
+date = 2026-09-22
+cluster = ""
+mentions = ["pl-leuven"]
+facts = [
+  { id = "career-070", anchor = "Kost 1.350 euro" },
+  { id = "career-071", anchor = "Gaat door in Leuven op 4, 5 en 12 november 2026" },
+  { id = "career-072", anchor = "blijft er nog 150 euro over" },
+  { id = "career-038", anchor = "budget 2026: 1.500 euro" },
+  { id = "career-069", anchor = "Meer dan 1.000 euro, dus wie binnen 12 maanden na de cursus vertrekt, betaalt een deel terug" },
+]
+
+[[engram]]
+ref = "personal/career/wins-log.md"
+kind = "log"
+language = "en"
+date = 2026-11-12
+cluster = ""
+mentions = ["o-dender-oost", "o-kwelwater", "o-vlaamse-kreken"]
+facts = [
+  { id = "career-035", anchor = "2025-09-08 — Peilnet v2 kicked off" },
+  { id = "career-079", anchor = "2025-11-27 — demoed Peilnet v2 at the Kwelwater all-hands" },
+  { id = "career-039", anchor = "2026-01-12 — pilot at Dender-Oost started" },
+  { id = "career-045", anchor = "2026-04-30 — pilot at Dender-Oost ended" },
+  { id = "career-096", anchor = "2026-09-15 — Peilnet live at Vlaamse Kreken" },
+  { id = "career-078", anchor = "2026-11-12 — finished the product discovery course" },
+]
+
+[[engram]]
+ref = "personal/career/verlof-aanvragen.md"
+kind = "how"
+language = "nl"
+date = 2025-11-03
+cluster = ""
+mentions = []
+facts = [
+  { id = "career-080", anchor = "Bij meer dan drie dagen: minstens 14 dagen op voorhand aanvragen" },
+]
+
+[[engram]]
+ref = "personal/career/expense-claims.md"
+kind = "how"
+language = "en"
+date = 2026-02-16
+cluster = ""
+mentions = ["pl-belgium", "pl-copenhagen", "pl-denmark"]
+facts = [
+  { id = "career-081", anchor = "submit by the 5th working day of the next month" },
+  { id = "career-082", anchor = "0.4269 euro per km from July 2025 to June 2026" },
+  { id = "career-083", anchor = "daily allowance for Denmark: 92 euro a day" },
+  { id = "career-084", anchor = "total claim: 412.60 euro" },
+  { id = "career-092", anchor = "taxis: 44.60 euro" },
+  { id = "career-036", anchor = "Work trip 10 to 13 February 2026" },
+  { id = "travel-500", anchor = "came back from finance on 17 February" },
+]

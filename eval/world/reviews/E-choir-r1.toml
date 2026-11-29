@@ -1,0 +1,212 @@
+unit = "E-choir"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/koor/koor-vijfklank.md"
+revision = "42ad092175987e783478045e8506278c92b6603df94fd204a19eea3c9a6577eb"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 “Iedere week” makes Thursday rehearsals unconditional, although choir-035, choir-087 and choir-088 record Thursday cancellations or gaps."
+suggestion = "Give Thursday as the usual rehearsal night and leave exceptions to the seasonal schedule."
+names = [
+  { text = "Koor Vijfklank", roster = "o-vijfklank" },
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+]
+
+[[item]]
+id = "personal/koor/concertkledij.md"
+revision = "2a603dc85c9f28539700532e76ee1c8c228211e671e39d759871f87f729c7b93"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/stem-opwarmen.md"
+revision = "c05f1b07941ece2e9db9b8063c39dc25dde069c10000eb3821619b16edad9ed6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/ledenvergadering-2026-01-22.md"
+revision = "7051cf899a63a5e68fea246dc7e3cb2a6b20cfe82fc67eb77a5f78976d3d2ea6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Vijfklank", roster = "o-vijfklank" },
+]
+
+[[item]]
+id = "personal/koor/thuis-oefenen.md"
+revision = "838589f553aad98fedb2ecf03ede12dd19a3e51c9c1a5506c04774a94f98682f"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 Choir-026 gives the 11 December deadline for knowing the canon by heart but does not record Elke singing it from memory at that rehearsal. A11 The choir-023 anchor “23 okt: ziek” records the illness but stops before the text says she missed the rehearsal."
+suggestion = "Ground or remove the dated by-heart performance, and extend the choir-023 anchor through “ook niet naar de repetitie geweest”."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/koor/koorkosten.md"
+revision = "6fc3a6bdd6dc85404062b5dc48aa7532a4fca2e6eac659955c55805c6d042feb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/koor/repetities-oktober-2025.md"
+revision = "f2f850eb4bf63bba580f49e57600eef4a1db9e4ac55f41323b72e46b4db25cce"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repetities-november-2025.md"
+revision = "b2ecc2205b42e3c1bb7f04ac93e0feab12b016fed18aad1cb5f33fb0a2d93098"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/generale-repetitie-2025-12-18.md"
+revision = "f7c8d58450e16dfddec163aa496a72b74c665fb0783bff9cf973d2ef144448af"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Zaal Ter Wilgen", roster = "pl-ter-wilgen" },
+]
+
+[[item]]
+id = "personal/koor/repetities-januari-2026.md"
+revision = "8d8088cdf615e6e606e0894809776959d541b324427b695b69cbeb30ca65badb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/koor/repetities-maart-2026.md"
+revision = "fcdc55ae9ee803f6b56155c9d829c7336871d5ab8254fbf884d99ca079e8ec00"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Ilse", roster = "p-ilse" },
+]
+
+[[item]]
+id = "personal/koor/repetities-mei-2026.md"
+revision = "7b424062cfc9f5bb643e2fa8c1af91091ff44549a044a5b76ce0b232c0bd537b"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 The note dates the start of spring concert ticket sales to 7 May, while choir-057 records the ticket price and does not give a sales launch."
+suggestion = "Remove the launch from the dated entry or ground the launch date explicitly."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repetities-september-2026.md"
+revision = "830caaf388d22fb137c693a04191cfb502d33c06154fe2b72ed49d85cecb91f3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+]
+
+[[item]]
+id = "personal/koor/repetitie-2026-11-12.md"
+revision = "1c432766de90a1bb5497a5b9924624b70b26133aef2a056dad77b4e217d83881"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Zaal Ter Wilgen", roster = "pl-ter-wilgen" },
+]
+
+[[item]]
+id = "personal/koor/kerstconcert-2025.md"
+revision = "c426bf887c3f42367cb0e75109ec07986cc488071e989fdacb1457008f333495"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "Zaal Ter Wilgen", roster = "pl-ter-wilgen" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/koor/lenteconcert-2026.md"
+revision = "9c5731b599614cc4e63c0381dbca34aae6891a2c8864a5cd1e36b12959ffb7bf"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/koor/opendeur-vijverhof-2026.md"
+revision = "528bcf1cf0c8d9401f18e4d9907ae3935c35b193c55b134de54e4b3d5f840e10"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Vijverhof", roster = "o-vijverhof" },
+]
+
+[[item]]
+id = "personal/koor/kerstconcert-2026.md"
+revision = "f5641b49dbadfdd2637576b617ea798f23d92ebbf6e8e2ff48000c5ea060a1ab"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Zaal Ter Wilgen", roster = "pl-ter-wilgen" },
+]
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2025.md"
+revision = "6db4154e85cdfce569a2977c04cbe6f722aea208602d526f20872c2d312820e0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-lente-2026.md"
+revision = "1273b1ba397ad0e80c27e639a422a3820c4fbe645f54f06c8acc101da7f10b14"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2026.md"
+revision = "d361dccbe39feea6c2d7d117bd99394068ae31646dac3d1a80b0e1a7bc4d3cd1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2026-definitief.md"
+revision = "378a676e4146809414779e5c43f566c2e46fc977d09148419bf6902b2641e691"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]

@@ -1,0 +1,64 @@
+unit = "E-kids"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f369ae6ea530794a571715186580d0688cf8ce182b4bfb19de85a23bf085ee95"
+
+[[item]]
+id = "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"
+revision = "e00726261fbd9a2c6085021e2fd0498fae7d72980a8ad9ad47d7d37ce6f9ba9d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised line puts tests on the planner without promising a week of notice."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Wim Baert", roster = "p-wim" },
+  { text = "meester Wim", roster = "p-wim" },
+]
+
+[[item]]
+id = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
+revision = "483e8781aa9f705ec93be6450af843a09680e8f40c7c6f394fd24794e086174f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 23.1 kg anchor now clearly refers to the 14 October visit."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/luizen-2025-2026.md"
+revision = "6d43a9f455f3939a2823d4720e04a9ae818afe62bb304010dda484ef97312d5a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised line tells the family to keep combing without specifying an interval."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/lentefeest-tuur-2026.md"
+revision = "9e85f26c964f978b99f8968522c9bc97cbbd847dc07ec82a0a9a9069bc47f6b7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The recap confirms that 24 guests attended the party at home."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Juf Karolien", roster = "p-karolien" },
+  { text = "Karolien", roster = "p-karolien" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+revision = "93ac758b794d2ee69528957d20a3258fb95a975a11834747267a5c2b769d77b1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised line says the school passes the cost of copies and workbooks through on the bill."
+names = [
+  { text = "Basisschool Het Bramenpad", roster = "o-bramenpad" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]

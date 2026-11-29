@@ -1,0 +1,129 @@
+unit = "E-travel"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "609ef84a5bd566026992198a9d3e8302e59b3a9b3c53714c295a948ceae7f858"
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02.md"
+revision = "a2362c9cf7c4fddca3e71763f15d151ed27a5b503c8a303d27e1af3a70d1edb2"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 and plan §3 The note limits the €1,150 estimate to the flight, fee and hotel while travel-049 still calls it the estimate for the whole trip, and the revised sentence says meals go on the claim even though Copenhagen uses the Danish daily allowance in career-083."
+suggestion = "Give travel-049 and its anchor the same scope, and distinguish claimable taxis from meals covered by the Danish allowance."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "gezin/reizen/porto-2026.md"
+revision = "7d4996d9751b8d88df4ca0067174311c579b57d6c8ebeef9e68b7f80c432a9e0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised trip note drops both claims about the children’s firsts."
+names = [
+  { text = "Casa da Ribeira Azul", roster = "pl-porto-guesthouse" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Porto", roster = "pl-porto" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/reizen/gerardmer-2026.md"
+revision = "ca047b253ab95ba7925f0341b24455ac5562b675fc0eba68fdca2b910936e9a9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Vogezen", roster = "pl-vosges" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "gezin/reizen/gerardmer-2026-terugblik.md"
+revision = "33c6afe99c23695f345f199b579e2ff3006cab237a37e72a8e29ab516d22f0cf"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The hike wording follows travel-097, the bike note accounts for the existing rack, and the expenses list identifies the main items as part of the final total."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/reizen/paklijst-zomer.md"
+revision = "f767978cbd647d692e4803ea3252155ef5db14d9aa55573eaf0529b5311174b3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/reizen/paklijst-ski.md"
+revision = "3592a3b73c1c4bd5520a3c6b0d869c37d38ddb1b705333c4f66ab55780b0c16f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "personal/reizen/packing-list-work-trip.md"
+revision = "5e156c1e5a83a24e3f7107734795a064e72ddbf3682ec71b8b76e096622df3d1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+]
+
+[[item]]
+id = "personal/reizen/packing-list-city-trip.md"
+revision = "c2ffe9ef5c82db69d895f605fdb72950be1df0a14f737a100eb4fed445afcfe8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+  { text = "Porto", roster = "pl-porto" },
+]
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02-expenses.md"
+revision = "fbc3198029e6fd939178bcf315e587852c39d2412019b76a25712fa20f55d4af"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The two logs now distinguish the 16 February original and the 17 February resubmission, but money-103 dates the original €386.40 amount to 17 February and career-084 dates the final €412.60 amount to 16 February."
+suggestion = "Align the dates of money-103 and career-084 with the two claim versions, or state separately when each amount was recorded and when the corresponding claim went in."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+]
+
+[[item]]
+id = "personal/reizen/how-to-book-work-travel.md"
+revision = "068adc04bdcee3255c5cbb3f60037a0fac65277d861877a73ba516cc72f39d96"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The revised guide tells Elke to convert foreign receipts herself while the money how-to says the portal converts them, treats the monthly processing deadline as a filing cutoff, and leaves the €45 meal-cap anchor unqualified despite the allowance for trips abroad."
+suggestion = "Agree on who converts foreign receipts, distinguish the 30-day refusal rule from the fifth-working-day processing cutoff, and give travel-067 and its anchor the same scope for reimbursed meals."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/reizen/travel-documents.md"
+revision = "7ec843b27cac00a8129330daed8344e0497c760e647d45a1513a32d0d8ec13bc"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 The revised note puts the travel assistance card in the folder from 10 March, but travel-076 dates only the choice of policy and travel-077 only identifies its number."
+suggestion = "Ground the date the card went into the folder, or list it in an undated addition linked to the insurance decision."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Porto", roster = "pl-porto" },
+  { text = "Tuur", roster = "p-tuur" },
+]

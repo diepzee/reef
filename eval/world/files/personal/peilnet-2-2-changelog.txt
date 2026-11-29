@@ -1,0 +1,34 @@
+Peilnet 2.2 changelog
+=====================
+
+Release date: 7 September 2026
+Issues closed: 17
+
+Upgrade
+-------
+The upgrade to Peilnet 2.2 runs on the night of Sunday 6 September 2026.
+Expected downtime: about 40 minutes. Peilnet is offline during the upgrade.
+Gateways keep the readings that come in meanwhile and send them once the
+platform is back.
+
+New
+---
+- Reading interval per sensor: a customer can now set the reading interval
+  as low as 5 minutes. The default stays as it was.
+
+Fixed
+-----
+- Issue 388: battery levels drift in frost. The battery level jumped up and
+  down on cold nights and set off false low-battery warnings.
+- Issue 402: missed sensor readings were not resent after an outage.
+  Readings taken while the connection was down did not always reach the
+  platform afterwards. They now come in once the connection is back.
+- Export: the readings export now keeps the time zone of the site.
+- Sensor list: sorting by last reading works again.
+- Sensor list: long sensor names no longer push the battery column off
+  the screen.
+
+Known issues
+------------
+- A shorter reading interval drains the battery faster. Tell customers
+  before they change it.

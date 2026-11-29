@@ -16,3 +16,9 @@ Finding numbers are those of `S5-r1-sol.md`.
 Finding numbers are those of `S5-r2-sol.md`.
 
 - 3 fixed: `career-097` now gives only the close-out date of 28 April 2026, and new fact `career-100` gives that Elke leads the close-out; `one-on-one-2026-04-14.md` lists both.
+
+## Round 3
+
+Numbers follow `reviews/S4-r3-sol.md`.
+
+- 1 (l-04) fixed: the outline's rules, the comment above `decision-new-contract-2026-04.md` and the comment on `career-241` now give the bridge anchor as "the HR partner [[people/nathalie-ostyn.md]]"; the outline adds that bare "HR" is the department's word (`career-044`) and that no note but the source writes "HR partner".

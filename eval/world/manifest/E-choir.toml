@@ -1,0 +1,364 @@
+# Manifest of unit E-choir: the 22 engrams of personal/koor/, written from
+# outline/F-choir.toml. No facts added. The file of the domain belongs to X-b.
+
+# ----------------------------------------------------------- unclustered
+
+[[engram]]
+ref = "personal/koor/koor-vijfklank.md"
+kind = "ref"
+language = "nl"
+date = 2026-09-10
+cluster = ""
+mentions = ["o-vijfklank", "o-vijverhof"]
+facts = [
+  { id = "choir-001", anchor = "Lid sinds 2 oktober 2025" },
+  { id = "choir-002", anchor = "Ik zing alt" },
+  { id = "choir-003", anchor = "Normaal op donderdagavond" },
+  { id = "choir-004", anchor = "Daarvoor was het 20:00" },
+  { id = "choir-005", anchor = "Sinds 29 januari 2026 beginnen we om 19:45" },
+  { id = "choir-006", anchor = "Gedaan om 22:00" },
+  { id = "choir-007", anchor = "in Muziekacademie Vijverhof" },
+  { id = "choir-009", anchor = "Dit seizoen (2026-27) zijn we met 37 zangers" },
+  { id = "choir-014", anchor = "Lidgeld voor 2026-27: 110 euro" },
+]
+
+[[engram]]
+ref = "personal/koor/concertkledij.md"
+kind = "ref"
+language = "nl"
+date = 2025-10-09
+cluster = ""
+mentions = []
+facts = [
+  { id = "choir-053", anchor = "zwart met bordeaux sjaal" },
+]
+
+[[engram]]
+ref = "personal/koor/stem-opwarmen.md"
+kind = "how"
+language = "nl"
+date = 2025-10-05
+cluster = ""
+mentions = []
+facts = [
+  { id = "choir-085", anchor = "Duurt 10 minuten" },
+]
+
+[[engram]]
+ref = "personal/koor/ledenvergadering-2026-01-22.md"
+kind = "meet"
+language = "nl"
+date = 2026-01-22
+cluster = ""
+mentions = ["o-vijfklank"]
+facts = [
+  { id = "choir-017", anchor = "22 januari 2026, na de repetitie" },
+  { id = "choir-018", anchor = "Op de rekening eind 2025: 2340 euro" },
+  { id = "choir-019", anchor = "1160 euro winst" },
+  { id = "choir-020", anchor = "opgegeven voor de concertwerkgroep" },
+  { id = "choir-004", anchor = "in plaats van 20:00" },
+  { id = "choir-005", anchor = "Vanaf 29 januari beginnen we om 19:45" },
+  { id = "choir-008", anchor = "met 34 zangers" },
+  { id = "choir-014", anchor = "Lidgeld volgend seizoen (2026-27): 110 euro" },
+  { id = "choir-021", anchor = "Lenteconcert op 13 juni 2026" },
+]
+
+[[engram]]
+ref = "personal/koor/thuis-oefenen.md"
+kind = "log"
+language = "nl"
+date = 2026-06-13
+cluster = ""
+mentions = ["p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "choir-082", anchor = "3 keer per week 20 minuten" },
+  { id = "choir-091", anchor = "altpartij van het wiegelied" },
+  { id = "choir-023", anchor = "23 okt: ziek, stem helemaal weg. Niet geoefend en ook niet naar de repetitie geweest" },
+  { id = "choir-026", anchor = "de kerstcanon tegen 11 december van buiten kennen" },
+  { id = "choir-092", anchor = "kerstcanon van buiten, zonder partituur" },
+  { id = "choir-083", anchor = "9 keer geoefend tussen 1 en 19 december" },
+  { id = "choir-031", anchor = "repetitie afgelast door de sneeuw" },
+  { id = "choir-084", anchor = "4 keer per week 20 minuten" },
+  { id = "choir-093", anchor = "2 jun: vogelpsalm" },
+]
+
+[[engram]]
+ref = "personal/koor/koorkosten.md"
+kind = "log"
+language = "nl"
+date = 2026-10-15
+cluster = ""
+mentions = ["p-joris"]
+facts = [
+  { id = "choir-010", anchor = "09/10/2025 lidgeld: 95 euro" },
+  { id = "choir-011", anchor = "zwarte map + partituren: 18 euro" },
+  { id = "choir-012", anchor = "bordeaux sjaal voor het concert: 24 euro" },
+  { id = "choir-013", anchor = "Totaal seizoen 2025-26: 137 euro" },
+  { id = "choir-014", anchor = "Lidgeld gaat naar 110 euro" },
+  { id = "choir-015", anchor = "10/09/2026 lidgeld 2026-27 betaald" },
+  { id = "choir-016", anchor = "nieuwe partituren kerstprogramma: 6 euro" },
+]
+
+# ------------------------------------------------------ cluster rehearsal
+
+[[engram]]
+ref = "personal/koor/repetities-oktober-2025.md"
+kind = "log"
+language = "nl"
+date = 2025-10-30
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-november-2025.md", attribute = "rehearsal-main-piece" }
+mentions = []
+facts = [
+  { id = "choir-001", anchor = "2/10: eerste repetitie, nu ben ik lid" },
+  { id = "choir-004", anchor = "start om 20:00" },
+  { id = "choir-022", anchor = "Deze maand bijna altijd het wiegelied" },
+  { id = "choir-023", anchor = "23/10: niet geweest, ziek" },
+]
+
+[[engram]]
+ref = "personal/koor/repetities-november-2025.md"
+kind = "log"
+language = "nl"
+date = 2025-11-29
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-oktober-2025.md", attribute = "rehearsal-main-piece" }
+mentions = []
+facts = [
+  { id = "choir-024", anchor = "Hele maand vooral de sterrenhymne" },
+  { id = "choir-025", anchor = "29/11 (zaterdag): extra repetitie" },
+  { id = "choir-089", anchor = "van 10:00 tot 13:00" },
+  { id = "choir-026", anchor = "de kerstcanon tegen 11 december van buiten kennen" },
+]
+
+[[engram]]
+ref = "personal/koor/generale-repetitie-2025-12-18.md"
+kind = "meet"
+language = "nl"
+date = 2025-12-18
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-november-2025.md", attribute = "rehearsal-main-piece" }
+mentions = ["pl-ter-wilgen"]
+facts = [
+  { id = "choir-027", anchor = "18 december 2025, Zaal Ter Wilgen" },
+  { id = "choir-028", anchor = "De hele avond vooral de kerstcanon" },
+  { id = "choir-029", anchor = "tweede rij, uiterst links" },
+]
+
+[[engram]]
+ref = "personal/koor/repetities-januari-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-01-29
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-maart-2026.md", attribute = "rehearsal-main-piece" }
+mentions = ["p-joris"]
+facts = [
+  { id = "choir-030", anchor = "Deze maand vooral het lentelied" },
+  { id = "choir-031", anchor = "15/1: afgelast wegens sneeuw" },
+  { id = "choir-005", anchor = "eerste keer om 19:45 begonnen" },
+]
+
+[[engram]]
+ref = "personal/koor/repetities-maart-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-03-26
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-januari-2026.md", attribute = "rehearsal-main-piece" }
+mentions = ["p-ilse"]
+facts = [
+  { id = "choir-032", anchor = "Deze maand draait alles rond het zeemanslied" },
+  { id = "choir-033", anchor = "19/3: extra repetitie voor de alten met Ilse" },
+]
+
+[[engram]]
+ref = "personal/koor/repetities-mei-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-05-28
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-maart-2026.md", attribute = "rehearsal-main-piece" }
+mentions = []
+facts = [
+  { id = "choir-034", anchor = "Deze maand vooral de vogelpsalm" },
+  { id = "choir-035", anchor = "14/5: geen repetitie, hemelvaartsdag" },
+  { id = "choir-036", anchor = "generale repetitie op donderdag 11 juni" },
+]
+
+[[engram]]
+ref = "personal/koor/repetities-september-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-09-17
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetitie-2026-11-12.md", attribute = "rehearsal-main-piece" }
+updates = [
+  { old = "choir-038", new = "choir-039", line = 2026-09-24 },
+]
+mentions = ["o-vijverhof"]
+facts = [
+  { id = "choir-037", anchor = "elke avond de winterhymne" },
+  { id = "choir-038", anchor = "Lokaal: 2.14" },
+  { id = "choir-039", anchor = "vanaf oktober in lokaal 0.03" },
+  { id = "choir-040", anchor = "3/9: eerste repetitie van seizoen 2026-27" },
+]
+
+[[engram]]
+ref = "personal/koor/repetitie-2026-11-12.md"
+kind = "meet"
+language = "nl"
+date = 2026-11-12
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-september-2026.md", attribute = "rehearsal-main-piece" }
+mentions = ["p-joris", "pl-ter-wilgen"]
+facts = [
+  { id = "choir-240", anchor = "de dirigent [[people/marc-theunis.md]]" },
+  { id = "choir-041", anchor = "Hele avond het slotkoraal" },
+  { id = "choir-042", anchor = "26 november kan ik niet komen" },
+  { id = "choir-043", anchor = "Extra repetitie zaterdag 21 november" },
+  { id = "choir-090", anchor = "10:00 tot 13:00" },
+  { id = "choir-044", anchor = "Generale op 17 december in Zaal Ter Wilgen" },
+]
+
+# -------------------------------------------------------- cluster concert
+
+[[engram]]
+ref = "personal/koor/kerstconcert-2025.md"
+kind = "proj"
+language = "nl"
+date = 2025-12-21
+cluster = "concert"
+competes = { ref = "personal/koor/lenteconcert-2026.md", attribute = "concert-call-time" }
+mentions = ["p-joris", "p-mila", "p-rita", "p-tuur", "pl-aalst", "pl-leuven", "pl-ter-wilgen"]
+facts = [
+  { id = "choir-045", anchor = "zaterdag 20 december 2025" },
+  { id = "choir-046", anchor = "begin 20:00" },
+  { id = "choir-047", anchor = "Waar: Zaal Ter Wilgen" },
+  { id = "choir-048", anchor = "Zangers verzamelen om 18:45" },
+  { id = "choir-049", anchor = "Kaart: 12 euro" },
+  { id = "choir-050", anchor = "14 kaarten verkocht" },
+  { id = "choir-051", anchor = "186 mensen in de zaal" },
+  { id = "choir-052", anchor = "Mama: komt uit Aalst" },
+  { id = "choir-053", anchor = "zwart met bordeaux sjaal" },
+]
+
+[[engram]]
+ref = "personal/koor/lenteconcert-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-06-14
+cluster = "concert"
+competes = { ref = "personal/koor/kerstconcert-2025.md", attribute = "concert-call-time" }
+updates = [
+  { old = "choir-058", new = "choir-059", line = 2026-06-16 },
+]
+mentions = ["o-vijverhof", "p-mila", "p-tuur"]
+facts = [
+  { id = "choir-241", anchor = "de pianiste [[people/ilse-wauters.md]]" },
+  { id = "choir-021", anchor = "Zaterdag 13 juni 2026" },
+  { id = "choir-054", anchor = "Begin 19:30" },
+  { id = "choir-055", anchor = "in de tuin van Muziekacademie Vijverhof" },
+  { id = "choir-056", anchor = "zangers verzamelen om 19:00" },
+  { id = "choir-057", anchor = "Kaarten: 10 euro" },
+  { id = "choir-058", anchor = "Telling 14 juni: 142 kaarten verkocht" },
+  { id = "choir-059", anchor = "eindtelling 171 kaarten verkocht" },
+  { id = "choir-060", anchor = "wit bovenstuk, zwarte broek of rok" },
+]
+
+[[engram]]
+ref = "personal/koor/opendeur-vijverhof-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-09-10
+cluster = "concert"
+competes = { ref = "personal/koor/kerstconcert-2026.md", attribute = "concert-call-time" }
+mentions = ["o-vijverhof"]
+facts = [
+  { id = "choir-061", anchor = "Zaterdag 26 september 2026" },
+  { id = "choir-062", anchor = "Verzamelen om 13:30" },
+  { id = "choir-063", anchor = "zingt 3 stukken" },
+]
+
+[[engram]]
+ref = "personal/koor/kerstconcert-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-10-08
+cluster = "concert"
+competes = { ref = "personal/koor/opendeur-vijverhof-2026.md", attribute = "concert-call-time" }
+updates = [
+  { old = "choir-068", new = "choir-069", line = 2026-11-19 },
+]
+mentions = ["p-joris", "pl-aalst", "pl-ter-wilgen"]
+facts = [
+  { id = "choir-064", anchor = "Zondag 20 december 2026" },
+  { id = "choir-065", anchor = "begin 15:00" },
+  { id = "choir-066", anchor = "zangers verzamelen om 13:45" },
+  { id = "choir-067", anchor = "Zaal Ter Wilgen" },
+  { id = "choir-068", anchor = "Kaarten: 12 euro" },
+  { id = "choir-069", anchor = "prijs opgetrokken naar 14 euro per kaart" },
+  { id = "choir-070", anchor = "15 kaarten meegenomen om te verkopen" },
+]
+
+# ----------------------------------------------------- cluster repertoire
+
+[[engram]]
+ref = "personal/koor/repertoire-kerst-2025.md"
+kind = "list"
+language = "nl"
+date = 2025-10-16
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-lente-2026.md", attribute = "concert-opening-piece" }
+mentions = []
+facts = [
+  { id = "choir-071", anchor = "we openen met de sterrenhymne" },
+  { id = "choir-072", anchor = "8 stukken" },
+  { id = "choir-073", anchor = "de kerstcanon als laatste" },
+  { id = "choir-094", anchor = "sterrenhymne, wiegelied, herdersdans, sneeuwlied, engelenroep, nachtgebed, lichtmars, kerstcanon" },
+]
+
+[[engram]]
+ref = "personal/koor/repertoire-lente-2026.md"
+kind = "list"
+language = "nl"
+date = 2026-01-08
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-kerst-2025.md", attribute = "concert-opening-piece" }
+mentions = []
+facts = [
+  { id = "choir-074", anchor = "Openen met het lentelied" },
+  { id = "choir-075", anchor = "9 stukken" },
+  { id = "choir-076", anchor = "sluiten met het afscheidslied" },
+  { id = "choir-095", anchor = "lentelied, meilied, zeemanslied, molenaarsdans, vogelpsalm, rivierlied, zomerwals, wandellied, afscheidslied" },
+]
+
+[[engram]]
+ref = "personal/koor/repertoire-kerst-2026.md"
+kind = "list"
+language = "nl"
+date = 2026-10-01
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-kerst-2026-definitief.md", attribute = "concert-opening-piece" }
+mentions = []
+facts = [
+  { id = "choir-077", anchor = "We openen met het wiegelied" },
+  { id = "choir-078", anchor = "Dat zijn 10 stukken" },
+  { id = "choir-096", anchor = "wiegelied, winterhymne, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, kerstcanon, slotkoraal" },
+]
+
+[[engram]]
+ref = "personal/koor/repertoire-kerst-2026-definitief.md"
+kind = "list"
+language = "nl"
+date = 2026-11-19
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-kerst-2026.md", attribute = "concert-opening-piece" }
+replaces = ["personal/koor/repertoire-kerst-2026.md"]
+mentions = []
+facts = [
+  { id = "choir-079", anchor = "We openen met de winterhymne" },
+  { id = "choir-080", anchor = "Nu 11 stukken" },
+  { id = "choir-081", anchor = "We sluiten met het slotkoraal" },
+  { id = "choir-097", anchor = "winterhymne, wiegelied, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, herdersdans, kerstcanon, slotkoraal" },
+]

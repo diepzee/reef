@@ -1,0 +1,22 @@
+Factuur
+
+Nummer: vf26-0417
+Datum: 13 augustus 2026
+Levering: 13 augustus 2026
+
+Klant:
+Elke Vervaet
+Kwikstaartdreef 14, 3010 Kessel-Lo
+
+omschrijving                                         bedrag
+---------------------------------------------------  ------------
+wasmachine lw-8260, trommel 9 kg                     649,00 euro
+levering en installatie                               35,00 euro
+ophalen oude wasmachine                               25,00 euro
+---------------------------------------------------  ------------
+totaal factuur, btw inbegrepen                       709,00 euro
+
+Wij danken u voor uw aankoop.
+
+Garantie: twee jaar, tot 13 augustus 2028.
+Deze factuur geldt als garantiebewijs, dus goed bijhouden.

@@ -1201,7 +1201,7 @@ attribute = "manager"
 event = "t-18"
 
 # l-04: stated only in personal/career/decision-new-contract-2026-04.md,
-# anchor "HR [[people/nathalie-ostyn.md]]".
+# anchor "the HR partner [[people/nathalie-ostyn.md]]".
 [[fact]]
 id = "career-241"
 domain = "career"

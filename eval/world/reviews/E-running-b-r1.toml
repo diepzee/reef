@@ -1,0 +1,128 @@
+unit = "E-running-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/lopen/trainingslog-2026-05.md"
+revision = "d28d0329c8f3048e296061a46c625028e1993d5b27c7d13555dacd3b3642609a"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 The pasted English app total followed by “Dus 13 keer gelopen” reads like a gloss for the reader in an otherwise Dutch personal log."
+suggestion = "Record the mileage and run count once in Elke’s own wording."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/half-marathon-signup-decision.md"
+revision = "229dd9ef94b72350062085094d223e9bbbef5194d49306512c55056ef0338759"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/training-plan-half-marathon.md"
+revision = "f990c7598c3656d3237516a6aaa3d3abc6d3f81571ba27538b9d9918e5e539e3"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 The facts specify four runs a week and the club’s session days, but not the plan’s weekday assignments for tempo, easy runs and long runs or the two-bad-days trigger for another check. A11 “This note is the why and the rules” explains the split to a reader after Elke has already pointed herself to the attachment."
+suggestion = "Ground or generalise the extra timetable and knee rule, and keep the simple pointer to the attached weekly distances."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/training-2026-07.md"
+revision = "5ee4e558d128fa4aab71fb0a550a511d63d3f678db88f9cf3589622c32985e08"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 The early-July tally of two early runs and one late run is absent from the facts. A11 The log presents an easy run on Monday 27 July as day one of the plan, whose Monday rest rule is also in the attached schedule, and reports both intervals and tempo in that build-up week despite the one-quality-session rule."
+suggestion = "Make the early-July description qualitative and record the first-week sessions as exceptions or align them with the plan."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Vosges", roster = "pl-vosges" },
+]
+
+[[item]]
+id = "personal/lopen/fuelling-long-runs.md"
+revision = "794c3367f9eb1cc816a548470347b4838dcd41d9b7b21e01511b64507b48f117"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/physio-check-ups-decision.md"
+revision = "a453dd60ebcf7294a608d2c09a839bad0748e0c73e085b86bb54c664a6f4e988"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/training-2026-09.md"
+revision = "a8e86a745ebf3d58598ae639b571d508976405e14028b37640c10bd6c3a27dda"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 “August is only in the totals list, this one gets a proper log. July for comparison” explains why the corpus has these notes instead of recording anything about September training."
+suggestion = "Start with the main block and how it fits around school, work and choir."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/race-day-packing-list.md"
+revision = "5af45cb08e99d558f7410a9a08e6c83d897187c7c4f43978fbf4931028f92bdb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/half-marathon-heverlee-2026.md"
+revision = "3d941915872d915a0b9b2d72803d65c5183b8f90da749c61d21b71d5f0d477d8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/trainingslog-2026-10.md"
+revision = "67c39444ca10e9522de671b89b59902be78cfc566752a6b5fd4fe7c272e0ee9a"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 The exact first run back on 26 October is unlisted, while running-115 ends the rest period on 25 October. A11 The October totals are stated in English and then immediately restated in Dutch without adding anything."
+suggestion = "Ground or omit the date of the first run back, and keep one natural entry for the totals."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/trainingslog-2026-11.md"
+revision = "e9d0b7cfc7f4a473aaf1b58e9fcb006fd36786f7df1e157fd3c390761f10ce65"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 The exact second-week club-session count and the third-week tally of two runs in the rain and one skipped outing are unlisted. A11 “11 runs. Dus 11 keer gelopen” spells out the app count for a reader."
+suggestion = "Keep the weekly texture without the ungrounded counts, and state the monthly run count once."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/running-goals-2027.md"
+revision = "49f2595d280bb10e3ce697b1689ad86f9a13224920616a0c4972d64a46afef72"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/kilometers-per-maand.md"
+revision = "ded653a22e983520395d591a055abe5dc3fa1a01c34dace022f1223d29240b38"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+]

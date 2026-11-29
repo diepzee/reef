@@ -1,0 +1,33 @@
+unit = "E-running-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "609ef84a5bd566026992198a9d3e8302e59b3a9b3c53714c295a948ceae7f858"
+
+[[item]]
+id = "personal/lopen/ac-molenveld-lidmaatschap.md"
+revision = "c6e1f05c166531aa3e52fef34bd1e9bc03b40922a5a33873caa1ebca6186004b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The club schedule is grounded in running-015, and Thursday is now Elke’s own preference."
+names = [
+  { text = "AC Molenveld", roster = "o-molenveld" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/physio-log-2026.md"
+revision = "0e7f51e480dacfecc232220370baf52b21ba2a2365160ad0e88d2b42b84c3b94"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 24 March clearance keeps the grounded 20-minute run-walk and drops the every-other-day cap."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+]
+
+[[item]]
+id = "personal/lopen/kine-oefeningen-knie.md"
+revision = "9afdc695f37543326a7bc76a2cd6a173aed5f0f9837fe195585cc8d409c889be"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The transcribed sheet keeps the recorded sets and wall-sit duration and drops the daily prescription and its exceptions."
+names = [
+]

@@ -1,0 +1,71 @@
+unit = "E-running-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "609ef84a5bd566026992198a9d3e8302e59b3a9b3c53714c295a948ceae7f858"
+
+[[item]]
+id = "personal/lopen/trainingslog-2026-05.md"
+revision = "16c0d2d4b9c1ca56bcf19ddeef46ce24e4cef44a4dcfa175079603cd29e4a992"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "Elke records the app mileage and run count once each in the same entry."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/training-plan-half-marathon.md"
+revision = "5ac5a1b8dde666e2529b8492c79ed122c5f266ba6e2c3230e706777bca658e84"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The plan drops the fixed weekday assignments and the two-day trigger, and points directly to the attached distances."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/training-2026-07.md"
+revision = "8fefd2d001ff3b16fc0524550170005860094a8a6b141d2384015adbef6e521b"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 The revised entry calls Monday 27 July a scheduled rest day, but the fact base and current schedule establish the start date and the build-up structure without designating that Monday as a rest day."
+suggestion = "Record that Elke rested on 27 July as her own choice, or ground Monday rest in the plan and fact base."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Vosges", roster = "pl-vosges" },
+]
+
+[[item]]
+id = "personal/lopen/training-2026-09.md"
+revision = "f561a4d48b76200f2004f765d8ccfb07015e3d94d6fab52c86c6fb9493eaa28a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The log opens with September’s training and the demands on Elke’s week."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/trainingslog-2026-10.md"
+revision = "19c7efddd0faef67cc30fc83a0f4f6e8de2d9dfafad2c6fd1da96ff9057816f8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The return run follows the stated rest period without a specific date, and the monthly mileage appears once."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/lopen/trainingslog-2026-11.md"
+revision = "cfcdec80484b99bb16dfb383cdc6011200f7544760abf7f23eb3ad98f6e88ba1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The weekly entries use informal descriptions and the November run count appears once."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/kilometers-per-maand.md"
+revision = "ded653a22e983520395d591a055abe5dc3fa1a01c34dace022f1223d29240b38"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The review from round 1 still applies to this revision."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+]

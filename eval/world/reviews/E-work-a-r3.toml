@@ -1,0 +1,6 @@
+unit = "E-work-a"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "5e5951288fb402852cd5ecc54ef003efd750724e8a9fffcc236734f7874e2e32"

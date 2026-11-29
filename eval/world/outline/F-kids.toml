@@ -4,9 +4,11 @@
 # Pair l-11: rapportgesprek-mila-2026-06.md is the role engram ("de juf van
 # het derde leerjaar"); no other kids engram links Sarah's card or names her
 # beside a role term. Pair l-12: kinderarts-tuur-2026-01.md is the role
-# engram ("de kinderarts"); doktersbezoek-mila-2026-03.md names Leen by name
-# and links her card, but never writes "kinderarts"; the ear decision of
-# October 2026 neither names her nor links her card.
+# engram ("de kinderarts"). No other kids engram names Leen or links her
+# card: doktersbezoek-mila-2026-03.md records the visit, the finding and the
+# advice as "de dokter", never "kinderarts" (kids-065, kids-068); the ear
+# decision of October 2026 neither names her nor links her card.
+# oudercontact-mila-2025-11.md does not name the teacher (kids-001).
 
 # ------------------------------------------------- school-meeting (5)
 
@@ -126,7 +128,7 @@ language = "nl"
 cluster = "doctor-visit"
 competes = { ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", attribute = "doctor-visit-date" }
 length = "middle"
-links = ["gezin/people/leen-haesaert.md", "gezin/kinderen/kinderarts-tuur-2026-01.md"]
+links = ["gezin/kinderen/kinderarts-tuur-2026-01.md"]
 role = "updated"
 facts = ["kids-065", "kids-066", "kids-068", "kids-069", "kids-070"]
 
@@ -190,7 +192,8 @@ facts = ["kids-115", "kids-116", "kids-117", "kids-118", "kids-119", "kids-120",
 # Flemish calendar, one-week breaks: herfstvakantie 2-8 Nov 2026,
 # krokusvakantie 8-14 Feb 2027. The ski trip (t-34, 13-21 Feb) runs a week
 # past the krokusvakantie, so the list notes that Mila and Tuur miss school
-# 15-19 Feb and that Elke tells the school in writing (kids-129).
+# 15-19 Feb (kids-129) and that Elke tells the school in writing by
+# 5 Feb (kids-130).
 [[engram]]
 ref = "gezin/kinderen/schoolkalender-2026-2027.md"
 kind = "list"
@@ -198,7 +201,7 @@ language = "nl"
 cluster = ""
 length = "short"
 links = ["gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
-facts = ["kids-125", "kids-126", "kids-127", "kids-128", "kids-129"]
+facts = ["kids-125", "kids-126", "kids-127", "kids-128", "kids-129", "kids-130"]
 
 # ---------------------------------------------------------------- files
 

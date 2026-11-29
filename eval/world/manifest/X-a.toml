@@ -1,0 +1,193 @@
+# Manifest of file unit X-a: the files of the domains work, career, house
+# and money. Per file, the facts it states, each with an anchor that stands
+# literally in its page text.
+
+# ------------------------------------------------------------------ work
+
+[[file]]
+ref = "personal/file/peilnet-storage-estimate.md"
+attached_to = "personal/work/adr-005-raw-reading-retention-24-months.md"
+description = "Okan's storage estimate for keeping raw readings 24 months, March 2026"
+date = 2026-03-26
+facts = [
+  { id = "work-057", anchor = "At 150 sensors, 24 months of raw readings come to 10,512,000 readings" },
+  { id = "work-058", anchor = "One stored reading takes about 1.1 kB with its indexes" },
+  { id = "work-059", anchor = "At 150 sensors, 24 months of raw readings take about 12 gigabytes" },
+  { id = "work-060", anchor = "Database backups are kept for 35 days" },
+  { id = "work-061", anchor = "The database disk costs 0.28 euro per gigabyte per month" },
+  { id = "work-062", anchor = "The database disk grows by 50 gigabytes" },
+  { id = "work-055", anchor = "14 euro a month more" },
+  { id = "work-255", anchor = "One reading every 15 minutes per sensor" },
+  { id = "work-013", anchor = "35,040 readings per sensor per year" },
+]
+
+[[file]]
+ref = "personal/file/peilnet-2-2-changelog.txt"
+attached_to = "personal/work/release-notes-peilnet-2-2.md"
+description = "Changelog Peilnet 2.2, with the issue numbers and the upgrade night"
+date = 2026-09-04
+facts = [
+  { id = "work-311", anchor = "Issue 388: battery levels drift in frost" },
+  { id = "work-312", anchor = "Issue 402: missed sensor readings were not resent after an outage" },
+  { id = "work-313", anchor = "Expected downtime: about 40 minutes" },
+  { id = "work-314", anchor = "The upgrade to Peilnet 2.2 runs on the night of Sunday 6 September 2026" },
+  { id = "work-305", anchor = "Release date: 7 September 2026" },
+  { id = "work-306", anchor = "Issues closed: 17" },
+  { id = "work-307", anchor = "as low as 5 minutes" },
+]
+
+[[file]]
+ref = "personal/file/vlaamse-kreken-contract-terms.md"
+attached_to = "personal/work/customer-vlaamse-kreken.md"
+description = "Key terms of the Peilnet contract with Vlaamse Kreken, signed June 2026"
+date = 2026-06-19
+facts = [
+  { id = "work-315", anchor = "Contract number: 2026-031" },
+  { id = "work-316", anchor = "The contract runs for 36 months" },
+  { id = "work-317", anchor = "Either party may end the contract with 6 months' notice" },
+  { id = "work-318", anchor = "Kwelwater answers a critical fault within 4 hours" },
+  { id = "work-319", anchor = "Vlaamse Kreken pays invoices within 30 days" },
+  { id = "work-320", anchor = "The price per sensor is fixed until 31 December 2027" },
+  { id = "work-321", anchor = "Signed on 19 June 2026" },
+  { id = "work-286", anchor = "The contract covers 60 sensors" },
+  { id = "work-288", anchor = "520 euro per sensor per year" },
+  { id = "work-329", anchor = "520 euro per sensor per year (volume price, from 50 sensors)" },
+]
+
+# ---------------------------------------------------------------- career
+
+[[file]]
+ref = "personal/file/loonbrief-2026-07.txt"
+attached_to = "personal/career/contract-kwelwater-2026.md"
+description = "Loonbrief juli 2026, de eerste met de opslag"
+date = 2026-07-31
+facts = [
+  { id = "career-023", anchor = "Brutoloon per maand 5.278,75" },
+  { id = "career-020", anchor = "Netto onkostenvergoeding +150,00" },
+  { id = "career-085", anchor = "Sociale zekerheid, bijdrage werknemer -689,93" },
+  { id = "career-093", anchor = "Loon belastbaar voor de bedrijfsvoorheffing 4.588,82" },
+  { id = "career-086", anchor = "Bedrijfsvoorheffing -1.151,30" },
+  { id = "career-087", anchor = "Bijzondere bijdrage sociale zekerheid -30,92" },
+  { id = "career-088", anchor = "aantal dagen: 13" },
+  { id = "career-089", anchor = "Maaltijdcheques: 13 dagen, eigen bijdrage -14,17" },
+  { id = "career-090", anchor = "Netto te betalen 3.542,43" },
+  { id = "career-091", anchor = "uitbetaald op: 31 juli 2026" },
+  { id = "career-019", anchor = "waarde per cheque: 10,00 euro" },
+  { id = "career-016", anchor = "Functie: senior product manager" },
+]
+
+[[file]]
+ref = "personal/file/review-2026-form.html"
+attached_to = "personal/career/review-2026.md"
+description = "My review form 2026, with the scores and the weights of the objectives"
+date = 2026-06-11
+facts = [
+  { id = "career-052", anchor = "Rating for the year: 4 out of 5" },
+  { id = "career-056", anchor = "Customer focus score 4 out of 5" },
+  { id = "career-057", anchor = "Delivery score 4 out of 5" },
+  { id = "career-058", anchor = "Working together (collaboration) score 4 out of 5" },
+  { id = "career-059", anchor = "Strategic thinking score 3 out of 5" },
+  { id = "career-060", anchor = "Peilnet live at Vlaamse Kreken by 15 September 2026 weight 40%" },
+  { id = "career-061", anchor = "Peilnet alerts launched by 31 December 2026 weight 30%" },
+  { id = "career-062", anchor = "Training - weight 15%" },
+  { id = "career-063", anchor = "Peilnet roadmap 2027 written by 30 November 2026 weight 15%" },
+  { id = "career-054", anchor = "Peilnet live at Vlaamse Kreken by 15 September 2026" },
+  { id = "career-094", anchor = "Peilnet alerts launched by 31 December 2026" },
+  { id = "career-095", anchor = "Peilnet roadmap 2027 written by 30 November 2026" },
+  { id = "career-022", anchor = "Raise: 2.5% on the gross monthly salary, from 1 July 2026" },
+  { id = "career-053", anchor = "looked at in the yearly review of June 2027" },
+]
+
+# ----------------------------------------------------------------- house
+
+[[file]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+attached_to = "gezin/huis/dak-offerte-2026-05.md"
+description = "Offerte Dakwerken Leiendal van mei 2026, met de prijs per post"
+date = 2026-05-26
+facts = [
+  { id = "house-009", anchor = "zinken dakgoten: 1.450 euro" },
+  { id = "house-013", anchor = "stelling: 1.250 euro" },
+  { id = "house-014", anchor = "afbraak en afvoer: 1.900 euro" },
+  { id = "house-015", anchor = "onderdak en panlatten: 3.650 euro" },
+  { id = "house-016", anchor = "dakpannen: 6.300 euro" },
+  { id = "house-017", anchor = "nok en afwerking: 950 euro" },
+  { id = "house-018", anchor = "lood en aansluitingen: 1.400 euro" },
+  { id = "house-005", anchor = "Totaal: 16.900 euro, btw aan 6% inbegrepen" },
+  { id = "house-006", anchor = "offerte ld 26/287" },
+  { id = "house-011", anchor = "btw aan 6%" },
+  { id = "house-004", anchor = "het achterste dakvlak, 64 m²" },
+  { id = "house-010", anchor = "geldig tot 15 juli 2026" },
+  { id = "house-007", anchor = "Voorschot: 30% van het totaal, te betalen binnen 10 dagen na ondertekening" },
+]
+
+[[file]]
+ref = "gezin/file/zonnedauw-contractvoorwaarden.txt"
+attached_to = "gezin/huis/energiecontract-zonnedauw-2026.md"
+description = "Contractvoorwaarden Zonnedauw, gas en elektriciteit"
+date = 2026-01-01
+facts = [
+  { id = "house-059", anchor = "Contract: zdc-77310" },
+  { id = "house-060", anchor = "vaste vergoeding van 4,50 euro per maand" },
+  { id = "house-061", anchor = "op de 15de van elke maand" },
+  { id = "house-062", anchor = "opzegtermijn van één maand" },
+  { id = "house-076", anchor = "er is geen opzegvergoeding" },
+  { id = "house-056", anchor = "Klantnummer: zd-0048213" },
+  { id = "house-052", anchor = "elektriciteit: 0,287 euro per kWh" },
+  { id = "house-053", anchor = "gas: 0,101 euro per kWh" },
+  { id = "house-057", anchor = "Deze prijzen liggen vast tot 31 december 2028" },
+  { id = "house-058", anchor = "Klantendienst: 000 00 00 40" },
+]
+
+[[file]]
+ref = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+attached_to = "gezin/huis/onderhoud-cv-ketel-2026.md"
+description = "Onderhoudsrapport van de cv-ketel, met de kosten, oktober 2026"
+date = 2026-10-20
+facts = [
+  { id = "house-274", anchor = "verplaatsing 38,00 euro" },
+  { id = "house-275", anchor = "forfait onderhoud 99,00 euro" },
+  { id = "house-276", anchor = "ontstekingselektrode 23,00 euro" },
+  { id = "house-277", anchor = "btw 6%" },
+  { id = "house-278", anchor = "gemeten rendement: 96,8%" },
+  { id = "house-279", anchor = "Attestnummer: ON-2026-04417" },
+  { id = "house-268", anchor = "Datum onderhoud: 20 oktober 2026" },
+  { id = "house-269", anchor = "totaal te betalen 169,60 euro" },
+  { id = "house-271", anchor = "koolmonoxide in de rookgassen: 22 ppm" },
+  { id = "house-272", anchor = "ontstekingselektrode vervangen" },
+  { id = "house-273", anchor = "Volgend onderhoud voor 31 oktober 2027" },
+  { id = "house-266", anchor = "condensatieketel op gas, geplaatst in 2014" },
+]
+
+# ----------------------------------------------------------------- money
+
+[[file]]
+ref = "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"
+attached_to = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
+description = "Herziene hypotheekofferte van IJzerberg, 21 oktober 2026"
+date = 2026-10-21
+facts = [
+  { id = "money-057", anchor = "looptijd van 252 maanden" },
+  { id = "money-058", anchor = "totale intrest over de hele looptijd: 80.960 euro" },
+  { id = "money-059", anchor = "de aflossing vertrekt op de eerste dag van elke maand" },
+  { id = "money-052", anchor = "vaste rentevoet van 2,89% per jaar" },
+  { id = "money-053", anchor = "maandaflossing van 1.280 euro" },
+  { id = "money-056", anchor = "Wederbeleggingsvergoeding voor de vervroegde terugbetaling van de huidige lening: 2.386 euro" },
+  { id = "money-054", anchor = "Dossierkosten: 250 euro" },
+  { id = "money-055", anchor = "Deze offerte is geldig tot 6 november 2026" },
+  { id = "money-038", anchor = "Saldo van de huidige lening op 7 oktober 2026: 241.600 euro" },
+  { id = "money-094", anchor = "IJzerbergplein 6, 3010 Kessel-Lo" },
+  { id = "money-700", anchor = "bedrag van het krediet: 241.600 euro" },
+]
+
+[[file]]
+ref = "gezin/file/begroting-2027-jaarkosten.txt"
+attached_to = "gezin/geld/begroting-2027.md"
+description = "Jaarkosten bij de begroting 2027: voorheffing, cadeaus, vakantie"
+date = 2026-11-27
+facts = [
+  { id = "money-035", anchor = "voor 2027 rekenen we op 1.130 euro" },
+  { id = "money-036", anchor = "aanslag 2026: 1.096 euro" },
+  { id = "money-037", anchor = "sinterklaas en Kerstmis samen: 650 euro voor het jaar" },
+  { id = "money-033", anchor = "4.800 euro, de skireis inbegrepen" },
+]

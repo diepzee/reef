@@ -1,0 +1,29 @@
+unit = "E-house-a"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "gezin/huis/offerte-badkamer-2026.md"
+revision = "10e59873a2f7e9750b713c4491634238b760dcef8b2ef4ffb7ba46dceb977d9a"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Stijn's hourly-rate card still links back to the bathroom quote that names him for the same shower repair, so a reverse link still bypasses the l-07 role note."
+suggestion = "Remove the link to the quote from gezin/people/stijn-moerman.md and keep Stijn's name on the quote."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]
+
+[[item]]
+id = "gezin/huis/dakwerken-planning-2027.md"
+revision = "b781738e5bd16e7d9ca894df87139dc6424e3a1a6b4a63af1fdc7c45c8ee31af"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The note keeps the roof reserve outside the reported savings balance without specifying a transfer, date or deposit type."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leiendal", roster = "o-leiendal" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]

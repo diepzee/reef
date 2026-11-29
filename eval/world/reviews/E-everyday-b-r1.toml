@@ -1,0 +1,169 @@
+unit = "E-everyday-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/thuis/auto-grijze-break.md"
+revision = "a8562840298c08963b57ff0481c631f359280af66f65e4e6f2f22392532a01e1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/auto-blauwe-hybride.md"
+revision = "1ea4c1be68c12071ba5c74ed376d6dbccee1d0ddc4d9333210907c4813743827"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The payment breakdown sends Elke to the order form for the remaining source of funds, but bestelbon-auto-2026-03.txt gives only the deposit and balance due."
+suggestion = "Remove the pointer from the funding breakdown or document the remaining source with a fact."
+names = [
+  { text = "Garage Kesselberg", roster = "o-kesselberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/auto-onderhoud-2026-09.md"
+revision = "ee45de030c56b97a15c3c3de678687913699b0ac5716a901023d48252a83260e"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The log calls the service nearly due at 47,350 km, although everyday-261 puts the first service at 45,000 km."
+suggestion = "Say the service was already due."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/cadeaus-sinterklaas-2025.md"
+revision = "61ddcd6cbaaed7c58aa37909b9c79cdf4107a01effc66874ca846fa9df4e27e8"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: Mila pointing to the drawing case three times is a specific count absent from the fact base."
+suggestion = "Drop the count or ground it in a fact."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/thuis/cadeaus-kerst-2025.md"
+revision = "214f32903426320a97c7f70e4d9d4417f3028fa0b2f3a4c4257d2558456c73a1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Rita", roster = "p-rita" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/thuis/cadeaus-sinterklaas-2026.md"
+revision = "ddcf6824c566230077a57736b33986826295923c478500fdfc2f7fac4b2d35f2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/beslissing-nieuwe-auto.md"
+revision = "304737bfba9c514ed510bb35315d6030ab7567db8ff90bc56ae757954eb6e2e0"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: The one-day purchase rule is unlisted, and the everyday-252 anchor gives only June for the 168,450 km reading dated 21 June 2025."
+suggestion = "Ground or soften the purchase rule and give the exact reading date wherever the manifest claims everyday-252."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Garage Kesselberg", roster = "o-kesselberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/cargo-bike-list.md"
+revision = "cd63fac6ebf8b691eb9536d64fcfb477b6efd57f7978178d769925a270a35811"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The everyday-296 anchor gives an expected delivery date in a note written before delivery, while the fact records the completed delivery."
+suggestion = "Use bike-log.md for the completed delivery and ground any planned delivery date separately."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/auto-uitrusting.md"
+revision = "ae55b14742ec906fbe454bb0c1f6fa73c75c74769cceb4938e9d62438dcb196c"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The planned tyre change around Easter has no corresponding fact."
+suggestion = "Ground the Easter timing or leave the timing open."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+]
+
+[[item]]
+id = "personal/thuis/eid-vernieuwen.md"
+revision = "ddc6c58c87b3001027c210298d48241461c802be7ef8e002676d1f154806698a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/thuis/vlekken-verwijderen.md"
+revision = "a07e1961c17c9a64daa64a26a16a652503f707a446b738f542f713fd3eeb7965"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/bike-flat-tyre.md"
+revision = "3a77dc401b68d0329730ca5da71fdfbe45691a0339be75b83c3c498241266b5a"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The instruction specifies two tyre levers without a fact for that count."
+suggestion = "Ground the count or say to use tyre levers."
+names = []
+
+[[item]]
+id = "personal/thuis/knife-sharpening.md"
+revision = "e7eef89601b206f54958b7c511eaf4404e1b100028dfb6d75da28f1890d180cb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = []
+
+[[item]]
+id = "personal/thuis/growing-vegetables.md"
+revision = "a75a451cf09637bfb973ec8291de901348237a47b8040d5745aeaf90b965276c"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The advice to grow one or two courgette plants and pinch out tomato side shoots weekly gives quantities and timing absent from the fact base."
+suggestion = "Ground the recommendations or leave the count and interval open."
+names = []
+
+[[item]]
+id = "personal/thuis/bike-log.md"
+revision = "ed46626feda5c538cf9544ab413677e278f22d64a7bd5aa07f2f3ed46ae4a78d"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The log says Elke took the kids around the block twice after delivery, a count absent from the fact base."
+suggestion = "Ground the two laps or drop the count."
+names = []
+
+[[item]]
+id = "personal/thuis/photo-archive.md"
+revision = "de1a60bfc120f047b6a40880cbcbf5146af3d6992ed0c4d326d265e49499bdaa"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The archive procedure specifies one folder per album and two copies on the laptop and external drive without facts for that setup."
+suggestion = "Ground the folder and backup setup or remove the exact counts."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+]

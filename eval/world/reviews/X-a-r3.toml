@@ -1,0 +1,38 @@
+unit = "X-a"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "5e5951288fb402852cd5ecc54ef003efd750724e8a9fffcc236734f7874e2e32"
+
+[[item]]
+id = "personal/file/peilnet-2-2-changelog.txt"
+revision = "203cca2ca58b8798e0c3a19ac0f077af88675c7a14fbf6446b2c2e96c0cc9a30"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11 and plan §3, the issue 402 anchor omits who failed to resend the readings, which work-312 attributes to the sensors even though ADR-004 assigns buffering and replay to the gateway."
+suggestion = "Align work-312, the issue 402 description and its anchor with the gateway replay in work-045 and work-047."
+names = [
+]
+
+[[item]]
+id = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+revision = "1e17d8e90fd6271b75d7179f04a2a891146bcb0e31bb5bb8cc9b18685c4e394a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The report now identifies the certificate as a separate document and directs the reader to keep it."
+names = [
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"
+revision = "5ea9d22a7b9d83e9a14dcae64fbecffccc09c7bcf8c27a77d11ab235dd66c138"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The offer states the credit amount separately from the old balance and anchors it to money-700."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]

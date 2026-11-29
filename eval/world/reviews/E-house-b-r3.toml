@@ -1,0 +1,15 @@
+unit = "E-house-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "gezin/huis/beslissing-bureau-logeerkamer.md"
+revision = "4293f28168bf67bd37cfc3cc250b1f801d4ce348bf50fcee5f114180ff574878"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The walls are already off-white and will stay that way, so the anchor states the existing colour in house-299."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]

@@ -1,0 +1,35 @@
+unit = "E-everyday-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "personal/thuis/auto-blauwe-hybride.md"
+revision = "777ed09a55b61ead22abdf130c642a8eef83301dd906c87bbddad59d6e47a61f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Garage Kesselberg", roster = "o-kesselberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/auto-onderhoud-2026-09.md"
+revision = "100fc06c9c984ea1c881147edde78142328fbb3da5ba0a677a378c4ce050697c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/photo-archive.md"
+revision = "8ee02ade86605dea2b48c6d6c17536bf2a3d47ee3950f14441eeb467263d5032"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+]

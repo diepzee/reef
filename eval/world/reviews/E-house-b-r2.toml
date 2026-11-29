@@ -1,0 +1,52 @@
+unit = "E-house-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f369ae6ea530794a571715186580d0688cf8ce182b4bfb19de85a23bf085ee95"
+
+[[item]]
+id = "gezin/huis/onderhoud-cv-ketel-2025.md"
+revision = "41331ed39d404b69012c224d31bfc20c165b125a9557db7afef01930619233bb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 2025 service and advice agree with the 2026 log, and the invoice distinguishes the two visits."
+names = [
+]
+
+[[item]]
+id = "gezin/huis/onderhoud-cv-ketel-2026.md"
+revision = "d093aacdc583c156ff7122032ba22f80173ebfad7c90d3c185ca23d508264017"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The chores list now contains the booking reminder and points back to this log for the deadline."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/beslissing-bureau-logeerkamer.md"
+revision = "c3322fd0da9881b5107a6b86481acd6fc9a1e8d09258c70f3ccfd0dbbb453978"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The quote expiry is corrected, but the house-299 anchor still records only a colour choice while the fact says the walls are painted off-white."
+suggestion = "Align house-299 with the choice or add a dated note confirming the painting and anchor the fact there."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/radiatoren-ontluchten.md"
+revision = "3fee4d4a875699043392a37302680d10cc9c20f0d8b1efadde56a5f23e4715c2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised wait and vent instructions omit the unlisted quantities."
+names = [
+]
+
+[[item]]
+id = "gezin/huis/klusjes-huis-2026.md"
+revision = "58d5d70e787a504ccd17d451483285b94946f8e33732d0391d0611a26df36793"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The new booking reminder agrees with the boiler log and sends the reader there for the deadline."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]

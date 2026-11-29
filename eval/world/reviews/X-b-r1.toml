@@ -1,0 +1,103 @@
+unit = "X-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "gezin/file/medicatieschema-tuur-2026-01.txt"
+revision = "fae80919b402fe37e4b90ce7eb7094e7bfdb410e076a1fa829c5a296c9b4c0dd"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The 20 January checklist schedules 8:00 and 14:00 doses before the Tuesday consultation window of 16:00–19:00 in people-244, although the prescription originates at that day's visit."
+suggestion = "Align the first day's checklist with the visit and retain the grounded dosing schedule for subsequent days."
+names = [
+  { text = "Tuur Vanmaele", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/file/zwemclub-uurrooster-2026-2027.html"
+revision = "bcb0c13a908fdb53a3ad28f14cb9c4e7e6603e580aa4260f41771b0e159fa936"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The kids-038 anchor gives the annual insurance amount but leaves out that it is charged once on top of lesson fees."
+suggestion = "Extend the anchor through “eenmalig aan, bovenop het lesgeld.”"
+names = [
+  { text = "De Waterhoentjes", roster = "o-waterhoentjes" },
+  { text = "Tuur Vanmaele", roster = "p-tuur" },
+  { text = "Zwemclub De Waterhoentjes", roster = "o-waterhoentjes" },
+]
+
+[[item]]
+id = "personal/file/half-marathon-schedule-2026.txt"
+revision = "df4c3b50150caa293bf2096cad026f9b08dac2c18b464ba51ca2b92e8c4e332e"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: The Monday and Saturday rest days, placement of the 19 km run in week 9 and race-week session split lack facts, while the header implies both tempo and intervals during the build-up that the training plan limits to one quality session."
+suggestion = "Ground the schedule details and label the four listed run types as the main-block pattern."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "personal/file/repetitieschema-najaar-2026.html"
+revision = "532a19f381e2a23a0020cea37dd33cf6f39bcf94e5deecf340921ab1e8f9cebb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Koor Vijfklank", roster = "o-vijfklank" },
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+  { text = "Zaal Ter Wilgen", roster = "pl-ter-wilgen" },
+]
+
+[[item]]
+id = "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"
+revision = "578c30453da04dd6199796ff9199bea330ad210d7daea7fa336c4ce682786f37"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The terms add a deposit due at booking, forfeiture of that deposit after 11 May and full rent due for cancellation after 11 June, none of which is in the fact base."
+suggestion = "Ground the payment and cancellation terms or retain the documented amounts and deadlines only."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "personal/file/copenhagen-2026-02-itinerary.txt"
+revision = "a9feb1cead8ad92cfc11234fc89e18e5936c1b216e029acaf9678230b82ecc60"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: The one-piece hand-luggage allowance lacks a fact, and the booked itinerary omits the outbound departure airport and return destination while reporting February checkout payment as complete on 19 January."
+suggestion = "Ground or remove the luggage allowance, give the booked route in both directions, and phrase company card payment at checkout as an instruction."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/file/wasmachine-factuur-2026-08.txt"
+revision = "b7b922365814493a5459774faecd70ebc917c27baf3d5c643942d6150abf0488"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: Payment on delivery and free recycling have no facts, and the invoice lacks the seller's identity."
+suggestion = "Ground the payment and recycling details or remove them, and identify a rostered fictional seller on the invoice."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "personal/file/bestelbon-auto-2026-03.txt"
+revision = "19c80d6af8d173c9bac9c24e47b84b55b6f03ab788065f6b6eb9649a4e5f981e"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: The order form adds €19,900 due at delivery, a €2,000 deposit forfeiture if the buyer cancels and two copies without facts for those terms, and it identifies the used car only by colour and powertrain."
+suggestion = "Ground the payment and copy terms or remove them, and identify the particular car with a fact-backed identifier."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "GARAGE KESSELBERG", roster = "o-kesselberg" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]

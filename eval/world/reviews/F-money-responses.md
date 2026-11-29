@@ -11,3 +11,9 @@ Finding numbers are those of `S6-r1-sol.md`.
 - 17 fixed: new fact `money-118` records a one-off top-up of 22.50 euro on 12 September 2026, so the 2026 payments reach the 1,050 euro ceiling; the outline gives the sum.
 - 18 fixed: `money-020` now says the roof fund is for roof costs the quotes do not cover, such as the skip and repairs found during the work, separate from the 22,000 euro of `house-023`.
 - 19 fixed: `money-110` keeps only the 19 euro price, and new fact `money-117` holds the end date of 31 January 2026.
+
+## Round 3
+
+Numbers follow `reviews/S4-r3-sol.md`.
+
+- 2 (l-10) fixed: `gezin/geld/spaarbank-ijzerberg.md` no longer links `spaarrekeningen-kinderen.md`, and the children's savings log now links `spaarrekeningen.md` instead of the card; its outline note bars "de bank", IJzerberg's name and the card link, and `money-088` to `money-092` no longer list IJzerberg in `about`.

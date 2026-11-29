@@ -1253,6 +1253,20 @@ def test_dates_and_update_lines_are_no_phone_numbers(tiny: Path) -> None:
     assert found.status == "holds", found.items
 
 
+def test_a_school_year_in_a_link_is_no_phone_number(tiny: Path) -> None:
+    """A school year in a link's path is a file name, not a number in the text.
+
+    The same year written in the text itself still fails.
+
+    :param tiny: a copy of the examples
+    """
+    edit(tiny, OLD_QUOTE, OLD_LINE, f"{OLD_LINE}\n- zie [[huis/dak-2025-2026.md]].")
+    found = lines(tiny, "world")["A4"]
+    assert found.status == "holds", found.items
+    edit(tiny, OLD_QUOTE, "- zie [[huis/dak-2025-2026.md]].", "- jaar 2025-2026.")
+    assert_fails(lines(tiny, "world")["A4"], "'2025-2026' is not a phone number")
+
+
 def _add_code(root: Path, value: str, anchor: str) -> None:
     """Add a code fact to the old quote, with its anchor in the manifest.
 

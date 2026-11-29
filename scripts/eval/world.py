@@ -1024,10 +1024,13 @@ class Checks:
     def _scan_texts(self, ref: str) -> list[str]:
         """Give an item's texts as A4 scans them for phones and e-mail.
 
+        Wiki links are blanked: a path such as ``zwemles-2025-2026.md`` is
+        not a number written in the text.
+
         :param ref: an engram or file ref
-        :returns: the title and body, or the pages
+        :returns: the title and body, or the pages, with the same offsets
         """
-        return self.texts(ref)
+        return [blank(_WIKI_LINK, text) for text in self.texts(ref)]
 
     def name_texts(self, ref: str) -> list[str]:
         """Give an item's texts as A4 scans them for names.

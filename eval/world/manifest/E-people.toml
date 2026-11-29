@@ -1,0 +1,260 @@
+# Manifest of unit E-people: the 15 person cards, 10 in personal/people/
+# and 5 in gezin/people/. Facts are in facts/F-people.toml; this unit adds
+# none.
+#
+# Dates: the day the card was last written to, which is the latest fact or
+# link it holds that Elke knew of at the time.
+
+# ------------------------------------------------------- personal: work
+
+[[engram]]
+ref = "personal/people/hilde-verhaegen.md"
+kind = "ref"
+language = "en"
+date = 2026-06-19
+cluster = "person-card"
+competes = { ref = "personal/people/bram-vercauteren.md", attribute = "phone" }
+mentions = ["o-hydrolune", "o-kwelwater", "p-bram", "p-hilde", "pl-leuven"]
+facts = [
+  { id = "people-001", anchor = "Phone: 000 00 00 10" },
+  { id = "people-002", anchor = "Friday 27 March 2026: farewell drinks" },
+  { id = "people-003", anchor = "Last day at Kwelwater: 31 March 2026" },
+  { id = "people-004", anchor = "E-mail from 1 April 2026: hilde.verhaegen@hydrolune.example" },
+  { id = "people-005", anchor = "as head of product there" },
+  { id = "people-006", anchor = "Lunch in Leuven on 19 June 2026" },
+  { id = "people-239", anchor = "Works at Hydrolune NV from 1 April 2026" },
+]
+
+[[engram]]
+ref = "personal/people/bram-vercauteren.md"
+kind = "ref"
+language = "en"
+date = 2026-07-01
+cluster = "person-card"
+competes = { ref = "personal/people/hilde-verhaegen.md", attribute = "phone" }
+mentions = ["p-bram", "p-hilde", "pl-aalst", "pl-leuven"]
+facts = [
+  { id = "people-235", anchor = "Phone: 000 00 00 11" },
+  { id = "people-007", anchor = "E-mail: bram.vercauteren@kwelwater.example" },
+  { id = "people-008", anchor = "Before 1 April 2026 he led the sensor hardware team" },
+  { id = "people-009", anchor = "In the Leuven office on Tuesday and Thursday" },
+  { id = "people-010", anchor = "He lives in Aalst" },
+  { id = "people-011", anchor = "On holiday from 3 to 21 August 2026" },
+]
+
+[[engram]]
+ref = "personal/people/okan-sevindik.md"
+kind = "ref"
+language = "en"
+date = 2025-09-08
+cluster = "person-card"
+competes = { ref = "personal/people/lotte-wynendaele.md", attribute = "phone" }
+mentions = ["o-kwelwater", "p-lotte", "p-okan", "pl-heverlee"]
+facts = [
+  { id = "people-012", anchor = "Phone | 000 00 00 12" },
+  { id = "people-013", anchor = "okan.sevindik@kwelwater.example" },
+  { id = "people-014", anchor = "At Kwelwater since 2019" },
+  { id = "people-015", anchor = "Works four days a week from 1 September 2025" },
+  { id = "people-236", anchor = "He works Monday, Tuesday, Thursday and Friday. Wednesday is his day off" },
+  { id = "people-016", anchor = "Home | Heverlee" },
+]
+
+[[engram]]
+ref = "personal/people/lotte-wynendaele.md"
+kind = "ref"
+language = "en"
+date = 2026-06-03
+cluster = "person-card"
+competes = { ref = "personal/people/okan-sevindik.md", attribute = "phone" }
+mentions = ["o-kwelwater", "p-lotte", "p-okan", "pl-leuven"]
+facts = [
+  { id = "people-017", anchor = "Phone 000 00 00 13" },
+  { id = "people-237", anchor = "Mail lotte.wynendaele@kwelwater.example" },
+  { id = "people-018", anchor = "Started at Kwelwater on 2 June 2025" },
+  { id = "people-019", anchor = "Works from home on Monday and Friday" },
+  { id = "people-020", anchor = "She lives in Leuven" },
+]
+
+[[engram]]
+ref = "personal/people/nathalie-ostyn.md"
+kind = "ref"
+language = "en"
+date = 2026-04-17
+cluster = "person-card"
+competes = { ref = "personal/people/bram-vercauteren.md", attribute = "phone" }
+mentions = ["p-nathalie", "pl-leuven"]
+facts = [
+  { id = "people-021", anchor = "phone 000 00 00 14" },
+  { id = "people-022", anchor = "nathalie.ostyn@kwelwater.example" },
+  { id = "people-238", anchor = "internal extension 2147" },
+  { id = "people-023", anchor = "in the Leuven office Monday and Thursday" },
+]
+
+# ---------------------------------------------------- personal: running
+
+[[engram]]
+ref = "personal/people/ann-bauwelinck.md"
+kind = "ref"
+language = "en"
+date = 2026-02-09
+cluster = "person-card"
+competes = { ref = "personal/people/jens-raes.md", attribute = "phone" }
+mentions = ["p-ann", "p-jens", "pl-heverlee"]
+facts = [
+  { id = "people-024", anchor = "Tel. 000 00 00 30" },
+  { id = "people-245", anchor = "Lindenhoflaan 7, 3001 Heverlee" },
+  { id = "people-025", anchor = "An appointment lasts 30 minutes" },
+  { id = "people-026", anchor = "Cancel at least 24 hours ahead" },
+  { id = "people-027", anchor = "Closed on Wednesday afternoons" },
+  { id = "people-028", anchor = "Only by phone, between 8:00 and 9:00" },
+  { id = "people-062", anchor = "Got her name from Jens" },
+]
+
+[[engram]]
+ref = "personal/people/jens-raes.md"
+kind = "ref"
+language = "en"
+date = 2026-07-20
+cluster = "person-card"
+competes = { ref = "personal/people/ann-bauwelinck.md", attribute = "phone" }
+mentions = ["o-molenveld", "p-jens"]
+facts = [
+  { id = "people-246", anchor = "tel: 000 00 00 31" },
+  { id = "people-029", anchor = "mail: jens.raes@acmolenveld.example" },
+  { id = "people-030", anchor = "member of AC Molenveld since 2018" },
+  { id = "people-031", anchor = "On weekdays: only after 18:00" },
+  { id = "people-063", anchor = "He would rather get a text message than a voicemail" },
+  { id = "people-064", anchor = "Away from 1 to 15 August 2026" },
+]
+
+# ------------------------------------------------------ personal: choir
+
+[[engram]]
+ref = "personal/people/marc-theunis.md"
+kind = "ref"
+language = "nl"
+date = 2026-11-12
+cluster = "person-card"
+competes = { ref = "personal/people/ilse-wauters.md", attribute = "phone" }
+mentions = ["o-vijverhof", "p-ilse", "p-marc", "pl-kessel-lo"]
+facts = [
+  { id = "people-032", anchor = "gsm 000 00 00 32" },
+  { id = "people-247", anchor = "mail marc.theunis@vijfklank.example" },
+  { id = "people-033", anchor = "Geeft ook zangles aan Muziekacademie Vijverhof" },
+  { id = "people-034", anchor = "Woont in Kessel-Lo" },
+  { id = "people-035", anchor = "Afwezig van 4 tot 26 juli 2026" },
+]
+
+[[engram]]
+ref = "personal/people/ilse-wauters.md"
+kind = "ref"
+language = "nl"
+date = 2026-05-31
+cluster = "person-card"
+competes = { ref = "personal/people/marc-theunis.md", attribute = "phone" }
+mentions = ["p-ilse", "p-marc", "pl-heverlee"]
+facts = [
+  { id = "people-248", anchor = "gsm: 000 00 00 33" },
+  { id = "people-036", anchor = "ilse.wauters@vijfklank.example" },
+  { id = "people-037", anchor = "Kost 15 euro per halfuur" },
+  { id = "people-038", anchor = "alleen op zondagnamiddag" },
+  { id = "people-039", anchor = "woont in Heverlee" },
+]
+
+# -------------------------------------------------------- personal: car
+
+[[engram]]
+ref = "personal/people/tom-lievrouw.md"
+kind = "ref"
+language = "nl"
+date = 2026-03-14
+cluster = "person-card"
+competes = { ref = "personal/people/jens-raes.md", attribute = "phone" }
+mentions = ["p-marc", "p-tom", "pl-kessel-lo"]
+facts = [
+  { id = "people-249", anchor = "tel. 000 00 00 34" },
+  { id = "people-040", anchor = "Best bellen over de middag, tussen 12:00 en 13:00" },
+  { id = "people-041", anchor = "Woont ook in Kessel-Lo" },
+  { id = "people-042", anchor = "Nummer gekregen van Marc" },
+]
+
+# ---------------------------------------------------------------- gezin
+
+[[engram]]
+ref = "gezin/people/koen-de-paepe.md"
+kind = "ref"
+language = "nl"
+date = 2026-06-08
+cluster = "person-card"
+competes = { ref = "gezin/people/stijn-moerman.md", attribute = "phone" }
+mentions = ["p-joris", "p-koen", "p-stijn", "pl-kessel-lo"]
+facts = [
+  { id = "people-240", anchor = "Telefoon: 000 00 00 20" },
+  { id = "people-043", anchor = "Naam gekregen van Stijn [[people/stijn-moerman.md]], op 26 januari 2026" },
+  { id = "people-044", anchor = "Tussen 7:00 en 8:00 's morgens, of na 17:00" },
+  { id = "people-045", anchor = "Woont zelf ook in Kessel-Lo" },
+]
+
+[[engram]]
+ref = "gezin/people/stijn-moerman.md"
+kind = "ref"
+language = "nl"
+date = 2026-10-02
+cluster = "person-card"
+competes = { ref = "gezin/people/koen-de-paepe.md", attribute = "phone" }
+mentions = ["p-stijn"]
+facts = [
+  { id = "people-046", anchor = "Telefoon 000 00 00 21" },
+  { id = "people-241", anchor = "52 euro per uur" },
+  { id = "people-047", anchor = "verplaatsing: 14 euro per keer" },
+  { id = "people-048", anchor = "hij rekent per begonnen halfuur" },
+  { id = "people-049", anchor = "op zaterdag 50 procent extra" },
+  { id = "people-061", anchor = "Op zaterdag komt hij alleen voor dringende gevallen" },
+]
+
+[[engram]]
+ref = "gezin/people/femke-claes.md"
+kind = "ref"
+language = "nl"
+date = 2026-10-07
+cluster = "person-card"
+competes = { ref = "gezin/people/sarah-verlinde.md", attribute = "email" }
+mentions = ["o-ijzerberg", "p-femke", "p-joris", "pl-kessel-lo"]
+facts = [
+  { id = "people-242", anchor = "Rechtstreeks nummer: 000 00 00 22" },
+  { id = "people-050", anchor = "Mail: femke.claes@ijzerberg.example" },
+  { id = "people-051", anchor = "Werkt op het kantoor van Spaarbank IJzerberg in Kessel-Lo" },
+  { id = "people-052", anchor = "Op kantoor op dinsdag, woensdag en vrijdag" },
+  { id = "people-053", anchor = "Wil alle documenten per mail, minstens 2 werkdagen voor een afspraak" },
+]
+
+[[engram]]
+ref = "gezin/people/sarah-verlinde.md"
+kind = "ref"
+language = "nl"
+date = 2025-09-01
+cluster = "person-card"
+competes = { ref = "gezin/people/femke-claes.md", attribute = "email" }
+mentions = ["o-bramenpad", "p-joris", "p-sarah"]
+facts = [
+  { id = "people-243", anchor = "mail: sarah.verlinde@bramenpad.example" },
+  { id = "people-054", anchor = "Zonder afspraak binnenspringen kan op dinsdag van 15:30 tot 16:30" },
+  { id = "people-055", anchor = "Staat sinds 2021 op Het Bramenpad" },
+  { id = "people-056", anchor = "Haar klas telt 22 leerlingen dit schooljaar" },
+  { id = "people-057", anchor = "Antwoordt binnen 2 schooldagen" },
+]
+
+[[engram]]
+ref = "gezin/people/leen-haesaert.md"
+kind = "ref"
+language = "nl"
+date = 2026-06-15
+cluster = "person-card"
+competes = { ref = "gezin/people/koen-de-paepe.md", attribute = "phone" }
+mentions = ["p-joris", "p-leen"]
+facts = [
+  { id = "people-058", anchor = "Telefoon: 000 00 00 23" },
+  { id = "people-244", anchor = "Maandag, dinsdag en donderdag van 16:00 tot 19:00, zaterdag van 9:00 tot 12:00" },
+  { id = "people-059", anchor = "telefonisch tussen 8:30 en 9:30" },
+  { id = "people-060", anchor = "gesloten van 27 juli tot 14 augustus 2026" },
+]

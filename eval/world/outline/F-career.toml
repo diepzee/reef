@@ -18,14 +18,17 @@
 # - Only one-on-one-2026-10-06 names Bram, as "my manager" plus the link to
 #   his card. No other career engram names Bram, links his card, or uses
 #   "my manager", "my boss", "my new manager" or the Dutch forms.
-# - Only decision-new-contract-2026-04 links Nathalie's card, as "HR" plus
-#   the link; it does not write her name. No other engram names Nathalie.
+# - Only decision-new-contract-2026-04 links Nathalie's card, as "the HR
+#   partner" plus the link: "the HR partner [[people/nathalie-ostyn.md]]".
+#   It does not write her name. No other engram names Nathalie.
 # - Only references-2026-05 links Hilde's card, as "my old manager" plus
 #   the link; it does not write her name. Notes up to 31 March 2026 call
 #   her "Hilde" and never use a manager word. No career engram names her
 #   new employer.
-# - Other notes may write "HR" (HR portal, HR sends the draft) without
-#   Nathalie's name or card link.
+# - Bare "HR" is the department's word (HR portal, HR sends the draft,
+#   career-044) and is never the bridge. Other notes may write "HR" without
+#   Nathalie's name or card link; no note but the source writes "HR
+#   partner".
 
 # --------------------------------------------------------- review cluster
 
@@ -133,7 +136,7 @@ facts = [
     "career-023",
 ]
 
-# Pair l-04, written 2026-04-17. Bridge anchor: "HR [[people/nathalie-ostyn.md]]".
+# Pair l-04, written 2026-04-17. Bridge anchor: "the HR partner [[people/nathalie-ostyn.md]]".
 [[engram]]
 ref = "personal/career/decision-new-contract-2026-04.md"
 kind = "dec"
