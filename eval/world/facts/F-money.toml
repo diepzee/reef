@@ -1,0 +1,1367 @@
+# Facts of unit F-money (ids 001-249): the family's money.
+
+[[fact]]
+id = "money-001"
+domain = "money"
+statement = "The 2026 family budget sets 950 euro a month for groceries."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "950"
+type = "amount"
+attribute = "groceries-budget-monthly"
+event = "t-09"
+
+[[fact]]
+id = "money-002"
+domain = "money"
+statement = "The 2026 family budget moves 600 euro a month to the joint savings account."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "600"
+type = "amount"
+attribute = "savings-target-monthly"
+
+[[fact]]
+id = "money-003"
+domain = "money"
+statement = "The monthly payment on the current mortgage is 1,412 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2025-12-28
+value = "1412"
+type = "amount"
+attribute = "mortgage-monthly-payment"
+
+[[fact]]
+id = "money-004"
+domain = "money"
+statement = "The 2026 family budget sets 190 euro a month for gas and electricity."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "190"
+type = "amount"
+attribute = "energy-budget-monthly"
+
+[[fact]]
+id = "money-005"
+domain = "money"
+statement = "The 2026 family budget sets 148 euro a month for internet, phones and water."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "148"
+type = "amount"
+attribute = "utilities-budget-monthly"
+
+[[fact]]
+id = "money-006"
+domain = "money"
+statement = "The 2026 family budget sets 160 euro a month for insurance."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "160"
+type = "amount"
+attribute = "insurance-budget-monthly"
+
+[[fact]]
+id = "money-007"
+domain = "money"
+statement = "The 2026 family budget sets 260 euro a month for the children: after-school care, clubs and school costs."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-money"
+date = 2025-12-28
+value = "260"
+type = "amount"
+attribute = "kids-budget-monthly"
+
+[[fact]]
+id = "money-008"
+domain = "money"
+statement = "The 2026 family budget sets 240 euro a month for the car."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "240"
+type = "amount"
+attribute = "car-budget-monthly"
+
+[[fact]]
+id = "money-009"
+domain = "money"
+statement = "From September 2025 Elke and Joris each move 150 euro a month from the joint account to their own account."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-08-30
+value = "150"
+type = "amount"
+attribute = "personal-allowance-monthly"
+
+[[fact]]
+id = "money-010"
+domain = "money"
+statement = "The 2026 family budget sets 440 euro a month for other household costs."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "440"
+type = "amount"
+attribute = "household-budget-monthly"
+
+[[fact]]
+id = "money-011"
+domain = "money"
+statement = "Elke pays 2,600 euro a month into the joint account in 2026."
+about = ["p-elke"]
+origin = "F-money"
+date = 2025-12-28
+value = "2600"
+type = "amount"
+attribute = "joint-contribution-elke"
+
+[[fact]]
+id = "money-012"
+domain = "money"
+statement = "Joris pays 2,100 euro a month into the joint account in 2026."
+about = ["p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "2100"
+type = "amount"
+attribute = "joint-contribution-joris"
+
+[[fact]]
+id = "money-013"
+domain = "money"
+statement = "The 2026 family budget totals 4,700 euro a month."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "4700"
+type = "amount"
+attribute = "budget-total-monthly"
+
+[[fact]]
+id = "money-014"
+domain = "money"
+statement = "The 2026 family budget sets 4,200 euro for holidays, paid from savings."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "4200"
+type = "amount"
+attribute = "holiday-budget-yearly"
+
+[[fact]]
+id = "money-015"
+domain = "money"
+statement = "The 2026 family budget keeps 8,000 euro of savings aside for replacing the car."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "8000"
+type = "amount"
+attribute = "car-reserve"
+
+[[fact]]
+id = "money-016"
+domain = "money"
+statement = "Elke and Joris keep 15,000 euro of savings as an emergency buffer that they do not touch."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-12-28
+value = "15000"
+type = "amount"
+attribute = "emergency-buffer-target"
+
+[[fact]]
+id = "money-017"
+domain = "money"
+statement = "The revised 2026 budget raises groceries to 1,050 euro a month."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-28
+value = "1050"
+type = "amount"
+attribute = "groceries-budget-monthly"
+supersedes = "money-001"
+change = "replaced"
+
+[[fact]]
+id = "money-018"
+domain = "money"
+statement = "The revised 2026 budget lowers the monthly transfer to savings to 350 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-28
+value = "350"
+type = "amount"
+attribute = "savings-target-monthly"
+supersedes = "money-002"
+change = "replaced"
+
+[[fact]]
+id = "money-019"
+domain = "money"
+statement = "The revised 2026 budget lowers other household costs to 340 euro a month."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-28
+value = "340"
+type = "amount"
+attribute = "household-budget-monthly"
+supersedes = "money-010"
+change = "replaced"
+
+[[fact]]
+id = "money-020"
+domain = "money"
+statement = "From July 2026 Elke and Joris put 250 euro a month into a roof fund for costs of the roof work that the quotes do not cover, such as the skip and repairs found during the work."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-money"
+date = 2026-06-28
+value = "250"
+type = "amount"
+attribute = "roof-fund-monthly"
+
+[[fact]]
+id = "money-021"
+domain = "money"
+statement = "On 14 September 2026 the groceries budget goes up to 1,100 euro a month."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-09-14
+value = "1100"
+type = "amount"
+attribute = "groceries-budget-monthly"
+supersedes = "money-017"
+change = "updated"
+
+[[fact]]
+id = "money-022"
+domain = "money"
+statement = "On 14 September 2026 the monthly transfer to savings goes down to 300 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-09-14
+value = "300"
+type = "amount"
+attribute = "savings-target-monthly"
+supersedes = "money-018"
+change = "updated"
+
+[[fact]]
+id = "money-023"
+domain = "money"
+statement = "The 2027 family budget sets 1,150 euro a month for groceries."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "1150"
+type = "amount"
+attribute = "groceries-budget-monthly"
+event = "t-31"
+
+[[fact]]
+id = "money-024"
+domain = "money"
+statement = "The 2027 family budget moves 550 euro a month to the joint savings account."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "550"
+type = "amount"
+attribute = "savings-target-monthly"
+
+[[fact]]
+id = "money-025"
+domain = "money"
+statement = "The 2027 family budget sets 175 euro a month for gas and electricity."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "175"
+type = "amount"
+attribute = "energy-budget-monthly"
+
+[[fact]]
+id = "money-026"
+domain = "money"
+statement = "The 2027 family budget keeps 148 euro a month for internet, phones and water."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "148"
+type = "amount"
+attribute = "utilities-budget-monthly"
+
+[[fact]]
+id = "money-027"
+domain = "money"
+statement = "The 2027 family budget sets 172 euro a month for insurance."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "172"
+type = "amount"
+attribute = "insurance-budget-monthly"
+
+[[fact]]
+id = "money-028"
+domain = "money"
+statement = "The 2027 family budget sets 300 euro a month for the children."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-money"
+date = 2026-11-27
+value = "300"
+type = "amount"
+attribute = "kids-budget-monthly"
+
+[[fact]]
+id = "money-029"
+domain = "money"
+statement = "The 2027 family budget sets 210 euro a month for the car."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "210"
+type = "amount"
+attribute = "car-budget-monthly"
+
+[[fact]]
+id = "money-030"
+domain = "money"
+statement = "From January 2027 Elke and Joris each move 175 euro a month to their own account."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "175"
+type = "amount"
+attribute = "personal-allowance-monthly"
+
+[[fact]]
+id = "money-031"
+domain = "money"
+statement = "The 2027 family budget sets 365 euro a month for other household costs."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "365"
+type = "amount"
+attribute = "household-budget-monthly"
+
+[[fact]]
+id = "money-032"
+domain = "money"
+statement = "The 2027 family budget totals 4,700 euro a month, as in 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "4700"
+type = "amount"
+attribute = "budget-total-monthly"
+
+[[fact]]
+id = "money-033"
+domain = "money"
+statement = "The 2027 family budget sets 4,800 euro for holidays, the ski trip included."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "4800"
+type = "amount"
+attribute = "holiday-budget-yearly"
+
+[[fact]]
+id = "money-034"
+domain = "money"
+statement = "At the end of November 2026 the roof fund holds 1,250 euro."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-money"
+date = 2026-11-27
+value = "1250"
+type = "amount"
+attribute = "roof-fund-balance"
+
+[[fact]]
+id = "money-035"
+domain = "money"
+statement = "The 2027 budget expects 1,130 euro of property tax."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-money"
+date = 2026-11-27
+value = "1130"
+type = "amount"
+attribute = "property-tax-estimate"
+
+[[fact]]
+id = "money-036"
+domain = "money"
+statement = "The property tax bill for 2026 is 1,096 euro."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-money"
+date = 2026-06-15
+value = "1096"
+type = "amount"
+attribute = "property-tax"
+
+[[fact]]
+id = "money-037"
+domain = "money"
+statement = "The 2027 budget sets 650 euro for Sinterklaas and Christmas presents."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-11-27
+value = "650"
+type = "amount"
+attribute = "gifts-budget-yearly"
+
+[[fact]]
+id = "money-038"
+domain = "money"
+statement = "On 7 October 2026 the current mortgage has 241,600 euro left to pay."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-07
+value = "241600"
+type = "amount"
+attribute = "mortgage-balance"
+event = "t-28"
+
+[[fact]]
+id = "money-039"
+domain = "money"
+statement = "The current mortgage has a fixed rate of 3.95 percent."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-07
+value = "3.95"
+type = "number"
+attribute = "mortgage-rate-current"
+
+[[fact]]
+id = "money-040"
+domain = "money"
+statement = "The current mortgage has 21 years left to run."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-07
+value = "21"
+type = "number"
+attribute = "mortgage-remaining-years"
+
+[[fact]]
+id = "money-041"
+domain = "money"
+statement = "Paying off the old mortgage early costs a reinvestment fee of three months of interest."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-07
+value = "3"
+type = "number"
+attribute = "reinvestment-fee-months"
+
+[[fact]]
+id = "money-042"
+domain = "money"
+statement = "Elke and Joris have their first meeting about refinancing the mortgage on 7 October 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-10-07
+value = "2026-10-07"
+type = "date"
+attribute = "mortgage-meeting-date"
+event = "t-28"
+
+[[fact]]
+id = "money-043"
+domain = "money"
+statement = "Spaarbank IJzerberg's first refinancing offer has a fixed rate of 3.15 percent."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-09
+value = "3.15"
+type = "number"
+attribute = "mortgage-offer-rate"
+
+[[fact]]
+id = "money-044"
+domain = "money"
+statement = "Spaarbank IJzerberg's first refinancing offer has a monthly payment of 1,312 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-09
+value = "1312"
+type = "amount"
+attribute = "mortgage-offer-monthly"
+
+[[fact]]
+id = "money-045"
+domain = "money"
+statement = "Spaarbank IJzerberg's first refinancing offer charges 500 euro of file costs."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-09
+value = "500"
+type = "amount"
+attribute = "mortgage-file-costs"
+
+[[fact]]
+id = "money-046"
+domain = "money"
+statement = "Spaarbank IJzerberg's first refinancing offer is valid until 23 October 2026."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-09
+value = "2026-10-23"
+type = "date"
+attribute = "mortgage-offer-valid-until"
+
+[[fact]]
+id = "money-047"
+domain = "money"
+statement = "Kredietkas Demervallei offers a fixed rate of 2.99 percent."
+about = ["p-elke", "p-joris", "o-demervallei"]
+origin = "F-money"
+date = 2026-10-16
+value = "2.99"
+type = "number"
+attribute = "mortgage-offer-rate"
+
+[[fact]]
+id = "money-048"
+domain = "money"
+statement = "Kredietkas Demervallei's offer has a monthly payment of 1,292 euro."
+about = ["p-elke", "p-joris", "o-demervallei"]
+origin = "F-money"
+date = 2026-10-16
+value = "1292"
+type = "amount"
+attribute = "mortgage-offer-monthly"
+
+[[fact]]
+id = "money-049"
+domain = "money"
+statement = "Moving the mortgage to Kredietkas Demervallei needs a new deed, costing about 3,850 euro in notary fees and registration."
+about = ["p-elke", "p-joris", "o-demervallei"]
+origin = "F-money"
+date = 2026-10-16
+value = "3850"
+type = "amount"
+attribute = "mortgage-deed-costs"
+
+[[fact]]
+id = "money-050"
+domain = "money"
+statement = "Kredietkas Demervallei's offer asks that both salaries are paid into an account there."
+about = ["p-elke", "p-joris", "o-demervallei"]
+origin = "F-money"
+date = 2026-10-16
+value = "beide lonen op een rekening bij Demervallei"
+type = "text"
+attribute = "mortgage-condition"
+
+[[fact]]
+id = "money-051"
+domain = "money"
+statement = "Kredietkas Demervallei's offer charges 400 euro of file costs."
+about = ["p-elke", "p-joris", "o-demervallei"]
+origin = "F-money"
+date = 2026-10-16
+value = "400"
+type = "amount"
+attribute = "mortgage-file-costs"
+
+[[fact]]
+id = "money-052"
+domain = "money"
+statement = "Spaarbank IJzerberg's revised refinancing offer has a fixed rate of 2.89 percent."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "2.89"
+type = "number"
+attribute = "mortgage-offer-rate"
+supersedes = "money-043"
+change = "replaced"
+
+[[fact]]
+id = "money-053"
+domain = "money"
+statement = "Spaarbank IJzerberg's revised refinancing offer has a monthly payment of 1,280 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "1280"
+type = "amount"
+attribute = "mortgage-offer-monthly"
+supersedes = "money-044"
+change = "replaced"
+
+[[fact]]
+id = "money-054"
+domain = "money"
+statement = "Spaarbank IJzerberg's revised refinancing offer charges 250 euro of file costs."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "250"
+type = "amount"
+attribute = "mortgage-file-costs"
+supersedes = "money-045"
+change = "replaced"
+
+[[fact]]
+id = "money-055"
+domain = "money"
+statement = "Spaarbank IJzerberg's revised refinancing offer is valid until 6 November 2026."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "2026-11-06"
+type = "date"
+attribute = "mortgage-offer-valid-until"
+supersedes = "money-046"
+change = "replaced"
+
+[[fact]]
+id = "money-056"
+domain = "money"
+statement = "The reinvestment fee for paying off the old mortgage is 2,386 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "2386"
+type = "amount"
+attribute = "reinvestment-fee"
+
+[[fact]]
+id = "money-057"
+domain = "money"
+statement = "The revised offer runs for 252 months."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "252"
+type = "number"
+attribute = "mortgage-term-months"
+
+[[fact]]
+id = "money-058"
+domain = "money"
+statement = "Over its whole term the revised offer costs 80,960 euro of interest."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "80960"
+type = "amount"
+attribute = "mortgage-total-interest"
+
+[[fact]]
+id = "money-059"
+domain = "money"
+statement = "Under the revised offer the monthly payment is taken on the first day of the month."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-21
+value = "1"
+type = "number"
+attribute = "mortgage-payment-day"
+
+[[fact]]
+id = "money-060"
+domain = "money"
+statement = "On 26 October 2026, before the revised offer expires, Elke and Joris accept it and refinance with Spaarbank IJzerberg."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-26
+value = "Spaarbank IJzerberg"
+type = "name"
+attribute = "mortgage-lender-choice"
+
+[[fact]]
+id = "money-061"
+domain = "money"
+statement = "Refinancing with Spaarbank IJzerberg saves 132 euro a month."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-26
+value = "132"
+type = "amount"
+attribute = "mortgage-monthly-saving"
+
+[[fact]]
+id = "money-062"
+domain = "money"
+statement = "With Spaarbank IJzerberg the one-off costs are earned back in 20 months."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-26
+value = "20"
+type = "number"
+attribute = "refinance-break-even-months"
+
+[[fact]]
+id = "money-063"
+domain = "money"
+statement = "With Kredietkas Demervallei the one-off costs would take 55 months to earn back."
+about = ["p-elke", "p-joris", "o-demervallei"]
+origin = "F-money"
+date = 2026-10-26
+value = "55"
+type = "number"
+attribute = "refinance-break-even-months"
+
+[[fact]]
+id = "money-064"
+domain = "money"
+statement = "The one-off costs of refinancing with Spaarbank IJzerberg are 2,636 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-26
+value = "2636"
+type = "amount"
+attribute = "refinance-costs-total"
+
+[[fact]]
+id = "money-065"
+domain = "money"
+statement = "The new loan is to be signed at Spaarbank IJzerberg on 12 November 2026."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-26
+value = "2026-11-12"
+type = "date"
+attribute = "mortgage-signing-date"
+
+[[fact]]
+id = "money-066"
+domain = "money"
+statement = "The signing of the new loan moves to 17 November 2026."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-11-05
+value = "2026-11-17"
+type = "date"
+attribute = "mortgage-signing-date"
+supersedes = "money-065"
+change = "updated"
+event = "t-30"
+
+[[fact]]
+id = "money-067"
+domain = "money"
+statement = "The first payment on the refinanced loan is due on 1 December 2026."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-12-01
+value = "2026-12-01"
+type = "date"
+attribute = "mortgage-first-payment"
+plan = true
+
+[[fact]]
+id = "money-068"
+domain = "money"
+statement = "The first simulation of the tax return on income 2025 gives a refund of 1,240 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-02-24
+value = "1240"
+type = "amount"
+attribute = "tax-refund-income-2025"
+event = "t-14"
+
+[[fact]]
+id = "money-069"
+domain = "money"
+statement = "With the childcare certificate added, the simulation gives a refund of 1,395 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-03-10
+value = "1395"
+type = "amount"
+attribute = "tax-refund-income-2025"
+supersedes = "money-068"
+change = "updated"
+
+[[fact]]
+id = "money-070"
+domain = "money"
+statement = "The childcare certificates for 2025 come to 486 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-money"
+date = 2026-03-10
+value = "486"
+type = "amount"
+attribute = "childcare-costs-2025"
+
+[[fact]]
+id = "money-071"
+domain = "money"
+statement = "The mortgage certificate shows 9,870 euro of interest paid in 2025."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-02-24
+value = "9870"
+type = "amount"
+attribute = "mortgage-interest-2025"
+
+[[fact]]
+id = "money-072"
+domain = "money"
+statement = "Elke paid 1,020 euro into her pension savings in 2025."
+about = ["p-elke", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-02-20
+value = "1020"
+type = "amount"
+attribute = "pension-savings-yearly"
+
+[[fact]]
+id = "money-073"
+domain = "money"
+statement = "The family spent 1,350 euro on service vouchers in 2025."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-02-24
+value = "1350"
+type = "amount"
+attribute = "service-vouchers-2025"
+
+[[fact]]
+id = "money-074"
+domain = "money"
+statement = "The tax return on income 2025 is filed on 18 June 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-18
+value = "2026-06-18"
+type = "date"
+attribute = "tax-filed-date"
+
+[[fact]]
+id = "money-075"
+domain = "money"
+statement = "When filed, the tax return on income 2025 shows an expected refund of 1,418 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-18
+value = "1418"
+type = "amount"
+attribute = "tax-refund-income-2025"
+
+[[fact]]
+id = "money-076"
+domain = "money"
+statement = "The deadline for the online tax return on income 2025 is 15 July 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-18
+value = "2026-07-15"
+type = "date"
+attribute = "tax-filing-deadline"
+
+[[fact]]
+id = "money-077"
+domain = "money"
+statement = "Childcare costs go in box 1384 of the tax return."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-18
+value = "1384"
+type = "code"
+attribute = "tax-code-childcare"
+
+[[fact]]
+id = "money-078"
+domain = "money"
+statement = "Pension savings go in box 1361 of the tax return."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-06-18
+value = "1361"
+type = "code"
+attribute = "tax-code-pension-savings"
+
+[[fact]]
+id = "money-079"
+domain = "money"
+statement = "Service vouchers bought from 2025 on no longer give a tax reduction in Flanders, so they stay off the return on income 2025."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-06-18
+value = "dienstencheques niet meer aftrekbaar vanaf 2025"
+type = "text"
+attribute = "tax-service-vouchers"
+
+[[fact]]
+id = "money-080"
+domain = "money"
+statement = "Elke's certificate for gifts to charity in 2025 shows 120 euro."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-02-20
+value = "120"
+type = "amount"
+attribute = "charity-gifts-2025"
+
+[[fact]]
+id = "money-081"
+domain = "money"
+statement = "The tax assessment of 22 September 2026 gives a refund of 1,371 euro on income 2025."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2026-09-22
+value = "1371"
+type = "amount"
+attribute = "tax-refund-income-2025"
+
+[[fact]]
+id = "money-082"
+domain = "money"
+statement = "The tax office accepts only 382 euro of the childcare costs."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-money"
+date = 2026-09-22
+value = "382"
+type = "amount"
+attribute = "childcare-costs-accepted"
+
+[[fact]]
+id = "money-083"
+domain = "money"
+statement = "On 31 August 2026 the joint savings account holds 21,380 euro."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-08-31
+value = "21380"
+type = "amount"
+attribute = "savings-balance"
+
+[[fact]]
+id = "money-084"
+domain = "money"
+statement = "The joint savings account pays a base rate of 0.75 percent."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-08-31
+value = "0.75"
+type = "number"
+attribute = "savings-base-rate"
+
+[[fact]]
+id = "money-085"
+domain = "money"
+statement = "The joint savings account adds a loyalty premium of 0.5 percent."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-08-31
+value = "0.5"
+type = "number"
+attribute = "savings-loyalty-premium"
+
+[[fact]]
+id = "money-086"
+domain = "money"
+statement = "A standing order moves 350 euro a month to the joint savings account."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-08-31
+value = "350"
+type = "amount"
+attribute = "monthly-transfer"
+
+[[fact]]
+id = "money-087"
+domain = "money"
+statement = "At the end of August 2026 the roof fund holds 500 euro."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-money"
+date = 2026-08-31
+value = "500"
+type = "amount"
+attribute = "roof-fund-balance"
+
+[[fact]]
+id = "money-088"
+domain = "money"
+statement = "From September 2025 a standing order moves 25 euro a month to each child's savings account."
+about = ["p-mila", "p-tuur", "o-ijzerberg"]
+origin = "F-money"
+date = 2025-09-01
+value = "25"
+type = "amount"
+attribute = "monthly-transfer"
+
+[[fact]]
+id = "money-089"
+domain = "money"
+statement = "The children's savings accounts pay a base rate of 1.25 percent."
+about = ["p-mila", "p-tuur", "o-ijzerberg"]
+origin = "F-money"
+date = 2025-09-01
+value = "1.25"
+type = "number"
+attribute = "savings-base-rate"
+
+[[fact]]
+id = "money-090"
+domain = "money"
+statement = "From 1 October 2026 the children's savings accounts pay a base rate of 1 percent."
+about = ["p-mila", "p-tuur", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-01
+value = "1"
+type = "number"
+attribute = "savings-base-rate"
+supersedes = "money-089"
+change = "updated"
+
+[[fact]]
+id = "money-091"
+domain = "money"
+statement = "On 30 June 2026 Mila's savings account holds 1,836 euro."
+about = ["p-mila", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-06-30
+value = "1836"
+type = "amount"
+attribute = "kids-savings-balance-mila"
+
+[[fact]]
+id = "money-092"
+domain = "money"
+statement = "On 30 June 2026 Tuur's savings account holds 1,402 euro."
+about = ["p-tuur", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-06-30
+value = "1402"
+type = "amount"
+attribute = "kids-savings-balance-tuur"
+
+[[fact]]
+id = "money-093"
+domain = "money"
+statement = "Spaarbank IJzerberg's phone number is 000 00 00 42."
+about = ["o-ijzerberg"]
+origin = "F-money"
+date = 2026-03-02
+value = "000 00 00 42"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "money-094"
+domain = "money"
+statement = "Spaarbank IJzerberg's office is at IJzerbergplein 6, 3010 Kessel-Lo."
+about = ["o-ijzerberg"]
+origin = "F-money"
+date = 2026-03-02
+value = "IJzerbergplein 6, 3010 Kessel-Lo"
+type = "text"
+attribute = "address"
+
+[[fact]]
+id = "money-095"
+domain = "money"
+statement = "Elke pays 85 euro a month into her pension savings fund at Spaarbank IJzerberg until September 2026."
+about = ["p-elke", "o-ijzerberg"]
+origin = "F-money"
+period = [2025-06-01, 2026-09-30]
+value = "85"
+type = "amount"
+attribute = "monthly-transfer"
+
+[[fact]]
+id = "money-096"
+domain = "money"
+statement = "From October 2026 Elke pays 87.50 euro a month into her pension savings fund."
+about = ["p-elke", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-01
+value = "87.5"
+type = "amount"
+attribute = "monthly-transfer"
+
+[[fact]]
+id = "money-097"
+domain = "money"
+statement = "The yearly ceiling Elke chooses for pension savings is 1,050 euro."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-09-12
+value = "1050"
+type = "amount"
+attribute = "pension-savings-ceiling"
+
+[[fact]]
+id = "money-098"
+domain = "money"
+statement = "Pension savings up to that ceiling give a tax reduction of 30 percent."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-09-12
+value = "30"
+type = "number"
+attribute = "pension-tax-benefit-percent"
+
+[[fact]]
+id = "money-099"
+domain = "money"
+statement = "Elke's and Joris's own accounts start on 1 September 2025."
+about = ["p-elke", "p-joris"]
+origin = "F-money"
+date = 2025-08-30
+value = "2025-09-01"
+type = "date"
+attribute = "own-account-start"
+
+[[fact]]
+id = "money-100"
+domain = "money"
+statement = "Elke pays 55 percent of the joint costs, in line with her share of the two incomes."
+about = ["p-elke"]
+origin = "F-money"
+date = 2025-08-30
+value = "55"
+type = "number"
+attribute = "joint-contribution-share-elke"
+
+[[fact]]
+id = "money-101"
+domain = "money"
+statement = "On 10 May 2026 Elke pays 60 euro from her own account for a Mother's Day present for Rita."
+about = ["p-elke", "p-rita"]
+origin = "F-money"
+date = 2026-05-10
+value = "60"
+type = "amount"
+attribute = "gift-rita-mothers-day"
+
+[[fact]]
+id = "money-102"
+domain = "money"
+statement = "On 31 October 2026 Elke's own account holds 1,284 euro."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-10-31
+value = "1284"
+type = "amount"
+attribute = "own-account-balance"
+
+[[fact]]
+id = "money-103"
+domain = "money"
+statement = "Elke claims 386.40 euro of expenses for the Copenhagen trip."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-money"
+date = 2026-02-17
+value = "386.4"
+type = "amount"
+attribute = "expense-claim-copenhagen"
+
+[[fact]]
+id = "money-104"
+domain = "money"
+statement = "Kwelwater pays 0.43 euro per kilometre in the first half of 2026."
+about = ["o-kwelwater"]
+origin = "F-money"
+period = [2026-01-01, 2026-06-30]
+value = "0.43"
+type = "number"
+attribute = "km-allowance-rate"
+
+[[fact]]
+id = "money-105"
+domain = "money"
+statement = "From 1 July 2026 Kwelwater pays 0.44 euro per kilometre."
+about = ["o-kwelwater"]
+origin = "F-money"
+date = 2026-07-01
+value = "0.44"
+type = "number"
+attribute = "km-allowance-rate"
+
+[[fact]]
+id = "money-106"
+domain = "money"
+statement = "A visit to Waterschap Dender-Oost is 184 kilometres there and back."
+about = ["p-elke", "o-dender-oost"]
+origin = "F-money"
+date = 2026-01-21
+value = "184"
+type = "number"
+attribute = "trip-km-dender-oost"
+
+[[fact]]
+id = "money-107"
+domain = "money"
+statement = "The trip to Polderbestuur Vlaamse Kreken for the go-live is 300 kilometres there and back."
+about = ["p-elke", "o-vlaamse-kreken"]
+origin = "F-money"
+date = 2026-09-15
+value = "300"
+type = "number"
+attribute = "trip-km-vlaamse-kreken"
+event = "t-27"
+
+[[fact]]
+id = "money-108"
+domain = "money"
+statement = "Elke claims 132 euro of mileage for the go-live trip to Vlaamse Kreken."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-money"
+date = 2026-09-16
+value = "132"
+type = "amount"
+attribute = "expense-claim-vlaamse-kreken"
+
+[[fact]]
+id = "money-109"
+domain = "money"
+statement = "Expense claims at Kwelwater must be filed within 30 days."
+about = ["o-kwelwater"]
+origin = "F-money"
+date = 2026-01-08
+value = "30"
+type = "number"
+attribute = "expense-claim-deadline-days"
+
+[[fact]]
+id = "money-110"
+domain = "money"
+statement = "Elke's old phone plan cost 19 euro a month."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-01-31
+value = "19"
+type = "amount"
+attribute = "mobile-plan-old-monthly"
+
+[[fact]]
+id = "money-111"
+domain = "money"
+statement = "A wrongly collected direct debit can be reclaimed within 8 weeks."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-01-31
+value = "8"
+type = "number"
+attribute = "direct-debit-refund-weeks"
+
+[[fact]]
+id = "money-112"
+domain = "money"
+statement = "From 1 February 2026 Elke's phone plan costs 12 euro a month."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-02-01
+value = "12"
+type = "amount"
+attribute = "mobile-plan-monthly"
+
+[[fact]]
+id = "money-113"
+domain = "money"
+statement = "Elke's digital newspaper costs 16.50 euro a month."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-02-01
+value = "16.5"
+type = "amount"
+attribute = "newspaper-monthly"
+
+[[fact]]
+id = "money-114"
+domain = "money"
+statement = "Elke's music subscription costs 10.99 euro a month."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-02-01
+value = "10.99"
+type = "amount"
+attribute = "music-subscription-monthly"
+
+[[fact]]
+id = "money-115"
+domain = "money"
+statement = "Elke's cloud storage costs 2.99 euro a month."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-02-01
+value = "2.99"
+type = "amount"
+attribute = "cloud-storage-monthly"
+
+[[fact]]
+id = "money-116"
+domain = "money"
+statement = "Elke's subscriptions come to 42.48 euro a month."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-02-01
+value = "42.48"
+type = "amount"
+attribute = "subscriptions-total-monthly"
+
+[[fact]]
+id = "money-117"
+domain = "money"
+statement = "Elke's old phone plan stops on 31 January 2026."
+about = ["p-elke"]
+origin = "F-money"
+date = 2026-01-31
+value = "2026-01-31"
+type = "date"
+attribute = "mobile-plan-old-end"
+
+[[fact]]
+id = "money-118"
+domain = "money"
+statement = "On 12 September 2026 Elke pays a one-off 22.50 euro into her pension savings fund, so her payments for 2026 reach the 1,050 euro ceiling."
+about = ["p-elke", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-09-12
+value = "22.5"
+type = "amount"
+attribute = "pension-top-up"
+
+# Facts whose ids links/pairs.toml fixes (l-09, l-10).
+
+[[fact]]
+id = "money-240"
+domain = "money"
+statement = "Femke Claes is the family's mortgage adviser."
+about = ["p-femke", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-10-07
+value = "Femke Claes"
+type = "name"
+attribute = "mortgage-adviser"
+event = "t-28"
+
+[[fact]]
+id = "money-241"
+domain = "money"
+statement = "Spaarbank IJzerberg holds the family's savings accounts."
+about = ["p-elke", "p-joris", "o-ijzerberg"]
+origin = "F-money"
+date = 2026-08-31
+value = "Spaarbank IJzerberg"
+type = "name"
+attribute = "bank"
+
+[[fact]]
+id = "money-242"
+domain = "money"
+statement = "Spaarbank IJzerberg's office in Kessel-Lo is open on weekdays from 9.00 to 12.30, and on Tuesday and Thursday also from 14.00 to 17.00."
+about = ["o-ijzerberg"]
+origin = "F-money"
+date = 2026-03-02
+value = "weekdagen 9.00-12.30, dinsdag en donderdag ook 14.00-17.00"
+type = "text"
+attribute = "office-hours"

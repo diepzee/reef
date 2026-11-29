@@ -1,0 +1,1347 @@
+# Facts of unit F-travel (ids 001-249).
+
+[[fact]]
+id = "travel-001"
+domain = "travel"
+statement = "The address of Chalet Bruyère-Haute is Chemin des Sapins 3, 88400 Gérardmer."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-01-20, 2026-11-30]
+value = "Chemin des Sapins 3, 88400 Gérardmer"
+type = "text"
+attribute = "address"
+
+[[fact]]
+id = "travel-002"
+domain = "travel"
+statement = "The wifi password at Chalet Bruyère-Haute is bruyere88."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-07-11, 2026-07-25]
+value = "bruyere88"
+type = "code"
+attribute = "wifi-password"
+
+[[fact]]
+id = "travel-003"
+domain = "travel"
+statement = "Check-in at Chalet Bruyère-Haute is from 16:00."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-01-20, 2026-11-30]
+value = "16:00"
+type = "text"
+attribute = "check-in-time"
+
+[[fact]]
+id = "travel-004"
+domain = "travel"
+statement = "Check-out at Chalet Bruyère-Haute is by 10:00."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-01-20, 2026-11-30]
+value = "10:00"
+type = "text"
+attribute = "check-out-time"
+
+[[fact]]
+id = "travel-005"
+domain = "travel"
+statement = "Chalet Bruyère-Haute asks a security deposit of 300 euro on arrival."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-01-20, 2026-11-30]
+value = "300"
+type = "amount"
+attribute = "rental-security-deposit"
+
+[[fact]]
+id = "travel-006"
+domain = "travel"
+statement = "Bookings for Chalet Bruyère-Haute go to verhuur@bruyere-haute.example."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-01-20, 2026-11-30]
+value = "verhuur@bruyere-haute.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "travel-007"
+domain = "travel"
+statement = "Elke books Chalet Bruyère-Haute for the summer holiday on 20 January 2026."
+about = ["p-elke", "pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "2026-01-20"
+type = "date"
+attribute = "booking-date"
+
+[[fact]]
+id = "travel-008"
+domain = "travel"
+statement = "The booking number of the summer stay at Chalet Bruyère-Haute is 2026-117."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "2026-117"
+type = "code"
+attribute = "booking-reference"
+
+[[fact]]
+id = "travel-009"
+domain = "travel"
+statement = "The summer stay at Chalet Bruyère-Haute is 14 nights, from 11 to 25 July 2026."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-07-11, 2026-07-25]
+value = "14"
+type = "number"
+attribute = "nights-booked"
+event = "t-25"
+
+[[fact]]
+id = "travel-010"
+domain = "travel"
+statement = "At booking, the summer stay at Chalet Bruyère-Haute costs 1,960 euro in all: the rent for 14 nights, with no extra costs known yet."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "1960"
+type = "amount"
+attribute = "chalet-stay-total"
+
+[[fact]]
+id = "travel-011"
+domain = "travel"
+statement = "With the tourist tax added, the summer stay at Chalet Bruyère-Haute costs 2,044 euro in all."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-02-03
+value = "2044"
+type = "amount"
+attribute = "chalet-stay-total"
+supersedes = "travel-010"
+change = "updated"
+
+[[fact]]
+id = "travel-012"
+domain = "travel"
+statement = "The advance of 30 percent of the summer rent of 1,960 euro, 588 euro, is paid on 22 January 2026."
+about = ["p-elke", "pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-22
+value = "588"
+type = "amount"
+attribute = "chalet-advance-payment"
+
+[[fact]]
+id = "travel-013"
+domain = "travel"
+statement = "The balance of the summer rent is due by 11 June 2026."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "2026-06-11"
+type = "date"
+attribute = "balance-due-date"
+
+[[fact]]
+id = "travel-014"
+domain = "travel"
+statement = "The tourist tax for the summer stay is 84 euro: 3 euro per adult per night, children free."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-02-03
+value = "84"
+type = "amount"
+attribute = "tourist-tax"
+
+[[fact]]
+id = "travel-015"
+domain = "travel"
+statement = "The summer booking can be cancelled without losing the advance until 11 May 2026."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "2026-05-11"
+type = "date"
+attribute = "free-cancellation-until"
+
+[[fact]]
+id = "travel-016"
+domain = "travel"
+statement = "The final cleaning at Chalet Bruyère-Haute costs 95 euro, if chosen."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "95"
+type = "amount"
+attribute = "final-cleaning-fee"
+
+[[fact]]
+id = "travel-017"
+domain = "travel"
+statement = "Bed linen at Chalet Bruyère-Haute can be rented for 14 euro per bed."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "14"
+type = "amount"
+attribute = "bed-linen-fee"
+
+[[fact]]
+id = "travel-018"
+domain = "travel"
+statement = "The rental contract sets the balance of the summer rent at 1,372 euro."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "1372"
+type = "amount"
+attribute = "balance-amount"
+
+[[fact]]
+id = "travel-019"
+domain = "travel"
+statement = "Beyond 8 kWh a day, electricity at Chalet Bruyère-Haute costs 0.25 euro per kWh."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-01-20
+value = "0.25"
+type = "amount"
+attribute = "electricity-rate"
+
+[[fact]]
+id = "travel-020"
+domain = "travel"
+statement = "Elke books Chalet Bruyère-Haute for the ski trip on 14 September 2026."
+about = ["p-elke", "pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-09-14
+value = "2026-09-14"
+type = "date"
+attribute = "booking-date"
+
+[[fact]]
+id = "travel-021"
+domain = "travel"
+statement = "The booking number of the winter stay at Chalet Bruyère-Haute is 2027-031."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-09-14
+value = "2027-031"
+type = "code"
+attribute = "booking-reference"
+
+[[fact]]
+id = "travel-022"
+domain = "travel"
+statement = "The rent for the winter stay at Chalet Bruyère-Haute is 1,180 euro in all."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-09-14
+value = "1180"
+type = "amount"
+attribute = "chalet-rent-total"
+
+[[fact]]
+id = "travel-023"
+domain = "travel"
+statement = "The winter stay at Chalet Bruyère-Haute is 8 nights, from 13 to 21 February 2027."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2027-02-13, 2027-02-21]
+value = "8"
+type = "number"
+attribute = "nights-booked"
+plan = true
+event = "t-34"
+
+[[fact]]
+id = "travel-024"
+domain = "travel"
+statement = "The advance of 30 percent for the winter stay, 354 euro, is paid on 16 September 2026."
+about = ["p-elke", "pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-09-16
+value = "354"
+type = "amount"
+attribute = "chalet-advance-payment"
+
+[[fact]]
+id = "travel-025"
+domain = "travel"
+statement = "Elke books the flights to Porto on 27 February 2026."
+about = ["p-elke", "pl-porto"]
+origin = "F-travel"
+date = 2026-02-27
+value = "2026-02-27"
+type = "date"
+attribute = "booking-date"
+
+[[fact]]
+id = "travel-026"
+domain = "travel"
+statement = "The booking code of the Porto flights is 731942."
+about = ["pl-porto"]
+origin = "F-travel"
+date = 2026-02-27
+value = "731942"
+type = "code"
+attribute = "booking-reference"
+
+[[fact]]
+id = "travel-027"
+domain = "travel"
+statement = "The return flights to Porto for the four of them cost 732 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-porto"]
+origin = "F-travel"
+date = 2026-02-27
+value = "732"
+type = "amount"
+attribute = "flight-cost"
+
+[[fact]]
+id = "travel-028"
+domain = "travel"
+statement = "The outbound flight to Porto on 14 May 2026 leaves at 06:40."
+about = ["pl-porto"]
+origin = "F-travel"
+date = 2026-02-27
+value = "06:40"
+type = "text"
+attribute = "outbound-departure-time"
+
+[[fact]]
+id = "travel-029"
+domain = "travel"
+statement = "The airline moves the outbound flight to Porto on 14 May 2026 to 09:15."
+about = ["pl-porto"]
+origin = "F-travel"
+date = 2026-04-22
+value = "09:15"
+type = "text"
+attribute = "outbound-departure-time"
+supersedes = "travel-028"
+change = "updated"
+
+[[fact]]
+id = "travel-030"
+domain = "travel"
+statement = "The booking number at Casa da Ribeira Azul is 5514."
+about = ["pl-porto-guesthouse"]
+origin = "F-travel"
+date = 2026-02-27
+value = "5514"
+type = "code"
+attribute = "guesthouse-booking-reference"
+
+[[fact]]
+id = "travel-031"
+domain = "travel"
+statement = "Three nights for four at Casa da Ribeira Azul cost 486 euro."
+about = ["pl-porto-guesthouse"]
+origin = "F-travel"
+date = 2026-02-27
+value = "486"
+type = "amount"
+attribute = "guesthouse-cost"
+
+[[fact]]
+id = "travel-032"
+domain = "travel"
+statement = "One checked bag on the Porto flights costs 45 euro extra."
+about = ["pl-porto"]
+origin = "F-travel"
+date = 2026-02-27
+value = "45"
+type = "amount"
+attribute = "checked-bag-fee"
+
+[[fact]]
+id = "travel-033"
+domain = "travel"
+statement = "The city trip to Porto runs from Thursday 14 to Sunday 17 May 2026, over Ascension."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-porto"]
+origin = "F-travel"
+period = [2026-05-14, 2026-05-17]
+value = "2026-05-14"
+type = "date"
+attribute = "trip-start"
+event = "t-20"
+
+[[fact]]
+id = "travel-034"
+domain = "travel"
+statement = "In Porto the family stays at Casa da Ribeira Azul."
+about = ["pl-porto-guesthouse", "pl-porto"]
+origin = "F-travel"
+period = [2026-05-14, 2026-05-17]
+value = "Casa da Ribeira Azul"
+type = "name"
+attribute = "holiday-rental"
+event = "t-20"
+
+[[fact]]
+id = "travel-035"
+domain = "travel"
+statement = "The budget for the Porto trip is 2,000 euro in all."
+about = ["p-elke", "p-joris", "pl-porto"]
+origin = "F-travel"
+date = 2026-05-10
+value = "2000"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-036"
+domain = "travel"
+statement = "The boat trip on the river on Friday 15 May costs 60 euro for the four of them."
+about = ["pl-porto"]
+origin = "F-travel"
+date = 2026-05-15
+value = "60"
+type = "amount"
+attribute = "boat-tour-cost"
+
+[[fact]]
+id = "travel-037"
+domain = "travel"
+statement = "Check-in at Casa da Ribeira Azul is from 14:00."
+about = ["pl-porto-guesthouse"]
+origin = "F-travel"
+date = 2026-05-10
+value = "14:00"
+type = "text"
+attribute = "check-in-time"
+
+[[fact]]
+id = "travel-038"
+domain = "travel"
+statement = "For the Porto flight the family leaves home at 06:45."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-travel"
+date = 2026-05-14
+value = "06:45"
+type = "text"
+attribute = "leave-home-time"
+
+[[fact]]
+id = "travel-039"
+domain = "travel"
+statement = "Four days of parking at the airport cost 64 euro."
+about = ["pl-porto"]
+origin = "F-travel"
+date = 2026-05-10
+value = "64"
+type = "amount"
+attribute = "airport-parking-cost"
+
+[[fact]]
+id = "travel-040"
+domain = "travel"
+statement = "Check-out at Casa da Ribeira Azul is by 11:00."
+about = ["pl-porto-guesthouse"]
+origin = "F-travel"
+date = 2026-05-10
+value = "11:00"
+type = "text"
+attribute = "check-out-time"
+
+[[fact]]
+id = "travel-041"
+domain = "travel"
+statement = "The Durbuy weekend of 10 to 12 October 2025 is spent at Gîte du Vieux Saule."
+about = ["pl-durbuy-gite", "pl-durbuy"]
+origin = "F-travel"
+period = [2025-10-10, 2025-10-12]
+value = "Gîte du Vieux Saule"
+type = "name"
+attribute = "holiday-rental"
+event = "t-07"
+
+[[fact]]
+id = "travel-042"
+domain = "travel"
+statement = "Two nights at Gîte du Vieux Saule cost 340 euro."
+about = ["pl-durbuy-gite"]
+origin = "F-travel"
+date = 2025-09-21
+value = "340"
+type = "amount"
+attribute = "rental-price"
+
+[[fact]]
+id = "travel-043"
+domain = "travel"
+statement = "The budget for the Durbuy weekend is 550 euro in all."
+about = ["p-elke", "p-joris", "pl-durbuy"]
+origin = "F-travel"
+date = 2025-09-21
+value = "550"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-044"
+domain = "travel"
+statement = "The code of the key box at Gîte du Vieux Saule is 1906."
+about = ["pl-durbuy-gite"]
+origin = "F-travel"
+period = [2025-10-10, 2025-10-12]
+value = "1906"
+type = "code"
+attribute = "key-box-code"
+
+[[fact]]
+id = "travel-045"
+domain = "travel"
+statement = "Check-in at Gîte du Vieux Saule is from 15:00."
+about = ["pl-durbuy-gite"]
+origin = "F-travel"
+date = 2025-09-21
+value = "15:00"
+type = "text"
+attribute = "check-in-time"
+
+[[fact]]
+id = "travel-046"
+domain = "travel"
+statement = "Elke's work trip to Copenhagen runs from 10 to 13 February 2026, for a conference on water management."
+about = ["p-elke", "o-kwelwater", "pl-copenhagen"]
+origin = "F-travel"
+period = [2026-02-10, 2026-02-13]
+value = "2026-02-10"
+type = "date"
+attribute = "trip-start"
+event = "t-12"
+
+[[fact]]
+id = "travel-047"
+domain = "travel"
+statement = "In Copenhagen Elke stays three nights at Hotel Havnelys."
+about = ["p-elke", "pl-copenhagen-hotel"]
+origin = "F-travel"
+period = [2026-02-10, 2026-02-13]
+value = "Hotel Havnelys"
+type = "name"
+attribute = "hotel"
+event = "t-12"
+
+[[fact]]
+id = "travel-048"
+domain = "travel"
+statement = "Hotel Havnelys costs 168 euro a night."
+about = ["pl-copenhagen-hotel"]
+origin = "F-travel"
+date = 2026-01-19
+value = "168"
+type = "amount"
+attribute = "hotel-rate-per-night"
+
+[[fact]]
+id = "travel-049"
+domain = "travel"
+statement = "The Copenhagen trip is estimated at 1,150 euro in all."
+about = ["p-elke", "o-kwelwater", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-19
+value = "1150"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-050"
+domain = "travel"
+statement = "The return flight to Copenhagen costs 386 euro."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-19
+value = "386"
+type = "amount"
+attribute = "flight-cost"
+
+[[fact]]
+id = "travel-051"
+domain = "travel"
+statement = "The conference fee in Copenhagen is 260 euro."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-19
+value = "260"
+type = "amount"
+attribute = "conference-fee"
+
+[[fact]]
+id = "travel-052"
+domain = "travel"
+statement = "Hilde Verhaegen approves the Copenhagen trip on 16 January 2026."
+about = ["p-hilde", "p-elke"]
+origin = "F-travel"
+date = 2026-01-16
+value = "2026-01-16"
+type = "date"
+attribute = "trip-approval-date"
+
+[[fact]]
+id = "travel-053"
+domain = "travel"
+statement = "Elke presents the first Peilnet pilot results in Copenhagen on Wednesday 11 February 2026 at 14:30."
+about = ["p-elke", "o-kwelwater", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-02-11
+value = "14:30"
+type = "text"
+attribute = "talk-time"
+
+[[fact]]
+id = "travel-054"
+domain = "travel"
+statement = "The travel desk's request number for the Copenhagen trip is 26-0147."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-travel"
+date = 2026-01-19
+value = "26-0147"
+type = "code"
+attribute = "travel-request-number"
+
+[[fact]]
+id = "travel-055"
+domain = "travel"
+statement = "The flight to Copenhagen on Tuesday 10 February 2026 leaves at 07:10."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-19
+value = "07:10"
+type = "text"
+attribute = "outbound-departure-time"
+
+[[fact]]
+id = "travel-056"
+domain = "travel"
+statement = "The flight back from Copenhagen on Friday 13 February 2026 leaves at 18:35."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-19
+value = "18:35"
+type = "text"
+attribute = "return-departure-time"
+
+[[fact]]
+id = "travel-057"
+domain = "travel"
+statement = "The confirmation number of the stay at Hotel Havnelys is 88213."
+about = ["pl-copenhagen-hotel"]
+origin = "F-travel"
+date = 2026-01-19
+value = "88213"
+type = "code"
+attribute = "hotel-confirmation"
+
+[[fact]]
+id = "travel-058"
+domain = "travel"
+statement = "The taxi from the airport to Hotel Havnelys on 10 February 2026 costs 285 Danish kroner."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-02-10
+value = "285"
+type = "amount"
+attribute = "taxi-cost"
+
+[[fact]]
+id = "travel-059"
+domain = "travel"
+statement = "Elke's dinner on 11 February 2026 in Copenhagen costs 435 Danish kroner."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-02-11
+value = "435"
+type = "amount"
+attribute = "meal-cost"
+
+[[fact]]
+id = "travel-060"
+domain = "travel"
+statement = "The taxi back to the airport on 13 February 2026 costs 290 Danish kroner."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-02-13
+value = "290"
+type = "amount"
+attribute = "taxi-cost"
+
+[[fact]]
+id = "travel-061"
+domain = "travel"
+statement = "The hotel bill at Hotel Havnelys, 504 euro, goes on the company card on 13 February 2026."
+about = ["p-elke", "pl-copenhagen-hotel", "o-kwelwater"]
+origin = "F-travel"
+date = 2026-02-13
+value = "504"
+type = "amount"
+attribute = "hotel-bill"
+
+[[fact]]
+id = "travel-062"
+domain = "travel"
+statement = "Elke submits the expense claim for Copenhagen on 16 February 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-travel"
+date = 2026-02-16
+value = "2026-02-16"
+type = "date"
+attribute = "expense-claim-date"
+
+[[fact]]
+id = "travel-063"
+domain = "travel"
+statement = "The Copenhagen trip costs 1,284 euro in all."
+about = ["p-elke", "o-kwelwater", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-02-16
+value = "1284"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-064"
+domain = "travel"
+statement = "At Kwelwater, work travel is requested through the travel desk at least 21 days ahead."
+about = ["o-kwelwater"]
+origin = "F-travel"
+period = [2026-01-01, 2026-11-30]
+value = "21"
+type = "number"
+attribute = "booking-lead-days"
+
+[[fact]]
+id = "travel-065"
+domain = "travel"
+statement = "At Kwelwater, a work trip over 1,500 euro needs a director's sign-off."
+about = ["o-kwelwater"]
+origin = "F-travel"
+period = [2026-01-01, 2026-11-30]
+value = "1500"
+type = "amount"
+attribute = "approval-threshold"
+
+[[fact]]
+id = "travel-066"
+domain = "travel"
+statement = "At Kwelwater, an expense claim must go in within 30 days of coming back."
+about = ["o-kwelwater"]
+origin = "F-travel"
+period = [2026-01-01, 2026-11-30]
+value = "30"
+type = "number"
+attribute = "expense-claim-deadline-days"
+
+[[fact]]
+id = "travel-067"
+domain = "travel"
+statement = "At Kwelwater, meals on a work trip are paid back up to 45 euro a day."
+about = ["o-kwelwater"]
+origin = "F-travel"
+period = [2026-01-01, 2026-11-30]
+value = "45"
+type = "amount"
+attribute = "meal-cap-per-day"
+
+[[fact]]
+id = "travel-068"
+domain = "travel"
+statement = "At Kwelwater, a hotel on a work trip may cost at most 180 euro a night."
+about = ["o-kwelwater"]
+origin = "F-travel"
+period = [2026-01-01, 2026-11-30]
+value = "180"
+type = "amount"
+attribute = "hotel-cap-per-night"
+
+[[fact]]
+id = "travel-069"
+domain = "travel"
+statement = "At Kwelwater, the train is the rule for work trips under 6 hours by train."
+about = ["o-kwelwater"]
+origin = "F-travel"
+period = [2026-01-01, 2026-11-30]
+value = "6"
+type = "number"
+attribute = "train-threshold-hours"
+
+[[fact]]
+id = "travel-070"
+domain = "travel"
+statement = "By train, Leuven to Copenhagen takes about 13 hours."
+about = ["pl-leuven", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-14
+value = "13"
+type = "number"
+attribute = "train-travel-hours"
+
+[[fact]]
+id = "travel-071"
+domain = "travel"
+statement = "A return train ticket to Copenhagen costs 342 euro."
+about = ["pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-14
+value = "342"
+type = "amount"
+attribute = "train-ticket-cost"
+
+[[fact]]
+id = "travel-072"
+domain = "travel"
+statement = "On 14 January 2026 Elke decides to fly to Copenhagen, not take the train."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-14
+value = "plane"
+type = "text"
+attribute = "copenhagen-transport-choice"
+
+[[fact]]
+id = "travel-073"
+domain = "travel"
+statement = "The flight to Copenhagen takes 95 minutes."
+about = ["pl-copenhagen"]
+origin = "F-travel"
+date = 2026-01-14
+value = "95"
+type = "number"
+attribute = "flight-duration-minutes"
+
+[[fact]]
+id = "travel-074"
+domain = "travel"
+statement = "A yearly travel assistance policy for the family costs 96 euro a year."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-travel"
+date = 2026-03-10
+value = "96"
+type = "amount"
+attribute = "travel-insurance-yearly-premium"
+
+[[fact]]
+id = "travel-075"
+domain = "travel"
+statement = "Travel assistance for the Porto trip alone would cost 38 euro."
+about = ["p-elke", "pl-porto"]
+origin = "F-travel"
+date = 2026-03-10
+value = "38"
+type = "amount"
+attribute = "travel-insurance-per-trip-premium"
+
+[[fact]]
+id = "travel-076"
+domain = "travel"
+statement = "On 10 March 2026 Elke chooses the yearly travel assistance policy over cover per trip."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-03-10
+value = "yearly"
+type = "text"
+attribute = "travel-insurance-choice"
+
+[[fact]]
+id = "travel-077"
+domain = "travel"
+statement = "The number of the family's travel assistance policy is 48813."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-travel"
+date = 2026-03-10
+value = "48813"
+type = "code"
+attribute = "travel-insurance-policy-number"
+
+[[fact]]
+id = "travel-078"
+domain = "travel"
+statement = "Elke's passport is valid until 4 March 2027."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-02-02
+value = "2027-03-04"
+type = "date"
+attribute = "passport-expiry"
+
+[[fact]]
+id = "travel-079"
+domain = "travel"
+statement = "Joris's passport ran out on 9 November 2025."
+about = ["p-joris"]
+origin = "F-travel"
+date = 2026-02-02
+value = "2025-11-09"
+type = "date"
+attribute = "passport-expiry"
+
+[[fact]]
+id = "travel-080"
+domain = "travel"
+statement = "Joris's identity card is valid until 2 October 2028."
+about = ["p-joris"]
+origin = "F-travel"
+date = 2026-02-02
+value = "2028-10-02"
+type = "date"
+attribute = "id-card-expiry"
+
+[[fact]]
+id = "travel-081"
+domain = "travel"
+statement = "Mila's children's identity card is valid until 30 September 2027."
+about = ["p-mila"]
+origin = "F-travel"
+date = 2026-02-02
+value = "2027-09-30"
+type = "date"
+attribute = "id-card-expiry"
+
+[[fact]]
+id = "travel-082"
+domain = "travel"
+statement = "Tuur's children's identity card is valid until 17 April 2028."
+about = ["p-tuur"]
+origin = "F-travel"
+date = 2026-02-02
+value = "2028-04-17"
+type = "date"
+attribute = "id-card-expiry"
+
+[[fact]]
+id = "travel-083"
+domain = "travel"
+statement = "When the family is away, the thermostat goes to 15 degrees."
+about = ["pl-home"]
+origin = "F-travel"
+date = 2025-10-08
+value = "15"
+type = "number"
+attribute = "away-thermostat-setting"
+
+[[fact]]
+id = "travel-084"
+domain = "travel"
+statement = "The water heater is switched off for trips of more than 5 nights."
+about = ["pl-home"]
+origin = "F-travel"
+date = 2025-10-08
+value = "5"
+type = "number"
+attribute = "water-heater-off-nights"
+
+[[fact]]
+id = "travel-085"
+domain = "travel"
+statement = "Elke's idea for summer 2027 is three weeks in Denmark by car, from 10 to 31 July 2027."
+about = ["p-elke", "pl-denmark"]
+origin = "F-travel"
+period = [2027-07-10, 2027-07-31]
+value = "Denmark"
+type = "name"
+attribute = "summer-2027-destination"
+plan = true
+
+[[fact]]
+id = "travel-086"
+domain = "travel"
+statement = "Elke caps the summer 2027 holiday at 4,000 euro."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-11-22
+value = "4000"
+type = "amount"
+attribute = "trip-budget-cap"
+
+[[fact]]
+id = "travel-087"
+domain = "travel"
+statement = "The plan for the drive to Gérardmer: Joris takes the first leg and Elke takes over after 250 km."
+about = ["p-joris", "p-elke", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-07-11
+value = "250"
+type = "number"
+attribute = "driver-swap-km"
+
+[[fact]]
+id = "travel-088"
+domain = "travel"
+statement = "For Gérardmer the family plans to leave home on Saturday 11 July 2026 at 06:30."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-travel"
+date = 2026-07-11
+value = "06:30"
+type = "text"
+attribute = "leave-home-time"
+event = "t-25"
+
+[[fact]]
+id = "travel-089"
+domain = "travel"
+statement = "The drive from home to Gérardmer is 480 km."
+about = ["pl-home", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-06-28
+value = "480"
+type = "number"
+attribute = "driving-distance-km"
+
+[[fact]]
+id = "travel-090"
+domain = "travel"
+statement = "The budget for the Gérardmer holiday is 3,450 euro in all."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-06-28
+value = "3450"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-091"
+domain = "travel"
+statement = "The food budget for the Gérardmer holiday is 700 euro."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-06-28
+value = "700"
+type = "amount"
+attribute = "food-budget"
+
+[[fact]]
+id = "travel-092"
+domain = "travel"
+statement = "The budget for outings in Gérardmer is 350 euro."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-06-28
+value = "350"
+type = "amount"
+attribute = "activities-budget"
+
+[[fact]]
+id = "travel-093"
+domain = "travel"
+statement = "The Gérardmer holiday costs 3,612 euro in all."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-08-03
+value = "3612"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-094"
+domain = "travel"
+statement = "Fuel for the Gérardmer holiday costs 196 euro."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-07-25
+value = "196"
+type = "amount"
+attribute = "fuel-cost"
+
+[[fact]]
+id = "travel-095"
+domain = "travel"
+statement = "Food in Gérardmer costs 762 euro."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-07-25
+value = "762"
+type = "amount"
+attribute = "food-cost"
+
+[[fact]]
+id = "travel-096"
+domain = "travel"
+statement = "Outings in Gérardmer cost 389 euro."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-07-25
+value = "389"
+type = "amount"
+attribute = "activities-cost"
+
+[[fact]]
+id = "travel-097"
+domain = "travel"
+statement = "On 19 July 2026 the family walks 9 km to the waterfall."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-vosges"]
+origin = "F-travel"
+date = 2026-07-19
+value = "9"
+type = "number"
+attribute = "hike-km"
+
+[[fact]]
+id = "travel-098"
+domain = "travel"
+statement = "Renting four bikes for a day on 21 July 2026 costs 88 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-07-21
+value = "88"
+type = "amount"
+attribute = "bike-rental-cost"
+
+[[fact]]
+id = "travel-099"
+domain = "travel"
+statement = "The extra electricity at Chalet Bruyère-Haute for the summer stay costs 9.5 euro."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-07-25
+value = "9.5"
+type = "amount"
+attribute = "electricity-extra-cost"
+
+[[fact]]
+id = "travel-100"
+domain = "travel"
+statement = "On 25 July 2026 the family is home again at 17:40."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-travel"
+date = 2026-07-25
+value = "17:40"
+type = "text"
+attribute = "arrival-home-time"
+event = "t-25"
+
+[[fact]]
+id = "travel-101"
+domain = "travel"
+statement = "The security deposit of Chalet Bruyère-Haute is paid back on 3 August 2026."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+date = 2026-08-03
+value = "2026-08-03"
+type = "date"
+attribute = "deposit-refund-date"
+
+[[fact]]
+id = "travel-102"
+domain = "travel"
+statement = "The ski trip of 13 to 21 February 2027 goes to Chalet Bruyère-Haute in Gérardmer."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-gerardmer-house"]
+origin = "F-travel"
+period = [2027-02-13, 2027-02-21]
+value = "Chalet Bruyère-Haute"
+type = "name"
+attribute = "ski-trip-rental"
+plan = true
+event = "t-34"
+
+[[fact]]
+id = "travel-103"
+domain = "travel"
+statement = "The first budget for the ski trip is 2,600 euro in all."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-09-20
+value = "2600"
+type = "amount"
+attribute = "trip-total-cost"
+
+[[fact]]
+id = "travel-104"
+domain = "travel"
+statement = "Ski passes for the four of them for 6 days are first estimated at 520 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-09-20
+value = "520"
+type = "amount"
+attribute = "ski-pass-cost"
+
+[[fact]]
+id = "travel-105"
+domain = "travel"
+statement = "Ski school for Tuur, five mornings, costs 135 euro."
+about = ["p-tuur", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-09-20
+value = "135"
+type = "amount"
+attribute = "ski-school-cost"
+
+[[fact]]
+id = "travel-106"
+domain = "travel"
+statement = "Ski rental for the four of them is first estimated at 260 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-09-20
+value = "260"
+type = "amount"
+attribute = "ski-rental-cost"
+
+[[fact]]
+id = "travel-107"
+domain = "travel"
+statement = "The new budget for the ski trip is 2,900 euro in all."
+about = ["p-elke", "p-joris", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-11-08
+value = "2900"
+type = "amount"
+attribute = "trip-total-cost"
+supersedes = "travel-103"
+change = "replaced"
+
+[[fact]]
+id = "travel-108"
+domain = "travel"
+statement = "The family ski pass for 6 days costs 648 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-11-08
+value = "648"
+type = "amount"
+attribute = "ski-pass-cost"
+supersedes = "travel-104"
+change = "replaced"
+
+[[fact]]
+id = "travel-109"
+domain = "travel"
+statement = "Ski rental for the four of them, booked on 6 November 2026, costs 312 euro."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur", "pl-gerardmer"]
+origin = "F-travel"
+date = 2026-11-06
+value = "312"
+type = "amount"
+attribute = "ski-rental-cost"
+supersedes = "travel-106"
+change = "replaced"
+
+[[fact]]
+id = "travel-110"
+domain = "travel"
+statement = "For the ski trip the family plans to leave home on Saturday 13 February 2027 at 07:00."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-travel"
+date = 2027-02-13
+value = "07:00"
+type = "text"
+attribute = "leave-home-time"
+plan = true
+event = "t-34"
+
+[[fact]]
+id = "travel-111"
+domain = "travel"
+statement = "For the summer holiday the family packs clothes for 7 days and washes there."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-travel"
+date = 2026-06-21
+value = "7"
+type = "number"
+attribute = "clothes-days"
+
+[[fact]]
+id = "travel-112"
+domain = "travel"
+statement = "On the summer holiday each child carries a backpack of at most 4 kg."
+about = ["p-mila", "p-tuur"]
+origin = "F-travel"
+date = 2026-06-21
+value = "4"
+type = "number"
+attribute = "kids-backpack-max-kg"
+
+[[fact]]
+id = "travel-113"
+domain = "travel"
+statement = "For the ski trip Elke packs clothes for 5 days."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-11-15
+value = "5"
+type = "number"
+attribute = "clothes-days"
+
+[[fact]]
+id = "travel-114"
+domain = "travel"
+statement = "Two ski helmets for the children are bought on 14 November 2026 for 78 euro."
+about = ["p-mila", "p-tuur"]
+origin = "F-travel"
+date = 2026-11-14
+value = "78"
+type = "amount"
+attribute = "ski-helmet-cost"
+
+[[fact]]
+id = "travel-115"
+domain = "travel"
+statement = "For a work trip Elke packs clothes for 4 days."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-02-08
+value = "4"
+type = "number"
+attribute = "clothes-days"
+
+[[fact]]
+id = "travel-116"
+domain = "travel"
+statement = "On a work trip Elke takes only a cabin bag of at most 8 kg."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-02-08
+value = "8"
+type = "number"
+attribute = "cabin-bag-max-kg"
+
+[[fact]]
+id = "travel-117"
+domain = "travel"
+statement = "For a city trip Elke packs clothes for 3 days."
+about = ["p-elke"]
+origin = "F-travel"
+date = 2026-05-11
+value = "3"
+type = "number"
+attribute = "clothes-days"
+
+[[fact]]
+id = "travel-118"
+domain = "travel"
+statement = "On the Porto flights a cabin bag may weigh at most 10 kg."
+about = ["p-elke", "pl-porto"]
+origin = "F-travel"
+date = 2026-05-11
+value = "10"
+type = "number"
+attribute = "cabin-bag-max-kg"
+
+[[fact]]
+id = "travel-240"
+domain = "travel"
+statement = "The summer holiday of 2026 is spent at Chalet Bruyère-Haute in Gérardmer."
+about = ["pl-gerardmer-house", "p-elke", "p-joris"]
+origin = "F-travel"
+period = [2026-07-11, 2026-07-25]
+value = "Chalet Bruyère-Haute"
+type = "name"
+attribute = "holiday-rental"
+event = "t-25"
+
+[[fact]]
+id = "travel-241"
+domain = "travel"
+statement = "The code of the key box at Chalet Bruyère-Haute is 4172."
+about = ["pl-gerardmer-house"]
+origin = "F-travel"
+period = [2026-07-11, 2026-07-25]
+value = "4172"
+type = "code"
+attribute = "key-box-code"

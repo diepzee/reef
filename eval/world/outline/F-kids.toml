@@ -1,0 +1,215 @@
+# Outline of unit F-kids: 18 engrams in gezin/kinderen/, all Dutch, and two
+# files. Clusters: school-meeting (5), activity (4), doctor-visit (3).
+# Linkless on purpose: luizen-2025-2026.md and schoolbenodigdheden-2026-2027.md.
+# Pair l-11: rapportgesprek-mila-2026-06.md is the role engram ("de juf van
+# het derde leerjaar"); no other kids engram links Sarah's card or names her
+# beside a role term. Pair l-12: kinderarts-tuur-2026-01.md is the role
+# engram ("de kinderarts"); doktersbezoek-mila-2026-03.md names Leen by name
+# and links her card, but never writes "kinderarts"; the ear decision of
+# October 2026 neither names her nor links her card.
+
+# ------------------------------------------------- school-meeting (5)
+
+[[engram]]
+ref = "gezin/kinderen/oudercontact-mila-2025-11.md"
+kind = "meet"
+language = "nl"
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/rapportgesprek-mila-2026-06.md", attribute = "report-math-percent" }
+length = "middle"
+links = ["gezin/kinderen/muziekacademie-mila.md", "gezin/kinderen/schoolrekeningen-2025-2026.md"]
+facts = ["kids-001", "kids-002", "kids-003", "kids-004"]
+
+[[engram]]
+ref = "gezin/kinderen/oudercontact-tuur-2025-11.md"
+kind = "meet"
+language = "nl"
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/oudercontact-mila-2025-11.md", attribute = "school-meeting-date" }
+length = "middle"
+links = ["gezin/kinderen/zwemles-tuur-2025-2026.md", "gezin/kinderen/schoolrekeningen-2025-2026.md"]
+facts = ["kids-006", "kids-007", "kids-008", "kids-009", "kids-011"]
+
+[[engram]]
+ref = "gezin/kinderen/rapportgesprek-mila-2026-06.md"
+kind = "meet"
+language = "nl"
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/rapportgesprek-tuur-2026-06.md", attribute = "school-meeting-time" }
+length = "middle"
+links = ["gezin/people/sarah-verlinde.md", "gezin/kinderen/oudercontact-mila-2025-11.md", "gezin/kinderen/zomeropvang-2026.md"]
+facts = ["kids-240", "kids-012", "kids-013", "kids-014", "kids-015"]
+
+[[engram]]
+ref = "gezin/kinderen/rapportgesprek-tuur-2026-06.md"
+kind = "meet"
+language = "nl"
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/oudercontact-tuur-2025-11.md", attribute = "school-meeting-date" }
+length = "middle"
+links = ["gezin/kinderen/oudercontact-tuur-2025-11.md", "gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/zomeropvang-2026.md"]
+facts = ["kids-017", "kids-018", "kids-019", "kids-020"]
+
+[[engram]]
+ref = "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"
+kind = "meet"
+language = "nl"
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/oudercontact-mila-2025-11.md", attribute = "school-meeting-time" }
+length = "middle"
+links = ["gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/schoolkalender-2026-2027.md", "gezin/kinderen/schoolbenodigdheden-2026-2027.md"]
+role = "updated"
+facts = ["kids-022", "kids-023", "kids-024", "kids-025", "kids-026", "kids-027"]
+
+# ------------------------------------------------------- activity (4)
+
+[[engram]]
+ref = "gezin/kinderen/zwemles-tuur-2025-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "activity"
+competes = { ref = "gezin/kinderen/zwemles-tuur-2026-2027.md", attribute = "activity-fee" }
+length = "middle"
+links = ["gezin/kinderen/zwembrevetten-mila.md"]
+role = "replaced"
+facts = ["kids-030", "kids-031", "kids-032", "kids-033"]
+
+[[engram]]
+ref = "gezin/kinderen/zwemles-tuur-2026-2027.md"
+kind = "ref"
+language = "nl"
+cluster = "activity"
+competes = { ref = "gezin/kinderen/zwemles-tuur-2025-2026.md", attribute = "activity-fee" }
+length = "middle"
+links = ["gezin/kinderen/zwemles-tuur-2025-2026.md", "gezin/kinderen/zwembrevetten-mila.md", "gezin/kinderen/schoolkalender-2026-2027.md"]
+role = "replacing"
+replaces = ["gezin/kinderen/zwemles-tuur-2025-2026.md"]
+facts = ["kids-034", "kids-035", "kids-036", "kids-037"]
+
+[[engram]]
+ref = "gezin/kinderen/zwembrevetten-mila.md"
+kind = "log"
+language = "nl"
+cluster = "activity"
+competes = { ref = "gezin/kinderen/muziekacademie-mila.md", attribute = "activity-fee" }
+length = "middle"
+links = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/muziekacademie-mila.md"]
+facts = ["kids-040", "kids-041", "kids-042", "kids-044", "kids-045"]
+
+[[engram]]
+ref = "gezin/kinderen/muziekacademie-mila.md"
+kind = "ref"
+language = "nl"
+cluster = "activity"
+competes = { ref = "gezin/kinderen/zwembrevetten-mila.md", attribute = "activity-fee" }
+length = "middle"
+links = ["gezin/kinderen/zwembrevetten-mila.md"]
+role = "updated"
+facts = ["kids-046", "kids-047", "kids-048", "kids-049", "kids-050"]
+
+# --------------------------------------------------- doctor-visit (3)
+
+[[engram]]
+ref = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+kind = "log"
+language = "nl"
+cluster = "doctor-visit"
+competes = { ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md", attribute = "child-weight-kg" }
+length = "middle"
+links = ["gezin/people/leen-haesaert.md", "gezin/kinderen/zwemles-tuur-2025-2026.md"]
+facts = ["kids-241", "kids-055", "kids-056", "kids-057", "kids-058", "kids-059", "kids-062"]
+
+[[engram]]
+ref = "gezin/kinderen/doktersbezoek-mila-2026-03.md"
+kind = "ref"
+language = "nl"
+cluster = "doctor-visit"
+competes = { ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", attribute = "doctor-visit-date" }
+length = "middle"
+links = ["gezin/people/leen-haesaert.md", "gezin/kinderen/kinderarts-tuur-2026-01.md"]
+role = "updated"
+facts = ["kids-065", "kids-066", "kids-068", "kids-069", "kids-070"]
+
+[[engram]]
+ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
+kind = "dec"
+language = "nl"
+cluster = "doctor-visit"
+competes = { ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", attribute = "doctor-visit-date" }
+length = "middle"
+links = ["gezin/kinderen/kinderarts-tuur-2026-01.md", "gezin/kinderen/zwemles-tuur-2026-2027.md"]
+facts = ["kids-075", "kids-076", "kids-077", "kids-078", "kids-079", "kids-080"]
+
+# ------------------------------------------------------ not clustered
+
+[[engram]]
+ref = "gezin/kinderen/luizen-2025-2026.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["kids-085", "kids-086"]
+
+[[engram]]
+ref = "gezin/kinderen/lentefeest-tuur-2026.md"
+kind = "proj"
+language = "nl"
+cluster = ""
+length = "long"
+links = ["gezin/kinderen/schoolrekeningen-2025-2026.md"]
+facts = ["kids-090", "kids-091", "kids-092", "kids-093", "kids-094", "kids-095", "kids-096"]
+
+[[engram]]
+ref = "gezin/kinderen/zomeropvang-2026.md"
+kind = "proj"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["gezin/reizen/gerardmer-2026.md", "gezin/kinderen/zwembrevetten-mila.md"]
+facts = ["kids-100", "kids-101", "kids-102", "kids-103", "kids-104", "kids-105"]
+
+[[engram]]
+ref = "gezin/kinderen/schoolbenodigdheden-2026-2027.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["kids-110", "kids-111"]
+
+[[engram]]
+ref = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["gezin/kinderen/lentefeest-tuur-2026.md"]
+facts = ["kids-115", "kids-116", "kids-117", "kids-118", "kids-119", "kids-120", "kids-121", "kids-122", "kids-123", "kids-124"]
+
+# Flemish calendar, one-week breaks: herfstvakantie 2-8 Nov 2026,
+# krokusvakantie 8-14 Feb 2027. The ski trip (t-34, 13-21 Feb) runs a week
+# past the krokusvakantie, so the list notes that Mila and Tuur miss school
+# 15-19 Feb and that Elke tells the school in writing (kids-129).
+[[engram]]
+ref = "gezin/kinderen/schoolkalender-2026-2027.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "short"
+links = ["gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"]
+facts = ["kids-125", "kids-126", "kids-127", "kids-128", "kids-129"]
+
+# ---------------------------------------------------------------- files
+
+[[file]]
+ref = "gezin/file/medicatieschema-tuur-2026-01.txt"
+format = "txt"
+attached_to = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+facts = ["kids-059", "kids-060", "kids-061"]
+
+[[file]]
+ref = "gezin/file/zwemclub-uurrooster-2026-2027.html"
+format = "html"
+attached_to = "gezin/kinderen/zwemles-tuur-2026-2027.md"
+facts = ["kids-036", "kids-038", "kids-039"]

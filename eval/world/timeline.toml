@@ -84,7 +84,7 @@ summary = "The old family car is sold."
 [[event]]
 id = "t-16"
 date = 2026-03-14
-summary = "The new family car is bought, serviced from then on at Garage Kesselberg."
+summary = "The new family car is bought; from then on Tom Lievrouw services it at Garage Kesselberg."
 
 [[event]]
 id = "t-17"

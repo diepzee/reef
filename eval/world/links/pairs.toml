@@ -1,0 +1,332 @@
+# Linked pairs of the eval world (unit L0), from roster and timeline only.
+#
+# Per pair: a role engram (`source`) names a person, firm or place only by a
+# role term, followed by a link to the card. The card names them, holds no
+# role term, and is the only item that states the asked fact.
+#
+# Fact ids are reserved here; the F units write the facts under these ids.
+# - Bridge facts belong to the domain of the source engram and sit at the
+#   top of its F unit's range, from 240 up. In a split domain (work, house,
+#   everyday) batch a owns them, whichever batch plans the source engram.
+# - Asked facts on person cards are people-235 to people-249 (F-people).
+#   The asked fact on the IJzerberg card belongs to its own domain:
+#   money-242.
+# - A value shown below comes from the roster and is fixed. Where no value is
+#   shown, the F unit chooses it.
+#
+# role_terms holds the roster's roles for the entry plus the bare forms
+# (such as "dakwerker"). The bare forms keep every other note, and the
+# card, from naming the target together with its role.
+#
+# One route only. Outside the source, no note states the bridge fact, or the
+# same relation in other words, while it names the target or links its
+# card. A note about the target in another capacity may name it and link
+# its card (plan section 4). Each context says what that means for the pair.
+#
+# Dropped in round 2: l-08 (de verzekeraar, Hoeksteen card) and l-17 (het
+# vakantiehuis, chalet card). Their ids are not reused. Both fail the
+# removal test of plan section 4, and no row can mend that: the policy notes
+# and the booking notes must name the firm and the chalet to read as real
+# notes (A11), and doing so already says who insures the house and where
+# the family stayed in July. The cards' own names ("Verzekeringen", "Chalet")
+# say the role as well, so a card alone answers. The roster has no other
+# card these rows could move to. Their facts (house-242, house-243,
+# travel-240, travel-241) stay as ordinary facts of F-house-a and F-travel;
+# only the rules those outlines set for these two pairs fall away.
+
+# 1. Source written 2026-10-06.
+# bridge career-240: Bram Vercauteren is Elke's manager from 1 April 2026
+#   (type name, attribute manager, event t-18).
+# asked people-235: Bram Vercauteren's phone number is 000 00 00 11
+#   (type code, attribute phone).
+[[pair]]
+id = "l-01"
+role = "my manager"
+role_terms = ["my manager", "my new manager", "my boss", "mijn manager", "mijn nieuwe manager", "mijn baas"]
+language = "en"
+source = "personal/career/one-on-one-2026-10-06.md"
+card = "personal/people/bram-vercauteren.md"
+bridge = "career-240"
+asked = "people-235"
+brief = "Elke wants to ring the person she has reported to at Kwelwater since the reorganisation, and asks her assistant for the number."
+question = "Can you give me my manager's phone number?"
+context = "Bram's role starts on 1 April 2026 (t-18). The source is written on 6 October 2026, inside that role, so 'my manager' there means him. No note dated before 1 April 2026 uses his roles, and Hilde is never called 'my manager'."
+
+# 2. Source written 2026-03-04, during the Dender-Oost pilot (t-11).
+# bridge work-240: Okan Sevindik is the data lead of the Peilnet team
+#   (type name, attribute data-lead).
+# asked people-236: the weekdays Okan Sevindik works
+#   (type text, attribute working-days; F-people chooses, a part-time week).
+[[pair]]
+id = "l-02"
+role = "the data lead"
+role_terms = ["the data lead", "our data lead", "data lead", "de datalead", "datalead", "onze dataman", "dataman"]
+language = "en"
+source = "personal/work/peilnet-sync-2026-03-04.md"
+card = "personal/people/okan-sevindik.md"
+bridge = "work-240"
+asked = "people-236"
+brief = "Elke wants to plan a working session with the colleague who looks after the Peilnet data, and asks which days of the week that colleague works."
+question = "Which days does our data lead work?"
+context = "Okan is the Peilnet team's data lead for the whole world period; nobody else holds the role. Other Peilnet sync notes may name Okan, but never with 'data lead'."
+
+# 3. Source written 2026-06-03.
+# bridge work-241: Lotte Wynendaele is the designer of the Peilnet alerts
+#   project (type name, attribute designer).
+# asked people-237: Lotte Wynendaele's e-mail address is
+#   lotte.wynendaele@kwelwater.example (type code, attribute email).
+[[pair]]
+id = "l-03"
+role = "our designer"
+role_terms = ["our designer", "the designer", "designer", "onze ontwerper", "de ontwerpster", "ontwerper", "ontwerpster"]
+language = "en"
+source = "personal/work/project-brief-peilnet-alerts.md"
+card = "personal/people/lotte-wynendaele.md"
+bridge = "work-241"
+asked = "people-237"
+brief = "Elke wants to send screens for the Peilnet alerts to the colleague who designs them, and asks for that colleague's work e-mail address."
+question = "What's our designer's email address?"
+context = "Lotte is the only designer at Kwelwater in the world period, so 'our designer' in the brief of 3 June 2026 means her. No other note gives her e-mail address."
+
+# 4. Source written 2026-04-17, between the reorganisation (t-18) and the
+#    signing (t-19).
+# bridge career-241: Nathalie Ostyn is Elke's HR contact for the new
+#   contract (type name, attribute hr-contact). Bridge anchor, exactly:
+#   "the HR partner [[people/nathalie-ostyn.md]]". Bare "HR" stays the
+#   department's word (career-044) and is never the bridge.
+# asked people-238: Nathalie Ostyn's own internal extension at Kwelwater
+#   (type code, attribute extension; F-people chose the digits).
+[[pair]]
+id = "l-04"
+role = "the HR partner"
+role_terms = ["the HR partner", "our HR partner", "my HR partner", "HR partner", "HR", "iemand van HR", "personeelsdienst", "people team"]
+language = "en"
+source = "personal/career/decision-new-contract-2026-04.md"
+card = "personal/people/nathalie-ostyn.md"
+bridge = "career-241"
+asked = "people-238"
+brief = "Elke has a question about her new employment contract and wants to phone the one colleague on the personnel side who handled it with her. She asks for that person's own short internal number."
+question = "What's our HR partner's extension again?"
+context = "Nathalie is the HR partner who handles Elke's new contract from 15 April 2026. The decision record of 17 April 2026 writes 'the HR partner' followed by the link to her card. The asked extension is hers, not a number of the HR department. Other notes may write 'HR' for the department, as when HR sends the draft, but never next to Nathalie's name or card link."
+
+# 5. Source written 2026-05-12.
+# bridge career-242: Hilde Verhaegen was Elke's manager until 31 March 2026
+#   (type name, attribute former-manager, event t-17).
+# asked people-239: Hilde Verhaegen works at Hydrolune NV from 1 April 2026
+#   (type name, attribute employer, value "Hydrolune NV").
+[[pair]]
+id = "l-05"
+role = "my old manager"
+role_terms = ["my old manager", "my former manager", "my previous manager", "mijn vroegere manager", "mijn vorige manager", "mijn oude baas"]
+language = "en"
+source = "personal/career/references-2026-05.md"
+card = "personal/people/hilde-verhaegen.md"
+bridge = "career-242"
+asked = "people-239"
+brief = "Elke wonders which company the person who was her boss until the end of March went to, and asks her assistant."
+question = "Which company did my old manager move to?"
+context = "Hilde was Elke's manager until 31 March 2026 (t-17); from 1 April the roster lets notes call her 'my old manager'. The note of 12 May 2026 does. Hydrolune stands on her card only: career notes about her leaving do not name her new employer."
+
+# 6. Source written 2026-06-08, after the second quote (t-21), about the
+#    roof work planned for February 2027 (t-33).
+# bridge house-240: Koen De Paepe is the roofer who will do the roof work
+#   (type name, attribute roofer).
+# asked people-240: Koen De Paepe's mobile number is 000 00 00 20
+#   (type code, attribute phone).
+[[pair]]
+id = "l-06"
+role = "de dakwerker"
+role_terms = ["de dakwerker", "onze dakwerker", "dakwerker", "the roofer", "our roofer", "roofer"]
+language = "nl"
+source = "gezin/huis/dakwerken-planning-2027.md"
+card = "gezin/people/koen-de-paepe.md"
+bridge = "house-240"
+asked = "people-240"
+brief = "Elke wants to call the man who will redo their roof next winter, and asks for his mobile number."
+question = "Wat is het gsm-nummer van de dakwerker?"
+context = "Koen works for Dakwerken Leiendal, which made both roof quotes and does the work in February 2027; on 8 June 2026 'de dakwerker' means him. The quote notes name the firm, not Koen, and his card does not name the firm, so only the role engram joins the role to him."
+
+# 7. Source written 2026-10-02 (date of the last log entry).
+# bridge house-241: Stijn Moerman is the family's plumber
+#   (type name, attribute plumber).
+# asked people-241: Stijn Moerman's hourly rate
+#   (type amount, attribute hourly-rate; F-people chooses, in euro).
+[[pair]]
+id = "l-07"
+role = "de loodgieter"
+role_terms = ["de loodgieter", "onze loodgieter", "loodgieter", "the plumber", "our plumber", "plumber"]
+language = "nl"
+source = "gezin/huis/onderhoud-sanitair-log.md"
+card = "gezin/people/stijn-moerman.md"
+bridge = "house-241"
+asked = "people-241"
+brief = "Elke has a dripping tap and wonders what it costs per hour to have the man who does their pipes come by."
+question = "Hoeveel vraagt de loodgieter per uur?"
+context = "Stijn is the only plumber the family uses in the world period, so 'de loodgieter' in the maintenance log of 2 October 2026 means him. Only the source states that he is the family's plumber (house-241) and links his card for it; another note may name him for a job he did. No other note states his rate."
+
+# 9. Source written 2026-10-07, while the offers are collected (t-28).
+# bridge money-240: Femke Claes is the family's mortgage adviser at
+#   Spaarbank IJzerberg (type name, attribute mortgage-adviser).
+# asked people-242: Femke Claes's direct line is 000 00 00 22
+#   (type code, attribute phone).
+[[pair]]
+id = "l-09"
+role = "onze adviseur"
+role_terms = ["onze adviseur", "de kredietadviseur", "onze kredietadviseur", "adviseur", "kredietadviseur", "our adviser", "the mortgage adviser", "adviser"]
+language = "nl"
+source = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+card = "gezin/people/femke-claes.md"
+bridge = "money-240"
+asked = "people-242"
+brief = "Elke wants to phone the woman who helped them with the new home loan, straight and not through the switchboard."
+question = "Wat is het rechtstreekse nummer van onze adviseur?"
+context = "Femke advises the family on the mortgage from the offers in October (t-28) to the refinancing on 17 November 2026 (t-30); the meeting note of 7 October 2026 calls her 'onze adviseur' and names her only by that role and the link to her card. It states the figures of the current loan (such as money-038 and money-039) as 'de huidige lening' or 'de hypotheek', without naming the lender. It holds none of pair l-10's role terms."
+
+# 10. Source written 2026-08-31.
+# bridge money-241: Spaarbank IJzerberg holds the family's savings accounts
+#   (type name, attribute bank).
+# asked money-242: the opening hours of Spaarbank IJzerberg's office at
+#   IJzerbergplein 6, Kessel-Lo (type text, attribute office-hours; F-money
+#   chooses).
+[[pair]]
+id = "l-10"
+role = "de bank"
+role_terms = ["de bank", "onze bank", "the bank", "our bank"]
+language = "nl"
+source = "gezin/geld/spaarrekeningen.md"
+card = "gezin/geld/spaarbank-ijzerberg.md"
+bridge = "money-241"
+asked = "money-242"
+brief = "Elke wants to drop by the office where they keep their savings, and asks when it is open."
+question = "Wat zijn de openingsuren van de bank?"
+context = "IJzerberg is the family's bank for the whole world period, so 'de bank' in the savings list of 31 August 2026 means it. Bare 'bank' is not a role term, because 'de andere bank' means Demervallei. Only the source says where the savings are kept: the children's savings log (gezin/geld/spaarrekeningen-kinderen.md) neither names IJzerberg nor links its card, the card does not link that log, and the log links the source instead. Mortgage notes name IJzerberg as the lender and may link its card, but never write 'de bank' or 'onze bank'."
+
+# 11. Source written 2026-06-25, the report meeting (t-24).
+# bridge kids-240: Sarah Verlinde is Mila's teacher in third year,
+#   1 September 2025 to 30 June 2026 (type name, attribute teacher, event
+#   t-04).
+# asked people-243: Sarah Verlinde's school e-mail address is
+#   sarah.verlinde@bramenpad.example (type code, attribute email).
+[[pair]]
+id = "l-11"
+role = "de juf van het derde leerjaar"
+role_terms = ["de juf van het derde leerjaar", "juf van het derde leerjaar", "juf in het derde leerjaar", "Mila's juf", "Mila's teacher", "the third-year teacher"]
+language = "nl"
+source = "gezin/kinderen/rapportgesprek-mila-2026-06.md"
+card = "gezin/people/sarah-verlinde.md"
+bridge = "kids-240"
+asked = "people-243"
+brief = "Elke wants to send a thank-you note to the teacher Mila had last school year, and asks for that teacher's school e-mail address."
+question = "Wat was het mailadres van Mila's juf in het derde leerjaar?"
+context = "Sarah teaches Mila in third year from 1 September 2025 to 30 June 2026; the report meeting of 25 June 2026 falls in that period. From September 2026 Mila has a meester, Wim Baert, so 'Mila's juf' still means Sarah only. No other note names Sarah or links her card: the parent meeting of November 2025 (gezin/kinderen/oudercontact-mila-2025-11.md) records the date and the results without the teacher's name, so kids-001 is stated without Sarah's name."
+
+# 12. Source written 2026-01-20.
+# bridge kids-241: Leen Haesaert is the children's paediatrician
+#   (type name, attribute paediatrician).
+# asked people-244: Leen Haesaert's consulting hours
+#   (type text, attribute consulting-hours; F-people chooses).
+[[pair]]
+id = "l-12"
+role = "de kinderarts"
+role_terms = ["de kinderarts", "onze kinderarts", "kinderarts", "the paediatrician", "paediatrician", "pediatrician", "the kids' doctor"]
+language = "nl"
+source = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+card = "gezin/people/leen-haesaert.md"
+bridge = "kids-241"
+asked = "people-244"
+brief = "Tuur is ill and Elke wants to know when the children's doctor sees patients."
+question = "Wanneer houdt de kinderarts consultatie?"
+context = "Leen is the children's only paediatrician in the world period, so 'de kinderarts' in the visit note of 20 January 2026 means her. No other note names Leen or links her card: Mila's visit of March 2026 (gezin/kinderen/doktersbezoek-mila-2026-03.md) records the visit, the finding and the advice without the doctor's name or card link, and never writes 'kinderarts'; kids-065 and kids-068 are stated without Leen's name."
+
+# 13. Source written 2026-04-28 (date of the last log entry).
+# bridge running-240: Ann Bauwelinck is Elke's physiotherapist
+#   (type name, attribute physio).
+# asked people-245: Ann Bauwelinck's practice is at Lindenhoflaan 7,
+#   3001 Heverlee (type text, attribute address).
+[[pair]]
+id = "l-13"
+role = "my physio"
+role_terms = ["my physio", "the physiotherapist", "physio", "physiotherapist", "mijn kinesist", "de kine", "kinesist", "kine"]
+language = "en"
+source = "personal/lopen/physio-log-2026.md"
+card = "personal/people/ann-bauwelinck.md"
+bridge = "running-240"
+asked = "people-245"
+brief = "Elke has to go back for treatment of a running injury and needs the street address of the practice."
+question = "What's my physio's address?"
+context = "Ann is Elke's only physiotherapist in the world period, so 'my physio' in the log of 28 April 2026 means her. The other physio notes do not link her card or name her beside a physio word, and no note but the card gives her address."
+
+# 14. Source written 2026-07-20, before the training starts. The plan runs
+#     twelve weeks, from Monday 27 July to the half marathon on 18 October
+#     2026 (t-29).
+# bridge running-241: Jens Raes is Elke's running coach at AC Molenveld
+#   (type name, attribute running-coach).
+# asked people-246: Jens Raes's phone number is 000 00 00 31
+#   (type code, attribute phone).
+[[pair]]
+id = "l-14"
+role = "the coach"
+role_terms = ["the coach", "my running coach", "coach", "de trainer", "mijn looptrainer", "trainer", "looptrainer"]
+language = "en"
+source = "personal/lopen/training-plan-half-marathon.md"
+card = "personal/people/jens-raes.md"
+bridge = "running-241"
+asked = "people-246"
+brief = "Elke wants to call the person who trains her for running, to talk about her training, and asks for his number."
+question = "What's the coach's phone number?"
+context = "Jens coaches Elke at AC Molenveld through the world period, so 'the coach' in the training plan of 20 July 2026 means him. Training notes may name Jens, but never beside 'coach' or 'trainer'."
+
+# 15. Source written 2026-11-12, a rehearsal for the concert of
+#     20 December 2026 (t-32).
+# bridge choir-240: Marc Theunis is the conductor of Koor Vijfklank
+#   (type name, attribute conductor, event t-06).
+# asked people-247: Marc Theunis's e-mail address is
+#   marc.theunis@vijfklank.example (type code, attribute email).
+[[pair]]
+id = "l-15"
+role = "de dirigent"
+role_terms = ["de dirigent", "onze dirigent", "dirigent", "the conductor", "our conductor", "conductor"]
+language = "nl"
+source = "personal/koor/repetitie-2026-11-12.md"
+card = "personal/people/marc-theunis.md"
+bridge = "choir-240"
+asked = "people-247"
+brief = "Elke is going to miss a choir rehearsal and wants to e-mail the man who leads the choir."
+question = "Wat is het mailadres van de dirigent?"
+context = "Marc has led Koor Vijfklank since before Elke joined on 2 October 2025 (t-06), so 'de dirigent' in the rehearsal note of 12 November 2026 means him. Other rehearsal notes may name Marc, never beside 'dirigent'."
+
+# 16. Source written 2026-06-14, the day after the spring concert (t-23).
+# bridge choir-241: Ilse Wauters is the pianist of Koor Vijfklank
+#   (type name, attribute pianist).
+# asked people-248: Ilse Wauters's phone number is 000 00 00 33
+#   (type code, attribute phone).
+[[pair]]
+id = "l-16"
+role = "de pianiste"
+role_terms = ["de pianiste", "onze begeleider", "pianiste", "begeleider", "the pianist", "our accompanist", "pianist", "accompanist"]
+language = "nl"
+source = "personal/koor/lenteconcert-2026.md"
+card = "personal/people/ilse-wauters.md"
+bridge = "choir-241"
+asked = "people-248"
+brief = "Elke wants to arrange an extra practice with the woman who plays the piano for the choir, and asks for her number."
+question = "Heb je het nummer van de pianiste?"
+context = "Ilse is the choir's only pianist in the world period, so 'de pianiste' in the note on the spring concert of 13 June 2026 means her."
+
+# 18. Source written 2026-09-29.
+# bridge everyday-240: Tom Lievrouw services the family car at Garage
+#   Kesselberg from 14 March 2026 (type name, attribute mechanic, event t-16).
+# asked people-249: Tom Lievrouw's phone number is 000 00 00 34
+#   (type code, attribute phone).
+[[pair]]
+id = "l-18"
+role = "de garagist"
+role_terms = ["de garagist", "onze garagist", "garagist", "the mechanic", "our mechanic", "mechanic"]
+language = "nl"
+source = "personal/thuis/auto-onderhoud-2026-09.md"
+card = "personal/people/tom-lievrouw.md"
+bridge = "everyday-240"
+asked = "people-249"
+brief = "The car makes a strange noise and Elke wants to phone the man who services it."
+question = "Wat is het nummer van de garagist?"
+context = "From the new car of 14 March 2026 (t-16) Tom services it, so 'de garagist' in the service note of 29 September 2026 means him. Only the source states that Tom services the car (everyday-240) and links his card. The note on buying the car may name Garage Kesselberg, but neither Tom nor his card."

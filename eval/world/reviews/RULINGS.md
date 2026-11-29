@@ -49,3 +49,23 @@ not exist (point 10), and an update whose new anchor repeats the old value
 - From the second round on, a reviewer checks only whether each earlier
   blocking finding is resolved and whether the fix broke something. No
   fresh sweep.
+
+## 29 November 2026, after build stage 2
+
+The facts stage holds in the tool: 1,261 facts, 250 engrams planned, 18
+files, 17 months, 172 engrams in clusters, 15 replaced and 31 updated.
+Under the review rules of ruling 4, Sol accepted three of five sittings
+and its counts fell each round in the other two.
+
+**Ruling 5: the five points Sol still has are fixed before engrams are
+written.** Four concern linked pairs whose removal test would fail because
+a fact or an outline in another unit still names the person (pairs l-04,
+l-10, l-11, l-12). One is a rehearsal dated in a school break that moved.
+They did not close in the loop because each needs a change in a unit other
+than the one reviewed. One worker now fixes all five across units, and Sol
+rechecks only those.
+
+**Ruling 6: sixteen linked pairs are enough.** Two pairs (l-08, l-17) were
+dropped because their removal test could not pass honestly. Criterion B
+needs twelve linked questions, so sixteen pairs leave four in reserve. No
+pair is added to make up the number.

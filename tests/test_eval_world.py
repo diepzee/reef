@@ -35,7 +35,7 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "eval" / "world" / "examples
 
 NEW_QUOTE = "engrams/gezin/huis/dak-offerte-2026-05.md"
 OLD_QUOTE = "engrams/gezin/huis/dak-offerte-2026-02.md"
-CARD = "engrams/personal/people/bram-coppens.md"
+CARD = "engrams/personal/people/bram-vercauteren.md"
 
 
 @pytest.fixture
@@ -206,7 +206,7 @@ def test_a_card_ref_is_declared_at_facts_and_exists_at_world(tiny: Path) -> None
         tiny,
         "roster.toml",
         'roles = ["roofer", "dakwerker"]',
-        'roles = ["roofer", "dakwerker"]\ncard = "gezin/people/koen-de-paepe.md"',
+        'roles = ["roofer", "dakwerker"]\ncard = "gezin/people/koen-de-leiendal.md"',
     )
     assert problems(tiny, "roster") == []
     assert_caught(problems(tiny, "facts"), "is not declared in an outline")
@@ -214,7 +214,7 @@ def test_a_card_ref_is_declared_at_facts_and_exists_at_world(tiny: Path) -> None
         tiny,
         "outline/F-career.toml",
         "# Example outline of unit F-career.",
-        '[[engram]]\nref = "gezin/people/koen-de-paepe.md"\nkind = "ref"\n'
+        '[[engram]]\nref = "gezin/people/koen-de-leiendal.md"\nkind = "ref"\n'
         'language = "nl"\ncluster = ""\nlength = "short"\nlinks = []\nfacts = []\n',
     )
     assert problems(tiny, "facts") == []
@@ -291,7 +291,7 @@ BROKEN = [
     ),
     (
         "roster.toml",
-        '"personal/people/bram-coppens.md"',
+        '"personal/people/bram-vercauteren.md"',
         '"personal/people/Bram.md"',
         "roster",
         "changes when Reef stores it",
@@ -362,7 +362,7 @@ BROKEN = [
     ("facts/F-house-a.toml", "plan = true\n", "", "facts", "plan must be true"),
     (
         "facts/F-house-a.toml",
-        'about = ["o-dakwerken-de-paepe"]\norigin = "F-house-a"\ndate = 2026-05-08\nvalue = "30"',
+        'about = ["o-leiendal"]\norigin = "F-house-a"\ndate = 2026-05-08\nvalue = "30"',
         'about = ["o-nobody"]\norigin = "F-house-a"\ndate = 2026-05-08\nvalue = "30"',
         "facts",
         "unknown roster id 'o-nobody'",
@@ -502,7 +502,7 @@ BROKEN = [
     ),
     (
         "manifest/E-house-a.toml",
-        'mentions = ["o-dakwerken-de-paepe"]\nfacts = [\n  { id = "house-001"',
+        'mentions = ["o-leiendal"]\nfacts = [\n  { id = "house-001"',
         'mentions = ["p-nobody"]\nfacts = [\n  { id = "house-001"',
         "world",
         "unknown roster id 'p-nobody'",
@@ -516,14 +516,14 @@ BROKEN = [
     ),
     (
         "manifest/E-career.toml",
-        'ref = "personal/people/bram-coppens.md"',
+        'ref = "personal/people/bram-vercauteren.md"',
         'ref = "personal/people/bram.md"',
         "world",
         "has no manifest entry",
     ),
     (
         "manifest/E-career.toml",
-        'ref = "personal/people/bram-coppens.md"',
+        'ref = "personal/people/bram-vercauteren.md"',
         'ref = "personal/people/bram.md"',
         "world",
         "names no engram file",
@@ -531,7 +531,7 @@ BROKEN = [
     (
         "manifest/X-a.toml",
         'attached_to = "gezin/huis/dak-offerte-2026-05.md"',
-        'attached_to = "personal/people/bram-coppens.md"',
+        'attached_to = "personal/people/bram-vercauteren.md"',
         "world",
         "in the file's own space",
     ),
@@ -706,7 +706,7 @@ BROKEN = [
     ),
     (
         "reviews/E-house-a-r1.toml",
-        'roster = "o-dakwerken-de-paepe" },\n]\n\n[[item]]',
+        'roster = "o-leiendal" },\n]\n\n[[item]]',
         'roster = "o-nobody" },\n]\n\n[[item]]',
         "roster",
         "'o-nobody' is no roster id",
@@ -1150,12 +1150,12 @@ def test_an_anchor_across_title_and_body_is_not_found(tiny: Path) -> None:
 
     :param tiny: a copy of the examples
     """
-    edit(tiny, CARD, "# Bram Coppens\n\n", "")
+    edit(tiny, CARD, "# Bram Vercauteren\n\n", "")
     edit(
         tiny,
         "manifest/E-career.toml",
         'anchor = "GSM: 000 00 00 12"',
-        'anchor = "Bram Coppens Kwelwater NV"',
+        'anchor = "Bram Vercauteren Kwelwater NV"',
     )
     assert_fails(lines(tiny, "world")["A2"], "anchor of career-002 not found")
 
@@ -1168,8 +1168,8 @@ def test_an_anchor_matches_across_line_breaks(tiny: Path) -> None:
     edit(
         tiny,
         "manifest/E-career.toml",
-        'anchor = "my manager [[people/bram-coppens.md]]"',
-        'anchor = "my manager [[people/bram-coppens.md]] since the reorganisation"',
+        'anchor = "my manager [[people/bram-vercauteren.md]]"',
+        'anchor = "my manager [[people/bram-vercauteren.md]] since the reorganisation"',
     )
     assert lines(tiny, "world")["A2"].status == "holds"
 
@@ -1186,6 +1186,21 @@ def test_a_fact_stated_nowhere_fails_a2(tiny: Path) -> None:
             'origin = "F-career"\ndate = 2026-04-01\n'
         )
     assert_fails(lines(tiny, "world")["A2"], "career-003: stated in no engram")
+
+
+def test_a_fact_listed_twice_needs_both_anchors(tiny: Path) -> None:
+    """A fact listed twice in one entry has each of its anchors checked.
+
+    :param tiny: a copy of the examples
+    """
+    edit(
+        tiny,
+        "manifest/E-house-a.toml",
+        '  { id = "house-002", anchor = "Totaal 16.900 euro" },',
+        '  { id = "house-002", anchor = "missing phrase" },\n'
+        '  { id = "house-002", anchor = "Totaal 16.900 euro" },',
+    )
+    assert_fails(lines(tiny, "world")["A2"], "anchor of house-002 not found")
 
 
 # --- A4 --------------------------------------------------------------------------
@@ -1249,7 +1264,7 @@ def _add_code(root: Path, value: str, anchor: str) -> None:
         facts.write(
             '\n[[fact]]\nid = "house-006"\ndomain = "house"\n'
             f'statement = "The roof file has code {value}."\n'
-            'about = ["o-dakwerken-de-paepe"]\norigin = "F-house-a"\n'
+            'about = ["o-leiendal"]\norigin = "F-house-a"\n'
             f'date = 2026-02-12\nvalue = "{value}"\ntype = "code"\n'
             'attribute = "roof-file-code"\n'
         )
@@ -1319,14 +1334,16 @@ def test_an_unlisted_name_and_wrong_mentions_fail_a4(tiny: Path) -> None:
 
 
 def test_a_name_in_other_capitals_is_the_roster_name(tiny: Path) -> None:
-    """Case counts on each word's first letter only: ``Bram COPPENS`` is Bram.
+    """Case counts on each word's first letter only: ``Bram VERCAUTEREN`` is Bram.
 
     :param tiny: a copy of the examples
     """
-    edit(tiny, CARD, "Kwelwater NV, Leuven.", "Kwelwater NV, Leuven. Bram COPPENS.")
+    edit(tiny, CARD, "Kwelwater NV, Leuven.", "Kwelwater NV, Leuven. Bram VERCAUTEREN.")
     found = lines(tiny, "world")["A4"]
     assert found.status == "holds", found.items
-    assert "Bram COPPENS" in checks(tiny).name_forms("personal/people/bram-coppens.md")
+    assert "Bram VERCAUTEREN" in checks(tiny).name_forms(
+        "personal/people/bram-vercauteren.md"
+    )
 
 
 def test_a_link_path_or_address_is_no_name(tiny: Path) -> None:
@@ -1352,13 +1369,16 @@ def test_a_capitalised_sentence_start_needs_a_lower_case_use(tiny: Path) -> None
 @pytest.mark.parametrize(
     ("written", "wanted"),
     [
-        ("bram.coppens@kwelwater.be", "'bram.coppens@kwelwater.be' does not end"),
         (
-            "a@kwelwater.be,bram.coppens@kwelwater.example",
+            "bram.vercauteren@kwelwater.be",
+            "'bram.vercauteren@kwelwater.be' does not end",
+        ),
+        (
+            "a@kwelwater.be,bram.vercauteren@kwelwater.example",
             "'a@kwelwater.be' does not end",
         ),
         (
-            "a@kwelwater.be; bram.coppens@kwelwater.example",
+            "a@kwelwater.be; bram.vercauteren@kwelwater.example",
             "'a@kwelwater.be' does not end",
         ),
     ],
@@ -1372,7 +1392,7 @@ def test_an_e_mail_outside_example_fails_a4(
     :param written: the addresses written on the card
     :param wanted: a piece of the expected item
     """
-    edit(tiny, CARD, "bram.coppens@kwelwater.example", written)
+    edit(tiny, CARD, "bram.vercauteren@kwelwater.example", written)
     assert_fails(lines(tiny, "world")["A4"], wanted)
 
 
@@ -1402,22 +1422,22 @@ def test_a_record_must_list_every_name(tiny: Path) -> None:
 
     :param tiny: a copy of the examples
     """
-    paepe = ("Dakwerken De Paepe", "o-dakwerken-de-paepe")
-    assert_fails(_review_names(tiny, []), "misses the name 'Dakwerken De Paepe'")
+    leiendal = ("Dakwerken Leiendal", "o-leiendal")
+    assert_fails(_review_names(tiny, []), "misses the name 'Dakwerken Leiendal'")
     assert_fails(_review_names(tiny, None), "review record has no names list")
-    found = _review_names(tiny, [paepe, ("Jan Peeters", "")])
+    found = _review_names(tiny, [leiendal, ("Jan Peeters", "")])
     assert_fails(found, "lists 'Jan Peeters', which is not in the roster")
-    found = _review_names(tiny, [("unrelated", "o-dakwerken-de-paepe")])
-    assert_fails(found, "lists 'unrelated' as 'o-dakwerken-de-paepe'")
-    assert_fails(found, "misses the name 'Dakwerken De Paepe'")
-    found = _review_names(tiny, [("Dakwerken De Paepe", "p-bram")])
-    assert_fails(found, "misses the name 'Dakwerken De Paepe'")
-    assert _review_names(tiny, [paepe]).status == "holds"
-    assert _review_names(tiny, [("dakwerken de paepe", paepe[1])]).status == "holds"
+    found = _review_names(tiny, [("unrelated", "o-leiendal")])
+    assert_fails(found, "lists 'unrelated' as 'o-leiendal'")
+    assert_fails(found, "misses the name 'Dakwerken Leiendal'")
+    found = _review_names(tiny, [("Dakwerken Leiendal", "p-bram")])
+    assert_fails(found, "misses the name 'Dakwerken Leiendal'")
+    assert _review_names(tiny, [leiendal]).status == "holds"
+    assert _review_names(tiny, [("dakwerken leiendal", leiendal[1])]).status == "holds"
 
 
 def test_a_record_lists_both_forms_of_one_person(tiny: Path) -> None:
-    """``Bram`` and ``Bram Coppens`` in one note are two forms to list.
+    """``Bram`` and ``Bram Vercauteren`` in one note are two forms to list.
 
     :param tiny: a copy of the examples
     """
@@ -1425,12 +1445,14 @@ def test_a_record_lists_both_forms_of_one_person(tiny: Path) -> None:
         tiny,
         OLD_QUOTE,
         OLD_LINE,
-        f"{OLD_LINE}\n- Bram Coppens vroeg ernaar; Bram belt terug.",
+        f"{OLD_LINE}\n- Bram Vercauteren vroeg ernaar; Bram belt terug.",
     )
-    paepe = ("Dakwerken De Paepe", "o-dakwerken-de-paepe")
-    found = _review_names(tiny, [paepe, ("Bram Coppens", "p-bram")])
+    leiendal = ("Dakwerken Leiendal", "o-leiendal")
+    found = _review_names(tiny, [leiendal, ("Bram Vercauteren", "p-bram")])
     assert_fails(found, "misses the name 'Bram'")
-    found = _review_names(tiny, [paepe, ("Bram Coppens", "p-bram"), ("Bram", "p-bram")])
+    found = _review_names(
+        tiny, [leiendal, ("Bram Vercauteren", "p-bram"), ("Bram", "p-bram")]
+    )
     assert "review record" not in " ".join(found.items), found.items
 
 
@@ -1462,12 +1484,12 @@ def test_a_repeated_or_fenced_link_counts_once(tiny: Path) -> None:
         tiny,
         ONE_ON_ONE,
         "- Next one in four weeks.",
-        "- Next one in four weeks, again with [[people/bram-coppens.md]].\n\n"
+        "- Next one in four weeks, again with [[people/bram-vercauteren.md]].\n\n"
         "```\n[[people/nobody.md]]\n```\n\nSee `[[people/nobody-else.md]]`.",
     )
     found = checks(tiny)
     ref = "personal/career/one-on-one-2026-04-14.md"
-    assert found.links[ref] == ["personal/people/bram-coppens.md"]
+    assert found.links[ref] == ["personal/people/bram-vercauteren.md"]
     assert found.a8().status == "holds"
     edit(
         tiny,
@@ -1530,6 +1552,21 @@ def test_an_update_line_on_another_day_fails_a10(tiny: Path) -> None:
     assert_fails(lines(tiny, "world")["A10"], "line 2026-05-21 is not the start")
 
 
+def test_an_update_that_repeats_the_old_value_fails_a10(tiny: Path) -> None:
+    """The new anchor of an update must not show the old value instead.
+
+    :param tiny: a copy of the examples
+    """
+    edit(tiny, NEW_QUOTE, "voorschot verlaagd naar 25%", "voorschot blijft 30%")
+    edit(
+        tiny,
+        "manifest/E-house-a.toml",
+        'anchor = "voorschot verlaagd naar 25%"',
+        'anchor = "voorschot blijft 30%"',
+    )
+    assert_fails(lines(tiny, "world")["A10"], "shows the old value, not the new")
+
+
 def test_a_replacement_missing_from_the_manifest_fails_a10(tiny: Path) -> None:
     """The relation block and the manifest name the same replaced pairs.
 
@@ -1559,7 +1596,7 @@ def test_malformed_input_fails_lines_and_exits_1(
     edit(
         tiny,
         "manifest/E-career.toml",
-        'facts = [\n  { id = "career-001", anchor = "my manager [[people/bram-coppens.md]]" },\n]',
+        'facts = [\n  { id = "career-001", anchor = "my manager [[people/bram-vercauteren.md]]" },\n]',
         "facts = 1",
     )
     edit(
@@ -1613,7 +1650,7 @@ def test_a1_counts_only_text_files_and_plans_a_personal_space(tiny: Path) -> Non
     assert "files=1" in found.measure
     for path in (
         "personal/career/one-on-one-2026-04-14.md",
-        "personal/people/bram-coppens.md",
+        "personal/people/bram-vercauteren.md",
     ):
         edit(
             tiny,
@@ -1634,7 +1671,7 @@ def test_a2_needs_every_fact_field(tiny: Path) -> None:
     edit(
         tiny,
         "facts/F-career.toml",
-        'statement = "Bram Coppens\'s mobile number is 000 00 00 12."\n',
+        'statement = "Bram Vercauteren\'s mobile number is 000 00 00 12."\n',
         "",
     )
     assert_fails(lines(tiny, "world")["A2"], "career-002: has no statement")
@@ -1724,7 +1761,7 @@ def test_a8_names_a_link_without_a_path_and_skips_a_self_link(tiny: Path) -> Non
         "- Next one in four weeks.",
         "- Next one in four weeks. [[career/one-on-one-2026-04-14.md]]",
     )
-    assert checks(tiny).links[ref] == ["personal/people/bram-coppens.md"]
+    assert checks(tiny).links[ref] == ["personal/people/bram-vercauteren.md"]
     edit(tiny, ONE_ON_ONE, "in four weeks.", "in four weeks. [[gezin:]]")
     assert_fails(checks(tiny).a8(), f"{ref}: link [[gezin:]] names no path")
 
@@ -1922,6 +1959,35 @@ def test_b1_traces_each_question_to_its_facts(tiny: Path) -> None:
     assert_fails(found, "linked-01: expects [role engram with the bridge fact")
 
 
+def test_b1_refuses_a_fact_that_does_not_exist(tiny: Path) -> None:
+    """A question that names an unknown fact id fails, even when stated.
+
+    :param tiny: a copy of the examples
+    """
+    edit(
+        tiny,
+        "questions/plain-a.toml",
+        'facts = ["house-002"]\ncheck',
+        'facts = ["house-002", "house-999"]\ncheck',
+    )
+    edit(
+        tiny,
+        "questions/plain-a.toml",
+        'ref = "gezin/huis/dak-offerte-2026-05.md"\nfacts = ["house-002"]',
+        'ref = "gezin/huis/dak-offerte-2026-05.md"\nfacts = ["house-002", "house-999"]',
+    )
+    edit(
+        tiny,
+        "manifest/E-house-a.toml",
+        '  { id = "house-002", anchor = "Totaal 16.900 euro" },',
+        '  { id = "house-002", anchor = "Totaal 16.900 euro" },\n'
+        '  { id = "house-999", anchor = "Totaal 16.900 euro" },',
+    )
+    assert_fails(
+        lines(tiny, "questions")["B1"], "plain-a-01: names house-999, which is no fact"
+    )
+
+
 def test_b1_refuses_a_text_twice(tiny: Path) -> None:
     """No question text occurs twice.
 
@@ -1930,7 +1996,7 @@ def test_b1_refuses_a_text_twice(tiny: Path) -> None:
     edit(
         tiny,
         "questions/file.toml",
-        'text = "Wat rekent De Paepe voor de nieuwe dakgoten?"',
+        'text = "Wat rekent Leiendal voor de nieuwe dakgoten?"',
         'text = "Hoeveel kost de laatste offerte voor het dak in totaal?"',
     )
     assert_fails(lines(tiny, "questions")["B1"], "its text occurs more than once")
@@ -2034,7 +2100,9 @@ def test_b2_a_role_term_beside_the_name_elsewhere_fails(tiny: Path) -> None:
     assert_fails(
         found, "gezin/huis/dak-offerte-2026-02.md holds a role term and the target"
     )
-    assert_fails(found, "the card personal/people/bram-coppens.md holds a role term")
+    assert_fails(
+        found, "the card personal/people/bram-vercauteren.md holds a role term"
+    )
     assert_fails(found, "linked-01: the question holds no role term")
     assert_fails(found, "linked-01: the question names the target")
 
@@ -2100,7 +2168,7 @@ def test_b2_a_role_term_for_two_cards_fails(tiny: Path) -> None:
         text.split("[[pair]]")[1]
         .replace('id = "l-01"', 'id = "l-02"')
         .replace(
-            'card = "personal/people/bram-coppens.md"',
+            'card = "personal/people/bram-vercauteren.md"',
             'card = "gezin/huis/dak-offerte-2026-02.md"',
         )
     )
@@ -2258,12 +2326,12 @@ LINKED = "personal/career/one-on-one-2026-04-14.md"
         (
             OLD_QUOTE,
             OLD_LINE,
-            f"{OLD_LINE}\n- mijn manager is bram coppens.",
+            f"{OLD_LINE}\n- mijn manager is bram vercauteren.",
             "gezin/huis/dak-offerte-2026-02.md holds a role term and the target",
         ),
         (
             "manifest/X-a.toml",
-            'description = "Offerte van Dakwerken De Paepe, mei 2026, met de prijs per post"',
+            'description = "Offerte van Dakwerken Leiendal, mei 2026, met de prijs per post"',
             'description = "Offerte, door te sturen naar mijn manager Bram"',
             f"{DETAILS} holds a role term and the target",
         ),
@@ -2275,9 +2343,9 @@ LINKED = "personal/career/one-on-one-2026-04-14.md"
         ),
         (
             "manifest/E-career.toml",
-            'anchor = "my manager [[people/bram-coppens.md]]"',
+            'anchor = "my manager [[people/bram-vercauteren.md]]"',
             'anchor = "since the reorganisation"',
-            "is not a role term, then a link to personal/people/bram-coppens.md",
+            "is not a role term, then a link to personal/people/bram-vercauteren.md",
         ),
     ],
 )
@@ -2632,11 +2700,11 @@ def test_find_lists_every_place(tiny: Path, capsys: pytest.CaptureFixture[str]) 
     :param tiny: a copy of the examples
     :param capsys: pytest's output capture
     """
-    world_tool.main(["--world", str(tiny), "find", "Paepe"])
+    world_tool.main(["--world", str(tiny), "find", "Leiendal"])
     out = capsys.readouterr().out.splitlines()
     assert "engram gezin/huis/dak-offerte-2026-02.md: body" in out
     assert "file gezin/file/dak-offerte-2026-05-details.html: text" in out
-    assert "roster o-dakwerken-de-paepe: aliases" in out
+    assert "roster o-leiendal: aliases" in out
     world_tool.main(["--world", str(tiny), "find", "manager"])
     out = capsys.readouterr().out.splitlines()
     assert "pair l-01: role_terms" in out
@@ -2891,10 +2959,10 @@ async def test_a_load_over_other_content_stops(tiny: Path, graph, seed) -> None:
         await save_engram(
             me,
             "personal",
-            "people/bram-coppens.md",
+            "people/bram-vercauteren.md",
             "Someone else.\n",
             message="test",
-            title="Bram Coppens",
+            title="Bram Vercauteren",
             tags=["people", "work"],
             channel="system",
             via=None,

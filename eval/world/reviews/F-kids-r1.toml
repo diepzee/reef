@@ -1,0 +1,38 @@
+# S6 facts and outline review. Minor findings do not hold up the unit.
+# Reviewed 95 facts and 20 outline items. 111 items good, 4 with findings.
+# Findings: 3 blocking, 1 minor.
+
+unit = "F-kids"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "kids-125"
+revision = "e06bfd112686e2a01aeb15d53dd862b131e47443abad7db85e0fc0344bd2d57b"
+verdicts = { A6 = "fix" }
+reason = "[blocking] A6 and A11. The Leuven primary-school calendar puts autumn break on 26 October to 1 November 2026. The Flemish break runs from 2 to 8 November that year."
+suggestion = "Correct the period and its start value."
+
+[[item]]
+id = "kids-128"
+revision = "6f7558fece7ce10630125f922566413ca8618f2fc968e9696594b4a36e3758e9"
+verdicts = { A6 = "fix" }
+reason = "[blocking] A6 and A11. The Leuven primary-school calendar puts spring half-term on 15 to 21 February 2027. The Flemish break runs from 8 to 14 February, while the fixed ski trip `t-34` runs from 13 to 21 February."
+suggestion = "Correct the school break and account for the school days the children would miss if they join the fixed trip."
+
+[[item]]
+id = "kids-093"
+revision = "c0af9b9ed0e6240e63f496e5099362c42fea1d7aaa6a8df57152e7360540d1d9"
+verdicts = { A4 = "fix" }
+reason = "[blocking] A4. The €712 lentefeest total already equals `kids-094` through `kids-096`. The €12 school charge for the same celebration in `kids-123` falls outside that breakdown."
+suggestion = "Label €712 as the cost of the party at home, or include the school charge in the full celebration total."
+
+[[item]]
+id = "kids-059"
+revision = "f657581ac217a84e859d855142705a53f5e9257cb11a7a043ee22d125e309384"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3. The medication row records both the drug and a seven-day duration, but its value gives only the drug."
+suggestion = "Keep the drug here and use `kids-061` for the end date, or give the duration its own fact."

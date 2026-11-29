@@ -1,0 +1,26 @@
+# Sitting S5, first review of the facts and outline.
+# Reviewed 101 facts, 22 engram outlines and 2 file outlines.
+# Findings: 2 (2 blocking). Items without findings: 123.
+# A minor retains a good gate verdict under ruling 4.
+# Each revision hashes the reviewed row and the evidence for that finding.
+
+unit = "F-work-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "work-280"
+revision = "7a5b78c85371695e2a20a981b3df6b77999d3caa6e154034fac345e90d6fa432"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-work-b.toml, work-280. A10 and plan section 7. work-259 counts sensors actually used in the pilot. work-280 counts sensors covered by the annual contract. Contracted and deployed counts can differ, so the statements do not establish a change in the same measure."
+suggestion = "Compare counts on the same basis in both customer records, either covered sensors or deployed sensors."
+
+[[item]]
+id = "work-292"
+revision = "6b2d51184164b53f751250a7ad39217a592c90e90ee3886140617443efd16b62"
+verdicts = { A6 = "fix" }
+reason = "[blocking] facts/F-work-b.toml, work-292. A6 and plan section 7. The 28 April close-out is given uptime over the whole pilot, which does not end until 30 April in t-11 and work-258."
+suggestion = "Use uptime through 28 April in the close-out. Put any final uptime measured after the pilot ended in the May retrospective."

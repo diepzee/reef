@@ -1,0 +1,141 @@
+# S7, round 1. Revision hashes bind each fact or outline item to its review inputs.
+# Reviewed 120 facts, 26 engram outlines and 1 file outlines.
+# Section 2 counts match. 26 personal, 10 NL / 16 EN, kinds 4-10-4-0-2-4-2.
+# 20 clustered, 1 replacement, 3 updated, 1 file, 5 long, 3 short, 2 linkless.
+# Checked 4 supersedes links and every declared competes partner.
+# No A5 findings. Named people, firms and places are in the roster.
+# Section 4 at outline stage, l-13, l-14. l-13 needs its bridge period aligned with the visit date. Both asked facts are scheduled on their cards alone.
+# Findings: 11 (4 blocking). Related items can appear in one finding.
+
+unit = "F-running"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "running-047"
+revision = "1cff1956604c9b440f709e57532d606f722356c4c84aaf0e770bf6d45de61bd2"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-047. §7, dates and consistency. The first in-person knee session in Heverlee is dated 10 February 2026, when Elke leaves for Copenhagen at 07:10 (timeline t-12 and F-travel.toml travel-055). The diagnosis, price and exercise entries are dated with that session, as is the start of the bridge period."
+suggestion = "Move the first appointment and its dependent facts to a day Elke is in Belgium, such as 9 February, and align the start of l-13's bridge. Retain the prescription date only if it refers to a separate appointment."
+
+[[item]]
+id = "running-048"
+revision = "f55801331c2cd4e52678f4af6c47234f42ecd8a20f6a5c69c85848a98d6d48ca"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-048. §7, dates and consistency. The first in-person knee session in Heverlee is dated 10 February 2026, when Elke leaves for Copenhagen at 07:10 (timeline t-12 and F-travel.toml travel-055). The diagnosis, price and exercise entries are dated with that session, as is the start of the bridge period."
+suggestion = "Move the first appointment and its dependent facts to a day Elke is in Belgium, such as 9 February, and align the start of l-13's bridge. Retain the prescription date only if it refers to a separate appointment."
+
+[[item]]
+id = "running-049"
+revision = "545021815d5cd82e4a3f33c598843dc817c04d376f587fb003f3849b95bea731"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-049. §7, dates and consistency. The first in-person knee session in Heverlee is dated 10 February 2026, when Elke leaves for Copenhagen at 07:10 (timeline t-12 and F-travel.toml travel-055). The diagnosis, price and exercise entries are dated with that session, as is the start of the bridge period."
+suggestion = "Move the first appointment and its dependent facts to a day Elke is in Belgium, such as 9 February, and align the start of l-13's bridge. Retain the prescription date only if it refers to a separate appointment."
+
+[[item]]
+id = "running-050"
+revision = "0f41de5156dc41adcc568213625c73eaf621949bdc991cf1750212753afffaf5"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-050. §7, dates and consistency. The first in-person knee session in Heverlee is dated 10 February 2026, when Elke leaves for Copenhagen at 07:10 (timeline t-12 and F-travel.toml travel-055). The diagnosis, price and exercise entries are dated with that session, as is the start of the bridge period."
+suggestion = "Move the first appointment and its dependent facts to a day Elke is in Belgium, such as 9 February, and align the start of l-13's bridge. Retain the prescription date only if it refers to a separate appointment."
+
+[[item]]
+id = "running-052"
+revision = "506185d95238a08a5a7d5ba097c55fea803c3f5ef7d020dfc73763458757a7e5"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-052. §7, dates and consistency. The first in-person knee session in Heverlee is dated 10 February 2026, when Elke leaves for Copenhagen at 07:10 (timeline t-12 and F-travel.toml travel-055). The diagnosis, price and exercise entries are dated with that session, as is the start of the bridge period."
+suggestion = "Move the first appointment and its dependent facts to a day Elke is in Belgium, such as 9 February, and align the start of l-13's bridge. Retain the prescription date only if it refers to a separate appointment."
+
+[[item]]
+id = "running-240"
+revision = "28f499d20993e3adc05d4de938972652e1eb4058fcdbb60b296f1e08d1f64bc0"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-240. §7, dates and consistency. The first in-person knee session in Heverlee is dated 10 February 2026, when Elke leaves for Copenhagen at 07:10 (timeline t-12 and F-travel.toml travel-055). The diagnosis, price and exercise entries are dated with that session, as is the start of the bridge period."
+suggestion = "Move the first appointment and its dependent facts to a day Elke is in Belgium, such as 9 February, and align the start of l-13's bridge. Retain the prescription date only if it refers to a separate appointment."
+
+[[item]]
+id = "running-063"
+revision = "6170a241b9530d9db6ea5d85dd917a6ce2b5b0a2bae9b4c3a9b4cc81a088227c"
+verdicts = { A10 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-063. §7, supersedes. This replaces the weekly peak of a January–March sub-55-minute 10 km plan (running-038, running-040 and running-042) with a May–July rehabilitation block (running-061). The delivered facts describe separate blocks with separate purposes and leave the old plan's status unclear."
+suggestion = "Say when the injury ended the original plan and establish that the 28 km figure is the revised peak for Elke's active plan, or use an explicit revision of a single plan for the replacement."
+
+[[item]]
+id = "personal/lopen/kilometers-per-maand.md"
+revision = "c4413f80ca4e9d5628bb19d4e93f53d5cd7e351217025012eaf909bb090d6ad2"
+verdicts = { A9 = "fix" }
+reason = "[blocking] eval/world/outline/F-running.toml personal/lopen/kilometers-per-maand.md. §§2 and 7. The named competitor, trainingslog-2026-11.md, gives the identical November mileage from running-117. The list's other monthly values refer to months the competitor does not cover."
+suggestion = "Give the mileage list a comparator with a genuine different value for a shared month or have another engram fill the tenth training-month slot."
+
+[[item]]
+id = "running-070"
+revision = "ef37330cd60772328721c556bac4d12cdad2a7edc2383e5a180df3f789b7e83b"
+verdicts = { A2 = "fix" }
+reason = "[blocking] eval/world/facts/F-running.toml running-070. §3, fact format. The attribute is race-signup-date, but the statement records a decision to run. The outline gives the decision note no separate registration fact."
+suggestion = "Use a decision-date attribute or explicitly record that Elke registered on 2 July if that is the intended event."
+
+[[item]]
+id = "running-117"
+revision = "4df77b138f848ed6f9405f5c3060a2ac618025e8e2b29bbb9d4595c738ed965f"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-117. §1, timeline. The November and year-to-date running totals run through 28 November 2026. Section 1 puts the end of the non-plan history on 27 November, although A6 allows dates through the world freeze on 30 November."
+suggestion = "Use 27 November as the reporting cutoff and check the linked totals against that cutoff."
+
+[[item]]
+id = "running-118"
+revision = "055a2d1fd78861d0963bfe85c9f8d17c13c21e3413d8a8bbaaa7fb2d2d981d94"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-118. §1, timeline. The November and year-to-date running totals run through 28 November 2026. Section 1 puts the end of the non-plan history on 27 November, although A6 allows dates through the world freeze on 30 November."
+suggestion = "Use 27 November as the reporting cutoff and check the linked totals against that cutoff."
+
+[[item]]
+id = "running-131"
+revision = "6fdd39149a946de9bacd0ff472a9492200fb4fd9c0ff3b41483fa3243bd95c14"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-131. §1, timeline. The November and year-to-date running totals run through 28 November 2026. Section 1 puts the end of the non-plan history on 27 November, although A6 allows dates through the world freeze on 30 November."
+suggestion = "Use 27 November as the reporting cutoff and check the linked totals against that cutoff."
+
+[[item]]
+id = "running-032"
+revision = "d2e94f2ae358bd84fac474429feef87849d4903ca3c85bdee650882639c36082"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-032. §3, fact format. The fact identifies Rita as Elke's host before the Aalst race. It has no value, type or attribute for the named host."
+suggestion = "Give the host a name value and a lodging-host attribute."
+
+[[item]]
+id = "running-019"
+revision = "907f7f07ce2faa97a9463bea6a104536cbb3a90eb09d714247f4f6ad0b13ab1e"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-019. §3, fact format. The sets of 800 m and the 90 seconds of jogging are two independently useful settings. The value only records the repeats."
+suggestion = "Give recovery duration its own fact or put the whole interval prescription in the text value."
+
+[[item]]
+id = "running-053"
+revision = "73d6c04faf18439e4c98c3334b300d0f2567a6d61790aca40bd4166d00c1d4f9"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-053. §3, fact format. The date value covers when Elke was cleared to run again. The same statement also gives a separate 20-minute limit for the first run-walk session."
+suggestion = "Put the 20-minute prescription in its own fact."
+
+[[item]]
+id = "running-111"
+revision = "0c936550cf96a03925f97f857fcef07c646d7be0bbf58f3d206b2dd35ef0974b"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-111. §3, fact format. The value covers the three gels, while the statement also records three specific kilometre markers."
+suggestion = "Give the gel timings a separate fact or record the ordered markers as the full value and derive the count."
+
+[[item]]
+id = "running-134"
+revision = "9ca836cf9c763610eae36bf1f4ff4d89fdcc7d2c49baf40018958bebfccb335b"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-running.toml running-134. §3, fact format. The 48 km weekly total and the scheduled 19 km run on Sunday are separate schedule facts. Only the weekly total is in the value."
+suggestion = "Give the Sunday run its own scheduled fact or scope this entry to the weekly total."
+
+[[item]]
+id = "personal/lopen/training-2026-07.md"
+revision = "da5f1f4368a3cf5edc5fdc145b88092bb2d0b95236a4bba52df26f0cff291ec1"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-running.toml personal/lopen/training-2026-07.md. A11, realism. The 600-plus-word July log is built around mileage, run count, a longest run, repeated loops and a plan start. It has only one dated outing where Elke is recorded as running."
+suggestion = "Give the log another grounded dated entry about a particular run during or after the holiday."

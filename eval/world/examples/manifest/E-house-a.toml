@@ -7,7 +7,7 @@ language = "nl"
 date = 2026-02-12
 cluster = "offerte"
 competes = { ref = "gezin/huis/dak-offerte-2026-05.md", attribute = "roof-quote-total" }
-mentions = ["o-dakwerken-de-paepe"]
+mentions = ["o-leiendal"]
 facts = [
   { id = "house-001", anchor = "totaal 18.400 euro" },
 ]
@@ -23,7 +23,7 @@ replaces = ["gezin/huis/dak-offerte-2026-02.md"]
 updates = [
   { old = "house-003", new = "house-004", line = 2026-05-20 },
 ]
-mentions = ["o-dakwerken-de-paepe"]
+mentions = ["o-leiendal"]
 facts = [
   { id = "house-002", anchor = "Totaal 16.900 euro" },
   { id = "house-003", anchor = "Voorschot bij ondertekening: 30%" },

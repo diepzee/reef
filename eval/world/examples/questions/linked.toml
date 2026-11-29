@@ -16,5 +16,5 @@ ref = "personal/career/one-on-one-2026-04-14.md"
 facts = ["career-001"]
 
 [[question.expect]]
-ref = "personal/people/bram-coppens.md"
+ref = "personal/people/bram-vercauteren.md"
 facts = ["career-002"]

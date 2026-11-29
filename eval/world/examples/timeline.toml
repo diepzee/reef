@@ -8,7 +8,7 @@ summary = "First roof quote."
 [[event]]
 id = "t-02"
 date = 2026-04-01
-summary = "Bram Coppens becomes Elke's manager."
+summary = "Bram Vercauteren becomes Elke's manager."
 
 [[event]]
 id = "t-03"

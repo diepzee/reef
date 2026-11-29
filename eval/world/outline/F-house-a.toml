@@ -1,0 +1,218 @@
+# Outline of unit F-house-a: 14 engrams in gezin/huis/ and 2 files.
+# Clusters: offerte (5) and energy-contract (3). The engrams of pairs l-06,
+# l-07 and l-08 (roof plan, plumbing log, water-damage note, insurer's card)
+# are planned here too, outside any cluster.
+# Notes for E-house-a: the quote notes and the bathroom quote name no person
+# beside a role term; only the roof plan says "de dakwerker", only the
+# plumbing log says "de loodgieter", only the water-damage note says
+# "de verzekeraar". The insurer's card holds no role term.
+# The roof plan is written on 8 June 2026 (pair l-06), the day the deposit
+# is paid (house-021, house-022).
+
+# --------------------------------------------------------- cluster offerte
+
+[[engram]]
+ref = "gezin/huis/dak-offerte-2026-02.md"
+kind = "ref"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-05.md", attribute = "quote-total" }
+length = "short"
+links = ["gezin/huis/energiescan-2025.md"]
+role = "replaced"
+facts = ["house-001", "house-002", "house-003", "house-004"]
+
+[[engram]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+kind = "ref"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-02.md", attribute = "quote-total" }
+length = "middle"
+links = [
+  "gezin/huis/dak-offerte-2026-02.md",
+  "gezin/huis/dakwerken-planning-2027.md",
+  "gezin/huis/offerte-zolderisolatie-2026.md",
+]
+role = "replacing"
+replaces = ["gezin/huis/dak-offerte-2026-02.md"]
+facts = [
+  "house-004", "house-005", "house-006", "house-007", "house-008",
+  "house-009", "house-010", "house-011", "house-012",
+]
+
+[[engram]]
+ref = "gezin/huis/offerte-zolderisolatie-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-05.md", attribute = "quote-total" }
+length = "middle"
+links = [
+  "gezin/huis/dak-offerte-2026-05.md",
+  "gezin/huis/dakwerken-planning-2027.md",
+]
+facts = ["house-028", "house-029", "house-030", "house-031", "house-032"]
+
+[[engram]]
+ref = "gezin/huis/offerte-badkamer-2026.md"
+kind = "meet"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/offerte-zolderisolatie-2026.md", attribute = "quote-total" }
+length = "middle"
+links = [
+  "gezin/huis/waterschade-badkamer-2026.md",
+  "gezin/people/stijn-moerman.md",
+]
+facts = ["house-033", "house-034", "house-035"]
+
+[[engram]]
+ref = "gezin/huis/offerte-zonnepanelen-2026.md"
+kind = "dec"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-02.md", attribute = "quote-total" }
+length = "middle"
+links = [
+  "gezin/huis/dak-offerte-2026-02.md",
+  "gezin/huis/energiecontract-zonnedauw-2026.md",
+]
+facts = ["house-036", "house-037", "house-075", "house-038", "house-039"]
+
+# ------------------------------------------------- cluster energy-contract
+
+[[engram]]
+ref = "gezin/huis/energiecontract-netvonk-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "energy-contract"
+competes = { ref = "gezin/huis/energiecontract-zonnedauw-2026.md", attribute = "electricity-price" }
+length = "middle"
+links = []
+role = "replaced"
+facts = ["house-040", "house-041", "house-042", "house-043", "house-044"]
+
+[[engram]]
+ref = "gezin/huis/keuze-energieleverancier-2025.md"
+kind = "dec"
+language = "nl"
+cluster = "energy-contract"
+competes = { ref = "gezin/huis/energiecontract-zonnedauw-2026.md", attribute = "electricity-price" }
+length = "long"
+links = ["gezin/huis/energiecontract-netvonk-2025.md"]
+facts = [
+  "house-040", "house-041", "house-044", "house-045", "house-046",
+  "house-047", "house-048", "house-049", "house-050", "house-051",
+]
+
+[[engram]]
+ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "energy-contract"
+competes = { ref = "gezin/huis/energiecontract-netvonk-2025.md", attribute = "electricity-price" }
+length = "middle"
+links = [
+  "gezin/huis/energiecontract-netvonk-2025.md",
+  "gezin/huis/keuze-energieleverancier-2025.md",
+  "gezin/huis/meterstanden-doorgeven.md",
+]
+role = "replacing"
+replaces = ["gezin/huis/energiecontract-netvonk-2025.md"]
+facts = [
+  "house-052", "house-053", "house-054", "house-055", "house-056",
+  "house-057", "house-058",
+]
+
+# ------------------------------------------------------------ no cluster
+
+[[engram]]
+ref = "gezin/huis/meterstanden-doorgeven.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+  "gezin/huis/energiecontract-zonnedauw-2026.md",
+  "gezin/huis/energiecontract-netvonk-2025.md",
+]
+facts = ["house-056", "house-063", "house-064", "house-065"]
+
+[[engram]]
+ref = "gezin/huis/dakwerken-planning-2027.md"
+kind = "proj"
+language = "nl"
+cluster = ""
+length = "long"
+links = [
+  "gezin/people/koen-de-paepe.md",
+  "gezin/huis/dak-offerte-2026-05.md",
+  "gezin/huis/offerte-zolderisolatie-2026.md",
+  "gezin/huis/checklist-dakwerken.md",
+  "gezin/geld/spaarrekeningen.md",
+]
+facts = [
+  "house-240", "house-019", "house-020", "house-021", "house-022",
+  "house-023", "house-024",
+]
+
+[[engram]]
+ref = "gezin/huis/checklist-dakwerken.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+  "gezin/huis/dakwerken-planning-2027.md",
+  "gezin/huis/offerte-zolderisolatie-2026.md",
+]
+facts = ["house-019", "house-025", "house-026", "house-027"]
+
+[[engram]]
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+  "gezin/people/stijn-moerman.md",
+  "gezin/huis/waterschade-badkamer-2026.md",
+  "gezin/huis/offerte-badkamer-2026.md",
+]
+facts = ["house-241", "house-066", "house-067", "house-068", "house-069"]
+
+[[engram]]
+ref = "gezin/huis/waterschade-badkamer-2026.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["gezin/huis/verzekeringen-hoeksteen.md"]
+facts = ["house-242", "house-070", "house-071", "house-072"]
+
+[[engram]]
+ref = "gezin/huis/verzekeringen-hoeksteen.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "short"
+links = ["gezin/huis/woningverzekering-2026.md"]
+facts = ["house-243", "house-073", "house-074"]
+
+# ------------------------------------------------------------------ files
+
+[[file]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+format = "html"
+attached_to = "gezin/huis/dak-offerte-2026-05.md"
+facts = [
+  "house-009", "house-013", "house-014", "house-015", "house-016",
+  "house-017", "house-018",
+]
+
+[[file]]
+ref = "gezin/file/zonnedauw-contractvoorwaarden.txt"
+format = "txt"
+attached_to = "gezin/huis/energiecontract-zonnedauw-2026.md"
+facts = ["house-059", "house-060", "house-061", "house-062", "house-076"]

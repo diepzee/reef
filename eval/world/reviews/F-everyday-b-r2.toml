@@ -1,0 +1,31 @@
+# Recheck of round 1 blockers and issues introduced by the fixes.
+unit = "F-everyday-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "11a191f7c94de6c3d53cd7ab268064f8abcafcfc60936dfe9b3a37cc5be8cd5e"
+
+[[item]]
+id = "personal/thuis/auto-blauwe-hybride.md"
+revision = "048c81998a4559552c2f53301a948bb496fa59c19fc698f994a5c193bbe43845"
+verdicts = { A10 = "good", B2 = "good" }
+reason = "Round 1 finding 12 resolved. The hybrid and estate are dated references. The washer remains the everyday replacement. The September service log alone carries everyday-240 and the link to Tom's card."
+
+[[item]]
+id = "everyday-256"
+revision = "58ceb7fc8d30e1179faa3a5d412852499efa5992eb1c724c816779e6ce8988f7"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 13 resolved. The hybrid's 2022 build year and the estate's 2014 build year are independent, and the supersession fields are gone."
+
+[[item]]
+id = "everyday-260"
+revision = "646de785255efb88a1f81796cecf8dfb5082b94fe82173aed56f6757a88e14ca"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 14 resolved. The 2.5 and 2.3 bar recommendations still apply to their respective cars and the supersession fields are gone."
+
+[[item]]
+id = "personal/thuis/auto-onderhoud-2026-09.md"
+revision = "578553cd88e757f6d2b711a0bc1fd3109b850d386d6c6375d9d0ca81a76553e7"
+verdicts = { A6 = "good", B2 = "good" }
+reason = "Round 1 finding 15 resolved. The October tyre fitting in everyday-270 is assigned to the equipment list. The service entries fit the 29 September source date and the log retains the bridge and card link."

@@ -3,7 +3,7 @@
 [[file]]
 ref = "gezin/file/dak-offerte-2026-05-details.html"
 attached_to = "gezin/huis/dak-offerte-2026-05.md"
-description = "Offerte van Dakwerken De Paepe, mei 2026, met de prijs per post"
+description = "Offerte van Dakwerken Leiendal, mei 2026, met de prijs per post"
 date = 2026-05-08
 facts = [
   { id = "house-700", anchor = "Dakgoten vervangen: 1.250 euro" },

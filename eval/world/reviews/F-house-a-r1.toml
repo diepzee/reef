@@ -1,0 +1,59 @@
+# S6 facts and outline review. Minor findings do not hold up the unit.
+# Reviewed 78 facts and 16 outline items. 87 items good, 7 with findings.
+# Findings: 1 blocking, 6 minor.
+
+unit = "F-house-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "gezin/huis/dakwerken-planning-2027.md"
+revision = "9f73e89c2b7b66fe59eb50c25d2b96c1226ada0fccf2526f856326ed776eb85b"
+verdicts = { A6 = "fix" }
+reason = "[blocking] A6 and §4. Pair `l-06` dates the roof plan to 8 June, but `house-021` and `house-022` give the payment and remaining balance as of 12 June."
+suggestion = "Move the payment and balance to a later note or date the follow-up explicitly within the roof plan."
+
+[[item]]
+id = "house-008"
+revision = "c24d9c697357794ddf80a8ee54fe51b517b7d95510975bf814476697018036b4"
+verdicts = { A6 = "fix" }
+reason = "[minor] A6. `house-007` makes the deposit due at signing, and `house-008` changes only the percentage. `house-012` has the quote signed on 5 June and `house-021` has the deposit paid on 12 June."
+suggestion = "Record a later agreed due date or say the payment went out a week late."
+
+[[item]]
+id = "house-011"
+revision = "3747087baedd52d1bc43837844510dbba439adda50813a3c6d1305e0f4c1fb35"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3. One fact records both the 6% VAT rate and the age of the house. `house-303` already records the build year."
+suggestion = "Keep the VAT rate here and use `house-303` for the age."
+
+[[item]]
+id = "house-024"
+revision = "d198ebf373a37928600f17a5be64ba6d559ecc6ce32c0cd0d854fe4b4d5ff016"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3. The insulation timing fact also says who will do the work."
+suggestion = "Keep the timing here and give the contractor a separate fact if the roof plan needs to name the firm."
+
+[[item]]
+id = "house-037"
+revision = "284d4fc3051f66076803cfc5fd09f581e32a5d5bc2933e1c3fd9610dac7502b8"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3. The quote gives both the panel count and the system capacity, but only 4.1 kWp has a value field."
+suggestion = "Give the 10 panels their own count fact."
+
+[[item]]
+id = "house-062"
+revision = "a0b6c575bb7f64205f73fedcbc96833a9bb3b400c23ae317e694af3fad69bbc0"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3. One month's notice and the absence of a termination fee are separate contract terms. Only the notice has a value field."
+suggestion = "Give the no-fee term its own fact."
+
+[[item]]
+id = "gezin/huis/verzekeringen-hoeksteen.md"
+revision = "5e0c1cd42bac05bb2e469a04b395667cf31c5bbb52d3cdbb6c4fd8e93c7ddb96"
+verdicts = { A8 = "fix" }
+reason = "[minor] §2. The combined house outlines leave four notes linkless. Besides this card, they leave the February roof quote, the Netvonk contract and `radiatoren-ontluchten.md` linkless. The plan allocates two."
+suggestion = "Keep two linkless notes and add useful links to the other two. The card can link to the home policy."

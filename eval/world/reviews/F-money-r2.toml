@@ -1,0 +1,20 @@
+# S6 round 2. Two earlier blockers rechecked. No findings remain in scope.
+
+unit = "F-money"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
+
+[[item]]
+id = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+revision = "afcfa9beeb331a789338ec6ae3eee49380cc60053d590142c53a7213a4ce800a"
+verdicts = { B2 = "good" }
+reason = "Round 1 finding 2 closed. The facts assigned in outline/F-money.toml describe the existing loan without naming the lender. For money-240 the outline directs the writer to use the adviser role followed by the link to Femke's card, as required by §4 and pair l-09."
+
+[[item]]
+id = "money-079"
+revision = "ca50d298f74027295189d237e20f5508bc5e7baf656cf750f04cdd1549d9edb3"
+verdicts = { A11 = "good" }
+reason = "Round 1 finding 3 closed. In facts/F-money.toml, money-079 keeps 2025 service-voucher purchases off the Flemish household's return and money-073 records the spending. The tax outline specifies that the refund figures exclude the vouchers."

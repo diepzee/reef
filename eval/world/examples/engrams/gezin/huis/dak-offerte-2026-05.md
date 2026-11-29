@@ -8,7 +8,7 @@ replaces: [[huis/dak-offerte-2026-02.md]]
 
 # Offerte dak, mei 2026
 
-Nieuwe offerte van Dakwerken De Paepe. Dezelfde werken, maar zonder de
+Nieuwe offerte van Dakwerken Leiendal. Dezelfde werken, maar zonder de
 dakramen. Vervangt [[huis/dak-offerte-2026-02.md]].
 
 - Totaal 16.900 euro, btw inbegrepen.
@@ -16,4 +16,4 @@ dakramen. Vervangt [[huis/dak-offerte-2026-02.md]].
 **Update 2026-05-20:** voorschot verlaagd naar 25%, na ons telefoontje.
 - Start van de werken: 15 februari 2027.
 
-Details per post in de bijlage.
+Details per post staan in de bijlage.

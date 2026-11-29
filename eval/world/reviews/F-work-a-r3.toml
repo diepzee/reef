@@ -1,0 +1,15 @@
+# Sitting S5, round 3. Recheck of the round 2 blocking finding.
+# Snapshot computed in memory. The revision hashes the item and its evidence.
+
+unit = "F-work-a"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "e152e62dc41fde67156b473d6efcdfa9a7eb6e92b9b3dddf9e66be72a5d5447d"
+
+[[item]]
+id = "work-001"
+revision = "2b99e70677d77a092cdb3df9b4d8fb3d028450739d2ef77bc291c7eb3af095d7"
+verdicts = { A6 = "good" }
+reason = "Round 2 finding 1 resolved. In facts/F-work-a.toml, work-001 gives Wednesday as the usual day. This fits the recorded sync dates and the final sync on 16 December in work-085, with no meetings implied for 23 or 30 December."

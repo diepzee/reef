@@ -1,0 +1,43 @@
+# Sitting S4, round 3. Recheck of the six round 2 blockers.
+# Earlier judgments on unaffected pairs carry forward.
+# l-08 and l-17 were dropped. Their original removal-test findings are closed.
+# The policy and booking can keep their names, and the four facts stay in their domains.
+# [minor] Plan §4 L0 gate, links/pairs.toml l-08 and l-17. The drops leave 16
+# of the 18 L0 rows specified. The final linked minimum is 12. Add two viable
+# pairs or have the plan owner record the revised L0 count.
+# The four remaining fixes belong to the F units that own the conflicting inputs.
+
+unit = "L0"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "4cf75c7665a93973b88a9c70ed48e2499c8cdffd112e19f243ce224584796844"
+
+[[item]]
+id = "l-04"
+revision = "15958b0c63dd715351d55891405361d19c596fdc4e98c3be998645c21cb49bd8"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-04. The pair now gives the correct anchor. The contract decision in outline/F-career.toml and the career-241 comment in facts/F-career.toml still direct the source writer to use bare HR."
+suggestion = "Have F-career use 'the HR partner [[people/nathalie-ostyn.md]]' in both instructions and keep bare HR for the department."
+
+[[item]]
+id = "l-10"
+revision = "a4d3704375df25d0c638bcb936e57696d7e829ba492754750dee5b6edfeb2d5b"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-10. The pair now rules out the direct route, but outline/F-money.toml still links the children's savings log and the IJzerberg card in both directions. The log would still identify the bank and lead to its office hours without the source."
+suggestion = "Have F-money remove both direct links and link the children's savings log to gezin/geld/spaarrekeningen.md."
+
+[[item]]
+id = "l-11"
+revision = "4aad61fb977ce5f89495b5c52bf1bc1680c067a80c4450d5577f51f86bb23a82"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-11. The pair now calls for an unnamed teacher, but kids-001 in facts/F-kids.toml still names Sarah. The November meeting outline still combines that fact with Mila's third-year results."
+suggestion = "Have F-kids omit Sarah's name from kids-001 and keep the November meeting date and results."
+
+[[item]]
+id = "l-12"
+revision = "59c67dc3a173c9f8d0c2dc73b16899025d13a4103336dfe396df18218e61a662"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-12. The pair now bars the March visit from naming or linking Leen. Facts kids-065 and kids-068 in facts/F-kids.toml still name her, and outline/F-kids.toml still links the March visit to her card."
+suggestion = "Have F-kids remove Leen's name from kids-065 and kids-068 and remove her card link from the March visit. Keep the date and suspected diagnosis."

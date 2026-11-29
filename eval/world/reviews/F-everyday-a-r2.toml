@@ -1,0 +1,74 @@
+# Recheck of round 1 blockers and issues introduced by the fixes.
+unit = "F-everyday-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "11a191f7c94de6c3d53cd7ab268064f8abcafcfc60936dfe9b3a37cc5be8cd5e"
+
+[[item]]
+id = "everyday-032"
+revision = "813bf8edf8a7fbf6025b3d64addcca2168d8a8a1820532edba115b14a7f8e27b"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 1 resolved. The statement and value give the recipe's baking temperature of 250 degrees."
+
+[[item]]
+id = "everyday-037"
+revision = "5db1a155c45446c03e9b2c75d2cc8c36eecde498d7fb6ba89e9121e23d4c5368"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 2 resolved. This fact gives the 800 rpm spin limit. Everyday-082 gives the 30-degree temperature in the old washer outline."
+
+[[item]]
+id = "everyday-038"
+revision = "a0ba5def0ede32577a28d3f4ced7588cfeb3d8320aa795401f250c07221c5671"
+verdicts = { A4 = "good" }
+reason = "Round 1 finding 3 resolved. E21 denotes a drainage error. A blocked filter is one possible cause, which fits the failed filter clean in everyday-084 and the pump repair quote in everyday-042."
+
+[[item]]
+id = "everyday-041"
+revision = "b51a804d3b0fc036746f6aa3768b4db1d5edaf3fc659f5ef9bba24dc9d3518d7"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 4 resolved. The breakdown date and the failed filter clean are separate facts, both assigned to the washer decision note."
+
+[[item]]
+id = "everyday-046"
+revision = "83c79e2bf3d22068398f280f2e6dacb9f635454111adb7b604b244bb7df50e5d"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 5 resolved. This fact gives the 600 rpm spin limit. Everyday-083 gives the 30-degree temperature in the new washer outline."
+
+[[item]]
+id = "everyday-065"
+revision = "b51e8cb49d860d27bfe9f695c8ba58fcea800152b902c7acbd4b4b2fe77782fa"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 6 resolved. The price remains 289 euro. Everyday-085 gives the purchase date and is assigned to the robot vacuum log."
+
+[[item]]
+id = "everyday-079"
+revision = "f75df7959f813a82fc72132de80df8fce43890e983888475caf33c063c9221c2"
+verdicts = { A10 = "good", A2 = "fix" }
+reason = "Round 1 finding 7 resolved. The four dinners are an observed average recorded as cooked-dinners-actual. [minor] facts/F-everyday-a.toml, everyday-079, plan §3. The revised statement also repeats the five-dinner target, which everyday-074 already gives and everyday-078 retains. The value 4 covers the observed average."
+suggestion = "End the statement after the observed average. Keep the target and its retention in everyday-074 and everyday-078."
+
+[[item]]
+id = "personal/thuis/recipe-shakshuka.md"
+revision = "7cf1dd49bf015f4402f7ede5f42fcb7b8018041999c739500b8c93e3b555829a"
+verdicts = { A9 = "good" }
+reason = "Round 1 finding 8 resolved. The shakshuka finishes at 200 degrees and the granola bakes at 160 degrees. The English recipes can share the word degrees. The revised Dutch recipe pairings also have distinct values for their chosen attributes."
+
+[[item]]
+id = "personal/thuis/koffiemachine-ontkalken.md"
+revision = "5cc660ea2c80fd828aa002724894da7d6b3fe60b30e8054da77d180396df43ce"
+verdicts = { A9 = "good" }
+reason = "Round 1 finding 9 resolved. The coffee machine and new washer have distinct warranty dates. Both Dutch notes can use garantie."
+
+[[item]]
+id = "personal/thuis/robot-vacuum-log.md"
+revision = "24d926f3ffe6ffb79fdf34faa23e40083f1dcac9a3f36e707399fd117d983d8c"
+verdicts = { A9 = "good" }
+reason = "Round 1 finding 10 resolved. The two English logs can share warranty and give different dates. The dishwasher log's reciprocal comparison uses the same distinct values."
+
+[[item]]
+id = "personal/thuis/appliance-warranties.md"
+revision = "5fd7aa47667c092b8b2b8fa13094b47bf7208544c0ed529f61a560eda725864c"
+verdicts = { A9 = "good" }
+reason = "Round 1 finding 11 resolved. The oven warranty in everyday-070 differs from the dishwasher warranty in everyday-056, and both English notes can use warranty. Plan §2 requires a real differing value, which the oven supplies even though the list also records the dishwasher date."

@@ -26,7 +26,7 @@ name = "Joris Vanmaele"
 aliases = ["Joris"]
 roles = ["mijn partner", "papa", "leraar geschiedenis", "my partner", "history teacher"]
 phone = "000 00 00 02"
-email = "joris.vanmaele@terbeke.example"
+email = "joris.vanmaele@hazelwinde.example"
 address = "Kwikstaartdreef 14, 3010 Kessel-Lo"
 
 [[person]]
@@ -328,9 +328,9 @@ aliases = ["Kesselberg"]
 roles = ["de garage", "the garage"]
 
 [[org]]
-id = "o-ter-beke"
-name = "Lyceum Ter Beke"
-aliases = ["Ter Beke"]
+id = "o-hazelwinde"
+name = "Lyceum Hazelwinde"
+aliases = ["Hazelwinde"]
 roles = ["Joris' school", "Joris's school"]
 
 [[org]]

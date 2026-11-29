@@ -1,0 +1,15 @@
+# S7, round 2. Recheck of round 1 blockers and the surrounding revisions.
+# Findings: 0 (0 blocking).
+
+unit = "F-travel"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
+
+[[item]]
+id = "travel-011"
+revision = "86cecb060fc7b197de63b15bf3f7ffe94df89e837ea44ab0b4e9d64610cedfc8"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 6 resolved in facts/F-travel.toml. The two dated booking totals use chalet-stay-total. The EUR 84 tourist tax raises the amount from EUR 1,960 to EUR 2,044. The advance and balance still account for EUR 1,960 of rent. The summer and winter outlines compare distinct booking references."

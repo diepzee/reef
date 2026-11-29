@@ -10,12 +10,12 @@ roles = []
 
 [[person]]
 id = "p-bram"
-name = "Bram Coppens"
+name = "Bram Vercauteren"
 aliases = ["Bram"]
 roles = ["my manager", "mijn manager"]
 phone = "000 00 00 12"
-email = "bram.coppens@kwelwater.example"
-card = "personal/people/bram-coppens.md"
+email = "bram.vercauteren@kwelwater.example"
+card = "personal/people/bram-vercauteren.md"
 
 [[person]]
 id = "p-koen"
@@ -32,17 +32,17 @@ roles = ["employer", "werkgever"]
 address = "Leuven"
 
 [[org]]
-id = "o-dakwerken-de-paepe"
-name = "Dakwerken De Paepe"
-aliases = ["De Paepe"]
+id = "o-leiendal"
+name = "Dakwerken Leiendal"
+aliases = ["Leiendal"]
 roles = ["roofing firm", "dakwerkenbedrijf"]
 
 [[place]]
 id = "pl-home"
-name = "Kapeldreef 14"
+name = "Kwikstaartdreef 14"
 aliases = ["thuis"]
 roles = ["home", "thuis"]
-address = "Kapeldreef 14, Kessel-Lo"
+address = "Kwikstaartdreef 14, Kessel-Lo"
 
 [[place]]
 id = "pl-kessel-lo"

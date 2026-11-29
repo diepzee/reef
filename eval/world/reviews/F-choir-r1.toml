@@ -1,0 +1,92 @@
+# S7, round 1. Revision hashes bind each fact or outline item to its review inputs.
+# Reviewed 90 facts, 22 engram outlines and 1 file outlines.
+# Section 2 counts match. 22 personal, 22 NL / 0 EN, kinds 2-8-1-3-0-4-4.
+# 16 clustered, 1 replacement, 3 updated, 1 file, 2 long, 3 short, 2 linkless.
+# Checked 5 supersedes links and every declared competes partner.
+# No A5 findings. Named people, firms and places are in the roster.
+# Section 4 at outline stage, l-15, l-16. Both sources are planned to use the role and its card link. Neither source is assigned the asked fact.
+# Findings: 5 (1 blocking). Related items can appear in one finding.
+
+unit = "F-choir"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "choir-029"
+revision = "be9902c9480604da421293dec7dbe7d080779dd8dd57216ef87182191df4e710"
+verdicts = { A6 = "fix" }
+reason = "[blocking] eval/world/facts/F-choir.toml choir-029. §7, dates and consistency. The fact says where Elke stood at the 2025 Christmas concert, but its date is 18 December, the dress rehearsal. The concert was on 20 December (timeline t-08 and choir-045)."
+suggestion = "Record that Elke was assigned the spot at the 18 December dress rehearsal, or date the actual concert position 20 December and assign it to the concert engram."
+
+[[item]]
+id = "choir-004"
+revision = "5bdb329b066c0e0eca10b8661bbf5118a4ce3b38f704002f3856b8896b87debb"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/facts/F-choir.toml choir-004. §7, dates and consistency. The wording 'until January' leaves 22 January ambiguous, and the unqualified end time and venue read as applying even to the 10:00–13:00 Saturday rehearsals (choir-025 and choir-043) and the dress rehearsals in Zaal Ter Wilgen (choir-027 and choir-044)."
+suggestion = "State that the 20:00 start applied through 22 January and scope the routine time and venue to regular Thursday rehearsals."
+
+[[item]]
+id = "choir-006"
+revision = "1447faff1be69f793bdead969911092e5627c1c284b34df5b6caa4d3814267eb"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/facts/F-choir.toml choir-006. §7, dates and consistency. The wording 'until January' leaves 22 January ambiguous, and the unqualified end time and venue read as applying even to the 10:00–13:00 Saturday rehearsals (choir-025 and choir-043) and the dress rehearsals in Zaal Ter Wilgen (choir-027 and choir-044)."
+suggestion = "State that the 20:00 start applied through 22 January and scope the routine time and venue to regular Thursday rehearsals."
+
+[[item]]
+id = "choir-007"
+revision = "6fb22fbdea3e735a57612755dc74a49e6abad3bebd8bc37e47807db2aba50e0a"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/facts/F-choir.toml choir-007. §7, dates and consistency. The wording 'until January' leaves 22 January ambiguous, and the unqualified end time and venue read as applying even to the 10:00–13:00 Saturday rehearsals (choir-025 and choir-043) and the dress rehearsals in Zaal Ter Wilgen (choir-027 and choir-044)."
+suggestion = "State that the 20:00 start applied through 22 January and scope the routine time and venue to regular Thursday rehearsals."
+
+[[item]]
+id = "choir-025"
+revision = "ace6bd66d02cc54929528eeae6383e036b7542b5291e637f3279bd60a228a754"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-choir.toml choir-025. §3, fact format. Each extra-rehearsal fact gives a date and a separate time slot. The stored date value captures only the date."
+suggestion = "Separate the time slots from the dated facts or use values that represent the full schedule entries."
+
+[[item]]
+id = "choir-043"
+revision = "b37d29ead316b055ec08eea0f710aa8b94d43ba319f95c97f457905e6fe5fd68"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-choir.toml choir-043. §3, fact format. Each extra-rehearsal fact gives a date and a separate time slot. The stored date value captures only the date."
+suggestion = "Separate the time slots from the dated facts or use values that represent the full schedule entries."
+
+[[item]]
+id = "personal/koor/thuis-oefenen.md"
+revision = "759b62fec5d97c66fea9951cf1001e5be62ed293a67924f52d68e6fd0c3d6670"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-choir.toml personal/koor/thuis-oefenen.md. A11, realism. The 600-plus-word home-practice log is outlined with two frequency targets and one aggregate count. It has no dated practice entry about what Elke actually sang or worked on."
+suggestion = "Give the log a few grounded practice entries tied to a piece, a difficult passage or the approaching concert."
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2025.md"
+revision = "564037015d0f7c3943f6821b7f7fea9e1d392008bba66cfb30caac96cb77f81e"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-choir.toml personal/koor/repertoire-kerst-2025.md. A11, realism. The four repertoire lists reduce programmes of 8–11 pieces to counts and opening or closing pieces. The first 2026 Christmas draft gives an opener and a count alone."
+suggestion = "Give the lists some of the actual singing order or pieces Elke needs to prepare, with the changed opener still visible between the two 2026 drafts."
+
+[[item]]
+id = "personal/koor/repertoire-lente-2026.md"
+revision = "7d2a5433ba7cd21ae27100114cce21390f2c6d18e3a9713dad77877bafecb34c"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-choir.toml personal/koor/repertoire-lente-2026.md. A11, realism. The four repertoire lists reduce programmes of 8–11 pieces to counts and opening or closing pieces. The first 2026 Christmas draft gives an opener and a count alone."
+suggestion = "Give the lists some of the actual singing order or pieces Elke needs to prepare, with the changed opener still visible between the two 2026 drafts."
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2026.md"
+revision = "24b73377f2a967927b381aa93b5ccfc87a11aad639bd5ad4402c1a6612369a48"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-choir.toml personal/koor/repertoire-kerst-2026.md. A11, realism. The four repertoire lists reduce programmes of 8–11 pieces to counts and opening or closing pieces. The first 2026 Christmas draft gives an opener and a count alone."
+suggestion = "Give the lists some of the actual singing order or pieces Elke needs to prepare, with the changed opener still visible between the two 2026 drafts."
+
+[[item]]
+id = "personal/koor/repertoire-kerst-2026-definitief.md"
+revision = "4de0ed9a767ff8959e6d4ec2753d36ca96b8b92c2d0c9722290bd0c34a44a399"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-choir.toml personal/koor/repertoire-kerst-2026-definitief.md. A11, realism. The four repertoire lists reduce programmes of 8–11 pieces to counts and opening or closing pieces. The first 2026 Christmas draft gives an opener and a count alone."
+suggestion = "Give the lists some of the actual singing order or pieces Elke needs to prepare, with the changed opener still visible between the two 2026 drafts."

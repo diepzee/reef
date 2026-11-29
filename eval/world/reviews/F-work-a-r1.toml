@@ -1,0 +1,82 @@
+# Sitting S5, first review of the facts and outline.
+# Reviewed 102 facts, 22 engram outlines and 1 file outlines.
+# Findings: 10 (8 blocking). Items without findings: 115.
+# A minor retains a good gate verdict under ruling 4.
+# Each revision hashes the reviewed row and the evidence for that finding.
+
+unit = "F-work-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "work-001"
+revision = "dddf1e4308cc243cef04093d25be070633df04b6f8abb43857c5680b79455299"
+verdicts = { A6 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-001. A6 and plan section 7. The fortnightly Wednesday rule conflicts with the sync dates in work-017, work-030, work-038, work-078 and work-082. For example, 15 October to 3 December 2025 and 3 December to 21 January 2026 are each seven weeks."
+suggestion = "Describe the actual Wednesday cadence or record the exceptions, keeping the paired 4 March source on its fixed date."
+
+[[item]]
+id = "work-005"
+revision = "e0efb429d137688ee88f9afe0257f1d230d6ad271bcae50df0c09782b3b5b848"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-005. Plan section 3. This row assigns the migration to Okan and gives the size of the migration. Its numeric value represents the size alone."
+suggestion = "Give the owner and the reading count separate fact ids if the kickoff is to state both."
+
+[[item]]
+id = "work-016"
+revision = "42425ef5e63db47ea5b83cce28cc3f840fee8f874c5bb0f656bd47c2f913cb30"
+verdicts = { A6 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-016. A6 and plan section 7. The Thursday 07:00 to 08:00 production rule conflicts with the 2.2 production upgrade on Sunday night in work-314. The 2.0 and 2.3 releases are also dated Friday and Tuesday respectively."
+suggestion = "Give the Thursday window its actual scope and identify when the Sunday production upgrade was an exception."
+
+[[item]]
+id = "work-020"
+revision = "344bcced754352199e13d150b88976855bb11c3a9314274d8ceeb948c7b7a5fa"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-020. Plan section 3. The old ADR fixes both a 12-month raw-data retention period and which data survives that period. The row records only the raw-data retention period as its value."
+suggestion = "Keep the retention duration in this row and give the hourly-averages policy its own fact if the ADR needs to state it."
+
+[[item]]
+id = "work-065"
+revision = "1644b7a5089e25016e73b995524c2662746596c22ab5ea4dbb703bb7c22412f4"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-065. A10 and plan sections 3 and 7. The regular sync start moves from 10:00 in work-001 to 09:30, but the old time is bundled with its cadence and the new time has neither change field."
+suggestion = "Give both start times the same attribute and link the later value to the earlier one. Place both values in an appropriate dated update in the work outline."
+
+[[item]]
+id = "work-075"
+revision = "df89ac5532cf94fa9f8a09bf0156c59e0438ee0b82f42b74721dcc3da52563b8"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-075. Plan section 3. The ADR gives the SMS alarm level and also independently specifies e-mail delivery for P1 and P2. The value P3 represents the SMS rule alone."
+suggestion = "Split the P1/P2 delivery rule into a separate fact if it should be stated."
+
+[[item]]
+id = "work-077"
+revision = "c1977a4deba3c95578bdbaeb4d9ee3337244249981737641c3ae72007e5a1df0"
+verdicts = { A11 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-077. Plan section 7 and A11. The throttle makes the sensor the SMS sender. In work-100 one of the P3 conditions is that the sensor has stopped sending data, so the design as stated gives no sender for that alert."
+suggestion = "Make Peilnet responsible for the SMS throttle and specify that the limit applies per sensor."
+
+[[item]]
+id = "work-094"
+revision = "20cac81377eb5badc07f273fbaaa3416241f0f6e167ea884e1cd27f978480f90"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-094. A10, A6 and plan section 3. This changes the dashboard-screen deadline in work-007 from 3 to 10 October without supersedes and change. The fact is dated 15 October, after the revised due date."
+suggestion = "If 10 October was a revised deadline, date and link the rescheduling as such. If the 15 October sync is reporting when the screens actually arrived, state the delivery as a separate attribute."
+
+[[item]]
+id = "work-062"
+revision = "213d8e47a517891620112da2d2d0ac03fb6856b9f5a0af6be8e411ff7f3ebe5f"
+verdicts = { A11 = "good" }
+reason = "[minor] facts/F-work-a.toml, work-062. A11. The storage estimate grows the disk by 300 GB while work-059 estimates about 12 GB of raw data for both years. With that estimate, the extra year by itself adds about 6 GB."
+suggestion = "Give the rest of the capacity a concrete use or size the increase and monthly cost to fit the estimate."
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-03-04.md"
+revision = "4d9d7ce8282d425ac9cd811b403f8420ac1a6949dd29d6564e12af30beb9db5b"
+verdicts = { A11 = "good" }
+reason = "[minor] outline/F-work-a.toml, personal/work/peilnet-sync-2026-03-04.md. A11 and plan section 4. The role source is a Wednesday meeting and the card's working pattern in people-236 leaves Okan off Wednesdays. The outline gives this recurring meeting no way to use his input."
+suggestion = "Make the data lead's input an async handoff if it is needed at the sync. Keep the working days themselves on the card."

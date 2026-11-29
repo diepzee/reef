@@ -1,0 +1,233 @@
+# Outline of unit F-everyday-b: the second half of the everyday domain.
+# Clusters: car (3) and gift-list (3). Unit a has recipe and appliance,
+# and personal/thuis/afvalophaling.md, which growing-vegetables links to.
+# The bridge fact everyday-240 (pair l-18) is written by F-everyday-a, as
+# links/pairs.toml says; this outline plans its source engram.
+
+# ------------------------------------------------------------- car (3)
+
+[[engram]]
+ref = "personal/thuis/auto-grijze-break.md"
+kind = "ref"
+language = "nl"
+cluster = "car"
+competes = { ref = "personal/thuis/auto-blauwe-hybride.md", attribute = "car-licence-plate" }
+length = "middle"
+links = ["personal/thuis/bike-log.md"]
+facts = ["everyday-250", "everyday-251", "everyday-252", "everyday-253", "everyday-254"]
+
+# A dated reference note, not a replacement: everyday's one replacement is
+# the washer (F-everyday-a). It may name Garage Kesselberg as the seller,
+# but never says who services the car and does not link Tom's card (l-18).
+[[engram]]
+ref = "personal/thuis/auto-blauwe-hybride.md"
+kind = "ref"
+language = "nl"
+cluster = "car"
+competes = { ref = "personal/thuis/auto-grijze-break.md", attribute = "car-licence-plate" }
+length = "middle"
+links = [
+    "personal/thuis/beslissing-nieuwe-auto.md",
+    "personal/thuis/auto-grijze-break.md",
+    "gezin/geld/spaarrekeningen.md",
+]
+facts = [
+    "everyday-255",
+    "everyday-256",
+    "everyday-257",
+    "everyday-258",
+    "everyday-259",
+    "everyday-260",
+    "everyday-261",
+    "everyday-262",
+    "everyday-263",
+    "everyday-264",
+]
+
+# Role engram of pair l-18: "de garagist [[people/tom-lievrouw.md]]". It
+# names neither Tom nor Garage Kesselberg.
+[[engram]]
+ref = "personal/thuis/auto-onderhoud-2026-09.md"
+kind = "log"
+language = "nl"
+cluster = "car"
+competes = { ref = "personal/thuis/auto-blauwe-hybride.md", attribute = "car-odometer-km" }
+length = "middle"
+links = [
+    "personal/people/tom-lievrouw.md",
+    "personal/thuis/auto-blauwe-hybride.md",
+    "gezin/reizen/gerardmer-2026.md",
+]
+facts = [
+    "everyday-240",
+    "everyday-265",
+    "everyday-266",
+    "everyday-267",
+    "everyday-268",
+    "everyday-269",
+]
+
+# ------------------------------------------------------- gift-list (3)
+
+[[engram]]
+ref = "personal/thuis/cadeaus-sinterklaas-2025.md"
+kind = "list"
+language = "nl"
+cluster = "gift-list"
+competes = { ref = "personal/thuis/cadeaus-sinterklaas-2026.md", attribute = "gift-budget-per-child" }
+length = "middle"
+links = ["personal/thuis/cadeaus-kerst-2025.md"]
+facts = ["everyday-278", "everyday-279", "everyday-280", "everyday-281", "everyday-282"]
+
+[[engram]]
+ref = "personal/thuis/cadeaus-kerst-2025.md"
+kind = "list"
+language = "nl"
+cluster = "gift-list"
+competes = { ref = "personal/thuis/cadeaus-sinterklaas-2025.md", attribute = "gift-budget-per-child" }
+length = "middle"
+links = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/photo-archive.md"]
+role = "updated"
+facts = [
+    "everyday-283",
+    "everyday-284",
+    "everyday-285",
+    "everyday-286",
+    "everyday-287",
+    "everyday-288",
+]
+
+[[engram]]
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+kind = "list"
+language = "nl"
+cluster = "gift-list"
+competes = { ref = "personal/thuis/cadeaus-sinterklaas-2025.md", attribute = "gift-budget-per-child" }
+length = "middle"
+links = ["personal/thuis/cadeaus-sinterklaas-2025.md", "personal/thuis/cadeaus-kerst-2025.md"]
+role = "updated"
+facts = ["everyday-289", "everyday-290", "everyday-291", "everyday-292", "everyday-293"]
+
+# ---------------------------------------------------------- unclustered
+
+[[engram]]
+ref = "personal/thuis/beslissing-nieuwe-auto.md"
+kind = "dec"
+language = "nl"
+cluster = ""
+length = "long"
+links = ["personal/thuis/auto-grijze-break.md", "gezin/geld/spaarrekeningen.md"]
+facts = [
+    "everyday-252",
+    "everyday-271",
+    "everyday-272",
+    "everyday-273",
+    "everyday-274",
+    "everyday-275",
+    "everyday-276",
+    "everyday-277",
+]
+
+[[engram]]
+ref = "personal/thuis/cargo-bike-list.md"
+kind = "list"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/bike-log.md"]
+facts = ["everyday-294", "everyday-295", "everyday-296", "everyday-297", "everyday-298"]
+
+[[engram]]
+ref = "personal/thuis/auto-uitrusting.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/auto-blauwe-hybride.md", "gezin/reizen/gerardmer-2026.md"]
+facts = ["everyday-270", "everyday-310", "everyday-311", "everyday-312"]
+
+[[engram]]
+ref = "personal/thuis/eid-vernieuwen.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["gezin/reizen/gerardmer-2026.md"]
+facts = ["everyday-299", "everyday-300", "everyday-301", "everyday-302"]
+
+[[engram]]
+ref = "personal/thuis/vlekken-verwijderen.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/wasmachine-2026.md"]
+facts = ["everyday-303", "everyday-304", "everyday-305"]
+
+[[engram]]
+ref = "personal/thuis/bike-flat-tyre.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "short"
+links = ["personal/thuis/bike-log.md"]
+facts = ["everyday-306", "everyday-307"]
+
+# Linkless, the domain's second with afvalophaling.md (F-everyday-a).
+[[engram]]
+ref = "personal/thuis/knife-sharpening.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "short"
+links = []
+facts = ["everyday-308", "everyday-309"]
+
+[[engram]]
+ref = "personal/thuis/growing-vegetables.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/afvalophaling.md"]
+facts = ["everyday-313", "everyday-314", "everyday-315", "everyday-316", "everyday-317"]
+
+[[engram]]
+ref = "personal/thuis/bike-log.md"
+kind = "log"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/bike-flat-tyre.md", "personal/thuis/cargo-bike-list.md"]
+facts = ["everyday-296", "everyday-318", "everyday-319", "everyday-320", "everyday-321"]
+
+[[engram]]
+ref = "personal/thuis/photo-archive.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/cadeaus-kerst-2025.md"]
+facts = [
+    "everyday-286",
+    "everyday-322",
+    "everyday-323",
+    "everyday-324",
+    "everyday-325",
+    "everyday-326",
+]
+
+# ---------------------------------------------------------------- file
+
+[[file]]
+ref = "personal/file/bestelbon-auto-2026-03.txt"
+format = "txt"
+attached_to = "personal/thuis/auto-blauwe-hybride.md"
+facts = [
+    "everyday-258",
+    "everyday-327",
+    "everyday-328",
+    "everyday-329",
+    "everyday-330",
+    "everyday-331",
+]

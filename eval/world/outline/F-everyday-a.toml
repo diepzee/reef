@@ -1,0 +1,233 @@
+# Outline of unit F-everyday-a: 17 engrams and 1 file in personal/thuis/.
+# Clusters: recipe (8) and appliance (6), the first half of the domain's
+# cluster list; car and gift-list are batch b's. Three engrams outside a
+# cluster: the washing-machine decision, the meal plan, waste collection.
+# Kinds: ref 3, log 2, how 9, dec 1, proj 1, list 1. Languages: nl 10, en 7.
+# The bridge fact everyday-240 (pair l-18) is written here; its source engram
+# personal/thuis/auto-onderhoud-2026-09.md sits in batch b's car cluster.
+
+# ------------------------------------------------------------- recipes
+
+[[engram]]
+ref = "personal/thuis/recept-lasagne.md"
+kind = "how"
+language = "nl"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-bananenbrood.md", attribute = "oven-temperature" }
+length = "middle"
+links = ["personal/thuis/meal-planning.md", "personal/thuis/recept-stoofvlees.md"]
+facts = ["everyday-001", "everyday-002", "everyday-003", "everyday-004"]
+
+[[engram]]
+ref = "personal/thuis/recept-bananenbrood.md"
+kind = "how"
+language = "nl"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-lasagne.md", attribute = "oven-temperature" }
+length = "middle"
+links = ["personal/thuis/recipe-granola.md", "personal/thuis/recept-pannenkoeken.md"]
+facts = ["everyday-005", "everyday-006", "everyday-007", "everyday-008"]
+
+[[engram]]
+ref = "personal/thuis/recept-stoofvlees.md"
+kind = "how"
+language = "nl"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-pompoensoep.md", attribute = "recipe-servings" }
+length = "long"
+links = ["personal/thuis/meal-planning.md", "personal/thuis/recept-lasagne.md"]
+facts = [
+    "everyday-009", "everyday-010", "everyday-011", "everyday-012",
+    "everyday-013", "everyday-014", "everyday-015",
+]
+
+[[engram]]
+ref = "personal/thuis/recept-pompoensoep.md"
+kind = "how"
+language = "nl"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-stoofvlees.md", attribute = "recipe-servings" }
+length = "short"
+links = ["personal/thuis/meal-planning.md"]
+facts = ["everyday-016", "everyday-017", "everyday-018"]
+
+[[engram]]
+ref = "personal/thuis/recept-pannenkoeken.md"
+kind = "how"
+language = "nl"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recept-lasagne.md", attribute = "recipe-servings" }
+length = "middle"
+links = ["personal/thuis/meal-planning.md", "personal/thuis/recept-bananenbrood.md"]
+role = "updated"
+facts = [
+    "everyday-019", "everyday-020", "everyday-021", "everyday-022",
+    "everyday-023", "everyday-024",
+]
+
+[[engram]]
+ref = "personal/thuis/recipe-shakshuka.md"
+kind = "how"
+language = "en"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recipe-granola.md", attribute = "oven-temperature" }
+length = "middle"
+links = ["personal/thuis/meal-planning.md", "personal/thuis/recept-pompoensoep.md"]
+facts = ["everyday-025", "everyday-026", "everyday-027", "everyday-086"]
+
+[[engram]]
+ref = "personal/thuis/recipe-granola.md"
+kind = "how"
+language = "en"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recipe-pastel-de-nata.md", attribute = "oven-temperature" }
+length = "middle"
+links = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recipe-pastel-de-nata.md"]
+facts = ["everyday-028", "everyday-029", "everyday-030", "everyday-031"]
+
+[[engram]]
+ref = "personal/thuis/recipe-pastel-de-nata.md"
+kind = "how"
+language = "en"
+cluster = "recipe"
+competes = { ref = "personal/thuis/recipe-granola.md", attribute = "oven-temperature" }
+length = "middle"
+links = ["personal/thuis/recipe-granola.md", "gezin/reizen/porto-2026.md"]
+facts = ["everyday-032", "everyday-033", "everyday-034", "everyday-035"]
+
+# ------------------------------------------------------------ appliances
+
+[[engram]]
+ref = "personal/thuis/wasmachine-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "appliance"
+competes = { ref = "personal/thuis/wasmachine-2026.md", attribute = "washing-machine-model" }
+length = "middle"
+links = ["personal/thuis/appliance-warranties.md"]
+role = "replaced"
+facts = [
+    "everyday-036", "everyday-037", "everyday-038", "everyday-039",
+    "everyday-040", "everyday-082",
+]
+
+[[engram]]
+ref = "personal/thuis/wasmachine-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "appliance"
+competes = { ref = "personal/thuis/wasmachine-2025.md", attribute = "washing-machine-model" }
+length = "middle"
+links = [
+    "personal/thuis/wasmachine-2025.md",
+    "personal/thuis/beslissing-wasmachine.md",
+    "personal/thuis/appliance-warranties.md",
+]
+role = "replacing"
+replaces = ["personal/thuis/wasmachine-2025.md"]
+facts = [
+    "everyday-045", "everyday-046", "everyday-047", "everyday-048",
+    "everyday-049", "everyday-083",
+]
+
+[[engram]]
+ref = "personal/thuis/dishwasher-log.md"
+kind = "log"
+language = "en"
+cluster = "appliance"
+competes = { ref = "personal/thuis/robot-vacuum-log.md", attribute = "appliance-warranty-end" }
+length = "middle"
+links = ["personal/thuis/appliance-warranties.md"]
+facts = [
+    "everyday-054", "everyday-055", "everyday-056", "everyday-057",
+    "everyday-058", "everyday-059",
+]
+
+[[engram]]
+ref = "personal/thuis/koffiemachine-ontkalken.md"
+kind = "how"
+language = "nl"
+cluster = "appliance"
+competes = { ref = "personal/thuis/wasmachine-2026.md", attribute = "appliance-warranty-end" }
+length = "middle"
+links = ["personal/thuis/appliance-warranties.md"]
+role = "updated"
+facts = ["everyday-060", "everyday-061", "everyday-062", "everyday-063", "everyday-064"]
+
+[[engram]]
+ref = "personal/thuis/robot-vacuum-log.md"
+kind = "log"
+language = "en"
+cluster = "appliance"
+competes = { ref = "personal/thuis/dishwasher-log.md", attribute = "appliance-warranty-end" }
+length = "middle"
+links = ["personal/thuis/appliance-warranties.md", "personal/thuis/dishwasher-log.md"]
+facts = [
+    "everyday-065", "everyday-066", "everyday-067", "everyday-068",
+    "everyday-069", "everyday-085",
+]
+
+[[engram]]
+ref = "personal/thuis/appliance-warranties.md"
+kind = "list"
+language = "en"
+cluster = "appliance"
+competes = { ref = "personal/thuis/dishwasher-log.md", attribute = "appliance-warranty-end" }
+length = "middle"
+links = [
+    "personal/thuis/wasmachine-2026.md",
+    "personal/thuis/dishwasher-log.md",
+    "personal/thuis/koffiemachine-ontkalken.md",
+    "personal/thuis/robot-vacuum-log.md",
+]
+facts = [
+    "everyday-049", "everyday-056", "everyday-064", "everyday-068",
+    "everyday-070", "everyday-071",
+]
+
+# ------------------------------------------------------ outside a cluster
+
+[[engram]]
+ref = "personal/thuis/beslissing-wasmachine.md"
+kind = "dec"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/thuis/wasmachine-2025.md", "personal/thuis/appliance-warranties.md"]
+facts = ["everyday-041", "everyday-042", "everyday-043", "everyday-044", "everyday-084"]
+
+[[engram]]
+ref = "personal/thuis/meal-planning.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "long"
+links = [
+    "personal/thuis/recept-lasagne.md",
+    "personal/thuis/recept-stoofvlees.md",
+    "personal/thuis/recept-pompoensoep.md",
+    "personal/thuis/recept-pannenkoeken.md",
+    "personal/thuis/recipe-shakshuka.md",
+]
+facts = [
+    "everyday-072", "everyday-073", "everyday-074", "everyday-075",
+    "everyday-076", "everyday-077", "everyday-078", "everyday-079",
+]
+
+# Linkless engram of batch a.
+[[engram]]
+ref = "personal/thuis/afvalophaling.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["everyday-080", "everyday-081"]
+
+# ------------------------------------------------------------------ file
+
+[[file]]
+ref = "personal/file/wasmachine-factuur-2026-08.txt"
+format = "txt"
+attached_to = "personal/thuis/wasmachine-2026.md"
+facts = ["everyday-043", "everyday-050", "everyday-051", "everyday-052", "everyday-053"]

@@ -1,0 +1,204 @@
+# Outline of unit F-house-b: 14 engrams in gezin/huis/, all Dutch, and 1 file.
+# F-house-a took the clusters offerte and energy-contract and the engrams of
+# pairs l-06, l-07 and l-08; this unit takes the other three clusters whole.
+# Clusters: insurance-policy (4), maintenance (3), room (3).
+# Kinds: ref 4, log 1, how 2, meet 1, dec 2, proj 3, list 1.
+# Replaced: 1 (familiale). Updated in place: 2 (boiler 2026, Mila's room).
+# Long: energiescan-2025. Short: the two how-tos. Linkless:
+# radiatoren-ontluchten.md.
+# Notes for E-house-b: the insurance notes name Hoeksteen but never call it
+# "verzekeraar" (or "insurer"), and give no phone number of it (pair l-08).
+# The rainwater note names Stijn Moerman but never as "loodgieter" (or
+# "plumber"), and gives no hourly rate (pair l-07).
+
+# -------------------------------------------------------- insurance-policy
+
+[[engram]]
+ref = "gezin/huis/familiale-verzekering-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/familiale-verzekering-2026.md", attribute = "insurance-premium" }
+length = "middle"
+links = ["gezin/huis/verzekeringen-hoeksteen.md"]
+role = "replaced"
+facts = ["house-250", "house-251", "house-253"]
+
+[[engram]]
+ref = "gezin/huis/familiale-verzekering-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/familiale-verzekering-2025.md", attribute = "insurance-premium" }
+length = "middle"
+links = [
+  "gezin/huis/familiale-verzekering-2025.md",
+  "gezin/huis/verzekeringen-hoeksteen.md",
+  "gezin/huis/beslissing-rechtsbijstand-2026.md",
+]
+role = "replacing"
+replaces = ["gezin/huis/familiale-verzekering-2025.md"]
+facts = ["house-250", "house-252", "house-254", "house-260"]
+
+[[engram]]
+ref = "gezin/huis/woningverzekering-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/familiale-verzekering-2025.md", attribute = "insurance-premium" }
+length = "middle"
+links = [
+  "gezin/huis/verzekeringen-hoeksteen.md",
+  "gezin/huis/familiale-verzekering-2025.md",
+]
+facts = ["house-255", "house-256", "house-257", "house-258"]
+
+[[engram]]
+ref = "gezin/huis/beslissing-rechtsbijstand-2026.md"
+kind = "dec"
+language = "nl"
+cluster = "insurance-policy"
+competes = { ref = "gezin/huis/woningverzekering-2026.md", attribute = "insurance-premium" }
+length = "middle"
+links = [
+  "gezin/huis/familiale-verzekering-2025.md",
+  "gezin/huis/woningverzekering-2026.md",
+  "gezin/huis/dak-offerte-2026-05.md",
+]
+facts = ["house-259", "house-260", "house-261", "house-262"]
+
+# ------------------------------------------------------------- maintenance
+
+[[engram]]
+ref = "gezin/huis/onderhoud-cv-ketel-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "maintenance"
+competes = { ref = "gezin/huis/onderhoud-cv-ketel-2026.md", attribute = "maintenance-visit-invoice" }
+length = "middle"
+links = ["gezin/huis/radiatoren-ontluchten.md"]
+facts = ["house-263", "house-264", "house-265", "house-266", "house-267"]
+
+[[engram]]
+ref = "gezin/huis/onderhoud-cv-ketel-2026.md"
+kind = "log"
+language = "nl"
+cluster = "maintenance"
+competes = { ref = "gezin/huis/onderhoud-cv-ketel-2025.md", attribute = "maintenance-visit-invoice" }
+length = "middle"
+links = [
+  "gezin/huis/onderhoud-cv-ketel-2025.md",
+  "gezin/huis/klusjes-huis-2026.md",
+]
+role = "updated"
+facts = ["house-268", "house-269", "house-270", "house-271", "house-272", "house-273"]
+
+[[engram]]
+ref = "gezin/huis/regenwaterput-pomp-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "maintenance"
+competes = { ref = "gezin/huis/onderhoud-cv-ketel-2026.md", attribute = "maintenance-visit-invoice" }
+length = "middle"
+links = [
+  "gezin/huis/onderhoud-cv-ketel-2025.md",
+  "gezin/huis/klusjes-huis-2026.md",
+]
+facts = ["house-280", "house-281", "house-282", "house-283"]
+
+# -------------------------------------------------------------------- room
+
+[[engram]]
+ref = "gezin/huis/beslissing-bureau-logeerkamer.md"
+kind = "dec"
+language = "nl"
+cluster = "room"
+competes = { ref = "gezin/huis/kamer-mila-2026.md", attribute = "room-makeover-budget" }
+length = "middle"
+links = [
+  "gezin/huis/energiescan-2025.md",
+  "gezin/huis/dak-offerte-2026-02.md",
+]
+facts = ["house-295", "house-296", "house-297", "house-298", "house-299"]
+
+[[engram]]
+ref = "gezin/huis/kamer-mila-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "room"
+competes = { ref = "gezin/huis/kamer-tuur-2026.md", attribute = "room-makeover-budget" }
+length = "middle"
+links = [
+  "gezin/huis/beslissing-bureau-logeerkamer.md",
+  "gezin/huis/klusjes-huis-2026.md",
+]
+role = "updated"
+facts = ["house-284", "house-285", "house-286", "house-287", "house-288", "house-289"]
+
+[[engram]]
+ref = "gezin/huis/kamer-tuur-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "room"
+competes = { ref = "gezin/huis/kamer-mila-2026.md", attribute = "room-makeover-budget" }
+length = "middle"
+links = [
+  "gezin/huis/kamer-mila-2026.md",
+  "gezin/huis/klusjes-huis-2026.md",
+]
+facts = ["house-290", "house-291", "house-292", "house-293", "house-294"]
+
+# ------------------------------------------------------------- unclustered
+
+[[engram]]
+ref = "gezin/huis/energiescan-2025.md"
+kind = "meet"
+language = "nl"
+cluster = ""
+length = "long"
+links = [
+  "gezin/huis/onderhoud-cv-ketel-2025.md",
+  "gezin/huis/energiecontract-netvonk-2025.md",
+]
+facts = ["house-300", "house-301", "house-302", "house-303", "house-304", "house-305", "house-306", "house-307"]
+
+[[engram]]
+ref = "gezin/huis/radiatoren-ontluchten.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["house-308", "house-309", "house-310"]
+
+[[engram]]
+ref = "gezin/huis/waterontharder-zout.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "short"
+links = ["gezin/huis/klusjes-huis-2026.md"]
+facts = ["house-311", "house-312"]
+
+[[engram]]
+ref = "gezin/huis/klusjes-huis-2026.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+  "gezin/huis/radiatoren-ontluchten.md",
+  "gezin/huis/waterontharder-zout.md",
+  "gezin/huis/onderhoud-cv-ketel-2026.md",
+  "gezin/huis/kamer-tuur-2026.md",
+  "gezin/huis/checklist-dakwerken.md",
+]
+facts = ["house-313", "house-314", "house-315"]
+
+# ------------------------------------------------------------------- files
+
+[[file]]
+ref = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+format = "txt"
+attached_to = "gezin/huis/onderhoud-cv-ketel-2026.md"
+facts = ["house-274", "house-275", "house-276", "house-277", "house-278", "house-279"]

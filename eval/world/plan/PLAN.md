@@ -11,26 +11,30 @@ Kessel-Lo. Dutch at home, English at work, both in her notes.
 
 People. Roster ids are `p-` plus the first name in lower case.
 
-- Family: Elke Vervaet; Joris Lambrecht, partner, history teacher at Lyceum
-  Ter Beke; Mila Lambrecht, daughter, born 2017; Tuur Lambrecht, son, born
+- Family: Elke Vervaet; Joris Vanmaele, partner, history teacher at Lyceum
+  Hazelwinde; Mila Vanmaele, daughter, born 2017; Tuur Vanmaele, son, born
   2019; Rita Vervaet, Elke's mother, Aalst.
-- Work: Hilde Verhaegen, manager until 31 March 2026; Bram Coppens, manager
-  from 1 April 2026; Yusuf Demir, data lead; Lotte Peeters, designer; Arno
-  De Smet, engineer (no card); Nathalie Goossens, HR. Cards in personal.
-- Household, cards in gezin: Koen De Paepe, roofer, Dakwerken De Paepe;
-  Stijn Maes, plumber; Femke Claes, adviser, Spaarbank IJzerberg; Sarah
-  Hermans, Mila's teacher in third year, 2025–26; Leen Vandamme,
-  paediatrician.
-- Own life, cards in personal: Ann Smets, physiotherapist; Jens Raes,
-  running coach, AC Molenveld; Marc Theunis, choir conductor; Ilse Wauters,
-  choir pianist; Tom Vanhove, mechanic, Garage Vanhove.
+- Work: Hilde Verhaegen, manager until 31 March 2026, then at Hydrolune
+  NV; Bram Vercauteren, manager from 1 April 2026; Okan Sevindik, data
+  lead; Lotte Wynendaele, designer; Arno De Smet, engineer (no card);
+  Nathalie Ostyn, HR; Geert Van Laere, contact at Dender-Oost, and Sofie
+  Mortelmans, contact at Vlaamse Kreken (no cards). Cards in personal.
+- Household, cards in gezin: Koen De Paepe, roofer, Dakwerken Leiendal;
+  Stijn Moerman, plumber; Femke Claes, adviser, Spaarbank IJzerberg; Sarah
+  Verlinde, Mila's teacher in third year, 2025–26; Leen Haesaert,
+  paediatrician. No cards: Wim Baert, Mila's teacher in fourth year, from
+  September 2026; Karolien Pauwels, Tuur's teacher in first year, 2025–26.
+- Own life, cards in personal: Ann Bauwelinck, physiotherapist; Jens Raes,
+  running coach, AC Molenveld; Marc Theunis, choir conductor, and Ilse
+  Wauters, choir pianist, Koor Vijfklank; Tom Lievrouw, mechanic, Garage
+  Kesselberg.
 
 Organisations, besides the firms above: Kwelwater NV (product
 **Peilnet**, water-level monitoring), customers Waterschap Dender-Oost and
-Polderbestuur Vlaamse Kreken, Lumina Energie, Verzekeringen Hoeksteen,
-Basisschool De Linde, Zwemclub De Otters, Muziekacademie Vijverhof, Koor
-Vijfklank.
-Places: `pl-home` (Kapeldreef 14, Kessel-Lo), `pl-gerardmer-house`
+Polderbestuur Vlaamse Kreken, Zonnedauw Energie (Netvonk before 2026),
+Verzekeringen Hoeksteen, Kredietkas Demervallei, Basisschool Het
+Bramenpad, Zwemclub De Waterhoentjes, Muziekacademie Vijverhof.
+Places: `pl-home` (Kwikstaartdreef 14, 3010 Kessel-Lo), `pl-gerardmer-house`
 (rental, Chemin des Sapins 3), Leuven, Heverlee, Aalst, Porto, Gérardmer,
 Copenhagen, Durbuy.
 
@@ -41,7 +45,7 @@ trips, and cards of people and firms the family deals with. The rest is
 **Timeline** to 30 November 2026. 2025: Jun yearly review, first 10 km,
 school reports; Sep Mila to third year, Tuur to first, Peilnet v2 starts;
 Oct Durbuy weekend, Elke joins Koor Vijfklank; Dec Christmas concert,
-budget 2026. 2026: Jan Lumina contract, Peilnet pilot at Dender-Oost; Feb
+budget 2026. 2026: Jan Zonnedauw contract, Peilnet pilot at Dender-Oost; Feb
 Copenhagen trip, first roof quote, tax return 2025; Mar car sold and
 bought, Hilde leaves; Apr reorganisation, Bram, new contract; May Porto,
 second roof quote replaces the first; Jun spring concert, school report
@@ -226,7 +230,7 @@ else.
 Candidates (role; source; card; asked fact):
 
 1. my manager; one-on-one after April 2026; Bram; phone
-2. the data lead; Peilnet sync; Yusuf; working days
+2. the data lead; Peilnet sync; Okan; working days
 3. our designer; project brief; Lotte; e-mail
 4. HR; contract decision; Nathalie; extension
 5. my old manager; reference note, May 2026; Hilde; new employer

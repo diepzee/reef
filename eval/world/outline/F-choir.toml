@@ -1,0 +1,324 @@
+# Outline of unit F-choir: 22 engrams in personal/koor/, all Dutch, and one
+# file.
+#
+# Kinds: ref 2, log 8, how 1, meet 3, dec 0, proj 4, list 4.
+# Clusters: rehearsal (8, differ on rehearsal-main-piece), concert (4,
+# differ on concert-call-time), repertoire (4, differ on
+# concert-opening-piece). 16 clustered.
+# Replaced: repertoire-kerst-2026-definitief.md replaces
+# repertoire-kerst-2026.md (opening piece, number of pieces and order
+# change). Each repertoire list gives its programme order on one line, the
+# pieces joined by ", " as in choir-094 to choir-097.
+# thuis-oefenen.md has dated entries on what Elke practised (choir-091 to
+# choir-093) besides its goals and count.
+# Updated in place: repetities-september-2026.md (room, 2026-09-24),
+# lenteconcert-2026.md (tickets sold, 2026-06-16), kerstconcert-2026.md
+# (ticket price, 2026-11-19).
+# Long (over 600 words): kerstconcert-2025.md, thuis-oefenen.md.
+# Short (under 80 words): concertkledij.md, stem-opwarmen.md,
+# opendeur-vijverhof-2026.md.
+# Linkless: concertkledij.md, stem-opwarmen.md.
+#
+# Pairs: l-15 (source repetitie-2026-11-12.md, "de dirigent" then the link
+# to Marc's card, bridge choir-240) and l-16 (source lenteconcert-2026.md,
+# "de pianiste" then the link to Ilse's card, bridge choir-241).
+# For the E unit: no other choir engram may hold a role term of Marc
+# ("dirigent", "conductor") or of Ilse ("pianiste", "begeleider",
+# "pianist", "accompanist"). repetities-maart-2026.md names Ilse and links
+# her card, so it must call her by name only. Neither engram nor file
+# states Marc's e-mail address or Ilse's phone number: those stand on the
+# cards alone.
+# Links point only to engrams written on or before the linking engram's
+# date.
+
+# ----------------------------------------------------------- unclustered
+
+[[engram]]
+ref = "personal/koor/koor-vijfklank.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+    "personal/koor/ledenvergadering-2026-01-22.md",
+    "personal/koor/concertkledij.md",
+    "personal/koor/stem-opwarmen.md",
+    "personal/koor/thuis-oefenen.md",
+]
+facts = ["choir-001", "choir-002", "choir-003", "choir-005", "choir-006", "choir-007", "choir-009", "choir-014"]
+
+[[engram]]
+ref = "personal/koor/concertkledij.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["choir-053"]
+
+[[engram]]
+ref = "personal/koor/stem-opwarmen.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["choir-085"]
+
+[[engram]]
+ref = "personal/koor/ledenvergadering-2026-01-22.md"
+kind = "meet"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+    "personal/koor/kerstconcert-2025.md",
+    "personal/koor/repertoire-lente-2026.md",
+]
+facts = ["choir-017", "choir-018", "choir-019", "choir-020", "choir-005", "choir-008", "choir-014", "choir-021"]
+
+[[engram]]
+ref = "personal/koor/thuis-oefenen.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "long"
+links = [
+    "personal/koor/stem-opwarmen.md",
+    "personal/koor/repertoire-kerst-2025.md",
+    "personal/koor/repertoire-lente-2026.md",
+]
+facts = ["choir-082", "choir-091", "choir-092", "choir-083", "choir-084", "choir-093"]
+
+[[engram]]
+ref = "personal/koor/koorkosten.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+    "personal/koor/koor-vijfklank.md",
+    "personal/koor/concertkledij.md",
+    "personal/koor/ledenvergadering-2026-01-22.md",
+]
+facts = ["choir-010", "choir-011", "choir-012", "choir-013", "choir-014", "choir-015", "choir-016"]
+
+# ------------------------------------------------------ cluster rehearsal
+
+[[engram]]
+ref = "personal/koor/repetities-oktober-2025.md"
+kind = "log"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-november-2025.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/koor/stem-opwarmen.md",
+    "personal/koor/repertoire-kerst-2025.md",
+]
+facts = ["choir-001", "choir-004", "choir-022", "choir-023"]
+
+[[engram]]
+ref = "personal/koor/repetities-november-2025.md"
+kind = "log"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-oktober-2025.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/koor/repetities-oktober-2025.md",
+    "personal/koor/repertoire-kerst-2025.md",
+]
+facts = ["choir-024", "choir-025", "choir-089", "choir-026"]
+
+[[engram]]
+ref = "personal/koor/generale-repetitie-2025-12-18.md"
+kind = "meet"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-november-2025.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/koor/repertoire-kerst-2025.md",
+    "personal/koor/concertkledij.md",
+]
+facts = ["choir-027", "choir-028", "choir-029"]
+
+[[engram]]
+ref = "personal/koor/repetities-januari-2026.md"
+kind = "log"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-maart-2026.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/koor/ledenvergadering-2026-01-22.md",
+    "personal/koor/repertoire-lente-2026.md",
+]
+facts = ["choir-030", "choir-031", "choir-005"]
+
+[[engram]]
+ref = "personal/koor/repetities-maart-2026.md"
+kind = "log"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-januari-2026.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/people/ilse-wauters.md",
+    "personal/koor/repertoire-lente-2026.md",
+]
+facts = ["choir-032", "choir-033"]
+
+[[engram]]
+ref = "personal/koor/repetities-mei-2026.md"
+kind = "log"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-maart-2026.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/koor/repetities-maart-2026.md",
+    "personal/koor/repertoire-lente-2026.md",
+]
+facts = ["choir-034", "choir-035", "choir-036"]
+
+[[engram]]
+ref = "personal/koor/repetities-september-2026.md"
+kind = "log"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetitie-2026-11-12.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/koor/opendeur-vijverhof-2026.md",
+    "personal/koor/koor-vijfklank.md",
+]
+role = "updated"
+facts = ["choir-037", "choir-038", "choir-039", "choir-040"]
+
+[[engram]]
+ref = "personal/koor/repetitie-2026-11-12.md"
+kind = "meet"
+language = "nl"
+cluster = "rehearsal"
+competes = { ref = "personal/koor/repetities-september-2026.md", attribute = "rehearsal-main-piece" }
+length = "middle"
+links = [
+    "personal/people/marc-theunis.md",
+    "personal/koor/repertoire-kerst-2026.md",
+    "personal/koor/kerstconcert-2026.md",
+]
+facts = ["choir-240", "choir-041", "choir-042", "choir-043", "choir-090", "choir-044"]
+
+# -------------------------------------------------------- cluster concert
+
+[[engram]]
+ref = "personal/koor/kerstconcert-2025.md"
+kind = "proj"
+language = "nl"
+cluster = "concert"
+competes = { ref = "personal/koor/lenteconcert-2026.md", attribute = "concert-call-time" }
+length = "long"
+links = [
+    "personal/koor/repertoire-kerst-2025.md",
+    "personal/koor/generale-repetitie-2025-12-18.md",
+    "personal/koor/concertkledij.md",
+]
+facts = ["choir-045", "choir-046", "choir-047", "choir-048", "choir-049", "choir-050", "choir-051", "choir-052", "choir-053"]
+
+[[engram]]
+ref = "personal/koor/lenteconcert-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "concert"
+competes = { ref = "personal/koor/kerstconcert-2025.md", attribute = "concert-call-time" }
+length = "middle"
+links = [
+    "personal/people/ilse-wauters.md",
+    "personal/koor/repertoire-lente-2026.md",
+    "personal/koor/repetities-mei-2026.md",
+]
+role = "updated"
+facts = ["choir-241", "choir-021", "choir-054", "choir-055", "choir-056", "choir-057", "choir-058", "choir-059", "choir-060"]
+
+[[engram]]
+ref = "personal/koor/opendeur-vijverhof-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "concert"
+competes = { ref = "personal/koor/kerstconcert-2026.md", attribute = "concert-call-time" }
+length = "short"
+links = ["personal/koor/repertoire-lente-2026.md"]
+facts = ["choir-061", "choir-062", "choir-063"]
+
+[[engram]]
+ref = "personal/koor/kerstconcert-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "concert"
+competes = { ref = "personal/koor/opendeur-vijverhof-2026.md", attribute = "concert-call-time" }
+length = "middle"
+links = [
+    "personal/koor/repertoire-kerst-2026.md",
+    "personal/koor/kerstconcert-2025.md",
+]
+role = "updated"
+facts = ["choir-064", "choir-065", "choir-066", "choir-067", "choir-068", "choir-069", "choir-070"]
+
+# ----------------------------------------------------- cluster repertoire
+
+[[engram]]
+ref = "personal/koor/repertoire-kerst-2025.md"
+kind = "list"
+language = "nl"
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-lente-2026.md", attribute = "concert-opening-piece" }
+length = "middle"
+links = ["personal/koor/concertkledij.md"]
+facts = ["choir-071", "choir-072", "choir-073", "choir-094"]
+
+[[engram]]
+ref = "personal/koor/repertoire-lente-2026.md"
+kind = "list"
+language = "nl"
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-kerst-2025.md", attribute = "concert-opening-piece" }
+length = "middle"
+links = ["personal/koor/repertoire-kerst-2025.md"]
+facts = ["choir-074", "choir-075", "choir-076", "choir-095"]
+
+[[engram]]
+ref = "personal/koor/repertoire-kerst-2026.md"
+kind = "list"
+language = "nl"
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-kerst-2026-definitief.md", attribute = "concert-opening-piece" }
+length = "middle"
+links = ["personal/koor/repertoire-kerst-2025.md"]
+role = "replaced"
+facts = ["choir-077", "choir-078", "choir-096"]
+
+[[engram]]
+ref = "personal/koor/repertoire-kerst-2026-definitief.md"
+kind = "list"
+language = "nl"
+cluster = "repertoire"
+competes = { ref = "personal/koor/repertoire-kerst-2026.md", attribute = "concert-opening-piece" }
+length = "middle"
+links = [
+    "personal/koor/repertoire-kerst-2026.md",
+    "personal/koor/kerstconcert-2026.md",
+    "personal/koor/repetitie-2026-11-12.md",
+]
+role = "replacing"
+replaces = ["personal/koor/repertoire-kerst-2026.md"]
+facts = ["choir-079", "choir-080", "choir-081", "choir-097"]
+
+# ------------------------------------------------------------------ file
+
+[[file]]
+ref = "personal/file/repetitieschema-najaar-2026.html"
+format = "html"
+attached_to = "personal/koor/repetities-september-2026.md"
+facts = ["choir-086", "choir-087", "choir-088", "choir-043", "choir-090", "choir-044"]

@@ -1,0 +1,1228 @@
+# Facts of unit F-career (ids 001-249; bridge facts 240-242 from links/pairs.toml).
+#
+# Elke's career at Kwelwater NV: yearly reviews, her contracts, the
+# reorganisation of April 2026, one-on-ones, training budget, references,
+# expenses and leave. Amounts in euro. Fact dates: the day a thing holds or
+# happens; for "next one-on-one" facts, the day it was agreed (value = the
+# meeting day), so an update line can carry the new fact's start.
+#
+# Salary history (gross per month): 4850 from 1 July 2025 (review +3%),
+# 4957.19 from 1 January 2026 (indexation +2.21%), 5150 from 1 May 2026
+# (new contract), 5278.75 from 1 July 2026 (review +2.5%).
+#
+# Payslip July 2026: 5278.75 - 689.93 social security (13.07%) = 4588.82
+# taxable; - 1151.30 tax - 30.92 special contribution - 14.17 meal vouchers
+# (13 days x 1.09) + 150 expense allowance = 3542.43 net. July 2026 has
+# 22 working days (21 July is a holiday); 9 of them are leave.
+
+# ------------------------------------------------------ yearly review 2025
+
+[[fact]]
+id = "career-001"
+domain = "career"
+statement = "Elke's yearly review 2025 with Hilde Verhaegen takes place on 12 June 2025."
+about = ["p-elke", "p-hilde"]
+origin = "F-career"
+date = 2025-06-12
+value = "2025-06-12"
+type = "date"
+attribute = "review-date"
+event = "t-02"
+
+[[fact]]
+id = "career-002"
+domain = "career"
+statement = "Elke's rating at the yearly review 2025 is 3 out of 5."
+about = ["p-elke"]
+origin = "F-career"
+date = 2025-06-12
+value = "3"
+type = "number"
+attribute = "review-rating"
+
+[[fact]]
+id = "career-003"
+domain = "career"
+statement = "After the yearly review 2025 Elke gets a raise of 3 percent from 1 July 2025."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "3"
+type = "number"
+attribute = "review-raise-percent"
+
+[[fact]]
+id = "career-004"
+domain = "career"
+statement = "Elke's gross monthly salary is 4,850 euro from 1 July 2025."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "4850"
+type = "amount"
+attribute = "gross-monthly-salary"
+
+[[fact]]
+id = "career-005"
+domain = "career"
+statement = "One of Elke's objectives set at the review 2025 is a first Peilnet pilot customer signed by 31 March 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2025-06-12
+value = "2026-03-31"
+type = "date"
+attribute = "objective-pilot-deadline"
+
+[[fact]]
+id = "career-006"
+domain = "career"
+statement = "Elke's next yearly review after the 2025 one is due in June 2026."
+about = ["p-elke"]
+origin = "F-career"
+period = [2026-06-01, 2026-06-30]
+value = "June 2026"
+type = "text"
+attribute = "next-review"
+
+# ---------------------------------------------------------- contract 2025
+
+[[fact]]
+id = "career-007"
+domain = "career"
+statement = "Under her contract of 2025 Elke's job title at Kwelwater is Product Manager."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "Product Manager"
+type = "text"
+attribute = "job-title"
+
+[[fact]]
+id = "career-008"
+domain = "career"
+statement = "Elke's seniority date at Kwelwater is 2 September 2019."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "2019-09-02"
+type = "date"
+attribute = "seniority-date"
+
+[[fact]]
+id = "career-009"
+domain = "career"
+statement = "Under her contract of 2025 Elke has 26 days of paid leave a year."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "26"
+type = "number"
+attribute = "holiday-days"
+
+[[fact]]
+id = "career-010"
+domain = "career"
+statement = "Under her contract of 2025 Elke's meal vouchers are worth 8 euro each."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "8"
+type = "amount"
+attribute = "meal-voucher-value"
+
+[[fact]]
+id = "career-011"
+domain = "career"
+statement = "Under her contract of 2025 Elke gets a net expense allowance of 100 euro a month."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-07-01
+value = "100"
+type = "amount"
+attribute = "expense-allowance"
+
+[[fact]]
+id = "career-012"
+domain = "career"
+statement = "Salaries at Kwelwater are indexed by 2.21 percent on 1 January 2026."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-01-01
+value = "2.21"
+type = "number"
+attribute = "indexation-percent"
+
+[[fact]]
+id = "career-013"
+domain = "career"
+statement = "After indexation Elke's gross monthly salary is 4,957.19 euro from 1 January 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-01-01
+value = "4957.19"
+type = "amount"
+attribute = "gross-monthly-salary"
+supersedes = "career-004"
+change = "updated"
+
+# ---------------------------------------------------------- contract 2026
+
+[[fact]]
+id = "career-014"
+domain = "career"
+statement = "Elke signs her new employment contract on 20 April 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-04-20
+value = "2026-04-20"
+type = "date"
+attribute = "contract-signing-date"
+event = "t-19"
+
+[[fact]]
+id = "career-015"
+domain = "career"
+statement = "Elke's new contract takes effect on 1 May 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "2026-05-01"
+type = "date"
+attribute = "contract-start-date"
+
+[[fact]]
+id = "career-016"
+domain = "career"
+statement = "Under her new contract Elke's job title is Senior Product Manager."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "Senior Product Manager"
+type = "text"
+attribute = "job-title"
+supersedes = "career-007"
+change = "replaced"
+
+[[fact]]
+id = "career-017"
+domain = "career"
+statement = "Under her new contract Elke's gross monthly salary is 5,150 euro from 1 May 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "5150"
+type = "amount"
+attribute = "gross-monthly-salary"
+supersedes = "career-013"
+change = "replaced"
+
+[[fact]]
+id = "career-018"
+domain = "career"
+statement = "Under her new contract Elke has 28 days of paid leave a year."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "28"
+type = "number"
+attribute = "holiday-days"
+supersedes = "career-009"
+change = "replaced"
+
+[[fact]]
+id = "career-019"
+domain = "career"
+statement = "Under her new contract Elke's meal vouchers are worth 10 euro each."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "10"
+type = "amount"
+attribute = "meal-voucher-value"
+supersedes = "career-010"
+change = "replaced"
+
+[[fact]]
+id = "career-020"
+domain = "career"
+statement = "Under her new contract Elke gets a net expense allowance of 150 euro a month."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "150"
+type = "amount"
+attribute = "expense-allowance"
+supersedes = "career-011"
+change = "replaced"
+
+[[fact]]
+id = "career-021"
+domain = "career"
+statement = "Elke's new contract gives her a mobility budget of 600 euro a month."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "600"
+type = "amount"
+attribute = "mobility-budget"
+
+[[fact]]
+id = "career-022"
+domain = "career"
+statement = "After the yearly review 2026 Elke gets a raise of 2.5 percent from 1 July 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-07-01
+value = "2.5"
+type = "number"
+attribute = "review-raise-percent"
+
+[[fact]]
+id = "career-023"
+domain = "career"
+statement = "Elke's gross monthly salary is 5,278.75 euro from 1 July 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-07-01
+value = "5278.75"
+type = "amount"
+attribute = "gross-monthly-salary"
+supersedes = "career-017"
+change = "updated"
+
+# ------------------------------------------ decision on the new contract
+
+[[fact]]
+id = "career-024"
+domain = "career"
+statement = "In the talks on the new contract Elke asks for a gross monthly salary of 5,300 euro."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-04-15
+value = "5300"
+type = "amount"
+attribute = "salary-ask"
+
+[[fact]]
+id = "career-025"
+domain = "career"
+statement = "Elke must sign the new contract by 24 April 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-04-24
+value = "2026-04-24"
+type = "date"
+attribute = "contract-sign-deadline"
+
+# ----------------------------------------------------------- role profile
+
+[[fact]]
+id = "career-026"
+domain = "career"
+statement = "From 1 May 2026 Elke's job grade at Kwelwater is PM3."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "PM3"
+type = "code"
+attribute = "job-grade"
+
+[[fact]]
+id = "career-027"
+domain = "career"
+statement = "The salary band of grade PM3 starts at 4,700 euro gross a month."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "4700"
+type = "amount"
+attribute = "pm3-band-min"
+
+[[fact]]
+id = "career-028"
+domain = "career"
+statement = "The salary band of grade PM3 ends at 5,900 euro gross a month."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "5900"
+type = "amount"
+attribute = "pm3-band-max"
+
+[[fact]]
+id = "career-029"
+domain = "career"
+statement = "At Kwelwater a Lead Product Manager is grade PM4."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "PM4"
+type = "code"
+attribute = "lead-pm-grade"
+
+[[fact]]
+id = "career-030"
+domain = "career"
+statement = "From May 2026 Elke's role covers Peilnet monitoring and the alerts project."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-05-01
+value = "Peilnet monitoring and the alerts project"
+type = "text"
+attribute = "role-scope"
+
+# ------------------------------------------------ reorganisation, staying
+
+[[fact]]
+id = "career-031"
+domain = "career"
+statement = "The reorganisation at Kwelwater takes effect on 1 April 2026."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-04-01
+value = "2026-04-01"
+type = "date"
+attribute = "reorganisation-date"
+event = "t-18"
+
+[[fact]]
+id = "career-032"
+domain = "career"
+statement = "On 24 March 2026 Elke decides to stay at Kwelwater after the reorganisation."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-03-24
+value = "stay at Kwelwater"
+type = "text"
+attribute = "stay-decision"
+
+[[fact]]
+id = "career-033"
+domain = "career"
+statement = "Elke plans to look at her decision to stay again on 1 October 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-03-24
+value = "2026-10-01"
+type = "date"
+attribute = "stay-review-date"
+
+# ------------------------------------------------- one-on-ones with Hilde
+
+[[fact]]
+id = "career-034"
+domain = "career"
+statement = "From September 2025 to March 2026 Elke's one-on-one with Hilde Verhaegen is on the third Tuesday of the month."
+about = ["p-elke", "p-hilde"]
+origin = "F-career"
+period = [2025-09-16, 2026-03-17]
+value = "third Tuesday of the month"
+type = "text"
+attribute = "one-on-one-cadence"
+
+[[fact]]
+id = "career-035"
+domain = "career"
+statement = "Work on Peilnet v2 starts on 8 September 2025."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2025-09-08
+value = "2025-09-08"
+type = "date"
+attribute = "peilnet-v2-start"
+event = "t-05"
+
+[[fact]]
+id = "career-036"
+domain = "career"
+statement = "Elke's work trip to Copenhagen runs from 10 to 13 February 2026."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-career"
+period = [2026-02-10, 2026-02-13]
+value = "10 to 13 February 2026"
+type = "text"
+attribute = "copenhagen-trip"
+event = "t-12"
+
+[[fact]]
+id = "career-037"
+domain = "career"
+statement = "The December 2025 one-on-one with Hilde Verhaegen moves to Thursday 11 December 2025."
+about = ["p-elke", "p-hilde"]
+origin = "F-career"
+date = 2025-12-11
+value = "2025-12-11"
+type = "date"
+attribute = "one-on-one-moved"
+
+[[fact]]
+id = "career-038"
+domain = "career"
+statement = "Kwelwater's training budget for 2026 is 1,500 euro per person."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-01-01
+value = "1500"
+type = "amount"
+attribute = "training-budget"
+
+[[fact]]
+id = "career-039"
+domain = "career"
+statement = "The Peilnet pilot at Dender-Oost starts on 12 January 2026."
+about = ["o-kwelwater", "o-dender-oost"]
+origin = "F-career"
+date = 2026-01-12
+value = "2026-01-12"
+type = "date"
+attribute = "pilot-start"
+event = "t-11"
+
+[[fact]]
+id = "career-040"
+domain = "career"
+statement = "At the one-on-one of 17 February 2026 the next one-on-one with Hilde Verhaegen is set for 17 March 2026."
+about = ["p-elke", "p-hilde"]
+origin = "F-career"
+date = 2026-02-17
+value = "2026-03-17"
+type = "date"
+attribute = "next-one-on-one"
+
+[[fact]]
+id = "career-041"
+domain = "career"
+statement = "Hilde Verhaegen's last day at Kwelwater is 31 March 2026."
+about = ["p-hilde", "o-kwelwater"]
+origin = "F-career"
+date = 2026-03-31
+value = "2026-03-31"
+type = "date"
+attribute = "last-day"
+event = "t-17"
+
+# ------------------------------------------- one-on-ones after the reorg
+
+[[fact]]
+id = "career-042"
+domain = "career"
+statement = "From April 2026 Elke's one-on-one is every two weeks on Tuesday."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-04-14
+value = "every two weeks"
+type = "text"
+attribute = "one-on-one-cadence"
+
+[[fact]]
+id = "career-043"
+domain = "career"
+statement = "At the one-on-one of 14 April 2026 the next one-on-one is set for 28 April 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-04-14
+value = "2026-04-28"
+type = "date"
+attribute = "next-one-on-one"
+
+[[fact]]
+id = "career-044"
+domain = "career"
+statement = "HR sends Elke the draft of her new contract on 15 April 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-04-15
+value = "2026-04-15"
+type = "date"
+attribute = "contract-draft-date"
+
+[[fact]]
+id = "career-045"
+domain = "career"
+statement = "The Peilnet pilot at Dender-Oost ends on 30 April 2026."
+about = ["o-kwelwater", "o-dender-oost"]
+origin = "F-career"
+date = 2026-04-30
+value = "2026-04-30"
+type = "date"
+attribute = "pilot-end"
+event = "t-11"
+
+[[fact]]
+id = "career-046"
+domain = "career"
+statement = "Geert Van Laere agrees on 8 May 2026 to be a reference for Elke."
+about = ["p-elke", "p-geert"]
+origin = "F-career"
+date = 2026-05-08
+value = "Geert Van Laere"
+type = "name"
+attribute = "reference"
+
+# ------------------------------------------------------ yearly review 2026
+
+[[fact]]
+id = "career-047"
+domain = "career"
+statement = "Elke's yearly review 2026 is planned for Tuesday 9 June 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-06-09
+value = "2026-06-09"
+type = "date"
+attribute = "review-date"
+
+[[fact]]
+id = "career-048"
+domain = "career"
+statement = "Elke's yearly review 2026 moves to Thursday 11 June 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-06-11
+value = "2026-06-11"
+type = "date"
+attribute = "review-date"
+supersedes = "career-047"
+change = "replaced"
+event = "t-22"
+
+[[fact]]
+id = "career-049"
+domain = "career"
+statement = "Before the yearly review 2026 Elke rates herself 4 out of 5."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-02
+value = "4"
+type = "number"
+attribute = "self-rating"
+
+[[fact]]
+id = "career-050"
+domain = "career"
+statement = "Elke plans to ask for a raise of 4 percent at the yearly review 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-02
+value = "4"
+type = "number"
+attribute = "raise-ask-percent"
+
+[[fact]]
+id = "career-051"
+domain = "career"
+statement = "Elke's next career step is to become Lead Product Manager."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-02
+value = "Lead Product Manager"
+type = "text"
+attribute = "career-goal"
+
+[[fact]]
+id = "career-052"
+domain = "career"
+statement = "Elke's rating at the yearly review 2026 is 4 out of 5."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "4"
+type = "number"
+attribute = "review-rating"
+
+[[fact]]
+id = "career-053"
+domain = "career"
+statement = "A move to Lead Product Manager will be looked at in the yearly review of June 2027."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+period = [2027-06-01, 2027-06-30]
+value = "June 2027"
+type = "text"
+attribute = "promotion-review"
+plan = true
+
+[[fact]]
+id = "career-054"
+domain = "career"
+statement = "An objective set at the review 2026 is Peilnet live at Vlaamse Kreken by 15 September 2026."
+about = ["p-elke", "o-vlaamse-kreken"]
+origin = "F-career"
+date = 2026-06-11
+value = "2026-09-15"
+type = "date"
+attribute = "objective-vlaamse-kreken-live"
+
+[[fact]]
+id = "career-055"
+domain = "career"
+statement = "Elke has 4 objectives for 2026-2027."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "4"
+type = "number"
+attribute = "objective-count"
+
+# --------------------------------------------- review form 2026 (file only)
+
+[[fact]]
+id = "career-056"
+domain = "career"
+statement = "On the review form 2026 Elke scores 4 out of 5 on customer focus."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "4"
+type = "number"
+attribute = "score-customer-focus"
+
+[[fact]]
+id = "career-057"
+domain = "career"
+statement = "On the review form 2026 Elke scores 4 out of 5 on delivery."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "4"
+type = "number"
+attribute = "score-delivery"
+
+[[fact]]
+id = "career-058"
+domain = "career"
+statement = "On the review form 2026 Elke scores 4 out of 5 on collaboration."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "4"
+type = "number"
+attribute = "score-collaboration"
+
+[[fact]]
+id = "career-059"
+domain = "career"
+statement = "On the review form 2026 Elke scores 3 out of 5 on strategic thinking."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "3"
+type = "number"
+attribute = "score-strategic-thinking"
+
+[[fact]]
+id = "career-060"
+domain = "career"
+statement = "The objective on Vlaamse Kreken weighs 40 percent on the review form 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "40"
+type = "number"
+attribute = "weight-objective-1"
+
+[[fact]]
+id = "career-061"
+domain = "career"
+statement = "The objective on the alerts project weighs 30 percent on the review form 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "30"
+type = "number"
+attribute = "weight-objective-2"
+
+[[fact]]
+id = "career-062"
+domain = "career"
+statement = "The objective on training weighs 15 percent on the review form 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "15"
+type = "number"
+attribute = "weight-objective-3"
+
+[[fact]]
+id = "career-063"
+domain = "career"
+statement = "The objective on the roadmap 2027 weighs 15 percent on the review form 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "15"
+type = "number"
+attribute = "weight-objective-4"
+
+# -------------------------------------------------- one-on-one, June 2026
+
+[[fact]]
+id = "career-064"
+domain = "career"
+statement = "Elke's summer leave runs from 13 to 24 July 2026."
+about = ["p-elke"]
+origin = "F-career"
+period = [2026-07-13, 2026-07-24]
+value = "13 to 24 July 2026"
+type = "text"
+attribute = "summer-leave"
+event = "t-25"
+
+[[fact]]
+id = "career-065"
+domain = "career"
+statement = "Elke's summer leave of 2026 takes 9 days of leave."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-23
+value = "9"
+type = "number"
+attribute = "summer-leave-days"
+
+[[fact]]
+id = "career-066"
+domain = "career"
+statement = "At the one-on-one of 23 June 2026 the next one-on-one is set for 7 July 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-06-23
+value = "2026-07-07"
+type = "date"
+attribute = "next-one-on-one"
+
+# --------------------------------------------------------------- training
+
+[[fact]]
+id = "career-067"
+domain = "career"
+statement = "Each person at Kwelwater may take 3 training days a year."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-01-01
+value = "3"
+type = "number"
+attribute = "training-days"
+
+[[fact]]
+id = "career-068"
+domain = "career"
+statement = "A training must be requested at least 4 weeks before it starts."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-01-01
+value = "4"
+type = "number"
+attribute = "training-request-weeks"
+
+[[fact]]
+id = "career-069"
+domain = "career"
+statement = "Who leaves Kwelwater within 12 months after a training of more than 1,000 euro pays part of it back."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-01-01
+value = "12"
+type = "number"
+attribute = "training-clawback-months"
+
+[[fact]]
+id = "career-070"
+domain = "career"
+statement = "The product discovery course Elke chooses costs 1,350 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-09-22
+value = "1350"
+type = "amount"
+attribute = "course-cost"
+
+[[fact]]
+id = "career-071"
+domain = "career"
+statement = "The product discovery course takes place in Leuven on 4, 5 and 12 November 2026."
+about = ["p-elke", "pl-leuven"]
+origin = "F-career"
+period = [2026-11-04, 2026-11-12]
+value = "4, 5 and 12 November 2026"
+type = "text"
+attribute = "course-dates"
+
+[[fact]]
+id = "career-072"
+domain = "career"
+statement = "With the course fee set aside on 22 September 2026, 150 euro of Elke's training budget for 2026 is left."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-09-22
+value = "150"
+type = "amount"
+attribute = "training-budget-left"
+
+# ---------------------------------------------- one-on-ones, autumn 2026
+
+[[fact]]
+id = "career-073"
+domain = "career"
+statement = "From September 2026 Elke's one-on-one is every three weeks."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-09-01
+value = "every three weeks"
+type = "text"
+attribute = "one-on-one-cadence"
+supersedes = "career-042"
+change = "updated"
+
+[[fact]]
+id = "career-074"
+domain = "career"
+statement = "At the one-on-one of 6 October 2026 the next one-on-one is set for 27 October 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-10-06
+value = "2026-10-27"
+type = "date"
+attribute = "next-one-on-one"
+
+[[fact]]
+id = "career-075"
+domain = "career"
+statement = "On 21 October 2026 the next one-on-one moves to 3 November 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-10-21
+value = "2026-11-03"
+type = "date"
+attribute = "next-one-on-one"
+supersedes = "career-074"
+change = "updated"
+
+[[fact]]
+id = "career-076"
+domain = "career"
+statement = "At the one-on-one of 24 November 2026 the next one-on-one is set for 15 December 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-11-24
+value = "2026-12-15"
+type = "date"
+attribute = "next-one-on-one"
+
+[[fact]]
+id = "career-077"
+domain = "career"
+statement = "Kwelwater's training budget for 2027 is 1,800 euro per person."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2027-01-01
+value = "1800"
+type = "amount"
+attribute = "training-budget"
+plan = true
+
+[[fact]]
+id = "career-078"
+domain = "career"
+statement = "Elke finishes the product discovery course on 12 November 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-11-12
+value = "2026-11-12"
+type = "date"
+attribute = "course-completed"
+
+[[fact]]
+id = "career-079"
+domain = "career"
+statement = "Elke demos Peilnet v2 at the Kwelwater all-hands on 27 November 2025."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2025-11-27
+value = "2025-11-27"
+type = "date"
+attribute = "all-hands-demo"
+
+# ---------------------------------------------------------- leave, expenses
+
+[[fact]]
+id = "career-080"
+domain = "career"
+statement = "Leave of more than three days must be requested at least 14 days ahead."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2025-11-03
+value = "14"
+type = "number"
+attribute = "leave-notice-days"
+
+[[fact]]
+id = "career-081"
+domain = "career"
+statement = "Expenses must be submitted by the 5th working day of the next month."
+about = ["o-kwelwater"]
+origin = "F-career"
+date = 2026-02-16
+value = "5"
+type = "number"
+attribute = "expense-deadline-working-day"
+
+[[fact]]
+id = "career-082"
+domain = "career"
+statement = "Kwelwater pays 0.4269 euro per kilometre for work trips by own car from July 2025 to June 2026."
+about = ["o-kwelwater"]
+origin = "F-career"
+period = [2025-07-01, 2026-06-30]
+value = "0.4269"
+type = "amount"
+attribute = "mileage-rate"
+
+[[fact]]
+id = "career-083"
+domain = "career"
+statement = "The daily allowance for a work trip to Denmark is 92 euro."
+about = ["o-kwelwater", "pl-denmark"]
+origin = "F-career"
+date = 2026-02-10
+value = "92"
+type = "amount"
+attribute = "per-diem-denmark"
+
+[[fact]]
+id = "career-084"
+domain = "career"
+statement = "Elke's expense claim for the Copenhagen trip totals 412.60 euro."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-career"
+date = 2026-02-16
+value = "412.6"
+type = "amount"
+attribute = "copenhagen-claim"
+
+[[fact]]
+id = "career-092"
+domain = "career"
+statement = "The Copenhagen expense claim holds 44.60 euro of taxis."
+about = ["p-elke", "pl-copenhagen"]
+origin = "F-career"
+date = 2026-02-16
+value = "44.6"
+type = "amount"
+attribute = "copenhagen-taxi"
+
+# ------------------------------------------------ payslip July 2026 (file)
+
+[[fact]]
+id = "career-085"
+domain = "career"
+statement = "On the payslip of July 2026 the social security contribution is 689.93 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "689.93"
+type = "amount"
+attribute = "payslip-social-security"
+
+[[fact]]
+id = "career-086"
+domain = "career"
+statement = "On the payslip of July 2026 the tax withheld is 1,151.30 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "1151.3"
+type = "amount"
+attribute = "payslip-tax"
+
+[[fact]]
+id = "career-087"
+domain = "career"
+statement = "On the payslip of July 2026 the special social security contribution is 30.92 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "30.92"
+type = "amount"
+attribute = "payslip-special-contribution"
+
+[[fact]]
+id = "career-088"
+domain = "career"
+statement = "The payslip of July 2026 counts 13 days of meal vouchers."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "13"
+type = "number"
+attribute = "payslip-meal-voucher-days"
+
+[[fact]]
+id = "career-089"
+domain = "career"
+statement = "On the payslip of July 2026 Elke's share of the meal vouchers is 14.17 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "14.17"
+type = "amount"
+attribute = "payslip-meal-voucher-share"
+
+[[fact]]
+id = "career-090"
+domain = "career"
+statement = "Elke's net pay for July 2026 is 3,542.43 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "3542.43"
+type = "amount"
+attribute = "payslip-net"
+
+[[fact]]
+id = "career-091"
+domain = "career"
+statement = "The salary of July 2026 is paid on 31 July 2026."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-career"
+date = 2026-07-31
+value = "2026-07-31"
+type = "date"
+attribute = "payslip-pay-date"
+
+[[fact]]
+id = "career-093"
+domain = "career"
+statement = "On the payslip of July 2026 the taxable pay is 4,588.82 euro."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-07-31
+value = "4588.82"
+type = "amount"
+attribute = "payslip-taxable"
+
+# ----------------------------------------------- objectives 2026-2027, more
+
+[[fact]]
+id = "career-094"
+domain = "career"
+statement = "An objective set at the review 2026 is the Peilnet alerts launched by 31 December 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "2026-12-31"
+type = "date"
+attribute = "objective-alerts-deadline"
+
+[[fact]]
+id = "career-095"
+domain = "career"
+statement = "An objective set at the review 2026 is the Peilnet roadmap 2027 written by 30 November 2026."
+about = ["p-elke"]
+origin = "F-career"
+date = 2026-06-11
+value = "2026-11-30"
+type = "date"
+attribute = "objective-roadmap-deadline"
+
+[[fact]]
+id = "career-096"
+domain = "career"
+statement = "Peilnet goes live at Vlaamse Kreken on 15 September 2026."
+about = ["o-kwelwater", "o-vlaamse-kreken"]
+origin = "F-career"
+date = 2026-09-15
+value = "2026-09-15"
+type = "date"
+attribute = "peilnet-live-vlaamse-kreken"
+event = "t-27"
+
+# ------------------------------------------------ added in review round 1
+
+[[fact]]
+id = "career-097"
+domain = "career"
+statement = "The close-out meeting of the Dender-Oost pilot is set for 28 April 2026."
+about = ["p-elke", "o-dender-oost"]
+origin = "F-career"
+date = 2026-04-14
+value = "2026-04-28"
+type = "date"
+attribute = "pilot-close-out-date"
+
+[[fact]]
+id = "career-098"
+domain = "career"
+statement = "From April 2026 Elke's one-on-one lasts 30 minutes."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-04-14
+value = "30"
+type = "number"
+attribute = "one-on-one-minutes"
+
+[[fact]]
+id = "career-099"
+domain = "career"
+statement = "For the one-on-one of 15 December 2026 Elke wants to ask what she must show to become Lead Product Manager at the review of June 2027."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-11-26
+value = "what to show for Lead Product Manager"
+type = "text"
+attribute = "one-on-one-topic"
+
+# ------------------------------------------------ added in review round 2
+
+[[fact]]
+id = "career-100"
+domain = "career"
+statement = "At the one-on-one of 14 April 2026 Elke takes on the close-out meeting of the Dender-Oost pilot."
+about = ["p-elke", "p-bram", "o-dender-oost"]
+origin = "F-career"
+date = 2026-04-14
+value = "Elke Vervaet"
+type = "name"
+attribute = "pilot-close-out-lead"
+
+# ------------------------------------------ bridge facts of linked pairs
+
+# l-01: stated only in personal/career/one-on-one-2026-10-06.md, anchor
+# "my manager [[people/bram-vercauteren.md]]".
+[[fact]]
+id = "career-240"
+domain = "career"
+statement = "Bram Vercauteren is Elke's manager from 1 April 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-04-01
+value = "Bram Vercauteren"
+type = "name"
+attribute = "manager"
+event = "t-18"
+
+# l-04: stated only in personal/career/decision-new-contract-2026-04.md,
+# anchor "HR [[people/nathalie-ostyn.md]]".
+[[fact]]
+id = "career-241"
+domain = "career"
+statement = "Nathalie Ostyn is Elke's HR contact for the new contract."
+about = ["p-elke", "p-nathalie"]
+origin = "F-career"
+date = 2026-04-15
+value = "Nathalie Ostyn"
+type = "name"
+attribute = "hr-contact"
+
+# l-05: stated only in personal/career/references-2026-05.md, anchor
+# "my old manager [[people/hilde-verhaegen.md]]".
+[[fact]]
+id = "career-242"
+domain = "career"
+statement = "Hilde Verhaegen was Elke's manager until 31 March 2026."
+about = ["p-elke", "p-hilde"]
+origin = "F-career"
+date = 2026-03-31
+value = "Hilde Verhaegen"
+type = "name"
+attribute = "former-manager"
+event = "t-17"

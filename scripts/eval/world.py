@@ -577,6 +577,27 @@ _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _WIKI_LINK = re.compile(r"\[\[[^\[\]\n]*\]\]")
 _UPDATE_AT = re.compile(r"\*\*Update (\d{4}-\d{2}-\d{2}):\*\*")
 _LINE_START = re.compile(r"[ \t]*(?:(?:[-*+>#|]+|\d+[.)])[ \t]*|\*\*|[\"'(\[])*")
+
+
+def shows_value(anchor: str, data: dict[str, Any]) -> bool:
+    """Tell whether an anchor shows a fact's value, as far as text can tell.
+
+    An amount or number shows when its digits form a run in the anchor's
+    digits, so ``16900`` shows in ``16.900 euro``. Any other value shows when
+    it stands in the anchor, case-folded without spaces or hyphens.
+
+    :param anchor: the anchor as written
+    :param data: the fact
+    :returns: whether the anchor shows the value
+    """
+    value = str(data.get("value", ""))
+    if data.get("type") in ("amount", "number"):
+        wanted = digits(value.rstrip("0").rstrip(".") if "." in value else value)
+        return bool(wanted) and wanted in digits(anchor)
+    key = re.sub(r"[\s-]", "", value).casefold()
+    return bool(key) and key in re.sub(r"[\s-]", "", anchor).casefold()
+
+
 _SENTENCE_START = re.compile(r"[.!?:][\"')\]*]*\s+[\"'(\[*]*$")
 
 
@@ -719,21 +740,31 @@ class Checks:
 
     # --- lookups -----------------------------------------------------------------
 
+    def assignments(self, ref: str) -> list[tuple[str, str]]:
+        """List every fact an item's manifest entry assigns, as written.
+
+        A fact listed twice gives two pairs, so each anchor can be checked.
+
+        :param ref: an engram or file ref
+        :returns: per listed fact, its id and anchor, in file order
+        """
+        entry = self.entries.get(ref, {})
+        facts = entry.get("facts")
+        return [
+            (e["id"], e["anchor"])
+            for e in (facts if isinstance(facts, list) else [])
+            if isinstance(e, dict)
+            and isinstance(e.get("id"), str)
+            and isinstance(e.get("anchor"), str)
+        ]
+
     def stated(self, ref: str) -> dict[str, str]:
         """Give the facts an item's manifest entry states, with their anchors.
 
         :param ref: an engram or file ref
         :returns: per fact id, its anchor
         """
-        entry = self.entries.get(ref, {})
-        facts = entry.get("facts")
-        return {
-            e["id"]: e["anchor"]
-            for e in (facts if isinstance(facts, list) else [])
-            if isinstance(e, dict)
-            and isinstance(e.get("id"), str)
-            and isinstance(e.get("anchor"), str)
-        }
+        return dict(self.assignments(ref))
 
     @cached_property
     def pages(self) -> dict[str, list[str]]:
@@ -912,7 +943,7 @@ class Checks:
                 items.append(f"{ref}: gives {len(pages)} pages, need 1")
         anchors = good = 0
         for ref in refs:
-            for fact_id, anchor in self.stated(ref).items():
+            for fact_id, anchor in self.assignments(ref):
                 anchors += 1
                 if self.holds_phrase(ref, anchor):
                     good += 1
@@ -1068,7 +1099,7 @@ class Checks:
 
         A name matches with the case of each word's first letter as written
         in the roster; the other letters may have any case. So ``Bram
-        COPPENS`` is Bram Coppens, and ``porto`` is not Porto.
+        VERCAUTEREN`` is Bram Vercauteren, and ``porto`` is not Porto.
 
         :returns: allowed text (names, aliases, addresses, words), and names
             and aliases only; None when there is nothing to find
@@ -1645,6 +1676,9 @@ class Checks:
             return "the manifest entry does not state both facts"
         if line != fact_start(data):
             return f"line {line} is not the start of {new}, {fact_start(data)}"
+        before = self.facts.get(str(old), {})
+        if shows_value(stated[new], before) and not shows_value(stated[new], data):
+            return f"the new anchor {stated[new]!r} shows the old value, not the new"
         engram = self.world.engrams.get(ref)
         if engram is None:
             return "names no engram"
@@ -1903,6 +1937,10 @@ class Checks:
         problems = self._turn_fields(turn)
         facts = set(turn.facts)
         lists = [set(_strs(e.get("facts"))) for e in turn.expect]
+        unknown = facts.union(*lists) - self.facts.keys()
+        problems += [
+            f"names {fact_id}, which is no fact" for fact_id in sorted(unknown)
+        ]
         if not turn.expect:
             return [*problems, "expects no item"]
         for entry, listed in zip(turn.expect, lists, strict=True):

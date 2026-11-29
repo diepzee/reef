@@ -1,0 +1,411 @@
+# Outline of unit F-career: 20 engrams in personal/career/ and 2 files.
+#
+# Kinds: ref 5, log 2, how 2, meet 6, dec 3, list 2. Languages: nl 6, en 14.
+# Clusters: one-on-one (6), contract (3), review (3); 12 clustered.
+# Replaced pairs: contract-kwelwater-2025 -> contract-kwelwater-2026
+# (salary, title, leave days, meal vouchers, expense allowance);
+# review-2026-prep -> review-2026 (review moved from 9 to 11 June).
+# Updated in place: contract-kwelwater-2025 (indexation, line 2026-01-01),
+# contract-kwelwater-2026 (raise, line 2026-07-01), one-on-one-2026-04-14
+# (cadence from every two to every three weeks, line 2026-09-01),
+# one-on-one-2026-10-06 (next one-on-one moved, line 2026-10-21).
+# A note states only what is known on the day it is written: a later
+# outcome goes in a later note or on a dated update line.
+# Long: one-on-one-log-hilde, review-2026. Short: one-on-one-topics,
+# verlof-aanvragen. Linkless: verlof-aanvragen, expense-claims.
+#
+# Rules for the E unit, from links/pairs.toml and the roster:
+# - Only one-on-one-2026-10-06 names Bram, as "my manager" plus the link to
+#   his card. No other career engram names Bram, links his card, or uses
+#   "my manager", "my boss", "my new manager" or the Dutch forms.
+# - Only decision-new-contract-2026-04 links Nathalie's card, as "HR" plus
+#   the link; it does not write her name. No other engram names Nathalie.
+# - Only references-2026-05 links Hilde's card, as "my old manager" plus
+#   the link; it does not write her name. Notes up to 31 March 2026 call
+#   her "Hilde" and never use a manager word. No career engram names her
+#   new employer.
+# - Other notes may write "HR" (HR portal, HR sends the draft) without
+#   Nathalie's name or card link.
+
+# --------------------------------------------------------- review cluster
+
+[[engram]]
+ref = "personal/career/review-2025.md"
+kind = "meet"
+language = "en"
+cluster = "review"
+competes = { ref = "personal/career/review-2026.md", attribute = "review-rating" }
+length = "middle"
+links = ["personal/career/wins-log.md"]
+facts = ["career-001", "career-002", "career-003", "career-004", "career-005", "career-006"]
+
+[[engram]]
+ref = "personal/career/review-2026-prep.md"
+kind = "list"
+language = "nl"
+cluster = "review"
+competes = { ref = "personal/career/review-2026.md", attribute = "review-date" }
+length = "middle"
+links = [
+    "personal/career/review-2025.md",
+    "personal/career/wins-log.md",
+    "personal/career/one-on-one-2026-04-14.md",
+]
+role = "replaced"
+facts = ["career-002", "career-047", "career-049", "career-050", "career-051"]
+
+[[engram]]
+ref = "personal/career/review-2026.md"
+kind = "meet"
+language = "en"
+cluster = "review"
+competes = { ref = "personal/career/review-2025.md", attribute = "review-rating" }
+length = "long"
+links = [
+    "personal/career/review-2026-prep.md",
+    "personal/career/review-2025.md",
+    "personal/career/contract-kwelwater-2026.md",
+]
+role = "replacing"
+replaces = ["personal/career/review-2026-prep.md"]
+facts = [
+    "career-048",
+    "career-052",
+    "career-022",
+    "career-023",
+    "career-053",
+    "career-054",
+    "career-055",
+    "career-094",
+    "career-095",
+]
+
+# ------------------------------------------------------- contract cluster
+
+[[engram]]
+ref = "personal/career/contract-kwelwater-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "contract"
+competes = { ref = "personal/career/contract-kwelwater-2026.md", attribute = "gross-monthly-salary" }
+length = "middle"
+links = ["personal/career/review-2025.md", "personal/career/verlof-aanvragen.md"]
+role = "replaced"
+# Also updated in place: career-012 and career-013 on the line
+# **Update 2026-01-01:**, below career-004.
+facts = [
+    "career-004",
+    "career-007",
+    "career-008",
+    "career-009",
+    "career-010",
+    "career-011",
+    "career-012",
+    "career-013",
+]
+
+[[engram]]
+ref = "personal/career/contract-kwelwater-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "contract"
+competes = { ref = "personal/career/contract-kwelwater-2025.md", attribute = "gross-monthly-salary" }
+length = "middle"
+links = [
+    "personal/career/contract-kwelwater-2025.md",
+    "personal/career/decision-new-contract-2026-04.md",
+    "personal/career/review-2026.md",
+]
+role = "replacing"
+replaces = ["personal/career/contract-kwelwater-2025.md"]
+# Also updated in place: career-022 and career-023 on the line
+# **Update 2026-07-01:**, below career-017; that line links review-2026.
+facts = [
+    "career-014",
+    "career-015",
+    "career-016",
+    "career-017",
+    "career-018",
+    "career-019",
+    "career-020",
+    "career-021",
+    "career-022",
+    "career-023",
+]
+
+# Pair l-04, written 2026-04-17. Bridge anchor: "HR [[people/nathalie-ostyn.md]]".
+[[engram]]
+ref = "personal/career/decision-new-contract-2026-04.md"
+kind = "dec"
+language = "en"
+cluster = "contract"
+competes = { ref = "personal/career/contract-kwelwater-2025.md", attribute = "job-title" }
+length = "middle"
+links = [
+    "personal/people/nathalie-ostyn.md",
+    "personal/career/contract-kwelwater-2025.md",
+    "personal/career/one-on-one-2026-04-14.md",
+]
+facts = [
+    "career-241",
+    "career-015",
+    "career-016",
+    "career-017",
+    "career-021",
+    "career-024",
+    "career-025",
+    "career-044",
+]
+
+# ----------------------------------------------------- one-on-one cluster
+
+# Written 2026-03-17, the last entry; seven monthly entries from
+# 2025-09-16. Names Hilde; no manager word, no link to her card.
+[[engram]]
+ref = "personal/career/one-on-one-log-hilde.md"
+kind = "log"
+language = "en"
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-04-14.md", attribute = "next-one-on-one" }
+length = "long"
+links = [
+    "personal/career/review-2025.md",
+    "personal/career/wins-log.md",
+    "personal/work/peilnet-sync-2026-03-04.md",
+]
+facts = [
+    "career-034",
+    "career-035",
+    "career-036",
+    "career-037",
+    "career-038",
+    "career-039",
+    "career-040",
+    "career-041",
+    "career-031",
+]
+
+# First one-on-one in the new setup. Names no manager. Written 2026-04-14:
+# the HR draft (15 April) and the pilot's end (30 April) are not in it.
+[[engram]]
+ref = "personal/career/one-on-one-2026-04-14.md"
+kind = "meet"
+language = "en"
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-log-hilde.md", attribute = "next-one-on-one" }
+length = "middle"
+links = [
+    "personal/career/decision-stay-after-reorganisation-2026-03.md",
+    "personal/career/contract-kwelwater-2025.md",
+    "personal/career/one-on-one-log-hilde.md",
+]
+role = "updated"
+# career-073 on the line **Update 2026-09-01:**, below career-042.
+facts = [
+    "career-042",
+    "career-098",
+    "career-043",
+    "career-097",
+    "career-100",
+    "career-031",
+    "career-073",
+]
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-06-23.md"
+kind = "meet"
+language = "en"
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-04-14.md", attribute = "next-one-on-one" }
+length = "middle"
+links = [
+    "personal/career/review-2026.md",
+    "personal/work/project-brief-peilnet-alerts.md",
+    "personal/career/opleidingsbudget.md",
+]
+facts = ["career-064", "career-065", "career-066", "career-094"]
+
+# Pair l-01, written 2026-10-06. Bridge anchor:
+# "my manager [[people/bram-vercauteren.md]]". Does not write Bram's name.
+[[engram]]
+ref = "personal/career/one-on-one-2026-10-06.md"
+kind = "meet"
+language = "en"
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-11-24.md", attribute = "next-one-on-one" }
+length = "middle"
+links = [
+    "personal/people/bram-vercauteren.md",
+    "personal/career/beslissing-opleiding-2026.md",
+    "personal/career/one-on-one-2026-06-23.md",
+    "personal/career/wins-log.md",
+]
+role = "updated"
+# career-075 on the line **Update 2026-10-21:**, below career-074.
+facts = ["career-240", "career-073", "career-074", "career-075", "career-096", "career-070"]
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-11-24.md"
+kind = "meet"
+language = "en"
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-10-06.md", attribute = "next-one-on-one" }
+length = "middle"
+links = [
+    "personal/career/one-on-one-2026-10-06.md",
+    "personal/career/opleidingsbudget.md",
+    "personal/career/beslissing-opleiding-2026.md",
+    "personal/career/role-senior-product-manager.md",
+]
+facts = ["career-076", "career-077", "career-078", "career-053"]
+
+# Written 2026-11-26: points to raise at the one-on-one of 15 December:
+# what to show for Lead Product Manager, and the alerts launch due by
+# 31 December.
+[[engram]]
+ref = "personal/career/one-on-one-topics.md"
+kind = "list"
+language = "en"
+cluster = "one-on-one"
+competes = { ref = "personal/career/one-on-one-2026-10-06.md", attribute = "next-one-on-one" }
+length = "short"
+links = ["personal/career/one-on-one-2026-11-24.md"]
+facts = ["career-076", "career-099", "career-094"]
+
+# ------------------------------------------------------------ unclustered
+
+# Written 2026-03-24. Names Hilde; no manager word.
+[[engram]]
+ref = "personal/career/decision-stay-after-reorganisation-2026-03.md"
+kind = "dec"
+language = "en"
+cluster = ""
+length = "middle"
+links = [
+    "personal/career/one-on-one-log-hilde.md",
+    "personal/career/contract-kwelwater-2025.md",
+    "personal/career/wins-log.md",
+]
+facts = ["career-031", "career-032", "career-033", "career-041"]
+
+# Written 2026-05-04.
+[[engram]]
+ref = "personal/career/role-senior-product-manager.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "middle"
+links = [
+    "personal/career/contract-kwelwater-2026.md",
+    "personal/career/decision-new-contract-2026-04.md",
+]
+facts = ["career-016", "career-026", "career-027", "career-028", "career-029", "career-030"]
+
+# Pair l-05, written 2026-05-12. Bridge anchor:
+# "my old manager [[people/hilde-verhaegen.md]]". Does not write Hilde's
+# name or her new employer.
+[[engram]]
+ref = "personal/career/references-2026-05.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "middle"
+links = [
+    "personal/people/hilde-verhaegen.md",
+    "personal/career/wins-log.md",
+    "personal/career/decision-stay-after-reorganisation-2026-03.md",
+]
+facts = ["career-242", "career-046"]
+
+# Written 2026-01-15.
+[[engram]]
+ref = "personal/career/opleidingsbudget.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/career/contract-kwelwater-2025.md", "personal/career/expense-claims.md"]
+facts = ["career-038", "career-067", "career-068", "career-069"]
+
+# Written 2026-09-22.
+[[engram]]
+ref = "personal/career/beslissing-opleiding-2026.md"
+kind = "dec"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+    "personal/career/opleidingsbudget.md",
+    "personal/career/one-on-one-2026-06-23.md",
+    "personal/career/review-2026.md",
+]
+facts = ["career-070", "career-071", "career-072", "career-038", "career-069"]
+
+# Dated entries from 2025-09-08 to 2026-11-12 (written on the last).
+[[engram]]
+ref = "personal/career/wins-log.md"
+kind = "log"
+language = "en"
+cluster = ""
+length = "middle"
+links = [
+    "personal/work/peilnet-sync-2026-03-04.md",
+    "personal/career/review-2025.md",
+    "personal/career/review-2026.md",
+]
+facts = ["career-035", "career-079", "career-039", "career-045", "career-096", "career-078"]
+
+# Written 2025-11-03. Linkless.
+[[engram]]
+ref = "personal/career/verlof-aanvragen.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["career-080"]
+
+# Written 2026-02-16, after the Copenhagen trip. Linkless.
+[[engram]]
+ref = "personal/career/expense-claims.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "middle"
+links = []
+facts = ["career-081", "career-082", "career-083", "career-084", "career-092", "career-036"]
+
+# ------------------------------------------------------------------ files
+
+[[file]]
+ref = "personal/file/loonbrief-2026-07.txt"
+format = "txt"
+attached_to = "personal/career/contract-kwelwater-2026.md"
+facts = [
+    "career-023",
+    "career-020",
+    "career-085",
+    "career-093",
+    "career-086",
+    "career-087",
+    "career-088",
+    "career-089",
+    "career-090",
+    "career-091",
+]
+
+[[file]]
+ref = "personal/file/review-2026-form.html"
+format = "html"
+attached_to = "personal/career/review-2026.md"
+facts = [
+    "career-052",
+    "career-056",
+    "career-057",
+    "career-058",
+    "career-059",
+    "career-060",
+    "career-061",
+    "career-062",
+    "career-063",
+]

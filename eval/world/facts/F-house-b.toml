@@ -1,0 +1,766 @@
+# Facts of unit F-house-b (ids 250-499): the second half of the house
+# domain. Clusters: insurance-policy (4), maintenance (3) and room (3).
+# Unclustered: the energy scan, two how-tos and the list of jobs.
+# F-house-a holds the quotes, the energy contracts, the plumbing log, the
+# water damage and the insurer's card, with the pair facts house-240-243.
+
+# --- insurance-policy: family liability policy, 2025 and 2026
+[[fact]]
+id = "house-250"
+domain = "house"
+statement = "The family liability policy with Verzekeringen Hoeksteen has policy number FAM-208117."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2025-07-01
+value = "FAM-208117"
+type = "code"
+attribute = "family-liability-policy-number"
+
+[[fact]]
+id = "house-251"
+domain = "house"
+statement = "The yearly premium of the family liability policy from 1 July 2025 is 132.60 euro."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2025-07-01
+value = "132.6"
+type = "amount"
+attribute = "insurance-premium"
+
+[[fact]]
+id = "house-252"
+domain = "house"
+statement = "The yearly premium of the family liability policy from 1 July 2026 is 141.20 euro."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2026-07-01
+value = "141.2"
+type = "amount"
+attribute = "insurance-premium"
+supersedes = "house-251"
+change = "replaced"
+
+[[fact]]
+id = "house-253"
+domain = "house"
+statement = "The deductible of the family liability policy from 1 July 2025 is 279 euro per claim."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2025-07-01
+value = "279"
+type = "amount"
+attribute = "family-liability-deductible"
+
+[[fact]]
+id = "house-254"
+domain = "house"
+statement = "The deductible of the family liability policy from 1 July 2026 is 289 euro per claim, after indexation."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2026-07-01
+value = "289"
+type = "amount"
+attribute = "family-liability-deductible"
+supersedes = "house-253"
+change = "replaced"
+
+
+# --- insurance-policy: home insurance policy
+[[fact]]
+id = "house-255"
+domain = "house"
+statement = "The home insurance policy with Verzekeringen Hoeksteen has policy number WON-114562."
+about = ["o-hoeksteen", "pl-home"]
+origin = "F-house-b"
+date = 2026-03-01
+value = "WON-114562"
+type = "code"
+attribute = "home-policy-number"
+
+[[fact]]
+id = "house-256"
+domain = "house"
+statement = "The yearly premium of the home insurance policy from 1 March 2026 is 486.30 euro."
+about = ["o-hoeksteen", "pl-home"]
+origin = "F-house-b"
+date = 2026-03-01
+value = "486.3"
+type = "amount"
+attribute = "insurance-premium"
+
+[[fact]]
+id = "house-257"
+domain = "house"
+statement = "The home insurance policy insures the building for a rebuilding value of 412,000 euro."
+about = ["o-hoeksteen", "pl-home"]
+origin = "F-house-b"
+date = 2026-03-01
+value = "412000"
+type = "amount"
+attribute = "insured-building-value"
+
+[[fact]]
+id = "house-258"
+domain = "house"
+statement = "The home insurance policy insures the contents for 85,000 euro."
+about = ["o-hoeksteen", "pl-home"]
+origin = "F-house-b"
+date = 2026-03-01
+value = "85000"
+type = "amount"
+attribute = "insured-contents-value"
+
+
+# --- insurance-policy: decision on legal aid
+[[fact]]
+id = "house-259"
+domain = "house"
+statement = "Elke and Joris decide to add legal aid to the family liability policy from 1 July 2026."
+about = ["p-elke", "p-joris", "o-hoeksteen"]
+origin = "F-house-b"
+date = 2026-06-14
+value = "rechtsbijstand erbij vanaf 1 juli 2026"
+type = "text"
+attribute = "legal-aid-decision"
+
+[[fact]]
+id = "house-260"
+domain = "house"
+statement = "The legal aid on the family liability policy costs 38.50 euro a year."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2026-07-01
+value = "38.5"
+type = "amount"
+attribute = "insurance-premium"
+
+[[fact]]
+id = "house-261"
+domain = "house"
+statement = "The legal aid covers costs of up to 15,000 euro per dispute."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2026-07-01
+value = "15000"
+type = "amount"
+attribute = "legal-aid-cover-limit"
+
+[[fact]]
+id = "house-262"
+domain = "house"
+statement = "The legal aid covers disputes with contractors only after a waiting period of 3 months."
+about = ["o-hoeksteen", "p-elke", "p-joris"]
+origin = "F-house-b"
+date = 2026-07-01
+value = "3"
+type = "number"
+attribute = "legal-aid-waiting-months"
+
+
+# --- maintenance: boiler service 2025
+[[fact]]
+id = "house-263"
+domain = "house"
+statement = "The yearly boiler service of 2025 takes place on 14 October 2025."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-14
+value = "2025-10-14"
+type = "date"
+attribute = "boiler-service-date"
+
+[[fact]]
+id = "house-264"
+domain = "house"
+statement = "The invoice for the boiler service of 14 October 2025 is 137.80 euro."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-14
+value = "137.8"
+type = "amount"
+attribute = "maintenance-visit-invoice"
+
+[[fact]]
+id = "house-265"
+domain = "house"
+statement = "At the boiler service of October 2025 the flue gas holds 38 ppm of carbon monoxide."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-14
+value = "38"
+type = "number"
+attribute = "boiler-co-ppm"
+
+[[fact]]
+id = "house-266"
+domain = "house"
+statement = "The central-heating boiler, a condensing boiler, was installed in 2014."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-14
+value = "2014"
+type = "number"
+attribute = "boiler-install-year"
+
+[[fact]]
+id = "house-267"
+domain = "house"
+statement = "In October 2025 the technician advises replacing the boiler's ignition electrode within a year."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-14
+value = "ontstekingselektrode vervangen"
+type = "text"
+attribute = "boiler-advice"
+
+
+# --- maintenance: boiler service 2026
+[[fact]]
+id = "house-268"
+domain = "house"
+statement = "The yearly boiler service of 2026 takes place on 20 October 2026."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "2026-10-20"
+type = "date"
+attribute = "boiler-service-date"
+
+[[fact]]
+id = "house-269"
+domain = "house"
+statement = "The invoice for the boiler service of 20 October 2026 is 169.60 euro."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "169.6"
+type = "amount"
+attribute = "maintenance-visit-invoice"
+
+[[fact]]
+id = "house-270"
+domain = "house"
+statement = "After a credit note for the ignition electrode, under warranty, the boiler service of October 2026 costs 145.22 euro."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-11-04
+value = "145.22"
+type = "amount"
+attribute = "maintenance-visit-invoice"
+supersedes = "house-269"
+change = "updated"
+
+[[fact]]
+id = "house-271"
+domain = "house"
+statement = "At the boiler service of October 2026 the flue gas holds 22 ppm of carbon monoxide."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "22"
+type = "number"
+attribute = "boiler-co-ppm"
+
+[[fact]]
+id = "house-272"
+domain = "house"
+statement = "At the boiler service of October 2026 the ignition electrode is replaced."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "ontstekingselektrode"
+type = "text"
+attribute = "boiler-part-replaced"
+
+[[fact]]
+id = "house-273"
+domain = "house"
+statement = "The next boiler service is due before 31 October 2027."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2027-10-31
+value = "2027-10-31"
+type = "date"
+attribute = "boiler-next-service"
+plan = true
+
+
+# --- file: service report of the boiler, October 2026
+[[fact]]
+id = "house-274"
+domain = "house"
+statement = "The boiler service report of October 2026 charges 38 euro for travel, before VAT."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "38"
+type = "amount"
+attribute = "boiler-invoice-travel"
+
+[[fact]]
+id = "house-275"
+domain = "house"
+statement = "The boiler service report of October 2026 charges a flat fee of 99 euro for the service, before VAT."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "99"
+type = "amount"
+attribute = "boiler-service-fee"
+
+[[fact]]
+id = "house-276"
+domain = "house"
+statement = "The boiler service report of October 2026 charges 23 euro for the ignition electrode, before VAT."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "23"
+type = "amount"
+attribute = "boiler-part-cost"
+
+[[fact]]
+id = "house-277"
+domain = "house"
+statement = "The boiler service of October 2026 is charged at 6 percent VAT."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "6"
+type = "number"
+attribute = "vat-percent"
+
+[[fact]]
+id = "house-278"
+domain = "house"
+statement = "The boiler service report of October 2026 measures an efficiency of 96.8 percent."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "96.8"
+type = "number"
+attribute = "boiler-efficiency"
+
+[[fact]]
+id = "house-279"
+domain = "house"
+statement = "The maintenance certificate of the boiler service of October 2026 has number ON-2026-04417."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-10-20
+value = "ON-2026-04417"
+type = "code"
+attribute = "boiler-certificate"
+
+
+# --- maintenance: rainwater tank and pump
+[[fact]]
+id = "house-280"
+domain = "house"
+statement = "The rainwater tank under the garden holds 5000 litres."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-04-06
+value = "5000"
+type = "number"
+attribute = "rainwater-tank-litres"
+
+[[fact]]
+id = "house-281"
+domain = "house"
+statement = "The pump of the rainwater tank breaks down on 6 April 2026."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-04-06
+value = "2026-04-06"
+type = "date"
+attribute = "pump-failure-date"
+
+[[fact]]
+id = "house-282"
+domain = "house"
+statement = "Stijn Moerman's invoice for cleaning the rainwater tank and fitting a new pump, on 24 April 2026, is 412.40 euro."
+about = ["p-stijn", "pl-home"]
+origin = "F-house-b"
+date = 2026-04-24
+value = "412.4"
+type = "amount"
+attribute = "maintenance-visit-invoice"
+
+[[fact]]
+id = "house-283"
+domain = "house"
+statement = "The new pump of the rainwater tank has a warranty of 2 years."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-04-24
+value = "2"
+type = "number"
+attribute = "pump-warranty-years"
+
+
+# --- room: Mila's bedroom
+[[fact]]
+id = "house-284"
+domain = "house"
+statement = "Mila's bedroom has a floor area of 11.2 square metres."
+about = ["p-mila", "pl-home"]
+origin = "F-house-b"
+date = 2026-06-30
+value = "11.2"
+type = "number"
+attribute = "room-floor-area"
+
+[[fact]]
+id = "house-285"
+domain = "house"
+statement = "The budget for redoing Mila's bedroom is 850 euro."
+about = ["p-mila", "pl-home"]
+origin = "F-house-b"
+date = 2026-06-30
+value = "850"
+type = "amount"
+attribute = "room-makeover-budget"
+
+[[fact]]
+id = "house-286"
+domain = "house"
+statement = "The budget for redoing Mila's bedroom is raised to 1050 euro, because the loft bed costs more than expected."
+about = ["p-mila", "pl-home"]
+origin = "F-house-b"
+date = 2026-08-17
+value = "1050"
+type = "amount"
+attribute = "room-makeover-budget"
+supersedes = "house-285"
+change = "updated"
+
+[[fact]]
+id = "house-287"
+domain = "house"
+statement = "Mila chooses sage green for the walls of her bedroom."
+about = ["p-mila", "pl-home"]
+origin = "F-house-b"
+date = 2026-06-30
+value = "saliegroen"
+type = "text"
+attribute = "room-paint-colour"
+
+[[fact]]
+id = "house-288"
+domain = "house"
+statement = "Mila's bedroom is painted on 8 August 2026."
+about = ["p-mila", "pl-home"]
+origin = "F-house-b"
+date = 2026-08-08
+value = "2026-08-08"
+type = "date"
+attribute = "room-paint-date"
+
+[[fact]]
+id = "house-289"
+domain = "house"
+statement = "The loft bed with a desk underneath for Mila's bedroom costs 549 euro."
+about = ["p-mila", "pl-home"]
+origin = "F-house-b"
+date = 2026-08-17
+value = "549"
+type = "amount"
+attribute = "bed-price"
+
+
+# --- room: Tuur's bedroom
+[[fact]]
+id = "house-290"
+domain = "house"
+statement = "Tuur's bedroom has a floor area of 9.6 square metres."
+about = ["p-tuur", "pl-home"]
+origin = "F-house-b"
+date = 2026-11-08
+value = "9.6"
+type = "number"
+attribute = "room-floor-area"
+
+[[fact]]
+id = "house-291"
+domain = "house"
+statement = "The budget for redoing Tuur's bedroom is 600 euro."
+about = ["p-tuur", "pl-home"]
+origin = "F-house-b"
+date = 2026-11-08
+value = "600"
+type = "amount"
+attribute = "room-makeover-budget"
+
+[[fact]]
+id = "house-292"
+domain = "house"
+statement = "Tuur chooses ochre yellow for the walls of his bedroom."
+about = ["p-tuur", "pl-home"]
+origin = "F-house-b"
+date = 2026-11-08
+value = "okergeel"
+type = "text"
+attribute = "room-paint-colour"
+
+[[fact]]
+id = "house-293"
+domain = "house"
+statement = "The bunk bed for Tuur's bedroom costs 329 euro."
+about = ["p-tuur", "pl-home"]
+origin = "F-house-b"
+date = 2026-11-08
+value = "329"
+type = "amount"
+attribute = "bed-price"
+
+[[fact]]
+id = "house-294"
+domain = "house"
+statement = "The bunk bed for Tuur's bedroom is to be delivered on 12 December 2026."
+about = ["p-tuur", "pl-home"]
+origin = "F-house-b"
+date = 2026-12-12
+value = "2026-12-12"
+type = "date"
+attribute = "bed-delivery-date"
+plan = true
+
+
+# --- room: the home office in the guest room
+[[fact]]
+id = "house-295"
+domain = "house"
+statement = "Elke and Joris decide to make the home office in the guest room, not in the attic."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-b"
+date = 2026-04-12
+value = "logeerkamer"
+type = "text"
+attribute = "home-office-room"
+
+[[fact]]
+id = "house-296"
+domain = "house"
+statement = "The guest room that becomes the home office has a floor area of 10.4 square metres."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-b"
+date = 2026-04-12
+value = "10.4"
+type = "number"
+attribute = "room-floor-area"
+
+[[fact]]
+id = "house-297"
+domain = "house"
+statement = "The budget for the home office in the guest room is 1400 euro."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-b"
+date = 2026-04-12
+value = "1400"
+type = "amount"
+attribute = "room-makeover-budget"
+
+[[fact]]
+id = "house-298"
+domain = "house"
+statement = "On 19 July 2025 the attic reached 34 degrees Celsius."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-07-19
+value = "34"
+type = "number"
+attribute = "attic-temperature"
+
+[[fact]]
+id = "house-299"
+domain = "house"
+statement = "The walls of the home office are painted off-white."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-b"
+date = 2026-04-12
+value = "gebroken wit"
+type = "text"
+attribute = "room-paint-colour"
+
+
+# --- the energy scan
+[[fact]]
+id = "house-300"
+domain = "house"
+statement = "The energy scan of the house takes place on 19 November 2025."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "2025-11-19"
+type = "date"
+attribute = "energy-scan-date"
+
+[[fact]]
+id = "house-301"
+domain = "house"
+statement = "The energy scan gives the house a score of 342 kWh per square metre per year."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "342"
+type = "number"
+attribute = "energy-score"
+
+[[fact]]
+id = "house-302"
+domain = "house"
+statement = "The energy scan gives the house label D."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "D"
+type = "code"
+attribute = "energy-label"
+
+[[fact]]
+id = "house-303"
+domain = "house"
+statement = "The house was built in 1978."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "1978"
+type = "number"
+attribute = "house-build-year"
+
+[[fact]]
+id = "house-304"
+domain = "house"
+statement = "With the attic insulated, the energy scan expects the score to drop to 268 kWh per square metre per year."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "268"
+type = "number"
+attribute = "energy-score-after-attic"
+
+[[fact]]
+id = "house-305"
+domain = "house"
+statement = "The energy scan costs 50 euro."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "50"
+type = "amount"
+attribute = "energy-scan-cost"
+
+[[fact]]
+id = "house-306"
+domain = "house"
+statement = "The energy scan advises attic insulation with an R-value of at least 4.5."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "4.5"
+type = "number"
+attribute = "insulation-r-min"
+
+[[fact]]
+id = "house-307"
+domain = "house"
+statement = "The energy scan advises this order of works: first the attic and the roof, then the windows at the back, and only then a heat pump."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-11-19
+value = "dak en zolder, ramen achteraan, warmtepomp"
+type = "text"
+attribute = "energy-works-order"
+
+
+# --- how-tos: radiators and water softener
+[[fact]]
+id = "house-308"
+domain = "house"
+statement = "The pressure of the heating system must be at least 1.5 bar."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-26
+value = "1.5"
+type = "number"
+attribute = "heating-pressure-min"
+
+[[fact]]
+id = "house-309"
+domain = "house"
+statement = "The pressure of the heating system must be at most 2 bar."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-26
+value = "2"
+type = "number"
+attribute = "heating-pressure-max"
+
+[[fact]]
+id = "house-310"
+domain = "house"
+statement = "The radiator key lies in the drawer of the hall cupboard."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-10-26
+value = "schuif van de halkast"
+type = "text"
+attribute = "radiator-key-location"
+
+[[fact]]
+id = "house-311"
+domain = "house"
+statement = "The water softener needs a new bag of salt about every 6 weeks."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-09-14
+value = "6"
+type = "number"
+attribute = "softener-refill-weeks"
+
+[[fact]]
+id = "house-312"
+domain = "house"
+statement = "The water softener is set to a hardness of 8 French degrees."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2025-09-14
+value = "8"
+type = "number"
+attribute = "softener-hardness-setting"
+
+
+# --- the list of jobs
+[[fact]]
+id = "house-313"
+domain = "house"
+statement = "The gutters are to be cleaned before 30 November 2026."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-11-15
+value = "2026-11-30"
+type = "date"
+attribute = "gutter-clean-deadline"
+
+[[fact]]
+id = "house-314"
+domain = "house"
+statement = "The smoke detectors are tested on 14 November 2026."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-11-14
+value = "2026-11-14"
+type = "date"
+attribute = "smoke-detector-test"
+
+[[fact]]
+id = "house-315"
+domain = "house"
+statement = "The outside tap is shut off for the winter on 8 November 2026."
+about = ["pl-home"]
+origin = "F-house-b"
+date = 2026-11-08
+value = "2026-11-08"
+type = "date"
+attribute = "outside-tap-closed"

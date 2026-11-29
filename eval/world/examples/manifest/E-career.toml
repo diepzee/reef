@@ -8,11 +8,11 @@ date = 2026-04-14
 cluster = ""
 mentions = []
 facts = [
-  { id = "career-001", anchor = "my manager [[people/bram-coppens.md]]" },
+  { id = "career-001", anchor = "my manager [[people/bram-vercauteren.md]]" },
 ]
 
 [[engram]]
-ref = "personal/people/bram-coppens.md"
+ref = "personal/people/bram-vercauteren.md"
 kind = "ref"
 language = "en"
 date = 2026-04-01

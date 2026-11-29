@@ -1,0 +1,28 @@
+# Sitting S5, round 2. Recheck of round 1 blockers and the effects of their fixes.
+# Snapshot computed in memory. Revisions hash the reviewed item and its evidence.
+
+unit = "F-work-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "11a191f7c94de6c3d53cd7ab268064f8abcafcfc60936dfe9b3a37cc5be8cd5e"
+
+[[item]]
+id = "work-280"
+revision = "19559e477fc3711442962c6bf273b820029e4cb6f22e9fa35c58a159ea0de8f1"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 9 resolved. The January and June customer records now give sensors in use for the same customer, from 24 in work-259 to 40 in work-280."
+
+[[item]]
+id = "personal/work/customer-vlaamse-kreken.md"
+revision = "01ee05a858127ed2e2fb32f8cfac924113e94f4429f593da41fd2eb39a1d8bb7"
+verdicts = { A9 = "fix" }
+reason = "[blocking] outline/F-work-b.toml, personal/work/customer-vlaamse-kreken.md. Plan sections 2 and 7. After the change to work-280, this outline’s sensor-count competition compares Vlaamse Kreken’s contracted count in work-286 and work-287 with Dender-Oost’s deployed count in work-280."
+suggestion = "Use price-per-sensor for this competition. Work-288 gives 520 euro and work-282 gives 540 euro on the same basis."
+
+[[item]]
+id = "work-292"
+revision = "49a6d3a182c5e9dfdc9b36c9947f1460abb9a5056bec9071c85c0c5dbb70ca4a"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 10 resolved. The 28 April close-out gives uptime through 27 April and failures known by the meeting. The 6 May retrospective states final uptime through 30 April in work-351."

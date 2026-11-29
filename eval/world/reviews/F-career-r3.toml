@@ -1,0 +1,15 @@
+# Sitting S5, round 3. Recheck of the round 2 blocking finding.
+# Snapshot computed in memory. The revision hashes the item and its evidence.
+
+unit = "F-career"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "e152e62dc41fde67156b473d6efcdfa9a7eb6e92b9b3dddf9e66be72a5d5447d"
+
+[[item]]
+id = "career-097"
+revision = "2ba27f04ecdf0935ec972587785259b4b21022e308d35c3d3754c6d91a26b1ea"
+verdicts = { A2 = "good" }
+reason = "Round 2 finding 3 resolved under plan section 3. In facts/F-career.toml, career-097 gives the planned close-out date of 28 April and career-100 records Elke's assignment. The 14 April one-on-one outline lists both, and the date and assignment fit the 28 April customer meeting."

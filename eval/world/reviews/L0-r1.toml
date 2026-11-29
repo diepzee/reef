@@ -1,0 +1,127 @@
+# Sitting S4. Judged the pairs and their planned sources and cards.
+# The snapshot uses the corpus digest from world.py.
+# Pair revisions hash the row, corpus digest, and review inputs, including the pair comments and outlines.
+unit = "L0"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "l-01"
+revision = "eb80a3ef8d2c115326ffdc5a7f34771e4e66696f27f09cce8dc0f93bcfd82da8"
+verdicts = { A6 = "fix" }
+reason = "[minor] A6 and plan §4, links/pairs.toml l-01: 'Before that date' follows 6 October, although the roster makes Bram's role valid from 1 April. The source falls in the valid period, but the instruction leaves the cutoff ambiguous."
+suggestion = "Name 1 April as the start of Bram's role. Identify 6 October separately as the date of the designated role engram."
+
+[[item]]
+id = "l-02"
+revision = "964ea6b32e53c177c3f43e17b4bc4414748efbf2a10936d894432d417f33a5f9"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-03"
+revision = "70278b8fd396d8cdaa254866f53fcf0650e6ffc81d105ce9bd5f6eb48a95855a"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-04"
+revision = "4e305cdfbc2f07d24cf9e2f6ad5d6b397fb4881aa7fbd1f2bf7a5d4a7386523b"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-04: 'the extension for HR' asks for the department's extension. people-238 is Nathalie's personal extension, and career-044 also uses HR for the department that sent the draft."
+suggestion = "Draft a question about Elke's HR contact for the contract and use that personal role in the source and role terms."
+
+[[item]]
+id = "l-05"
+revision = "099634fd4d0b718361ab9189e8c940cb7f5ab9eda10228b618fa7087cfa29f48"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-06"
+revision = "60dfbf124bc6be5d78e3b6da70a3a9bd9ed2aa51922e4b37105a0878ef6d79c6"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-07"
+revision = "109b1f3c1f27e43b43eac28afb0bab50bc27aa980f8cdf564b268eb6217bc881"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-08"
+revision = "c8b9201d9939a47788b54f28fb0d98ae649612c8465cf34609925451c40e27b2"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-08: house-255 in the planned woningverzekering-2026.md names Hoeksteen as the home insurer and the note links to its card. That route reaches the claims number with the water-damage note removed."
+suggestion = "Remove the second route in the plan or choose a role and source that readers still need to find the claims number."
+
+[[item]]
+id = "l-09"
+revision = "87c6cb1ec76105736e0b6714b8a869c5d73d416ba00d86ed85987fdc31088105"
+verdicts = { A4 = "fix" }
+reason = "[blocking] Plan §4 and consistency, links/pairs.toml l-09: the context forbids naming Spaarbank IJzerberg in hypotheek-gesprek-2026-10-07.md, but the outline gives that note mortgage facts tied to IJzerberg (money-038 and money-039). The restriction sends its writer in two directions."
+suggestion = "Specify the restriction that l-10 needs: the meeting may name IJzerberg in the mortgage facts, while keeping l-10's bank role terms out. Keep Femke's identity in the role link."
+
+[[item]]
+id = "l-10"
+revision = "770a44a4d6e4c0d1f23d0fd2360c06ae8d1fa4bb5e7f3679bcc293bdc6753420"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-10: the planned spaarrekeningen-kinderen.md also links to the IJzerberg card from a note about the family's savings accounts. It gives a second route to the opening hours without spaarrekeningen.md."
+suggestion = "Remove the parallel savings-to-card route or give the pair a role and question that depend on the designated savings note."
+
+[[item]]
+id = "l-11"
+revision = "0cfb002fb36b1b8a6d7c7eb6ca9c0d4868a673376e20534e786024acc3da29c7"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-11: the planned oudercontact-mila-2025-11.md names Sarah in Mila's parent meeting (kids-001) and identifies the same meeting as third year (kids-003 and kids-004). The name leads to the school e-mail card without the June report note."
+suggestion = "Keep the November meeting's third-year results while removing its duplicate identification of Sarah, or choose a lookup that depends on the June note."
+
+[[item]]
+id = "l-12"
+revision = "8df4387624830acc1ed3f0aac1024a3d5bfacd43fe3571caf5daf859518ac9a9"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-12: the planned doktersbezoek-mila-2026-03.md names Leen as the doctor who sees and diagnoses Mila (kids-065 and kids-068) and links directly to her card. The brief asks when the children's doctor sees patients, so that visit offers another route to the hours."
+suggestion = "Remove the duplicate identification in the March visit or scope the lookup to a role that requires the January note."
+
+[[item]]
+id = "l-13"
+revision = "a08a1096dfa9903b792c9a078990a59a9fc21f9d49d069b9cc5b54b10ee88b6b"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-14"
+revision = "c13fc8a13736f13bad1b5afd50deb5db727b21e2d88c6e9d139ced900fad005b"
+verdicts = { A6 = "fix" }
+reason = "[minor] A6, links/pairs.toml l-14: 20 July is 90 days before the 18 October race, while the twelve-week programme starts on 27 July (running-074 and running-075). The comment attaches the duration to the date the plan was written."
+suggestion = "Keep 20 July as the writing date and give 27 July as the start of the twelve-week programme."
+
+[[item]]
+id = "l-15"
+revision = "a73591c3a877ef4da7f6ff61ac3b43254d23398f667e6ea4bf2de0b8dd0b4f62"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-16"
+revision = "46f59b0f595723d2c6684021f730a0f88250d29ab50d700852f03012adc758b2"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "The role matches the roster and the source date. The brief gives a reason to ask, and the planned bridge and answer are assigned to the source and card respectively."
+
+[[item]]
+id = "l-17"
+revision = "087f2558b6bf33c32fcccc4e5233031396b73bf3a3a1a1cdd06e24caf894e7fc"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-17: the planned summer booking (travel-007) names Chalet Bruyère-Haute as the summer rental and links to the card. The family can reach the code without gerardmer-2026.md. [minor] Plan §4 naturalness: the brief gives Elke a reason to reminisce but no reason to need an old access code."
+suggestion = "Choose a role and source that the booking cannot replace. Give Elke an access-related reason to ask, such as passing the code to Joris before they arrive."
+
+[[item]]
+id = "l-18"
+revision = "717cdf38cb94e0398a783d99216737cd83bf845494d8e36a07d49d12aac6a1f2"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4 removal test, links/pairs.toml l-18: the pair context allows the car purchase note to identify Tom, and the outline assigns it everyday-240, the same fact identifying him as the person who services the car. That note also links to his card, so it leads to the phone number without the service log."
+suggestion = "Put the identification of Tom as this car's mechanic and its link to his card in the service log only."

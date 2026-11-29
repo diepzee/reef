@@ -1,0 +1,46 @@
+# Sitting S5, round 2. Recheck of round 1 blockers and the effects of their fixes.
+# Snapshot computed in memory. Revisions hash the reviewed item and its evidence.
+
+unit = "F-career"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "11a191f7c94de6c3d53cd7ab268064f8abcafcfc60936dfe9b3a37cc5be8cd5e"
+
+[[item]]
+id = "personal/career/decision-new-contract-2026-04.md"
+revision = "e3208f095fc9c70e9f42bc8c927b996dceea640bcca413f4a12464bb9e7d224a"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 11 resolved. The 17 April decision keeps the sign-by date in career-025 and leaves the 20 April signing in the contract record. The l-04 bridge remains in the decision outline."
+
+[[item]]
+id = "personal/career/one-on-one-2026-04-14.md"
+revision = "b025c9ab4428145cd33dc8e79c7652cbe101fd851b169753bb9d6cb2af4543fa"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 12 resolved. The April meeting outline omits the later HR draft and pilot outcome. Career-097 gives a plan known on 14 April. The September cadence appears on its own dated update line."
+
+[[item]]
+id = "career-097"
+revision = "a19d96c4cf4ea9908201709a106daf22cf407fb02c5b4895d1aaafeefc23b94f"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-career.toml, career-097. Plan section 3. The new fact both assigns the Dender-Oost close-out to Elke and sets its date. The canonical value represents only the date."
+suggestion = "Keep 28 April as the planned close-out date and give Elke’s assignment its own fact if the note needs to state it."
+
+[[item]]
+id = "career-042"
+revision = "da6b85f36791a6190fbde1439630c3721e0fe1138c0caddc3988e181669af353"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 13 resolved. Career-042 gives the cadence and career-098 gives the 30-minute duration. The April meeting outline lists both."
+
+[[item]]
+id = "career-072"
+revision = "ec3a500d1f52fc2e7c61818c80f80dab238649e30b2d5d53441d9b23d6f337d0"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 14 resolved. The 150 euro is the balance after setting aside the course fee on 22 September. The course takes place in November."
+
+[[item]]
+id = "career-073"
+revision = "055e5b7f1bcd3299508102e11887eccae86d18f8a891acee626f1cb2551d54f9"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 15 resolved. Career-073 updates career-042 with the same attribute and people, a later date and a new cadence. The April meeting outline puts the new value on the 1 September update line below the old value."

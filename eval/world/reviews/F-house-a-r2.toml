@@ -1,0 +1,14 @@
+# S6 round 2. One earlier blocker rechecked. No findings remain in scope.
+
+unit = "F-house-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
+
+[[item]]
+id = "gezin/huis/dakwerken-planning-2027.md"
+revision = "5babe25295686d7b3af8e130c5a870e51a36f574dcf07aaa8095771317fdd543"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 closed. In outline/F-house-a.toml, the roof plan is dated 8 June 2026 as required by pair l-06 (§4). The payment house-021 and balance house-022 now have that same date. The payment follows the 5 June signing and falls within the ten-day payment window."

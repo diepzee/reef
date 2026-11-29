@@ -1,7 +1,7 @@
 {
   "format": "reef-eval-world",
   "schema_version": 2,
-  "digest": "4eaeea2f9cf62d0f864c1d70c7558ddec7a10973ce4aa2aaf063251a0edc77bc",
+  "digest": "ea36285f01470bd93ade14c652a0480e8300182aea0a3ae3698c6e9d8c1dac45",
   "spaces": [
     {
       "alias": "personal",
@@ -14,18 +14,18 @@
             "one-on-one"
           ],
           "date": "2026-04-14",
-          "body": "# One-on-one, 14 April 2026\n\nFirst one-on-one with my manager [[people/bram-coppens.md]] since the\nreorganisation.\n\n- Peilnet pilot: keep the weekly sync, but shorter.\n- My goals for the year stay as they were.\n- Next one in four weeks.\n",
+          "body": "# One-on-one, 14 April 2026\n\nFirst one-on-one with my manager [[people/bram-vercauteren.md]] since the\nreorganisation.\n\n- Peilnet pilot: keep the weekly sync, but shorter.\n- My goals for the year stay as they were.\n- Next one in four weeks.\n",
           "relations": {}
         },
         {
-          "path": "people/bram-coppens.md",
-          "title": "Bram Coppens",
+          "path": "people/bram-vercauteren.md",
+          "title": "Bram Vercauteren",
           "tags": [
             "people",
             "work"
           ],
           "date": "2026-04-01",
-          "body": "# Bram Coppens\n\nKwelwater NV, Leuven.\n\n- GSM: 000 00 00 12\n- E-mail: bram.coppens@kwelwater.example\n",
+          "body": "# Bram Vercauteren\n\nKwelwater NV, Leuven.\n\n- GSM: 000 00 00 12\n- E-mail: bram.vercauteren@kwelwater.example\n",
           "relations": {}
         }
       ],
@@ -43,7 +43,7 @@
             "offerte"
           ],
           "date": "2026-02-12",
-          "body": "# Offerte dak, februari 2026\n\nEerste offerte van Dakwerken De Paepe, na het bezoek van 10 februari.\n\n- Nieuwe pannen, onderdak en isolatie: totaal 18.400 euro, btw inbegrepen.\n- Geldig tot eind april.\n- Nog een tweede offerte vragen voor we beslissen.\n",
+          "body": "# Offerte dak, februari 2026\n\nEerste offerte van Dakwerken Leiendal, na het bezoek van 10 februari.\n\n- Nieuwe pannen, nieuw onderdak en isolatie: totaal 18.400 euro, btw inbegrepen.\n- Geldig tot eind april.\n- Nog een tweede offerte vragen voor we beslissen.\n",
           "relations": {}
         },
         {
@@ -55,7 +55,7 @@
             "offerte"
           ],
           "date": "2026-05-08",
-          "body": "\n# Offerte dak, mei 2026\n\nNieuwe offerte van Dakwerken De Paepe. Dezelfde werken, maar zonder de\ndakramen. Vervangt [[huis/dak-offerte-2026-02.md]].\n\n- Totaal 16.900 euro, btw inbegrepen.\n- Voorschot bij ondertekening: 30%.\n**Update 2026-05-20:** voorschot verlaagd naar 25%, na ons telefoontje.\n- Start van de werken: 15 februari 2027.\n\nDetails per post in de bijlage.\n",
+          "body": "\n# Offerte dak, mei 2026\n\nNieuwe offerte van Dakwerken Leiendal. Dezelfde werken, maar zonder de\ndakramen. Vervangt [[huis/dak-offerte-2026-02.md]].\n\n- Totaal 16.900 euro, btw inbegrepen.\n- Voorschot bij ondertekening: 30%.\n**Update 2026-05-20:** voorschot verlaagd naar 25%, na ons telefoontje.\n- Start van de werken: 15 februari 2027.\n\nDetails per post staan in de bijlage.\n",
           "relations": {
             "replaces": [
               "huis/dak-offerte-2026-02.md"
@@ -66,9 +66,9 @@
       "files": [
         {
           "filename": "dak-offerte-2026-05-details.html",
-          "description": "Offerte van Dakwerken De Paepe, mei 2026, met de prijs per post",
+          "description": "Offerte van Dakwerken Leiendal, mei 2026, met de prijs per post",
           "date": "2026-05-08",
-          "text": "<!doctype html>\n<html lang=\"nl\">\n<head><meta charset=\"utf-8\"><title>Offerte 2026-117</title></head>\n<body>\n<h1>Dakwerken De Paepe: offerte 2026-117</h1>\n<p>Kapeldreef 14, Kessel-Lo. Opgemaakt op 8 mei 2026.</p>\n<table>\n<tr><td>Pannen, onderdak en isolatie</td><td>14.750 euro</td></tr>\n<tr><td>Dakgoten vervangen: 1.250 euro</td></tr>\n<tr><td>Stelling: 900 euro</td></tr>\n</table>\n<p>Waarborg op het dak: 10 jaar.</p>\n</body>\n</html>\n",
+          "text": "<!doctype html>\n<html lang=\"nl\">\n<head><meta charset=\"utf-8\"><title>Offerte 2026-117</title></head>\n<body>\n<h1>Dakwerken Leiendal: offerte 2026-117</h1>\n<p>Kwikstaartdreef 14, Kessel-Lo. Opgemaakt op 8 mei 2026.</p>\n<table>\n<tr><td>Pannen, onderdak en isolatie</td><td>14.750 euro</td></tr>\n<tr><td>Dakgoten vervangen: 1.250 euro</td></tr>\n<tr><td>Stelling: 900 euro</td></tr>\n</table>\n<p>Waarborg op het dak: 10 jaar.</p>\n</body>\n</html>\n",
           "attached_to": "huis/dak-offerte-2026-05.md"
         }
       ]
