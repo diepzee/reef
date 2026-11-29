@@ -7,7 +7,9 @@ into a separate local person, ``test@reef.local``, for trying things by hand.
 Nothing is downloaded.
 
 With ``--private`` it loads your own export instead, as a second local
-person. See "The private set" in the README.
+person. See "The private set" in the README. An export of the eval world
+(``world.py export``, with its format marker) loads as a person of its own,
+``world-<digest 12>@reef.local``, through ``world_load.load_export``.
 
 Never in production: see :func:`evalkit.refuse_unless_local`.
 """
@@ -21,6 +23,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 import evalkit
+import world_load
 
 from reef.config import get_settings
 from reef.db import DB
@@ -123,7 +126,11 @@ async def seed_private(export_path: Path) -> None:
             f"{export_path} is missing. Export your engrams as JSON on the site "
             "and save the file there."
         )
-    engrams = evalkit.private_engrams(json.loads(export_path.read_text()))
+    export = json.loads(export_path.read_text())
+    if world_load.is_world_export(export):
+        await seed_world(seed_dsn, export)
+        return
+    engrams = evalkit.private_engrams(export)
     print(f"{len(engrams)} engrams in the export")
     await DB.start_connection_pool()
     try:
@@ -136,6 +143,38 @@ async def seed_private(export_path: Path) -> None:
     finally:
         await DB.close_connection_pool()
     print(f"\nwrote {written} engrams; {len(engrams) - written} were there already")
+
+
+async def seed_world(seed_dsn: str, export: dict) -> None:
+    """Load the eval world's export as a local person of its own.
+
+    The export is checked before anything is written. The person is
+    ``world-<digest 12>@reef.local``, with a personal space and the shared
+    space ``gezin``. A world loaded before is not written again; other
+    content where it would write stops the load. See ``eval/world/README.md``.
+
+    :param seed_dsn: a connection string for the local superuser
+    :param export: the parsed ``export.json`` of ``world.py export``
+    :raises SystemExit: when the export cannot be loaded; nothing is written
+    """
+    problems = world_load.export_problems(export)
+    if problems:
+        raise SystemExit("the world export cannot be loaded:\n" + "\n".join(problems))
+    email = world_load.world_email(export["digest"])
+    await DB.start_connection_pool()
+    try:
+        principal = await evalkit.ensure_eval_person(seed_dsn, email, "Eval world")
+        for space in export["spaces"]:
+            if space["alias"] != "personal":
+                await world_load.ensure_shared_space(principal, space["alias"])
+        loaded = await world_load.load_export(principal, export)
+    finally:
+        await DB.close_connection_pool()
+    print(f"{email}: wrote {loaded.engrams} engrams and {loaded.files} files")
+    print(
+        "Measure with: python scripts/measure_recall.py "
+        f"--email {email} --file-text on < questions.json"
+    )
 
 
 def _evidence_size(record: dict) -> int:

@@ -25,11 +25,11 @@ People. Roster ids are `p-` plus the first name in lower case.
   running coach, AC Molenveld; Marc Theunis, choir conductor; Ilse Wauters,
   choir pianist; Tom Vanhove, mechanic, Garage Vanhove.
 
-Organisations: Kwelwater NV (product **Peilnet**, water-level monitoring),
-customers Waterschap Dender-Oost and Polderbestuur Vlaamse Kreken,
-Dakwerken De Paepe, Lumina Energie, Verzekeringen Hoeksteen, Spaarbank
-IJzerberg, Basisschool De Linde, Lyceum Ter Beke, Zwemclub De Otters,
-Muziekacademie Vijverhof, AC Molenveld, Koor Vijfklank, Garage Vanhove.
+Organisations, besides the firms above: Kwelwater NV (product
+**Peilnet**, water-level monitoring), customers Waterschap Dender-Oost and
+Polderbestuur Vlaamse Kreken, Lumina Energie, Verzekeringen Hoeksteen,
+Basisschool De Linde, Zwemclub De Otters, Muziekacademie Vijverhof, Koor
+Vijfklank.
 Places: `pl-home` (Kapeldreef 14, Kessel-Lo), `pl-gerardmer-house`
 (rental, Chemin des Sapins 3), Leuven, Heverlee, Aalst, Porto, Gérardmer,
 Copenhagen, Durbuy.
@@ -39,81 +39,66 @@ trips, and cards of people and firms the family deals with. The rest is
 `personal`.
 
 **Timeline** to 30 November 2026. 2025: Jun yearly review, first 10 km,
-school reports; Sep Mila to third year, Tuur to first, Peilnet
-v2 starts; Oct Durbuy weekend, Elke joins Koor Vijfklank; Dec Christmas
-concert, budget 2026. 2026: Jan Lumina contract, Peilnet pilot at
-Dender-Oost; Feb Copenhagen trip, first roof quote, tax return 2025; Mar
-car sold and bought, Hilde leaves; Apr reorganisation, Bram, new contract;
-May Porto, second roof quote replaces the first; Jun spring concert, school
-report meetings; Jul Gérardmer; Sep new school year, Mila's new teacher,
-Peilnet live at Vlaamse Kreken; Oct half marathon in Heverlee, mortgage
-offers; Nov mortgage refinanced, budget 2027. Plans: concert 20 Dec 2026, roof
-work and ski trip Feb 2027. Non-plan facts: June 2025 to 27 November
-2026 at most, 17 months.
+school reports; Sep Mila to third year, Tuur to first, Peilnet v2 starts;
+Oct Durbuy weekend, Elke joins Koor Vijfklank; Dec Christmas concert,
+budget 2026. 2026: Jan Lumina contract, Peilnet pilot at Dender-Oost; Feb
+Copenhagen trip, first roof quote, tax return 2025; Mar car sold and
+bought, Hilde leaves; Apr reorganisation, Bram, new contract; May Porto,
+second roof quote replaces the first; Jun spring concert, school report
+meetings; Jul Gérardmer; Sep new school year, Mila's new teacher, Peilnet
+live at Vlaamse Kreken; Oct half marathon in Heverlee, mortgage offers; Nov
+mortgage refinanced, budget 2027. Plans: concert 20 Dec 2026, roof work and
+ski trip Feb 2027. Non-plan facts: June 2025 to 27 November 2026, 17
+months.
 
 ## 2. Domains
 
-Kinds are A7's seven, in its order.
+Per domain: space; engrams, NL/EN; kinds in A7's order (ref, log, how,
+meet, dec, proj, list); clusters (size); clustered, replaced, updated,
+files, over 600, under 80 words.
 
-| Domain | Space | Engrams | NL / EN | ref | log | how | meet | dec | proj | list |
-|---|---|---|---|---|---|---|---|---|---|---|
-| work | personal | 44 | 0 / 44 | 8 | 2 | 0 | 14 | 8 | 8 | 4 |
-| career | personal | 20 | 6 / 14 | 5 | 2 | 2 | 6 | 3 | 0 | 2 |
-| house | gezin | 28 | 28 / 0 | 8 | 3 | 4 | 2 | 4 | 5 | 2 |
-| money | gezin 14, personal 8 | 22 | 22 / 0 | 6 | 3 | 3 | 0 | 3 | 3 | 4 |
-| kids | gezin | 18 | 18 / 0 | 4 | 3 | 0 | 5 | 1 | 2 | 3 |
-| running | personal | 26 | 10 / 16 | 4 | 10 | 4 | 0 | 2 | 4 | 2 |
-| choir | personal | 22 | 22 / 0 | 2 | 8 | 1 | 3 | 0 | 4 | 4 |
-| travel | gezin 10, personal 12 | 22 | 12 / 10 | 4 | 2 | 1 | 0 | 2 | 7 | 6 |
-| everyday | personal | 33 | 20 / 13 | 5 | 4 | 14 | 0 | 2 | 2 | 6 |
-| people | gezin 5, personal 10 | 15 | 8 / 7 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | gezin 75, personal 175 | **250** | **146 / 104** | **61** | **37** | **29** | **30** | **25** | **35** | **33** |
+- work: personal; 44, 0/44; 8-2-0-14-8-8-4; peilnet-sync (10), adr (8), project-brief (5), customer (5), release-notes (4); 32, 3, 4, 3, 8, 3
+- career: personal; 20, 6/14; 5-2-2-6-3-0-2; one-on-one (6), contract (3), review (3); 12, 2, 3, 2, 2, 2
+- house: gezin; 28, 28/0; 8-3-4-2-4-5-2; offerte (5), energy-contract (3), insurance-policy (4), maintenance (3), room (3); 18, 3, 4, 3, 3, 4
+- money: gezin 14, personal 8; 22, 22/0; 6-3-3-0-3-3-4; yearly-budget (3), mortgage (4), tax-return (3), savings (3); 13, 2, 4, 2, 3, 3
+- kids: gezin; 18, 18/0; 4-3-0-5-1-2-3; school-meeting (5), activity (4), doctor-visit (3); 12, 1, 3, 2, 1, 3
+- running: personal; 26, 10/16; 4-10-4-0-2-4-2; training-month (10), race (4), physio (3), training-plan (3); 20, 1, 3, 1, 5, 3
+- choir: personal; 22, 22/0; 2-8-1-3-0-4-4; rehearsal (8), concert (4), repertoire (4); 16, 1, 3, 1, 2, 3
+- travel: gezin 10, personal 12; 22, 12/10; 4-2-1-0-2-7-6; trip (7), packing-list (4), booking (3); 14, 1, 2, 2, 3, 3
+- everyday: personal; 33, 20/13; 5-4-14-0-2-2-6; recipe (8), appliance (6), car (3), gift-list (3); 20, 1, 4, 2, 3, 4
+- people: gezin 5, personal 10; 15, 8/7; 15-0-0-0-0-0-0; person-card (15); 15, 0, 0, 0, 0, 2
+- Total: gezin 75, personal 175; 250, 146/104; 61-37-29-30-25-35-33; 172, 15, 30, 18, 30, 30
 
 Three firm cards are ref slots of their own domain: the Hoeksteen card
 (house), the IJzerberg card (money), the rental card (travel).
 
-Per domain: clusters (size); clustered, replaced, updated, files, over
-600, under 80 words.
-
-- work: peilnet-sync (10), adr (8), project-brief (5), customer (5), release-notes (4); 32, 3, 4, 3, 8, 3
-- career: one-on-one (6), contract (3), review (3); 12, 2, 3, 2, 2, 2
-- house: offerte (5), energy-contract (3), insurance-policy (4), maintenance (3), room (3); 18, 3, 4, 3, 3, 4
-- money: yearly-budget (3), mortgage (4), tax-return (3), savings (3); 13, 2, 4, 2, 3, 3
-- kids: school-meeting (5), activity (4), doctor-visit (3); 12, 1, 3, 2, 1, 3
-- running: training-month (10), race (4), physio (3), training-plan (3); 20, 1, 3, 1, 5, 3
-- choir: rehearsal (8), concert (4), repertoire (4); 16, 1, 3, 1, 2, 3
-- travel: trip (7), packing-list (4), booking (3); 14, 1, 2, 2, 3, 3
-- everyday: recipe (8), appliance (6), car (3), gift-list (3); 20, 1, 4, 2, 3, 4
-- people: person-card (15); 15, 0, 0, 0, 0, 2
-- Total: 172, 15, 30, 18, 30, 30
-
 **Against section A** (need in brackets): 250 engrams (240), 75 shared
-(40), 18 files, six per format (12), 17 months (14), seven kinds of 25 or
-more (six of 15), NL 58% and EN 42% (25%), 30 over 600 and 30 under 80
-words (25). The other 190 **must** be 150–300 words, which fixes the
-median. 172 clustered (150), 15 replaced (12), 30 updated (20).
+(40), 18 files, six per format (12), 17 months (14), seven kinds of 25+
+(six of 15), NL 58%, EN 42% (25%), 30 over 600 and 30 under 80 words
+(25). The other 190 **must** be 150–300 words. 172 clustered (150), 15
+replaced (12), 30 updated (20).
 
-**Links.** Two named linkless engrams per domain, 20 in all (15). The
-world averages at least 1.7 links (1.5). Logs, meeting notes and plans
-carry most links; cards few. No link exists only for a count. A8 counts
-body links after the relation block is taken out. Shared engrams link
-only to shared ones; personal ones may link as `[[gezin:path.md]]`.
+**Links.** Two named linkless engrams per domain (20; need 15). Outlines
+plan 425 or more distinct link targets (A8 needs 375). No link exists
+only for a count. Shared engrams link only to shared ones; personal ones
+may link as `[[gezin:path.md]]`.
 
-**Clusters must confuse.** Members are about the same kind of thing and
-share the words of a fact whose value differs between them: the supplier
-and scope across quotes, a rate in adjacent periods, the phone line on
-each card. The outline names it as `competes`, with one concrete competing
-pair. Titles and templates vary as real notes do. Every replaced pair and
-updated engram sits in a cluster. A cluster counts for A9 and B3 only
-with three or more members.
+**Clusters must confuse.** Members share the words of a fact whose value
+differs between them: the supplier across quotes, a rate in adjacent
+periods, the phone line on each card. **Every** clustered engram names a
+`competes` partner in its cluster and the attribute they differ on.
+Titles and templates vary as real notes do. Every replaced pair and
+updated engram sits in a cluster.
 
 ## 3. Formats
 
 Data files are TOML. T1-schema writes `examples/`, one valid file per
-format below, both export files included; validator, exporter, tests and
-README (C4) are built from them. `validate` rejects bad schema, duplicate
-or unknown ids and refs, empty anchors, reversed periods, and items
-without a manifest entry or the reverse.
+format, both export files included; validator, exporter, tests and README
+(C4) are built from them. `validate` rejects bad schema, duplicate or
+unknown ids and refs, empty anchors, reversed periods, and items without
+a manifest entry or the reverse. At stages `roster` and `facts`, a ref is
+valid when an outline or `links/pairs.toml` declares it; from `world` on,
+it must name an existing file.
 
 **Timeline — `timeline.toml`.** `[[event]]`: `id` (`t-NN`), `date` or
 `period` `[from, to]`, `summary`, `plan` (default false).
@@ -121,104 +106,122 @@ without a manifest entry or the reverse.
 **Fact — `facts/<unit>.toml`.** `[[fact]]`:
 
 - `id`: `<domain>-NNN`, never reused: F batch a (or lone F) 001–249, b
-  250–499, E batches 500–599 and 600–699, X 700–799.
+  250–499, E batches 500–599 and 600–699, X 700–799, L 800–849.
 - Required: `domain`, `statement` (English, one fact), `about` (roster
-  ids), `origin` (writing unit), and one of `date` or `period`.
+  ids), `origin` (writing unit), and `date` or `period`. A fact's
+  **start** is its `date` or its period's `from`.
 - With a number, date, amount, name or code: `value`, `type` (`amount`,
-  `number`, `date`, `name`, `code`, `text`) and `attribute` (what the
-  value is of, such as `roof-quote-total`).
+  `number`, `date`, `name`, `code`, `text`) and `attribute` (such as
+  `roof-quote-total`).
+- **Canonical values:** `amount` and `number` match `-?\d+(\.\d+)?`
+  (`1250`, `1.25`); `date` is ISO; any other form is rejected. Texts write
+  values as Elke would; checks compare `value`s, never numbers read from
+  text.
 - `supersedes` and `change` (`replaced` or `updated`): both or neither.
-- `plan = true` after 30 November 2026. `event`: optional timeline id.
+- `plan = true` when it starts after 30 November 2026. `event`: optional
+  timeline id.
 
 **Roster — `roster.toml`.** `[[person]]`, `[[org]]`, `[[place]]`: `id`
 (`p-`, `o-`, `pl-`), `name`, `aliases`, `roles` (both languages), optional
 `phone` (`000 00 00 NN`), `email` (`.example`), `address`, and `card`, the
-exact card ref, such as `gezin/people/koen-de-paepe.md`. `[[word]]`:
-capitalised words that are not names (Peilnet, Python, months). R1 owns
-the roster; card refs freeze at G1.
+exact card ref. `[[word]]`: capitalised words that are not names (Peilnet,
+Python, months). Card refs freeze at G1.
+
+**Linked pairs — `links/pairs.toml`.** `[[pair]]`: `id`, `role` (as
+written), `role_terms` (every form and synonym), `language`, `source`
+(planned role engram ref), `card`, `bridge` and `asked` (fact ids),
+`brief` (as for slots), `question` (written from the brief before the
+pair's role engram and card exist), `context` (why the role means this
+card at the source's date).
 
 **Engram — `engrams/<space>/<path>.md`.** Ref `<space>/<path>.md`. Path:
-lower case ASCII joined by `-`, one folder per domain (`huis/`, `geld/`,
-`kinderen/`, `lopen/`, `koor/`, `reizen/`, `thuis/`, else the domain
-name), dates in series names, unchanged by `normalize_path`. `+++`
-front matter with `title` and `tags`, as in
-`src/reef/testaccount/person/engrams/`. Wiki links have no labels. A
-replacing engram starts with the relation block
-`reef.relations.take_block` parses; the old one is not edited. An update in place is a line `**Update 2026-11-15:** …` below the
-old value.
+lower case ASCII joined by `-`, unchanged by `normalize_path`, one folder
+per domain (`huis/`, `geld/`, `kinderen/`, `lopen/`, `koor/`, `reizen/`,
+`thuis/`, else the domain name). `+++` front matter with `title` and
+`tags`, as in `src/reef/testaccount/person/engrams/`. Wiki links have no
+labels. A replacing engram starts with the relation block `take_block`
+parses; the old one is not edited. An **update in place** is one line,
+`**Update 2026-11-15:** …`, below the old value.
 
 **Manifest — `manifest/<unit>.toml`.** `[[engram]]`: `ref`, `kind`,
-`language` (`nl`, `en`), `cluster` (or `""`), optional `replaces`,
-`updates` (fact ids), `mentions` (roster ids), `role_refs` (`{ role,
-target }`), `facts` (`{ id, anchor }`, at least one). `[[file]]`: `ref`,
-`attached_to` (an engram in its space), `description`, `facts`.
+`language` (`nl`, `en`), `date` (written on), `cluster` (or `""`),
+`competes` (`{ ref, attribute }`), optional `replaces`, `updates`
+(`{ old, new, line }`: fact ids and the update line's date), `mentions`
+(roster ids), `facts` (`{ id, anchor }`, at least one). `[[file]]`: `ref`,
+`attached_to` (an engram in its space), `description`, `date`, `facts`.
 
-**Anchors** match literally, white-space runs as one space, inside the
-title alone or the body alone (no front matter, relation block or HTML
-tags).
+**Anchors** match literally, white-space runs as one space: in an
+engram, inside the title alone or the body alone (no front matter or
+relation block); in a file, inside its page text (section 6).
 
 **File — `files/<space>/<filename>`.** `.md`, `.txt` or `.html`, UTF-8,
 unique names. Ref `<space>/file/<filename>`. Holds facts no engram states
 in full: line items, terms, schedules.
 
 **Outline — `outline/<unit>.toml`**, one per F unit. `[[engram]]`: ref,
-kind, language, cluster and its `competes`, length band (`short`, `middle`
-150–300, `long`), links or none, replaced or updated role, fact ids.
-`[[file]]`: ref, format, `attached_to`, fact ids.
+kind, language, cluster, `competes`, length band (`short`, `middle`
+150–300, `long`), planned link targets, replaced or updated role, fact
+ids. `[[file]]`: ref, format, `attached_to`, fact ids.
 
-**Slot — `slots/<batch>.toml`.** `[[slot]]`: `id`, `family`, `unit`,
-`expect` (refs), `pool` (three or more candidate facts), `near` (refs).
-All slot files together are the ledger.
+**Slot — `slots/<batch>.toml`.** `[[slot]]`: `id`, `family`, `brief`,
+`pool`, `near` (refs); a single question has `expect` (refs); a
+conversation has two `[[slot.turn]]`, each with `brief`, `expect` and
+`pool`. Pools: `updated`, `replaced`, `linked` at least the changed or
+asked fact; `two_engrams` one fact per engram; others three or more. All
+slot files together are the ledger.
 
-**Question — `questions/<unit>.toml`.** `[[question]]`: `id`, `family`,
-`language`, `text`, `why` (what Elke is doing), `facts` (all the answer
-needs), `check` (one string, literally in an expected item), `near` (refs
-of neighbours a word search may return that do not answer; required when
-an expected engram is clustered), and one `[[question.expect]]` per item:
-`ref` and the `facts` that item states by the manifest; the lists
-together cover `facts`. `linked`: [role engram with the bridge fact, card
-with the asked fact], `check` in the card.
+**Brief.** One to three plain sentences: who asks, what Elke is doing,
+and the expected engram's subject in everyday words. `validate` checks
+that it quotes no anchor and names no fact value.
 
-```toml
-[[question]]
-id = "plain-001"
-family = "plain"
-language = "nl"
-text = "Hoeveel vroeg De Paepe in de tweede offerte voor het dak?"
-why = "Joris vraagt of het dak in het budget past."
-facts = ["house-044"]
-check = "19 200 euro"
-near = ["gezin/huis/dak-offerte-2026-02.md"]
-[[question.expect]]
-ref = "gezin/huis/dak-offerte-2026-05.md"
-facts = ["house-044"]
-```
+**Draft — `drafts/<unit>.toml`.** `[[draft]]`: `slot` (or `slot` and
+`turn`), `from` (the slot, turn or pair whose brief the writer read),
+`brief` (that brief, verbatim), `why`, `text`. Saved before grounding.
+When a draft moves, only `slot` changes. `validate` checks that `brief`
+equals the brief of `from`.
 
-**Conversation** (`follow_up`, `change_of_subject`): `id`, `family`,
-two `[[conversation.turn]]` with every question field but `family`, ids
+**Question — `questions/<unit>.toml`.** `[[question]]`: `id`, `slot`,
+`family`, `language`, `text` (equal to its draft), `why`, `facts` (all
+the answer needs), `check` (one string, literally in an expected item),
+`near` (neighbours a word search may return that do not answer; required
+when an expected engram is clustered), and one `[[question.expect]]` per
+item: `ref` and the `facts` it supplies.
+
+**Conversation** (`follow_up`, `change_of_subject`): `id`, `slot`,
+`family`, two `[[conversation.turn]]` with the other question fields, ids
 `<id>-1` and `<id>-2`. It counts once toward its family; each turn is a
 question for B1, B3, B4 and B6.
 
-**How B1 is read.** Each expected item states the facts its `expect`
-entry lists. Word for word, B1 makes `linked` and `two_engrams`
-impossible; that is an open point for the owner.
+**B1, as it now reads.** Each expected item states, by its manifest
+entry, every fact its `expect.facts` lists. The lists together equal
+`facts`. Outside `linked` and `two_engrams`, every list equals `facts`.
+`linked`: [role engram with the bridge fact, card with the asked fact],
+`check` in the card. `two_engrams`: two items, each with a fact the other
+does not state.
 
-**Review — `reviews/<unit>-r<round>.toml`.** `unit`, `round`, `writer`,
-`reviewer`, `date`; per `[[item]]`: `id`, `revision`, `verdicts`
-(criterion to `good`, `fix`, `bad`), `reason`, `rewrite`,
-`unlisted_names`; for questions, B5's five `points` per turn.
+**Review — `reviews/<unit>-r<round>.toml`.** `unit`, `round`, `writer`
+(`claude-opus-5.5`), `reviewer` (`gpt-6.2-sol`), `date`, `snapshot`; per
+`[[item]]`: `id`, `revision`, `verdicts` (criterion to `good`, `fix`,
+`bad`), `reason` (always), `suggestion` (optional), `names` (E and X:
+every name found, `{ text, roster }`, `roster = ""` when unlisted); for
+questions, B5's five `points` per turn, `premises`, and for `follow_up`
+`alone` and `together`.
 
 **Revision**: sha256 of the item and what its judgement rests on: for an
 engram or file, its text, manifest entry and facts; for a question, its
-fields, facts, and the text of every engram in its expected items'
-domains, files included. A judgement counts only while it matches.
+fields, facts, draft, and every item it expects or names as `near`.
+**Snapshot**: before each sitting, `stats --snapshot` writes
+`reviews/snapshots/<digest>.json`, sha256 per engram, file, manifest
+entry, fact, roster and pairs file. Corpus-wide judgements (B5 True,
+removal test, `near`) bind to its digest.
 
 ## 4. Linked pairs, made honestly
 
 A **role engram** names a person or firm only by a role word, followed by
 a link to the **card**, whose path holds the name. The bridge anchor is
-role plus link: `de dakwerker [[people/koen-de-paepe.md]]`. The card names them and never
-uses that role word. The asked fact stands in the card and nowhere else.
+role plus link: `de dakwerker [[people/koen-de-paepe.md]]`. The card names
+them and holds no role term. The asked fact stands in the card and nowhere
+else.
 
 Candidates (role; source; card; asked fact):
 
@@ -241,84 +244,129 @@ Candidates (role; source; card; asked fact):
 17. het vakantiehuis; Gérardmer trip; rental card; key-box code
 18. de garagist; car service; Tom; phone
 
-Each source is dated while the role holds; the role points to one card. All 18 cards have a slot in section 2: 15 questions,
-three in reserve, 12 needed.
+**Isolation, by machine** (B2 line): no item but the role engram holds
+both a role term and the target's name, alias or card link; the card
+holds no role term; no role term points to two cards; the question holds
+a role term and not the target's name or alias. So "het vakantiehuis"
+means Gérardmer only; Durbuy is "het huisje in Durbuy".
 
-**L0.** During G2 the linked writer drafts one question per pair; F
-outlines take each pair's source, card and facts from them.
+**Removal test, by review.** Sol removes the role engram, then the card,
+and each time searches the rest (titles, paths, reverse links, aliases,
+files) with `world.py find`. If either finds the answer, the pair fails.
 
-**Removal test.** The reviewer removes the role engram, then the card, and
-each time searches the rest of the corpus, titles, reverse links and
-aliases included. If either finds the answer, the pair is rejected.
+**Gates for pairs.**
 
-## 5. Work units and order
+- **L0** (at G2): 18 rows of `links/pairs.toml`, from roster and timeline
+  only; per pair the `brief` first, then the `question` from it. Sol
+  checks that each question is natural and the role means the card at
+  that date. F outlines take source, card and facts from it.
+- **GL** (after G3, before other question units): the `linked` unit
+  copies each pair's `question` verbatim as its draft (`slot` and `from`
+  = pair id, `brief` = the pair's) and grounds it (section 5). A draft
+  that does not ground fails its pair, unreworded. Sol reviews as for any
+  question. G4 opens only when **12 or more** are `good`.
+- **Replacements, owned by the `linked` unit.** For a failed pair it
+  first has the domain's E unit remove the leak. Else it adds a pair as
+  unit E-patch, in two fresh sessions: one, given roster, timeline and
+  the domain's facts but no engrams, writes the row, brief before
+  question; two writes facts 800–849, card and role engram. After review,
+  the draft is copied and grounded as in GL.
 
-Opus = Claude Opus 5.5, Sol = OpenAI GPT-6.2 Sol; the other model always
-reviews. No batch exceeds 120 facts, 22 engrams, 30 turns or 60 slots.
-Each unit writes only its own files.
+## 5. Work units, sittings and order
 
-Written by Opus, reviewed by Sol:
+**Who.** Claude Opus 5.5 (`claude-opus-5.5`) writes every unit; OpenAI
+GPT-6.2 Sol (`gpt-6.2-sol`) reviews every unit; every record names both
+(D1). Sol states each defect in `reason`; a `suggestion` is only that.
+Opus rewrites in its own words.
 
-- T1-schema: `examples/`, format checks, README section (C4).
-- T1-check: `validate` and `stats` in `scripts/eval/world.py`, with tests.
-- T1-load: `export`, the loader, the `seed.py` change, round trip and B6
-  test, `.gitignore` for `build/`.
-- Facts and outline: F-work-a/b (100 facts each), F-money (~110), F-kids
-  (~80), F-travel (~100), F-everyday-a/b (70 each).
-- Engrams and manifest: E-career (20), E-house-a/b (14 each),
-  E-running-a/b (13 each), E-choir (22), E-people (15).
-- X-a: 10 files for work, career, house, money.
-- L0; Q0-a, slots for Opus's families.
-- Questions: plain-a/b (23 each), replaced (15), follow_up-a/b (15 and 14
-  conversations), linked (15), two_engrams (15).
-- Integrator: merges, runs `validate`, writes `reviews/rounds.md`,
-  changes no content.
+**Caps.** No batch over 120 facts, 22 engrams, 30 turns or 60 slots. A
+unit writes only its own files, in a fresh session given its inputs only.
 
-Written by Sol, reviewed by Opus:
+**Units** (writes; size).
 
-- R1: `roster.toml` (~50 entries), `timeline.toml` (~28 events).
-- Facts and outline: F-career (~90), F-house-a/b (65 each), F-running
-  (~120), F-choir (~90), F-people (~75).
-- Engrams and manifest: E-work-a/b (22 each), E-money (22), E-kids (18),
-  E-travel (22), E-everyday-a/b (17 and 16).
-- X-b: 8 files for kids, running, choir, travel, everyday.
-- Q0-b, slots for Sol's families.
-- Questions: paraphrase-a/b (23 each), cross_language (24), identifier
-  (18), updated (24), change_of_subject (14 conversations), file (18).
+- T1-schema: `examples/`, `scripts/eval/world_schema.py`, README
+  section (C4).
+- T1-check: `validate`, `stats`, `find` in `scripts/eval/world.py`; check
+  tests in `tests/test_eval_world.py`.
+- T1-load: `export` in `world.py`; `scripts/eval/world_load.py` (loader,
+  search, pilot); `seed.py` change; round trip and B6 tests;
+  `.gitignore` for `build/`.
+- R1: `roster.toml`, `timeline.toml`; ~50, ~28. L0: `links/pairs.toml`; 18.
+- F-work-a/b, F-career, F-house-a/b, F-money, F-kids, F-running,
+  F-choir, F-travel, F-everyday-a/b, F-people: facts and outline; 100,
+  100, 90, 65, 65, 110, 80, 120, 90, 100, 70, 70, 75 facts.
+- E-work-a/b, E-career, E-house-a/b, E-money, E-kids, E-running-a/b,
+  E-choir, E-travel, E-everyday-a/b, E-people: engrams, manifest, added
+  facts; 22, 22, 20, 14, 14, 22, 18, 13, 13, 22, 22, 17, 16, 15.
+- X-a (work, career, house, money), X-b (the rest): files; 10, 8.
+- linked: GL drafts and questions, pair replacements, E-patch; 15.
+- Q0-1 … Q0-6: slots with briefs; plain 51; paraphrase 51;
+  cross_language 27, identifier 20; updated 27, replaced 17; follow_up
+  32, change_of_subject 16; file 20, two_engrams 17.
+- plain-a/b, paraphrase-a/b, cross_language, identifier, updated,
+  replaced, follow_up-a/b, change_of_subject, file, two_engrams: drafts
+  and questions; 23, 23, 23, 23, 24, 18, 24, 15, 15 and 14
+  conversations, 14 conversations, 18, 15.
+- Integrator: merges, runs `validate`, takes snapshots, writes
+  `reviews/rounds.md`; no content.
 
-264 family entries, 307 turns. Slot batches follow one another against
-the ledger.
+T1 units run in order; T1-load touches `world.py` and the test file only
+after T1-check passes review. `linked` questions use their pair id as
+slot; Q0 holds no linked slots. 264 family entries, 307 turns. Slots
+carry 10% spare per family, rounded up (278, plus 18 pairs). Added facts
+go in the E or X unit's own file and id range.
 
-**Added facts** go in the E or X unit's own file and id range.
+**Review sittings**, each under 60,000 words of material, measured with
+`stats --words <units>` by the integrator, who splits any that is over.
+
+- S1–S3: each T1 unit alone. S4: R1 and L0.
+- F, by domain groups: S5 work, career; S6 house, money, kids; S7
+  running, choir, travel; S8 everyday, people.
+- E and X, same groups: S9 with X-a, S10, S11, S12 with X-b.
+- S13: linked (GL). S14: Q0-1 to Q0-3. S15: Q0-4 to Q0-6. S16: the pilot.
+- S17–S22: the other 11 question units, two per sitting. Later rounds:
+  sent-back items of one stage together. Then the final sweep (section 7).
+
+Sol gets the units, their expected and `near` items, and `world.py
+find`.
 
 **Gates.** Each checks finished inputs only.
 
 1. **G0:** T1 tests pass on tiny worlds built from `examples/`.
 2. **G1:** R1 passes `validate --stage roster` and review.
-3. **G2:** F units and L0, started after G1, pass `--stage facts`
-   (schema, A6, supersedes, outline sums) and review.
-4. **G3:** E and X start per domain after G2. `--stage world`: all A
-   lines, (J) from current records.
-5. **G4:** Q0 after G3. **Pilot:** plain-a and paraphrase-a are written,
-   reviewed and measured with the B6 test first; out of band, a repair
-   round follows (section 7). Then the other question units. All pass
-   `--stage questions`: B1–B5.
-6. **G5:** a fresh `just test-py tests/test_eval_world.py` writes the B6
-   record; `validate` with no stage holds on every line; `just lint`
-   passes.
+3. **G2:** F and L0 pass `--stage facts` (schema, A6, supersedes, outline
+   sums, 425 links, `competes`) and review.
+4. **G3:** E and X, per domain. `--stage world`: all A lines.
+5. **GL:** section 4.
+6. **G4:** Q0 batches in turn, then the **pilot**: plain-a, paraphrase-a
+   and the first six entries of every other question unit, written,
+   reviewed and measured (section 6). Then the rest. To close, all pass
+   `--stage questions --complete`: B1–B5 on the delivered set.
+7. **G5:** the final sweep is done; a fresh `just test-py
+   tests/test_eval_world.py` writes the B6 record; `validate` holds on
+   every line; `just lint` passes.
 
-**Q0 targets:** 140 distinct expected engrams (B3 needs 125), 140 turns
-expecting a clustered engram (123), at most three turns per engram, 10%
-spare slots per family so writers can drop forced ones. Writers take any
-unused slot of their family; other changes go through the integrator.
+**Ledger and B3.** Q0 aims at 140 distinct expected engrams, 140 turns
+expecting a clustered engram, at most three planned turns per engram.
+
+- **The cap** (four turns per engram) holds after every unit, swap and
+  spare taken; `validate --stage questions` always checks it.
+- **The minima** (family sizes; 125 distinct and 123 clustered at 307
+  turns, scaled to the actual count) are progress while G4 is open;
+  `stats --usage` prints each deficit. A spare may be taken whenever the
+  cap holds, preferring one that shrinks a deficit. Drops are always
+  allowed (D3). `--stage questions --complete`, used at G4's close and by
+  plain `validate`, adds the minima.
 
 **Writing a question.**
 
-1. Read the slot's engrams for the situation only; write `why`.
-2. Write what Elke would say, unaided, before picking a fact.
-3. Ground it: pick the fact, read the items, choose `check` and `near`.
-4. If it fits another family, move it to a free slot there; if none,
-   drop it. Never bend wording to fit.
+1. Read the brief only. Write `why` and the question Elke would say.
+   Save the draft with `from` and `brief`. Open no engram before this.
+2. Ground it: open the expected items, pick the pool fact that answers
+   the draft, and set `facts`, `check` and `near`. `text` stays the draft.
+3. If no pool fact answers it, or it fits another family, move it to a
+   free slot that fits; if none, drop it and draft afresh from a spare
+   slot's brief. Never edit wording to fit.
 
 About half the questions outside `cross_language` are Dutch.
 
@@ -326,135 +374,205 @@ About half the questions outside `cross_language` are Dutch.
 
 `scripts/eval/world.py`, modern Python, ReST docstrings, no database or
 network. `validate [--stage roster|facts|world|questions] [--items]`
-prints the stage's lines, or all, and exits 0 only when each holds;
-`--items` lists failing items. `stats [--usage]` adds the ledger, coverage
-and shared distinctive words per question. `export --out DIR` defaults to
-`build/`, ignored by git.
+prints the stage's lines, or all, exits 0 only when each holds, and
+lists failing items with `--items`. `stats [--usage] [--words UNITS]
+[--snapshot] [--diff OLD NEW] [--watch]` prints the ledger, B3 deficits,
+coverage, sitting size, snapshot changes and watch hints. `find WORDS`
+lists every item, path, title, alias and file holding them. `export
+--out DIR` defaults to `build/`, ignored by git.
 
-**Export.** `export.json`: `"format": "reef-eval-world"`, `schema_version`
-2, spaces `personal` and `gezin`, engrams with path, title, body without
-relation block, and `replaces`; files with filename, text and
-`attached_to`. `questions.json`: one entry per turn with `id`, `text`,
-`expected` (refs), `kind` (family), and `answer` (= `check`) on file
-questions only.
+**Export, one schema.** `export.json`: `"format": "reef-eval-world"`,
+`schema_version` 2, `digest`. `spaces`: `alias`, `engrams` with `path`,
+`title`, `tags`, `date`, `body` (relation block taken out) and
+`relations` (`{"replaces": [targets]}`); `files` with `filename`,
+`description`, `date`, `text` (as written), `attached_to`.
+`questions.json`: per turn `id`, `text`, `expected` (refs as
+`measure_recall.ref_of` writes them), `kind` (family), and `answer` (=
+`check`) on file questions only.
 
-**Loader.** One function loads the world for a person: both spaces;
-engrams through `save_engram(..., channel="system", via=None)`, old
-before new, with relations from `take_block` and
-`replacements_confirmed=True`; files as ready `Attachment` rows with
-`object_key = <filename>` and text in `file_pages`, as
-`tests/test_search_files.py` does. `seed.py --private` uses it only for an
-export with the format marker; every other export, file metadata or not,
-loads as before. Refs follow `measure_recall.ref_of`.
+**Page text.** A file's pages are what Reef's worker makes of it:
+`reef.reading.kinds.likely_kind(data, filename)`, then
+`reef.reading.formats.text_parts(data, kind, 20_000)`, Reef's default
+page size; HTML keeps its visible text only. Every world file gives
+exactly one page; `validate` checks this and matches file anchors in it.
+
+**Loader** (`world_load.py`), one function for the test and `seed.py`:
+
+- Person: the test's fixture person; in `seed.py --private`,
+  `world-<digest 12>@reef.local`, printed for `measure_recall.py
+  --email`. A loaded digest is skipped.
+- Order: by `date`, then path, so replacements come later and ties
+  repeat.
+- Engrams through `save_engram(..., tags=tags, channel="system",
+  via=None, relations=Relations({LinkKind.SUPERSEDES: refs}),
+  replacements_confirmed=True)`.
+- Files as ready `Attachment` rows with `engram_id` of `attached_to`,
+  `description`, `filename`, `object_key = world-<digest 12>/<filename>`
+  (unique across loads). Pages: the page text, numbered from 1, `reader`
+  the kind's value, as `filetext` stores a text read. `questions.json`
+  writes file refs with that key.
+- `seed.py --private` uses it only for an export with the format marker;
+  every other export loads as before.
 
 **Words.** Tokens: lower case, split on every non-letter, non-digit.
 Distinctive: three or more characters, not on the stop list frozen at
-G0. Tokens match when equal,
-or when one starts with the other and the shorter has four or more
-letters. Reviewers judge compounds. `plain` and `paraphrase` compare the
-question with the expected item's title and body.
+G0. Tokens match when equal, or when one starts with the other and the
+shorter has four or more letters. Reviewers judge compounds. `plain` and
+`paraphrase` compare with the expected item's title and body.
 
-**Phones (A4).** First take out dates: `YYYY-MM-DD`, and `D/M/YYYY` with
-`/`, `.` or `-`. A candidate is a run of digits joined by single spaces,
-dots, slashes or a leading `+`, eight or more digits in all. It must match
-`000 00 00 NN` unless it equals a `code` or `amount` fact value.
+**Phones (A4), by occurrence.** First take out dates: `YYYY-MM-DD`, and
+`D/M/YYYY` with `/`, `.` or `-`. A candidate is a run of digit groups
+joined by one space, dot, slash or hyphen, or led by `+`, with eight or
+more digits. It must match `000 00 00 NN`. One exception: it lies inside
+the anchor of a `code`, `amount` or `number` fact of the same item, that
+anchor holds a word besides digits (`Dossiercode: 0471-23-45-67`) and
+occurs exactly once in the item. Only that occurrence is exempt. A fact
+with a phone attribute must match the pattern itself.
 
 **Names (A4).** Allowed: roster names, aliases, addresses and `[[word]]`
 entries. Every capitalised token must be part of one, except a sentence,
 line, heading or list start whose lower-case form occurs elsewhere in
-lower case. Every `mentions` id is in the roster, its name or an alias in
-the text. Lower-case names escape a machine, so E and X reviewers list
-unregistered names in `unlisted_names`; A4 fails while a current record
-lists one.
+lower case. `mentions` holds exactly the roster entries whose name or
+alias is in the text. The record's `names` must hold every capitalised
+name the machine finds; the reviewer adds lower-case ones. A4 fails while
+a current record misses one, or lists one with `roster = ""`.
 
-**Lines** read `<id> <holds|fails|stale> <measure>`, such as `A9 fails
-clustered=148/250 (59.2%) need>=60%`, and check the criterion as written,
-plus:
+**Lines** read `<id> <holds|fails|stale> <measure>` (`A9 fails
+clustered=148/250 (59.2%) need>=60%`) and check the criterion, plus:
 
 - A2: one manifest entry per item; anchors by the rule; every fact in at
   least one entry.
-- (J) lines: every item has a current record, writer and reviewer the
-  two different models of section 5. A3, A5: no `fix` or
-  `bad`. A11, and B5 per family: 95% `good`, no `bad`.
+- (J) lines: every item has a current record, writer `claude-opus-5.5`
+  and reviewer `gpt-6.2-sol`. A3, A5: no `fix` or `bad`. A11, and B5 per
+  family: 95% `good`, no `bad`. A B5 record counts only with the final
+  snapshot (section 7).
 - A4: phones, names, and every `@` string ends in `.example`.
-- A6: every `date` and both `period` ends of non-plan facts; the latest
-  on or before 30 November 2026, at least 14 calendar months after the
-  earliest. Plan facts start after that day.
-- A7: words in the body without front matter and relation block.
+- A6: all dates and period ends of non-plan facts; the latest on or
+  before 30 November 2026, 14 or more calendar months after the earliest.
+  Plan facts start after that day.
+- A7: words in the body, without front matter and relation block.
+- A8: per engram, distinct `reef.indexfields.reference_targets` of the
+  body after `take_block`, resolved with `resolve_references` in its
+  space; each names an existing engram, and the average counts them.
+- A9: a member counts when its `competes` partner is in its cluster and
+  both state a fact with the same `attribute` and different values.
 - A10: a superseding fact has the same `attribute` and `about`, a later
-  date, and a value that differs once normalised by `type` (numbers as
-  numbers, dates as dates, codes and names without case or spacing).
-  Replaced: unique `take_block` pairs equal to the manifest, old anchor in
-  the old engram, new in the new. Updated: each engram once, old value
-  above its update line, new below.
+  start, and a different `value`: decimals or ISO dates by type; `code`
+  and `name` case-folded without spaces or hyphens; `text` case-folded,
+  white space collapsed. Replaced: unique `take_block` pairs equal to the
+  manifest, old anchor in the old engram, new in the new. Updated: per
+  `updates` entry, the `new` anchor stands on the `**Update <line>:**`
+  line itself and the `old` anchor above it; `line` equals the new
+  fact's start.
+- B1: section 3.
 - B2: `linked`: role engram links to card, `check` not in the role
-  engram, role word in the question. `follow_up`: turn two has no token
+  engram, isolation (section 4). `follow_up`: turn two has no token
   matching a title token of its expected engrams, stop words included.
-  `updated`: an asked fact has `change = "updated"`, stated by the
-  expected engram. `cross_language`: language differs from every expected
-  engram's. `two_engrams`: each item lists a fact the other does not
-  state. `change_of_subject`: turns share no item and no domain.
-- B4: whole words, any case.
+  `updated`: an asked fact is the `new` of a checked A10 update of the
+  expected engram. `replaced`: the expected engram is the newer of a
+  checked A10 replaced pair. `cross_language`: language differs from
+  every expected engram's. `two_engrams`: each item lists a fact the
+  other does not state. `change_of_subject`: turns share no item and no
+  domain.
+- B3: section 5. B4: whole words, any case.
 
-**B6 record.** The test writes `build/b6.json` before asserting, pass or
-fail: digests of the world, `src/reef` (migrations included),
-`scripts/eval/` and `tests/test_eval_world.py`; search settings; the turn
-ids searched; raw counts per family. `validate` fails B6 when the record
-is missing or malformed, prints `stale` when a digest or the id list no
-longer matches, and applies the bounds itself. Found means an expected
-**engram** in the first five, as B6 says; file questions count as not
-found, and file hits are printed apart. At planned sizes: `plain` ≥ 33/46,
-`paraphrase` ≤ 18/46, all 108–245/307.
+**B6.** Found means an expected engram **or file** in the first five
+results. At the planned sizes the bounds are: `plain` 33 or more of 46,
+`paraphrase` 18 or fewer of 46, all turns 108 to 245 of 307. `validate`
+computes the bounds from the actual counts.
+
+**Pinned settings.** Test, pilot and record use exactly
+`search_engrams(principal, text, limit=5, semantic=False, rerank=False,
+files=True)`; `REEF_FILE_TEXT` on; `REEF_SEARCH_FILES_IN_FIVE` 3 (Reef's
+default); `REEF_SEARCH_MAX_RESULTS` 5 or more, so the effective limit is
+5; `REEF_FILE_TEXT_PAGE_CHARS` 20,000; embedding URL empty. The test sets
+each itself, never inheriting the environment.
+
+**B6 record, `build/b6.json`.** Written before asserting, pass or fail:
+
+- `inputs`: sha256 of `eval/world/` without `reviews/` and `build/`;
+  `src/reef/` (migrations included); `scripts/eval/`;
+  `tests/test_eval_world.py`; `pyproject.toml`. Never generated files.
+- `settings`: the call, each pinned value as read back from Reef's
+  settings at run time, and the effective limit.
+- `turns`: per turn its id, family and the first five hits, each as kind
+  and world ref (files by filename).
+
+`validate` fails B6 on a missing or malformed record or other settings;
+prints `stale` when a digest or the turn ids differ; else recomputes
+found per turn from the current questions and applies the bounds.
+
+**Pilot.** `world_load.py pilot TURNS`, a diagnostic: on the local
+database only, it loads the world and searches the chosen turns with the
+B6 code and pinned settings, writing `build/pilot.json` in the record's
+shape with per-family rates projected to planned sizes. `validate` never
+reads it.
 
 **Tests: `tests/test_eval_world.py`.**
 
-- Each check, passing and failing, on a tiny world in `tmp_path`,
-  including these false passes: an anchor across title and body, a date
-  or update line read as a phone, one value written two ways, supersedes
-  across attributes.
-- Round trip: export, load through `seed.py`, search; compare refs in
-  both spaces, links, replacements, file text. An ordinary schema-2
-  export with file metadata loads the old way.
-- `validate` on the real world: all but B6 hold. Never skipped.
+- Each check, passing and failing, on a tiny world in `tmp_path`, with
+  these false passes: anchor across title and body; date or update line
+  as phone; `0471-23-45-67`, `+32 471 23 45 67`, `0471.23.45.67`; a code
+  anchor whose digits also follow "Bel"; a name missing from `names`;
+  amount `1.250`; supersedes across attributes; a new value under a
+  later update line; repeated or code-fenced link; B2 `updated` and
+  `replaced` on the wrong engram; a role term beside the target's name
+  elsewhere; a draft `brief` unlike its `from`; other B6 settings.
+- Round trip on the test database, through the function `seed.py`
+  calls: refs in both spaces, tags, links, replacement edges, attachment
+  parents, descriptions; pages equal `text_parts` of each file, an HTML
+  page holds no tag; a second load writes nothing. An ordinary schema-2
+  export loads the old way.
+- `validate` on the real world: all but B6 hold. Never skipped; required
+  at G5 only.
 - **B6:** a `graph` fixture person with `personal` and shared `gezin`,
-  filled by the loader; file reading on, no embedding URL. Each turn is
-  searched alone with `search_engrams(principal,
-  text, limit=5, semantic=False, rerank=False)`, so Reef's ordering of
-  replaced engrams applies. The test writes the record, then asserts.
+  filled by the loader. The test pins and asserts the settings, then
+  searches each turn alone, so Reef's ordering of replaced engrams
+  applies. It writes the record, then asserts.
 
 ## 7. The loop
 
-Each round: writers deliver, `validate --items` failures go back, then
-reviewers review and writers fix.
+Each round: writers deliver, `validate --items` failures go back, Sol
+reviews, Opus fixes. Sol checks:
 
-Reviewers check:
-
-- **T1:** each (M) line as worded. **R1:** A5; one card per role and
-  context. **F, L0:** dates, supersedes, real `competes` pairs. **Q0:**
-  coverage, slots fit families.
-- **E, X:** A3, A5, A11; anchors say what the fact says; section 4; added
-  facts; clusters confuse; unlisted names.
-- **Q:** B5 per turn; the removal test; the whole corpus for competing
-  answers and premises; `near` plausible and not answering. Reject
-  contrived synonyms, needless qualifiers, edits made to move B6.
+- **T1:** each (M) line as worded. **R1:** A5. **F, L0:** dates,
+  supersedes, a real `competes` per clustered engram, briefs leak no
+  answer. **Q0:** coverage, fit, briefs leak no answer.
+- **E, X:** A3, A5, A11; anchors say what the fact says; section 4;
+  added facts; clusters confuse; every name in `names`.
+- **Q, in two passes.** First the draft's `brief` and `text` only:
+  Natural, and every premise into `premises`. Then True, Fits, No
+  assumption, Stable; the removal test; competing answers; each `near`
+  shares the question's wording or subject and answers differently.
+  `updated`, `replaced`: it clearly asks the current value. `follow_up`:
+  turn two alone is unclear (`alone`), clear after turn one
+  (`together`). Reject contrived synonyms, needless qualifiers, edits
+  made to move B6.
 - **rounds.md:** each entry matches the records and `validate`.
 
 T1, R1, F, L0 and Q0 pass with no `fix` or `bad`; E, X and Q by the
 section 6 thresholds. A conversation is `good` only when both turns are.
 
-- **Sent back:** every `fix` or `bad` item, with its record; a `rewrite`
-  is a suggestion.
-- **Dropped:** an item not `good` after its fourth round is deleted, or
-  kept and listed as failing with the questions that expect it. Then
-  `validate` runs; below a minimum, the writer adds an item; still short
+- **Sent back:** every `fix` or `bad` item, with its record.
+- **Watch hints:** `stats --watch` lists question records where a
+  changed item shares words, names or role terms with the question, for
+  an early recheck. Hints decide nothing.
+- **Dropped:** an item not `good` after round four is deleted, or kept
+  and listed as failing. Below a minimum, Opus adds an item; still short
   after round four: reported failing.
-- **B6 repair.** An out-of-band pilot or full run is reported with its
-  counts. One repair round may follow, only for reasons a reviewer accepts
-  on their own: a cluster that does not really confuse or is unreally
-  alike, or a slot replaced by a new task and an unaided question.
-  Wording never changes to move B6. Changed items are reviewed again; B6
-  runs on the final corpus. Still out of band: reported failing.
+- **B6 repair.** An out-of-band run is reported with its counts. One
+  repair round may follow, only for reasons Sol accepts on their own: a
+  cluster that does not confuse, or a slot given a new brief and draft.
+  Wording never changes to move B6. Still out of band: reported failing.
+- **Freeze and final sweep.** After the last change to engrams, files,
+  manifests, facts, roster or pairs, the integrator freezes the corpus
+  and takes the final snapshot. Each question record with an older one
+  is `stale`. `stats --diff <old> <final>` lists every item changed or
+  added since, in full, whatever its words or language. Sol judges True,
+  the removal test and each `near` against them and writes a record with
+  the final snapshot; a second answer makes the question `bad`. A later
+  corpus change voids the freeze.
 
 **`reviews/rounds.md`**: per round the date, stage, `validate` result,
-and per unit the writer, reviewer, items, good, fix, bad, sent back and
-dropped.
+and per unit the writer, reviewer, items, good, fix, bad, sent back,
+rechecked and dropped.

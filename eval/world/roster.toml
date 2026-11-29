@@ -1,0 +1,611 @@
+# Roster of the eval world. Every name is made up.
+# Ids: p- plus the first name in lower case, o- and pl- plus a short slug.
+# roles: the words a note may use for this entry instead of its name, Dutch
+# and English in one list. When a role holds only in a period, a comment
+# above the entry gives the dates; a note written outside that period must
+# not use the role.
+# card: the exact ref of the entry's card engram, where it has one.
+
+# ---------------------------------------------------------------- family
+
+# Elke: born 1987, 39 on 30 November 2026. Mila: born 2017. Tuur: born 2019.
+# No birthdays are fixed: notes give birth years or school years, never an
+# exact age on a date.
+[[person]]
+id = "p-elke"
+name = "Elke Vervaet"
+aliases = ["Elke"]
+roles = ["ik", "mama", "productmanager bij Kwelwater", "me", "product manager"]
+phone = "000 00 00 01"
+email = "elke.vervaet@kwelwater.example"
+address = "Kwikstaartdreef 14, 3010 Kessel-Lo"
+
+[[person]]
+id = "p-joris"
+name = "Joris Vanmaele"
+aliases = ["Joris"]
+roles = ["mijn partner", "papa", "leraar geschiedenis", "my partner", "history teacher"]
+phone = "000 00 00 02"
+email = "joris.vanmaele@terbeke.example"
+address = "Kwikstaartdreef 14, 3010 Kessel-Lo"
+
+[[person]]
+id = "p-mila"
+name = "Mila Vanmaele"
+aliases = ["Mila"]
+roles = ["onze dochter", "de oudste", "our daughter", "the eldest"]
+
+[[person]]
+id = "p-tuur"
+name = "Tuur Vanmaele"
+aliases = ["Tuur"]
+roles = ["onze zoon", "de jongste", "our son", "the youngest"]
+
+[[person]]
+id = "p-rita"
+name = "Rita Vervaet"
+aliases = ["Rita", "oma Rita"]
+roles = ["mijn moeder", "mama in Aalst", "oma", "my mother", "grandma"]
+phone = "000 00 00 03"
+
+# ------------------------------------------------------------------ work
+
+# Hilde: Elke's manager until 31 March 2026 (t-17).
+# - Notes written up to and including 31 March 2026 call her by her name,
+#   "Hilde" or "Hilde Verhaegen", in Dutch and in English. They never call
+#   her "mijn manager", "mijn baas", "my manager" or "my boss": those terms
+#   belong to Bram alone, so a role term points to one card only.
+# - Notes written from 1 April 2026 may use her roles below, Dutch and
+#   English alike.
+[[person]]
+id = "p-hilde"
+name = "Hilde Verhaegen"
+aliases = ["Hilde"]
+roles = ["mijn vroegere manager", "mijn oude baas", "my old manager", "my former manager"]
+phone = "000 00 00 10"
+email = "hilde.verhaegen@hydrolune.example"
+card = "personal/people/hilde-verhaegen.md"
+
+# Bram: Elke's manager from 1 April 2026 (t-18).
+# - Notes written from 1 April 2026 may use his roles below, Dutch and
+#   English alike.
+# - Notes written up to and including 31 March 2026 call him by his name
+#   only, if they name him at all, and use none of his roles.
+[[person]]
+id = "p-bram"
+name = "Bram Vercauteren"
+aliases = ["Bram"]
+roles = ["mijn manager", "mijn baas", "mijn nieuwe manager", "my manager", "my new manager", "my boss"]
+phone = "000 00 00 11"
+email = "bram.vercauteren@kwelwater.example"
+card = "personal/people/bram-vercauteren.md"
+
+[[person]]
+id = "p-okan"
+name = "Okan Sevindik"
+aliases = ["Okan"]
+roles = ["de datalead", "onze dataman", "the data lead", "our data lead"]
+phone = "000 00 00 12"
+email = "okan.sevindik@kwelwater.example"
+card = "personal/people/okan-sevindik.md"
+
+[[person]]
+id = "p-lotte"
+name = "Lotte Wynendaele"
+aliases = ["Lotte"]
+roles = ["onze ontwerper", "de ontwerpster", "our designer", "the designer"]
+phone = "000 00 00 13"
+email = "lotte.wynendaele@kwelwater.example"
+card = "personal/people/lotte-wynendaele.md"
+
+[[person]]
+id = "p-arno"
+name = "Arno De Smet"
+aliases = ["Arno"]
+roles = ["de ontwikkelaar van het Peilnet-team", "the Peilnet engineer", "our engineer"]
+email = "arno.desmet@kwelwater.example"
+
+[[person]]
+id = "p-nathalie"
+name = "Nathalie Ostyn"
+aliases = ["Nathalie"]
+roles = ["HR", "personeelsdienst", "iemand van HR", "the HR partner", "people team"]
+phone = "000 00 00 14"
+email = "nathalie.ostyn@kwelwater.example"
+card = "personal/people/nathalie-ostyn.md"
+
+[[person]]
+id = "p-geert"
+name = "Geert Van Laere"
+aliases = ["Geert"]
+roles = ["onze contactpersoon bij Dender-Oost", "de projectleider van de klant", "our contact at Dender-Oost", "the customer's project lead"]
+email = "geert.vanlaere@dender-oost.example"
+
+[[person]]
+id = "p-sofie"
+name = "Sofie Mortelmans"
+aliases = ["Sofie"]
+roles = ["onze contactpersoon bij Vlaamse Kreken", "our contact at Vlaamse Kreken", "the polder board's engineer"]
+email = "sofie.mortelmans@vlaamsekreken.example"
+
+# ------------------------------------------------- household (cards in gezin)
+
+[[person]]
+id = "p-koen"
+name = "Koen De Paepe"
+aliases = ["Koen"]
+roles = ["de dakwerker", "onze dakwerker", "the roofer", "our roofer"]
+phone = "000 00 00 20"
+email = "koen@leiendal.example"
+card = "gezin/people/koen-de-paepe.md"
+
+[[person]]
+id = "p-stijn"
+name = "Stijn Moerman"
+aliases = ["Stijn"]
+roles = ["de loodgieter", "onze loodgieter", "the plumber", "our plumber"]
+phone = "000 00 00 21"
+card = "gezin/people/stijn-moerman.md"
+
+[[person]]
+id = "p-femke"
+name = "Femke Claes"
+aliases = ["Femke"]
+roles = ["onze adviseur", "de kredietadviseur", "our adviser", "the mortgage adviser"]
+phone = "000 00 00 22"
+email = "femke.claes@ijzerberg.example"
+card = "gezin/people/femke-claes.md"
+
+# Sarah: Mila's teacher in third year, 1 September 2025 (t-04) to 30 June
+# 2026. The report meeting of 25 June 2026 (t-24) falls within that period.
+[[person]]
+id = "p-sarah"
+name = "Sarah Verlinde"
+aliases = ["Sarah"]
+roles = ["de juf van het derde leerjaar", "Mila's juf", "Mila's teacher", "the third-year teacher"]
+email = "sarah.verlinde@bramenpad.example"
+card = "gezin/people/sarah-verlinde.md"
+
+# Wim: Mila's teacher in fourth year, from 1 September 2026 (t-26).
+[[person]]
+id = "p-wim"
+name = "Wim Baert"
+aliases = ["Wim", "meester Wim"]
+roles = ["de meester van het vierde leerjaar", "Mila's meester", "the fourth-year teacher"]
+email = "wim.baert@bramenpad.example"
+
+# Karolien: Tuur's teacher in first year, 1 September 2025 (t-04) to 30
+# June 2026. The report meeting of 25 June 2026 (t-24) falls within that
+# period.
+[[person]]
+id = "p-karolien"
+name = "Karolien Pauwels"
+aliases = ["Karolien", "juf Karolien"]
+roles = ["de juf van het eerste leerjaar", "Tuur's juf", "Tuur's teacher", "the first-year teacher"]
+email = "karolien.pauwels@bramenpad.example"
+
+[[person]]
+id = "p-leen"
+name = "Leen Haesaert"
+aliases = ["Leen", "dokter Haesaert"]
+roles = ["de kinderarts", "onze kinderarts", "the paediatrician", "the kids' doctor"]
+phone = "000 00 00 23"
+card = "gezin/people/leen-haesaert.md"
+
+# --------------------------------------------- own life (cards in personal)
+
+[[person]]
+id = "p-ann"
+name = "Ann Bauwelinck"
+aliases = ["Ann"]
+roles = ["mijn kinesist", "de kine", "my physio", "the physiotherapist"]
+phone = "000 00 00 30"
+address = "Lindenhoflaan 7, 3001 Heverlee"
+card = "personal/people/ann-bauwelinck.md"
+
+[[person]]
+id = "p-jens"
+name = "Jens Raes"
+aliases = ["Jens"]
+roles = ["de trainer", "mijn looptrainer", "the coach", "my running coach"]
+phone = "000 00 00 31"
+email = "jens.raes@acmolenveld.example"
+card = "personal/people/jens-raes.md"
+
+[[person]]
+id = "p-marc"
+name = "Marc Theunis"
+aliases = ["Marc"]
+roles = ["de dirigent", "onze dirigent", "the conductor", "our conductor"]
+phone = "000 00 00 32"
+email = "marc.theunis@vijfklank.example"
+card = "personal/people/marc-theunis.md"
+
+[[person]]
+id = "p-ilse"
+name = "Ilse Wauters"
+aliases = ["Ilse"]
+roles = ["de pianiste", "onze begeleider", "the pianist", "our accompanist"]
+phone = "000 00 00 33"
+email = "ilse.wauters@vijfklank.example"
+card = "personal/people/ilse-wauters.md"
+
+[[person]]
+id = "p-tom"
+name = "Tom Lievrouw"
+aliases = ["Tom"]
+roles = ["de garagist", "onze garagist", "the mechanic", "our mechanic"]
+phone = "000 00 00 34"
+card = "personal/people/tom-lievrouw.md"
+
+# --------------------------------------------------------- organisations
+
+[[org]]
+id = "o-kwelwater"
+name = "Kwelwater NV"
+aliases = ["Kwelwater"]
+roles = ["mijn werkgever", "het werk", "de firma", "my employer", "the company", "work"]
+address = "Peilkaai 9, 3000 Leuven"
+
+[[org]]
+id = "o-dender-oost"
+name = "Waterschap Dender-Oost"
+aliases = ["Dender-Oost"]
+roles = ["de pilootklant", "het waterschap", "the pilot customer", "the water board"]
+
+[[org]]
+id = "o-vlaamse-kreken"
+name = "Polderbestuur Vlaamse Kreken"
+aliases = ["Vlaamse Kreken"]
+roles = ["het polderbestuur", "de tweede klant", "the polder board", "the second customer"]
+
+# Hydrolune: Hilde's employer from 1 April 2026, the day after t-17. Its
+# roles hold in notes written from that day on.
+[[org]]
+id = "o-hydrolune"
+name = "Hydrolune NV"
+aliases = ["Hydrolune"]
+roles = ["Hilde's nieuwe werkgever", "Hilde's new employer"]
+
+# Energy suppliers. Netvonk supplies gas and power up to and including
+# 31 December 2025; Zonnedauw Energie from 1 January 2026 (t-10).
+# - Notes written up to and including 31 December 2025: "de
+#   energieleverancier", "onze leverancier van gas en stroom" and "the
+#   energy supplier" mean Netvonk. Zonnedauw Energie is named by its name
+#   only.
+# - Notes written from 1 January 2026: those three terms mean Zonnedauw
+#   Energie; "de vorige energieleverancier", "the old energy supplier" and
+#   "the former supplier" mean Netvonk.
+# Each list below holds every term the entry ever carries; this comment
+# says when each one holds.
+[[org]]
+id = "o-zonnedauw"
+name = "Zonnedauw Energie"
+aliases = ["Zonnedauw"]
+roles = ["de energieleverancier", "onze leverancier van gas en stroom", "the energy supplier"]
+phone = "000 00 00 40"
+
+[[org]]
+id = "o-netvonk"
+name = "Netvonk"
+aliases = []
+roles = ["de energieleverancier", "onze leverancier van gas en stroom", "the energy supplier", "de vorige energieleverancier", "the old energy supplier", "the former supplier"]
+
+[[org]]
+id = "o-hoeksteen"
+name = "Verzekeringen Hoeksteen"
+aliases = ["Hoeksteen"]
+roles = ["de verzekeraar", "onze verzekeraar", "the insurer", "our insurer"]
+phone = "000 00 00 41"
+email = "klanten@hoeksteen.example"
+card = "gezin/huis/verzekeringen-hoeksteen.md"
+
+[[org]]
+id = "o-ijzerberg"
+name = "Spaarbank IJzerberg"
+aliases = ["IJzerberg"]
+roles = ["de bank", "onze bank", "the bank", "our bank"]
+phone = "000 00 00 42"
+address = "IJzerbergplein 6, 3010 Kessel-Lo"
+card = "gezin/geld/spaarbank-ijzerberg.md"
+
+[[org]]
+id = "o-demervallei"
+name = "Kredietkas Demervallei"
+aliases = ["Demervallei"]
+roles = ["de andere bank", "de tweede kredietofferte", "the other lender"]
+
+[[org]]
+id = "o-leiendal"
+name = "Dakwerken Leiendal"
+aliases = ["Leiendal"]
+roles = ["het dakwerkbedrijf", "the roofing firm"]
+
+[[org]]
+id = "o-kesselberg"
+name = "Garage Kesselberg"
+aliases = ["Kesselberg"]
+roles = ["de garage", "the garage"]
+
+[[org]]
+id = "o-ter-beke"
+name = "Lyceum Ter Beke"
+aliases = ["Ter Beke"]
+roles = ["Joris' school", "Joris's school"]
+
+[[org]]
+id = "o-bramenpad"
+name = "Basisschool Het Bramenpad"
+aliases = ["Het Bramenpad", "Bramenpad"]
+roles = ["de school", "de school van de kinderen", "the kids' school", "the primary school"]
+email = "secretariaat@bramenpad.example"
+
+[[org]]
+id = "o-waterhoentjes"
+name = "Zwemclub De Waterhoentjes"
+aliases = ["De Waterhoentjes", "Waterhoentjes"]
+roles = ["de zwemclub", "zwemles", "the swimming club"]
+
+[[org]]
+id = "o-vijverhof"
+name = "Muziekacademie Vijverhof"
+aliases = ["Vijverhof"]
+roles = ["de muziekacademie", "de academie", "the music school"]
+
+[[org]]
+id = "o-vijfklank"
+name = "Koor Vijfklank"
+aliases = ["Vijfklank"]
+roles = ["het koor", "mijn koor", "the choir", "my choir"]
+
+[[org]]
+id = "o-molenveld"
+name = "AC Molenveld"
+aliases = ["Molenveld"]
+roles = ["de atletiekclub", "de loopclub", "the running club", "the athletics club"]
+
+# ---------------------------------------------------------------- places
+
+[[place]]
+id = "pl-home"
+name = "Kwikstaartdreef 14"
+aliases = []
+roles = ["thuis", "ons huis", "home", "our house"]
+address = "Kwikstaartdreef 14, 3010 Kessel-Lo"
+
+[[place]]
+id = "pl-gerardmer-house"
+name = "Chalet Bruyère-Haute"
+aliases = ["Bruyère-Haute", "Bruyere-Haute"]
+roles = ["het vakantiehuis", "the holiday house"]
+address = "Chemin des Sapins 3, 88400 Gérardmer"
+card = "gezin/reizen/chalet-bruyere-haute.md"
+
+[[place]]
+id = "pl-durbuy-gite"
+name = "Gîte du Vieux Saule"
+aliases = ["Vieux Saule"]
+roles = ["het huisje in Durbuy", "the cottage in Durbuy"]
+
+[[place]]
+id = "pl-porto-guesthouse"
+name = "Casa da Ribeira Azul"
+aliases = ["Ribeira Azul"]
+roles = ["ons pension in Porto", "our guesthouse in Porto"]
+
+[[place]]
+id = "pl-copenhagen-hotel"
+name = "Hotel Havnelys"
+aliases = ["Havnelys"]
+roles = ["het hotel in Kopenhagen", "the hotel in Copenhagen"]
+
+[[place]]
+id = "pl-ter-wilgen"
+name = "Zaal Ter Wilgen"
+aliases = ["Ter Wilgen"]
+roles = ["de concertzaal", "de zaal van het koor", "the concert hall"]
+
+[[place]]
+id = "pl-kessel-lo"
+name = "Kessel-Lo"
+aliases = []
+roles = ["hier", "bij ons in de buurt", "our neighbourhood"]
+
+[[place]]
+id = "pl-leuven"
+name = "Leuven"
+aliases = []
+roles = ["de stad", "in de stad", "town", "the city"]
+
+[[place]]
+id = "pl-heverlee"
+name = "Heverlee"
+aliases = []
+roles = ["de buurgemeente", "the next town over"]
+
+[[place]]
+id = "pl-aalst"
+name = "Aalst"
+aliases = []
+roles = ["bij mama", "bij oma", "my mother's town"]
+
+[[place]]
+id = "pl-porto"
+name = "Porto"
+aliases = []
+roles = ["de citytrip in mei", "the May city trip"]
+
+[[place]]
+id = "pl-gerardmer"
+name = "Gérardmer"
+aliases = ["Gerardmer"]
+roles = ["de zomervakantie", "the summer holiday"]
+
+[[place]]
+id = "pl-copenhagen"
+name = "Copenhagen"
+aliases = ["Kopenhagen"]
+roles = ["de werkreis in februari", "the February work trip"]
+
+[[place]]
+id = "pl-durbuy"
+name = "Durbuy"
+aliases = []
+roles = ["het weekend in de Ardennen", "the Ardennes weekend"]
+
+# Countries and regions: places, so a note's mentions can name them.
+
+[[place]]
+id = "pl-belgium"
+name = "Belgium"
+aliases = ["België"]
+roles = []
+
+[[place]]
+id = "pl-france"
+name = "France"
+aliases = ["Frankrijk"]
+roles = []
+
+[[place]]
+id = "pl-portugal"
+name = "Portugal"
+aliases = []
+roles = []
+
+[[place]]
+id = "pl-denmark"
+name = "Denmark"
+aliases = ["Denemarken"]
+roles = []
+
+[[place]]
+id = "pl-ardennes"
+name = "Ardennes"
+aliases = ["Ardennen"]
+roles = []
+
+[[place]]
+id = "pl-vosges"
+name = "Vosges"
+aliases = ["Vogezen"]
+roles = []
+
+# ------------------------------------------- capitalised words, not names
+
+[[word]]
+text = "Peilnet"
+
+[[word]]
+text = "Python"
+
+[[word]]
+text = "Postgres"
+
+[[word]]
+text = "SQL"
+
+[[word]]
+text = "API"
+
+[[word]]
+text = "ADR"
+
+[[word]]
+text = "HR"
+
+[[word]]
+text = "PDF"
+
+[[word]]
+text = "CSV"
+
+[[word]]
+text = "Dutch"
+
+[[word]]
+text = "English"
+
+[[word]]
+text = "French"
+
+[[word]]
+text = "Nederlands"
+
+[[word]]
+text = "Engels"
+
+[[word]]
+text = "Frans"
+
+[[word]]
+text = "Kerstmis"
+
+[[word]]
+text = "Kerst"
+
+[[word]]
+text = "Pasen"
+
+[[word]]
+text = "Christmas"
+
+[[word]]
+text = "Easter"
+
+[[word]]
+text = "January"
+
+[[word]]
+text = "February"
+
+[[word]]
+text = "March"
+
+[[word]]
+text = "April"
+
+[[word]]
+text = "May"
+
+[[word]]
+text = "June"
+
+[[word]]
+text = "July"
+
+[[word]]
+text = "August"
+
+[[word]]
+text = "September"
+
+[[word]]
+text = "October"
+
+[[word]]
+text = "November"
+
+[[word]]
+text = "December"
+
+[[word]]
+text = "Monday"
+
+[[word]]
+text = "Tuesday"
+
+[[word]]
+text = "Wednesday"
+
+[[word]]
+text = "Thursday"
+
+[[word]]
+text = "Friday"
+
+[[word]]
+text = "Saturday"
+
+[[word]]
+text = "Sunday"

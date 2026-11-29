@@ -20,3 +20,7 @@ docs/superpowers/
 # Benchmark data is downloaded, never committed. The private set is personal data.
 scripts/eval/data/
 scripts/eval/private/
+
+# The eval world's build output: exports, the B6 record and the pilot.
+# Rebuilt from the world; never committed.
+eval/world/build/

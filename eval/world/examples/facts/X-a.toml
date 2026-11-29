@@ -1,0 +1,34 @@
+# Example facts added by file unit X-a (ids 700-799).
+
+[[fact]]
+id = "house-700"
+domain = "house"
+statement = "The second roof quote charges 1,250 euro for new gutters."
+about = ["o-dakwerken-de-paepe"]
+origin = "X-a"
+date = 2026-05-08
+value = "1250"
+type = "amount"
+attribute = "roof-quote-gutters"
+
+[[fact]]
+id = "house-701"
+domain = "house"
+statement = "The second roof quote charges 900 euro for scaffolding."
+about = ["o-dakwerken-de-paepe"]
+origin = "X-a"
+date = 2026-05-08
+value = "900"
+type = "amount"
+attribute = "roof-quote-scaffolding"
+
+[[fact]]
+id = "house-702"
+domain = "house"
+statement = "Dakwerken De Paepe gives a ten-year warranty on the new roof."
+about = ["o-dakwerken-de-paepe"]
+origin = "X-a"
+date = 2026-05-08
+value = "10"
+type = "number"
+attribute = "roof-warranty-years"

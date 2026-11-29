@@ -19,9 +19,13 @@ by item, and recorded under `eval/world/reviews/`.
 - **A4 (M) Made up.** Phone numbers match `000 00 00 NN`. E-mail addresses
   end in `.example`. Every person, organisation and place named in an
   engram is in the world's roster.
-- **A5 (J) Nothing real.** No name of a real person, company or product
-  that a reader would recognise, except generic technology (Python,
-  Postgres) and countries, cities and languages.
+- **A5 (J) Nothing real.** No name that makes a general reader in Belgium
+  think of one particular real person, company or product: somebody
+  famous, a well-known firm, a brand. An ordinary name that some real
+  person happens to bear is fine; every realistic name is somebody's.
+  Reviewers judge this from what they know and do not search the web for
+  it. Generic technology (Python, Postgres), countries, cities and
+  languages are allowed.
 - **A6 (M) History.** Dated facts span at least 14 months and end on or
   before 30 November 2026, except facts marked as plans.
 - **A7 (M) Variety.** At least six kinds of engram, each with at least 15:

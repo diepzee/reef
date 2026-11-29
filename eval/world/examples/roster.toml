@@ -1,0 +1,114 @@
+# Example roster. Every person, organisation and place an engram names,
+# and every capitalised word of the examples that is not a name.
+# Not part of the world: the real roster is eval/world/roster.toml.
+
+[[person]]
+id = "p-elke"
+name = "Elke Vervaet"
+aliases = ["Elke"]
+roles = []
+
+[[person]]
+id = "p-bram"
+name = "Bram Coppens"
+aliases = ["Bram"]
+roles = ["my manager", "mijn manager"]
+phone = "000 00 00 12"
+email = "bram.coppens@kwelwater.example"
+card = "personal/people/bram-coppens.md"
+
+[[person]]
+id = "p-koen"
+name = "Koen De Paepe"
+aliases = ["Koen"]
+roles = ["roofer", "dakwerker"]
+phone = "000 00 00 31"
+
+[[org]]
+id = "o-kwelwater"
+name = "Kwelwater NV"
+aliases = ["Kwelwater"]
+roles = ["employer", "werkgever"]
+address = "Leuven"
+
+[[org]]
+id = "o-dakwerken-de-paepe"
+name = "Dakwerken De Paepe"
+aliases = ["De Paepe"]
+roles = ["roofing firm", "dakwerkenbedrijf"]
+
+[[place]]
+id = "pl-home"
+name = "Kapeldreef 14"
+aliases = ["thuis"]
+roles = ["home", "thuis"]
+address = "Kapeldreef 14, Kessel-Lo"
+
+[[place]]
+id = "pl-kessel-lo"
+name = "Kessel-Lo"
+aliases = []
+roles = []
+
+[[place]]
+id = "pl-leuven"
+name = "Leuven"
+aliases = []
+roles = []
+
+[[word]]
+text = "Peilnet"
+
+[[word]]
+text = "Update"
+
+[[word]]
+text = "Eerste"
+
+[[word]]
+text = "Nieuwe"
+
+[[word]]
+text = "Geldig"
+
+[[word]]
+text = "Nog"
+
+[[word]]
+text = "Dezelfde"
+
+[[word]]
+text = "Vervangt"
+
+[[word]]
+text = "Start"
+
+[[word]]
+text = "Details"
+
+[[word]]
+text = "April"
+
+[[word]]
+text = "First"
+
+[[word]]
+text = "Next"
+
+[[word]]
+text = "GSM"
+
+[[word]]
+text = "E-mail"
+
+[[word]]
+text = "Opgemaakt"
+
+[[word]]
+text = "Dakgoten"
+
+[[word]]
+text = "Stelling"
+
+[[word]]
+text = "Waarborg"

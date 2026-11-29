@@ -1,0 +1,16 @@
+# Example questions of unit plain-a: each draft, grounded.
+
+[[question]]
+id = "plain-a-01"
+slot = "plain-01"
+family = "plain"
+language = "nl"
+text = "Hoeveel kost de laatste offerte voor het dak in totaal?"
+why = "She wants one number to plan the savings around."
+facts = ["house-002"]
+check = "16.900 euro"
+near = ["gezin/huis/dak-offerte-2026-02.md"]
+
+[[question.expect]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+facts = ["house-002"]

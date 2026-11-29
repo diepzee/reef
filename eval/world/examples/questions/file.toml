@@ -1,0 +1,16 @@
+# Example questions of unit file.
+
+[[question]]
+id = "file-01"
+slot = "file-01"
+family = "file"
+language = "nl"
+text = "Wat rekent De Paepe voor de nieuwe dakgoten?"
+why = "She wonders whether the gutters can wait a year."
+facts = ["house-700"]
+check = "1.250 euro"
+near = ["gezin/huis/dak-offerte-2026-05.md"]
+
+[[question.expect]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+facts = ["house-700"]

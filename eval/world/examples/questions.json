@@ -1,0 +1,44 @@
+[
+  {
+    "id": "file-01",
+    "text": "Wat rekent De Paepe voor de nieuwe dakgoten?",
+    "expected": [
+      "gezin/file/world-4eaeea2f9cf6/dak-offerte-2026-05-details.html"
+    ],
+    "kind": "file",
+    "answer": "1.250 euro"
+  },
+  {
+    "id": "follow_up-a-01-1",
+    "text": "Wanneer beginnen ze aan ons dak?",
+    "expected": [
+      "gezin/huis/dak-offerte-2026-05.md"
+    ],
+    "kind": "follow_up"
+  },
+  {
+    "id": "follow_up-a-01-2",
+    "text": "En hoeveel voorschot moeten we betalen?",
+    "expected": [
+      "gezin/huis/dak-offerte-2026-05.md"
+    ],
+    "kind": "follow_up"
+  },
+  {
+    "id": "linked-01",
+    "text": "What's my manager's mobile number again?",
+    "expected": [
+      "personal/career/one-on-one-2026-04-14.md",
+      "personal/people/bram-coppens.md"
+    ],
+    "kind": "linked"
+  },
+  {
+    "id": "plain-a-01",
+    "text": "Hoeveel kost de laatste offerte voor het dak in totaal?",
+    "expected": [
+      "gezin/huis/dak-offerte-2026-05.md"
+    ],
+    "kind": "plain"
+  }
+]
