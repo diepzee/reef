@@ -1,0 +1,321 @@
+unit = "change_of_subject"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "change_of_subject-01"
+revision = "57abd184eb942fa4e8011412ea9cf1ff21de62f1a21aa1f3f8ae15f3f115467d"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Elke used to meet Hilde on a recurring day or schedule.", "T2: Elke has an identifiable long run and a target hourly fluid intake."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-02"
+revision = "ac369f131df20f9a795e1a3aca8ae99fef57a890a12068eb57eb0e8170d300f3"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Elke presented a new Peilnet to the whole company on a specific date.", "T2: Mila has an identity card with an expiry date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-03"
+revision = "a9e0550251bf7f39d307c080a0f3541eb7b65e5b72b6b4bd5d8246a65cc75e7f"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Elke works at Kwelwater and has a date from which her seniority runs.", "T2: Their heating system has a pressure threshold below which water should be added."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-04"
+revision = "ce273f952f53bf7936472626e254497ee025161b5f292783ba87ef3986838d1e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Elke joined a choir. There was one piece the choir worked on most in her first month.", "T2: Elke has a music subscription with a monthly price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-05"
+revision = "979ede99350451e6bee31707512e833635dfe348aace6c58566decb2d18ad436"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: A new bed is due to be delivered for Tuur.", "T2: There is a Christmas concert in 2026 at which Elke's group has a required arrival time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-06"
+revision = "34cb9bc902fb83b57bac1a8202666f1ce4be8528cdb289a3bae7b413069c0509"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: A gateway stores readings offline and sends them in batches on reconnect.", "T2: Elke has a shakshuka recipe with a prescribed number of eggs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-07"
+revision = "1d7a3399aebd0f0842562bc9d9d740577af3ff78c70c7fccb7bae83a457171d9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: The children have a Christmas school holiday starting on a date in 2026.", "T2: Elke makes an ongoing monthly pension-savings contribution."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-08"
+revision = "d0768fbdf940a6cb83ff0e9e1073373c1934848c56e5410781feebdb3b3258f6"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Kwelwater pays a daily allowance for work trips to Denmark.", "T2: Elke has an interval session with a time target per repeat."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-09"
+revision = "388242f5beefeca60d3bce97976e72e0e7f419346b72d94882c6ce34cbc2cbe8"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Turn 1: Mila took music theory in the 2025–2026 school year and had a class schedule.", "Turn 2: Elke and her party stayed for two nights at a gîte in Durbuy and incurred a lodging cost."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-10"
+revision = "b622598ce69775d7940f189d9b98303b8f6e625262e5435d1e61ef21c8593162"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: The highest alarm uses a default distance from the top of the bank.", "T2: Elke planted a countable number of tomato plants in 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-11"
+revision = "5ee85f54c961039bce3af4ee68bdea4bf6febd233da462c138f039a799d0e8b5"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Elke paid for a choir scarf.", "T2: Mila earned a 100-metre swimming badge on a recorded date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-12"
+revision = "0ef77cbd85d2b866f9dc4d844976da9e1a01a20183ce57288e4efbe118c872fe"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Dender-Oost has a yearly contract with a stated value.", "T2: Elke has set a running goal for spring 2027."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-13"
+revision = "fe19ec0582088ac413d3bea835037b9f5d17bdc3f6f7ee76e7af97a27f727095"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: They have a new loan that saves them money every month compared with the previous one.", "T2: Elke’s mother’s stoofvlees recipe uses beer in a specified quantity."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-15"
+revision = "734dba94c7fb40e042e3372552ba49b7d57454b3efe509d8f5f7b765b1b8b7e0"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Mila is in fourth year and her class has a recorded pupil count.", "T2: The car’s next service has a mileage threshold."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-16"
+revision = "4f486f133ea1b8e566c2cfe14427d2703114b7b836d22bab4b3341d5878e2659"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Elke’s pay grade has a salary band with an upper bound.", "T2: Her bike has had a check-up that cost a recorded amount."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

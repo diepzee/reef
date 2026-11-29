@@ -1,0 +1,14 @@
+# Example of the ids dropped or renamed after a review (ruling 16). Each
+# [[dropped]] gives the id and where that was decided; the id is no longer
+# in the world. Each [[renamed]] gives the old id, the new id and where
+# that was decided. validate accepts a review record entry that names a
+# listed dropped id, or a `names` entry that uses a listed old roster id.
+
+[[dropped]]
+id = "l-09"
+where = "ruling 6"
+
+[[renamed]]
+old = "pl-heverlee"
+new = "pl-kessel-lo"
+where = "reviews/X-a-responses.md, round 2"

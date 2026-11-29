@@ -224,3 +224,36 @@ that file, names it as a neighbour or could be answered by it, and
 carries its own earlier verdict over for every other question. Sol writes
 those records; nobody fills in a verdict for it. A question that is not
 good after this sweep is dropped (ruling 13), not repaired.
+
+## 29 November 2026, my final look, first pass
+
+Gate G5 holds on its third attempt: every line of the tool, 265 tests,
+lint. I read all 243 questions and a sample of engrams myself. The content
+is good. Two things are not, and both are fixed before I give a verdict.
+
+**Ruling 18: the export must serve what the world is for.** The world is
+the yardstick for the memory engine, and the next thing measured on it is
+priming and spreading (RUG-25). The export writes a flat list of turns.
+That loses two things:
+
+- Which turns form one conversation. Priming can only be measured when
+  the second turn is asked after the first, in one session.
+- Which note holds the answer of a `linked` question. The measurement now
+  counts a hit when either note is found. Words alone find the note that
+  names the role in 5 of 8 questions, and the person's card in 2 of 8.
+  Spreading is about the card.
+
+So `export` also writes `build/recall_sets.json`, in the format the
+measuring script of RUG-25 reads: a list in which a single question is
+`{"id", "text", "expected", "answer", "set"}` with `set` the family and
+`answer` the check phrase, and a conversation is
+`{"session": [question, question]}`. A `linked` question expects only the
+item in which its check phrase stands. Nothing else changes; the flat
+`questions.json` stays for the script on main. Criterion C1 gets this
+line.
+
+**Ruling 19: rounds.md is completed from the records.** Criterion D2 asks
+that rounds.md records each round. It misses the rounds of stage 4b, the
+final sweep of the files and the tool reviews. The integrator adds them
+from Sol's reviews and the records: per round the units, the items judged
+and the items sent back. No number is estimated.

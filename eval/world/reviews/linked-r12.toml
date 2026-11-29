@@ -1,0 +1,118 @@
+unit = "linked"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "linked-04"
+revision = "255888745fb273f0589304e81746c8f4c18e8d3ab1e02a6a16c8cef266a2ddff"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4). With the contract decision engram removed, the Contract link on Nathalie's card still ties her and her extension to Elke's new contract by its path. Have E-people remove that link and rerun the removal test."
+premises = ["Elke has an HR partner at Kwelwater.", "The HR partner has an internal extension."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-06"
+revision = "0b2cfe7d3f2b0cfabd3634dcaa972aada586bd4e23484cc7092b88a50fd9c2bf"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4). With the roof plan engram removed, Koen's card still links to its path under 'Wat er gepland is'. The signed May quote links to the same path, tying Koen's card to the family's roof work. Have E-people remove the link from the card and rerun the removal test."
+premises = ["The family has a roofer for its roof work.", "The roofer has a mobile number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-11"
+revision = "92a76c2c3043614cecbd24c5ffe2d37d0f7e025267da1798ce098f948658c72c"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Mila had a female teacher in third year.", "That teacher had an email address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-13"
+revision = "238d047dd2969a2ce586965c80f6f62b657bea1a31a5db1812bd668139536508"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke has a physiotherapist.", "That provider has a practice address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-14"
+revision = "4d6ea001c3fd3ce28483fb7ef229db6b8aa7bc958092b48b58851462741cd093"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4). With the training plan engram removed, the 'The plan for October' link on Jens's card still points by name to Elke's half-marathon training plan. That link and the running-club context identify the coach's card. Have E-people remove the link from the card and rerun the removal test."
+premises = ["Elke has a running coach.", "The coach has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-15"
+revision = "4b03e036de15d318dd3cb314387479c4fc21e979592036e8ac4706665ad1caf4"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke's choir has a conductor.", "The conductor has an email address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-16"
+revision = "c4535804523eefa745baa0954ba15d1d9e42727fdb7bfb7f8bfba33830dd7a53"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke's choir has a pianist.", "The pianist has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-18"
+revision = "6a236931a749835f763633c5d5ce773122089f9eb5a2de6cf6c9325ca52aa2b5"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The family has a mechanic who services its car.", "The mechanic has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

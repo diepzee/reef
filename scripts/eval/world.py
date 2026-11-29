@@ -900,6 +900,8 @@ class Checks:
         if stage in (None, "questions"):
             dropped = len(world_schema.dropped_items(self.world))
             measure += f" review items of dropped questions={dropped}"
+            history = len(world_schema.history_items(self.world))
+            measure += f" review entries of dropped or renamed ids={history}"
         return Line("schema", status, measure, problems)
 
     # --- A: the world ------------------------------------------------------------

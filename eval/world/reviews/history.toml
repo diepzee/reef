@@ -1,0 +1,23 @@
+# Ids that were dropped or renamed after a review named them (ruling 16 in
+# RULINGS.md). Old review records are history and are never edited.
+# validate accepts a record entry that names a dropped id listed here, and
+# a `names` entry that uses an old roster id listed here. It prints how
+# many entries it accepted this way. A dropped id must no longer be in the
+# world.
+
+[[dropped]]
+id = "work-065"
+where = "reviews/F-work-a-responses.md, round 1"
+
+[[dropped]]
+id = "l-08"
+where = "ruling 6"
+
+[[dropped]]
+id = "l-17"
+where = "ruling 6"
+
+[[renamed]]
+old = "pl-brussels-airport"
+new = "pl-zaventem"
+where = "reviews/X-b-responses.md, round 4"

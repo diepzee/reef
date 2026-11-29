@@ -1,0 +1,202 @@
+unit = "replaced"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "replaced-05"
+revision = "5ee78f9c113477239349e601601a8f6332d2d88298373c582907abfa7cae1040"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Their current family liability policy has a deductible."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-07"
+revision = "92ffa74ee71e3ec789aaf6ba5baa5e04ffbbfa7facdee0646083ca588bcca7b9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household has an overall budget for its ski trip."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-16"
+revision = "9622196e103bb4fe076849ac6336bfca1f03a7eac15a3a8dd3bb30696ad03cd1"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a battery project with a current deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-17"
+revision = "d4cb36083476d0410a34c6b5873b32354dbe7abc0ee4809ac9636136e3b9a3f9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a ski pass for Elke's family with a price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-08"
+revision = "9cf2081ac1f6e40b95a57252110d61682559aa00d310b39d571e85c5811a71fe"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke has a current employment contract that specifies paid leave."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-10"
+revision = "0b88cd7cdaa636e381533b677253eb75250c12cc235afbf94faafabf61ab0533"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The choir has a Christmas concert with a set opening piece."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-12"
+revision = "041d9c4f9b3c617ffac3624729d8abf1ec63d86473a2ae3ead298d02e2920b39"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The current household washing machine has a wool cycle that spins."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-14"
+revision = "b22b8b5d03d5ea2c52dfca2b1a3131c3adcf483d82d95f7011abb224a14abb22"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Dender-Oost has operating sensors."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-15"
+revision = "08fc5ed45be292e3b22bea03a41c284505a4f15caf99b4330464df40bb064bd5"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The battery project has a budget."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-18"
+revision = "b3729cce2fd187bc3998d8698494c07953ee6033a736a41a3ca826b14ffd30fe"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household's current washing machine displays an error code for failure to drain."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-19"
+revision = "07451b82a01bce84d70bd8a9be71d88654fb2361c3bddf03a5c360622fee69df"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The database disk has an alarm with an activation threshold."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-20"
+revision = "e2d74a33a368a92b206f75d406a311f39642f47c00dbf7920404d4e45aabae1a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke's choir has a Christmas concert and will sing pieces at it.", "A running order for the pieces has been set."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-21"
+revision = "0eebdecc3684821ce2c876c8901e53093e4da285b4cea66b7ab55afada4c96cf"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke has a current contract.", "She signed that contract."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-22"
+revision = "fe240c7f9b869111cdc7f440d749626a9e2b2979e08e9aa5ab8832f989cf79a0"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household pays for family liability insurance.", "There is an annual price for the family liability cover on its own, excluding legal expenses cover."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

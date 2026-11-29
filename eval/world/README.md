@@ -75,6 +75,8 @@ is `scripts/eval/world_schema.py`.
 | `drafts/<unit>.toml` | Questions as first written from the brief alone |
 | `questions/<unit>.toml` | The finished questions and conversations |
 | `reviews/<unit>-r<round>.toml` | The other model's verdict per item |
+| `reviews/overrides.toml` | The owner's rulings that set a reviewer's point aside (ruling 14) |
+| `reviews/history.toml` | Ids dropped or renamed after a review, so old records still pass (ruling 16) |
 
 A ref names an engram as `<space>/<folder>/<name>.md`, such as
 `gezin/huis/dak-offerte-2026-05.md`, and a file as

@@ -802,3 +802,191 @@ files, 1,279 facts.
    reasons above.
 
 B6 holds, and so does every other line. Gate G5 does not pass.
+
+## 2026-11-29 · G5, attempt 3
+
+No world content changed in this step. `stats --snapshot` still gives
+the final snapshot `9fd8bb4e…`. I wrote the B6 record, ran
+`validate --items`, `stats`, `export`, the tests and lint, and checked
+ACCEPTANCE.md line by line.
+
+### B6 record: `build/b6.json`
+
+Written by `test_b6_on_the_real_world` through
+`EVAL_WORLD_GATE=G5 just test-py tests/test_eval_world.py`, which holds
+the test-suite lock and runs on Reef's test database (`reef_test`). The
+world was loaded with `world_load.load_export` as the test's `graph`
+fixture person, with `personal` and shared `gezin`. Every turn was
+searched by itself with `world_load.search_turns`.
+
+Settings read back: `search_engrams(principal, text, limit=5,
+semantic=False, rerank=False, files=True)`, `REEF_FILE_TEXT` on,
+`REEF_SEARCH_FILES_IN_FIVE` 3, `REEF_FILE_TEXT_PAGE_CHARS` 20,000,
+embedding URL empty, `REEF_SEARCH_MAX_RESULTS` 50, effective limit 5.
+Input digest of `eval/world/`: `fd165de9e0ef…`. It differs from attempts
+1 and 2 (`6d30fef77aaf…`) because `README.md` and `plan/PLAN.md` gained
+the ruling 16 text and `examples/reviews/history.toml` was added. No
+engram, file, fact, manifest, slot or question changed.
+
+"Found" means an expected engram or file is in the first five results.
+
+| Family | Turns | Found | Rate |
+| --- | --- | --- | --- |
+| plain | 59 | 54 | 91.5% |
+| paraphrase | 22 | 15 | 68.2% |
+| cross_language | 26 | 2 | 7.7% |
+| identifier | 19 | 17 | 89.5% |
+| updated | 22 | 21 | 95.5% |
+| replaced | 14 | 13 | 92.9% |
+| follow_up | 52 | 36 | 69.2% |
+| change_of_subject | 30 | 25 | 83.3% |
+| linked | 8 | 6 | 75.0% |
+| file | 20 | 12 | 60.0% |
+| two_engrams | 12 | 12 | 100% |
+| **All** | **284** | **213** | **75.0%** |
+
+Against B6: `plain` at least 70% (42 of 59): 54. Holds. All turns
+between 35% and 80% (100 to 227 of 284): 213. Holds. Ruling 9 sets no
+bound on `paraphrase`. The results are the same as in attempts 1 and 2.
+
+### `validate --items`
+
+Exit code 0. Every line holds, and no failing item is listed.
+
+```
+schema holds problems=0 need=0 review items of dropped questions=62 review entries of dropped or renamed ids=6
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need good>=95% bad=0
+B1 holds turns=284 problems=0 need=0
+B2 holds turns=284 problems=0 need=0
+B3 holds cap=3 need<=4 expected=188/250 (75.2%) need>=50% clustered turns=198/284 (69.7%) need>=40% families short=0
+B4 holds turns=284 with a relative day=0 need=0
+B5 holds good per family: plain 59/59; paraphrase 22/22; cross_language 26/26; identifier 19/19; updated 22/22; replaced 14/14; follow_up 26/26; change_of_subject 15/15; linked 8/8; file 20/20; two_engrams 12/12 need>=95% points set aside by a ruling=3
+B6 holds plain=54/59 need>=42 all=213/284 need 100-227
+```
+
+What the rulings let through, as the tool counts it:
+
+- Ruling 12: 62 review items of dropped questions.
+- Ruling 14: 3 points set aside (Fits of linked-04, -06 and -14, ruling
+  10, in `overrides.toml`).
+- Ruling 16: 6 review entries of dropped or renamed ids (`work-065`,
+  `l-08`, `l-17`, `pl-brussels-airport`, listed in `history.toml`).
+
+### Final sweep of the questions: round 12
+
+Sol's records `*-r12.toml` all carry the final snapshot `9fd8bb4e…`,
+writer `claude-opus-5.5`, reviewer `gpt-6.2-sol`. Sol's note
+`final-sweep-questions-r12-sol.md`: verdict "accept", 0 findings, nothing
+sent back. Of 243 entries, 7 were judged anew and 236 carried over.
+
+| Unit | Items | Good | Fix | Bad | Judged anew | Sent back | Dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| change_of_subject | 15 | 15 | 0 | 0 | 0 | 0 | 0 |
+| cross_language | 26 | 26 | 0 | 0 | 0 | 0 | 0 |
+| file | 20 | 20 | 0 | 0 | 2 | 0 | 0 |
+| follow_up-a | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| follow_up-b | 23 | 23 | 0 | 0 | 0 | 0 | 0 |
+| identifier | 19 | 19 | 0 | 0 | 0 | 0 | 0 |
+| linked | 8 | 5 | 3 | 0 | 3 | 0 | 0 |
+| paraphrase-a | 20 | 20 | 0 | 0 | 0 | 0 | 0 |
+| paraphrase-b | 27 | 27 | 0 | 0 | 0 | 0 | 0 |
+| plain-a | 17 | 17 | 0 | 0 | 0 | 0 | 0 |
+| plain-b | 17 | 17 | 0 | 0 | 1 | 0 | 0 |
+| replaced | 14 | 14 | 0 | 0 | 0 | 0 | 0 |
+| two_engrams | 12 | 12 | 0 | 0 | 0 | 0 | 0 |
+| updated | 22 | 22 | 0 | 0 | 1 | 0 | 0 |
+
+The three `fix` verdicts in `linked` are the Fits points of ruling 10;
+ruling 14 counts them as good. Sol's review of the ruling 16 tool change
+(`tool-ruling-16-r1-sol.md`): verdict "accept", 2 minor findings.
+
+### Family sizes (`stats`)
+
+`stats` exits 0. Conversation families count conversations; turns in
+brackets.
+
+| Family | In the set | At least |
+| --- | --- | --- |
+| plain | 59 | 40 |
+| paraphrase | 22 | 20 |
+| cross_language | 26 | 20 |
+| identifier | 19 | 15 |
+| updated | 22 | 20 |
+| replaced | 14 | 12 |
+| follow_up | 26 (52 turns) | 25 |
+| change_of_subject | 15 (30 turns) | 12 |
+| linked | 8 | 8 |
+| file | 20 | 15 |
+| two_engrams | 12 | 12 |
+
+243 entries, 284 turns. World: 250 engrams (personal 175, gezin 75), 18
+files (html 6, md 2, txt 10), 1,279 facts.
+
+`export` exits 0 and wrote `build/export.json` (format
+`reef-eval-world`, schema 2; personal 175 engrams and 10 files, gezin 75
+engrams and 8 files) and `build/questions.json` (284 turns with `id`,
+`text`, `expected`, `kind`).
+
+### Tests and lint
+
+- `EVAL_WORLD_GATE=G5 just test-py tests/test_eval_world.py`: 265
+  passed. `test_the_real_world_validates` and `test_b6_on_the_real_world`
+  both ran and passed.
+- `just test-py tests/test_eval_world.py`: 265 passed.
+- `just lint`: passes (ruff check: all checks passed; ruff format: 321
+  files already formatted).
+
+### ACCEPTANCE.md, line by line
+
+| Line | Holds | Evidence |
+| --- | --- | --- |
+| A1 | yes | validate: 250 engrams, gezin 75, 18 files |
+| A2 | yes | validate: anchors 1490/1490, facts stated 1279/1279 |
+| A3 | yes | validate: 268/268 good, current records |
+| A4 | yes | validate: 0 problems |
+| A5 | yes | validate: 268/268 good |
+| A6 | yes | validate: 17 months, last 2026-11-30 |
+| A7 | yes | validate: 7 kinds; nl 58.4%, en 41.6%; median 191; 12.0% over 600, 12.0% under 80 |
+| A8 | yes | validate: average 2.11, 21 without links, 0 broken |
+| A9 | yes | validate: 172/250 (68.8%) |
+| A10 | yes | validate: 15 replaced, 31 updated |
+| A11 | yes | validate: 268/268 good, 0 bad |
+| B1 | yes | validate: 284 turns, 0 problems |
+| B2 | yes | validate: 0 problems |
+| B3 | yes | validate: cap 3; 188/250 (75.2%) expected; 198/284 (69.7%) clustered; no family short |
+| B4 | yes | validate: 0 |
+| B5 | yes | validate: every family 100% good with the final snapshot; 3 points set aside by ruling 14 |
+| B6 | yes | validate and gate test: plain 54/59, all 213/284 |
+| C1 | yes | validate prints one line per (M) line; `stats` prints counts; `export` writes both files; `seed.py` reads the format marker through `world_load`, `measure_recall.py` reads the question list |
+| C2 | yes | `test_the_real_world_validates` and `test_b6_on_the_real_world` exist and pass |
+| C3 | yes | 265 passed with and without the gate; lint passes |
+| C4 | yes | README has "How to add to the world" and "How to run the checks" |
+| D1 | yes | 153 review records, every one writer `claude-opus-5.5`, reviewer `gpt-6.2-sol`; every unit (plan, tool, roster, pairs, facts, engrams, files, slots, questions) has records; `history.toml` and `overrides.toml` are the owner's lists, not reviews |
+| D2 | no | see below |
+| D3 | yes | dropped drafts stay in `drafts/` with the reason in their header or records (361 drafts, 243 entries kept); items that went past four rounds are reported: two files (rounds 9 and 10, ruling 7 and G3 closed) and linked-04, -06, -14 (rulings 10 and 14) |
+
+### What does not hold, and why
+
+1. **D2: rounds.md misses some rounds.** It records the plan and tool
+   rounds, G0 to G3, the pilot (question rounds 1 to 3), the two counts
+   of ruling 13 and now round 12. It has no entry for question rounds 4,
+   5 and 7 (sittings S17 to S23: for example `paraphrase-b-r4/r5/r7`,
+   `replaced-r7`, `updated-r7`), for X-a round 9 and X-b rounds 9 and 10,
+   or for the tool reviews of rulings 9 to 16 (`tool-rulings-r1/r2`,
+   `tool-ruling-16-r1`). For those rounds, the per-unit counts of what
+   was sent back are only in the review records, not in this file. The
+   tool does not check D2, so validate still holds.
+
+Every line of `validate` holds, B6 included, the tests pass with and
+without the gate, and lint passes. Gate G5 passes on the tool's lines.
+D2 is a gap in the records, not in the world.

@@ -111,7 +111,10 @@ in `reviews/RULINGS.md` say why `paraphrase` and `linked` changed).
   one line per criterion with its number and whether it holds. `stats`
   prints the counts and distributions. `export` writes the world in the
   format `scripts/eval/seed.py --private` loads, and the questions in the
-  format `scripts/measure_recall.py` reads.
+  format `scripts/measure_recall.py` reads. It also writes them as sets and
+  sessions (`build/recall_sets.json`): one set per family, each conversation
+  as one session, and a `linked` question expecting only the item that
+  holds its answer (ruling 18).
 - **C2.** `tests/test_eval_world.py` runs the validation, and the check of
   B6 against the test database.
 - **C3.** `just test-py tests/test_eval_world.py` and `just lint` pass.

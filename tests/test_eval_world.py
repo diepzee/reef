@@ -104,6 +104,7 @@ def test_every_format_has_an_example() -> None:
         "roster.toml",
         "links/pairs.toml",
         "reviews/overrides.toml",
+        "reviews/history.toml",
         "export.json",
         "questions.json",
     ]:
@@ -125,6 +126,8 @@ def test_every_format_has_an_example() -> None:
     assert world.conversations and world.questions and world.reviews
     assert world.overrides
     assert all(row.source != world_schema.OVERRIDES for row in world.reviews)
+    assert world.dropped and world.renamed
+    assert all(row.source != world_schema.HISTORY for row in world.reviews)
     assert any(engram.replaces for engram in world.engrams.values())
     assert any("updates" in row.data for row in world.manifest_engrams)
 
@@ -776,6 +779,34 @@ BROKEN = [
         'ruling = 10\n\n[[override]]\nitem = "linked-01"\npoint = "fits"\nruling = 9\n',
         "roster",
         "point fits is overruled twice",
+    ),
+    (
+        "reviews/history.toml",
+        'where = "ruling 6"\n',
+        "",
+        "roster",
+        "[l-09]: missing field 'where'",
+    ),
+    (
+        "reviews/history.toml",
+        'new = "pl-kessel-lo"\n',
+        "",
+        "roster",
+        "[pl-heverlee]: missing field 'new'",
+    ),
+    (
+        "reviews/history.toml",
+        'id = "l-09"',
+        'id = "l-01"',
+        "roster",
+        "[l-01]: is listed as dropped but is still in the world",
+    ),
+    (
+        "reviews/history.toml",
+        'old = "pl-heverlee"',
+        'old = "l-09"',
+        "roster",
+        "[l-09]: is listed twice",
     ),
 ]
 
@@ -2427,9 +2458,10 @@ def test_records_of_dropped_questions_are_counted_not_failed(tiny: Path) -> None
     schema = lines(tiny, "questions")["schema"]
     assert str(schema) == (
         "schema holds problems=0 need=0 review items of dropped questions=1"
+        " review entries of dropped or renamed ids=0"
     )
     edit(tiny, "reviews/plain-a-r1.toml", 'id = "plain-a-07"', 'id = "plain-a-01"')
-    assert lines(tiny, "questions")["schema"].measure.endswith("questions=0")
+    assert "dropped questions=0 " in lines(tiny, "questions")["schema"].measure
     for wrong in ("plain-a-x7", "plain-b-07"):
         edit(tiny, "reviews/plain-a-r1.toml", 'id = "plain-a-01"', f'id = "{wrong}"')
         assert_caught(problems(tiny, "questions"), "names no item of the world")
@@ -2441,6 +2473,71 @@ def test_records_of_dropped_questions_are_counted_not_failed(tiny: Path) -> None
         'id = "plain-a-07"',
     )
     assert_caught(problems(tiny, "questions"), "names no item of the world")
+
+
+def test_a_listed_dropped_id_is_accepted_and_counted(tiny: Path) -> None:
+    """Ruling 16: a record entry that names a listed dropped id is history.
+
+    An id that is not listed still fails.
+
+    :param tiny: a copy of the examples
+    """
+    record = "reviews/follow_up-a-r1.toml"
+    edit(tiny, record, 'id = "follow_up-a-01"', 'id = "l-09"')
+    assert problems(tiny, "questions") == []
+    schema = lines(tiny, "questions")["schema"]
+    assert schema.status == "holds"
+    assert schema.measure.endswith(" review entries of dropped or renamed ids=1")
+    assert world_schema.history_items(world_schema.load_world(tiny)) == [
+        (record, "l-09")
+    ]
+    edit(tiny, record, 'id = "l-09"', 'id = "l-10"')
+    assert_caught(problems(tiny, "questions"), "[l-10]: names no item of the world")
+    assert lines(tiny, "questions")["schema"].measure.endswith("ids=0")
+
+
+def test_a_listed_old_roster_id_is_accepted_and_counted(tiny: Path) -> None:
+    """Ruling 16: a ``names`` entry may use a listed old roster id.
+
+    An old id that is not listed still fails, at every stage.
+
+    :param tiny: a copy of the examples
+    """
+    record = "reviews/E-house-a-r1.toml"
+    edit(
+        tiny,
+        record,
+        'reason = "Reads like a household note; every amount is in the fact base."\n'
+        "names = [\n"
+        '  { text = "Dakwerken Leiendal", roster = "o-leiendal" },',
+        'reason = "Reads like a household note; every amount is in the fact base."\n'
+        "names = [\n"
+        '  { text = "Heverlee", roster = "pl-heverlee" },',
+    )
+    for stage in ("roster", "questions"):
+        assert problems(tiny, stage) == []
+    schema = lines(tiny, "questions")["schema"]
+    assert schema.measure.endswith(" review entries of dropped or renamed ids=1")
+    edit(tiny, record, 'roster = "pl-heverlee"', 'roster = "pl-wilsele"')
+    assert_caught(problems(tiny, "roster"), "names: 'pl-wilsele' is no roster id")
+
+
+def test_the_history_holds_ruling_16() -> None:
+    """Ruling 16 starts the file with three dropped ids and one renamed id."""
+    world = world_schema.load_world(EXAMPLES.parent)
+    assert {(r.data["id"], r.data["where"]) for r in world.dropped} == {
+        ("work-065", "reviews/F-work-a-responses.md, round 1"),
+        ("l-08", "ruling 6"),
+        ("l-17", "ruling 6"),
+    }
+    assert [(r.data["old"], r.data["new"], r.data["where"]) for r in world.renamed] == [
+        ("pl-brussels-airport", "pl-zaventem", "reviews/X-b-responses.md, round 4")
+    ]
+    assert not [
+        p
+        for p in world_schema.check_schema(world, "questions")
+        if p.where == world_schema.HISTORY
+    ]
 
 
 def test_the_smallest_sizes_follow_rulings_9_and_10() -> None:

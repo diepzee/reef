@@ -1,0 +1,4 @@
+plain-b-16: names the changed item personal/file/copenhagen-2026-02-itinerary.txt in near; revision differs from its latest record (plain-b-r5)
+updated-13: names the changed item personal/file/copenhagen-2026-02-itinerary.txt in near; revision differs from its latest record (updated-r5)
+file-18: expects the changed item personal/file/copenhagen-2026-02-itinerary.txt; revision differs from its latest record (file-r4)
+file-21: expects the changed item personal/file/copenhagen-2026-02-itinerary.txt; revision differs from its latest record (file-r5)

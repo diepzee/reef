@@ -1,6 +1,6 @@
 # Plan for the eval world
 
-> **Changed by rulings 8 to 14** (29 November 2026, `reviews/RULINGS.md`).
+> **Changed by rulings 8 to 16** (29 November 2026, `reviews/RULINGS.md`).
 > Where a ruling and this plan differ, the ruling holds.
 >
 > - Ruling 8: a question may be redrafted once to remove a fault on True, No assumption or Stable (sections 5 and 7).
@@ -13,6 +13,7 @@
 > - Ruling 12: a record of a dropped question is not a schema problem; `validate` counts them (section 3).
 > - Ruling 13: after the last round, a question not good on all five points is dropped (section 7).
 > - Ruling 14: `reviews/overrides.toml` holds the owner's rulings on reviewed points; `validate` counts them on the B5 line (sections 3 and 6).
+> - Ruling 16: `reviews/history.toml` lists ids dropped or renamed after a review; a record entry that names one is not a schema problem, and `validate` counts them on the schema line (section 3).
 
 Decisions for every worker. Ids such as A1 and B6 are criteria in
 `ACCEPTANCE.md`. Examples are not part of the world. Paths are under

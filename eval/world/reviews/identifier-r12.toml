@@ -1,0 +1,272 @@
+unit = "identifier"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "identifier-01"
+revision = "c3025977b04c9f8a34065fec7454677a02cfd31e5d8ff941ae31532111b6b95c"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Their electricity meter has an identifiable number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-02"
+revision = "93ebd5501501c2cb64a444892b0ec5b2972432ee7a76f1939eeacb20661173ba"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They have a customer number with an identifiable insurer."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-03"
+revision = "c4f12e941a8b477f077565641be606648843c1d2e97078f47e661f7a5490f3fb"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They had a previous energy supplier that gave them a customer number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-04"
+revision = "3a6ea429cd46047ad51477ca17aa46ea030b96ccc42728cbc4262806f143c7f9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Tuur belongs to a swimming club and has a member number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-05"
+revision = "d5a846864258a6b07534ce45a449fa4682a1de8da74bfe08b5d44a0739ecbbb4"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran an identifiable half marathon and wore a bib with a number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-06"
+revision = "aa83537dc051c8d1a24449de9e8074463ceb48256f147236e726298eaf064284"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke belongs to a running club and has a member number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-07"
+revision = "99889fdcb46e9b977dbc4fc52e1655f94af641775d8a5dfeb116b91027d0d7e4"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The chalet has a key box with an access code."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-08"
+revision = "8ba635d61ca7bfe06655493fe4cbca8196d5773df8261e7afbd1eb6fbf458094"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household booked a chalet for February and has a booking number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-10"
+revision = "87763ef46c1ec1686e2fdda471cf5d0e75624a38d373e3fb3a4bce405b603b08"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household has a blue car with a number plate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-11"
+revision = "f5a2fc926adee23b9e33a8a8651d73bd08de174ef06062b002078dfd949b273e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There was water damage in the bathroom.", "A claim or case was opened and has a number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-12"
+revision = "3df8ec33ca79601181c3bf986b022807ec2c0c01ca92bf5b765f9d7e6c0cd75b"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Stijn Moerman has a phone number Elke can use."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-13"
+revision = "173b981d06f564fe0f01a5d0fabf5c4654fb2b267e457de2de0005a8cf560e32"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Peilnet v2 was a work project.", "There was a cost code for work on Peilnet v2."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-14"
+revision = "3d6baae8603846a19793540cdf297710e29d07fa4836cfa749394266dc42670e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Vlaamse Kreken went live.", "A sensor stayed silent at go-live."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-15"
+revision = "2592d04a66fda745ab51dd66c0b6ed9bafe87095290186b906f23482b0c1aabd"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Hilde has a new work email address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-16"
+revision = "69cfc449f23611da7e653aa26987b6e1584e58de3a87ad78489d7853f3c2b0b1"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household has travel insurance with a policy number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-17"
+revision = "e3e75c67b1bcb5fd41dae622b9b0db0158d12559a59df12bdc3b82c09c7c3739"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Lotte has a phone number Elke can use."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-18"
+revision = "b4463c0f3798fa0dde9580a28cdd333e8ea7c077f5662740df78f926e1a91bd5"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Ann Bauwelinck has a practice with a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-19"
+revision = "2a93629949f8a0c2a99f3bb4b87c6cb5622fda154e24116c5c03b4d68acd85cd"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Marc Theunis has a mobile phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "identifier-20"
+revision = "954e5fc842ae6af8de3ff511cdfe76e447babb36e0206fc13f632fb023a1b1f1"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Leen Haesaert has a practice with a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

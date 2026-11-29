@@ -117,6 +117,9 @@ either (ruling 9 in ``reviews/RULINGS.md``)."""
 OVERRIDES = "reviews/overrides.toml"
 """Where the owner's rulings on reviewed points stand (ruling 14)."""
 
+HISTORY = "reviews/history.toml"
+"""Where the ids dropped or renamed after a review are listed (ruling 16)."""
+
 CLARITY = ("clear", "unclear")
 """Values of ``alone`` and ``together`` in a follow_up review."""
 
@@ -274,6 +277,8 @@ class World:
     conversations: list[Row] = field(default_factory=list)
     reviews: list[Row] = field(default_factory=list)
     overrides: list[Row] = field(default_factory=list)
+    dropped: list[Row] = field(default_factory=list)
+    renamed: list[Row] = field(default_factory=list)
     present: set[str] = field(default_factory=set)
     problems: list[Problem] = field(default_factory=list)
 
@@ -462,6 +467,7 @@ def load_world(root: Path) -> World:
         },
         "links/pairs.toml": {"pair": world.pairs},
         OVERRIDES: {"override": world.overrides},
+        HISTORY: {"dropped": world.dropped, "renamed": world.renamed},
     }
     for name, tables in single.items():
         path = root / name
@@ -483,7 +489,7 @@ def load_world(root: Path) -> World:
             if (top := _toml(world, path)) is not None:
                 _rows(world, path, tables, top)
     for path in sorted((root / "reviews").glob("*.toml")):
-        if _rel(world, path) == OVERRIDES:
+        if _rel(world, path) in (OVERRIDES, HISTORY):
             continue
         if (top := _toml(world, path)) is not None:
             world.reviews.append(Row(_rel(world, path), path.stem, top))
@@ -835,6 +841,8 @@ class _Checker:
         self.fact_ids = {row.id for row in world.facts}
         self.pair_ids = {row.id for row in world.pairs}
         self.slots = {row.id: row for row in world.slots}
+        self.dropped = dropped_ids(world)
+        self.renamed = renamed_ids(world)
         self.declared = (
             {row.id for row in world.outline_engrams + world.outline_files}
             | {row.data.get("source") for row in world.pairs}
@@ -924,6 +932,7 @@ class _Checker:
             self.question_rows()
         self.reviews()
         self.override_rows()
+        self.history_rows()
         return self.problems
 
     def required(self) -> None:
@@ -1674,16 +1683,7 @@ class _Checker:
 
     def reviews(self) -> None:
         """Check every review record ``reviews/<unit>-r<round>.toml``."""
-        known = (
-            set(self.world.engrams)
-            | set(self.world.files)
-            | self.fact_ids
-            | self.roster_ids
-            | self.event_ids
-            | self.pair_ids
-            | set(self.slots)
-            | {row.id for row in self.world.questions + self.world.conversations}
-        )
+        known = world_ids(self.world)
         for row in self.world.reviews:
             report = _Report(self.problems, row.source, "")
             data = row.data
@@ -1755,6 +1755,7 @@ class _Checker:
             and item_id not in known
             and not _CRITERION.fullmatch(item_id)
             and not dropped_question(self.world, item_id, row.data.get("unit"))
+            and item_id not in self.dropped
         ):
             report("names no item of the world")
         revision = entry.get("revision")
@@ -1774,6 +1775,7 @@ class _Checker:
                 _fields(name, {"text": "text", "roster": "str"}, {}, report)
                 and name["roster"]
                 and name["roster"] not in self.roster_ids
+                and name["roster"] not in self.renamed
             ):
                 report(f"names: {name['roster']!r} is no roster id")
         for points in _tables(entry.get("points")):
@@ -1813,6 +1815,101 @@ class _Checker:
                 self.problems.append(
                     Problem(OVERRIDES, str(item), f"point {point} is overruled twice")
                 )
+
+    def history_rows(self) -> None:
+        """Check ``reviews/history.toml``: ids dropped or renamed after a review.
+
+        A dropped id gives where that was decided, and must no longer be in
+        the world. A renamed id gives its old and new id and where that was
+        decided. No id is listed twice.
+        """
+        known = world_ids(self.world)
+        seen: Counter[object] = Counter()
+        for row in self.world.dropped:
+            data = row.data
+            report = _Report(self.problems, row.source, str(data.get("id", "")))
+            if not _fields(data, {"id": "text", "where": "text"}, {}, report):
+                continue
+            if data["id"] in known:
+                report("is listed as dropped but is still in the world")
+            seen[data["id"]] += 1
+        for row in self.world.renamed:
+            data = row.data
+            report = _Report(self.problems, row.source, str(data.get("old", "")))
+            if _fields(
+                data, {"old": "text", "new": "text", "where": "text"}, {}, report
+            ):
+                seen[data["old"]] += 1
+        for item_id, count in seen.items():
+            if count > 1:
+                self.problems.append(Problem(HISTORY, str(item_id), "is listed twice"))
+
+
+def world_ids(world: World) -> set[str]:
+    """List every id or ref a review item may name.
+
+    :param world: the world
+    :returns: engram and file refs, and the ids of facts, roster entries,
+        events, pairs, slots, questions and conversations
+    """
+    return (
+        set(world.engrams)
+        | set(world.files)
+        | {row.id for row in world.facts}
+        | {row.id for row in world.roster}
+        | {row.id for row in world.events}
+        | {row.id for row in world.pairs}
+        | {row.id for row in world.slots}
+        | {row.id for row in world.questions + world.conversations}
+    )
+
+
+def dropped_ids(world: World) -> set[str]:
+    """List the ids ``reviews/history.toml`` gives as dropped (ruling 16).
+
+    :param world: the world
+    :returns: the ids
+    """
+    return {
+        row.data["id"] for row in world.dropped if isinstance(row.data.get("id"), str)
+    }
+
+
+def renamed_ids(world: World) -> set[str]:
+    """List the old ids ``reviews/history.toml`` gives as renamed (ruling 16).
+
+    :param world: the world
+    :returns: the old ids
+    """
+    return {
+        row.data["old"] for row in world.renamed if isinstance(row.data.get("old"), str)
+    }
+
+
+def history_items(world: World) -> list[tuple[str, str]]:
+    """List the review entries accepted because history lists them (ruling 16).
+
+    An entry counts when its id is listed as dropped and is not in the world,
+    or when a ``names`` entry uses a listed old roster id that is no roster
+    id any more.
+
+    :param world: the world
+    :returns: per entry, the record it stands in and the id it names
+    """
+    known = world_ids(world)
+    dropped, renamed = dropped_ids(world), renamed_ids(world)
+    roster = {row.id for row in world.roster}
+    found: list[tuple[str, str]] = []
+    for row in world.reviews:
+        for entry in _tables(row.data.get("item")):
+            item_id = entry.get("id")
+            if item_id in dropped and item_id not in known:
+                found.append((row.source, item_id))
+            for name in _tables(entry.get("names")):
+                old = name.get("roster")
+                if old in renamed and old not in roster:
+                    found.append((row.source, old))
+    return found
 
 
 def dropped_question(world: World, item_id: str, unit: object) -> bool:

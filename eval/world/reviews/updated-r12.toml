@@ -1,0 +1,314 @@
+unit = "updated"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "updated-01"
+revision = "459abc4159f70ce09ae3bff61249a8b1745670e80ae777e6a89f4d5f7f5626d8"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a monthly household grocery allowance currently in force."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-03"
+revision = "ea9880f34d60871e099604d1597e7bdb42332cbc747d3f7706ab07f0f34f888a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The children's savings accounts earn a current base rate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-05"
+revision = "41642ccc27b419ed1e43028a3a2e9800ead885231e0e2b5917953285b242abdc"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They pay a current monthly advance for gas and electricity."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-06"
+revision = "eabe02e705243617c3ea33f75d6773f91ac4424e8e08a401062f62dc6c42f5c9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is an overall spending cap for Mila's room."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-07"
+revision = "83de5ce62e99c6ffe58957310edfcf8272fa4d6aff19bf71a02a492d6e7402c0"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a Vlaamse Kreken contract with a current annual revenue amount."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-09"
+revision = "a1d39d867aff6bf5125c9462105ba50ab26af17cf77e37e0d6158d6d8249c486"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household's boiler was serviced.", "The service had a final cost."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-10"
+revision = "b1a24a943304a925c37bbdc0cf4ad260c1a816d9b916b2ea7425f5175ac68e45"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Mila had an allergy test scheduled.", "There was a final scheduled day for that test."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-11"
+revision = "0ec956257fb849446e9373d334a9f6c7774c4f06ca0fad3ae50cbd9cb8dd48be"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Mila was due to go on a class trip.", "There was a final scheduled day for her trip."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-13"
+revision = "2599db8c48642ecbbd114436bd2041612a6e5fc9e16f3ade976347866169e19c"
+verdicts = { B5 = "good" }
+reason = "The retrospective Dutch wording naturally asks for the final scheduled outbound time. The Porto booking records the airline moving the 14 May 2026 flight from 06:40 to 09:15. The Porto trip plan says the flight moved later without giving its new time. The itinerary has a plausible different outbound flight time, 07:10, for Copenhagen. Its taxi and meal instructions neither answer nor contradict the Porto question."
+premises = ["The household had an outbound flight to Porto.", "The booking gives a final scheduled departure time for that flight."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-14"
+revision = "9be7ff03b2702490c2bdf015fe0f8ac8d1388ed8283fba0130d16ec88046c110"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a Christmas concert with a ticket price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-15"
+revision = "f54d6e41c23f1a32fea00b4e2cc9e1e2ba2d545de91e577c37f3376ff5a07efa"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The choir sold tickets for the spring concert and has a final sales count."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-16"
+revision = "ccd5a8a9b552efb27030cdc5d93edac55a933762869101be02b422e15b2fb2d4"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The choir rehearses in an assigned room."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-17"
+revision = "5e06c2f7d78d8edd48be4cb0ea1437d6f5cfd7692c15edf336a4e5f7211b61cd"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran a 10 km race in Leuven and has an official time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-18"
+revision = "16ed98015dbf8e2277200229679ef2537875674013a40ee6d1364429d45cff27"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke does step-downs in sets with a prescribed number per set."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-19"
+revision = "3ea762b9662565264a2363293e8f14104ee5a6c9293913d2fdb738492560496d"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There was a per-child Sinterklaas spending limit for 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-20"
+revision = "c42902a1f419ec5b6a9499a58c40ae52f69357cc0b67bd32ee66328724f810bb"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The coffee machine has a descaling schedule."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-21"
+revision = "6c23f421fd2815df50f2f4dd732cd6f1ac7b01b95159c941d36992d75a596363"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke uses a pancake batter recipe with milk."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-22"
+revision = "5ba09283942c6bdea63d2260657624e682edc1af94e0fa8bc6d0adab63f7fbb1"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The Vlaamse Kreken contract covers a number of sensors."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-23"
+revision = "7d7a42bfd5a162902a87ba67b95883dacd7de98d2793b384e509bb4f48a9afc7"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke and Joris had a planned date to sign their new loan."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-24"
+revision = "2982e94d152a940bf2e420c2ff708978137d96ac5e855fce359794989dcaf16e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There was a tax simulation in March 2026.", "The simulation included the childcare certificate and projected a refund for the household."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-25"
+revision = "a5eb958f6333eb89d9ad7bf93105d246a6b6bc48e01a1d60150a9854b99f5194"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke was employed under her old contract at the start of 2026.", "She received a gross monthly salary under that contract."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-26"
+revision = "432e2455acba3645786db960c2512133cb4c98d6daa9f75efeace064e2e00cd9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke had a one-on-one with Bram planned for the end of October.", "That appointment was moved to another day."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
