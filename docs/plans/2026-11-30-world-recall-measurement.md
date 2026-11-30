@@ -1,7 +1,8 @@
 # Measure priming and spreading on the eval world
 
-Status: world loaded and indexed; measurement running, 30 November 2026.
-RUG-102 is merged as PR #207. RUG-25 remains open until results are recorded.
+Status: measurement complete, 30 November 2026. Neither mechanism passed its
+target-set gate. See `docs/eval/2026-11-30-priming-spreading-world.md` for the
+results, limits and recommendation. Both production switches remain off.
 
 ## What is ready
 
