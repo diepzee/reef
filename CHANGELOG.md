@@ -1,3 +1,14 @@
+## [2.8.0](https://github.com/diepzee/reef/compare/v2.7.2...v2.8.0) (2026-11-30)
+
+### Features
+
+* **eval:** the eval world, one made-up world as the yardstick for the memory engine (RUG-102) ([#207](https://github.com/diepzee/reef/issues/207)) ([8539686](https://github.com/diepzee/reef/commit/853968652fc9b31385c25265010736d35a3b3b6b))
+* **search:** priming, spreading and a recall path, behind two switches (RUG-25) ([#206](https://github.com/diepzee/reef/issues/206)) ([06a74d7](https://github.com/diepzee/reef/commit/06a74d73d33644f1dc549d406e120cbb29e4e700))
+
+### Bug fixes
+
+* **db:** remove obsolete invitation overloads (RUG-95) ([#209](https://github.com/diepzee/reef/issues/209)) ([ec06694](https://github.com/diepzee/reef/commit/ec06694b4b9c77377102a498dfbfbe7081efaac1))
+
 ## [2.7.2](https://github.com/diepzee/reef/compare/v2.7.1...v2.7.2) (2026-11-28)
 
 ### Bug fixes
