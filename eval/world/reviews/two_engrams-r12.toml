@@ -1,0 +1,174 @@
+unit = "two_engrams"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "two_engrams-02"
+revision = "77a2971b822bdbb769b5c1d111f781fe2ece359e6f5612452b027372e3058052"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They had family liability insurance in 2025 and 2026, and the 2026 premium was higher."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-03"
+revision = "37cd5db614e842b96b87e62bf7706b5746da71d12ac98250c4862167dd37db5b"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Mila and Tuur have their own rooms and Mila's is larger."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-05"
+revision = "fce8ff40b8d735e9a1554eb12d89cf40a4d5a0fde9e9869e46bba05f37bf4d47"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Their 2026 budget set aside money for a new car. They later withdrew savings to pay for it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-15"
+revision = "f4672d2c0ca335d44262c1baa25744ea2ceca536b9f4f3df95bac82d7468b179"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke has a 10 km goal for 2027 and had a 10 km goal in her spring 2026 plan."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-16"
+revision = "fc9171dc6d67fb15fa66732a587d42b6dd60c8914ca0355799f2405ce05e3c9b"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke took a work trip to Copenhagen.", "Director approval has a spending threshold.", "The trip’s final cost was below that threshold."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-17"
+revision = "d972d701abffd016245cf611a4f1150a7b7a2c858203ca7bc53b02764133b84f"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran in July 2025 and July 2026.", "There was a longest run in each of those months."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-07"
+revision = "b5dc4d0f661617c74e497c50a8870887379b8334a41e76a328cd574a8406383a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The 2025 and 2026 Christmas concerts each had a programme, and the 2026 programme has more pieces to sing."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-08"
+revision = "f554fa463e5c3c244a583b1c54bb0d14908b7ce5351e18617a5f1979bd7d5dc8"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Their Porto trip had a cabin-bag weight limit, and Elke’s work packing list specifies a different weight limit."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-09"
+revision = "ba534ef4081bbca6f06add0b150820fa9fc4f9eccded1fba3c9dd9f255c6fde7"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They estimated the cost of the ski passes, and the passes actually cost more than that estimate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-12"
+revision = "1dd00ce2f116753dc4662f3565abdd8ac61fb2c8cba156bd1b8181e697e24f98"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The battery project had an original and rewritten brief, and the budget was higher in the rewritten one."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-18"
+revision = "33c74f71b3e401005fec43214cccc4db5336d2a0f91b61f86aae2474e36aa8ae"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a ski trip with a planned number of days’ clothes and a recorded number of days’ clothes for the 2026 summer holiday."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-19"
+revision = "846cd82f6b13751926e2a8439f9a32a47f8b423cb7956850d43889770e561cd1"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They budgeted for a Gérardmer trip and its final cost is known."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

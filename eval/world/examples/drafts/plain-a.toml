@@ -1,0 +1,8 @@
+# Example drafts of unit plain-a, saved before any engram was opened.
+
+[[draft]]
+slot = "plain-01"
+from = "plain-01"
+brief = "Elke is planning the roof work and wants the total of the latest roof quote."
+why = "She wants one number to plan the savings around."
+text = "Hoeveel kost de laatste offerte voor het dak in totaal?"

@@ -1,0 +1,15 @@
+# Example linked pair. The role engram names Bram only as "my manager" and
+# links to his card; the card holds the phone number.
+
+[[pair]]
+id = "l-01"
+role = "my manager"
+role_terms = ["my manager", "mijn manager", "manager"]
+language = "en"
+source = "personal/career/one-on-one-2026-04-14.md"
+card = "personal/people/bram-vercauteren.md"
+bridge = "career-001"
+asked = "career-002"
+brief = "Elke wants to call the person she reports to at work since the spring, and asks for the number."
+question = "What's my manager's mobile number again?"
+context = "From 1 April 2026 Elke reports to Bram; the one-on-one of 14 April 2026 is with him."

@@ -1,0 +1,183 @@
+unit = "E-people"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/people/hilde-verhaegen.md"
+revision = "508d641d14874122b55a281f608acf8992f0ac2581aee14aed87c9c9009c2596"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Bram", roster = "p-bram" },
+  { text = "Hilde Verhaegen", roster = "p-hilde" },
+  { text = "Hydrolune NV", roster = "o-hydrolune" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/people/bram-vercauteren.md"
+revision = "19b3f09492d79a35c942f4a89b9da92006c74342101224a894c93a6e9379c020"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: Bram's one-page preference is a specific limit absent from the fact base."
+suggestion = "Ground the one-page preference or say he likes things short."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Bram Vercauteren", roster = "p-bram" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/people/okan-sevindik.md"
+revision = "ce9b6e36c14dbf2a38028b6cb2d1f16a637c1e785368a895634e7912a5dcd353"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The card says Okan never works Wednesdays, while peilnet-v2-build-log.md records him running the migration on Wednesday 8 October 2025 (work-033)."
+suggestion = "Keep Wednesday as his usual day off and allow for the migration exception."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan Sevindik", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/people/lotte-wynendaele.md"
+revision = "6b01c60c01a23e06ccf4dfeaa6eb6e2d71536ca78ab448c350350ce651bfe312"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The card adds Tuesday through Thursday as office days and a single list for feedback without facts for either detail."
+suggestion = "Ground the office days and feedback limit or keep the listed Monday and Friday home schedule and general feedback preference."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Lotte Wynendaele", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/people/nathalie-ostyn.md"
+revision = "ee291f61099b0e724141e4dc111d23fd6ca172935cb95f6354af50b29bc29fa8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Nathalie Ostyn", roster = "p-nathalie" },
+]
+
+[[item]]
+id = "personal/people/ann-bauwelinck.md"
+revision = "b1324622a4e97b5bde7bbaaf9eeb20e2880645f2cfb835eaa1250e7547ee8fec"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Ann Bauwelinck", roster = "p-ann" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Jens", roster = "p-jens" },
+]
+
+[[item]]
+id = "personal/people/jens-raes.md"
+revision = "26c5381b339b7ef137d6076874c456f1a597c3def81015da96b69d2e62e15cee"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The card sets a one-question-per-text limit that people-063 does not state."
+suggestion = "Ground the limit or keep the advice to send a short text."
+names = [
+  { text = "AC Molenveld", roster = "o-molenveld" },
+  { text = "Jens Raes", roster = "p-jens" },
+]
+
+[[item]]
+id = "personal/people/marc-theunis.md"
+revision = "cfbe190b90f0ea4d25a19ffc829dc649fe8f56d4caa8cb54168f2e760a0b3942"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Ilse", roster = "p-ilse" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Marc Theunis", roster = "p-marc" },
+  { text = "Muziekacademie Vijverhof", roster = "o-vijverhof" },
+]
+
+[[item]]
+id = "personal/people/ilse-wauters.md"
+revision = "b9d227a58a019e2e6d064c8156afd0565bb7bc4f57c74b829f26de852c2c219c"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: Under the Sunday-only at-home practice, the card cites the 19 March Thursday alto sectional (choir-033) as the example."
+suggestion = "Identify the March session as a separate choir rehearsal."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Ilse Wauters", roster = "p-ilse" },
+  { text = "Marc", roster = "p-marc" },
+]
+
+[[item]]
+id = "personal/people/tom-lievrouw.md"
+revision = "1a387a001f2d9b7df72b2a5370a7fa3e9fe26726216eeae7d33a664d93bbcac7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Marc", roster = "p-marc" },
+  { text = "Tom Lievrouw", roster = "p-tom" },
+]
+
+[[item]]
+id = "gezin/people/koen-de-paepe.md"
+revision = "4b08ef7128699ba8af49c7de2cc6e3539def8b43bcb09f06b91a8bb05b36826d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Koen De Paepe", roster = "p-koen" },
+  { text = "Stijn", roster = "p-stijn" },
+]
+
+[[item]]
+id = "gezin/people/stijn-moerman.md"
+revision = "555a94dd2e438a86a7c2b8238a309c0199d80e5173f8e6145469548d8dab7eea"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]
+
+[[item]]
+id = "gezin/people/femke-claes.md"
+revision = "4954087da7d420d7937dff869761a74cf4026d87c1c7f2b3c1d045c59c63cbb0"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The people-053 anchor gives the two-working-day lead time without saying that documents must be emailed."
+suggestion = "Include “Wil alle documenten per mail” in the anchor."
+names = [
+  { text = "Femke Claes", roster = "p-femke" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/people/sarah-verlinde.md"
+revision = "463b23668749cce9fc16712c5612edbf85e67be8e046899e406a48ddf1b44104"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The card adds a one-question-per-email rule that is absent from the fact base."
+suggestion = "Ground the rule or say to keep emails short and concrete."
+names = [
+  { text = "Basisschool Het Bramenpad", roster = "o-bramenpad" },
+  { text = "Het Bramenpad", roster = "o-bramenpad" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Sarah Verlinde", roster = "p-sarah" },
+]
+
+[[item]]
+id = "gezin/people/leen-haesaert.md"
+revision = "2f97e97502b5875a14cab58929c3c5ee7bba2a76b078d7a4488a12cda1498bd1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leen Haesaert", roster = "p-leen" },
+  { text = "dokter Haesaert", roster = "p-leen" },
+]

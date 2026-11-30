@@ -1,0 +1,28 @@
+# S6 round 2. Three earlier blockers rechecked. Two remain open.
+
+unit = "F-kids"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
+
+[[item]]
+id = "kids-125"
+revision = "cda47f583f21ce9d4fab368abe3302a8b6335e5c80eaecb073c34bc1d4430b06"
+verdicts = { A11 = "fix" }
+reason = "[blocking] A11 and §7 (dates). Round 1 finding 4 remains open. In facts/F-kids.toml, kids-125 starts the Leuven primary school's autumn break a week early. The 2022 two-week holiday reform applies to French-language education. The Flemish break runs from 2 to 8 November 2026."
+suggestion = "Set the statement and period to 2–8 November 2026 and set value to 2026-11-02."
+
+[[item]]
+id = "kids-128"
+revision = "d4f484b4e2308aec6e031c80ca7937e5e552e41fed2661d4ff593e44384dc353"
+verdicts = { A11 = "fix" }
+reason = "[blocking] A11 and §7 (dates). Round 1 finding 5 remains open. In facts/F-kids.toml, kids-128 extends the Flemish spring break through 21 February 2027. It ends on 14 February. The fixed family ski trip t-34 runs from 13 to 21 February and overlaps five school days."
+suggestion = "Set the break statement and period to 8–14 February 2027 and account for the children's absences from 15 to 19 February in the trip plan."
+
+[[item]]
+id = "kids-093"
+revision = "ccd7a054b57fe923abbce0dc7953fc9700c9a9865e02ee9d046413b922e85428"
+verdicts = { A4 = "good" }
+reason = "Round 1 finding 6 closed. In facts/F-kids.toml, kids-093 labels €712 as the cost of the party at home, matching kids-094 through kids-096. The €12 school charge is recorded separately in kids-123."

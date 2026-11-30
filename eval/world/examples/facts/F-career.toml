@@ -1,0 +1,24 @@
+# Example facts of unit F-career (ids 001-249).
+
+[[fact]]
+id = "career-001"
+domain = "career"
+statement = "Bram Vercauteren is Elke's manager from 1 April 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-career"
+date = 2026-04-01
+value = "Bram Vercauteren"
+type = "name"
+attribute = "manager"
+event = "t-02"
+
+[[fact]]
+id = "career-002"
+domain = "career"
+statement = "Bram Vercauteren's mobile number is 000 00 00 12."
+about = ["p-bram"]
+origin = "F-career"
+period = [2026-04-01, 2026-11-30]
+value = "000 00 00 12"
+type = "code"
+attribute = "phone"

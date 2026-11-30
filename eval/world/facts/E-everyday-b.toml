@@ -1,0 +1,28 @@
+# Facts added by unit E-everyday-b (ids 600-699).
+# The cargo bike list is written before delivery, so it holds the promised
+# date; the delivery itself (everyday-296) stands in the bike log.
+
+[[fact]]
+id = "everyday-600"
+domain = "everyday"
+statement = "On 22 August 2026 the delivery of the electric cargo bike is set for 5 September 2026."
+about = ["p-elke", "p-joris"]
+origin = "E-everyday-b"
+date = 2026-08-22
+value = "2026-09-05"
+type = "date"
+attribute = "cargo-bike-delivery-planned"
+
+# The new car's price is paid from three sources; the third is the money
+# from the sale of the old estate car (everyday-259).
+
+[[fact]]
+id = "everyday-601"
+domain = "everyday"
+statement = "3,400 euro of the new car's price comes from the sale of the old grey estate car."
+about = ["p-elke", "p-joris"]
+origin = "E-everyday-b"
+date = 2026-03-14
+value = "3400"
+type = "amount"
+attribute = "car-paid-from-old-car-sale"

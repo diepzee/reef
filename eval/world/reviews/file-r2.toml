@@ -1,0 +1,36 @@
+unit = "file"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "file-02"
+revision = "ecdef2a09f98a9a2b4b1816e421550874bd90df4eb8e75a0415a5ab63cc0564f"
+verdicts = { B5 = "good" }
+reason = "The Dutch is natural in Flemish usage, and the contract terms give one month. Plan §7: the supplier-choice note describes Zonnedauw handling cancellation of Netvonk, without giving a competing notice period for leaving Zonnedauw."
+premises = ["Elke has an arrangement with Zonnedauw that can be ended and has a notice period."]
+suggestion = "Replace or remove the supplier-choice note in near."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-20"
+revision = "4075e97a024bec4e959e436e08e0c4f8e3f4583dbc11de219aff09564a43b80a"
+verdicts = { B5 = "good" }
+reason = "The file alone gives six months’ notice. Plan §7: the customer sheet, July kick-off and Dender-Oost yearly contract give no alternative notice period."
+premises = ["There is a Vlaamse Kreken contract.", "It can be ended and has a notice period."]
+suggestion = "Remove or replace the near items with plausibly competing notice terms where the format permits."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

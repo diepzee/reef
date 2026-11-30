@@ -1,0 +1,399 @@
+# Outline of unit F-travel: 22 engrams (gezin 10, personal 12; nl 12, en 10)
+# and 2 files.
+#
+# Notes for the writers (E-travel, X-b):
+# - Pair l-17. Only gezin/reizen/gerardmer-2026.md says "het vakantiehuis",
+#   followed by [[reizen/chalet-bruyere-haute.md]]; it never names the
+#   chalet. No other engram or file in this domain uses "vakantiehuis" or
+#   "holiday house" in any form. The booking notes, the look back and the
+#   ski notes name Chalet Bruyère-Haute or say "het chalet". The card names
+#   it and holds no role term. The key-box code (travel-241) stands in the
+#   card only; the Durbuy note has its own key-box code (travel-044).
+# - Name Hilde by her name only, never by a role. No engram here uses "my
+#   manager", "HR", "de verzekeraar", "the insurer" or "onze bank".
+# - No place names outside the roster: say "de luchthaven", "de rivier",
+#   "het meer", "de waterval". Codes are digits or lower case only.
+
+# ------------------------------------------------------------ cluster trip
+# Members differ on trip-total-cost.
+
+[[engram]]
+ref = "gezin/reizen/durbuy-2025.md"
+kind = "proj"
+language = "nl"
+cluster = "trip"
+competes = { ref = "gezin/reizen/porto-2026.md", attribute = "trip-total-cost" }
+length = "middle"
+links = []
+facts = ["travel-041", "travel-042", "travel-043", "travel-044", "travel-045"]
+
+[[engram]]
+ref = "personal/reizen/copenhagen-2026-02.md"
+kind = "proj"
+language = "en"
+cluster = "trip"
+competes = { ref = "gezin/reizen/porto-2026.md", attribute = "trip-total-cost" }
+length = "middle"
+links = [
+    "personal/reizen/decision-copenhagen-train-or-plane.md",
+    "personal/people/hilde-verhaegen.md",
+    "personal/reizen/copenhagen-2026-02-expenses.md",
+    "personal/reizen/packing-list-work-trip.md",
+]
+facts = [
+    "travel-046",
+    "travel-047",
+    "travel-048",
+    "travel-049",
+    "travel-050",
+    "travel-051",
+    "travel-052",
+    "travel-053",
+]
+
+[[engram]]
+ref = "gezin/reizen/porto-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "trip"
+competes = { ref = "gezin/reizen/gerardmer-2026.md", attribute = "trip-total-cost" }
+length = "long"
+links = ["gezin/reizen/durbuy-2025.md", "gezin/geld/begroting-2026.md"]
+facts = [
+    "travel-033",
+    "travel-034",
+    "travel-035",
+    "travel-036",
+    "travel-037",
+    "travel-038",
+    "travel-039",
+    "travel-040",
+]
+
+# Source of pair l-17, written 2026-06-28. Bridge anchor:
+# "het vakantiehuis [[reizen/chalet-bruyere-haute.md]]".
+# Written before the trip: the departure time (travel-088) and the driver
+# swap (travel-087) are what the family plans, not what happened.
+[[engram]]
+ref = "gezin/reizen/gerardmer-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "trip"
+competes = { ref = "gezin/reizen/gerardmer-2026-terugblik.md", attribute = "trip-total-cost" }
+length = "middle"
+links = [
+    "gezin/reizen/chalet-bruyere-haute.md",
+    "gezin/reizen/boeking-chalet-zomer-2026.md",
+    "gezin/reizen/paklijst-zomer.md",
+]
+facts = [
+    "travel-240",
+    "travel-087",
+    "travel-088",
+    "travel-089",
+    "travel-090",
+    "travel-091",
+    "travel-092",
+]
+
+# A log with dated entries from 11 July to 3 August 2026.
+[[engram]]
+ref = "gezin/reizen/gerardmer-2026-terugblik.md"
+kind = "log"
+language = "nl"
+cluster = "trip"
+competes = { ref = "gezin/reizen/gerardmer-2026.md", attribute = "trip-total-cost" }
+length = "long"
+links = [
+    "gezin/reizen/gerardmer-2026.md",
+    "gezin/reizen/boeking-chalet-zomer-2026.md",
+    "gezin/reizen/chalet-bruyere-haute.md",
+]
+facts = [
+    "travel-093",
+    "travel-094",
+    "travel-095",
+    "travel-096",
+    "travel-097",
+    "travel-098",
+    "travel-099",
+    "travel-100",
+    "travel-101",
+]
+
+# Written 2026-09-20; replaced by skireis-2027.md.
+[[engram]]
+ref = "gezin/reizen/skireis-2027-eerste-plan.md"
+kind = "proj"
+language = "nl"
+cluster = "trip"
+competes = { ref = "gezin/reizen/skireis-2027.md", attribute = "trip-total-cost" }
+length = "middle"
+links = [
+    "gezin/reizen/boeking-chalet-winter-2027.md",
+    "gezin/reizen/gerardmer-2026-terugblik.md",
+]
+role = "replaced"
+facts = ["travel-102", "travel-103", "travel-104", "travel-105", "travel-106"]
+
+# Written 2026-11-08; replaces the first plan. New: travel-107 (budget),
+# travel-108 (ski passes), travel-109 (ski rental).
+[[engram]]
+ref = "gezin/reizen/skireis-2027.md"
+kind = "proj"
+language = "nl"
+cluster = "trip"
+competes = { ref = "gezin/reizen/skireis-2027-eerste-plan.md", attribute = "trip-total-cost" }
+length = "middle"
+links = [
+    "gezin/reizen/skireis-2027-eerste-plan.md",
+    "gezin/reizen/boeking-chalet-winter-2027.md",
+    "gezin/huis/dakwerken-planning-2027.md",
+]
+role = "replacing"
+replaces = ["gezin/reizen/skireis-2027-eerste-plan.md"]
+facts = [
+    "travel-102",
+    "travel-105",
+    "travel-107",
+    "travel-108",
+    "travel-109",
+    "travel-110",
+]
+
+# --------------------------------------------------------- cluster booking
+
+# Written 2026-01-20; update line 2026-02-03: travel-011 below travel-010.
+# Both are the total to pay for the stay: first the rent alone, then rent
+# plus tourist tax. The rent itself stays 1,960 euro (advance plus balance).
+[[engram]]
+ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "booking"
+competes = { ref = "gezin/reizen/boeking-chalet-winter-2027.md", attribute = "booking-reference" }
+length = "middle"
+links = ["gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/gerardmer-2026.md"]
+role = "updated"
+facts = [
+    "travel-007",
+    "travel-008",
+    "travel-009",
+    "travel-010",
+    "travel-011",
+    "travel-012",
+    "travel-013",
+    "travel-014",
+]
+
+# Written 2026-09-14.
+[[engram]]
+ref = "gezin/reizen/boeking-chalet-winter-2027.md"
+kind = "ref"
+language = "nl"
+cluster = "booking"
+competes = { ref = "gezin/reizen/boeking-chalet-zomer-2026.md", attribute = "booking-reference" }
+length = "short"
+links = ["gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+facts = ["travel-020", "travel-021", "travel-022", "travel-023", "travel-024"]
+
+# Written 2026-02-27; update line 2026-04-22: travel-029 below travel-028.
+[[engram]]
+ref = "personal/reizen/boeking-porto-2026.md"
+kind = "ref"
+language = "nl"
+cluster = "booking"
+competes = { ref = "gezin/reizen/boeking-chalet-zomer-2026.md", attribute = "booking-reference" }
+length = "middle"
+links = [
+    "gezin/reizen/porto-2026.md",
+    "personal/reizen/decision-travel-insurance.md",
+    "personal/reizen/packing-list-city-trip.md",
+]
+role = "updated"
+facts = [
+    "travel-025",
+    "travel-026",
+    "travel-027",
+    "travel-028",
+    "travel-029",
+    "travel-030",
+    "travel-031",
+    "travel-032",
+]
+
+# ---------------------------------------------------- cluster packing-list
+# Members differ on clothes-days. Each list is mostly things to tick off for
+# that kind of trip, without numbers: for the summer, swimming gear, rain
+# jackets, the children's books and games for the car; for skiing, helmets,
+# gloves, goggles, ski socks, lip balm; for work, laptop and charger,
+# presentation clicker, badge, adapter plug; for a city trip, walking shoes,
+# day bag, phone charger, sunglasses. Items carry no facts of their own.
+
+[[engram]]
+ref = "gezin/reizen/paklijst-zomer.md"
+kind = "list"
+language = "nl"
+cluster = "packing-list"
+competes = { ref = "personal/reizen/paklijst-ski.md", attribute = "clothes-days" }
+length = "middle"
+links = ["gezin/reizen/durbuy-2025.md", "gezin/reizen/gerardmer-2026.md"]
+facts = ["travel-111", "travel-112"]
+
+[[engram]]
+ref = "personal/reizen/paklijst-ski.md"
+kind = "list"
+language = "nl"
+cluster = "packing-list"
+competes = { ref = "gezin/reizen/paklijst-zomer.md", attribute = "clothes-days" }
+length = "middle"
+links = ["gezin/reizen/skireis-2027.md", "gezin/reizen/paklijst-zomer.md"]
+facts = ["travel-113", "travel-114"]
+
+[[engram]]
+ref = "personal/reizen/packing-list-work-trip.md"
+kind = "list"
+language = "en"
+cluster = "packing-list"
+competes = { ref = "personal/reizen/packing-list-city-trip.md", attribute = "clothes-days" }
+length = "middle"
+links = ["personal/reizen/copenhagen-2026-02.md"]
+facts = ["travel-115", "travel-116"]
+
+[[engram]]
+ref = "personal/reizen/packing-list-city-trip.md"
+kind = "list"
+language = "en"
+cluster = "packing-list"
+competes = { ref = "personal/reizen/packing-list-work-trip.md", attribute = "clothes-days" }
+length = "middle"
+links = ["gezin/reizen/porto-2026.md", "personal/reizen/packing-list-work-trip.md"]
+facts = ["travel-117", "travel-118"]
+
+# ------------------------------------------------------------ not clustered
+
+# Card of Chalet Bruyère-Haute: the target of pair l-17, a ref slot of
+# this domain. Holds the asked fact travel-241 and no role term.
+[[engram]]
+ref = "gezin/reizen/chalet-bruyere-haute.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "middle"
+links = [
+    "gezin/reizen/boeking-chalet-zomer-2026.md",
+    "gezin/reizen/boeking-chalet-winter-2027.md",
+]
+facts = [
+    "travel-241",
+    "travel-001",
+    "travel-002",
+    "travel-003",
+    "travel-004",
+    "travel-005",
+    "travel-006",
+]
+
+# A log with dated entries from 10 to 16 February 2026.
+[[engram]]
+ref = "personal/reizen/copenhagen-2026-02-expenses.md"
+kind = "log"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/reizen/copenhagen-2026-02.md", "personal/reizen/how-to-book-work-travel.md"]
+facts = [
+    "travel-058",
+    "travel-059",
+    "travel-060",
+    "travel-061",
+    "travel-062",
+    "travel-063",
+]
+
+# Written 2026-02-20, after the Copenhagen claim.
+[[engram]]
+ref = "personal/reizen/how-to-book-work-travel.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "long"
+links = [
+    "personal/reizen/copenhagen-2026-02-expenses.md",
+    "personal/reizen/decision-copenhagen-train-or-plane.md",
+]
+facts = [
+    "travel-064",
+    "travel-065",
+    "travel-066",
+    "travel-067",
+    "travel-068",
+    "travel-069",
+]
+
+[[engram]]
+ref = "personal/reizen/decision-copenhagen-train-or-plane.md"
+kind = "dec"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/reizen/copenhagen-2026-02.md"]
+facts = ["travel-070", "travel-071", "travel-072", "travel-073"]
+
+[[engram]]
+ref = "personal/reizen/decision-travel-insurance.md"
+kind = "dec"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/reizen/travel-documents.md", "gezin/reizen/porto-2026.md"]
+facts = ["travel-074", "travel-075", "travel-076", "travel-077"]
+
+[[engram]]
+ref = "personal/reizen/travel-documents.md"
+kind = "list"
+language = "en"
+cluster = ""
+length = "middle"
+links = [
+    "personal/reizen/before-leaving-checklist.md",
+    "personal/reizen/decision-travel-insurance.md",
+]
+facts = ["travel-078", "travel-079", "travel-080", "travel-081", "travel-082"]
+
+# Linkless (with durbuy-2025.md).
+[[engram]]
+ref = "personal/reizen/before-leaving-checklist.md"
+kind = "list"
+language = "en"
+cluster = ""
+length = "short"
+links = []
+facts = ["travel-083", "travel-084"]
+
+[[engram]]
+ref = "personal/reizen/summer-2027-ideas.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "short"
+links = ["gezin/reizen/gerardmer-2026-terugblik.md", "personal/reizen/copenhagen-2026-02.md"]
+facts = ["travel-085", "travel-086"]
+
+# ------------------------------------------------------------------- files
+
+# The rental terms of the chalet: cancellation, cleaning, linen, balance,
+# electricity. Holds no role term.
+[[file]]
+ref = "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"
+format = "html"
+attached_to = "gezin/reizen/boeking-chalet-zomer-2026.md"
+facts = ["travel-015", "travel-016", "travel-017", "travel-018", "travel-019"]
+
+# The travel desk's itinerary: request number, flight times, hotel
+# confirmation.
+[[file]]
+ref = "personal/file/copenhagen-2026-02-itinerary.txt"
+format = "txt"
+attached_to = "personal/reizen/copenhagen-2026-02.md"
+facts = ["travel-054", "travel-055", "travel-056", "travel-057"]

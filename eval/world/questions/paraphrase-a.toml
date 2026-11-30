@@ -1,0 +1,309 @@
+# Questions of unit paraphrase-a: each draft, grounded. The text is the
+# draft's, word for word.
+#
+# Round 2 held 20 questions aside as comments: they share words with their
+# answer, and a plain question could not sit on a para slot. Ruling 9 made
+# plain and para slots one pool, so they are back, unchanged, with the
+# grounding they had. Each family is what the tool's rule gives.
+# paraphrase-a-01, -06, -12, -21 and -23 stay dropped (True or No
+# assumption; see reviews/paraphrase-a-responses.md).
+
+[[question]]
+id = "paraphrase-a-02"
+slot = "para-02"
+family = "plain"
+language = "en"
+text = "How many days before they expire do we renew our certificates now?"
+why = "The browser warning reminds her of the summer outage."
+facts = ["work-072"]
+check = "renewed automatically 30 days before they expire"
+near = ["personal/work/peilnet-incident-log.md", "personal/work/peilnet-environments.md"]
+
+[[question.expect]]
+ref = "personal/work/adr-007-certificate-renewal.md"
+facts = ["work-072"]
+
+[[question]]
+id = "paraphrase-a-03"
+slot = "para-03"
+family = "plain"
+language = "en"
+text = "Do field crews get a phone alert for every warning, or is there a cap?"
+why = "A crew lead worries his people get swamped with messages."
+facts = ["work-075", "work-077"]
+check = "at most one text message per sensor every 30 minutes"
+near = ["personal/work/peilnet-alarm-levels.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/peilnet-sync-2026-11-18.md", "personal/work/release-notes-peilnet-2-3.md"]
+
+[[question.expect]]
+ref = "personal/work/adr-008-text-message-alerts.md"
+facts = ["work-075", "work-077"]
+
+[[question]]
+id = "paraphrase-a-04"
+slot = "para-04"
+family = "paraphrase"
+language = "en"
+text = "What were the dates of the release freeze over Christmas 2025?"
+why = "She plans the end of the year around last year's quiet days."
+facts = ["work-095"]
+check = "No Peilnet deploys from 22 December to 4 January"
+near = ["personal/work/peilnet-sync-2026-11-18.md", "personal/work/peilnet-sync-2026-01-21.md", "personal/work/release-notes-peilnet-2-0.md", "personal/work/peilnet-v2-build-log.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sync-2025-12-03.md"
+facts = ["work-095"]
+
+[[question]]
+id = "paraphrase-a-05"
+slot = "para-05"
+family = "paraphrase"
+language = "en"
+text = "When was the gateway engineer on leave in summer 2026?"
+why = "She fills in the overview of days off."
+facts = ["work-071"]
+check = "Arno on holiday from 13 to 31 July"
+near = ["personal/work/peilnet-sync-2026-04-15.md", "personal/work/adr-007-certificate-renewal.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sync-2026-06-24.md"
+facts = ["work-071"]
+
+[[question]]
+id = "paraphrase-a-07"
+slot = "para-07"
+family = "paraphrase"
+language = "en"
+text = "What budget did I put in for 2027, and when does work on the next major version start?"
+why = "Finance asks about next year's spending."
+facts = ["work-347", "work-349"]
+check = "310,000 euro"
+near = ["personal/work/peilnet-roadmap-2026.md", "personal/work/goals-2026-second-half.md", "personal/career/one-on-one-2026-11-24.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-roadmap-2027.md"
+facts = ["work-347", "work-349"]
+
+[[question]]
+id = "paraphrase-a-08"
+slot = "para-08"
+family = "plain"
+language = "en"
+text = "What targets did Bram and I set for the second half of 2026 on data reliability and signing a new customer?"
+why = "She prepares the look-back with Bram."
+facts = ["work-343", "work-344"]
+check = "99.5 percent data uptime"
+near = ["personal/work/peilnet-roadmap-2027.md", "personal/work/peilnet-roadmap-2026.md", "personal/career/one-on-one-2026-11-24.md"]
+
+[[question.expect]]
+ref = "personal/work/goals-2026-second-half.md"
+facts = ["work-343", "work-344"]
+
+[[question]]
+id = "paraphrase-a-09"
+slot = "para-09"
+family = "plain"
+language = "en"
+text = "How accurate are our water level readings, and how many sensors can share one gateway?"
+why = "An engineer asks about the readings and the field boxes."
+facts = ["work-322", "work-323"]
+check = "within 5 millimetres"
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-v2-kickoff-2025-09-08.md", "personal/work/project-brief-battery-life-2026-05.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sensor-specs.md"
+facts = ["work-322", "work-323"]
+
+[[question]]
+id = "paraphrase-a-10"
+slot = "para-10"
+family = "plain"
+language = "en"
+text = "What did I tell the customer at the pilot wrap-up about uptime and broken sensors?"
+why = "Sales wants what she reported when the trial closed."
+facts = ["work-292", "work-293"]
+check = "98.6 percent"
+near = ["personal/work/pilot-retro-2026-05-06.md", "personal/work/customer-dender-oost-2026-01.md", "personal/work/customer-dender-oost-2026-06.md", "personal/work/project-brief-dender-oost-pilot.md"]
+
+[[question.expect]]
+ref = "personal/work/customer-meeting-dender-oost-2026-04-28.md"
+facts = ["work-292", "work-293"]
+
+[[question]]
+id = "paraphrase-a-11"
+slot = "para-12"
+family = "paraphrase"
+language = "nl"
+text = "Hoeveel opslag wilde ik vragen op mijn jaargesprek in juni, en welke score gaf ik mezelf?"
+why = "Joris asks about her pay over dinner."
+facts = ["career-050", "career-049"]
+check = "4% vragen"
+near = ["personal/career/review-2026.md", "personal/career/review-2025.md", "personal/career/one-on-one-2026-06-23.md"]
+
+[[question.expect]]
+ref = "personal/career/review-2026-prep.md"
+facts = ["career-050", "career-049"]
+
+[[question]]
+id = "paraphrase-a-13"
+slot = "para-14"
+family = "plain"
+language = "en"
+text = "How long do my one-on-ones with Bram last?"
+why = "A new colleague in Bram's team asks."
+facts = ["career-098"]
+check = "30 minutes"
+near = ["personal/career/one-on-one-2026-06-23.md", "personal/career/one-on-one-2026-10-06.md", "personal/career/one-on-one-log-hilde.md"]
+
+[[question.expect]]
+ref = "personal/career/one-on-one-2026-04-14.md"
+facts = ["career-098"]
+
+[[question]]
+id = "paraphrase-a-14"
+slot = "para-15"
+family = "paraphrase"
+language = "nl"
+text = "Waar ligt het sleuteltje voor de verwarming, en hoeveel moet de druk op de ketel daarna zijn?"
+why = "The heating upstairs stays cold and Joris looks for the key."
+facts = ["house-310", "house-308", "house-309"]
+check = "schuif van de halkast"
+near = ["gezin/huis/onderhoud-cv-ketel-2025.md", "gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/huis/klusjes-huis-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/radiatoren-ontluchten.md"
+facts = ["house-310", "house-308", "house-309"]
+
+[[question]]
+id = "paraphrase-a-15"
+slot = "para-16"
+family = "plain"
+language = "nl"
+text = "Waarom hebben we ons bureau niet op zolder gezet, en hoeveel hadden we voorzien om de kamer in te richten?"
+why = "A friend who works from home asks."
+facts = ["house-295", "house-298", "house-297"]
+check = "1400 euro"
+near = ["gezin/huis/kamer-mila-2026.md", "gezin/huis/kamer-tuur-2026.md", "gezin/huis/offerte-zolderisolatie-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/beslissing-bureau-logeerkamer.md"
+facts = ["house-295", "house-298", "house-297"]
+
+[[question]]
+id = "paraphrase-a-16"
+slot = "para-17"
+family = "paraphrase"
+language = "nl"
+text = "Tot welk bedrag zijn we verzekerd als we in een geschil komen met de dakfirma, en vanaf wanneer?"
+why = "Joris worries about a quarrel with the roof firm."
+facts = ["house-261", "house-262", "house-259"]
+check = "15.000 euro per geschil"
+near = ["gezin/huis/familiale-verzekering-2026.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/familiale-verzekering-2025.md"]
+
+[[question.expect]]
+ref = "gezin/huis/beslissing-rechtsbijstand-2026.md"
+facts = ["house-261", "house-262", "house-259"]
+
+[[question]]
+id = "paraphrase-a-17"
+slot = "para-18"
+family = "paraphrase"
+language = "nl"
+text = "Tegen wanneer moeten we bij de stad de parkeerplaats voor de container aanvragen?"
+why = "She fills in the family calendar for January."
+facts = ["house-027"]
+check = "uiterlijk 15 januari 2027"
+near = ["gezin/huis/dakwerken-planning-2027.md", "gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-zolderisolatie-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/checklist-dakwerken.md"
+facts = ["house-027"]
+
+[[question]]
+id = "paraphrase-a-18"
+slot = "para-19"
+family = "plain"
+language = "nl"
+text = "Wat zouden panelen op ons dak gekost hebben, en waarom hebben we dat uitgesteld?"
+why = "A neighbour with new panels asks."
+facts = ["house-036", "house-039"]
+check = "7.460 euro"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/dakwerken-planning-2027.md"]
+
+[[question.expect]]
+ref = "gezin/huis/offerte-zonnepanelen-2026.md"
+facts = ["house-036", "house-039"]
+
+[[question]]
+id = "paraphrase-a-19"
+slot = "para-20"
+family = "plain"
+language = "nl"
+text = "Wanneer kwam de expert van de verzekering kijken na dat lek in de badkamer?"
+why = "Joris asks months later."
+facts = ["house-072"]
+check = "1 september 2026"
+near = ["gezin/huis/offerte-badkamer-2026.md", "gezin/huis/onderhoud-sanitair-log.md", "gezin/huis/woningverzekering-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/waterschade-badkamer-2026.md"
+facts = ["house-072"]
+
+[[question]]
+id = "paraphrase-a-20"
+slot = "para-21"
+family = "paraphrase"
+language = "nl"
+text = "Hoeveel leg ik per jaar opzij voor mijn oude dag, en wat levert dat op aan belastingvoordeel?"
+why = "She works on next year's household sums."
+facts = ["money-097", "money-098"]
+check = "30% belastingvermindering"
+near = ["gezin/geld/spaarrekeningen.md", "personal/geld/fiscale-attesten-2025.md", "gezin/geld/begroting-2027.md", "gezin/geld/belastingaangifte-2025-checklist.md"]
+
+[[question.expect]]
+ref = "personal/geld/pensioensparen.md"
+facts = ["money-097", "money-098"]
+
+[[question]]
+id = "paraphrase-a-22"
+slot = "para-23"
+family = "plain"
+language = "nl"
+text = "Hoeveel geld hadden Tuur en Mila eind juni 2026 op de bank?"
+why = "Tuur asks at breakfast."
+facts = ["money-092", "money-091"]
+check = "1.836 euro"
+near = ["gezin/geld/spaarrekeningen.md", "gezin/geld/begroting-2026.md"]
+
+[[question.expect]]
+ref = "gezin/geld/spaarrekeningen-kinderen.md"
+facts = ["money-092", "money-091"]
+
+[[question]]
+id = "paraphrase-a-24"
+slot = "para-11"
+family = "paraphrase"
+language = "en"
+text = "How did the first week of the Dender-Oost pilot go, and what was the problem with the site that kept dropping out?"
+why = "She writes a look-back on the Dender-Oost pilot."
+facts = ["work-039", "work-040"]
+check = "Data uptime in the first week: 97.2 percent"
+near = ["personal/work/pilot-retro-2026-05-06.md", "personal/work/peilnet-sync-2026-02-04.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md", "personal/work/project-brief-dender-oost-pilot.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sync-2026-01-21.md"
+facts = ["work-039", "work-040"]
+
+[[question]]
+id = "paraphrase-a-25"
+slot = "para-44"
+family = "plain"
+language = "nl"
+text = "Hoe lang op voorhand moet ik een opleiding aanvragen, en hoeveel opleidingsdagen krijg ik per jaar?"
+why = "She wants to take a two-day workshop in spring."
+facts = ["career-068", "career-067"]
+check = "minstens 4 weken voor de start aanvragen"
+near = ["personal/career/beslissing-opleiding-2026.md", "personal/career/verlof-aanvragen.md"]
+
+[[question.expect]]
+ref = "personal/career/opleidingsbudget.md"
+facts = ["career-068", "career-067"]

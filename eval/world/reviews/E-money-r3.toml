@@ -1,0 +1,39 @@
+unit = "E-money"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+revision = "0e3a2d7b6ea1dbb0b841cffaf356c00e2b954d0504b42c862ddd2004ee07e772"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The meeting uses the role and card link for Femke, with the direct number on her card."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-werk-2026.md"
+revision = "f922351d8c593abc4f1e1afcf997b23fba2a8be8fc0915127b7f748eab9023fd"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The log has the initial €386.40 claim on 16 February and the corrected €412.60 claim on 17 February, but money-103 and career-084 still date those amounts to 17 and 16 February respectively."
+suggestion = "Set money-103 to 16 February and career-084 to 17 February, and make the anchors clear about which amount was submitted each day."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kopenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-indienen.md"
+revision = "165727ddb03a8dbaae2e46a1e5b26951095946e1002118246079eaaedecf4e21"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The revised note tells Elke to convert foreign receipts herself, while personal/reizen/how-to-book-work-travel.md now says the portal converts them from the original currency."
+suggestion = "Use the travel guide's procedure here so Elke enters the original currency and the portal converts it at the card-statement rate."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]

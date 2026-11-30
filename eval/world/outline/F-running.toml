@@ -1,0 +1,286 @@
+# Outline of unit F-running: 26 engrams in personal/lopen/ and one file.
+
+# Linkless. Update line 2025-06-03: chip time 0:58:41 -> 0:58:36.
+[[engram]]
+ref = "personal/lopen/10km-leuven-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "race"
+competes = { ref = "personal/lopen/10km-aalst-2025.md", attribute = "race-finish-time" }
+length = "middle"
+links = []
+role = "updated"
+facts = ["running-001", "running-002", "running-003", "running-004", "running-005"]
+
+[[engram]]
+ref = "personal/lopen/training-2025-07.md"
+kind = "log"
+language = "en"
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2025-09.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/10km-leuven-2025.md"]
+facts = ["running-007", "running-008", "running-009", "running-010"]
+
+# Does not name Jens and uses no coach or trainer word (pair l-14).
+[[engram]]
+ref = "personal/lopen/ac-molenveld-lidmaatschap.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/lopen/10km-leuven-2025.md"]
+facts = ["running-012", "running-013", "running-014", "running-015", "running-016"]
+
+# No coach or trainer word (pair l-14).
+[[engram]]
+ref = "personal/lopen/warm-up-and-intervals.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/lopen/ac-molenveld-lidmaatschap.md"]
+facts = ["running-017", "running-019", "running-020"]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2025-09.md"
+kind = "log"
+language = "nl"
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2025-07.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/ac-molenveld-lidmaatschap.md", "personal/lopen/warm-up-and-intervals.md", "personal/lopen/training-2025-07.md"]
+facts = ["running-021", "running-022", "running-023"]
+
+[[engram]]
+ref = "personal/lopen/heart-rate-zones.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/lopen/warm-up-and-intervals.md", "personal/lopen/trainingslog-2025-09.md"]
+facts = ["running-025", "running-027"]
+
+[[engram]]
+ref = "personal/lopen/10km-aalst-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "race"
+competes = { ref = "personal/lopen/10km-leuven-2025.md", attribute = "race-finish-time" }
+length = "short"
+links = ["personal/lopen/10km-leuven-2025.md"]
+facts = ["running-029", "running-030", "running-031", "running-032"]
+
+[[engram]]
+ref = "personal/lopen/training-2025-11.md"
+kind = "log"
+language = "en"
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2025-09.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/10km-aalst-2025.md", "personal/lopen/heart-rate-zones.md", "personal/lopen/trainingslog-2025-09.md"]
+facts = ["running-033", "running-034", "running-035", "running-036"]
+
+# Replaced by herstelschema-2026 after the knee injury.
+[[engram]]
+ref = "personal/lopen/training-plan-spring-2026.md"
+kind = "proj"
+language = "en"
+cluster = "training-plan"
+competes = { ref = "personal/lopen/herstelschema-2026.md", attribute = "plan-peak-weekly-km" }
+length = "middle"
+links = ["personal/lopen/training-2025-11.md", "personal/lopen/heart-rate-zones.md", "personal/lopen/warm-up-and-intervals.md"]
+role = "replaced"
+facts = ["running-038", "running-039", "running-040", "running-041", "running-042"]
+
+[[engram]]
+ref = "personal/lopen/training-2026-01.md"
+kind = "log"
+language = "en"
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2025-11.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/training-plan-spring-2026.md", "personal/lopen/training-2025-11.md"]
+facts = ["running-043", "running-044", "running-045", "running-046"]
+
+# Role engram of pair l-13: bridge anchor 'my physio [[people/ann-bauwelinck.md]]'. Does not give Ann's address.
+[[engram]]
+ref = "personal/lopen/physio-log-2026.md"
+kind = "log"
+language = "en"
+cluster = "physio"
+competes = { ref = "personal/lopen/kine-oefeningen-knie.md", attribute = "step-down-reps" }
+length = "long"
+links = ["personal/people/ann-bauwelinck.md", "personal/lopen/kine-oefeningen-knie.md", "personal/lopen/training-2026-01.md", "personal/lopen/training-plan-spring-2026.md"]
+facts = ["running-047", "running-048", "running-049", "running-050", "running-052", "running-053", "running-054", "running-055", "running-240"]
+
+# Does not name Ann. Update line 2026-04-07: step-downs 12 -> 15.
+[[engram]]
+ref = "personal/lopen/kine-oefeningen-knie.md"
+kind = "how"
+language = "nl"
+cluster = "physio"
+competes = { ref = "personal/lopen/physio-log-2026.md", attribute = "step-down-reps" }
+length = "middle"
+links = ["personal/lopen/physio-log-2026.md"]
+role = "updated"
+facts = ["running-056", "running-057", "running-058"]
+
+# Replaces training-plan-spring-2026.
+[[engram]]
+ref = "personal/lopen/herstelschema-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "training-plan"
+competes = { ref = "personal/lopen/training-plan-spring-2026.md", attribute = "plan-peak-weekly-km" }
+length = "middle"
+links = ["personal/lopen/training-plan-spring-2026.md", "personal/lopen/physio-log-2026.md", "personal/lopen/kine-oefeningen-knie.md"]
+role = "replacing"
+replaces = ["personal/lopen/training-plan-spring-2026.md"]
+facts = ["running-061", "running-062", "running-063", "running-065", "running-053"]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2026-05.md"
+kind = "log"
+language = "nl"
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2026-01.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/herstelschema-2026.md", "personal/lopen/kine-oefeningen-knie.md"]
+facts = ["running-066", "running-067", "running-068", "running-069"]
+
+# No coach or trainer word (pair l-14).
+[[engram]]
+ref = "personal/lopen/half-marathon-signup-decision.md"
+kind = "dec"
+language = "en"
+cluster = "race"
+competes = { ref = "personal/lopen/10km-leuven-2025.md", attribute = "race-entry-fee" }
+length = "middle"
+links = ["personal/lopen/trainingslog-2026-05.md", "personal/lopen/10km-aalst-2025.md", "personal/lopen/herstelschema-2026.md"]
+facts = ["running-070", "running-071", "running-072"]
+
+# Role engram of pair l-14: bridge anchor 'the coach [[people/jens-raes.md]]'. Does not give Jens's phone. Update line 2026-09-21: target 2:05:00 -> 2:02:00.
+[[engram]]
+ref = "personal/lopen/training-plan-half-marathon.md"
+kind = "proj"
+language = "en"
+cluster = "training-plan"
+competes = { ref = "personal/lopen/herstelschema-2026.md", attribute = "plan-peak-weekly-km" }
+length = "long"
+links = ["personal/people/jens-raes.md", "personal/lopen/half-marathon-signup-decision.md", "personal/lopen/heart-rate-zones.md", "personal/lopen/warm-up-and-intervals.md", "personal/lopen/herstelschema-2026.md"]
+role = "updated"
+facts = ["running-074", "running-075", "running-076", "running-077", "running-078", "running-079", "running-080", "running-081", "running-071", "running-241"]
+
+# Dated runs: 12 July, the first lake loop (running-087); 19 July, the
+# longest run in the Vosges (running-085); Monday 27 July, back home, the
+# first run of the half marathon plan (running-074).
+[[engram]]
+ref = "personal/lopen/training-2026-07.md"
+kind = "log"
+language = "en"
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2026-05.md", attribute = "monthly-km" }
+length = "long"
+links = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/trainingslog-2026-05.md"]
+facts = ["running-083", "running-084", "running-085", "running-087", "running-088", "running-074"]
+
+[[engram]]
+ref = "personal/lopen/fuelling-long-runs.md"
+kind = "how"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/training-2026-07.md"]
+facts = ["running-089", "running-090", "running-091"]
+
+# Does not name Ann or link her card (pair l-13).
+[[engram]]
+ref = "personal/lopen/physio-check-ups-decision.md"
+kind = "dec"
+language = "en"
+cluster = "physio"
+competes = { ref = "personal/lopen/physio-log-2026.md", attribute = "physio-session-price" }
+length = "middle"
+links = ["personal/lopen/physio-log-2026.md", "personal/lopen/training-plan-half-marathon.md"]
+facts = ["running-094", "running-095", "running-096"]
+
+# No coach or trainer word (pair l-14).
+[[engram]]
+ref = "personal/lopen/training-2026-09.md"
+kind = "log"
+language = "en"
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2026-07.md", attribute = "monthly-km" }
+length = "long"
+links = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/physio-check-ups-decision.md", "personal/lopen/fuelling-long-runs.md", "personal/lopen/training-2026-07.md"]
+facts = ["running-098", "running-099", "running-100", "running-101", "running-096", "running-080"]
+
+# Linkless.
+[[engram]]
+ref = "personal/lopen/race-day-packing-list.md"
+kind = "list"
+language = "en"
+cluster = ""
+length = "short"
+links = []
+facts = ["running-102", "running-104"]
+
+# No coach or trainer word (pair l-14).
+[[engram]]
+ref = "personal/lopen/half-marathon-heverlee-2026.md"
+kind = "ref"
+language = "en"
+cluster = "race"
+competes = { ref = "personal/lopen/10km-aalst-2025.md", attribute = "race-finish-time" }
+length = "long"
+links = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/fuelling-long-runs.md", "personal/lopen/10km-aalst-2025.md"]
+facts = ["running-071", "running-105", "running-106", "running-108", "running-109", "running-111", "running-072"]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2026-10.md"
+kind = "log"
+language = "nl"
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2026-09.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/training-2026-09.md"]
+facts = ["running-112", "running-113", "running-114", "running-115"]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2026-11.md"
+kind = "log"
+language = "nl"
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2026-10.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/trainingslog-2026-10.md", "personal/lopen/half-marathon-heverlee-2026.md"]
+facts = ["running-117", "running-118", "running-119", "running-120"]
+
+[[engram]]
+ref = "personal/lopen/running-goals-2027.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "short"
+links = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/ac-molenveld-lidmaatschap.md"]
+facts = ["running-138", "running-139", "running-140"]
+
+# Written on 15 November 2026. Its November row is the count so far, 31 km
+# (running-142), against 63 km up to 27 November in the November log; the
+# 2026 total runs to 15 November (running-131). It does not state running-117.
+[[engram]]
+ref = "personal/lopen/kilometers-per-maand.md"
+kind = "list"
+language = "nl"
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2026-11.md", attribute = "monthly-km" }
+length = "middle"
+links = ["personal/lopen/training-2026-09.md", "personal/lopen/trainingslog-2026-11.md", "personal/lopen/training-2025-07.md"]
+facts = ["running-121", "running-007", "running-122", "running-021", "running-123", "running-033", "running-124", "running-043", "running-125", "running-126", "running-127", "running-066", "running-128", "running-083", "running-129", "running-098", "running-112", "running-142", "running-130", "running-131"]
+
+[[file]]
+ref = "personal/file/half-marathon-schedule-2026.txt"
+format = "txt"
+attached_to = "personal/lopen/training-plan-half-marathon.md"
+facts = ["running-132", "running-134", "running-135", "running-136"]

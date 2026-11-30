@@ -1,0 +1,20 @@
+# Recheck of round 1 blockers and issues introduced by the fixes.
+unit = "F-people"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "11a191f7c94de6c3d53cd7ab268064f8abcafcfc60936dfe9b3a37cc5be8cd5e"
+
+[[item]]
+id = "personal/people/tom-lievrouw.md"
+revision = "54e9f42441abe95fb842607263652ad9bb2393efc8d597e476d9c685576bcf41"
+verdicts = { B2 = "fix" }
+reason = "Round 1 finding 16 resolved for the card itself. The replacement facts give call times, home town and who shared the number. The card links to Marc and has no car link. [minor] outline/F-people.toml, personal/people/tom-lievrouw.md, plan §4 and l-18. The revised handoff says the car notes name Tom. The September service log identifies him through the role and card link, and the hybrid note leaves him out."
+suggestion = "Remove the claim that the car notes name Tom. Keep the instruction to omit car links from his card."
+
+[[item]]
+id = "people-049"
+revision = "50ced2ff3b47627fa5a7884cde6a30b07f6053b563a0add0a38481a200eae430"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 17 resolved. The 50 percent surcharge and emergency-only availability are separate facts. The card plans to state both."

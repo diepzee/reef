@@ -1,0 +1,142 @@
+unit = "E-house-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "gezin/huis/familiale-verzekering-2025.md"
+revision = "b1fdc4155977d023af4bd1dd0e5d44774b047f6abda8a99dbdba9401db786fe5"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Hoeksteen", roster = "o-hoeksteen" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/huis/familiale-verzekering-2026.md"
+revision = "1f2f96b634aaaf3a0fd8fd35a4c273a44b6ca8ab1a7c5f17d40aa1c4d8a3796e"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Hoeksteen", roster = "o-hoeksteen" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/woningverzekering-2026.md"
+revision = "85af16200c07121d00efa695b595fb6d1a45d9982a211171d00331d57e946982"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Hoeksteen", roster = "o-hoeksteen" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/beslissing-rechtsbijstand-2026.md"
+revision = "1e9ab886d7ef796a32b610a4debffbaebb93d1ece07918d0eeec4e0b3c0168ef"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Hoeksteen", roster = "o-hoeksteen" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/onderhoud-cv-ketel-2025.md"
+revision = "41331ed39d404b69012c224d31bfc20c165b125a9557db7afef01930619233bb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = []
+
+[[item]]
+id = "gezin/huis/onderhoud-cv-ketel-2026.md"
+revision = "43182fc11983c621d5392ddf4bf38a84d61dddfc00c150282864d8a6c90d823b"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The boiler log says the October 2027 appointment deadline is on klusjes-huis-2026.md, whose only boiler task is the completed 2026 service."
+suggestion = "Add the 2027 deadline to the linked list or drop the claim that it is there."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/regenwaterput-pomp-2026.md"
+revision = "10370398b71968fbe3d00cb1f8ccae4a0e699a9c484c8d7b0430002a7d73e427"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Stijn", roster = "p-stijn" },
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]
+
+[[item]]
+id = "gezin/huis/beslissing-bureau-logeerkamer.md"
+revision = "c1c0964232e816726e8f46fc6ce12e2a521b5512f14dbdcd156a91658b0d37bd"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The 12 April decision says the February roof quote is still open even though house-003 gives its expiry as 31 March, and the house-299 anchor gives a paint choice while the note still has buying paint on its to-do list."
+suggestion = "Say the first quote expired and make house-299 a colour decision or explicitly record the painted walls in a dated follow-up."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/huis/kamer-mila-2026.md"
+revision = "b3c620acad580de8f13fa701e90819ff0170c9eae5fa3d994893f6254657b5fb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+]
+
+[[item]]
+id = "gezin/huis/kamer-tuur-2026.md"
+revision = "c4848294bcd60cb05347922954f7089446edcceae1a6a71349e96cb9ff00ed9b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/huis/energiescan-2025.md"
+revision = "b48340a8e3a003d748de99080af8a0d2669a71f4541f9ed9f5e522b80433fe03"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Netvonk", roster = "o-netvonk" },
+]
+
+[[item]]
+id = "gezin/huis/radiatoren-ontluchten.md"
+revision = "f54ec7ff3af48bc0893ff2f4236cfedffc60b0211f695d560b12695f1511a8ae"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The half-hour wait and the quarter-turn to open the vent are specific instructions absent from the fact base."
+suggestion = "Ground the two instructions or remove the quantities."
+names = []
+
+[[item]]
+id = "gezin/huis/waterontharder-zout.md"
+revision = "9089bc87c26211c8a30909bc58e090f6825e465941761f15c304ba23272680c0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = []
+
+[[item]]
+id = "gezin/huis/klusjes-huis-2026.md"
+revision = "c18e7b0f12204a088cfc02dd1116ec76578f01408e313e0446bde2e77a3ccabc"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]

@@ -1,0 +1,86 @@
+unit = "E-career"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "54297c7bab6c6ede1de64ee0910ffd892e2427fcd88c3a547e5ba08189a78403"
+
+[[item]]
+id = "personal/career/review-2025.md"
+revision = "a22dfb24bd685065f47d85fad11e74556a4d0dff8e81c6ba6615238b264ee3d0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Hilde", roster = "p-hilde" },
+]
+
+[[item]]
+id = "personal/career/decision-new-contract-2026-04.md"
+revision = "c139d565069b88cbc63b51cfa20348ec392f96a73f8649e6252324e15b00a3c4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+]
+
+[[item]]
+id = "personal/career/one-on-one-log-hilde.md"
+revision = "c758d6ab2f7ff58a528be59005cc2afabbe63c04cb731c7a1c63e43338ffe6fc"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-04-14.md"
+revision = "7d7707a2b1e2f7d3f927a7164bf74991c67a6945e8d495dc017b1eaf5fa66f45"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-2026-11-24.md"
+revision = "7f25c647bf63282cd20e9eb4faa41bb7eb6f308dee6525fb6a4c4b136252b421"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3, the December follow-up on the launch has no supporting fact, and under A11, “no complaints” conflicts with the feedback from Sofie recorded in the 18 November sync."
+suggestion = "Leave the timing of the review open or ground it, and acknowledge Sofie’s feedback on the false texts."
+names = [
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/one-on-one-topics.md"
+revision = "f4f4333bd8b32bab7b404c3f0e0e947f39cd62ad827b36a730a79160c05bc654"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, “Objective was launched by 31 December” makes it sound as if the objective itself launched."
+suggestion = "Write the objective as “launch by 31 December,” update the career-094 anchor, and distinguish the review deadline from the earlier release plan."
+names = [
+]
+
+[[item]]
+id = "personal/career/wins-log.md"
+revision = "45aed523701049ceaf76e767f4f9702f60f070f93a1715908cc49922ec7a0cb8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/career/expense-claims.md"
+revision = "475127deb0d33dda44977b2c94c38672df5a0bdb304b7f480092e22243141cb4"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3, the facts do not say that finance returned the claim because it used Belgium’s allowance, and under A11, career-084 still dates the €412.60 total to 16 February while travel-500 dates the resubmission to 17 February."
+suggestion = "Remove or ground the reason for the return, and align career-084 and its anchor with the corrected total on 17 February and the original €386.40 submission."
+names = [
+  { text = "Belgium", roster = "pl-belgium" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+]

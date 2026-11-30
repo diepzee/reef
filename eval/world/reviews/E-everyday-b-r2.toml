@@ -1,0 +1,110 @@
+unit = "E-everyday-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "601b0dda018867efe602babc69ea663f55da84a10de06b599d5e520f4cfc037d"
+
+[[item]]
+id = "personal/thuis/auto-blauwe-hybride.md"
+revision = "7ca675740e4ea079ea5d1546207d921da6ec52c0fe900d02e98fd21b94dd1d4b"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The revised payment breakdown assigns the €3,400 from the estate sale to the new car, but everyday-259 establishes only the sale proceeds."
+suggestion = "Add a fact for how the proceeds were used or remove the claim from the payment breakdown."
+names = [
+  { text = "Garage Kesselberg", roster = "o-kesselberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/auto-onderhoud-2026-09.md"
+revision = "100fc06c9c984ea1c881147edde78142328fbb3da5ba0a677a378c4ce050697c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/cadeaus-sinterklaas-2025.md"
+revision = "dbf09ca70702a2e391ab0d1249566b8ceed79192f00570e99a9eaf936bd782e1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/thuis/beslissing-nieuwe-auto.md"
+revision = "19ec41114169734becda71002f4b77dd4c9896169335a18cec49bbcdb9d3c9d4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Garage Kesselberg", roster = "o-kesselberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/cargo-bike-list.md"
+revision = "5d9a6322302fa9bde611675ff304408dab6f987ff455b421e15cf67a81d5442f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/auto-uitrusting.md"
+revision = "61143d9fa7bdb73da6007e6902227d454861747492fda8d505591e759ac39be7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+]
+
+[[item]]
+id = "personal/thuis/bike-flat-tyre.md"
+revision = "e6f2dd4a39708fd8f2a0a7344d8cf201d5ca2d95892b11b7aeaabb70fccb6c86"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/knife-sharpening.md"
+revision = "e7eef89601b206f54958b7c511eaf4404e1b100028dfb6d75da28f1890d180cb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/growing-vegetables.md"
+revision = "c418107f5033dce3af89a9876e609069fdbf63679783a2d5de5e309a551ca46d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/bike-log.md"
+revision = "6b9df2757ec1e26f10c10c5b15ea79c3d0343e5329ca64324d1214cd0a0a9151"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/photo-archive.md"
+revision = "47adaf7cb8057f3d76951c65b513bcd3ae8413246ac9ab05c169f28b7ca9c33b"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: “A folder for each album” still specifies the unlisted one-folder-per-album setup."
+suggestion = "Say to group the scans by album or add a fact for the folder setup."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+]

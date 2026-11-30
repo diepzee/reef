@@ -1,0 +1,89 @@
+unit = "E-work-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "54297c7bab6c6ede1de64ee0910ffd892e2427fcd88c3a547e5ba08189a78403"
+
+[[item]]
+id = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+revision = "e526ac647d3d5340c0f5cc831f6ae2bed1a4fd0028df70236226a2bda78cf1ab"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/adr-002-raw-reading-retention.md"
+revision = "63116c6c5b18ab3d89c21a37ce9c936c48a782f43043f76305afff4c6bfaeaf3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-v2-build-log.md"
+revision = "e8f17770981e333c2f19c2aeeed1374c837efe6edc008af3f4d6534dc1d26d8f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-03-04.md"
+revision = "600493b6a287c8823f781a5b3e86897c50084b8241df79fd9740492d16c938d2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Lotte", roster = "p-lotte" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-06-24.md"
+revision = "e94bed47e58dfbf67b4e9799bb7eac2a26f06facc8ac0514e7b43eab29e709a3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-09-16.md"
+revision = "7d9ede2c0dcbe2052f4d949861a1330c00fed24299a3807a78099cb4aafaddc2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-11-18.md"
+revision = "78420400f60bc8c8b83ded179668c30fbf051dd68a9dee735a8dc037eb6083ef"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]

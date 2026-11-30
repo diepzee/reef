@@ -1,0 +1,174 @@
+unit = "linked"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "linked-02"
+revision = "d3eee8f5d8cf218790151dad7112dafb7f514904f73195c2f5141960cc33f705"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Even without the March sync, the v2 kick-off gives Okan the historical data and the September sync gives him the weekly report, health dashboard and customer data questions. Those responsibilities identify Okan as the team's data lead in practice, so the role engram is bypassable."
+premises = ["Elke's team has a data lead.", "That person has a recurring set of working days."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-04"
+revision = "255888745fb273f0589304e81746c8f4c18e8d3ab1e02a6a16c8cef266a2ddff"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Nathalie's card connects her Kwelwater extension to Elke's specific contract decision through its Contract link. It is the only Kwelwater card with an internal extension. The card remains identifiable as the contact for this contract when the decision engram is excluded."
+premises = ["Elke's team has an HR partner.", "That person has a familiar internal extension."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-06"
+revision = "0b2cfe7d3f2b0cfabd3634dcaa972aada586bd4e23484cc7092b88a50fd9c2bf"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Koen's card labels the reverse link to huis/dakwerken-planning-2027.md as 'Wat er gepland is'. The signed May quote points to the same plan for the family's roof. The card still identifies the contact for that work when the plan itself is excluded."
+premises = ["A roofer is doing the family's roof work.", "The roofer has a mobile number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-07"
+revision = "b7e230ae76b462e502742b4b3e9036d53f73bc187122486dcee58eee833362d1"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): offerte-badkamer-2026.md names Stijn as the tradesman who inspected and quoted for the shower leak, and regenwaterput-pomp-2026.md names him as the person who replaced the pump and restored the water supply. His card links the sanitary maintenance log. These identify the family's plumber without the role engram."
+premises = ["The family has a plumber.", "The plumber charges by the hour."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-09"
+revision = "9fa33c91f3b0162d4a9691f99c0ac8686db5b6cbbda9a74b53a7e2e15613e158"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): beslissing-herfinanciering.md links to Femke as the person advising the family on the mortgage's outstanding-balance insurance. Her card names the chosen lender and labels the reverse link to the October mortgage meeting 'Eerste gesprek'. The adviser is identifiable without the meeting engram."
+premises = ["The family has an adviser.", "The adviser has a direct phone line."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-11"
+revision = "92a76c2c3043614cecbd24c5ffe2d37d0f7e025267da1798ce098f948658c72c"
+verdicts = { B5 = "good" }
+reason = "B5: Natural wording, supported premises and a stable answer. The removal searches left no other way to identify the card or recover the answer."
+premises = ["Mila had a female teacher in third year.", "That teacher had an email address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-12"
+revision = "b6375297e2281862855b3f4172385cea9ea37717de95591a4af38e23c6574209"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Leen's family contact card calls her 'dokter Haesaert' and has the corpus's only doctor's consultation schedule, under 'Consultatie'. The children's visit notes already establish a recurring family doctor for them. The card can be picked out from that role and schedule without the January visit engram."
+premises = ["The children have a paediatrician.", "The paediatrician has regular consultation hours."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-13"
+revision = "238d047dd2969a2ce586965c80f6f62b657bea1a31a5db1812bd668139536508"
+verdicts = { B5 = "good" }
+reason = "B5: Natural wording, supported premises and a stable answer. The removal searches left no other way to identify the card or recover the answer."
+premises = ["Elke has a physiotherapist.", "That provider has a practice address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-14"
+revision = "4d6ea001c3fd3ce28483fb7ef229db6b8aa7bc958092b48b58851462741cd093"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Jens's card gives his AC Molenveld affiliation, says to get his say before he goes away, and points back to Elke's own half-marathon training plan as 'The plan for October'. Those details identify him as the running contact who advises on the plan even with the plan engram excluded."
+premises = ["Elke has a coach.", "The coach has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-15"
+revision = "4b03e036de15d318dd3cb314387479c4fc21e979592036e8ac4706665ad1caf4"
+verdicts = { B5 = "good" }
+reason = "B5: Natural wording, supported premises and a stable answer. The removal searches left no other way to identify the card or recover the answer."
+premises = ["Elke's choir has a conductor.", "The conductor has an email address."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-16"
+revision = "c4535804523eefa745baa0954ba15d1d9e42727fdb7bfb7f8bfba33830dd7a53"
+verdicts = { B5 = "good" }
+reason = "B5: Natural wording, supported premises and a stable answer. The removal searches left no other way to identify the card or recover the answer."
+premises = ["Elke's choir has a pianist.", "The pianist has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-18"
+revision = "6a236931a749835f763633c5d5ce773122089f9eb5a2de6cf6c9325ca52aa2b5"
+verdicts = { B5 = "good" }
+reason = "B5: Natural wording, supported premises and a stable answer. The removal searches left no other way to identify the card or recover the answer."
+premises = ["The family has a mechanic who services its car.", "The mechanic has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

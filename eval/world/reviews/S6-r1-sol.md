@@ -1,0 +1,25 @@
+VERDICT: revise
+FINDINGS: 20
+BLOCKING: 6
+SENT BACK: F-house-a, F-money, F-kids
+
+1. [blocking] F-house-a · `outline/F-house-a.toml`, `gezin/huis/dakwerken-planning-2027.md` · A6, §4. Pair `l-06` dates the roof plan to 8 June. The outline includes the payment and balance from 12 June (`house-021`, `house-022`). Move both facts to a later note or give them an explicit follow-up date.
+2. [blocking] F-money · `outline/F-money.toml`, `gezin/geld/hypotheek-gesprek-2026-10-07.md` · §4, pair `l-09`. `money-003` and `money-038` name IJzerberg in a source that must omit it. Use lender-neutral loan details here and render `money-240` as the adviser role followed by the card link.
+3. [blocking] F-money · `facts/F-money.toml`, `money-079` · A11. The tax how-to puts 2025 service-voucher purchases on the Leuven household’s return. Flanders ended the reduction for purchases from 1 January 2025. Remove the instruction, keep `money-073` as household spending and reconcile any estimate that included the deduction.
+4. [blocking] F-kids · `facts/F-kids.toml`, `kids-125` · A6, A11. The Flemish autumn break runs from 2 to 8 November 2026. Correct the stated period of 26 October to 1 November and its start value.
+5. [blocking] F-kids · `facts/F-kids.toml`, `kids-128` · A6, A11. The Flemish spring break runs from 8 to 14 February 2027. Correct the stated period of 15 to 21 February and account for the school days the children would miss on the fixed ski trip `t-34`.
+6. [blocking] F-kids · `facts/F-kids.toml`, `kids-093` · A4. The €712 lentefeest total equals the three party costs and excludes the €12 school charge in `kids-123`. Label €712 as the cost of the party at home or include the school charge in the full celebration total.
+7. [minor] F-house-a · `facts/F-house-a.toml`, `house-008` · A6. The deposit remains due at signing on 5 June, and the payment went out on 12 June. Record an agreed later due date or say it was paid a week late.
+8. [minor] F-house-a · `facts/F-house-a.toml`, `house-011` · §3. The fact combines the VAT rate and the house’s age. Keep the VAT rate here and use `house-303` for the build year.
+9. [minor] F-house-a · `facts/F-house-a.toml`, `house-024` · §3. The fact combines the insulation timing and the contractor. Keep the timing here and give the contractor a separate fact if the plan needs it.
+10. [minor] F-house-a · `facts/F-house-a.toml`, `house-037` · §3. The quote states 10 panels and 4.1 kWp under one value. Give the panel count its own fact.
+11. [minor] F-house-a · `facts/F-house-a.toml`, `house-062` · §3. The fact combines the notice period and the absence of a termination fee. Give the fee term its own fact.
+12. [minor] F-house-a · `outline/F-house-a.toml`, `gezin/huis/verzekeringen-hoeksteen.md` · §2. The house outlines leave four notes linkless. The plan allocates two. Keep two linkless and add useful links to the others, such as a link from the insurer’s card to the home policy.
+13. [minor] F-house-b · `outline/F-house-b.toml`, `gezin/huis/onderhoud-cv-ketel-2025.md` · §2. The house outlines allocate nine references and three how-tos. The target is eight and four. Convert one reference into a practical how-to, such as using this service note to guide the next boiler booking while retaining its invoice.
+14. [minor] F-house-b · `facts/F-house-b.toml`, `house-270` · A11. The boiler was installed in 2014, and the notes leave it unclear why the ignition electrode was still under warranty in 2026. Say which warranty covered it or give the reason for the credit.
+15. [minor] F-money · `outline/F-money.toml`, `gezin/geld/hypotheek-gesprek-2026-10-07.md` · §2. The outline allocates five references and one meeting note. The target is six references and zero meeting notes. Make this a reference to the loan terms prepared after the 7 October meeting and keep the adviser role and card link.
+16. [minor] F-money · `facts/F-money.toml`, `money-055` · A6. The revised offer expires on 6 November. Both the original and rescheduled signing dates come later. Record timely acceptance or an extension that covers the signing.
+17. [minor] F-money · `outline/F-money.toml`, `personal/geld/pensioensparen.md` · A4. The 2026 payments total €1,027.50 against the €1,050 ceiling. Say the new monthly rate reaches the ceiling over a full year or record a €22.50 top-up.
+18. [minor] F-money · `facts/F-money.toml`, `money-087` · A11. The new roof fund holds €500 in August after the family earmarked €22,000 in June (`house-023`). Say whether the monthly transfers replenish the earmarked savings or cover a separate part of the work.
+19. [minor] F-money · `facts/F-money.toml`, `money-110` · §3. The fact combines the old phone plan’s monthly price and its cancellation date. Give the end date its own fact.
+20. [minor] F-kids · `facts/F-kids.toml`, `kids-059` · §3. The fact combines the medication and a seven-day course. Keep the drug here and use `kids-061` for the end date, or give the duration its own fact.

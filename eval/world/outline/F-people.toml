@@ -1,0 +1,253 @@
+# Outline of unit F-people: 15 person cards, 10 in personal/people/ and
+# 5 in gezin/people/.
+#
+# Kinds: ref 15. Languages: nl 8 (the five gezin cards, Marc, Ilse, Tom),
+# en 7 (Hilde, Bram, Okan, Lotte, Nathalie, Ann, Jens).
+# Cluster: person-card (15); all 15 clustered. Each card competes with a
+# neighbour on the phone line, Sarah's card on the e-mail address.
+# Replaced: none. Updated: none. Files: none. Long: none.
+# Short (under 80 words): nathalie-ostyn, tom-lievrouw. The others are
+# middle (150-300 words).
+# Linkless: sarah-verlinde, leen-haesaert (the two planned).
+#
+# Rules for E-people, from links/pairs.toml and the roster:
+# - Every card is the card of a linked pair. A card names its person and
+#   holds no role term of that pair, in any language: not "manager",
+#   "baas", "data lead", "datalead", "dataman", "designer", "ontwerper",
+#   "HR", "personeelsdienst", "physio", "kine", "kinesist", "coach",
+#   "trainer", "dirigent", "conductor", "pianiste", "pianist",
+#   "begeleider", "garagist", "mechanic", "dakwerker", "roofer",
+#   "loodgieter", "plumber", "adviseur", "adviser", "juf van het derde
+#   leerjaar", "Mila's juf", "kinderarts", "paediatrician".
+# - A card does not say in other words what the person is to Elke either
+#   (no "leads the choir", "my running group", "redoes our roof"). That
+#   link stands only in the role engram.
+# - Koen's card does not name Dakwerken Leiendal and does not give an
+#   e-mail address (his address holds the firm's name).
+# - Sarah's card does not name Mila. Femke's card does not write "de bank"
+#   or "onze bank".
+# - The asked fact (people-235 to people-249) stands on its card and in no
+#   other engram or file.
+# - Links on a card are plain wiki links with no label. A card may link
+#   back to its own pair's role engram where that path holds no role term
+#   (Lotte, Nathalie, Jens, Marc, Koen, Stijn, Femke); Ann's and Leen's
+#   role engrams
+#   have "physio" and "kinderarts" in their paths, so their cards do not.
+# - Ann's card links to Jens's card and Tom's card to Marc's: each says who
+#   gave Elke the name or number (people-062, people-042), nothing more.
+# - Tom's card says nothing about cars or a garage and does not link to a
+#   car note: the car notes name Tom, so a link from his card would give
+#   away what he is to Elke.
+
+# ------------------------------------------------------- personal: work
+
+[[engram]]
+ref = "personal/people/hilde-verhaegen.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/bram-vercauteren.md", attribute = "phone" }
+length = "middle"
+links = [
+  "personal/people/bram-vercauteren.md",
+  "personal/career/one-on-one-log-hilde.md",
+]
+facts = [
+  "people-001", "people-002", "people-003", "people-004", "people-005",
+  "people-006", "people-239",
+]
+
+[[engram]]
+ref = "personal/people/bram-vercauteren.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/hilde-verhaegen.md", attribute = "phone" }
+length = "middle"
+links = [
+  "personal/people/hilde-verhaegen.md",
+  "personal/work/goals-2026-second-half.md",
+]
+facts = [
+  "people-235", "people-007", "people-008", "people-009", "people-010",
+  "people-011",
+]
+
+[[engram]]
+ref = "personal/people/okan-sevindik.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/lotte-wynendaele.md", attribute = "phone" }
+length = "middle"
+links = [
+  "personal/people/lotte-wynendaele.md",
+  "personal/work/peilnet-v2-kickoff-2025-09-08.md",
+]
+facts = [
+  "people-012", "people-013", "people-014", "people-015", "people-236",
+  "people-016",
+]
+
+[[engram]]
+ref = "personal/people/lotte-wynendaele.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/okan-sevindik.md", attribute = "phone" }
+length = "middle"
+links = [
+  "personal/people/okan-sevindik.md",
+  "personal/work/project-brief-peilnet-alerts.md",
+]
+facts = ["people-017", "people-237", "people-018", "people-019", "people-020"]
+
+[[engram]]
+ref = "personal/people/nathalie-ostyn.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/bram-vercauteren.md", attribute = "phone" }
+length = "short"
+links = ["personal/career/decision-new-contract-2026-04.md"]
+facts = ["people-021", "people-022", "people-238", "people-023"]
+
+# ---------------------------------------------------- personal: running
+
+[[engram]]
+ref = "personal/people/ann-bauwelinck.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/jens-raes.md", attribute = "phone" }
+length = "middle"
+links = ["personal/people/jens-raes.md"]
+facts = [
+  "people-024", "people-245", "people-025", "people-026", "people-027",
+  "people-028", "people-062",
+]
+
+[[engram]]
+ref = "personal/people/jens-raes.md"
+kind = "ref"
+language = "en"
+cluster = "person-card"
+competes = { ref = "personal/people/ann-bauwelinck.md", attribute = "phone" }
+length = "middle"
+links = ["personal/lopen/training-plan-half-marathon.md"]
+facts = [
+  "people-246", "people-029", "people-030", "people-031", "people-063",
+  "people-064",
+]
+
+# ------------------------------------------------------ personal: choir
+
+[[engram]]
+ref = "personal/people/marc-theunis.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "personal/people/ilse-wauters.md", attribute = "phone" }
+length = "middle"
+links = [
+  "personal/people/ilse-wauters.md",
+  "personal/koor/repetitie-2026-11-12.md",
+]
+facts = [
+  "people-032", "people-247", "people-033", "people-034", "people-035",
+]
+
+[[engram]]
+ref = "personal/people/ilse-wauters.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "personal/people/marc-theunis.md", attribute = "phone" }
+length = "middle"
+links = [
+  "personal/people/marc-theunis.md",
+  "personal/koor/repetities-maart-2026.md",
+]
+facts = [
+  "people-248", "people-036", "people-037", "people-038", "people-039",
+]
+
+# -------------------------------------------------------- personal: car
+
+[[engram]]
+ref = "personal/people/tom-lievrouw.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "personal/people/jens-raes.md", attribute = "phone" }
+length = "short"
+links = ["personal/people/marc-theunis.md"]
+facts = ["people-249", "people-040", "people-041", "people-042"]
+
+# ---------------------------------------------------------------- gezin
+
+[[engram]]
+ref = "gezin/people/koen-de-paepe.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "gezin/people/stijn-moerman.md", attribute = "phone" }
+length = "middle"
+links = [
+  "gezin/people/stijn-moerman.md",
+  "gezin/huis/dakwerken-planning-2027.md",
+]
+facts = ["people-240", "people-043", "people-044", "people-045"]
+
+[[engram]]
+ref = "gezin/people/stijn-moerman.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "gezin/people/koen-de-paepe.md", attribute = "phone" }
+length = "middle"
+links = [
+  "gezin/huis/offerte-badkamer-2026.md",
+  "gezin/huis/onderhoud-sanitair-log.md",
+]
+facts = [
+  "people-046", "people-241", "people-047", "people-048", "people-049",
+  "people-061",
+]
+
+[[engram]]
+ref = "gezin/people/femke-claes.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "gezin/people/sarah-verlinde.md", attribute = "email" }
+length = "middle"
+links = [
+  "gezin/geld/spaarbank-ijzerberg.md",
+  "gezin/geld/hypotheek-gesprek-2026-10-07.md",
+]
+facts = [
+  "people-242", "people-050", "people-051", "people-052", "people-053",
+]
+
+[[engram]]
+ref = "gezin/people/sarah-verlinde.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "gezin/people/femke-claes.md", attribute = "email" }
+length = "middle"
+links = []
+facts = [
+  "people-243", "people-054", "people-055", "people-056", "people-057",
+]
+
+[[engram]]
+ref = "gezin/people/leen-haesaert.md"
+kind = "ref"
+language = "nl"
+cluster = "person-card"
+competes = { ref = "gezin/people/koen-de-paepe.md", attribute = "phone" }
+length = "middle"
+links = []
+facts = ["people-058", "people-244", "people-059", "people-060"]

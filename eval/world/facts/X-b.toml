@@ -1,0 +1,128 @@
+# Facts added by unit X-b (ids 700-799).
+# The half marathon schedule lists every week's total; the F unit gave four
+# of the twelve. These are the other eight.
+
+[[fact]]
+id = "running-700"
+domain = "running"
+statement = "Week 2 of the half marathon schedule, a build-up week, totals 32 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-08-03, 2026-08-09]
+value = "32"
+type = "number"
+attribute = "schedule-week-2-km"
+
+[[fact]]
+id = "running-701"
+domain = "running"
+statement = "Week 3 of the half marathon schedule, a build-up week, totals 35 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-08-10, 2026-08-16]
+value = "35"
+type = "number"
+attribute = "schedule-week-3-km"
+
+[[fact]]
+id = "running-702"
+domain = "running"
+statement = "Week 4 of the half marathon schedule, a recovery week, totals 28 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-08-17, 2026-08-23]
+value = "28"
+type = "number"
+attribute = "schedule-week-4-km"
+
+[[fact]]
+id = "running-703"
+domain = "running"
+statement = "Week 5 of the half marathon schedule, a main block week, totals 38 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-08-24, 2026-08-30]
+value = "38"
+type = "number"
+attribute = "schedule-week-5-km"
+
+[[fact]]
+id = "running-704"
+domain = "running"
+statement = "Week 6 of the half marathon schedule, a main block week, totals 41 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-08-31, 2026-09-06]
+value = "41"
+type = "number"
+attribute = "schedule-week-6-km"
+
+[[fact]]
+id = "running-705"
+domain = "running"
+statement = "Week 7 of the half marathon schedule, a main block week, totals 44 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-09-07, 2026-09-13]
+value = "44"
+type = "number"
+attribute = "schedule-week-7-km"
+
+[[fact]]
+id = "running-706"
+domain = "running"
+statement = "Week 8 of the half marathon schedule, a recovery week, totals 36 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-09-14, 2026-09-20]
+value = "36"
+type = "number"
+attribute = "schedule-week-8-km"
+
+[[fact]]
+id = "running-707"
+domain = "running"
+statement = "Week 10 of the half marathon schedule, a main block week, totals 42 km."
+about = ["p-elke"]
+origin = "X-b"
+period = [2026-09-28, 2026-10-04]
+value = "42"
+type = "number"
+attribute = "schedule-week-10-km"
+
+# The order form for the new car names the car by the garage's stock number.
+
+[[fact]]
+id = "everyday-700"
+domain = "everyday"
+statement = "On the order form of Garage Kesselberg, the new blue hybrid car has stock number 26-0388."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "X-b"
+date = 2026-03-09
+value = "26-0388"
+type = "code"
+attribute = "car-stock-number"
+
+# The travel desk itinerary names the airport in Belgium for both flights.
+
+[[fact]]
+id = "travel-700"
+domain = "travel"
+statement = "The flight to Copenhagen on 10 February 2026 leaves from the airport at Zaventem."
+about = ["p-elke", "pl-zaventem", "pl-copenhagen"]
+origin = "X-b"
+date = 2026-01-19
+value = "Zaventem"
+type = "name"
+attribute = "outbound-departure-airport"
+
+[[fact]]
+id = "travel-701"
+domain = "travel"
+statement = "The flight back from Copenhagen on 13 February 2026 lands at the airport at Zaventem."
+about = ["p-elke", "pl-zaventem", "pl-copenhagen"]
+origin = "X-b"
+date = 2026-01-19
+value = "Zaventem"
+type = "name"
+attribute = "return-arrival-airport"

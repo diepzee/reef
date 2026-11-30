@@ -1,0 +1,95 @@
+unit = "two_engrams"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "two_engrams-01"
+revision = "1bcef598728e93168e20aa25fd0c82b30dc3f574db7ad080e9ba222dc76f552c"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. The May quote attachment provides the same €16,900 total, and the work plan also lets a reader derive it. The February engram plus either alternative gives the same €1,500 difference without the expected May engram. Plan §7 (near). The May attachment repeats a required value, which is also computable from `dakwerken-planning-2027.md`."
+suggestion = "Use a comparison that needs both named engrams and cannot replace one with an attachment or a payment breakdown."
+premises = ["Leiendal gave two comparable roof quotes with prices that can be compared."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-02"
+revision = "ec53677b1d826c61f2d22badcbcc84052f05eb9f7fd0fe061ce3332a2a7de6b6"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. “Vorig jaar” leaves the two policy years dependent on the calendar. Plan §7 (near). `verzekeringen-hoeksteen.md` gives contact details and no competing premium."
+suggestion = "Name the premiums from July 2025 and July 2026 in the comparison."
+premises = ["They had family liability insurance in both years. The premium increased from the previous year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "two_engrams-03"
+revision = "37cd5db614e842b96b87e62bf7706b5746da71d12ac98250c4862167dd37db5b"
+verdicts = { B5 = "good" }
+reason = "B5. Each room note contributes its own area. The difference is 1.6 m² and neither note gives both areas. Plan §7 (near). `klusjes-huis-2026.md` gives chores in the bedrooms and no room measurements. `offerte-badkamer-2026.md` gives neither bedroom measurements nor a competing area comparison."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Mila and Tuur have their own rooms and Mila's is larger."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-04"
+revision = "a4ead0bff5c2da90941076b808368682d0c0f41dedad5688f590d4194ccdf465"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits. The refinancing decision repeats Demervallei's 2.99%. With the first IJzerberg offer it answers both rates without the expected Demervallei engram. Plan §7 (near). The refinancing decision repeats Demervallei's required rate."
+suggestion = "Choose a comparison in which neither expected offer can be bypassed."
+premises = ["IJzerberg issued a first mortgage offer and Demervallei issued a mortgage offer. Each quoted a rate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-05"
+revision = "fce8ff40b8d735e9a1554eb12d89cf40a4d5a0fde9e9869e46bba05f37bf4d47"
+verdicts = { B5 = "good" }
+reason = "B5. The original 2026 budget gives €8,000 set aside and the car note gives the actual €15,000 withdrawal. The revised monthly budget is a different record."
+premises = ["Their 2026 budget set aside money for a new car. They later withdrew savings to pay for it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-06"
+revision = "acdc1e6e257bd96340b6512f2a88eca7ff9789b3f53545feb866b28b56d3550d"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits, Stable. The swim schedule file also names Tuur and gives €92 per term. With the earlier note it supplies the same €7 difference without the new expected engram. “Vorig schooljaar” shifts the comparison with the calendar. Plan §7 (near). The schedule attachment repeats the new lesson price."
+suggestion = "Use two facts that require their named engrams and give both school years."
+premises = ["Tuur had swimming lessons in both school years. The price per term is higher in the current school year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "fix"

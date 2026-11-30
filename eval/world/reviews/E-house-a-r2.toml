@@ -1,0 +1,71 @@
+unit = "E-house-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f369ae6ea530794a571715186580d0688cf8ce182b4bfb19de85a23bf085ee95"
+
+[[item]]
+id = "gezin/huis/dak-offerte-2026-05.md"
+revision = "7dfc0c21e9ca1e52b908d0cd444f6a554363293cab2554f9517cd935898b751f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised wording leaves both quotes with Leiendal and refers only to the possibility of asking another firm."
+names = [
+  { text = "Dakwerken Leiendal", roster = "o-leiendal" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leiendal", roster = "o-leiendal" },
+]
+
+[[item]]
+id = "gezin/huis/offerte-badkamer-2026.md"
+revision = "9eedb00f76ded112662ab331b555770be54c28e7da5efa2cc447777e44b46a42"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The l-07 removal test still fails because the quote identifies Stijn as the person fixing the same shower leak and links directly to his hourly-rate card."
+suggestion = "Keep Stijn as the issuer and remove the links between the quote and his rate card."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]
+
+[[item]]
+id = "gezin/huis/keuze-energieleverancier-2025.md"
+revision = "ac1b5c443afdb2b4508e48e38ff53d4b27430179155ce1ff80d0c2b52c556f19"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The comparison and recalculation no longer give either unlisted count."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Netvonk", roster = "o-netvonk" },
+  { text = "Zonnedauw", roster = "o-zonnedauw" },
+  { text = "Zonnedauw Energie", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/huis/dakwerken-planning-2027.md"
+revision = "4c462f64713e22bdffa1fc14702aedd6e356a07aaa45ea009b8194525b3d3bd7"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "The revision adds a transfer of the remaining €17,775 to a term deposit by 8 June, which no fact records."
+suggestion = "Record the transfer in the fact base or say the reserve is held apart from the reported savings balance without specifying the transaction."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Leiendal", roster = "o-leiendal" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/huis/waterschade-badkamer-2026.md"
+revision = "b1d88deace274750cef982e5af0d28ad6ff6ca54f6aac02516e1bbea07e5c2e5"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The appointment still has the date in house-072 and leaves the hour open."
+names = [
+  { text = "Hoeksteen", roster = "o-hoeksteen" },
+]
+
+[[item]]
+id = "gezin/huis/verzekeringen-hoeksteen.md"
+revision = "74660fe7756a3512120b0667453fe6a62eb748f1eff257ba614fae43bd155805"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The contact card states its listed facts and l-08 has been retired under ruling 6."
+names = [
+  { text = "Verzekeringen Hoeksteen", roster = "o-hoeksteen" },
+]

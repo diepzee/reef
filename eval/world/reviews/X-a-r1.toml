@@ -1,0 +1,131 @@
+unit = "X-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/file/peilnet-storage-estimate.md"
+revision = "a0ec0b3d4f7ac8917641138b641a1c3db3b5b7914ebb639b070064e841966b8b"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the estimate uses 150 sensors as the team’s planning figure for the next two years and dates the 1.1 kB measurement to production in March, while work-057 and work-058 establish only the sizing scenario and measured size."
+suggestion = "Keep the sizing assumptions and recorded values without the unlisted forecast horizon or measurement setting."
+names = [
+  { text = "Okan Sevindik", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/file/peilnet-2-2-changelog.txt"
+revision = "356ddb01ba12f2dd5407b9e84b3d1a707395d32565fab0b2deaab640b6e4c8f5"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the upgrade and issue 402 passages claim sensors can keep readings while a gateway is down, although work-045 and work-047 put the buffer and replay on a working gateway with a lost connection."
+suggestion = "Describe gateway buffering during an upstream outage and align the issue 402 wording and anchor with that behavior."
+names = [
+]
+
+[[item]]
+id = "personal/file/vlaamse-kreken-contract-terms.md"
+revision = "87e5cafd4932ad92d1ca15dbf3ef44097cd83eec132e19541555f102a16f9b16"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11, the annex adds unlisted annual advance billing, annual indexation, a next-working-day support commitment and two signed copies, while work-329’s anchor gives a unit price without stating its 50-sensor threshold."
+suggestion = "Remove or ground those terms and use work-288 for the customer-specific unit price."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/file/loonbrief-2026-07.txt"
+revision = "108dbd63e9ebd046ecb00cf7e386cbecbfda4bf811d8a5e91b04aa3608e0a0b8"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the payslip says the meal vouchers will reach the card in August, while career-088 and career-019 establish the count and value only."
+suggestion = "Keep the count and value and omit or ground the loading month."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/file/review-2026-form.html"
+revision = "016fe2f55ac3148d3242819a3c75ef218619a80e28cd8d4c10c2674b7c2a9707"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the form adds a numbered rating rubric and a requirement for one strategy or discovery course within the review year, while the facts give the scores and the training objective’s weight."
+suggestion = "Ground the exact rubric and course requirement or keep only the scores and objective weight."
+names = [
+  { text = "Bram Vercauteren", roster = "p-bram" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "gezin/file/dak-offerte-2026-05-details.html"
+revision = "aeef8b7eba7ccc5b4e5cf146e211346713f2d8d4f1ad50a43fbe1f47ba47a00a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Dakwerken Leiendal", roster = "o-leiendal" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "gezin/file/zonnedauw-contractvoorwaarden.txt"
+revision = "c6a4773be4fd7528328c99a5d7c007d0a4fdb4b8a58931c31171979dc12a3f75"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11 and plan §3, the energy terms add yearly settlement and weekday customer service without facts for either schedule, and the house-051 anchor gives the supply start without stating the family’s decision to switch from its previous supplier."
+suggestion = "Omit or ground the two schedules and anchor the supply start to a fact about supply, or state the switch decision in the text."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Zonnedauw Energie", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+revision = "40f1037cb6ec76bbab916645f10be6958ddc15f71021f399695de3109b972464"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11, the report names Joris as the billed customer without a fact assigning that role, and the document claims to be an invoice and certificate while identifying neither the issuer nor where to transfer payment."
+suggestion = "Ground the customer and issuer details, or present the file as an extract and omit the incomplete payment instructions."
+names = [
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"
+revision = "ca6c2defed41940d702af98f24169ef65dd9cacd66d1bdafe9a2827b52274218"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11 and plan §3, the money-038 anchor uses the balance from 7 October as the amount offered in the 21 October loan, although the attachment note explicitly treats the old balance as separate from the offer."
+suggestion = "Label the figure as the 7 October balance outside the offer terms and anchor money-038 to that wording."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/file/begroting-2027-jaarkosten.txt"
+revision = "16887a3d19f52d563fdfa497a215b1f10562a02e928249ef905465ccad444922"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the budget adds a usual June billing schedule and a single-payment rule, while money-036 records only the particular June 2026 tax bill."
+suggestion = "Keep the actual 2026 bill and the 2027 estimate, and omit or ground the usual billing and payment schedule."
+names = [
+  { text = "Elke", roster = "p-elke" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "oma Rita", roster = "p-rita" },
+]

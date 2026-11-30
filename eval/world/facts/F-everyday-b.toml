@@ -1,0 +1,913 @@
+# Facts of unit F-everyday-b (ids 250-499): car, gift lists and the rest of everyday life.
+
+[[fact]]
+id = "everyday-250"
+domain = "everyday"
+statement = "The licence plate of the old grey estate car is 1-KQT-417."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2025-06-21
+value = "1-KQT-417"
+type = "code"
+attribute = "car-licence-plate"
+
+[[fact]]
+id = "everyday-251"
+domain = "everyday"
+statement = "The old grey estate car was built in 2014."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2025-06-21
+value = "2014"
+type = "number"
+attribute = "car-build-year"
+
+[[fact]]
+id = "everyday-252"
+domain = "everyday"
+statement = "On 21 June 2025 the old grey estate car has 168,450 km on the clock."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2025-06-21
+value = "168450"
+type = "number"
+attribute = "car-odometer-km"
+
+[[fact]]
+id = "everyday-253"
+domain = "everyday"
+statement = "The next technical inspection of the old grey estate car is due on 14 October 2025."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2025-06-21
+value = "2025-10-14"
+type = "date"
+attribute = "car-inspection-due"
+
+[[fact]]
+id = "everyday-254"
+domain = "everyday"
+statement = "The front tyre pressure of the old grey estate car is 2.3 bar."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2025-06-21
+value = "2.3"
+type = "number"
+attribute = "tyre-pressure-front-bar"
+
+[[fact]]
+id = "everyday-255"
+domain = "everyday"
+statement = "The licence plate of the new blue hybrid car is 2-HNV-952."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "2-HNV-952"
+type = "code"
+attribute = "car-licence-plate"
+event = "t-16"
+
+[[fact]]
+id = "everyday-256"
+domain = "everyday"
+statement = "The new blue hybrid car was built in 2022."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "2022"
+type = "number"
+attribute = "car-build-year"
+
+[[fact]]
+id = "everyday-257"
+domain = "everyday"
+statement = "The new blue hybrid car has 38,900 km on the clock when it is bought."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "38900"
+type = "number"
+attribute = "car-odometer-km"
+event = "t-16"
+
+[[fact]]
+id = "everyday-258"
+domain = "everyday"
+statement = "The new blue hybrid car costs 21,900 euro in all, bought at Garage Kesselberg."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "21900"
+type = "amount"
+attribute = "car-price"
+event = "t-16"
+
+[[fact]]
+id = "everyday-259"
+domain = "everyday"
+statement = "The old grey estate car is sold privately for 3,400 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-07
+value = "3400"
+type = "amount"
+attribute = "old-car-sale-price"
+event = "t-15"
+
+[[fact]]
+id = "everyday-260"
+domain = "everyday"
+statement = "The front tyre pressure of the new blue hybrid car is 2.5 bar."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "2.5"
+type = "number"
+attribute = "tyre-pressure-front-bar"
+
+[[fact]]
+id = "everyday-261"
+domain = "everyday"
+statement = "The first service of the new car is due at 45,000 km."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "45000"
+type = "number"
+attribute = "car-next-service-km"
+
+[[fact]]
+id = "everyday-262"
+domain = "everyday"
+statement = "Garage Kesselberg's warranty on the new car runs until 14 March 2027."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "2027-03-14"
+type = "date"
+attribute = "car-warranty-end"
+
+[[fact]]
+id = "everyday-263"
+domain = "everyday"
+statement = "15,000 euro of the new car's price comes from the savings account."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "15000"
+type = "amount"
+attribute = "car-paid-from-savings"
+
+[[fact]]
+id = "everyday-264"
+domain = "everyday"
+statement = "3,500 euro of the new car's price comes from the current account."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "3500"
+type = "amount"
+attribute = "car-paid-from-current-account"
+
+[[fact]]
+id = "everyday-265"
+domain = "everyday"
+statement = "On 22 September 2026 the new car rattles at the front left."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-09-22
+value = "rammelt vooraan links"
+type = "text"
+attribute = "car-problem"
+
+[[fact]]
+id = "everyday-266"
+domain = "everyday"
+statement = "At the service of 29 September 2026 the new car has 47,350 km on the clock."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-09-29
+value = "47350"
+type = "number"
+attribute = "car-odometer-km"
+
+[[fact]]
+id = "everyday-267"
+domain = "everyday"
+statement = "At the service of 29 September 2026 the front left stabiliser link is replaced."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-09-29
+value = "stabilisatorstang vooraan links"
+type = "text"
+attribute = "car-repair"
+
+[[fact]]
+id = "everyday-268"
+domain = "everyday"
+statement = "The service of 29 September 2026 costs 386.40 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-09-29
+value = "386.4"
+type = "amount"
+attribute = "car-service-cost"
+
+[[fact]]
+id = "everyday-269"
+domain = "everyday"
+statement = "After the service of 29 September 2026 the next service is due at 75,000 km."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-09-29
+value = "75000"
+type = "number"
+attribute = "car-next-service-km"
+
+[[fact]]
+id = "everyday-270"
+domain = "everyday"
+statement = "The winter tyres are fitted on the new car on 24 October 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-10-24
+value = "2026-10-24"
+type = "date"
+attribute = "tyre-change-date"
+
+[[fact]]
+id = "everyday-271"
+domain = "everyday"
+statement = "Elke and Joris set a budget of at most 23,000 euro for the next car."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-02-21
+value = "23000"
+type = "amount"
+attribute = "car-budget"
+
+[[fact]]
+id = "everyday-272"
+domain = "everyday"
+statement = "Elke and Joris decide that the next car is a hybrid."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-02-21
+value = "hybride"
+type = "text"
+attribute = "car-fuel-choice"
+
+[[fact]]
+id = "everyday-273"
+domain = "everyday"
+statement = "A charger at home for an electric car would cost about 1,650 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-02-21
+value = "1650"
+type = "amount"
+attribute = "home-charger-cost"
+
+[[fact]]
+id = "everyday-274"
+domain = "everyday"
+statement = "After the technical inspection of 14 October 2025, repairing the rust on the old car is estimated at 2,100 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2025-10-14
+value = "2100"
+type = "amount"
+attribute = "old-car-repair-estimate"
+
+[[fact]]
+id = "everyday-275"
+domain = "everyday"
+statement = "The family drives about 14,000 km a year."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-02-21
+value = "14000"
+type = "number"
+attribute = "yearly-km"
+
+[[fact]]
+id = "everyday-276"
+domain = "everyday"
+statement = "Garage Kesselberg offers 2,200 euro for the old car as a trade-in."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-02-14
+value = "2200"
+type = "amount"
+attribute = "trade-in-offer"
+
+[[fact]]
+id = "everyday-277"
+domain = "everyday"
+statement = "The next car may be at most five years old."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-02-21
+value = "5"
+type = "number"
+attribute = "max-car-age-years"
+
+[[fact]]
+id = "everyday-278"
+domain = "everyday"
+statement = "The Sinterklaas budget for 2025 is 60 euro per child."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2025-11-16
+value = "60"
+type = "amount"
+attribute = "gift-budget-per-child"
+
+[[fact]]
+id = "everyday-279"
+domain = "everyday"
+statement = "Mila gets a drawing case for Sinterklaas 2025."
+about = ["p-mila"]
+origin = "F-everyday-b"
+date = 2025-11-16
+value = "tekenkoffer"
+type = "text"
+attribute = "gift-mila"
+
+[[fact]]
+id = "everyday-280"
+domain = "everyday"
+statement = "Tuur gets a 20-inch bike for Sinterklaas 2025."
+about = ["p-tuur"]
+origin = "F-everyday-b"
+date = 2025-11-16
+value = "fiets van 20 inch"
+type = "text"
+attribute = "gift-tuur"
+
+[[fact]]
+id = "everyday-281"
+domain = "everyday"
+statement = "Tuur's 20-inch bike costs 189 euro."
+about = ["p-tuur"]
+origin = "F-everyday-b"
+date = 2025-11-16
+value = "189"
+type = "amount"
+attribute = "bike-price"
+
+[[fact]]
+id = "everyday-282"
+domain = "everyday"
+statement = "Rita Vervaet pays 130 euro towards Tuur's bike."
+about = ["p-rita", "p-tuur"]
+origin = "F-everyday-b"
+date = 2025-11-16
+value = "130"
+type = "amount"
+attribute = "rita-gift-contribution"
+
+[[fact]]
+id = "everyday-283"
+domain = "everyday"
+statement = "The Christmas budget for 2025 is 40 euro per child."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2025-12-02
+value = "40"
+type = "amount"
+attribute = "gift-budget-per-child"
+
+[[fact]]
+id = "everyday-284"
+domain = "everyday"
+statement = "Mila gets ice skates for Christmas 2025."
+about = ["p-mila"]
+origin = "F-everyday-b"
+date = 2025-12-02
+value = "schaatsen"
+type = "text"
+attribute = "gift-mila"
+
+[[fact]]
+id = "everyday-285"
+domain = "everyday"
+statement = "The Christmas 2025 gift for Rita Vervaet is a scarf."
+about = ["p-rita"]
+origin = "F-everyday-b"
+date = 2025-12-02
+value = "sjaal"
+type = "text"
+attribute = "gift-for-rita"
+
+[[fact]]
+id = "everyday-286"
+domain = "everyday"
+statement = "The Christmas 2025 gift for Rita Vervaet becomes a photo book of 2025."
+about = ["p-rita"]
+origin = "F-everyday-b"
+date = 2025-12-14
+value = "fotoboek"
+type = "text"
+attribute = "gift-for-rita"
+supersedes = "everyday-285"
+change = "updated"
+
+[[fact]]
+id = "everyday-287"
+domain = "everyday"
+statement = "The photo book for Rita Vervaet costs 34.95 euro."
+about = ["p-rita"]
+origin = "F-everyday-b"
+date = 2025-12-14
+value = "34.95"
+type = "amount"
+attribute = "photo-book-cost"
+
+[[fact]]
+id = "everyday-288"
+domain = "everyday"
+statement = "Christmas 2025 is celebrated at Rita Vervaet's in Aalst."
+about = ["p-rita", "pl-aalst"]
+origin = "F-everyday-b"
+date = 2025-12-25
+value = "bij oma Rita in Aalst"
+type = "text"
+attribute = "christmas-place"
+
+[[fact]]
+id = "everyday-289"
+domain = "everyday"
+statement = "The Sinterklaas budget for 2026 is 70 euro per child."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2026-11-08
+value = "70"
+type = "amount"
+attribute = "gift-budget-per-child"
+
+[[fact]]
+id = "everyday-290"
+domain = "everyday"
+statement = "The Sinterklaas budget for 2026 goes up to 80 euro per child."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2026-11-22
+value = "80"
+type = "amount"
+attribute = "gift-budget-per-child"
+supersedes = "everyday-289"
+change = "updated"
+
+[[fact]]
+id = "everyday-291"
+domain = "everyday"
+statement = "Mila wishes for a children's camera for Sinterklaas 2026."
+about = ["p-mila"]
+origin = "F-everyday-b"
+date = 2026-11-08
+value = "fototoestel voor kinderen"
+type = "text"
+attribute = "gift-mila"
+
+[[fact]]
+id = "everyday-292"
+domain = "everyday"
+statement = "Sinterklaas 2026 is celebrated at home on Sunday 6 December 2026."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2026-12-06
+value = "2026-12-06"
+type = "date"
+attribute = "sinterklaas-date"
+plan = true
+
+[[fact]]
+id = "everyday-293"
+domain = "everyday"
+statement = "The Sinterklaas 2026 gifts must be bought by 28 November 2026."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2026-11-08
+value = "2026-11-28"
+type = "date"
+attribute = "gift-shopping-deadline"
+
+[[fact]]
+id = "everyday-294"
+domain = "everyday"
+statement = "Elke and Joris decide to buy an electric cargo bike for the school runs."
+about = ["p-elke", "p-joris", "p-mila", "p-tuur"]
+origin = "F-everyday-b"
+date = 2026-08-22
+value = "electric cargo bike"
+type = "text"
+attribute = "cargo-bike-decision"
+
+[[fact]]
+id = "everyday-295"
+domain = "everyday"
+statement = "The electric cargo bike costs 3,290 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-08-22
+value = "3290"
+type = "amount"
+attribute = "cargo-bike-price"
+
+[[fact]]
+id = "everyday-296"
+domain = "everyday"
+statement = "The electric cargo bike is delivered on 5 September 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-09-05
+value = "2026-09-05"
+type = "date"
+attribute = "cargo-bike-delivery"
+
+[[fact]]
+id = "everyday-297"
+domain = "everyday"
+statement = "The rain cover for the electric cargo bike costs 149 euro."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-08-22
+value = "149"
+type = "amount"
+attribute = "cargo-bike-rain-cover-price"
+
+[[fact]]
+id = "everyday-298"
+domain = "everyday"
+statement = "The electric cargo bike has a range of about 60 km."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-08-22
+value = "60"
+type = "number"
+attribute = "cargo-bike-range-km"
+
+[[fact]]
+id = "everyday-299"
+domain = "everyday"
+statement = "Elke's identity card expires on 18 June 2026."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2026-06-18
+value = "2026-06-18"
+type = "date"
+attribute = "eid-expiry"
+
+[[fact]]
+id = "everyday-300"
+domain = "everyday"
+statement = "Elke has an appointment for a new identity card at the town hall in Leuven on 3 June 2026."
+about = ["p-elke", "pl-leuven"]
+origin = "F-everyday-b"
+date = 2026-06-03
+value = "2026-06-03"
+type = "date"
+attribute = "eid-appointment"
+
+[[fact]]
+id = "everyday-301"
+domain = "everyday"
+statement = "A new identity card costs 25.80 euro."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2026-06-03
+value = "25.8"
+type = "amount"
+attribute = "eid-fee"
+
+[[fact]]
+id = "everyday-302"
+domain = "everyday"
+statement = "Elke's new identity card is ready on 24 June 2026."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2026-06-24
+value = "2026-06-24"
+type = "date"
+attribute = "eid-ready"
+
+[[fact]]
+id = "everyday-303"
+domain = "everyday"
+statement = "Clothes with a red wine stain are washed at 40 degrees after salt and cold water."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-10-04
+value = "40"
+type = "number"
+attribute = "wine-stain-wash-degrees"
+
+[[fact]]
+id = "everyday-304"
+domain = "everyday"
+statement = "Grass stains soak for 30 minutes in water with vinegar."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-10-04
+value = "30"
+type = "number"
+attribute = "grass-stain-soak-minutes"
+
+[[fact]]
+id = "everyday-305"
+domain = "everyday"
+statement = "Candle wax comes out with the iron on its lowest setting through kitchen paper."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-10-04
+value = "strijkijzer op de laagste stand"
+type = "text"
+attribute = "wax-removal"
+
+[[fact]]
+id = "everyday-306"
+domain = "everyday"
+statement = "The tyre size of Elke's bike is 700x40C."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-08-10
+value = "700x40C"
+type = "code"
+attribute = "bike-tyre-size"
+
+[[fact]]
+id = "everyday-307"
+domain = "everyday"
+statement = "The tyre pressure of Elke's bike is 4.5 bar."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-08-10
+value = "4.5"
+type = "number"
+attribute = "bike-tyre-pressure-bar"
+
+[[fact]]
+id = "everyday-308"
+domain = "everyday"
+statement = "Elke sharpens the kitchen knives at an angle of 15 degrees."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-11-23
+value = "15"
+type = "number"
+attribute = "sharpening-angle-degrees"
+
+[[fact]]
+id = "everyday-309"
+domain = "everyday"
+statement = "The whetstone is used at grit 1000, then 6000."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-11-23
+value = "1000, then 6000"
+type = "text"
+attribute = "whetstone-grits"
+
+[[fact]]
+id = "everyday-310"
+domain = "everyday"
+statement = "The new car holds four safety vests."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-15
+value = "4"
+type = "number"
+attribute = "car-safety-vests"
+
+[[fact]]
+id = "everyday-311"
+domain = "everyday"
+statement = "The first-aid kit in the new car expires on 31 May 2027."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-15
+value = "2027-05-31"
+type = "date"
+attribute = "first-aid-kit-expiry"
+
+[[fact]]
+id = "everyday-312"
+domain = "everyday"
+statement = "The bike rack on the new car's tow bar carries three bikes."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-03-15
+value = "3"
+type = "number"
+attribute = "bike-rack-capacity"
+
+[[fact]]
+id = "everyday-313"
+domain = "everyday"
+statement = "Elke plants six tomato plants in the garden in 2025."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-b"
+date = 2025-06-07
+value = "6"
+type = "number"
+attribute = "tomato-plants"
+
+[[fact]]
+id = "everyday-314"
+domain = "everyday"
+statement = "The first courgette harvest of 2025 weighs 3.2 kg."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-b"
+date = 2025-08-23
+value = "3.2"
+type = "number"
+attribute = "courgette-harvest-kg"
+
+[[fact]]
+id = "everyday-315"
+domain = "everyday"
+statement = "A raised garden bed of 120 by 80 cm costs 79 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-b"
+date = 2026-03-28
+value = "79"
+type = "amount"
+attribute = "raised-bed-cost"
+
+[[fact]]
+id = "everyday-316"
+domain = "everyday"
+statement = "Elke plants eight tomato plants in the garden in 2026."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-b"
+date = 2026-05-23
+value = "8"
+type = "number"
+attribute = "tomato-plants"
+
+[[fact]]
+id = "everyday-317"
+domain = "everyday"
+statement = "Elke plants 40 garlic cloves on 31 October 2026."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-b"
+date = 2026-10-31
+value = "40"
+type = "number"
+attribute = "garlic-cloves"
+
+[[fact]]
+id = "everyday-318"
+domain = "everyday"
+statement = "A new chain for Elke's bike costs 24.95 euro."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-07-05
+value = "24.95"
+type = "amount"
+attribute = "bike-chain-cost"
+
+[[fact]]
+id = "everyday-319"
+domain = "everyday"
+statement = "Elke's bike gets a flat rear tyre on 9 August 2025."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2025-08-09
+value = "2025-08-09"
+type = "date"
+attribute = "bike-flat-date"
+
+[[fact]]
+id = "everyday-320"
+domain = "everyday"
+statement = "The spring service of Elke's bike costs 65 euro."
+about = ["p-elke"]
+origin = "F-everyday-b"
+date = 2026-03-21
+value = "65"
+type = "amount"
+attribute = "bike-service-cost"
+
+[[fact]]
+id = "everyday-321"
+domain = "everyday"
+statement = "The electric cargo bike gets its first check at 500 km, on 7 November 2026."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-b"
+date = 2026-11-07
+value = "500"
+type = "number"
+attribute = "cargo-bike-check-km"
+
+[[fact]]
+id = "everyday-322"
+domain = "everyday"
+statement = "Rita Vervaet's albums hold about 2,400 old prints to scan."
+about = ["p-elke", "p-rita"]
+origin = "F-everyday-b"
+date = 2025-11-29
+value = "2400"
+type = "number"
+attribute = "photo-print-count"
+
+[[fact]]
+id = "everyday-323"
+domain = "everyday"
+statement = "Elke starts scanning the old photos on 29 November 2025."
+about = ["p-elke", "p-rita"]
+origin = "F-everyday-b"
+date = 2025-11-29
+value = "2025-11-29"
+type = "date"
+attribute = "photo-project-start"
+
+[[fact]]
+id = "everyday-324"
+domain = "everyday"
+statement = "By 31 May 2026, 1,150 photos are scanned."
+about = ["p-elke", "p-rita"]
+origin = "F-everyday-b"
+date = 2026-05-31
+value = "1150"
+type = "number"
+attribute = "photos-scanned"
+
+[[fact]]
+id = "everyday-325"
+domain = "everyday"
+statement = "By 15 November 2026, 2,050 photos are scanned."
+about = ["p-elke", "p-rita"]
+origin = "F-everyday-b"
+date = 2026-11-15
+value = "2050"
+type = "number"
+attribute = "photos-scanned"
+
+[[fact]]
+id = "everyday-326"
+domain = "everyday"
+statement = "Elke plans to finish scanning the photos by 31 December 2026."
+about = ["p-elke", "p-rita"]
+origin = "F-everyday-b"
+date = 2026-12-31
+value = "2026-12-31"
+type = "date"
+attribute = "photo-project-end"
+plan = true
+
+[[fact]]
+id = "everyday-327"
+domain = "everyday"
+statement = "On the order form the car itself costs 20,950 euro."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "20950"
+type = "amount"
+attribute = "car-price-vehicle"
+
+[[fact]]
+id = "everyday-328"
+domain = "everyday"
+statement = "On the order form a set of winter tyres on rims costs 690 euro."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "690"
+type = "amount"
+attribute = "winter-tyres-price"
+
+[[fact]]
+id = "everyday-329"
+domain = "everyday"
+statement = "On the order form preparing the car for delivery costs 260 euro."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "260"
+type = "amount"
+attribute = "car-delivery-prep-cost"
+
+[[fact]]
+id = "everyday-330"
+domain = "everyday"
+statement = "A deposit of 2,000 euro for the new car is paid on 9 March 2026."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-09
+value = "2000"
+type = "amount"
+attribute = "car-deposit"
+
+[[fact]]
+id = "everyday-331"
+domain = "everyday"
+statement = "The order form gives 12 months of warranty on the car."
+about = ["p-elke", "p-joris", "o-kesselberg"]
+origin = "F-everyday-b"
+date = 2026-03-14
+value = "12"
+type = "number"
+attribute = "car-warranty-months"

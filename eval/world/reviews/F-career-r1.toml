@@ -1,0 +1,54 @@
+# Sitting S5, first review of the facts and outline.
+# Reviewed 99 facts, 20 engram outlines and 2 file outlines.
+# Findings: 6 (5 blocking). Items without findings: 115.
+# A minor retains a good gate verdict under ruling 4.
+# Each revision hashes the reviewed row and the evidence for that finding.
+
+unit = "F-career"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "personal/career/decision-new-contract-2026-04.md"
+revision = "c32e0f53aa4468364458fe7cd569f2c08f49afa83f131e868c08406f148fffca"
+verdicts = { A6 = "fix" }
+reason = "[blocking] outline/F-career.toml, personal/career/decision-new-contract-2026-04.md. A6 and plan sections 4 and 7. The l-04 source is dated 17 April but lists career-014, the actual signing on 20 April."
+suggestion = "Keep the decision on 17 April and leave the actual signing in the contract record. If it belongs in the decision note, use a separate fact for any signing appointment known on 17 April."
+
+[[item]]
+id = "personal/career/one-on-one-2026-04-14.md"
+revision = "1a4cf20488ad91ce2942d7c45504585411a0951cb6182f7701a1d34c7ff520a7"
+verdicts = { A6 = "fix" }
+reason = "[blocking] outline/F-career.toml, personal/career/one-on-one-2026-04-14.md. A6 and plan section 7. The 14 April meeting lists the actual delivery of the HR draft on 15 April (career-044) and the actual end of the pilot on 30 April (career-045)."
+suggestion = "Use separately stated expectations known on 14 April or leave the outcomes in the later decision and wins log."
+
+[[item]]
+id = "career-042"
+revision = "7212a43aca0fa19b9cf97dbdb6914ce5c7414cd112031e290af3b5ecb9816fc0"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-career.toml, career-042. Plan section 3. This row sets both a recurring schedule and a 30-minute duration. The cadence value omits the duration."
+suggestion = "Keep the schedule in this row and represent the standard duration as a separate fact if the meeting note states it."
+
+[[item]]
+id = "career-072"
+revision = "376339cee3f3862e5bb809bd83a55b83253122c0836b74e3b89e55b2b37207dc"
+verdicts = { A6 = "fix" }
+reason = "[blocking] facts/F-career.toml, career-072. A6 and plan section 7. The 22 September training decision records funds left after the course, which runs 4 to 12 November in career-071."
+suggestion = "Describe the 150 euro as the balance after reserving the fee on 22 September, or record the actual post-course balance in November."
+
+[[item]]
+id = "career-073"
+revision = "7b0e4965cb0473337fc97e9df39456c93d22ae7bf8e2c39ac9155550fe7979a3"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-career.toml, career-073. A10 and plan section 3. The same one-on-one series with Bram goes from fortnightly in career-042 to every three weeks in September. The new cadence has no supersedes and change fields."
+suggestion = "Record the September cadence as a change from the April cadence and show where the linked values belong in the outline."
+
+[[item]]
+id = "personal/career/one-on-one-topics.md"
+revision = "4e417a2176867bb25a7934161b8cd95dd16805000c2e11027866d57eeee1811e"
+verdicts = { A11 = "good" }
+reason = "[minor] outline/F-career.toml, personal/career/one-on-one-topics.md. A11. The outline calls this a list of points to raise, but its only fact is career-076, the meeting date already recorded in the 24 November notes."
+suggestion = "Add the actual points Elke wants to bring to the 15 December meeting and keep the agenda short."

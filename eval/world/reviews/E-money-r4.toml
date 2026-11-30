@@ -1,0 +1,28 @@
+unit = "E-money"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "personal/geld/onkosten-werk-2026.md"
+revision = "8702b6ca2f0a9d5c3b0f946c9962bae23a303c76be2853096f0693a558b18aff"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 17 February entry records the first submission the evening before, matching money-103, and points to the corrected claim for 17 February."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kopenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-indienen.md"
+revision = "6f89e4ec84a034532f2bd2e5e066c1833836129ea05537d551697052888c45b3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The note now uses the same foreign-currency procedure as the travel guide. Elke enters the original amount and the portal uses the card-statement rate."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]

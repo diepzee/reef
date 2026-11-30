@@ -1,0 +1,54 @@
+unit = "follow_up-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "follow_up-b-10"
+revision = "2a8d4351d603794a196f74f0400c2498ec0e8830600059ce4eb76041b759f9ed"
+verdicts = { B5 = "good" }
+reason = "The log gives weekdays at 10:00 and the main brush replacement on 20 June 2026. Turn 1 supplies the vacuum as the referent of the main brush in turn 2. Plan §§3 and 7: the warranty list and dishwasher log supply no competing operating schedule for turn 1. The dishwasher log supplies no competing brush or analogous part replacement for turn 2."
+suggestion = "Use a near item with a comparable operating schedule for turn 1 and a near item with a dated part replacement for turn 2."
+premises = ["Turn 1: The household has a robot vacuum scheduled to run.", "Turn 2: The same vacuum has a main brush and Elke has replaced it before."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-11"
+revision = "a808b25f50b58ac80c000e39c1cacf65de5c44ebaadc8264dfca8903389b096d"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption, turn 1. The dishwasher log records streaks in February and the change to rinse-aid setting 4. The turn asserts that streaks have since returned. Turn 2 depends on the dishwasher context and the log gives six weeks. Plan §§3 and 7: the warranty and vacuum notes give no competing rinse-aid setting. For turn 2 the water softener is a different appliance with the same six-week answer, and the vacuum note is about filter cleaning."
+suggestion = "Draft the first turn around the recorded streaks episode, keep turn 2 dependent on it, and use near items with genuinely different answers to each turn."
+premises = ["Turn 1: The dishwasher left streaks on the glasses again.", "Turn 1: Elke set the dishwasher's rinse-aid level on the previous occasion.", "Turn 2: The same dishwasher uses salt that needs periodic topping up."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

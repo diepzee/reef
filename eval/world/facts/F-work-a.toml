@@ -1,0 +1,1160 @@
+# Facts of unit F-work-a: Elke's work on Peilnet at Kwelwater, the peilnet-sync and adr clusters.
+
+[[fact]]
+id = "work-001"
+domain = "work"
+statement = "The Peilnet sync is usually held on a Wednesday."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "usually Wednesday"
+type = "text"
+attribute = "sync-schedule"
+
+[[fact]]
+id = "work-002"
+domain = "work"
+statement = "Arno De Smet builds the live data feed of Peilnet v2."
+about = ["p-arno", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "Arno De Smet"
+type = "name"
+attribute = "feed-owner"
+
+[[fact]]
+id = "work-003"
+domain = "work"
+statement = "The first sprint of Peilnet v2 ends on 19 September 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "2025-09-19"
+type = "date"
+attribute = "sprint-end"
+
+[[fact]]
+id = "work-004"
+domain = "work"
+statement = "Peilnet v2 sprints last two weeks."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "2"
+type = "number"
+attribute = "sprint-length-weeks"
+
+[[fact]]
+id = "work-005"
+domain = "work"
+statement = "The Peilnet v1 history to move into the new store holds 3.2 million readings."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "3200000"
+type = "number"
+attribute = "v1-history-readings"
+
+[[fact]]
+id = "work-006"
+domain = "work"
+statement = "Peilnet v2 work is booked on cost code KW-PN2-2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "KW-PN2-2025"
+type = "code"
+attribute = "cost-code"
+
+[[fact]]
+id = "work-007"
+domain = "work"
+statement = "Lotte Wynendaele makes the first screens of the new Peilnet dashboard by 3 October 2025."
+about = ["p-lotte", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "2025-10-03"
+type = "date"
+attribute = "dashboard-screens-due"
+
+[[fact]]
+id = "work-008"
+domain = "work"
+statement = "At the Peilnet sync of 17 September 2025 there are 12 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-17
+value = "12"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-009"
+domain = "work"
+statement = "The move of the Peilnet v1 history is planned to be done by 3 October 2025."
+about = ["p-okan", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-17
+value = "2025-10-03"
+type = "date"
+attribute = "v1-migration-due"
+
+[[fact]]
+id = "work-010"
+domain = "work"
+statement = "The Peilnet team keeps six test sensors in the pond behind the Kwelwater office."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-17
+value = "6"
+type = "number"
+attribute = "test-sensors"
+
+[[fact]]
+id = "work-011"
+domain = "work"
+statement = "ADR-001 stores Peilnet readings in Postgres, with one partition per month."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-25
+value = "Postgres, one partition per month"
+type = "text"
+attribute = "storage-choice"
+
+[[fact]]
+id = "work-012"
+domain = "work"
+statement = "ADR-001 was decided on 25 September 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-25
+value = "2025-09-25"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-013"
+domain = "work"
+statement = "At one reading every 15 minutes, a sensor gives 35,040 readings a year."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-25
+value = "35040"
+type = "number"
+attribute = "readings-per-sensor-year"
+
+[[fact]]
+id = "work-014"
+domain = "work"
+statement = "Peilnet staging runs at staging.peilnet.kwelwater.example."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-06
+value = "staging.peilnet.kwelwater.example"
+type = "code"
+attribute = "staging-url"
+
+[[fact]]
+id = "work-015"
+domain = "work"
+statement = "Peilnet production runs at app.peilnet.kwelwater.example."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-06
+value = "app.peilnet.kwelwater.example"
+type = "code"
+attribute = "production-url"
+
+[[fact]]
+id = "work-016"
+domain = "work"
+statement = "Routine Peilnet fixes go to production on Thursday between 07:00 and 08:00."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-06
+value = "Thursday 07:00-08:00"
+type = "text"
+attribute = "fix-deploy-window"
+
+[[fact]]
+id = "work-017"
+domain = "work"
+statement = "At the Peilnet sync of 15 October 2025 there are 31 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-15
+value = "31"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-018"
+domain = "work"
+statement = "The live data feed runs on staging from 13 October 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-13
+value = "2025-10-13"
+type = "date"
+attribute = "feed-on-staging"
+
+[[fact]]
+id = "work-019"
+domain = "work"
+statement = "The live data feed needs sensor firmware 4.2 or later."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-15
+value = "4.2"
+type = "code"
+attribute = "min-sensor-firmware"
+
+[[fact]]
+id = "work-020"
+domain = "work"
+statement = "ADR-002 keeps raw readings for 12 months."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-23
+value = "12"
+type = "number"
+attribute = "raw-reading-retention-months"
+
+[[fact]]
+id = "work-021"
+domain = "work"
+statement = "ADR-002 was decided on 23 October 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-23
+value = "2025-10-23"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-022"
+domain = "work"
+statement = "Once raw readings are deleted, their hourly averages are kept for 10 years."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-23
+value = "10"
+type = "number"
+attribute = "hourly-average-retention-years"
+
+[[fact]]
+id = "work-023"
+domain = "work"
+statement = "Peilnet has three alarm levels: P1, P2 and P3."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-13
+value = "3"
+type = "number"
+attribute = "alarm-level-count"
+
+[[fact]]
+id = "work-024"
+domain = "work"
+statement = "Alarm level P1 goes off when the water rises more than 5 cm in an hour."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-13
+value = "5"
+type = "number"
+attribute = "p1-rise-cm-per-hour"
+
+[[fact]]
+id = "work-025"
+domain = "work"
+statement = "Alarm level P2 goes off by default at 30 cm below the top of the bank."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-13
+value = "30"
+type = "number"
+attribute = "p2-margin-cm"
+
+[[fact]]
+id = "work-026"
+domain = "work"
+statement = "Alarm level P3 goes off by default at 10 cm below the top of the bank."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-13
+value = "10"
+type = "number"
+attribute = "p3-margin-cm"
+
+[[fact]]
+id = "work-027"
+domain = "work"
+statement = "ADR-003 checks the alarm levels in a job that runs every minute."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-20
+value = "1"
+type = "number"
+attribute = "alarm-check-interval-minutes"
+
+[[fact]]
+id = "work-028"
+domain = "work"
+statement = "ADR-003 was decided on 20 November 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-20
+value = "2025-11-20"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-029"
+domain = "work"
+statement = "An alarm clears only after two readings in a row below the level."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-20
+value = "2"
+type = "number"
+attribute = "alarm-clear-readings"
+
+[[fact]]
+id = "work-030"
+domain = "work"
+statement = "At the Peilnet sync of 3 December 2025 there are 38 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-12-03
+value = "38"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-031"
+domain = "work"
+statement = "Peilnet 2.0 is planned for 7 January 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-12-03
+value = "2026-01-07"
+type = "date"
+attribute = "release-2-0-planned"
+
+[[fact]]
+id = "work-032"
+domain = "work"
+statement = "The code freeze for Peilnet 2.0 is on 19 December 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-12-03
+value = "2025-12-19"
+type = "date"
+attribute = "code-freeze"
+
+[[fact]]
+id = "work-033"
+domain = "work"
+statement = "The move of the Peilnet v1 history is done on 8 October 2025."
+about = ["p-okan", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-08
+value = "2025-10-08"
+type = "date"
+attribute = "v1-migration-done"
+
+[[fact]]
+id = "work-034"
+domain = "work"
+statement = "The load test of 6 November 2025 runs with 500 simulated sensors."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-06
+value = "500"
+type = "number"
+attribute = "load-test-sensors"
+
+[[fact]]
+id = "work-035"
+domain = "work"
+statement = "In the load test, 95 percent of chart queries answer within 340 milliseconds."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-06
+value = "340"
+type = "number"
+attribute = "load-test-p95-ms"
+
+[[fact]]
+id = "work-036"
+domain = "work"
+statement = "The security test of 11 December 2025 finds three issues to fix before 2.0."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-12-11
+value = "3"
+type = "number"
+attribute = "security-test-findings"
+
+[[fact]]
+id = "work-037"
+domain = "work"
+statement = "The six test sensors run firmware 4.2 from 22 September 2025."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-22
+value = "2025-09-22"
+type = "date"
+attribute = "test-sensors-firmware-date"
+
+[[fact]]
+id = "work-038"
+domain = "work"
+statement = "At the Peilnet sync of 21 January 2026 there are 26 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-01-21
+value = "26"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-039"
+domain = "work"
+statement = "In the first week of the Dender-Oost pilot, data uptime is 97.2 percent."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-01-18
+value = "97.2"
+type = "number"
+attribute = "pilot-data-uptime"
+
+[[fact]]
+id = "work-040"
+domain = "work"
+statement = "One of the eight pilot sites at Dender-Oost needs a longer mast for its gateway."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-01-21
+value = "1"
+type = "number"
+attribute = "sites-needing-mast"
+
+[[fact]]
+id = "work-041"
+domain = "work"
+statement = "At the Peilnet sync of 4 February 2026 there are 29 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-04
+value = "29"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-042"
+domain = "work"
+statement = "The mid-term review of the pilot with Dender-Oost is set for 26 February 2026."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-04
+value = "2026-02-26"
+type = "date"
+attribute = "pilot-review-date"
+
+[[fact]]
+id = "work-043"
+domain = "work"
+statement = "The mid-term review of the pilot with Dender-Oost moves to 3 March 2026."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-11
+value = "2026-03-03"
+type = "date"
+attribute = "pilot-review-date"
+supersedes = "work-042"
+change = "updated"
+
+[[fact]]
+id = "work-044"
+domain = "work"
+statement = "Arno De Smet writes a proposal for buffering readings in the gateway by 11 February 2026."
+about = ["p-arno", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-04
+value = "2026-02-11"
+type = "date"
+attribute = "buffer-proposal-due"
+
+[[fact]]
+id = "work-045"
+domain = "work"
+statement = "ADR-004 lets a gateway keep up to 72 hours of readings when its line is down."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-12
+value = "72"
+type = "number"
+attribute = "gateway-buffer-hours"
+
+[[fact]]
+id = "work-046"
+domain = "work"
+statement = "ADR-004 was decided on 12 February 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-12
+value = "2026-02-12"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-047"
+domain = "work"
+statement = "After an outage, a gateway sends its buffered readings in batches of 500."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-02-12
+value = "500"
+type = "number"
+attribute = "resend-batch-size"
+
+[[fact]]
+id = "work-048"
+domain = "work"
+statement = "At the Peilnet sync of 4 March 2026 there are 24 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-04
+value = "24"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-049"
+domain = "work"
+statement = "In February 2026 data uptime in the Dender-Oost pilot is 97.8 percent."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-04
+value = "97.8"
+type = "number"
+attribute = "pilot-data-uptime"
+
+[[fact]]
+id = "work-050"
+domain = "work"
+statement = "A weekly CSV export of readings goes to Dender-Oost from 9 March 2026."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-04
+value = "2026-03-09"
+type = "date"
+attribute = "csv-export-start"
+
+[[fact]]
+id = "work-051"
+domain = "work"
+statement = "The code freeze for Peilnet 2.1 is on 24 March 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-04
+value = "2026-03-24"
+type = "date"
+attribute = "code-freeze"
+
+[[fact]]
+id = "work-052"
+domain = "work"
+statement = "ADR-005 keeps raw readings for 24 months instead of 12."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "24"
+type = "number"
+attribute = "raw-reading-retention-months"
+supersedes = "work-020"
+change = "replaced"
+
+[[fact]]
+id = "work-053"
+domain = "work"
+statement = "ADR-005 was decided on 26 March 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "2026-03-26"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-054"
+domain = "work"
+statement = "Dender-Oost asks for the raw readings of two full winters for its flood reports."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-03
+value = "2"
+type = "number"
+attribute = "raw-winters-requested"
+
+[[fact]]
+id = "work-055"
+domain = "work"
+statement = "The larger database disk for 24 months of raw readings costs 14 euro a month more."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "14"
+type = "amount"
+attribute = "extra-storage-cost-monthly"
+
+[[fact]]
+id = "work-056"
+domain = "work"
+statement = "A disk alarm goes off when the database disk is 80 percent full."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "80"
+type = "number"
+attribute = "disk-alarm-percent"
+
+[[fact]]
+id = "work-057"
+domain = "work"
+statement = "At 150 sensors, 24 months of raw readings come to 10,512,000 readings."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "10512000"
+type = "number"
+attribute = "raw-readings-150-sensors-24-months"
+
+[[fact]]
+id = "work-058"
+domain = "work"
+statement = "One stored reading takes about 1.1 kB with its indexes."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "1.1"
+type = "number"
+attribute = "kb-per-reading"
+
+[[fact]]
+id = "work-059"
+domain = "work"
+statement = "At 150 sensors, 24 months of raw readings take about 12 GB."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "12"
+type = "number"
+attribute = "raw-storage-gb-150-sensors"
+
+[[fact]]
+id = "work-060"
+domain = "work"
+statement = "Database backups are kept for 35 days."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "35"
+type = "number"
+attribute = "backup-retention-days"
+
+[[fact]]
+id = "work-061"
+domain = "work"
+statement = "The database disk costs 0.28 euro per GB per month."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "0.28"
+type = "amount"
+attribute = "disk-price-gb-month"
+
+[[fact]]
+id = "work-062"
+domain = "work"
+statement = "The database disk grows by 50 GB, enough for the extra raw readings with room to spare."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+value = "50"
+type = "number"
+attribute = "disk-growth-gb"
+
+[[fact]]
+id = "work-063"
+domain = "work"
+statement = "At the Peilnet sync of 15 April 2026 there are 18 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-04-15
+value = "18"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-064"
+domain = "work"
+statement = "The close-out meeting of the pilot with Dender-Oost is set for 28 April 2026."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-04-15
+value = "2026-04-28"
+type = "date"
+attribute = "pilot-close-out-date"
+
+[[fact]]
+id = "work-066"
+domain = "work"
+statement = "ADR-006 lets a customer set the reading interval as low as 10 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-06-18
+value = "10"
+type = "number"
+attribute = "min-reading-interval-minutes"
+
+[[fact]]
+id = "work-067"
+domain = "work"
+statement = "ADR-006 lowers the shortest reading interval a customer can set to 5 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-07-15
+value = "5"
+type = "number"
+attribute = "min-reading-interval-minutes"
+supersedes = "work-066"
+change = "updated"
+
+[[fact]]
+id = "work-068"
+domain = "work"
+statement = "ADR-006 was decided on 18 June 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-06-18
+value = "2026-06-18"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-069"
+domain = "work"
+statement = "At the Peilnet sync of 24 June 2026 there are 22 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-06-24
+value = "22"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-070"
+domain = "work"
+statement = "The code freeze for Peilnet 2.2 is on 21 August 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-06-24
+value = "2026-08-21"
+type = "date"
+attribute = "code-freeze"
+
+[[fact]]
+id = "work-071"
+domain = "work"
+statement = "Arno De Smet is on holiday from 13 to 31 July 2026."
+about = ["p-arno"]
+origin = "F-work-a"
+period = [2026-07-13, 2026-07-31]
+value = "2026-07-13"
+type = "date"
+attribute = "holiday-start"
+
+[[fact]]
+id = "work-072"
+domain = "work"
+statement = "ADR-007 renews Peilnet's certificates automatically 30 days before they expire."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-07-02
+value = "30"
+type = "number"
+attribute = "cert-renew-days-before"
+
+[[fact]]
+id = "work-073"
+domain = "work"
+statement = "ADR-007 was decided on 2 July 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-07-02
+value = "2026-07-02"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-074"
+domain = "work"
+statement = "A warning goes out when a certificate expires within 14 days."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-07-02
+value = "14"
+type = "number"
+attribute = "cert-warning-days"
+
+[[fact]]
+id = "work-075"
+domain = "work"
+statement = "ADR-008 sends text messages only for alarm level P3."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-08-27
+value = "P3"
+type = "code"
+attribute = "sms-alarm-level"
+
+[[fact]]
+id = "work-076"
+domain = "work"
+statement = "ADR-008 was decided on 27 August 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-08-27
+value = "2026-08-27"
+type = "date"
+attribute = "adr-decided"
+
+[[fact]]
+id = "work-077"
+domain = "work"
+statement = "Peilnet sends at most one text message per sensor every 30 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-08-27
+value = "30"
+type = "number"
+attribute = "sms-throttle-minutes"
+
+[[fact]]
+id = "work-078"
+domain = "work"
+statement = "At the Peilnet sync of 16 September 2026 there are 27 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-09-16
+value = "27"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-079"
+domain = "work"
+statement = "On the first day live at Vlaamse Kreken, 59 of the 60 sensors send readings."
+about = ["o-vlaamse-kreken", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-09-15
+value = "59"
+type = "number"
+attribute = "vk-sensors-online"
+event = "t-27"
+
+[[fact]]
+id = "work-080"
+domain = "work"
+statement = "The sensor that sends nothing on the first day at Vlaamse Kreken is VK-044."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-a"
+date = 2026-09-15
+value = "VK-044"
+type = "code"
+attribute = "vk-silent-sensor"
+
+[[fact]]
+id = "work-081"
+domain = "work"
+statement = "Sofie Mortelmans gets the first weekly water-level report on 21 September 2026."
+about = ["p-sofie", "o-vlaamse-kreken"]
+origin = "F-work-a"
+date = 2026-09-16
+value = "2026-09-21"
+type = "date"
+attribute = "vk-first-report"
+
+[[fact]]
+id = "work-082"
+domain = "work"
+statement = "At the Peilnet sync of 18 November 2026 there are 15 open issues."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-11-18
+value = "15"
+type = "number"
+attribute = "open-issues"
+
+[[fact]]
+id = "work-083"
+domain = "work"
+statement = "In the first week of text-message alerts, Vlaamse Kreken gets 37 text messages."
+about = ["o-vlaamse-kreken", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-11-17
+value = "37"
+type = "number"
+attribute = "sms-first-week"
+
+[[fact]]
+id = "work-084"
+domain = "work"
+statement = "Of the 37 text messages in the first week, 4 are false alarms."
+about = ["o-vlaamse-kreken", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-11-17
+value = "4"
+type = "number"
+attribute = "sms-false-alarms-first-week"
+
+[[fact]]
+id = "work-085"
+domain = "work"
+statement = "The last Peilnet sync of 2026 is on 16 December."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-12-16
+value = "2026-12-16"
+type = "date"
+attribute = "last-sync-2026"
+plan = true
+
+[[fact]]
+id = "work-086"
+domain = "work"
+statement = "The first demo of Peilnet v2 to Hilde Verhaegen is on 30 October 2025."
+about = ["p-hilde", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "2025-10-30"
+type = "date"
+attribute = "first-demo-date"
+
+[[fact]]
+id = "work-087"
+domain = "work"
+statement = "In the load test the database CPU peaks at 62 percent."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-06
+value = "62"
+type = "number"
+attribute = "load-test-cpu-peak"
+
+[[fact]]
+id = "work-088"
+domain = "work"
+statement = "All three findings of the security test are fixed on 6 January 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-01-06
+value = "2026-01-06"
+type = "date"
+attribute = "security-fixes-done"
+
+[[fact]]
+id = "work-089"
+domain = "work"
+statement = "The upgrade to Peilnet 2.2 on the night of 6 September 2026 takes 38 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-09-07
+value = "38"
+type = "number"
+attribute = "upgrade-2-2-minutes"
+
+[[fact]]
+id = "work-090"
+domain = "work"
+statement = "Sensor VK-044 gets a new antenna on 18 September 2026."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-a"
+date = 2026-09-16
+value = "2026-09-18"
+type = "date"
+attribute = "vk-044-repair"
+
+[[fact]]
+id = "work-091"
+domain = "work"
+statement = "Dender-Oost wants text-message alerts from 4 January 2027."
+about = ["o-dender-oost", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-11-18
+value = "2027-01-04"
+type = "date"
+attribute = "do-sms-start-wish"
+
+[[fact]]
+id = "work-092"
+domain = "work"
+statement = "The first sprint of the alerts work ends on 26 June 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-06-24
+value = "2026-06-26"
+type = "date"
+attribute = "alerts-sprint-1-end"
+
+[[fact]]
+id = "work-093"
+domain = "work"
+statement = "Arno De Smet spends two days a week on the battery firmware."
+about = ["p-arno", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-04-15
+value = "2"
+type = "number"
+attribute = "arno-battery-days-week"
+
+[[fact]]
+id = "work-094"
+domain = "work"
+statement = "Lotte Wynendaele delivers the first dashboard screens on 10 October 2025, a week after the planned date."
+about = ["p-lotte", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-10
+value = "2025-10-10"
+type = "date"
+attribute = "dashboard-screens-delivered"
+
+[[fact]]
+id = "work-095"
+domain = "work"
+statement = "No Peilnet deploys go out from 22 December 2025 to 4 January 2026."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+period = [2025-12-22, 2026-01-04]
+value = "2025-12-22"
+type = "date"
+attribute = "deploy-freeze-start"
+
+[[fact]]
+id = "work-096"
+domain = "work"
+statement = "ADR-001 turns down a separate time-series database, to keep one database to run."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-25
+
+[[fact]]
+id = "work-097"
+domain = "work"
+statement = "Raw readings past their retention are deleted in the first night of each month."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-26
+
+[[fact]]
+id = "work-098"
+domain = "work"
+statement = "The customer demo environment runs at demo.peilnet.kwelwater.example."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-06
+value = "demo.peilnet.kwelwater.example"
+type = "code"
+attribute = "demo-url"
+
+[[fact]]
+id = "work-099"
+domain = "work"
+statement = "A customer can set its own alarm margins per sensor."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-13
+
+[[fact]]
+id = "work-100"
+domain = "work"
+statement = "A sensor that sends nothing for 2 hours raises alarm level P3."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-11-13
+value = "2"
+type = "number"
+attribute = "silent-sensor-p3-hours"
+
+[[fact]]
+id = "work-101"
+domain = "work"
+statement = "Okan Sevindik moves the Peilnet v1 history into the new store."
+about = ["p-okan", "o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "Okan Sevindik"
+type = "name"
+attribute = "v1-migration-owner"
+
+[[fact]]
+id = "work-102"
+domain = "work"
+statement = "A Peilnet release that needs downtime is installed at night, outside the Thursday window, on a date agreed with the customers."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-10-06
+
+[[fact]]
+id = "work-103"
+domain = "work"
+statement = "Under ADR-008, alarm levels P1 and P2 go out by e-mail."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2026-08-27
+value = "e-mail"
+type = "text"
+attribute = "p1-p2-alert-channel"
+
+[[fact]]
+id = "work-104"
+domain = "work"
+statement = "The Peilnet sync starts at 10:00."
+about = ["o-kwelwater"]
+origin = "F-work-a"
+date = 2025-09-08
+value = "10:00"
+type = "text"
+attribute = "sync-start-time"
+
+[[fact]]
+id = "work-105"
+domain = "work"
+statement = "Okan Sevindik sends his figures for the Peilnet sync in writing beforehand."
+about = ["p-okan", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-03-04
+
+[[fact]]
+id = "work-240"
+domain = "work"
+statement = "Okan Sevindik is the data lead of the Peilnet team."
+about = ["p-okan", "o-kwelwater"]
+origin = "F-work-a"
+period = [2025-09-08, 2026-11-27]
+value = "Okan Sevindik"
+type = "name"
+attribute = "data-lead"
+
+[[fact]]
+id = "work-241"
+domain = "work"
+statement = "Lotte Wynendaele is the designer of the Peilnet alerts project."
+about = ["p-lotte", "o-kwelwater"]
+origin = "F-work-a"
+date = 2026-06-03
+value = "Lotte Wynendaele"
+type = "name"
+attribute = "designer"

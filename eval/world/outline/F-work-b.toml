@@ -1,0 +1,235 @@
+# Outline of unit F-work-b: 22 English work engrams in personal, and two files.
+# Whole clusters project-brief 5, customer 5, release-notes 4; eight engrams
+# have no cluster. F-work-a has the peilnet-sync and adr clusters.
+
+[[engram]]
+ref = "personal/work/project-brief-peilnet-v2.md"
+kind = "proj"
+language = "en"
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-dender-oost-pilot.md", attribute = "project-budget" }
+length = "long"
+links = ["personal/people/hilde-verhaegen.md", "personal/people/okan-sevindik.md", "personal/work/peilnet-sensor-specs.md"]
+facts = ["work-250", "work-251", "work-252", "work-253", "work-254", "work-255", "work-256"]
+
+[[engram]]
+ref = "personal/work/project-brief-dender-oost-pilot.md"
+kind = "proj"
+language = "en"
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-peilnet-v2.md", attribute = "project-budget" }
+length = "middle"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-sensor-specs.md", "personal/work/peilnet-alarm-levels.md"]
+facts = ["work-257", "work-258", "work-259", "work-260", "work-261", "work-262", "work-263"]
+
+[[engram]]
+ref = "personal/work/project-brief-battery-life-2026-02.md"
+kind = "proj"
+language = "en"
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-battery-life-2026-05.md", attribute = "project-budget" }
+length = "middle"
+links = ["personal/work/peilnet-sensor-specs.md", "personal/work/peilnet-incident-log.md"]
+role = "replaced"
+facts = ["work-264", "work-265", "work-266", "work-267", "work-268"]
+
+[[engram]]
+ref = "personal/work/project-brief-battery-life-2026-05.md"
+kind = "proj"
+language = "en"
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-battery-life-2026-02.md", attribute = "project-budget" }
+length = "middle"
+links = ["personal/work/project-brief-battery-life-2026-02.md", "personal/work/pilot-retro-2026-05-06.md", "personal/work/peilnet-incident-log.md"]
+role = "replacing"
+replaces = ["personal/work/project-brief-battery-life-2026-02.md"]
+facts = ["work-264", "work-269", "work-270", "work-271", "work-268", "work-272"]
+
+[[engram]]
+ref = "personal/work/project-brief-peilnet-alerts.md"
+kind = "proj"
+language = "en"
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-battery-life-2026-05.md", attribute = "project-budget" }
+length = "middle"
+links = ["personal/people/lotte-wynendaele.md", "personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-alarm-levels.md", "personal/work/adr-003-alarm-check.md"]
+role = "updated"
+facts = ["work-241", "work-273", "work-274", "work-275", "work-276", "work-277", "work-278"]
+
+[[engram]]
+ref = "personal/work/customer-dender-oost-2026-01.md"
+kind = "ref"
+language = "en"
+cluster = "customer"
+competes = { ref = "personal/work/customer-dender-oost-2026-06.md", attribute = "sensor-count" }
+length = "middle"
+links = ["personal/work/project-brief-dender-oost-pilot.md", "personal/work/peilnet-sensor-specs.md"]
+role = "replaced"
+facts = ["work-263", "work-259", "work-262", "work-279", "work-257", "work-258"]
+
+[[engram]]
+ref = "personal/work/customer-dender-oost-2026-06.md"
+kind = "ref"
+language = "en"
+cluster = "customer"
+competes = { ref = "personal/work/customer-dender-oost-2026-01.md", attribute = "sensor-count" }
+length = "middle"
+links = ["personal/work/customer-dender-oost-2026-01.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md", "personal/work/peilnet-pricing.md"]
+role = "replacing"
+replaces = ["personal/work/customer-dender-oost-2026-01.md"]
+facts = ["work-263", "work-280", "work-281", "work-282", "work-283", "work-284"]
+
+[[engram]]
+ref = "personal/work/customer-vlaamse-kreken.md"
+kind = "ref"
+language = "en"
+cluster = "customer"
+competes = { ref = "personal/work/customer-dender-oost-2026-06.md", attribute = "price-per-sensor" }
+length = "middle"
+links = ["personal/work/peilnet-pricing.md", "personal/work/customer-dender-oost-2026-06.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"]
+role = "updated"
+facts = ["work-285", "work-286", "work-287", "work-288", "work-289", "work-290", "work-291", "work-321"]
+
+[[engram]]
+ref = "personal/work/customer-meeting-dender-oost-2026-04-28.md"
+kind = "meet"
+language = "en"
+cluster = "customer"
+competes = { ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", attribute = "price-per-sensor" }
+length = "middle"
+links = ["personal/work/customer-dender-oost-2026-01.md", "personal/work/peilnet-pricing.md", "personal/work/peilnet-sync-2026-03-04.md"]
+facts = ["work-292", "work-293", "work-294", "work-295", "work-263"]
+
+[[engram]]
+ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+kind = "meet"
+language = "en"
+cluster = "customer"
+competes = { ref = "personal/work/customer-meeting-dender-oost-2026-04-28.md", attribute = "price-per-sensor" }
+length = "long"
+links = ["personal/work/customer-vlaamse-kreken.md", "personal/people/okan-sevindik.md", "personal/work/project-brief-peilnet-alerts.md"]
+facts = ["work-285", "work-286", "work-288", "work-296", "work-297", "work-298", "work-299", "work-278"]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-0.md"
+kind = "list"
+language = "en"
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-1.md", attribute = "fixed-issue-count" }
+length = "short"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-v2-build-log.md"]
+facts = ["work-300", "work-301", "work-255"]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-1.md"
+kind = "list"
+language = "en"
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-0.md", attribute = "fixed-issue-count" }
+length = "middle"
+links = ["personal/work/release-notes-peilnet-2-0.md", "personal/work/peilnet-roadmap-2026.md"]
+facts = ["work-302", "work-303", "work-304"]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-2.md"
+kind = "list"
+language = "en"
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-3.md", attribute = "fixed-issue-count" }
+length = "middle"
+links = ["personal/work/release-notes-peilnet-2-1.md", "personal/work/customer-vlaamse-kreken.md", "personal/work/project-brief-battery-life-2026-05.md", "personal/work/adr-006-reading-interval.md"]
+facts = ["work-305", "work-306", "work-307", "work-314"]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-3.md"
+kind = "list"
+language = "en"
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-2.md", attribute = "fixed-issue-count" }
+length = "middle"
+links = ["personal/work/release-notes-peilnet-2-2.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/adr-008-text-message-alerts.md"]
+facts = ["work-308", "work-309", "work-310"]
+
+[[engram]]
+ref = "personal/work/peilnet-sensor-specs.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-v2-kickoff-2025-09-08.md"]
+facts = ["work-264", "work-255", "work-322", "work-323", "work-324"]
+
+[[engram]]
+ref = "personal/work/kwelwater-office-practical.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "short"
+links = []
+facts = ["work-325", "work-326", "work-327"]
+
+[[engram]]
+ref = "personal/work/peilnet-pricing.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/work/customer-dender-oost-2026-01.md", "personal/work/project-brief-dender-oost-pilot.md"]
+facts = ["work-328", "work-329", "work-330", "work-262"]
+
+[[engram]]
+ref = "personal/work/peilnet-incident-log.md"
+kind = "log"
+language = "en"
+cluster = ""
+length = "long"
+links = ["personal/work/customer-dender-oost-2026-06.md", "personal/work/customer-vlaamse-kreken.md", "personal/work/release-notes-peilnet-2-2.md", "personal/work/release-notes-peilnet-2-3.md", "personal/work/adr-004-gateway-buffer.md", "personal/work/adr-007-certificate-renewal.md"]
+facts = ["work-331", "work-332", "work-333", "work-334", "work-335", "work-336"]
+
+[[engram]]
+ref = "personal/work/pilot-retro-2026-05-06.md"
+kind = "meet"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/work/customer-meeting-dender-oost-2026-04-28.md", "personal/work/peilnet-incident-log.md", "personal/people/okan-sevindik.md", "personal/work/peilnet-sync-2026-03-04.md"]
+facts = ["work-337", "work-338", "work-351"]
+
+[[engram]]
+ref = "personal/work/peilnet-roadmap-2026.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "long"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/work/project-brief-dender-oost-pilot.md", "personal/people/hilde-verhaegen.md"]
+facts = ["work-339", "work-340", "work-341", "work-342", "work-252"]
+
+[[engram]]
+ref = "personal/work/goals-2026-second-half.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/people/bram-vercauteren.md", "personal/work/peilnet-roadmap-2026.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/customer-vlaamse-kreken.md"]
+facts = ["work-343", "work-344", "work-345"]
+
+[[engram]]
+ref = "personal/work/peilnet-roadmap-2027.md"
+kind = "proj"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/work/peilnet-roadmap-2026.md", "personal/work/goals-2026-second-half.md", "personal/work/release-notes-peilnet-2-3.md", "personal/people/bram-vercauteren.md", "personal/work/customer-vlaamse-kreken.md", "personal/work/customer-dender-oost-2026-06.md", "personal/work/peilnet-sync-2026-09-16.md"]
+facts = ["work-346", "work-347", "work-348", "work-349", "work-350"]
+
+[[file]]
+ref = "personal/file/peilnet-2-2-changelog.txt"
+format = "txt"
+attached_to = "personal/work/release-notes-peilnet-2-2.md"
+facts = ["work-311", "work-312", "work-313", "work-314"]
+
+[[file]]
+ref = "personal/file/vlaamse-kreken-contract-terms.md"
+format = "md"
+attached_to = "personal/work/customer-vlaamse-kreken.md"
+facts = ["work-315", "work-316", "work-317", "work-318", "work-319", "work-320", "work-321"]

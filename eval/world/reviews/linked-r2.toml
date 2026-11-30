@@ -1,0 +1,48 @@
+unit = "linked"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "linked-04"
+revision = "255888745fb273f0589304e81746c8f4c18e8d3ab1e02a6a16c8cef266a2ddff"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Nathalie's card still links to career/decision-new-contract-2026-04.md under 'Contract'. With the decision engram removed, the link path still connects the card with the Kwelwater extension to Elke's new contract. Remove the reverse link and rerun the removal test."
+premises = ["Elke has an HR partner at Kwelwater.", "The HR partner has an internal extension."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-06"
+revision = "0b2cfe7d3f2b0cfabd3634dcaa972aada586bd4e23484cc7092b88a50fd9c2bf"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Koen's card still links to huis/dakwerken-planning-2027.md under 'Wat er gepland is'. The signed May quote points to the same path, so the family's roofer's card remains identifiable with the roof plan removed. Remove the reverse link and rerun the removal test."
+premises = ["The family has a roofer for its roof work.", "The roofer has a mobile number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "linked-14"
+revision = "4d6ea001c3fd3ce28483fb7ef229db6b8aa7bc958092b48b58851462741cd093"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits (plan §4): Jens's card still links to lopen/training-plan-half-marathon.md under 'The plan for October'. The link path and the card's notes about AC Molenveld and getting his input identify him as the training contact with the plan engram removed. Remove the reverse link and rerun the removal test."
+premises = ["Elke has a running coach.", "The coach has a phone number."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"

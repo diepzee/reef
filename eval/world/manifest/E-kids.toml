@@ -1,0 +1,305 @@
+# Manifest of unit E-kids: the 18 engrams of gezin/kinderen/, all Dutch.
+# No facts added. The two files of the outline are written by X-b.
+
+# ------------------------------------------------- school-meeting (5)
+
+[[engram]]
+ref = "gezin/kinderen/oudercontact-mila-2025-11.md"
+kind = "meet"
+language = "nl"
+date = 2025-11-20
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/rapportgesprek-mila-2026-06.md", attribute = "report-math-percent" }
+mentions = ["p-joris", "p-mila"]
+facts = [
+  { id = "kids-001", anchor = "Oudercontact Mila, 20 november 2025" },
+  { id = "kids-002", anchor = "Oudercontact Mila, 20 november 2025, om 16:40" },
+  { id = "kids-003", anchor = "wiskunde: 74%" },
+  { id = "kids-004", anchor = "taal: 88%" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/oudercontact-tuur-2025-11.md"
+kind = "meet"
+language = "nl"
+date = 2025-11-25
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/oudercontact-mila-2025-11.md", attribute = "school-meeting-date" }
+mentions = ["p-tuur", "p-karolien", "p-joris"]
+facts = [
+  { id = "kids-006", anchor = "oudercontact Tuur – 25/11/2025" },
+  { id = "kids-007", anchor = "25/11/2025, 17:20" },
+  { id = "kids-008", anchor = "hij kent nu 14 letters" },
+  { id = "kids-009", anchor = "Juf raadt een oogtest aan" },
+  { id = "kids-011", anchor = "Juf dit jaar: Karolien Pauwels" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/rapportgesprek-mila-2026-06.md"
+kind = "meet"
+language = "nl"
+date = 2026-06-25
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/rapportgesprek-tuur-2026-06.md", attribute = "school-meeting-time" }
+mentions = ["p-mila", "p-joris"]
+facts = [
+  { id = "kids-240", anchor = "de juf van het derde leerjaar [[people/sarah-verlinde.md]]" },
+  { id = "kids-012", anchor = "25 juni 2026" },
+  { id = "kids-013", anchor = "Rapportgesprek op 25 juni 2026, om 16:00" },
+  { id = "kids-014", anchor = "wiskunde 81%" },
+  { id = "kids-015", anchor = "taal 90%" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/rapportgesprek-tuur-2026-06.md"
+kind = "meet"
+language = "nl"
+date = 2026-06-25
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/oudercontact-tuur-2025-11.md", attribute = "school-meeting-date" }
+mentions = ["p-tuur", "p-karolien", "p-mila", "p-joris"]
+facts = [
+  { id = "kids-017", anchor = "Rapportgesprek Tuur, 25 juni 2026" },
+  { id = "kids-018", anchor = "Rapportgesprek Tuur, 25 juni 2026 om 16:20" },
+  { id = "kids-019", anchor = "leest nu 42 woorden per minuut" },
+  { id = "kids-020", anchor = "wiskunde 85%" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/infoavond-vierde-leerjaar-2026-09.md"
+kind = "meet"
+language = "nl"
+date = 2026-09-10
+cluster = "school-meeting"
+competes = { ref = "gezin/kinderen/oudercontact-mila-2025-11.md", attribute = "school-meeting-time" }
+updates = [
+  { old = "kids-026", new = "kids-027", line = 2026-09-22 },
+]
+mentions = ["p-mila", "p-joris", "p-wim"]
+facts = [
+  { id = "kids-022", anchor = "10 september 2026" },
+  { id = "kids-023", anchor = "10 september 2026, 19:30, in de klas van Mila" },
+  { id = "kids-024", anchor = "Meester: Wim Baert" },
+  { id = "kids-025", anchor = "23 leerlingen" },
+  { id = "kids-026", anchor = "klasuitstap op 9 oktober" },
+  { id = "kids-027", anchor = "klasuitstap verplaatst naar 16 oktober" },
+]
+
+# ------------------------------------------------------- activity (4)
+
+[[engram]]
+ref = "gezin/kinderen/zwemles-tuur-2025-2026.md"
+kind = "ref"
+language = "nl"
+date = 2025-09-06
+cluster = "activity"
+competes = { ref = "gezin/kinderen/zwemles-tuur-2026-2027.md", attribute = "activity-fee" }
+mentions = ["p-tuur", "o-waterhoentjes", "p-mila", "p-joris"]
+facts = [
+  { id = "kids-030", anchor = "Les: zaterdag 9:00" },
+  { id = "kids-031", anchor = "Prijs: 85 euro per trimester" },
+  { id = "kids-032", anchor = "Groep 2" },
+  { id = "kids-033", anchor = "Lidnummer Tuur: 22914" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/zwemles-tuur-2026-2027.md"
+kind = "ref"
+language = "nl"
+date = 2026-08-24
+cluster = "activity"
+competes = { ref = "gezin/kinderen/zwemles-tuur-2025-2026.md", attribute = "activity-fee" }
+replaces = ["gezin/kinderen/zwemles-tuur-2025-2026.md"]
+mentions = ["p-tuur", "o-waterhoentjes", "p-joris", "p-mila"]
+facts = [
+  { id = "kids-034", anchor = "Les: woensdag 16:30" },
+  { id = "kids-035", anchor = "Prijs: 92 euro per trimester" },
+  { id = "kids-036", anchor = "Groep 3, hij is doorgeschoven" },
+  { id = "kids-037", anchor = "Eerste les: 2 september 2026" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/zwembrevetten-mila.md"
+kind = "log"
+language = "nl"
+date = 2026-07-10
+cluster = "activity"
+competes = { ref = "gezin/kinderen/muziekacademie-mila.md", attribute = "activity-fee" }
+mentions = ["p-mila", "o-waterhoentjes", "p-tuur"]
+facts = [
+  { id = "kids-040", anchor = "105 euro per trimester" },
+  { id = "kids-041", anchor = "Les zaterdag 10:00" },
+  { id = "kids-042", anchor = "2025-10-18 – brevet 25 meter gehaald" },
+  { id = "kids-044", anchor = "2026-05-30 – brevet 100 meter" },
+  { id = "kids-045", anchor = "2026-07-10 – brevet 200 meter, op de laatste dag van het zwemkamp" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/muziekacademie-mila.md"
+kind = "ref"
+language = "nl"
+date = 2025-09-03
+cluster = "activity"
+competes = { ref = "gezin/kinderen/zwembrevetten-mila.md", attribute = "activity-fee" }
+updates = [
+  { old = "kids-049", new = "kids-050", line = 2026-01-12 },
+]
+mentions = ["o-vijverhof", "p-mila", "p-joris"]
+facts = [
+  { id = "kids-046", anchor = "Instrument: dwarsfluit" },
+  { id = "kids-047", anchor = "Inschrijving schooljaar 2025-26: 75 euro" },
+  { id = "kids-048", anchor = "Notenleer: woensdag 13:30" },
+  { id = "kids-049", anchor = "Fluitles: donderdag 17:00" },
+  { id = "kids-050", anchor = "fluitles vanaf nu op dinsdag 17:45" },
+]
+
+# --------------------------------------------------- doctor-visit (3)
+
+[[engram]]
+ref = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+kind = "log"
+language = "nl"
+date = 2026-01-20
+cluster = "doctor-visit"
+competes = { ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md", attribute = "child-weight-kg" }
+mentions = ["p-tuur", "p-joris", "p-mila"]
+facts = [
+  { id = "kids-241", anchor = "de kinderarts [[people/leen-haesaert.md]]" },
+  { id = "kids-055", anchor = "koorts sinds zaterdag 17 januari" },
+  { id = "kids-056", anchor = "Koorts tot 39,8 graden" },
+  { id = "kids-057", anchor = "bezoek bij de kinderarts [[people/leen-haesaert.md]] op 20 januari 2026" },
+  { id = "kids-058", anchor = "diagnose: middenoorontsteking links" },
+  { id = "kids-059", anchor = "antibioticum: amoxicilline" },
+  { id = "kids-062", anchor = "gewicht: 21,6 kg" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/doktersbezoek-mila-2026-03.md"
+kind = "ref"
+language = "nl"
+date = 2026-03-11
+cluster = "doctor-visit"
+competes = { ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", attribute = "doctor-visit-date" }
+updates = [
+  { old = "kids-069", new = "kids-070", line = 2026-03-30 },
+]
+mentions = ["p-mila", "p-tuur"]
+facts = [
+  { id = "kids-065", anchor = "Bezoek: 11 maart 2026" },
+  { id = "kids-066", anchor = "Gewicht: 29,4 kg" },
+  { id = "kids-068", anchor = "vermoedelijk hooikoorts" },
+  { id = "kids-069", anchor = "Gepland op 15 april 2026" },
+  { id = "kids-070", anchor = "allergietest verplaatst naar 22 april 2026" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
+kind = "dec"
+language = "nl"
+date = 2026-10-16
+cluster = "doctor-visit"
+competes = { ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", attribute = "doctor-visit-date" }
+mentions = ["p-joris", "p-tuur"]
+facts = [
+  { id = "kids-075", anchor = "Bezoek bij de dokter op 14 oktober 2026" },
+  { id = "kids-076", anchor = "vierde oorontsteking van 2026" },
+  { id = "kids-077", anchor = "Besluit: geen buisjes, afwachten tot de lente" },
+  { id = "kids-078", anchor = "Oordopjes op maat om mee te zwemmen: 39 euro" },
+  { id = "kids-079", anchor = "Gewicht op dat bezoek: 23,1 kg" },
+  { id = "kids-080", anchor = "Controle gepland op 3 maart 2027" },
+]
+
+# ------------------------------------------------------ not clustered
+
+[[engram]]
+ref = "gezin/kinderen/luizen-2025-2026.md"
+kind = "log"
+language = "nl"
+date = 2026-02-02
+cluster = ""
+mentions = ["p-mila", "p-tuur"]
+facts = [
+  { id = "kids-085", anchor = "2025-10-06 luizenbrief klas Mila" },
+  { id = "kids-086", anchor = "2026-02-02 luizenbrief klas Tuur" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/lentefeest-tuur-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-04-28
+cluster = ""
+mentions = ["p-tuur", "p-joris", "p-karolien", "p-mila", "pl-leuven"]
+facts = [
+  { id = "kids-090", anchor = "Datum: zondag 26 april 2026" },
+  { id = "kids-091", anchor = "24 gasten in totaal" },
+  { id = "kids-092", anchor = "Budget: 650 euro" },
+  { id = "kids-093", anchor = "Kosten van het feest thuis, alles bij elkaar: 712 euro" },
+  { id = "kids-094", anchor = "traiteur: 384 euro" },
+  { id = "kids-095", anchor = "kleren Tuur: 103 euro" },
+  { id = "kids-096", anchor = "drank, taart en versiering samen: 225 euro" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/zomeropvang-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-03-29
+cluster = ""
+mentions = ["p-joris", "pl-gerardmer", "p-mila", "o-waterhoentjes", "p-tuur", "p-rita", "pl-aalst", "pl-kessel-lo"]
+facts = [
+  { id = "kids-100", anchor = "Zwemkamp Mila bij De Waterhoentjes, van 6 tot 10 juli" },
+  { id = "kids-101", anchor = "Kost 135 euro" },
+  { id = "kids-102", anchor = "Mila en Tuur bij oma Rita in Aalst, van 3 tot 7 augustus" },
+  { id = "kids-103", anchor = "Joris weer aan het werk op het lyceum vanaf 26 augustus" },
+  { id = "kids-104", anchor = "7,50 euro per kind per dag" },
+  { id = "kids-105", anchor = "Voor die drie dagen samen 45 euro" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/schoolbenodigdheden-2026-2027.md"
+kind = "list"
+language = "nl"
+date = 2026-08-29
+cluster = ""
+mentions = ["p-mila", "p-tuur"]
+facts = [
+  { id = "kids-110", anchor = "passer en geodriehoek (nieuw voor het vierde)" },
+  { id = "kids-111", anchor = "Totaal: 23,40 euro" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/schoolrekeningen-2025-2026.md"
+kind = "list"
+language = "nl"
+date = 2026-06-26
+cluster = ""
+mentions = ["o-bramenpad", "p-mila", "p-tuur", "p-joris"]
+facts = [
+  { id = "kids-115", anchor = "trimester 1: 47,20 euro" },
+  { id = "kids-116", anchor = "trimester 2: 38,50 euro" },
+  { id = "kids-117", anchor = "trimester 3: 52,80 euro" },
+  { id = "kids-118", anchor = "totaal schooljaar: 138,50 euro" },
+  { id = "kids-119", anchor = "trimester 1: 31,40 euro" },
+  { id = "kids-120", anchor = "trimester 2: 26,90 euro" },
+  { id = "kids-121", anchor = "trimester 3: 44,10 euro" },
+  { id = "kids-122", anchor = "totaal schooljaar: 102,40 euro" },
+  { id = "kids-123", anchor = "12 euro voor het lentefeest" },
+  { id = "kids-124", anchor = "Betaling via domiciliëring" },
+]
+
+[[engram]]
+ref = "gezin/kinderen/schoolkalender-2026-2027.md"
+kind = "list"
+language = "nl"
+date = 2026-09-20
+cluster = ""
+mentions = ["o-bramenpad", "p-mila", "p-tuur"]
+facts = [
+  { id = "kids-125", anchor = "herfstvakantie: 2 tot 8 november" },
+  { id = "kids-126", anchor = "wo 7 oktober: school dicht" },
+  { id = "kids-127", anchor = "kerstvakantie: 21 december tot 3 januari" },
+  { id = "kids-128", anchor = "krokusvakantie: 8 tot 14 februari" },
+  { id = "kids-129", anchor = "Mila en Tuur missen school van 15 tot 19 februari" },
+  { id = "kids-130", anchor = "School schriftelijk verwittigen tegen 5 februari" },
+]

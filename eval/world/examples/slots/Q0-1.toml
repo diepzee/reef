@@ -1,0 +1,33 @@
+# Example slots of batch Q0-1. A slot is a question still to be written:
+# a brief, the facts that may answer it, and the items it should find.
+
+[[slot]]
+id = "plain-01"
+family = "plain"
+brief = "Elke is planning the roof work and wants the total of the latest roof quote."
+pool = ["house-002", "house-004", "house-005"]
+near = ["gezin/huis/dak-offerte-2026-02.md"]
+expect = ["gezin/huis/dak-offerte-2026-05.md"]
+
+[[slot]]
+id = "file-01"
+family = "file"
+brief = "Elke goes through the details of the latest roof quote and wants the price of one line on it, the gutters."
+pool = ["house-700", "house-701", "house-702"]
+near = []
+expect = ["gezin/file/dak-offerte-2026-05-details.html"]
+
+[[slot]]
+id = "follow-01"
+family = "follow_up"
+near = ["gezin/huis/dak-offerte-2026-02.md"]
+
+[[slot.turn]]
+brief = "Elke is filling in the family calendar and wants to know when the roof work begins."
+pool = ["house-005", "house-002", "house-004"]
+expect = ["gezin/huis/dak-offerte-2026-05.md"]
+
+[[slot.turn]]
+brief = "Right after, she wants to know how much of that job she pays up front."
+pool = ["house-004", "house-002", "house-005"]
+expect = ["gezin/huis/dak-offerte-2026-05.md"]

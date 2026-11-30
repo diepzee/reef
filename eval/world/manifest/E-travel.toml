@@ -1,0 +1,364 @@
+# Manifest of unit E-travel: per engram, the facts it states.
+
+# ------------------------------------------------------------ cluster trip
+
+[[engram]]
+ref = "gezin/reizen/durbuy-2025.md"
+kind = "proj"
+language = "nl"
+date = 2025-09-21
+cluster = "trip"
+competes = { ref = "gezin/reizen/porto-2026.md", attribute = "trip-total-cost" }
+mentions = ["p-joris", "p-rita", "p-tuur", "pl-ardennes", "pl-durbuy", "pl-durbuy-gite"]
+facts = [
+  { id = "travel-041", anchor = "Gîte du Vieux Saule, het huisje in Durbuy" },
+  { id = "travel-042", anchor = "Twee nachten voor 340 euro" },
+  { id = "travel-043", anchor = "Budget voor het hele weekend: 550 euro" },
+  { id = "travel-044", anchor = "code van het sleutelkastje: 1906" },
+  { id = "travel-045", anchor = "Inchecken vanaf 15:00" },
+]
+
+[[engram]]
+ref = "personal/reizen/copenhagen-2026-02.md"
+kind = "proj"
+language = "en"
+date = 2026-01-19
+cluster = "trip"
+competes = { ref = "gezin/reizen/porto-2026.md", attribute = "trip-total-cost" }
+mentions = ["p-hilde", "p-okan", "pl-copenhagen", "pl-copenhagen-hotel", "pl-denmark"]
+facts = [
+  { id = "travel-046", anchor = "Conference on water management, 10 to 13 February 2026" },
+  { id = "travel-047", anchor = "Hotel Havnelys, three nights" },
+  { id = "travel-048", anchor = "168 euro a night" },
+  { id = "travel-049", anchor = "the estimate for the trip is about 1,150 euro" },
+  { id = "travel-050", anchor = "Return flight: 386 euro" },
+  { id = "travel-051", anchor = "Conference fee: 260 euro" },
+  { id = "travel-052", anchor = "Approved by Hilde [[people/hilde-verhaegen.md]] on 16 January 2026" },
+  { id = "travel-053", anchor = "Wednesday 11 February at 14:30" },
+]
+
+[[engram]]
+ref = "gezin/reizen/porto-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-05-10
+cluster = "trip"
+competes = { ref = "gezin/reizen/gerardmer-2026.md", attribute = "trip-total-cost" }
+mentions = ["p-joris", "p-mila", "p-rita", "p-tuur", "pl-porto", "pl-porto-guesthouse"]
+facts = [
+  { id = "travel-033", anchor = "Van donderdag 14 tot zondag 17 mei 2026, over het hemelvaartweekend" },
+  { id = "travel-034", anchor = "We slapen in Casa da Ribeira Azul" },
+  { id = "travel-035", anchor = "Budget voor de hele trip: 2.000 euro" },
+  { id = "travel-036", anchor = "Boottocht op de rivier, 60 euro voor ons vieren" },
+  { id = "travel-037", anchor = "Inchecken vanaf 14:00" },
+  { id = "travel-038", anchor = "Vertrek thuis om 06:45" },
+  { id = "travel-039", anchor = "vier dagen parking kost 64 euro" },
+  { id = "travel-040", anchor = "uitchecken ten laatste om 11:00" },
+]
+
+[[engram]]
+ref = "gezin/reizen/gerardmer-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-06-28
+cluster = "trip"
+competes = { ref = "gezin/reizen/gerardmer-2026-terugblik.md", attribute = "trip-total-cost" }
+mentions = ["p-joris", "p-rita", "pl-gerardmer", "pl-gerardmer-house", "pl-vosges"]
+facts = [
+  { id = "travel-240", anchor = "Twee weken in de Vogezen, in Chalet Bruyère-Haute" },
+  { id = "travel-087", anchor = "Joris rijdt het eerste stuk, ik neem over na 250 km" },
+  { id = "travel-088", anchor = "Vertrek thuis op zaterdag 11 juli om 06:30" },
+  { id = "travel-089", anchor = "De rit is 480 km" },
+  { id = "travel-090", anchor = "Budget voor de hele vakantie: 3.450 euro" },
+  { id = "travel-091", anchor = "eten: 700 euro voor de twee weken" },
+  { id = "travel-092", anchor = "uitstappen: 350 euro" },
+]
+
+[[engram]]
+ref = "gezin/reizen/gerardmer-2026-terugblik.md"
+kind = "log"
+language = "nl"
+date = 2026-08-03
+cluster = "trip"
+competes = { ref = "gezin/reizen/gerardmer-2026.md", attribute = "trip-total-cost" }
+mentions = ["p-joris", "p-mila", "p-tuur", "pl-gerardmer"]
+facts = [
+  { id = "travel-093", anchor = "Eindafrekening van de hele vakantie: 3.612 euro in totaal" },
+  { id = "travel-094", anchor = "benzine heen en terug, met wat ritjes ter plaatse: 196 euro" },
+  { id = "travel-095", anchor = "eten in Gérardmer, boodschappen en restaurant samen: 762 euro" },
+  { id = "travel-096", anchor = "uitstappen in Gérardmer, de fietsen inbegrepen: 389 euro" },
+  { id = "travel-097", anchor = "de wandeling naar de waterval, 9 km" },
+  { id = "travel-098", anchor = "vier fietsen gehuurd voor een dag, samen 88 euro" },
+  { id = "travel-099", anchor = "9,50 euro extra elektriciteit" },
+  { id = "travel-100", anchor = "Thuis om 17:40" },
+  { id = "travel-101", anchor = "waarborg van het chalet staat terug op de rekening" },
+]
+
+[[engram]]
+ref = "gezin/reizen/skireis-2027-eerste-plan.md"
+kind = "proj"
+language = "nl"
+date = 2026-09-20
+cluster = "trip"
+competes = { ref = "gezin/reizen/skireis-2027.md", attribute = "trip-total-cost" }
+mentions = ["p-mila", "p-tuur", "pl-gerardmer", "pl-gerardmer-house"]
+facts = [
+  { id = "travel-102", anchor = "Chalet Bruyère-Haute in Gérardmer, van 13 tot 21 februari 2027" },
+  { id = "travel-103", anchor = "Eerste budget voor de hele skireis: 2.600 euro in totaal" },
+  { id = "travel-104", anchor = "skipassen voor ons vieren, 6 dagen: ongeveer 520 euro" },
+  { id = "travel-105", anchor = "skischool voor Tuur, vijf voormiddagen: 135 euro" },
+  { id = "travel-106", anchor = "huren voor ons vieren: rond de 260 euro" },
+]
+
+[[engram]]
+ref = "gezin/reizen/skireis-2027.md"
+kind = "proj"
+language = "nl"
+date = 2026-11-08
+cluster = "trip"
+competes = { ref = "gezin/reizen/skireis-2027-eerste-plan.md", attribute = "trip-total-cost" }
+replaces = ["gezin/reizen/skireis-2027-eerste-plan.md"]
+mentions = ["p-joris", "p-rita", "p-tuur", "pl-gerardmer", "pl-gerardmer-house"]
+facts = [
+  { id = "travel-102", anchor = "Chalet Bruyère-Haute in Gérardmer, van 13 tot 21 februari 2027" },
+  { id = "travel-105", anchor = "skischool voor Tuur, vijf voormiddagen: 135 euro" },
+  { id = "travel-107", anchor = "Nieuw budget voor de skireis: 2.900 euro in totaal" },
+  { id = "travel-108", anchor = "familiepas voor 6 dagen: 648 euro" },
+  { id = "travel-109", anchor = "skihuur voor ons vieren, geboekt op 6 november: 312 euro" },
+  { id = "travel-110", anchor = "zaterdag 13 februari om 07:00 thuis weg" },
+]
+
+# --------------------------------------------------------- cluster booking
+
+[[engram]]
+ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-01-20
+cluster = "booking"
+competes = { ref = "gezin/reizen/boeking-chalet-winter-2027.md", attribute = "booking-reference" }
+updates = [
+  { old = "travel-010", new = "travel-011", line = 2026-02-03 },
+]
+mentions = ["p-rita", "pl-gerardmer-house"]
+facts = [
+  { id = "travel-007", anchor = "Geboekt op 20 januari 2026" },
+  { id = "travel-008", anchor = "Boekingsnummer: 2026-117" },
+  { id = "travel-009", anchor = "14 nachten, van 11 tot 25 juli 2026" },
+  { id = "travel-010", anchor = "Totaal te betalen: 1.960 euro, enkel de huur" },
+  { id = "travel-011", anchor = "komt het totaal op 2.044 euro" },
+  { id = "travel-012", anchor = "588 euro, betaald op 22 januari 2026" },
+  { id = "travel-013", anchor = "Saldo te betalen tegen 11 juni 2026" },
+  { id = "travel-014", anchor = "Toeristenbelasting: 84 euro, dat is 3 euro per volwassene per nacht, kinderen gratis" },
+]
+
+[[engram]]
+ref = "gezin/reizen/boeking-chalet-winter-2027.md"
+kind = "ref"
+language = "nl"
+date = 2026-09-14
+cluster = "booking"
+competes = { ref = "gezin/reizen/boeking-chalet-zomer-2026.md", attribute = "booking-reference" }
+mentions = []
+facts = [
+  { id = "travel-020", anchor = "geboekt 14/9/2026" },
+  { id = "travel-021", anchor = "boekingsnummer 2027-031" },
+  { id = "travel-022", anchor = "huur: 1.180 euro in totaal" },
+  { id = "travel-023", anchor = "8 nachten, 13 tot 21 februari 2027" },
+  { id = "travel-024", anchor = "voorschot 30%: 354 euro, betaald 16/9" },
+]
+
+[[engram]]
+ref = "personal/reizen/boeking-porto-2026.md"
+kind = "ref"
+language = "nl"
+date = 2026-02-27
+cluster = "booking"
+competes = { ref = "gezin/reizen/boeking-chalet-zomer-2026.md", attribute = "booking-reference" }
+updates = [
+  { old = "travel-028", new = "travel-029", line = 2026-04-22 },
+]
+mentions = ["p-joris", "p-tuur", "pl-porto", "pl-porto-guesthouse"]
+facts = [
+  { id = "travel-025", anchor = "Geboekt op 27 februari 2026" },
+  { id = "travel-026", anchor = "Boekingsnummer vluchten: 731942" },
+  { id = "travel-027", anchor = "Heen en terug voor ons vieren: 732 euro" },
+  { id = "travel-028", anchor = "vertrek om 06:40" },
+  { id = "travel-029", anchor = "die vertrekt nu om 09:15" },
+  { id = "travel-030", anchor = "Casa da Ribeira Azul, boekingsnummer 5514" },
+  { id = "travel-031", anchor = "Drie nachten voor ons vieren: 486 euro" },
+  { id = "travel-032", anchor = "Een ingecheckte koffer kost 45 euro extra" },
+]
+
+# ---------------------------------------------------- cluster packing-list
+
+[[engram]]
+ref = "gezin/reizen/paklijst-zomer.md"
+kind = "list"
+language = "nl"
+date = 2026-06-21
+cluster = "packing-list"
+competes = { ref = "personal/reizen/paklijst-ski.md", attribute = "clothes-days" }
+mentions = ["p-tuur"]
+facts = [
+  { id = "travel-111", anchor = "Kleren voor 7 dagen per persoon, en daar wassen" },
+  { id = "travel-112", anchor = "maximum 4 kg per kind" },
+]
+
+[[engram]]
+ref = "personal/reizen/paklijst-ski.md"
+kind = "list"
+language = "nl"
+date = 2026-11-15
+cluster = "packing-list"
+competes = { ref = "gezin/reizen/paklijst-zomer.md", attribute = "clothes-days" }
+mentions = ["p-joris", "p-mila"]
+facts = [
+  { id = "travel-113", anchor = "Kleren voor 5 dagen" },
+  { id = "travel-114", anchor = "twee skihelmen voor de kinderen gekocht op 14 november, 78 euro" },
+]
+
+[[engram]]
+ref = "personal/reizen/packing-list-work-trip.md"
+kind = "list"
+language = "en"
+date = 2026-02-08
+cluster = "packing-list"
+competes = { ref = "personal/reizen/packing-list-city-trip.md", attribute = "clothes-days" }
+mentions = []
+facts = [
+  { id = "travel-115", anchor = "Clothes for 4 days" },
+  { id = "travel-116", anchor = "cabin bag only, at most 8 kg" },
+]
+
+[[engram]]
+ref = "personal/reizen/packing-list-city-trip.md"
+kind = "list"
+language = "en"
+date = 2026-05-11
+cluster = "packing-list"
+competes = { ref = "personal/reizen/packing-list-work-trip.md", attribute = "clothes-days" }
+mentions = ["pl-porto"]
+facts = [
+  { id = "travel-117", anchor = "Clothes for 3 days" },
+  { id = "travel-118", anchor = "On the Porto flights a cabin bag may weigh at most 10 kg" },
+]
+
+# ------------------------------------------------------------ not clustered
+
+[[engram]]
+ref = "gezin/reizen/chalet-bruyere-haute.md"
+kind = "ref"
+language = "nl"
+date = 2026-09-14
+cluster = ""
+mentions = ["pl-gerardmer", "pl-gerardmer-house"]
+facts = [
+  { id = "travel-241", anchor = "Sleutelkastje links van de voordeur, code 4172" },
+  { id = "travel-001", anchor = "Chemin des Sapins 3, 88400 Gérardmer" },
+  { id = "travel-002", anchor = "Wifi: bruyere88" },
+  { id = "travel-003", anchor = "Inchecken vanaf 16:00" },
+  { id = "travel-004", anchor = "uitchecken tegen 10:00" },
+  { id = "travel-005", anchor = "Waarborg van 300 euro, te betalen bij aankomst" },
+  { id = "travel-006", anchor = "Mail voor boekingen: verhuur@bruyere-haute.example" },
+]
+
+[[engram]]
+ref = "personal/reizen/copenhagen-2026-02-expenses.md"
+kind = "log"
+language = "en"
+date = 2026-02-16
+cluster = ""
+mentions = ["pl-copenhagen", "pl-copenhagen-hotel", "pl-denmark"]
+facts = [
+  { id = "travel-058", anchor = "Taxi from the airport to Hotel Havnelys: 285 kroner" },
+  { id = "travel-059", anchor = "Dinner near the hotel: 435 kroner" },
+  { id = "travel-060", anchor = "Taxi back to the airport: 290 kroner" },
+  { id = "travel-061", anchor = "Hotel bill: 504 euro, paid on the company card" },
+  { id = "travel-062", anchor = "16 February — expense claim submitted" },
+  { id = "travel-063", anchor = "The whole trip comes to 1,284 euro in all" },
+  { id = "travel-500", anchor = "17 February — claim came back from finance. Fixed it and sent it in again the same day" },
+]
+
+[[engram]]
+ref = "personal/reizen/how-to-book-work-travel.md"
+kind = "how"
+language = "en"
+date = 2026-02-20
+cluster = ""
+mentions = ["o-kwelwater", "pl-belgium", "pl-copenhagen"]
+facts = [
+  { id = "travel-064", anchor = "Request work travel through the travel desk at least 21 days ahead" },
+  { id = "travel-065", anchor = "A work trip over 1,500 euro needs a director's sign-off" },
+  { id = "travel-066", anchor = "Hand in the expense claim within 30 days of coming back" },
+  { id = "travel-067", anchor = "Meals on a work trip in Belgium are paid back up to 45 euro a day" },
+  { id = "travel-068", anchor = "Hotel: at most 180 euro a night" },
+  { id = "travel-069", anchor = "Train is the rule for trips under 6 hours by train" },
+]
+
+[[engram]]
+ref = "personal/reizen/decision-copenhagen-train-or-plane.md"
+kind = "dec"
+language = "en"
+date = 2026-01-14
+cluster = ""
+mentions = ["o-kwelwater", "p-joris", "pl-copenhagen", "pl-leuven"]
+facts = [
+  { id = "travel-070", anchor = "Leuven to Copenhagen takes about 13 hours by train" },
+  { id = "travel-071", anchor = "A return train ticket costs 342 euro" },
+  { id = "travel-072", anchor = "Decided on 14 January 2026: flying to Copenhagen, not the train" },
+  { id = "travel-073", anchor = "The flight to Copenhagen takes 95 minutes" },
+]
+
+[[engram]]
+ref = "personal/reizen/decision-travel-insurance.md"
+kind = "dec"
+language = "en"
+date = 2026-03-10
+cluster = ""
+mentions = ["pl-ardennes", "pl-porto"]
+facts = [
+  { id = "travel-074", anchor = "A yearly travel assistance policy for the four of us: 96 euro a year" },
+  { id = "travel-075", anchor = "Travel assistance for the Porto trip alone: 38 euro" },
+  { id = "travel-076", anchor = "Decided on 10 March 2026: we take the yearly travel assistance policy for the family, not cover per trip" },
+  { id = "travel-077", anchor = "Policy number: 48813" },
+]
+
+[[engram]]
+ref = "personal/reizen/travel-documents.md"
+kind = "list"
+language = "en"
+date = 2026-02-02
+cluster = ""
+mentions = ["p-joris", "p-mila", "p-tuur", "pl-porto"]
+facts = [
+  { id = "travel-078", anchor = "me: passport, valid until 4 March 2027" },
+  { id = "travel-079", anchor = "Joris: passport ran out on 9 November 2025" },
+  { id = "travel-080", anchor = "Joris: identity card, valid until 2 October 2028" },
+  { id = "travel-081", anchor = "Mila: children's identity card, valid until 30 September 2027" },
+  { id = "travel-082", anchor = "Tuur: children's identity card, valid until 17 April 2028" },
+]
+
+[[engram]]
+ref = "personal/reizen/before-leaving-checklist.md"
+kind = "list"
+language = "en"
+date = 2025-10-08
+cluster = ""
+mentions = []
+facts = [
+  { id = "travel-083", anchor = "thermostat to 15 degrees when we're away" },
+  { id = "travel-084", anchor = "water heater off if we're gone more than 5 nights" },
+]
+
+[[engram]]
+ref = "personal/reizen/summer-2027-ideas.md"
+kind = "proj"
+language = "en"
+date = 2026-11-22
+cluster = ""
+mentions = ["p-joris", "pl-denmark"]
+facts = [
+  { id = "travel-085", anchor = "three weeks in Denmark by car, 10 to 31 July 2027" },
+  { id = "travel-086", anchor = "Cap for the whole holiday: 4,000 euro" },
+]

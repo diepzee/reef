@@ -1,0 +1,226 @@
+unit = "updated"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "updated-09"
+revision = "6de87b34ab520af3c41537c15813f31a946853a7648345736198974fc67b35bf"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The credit note brings the October 2026 boiler invoice down to €145.22. The service log records the charge and does not record payment. Plan §7. regenwaterput-pomp-2026.md prices a pump replacement, with no competing boiler service invoice."
+suggestion = "Ask for the final invoice amount after the credit note. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household had its boiler serviced and paid for it."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-10"
+revision = "2de804297aeff23869331e5ad254478cca60c33b039bc98571a9cc203a397dc3"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The updated appointment was 22 April 2026, before the 30 November freeze. The present-tense wording with ‘nu’ assumes the test is still ahead."
+suggestion = "Ask what date Mila's allergy test was moved to."
+premises = ["Mila has a scheduled allergy test."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-11"
+revision = "9461a50fe55fe161305cab0aa7c4eaa24134fd777158203811aac5de118ba59b"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The school note moved the trip to 16 October 2026, before the 30 November freeze. The question asks when Mila is going as if it is still ahead. Plan §7. The two Mila school notes give parent meeting dates, with no competing trip date."
+suggestion = "Ask what date Mila's October 2026 school trip was moved to. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Mila has a school trip with a scheduled date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-12"
+revision = "a3bd2413c5428703d45c556064975143416bcc6ac2e6cf1f1c2360c20ee0d682"
+verdicts = { B5 = "fix" }
+reason = "B5 True, No assumption and Fits, plan §7. The question leaves the lesson unspecified. The note gives Wednesday 13:30 for music theory and the updated Tuesday 17:45 for flute, both under the 2025–26 school year. It does not establish Mila's current academy timetable at the freeze."
+suggestion = "Ask for the rescheduled flute lesson in the 2025–26 school year."
+premises = ["Mila takes a music academy lesson with a scheduled day and time."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-13"
+revision = "cbc063e7e7561f90608036ba4a1e247d9991cf042bd3a17f4c8b26f672d4e1a8"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The 09:15 update is for the outbound flight of 14 May 2026, before the 30 November freeze. The wording treats the flight as still ahead. Plan §7. boeking-chalet-zomer-2026.md gives a chalet stay by car, with no competing flight time."
+suggestion = "Ask what time the outbound Porto flight was rescheduled to in May 2026. Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The household has booked an outbound flight to Porto."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-14"
+revision = "9be7ff03b2702490c2bdf015fe0f8ac8d1388ed8283fba0130d16ec88046c110"
+verdicts = { B5 = "good" }
+reason = "The updated 2026 Christmas concert ticket price is €14. The previous Christmas and spring concert prices are different."
+premises = ["There is a Christmas concert with a ticket price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-15"
+revision = "f54d6e41c23f1a32fea00b4e2cc9e1e2ba2d545de91e577c37f3376ff5a07efa"
+verdicts = { B5 = "good" }
+reason = "The final sale count in the update is 171, superseding the first count of 142."
+premises = ["The choir sold tickets for the spring concert and has a final sales count."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-16"
+revision = "ccd5a8a9b552efb27030cdc5d93edac55a933762869101be02b422e15b2fb2d4"
+verdicts = { B5 = "good" }
+reason = "The September rehearsal note moves the choir to room 0.03 from October. The later November note announces a different venue for the dress rehearsal."
+premises = ["The choir rehearses in an assigned room."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-17"
+revision = "5e06c2f7d78d8edd48be4cb0ea1437d6f5cfd7692c15edf336a4e5f7211b61cd"
+verdicts = { B5 = "good" }
+reason = "The June 2025 race note explicitly corrects the first result to a chip time of 58:36. Asking for the official time selects the correction."
+premises = ["Elke ran a 10 km race in Leuven and has an official time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-18"
+revision = "16ed98015dbf8e2277200229679ef2537875674013a40ee6d1364429d45cff27"
+verdicts = { B5 = "good" }
+reason = "The exercise note raises step-downs to 15 per set on 7 April, superseding the previous prescribed count. Plan §7. herstelschema-2026.md gives a return-to-running schedule, with no competing step-down count."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke does step-downs in sets with a prescribed number per set."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-19"
+revision = "2b8a1ce8f1e691a1f351c612ff1b8284d21a6d8bfe0dc8cdcf22e89572a1ecc7"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. ‘Dit jaar’ moves the question's referent with the calendar. The updated €80 is for Sinterklaas 2026, and the 2025 note has a different per-child budget."
+suggestion = "Name Sinterklaas 2026 when asking for the final per-child budget."
+premises = ["The household set a per-child Sinterklaas budget for the current year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "updated-20"
+revision = "c42902a1f419ec5b6a9499a58c40ae52f69357cc0b67bd32ee66328724f810bb"
+verdicts = { B5 = "good" }
+reason = "The coffee-machine note changes the descaling interval from three months to two months. Plan §7. appliance-warranties.md tells Elke to keep descaling and gives no interval. dishwasher-log.md gives a salt refill interval for another appliance."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["The coffee machine has a descaling schedule."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-21"
+revision = "6c23f421fd2815df50f2f4dd732cd6f1ac7b01b95159c941d36992d75a596363"
+verdicts = { B5 = "good" }
+reason = "The pancake recipe's March update increases the milk to 600 ml. The present instruction asks for the recipe as it stands. Plan §7. recept-bananenbrood.md uses no milk and recept-lasagne.md gives no quantity for it. Neither offers a competing batter measurement."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke uses a pancake batter recipe with milk."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-22"
+revision = "5ba09283942c6bdea63d2260657624e682edc1af94e0fa8bc6d0adab63f7fbb1"
+verdicts = { B5 = "good" }
+reason = "The October contract update raises coverage to 72 sensors. The signed annex and July kickoff describe the earlier 60."
+premises = ["The Vlaamse Kreken contract covers a number of sensors."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-23"
+revision = "7d7a42bfd5a162902a87ba67b95883dacd7de98d2793b384e509bb4f48a9afc7"
+verdicts = { B5 = "good" }
+reason = "The refinancing decision updates the planned signing date to 17 November 2026. ‘Zouden ... uiteindelijk’ asks for the final planned date. Plan §7. The bank meeting and revised offer give loan terms and the offer's expiry, with no competing signing date."
+suggestion = "Remove or replace the named near entries with neighbours that could supply a different answer. Keep a qualifying near item wherever plan §3 requires one."
+premises = ["Elke and Joris had a planned date to sign their new loan."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

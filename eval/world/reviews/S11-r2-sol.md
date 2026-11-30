@@ -1,0 +1,10 @@
+VERDICT: revise
+FINDINGS: 5
+BLOCKING: 5
+SENT BACK: E-running-b, E-travel
+
+1. [blocking] E-running-b · `personal/lopen/training-2026-07.md` · A3. The revised log calls Monday 27 July a scheduled rest day, but neither the fact base nor the current schedule assigns rest to that date. Say Elke chose to rest that day, or ground the assignment in the plan and fact base.
+2. [blocking] E-travel · `personal/reizen/copenhagen-2026-02.md` · A11 and plan §3. The note limits the €1,150 estimate to flight, fee and hotel, while `travel-049` still describes it as the whole-trip estimate. The revised note also puts meals on the claim despite the Danish daily allowance. Align the fact and anchor, and distinguish claimable taxis from meals covered by the allowance.
+3. [blocking] E-travel · `personal/reizen/copenhagen-2026-02-expenses.md` · A11. The logs now distinguish the original claim on 16 February from the resubmission on 17 February, but `money-103` dates the original €386.40 amount to 17 February and `career-084` dates the final €412.60 amount to 16 February. Align the fact dates with the two submissions.
+4. [blocking] E-travel · `personal/reizen/how-to-book-work-travel.md` · A11 and plan §3. The guide says to convert foreign receipts by hand, while the money guide says the portal converts them. It also treats the monthly processing deadline as a filing cutoff and leaves the €45 meal-cap anchor unqualified. Use one conversion rule, distinguish the 30-day cutoff from the monthly processing deadline, and align `travel-067` and its anchor with the scope of the meal cap.
+5. [blocking] E-travel · `personal/reizen/travel-documents.md` · A3. The revised note dates the card’s addition to the folder to 10 March, but that date is grounded only for the policy decision. Ground the date the card was added or leave the addition undated.

@@ -1,0 +1,11 @@
+VERDICT: revise
+FINDINGS: 6
+BLOCKING: 5
+SENT BACK: Q0-1, Q0-2, Q0-3, Q0-5
+
+1. [blocking] **Q0-1 · `eval/world/slots/Q0-1.toml` · `plain-09` · B1 Traceable.** The revised brief asks when things broke for Dender-Oost in 2026 and how long they lasted. The pool gives durations for two incidents. The February sensor failures have no recorded duration, and other outages affected Dender-Oost. Narrow the brief to one incident with a recorded duration, such as the November export interruption.
+2. [blocking] **Q0-2 · `eval/world/slots/Q0-2.toml` · `para-31` · B1 Traceable.** The new cue, “the distance of her first race,” requires the Leuven race note to establish the distance. The May training log gives the day of the first pain-free 10 km. Specify the distance in fresh words so the May log alone can answer, and replace the pool fact whose value is that distance.
+3. [blocking] **Q0-3 · `eval/world/slots/Q0-3.toml` · `xl-05` · B1 Traceable and B5 True.** The revised brief asks how much the company pays back for a hotel night. The travel guide gives a booking cap and says to pay the hotel on the company card. Ask how much the hotel may cost and how much Elke can claim for meals.
+4. [blocking] **Q0-5 · `eval/world/slots/Q0-5.toml` · `fu-08` · B5 Fits and plan §§3 and 7.** Turn 1 asks for the open issue count. Turn 2 still introduces the old-data move as a separate subject, and “at that point” carries over only the meeting date. The revised brief also copies “planned to be done” from `work-009`. Introduce the move in turn 1 and have turn 2 refer back to it when asking for the deadline.
+5. [blocking] **Q0-5 · `eval/world/slots/Q0-5.toml` · `fu-09` · B5 Fits and plan §§3 and 7.** Turn 1 asks for the open issue count. Turn 2 still names Arno and the firmware assignment, with “then” carrying over only the time. The revised brief repeats “on the battery firmware” from `work-093`. Establish Arno’s assignment in turn 1 and have turn 2 ask how much of his week it would take.
+6. [minor] **Q0-3 · `eval/world/slots/Q0-3.toml` · `xl-05` · plan §3.** The revised brief has four sentences. Fold the dinner prompt into the lookup so the brief fits the three-sentence limit.

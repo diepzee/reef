@@ -1,0 +1,263 @@
+# Manifest of unit E-everyday-b: per engram, the facts it states.
+# The car, the gift lists and the rest of everyday life, all in
+# personal/thuis/. The file of this batch belongs to unit X-b.
+
+# ------------------------------------------------------------- car (3)
+
+[[engram]]
+ref = "personal/thuis/auto-grijze-break.md"
+kind = "ref"
+language = "nl"
+date = 2025-06-21
+cluster = "car"
+competes = { ref = "personal/thuis/auto-blauwe-hybride.md", attribute = "car-licence-plate" }
+mentions = ["p-joris", "pl-aalst"]
+facts = [
+  { id = "everyday-250", anchor = "nummerplaat: 1KQT417" },
+  { id = "everyday-251", anchor = "Bouwjaar 2014" },
+  { id = "everyday-252", anchor = "kilometerstand op 21 juni 2025: 168.450 km" },
+  { id = "everyday-253", anchor = "Volgende keuring: 14 oktober 2025" },
+  { id = "everyday-254", anchor = "Bandenspanning vooraan: 2,3 bar" },
+]
+
+[[engram]]
+ref = "personal/thuis/auto-blauwe-hybride.md"
+kind = "ref"
+language = "nl"
+date = 2026-03-14
+cluster = "car"
+competes = { ref = "personal/thuis/auto-grijze-break.md", attribute = "car-licence-plate" }
+mentions = ["o-kesselberg", "p-joris"]
+facts = [
+  { id = "everyday-255", anchor = "Nummerplaat: 2HNV952" },
+  { id = "everyday-256", anchor = "Bouwjaar 2022" },
+  { id = "everyday-257", anchor = "Kilometerstand bij aankoop: 38.900 km" },
+  { id = "everyday-258", anchor = "Gekocht bij Garage Kesselberg, 21.900 euro alles samen" },
+  { id = "everyday-259", anchor = "privé verkocht voor 3.400 euro" },
+  { id = "everyday-260", anchor = "Bandenspanning vooraan: 2,5 bar" },
+  { id = "everyday-261", anchor = "Eerste onderhoud bij 45.000 km" },
+  { id = "everyday-262", anchor = "Garantie van Garage Kesselberg tot 14 maart 2027" },
+  { id = "everyday-263", anchor = "15.000 euro van de spaarrekening" },
+  { id = "everyday-264", anchor = "3.500 euro van de zichtrekening" },
+  { id = "everyday-601", anchor = "3.400 euro: het geld van de break" },
+]
+
+[[engram]]
+ref = "personal/thuis/auto-onderhoud-2026-09.md"
+kind = "log"
+language = "nl"
+date = 2026-09-29
+cluster = "car"
+competes = { ref = "personal/thuis/auto-blauwe-hybride.md", attribute = "car-odometer-km" }
+mentions = ["p-joris"]
+facts = [
+  { id = "everyday-240", anchor = "de garagist [[people/tom-lievrouw.md]]" },
+  { id = "everyday-265", anchor = "2026-09-22 — hij rammelt vooraan links" },
+  { id = "everyday-266", anchor = "Kilometerstand: 47.350 km" },
+  { id = "everyday-267", anchor = "stabilisatorstang vooraan links vervangen" },
+  { id = "everyday-268", anchor = "Rekening: 386,40 euro" },
+  { id = "everyday-269", anchor = "Volgende onderhoud bij 75.000 km" },
+]
+
+# ------------------------------------------------------- gift-list (3)
+
+[[engram]]
+ref = "personal/thuis/cadeaus-sinterklaas-2025.md"
+kind = "list"
+language = "nl"
+date = 2025-11-16
+cluster = "gift-list"
+competes = { ref = "personal/thuis/cadeaus-sinterklaas-2026.md", attribute = "gift-budget-per-child" }
+mentions = ["p-joris", "p-mila", "p-tuur", "p-rita"]
+facts = [
+  { id = "everyday-278", anchor = "Budget: 60 euro per kind" },
+  { id = "everyday-279", anchor = "tekenkoffer, die met de stiften en potloden in laagjes" },
+  { id = "everyday-280", anchor = "een fiets van 20 inch" },
+  { id = "everyday-281", anchor = "kost 189 euro" },
+  { id = "everyday-282", anchor = "oma Rita legt 130 euro bij" },
+]
+
+[[engram]]
+ref = "personal/thuis/cadeaus-kerst-2025.md"
+kind = "list"
+language = "nl"
+date = 2025-12-02
+cluster = "gift-list"
+competes = { ref = "personal/thuis/cadeaus-sinterklaas-2025.md", attribute = "gift-budget-per-child" }
+updates = [
+  { old = "everyday-285", new = "everyday-286", line = 2025-12-14 },
+]
+mentions = ["p-rita", "pl-aalst", "p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "everyday-283", anchor = "Budget: 40 euro per kind" },
+  { id = "everyday-284", anchor = "schaatsen. Maat nakijken" },
+  { id = "everyday-285", anchor = "een sjaal, warm, niet te fel van kleur" },
+  { id = "everyday-286", anchor = "het wordt een fotoboek van 2025" },
+  { id = "everyday-287", anchor = "Het fotoboek kost 34,95 euro" },
+  { id = "everyday-288", anchor = "Kerst vieren we dit jaar bij oma Rita in Aalst" },
+]
+
+[[engram]]
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+kind = "list"
+language = "nl"
+date = 2026-11-08
+cluster = "gift-list"
+competes = { ref = "personal/thuis/cadeaus-sinterklaas-2025.md", attribute = "gift-budget-per-child" }
+updates = [
+  { old = "everyday-289", new = "everyday-290", line = 2026-11-22 },
+]
+mentions = ["p-joris", "p-mila", "p-tuur"]
+facts = [
+  { id = "everyday-289", anchor = "Budget: 70 euro per kind" },
+  { id = "everyday-290", anchor = "budget opgetrokken naar 80 euro per kind" },
+  { id = "everyday-291", anchor = "fototoestel voor kinderen" },
+  { id = "everyday-292", anchor = "Vieren thuis, op zondag 6 december" },
+  { id = "everyday-293", anchor = "Alles moet gekocht zijn tegen 28 november" },
+]
+
+# ---------------------------------------------------------- unclustered
+
+[[engram]]
+ref = "personal/thuis/beslissing-nieuwe-auto.md"
+kind = "dec"
+language = "nl"
+date = 2026-02-21
+cluster = ""
+mentions = ["p-joris", "pl-aalst", "o-kesselberg"]
+facts = [
+  { id = "everyday-252", anchor = "Op 21 juni vorig jaar stond hij al op 168.450 km" },
+  { id = "everyday-271", anchor = "Budget: maximaal 23.000 euro, alles inbegrepen" },
+  { id = "everyday-272", anchor = "Het wordt een hybride" },
+  { id = "everyday-273", anchor = "Een laadpaal thuis kost ongeveer 1.650 euro" },
+  { id = "everyday-274", anchor = "Na de keuring van 14 oktober 2025 wordt de herstelling van de roest geschat op 2.100 euro" },
+  { id = "everyday-275", anchor = "We rijden ongeveer 14.000 km per jaar" },
+  { id = "everyday-276", anchor = "Garage Kesselberg biedt 2.200 euro voor de break als inruil" },
+  { id = "everyday-277", anchor = "niet ouder dan vijf jaar" },
+]
+
+[[engram]]
+ref = "personal/thuis/cargo-bike-list.md"
+kind = "list"
+language = "en"
+date = 2026-08-22
+cluster = ""
+mentions = ["p-joris"]
+facts = [
+  { id = "everyday-294", anchor = "we're getting an electric cargo bike for the school runs" },
+  { id = "everyday-295", anchor = "price: 3,290 euro" },
+  { id = "everyday-600", anchor = "delivery: 5 September" },
+  { id = "everyday-297", anchor = "rain cover: 149 euro extra" },
+  { id = "everyday-298", anchor = "range about 60 km on a full battery" },
+]
+
+[[engram]]
+ref = "personal/thuis/auto-uitrusting.md"
+kind = "list"
+language = "nl"
+date = 2026-10-24
+cluster = ""
+mentions = ["pl-gerardmer"]
+facts = [
+  { id = "everyday-270", anchor = "winterbanden erop gezet op 24 oktober 2026" },
+  { id = "everyday-310", anchor = "4 fluohesjes" },
+  { id = "everyday-311", anchor = "verbandkoffer: vervalt op 31 mei 2027" },
+  { id = "everyday-312", anchor = "op de trekhaak, voor drie fietsen" },
+]
+
+[[engram]]
+ref = "personal/thuis/eid-vernieuwen.md"
+kind = "how"
+language = "nl"
+date = 2026-06-24
+cluster = ""
+mentions = ["pl-leuven", "p-joris"]
+facts = [
+  { id = "everyday-299", anchor = "Mijn identiteitskaart vervalt op 18 juni 2026" },
+  { id = "everyday-300", anchor = "Mijn afspraak in het stadhuis in Leuven: 3 juni 2026" },
+  { id = "everyday-301", anchor = "Een nieuwe kaart kost 25,80 euro" },
+  { id = "everyday-302", anchor = "Mijn nieuwe kaart was klaar op 24 juni 2026" },
+]
+
+[[engram]]
+ref = "personal/thuis/vlekken-verwijderen.md"
+kind = "how"
+language = "nl"
+date = 2026-08-16
+cluster = ""
+mentions = ["p-joris", "p-tuur"]
+facts = [
+  { id = "everyday-303", anchor = "Daarna wassen op 40 graden" },
+  { id = "everyday-304", anchor = "30 minuten weken in water met azijn" },
+  { id = "everyday-305", anchor = "met het strijkijzer op de laagste stand erover" },
+]
+
+[[engram]]
+ref = "personal/thuis/bike-flat-tyre.md"
+kind = "how"
+language = "en"
+date = 2025-08-10
+cluster = ""
+mentions = []
+facts = [
+  { id = "everyday-306", anchor = "Tyre size: 700x40C" },
+  { id = "everyday-307", anchor = "Pump to 4.5 bar" },
+]
+
+[[engram]]
+ref = "personal/thuis/knife-sharpening.md"
+kind = "how"
+language = "en"
+date = 2025-11-23
+cluster = ""
+mentions = []
+facts = [
+  { id = "everyday-308", anchor = "Angle: 15 degrees" },
+  { id = "everyday-309", anchor = "grit 1000, then 6000 to finish" },
+]
+
+[[engram]]
+ref = "personal/thuis/growing-vegetables.md"
+kind = "how"
+language = "en"
+date = 2026-10-31
+cluster = ""
+mentions = []
+facts = [
+  { id = "everyday-313", anchor = "2025: six tomato plants" },
+  { id = "everyday-314", anchor = "First courgette harvest in 2025: 3.2 kg" },
+  { id = "everyday-315", anchor = "raised garden bed of 120 by 80 cm, 79 euro" },
+  { id = "everyday-316", anchor = "2026: eight tomato plants" },
+  { id = "everyday-317", anchor = "40 garlic cloves planted on 31 October 2026" },
+]
+
+[[engram]]
+ref = "personal/thuis/bike-log.md"
+kind = "log"
+language = "en"
+date = 2026-11-07
+cluster = ""
+mentions = []
+facts = [
+  { id = "everyday-296", anchor = "2026-09-05 — cargo bike delivered" },
+  { id = "everyday-318", anchor = "Bought a new chain, 24.95 euro" },
+  { id = "everyday-319", anchor = "2025-08-09 — flat rear tyre" },
+  { id = "everyday-320", anchor = "spring service at the bike shop, 65 euro" },
+  { id = "everyday-321", anchor = "2026-11-07 — cargo bike's first check at 500 km" },
+]
+
+[[engram]]
+ref = "personal/thuis/photo-archive.md"
+kind = "proj"
+language = "en"
+date = 2026-11-15
+cluster = ""
+mentions = ["pl-aalst", "p-joris"]
+facts = [
+  { id = "everyday-286", anchor = "a photo book of 2025 for my mother instead of the scarf" },
+  { id = "everyday-322", anchor = "About 2,400 old prints" },
+  { id = "everyday-323", anchor = "Started 29 November 2025" },
+  { id = "everyday-324", anchor = "31 May 2026: 1,150 scanned" },
+  { id = "everyday-325", anchor = "15 November 2026: 2,050 scanned" },
+  { id = "everyday-326", anchor = "To be finished by 31 December 2026" },
+]

@@ -1,0 +1,94 @@
+unit = "plain-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-b-01"
+revision = "4d387b320f07e32238e357058dcafb29a731a138e13304cd014d5ded6f5b0ea8"
+verdicts = { B5 = "good" }
+reason = "B5. Elke's subscription note totals the monthly charges at €42.48."
+premises = ["Elke pays for subscriptions monthly."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-02"
+revision = "cf9a5bf348d60a260ac5ccf473798d2128d86452382a2ed35cad85c64c2491ad"
+verdicts = { B5 = "fix" }
+reason = "B5 Natural, True. “Over zijn lezen” is awkward in Dutch here. Ask what the teacher said about how well Tuur reads or how his reading was progressing. The facts ground the 14 letters alone. The question asks what the teacher said about Tuur's reading and the note also records that his progress was normal, what to do at home, and the eye-test advice."
+suggestion = "Use idiomatic Dutch and ask how many letters Tuur knew, or ground the teacher's assessment and advice."
+premises = ["Tuur's teacher discussed his reading at an autumn 2025 parent-teacher meeting."]
+
+[[item.points]]
+natural = "fix"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-03"
+revision = "eaf73a3d6685c51148a5374d18efbf60c989b5351206ca6d6818e1984f7922c0"
+verdicts = { B5 = "good" }
+reason = "B5. Mila's own swimming log records her 25 m, 100 m and 200 m badges. Plan §7 (near). `zwemles-tuur-2025-2026.md` and `zwemles-tuur-2026-2027.md` point to Mila's log or mention her Saturday lessons. Neither gives a competing badge."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["Mila already has one or more swimming badges that can be named."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-04"
+revision = "0fc585c9773094a5d13b3608558c2a9e5f969bb1fde8a3529c0d87de43dcc15e"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The question asks for the contents of the notes. The facts only ground the diagnosis, while the January note also records symptoms, timing and the antibiotic."
+suggestion = "Ground the main points recorded in January or ask specifically what the paediatrician diagnosed."
+premises = ["Tuur had an ear infection in January 2026 and Elke made notes on it."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-05"
+revision = "afe20c2a063c13ecf4610bb7f88ea39d77c1184d7d02e1e30e3168ab43eec57e"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The calendar gives autumn, Christmas and krokusvakantie dates plus a staff day. It does not cover the entire school year asked for. Plan §7 (near). `schoolbenodigdheden-2026-2027.md` is a supply list and offers no calendar answer."
+suggestion = "Ask for the three breaks recorded in the calendar and the staff day, or choose a source with the full year."
+premises = ["There is a 2026–27 school holiday calendar. The school has an additional closure day."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-b-06"
+revision = "652e5b97a945323a83b4ab52527c9f5eae5f65fec3ea92c67031b7545541f33b"
+verdicts = { B5 = "good" }
+reason = "B5. The post-race goals note gives the December plan, the January restart and the spring 10 km goal. The race note only describes the immediate easy period."
+premises = ["Elke had a running plan for the period after an identifiable half marathon."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

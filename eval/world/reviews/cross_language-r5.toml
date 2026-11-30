@@ -1,0 +1,36 @@
+unit = "cross_language"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "cross_language-20"
+revision = "1b28a61a0daca1976201fb5be36bcbde65bb3e3754530743e00210ddf1539d40"
+verdicts = { B5 = "good" }
+reason = "The Dutch Porto plan budgets €60 for the river boat trip and €64 for airport parking. The question asks for those planned prices. For the plan §7 near check, the Porto booking prices flights and lodging, and the Copenhagen expenses record taxi fares. Neither entry gives a competing boat trip or parking price."
+suggestion = "Use a nearby item with a competing planned boat trip or airport parking price, keeping a near entry as required for the clustered engram."
+premises = ["There was a Porto trip plan for Elke's party.", "The plan budgeted for a boat trip on the river and parking at the airport."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-27"
+revision = "ab875057ae5af55c0dbb8db083000e2a97567c7b3f350d2f606d6872d8f886e7"
+verdicts = { B5 = "good" }
+reason = "The English Peilnet 2.3 release note records the November launch of text alerts and nine issues closed. The April and September release notes offer different closure counts. For the plan §7 near check, the November sync repeats the text alerts and counts 15 open issues, with no competing closure count."
+suggestion = "Remove the November sync from near and keep the April and September release notes."
+premises = ["There was a Peilnet update in November.", "It brought changes, and issues were closed as part of the release."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

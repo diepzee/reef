@@ -1,0 +1,179 @@
+# Drafts of unit replaced, pilot of gate G4: the first six slots, rep-01
+# to rep-06. Each was written from the slot's brief alone and saved before
+# any engram, fact or manifest was opened.
+# Round 1: the drafts of rep-01 and rep-02 were dropped after review and
+# have no question. They stay here as the record that those slots were
+# used; rep-16 and rep-17 replace them.
+
+[[draft]]
+slot = "rep-01"
+from = "rep-01"
+brief = "Elke checks a month of household spending against this year's budget. She wants to know how much the budget sets aside each month for other household costs. She asks in Dutch."
+why = "She compares one month's spending with the monthly amount in the budget."
+text = "Hoeveel hebben we dit jaar per maand gebudgetteerd voor andere huishoudkosten?"
+
+[[draft]]
+slot = "rep-02"
+from = "rep-02"
+brief = "In late October Elke and Joris still weigh the two mortgage offers. Elke wants to know how long the latest offer from their own bank stays valid. She asks in Dutch."
+why = "She wants to know how long they still have to decide."
+text = "Tot wanneer is de laatste hypotheekofferte van onze bank nog geldig?"
+
+[[draft]]
+slot = "rep-03"
+from = "rep-03"
+brief = "Joris asks what the roof will cost them in the end. Elke looks up the total of the roofer's latest quote. She asks in Dutch."
+why = "Joris wants one number for the roof."
+text = "Wat is het totaalbedrag van de laatste offerte voor het dak?"
+
+[[draft]]
+slot = "rep-04"
+from = "rep-04"
+brief = "Joris thinks a small electric heater in the bathroom might be cheaper than turning up the central heating. Elke looks up what they pay for gas per kWh under their current contract. She asks in Dutch."
+why = "She wants the gas price to compare with an electric heater."
+text = "Hoeveel betalen we nu per kWh voor gas?"
+
+[[draft]]
+slot = "rep-05"
+from = "rep-05"
+brief = "Elke compares their family liability insurance with an offer from another insurer. She wants to know how much of a claim they pay themselves under their current policy. She asks in Dutch."
+why = "She compares the own risk with that of the other offer."
+text = "Hoe hoog is de vrijstelling op onze familiale verzekering?"
+
+[[draft]]
+slot = "rep-06"
+from = "rep-06"
+brief = "Elke fills in the family calendar for the new school year. She wants to know when Tuur has his swimming lesson this year. She asks in Dutch."
+why = "She needs the day and hour for the family calendar."
+text = "Wanneer heeft Tuur dit schooljaar zwemles?"
+
+# Round 1: drafts from the spare slots, written from the brief alone
+# before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "rep-16"
+from = "rep-16"
+brief = "Bram asks Elke for a status update on the battery project. She wants to know by when the work is now due. She asks in English."
+why = "She needs the current deadline to give Bram a status update."
+text = "What's the deadline for the battery project now?"
+
+[[draft]]
+slot = "rep-17"
+from = "rep-17"
+brief = "Elke compares the ski passes for the winter holiday with what a friend paid. She wants to know what the family ski pass costs them. She asks in Dutch."
+why = "She wants their own price to compare with what a friend paid."
+text = "Hoeveel kost de skipas voor ons gezin?"
+
+# Round 2: the draft of rep-06 was dropped after review and has no
+# question; rep-07 takes its place. Written from the brief alone before
+# any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "rep-07"
+from = "rep-07"
+brief = "Rita asks what the ski trip will cost the family. Elke looks up what they budgeted for the trip in all. She asks in Dutch."
+why = "Her mother asked what the trip costs; Elke wants the total they set aside."
+text = "Wat is ons totale budget voor de skireis?"
+
+# Stage 4b: drafts from the free slots rep-08 to rep-15 (Q0-4) and rep-18,
+# rep-19 (Q0-7). Each was written from the slot's brief alone and saved
+# before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "rep-08"
+from = "rep-08"
+brief = "Elke plans her holidays for next year. She wants to know how many days of paid leave she has under her current contract. She asks in Dutch."
+why = "She plans next year's holidays and needs her number of leave days."
+text = "Hoeveel vakantiedagen heb ik volgens mijn huidige contract?"
+
+[[draft]]
+slot = "rep-09"
+from = "rep-09"
+brief = "Elke blocks an afternoon to prepare her yearly review with Bram. She wants to know which day the review is now. She asks in English."
+why = "She wants to block the afternoon before the review in her calendar."
+text = "What day is my yearly review with Bram now?"
+
+[[draft]]
+slot = "rep-10"
+from = "rep-10"
+brief = "Elke practises at home for the Christmas concert. She wants to know which piece the concert now opens with. She asks in Dutch."
+why = "She wants to practise the first piece first."
+text = "Met welk stuk openen we het kerstconcert?"
+
+[[draft]]
+slot = "rep-11"
+from = "rep-11"
+brief = "Elke is running again after her knee injury and plans her weeks. She wants to know the most kilometres a week her running plan now goes up to. She asks in Dutch."
+why = "She plans her weeks and wants the top of her weekly distance."
+text = "Hoeveel kilometer per week loop ik nu maximaal volgens mijn schema?"
+
+[[draft]]
+slot = "rep-12"
+from = "rep-12"
+brief = "Elke puts Joris's wool sweater in the washing machine. She wants to know how fast the wool programme of their machine spins at most. She asks in Dutch."
+why = "She does not want the sweater to shrink or felt."
+text = "Aan hoeveel toeren centrifugeert het wolprogramma van onze wasmachine?"
+
+[[draft]]
+slot = "rep-13"
+from = "rep-13"
+brief = "A customer asks how long Peilnet keeps the raw readings of its sensors. Elke wants to give the rule that holds now. She asks in English."
+why = "A customer asked, and she wants to give the current rule."
+text = "How long do we keep raw sensor readings in Peilnet?"
+
+[[draft]]
+slot = "rep-14"
+from = "rep-14"
+brief = "Elke prepares a slide on the water board in the Dender region for a sales meeting. She wants to know how many sensors they have in use now. She asks in English."
+why = "She needs the current number of sensors for a sales slide."
+text = "How many sensors do we have running at Dender-Oost now?"
+
+[[draft]]
+slot = "rep-15"
+from = "rep-15"
+brief = "Arno asks whether the team can buy more test sensors for the battery project. Elke wants to know how much budget the project has now. She asks in English."
+why = "Arno wants to buy test sensors; she checks what the project can spend."
+text = "What's the budget for the battery project now?"
+
+[[draft]]
+slot = "rep-18"
+from = "rep-18"
+brief = "Elke has cleaned the filter of the washing machine and starts a test wash. Joris will keep an eye on it, and she wants to tell him which code the machine they have now shows when the water does not drain. She asks in Dutch."
+why = "Joris watches the test wash and should know which code means the water does not drain."
+text = "Welke code geeft onze wasmachine als het water niet wegpompt?"
+
+[[draft]]
+slot = "rep-19"
+from = "rep-19"
+brief = "Arno asks Elke at what point the alarm on the database disk goes off under the current decision on how long raw readings are kept. She asks in English."
+why = "Arno asked when the disk alarm fires under the current retention decision."
+text = "At what point does the database disk alarm go off now?"
+
+# Stage 4b, after grounding: rep-09, rep-11 and rep-13 were dropped and
+# have no question (see reviews/replaced-responses.md). The questions of
+# rep-03 and rep-04 were dropped after review; their drafts stay here.
+
+# Stage 4b, second part: drafts from the free slots rep-20 to rep-22
+# (Q0-8). Each was written from the slot's brief alone and saved before
+# any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "rep-20"
+from = "rep-20"
+brief = "Elke clears the old scores out of her choir folder and puts the ones for the Christmas concert of December 2026 in the order they will be sung. She wants that order as it stands now. She asks in Dutch."
+why = "She puts the scores in her folder in the order they will be sung."
+text = "In welke volgorde zingen we de stukken op het kerstconcert?"
+
+[[draft]]
+slot = "rep-21"
+from = "rep-21"
+brief = "Elke is at the office and fills in a form that asks when she signed the employment contract she works under now. Her signed copy is in a folder at home. She asks in Dutch."
+why = "A form at work asks the signing date, and her copy is at home."
+text = "Wanneer heb ik mijn huidige contract getekend?"
+
+[[draft]]
+slot = "rep-22"
+from = "rep-22"
+brief = "Elke goes through the household's fixed costs and wants to know what the family liability insurance itself costs a year now, without the legal aid. She asks in Dutch."
+why = "She lists the fixed costs and wants the yearly premium of the liability insurance alone."
+text = "Hoeveel betalen we nu per jaar voor de familiale, zonder rechtsbijstand?"

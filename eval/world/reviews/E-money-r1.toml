@@ -1,0 +1,230 @@
+unit = "E-money"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "gezin/geld/begroting-2026.md"
+revision = "cc9f47ab1558188d8fbcba9e93d5c5544d2d330529a36c7c6b1d6620168b426c"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: The note adds an unlisted two-month trigger and monthly statement review, and calls the €190 energy budget the new contract’s advance even though house-054 sets that advance at €168."
+suggestion = "Remove or ground the review cadence and distinguish the €190 budget allowance from the actual €168 advance."
+names = [
+  { text = "Elke", roster = "p-elke" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/begroting-2026-herzien.md"
+revision = "48e2ef4a1a7d2d6448ea89d6823ae3c9207d96283a223b0e833a520b79dfb2b1"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Elke", roster = "p-elke" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/begroting-2027.md"
+revision = "5b5913ceaa60919e01f92aad1d55671062634fc67310e9c92e95dee25149a3c2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+revision = "0e3a2d7b6ea1dbb0b841cffaf356c00e2b954d0504b42c862ddd2004ee07e772"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md"
+revision = "01d5686915fe3577741c8431ca1b7f79da269275688adfd55712dce547dd2061"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Demervallei", roster = "o-demervallei" },
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
+revision = "3e33b2bc98a09bbbbba3ba9d58df4913ba484f162473cf33efb01ca20061d72c"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11, plan §4: The revised offer identifies Femke through her card link as the person who takes the rival quote and sends the revised terms, giving a route to her direct line without the l-09 source."
+suggestion = "Keep the account of the revised offer and attribute the mail to the lender without linking to Femke’s card."
+names = [
+  { text = "Demervallei", roster = "o-demervallei" },
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/geld/hypotheekofferte-demervallei-2026-10.md"
+revision = "ae3311a5789b109a7c18e5d34152bb1fb22219f9cffc8dbf4433515169cec332"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Demervallei", roster = "o-demervallei" },
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kredietkas Demervallei", roster = "o-demervallei" },
+]
+
+[[item]]
+id = "gezin/geld/beslissing-herfinanciering.md"
+revision = "23ef92975f290f07c89cfc2f48f6002b6b6510b64e158abdc91ec0e99632d196"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Demervallei", roster = "o-demervallei" },
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/geld/belastingaangifte-2025-checklist.md"
+revision = "54277dbba4862871a575a703c3e40eb8b85f689cf65e9754b590af93f314a061"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/belastingaangifte-2025-invullen.md"
+revision = "3a759628bcabfe75ac58ce4eebb21c951596a8b61680213f4ad791a84c7bc4ab"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3 and A11: Last year’s half-hour with the card reader is unlisted, and step 7 repeats the same service-voucher rule in consecutive clauses."
+suggestion = "Drop the elapsed time and state the service-voucher rule once with an anchor that still stands in the note."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/geld/aanslagbiljet-2025.md"
+revision = "1c56dd7b5a7304bd8bca268cefa546fb56512b5cfcbf9b183ed806a510ed6685"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/spaarrekeningen.md"
+revision = "5d6b5288e851986fa73367b728ef1e09b112f6563b4e8d30ac2e6d42b32d2cae"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/geld/spaarbank-ijzerberg.md"
+revision = "2619d5f210ba4d7a4ebbf08dd2a2ea30407eb0e02c0b98a5fbe03aaac75629e7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/geld/spaarrekeningen-kinderen.md"
+revision = "21d528a5454c755338d2095a835b7bde485dd92420e88b51e8e193da66afb571"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/geld/pensioensparen.md"
+revision = "1b3cba0ea91deb88a7acccda1be8666f9a5354b3e7c0aca875c867ad396367eb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/geld/beslissing-eigen-rekening.md"
+revision = "30267979ee46981290085b361017c6cec677b5a3710849ba2a3e75475f83c52b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/geld/eigen-rekening-log.md"
+revision = "502211d0e0e76014a63105ab5ebec48043363fa9195442a18c7fe6c0f45decf6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-werk-2026.md"
+revision = "7714a945bb17d410872cabdd1816d51877753173c9fec224f5111aff3ecac8f3"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The Copenhagen entry records a €386.40 claim on 17 February, while travel-062 dates the submission to 16 February and career-084 gives the claim as €412.60."
+suggestion = "Reconcile the date and amount across the notes and facts, or record which submission each figure belongs to."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kopenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-indienen.md"
+revision = "d4494467c55c08b7ab0abf4a462c47c6a2750a7d45e95540e9fa27a8669b9f7c"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The instructions say to enter foreign receipts in euros with a manually added exchange rate, whereas how-to-book-work-travel.md says to enter the original currency and let the portal convert it at the card-statement rate."
+suggestion = "Use one procedure for foreign receipts or specify which claims follow each procedure."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/geld/domiciliering-stopzetten.md"
+revision = "1785e4f645081e1ec3cf59756072a0da755e9249182ea7c600adc3787d26a492"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The note says the bank’s block option applies to exactly one payment, which the fact base does not specify."
+suggestion = "Ground the scope of the block option or omit the single-payment claim."
+names = []
+
+[[item]]
+id = "personal/geld/fiscale-attesten-2025.md"
+revision = "c410b58b225674f6d68e7493cb89c47b96990f5b30ab96bb98e1626f2352417f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/geld/abonnementen.md"
+revision = "8e3de92a6558daf09412bec2cdf98965179d0f6915ee4a422247d246dbda1ba5"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details are grounded, the names are plausible, and the note reads naturally."
+names = []

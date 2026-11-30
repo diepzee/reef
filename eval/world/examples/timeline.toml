@@ -1,0 +1,22 @@
+# Example timeline. One event per line of the world's history.
+
+[[event]]
+id = "t-01"
+period = [2026-02-01, 2026-02-28]
+summary = "First roof quote."
+
+[[event]]
+id = "t-02"
+date = 2026-04-01
+summary = "Bram Vercauteren becomes Elke's manager."
+
+[[event]]
+id = "t-03"
+period = [2026-05-01, 2026-05-31]
+summary = "Second roof quote replaces the first."
+
+[[event]]
+id = "t-04"
+date = 2027-02-15
+summary = "Roof work starts."
+plan = true

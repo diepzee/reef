@@ -1,0 +1,95 @@
+unit = "replaced"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "replaced-01"
+revision = "63294baa3da0a9af7995bf885189ee2eeea9971ca08635140f42de59892c4415"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits, Stable. “Dit jaar” changes across calendar years, and the past-tense wording can refer to either 2026 budget. The question does not clearly select the revised amount."
+suggestion = "Ask how much per month they put in the revised 2026 budget."
+premises = ["This year's budget sets a monthly amount for other household costs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "replaced-02"
+revision = "dcc13897a103c206b72251b7c1823a6bcf07c676b3beea19a8ea0dc505e0344f"
+verdicts = { B5 = "bad" }
+reason = "B5 True, No assumption, Stable. The revised offer file also states 6 November 2026. The offer had expired by the 30 November freeze, while “nog geldig” presupposes it is still valid and depends on the date. Plan §7 (near). The revised offer attachment gives the identical expiry date."
+suggestion = "Choose an answer unique to the replacement engram and use historical wording for an expired offer."
+premises = ["Their current bank made a latest mortgage offer with a validity deadline."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "fix"
+stable = "fix"
+
+[[item]]
+id = "replaced-03"
+revision = "8323ee98b1026ce42b0feafce1eb89d740a330743a680a68dfd1e56ac82f57e1"
+verdicts = { B5 = "bad" }
+reason = "B5 True. The May quote attachment gives the same €16,900 total for the latest roof quote. The work plan also gives amounts that sum to that total. Plan §7 (near). The May quote attachment gives the identical total."
+suggestion = "Choose a current value unique to the replacing engram."
+premises = ["There is a latest roof quote with a total."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-04"
+revision = "797136c741cf190bee82bc1c4d767118f767b1c12e45d39c95bd23f6f5bf28ce"
+verdicts = { B5 = "bad" }
+reason = "B5 True. The Zonnedauw contract conditions file also gives the same current gas rate of €0.101 per kWh. Plan §7 (near). The Zonnedauw conditions give the identical tariff."
+suggestion = "Choose a current value unique to the replacing engram."
+premises = ["They are on a gas rate charged per kWh."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-05"
+revision = "5ee78f9c113477239349e601601a8f6332d2d88298373c582907abfa7cae1040"
+verdicts = { B5 = "good" }
+reason = "B5. The current family policy gives €289 per claim, distinct from the previous €279."
+premises = ["Their current family liability policy has a deductible."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-06"
+revision = "52f03e6ecfca50f4e5e577b387b233cd517e069d655badfe31696ea8544421c0"
+verdicts = { B5 = "bad" }
+reason = "B5 True, Stable. The swim club schedule file names Tuur and gives the same Wednesday 16:30 lesson. “Dit schooljaar” changes which timetable applies. Plan §7 (near). The swim club schedule gives the identical lesson time."
+suggestion = "Name the school year and select a fact unique to the replacing note."
+premises = ["Tuur has swimming lessons on a schedule in the current school year."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "fix"

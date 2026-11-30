@@ -1,0 +1,65 @@
+unit = "replaced"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "replaced-03"
+revision = "4110d23b126c4e81e20777e76b086bda856fe642bb0b34e5b319686b8fa9fa82"
+verdicts = { B5 = "bad" }
+reason = "B5 True. The file dak-offerte-2026-05-details.html gives the same €16,900 for the latest quote, LD 26/287. The separate roof work plan independently gives the €4,225 deposit and €12,675 remainder, which sum to €16,900."
+suggestion = "Use a new question for a current value unique to the replacing engram."
+premises = ["There is a quote for the roof.", "There is a latest quote and it gives a total."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-04"
+revision = "51561173770d18f1c64b2683a9ac63e1f42e60a8dd4022c538a70162b04ae1da"
+verdicts = { B5 = "bad" }
+reason = "B5 True. The stored file zonnedauw-contractvoorwaarden.txt independently gives the active contract rate of €0.101 per kWh for gas."
+suggestion = "Use a new question for a current value unique to the replacing engram."
+premises = ["Elke's household currently pays for gas.", "The current gas rate is expressed per kWh."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-07"
+revision = "39b9ae83099b49262788ee4527905c1a30df0b965194cf4f7ad5fb8366aad500"
+verdicts = { B5 = "good" }
+reason = "The replacement gives the current ski-trip budget of €2,900. The first plan has €2,600 and the 2027 household budget has €4,800 for all holidays including the ski trip. Plan §7: the chalet booking gives €1,180 for rent alone, with no competing trip budget."
+suggestion = "Remove the chalet booking from near or replace it with a competing trip budget."
+premises = ["Elke's household has a ski trip planned.", "The household set a total budget for that trip."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-17"
+revision = "d4cb36083476d0410a34c6b5873b32354dbe7abc0ee4809ac9636136e3b9a3f9"
+verdicts = { B5 = "good" }
+reason = "The replacement gives the current six-day family pass price of €648. The only remaining near is the earlier plan, which estimates €520 for the four passes."
+premises = ["There is a ski pass for Elke's family with a price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

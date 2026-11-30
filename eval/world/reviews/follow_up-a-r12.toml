@@ -1,0 +1,75 @@
+unit = "follow_up-a"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "follow_up-a-02"
+revision = "ccf091d208474ce5ad893f09b6a71201e514c216f8b4c36765e339c578d4eed5"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: Mila received a third-year autumn report with a maths grade.", "T2: The same report contains a language grade."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-a-05"
+revision = "0d07af7be11e0bc501b6d459a5e3aae456dc54bcca1959f26cf1ca7a42e1899c"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: The household had an old washing machine with an identifiable hypothetical repair cost.", "T2: That washing machine broke down on a particular day."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-a-06"
+revision = "0a163e38228cc164e104cc1306a2a009b268aeb9bdfb1cff26037da3d0f587b4"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["T1: They gave Mila a Christmas present in 2025.", "T2: They had a per-child budget for gifts for that Christmas."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

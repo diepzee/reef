@@ -1,0 +1,19 @@
+unit = "X-b"
+round = 9
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "personal/file/copenhagen-2026-02-itinerary.txt"
+revision = "78bd3ed55774e981a6f6c18c75e60de612c8c5a81fc06494be39b972d3bc0b57"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The itinerary says to claim meal receipts, but the Copenhagen trip note and Kwelwater's travel policy say the Denmark daily allowance covers meals. Tell Elke to claim taxis with the request number and say meals are covered by the daily allowance."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Zaventem", roster = "pl-zaventem" },
+]

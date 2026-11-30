@@ -1,0 +1,996 @@
+# Facts of unit F-everyday-a (ids 001-249): recipes, household appliances,
+# the washing-machine decision, meal planning and waste collection.
+# Batch a also owns the bridge fact everyday-240 of pair l-18.
+
+# ------------------------------------------------------------- recipes
+
+# Lasagne, written on 11 November 2025 (a day off).
+[[fact]]
+id = "everyday-001"
+domain = "everyday"
+statement = "Elke's lasagne bakes in the oven at 190 degrees."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-11-11
+value = "190"
+type = "number"
+attribute = "oven-temperature"
+
+[[fact]]
+id = "everyday-002"
+domain = "everyday"
+statement = "The lasagne bakes for 45 minutes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-11-11
+value = "45"
+type = "number"
+attribute = "baking-time-minutes"
+
+[[fact]]
+id = "everyday-003"
+domain = "everyday"
+statement = "The lasagne recipe serves 6."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-11-11
+value = "6"
+type = "number"
+attribute = "recipe-servings"
+
+[[fact]]
+id = "everyday-004"
+domain = "everyday"
+statement = "Leftover lasagne keeps in the freezer for up to 3 months."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-11-11
+value = "3"
+type = "number"
+attribute = "freezer-months"
+
+# Banana bread, written on 21 September 2025.
+[[fact]]
+id = "everyday-005"
+domain = "everyday"
+statement = "The banana bread bakes at 175 degrees."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-09-21
+value = "175"
+type = "number"
+attribute = "oven-temperature"
+
+[[fact]]
+id = "everyday-006"
+domain = "everyday"
+statement = "The banana bread bakes for 60 minutes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-09-21
+value = "60"
+type = "number"
+attribute = "baking-time-minutes"
+
+[[fact]]
+id = "everyday-007"
+domain = "everyday"
+statement = "The banana bread takes 3 very ripe bananas."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-09-21
+value = "3"
+type = "number"
+attribute = "banana-count"
+
+[[fact]]
+id = "everyday-008"
+domain = "everyday"
+statement = "The banana bread goes in a loaf tin of 25 cm."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-09-21
+value = "25"
+type = "number"
+attribute = "tin-length-cm"
+
+# Stoofvlees, Rita's recipe, written on 14 December 2025.
+[[fact]]
+id = "everyday-009"
+domain = "everyday"
+statement = "Rita's stoofvlees takes 1.2 kg of stewing beef."
+about = ["p-rita", "p-elke"]
+origin = "F-everyday-a"
+date = 2025-12-14
+value = "1.2"
+type = "number"
+attribute = "meat-kg"
+
+[[fact]]
+id = "everyday-010"
+domain = "everyday"
+statement = "The stoofvlees simmers for 180 minutes, three hours, on a low heat."
+about = ["p-rita", "p-elke"]
+origin = "F-everyday-a"
+date = 2025-12-14
+value = "180"
+type = "number"
+attribute = "cooking-time-minutes"
+
+[[fact]]
+id = "everyday-011"
+domain = "everyday"
+statement = "The stoofvlees takes one 33 cl bottle of brown beer."
+about = ["p-rita", "p-elke"]
+origin = "F-everyday-a"
+date = 2025-12-14
+value = "33"
+type = "number"
+attribute = "beer-cl"
+
+[[fact]]
+id = "everyday-012"
+domain = "everyday"
+statement = "The stoofvlees recipe comes from Rita Vervaet, Elke's mother."
+about = ["p-rita", "p-elke"]
+origin = "F-everyday-a"
+date = 2025-12-14
+value = "Rita Vervaet"
+type = "name"
+attribute = "recipe-source"
+
+[[fact]]
+id = "everyday-013"
+domain = "everyday"
+statement = "The stoofvlees recipe serves 6."
+about = ["p-rita", "p-elke"]
+origin = "F-everyday-a"
+date = 2025-12-14
+value = "6"
+type = "number"
+attribute = "recipe-servings"
+
+[[fact]]
+id = "everyday-014"
+domain = "everyday"
+statement = "Rita cooks the stoofvlees with Elke in Aalst on 13 December 2025."
+about = ["p-rita", "p-elke", "pl-aalst"]
+origin = "F-everyday-a"
+date = 2025-12-13
+value = "2025-12-13"
+type = "date"
+attribute = "recipe-learned-date"
+
+[[fact]]
+id = "everyday-015"
+domain = "everyday"
+statement = "Rita's trick: 2 slices of brown bread spread with mustard on top of the stew."
+about = ["p-rita", "p-elke"]
+origin = "F-everyday-a"
+date = 2025-12-14
+value = "2"
+type = "number"
+attribute = "bread-slices"
+
+# Pumpkin soup, a short note written on 25 October 2026.
+[[fact]]
+id = "everyday-016"
+domain = "everyday"
+statement = "The pumpkin soup cooks for 25 minutes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-10-25
+value = "25"
+type = "number"
+attribute = "cooking-time-minutes"
+
+[[fact]]
+id = "everyday-017"
+domain = "everyday"
+statement = "The pumpkin soup takes one butternut squash of about 1 kg."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-10-25
+value = "1"
+type = "number"
+attribute = "squash-kg"
+
+[[fact]]
+id = "everyday-018"
+domain = "everyday"
+statement = "The pumpkin soup serves 4."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-10-25
+value = "4"
+type = "number"
+attribute = "recipe-servings"
+
+# Pancakes, written on 17 August 2025, updated on 18 March 2026.
+[[fact]]
+id = "everyday-019"
+domain = "everyday"
+statement = "The pancake batter takes 250 g of flour."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-08-17
+value = "250"
+type = "number"
+attribute = "flour-grams"
+
+[[fact]]
+id = "everyday-020"
+domain = "everyday"
+statement = "The pancake batter takes 500 ml of milk."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-08-17
+value = "500"
+type = "number"
+attribute = "pancake-milk-ml"
+
+[[fact]]
+id = "everyday-021"
+domain = "everyday"
+statement = "From 18 March 2026 the pancake batter takes 600 ml of milk, for thinner pancakes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-03-18
+value = "600"
+type = "number"
+attribute = "pancake-milk-ml"
+supersedes = "everyday-020"
+change = "updated"
+
+[[fact]]
+id = "everyday-022"
+domain = "everyday"
+statement = "The pancake batter takes 3 eggs."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-08-17
+value = "3"
+type = "number"
+attribute = "egg-count"
+
+[[fact]]
+id = "everyday-023"
+domain = "everyday"
+statement = "The pancake recipe serves 4."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-08-17
+value = "4"
+type = "number"
+attribute = "recipe-servings"
+
+[[fact]]
+id = "everyday-024"
+domain = "everyday"
+statement = "One batch of batter makes about 14 pancakes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2025-08-17
+value = "14"
+type = "number"
+attribute = "pancake-count"
+
+# Shakshuka, written on 21 January 2026.
+[[fact]]
+id = "everyday-025"
+domain = "everyday"
+statement = "The shakshuka sauce simmers for 20 minutes before the eggs go in."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-01-21
+value = "20"
+type = "number"
+attribute = "cooking-time-minutes"
+
+[[fact]]
+id = "everyday-026"
+domain = "everyday"
+statement = "The shakshuka takes 6 eggs."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-01-21
+value = "6"
+type = "number"
+attribute = "egg-count"
+
+[[fact]]
+id = "everyday-027"
+domain = "everyday"
+statement = "The shakshuka takes 2 tins of chopped tomatoes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-01-21
+value = "2"
+type = "number"
+attribute = "tomato-tins"
+
+# Granola, written on Easter Monday, 6 April 2026.
+[[fact]]
+id = "everyday-028"
+domain = "everyday"
+statement = "The granola bakes at 160 degrees."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-04-06
+value = "160"
+type = "number"
+attribute = "oven-temperature"
+
+[[fact]]
+id = "everyday-029"
+domain = "everyday"
+statement = "The granola bakes for 25 minutes, stirred halfway."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-04-06
+value = "25"
+type = "number"
+attribute = "baking-time-minutes"
+
+[[fact]]
+id = "everyday-030"
+domain = "everyday"
+statement = "One batch of granola takes 500 g of oats."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-04-06
+value = "500"
+type = "number"
+attribute = "oats-grams"
+
+[[fact]]
+id = "everyday-031"
+domain = "everyday"
+statement = "The granola keeps for 3 weeks in a closed jar."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-04-06
+value = "3"
+type = "number"
+attribute = "storage-weeks"
+
+# Pastel de nata, written on 24 May 2026, after the Porto trip.
+[[fact]]
+id = "everyday-032"
+domain = "everyday"
+statement = "The pastéis de nata bake at 250 degrees."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-05-24
+value = "250"
+type = "number"
+attribute = "oven-temperature"
+
+[[fact]]
+id = "everyday-033"
+domain = "everyday"
+statement = "The pastéis de nata bake for 14 minutes."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-05-24
+value = "14"
+type = "number"
+attribute = "baking-time-minutes"
+
+[[fact]]
+id = "everyday-034"
+domain = "everyday"
+statement = "One batch makes 12 pastéis de nata, in a muffin tin."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-05-24
+value = "12"
+type = "number"
+attribute = "tart-count"
+
+[[fact]]
+id = "everyday-035"
+domain = "everyday"
+statement = "Elke learned the pastéis de nata at a cooking class in Porto on 16 May 2026."
+about = ["p-elke", "pl-porto"]
+origin = "F-everyday-a"
+date = 2026-05-16
+value = "2026-05-16"
+type = "date"
+attribute = "cooking-class-date"
+event = "t-20"
+
+# ------------------------------------------------------------ appliances
+
+# The old washing machine, note written on 6 July 2025.
+[[fact]]
+id = "everyday-036"
+domain = "everyday"
+statement = "The washing machine at home is model WM-7140."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-07-06
+value = "WM-7140"
+type = "code"
+attribute = "washing-machine-model"
+
+[[fact]]
+id = "everyday-037"
+domain = "everyday"
+statement = "The WM-7140's wool programme spins at most 800 rpm."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-07-06
+value = "800"
+type = "number"
+attribute = "wool-spin-rpm"
+
+[[fact]]
+id = "everyday-038"
+domain = "everyday"
+statement = "On the WM-7140, error code E21 is a drainage error; a blocked drain filter is one possible cause."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-07-06
+value = "E21"
+type = "code"
+attribute = "drain-error-code"
+
+[[fact]]
+id = "everyday-039"
+domain = "everyday"
+statement = "The WM-7140's drain filter needs cleaning every 8 weeks."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-07-06
+value = "8"
+type = "number"
+attribute = "filter-clean-interval-weeks"
+
+[[fact]]
+id = "everyday-040"
+domain = "everyday"
+statement = "The WM-7140 has a drum of 7 kg."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-07-06
+value = "7"
+type = "number"
+attribute = "drum-capacity-kg"
+
+# The breakdown and the decision, August 2026.
+[[fact]]
+id = "everyday-041"
+domain = "everyday"
+statement = "The old washing machine breaks down on 30 July 2026."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-07-30
+value = "2026-07-30"
+type = "date"
+attribute = "washing-machine-breakdown-date"
+
+[[fact]]
+id = "everyday-042"
+domain = "everyday"
+statement = "Repairing the old washing machine, a new drain pump, is quoted at 340 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-01
+value = "340"
+type = "amount"
+attribute = "washing-machine-repair-quote"
+
+[[fact]]
+id = "everyday-043"
+domain = "everyday"
+statement = "The new washing machine costs 649 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-03
+value = "649"
+type = "amount"
+attribute = "washing-machine-price"
+
+[[fact]]
+id = "everyday-044"
+domain = "everyday"
+statement = "On 3 August 2026 Elke and Joris decide to buy a new washing machine instead of repairing the old one."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-03
+value = "2026-08-03"
+type = "date"
+attribute = "washing-machine-decision-date"
+
+# The new washing machine, note written on 14 August 2026.
+[[fact]]
+id = "everyday-045"
+domain = "everyday"
+statement = "From 13 August 2026 the washing machine at home is model LW-8260."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "LW-8260"
+type = "code"
+attribute = "washing-machine-model"
+supersedes = "everyday-036"
+change = "replaced"
+
+[[fact]]
+id = "everyday-046"
+domain = "everyday"
+statement = "The LW-8260's wool programme spins at most 600 rpm."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "600"
+type = "number"
+attribute = "wool-spin-rpm"
+
+[[fact]]
+id = "everyday-047"
+domain = "everyday"
+statement = "On the LW-8260, error code F05 is a drainage error; check the drain filter first."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "F05"
+type = "code"
+attribute = "drain-error-code"
+
+[[fact]]
+id = "everyday-048"
+domain = "everyday"
+statement = "The LW-8260 has a drum of 9 kg."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "9"
+type = "number"
+attribute = "drum-capacity-kg"
+
+[[fact]]
+id = "everyday-049"
+domain = "everyday"
+statement = "The new washing machine's warranty runs until 13 August 2028."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "2028-08-13"
+type = "date"
+attribute = "appliance-warranty-end"
+
+# The invoice for the new washing machine (file).
+[[fact]]
+id = "everyday-050"
+domain = "everyday"
+statement = "Delivery and installation of the new washing machine cost 35 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "35"
+type = "amount"
+attribute = "delivery-fee"
+
+[[fact]]
+id = "everyday-051"
+domain = "everyday"
+statement = "Taking away the old washing machine cost 25 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "25"
+type = "amount"
+attribute = "removal-fee"
+
+[[fact]]
+id = "everyday-052"
+domain = "everyday"
+statement = "The invoice for the new washing machine totals 709 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "709"
+type = "amount"
+attribute = "invoice-total"
+
+[[fact]]
+id = "everyday-053"
+domain = "everyday"
+statement = "The invoice number for the new washing machine is VF26-0417."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "VF26-0417"
+type = "code"
+attribute = "invoice-number"
+
+# The dishwasher log, June 2025 to February 2026.
+[[fact]]
+id = "everyday-054"
+domain = "everyday"
+statement = "The dishwasher is bought on 21 June 2025."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-06-21
+value = "2025-06-21"
+type = "date"
+attribute = "dishwasher-purchase-date"
+
+[[fact]]
+id = "everyday-055"
+domain = "everyday"
+statement = "The dishwasher costs 529 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-06-21
+value = "529"
+type = "amount"
+attribute = "dishwasher-price"
+
+[[fact]]
+id = "everyday-056"
+domain = "everyday"
+statement = "The dishwasher's warranty runs until 21 June 2027."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-06-21
+value = "2027-06-21"
+type = "date"
+attribute = "appliance-warranty-end"
+
+[[fact]]
+id = "everyday-057"
+domain = "everyday"
+statement = "On 4 October 2025 the dishwasher shows error E24: the drain hose is kinked behind the unit."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-10-04
+value = "E24"
+type = "code"
+attribute = "dishwasher-error-code"
+
+[[fact]]
+id = "everyday-058"
+domain = "everyday"
+statement = "On 7 February 2026 the dishwasher's rinse-aid dose is set to 4, against streaks on the glasses."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-02-07
+value = "4"
+type = "number"
+attribute = "rinse-aid-setting"
+
+[[fact]]
+id = "everyday-059"
+domain = "everyday"
+statement = "The dishwasher's salt reservoir needs a refill about every 6 weeks."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-08-02
+value = "6"
+type = "number"
+attribute = "salt-refill-weeks"
+
+# The coffee machine, written on 14 September 2025, updated 7 June 2026.
+[[fact]]
+id = "everyday-060"
+domain = "everyday"
+statement = "The coffee machine needs descaling every 3 months."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-09-14
+value = "3"
+type = "number"
+attribute = "descale-interval-months"
+
+[[fact]]
+id = "everyday-061"
+domain = "everyday"
+statement = "From 7 June 2026 the coffee machine is descaled every 2 months, because it now runs more often."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-06-07
+value = "2"
+type = "number"
+attribute = "descale-interval-months"
+supersedes = "everyday-060"
+change = "updated"
+
+[[fact]]
+id = "everyday-062"
+domain = "everyday"
+statement = "One descaling sachet goes into 500 ml of water."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-09-14
+value = "500"
+type = "number"
+attribute = "descaler-water-ml"
+
+[[fact]]
+id = "everyday-063"
+domain = "everyday"
+statement = "The descaling programme takes 25 minutes."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-09-14
+value = "25"
+type = "number"
+attribute = "descale-duration-minutes"
+
+[[fact]]
+id = "everyday-064"
+domain = "everyday"
+statement = "The coffee machine's warranty runs until 2 December 2026."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-09-14
+value = "2026-12-02"
+type = "date"
+attribute = "appliance-warranty-end"
+
+# The robot vacuum log, November 2025 to June 2026.
+[[fact]]
+id = "everyday-065"
+domain = "everyday"
+statement = "The robot vacuum costs 289 euro."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-11-28
+value = "289"
+type = "amount"
+attribute = "robot-vacuum-price"
+
+[[fact]]
+id = "everyday-066"
+domain = "everyday"
+statement = "The robot vacuum runs at 10:00 on weekdays, when nobody is home."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-11-29
+value = "weekdays at 10:00"
+type = "text"
+attribute = "robot-vacuum-schedule"
+
+[[fact]]
+id = "everyday-067"
+domain = "everyday"
+statement = "The robot vacuum's main brush is replaced on 20 June 2026."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-06-20
+value = "2026-06-20"
+type = "date"
+attribute = "brush-replaced-date"
+
+[[fact]]
+id = "everyday-068"
+domain = "everyday"
+statement = "The robot vacuum's warranty runs until 28 November 2027."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-11-28
+value = "2027-11-28"
+type = "date"
+attribute = "appliance-warranty-end"
+
+[[fact]]
+id = "everyday-069"
+domain = "everyday"
+statement = "The robot vacuum's dust filter needs cleaning every 4 weeks."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-11-29
+value = "4"
+type = "number"
+attribute = "filter-clean-interval-weeks"
+
+# The warranty list, last brought up to date on 14 August 2026.
+[[fact]]
+id = "everyday-070"
+domain = "everyday"
+statement = "The oven's warranty ended on 15 March 2026."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-03-15
+value = "2026-03-15"
+type = "date"
+attribute = "appliance-warranty-end"
+
+[[fact]]
+id = "everyday-071"
+domain = "everyday"
+statement = "Receipts and warranty papers for the appliances are kept in the blue folder in the hall cupboard."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-06-21
+value = "blue folder in the hall cupboard"
+type = "text"
+attribute = "receipts-location"
+
+# ------------------------------------------------------- meal planning
+
+[[fact]]
+id = "everyday-072"
+domain = "everyday"
+statement = "Elke starts planning the week's dinners on 6 September 2026, after the new school year starts."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-09-06
+value = "2026-09-06"
+type = "date"
+attribute = "meal-plan-start-date"
+
+[[fact]]
+id = "everyday-073"
+domain = "everyday"
+statement = "The week's menu is planned on Sunday evening."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-a"
+date = 2026-09-06
+value = "Sunday"
+type = "text"
+attribute = "menu-planning-day"
+
+[[fact]]
+id = "everyday-074"
+domain = "everyday"
+statement = "The week's menu plans 5 cooked dinners and 2 leftover nights."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-a"
+date = 2026-09-06
+value = "5"
+type = "number"
+attribute = "cooked-dinners-per-week"
+
+[[fact]]
+id = "everyday-075"
+domain = "everyday"
+statement = "Joris cooks on Tuesday and Thursday."
+about = ["p-joris"]
+origin = "F-everyday-a"
+date = 2026-09-06
+value = "Tuesday and Thursday"
+type = "text"
+attribute = "joris-cooking-days"
+
+[[fact]]
+id = "everyday-076"
+domain = "everyday"
+statement = "The big grocery shop is on Saturday morning."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-a"
+date = 2026-09-06
+value = "Saturday"
+type = "text"
+attribute = "grocery-day"
+
+[[fact]]
+id = "everyday-077"
+domain = "everyday"
+statement = "Mila and Tuur each choose 1 dinner a week."
+about = ["p-mila", "p-tuur"]
+origin = "F-everyday-a"
+date = 2026-09-06
+value = "1"
+type = "number"
+attribute = "kids-dinner-picks"
+
+[[fact]]
+id = "everyday-078"
+domain = "everyday"
+statement = "Elke and Joris review the meal plan on 8 November 2026 and keep it."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-a"
+date = 2026-11-08
+value = "2026-11-08"
+type = "date"
+attribute = "meal-plan-review-date"
+
+[[fact]]
+id = "everyday-079"
+domain = "everyday"
+statement = "At the review of 8 November 2026 Elke notes that since September they managed 4 cooked dinners a week on average; the plan stays at 5."
+about = ["p-elke", "p-joris"]
+origin = "F-everyday-a"
+date = 2026-11-08
+value = "4"
+type = "number"
+attribute = "cooked-dinners-actual"
+
+# ------------------------------------------------------ waste collection
+
+[[fact]]
+id = "everyday-080"
+domain = "everyday"
+statement = "The PMD bag is collected every other Tuesday in Kwikstaartdreef."
+about = ["pl-home"]
+origin = "F-everyday-a"
+date = 2025-06-15
+value = "Tuesday"
+type = "text"
+attribute = "pmd-collection-day"
+
+[[fact]]
+id = "everyday-081"
+domain = "everyday"
+statement = "The GFT bin is emptied on Friday."
+about = ["pl-home"]
+origin = "F-everyday-a"
+date = 2025-06-15
+value = "Friday"
+type = "text"
+attribute = "gft-collection-day"
+
+# ------------------------------------------- added after review round 1
+
+[[fact]]
+id = "everyday-082"
+domain = "everyday"
+statement = "The WM-7140's wool programme washes at 30 degrees."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-07-06
+value = "30"
+type = "number"
+attribute = "wool-temperature"
+
+[[fact]]
+id = "everyday-083"
+domain = "everyday"
+statement = "The LW-8260's wool programme washes at 30 degrees."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-08-13
+value = "30"
+type = "number"
+attribute = "wool-temperature"
+
+[[fact]]
+id = "everyday-084"
+domain = "everyday"
+statement = "On 30 July 2026 cleaning the drain filter of the old washing machine does not clear error E21."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2026-07-30
+value = "E21 stays on"
+type = "text"
+attribute = "filter-clean-result"
+
+[[fact]]
+id = "everyday-085"
+domain = "everyday"
+statement = "The robot vacuum is bought on 28 November 2025."
+about = ["p-elke", "pl-home"]
+origin = "F-everyday-a"
+date = 2025-11-28
+value = "2025-11-28"
+type = "date"
+attribute = "robot-vacuum-purchase-date"
+
+[[fact]]
+id = "everyday-086"
+domain = "everyday"
+statement = "Once the eggs are in, the shakshuka goes into the oven at 200 degrees."
+about = ["p-elke"]
+origin = "F-everyday-a"
+date = 2026-01-21
+value = "200"
+type = "number"
+attribute = "oven-temperature"
+
+# ------------------------------------------------------- bridge of l-18
+
+[[fact]]
+id = "everyday-240"
+domain = "everyday"
+statement = "Tom Lievrouw services the family car at Garage Kesselberg from 14 March 2026."
+about = ["p-tom", "o-kesselberg"]
+origin = "F-everyday-a"
+date = 2026-03-14
+value = "Tom Lievrouw"
+type = "name"
+attribute = "mechanic"
+event = "t-16"

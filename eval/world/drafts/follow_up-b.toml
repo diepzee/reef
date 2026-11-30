@@ -1,0 +1,545 @@
+# Drafts of unit follow_up-b, pilot of gate G4: the first six of its
+# fourteen slots, fu-16 to fu-21 (follow_up-a takes fu-01 to fu-15).
+# Round 1: fu-16, fu-17 and fu-20 were dropped after review; the spare
+# slots fu-30 to fu-32 were already taken by follow_up-a, so this unit's
+# own next slots take their place: fu-22, fu-23 and fu-25. The draft of
+# fu-24 was written and dropped: its second turn has to name the second
+# outage, so it stands alone (see reviews/follow_up-b-responses.md).
+# Round 2: fu-22 and fu-23 were dropped after review (B5 True); this unit's
+# own unused slots fu-26 and fu-27 take their place. One
+# draft per turn, written from the turn's brief alone and saved before any
+# engram, fact or manifest was opened. A turn's brief is named as
+# "<slot>#<turn>".
+
+[[draft]]
+slot = "fu-18"
+turn = 1
+from = "fu-18#1"
+brief = "The concert working group asks Elke how many chairs to put out for the Christmas concert of 2026. She wants to know how many people came to the Christmas concert of 2025. She asks in Dutch."
+why = "Last year's audience tells them how many chairs to put out."
+text = "Hoeveel mensen zaten er op het kerstconcert van 2025?"
+
+[[draft]]
+slot = "fu-18"
+turn = 2
+from = "fu-18#2"
+brief = "Right after asking about the audience, she wants to know how many tickets she sold herself for that concert. She asks in Dutch."
+why = "The same concert; she does not name it again."
+text = "En hoeveel kaarten heb ik zelf verkocht?"
+
+[[draft]]
+slot = "fu-19"
+turn = 1
+from = "fu-19#1"
+brief = "Elke drafts a budget for the choir's next concert for the working group. She wants to know how much money the Christmas concert of 2025 left the choir, as reported at the members' meeting. She asks in Dutch."
+why = "The last concert's profit is her starting point for the new budget."
+text = "Hoeveel winst heeft het kerstconcert van 2025 het koor opgeleverd?"
+
+[[draft]]
+slot = "fu-19"
+turn = 2
+from = "fu-19#2"
+brief = "Right after asking about that profit, she wants to know how much money there was in the account at the end of 2025. She asks in Dutch."
+why = "The same report; she wants the choir's balance next."
+text = "En hoeveel stond er eind 2025 op de rekening?"
+
+[[draft]]
+slot = "fu-21"
+turn = 1
+from = "fu-21#1"
+brief = "A neighbour has just had an energy check of his house and asks Elke how theirs came out. She wants to know which energy label their house got. She asks in Dutch."
+why = "The neighbour wants to compare; she needs their own label."
+text = "Welk energielabel heeft ons huis gekregen?"
+
+[[draft]]
+slot = "fu-21"
+turn = 2
+from = "fu-21#2"
+brief = "Right after asking about the label, she wants to know in which order the adviser said they should do the works on the house. She asks in Dutch."
+why = "The same energy check; she wants the order of the works."
+text = "En in welke volgorde raadde de adviseur aan om de werken te doen?"
+
+[[draft]]
+slot = "fu-25"
+turn = 1
+from = "fu-25#1"
+brief = "At the end of November Joris asks how much they agreed to spend on the children each month next year. Elke looks it up in their plan for 2027. She asks in Dutch."
+why = "Joris asks; she looks up the monthly amount for the children."
+text = "Hoeveel hebben we in de begroting van 2027 per maand voor de kinderen voorzien?"
+
+[[draft]]
+slot = "fu-25"
+turn = 2
+from = "fu-25#2"
+brief = "Right after asking about the children, she wants to know how much the same plan keeps each month for the car. She asks in Dutch."
+why = "The same budget; the car is the next line she checks."
+text = "En hoeveel voor de auto?"
+
+[[draft]]
+slot = "fu-26"
+turn = 1
+from = "fu-26#1"
+brief = "Joris works from home for a day and is annoyed by the robot vacuum. Elke wants to know when it is set to run. She asks in English."
+why = "Joris wants it out of his way; she needs the times it runs."
+text = "When is the robot vacuum set to run?"
+
+[[draft]]
+slot = "fu-26"
+turn = 2
+from = "fu-26#2"
+brief = "Right after asking about its schedule, she wants to know when its main brush was last replaced. She asks in English."
+why = "The same machine; she does not name it again."
+text = "And when did I last replace the main brush?"
+
+[[draft]]
+slot = "fu-27"
+turn = 1
+from = "fu-27#1"
+brief = "The glasses come out of the dishwasher with streaks again. Elke wants to know which rinse-aid setting she chose the last time this happened. She asks in English."
+why = "The streaks are back; she wants the setting she used to fix it before."
+# Redrafted once under ruling 8 (stage 4b). Before: "The glasses have streaks again. What did I set the rinse aid to last time?"
+text = "What did I set the rinse aid to last time?"
+
+[[draft]]
+slot = "fu-27"
+turn = 2
+from = "fu-27#2"
+brief = "Right after asking about the rinse aid, she wants to know how often its salt has to be topped up. She asks in English."
+why = "The same machine; the salt is the next thing she checks."
+text = "And how often does the salt need topping up?"
+
+# Stage 4b (after rulings 8 to 14): every free follow_up slot, written
+# from the turn's brief alone before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "fu-07"
+turn = 1
+from = "fu-07#1"
+brief = "Elke writes the look back on 2026 for the team and wants to show how far the plans slipped. She wants to know for which date the roadmap made at the end of 2025 planned Peilnet 2.2. She asks in English."
+why = "Her look back needs the date the old roadmap gave the release."
+text = "When did the roadmap we made at the end of 2025 plan Peilnet 2.2?"
+
+[[draft]]
+slot = "fu-07"
+turn = 2
+from = "fu-07#2"
+brief = "Right after asking about that release, she wants to know by when that plan expected a new customer, not counting Dender-Oost, to have signed. She asks in English."
+why = "The same roadmap; the next slip she wants to show."
+text = "And by when did it expect a new customer to sign, apart from Dender-Oost?"
+
+[[draft]]
+slot = "fu-08"
+turn = 1
+from = "fu-08#1"
+brief = "Work on Peilnet v2 started a year ago, and Elke prepares a short talk for the team about how it all began, with Okan moving the old data across. She wants to know how many issues were open at the first sync of September 2025, where that move was on the agenda. She asks in English."
+why = "Her talk starts from the state of the work at that first sync."
+text = "How many issues were open at the first sync of September 2025?"
+
+[[draft]]
+slot = "fu-08"
+turn = 2
+from = "fu-08#2"
+brief = "Right after asking about the issues, she wants to know by when that move was meant to be finished. She asks in English."
+why = "The same sync; she wants the deadline for Okan's data move."
+text = "And by when was Okan supposed to finish moving the old data?"
+
+[[draft]]
+slot = "fu-09"
+turn = 1
+from = "fu-09#1"
+brief = "Bram asks Elke what the team's work looked like when he took over in April 2026, just as Arno was put partly on the battery work. She wants to know how many issues were open at the first sync after the reorganisation, in the middle of April. She asks in English."
+why = "Bram wants to know the state of the work when he took over."
+text = "How many issues were open at the first sync after the reorganisation in April 2026?"
+
+[[draft]]
+slot = "fu-09"
+turn = 2
+from = "fu-09#2"
+brief = "Right after asking about the issues, she wants to know how much of his week that battery work would take. She asks in English."
+why = "The same sync; she wants Arno's share of the battery work."
+text = "And how much of his week would Arno spend on the battery work?"
+
+[[draft]]
+slot = "fu-10"
+turn = 1
+from = "fu-10#1"
+brief = "A customer's IT manager worries that the Peilnet charts will be slow with many sensors. Elke wants to know how fast the chart queries answered in the load test of the new version. She asks in English."
+why = "The IT manager worries about slow charts; she needs the measured speed."
+text = "How fast did the chart queries answer in the load test of the new Peilnet?"
+
+[[draft]]
+slot = "fu-10"
+turn = 2
+from = "fu-10#2"
+brief = "Right after asking about the speed, she wants to know with how many simulated sensors that test ran. She asks in English."
+why = "The same test; the number of sensors tells whether it fits the customer."
+text = "And with how many simulated sensors did that test run?"
+
+[[draft]]
+slot = "fu-11"
+turn = 1
+from = "fu-11#1"
+brief = "Elke sets up a pilot for a possible third customer and starts from the Dender-Oost pilot. She wants to know what level of data uptime they agreed would count as a success. She asks in English."
+why = "She copies the success criterion from the first pilot."
+text = "What data uptime did we agree would count as success for the Dender-Oost pilot?"
+
+[[draft]]
+slot = "fu-11"
+turn = 2
+from = "fu-11#2"
+brief = "Right after asking about the success level, she wants to know what budget the project had. She asks in English."
+why = "The same pilot; she wants its budget next."
+text = "And what was its budget?"
+
+[[draft]]
+slot = "fu-12"
+turn = 1
+from = "fu-12#1"
+brief = "A new engineer asks Elke how long the new Peilnet has been in use. She wants to know on which day version 2.0 came out. She asks in English."
+why = "The new engineer asks how long the new version has been in use."
+text = "On which day did Peilnet 2.0 come out?"
+
+[[draft]]
+slot = "fu-12"
+turn = 2
+from = "fu-12#2"
+brief = "Right after asking about that day, she wants to know how many issues that version closed. She asks in English."
+why = "The same release; she wants how much it fixed."
+text = "And how many issues did it close?"
+
+[[draft]]
+slot = "fu-13"
+turn = 1
+from = "fu-13#1"
+brief = "Elke's right knee aches again after a long run and she thinks about going back for treatment. She wants to know how many sessions the doctor's prescription allowed in the spring. She asks in English."
+why = "Her knee aches again; she wants to know what the prescription allowed."
+text = "How many sessions did the doctor's prescription for my knee allow?"
+
+[[draft]]
+slot = "fu-13"
+turn = 2
+from = "fu-13#2"
+brief = "Just after asking about the prescription, she wants to know how many of those sessions she actually used. She asks in English."
+why = "The same prescription; she wants how many she has left unused."
+text = "And how many of those did I actually use?"
+
+[[draft]]
+slot = "fu-14"
+turn = 1
+from = "fu-14#1"
+brief = "Tuur's first school bill of the new school year comes in and seems high. Elke wants to know what his bill for the first term of the year before came to. She asks in Dutch."
+why = "The new bill seems high; she compares it with last year's first term."
+text = "Hoeveel was de schoolrekening van Tuur voor het eerste trimester van 2025-2026?"
+
+[[draft]]
+slot = "fu-14"
+turn = 2
+from = "fu-14#2"
+brief = "Right after asking about Tuur's bill, she wants to know what Mila's bill for that same term was. She asks in Dutch."
+why = "The same term; she wants Mila's bill next to Tuur's."
+text = "En die van Mila?"
+
+[[draft]]
+slot = "fu-15"
+turn = 1
+from = "fu-15#1"
+brief = "At the end of a hectic week Elke and Joris wonder whether planning their evening meals still works for them. She wants to know on how many evenings a week the plan has them cook. She asks in English."
+why = "They wonder whether their meal plan works; she needs what it planned."
+text = "On how many evenings a week does our meal plan have us cook?"
+
+[[draft]]
+slot = "fu-15"
+turn = 2
+from = "fu-15#2"
+brief = "Right after that, she wants to know on how many evenings a week they really cooked, on average, since September. She asks in English."
+why = "The same plan; she compares it with what they really did."
+text = "And on how many evenings a week did we actually cook since September?"
+
+[[draft]]
+slot = "fu-28"
+turn = 1
+from = "fu-28#1"
+brief = "Elke reads the report of this autumn's boiler service and wants to compare it with the visit of October 2025. She wants to know how much carbon monoxide the technician measured then. She asks in Dutch."
+why = "She compares this autumn's boiler report with last year's measurement."
+text = "Hoeveel koolmonoxide heeft de technieker gemeten bij het onderhoud van de ketel in oktober 2025?"
+
+[[draft]]
+slot = "fu-28"
+turn = 2
+from = "fu-28#2"
+brief = "Right after asking about the measurement, she wants to know which part the technician said back then should be replaced. She asks in Dutch."
+why = "The same visit; she wants the part he said needed replacing."
+text = "En welk onderdeel moest er volgens hem vervangen worden?"
+
+[[draft]]
+slot = "fu-29"
+turn = 1
+from = "fu-29#1"
+brief = "Elke and Joris choose Tuur's present for Sinterklaas 2026 in a toy shop. She wants to know what Tuur got from the Sint in 2025. She asks in Dutch."
+why = "In the toy shop she does not want to repeat last year's present."
+text = "Wat heeft Tuur in 2025 van de Sint gekregen?"
+
+[[draft]]
+slot = "fu-29"
+turn = 2
+from = "fu-29#2"
+brief = "Right after asking about Tuur's present, she wants to know how much her mother paid towards it. She asks in Dutch."
+why = "The same present; she wants her mother's share."
+text = "En hoeveel heeft mama daarin bijgelegd?"
+
+[[draft]]
+slot = "fu-30"
+turn = 1
+from = "fu-30#1"
+brief = "A new customer asks how long it takes to put all the sensors in the field. Elke wants to know by when the installation at Vlaamse Kreken had to be finished. She asks in English."
+why = "A new customer asks how long installing takes; she starts from the deadline at Vlaamse Kreken."
+text = "By when did the sensor installation at Vlaamse Kreken have to be finished?"
+
+[[draft]]
+slot = "fu-30"
+turn = 2
+from = "fu-30#2"
+brief = "Right after asking about the installation, she wants to know over how many places along the water those sensors are spread. She asks in English."
+why = "The same installation; she wants how many sites it covered."
+# Redrafted once under ruling 8 (round 4). Before: "And over how many sites along the water are they spread?"
+text = "And over how many sites along the water were they spread?"
+
+[[draft]]
+slot = "fu-31"
+turn = 1
+from = "fu-31#1"
+brief = "On a visit, Elke's mother asks how her race in Aalst went in November 2025. Elke wants to know her finish time there. She asks in Dutch."
+why = "Her mother asks how the race went; she wants her time."
+text = "Wat was mijn eindtijd in de loop van Aalst in november 2025?"
+
+[[draft]]
+slot = "fu-31"
+turn = 2
+from = "fu-31#2"
+brief = "Right after asking about the time, she wants to know what the entry fee for that race was, as she may run it again. She asks in Dutch."
+why = "The same race; she may run it again and wants the fee."
+text = "En hoeveel kostte het inschrijvingsgeld?"
+
+[[draft]]
+slot = "fu-32"
+turn = 1
+from = "fu-32#1"
+brief = "Joris fills in the application for the renovation grant and asks Elke how much grant they counted on for insulating the attic. She looks it up. She asks in Dutch."
+why = "Joris needs the grant amount for the application."
+text = "Op hoeveel premie rekenden we voor de isolatie van de zolder?"
+
+[[draft]]
+slot = "fu-32"
+turn = 2
+from = "fu-32#2"
+brief = "Right after asking about the grant, she wants to know what the quote for that job comes to in all. She asks in Dutch."
+why = "The same job; she wants the full price of the quote."
+text = "En hoeveel komt de offerte in totaal?"
+
+[[draft]]
+slot = "fu-33"
+turn = 1
+from = "fu-33#1"
+brief = "At the physio Elke talks about how little she ran during her knee injury. She wants to know how many kilometres she ran in February 2026. She asks in Dutch."
+why = "She tells the physio how little she ran while injured."
+text = "Hoeveel kilometer heb ik in februari 2026 gelopen?"
+
+[[draft]]
+slot = "fu-33"
+turn = 2
+from = "fu-33#2"
+brief = "Right after asking about February, she wants the same figure for the month after. She asks in Dutch."
+why = "The same figure for the next month."
+text = "En in maart?"
+
+[[draft]]
+slot = "fu-34"
+turn = 1
+from = "fu-34#1"
+brief = "On a Saturday morning Tuur has two friends staying over, and Elke starts on the pancakes. She wants to know how many eggs go into the batter. She asks in Dutch."
+why = "She starts the batter and needs the number of eggs."
+text = "Hoeveel eieren gaan er in het pannenkoekenbeslag?"
+
+[[draft]]
+slot = "fu-34"
+turn = 2
+from = "fu-34#2"
+brief = "Right after asking about the eggs, she wants to know how many pancakes one batch makes. She asks in Dutch."
+why = "The same batter; with extra children she wants to know how far it goes."
+text = "En hoeveel stuks geeft dat?"
+
+[[draft]]
+slot = "fu-35"
+turn = 1
+from = "fu-35#1"
+brief = "Elke wants to frame the bib of her very first 10 km race, in Leuven, but cannot find it. She wants to know which bib number she wore there. She asks in Dutch."
+why = "She cannot find the bib and wants its number for the frame."
+text = "Welk borstnummer had ik bij mijn eerste 10 km in Leuven?"
+
+[[draft]]
+slot = "fu-35"
+turn = 2
+from = "fu-35#2"
+brief = "Right after asking about the bib number, she wants her finish time in that race, to put next to the bib in the frame. She asks in Dutch."
+why = "The same race; the time goes next to the bib."
+text = "En wat was mijn eindtijd daar?"
+
+[[draft]]
+slot = "fu-36"
+turn = 1
+from = "fu-36#1"
+brief = "Rita phones and asks what she could give Mila for Sinterklaas this year, 2026. Elke wants to know what Mila wished for. She asks in Dutch."
+why = "Her mother wants a present idea; she looks up Mila's wish."
+text = "Wat had Mila op haar verlanglijstje voor Sinterklaas 2026?"
+
+[[draft]]
+slot = "fu-36"
+turn = 2
+from = "fu-36#2"
+brief = "Right after asking about Mila's wish, she wants to know on which day they celebrate at home, so that Rita can come. She asks in Dutch."
+why = "The same Sinterklaas; her mother wants to come on the day."
+text = "En op welke dag vieren we thuis?"
+
+[[draft]]
+slot = "fu-37"
+turn = 1
+from = "fu-37#1"
+brief = "Elke goes through this year's bank statements and checks the payments for the summer chalet in Gérardmer. She wants to know how much the tourist tax for that stay was. She asks in Dutch."
+why = "She checks the statements against the tourist tax of the stay."
+text = "Hoeveel was de toeristenbelasting voor ons verblijf in Gérardmer?"
+
+[[draft]]
+slot = "fu-37"
+turn = 2
+from = "fu-37#2"
+brief = "Right after asking about the tourist tax, she wants to know on which day they paid the advance for that stay, to find it on the statements. She asks in Dutch."
+why = "The same stay; she needs the date of the advance to find it."
+text = "En op welke dag hebben we het voorschot betaald?"
+
+[[draft]]
+slot = "fu-38"
+turn = 1
+from = "fu-38#1"
+brief = "The descaling light on the coffee machine is on, and Elke has a sachet of descaler in her hand. She wants to know how much water the sachet goes into. She asks in Dutch."
+why = "Sachet in hand, she needs the amount of water."
+text = "In hoeveel water moet het zakje ontkalker voor de koffiemachine?"
+
+[[draft]]
+slot = "fu-38"
+turn = 2
+from = "fu-38#2"
+brief = "Right after asking about the water, she wants to know how long the programme runs, since it stops halfway and she has to stay close by to restart it. She asks in Dutch."
+why = "The same descaling; she must stay close while it runs."
+text = "En hoelang duurt het programma?"
+
+[[draft]]
+slot = "fu-39"
+turn = 1
+from = "fu-39#1"
+brief = "A clubmate is coming back from an injury and asks Elke how she started running again after her knee injury. Elke wants to know how much running and walking her return-to-running plan began with. She asks in Dutch."
+why = "A clubmate asks how she started again; she looks up the first step of her plan."
+text = "Met hoeveel lopen en wandelen begon mijn schema om na de knieblessure weer te lopen?"
+
+[[draft]]
+slot = "fu-39"
+turn = 2
+from = "fu-39#2"
+brief = "Right after asking how it began, she wants to know how many weeks that plan lasted. She asks in Dutch."
+why = "The same plan; she wants how long it lasted."
+text = "En hoeveel weken duurde het?"
+
+[[draft]]
+slot = "fu-40"
+turn = 1
+from = "fu-40#1"
+brief = "The school sends the invitations for this autumn's parent meetings. Elke wants to know on which day the autumn parent meeting about Tuur was in his first year, in 2025. She asks in Dutch."
+why = "The new invitations come in; she looks up last year's date."
+text = "Op welke dag was het oudercontact van Tuur in de herfst van 2025?"
+
+[[draft]]
+slot = "fu-40"
+turn = 2
+from = "fu-40#2"
+brief = "Right after asking about that meeting, she wants to know which teacher she spoke to there. She asks in Dutch."
+why = "The same meeting; she wants the teacher's name."
+text = "En met welke leerkracht heb ik daar gepraat?"
+
+[[draft]]
+slot = "fu-41"
+turn = 1
+from = "fu-41#1"
+brief = "Geert from Dender-Oost asks how their pilot did in February 2026 and since when his water board gets the weekly export of readings. Elke first wants the pilot's data uptime for February, as reported at the Peilnet sync of early March. She asks in English."
+why = "Geert asks how the pilot did in February."
+text = "What was the Dender-Oost pilot's data uptime in February 2026?"
+
+[[draft]]
+slot = "fu-41"
+turn = 2
+from = "fu-41#2"
+brief = "Right after asking about the uptime, she wants to know from which day Geert's water board has been getting the weekly export. She asks in English."
+why = "Geert's second question; she does not name the water board again."
+text = "And since when have they been getting the weekly export?"
+
+[[draft]]
+slot = "fu-42"
+turn = 1
+from = "fu-42#1"
+brief = "Elke writes a short history of how the gateway came to buffer readings. She wants to know by when Arno was to write his proposal for it, as agreed at the Peilnet sync of early February 2026. She asks in English."
+why = "Her history of the buffer starts with the deadline for Arno's proposal."
+text = "By when was Arno supposed to have his gateway buffer proposal written, as agreed in early February 2026?"
+
+[[draft]]
+slot = "fu-42"
+turn = 2
+from = "fu-42#2"
+brief = "Right after asking about the proposal, she wants to know by when the team wanted a decision on the buffer. She asks in English."
+why = "The same buffer; she wants the deadline for the decision."
+text = "And by when did we want a decision on it?"
+
+[[draft]]
+slot = "fu-43"
+turn = 1
+from = "fu-43#1"
+brief = "Elke writes a short note for the team on how the go-live at Vlaamse Kreken went in September 2026. She wants to know how many of the sensors sent readings on the first day. She asks in English."
+why = "Her note on the go-live starts with the first day's readings."
+text = "How many sensors sent readings on the first day of the go-live at Vlaamse Kreken?"
+
+[[draft]]
+slot = "fu-43"
+turn = 2
+from = "fu-43#2"
+brief = "Right after asking about the sensors, she wants to know how many issues were open at the first team meeting after that day, for the same note. She asks in English."
+why = "The same note; she wants the open issues at the next team meeting."
+text = "And how many issues were open at the first team meeting after that?"
+
+[[draft]]
+slot = "fu-44"
+turn = 1
+from = "fu-44#1"
+brief = "Elke plans the work around New Year and wants to know from which day Dender-Oost wants alerts by text message, as said at the Peilnet sync of mid-November 2026. She asks in English."
+why = "She plans the work around New Year and needs the start of the text alerts."
+text = "From which day does Dender-Oost want alerts by text message?"
+
+[[draft]]
+slot = "fu-44"
+turn = 2
+from = "fu-44#2"
+brief = "Right after asking about that, she wants the date of the team's last meeting of the year before then, to put the go-ahead for those alerts on its agenda. She asks in English."
+why = "She wants the go-ahead on the agenda of the last meeting before that day."
+text = "And when is our last team meeting before then?"
+
+[[draft]]
+slot = "fu-45"
+turn = 1
+from = "fu-45#1"
+brief = "Elke starts on a plan for her spring races and looks back at the plan she followed for the half marathon in October 2026. She wants to know which target time that plan started from, before she changed it. She asks in English."
+why = "Planning her spring races, she looks back at where the last plan started."
+text = "What target time did my plan for the October 2026 half marathon start from, before I changed it?"
+
+[[draft]]
+slot = "fu-45"
+turn = 2
+from = "fu-45#2"
+brief = "Right after asking about the target, she wants to know at what pace that plan had her do the tempo runs. She asks in English."
+why = "The same plan; she wants the tempo pace."
+text = "And at what pace did it have me do the tempo runs?"

@@ -1,0 +1,20 @@
+VERDICT: revise
+FINDINGS: 13
+BLOCKING: 11
+SENT BACK: Q0-7
+
+Writer `claude-opus-5.5`. Reviewer `gpt-6.2-sol`. Round 1.
+
+1. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `plain-53` · B5 True and No assumption.** The neighbour asks for the family's current annual gas use. The supplier decision gives an approximate figure from the annual bill they used in 2025. Ask for the figure they used in that comparison.
+2. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `rep-18` · B5 Natural.** Elke can see the code on the display. With water still in the drum, she would want to know what the displayed code means. Give her a reason to look up the current machine's drain code, such as telling Joris what to watch for during a test cycle after cleaning the filter.
+3. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-35` · B5 Natural, turn 2.** Framing the bib motivates finding its number. The entry fee has no role in that task. Use a detail Elke would put alongside the bib, such as her finish time, and include it in the pool.
+4. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-37` · B5 True, turn 2.** The chalet rental terms also give the €588 deposit for this booking. Ask when the deposit was actually paid, which the booking note records.
+5. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-40` · B5 No assumption, turn 2.** “Which teacher they talked to” implies both parents attended. The note explicitly says Elke went alone. Ask which teacher Elke spoke to.
+6. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-41` · B5 Natural and Fits, turn 2.** Geert's request for the export start date gives Elke no reason to look up February uptime, and the uptime lookup already identifies the pilot and month. Give Elke a reason to look up both for Dender-Oost and have turn 2 refer back to context supplied in turn 1.
+7. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-42` · B2 and B5 Natural and Fits, turn 2.** The total issue count is incidental to a history of gateway buffering. The only reference back is “at that sync,” which names a word in the engram title. Follow up about the buffering proposal, or give the issue count a role in the same task and carry over the context without naming the sync.
+8. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-43` · B5 Natural and Fits, turn 2.** Planning upgrade downtime gives Elke no reason to ask when Sofie was due to get her first report. That lookup makes sense on its own. Use a follow-up that helps plan the next upgrade and depends on the upgrade identified in turn 1.
+9. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-44` · B2 and B5 Natural and Fits, turn 2.** Filling in December's calendar gives Elke no reason to check the November backlog. Turn 2 names the mid-November sync and is clear on its own. Make the second lookup serve the same planning task and depend on context from turn 1.
+10. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-45` · B5 True, turn 1.** The attached half-marathon schedule also labels week 9 as the peak and gives 48 km. Choose a first lookup answered only by the training-plan engram and keep the tempo question dependent on it.
+11. [blocking] **Q0-7 · `eval/world/slots/Q0-7.toml` · `file-21` · B5 Natural, True and No assumption.** The expense notes give no reason to enter the flight's actual departure time, and the itinerary only gives the scheduled time. Set the lookup before the return flight, when Elke needs the booked departure time to plan when to leave for the airport.
+12. [minor] **Q0-7 · `eval/world/slots/Q0-7.toml` · `rep-19` · B5 True.** The brief starts by asking for the alarm threshold, then asks how full the disk may get. The ADR specifies when the alarm sounds. Keep that as the sole lookup.
+13. [minor] **Q0-7 · `eval/world/slots/Q0-7.toml` · `fu-38` · B5 Natural, turn 2.** The machine pauses halfway and needs Elke to empty the bowl, refill the tank and restart it. Have her check how long the programme lasts so she can plan to stay nearby.

@@ -1,0 +1,401 @@
+# Questions of unit cross_language, pilot of gate G4: the drafts of
+# xl-01 to xl-06, grounded. Each text is its draft, word for word.
+
+[[question]]
+id = "cross_language-01"
+slot = "xl-01"
+family = "cross_language"
+language = "nl"
+text = "Op hoeveel graden moeten de pastéis de nata in de oven, en hoe lang?"
+why = "She is about to bake with Mila and needs the oven setting and the baking time."
+facts = ["everyday-032", "everyday-033"]
+check = "250 degrees"
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recept-lasagne.md", "personal/thuis/recipe-granola.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recipe-pastel-de-nata.md"
+facts = ["everyday-032", "everyday-033"]
+
+[[question]]
+id = "cross_language-03"
+slot = "xl-03"
+family = "cross_language"
+language = "nl"
+text = "Is onze oven nog onder garantie, en waar bewaren we de kastickets van onze toestellen?"
+why = "The oven is broken; before calling for repair she wants to know about the warranty and where the receipt is."
+facts = ["everyday-070", "everyday-071"]
+check = "Oven: warranty ended on 15 March 2026"
+near = ["personal/thuis/koffiemachine-ontkalken.md", "personal/thuis/dishwasher-log.md", "personal/thuis/wasmachine-2026.md", "personal/thuis/robot-vacuum-log.md"]
+
+[[question.expect]]
+ref = "personal/thuis/appliance-warranties.md"
+facts = ["everyday-070", "everyday-071"]
+
+[[question]]
+id = "cross_language-04"
+slot = "xl-04"
+family = "cross_language"
+language = "nl"
+text = "Heeft de bakfiets zijn eerste nazicht al gehad, en wat rekende de fietsenmaker voor het onderhoud van mijn fiets in de lente?"
+why = "Joris is taking the cargo bike in and wants to know if the first check is done and what a service cost last time."
+facts = ["everyday-321", "everyday-320"]
+check = "cargo bike's first check at 500 km"
+near = ["personal/thuis/bike-flat-tyre.md", "personal/thuis/auto-onderhoud-2026-09.md"]
+
+[[question.expect]]
+ref = "personal/thuis/bike-log.md"
+facts = ["everyday-321", "everyday-320"]
+
+[[question]]
+id = "cross_language-06"
+slot = "xl-06"
+family = "cross_language"
+language = "nl"
+text = "Wat was mijn exacte tijd op de halve marathon in oktober, en hoe liep ik de eerste helft tegenover de tweede?"
+why = "Her mother asks about the race on the phone; she wants the exact time and how she split it."
+facts = ["running-105", "running-108", "running-109"]
+check = "2:04:37"
+near = ["personal/lopen/10km-leuven-2025.md", "personal/lopen/10km-aalst-2025.md", "personal/lopen/trainingslog-2026-10.md", "personal/lopen/half-marathon-signup-decision.md"]
+
+[[question.expect]]
+ref = "personal/lopen/half-marathon-heverlee-2026.md"
+facts = ["running-105", "running-108", "running-109"]
+
+# Round 1: cross_language-02 and -05 were dropped after Sol's review.
+# Their places go to the spare slots xl-26 and xl-27, drafted afresh.
+
+[[question]]
+id = "cross_language-07"
+slot = "xl-26"
+family = "cross_language"
+language = "en"
+text = "How many people does my pumpkin soup serve, and how long does it have to cook?"
+why = "A colleague wants her soup recipe; she wants to tell him how many it serves and the cooking time."
+facts = ["everyday-018", "everyday-016"]
+check = "25 minuten koken"
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recept-stoofvlees.md", "personal/thuis/meal-planning.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recept-pompoensoep.md"
+facts = ["everyday-018", "everyday-016"]
+
+[[question]]
+id = "cross_language-08"
+slot = "xl-27"
+family = "cross_language"
+language = "nl"
+text = "Wanneer heb ik me ingeschreven voor de halve marathon in Heverlee?"
+why = "A choir friend wants to run the race next year and asks when Elke registered."
+facts = ["running-070"]
+check = "Decided 2 July 2026"
+near = ["personal/lopen/half-marathon-heverlee-2026.md", "personal/lopen/training-plan-half-marathon.md", "personal/lopen/training-2026-07.md"]
+
+[[question.expect]]
+ref = "personal/lopen/half-marathon-signup-decision.md"
+facts = ["running-070"]
+
+# Stage 4b: the drafts of the free slots xl-02, xl-05, xl-07 to xl-25 and
+# xl-28, grounded. Each text is its draft, word for word. xl-19 and xl-21
+# were dropped in grounding; their drafts stay in the drafts file.
+
+[[question]]
+id = "cross_language-09"
+slot = "xl-02"
+family = "cross_language"
+language = "nl"
+text = "Op welke avonden kookt Joris in ons weekmenu van het najaar van 2026?"
+why = "They are planning the week's dinners and Joris wants to know which evenings were his in the autumn plan."
+facts = ["everyday-075"]
+check = "Joris cooks on Tuesday and Thursday"
+near = []
+
+[[question.expect]]
+ref = "personal/thuis/meal-planning.md"
+facts = ["everyday-075"]
+
+[[question]]
+id = "cross_language-10"
+slot = "xl-05"
+family = "cross_language"
+language = "nl"
+text = "Hoeveel mag een hotel per nacht kosten bij een werkreis in België, en hoeveel mag ik per dag voor eten inbrengen?"
+why = "She has a two-day customer visit in Belgium and wants the hotel limit and the daily meal allowance."
+facts = ["travel-068", "travel-067"]
+check = "Hotel: at most 180 euro a night"
+near = ["personal/career/expense-claims.md", "personal/geld/onkosten-indienen.md", "personal/reizen/copenhagen-2026-02.md"]
+
+[[question.expect]]
+ref = "personal/reizen/how-to-book-work-travel.md"
+facts = ["travel-068", "travel-067"]
+
+[[question]]
+id = "cross_language-11"
+slot = "xl-07"
+family = "cross_language"
+language = "nl"
+text = "Hoe lang is het rondje rond het meer in Gérardmer, en hoe vaak heb ik het gelopen tijdens de vakantie daar?"
+why = "Joris plans to go back to the lake and wants the length of the loop and how often she ran it."
+facts = ["running-087", "running-088"]
+check = "6.6 km all the way round"
+near = ["gezin/reizen/gerardmer-2026.md", "gezin/reizen/gerardmer-2026-terugblik.md", "personal/lopen/training-2026-09.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2026-07.md"
+facts = ["running-087", "running-088"]
+
+[[question]]
+id = "cross_language-12"
+slot = "xl-08"
+family = "cross_language"
+language = "nl"
+text = "Hoe snel liep ik de 10 km-test in september, voor de halve marathon?"
+why = "Her mother asks about the 10 km test run in September before the half marathon."
+facts = ["running-101"]
+check = "10 km time trial: 0:52:48"
+near = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/kilometers-per-maand.md", "personal/lopen/10km-aalst-2025.md"]
+
+[[question.expect]]
+ref = "personal/lopen/training-2026-09.md"
+facts = ["running-101"]
+
+[[question]]
+id = "cross_language-13"
+slot = "xl-09"
+family = "cross_language"
+language = "nl"
+text = "Wat kost één bezoek bij de kine?"
+why = "Joris checks the insurance refunds and wants the price of one physio visit."
+facts = ["running-095"]
+check = "34 euro per session since the summer"
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/kine-oefeningen-knie.md"]
+
+[[question.expect]]
+ref = "personal/lopen/physio-check-ups-decision.md"
+facts = ["running-095"]
+
+[[question]]
+id = "cross_language-14"
+slot = "xl-10"
+family = "cross_language"
+language = "nl"
+text = "Wat zei Bram in de one-on-one van november over mijn opleidingsbudget voor 2027?"
+why = "She wants to know if another course fits next year, so she looks up what Bram said about the training budget."
+facts = ["career-077"]
+check = "the training budget for 2027 goes up to 1,800 euro per person"
+near = ["personal/career/opleidingsbudget.md", "personal/career/one-on-one-2026-10-06.md", "personal/career/one-on-one-topics.md"]
+
+[[question.expect]]
+ref = "personal/career/one-on-one-2026-11-24.md"
+facts = ["career-077"]
+
+[[question]]
+id = "cross_language-15"
+slot = "xl-11"
+family = "cross_language"
+language = "nl"
+text = "Wanneer wilde ik opnieuw bekijken of ik bij Kwelwater blijf?"
+why = "Joris asks if she still thinks of leaving; she wants the date she set to think it over again."
+facts = ["career-033"]
+check = "Look at it again on 1 October 2026"
+near = ["personal/career/one-on-one-log-hilde.md", "personal/career/one-on-one-2026-10-06.md"]
+
+[[question.expect]]
+ref = "personal/career/decision-stay-after-reorganisation-2026-03.md"
+facts = ["career-033"]
+
+[[question]]
+id = "cross_language-16"
+slot = "xl-12"
+family = "cross_language"
+language = "nl"
+text = "Wat is het budget van Peilnet v2, en hoeveel mensen werken eraan?"
+why = "Her mother asks how big her project is; she wants the budget and the size of the team."
+facts = ["work-251", "work-253"]
+check = "Budget: 240,000 euro"
+near = ["personal/work/project-brief-peilnet-alerts.md", "personal/work/project-brief-dender-oost-pilot.md", "personal/work/peilnet-roadmap-2027.md"]
+
+[[question.expect]]
+ref = "personal/work/project-brief-peilnet-v2.md"
+facts = ["work-251", "work-253"]
+
+[[question]]
+id = "cross_language-17"
+slot = "xl-13"
+family = "cross_language"
+language = "en"
+text = "How many singers does Vijfklank have in the 2026-2027 season?"
+why = "A colleague asks how big her choir is; she wants the number of singers this season."
+facts = ["choir-009"]
+check = "37 zangers"
+near = ["personal/koor/repetities-september-2026.md", "personal/koor/kerstconcert-2026.md"]
+
+[[question.expect]]
+ref = "personal/koor/koor-vijfklank.md"
+facts = ["choir-009"]
+
+[[question]]
+id = "cross_language-18"
+slot = "xl-14"
+family = "cross_language"
+language = "en"
+text = "How hot does the oven need to be for my lasagne, and how long does it go in?"
+why = "A colleague helps her cook and asks for the oven heat and the baking time of the lasagne."
+facts = ["everyday-001", "everyday-002"]
+check = "190 graden, 45 minuten"
+near = ["personal/thuis/recipe-pastel-de-nata.md", "personal/thuis/recept-stoofvlees.md", "personal/thuis/recept-pompoensoep.md"]
+
+[[question.expect]]
+ref = "personal/thuis/recept-lasagne.md"
+facts = ["everyday-001", "everyday-002"]
+
+[[question]]
+id = "cross_language-19"
+slot = "xl-15"
+family = "cross_language"
+language = "en"
+text = "What was the total of the quote for our shower, and how much tiling did it cover?"
+why = "A colleague redoing his bathroom asks what their shower job cost and how much tiling was in it."
+facts = ["house-033", "house-034"]
+check = "Totaal 3.260 euro"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-zolderisolatie-2026.md", "gezin/huis/waterschade-badkamer-2026.md"]
+
+[[question.expect]]
+ref = "gezin/huis/offerte-badkamer-2026.md"
+facts = ["house-033", "house-034"]
+
+# Round 4 (S20): redrafted once under ruling 8; the drafts file keeps the old text.
+[[question]]
+id = "cross_language-20"
+slot = "xl-16"
+family = "cross_language"
+language = "en"
+text = "What did our Porto plan say the boat trip on the river and the airport parking would cost?"
+why = "A colleague goes to Porto; she wants the price of the river boat trip and the airport parking."
+facts = ["travel-036", "travel-039"]
+check = "vier dagen parking kost 64 euro"
+near = ["personal/reizen/boeking-porto-2026.md", "personal/reizen/copenhagen-2026-02-expenses.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/porto-2026.md"
+facts = ["travel-036", "travel-039"]
+
+[[question]]
+id = "cross_language-21"
+slot = "xl-17"
+family = "cross_language"
+language = "en"
+text = "What did our holiday in Gérardmer cost in the end, and how much of that was food?"
+why = "A colleague asks what a holiday in the Vosges costs; she wants the final total and the food part."
+facts = ["travel-093", "travel-095"]
+check = "3.612 euro in totaal"
+near = ["gezin/reizen/gerardmer-2026.md", "gezin/reizen/boeking-chalet-zomer-2026.md", "gezin/reizen/porto-2026.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/gerardmer-2026-terugblik.md"
+facts = ["travel-093", "travel-095"]
+
+[[question]]
+id = "cross_language-22"
+slot = "xl-18"
+family = "cross_language"
+language = "en"
+text = "When we looked for a second-hand car, what was the most we wanted to spend and how old could it be?"
+why = "A colleague looks for a used car; she wants the budget limit and the age limit they set."
+facts = ["everyday-271", "everyday-277"]
+check = "maximaal 23.000 euro"
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/auto-grijze-break.md"]
+
+[[question.expect]]
+ref = "personal/thuis/beslissing-nieuwe-auto.md"
+facts = ["everyday-271", "everyday-277"]
+
+[[question]]
+id = "cross_language-23"
+slot = "xl-20"
+family = "cross_language"
+language = "en"
+text = "What was my longest run in September 2025, and how many times did I run that month?"
+why = "She writes to a runner friend and wants her longest run and number of runs in September 2025."
+facts = ["running-023", "running-022"]
+check = "De langste loop tot nu toe: 14 km"
+near = ["personal/lopen/kilometers-per-maand.md", "personal/lopen/training-2025-07.md", "personal/lopen/training-2025-11.md"]
+
+[[question.expect]]
+ref = "personal/lopen/trainingslog-2025-09.md"
+facts = ["running-023", "running-022"]
+
+[[question]]
+id = "cross_language-24"
+slot = "xl-22"
+family = "cross_language"
+language = "en"
+text = "How many kilometres had I run in 2026 by mid-November?"
+why = "A colleague asks how far she has run this year; she wants her total up to mid-November."
+facts = ["running-131"]
+check = "Totaal 2026 tot 15 november: 888 km"
+near = ["personal/lopen/training-2026-09.md", "personal/lopen/trainingslog-2026-11.md", "personal/lopen/running-goals-2027.md"]
+
+[[question.expect]]
+ref = "personal/lopen/kilometers-per-maand.md"
+facts = ["running-131"]
+
+[[question]]
+id = "cross_language-25"
+slot = "xl-23"
+family = "cross_language"
+language = "en"
+text = "How much of my 2026 training budget is left after my course?"
+why = "Bram asks if she has training money left; she checks before she answers."
+facts = ["career-072"]
+check = "blijft er nog 150 euro over"
+near = ["personal/career/opleidingsbudget.md", "personal/career/one-on-one-2026-11-24.md", "personal/career/one-on-one-2026-10-06.md"]
+
+[[question.expect]]
+ref = "personal/career/beslissing-opleiding-2026.md"
+facts = ["career-072"]
+
+[[question]]
+id = "cross_language-26"
+slot = "xl-24"
+family = "cross_language"
+language = "en"
+text = "What share of our joint costs do I pay, and since when do Joris and I each have our own account?"
+why = "A colleague asks how they split costs; she wants her share and since when they each have their own account."
+facts = ["money-100", "money-099"]
+check = "Ik betaal 55% van de gezamenlijke kosten"
+near = ["gezin/geld/begroting-2026.md", "gezin/geld/begroting-2027.md"]
+
+[[question.expect]]
+ref = "personal/geld/beslissing-eigen-rekening.md"
+facts = ["money-100", "money-099"]
+
+# Round 4 (S20): redrafted once under ruling 8; the drafts file keeps the old text.
+[[question]]
+id = "cross_language-27"
+slot = "xl-25"
+family = "cross_language"
+language = "nl"
+text = "Wat bracht de Peilnet-update van november, en hoeveel issues werden er gesloten?"
+why = "Joris asks what the November update of her team brought and how many problems it fixed."
+facts = ["work-310", "work-309"]
+check = "9 issues closed"
+near = ["personal/work/release-notes-peilnet-2-2.md", "personal/work/release-notes-peilnet-2-1.md", "personal/work/peilnet-sync-2026-11-18.md"]
+
+[[question.expect]]
+ref = "personal/work/release-notes-peilnet-2-3.md"
+facts = ["work-310", "work-309"]
+
+[[question]]
+id = "cross_language-28"
+slot = "xl-28"
+family = "cross_language"
+language = "nl"
+text = "Welk bruto maandloon heb ik gevraagd bij mijn contractgesprek in april 2026?"
+why = "A friend negotiates a new job; she wants the gross monthly salary she asked for in April 2026."
+facts = ["career-024"]
+check = "asked for 5,300 euro gross"
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/contract-kwelwater-2025.md"]
+
+[[question.expect]]
+ref = "personal/career/decision-new-contract-2026-04.md"
+facts = ["career-024"]

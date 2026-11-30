@@ -1,0 +1,95 @@
+unit = "plain-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-a-11"
+revision = "7503f094409bf6d89e1fef65034fcbe434153dc68b6db3014231f6e1a87e19c7"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The review gives the date, 3% raise and one objective, but explicitly says there were other objectives still to write up."
+premises = ["Elke had a 2025 review with Hilde.", "She received a raise and they set objectives at that review."]
+suggestion = "Draft a question that asks for the main documented objective along with the date and raise."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-14"
+revision = "eff630721e74e5bb913a4987f9837067dd982f7de505a323c9562d59bc6cfa51"
+verdicts = { B5 = "good" }
+reason = "The quote gives the four grounded details needed for the grant: surface, thickness, Rd value and VAT-inclusive total. The near items concern other work or recommended specifications."
+premises = ["There was a quote for insulating the attic.", "Elke needs its details for the renovation grant."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-20"
+revision = "a838d89cffd2485040441f5324a7da255923f82240575e6ebba9c47f11c9d2b7"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The €21,380 balance is from 31 August 2026. A standing order does not establish a current balance, especially when the revised budget changes the monthly transfer from €350 to €300 in September."
+premises = ["They have a joint savings account.", "It pays interest and has a balance."]
+suggestion = "Draft a question for the dated August balance and the listed interest rates."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-21"
+revision = "edf806726d0e59fd2d04edbe4e3070eb3590c7d9a23413a42c504ece077578b1"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §3. The wording asks generally which box is which and gives no return year or filing method. The grounding supplies two boxes, a service-voucher exclusion and the online deadline for income year 2025."
+premises = ["Elke has a past tax return in mind.", "The return uses boxes and had a filing deadline."]
+suggestion = "Name the two entries and the online return on 2025 income in a new draft."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-22"
+revision = "22e63b68eab0da13f9753f4140fe78b19fa3543178af516792f79cb3b0f32aa8"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The appointment was 3 June and the card was ready 24 June. Pickup required another appointment and the note gives no collection date."
+premises = ["Elke got a new identity card.", "It had a cost and took time to arrive."]
+suggestion = "Draft a question that asks how long the card took to be ready."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-24"
+revision = "85bc92e3e3a6b4f4f28539be6251b1b6da7bfb848ab61ee36ae3e3e530b10954"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5, grounding. The meeting note answers the question, but the €110 fee uses choir-014 outside the pool for plain-40."
+premises = ["The choir held a general meeting in January 2026.", "Its finances and membership were discussed."]
+suggestion = "Put choir-014 in an approved matching slot’s pool or draft a question that the existing pool can ground."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

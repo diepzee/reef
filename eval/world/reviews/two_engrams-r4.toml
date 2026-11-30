@@ -1,0 +1,108 @@
+unit = "two_engrams"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "two_engrams-02"
+revision = "77a2971b822bdbb769b5c1d111f781fe2ece359e6f5612452b027372e3058052"
+verdicts = { B5 = "good" }
+reason = "The 2025 premium was €132.60 and the 2026 premium €141.20. Both policies are needed to get €8.60. The redraft fixes both comparison years."
+premises = ["They had family liability insurance in 2025 and 2026, and the 2026 premium was higher."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-07"
+revision = "b5dc4d0f661617c74e497c50a8870887379b8334a41e76a328cd574a8406383a"
+verdicts = { B5 = "good" }
+reason = "The 2025 programme gives eight pieces and the definitive 2026 programme eleven. Both are needed for the difference of three. The first 2026 version and spring programme give ten and nine respectively."
+premises = ["The 2025 and 2026 Christmas concerts each had a programme, and the 2026 programme has more pieces to sing."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-08"
+revision = "f554fa463e5c3c244a583b1c54bb0d14908b7ce5351e18617a5f1979bd7d5dc8"
+verdicts = { B5 = "good" }
+reason = "The Porto city-trip checklist gives 10 kg and the work-trip list gives 8 kg. Both are needed to conclude that Porto allowed more. Plan §§3 and 7 (near). The Porto booking gives a checked-bag fee and no alternative cabin-bag weight limit."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["Their Porto trip had a cabin-bag weight limit, and Elke’s work packing list specifies a different weight limit."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-09"
+revision = "ba534ef4081bbca6f06add0b150820fa9fc4f9eccded1fba3c9dd9f255c6fde7"
+verdicts = { B5 = "good" }
+reason = "The first ski plan estimates about €520 for the same six-day family coverage that the later plan prices at €648. Both are needed for the increase of about €128. Plan §§3 and 7 (near). The winter booking and ski packing list give rental and equipment costs, with no competing ski-pass price."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["They estimated the cost of the ski passes, and the passes actually cost more than that estimate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-12"
+revision = "1dd00ce2f116753dc4662f3565abdd8ac61fb2c8cba156bd1b8181e697e24f98"
+verdicts = { B5 = "good" }
+reason = "The February brief gives €45,000 and the rewritten May brief gives €52,000. Both are needed to calculate the €7,000 increase. Plan §§3 and 7 (near). The sensor-spec sheet gives unit manufacturing cost and no competing project budget."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["The battery project had an original and rewritten brief, and the budget was higher in the rewritten one."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-18"
+revision = "33c74f71b3e401005fec43214cccc4db5336d2a0f91b61f86aae2474e36aa8ae"
+verdicts = { B5 = "good" }
+reason = "The ski list specifies ordinary clothes for five days. The summer list was used for the 2026 trip and gives seven days. Each list is needed, and the city and work lists give three and four days respectively."
+premises = ["There is a ski trip with a planned number of days’ clothes and a recorded number of days’ clothes for the 2026 summer holiday."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "two_engrams-19"
+revision = "846cd82f6b13751926e2a8439f9a32a47f8b423cb7956850d43889770e561cd1"
+verdicts = { B5 = "good" }
+reason = "The summer plan gives a €3,450 budget and the retrospective gives the €3,612 final cost. The retrospective does not give the budget amount, so both notes are needed. Plan §§3 and 7 (near). The chalet booking gives lodging alone, with no competing whole-holiday budget or total."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["They budgeted for a Gérardmer trip and its final cost is known."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

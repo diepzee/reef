@@ -1,0 +1,444 @@
+# Slots of batch Q0-2: the paraphrase family. 46 slots are planned for
+# the units paraphrase-a and paraphrase-b; five more are the 10% spare:
+# para-11, para-33, para-44, para-50 and para-51. Each slot expects one
+# engram that no slot of Q0-1 and no linked pair expects, and no engram
+# is expected twice here.
+#
+# A paraphrase shares no distinctive word with its answer, so the slots
+# favour short and middle-length notes, and each brief describes the
+# subject in other words than the note uses. Each brief ends with the
+# language Elke asks in: the language of the expected engram, so that a
+# question does not turn into a cross_language one. 28 slots are Dutch,
+# 23 English.
+#
+# Every pool fact is stated by the expected engram and by no other engram
+# or file, except three, where the brief steers to another pool fact:
+# career-038 in para-44 (also in the course decision and Hilde's log),
+# money-075 in para-24 (also in the how-to for the tax return) and
+# running-066 in para-31 (also in the list of kilometres per month).
+
+# --- work ---
+
+[[slot]]
+id = "para-01"
+family = "paraphrase"
+brief = "A field worker of a water board phones Elke: the warning on his screen is still red, although the creek has clearly gone down again. Elke wants to explain what has to happen before the warning goes away. She asks in English."
+pool = ["work-029", "work-027", "work-028"]
+near = ["personal/work/peilnet-alarm-levels.md", "personal/work/adr-008-text-message-alerts.md", "personal/work/adr-004-gateway-buffer.md"]
+expect = ["personal/work/adr-003-alarm-check.md"]
+
+[[slot]]
+id = "para-02"
+family = "paraphrase"
+brief = "Elke's browser shows a security warning on some other firm's website, and she thinks back to the summer, when her own app went dark for that reason. She wants to know how far ahead her team now takes care of it. She asks in English."
+pool = ["work-072", "work-074", "work-073"]
+near = ["personal/work/peilnet-incident-log.md", "personal/work/peilnet-environments.md", "personal/work/adr-006-reading-interval.md"]
+expect = ["personal/work/adr-007-certificate-renewal.md"]
+
+[[slot]]
+id = "para-03"
+family = "paraphrase"
+brief = "The head of a customer's field crew asks Elke whether his people's phones will buzz for every warning, and how often at most. Elke checks what the team settled on. She asks in English."
+pool = ["work-075", "work-077", "work-103"]
+near = ["personal/work/peilnet-alarm-levels.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/peilnet-sync-2026-11-18.md", "personal/work/release-notes-peilnet-2-3.md"]
+expect = ["personal/work/adr-008-text-message-alerts.md"]
+
+[[slot]]
+id = "para-04"
+family = "paraphrase"
+brief = "It is the end of November and Elke plans her team's last weeks of the year. She wants to know over which days nothing new went out to customers during last year's holidays. She asks in English."
+pool = ["work-095", "work-032", "work-031"]
+near = ["personal/work/peilnet-sync-2026-11-18.md", "personal/work/peilnet-sync-2026-01-21.md", "personal/work/release-notes-peilnet-2-0.md", "personal/work/peilnet-v2-build-log.md"]
+expect = ["personal/work/peilnet-sync-2025-12-03.md"]
+
+[[slot]]
+id = "para-05"
+family = "paraphrase"
+brief = "Elke fills in the team's overview of days off for 2026. She checks when the engineer who looks after the gateways was away this summer. She asks in English."
+pool = ["work-071", "work-070", "work-092"]
+near = ["personal/work/peilnet-sync-2026-09-16.md", "personal/work/peilnet-sync-2026-04-15.md", "personal/work/adr-007-certificate-renewal.md"]
+expect = ["personal/work/peilnet-sync-2026-06-24.md"]
+
+[[slot]]
+id = "para-06"
+family = "paraphrase"
+brief = "Elke writes a short update for her manager on how the new phone warnings did in their first week at the first customer that got them, and what the other water board now wants. She asks in English."
+pool = ["work-083", "work-084", "work-091"]
+near = ["personal/work/release-notes-peilnet-2-3.md", "personal/work/adr-008-text-message-alerts.md", "personal/work/peilnet-incident-log.md", "personal/work/peilnet-roadmap-2027.md"]
+expect = ["personal/work/peilnet-sync-2026-11-18.md"]
+
+[[slot]]
+id = "para-07"
+family = "paraphrase"
+brief = "Someone from finance phones Elke about what her team wants to spend next year. She wants to recall the sum she put forward, and when the next big version of the product gets going. She asks in English."
+pool = ["work-347", "work-349", "work-350"]
+near = ["personal/work/peilnet-roadmap-2026.md", "personal/work/goals-2026-second-half.md", "personal/career/one-on-one-2026-11-24.md"]
+expect = ["personal/work/peilnet-roadmap-2027.md"]
+
+[[slot]]
+id = "para-08"
+family = "paraphrase"
+brief = "In December Elke will look back on the second half of the year with Bram. She wants to recall what they agreed in summer about how reliable the data had to be, and by when a new customer had to sign. She asks in English."
+pool = ["work-343", "work-344", "work-345"]
+near = ["personal/work/peilnet-roadmap-2027.md", "personal/work/peilnet-roadmap-2026.md", "personal/career/one-on-one-2026-11-24.md"]
+expect = ["personal/work/goals-2026-second-half.md"]
+
+[[slot]]
+id = "para-09"
+family = "paraphrase"
+brief = "An engineer who looks after a sluice asks Elke how precise the water readings are, and how many devices can share one box in the field. She asks in English."
+pool = ["work-322", "work-323", "work-324"]
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-v2-kickoff-2025-09-08.md", "personal/work/project-brief-battery-life-2026-05.md"]
+expect = ["personal/work/peilnet-sensor-specs.md"]
+
+[[slot]]
+id = "para-10"
+family = "paraphrase"
+brief = "Sales asks Elke what she told the first water board at the meeting where the trial was wrapped up: how reliable the data had been up to then, and how many devices had broken. She asks in English."
+pool = ["work-292", "work-293", "work-294"]
+near = ["personal/work/pilot-retro-2026-05-06.md", "personal/work/customer-dender-oost-2026-01.md", "personal/work/customer-dender-oost-2026-06.md", "personal/work/project-brief-dender-oost-pilot.md"]
+expect = ["personal/work/customer-meeting-dender-oost-2026-04-28.md"]
+
+[[slot]]
+id = "para-11"
+family = "paraphrase"
+brief = "Elke writes a look-back on the trial at the first water board and wants to know how the opening week went, and what was wrong at the one place that kept going quiet. She asks in English."
+pool = ["work-039", "work-040", "work-038"]
+near = ["personal/work/pilot-retro-2026-05-06.md", "personal/work/peilnet-sync-2026-02-04.md", "personal/work/customer-meeting-dender-oost-2026-04-28.md", "personal/work/project-brief-dender-oost-pilot.md"]
+expect = ["personal/work/peilnet-sync-2026-01-21.md"]
+
+# --- career ---
+
+[[slot]]
+id = "para-12"
+family = "paraphrase"
+brief = "Over dinner Joris asks about Elke's pay. She wants to recall how much more she meant to ask for at her yearly talk with her boss in June, and what mark she gave herself. She asks in Dutch."
+pool = ["career-050", "career-049", "career-051"]
+near = ["personal/career/review-2026.md", "personal/career/review-2025.md", "personal/career/one-on-one-2026-06-23.md"]
+expect = ["personal/career/review-2026-prep.md"]
+
+[[slot]]
+id = "para-13"
+family = "paraphrase"
+brief = "It is the end of the month and Elke has a pile of receipts from driving to a customer. She wants to know by when the company needs them. She asks in English."
+pool = ["career-081", "career-082", "career-083"]
+near = ["personal/geld/onkosten-indienen.md", "personal/geld/onkosten-werk-2026.md", "personal/reizen/how-to-book-work-travel.md", "personal/reizen/copenhagen-2026-02-expenses.md"]
+expect = ["personal/career/expense-claims.md"]
+
+[[slot]]
+id = "para-14"
+family = "paraphrase"
+brief = "A colleague who has just moved to Bram's team asks Elke how long her regular talks alone with him take. She checks what they set up after the spring reshuffle. She asks in English."
+pool = ["career-098", "career-100", "career-043"]
+near = ["personal/career/one-on-one-2026-06-23.md", "personal/career/one-on-one-2026-10-06.md", "personal/career/one-on-one-log-hilde.md", "personal/career/one-on-one-topics.md"]
+expect = ["personal/career/one-on-one-2026-04-14.md"]
+
+[[slot]]
+id = "para-44"
+family = "paraphrase"
+brief = "Elke sees a two-day workshop in spring that she would like to take. She wonders how far ahead she has to put in the request, and how many days a year the company gives for courses. She asks in Dutch."
+pool = ["career-068", "career-067", "career-038"]
+near = ["personal/career/beslissing-opleiding-2026.md", "personal/career/verlof-aanvragen.md", "personal/career/one-on-one-2026-10-06.md"]
+expect = ["personal/career/opleidingsbudget.md"]
+
+# --- house ---
+
+[[slot]]
+id = "para-15"
+family = "paraphrase"
+brief = "The heating upstairs gurgles and stays cold. Joris asks Elke where the little key for it is kept and what the gauge on the boiler should read afterwards. She asks in Dutch."
+pool = ["house-310", "house-308", "house-309"]
+near = ["gezin/huis/onderhoud-cv-ketel-2025.md", "gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/huis/klusjes-huis-2026.md"]
+expect = ["gezin/huis/radiatoren-ontluchten.md"]
+
+[[slot]]
+id = "para-16"
+family = "paraphrase"
+brief = "A friend who works from home asks Elke why she and Joris did not put their study up under the roof, and how much they set aside to fit out the room they chose. She asks in Dutch."
+pool = ["house-295", "house-297", "house-298"]
+near = ["gezin/huis/kamer-mila-2026.md", "gezin/huis/kamer-tuur-2026.md", "gezin/huis/offerte-zolderisolatie-2026.md"]
+expect = ["gezin/huis/beslissing-bureau-logeerkamer.md"]
+
+[[slot]]
+id = "para-17"
+family = "paraphrase"
+brief = "The roof job starts in a few months, and Joris wonders what happens if they end up in a quarrel with the firm. Elke checks what they arranged for that kind of trouble: up to what sum it pays, and from when it helps. She asks in Dutch."
+pool = ["house-261", "house-262", "house-259"]
+near = ["gezin/huis/familiale-verzekering-2026.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/familiale-verzekering-2025.md"]
+expect = ["gezin/huis/beslissing-rechtsbijstand-2026.md"]
+
+[[slot]]
+id = "para-18"
+family = "paraphrase"
+brief = "Elke fills in the family calendar for January. She wants to know by when they must ask the town for a spot in the street for the big rubbish bin the roofers need. She asks in Dutch."
+pool = ["house-027", "house-025", "house-026"]
+near = ["gezin/huis/dakwerken-planning-2027.md", "gezin/huis/dak-offerte-2026-05.md", "gezin/huis/offerte-zolderisolatie-2026.md"]
+expect = ["gezin/huis/checklist-dakwerken.md"]
+
+[[slot]]
+id = "para-19"
+family = "paraphrase"
+brief = "A neighbour has just had his roof covered with panels that make power from sunlight. He asks Elke what they were offered for theirs, and why they held off. She asks in Dutch."
+pool = ["house-036", "house-038", "house-039"]
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/dakwerken-planning-2027.md"]
+expect = ["gezin/huis/offerte-zonnepanelen-2026.md"]
+
+[[slot]]
+id = "para-20"
+family = "paraphrase"
+brief = "Months later Joris asks Elke when the man from the insurer came round to look at the damage after the bathroom leak. She asks in Dutch."
+pool = ["house-072", "house-070", "house-071"]
+near = ["gezin/huis/offerte-badkamer-2026.md", "gezin/huis/onderhoud-sanitair-log.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/verzekeringen-hoeksteen.md"]
+expect = ["gezin/huis/waterschade-badkamer-2026.md"]
+
+# --- money ---
+
+[[slot]]
+id = "para-21"
+family = "paraphrase"
+brief = "Elke works on next year's household sums. She wants to recall how much a year she decided to put away for when she stops working, and what that gives back on her taxes. She asks in Dutch."
+pool = ["money-097", "money-098", "money-118"]
+near = ["gezin/geld/spaarrekeningen.md", "personal/geld/fiscale-attesten-2025.md", "gezin/geld/begroting-2027.md", "gezin/geld/belastingaangifte-2025-checklist.md"]
+expect = ["personal/geld/pensioensparen.md"]
+
+[[slot]]
+id = "para-22"
+family = "paraphrase"
+brief = "A sports club keeps taking money from Elke's account after she quit. She wants to know how long she has to get a payment back that was taken wrongly. She asks in Dutch."
+pool = ["money-111", "money-117", "money-110"]
+near = ["personal/geld/abonnementen.md", "personal/geld/eigen-rekening-log.md", "personal/geld/beslissing-eigen-rekening.md"]
+expect = ["personal/geld/domiciliering-stopzetten.md"]
+
+[[slot]]
+id = "para-23"
+family = "paraphrase"
+brief = "Tuur asks at breakfast how much money he has in the bank, and whether his sister has more. Elke looks up the last time she noted what the children have. She asks in Dutch."
+pool = ["money-092", "money-091", "money-090"]
+near = ["gezin/geld/spaarrekeningen.md", "gezin/geld/spaarbank-ijzerberg.md", "gezin/geld/begroting-2026.md"]
+expect = ["gezin/geld/spaarrekeningen-kinderen.md"]
+
+[[slot]]
+id = "para-24"
+family = "paraphrase"
+brief = "Joris phones the tax office's help line about the childcare costs. Elke wants to know how much the state paid back in the end on last year's income, and how much of the childcare it accepted. She asks in Dutch."
+pool = ["money-081", "money-082", "money-075"]
+near = ["gezin/geld/belastingaangifte-2025-invullen.md", "gezin/geld/belastingaangifte-2025-checklist.md", "personal/geld/fiscale-attesten-2025.md"]
+expect = ["gezin/geld/aanslagbiljet-2025.md"]
+
+# --- kids ---
+
+[[slot]]
+id = "para-25"
+family = "paraphrase"
+brief = "Tuur has a sore ear again. Elke wants to know when he is due back at the doctor, and what she and Joris decided in the autumn about the small operation. She asks in Dutch."
+pool = ["kids-080", "kids-077", "kids-076"]
+near = ["gezin/kinderen/kinderarts-tuur-2026-01.md", "gezin/kinderen/doktersbezoek-mila-2026-03.md", "gezin/kinderen/zwemles-tuur-2026-2027.md"]
+expect = ["gezin/kinderen/beslissing-oren-tuur-2026-10.md"]
+
+[[slot]]
+id = "para-26"
+family = "paraphrase"
+brief = "Elke starts to plan who looks after the children next summer. She looks back at what the town's play days cost them this year. She asks in Dutch."
+pool = ["kids-104", "kids-105", "kids-101"]
+near = ["gezin/kinderen/zwembrevetten-mila.md", "gezin/reizen/gerardmer-2026.md", "gezin/kinderen/schoolkalender-2026-2027.md"]
+expect = ["gezin/kinderen/zomeropvang-2026.md"]
+
+[[slot]]
+id = "para-27"
+family = "paraphrase"
+brief = "Joris makes the yearly overview of what the children cost. He asks Elke what the school charged for each of them over the last school year. She asks in Dutch."
+pool = ["kids-118", "kids-122", "kids-117"]
+near = ["gezin/kinderen/lentefeest-tuur-2026.md", "gezin/kinderen/schoolbenodigdheden-2026-2027.md", "gezin/geld/begroting-2026-herzien.md"]
+expect = ["gezin/kinderen/schoolrekeningen-2025-2026.md"]
+
+[[slot]]
+id = "para-28"
+family = "paraphrase"
+brief = "Tuur's new teacher asks how fluently he could read when the last school year ended. Elke looks back at what his teacher told them in June. She asks in Dutch."
+pool = ["kids-019", "kids-020", "kids-018"]
+near = ["gezin/kinderen/oudercontact-tuur-2025-11.md", "gezin/kinderen/rapportgesprek-mila-2026-06.md", "gezin/kinderen/oudercontact-mila-2025-11.md"]
+expect = ["gezin/kinderen/rapportgesprek-tuur-2026-06.md"]
+
+# --- running ---
+
+[[slot]]
+id = "para-29"
+family = "paraphrase"
+brief = "Elke goes to the athletics track alone on a weekday evening. She wants to remember how long to loosen up first, and what pace to aim for on each fast lap. She asks in English."
+pool = ["running-017", "running-020", "running-019"]
+near = ["personal/lopen/training-plan-half-marathon.md", "personal/lopen/training-plan-spring-2026.md", "personal/lopen/heart-rate-zones.md", "personal/lopen/ac-molenveld-lidmaatschap.md"]
+expect = ["personal/lopen/warm-up-and-intervals.md"]
+
+[[slot]]
+id = "para-30"
+family = "paraphrase"
+brief = "Elke's physio asks on what day the trouble in her leg first came up last winter. Elke looks back at her notes of that month. She asks in English."
+pool = ["running-046", "running-045", "running-044"]
+near = ["personal/lopen/physio-log-2026.md", "personal/lopen/training-2025-11.md", "personal/lopen/kine-oefeningen-knie.md", "personal/lopen/herstelschema-2026.md"]
+expect = ["personal/lopen/training-2026-01.md"]
+
+[[slot]]
+id = "para-31"
+family = "paraphrase"
+brief = "A friend from the club is coming back from an injury. She asks Elke on what day, after her own injury, she first ran ten kilometres again without it hurting. She asks in Dutch."
+pool = ["running-069", "running-067", "running-066"]
+near = ["personal/lopen/herstelschema-2026.md", "personal/lopen/physio-log-2026.md", "personal/lopen/half-marathon-signup-decision.md", "personal/lopen/training-2026-07.md", "personal/lopen/kilometers-per-maand.md"]
+expect = ["personal/lopen/trainingslog-2026-05.md"]
+
+[[slot]]
+id = "para-32"
+family = "paraphrase"
+brief = "Joris sees the new trainers by the door and asks what they cost. Elke also wonders what her longest outing was this month. She asks in Dutch."
+pool = ["running-120", "running-119", "running-118"]
+near = ["personal/lopen/training-2025-07.md", "personal/lopen/trainingslog-2026-10.md", "personal/lopen/kilometers-per-maand.md"]
+expect = ["personal/lopen/trainingslog-2026-11.md"]
+
+[[slot]]
+id = "para-33"
+family = "paraphrase"
+brief = "Elke plans her running for next summer and looks back at her very first summer after her first race: how far her longest outing went that July. She asks in English."
+pool = ["running-009", "running-008", "running-010"]
+near = ["personal/lopen/trainingslog-2025-09.md", "personal/lopen/training-2026-07.md", "personal/lopen/kilometers-per-maand.md"]
+expect = ["personal/lopen/training-2025-07.md"]
+
+# --- choir ---
+
+[[slot]]
+id = "para-34"
+family = "paraphrase"
+brief = "The Christmas concert is close. Elke wonders where on stage she stood last year, and which piece took up most of the last evening in the hall before it. She asks in Dutch."
+pool = ["choir-029", "choir-028", "choir-027"]
+near = ["personal/koor/kerstconcert-2025.md", "personal/koor/repertoire-kerst-2025.md", "personal/koor/repetities-november-2025.md", "personal/koor/kerstconcert-2026.md"]
+expect = ["personal/koor/generale-repetitie-2025-12-18.md"]
+
+[[slot]]
+id = "para-35"
+family = "paraphrase"
+brief = "A new singer asks Elke how last year's December show began and ended, and how many songs it had. She asks in Dutch."
+pool = ["choir-071", "choir-073", "choir-072"]
+near = ["personal/koor/repertoire-kerst-2026-definitief.md", "personal/koor/repertoire-kerst-2026.md", "personal/koor/kerstconcert-2025.md", "personal/koor/repertoire-lente-2026.md"]
+expect = ["personal/koor/repertoire-kerst-2025.md"]
+
+[[slot]]
+id = "para-36"
+family = "paraphrase"
+brief = "Elke thinks ahead to next spring's concert and looks back at the last weeks before this year's: which hard piece they worked on, and when the final run-through in concert clothes was. She asks in Dutch."
+pool = ["choir-034", "choir-036", "choir-035"]
+near = ["personal/koor/repetities-maart-2026.md", "personal/koor/lenteconcert-2026.md", "personal/koor/repertoire-lente-2026.md"]
+expect = ["personal/koor/repetities-mei-2026.md"]
+
+[[slot]]
+id = "para-37"
+family = "paraphrase"
+brief = "The conductor wants an extra weekend session before Christmas again. Elke wants to know how long last year's lasted, and which piece they worked on most that month. She asks in Dutch."
+pool = ["choir-089", "choir-025", "choir-024"]
+near = ["personal/koor/repetitie-2026-11-12.md", "personal/koor/generale-repetitie-2025-12-18.md", "personal/koor/repetities-oktober-2025.md"]
+expect = ["personal/koor/repetities-november-2025.md"]
+
+[[slot]]
+id = "para-38"
+family = "paraphrase"
+brief = "A friend heard the choir sang at the music school's open house this autumn. Elke tries to remember at what time she had to be there and how many songs they did. She asks in Dutch."
+pool = ["choir-062", "choir-063", "choir-061"]
+near = ["personal/koor/kerstconcert-2026.md", "personal/koor/lenteconcert-2026.md", "personal/koor/repetities-september-2026.md"]
+expect = ["personal/koor/opendeur-vijverhof-2026.md"]
+
+# --- travel ---
+
+[[slot]]
+id = "para-39"
+family = "paraphrase"
+brief = "A colleague goes to the same water conference next year and asks Elke what a night at her hotel cost, and what she paid to get in. She asks in English."
+pool = ["travel-048", "travel-051", "travel-053"]
+near = ["personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/decision-copenhagen-train-or-plane.md", "personal/reizen/how-to-book-work-travel.md", "personal/career/expense-claims.md"]
+expect = ["personal/reizen/copenhagen-2026-02.md"]
+
+[[slot]]
+id = "para-40"
+family = "paraphrase"
+brief = "Bram asks what Elke's trip to the conference in the north cost the firm in the end, all things counted. She asks in English."
+pool = ["travel-063", "travel-058", "travel-060"]
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/career/expense-claims.md", "personal/reizen/how-to-book-work-travel.md"]
+expect = ["personal/reizen/copenhagen-2026-02-expenses.md"]
+
+[[slot]]
+id = "para-41"
+family = "paraphrase"
+brief = "The family thinks about driving south again next summer. Joris asks how many kilometres it is to the place they stayed this July, and at what point they had planned for Elke to take the wheel. She asks in Dutch."
+pool = ["travel-089", "travel-087", "travel-088"]
+near = ["gezin/reizen/gerardmer-2026-terugblik.md", "gezin/reizen/skireis-2027.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+expect = ["gezin/reizen/gerardmer-2026.md"]
+
+[[slot]]
+id = "para-42"
+family = "paraphrase"
+brief = "Elke and Joris think about another city break with the children. She wants to know what the plane tickets and the guesthouse came to for the four of them in May. She asks in Dutch."
+pool = ["travel-027", "travel-031", "travel-032"]
+near = ["gezin/reizen/porto-2026.md", "personal/reizen/packing-list-city-trip.md", "gezin/reizen/boeking-chalet-zomer-2026.md"]
+expect = ["personal/reizen/boeking-porto-2026.md"]
+
+# --- everyday ---
+
+[[slot]]
+id = "para-43"
+family = "paraphrase"
+brief = "A neighbour wants to grow herbs in a wooden box at waist height, like the one in Elke's garden. He asks what she paid for hers and how big it is. She asks in English."
+pool = ["everyday-315", "everyday-317", "everyday-316"]
+near = ["personal/thuis/afvalophaling.md", "personal/thuis/meal-planning.md"]
+expect = ["personal/thuis/growing-vegetables.md"]
+
+[[slot]]
+id = "para-45"
+family = "paraphrase"
+brief = "The little cleaning robot keeps leaving crumbs behind. Elke wonders how often she was meant to clean its filter, and when it runs by itself. She asks in English."
+pool = ["everyday-069", "everyday-066", "everyday-065"]
+near = ["personal/thuis/dishwasher-log.md", "personal/thuis/appliance-warranties.md", "personal/thuis/koffiemachine-ontkalken.md"]
+expect = ["personal/thuis/robot-vacuum-log.md"]
+
+[[slot]]
+id = "para-46"
+family = "paraphrase"
+brief = "Tuur comes home with green knees on his new trousers again. Elke wants to know how long to leave them in to soak, and in what. She asks in Dutch."
+pool = ["everyday-304", "everyday-303", "everyday-305"]
+near = ["personal/thuis/wasmachine-2026.md", "personal/thuis/wasmachine-2025.md"]
+expect = ["personal/thuis/vlekken-verwijderen.md"]
+
+[[slot]]
+id = "para-47"
+family = "paraphrase"
+brief = "On a Saturday evening the fridge is nearly empty. Elke makes the pan dish of eggs baked in spicy red sauce and wonders how long the sauce bubbles on its own first. She asks in English."
+pool = ["everyday-025", "everyday-086", "everyday-026"]
+near = ["personal/thuis/recipe-granola.md", "personal/thuis/recipe-pastel-de-nata.md", "personal/thuis/recept-lasagne.md"]
+expect = ["personal/thuis/recipe-shakshuka.md"]
+
+[[slot]]
+id = "para-48"
+family = "paraphrase"
+brief = "The family plans a day out on bikes. Joris asks how many of them fit on the back of the car, and Elke also wonders when the first-aid box in it runs out. She asks in Dutch."
+pool = ["everyday-312", "everyday-311", "everyday-310"]
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/auto-onderhoud-2026-09.md", "personal/thuis/cargo-bike-list.md"]
+expect = ["personal/thuis/auto-uitrusting.md"]
+
+[[slot]]
+id = "para-49"
+family = "paraphrase"
+brief = "There is blackened fruit in the bowl again, and Elke wants to bake a sweet loaf with it. She checks how hot the oven should be and for how long. She asks in Dutch."
+pool = ["everyday-005", "everyday-006", "everyday-007"]
+near = ["personal/thuis/recept-lasagne.md", "personal/thuis/recipe-granola.md", "personal/thuis/recept-pannenkoeken.md"]
+expect = ["personal/thuis/recept-bananenbrood.md"]
+
+[[slot]]
+id = "para-50"
+family = "paraphrase"
+brief = "Rita asks on the phone how far Elke has come with putting her old albums on the computer, and how many there were to do. She asks in English."
+pool = ["everyday-325", "everyday-322", "everyday-326"]
+near = ["personal/thuis/cadeaus-kerst-2025.md", "personal/thuis/cadeaus-sinterklaas-2026.md"]
+expect = ["personal/thuis/photo-archive.md"]
+
+[[slot]]
+id = "para-51"
+family = "paraphrase"
+brief = "The children want the crunchy oat breakfast from the oven again. Elke checks how hot the oven goes, and how long a jar of it stays good. She asks in English."
+pool = ["everyday-028", "everyday-031", "everyday-029"]
+near = ["personal/thuis/recept-bananenbrood.md", "personal/thuis/recipe-pastel-de-nata.md", "personal/thuis/recipe-shakshuka.md"]
+expect = ["personal/thuis/recipe-granola.md"]

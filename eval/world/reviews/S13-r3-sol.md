@@ -1,0 +1,8 @@
+VERDICT: revise
+FINDINGS: 3
+BLOCKING: 3
+SENT BACK: linked
+
+1. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-04` · B5 Fits, plan §4.** With the contract decision removed, the `Contract` link on Nathalie’s card still ties her and her extension to Elke’s new contract. Have E-people remove that link and rerun the removal test. [Nathalie’s card](/Users/wouter/Repositories/haai/internal/rif/.worktrees/eval-world/eval/world/engrams/personal/people/nathalie-ostyn.md:15)
+2. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-06` · B5 Fits, plan §4.** With the roof plan removed, Koen’s card and the signed May quote still point to the same path, tying Koen to the family’s roof work. Have E-people remove the `Wat er gepland is` link from the card and rerun the removal test. [Koen’s card](/Users/wouter/Repositories/haai/internal/rif/.worktrees/eval-world/eval/world/engrams/gezin/people/koen-de-paepe.md:33)
+3. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-14` · B5 Fits, plan §4.** With the training plan removed, the `The plan for October` link on Jens’s card still names the half-marathon plan by its path. Together with the running-club context, it identifies the coach’s card. Have E-people remove that link and rerun the removal test. [Jens’s card](/Users/wouter/Repositories/haai/internal/rif/.worktrees/eval-world/eval/world/engrams/personal/people/jens-raes.md:37)

@@ -1,0 +1,94 @@
+unit = "updated"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "updated-01"
+revision = "459abc4159f70ce09ae3bff61249a8b1745670e80ae777e6a89f4d5f7f5626d8"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. “Nu” can select either of two documented yearly budgets. The 2027 budget already sets a different figure."
+suggestion = "Ask explicitly for the revised 2026 grocery amount."
+premises = ["They have a current monthly grocery budget."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "updated-02"
+revision = "7e682a9ee34ab1044f9742fdf4bd0304902af0d9d87b098f8a3d65e57adcfdf5"
+verdicts = { B5 = "fix" }
+reason = "B5 True, No assumption. The updated 17 November signing date is already past at the 30 November freeze. The wording assumes an upcoming signing, and the note documents a plan rather than confirming it happened. Plan §7 (near). The two offer engrams give offer details and no alternate signing date."
+suggestion = "Ask what the signing date was moved to."
+premises = ["There is a date for signing the new mortgage."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-03"
+revision = "ea9880f34d60871e099604d1597e7bdb42332cbc747d3f7706ab07f0f34f888a"
+verdicts = { B5 = "good" }
+reason = "B5. The 1 October update gives the latest base rate of 1%."
+premises = ["The children's savings accounts earn a current base rate."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-04"
+revision = "0cbc6bbfd73bf9b2c1e95672cba123a6c4b3f9b5e9cd9d073a95448598badfbb"
+verdicts = { B5 = "bad" }
+reason = "B5 True, No assumption. The work plan records that the deposit was already paid and gives €4,225 paid plus €12,675 outstanding, independently yielding 25%. The original May attachment still says 30%. Plan §7 (near). `dakwerken-planning-2027.md` yields the same 25% from the paid deposit and balance. It cannot be a different-answer neighbour for this question."
+suggestion = "Choose a different update whose latest value is not independently recoverable, or specify the signed quote and ground a question about the recorded change itself."
+premises = ["They need to pay a percentage of the roof price up front."]
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "updated-05"
+revision = "41642ccc27b419ed1e43028a3a2e9800ead885231e0e2b5917953285b242abdc"
+verdicts = { B5 = "good" }
+reason = "B5. The June update gives the latest monthly advance of €179. The new annual budget estimate is a different measure. Plan §7 (near). `keuze-energieleverancier-2025.md` gives tariffs but no alternate monthly joint advance."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["They pay a current monthly advance for gas and electricity."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "updated-06"
+revision = "eabe02e705243617c3ea33f75d6773f91ac4424e8e08a401062f62dc6c42f5c9"
+verdicts = { B5 = "good" }
+reason = "B5. The room note explicitly raises the current total budget to €1,050."
+premises = ["There is an overall spending cap for Mila's room."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

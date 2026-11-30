@@ -1,0 +1,28 @@
+# Example review record: Sol's first round on unit E-house-a.
+# The revision and snapshot values here are placeholders of the right form.
+
+unit = "E-house-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a8c10fa61aeac5423592bcb437e26875238614c16ef9a0b8c056b6100f5aefe"
+
+[[item]]
+id = "gezin/huis/dak-offerte-2026-02.md"
+revision = "43b80c0f7c97a2ce097a9a33442249388ffcaf30c5cfdad8c69b8694288cd3e2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "Reads like a household note; every amount is in the fact base."
+names = [
+  { text = "Dakwerken Leiendal", roster = "o-leiendal" },
+]
+
+[[item]]
+id = "gezin/huis/dak-offerte-2026-05.md"
+revision = "e4847758c11fb1e1ec5c8db861e874b466aca0a2c711534ad19bb2effa21864d"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The sentence that it replaces the earlier quote explains what Elke already knows."
+suggestion = "Drop the sentence; the relation block says it."
+names = [
+  { text = "Dakwerken Leiendal", roster = "o-leiendal" },
+]

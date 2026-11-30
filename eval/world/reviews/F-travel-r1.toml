@@ -1,0 +1,71 @@
+# S7, round 1. Revision hashes bind each fact or outline item to its review inputs.
+# Reviewed 120 facts, 22 engram outlines and 2 file outlines.
+# Section 2 counts match. 10 gezin / 12 personal, 12 NL / 10 EN, kinds 4-2-1-0-2-7-6.
+# 14 clustered, 1 replacement, 2 updated, 2 files, 3 long, 3 short, 2 linkless.
+# Checked 5 supersedes links and every declared competes partner.
+# No A5 findings. Named people, firms and places are in the roster.
+# Section 4 at outline stage, l-17. The outline reserves the role for the source and travel-241 for the chalet card. The Durbuy code has a different scope and value.
+# Findings: 5 (1 blocking). Related items can appear in one finding.
+
+unit = "F-travel"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "travel-011"
+revision = "c1ce0dd0cc197a77c9773f5c810284d83796c1168a09097abd73c58ff4d40758"
+verdicts = { A10 = "fix" }
+reason = "[blocking] eval/world/facts/F-travel.toml travel-011. §7, supersedes. The update compares €2,044 including tourist tax with €1,960 in rent (travel-010). The contract and advance (travel-012 and travel-018) still make up €1,960 in rent."
+suggestion = "Record the original and revised amounts against a single booking-total attribute and retain the contractual rent separately. Adjust the summer booking's competes attribute if needed."
+
+[[item]]
+id = "gezin/reizen/gerardmer-2026.md"
+revision = "a88edd0b6ff5456ad6fd8f586fb750c8e239eeb6692b9d7c1b26d3ab261ba434"
+verdicts = { A6 = "fix" }
+reason = "[minor] eval/world/outline/F-travel.toml gezin/reizen/gerardmer-2026.md. §7, date order. This source is dated 28 June, before the 11 July drive. It is assigned travel-087 and travel-088, worded as the handover and departure that took place on the drive."
+suggestion = "Frame the departure and handover as intentions in the June note or move the observed events to the trip log and give the source its own planning facts."
+
+[[item]]
+id = "travel-014"
+revision = "75229149b720b5ee5108a19d5e1f17f96f7c47a6d8d622fb92996e681baf795a"
+verdicts = { A2 = "fix" }
+reason = "[minor] eval/world/facts/F-travel.toml travel-014. §3, fact format. The €84 tax total, €3 adult nightly rate and exemption for children are separately useful facts, but the stored value records the total alone."
+suggestion = "Keep the total here and give the rate and exemption their own facts."
+
+[[item]]
+id = "gezin/reizen/paklijst-zomer.md"
+revision = "055ed5b69b1ebb8c5a856e274591767186273e004fa8242324b980f81e5f7d2e"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-travel.toml gezin/reizen/paklijst-zomer.md. A11, realism. The four middle-length packing lists repeat a clothing-days value with one extra limit or purchase. They read like comparisons of luggage allowances and give Elke little to tick off when packing."
+suggestion = "Add a short list of trip-specific items Elke would check before leaving, such as the children's ski helmets or work presentation kit."
+
+[[item]]
+id = "personal/reizen/paklijst-ski.md"
+revision = "236e01319a39f20155c94c20974d19ad42b29dbc84b5ccfc46cf2f9319977570"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-travel.toml personal/reizen/paklijst-ski.md. A11, realism. The four middle-length packing lists repeat a clothing-days value with one extra limit or purchase. They read like comparisons of luggage allowances and give Elke little to tick off when packing."
+suggestion = "Add a short list of trip-specific items Elke would check before leaving, such as the children's ski helmets or work presentation kit."
+
+[[item]]
+id = "personal/reizen/packing-list-work-trip.md"
+revision = "8c9da4a6ecca924898466090b81f8a2c66f4c69ea5c5ae77e9af0a4337b6003b"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-travel.toml personal/reizen/packing-list-work-trip.md. A11, realism. The four middle-length packing lists repeat a clothing-days value with one extra limit or purchase. They read like comparisons of luggage allowances and give Elke little to tick off when packing."
+suggestion = "Add a short list of trip-specific items Elke would check before leaving, such as the children's ski helmets or work presentation kit."
+
+[[item]]
+id = "personal/reizen/packing-list-city-trip.md"
+revision = "0a0b77e8c277e3d87ea30463a0792b552efab5738b8ebbdda36d8f792af29f72"
+verdicts = { A11 = "fix" }
+reason = "[minor] eval/world/outline/F-travel.toml personal/reizen/packing-list-city-trip.md. A11, realism. The four middle-length packing lists repeat a clothing-days value with one extra limit or purchase. They read like comparisons of luggage allowances and give Elke little to tick off when packing."
+suggestion = "Add a short list of trip-specific items Elke would check before leaving, such as the children's ski helmets or work presentation kit."
+
+[[item]]
+id = "gezin/reizen/porto-2026.md"
+revision = "3a3a883944c99a5e7520ca7642b2587035693c6f493d52f5b9ad30627d6aaf5a"
+verdicts = { A8 = "fix" }
+reason = "[minor] eval/world/outline/F-travel.toml gezin/reizen/porto-2026.md. §2, links. The Porto plan links directly to the separate Gérardmer rental booking, but the outline gives no shared booking, dates or task that explain why Elke would follow that link from Porto."
+suggestion = "Give the link a concrete purpose in the note or point to a relevant shared engram."

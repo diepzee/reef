@@ -1,0 +1,321 @@
+unit = "paraphrase-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "paraphrase-a-02"
+revision = "b627179d6a17d04bbd418e8b89e111e477e35303b4b9d05aa7a6e8446b896a09"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-02. Certificates and renew match ADR-007. It sets renewal 30 days before expiry."
+premises = ["Elke’s team renews its certificates before they expire.", "The current practice has a lead time measured in days."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-03"
+revision = "d7af69ccd87d98f8c1293cdb99decb59b659d530959b0c1444f172e27e775af7"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-03. Field and alerts match ADR-008. Only P3 goes by text, limited to one per sensor per 30 minutes."
+premises = ["There are warnings relevant to field crews.", "Phone alerts are a delivery channel for these warnings."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-04"
+revision = "3ffd3fa9536756eae97d85e1a26138833c2ed8c6eee9c626bb63e56c69586511"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-04. Release and freeze match the sync. The deploy freeze was 22 December 2025 to 4 January 2026. The same note separately dates the code freeze to 19 December."
+premises = ["There was a release freeze over Christmas 2025."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-05"
+revision = "9672cbbfae99a15db265c2fc918ee6dcbaa64fb0659314ce5d12e691be8058d1"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-05. Gateway matches the sync. The note identifies Arno through the gateway handoff and gives 13–31 July 2026 for his holiday."
+premises = ["There is an identifiable gateway engineer.", "The engineer took leave in summer 2026."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-07"
+revision = "cdfa0e292b95cad83c1551fe4d768d73bf9b7b265816611d58c10e4a06d174ec"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-07. Budget and start match the roadmap. It gives €310,000 as the request and 11 January 2027 as the planned v3 start."
+premises = ["Elke submitted a budget for 2027.", "There is a next major version with a planned work start."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-08"
+revision = "1728b721510c9b43b659f2fd39f476eca9731d31d05e53e588bd6dbf901a0b51"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-08. Data and customer match the goals note. It gives 99.5% uptime and a third customer by 31 December 2026."
+premises = ["Elke and Bram set targets for the second half of 2026.", "The targets covered data reliability and signing a new customer."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-09"
+revision = "a4642f0184cd5cd5b397d2eaf26b92c17c885e71b96b657478d27cd07ae46a41"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-09. Water level, sensors and gateway match the spec. It gives 5 mm accuracy and up to 30 sensors per gateway."
+premises = ["Their system measures water levels and has a specified accuracy.", "A gateway can serve multiple sensors and has a capacity."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-10"
+revision = "3f24bfad14bae2d2f059d373c7099d9023d876b7401e4c9ae89b514114ed0c5f"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-10. Pilot and uptime match the close-out. The meeting records 98.6% and two failed sensors. The internal retro measures a different period for its 98.5%."
+premises = ["Elke told the customer about uptime and broken sensors at the pilot wrap-up."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-11"
+revision = "7693320f697a2a0fe64a128720bbc59817faf35e34c2b34c224e35ea0d8b2f72"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-12. Opslag and score match the prep note. It gives the 4% ask and self-score of 4/5."
+premises = ["Elke planned to ask for a raise at her June yearly review.", "She gave herself a score in preparing for it."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-13"
+revision = "d81a65868e6b978cffd207029ca0ce8482f99b0de7503b210482c310fd64aed4"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-14. One-on-ones matches the April meeting note, which gives 30 minutes. The October note changes frequency and gives no new duration."
+premises = ["Elke has recurring one-on-ones with Bram.", "The meetings have a usual duration."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-14"
+revision = "9a4daa6c5852044d2c6e3bbe7cb4cbe5a7274f095f1e3e9965bd30f5b9158a86"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-15. Verwarming and ketel match the how-to. In the context of using the radiator key, daarna refers to the pressure check after bleeding. The how-to gives the drawer in the hall cupboard and 1.5–2 bar."
+premises = ["There is a key for bleeding the radiators.", "It has a storage location.", "The boiler pressure should reach a specified value after bleeding."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-15"
+revision = "fef4a6526793cf084ae57dc93a2e6871495bcb150729a6226ae320f71b944051"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-16. Bureau and zolder match the decision note, which gives the attic heat as a reason and a €1,400 fit-out budget."
+premises = ["They chose somewhere other than the attic for their home office.", "They had a reason for that choice.", "They set aside money to furnish the chosen room."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-16"
+revision = "e059d9ad3065620795fc8944ea5e3e4b6f73690e6de41842a269952358ef0477"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-17. Geschil matches the decision. It gives €15,000 per dispute and a three-month contractor waiting period after the 1 July 2026 start."
+premises = ["They have insurance relevant to a dispute with the roofing firm.", "There is a coverage limit and an effective date for that protection."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-17"
+revision = "68162432f0b178e62fe7e6c8046dbdd3ed9968162657c77dc2e0bc74e25e1769"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-18. Stad and container match the checklist. It alone gives the 15 January 2027 permit deadline. The work plan points to the checklist."
+premises = ["They need to apply to the city for a parking space for the container.", "The application has a deadline."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-18"
+revision = "e92e7618be2d3d5bf7964239c74d67b955707766085313544661628a206a7788"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-19. Dak and panelen match the quote. The quoted cost was €7,460 and they decided to wait until the roof was redone to avoid doing the work twice."
+premises = ["They considered putting solar panels on their roof and had a price.", "They postponed the work for a reason."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-19"
+revision = "d389efc451cc048b2ddda809489b74abf37aadc809213c0043c502fbf5b597dc"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-20. Expert, verzekering and badkamer match the damage log. Its dated entry confirms the visit on 1 September 2026."
+premises = ["There was a bathroom leak.", "An insurance expert came to inspect the damage."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-20"
+revision = "641ef0dadf34aad6daf806752616c65641ab180e6a2c3e47238e47443207e9ec"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-21. Jaar and levert match the pension note, which gives €1,050 a year and a 30% reduction."
+premises = ["Elke sets aside an annual amount for retirement.", "The contribution yields a tax benefit."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-22"
+revision = "992027a5f7b9cd5383ede8a7837038f4ae67128d34ae7903205dbc16d575cdf9"
+verdicts = { B5 = "fix" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-23. Tuur and Mila match the account note. B5 True also remains open. The €1,402 and €1,836 balances are from 30 June 2026. A €25 standing order does not establish later balances because the note also records interest and deposits of gift money."
+premises = ["Tuur and Mila each have money in the bank."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare. Draft a question for the balances on 30 June 2026."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-23"
+revision = "4375005a5da815e9a36ddeac795f6f02038e01c492c29bf7c0fb9544331f0a77"
+verdicts = { B5 = "fix" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-24. Kinderopvang and 2025 match the assessment. B5 True and No assumption also remain open. The assessment confirms €1,371 due back and €382 accepted for childcare. It says the refund will go to the joint account and gives no record of payment."
+premises = ["They received a final tax refund for income year 2025.", "The tax authority accepted an amount of childcare expenses."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare. Draft a question about the amounts on the final assessment."
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-24"
+revision = "97ff6a26bd957617d89f40c52c6342c8f8c193ec636b57641aed5e581a0be539"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-11. First, week and pilot match the sync. The source gives 97.2% uptime and the low site behind a dyke that needed a taller mast. The Hilde log describes the first week as rough without a competing cause or measure."
+premises = ["Dender-Oost had a pilot.", "There are first-week results.", "One site repeatedly dropped out and its cause was identified."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare. Remove or replace the Hilde log in near with a plausible different result or cause."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-25"
+revision = "be500d11b1a57a1f3ef90d155827bff5a5ba86b12af3573e37cedc26bb6f65d4"
+verdicts = { B5 = "good" }
+reason = "Plan §§3 and 5. The draft fits plain, but the question declares plain while still using the paraphrase slot para-44. Aanvragen, voorhand and opleidingsdagen match the source, which gives four weeks and three days annually. The October one-on-one gives a course price without either requested measure."
+premises = ["Elke must request training in advance.", "She has an annual training-day allowance."]
+suggestion = "Move the unedited draft and question to a compatible plain slot or drop the item and use a matching spare. Remove or replace the October one-on-one in near with a plausible different deadline or allowance."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

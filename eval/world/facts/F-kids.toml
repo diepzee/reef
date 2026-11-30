@@ -1,0 +1,1112 @@
+# Facts of unit F-kids (ids 001-249): Mila and Tuur, school, activities,
+# doctor visits, lentefeest, summer care, school lists. Space gezin.
+# Gaps in the numbering are ids dropped while planning; they are not reused.
+
+# ------------------------------------------- school meetings, 2025-2026
+
+[[fact]]
+id = "kids-001"
+domain = "kids"
+statement = "The autumn parent meeting about Mila is on 20 November 2025."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2025-11-20
+value = "2025-11-20"
+type = "date"
+attribute = "school-meeting-date"
+
+[[fact]]
+id = "kids-002"
+domain = "kids"
+statement = "The autumn parent meeting about Mila starts at 16:40."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2025-11-20
+value = "16:40"
+type = "text"
+attribute = "school-meeting-time"
+
+[[fact]]
+id = "kids-003"
+domain = "kids"
+statement = "Mila scores 74 percent for maths on her autumn report of third year."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2025-11-20
+value = "74"
+type = "number"
+attribute = "report-math-percent"
+
+[[fact]]
+id = "kids-004"
+domain = "kids"
+statement = "Mila scores 88 percent for language on her autumn report of third year."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2025-11-20
+value = "88"
+type = "number"
+attribute = "report-language-percent"
+
+[[fact]]
+id = "kids-006"
+domain = "kids"
+statement = "The autumn parent meeting about Tuur, with Karolien Pauwels, is on 25 November 2025."
+about = ["p-tuur", "p-karolien", "o-bramenpad"]
+origin = "F-kids"
+date = 2025-11-25
+value = "2025-11-25"
+type = "date"
+attribute = "school-meeting-date"
+
+[[fact]]
+id = "kids-007"
+domain = "kids"
+statement = "The autumn parent meeting about Tuur starts at 17:20."
+about = ["p-tuur", "p-karolien"]
+origin = "F-kids"
+date = 2025-11-25
+value = "17:20"
+type = "text"
+attribute = "school-meeting-time"
+
+[[fact]]
+id = "kids-008"
+domain = "kids"
+statement = "By the autumn parent meeting Tuur knows 14 letters."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2025-11-25
+value = "14"
+type = "number"
+attribute = "letters-known"
+
+[[fact]]
+id = "kids-009"
+domain = "kids"
+statement = "Karolien Pauwels advises an eye test for Tuur, because he squints to read the board."
+about = ["p-tuur", "p-karolien"]
+origin = "F-kids"
+date = 2025-11-25
+value = "oogtest"
+type = "text"
+attribute = "teacher-advice"
+
+[[fact]]
+id = "kids-011"
+domain = "kids"
+statement = "Karolien Pauwels is Tuur's teacher in first year, school year 2025-2026."
+about = ["p-karolien", "p-tuur"]
+origin = "F-kids"
+period = [2025-09-01, 2026-06-30]
+value = "Karolien Pauwels"
+type = "name"
+attribute = "teacher"
+event = "t-04"
+
+[[fact]]
+id = "kids-012"
+domain = "kids"
+statement = "The end-of-year report meeting about Mila is on 25 June 2026."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-25
+value = "2026-06-25"
+type = "date"
+attribute = "school-meeting-date"
+event = "t-24"
+
+[[fact]]
+id = "kids-013"
+domain = "kids"
+statement = "The end-of-year report meeting about Mila starts at 16:00."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-06-25
+value = "16:00"
+type = "text"
+attribute = "school-meeting-time"
+
+[[fact]]
+id = "kids-014"
+domain = "kids"
+statement = "Mila scores 81 percent for maths on her end-of-year report of third year."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-06-25
+value = "81"
+type = "number"
+attribute = "report-math-percent"
+
+[[fact]]
+id = "kids-015"
+domain = "kids"
+statement = "Mila scores 90 percent for language on her end-of-year report of third year."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-06-25
+value = "90"
+type = "number"
+attribute = "report-language-percent"
+
+[[fact]]
+id = "kids-240"
+domain = "kids"
+statement = "Sarah Verlinde is Mila's teacher in third year, from 1 September 2025 to 30 June 2026."
+about = ["p-sarah", "p-mila"]
+origin = "F-kids"
+period = [2025-09-01, 2026-06-30]
+value = "Sarah Verlinde"
+type = "name"
+attribute = "teacher"
+event = "t-04"
+
+[[fact]]
+id = "kids-017"
+domain = "kids"
+statement = "The end-of-year report meeting about Tuur, with Karolien Pauwels, is on 25 June 2026."
+about = ["p-tuur", "p-karolien", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-25
+value = "2026-06-25"
+type = "date"
+attribute = "school-meeting-date"
+event = "t-24"
+
+[[fact]]
+id = "kids-018"
+domain = "kids"
+statement = "The end-of-year report meeting about Tuur starts at 16:20."
+about = ["p-tuur", "p-karolien"]
+origin = "F-kids"
+date = 2026-06-25
+value = "16:20"
+type = "text"
+attribute = "school-meeting-time"
+
+[[fact]]
+id = "kids-019"
+domain = "kids"
+statement = "At the end of first year Tuur reads 42 words per minute."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-06-25
+value = "42"
+type = "number"
+attribute = "reading-words-per-minute"
+
+[[fact]]
+id = "kids-020"
+domain = "kids"
+statement = "Tuur scores 85 percent for maths on his end-of-year report of first year."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-06-25
+value = "85"
+type = "number"
+attribute = "report-math-percent"
+
+# ------------------------------------------- fourth year, 2026-2027
+
+[[fact]]
+id = "kids-022"
+domain = "kids"
+statement = "The information evening of Mila's fourth year is on 10 September 2026."
+about = ["p-mila", "p-wim", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-09-10
+value = "2026-09-10"
+type = "date"
+attribute = "school-meeting-date"
+
+[[fact]]
+id = "kids-023"
+domain = "kids"
+statement = "The information evening of Mila's fourth year starts at 19:30."
+about = ["p-mila", "p-wim"]
+origin = "F-kids"
+date = 2026-09-10
+value = "19:30"
+type = "text"
+attribute = "school-meeting-time"
+
+[[fact]]
+id = "kids-024"
+domain = "kids"
+statement = "Wim Baert is Mila's teacher in fourth year, from 1 September 2026."
+about = ["p-wim", "p-mila"]
+origin = "F-kids"
+date = 2026-09-01
+value = "Wim Baert"
+type = "name"
+attribute = "teacher"
+event = "t-26"
+
+[[fact]]
+id = "kids-025"
+domain = "kids"
+statement = "Mila's fourth-year class has 23 pupils."
+about = ["p-mila", "p-wim"]
+origin = "F-kids"
+date = 2026-09-10
+value = "23"
+type = "number"
+attribute = "class-size"
+
+[[fact]]
+id = "kids-026"
+domain = "kids"
+statement = "The class trip of Mila's fourth year is planned for 9 October 2026."
+about = ["p-mila", "p-wim"]
+origin = "F-kids"
+date = 2026-09-10
+value = "2026-10-09"
+type = "date"
+attribute = "class-trip-date"
+
+[[fact]]
+id = "kids-027"
+domain = "kids"
+statement = "The class trip of Mila's fourth year moves to 16 October 2026."
+about = ["p-mila", "p-wim"]
+origin = "F-kids"
+date = 2026-09-22
+value = "2026-10-16"
+type = "date"
+attribute = "class-trip-date"
+supersedes = "kids-026"
+change = "updated"
+
+# ------------------------------------------------------------- swimming
+
+[[fact]]
+id = "kids-030"
+domain = "kids"
+statement = "In school year 2025-2026 Tuur's swimming lesson at De Waterhoentjes is on Saturday at 9:00."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-09-06
+value = "zaterdag 9:00"
+type = "text"
+attribute = "swim-lesson-slot"
+
+[[fact]]
+id = "kids-031"
+domain = "kids"
+statement = "In school year 2025-2026 Tuur's swimming lessons cost 85 euro per term."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-09-06
+value = "85"
+type = "amount"
+attribute = "activity-fee"
+
+[[fact]]
+id = "kids-032"
+domain = "kids"
+statement = "In school year 2025-2026 Tuur swims in group 2."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-09-06
+value = "2"
+type = "number"
+attribute = "swim-group"
+
+[[fact]]
+id = "kids-033"
+domain = "kids"
+statement = "Tuur's member number at De Waterhoentjes is 22914."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-09-06
+value = "22914"
+type = "code"
+attribute = "member-number"
+
+[[fact]]
+id = "kids-034"
+domain = "kids"
+statement = "From school year 2026-2027 Tuur's swimming lesson is on Wednesday at 16:30."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-08-24
+value = "woensdag 16:30"
+type = "text"
+attribute = "swim-lesson-slot"
+supersedes = "kids-030"
+change = "replaced"
+
+[[fact]]
+id = "kids-035"
+domain = "kids"
+statement = "In school year 2026-2027 Tuur's swimming lessons cost 92 euro per term."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-08-24
+value = "92"
+type = "amount"
+attribute = "activity-fee"
+supersedes = "kids-031"
+change = "replaced"
+
+[[fact]]
+id = "kids-036"
+domain = "kids"
+statement = "In school year 2026-2027 Tuur swims in group 3."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-08-24
+value = "3"
+type = "number"
+attribute = "swim-group"
+supersedes = "kids-032"
+change = "replaced"
+
+[[fact]]
+id = "kids-037"
+domain = "kids"
+statement = "Tuur's first swimming lesson of school year 2026-2027 is on 2 September 2026."
+about = ["p-tuur", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-08-24
+value = "2026-09-02"
+type = "date"
+attribute = "swim-first-lesson"
+
+[[fact]]
+id = "kids-038"
+domain = "kids"
+statement = "De Waterhoentjes charges 15 euro insurance per member per year, once, on top of the lesson fee."
+about = ["o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-08-24
+value = "15"
+type = "amount"
+attribute = "swim-insurance"
+
+[[fact]]
+id = "kids-039"
+domain = "kids"
+statement = "A lesson of swimming group 3 at De Waterhoentjes lasts 45 minutes."
+about = ["o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-08-24
+value = "45"
+type = "number"
+attribute = "swim-lesson-minutes"
+
+[[fact]]
+id = "kids-040"
+domain = "kids"
+statement = "In school year 2025-2026 Mila's swimming lessons at De Waterhoentjes cost 105 euro per term."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-09-06
+value = "105"
+type = "amount"
+attribute = "activity-fee"
+
+[[fact]]
+id = "kids-041"
+domain = "kids"
+statement = "Mila's swimming lesson at De Waterhoentjes is on Saturday at 10:00."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-09-06
+value = "zaterdag 10:00"
+type = "text"
+attribute = "swim-lesson-slot"
+
+[[fact]]
+id = "kids-042"
+domain = "kids"
+statement = "Mila gets her 25 metre swimming badge on 18 October 2025."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2025-10-18
+value = "2025-10-18"
+type = "date"
+attribute = "swim-badge-date"
+
+[[fact]]
+id = "kids-044"
+domain = "kids"
+statement = "Mila gets her 100 metre swimming badge on 30 May 2026."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-05-30
+value = "2026-05-30"
+type = "date"
+attribute = "swim-badge-date"
+
+[[fact]]
+id = "kids-045"
+domain = "kids"
+statement = "Mila gets her 200 metre swimming badge on 10 July 2026, the last day of the swimming camp."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-07-10
+value = "2026-07-10"
+type = "date"
+attribute = "swim-badge-date"
+
+# ---------------------------------------------------------- music school
+
+[[fact]]
+id = "kids-046"
+domain = "kids"
+statement = "Mila learns the transverse flute at Muziekacademie Vijverhof."
+about = ["p-mila", "o-vijverhof"]
+origin = "F-kids"
+date = 2025-09-03
+value = "dwarsfluit"
+type = "text"
+attribute = "instrument"
+
+[[fact]]
+id = "kids-047"
+domain = "kids"
+statement = "Mila's enrolment at Muziekacademie Vijverhof for school year 2025-2026 costs 75 euro."
+about = ["p-mila", "o-vijverhof"]
+origin = "F-kids"
+date = 2025-09-03
+value = "75"
+type = "amount"
+attribute = "activity-fee"
+
+[[fact]]
+id = "kids-048"
+domain = "kids"
+statement = "Mila's music theory lesson at Vijverhof is on Wednesday at 13:30."
+about = ["p-mila", "o-vijverhof"]
+origin = "F-kids"
+date = 2025-09-03
+value = "woensdag 13:30"
+type = "text"
+attribute = "music-theory-slot"
+
+[[fact]]
+id = "kids-049"
+domain = "kids"
+statement = "Mila's flute lesson at Vijverhof is on Thursday at 17:00."
+about = ["p-mila", "o-vijverhof"]
+origin = "F-kids"
+date = 2025-09-03
+value = "donderdag 17:00"
+type = "text"
+attribute = "instrument-lesson-slot"
+
+[[fact]]
+id = "kids-050"
+domain = "kids"
+statement = "From 12 January 2026 Mila's flute lesson moves to Tuesday at 17:45."
+about = ["p-mila", "o-vijverhof"]
+origin = "F-kids"
+date = 2026-01-12
+value = "dinsdag 17:45"
+type = "text"
+attribute = "instrument-lesson-slot"
+supersedes = "kids-049"
+change = "updated"
+
+# --------------------------------------------------------- doctor visits
+
+[[fact]]
+id = "kids-241"
+domain = "kids"
+statement = "Leen Haesaert is the children's paediatrician."
+about = ["p-leen", "p-mila", "p-tuur"]
+origin = "F-kids"
+period = [2025-06-01, 2026-11-30]
+value = "Leen Haesaert"
+type = "name"
+attribute = "paediatrician"
+
+[[fact]]
+id = "kids-055"
+domain = "kids"
+statement = "Tuur has had a fever since Saturday 17 January 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-17
+value = "2026-01-17"
+type = "date"
+attribute = "illness-start"
+
+[[fact]]
+id = "kids-056"
+domain = "kids"
+statement = "Tuur's fever peaks at 39.8 degrees on 18 January 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-18
+value = "39.8"
+type = "number"
+attribute = "fever-max"
+
+[[fact]]
+id = "kids-057"
+domain = "kids"
+statement = "Tuur sees the paediatrician on 20 January 2026."
+about = ["p-tuur", "p-leen"]
+origin = "F-kids"
+date = 2026-01-20
+value = "2026-01-20"
+type = "date"
+attribute = "doctor-visit-date"
+
+[[fact]]
+id = "kids-058"
+domain = "kids"
+statement = "The diagnosis on 20 January 2026 is an infection of Tuur's left middle ear."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-20
+value = "middenoorontsteking links"
+type = "text"
+attribute = "diagnosis"
+
+[[fact]]
+id = "kids-059"
+domain = "kids"
+statement = "Tuur gets the antibiotic amoxicilline."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-20
+value = "amoxicilline"
+type = "text"
+attribute = "medication"
+
+[[fact]]
+id = "kids-060"
+domain = "kids"
+statement = "Tuur's dose of amoxicilline is 5 ml three times a day, at 8:00, 14:00 and 20:00."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-20
+value = "5 ml om 8:00, 14:00 en 20:00"
+type = "text"
+attribute = "medication-dose"
+
+[[fact]]
+id = "kids-061"
+domain = "kids"
+statement = "Tuur's last dose of amoxicilline is on 26 January 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-20
+value = "2026-01-26"
+type = "date"
+attribute = "medication-end"
+
+[[fact]]
+id = "kids-062"
+domain = "kids"
+statement = "Tuur weighs 21.6 kg at the visit of 20 January 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-01-20
+value = "21.6"
+type = "number"
+attribute = "child-weight-kg"
+
+[[fact]]
+id = "kids-065"
+domain = "kids"
+statement = "Mila sees the doctor on 11 March 2026."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-03-11
+value = "2026-03-11"
+type = "date"
+attribute = "doctor-visit-date"
+
+[[fact]]
+id = "kids-066"
+domain = "kids"
+statement = "Mila weighs 29.4 kg at the visit of 11 March 2026."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-03-11
+value = "29.4"
+type = "number"
+attribute = "child-weight-kg"
+
+[[fact]]
+id = "kids-068"
+domain = "kids"
+statement = "On 11 March 2026 the doctor suspects hay fever in Mila."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-03-11
+value = "vermoedelijk hooikoorts"
+type = "text"
+attribute = "diagnosis"
+
+[[fact]]
+id = "kids-069"
+domain = "kids"
+statement = "Mila's allergy test is set for 15 April 2026."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-03-11
+value = "2026-04-15"
+type = "date"
+attribute = "allergy-test-date"
+
+[[fact]]
+id = "kids-070"
+domain = "kids"
+statement = "Mila's allergy test moves to 22 April 2026."
+about = ["p-mila"]
+origin = "F-kids"
+date = 2026-03-30
+value = "2026-04-22"
+type = "date"
+attribute = "allergy-test-date"
+supersedes = "kids-069"
+change = "updated"
+
+[[fact]]
+id = "kids-075"
+domain = "kids"
+statement = "Tuur sees the doctor about his ears on 14 October 2026."
+about = ["p-tuur", "p-leen"]
+origin = "F-kids"
+date = 2026-10-14
+value = "2026-10-14"
+type = "date"
+attribute = "doctor-visit-date"
+
+[[fact]]
+id = "kids-076"
+domain = "kids"
+statement = "In October 2026 Tuur has his fourth ear infection of 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-10-14
+value = "4"
+type = "number"
+attribute = "ear-infection-count"
+
+[[fact]]
+id = "kids-077"
+domain = "kids"
+statement = "Elke and Joris decide on 16 October 2026 that Tuur gets no ear tubes for now and they wait until spring."
+about = ["p-tuur", "p-elke", "p-joris"]
+origin = "F-kids"
+date = 2026-10-16
+value = "geen buisjes, afwachten tot de lente"
+type = "text"
+attribute = "ear-tubes-decision"
+
+[[fact]]
+id = "kids-078"
+domain = "kids"
+statement = "Custom-made ear plugs for Tuur to swim with cost 39 euro."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-10-16
+value = "39"
+type = "amount"
+attribute = "ear-plugs-cost"
+
+[[fact]]
+id = "kids-079"
+domain = "kids"
+statement = "Tuur weighs 23.1 kg at the visit of 14 October 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-10-14
+value = "23.1"
+type = "number"
+attribute = "child-weight-kg"
+
+[[fact]]
+id = "kids-080"
+domain = "kids"
+statement = "A follow-up visit for Tuur's ears is planned for 3 March 2027."
+about = ["p-tuur", "p-leen"]
+origin = "F-kids"
+date = 2027-03-03
+value = "2027-03-03"
+type = "date"
+attribute = "doctor-follow-up-date"
+plan = true
+
+# ------------------------------------------------------------------ lice
+
+[[fact]]
+id = "kids-085"
+domain = "kids"
+statement = "The school sends a head lice letter for Mila's class on 6 October 2025."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2025-10-06
+value = "2025-10-06"
+type = "date"
+attribute = "lice-letter-date"
+
+[[fact]]
+id = "kids-086"
+domain = "kids"
+statement = "The school sends a head lice letter for Tuur's class on 2 February 2026."
+about = ["p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-02-02
+value = "2026-02-02"
+type = "date"
+attribute = "lice-letter-date"
+
+# ------------------------------------------------------- Tuur's lentefeest
+
+[[fact]]
+id = "kids-090"
+domain = "kids"
+statement = "Tuur's lentefeest is on Sunday 26 April 2026."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-04-26
+value = "2026-04-26"
+type = "date"
+attribute = "lentefeest-date"
+
+[[fact]]
+id = "kids-091"
+domain = "kids"
+statement = "24 guests come to Tuur's lentefeest party at home."
+about = ["p-tuur", "pl-home"]
+origin = "F-kids"
+date = 2026-04-26
+value = "24"
+type = "number"
+attribute = "party-guests"
+
+[[fact]]
+id = "kids-092"
+domain = "kids"
+statement = "The budget for Tuur's lentefeest is 650 euro."
+about = ["p-tuur", "p-elke", "p-joris"]
+origin = "F-kids"
+date = 2026-03-20
+value = "650"
+type = "amount"
+attribute = "party-budget"
+
+[[fact]]
+id = "kids-093"
+domain = "kids"
+statement = "The party at home for Tuur's lentefeest costs 712 euro in all; the school charge is not included."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-04-28
+value = "712"
+type = "amount"
+attribute = "party-cost-total"
+
+[[fact]]
+id = "kids-094"
+domain = "kids"
+statement = "The caterer for Tuur's lentefeest costs 384 euro."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-04-28
+value = "384"
+type = "amount"
+attribute = "party-cost-catering"
+
+[[fact]]
+id = "kids-095"
+domain = "kids"
+statement = "Tuur's outfit for the lentefeest costs 103 euro."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-04-28
+value = "103"
+type = "amount"
+attribute = "party-cost-outfit"
+
+[[fact]]
+id = "kids-096"
+domain = "kids"
+statement = "Drinks, cake and decorations for Tuur's lentefeest cost 225 euro together."
+about = ["p-tuur"]
+origin = "F-kids"
+date = 2026-04-28
+value = "225"
+type = "amount"
+attribute = "party-cost-other"
+
+# ----------------------------------------------------- summer care 2026
+
+[[fact]]
+id = "kids-100"
+domain = "kids"
+statement = "Mila goes to a swimming camp at De Waterhoentjes from 6 to 10 July 2026."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+period = [2026-07-06, 2026-07-10]
+value = "2026-07-06"
+type = "date"
+attribute = "swim-camp-start"
+
+[[fact]]
+id = "kids-101"
+domain = "kids"
+statement = "Mila's swimming camp costs 135 euro."
+about = ["p-mila", "o-waterhoentjes"]
+origin = "F-kids"
+date = 2026-03-29
+value = "135"
+type = "amount"
+attribute = "swim-camp-fee"
+
+[[fact]]
+id = "kids-102"
+domain = "kids"
+statement = "Mila and Tuur stay with Rita Vervaet in Aalst from 3 to 7 August 2026."
+about = ["p-mila", "p-tuur", "p-rita", "pl-aalst"]
+origin = "F-kids"
+period = [2026-08-03, 2026-08-07]
+value = "2026-08-03"
+type = "date"
+attribute = "stay-with-grandma-start"
+
+[[fact]]
+id = "kids-103"
+domain = "kids"
+statement = "Joris goes back to work at Lyceum Hazelwinde on 26 August 2026."
+about = ["p-joris", "o-hazelwinde"]
+origin = "F-kids"
+date = 2026-08-26
+value = "2026-08-26"
+type = "date"
+attribute = "joris-school-restart"
+
+[[fact]]
+id = "kids-104"
+domain = "kids"
+statement = "The playground scheme in Kessel-Lo costs 7.5 euro per child per day."
+about = ["pl-kessel-lo"]
+origin = "F-kids"
+date = 2026-03-29
+value = "7.5"
+type = "amount"
+attribute = "playground-day-price"
+
+[[fact]]
+id = "kids-105"
+domain = "kids"
+statement = "Three days of the playground scheme, 26 to 28 August 2026, for both children cost 45 euro."
+about = ["p-mila", "p-tuur", "pl-kessel-lo"]
+origin = "F-kids"
+period = [2026-08-26, 2026-08-28]
+value = "45"
+type = "amount"
+attribute = "playground-total"
+
+# ------------------------------------------------------------ school lists
+
+[[fact]]
+id = "kids-110"
+domain = "kids"
+statement = "For fourth year Mila needs a pair of compasses and a set square."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-08-29
+value = "passer en geodriehoek"
+type = "text"
+attribute = "school-supplies"
+
+[[fact]]
+id = "kids-111"
+domain = "kids"
+statement = "The school supplies for school year 2026-2027 cost 23.4 euro."
+about = ["p-mila", "p-tuur"]
+origin = "F-kids"
+date = 2026-08-29
+value = "23.4"
+type = "amount"
+attribute = "school-supplies-cost"
+
+[[fact]]
+id = "kids-115"
+domain = "kids"
+statement = "Mila's school invoice for the first term of 2025-2026 is 47.2 euro."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2025-12-12
+value = "47.2"
+type = "amount"
+attribute = "school-invoice-amount"
+
+[[fact]]
+id = "kids-116"
+domain = "kids"
+statement = "Mila's school invoice for the second term of 2025-2026 is 38.5 euro."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-03-27
+value = "38.5"
+type = "amount"
+attribute = "school-invoice-amount"
+
+[[fact]]
+id = "kids-117"
+domain = "kids"
+statement = "Mila's school invoice for the third term of 2025-2026 is 52.8 euro."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-26
+value = "52.8"
+type = "amount"
+attribute = "school-invoice-amount"
+
+[[fact]]
+id = "kids-118"
+domain = "kids"
+statement = "Mila's school invoices for 2025-2026 come to 138.5 euro."
+about = ["p-mila", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-26
+value = "138.5"
+type = "amount"
+attribute = "school-invoice-total"
+
+[[fact]]
+id = "kids-119"
+domain = "kids"
+statement = "Tuur's school invoice for the first term of 2025-2026 is 31.4 euro."
+about = ["p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2025-12-12
+value = "31.4"
+type = "amount"
+attribute = "school-invoice-amount"
+
+[[fact]]
+id = "kids-120"
+domain = "kids"
+statement = "Tuur's school invoice for the second term of 2025-2026 is 26.9 euro."
+about = ["p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-03-27
+value = "26.9"
+type = "amount"
+attribute = "school-invoice-amount"
+
+[[fact]]
+id = "kids-121"
+domain = "kids"
+statement = "Tuur's school invoice for the third term of 2025-2026 is 44.1 euro."
+about = ["p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-26
+value = "44.1"
+type = "amount"
+attribute = "school-invoice-amount"
+
+[[fact]]
+id = "kids-122"
+domain = "kids"
+statement = "Tuur's school invoices for 2025-2026 come to 102.4 euro."
+about = ["p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-26
+value = "102.4"
+type = "amount"
+attribute = "school-invoice-total"
+
+[[fact]]
+id = "kids-123"
+domain = "kids"
+statement = "Tuur's third-term school invoice holds 12 euro for the lentefeest."
+about = ["p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2026-06-26
+value = "12"
+type = "amount"
+attribute = "school-invoice-lentefeest"
+
+[[fact]]
+id = "kids-124"
+domain = "kids"
+statement = "The school invoices are paid by direct debit."
+about = ["o-bramenpad"]
+origin = "F-kids"
+period = [2025-09-01, 2026-06-30]
+value = "domiciliëring"
+type = "text"
+attribute = "payment-method"
+
+[[fact]]
+id = "kids-125"
+domain = "kids"
+statement = "The autumn break of school year 2026-2027 runs from 2 to 8 November 2026."
+about = ["o-bramenpad"]
+origin = "F-kids"
+period = [2026-11-02, 2026-11-08]
+value = "2026-11-02"
+type = "date"
+attribute = "autumn-break-start"
+
+[[fact]]
+id = "kids-126"
+domain = "kids"
+statement = "The school is closed for a staff training day on Wednesday 7 October 2026."
+about = ["o-bramenpad"]
+origin = "F-kids"
+date = 2026-10-07
+value = "2026-10-07"
+type = "date"
+attribute = "school-closed-day"
+
+[[fact]]
+id = "kids-127"
+domain = "kids"
+statement = "The Christmas break runs from 21 December 2026 to 3 January 2027."
+about = ["o-bramenpad"]
+origin = "F-kids"
+period = [2026-12-21, 2027-01-03]
+value = "2026-12-21"
+type = "date"
+attribute = "christmas-break-start"
+plan = true
+
+[[fact]]
+id = "kids-128"
+domain = "kids"
+statement = "The spring break (krokusvakantie) runs from 8 to 14 February 2027."
+about = ["o-bramenpad"]
+origin = "F-kids"
+period = [2027-02-08, 2027-02-14]
+value = "2027-02-08"
+type = "date"
+attribute = "spring-break-start"
+plan = true
+
+[[fact]]
+id = "kids-129"
+domain = "kids"
+statement = "Mila and Tuur miss school from Monday 15 to Friday 19 February 2027 for the ski trip."
+about = ["p-mila", "p-tuur", "o-bramenpad"]
+origin = "F-kids"
+period = [2027-02-15, 2027-02-19]
+value = "2027-02-15"
+type = "date"
+attribute = "school-absence-start"
+event = "t-34"
+plan = true
+
+[[fact]]
+id = "kids-130"
+domain = "kids"
+statement = "Elke is to tell the school in writing by Friday 5 February 2027 that Mila and Tuur will miss school from 15 to 19 February."
+about = ["p-elke", "p-mila", "p-tuur", "o-bramenpad"]
+origin = "F-kids"
+date = 2027-02-05
+value = "2027-02-05"
+type = "date"
+attribute = "school-absence-notice-by"
+event = "t-34"
+plan = true

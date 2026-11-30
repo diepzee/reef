@@ -1,0 +1,1337 @@
+# Facts of unit F-running (ids 001-249; 240 and 241 are the bridges of pairs l-13 and l-14).
+
+[[fact]]
+id = "running-001"
+domain = "running"
+statement = "Elke runs her first 10 km race, in Leuven, on 1 June 2025."
+about = ["p-elke", "pl-leuven"]
+origin = "F-running"
+date = 2025-06-01
+value = "2025-06-01"
+type = "date"
+attribute = "race-date"
+event = "t-01"
+
+[[fact]]
+id = "running-002"
+domain = "running"
+statement = "Elke's first finish time on the 10 km in Leuven, as first published, is 0:58:41."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-06-01
+value = "0:58:41"
+type = "text"
+attribute = "race-finish-time"
+event = "t-01"
+
+[[fact]]
+id = "running-003"
+domain = "running"
+statement = "The corrected chip time of Elke's 10 km in Leuven is 0:58:36."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-06-03
+value = "0:58:36"
+type = "text"
+attribute = "race-finish-time"
+supersedes = "running-002"
+change = "updated"
+
+[[fact]]
+id = "running-004"
+domain = "running"
+statement = "The entry fee for the 10 km in Leuven is 12 euro."
+about = ["p-elke", "pl-leuven"]
+origin = "F-running"
+date = 2025-06-01
+value = "12"
+type = "amount"
+attribute = "race-entry-fee"
+
+[[fact]]
+id = "running-005"
+domain = "running"
+statement = "Elke's bib number at the 10 km in Leuven is 1187."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-06-01
+value = "1187"
+type = "code"
+attribute = "race-bib"
+
+[[fact]]
+id = "running-007"
+domain = "running"
+statement = "Elke runs 74 km in July 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-07-01, 2025-07-31]
+value = "74"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-008"
+domain = "running"
+statement = "Elke runs 13 times in July 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-07-01, 2025-07-31]
+value = "13"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-009"
+domain = "running"
+statement = "Elke's longest run in July 2025 is 12 km, on 27 July."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-07-27
+value = "12"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-010"
+domain = "running"
+statement = "Elke buys new running shoes on 12 July 2025 for 139 euro."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-07-12
+value = "139"
+type = "amount"
+attribute = "shoe-price"
+
+[[fact]]
+id = "running-012"
+domain = "running"
+statement = "Elke joins AC Molenveld on 2 September 2025."
+about = ["p-elke", "o-molenveld"]
+origin = "F-running"
+date = 2025-09-02
+value = "2025-09-02"
+type = "date"
+attribute = "club-join-date"
+
+[[fact]]
+id = "running-013"
+domain = "running"
+statement = "Elke's membership of AC Molenveld for the 2025-26 season costs 95 euro."
+about = ["p-elke", "o-molenveld"]
+origin = "F-running"
+period = [2025-09-01, 2026-08-31]
+value = "95"
+type = "amount"
+attribute = "club-membership-fee"
+
+[[fact]]
+id = "running-014"
+domain = "running"
+statement = "Elke's member number at AC Molenveld is MV-25-0418."
+about = ["p-elke", "o-molenveld"]
+origin = "F-running"
+date = 2025-09-02
+value = "MV-25-0418"
+type = "code"
+attribute = "club-member-number"
+
+[[fact]]
+id = "running-015"
+domain = "running"
+statement = "The AC Molenveld group trainings are on Tuesday and Thursday at 19:00."
+about = ["o-molenveld"]
+origin = "F-running"
+date = 2025-09-02
+value = "Tuesday and Thursday 19:00"
+type = "text"
+attribute = "club-training-times"
+
+[[fact]]
+id = "running-016"
+domain = "running"
+statement = "AC Molenveld trains on the athletics track in Heverlee."
+about = ["o-molenveld", "pl-heverlee"]
+origin = "F-running"
+date = 2025-09-02
+value = "Heverlee"
+type = "name"
+attribute = "club-track-place"
+
+[[fact]]
+id = "running-017"
+domain = "running"
+statement = "Elke's warm-up before an interval session is 15 minutes of easy jogging."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-09-10
+value = "15"
+type = "number"
+attribute = "warm-up-minutes"
+
+[[fact]]
+id = "running-019"
+domain = "running"
+statement = "Elke's standard interval session is 6 x 800 m with 90 seconds of jogging in between."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-09-10
+value = "6 x 800 m, 90 seconds jog between"
+type = "text"
+attribute = "interval-session"
+
+[[fact]]
+id = "running-020"
+domain = "running"
+statement = "Elke's target time per 800 m repeat is 4:20."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-09-10
+value = "4:20"
+type = "text"
+attribute = "interval-target-time"
+
+[[fact]]
+id = "running-021"
+domain = "running"
+statement = "Elke runs 88 km in September 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-09-01, 2025-09-30]
+value = "88"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-022"
+domain = "running"
+statement = "Elke runs 14 times in September 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-09-01, 2025-09-30]
+value = "14"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-023"
+domain = "running"
+statement = "Elke's longest run in September 2025 is 14 km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-09-28
+value = "14"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-025"
+domain = "running"
+statement = "Elke's maximum heart rate, from a hill test on 11 October 2025, is 186."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-10-11
+value = "186"
+type = "number"
+attribute = "max-heart-rate"
+
+[[fact]]
+id = "running-027"
+domain = "running"
+statement = "The upper limit of Elke's zone 2 is 148 beats per minute."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-10-15
+value = "148"
+type = "number"
+attribute = "zone-2-upper-limit"
+
+[[fact]]
+id = "running-029"
+domain = "running"
+statement = "Elke runs a 10 km race in Aalst on 9 November 2025."
+about = ["p-elke", "pl-aalst"]
+origin = "F-running"
+date = 2025-11-09
+value = "2025-11-09"
+type = "date"
+attribute = "race-date"
+
+[[fact]]
+id = "running-030"
+domain = "running"
+statement = "Elke's finish time on the 10 km in Aalst is 0:56:12."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-11-09
+value = "0:56:12"
+type = "text"
+attribute = "race-finish-time"
+
+[[fact]]
+id = "running-031"
+domain = "running"
+statement = "The entry fee for the 10 km in Aalst is 10 euro."
+about = ["p-elke", "pl-aalst"]
+origin = "F-running"
+date = 2025-11-09
+value = "10"
+type = "amount"
+attribute = "race-entry-fee"
+
+[[fact]]
+id = "running-032"
+domain = "running"
+statement = "Elke stays the night before the Aalst race at her mother Rita's."
+about = ["p-elke", "p-rita", "pl-aalst"]
+origin = "F-running"
+date = 2025-11-08
+value = "Rita Vervaet"
+type = "name"
+attribute = "pre-race-lodging-host"
+
+[[fact]]
+id = "running-033"
+domain = "running"
+statement = "Elke runs 96 km in November 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-11-01, 2025-11-30]
+value = "96"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-034"
+domain = "running"
+statement = "Elke runs 15 times in November 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-11-01, 2025-11-30]
+value = "15"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-035"
+domain = "running"
+statement = "Elke's longest run in November 2025 is 15 km, on 23 November."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-11-23
+value = "15"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-036"
+domain = "running"
+statement = "After shin pain following the Aalst race, Elke rests for 5 days."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-11-10, 2025-11-14]
+value = "5"
+type = "number"
+attribute = "rest-days"
+
+[[fact]]
+id = "running-038"
+domain = "running"
+statement = "The spring 2026 training plan runs 12 weeks, from 5 January to 29 March 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-01-05, 2026-03-29]
+value = "12"
+type = "number"
+attribute = "plan-weeks"
+
+[[fact]]
+id = "running-039"
+domain = "running"
+statement = "The spring 2026 training plan has 3 runs per week."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-12-29
+value = "3"
+type = "number"
+attribute = "plan-runs-per-week"
+
+[[fact]]
+id = "running-040"
+domain = "running"
+statement = "The spring 2026 training plan peaks at 35 km per week."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-12-29
+value = "35"
+type = "number"
+attribute = "plan-peak-weekly-km"
+
+[[fact]]
+id = "running-041"
+domain = "running"
+statement = "The longest long run in the spring 2026 plan is 17 km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-12-29
+value = "17"
+type = "number"
+attribute = "plan-peak-long-run-km"
+
+[[fact]]
+id = "running-042"
+domain = "running"
+statement = "The goal of the spring 2026 plan is a 10 km under 55 minutes by mid-April 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2025-12-29
+value = "10 km under 55 minutes"
+type = "text"
+attribute = "plan-goal"
+
+[[fact]]
+id = "running-043"
+domain = "running"
+statement = "Elke runs 104 km in January 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-01-01, 2026-01-31]
+value = "104"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-044"
+domain = "running"
+statement = "Elke runs 15 times in January 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-01-01, 2026-01-31]
+value = "15"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-045"
+domain = "running"
+statement = "Elke's longest run in January 2026 is 16 km, on 25 January."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-01-25
+value = "16"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-046"
+domain = "running"
+statement = "Elke first notices pain in her right knee on 28 January 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-01-28
+value = "2026-01-28"
+type = "date"
+attribute = "knee-pain-start"
+
+[[fact]]
+id = "running-047"
+domain = "running"
+statement = "Elke's first physio session for her knee is on Monday 9 February 2026, the day before her work trip to Copenhagen."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-02-09
+value = "2026-02-09"
+type = "date"
+attribute = "physio-first-session"
+
+[[fact]]
+id = "running-048"
+domain = "running"
+statement = "The physio's diagnosis is runner's knee in the right knee."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-02-09
+value = "runner's knee"
+type = "text"
+attribute = "physio-diagnosis"
+
+[[fact]]
+id = "running-049"
+domain = "running"
+statement = "The doctor's prescription allows 9 physio sessions."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-02-09
+value = "9"
+type = "number"
+attribute = "physio-sessions-prescribed"
+
+[[fact]]
+id = "running-050"
+domain = "running"
+statement = "A physio session costs 32 euro in spring 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-02-09
+value = "32"
+type = "amount"
+attribute = "physio-session-price"
+
+[[fact]]
+id = "running-052"
+domain = "running"
+statement = "At the start of physio, Elke does step-downs in sets of 10."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-02-09
+value = "10"
+type = "number"
+attribute = "step-down-reps"
+
+[[fact]]
+id = "running-053"
+domain = "running"
+statement = "The physio lets Elke run again from 24 March 2026, 20 minutes of run-walk."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-03-24
+value = "2026-03-24"
+type = "date"
+attribute = "return-to-run-date"
+
+[[fact]]
+id = "running-054"
+domain = "running"
+statement = "Elke's last physio session of the spring is on 28 April 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-04-28
+value = "2026-04-28"
+type = "date"
+attribute = "physio-last-session"
+
+[[fact]]
+id = "running-055"
+domain = "running"
+statement = "Elke uses 8 of the 9 prescribed physio sessions."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-04-28
+value = "8"
+type = "number"
+attribute = "physio-sessions-done"
+
+[[fact]]
+id = "running-056"
+domain = "running"
+statement = "In the knee exercises of March 2026, step-downs are 3 sets of 12."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-03-03
+value = "12"
+type = "number"
+attribute = "step-down-reps"
+
+[[fact]]
+id = "running-057"
+domain = "running"
+statement = "From 7 April 2026, step-downs go up to 3 sets of 15."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-04-07
+value = "15"
+type = "number"
+attribute = "step-down-reps"
+supersedes = "running-056"
+change = "updated"
+
+[[fact]]
+id = "running-058"
+domain = "running"
+statement = "The wall sit in the knee exercises lasts 45 seconds."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-03-03
+value = "45"
+type = "number"
+attribute = "wall-sit-seconds"
+
+[[fact]]
+id = "running-061"
+domain = "running"
+statement = "The return-to-running plan, which takes the place of the spring 2026 plan after the knee injury ended that plan in February 2026, runs 9 weeks, from 4 May to 5 July 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-05-04, 2026-07-05]
+value = "9"
+type = "number"
+attribute = "plan-weeks"
+
+[[fact]]
+id = "running-062"
+domain = "running"
+statement = "The return-to-running plan has 3 runs per week."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-04-30
+value = "3"
+type = "number"
+attribute = "plan-runs-per-week"
+
+[[fact]]
+id = "running-063"
+domain = "running"
+statement = "Elke's training plan for spring 2026 is revised after the knee injury: the return-to-running plan replaces the spring plan, and its weekly peak is 28 km instead of 35 km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-04-30
+value = "28"
+type = "number"
+attribute = "plan-peak-weekly-km"
+supersedes = "running-040"
+change = "replaced"
+
+[[fact]]
+id = "running-065"
+domain = "running"
+statement = "The return-to-running plan starts with 4 minutes running and 1 minute walking."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-04-30
+value = "4 minutes run, 1 minute walk"
+type = "text"
+attribute = "run-walk-ratio"
+
+[[fact]]
+id = "running-066"
+domain = "running"
+statement = "Elke runs 64 km in May 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-05-01, 2026-05-31]
+value = "64"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-067"
+domain = "running"
+statement = "Elke runs 13 times in May 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-05-01, 2026-05-31]
+value = "13"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-068"
+domain = "running"
+statement = "Elke's longest run in May 2026 is 10 km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-05-24
+value = "10"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-069"
+domain = "running"
+statement = "Elke runs her first pain-free 10 km after the knee injury on 24 May 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-05-24
+value = "2026-05-24"
+type = "date"
+attribute = "first-pain-free-10k"
+
+[[fact]]
+id = "running-070"
+domain = "running"
+statement = "Elke decides to run the half marathon in Heverlee and registers for it on 2 July 2026, at the early-bird fee."
+about = ["p-elke", "pl-heverlee"]
+origin = "F-running"
+date = 2026-07-02
+value = "2026-07-02"
+type = "date"
+attribute = "race-signup-date"
+
+[[fact]]
+id = "running-071"
+domain = "running"
+statement = "The half marathon in Heverlee is on 18 October 2026."
+about = ["p-elke", "pl-heverlee"]
+origin = "F-running"
+date = 2026-10-18
+value = "2026-10-18"
+type = "date"
+attribute = "race-date"
+event = "t-29"
+
+[[fact]]
+id = "running-072"
+domain = "running"
+statement = "The early-bird entry fee for the half marathon in Heverlee is 38 euro."
+about = ["p-elke", "pl-heverlee"]
+origin = "F-running"
+date = 2026-07-02
+value = "38"
+type = "amount"
+attribute = "race-entry-fee"
+
+[[fact]]
+id = "running-074"
+domain = "running"
+statement = "The half marathon plan starts on Monday 27 July 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-07-27
+value = "2026-07-27"
+type = "date"
+attribute = "plan-start"
+
+[[fact]]
+id = "running-075"
+domain = "running"
+statement = "The half marathon plan runs 12 weeks, to race day."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-07-27, 2026-10-18]
+value = "12"
+type = "number"
+attribute = "plan-weeks"
+
+[[fact]]
+id = "running-076"
+domain = "running"
+statement = "The half marathon plan has 4 runs per week."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-07-20
+value = "4"
+type = "number"
+attribute = "plan-runs-per-week"
+
+[[fact]]
+id = "running-077"
+domain = "running"
+statement = "The half marathon plan peaks at 48 km per week."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-07-20
+value = "48"
+type = "number"
+attribute = "plan-peak-weekly-km"
+
+[[fact]]
+id = "running-078"
+domain = "running"
+statement = "The longest long run in the half marathon plan is 19 km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-07-20
+value = "19"
+type = "number"
+attribute = "plan-peak-long-run-km"
+
+[[fact]]
+id = "running-079"
+domain = "running"
+statement = "Elke's first target time for the half marathon is 2:05:00."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-07-20
+value = "2:05:00"
+type = "text"
+attribute = "half-marathon-target-time"
+
+[[fact]]
+id = "running-080"
+domain = "running"
+statement = "After the 10 km time trial, Elke sets her half marathon target to 2:02:00."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-09-21
+value = "2:02:00"
+type = "text"
+attribute = "half-marathon-target-time"
+supersedes = "running-079"
+change = "updated"
+
+[[fact]]
+id = "running-081"
+domain = "running"
+statement = "Tempo runs in the half marathon plan are at 5:35 per km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-07-20
+value = "5:35"
+type = "text"
+attribute = "tempo-pace"
+
+[[fact]]
+id = "running-083"
+domain = "running"
+statement = "Elke runs 118 km in July 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-07-01, 2026-07-31]
+value = "118"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-084"
+domain = "running"
+statement = "Elke runs 17 times in July 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-07-01, 2026-07-31]
+value = "17"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-085"
+domain = "running"
+statement = "Elke's longest run in July 2026 is 15 km, on 19 July in the Vosges."
+about = ["p-elke", "pl-vosges"]
+origin = "F-running"
+date = 2026-07-19
+value = "15"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-087"
+domain = "running"
+statement = "The loop around the lake at Gérardmer is 6.6 km."
+about = ["pl-gerardmer"]
+origin = "F-running"
+date = 2026-07-12
+value = "6.6"
+type = "number"
+attribute = "lake-loop-km"
+
+[[fact]]
+id = "running-088"
+domain = "running"
+statement = "Elke runs the lake loop at Gérardmer 5 times during the holiday."
+about = ["p-elke", "pl-gerardmer"]
+origin = "F-running"
+period = [2026-07-11, 2026-07-25]
+value = "5"
+type = "number"
+attribute = "lake-loop-count"
+event = "t-25"
+
+[[fact]]
+id = "running-089"
+domain = "running"
+statement = "On long runs Elke takes her first gel after 40 minutes."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-08-10
+value = "40"
+type = "number"
+attribute = "first-gel-minute"
+
+[[fact]]
+id = "running-090"
+domain = "running"
+statement = "After the first gel Elke takes one every 35 minutes."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-08-10
+value = "35"
+type = "number"
+attribute = "gel-interval-minutes"
+
+[[fact]]
+id = "running-091"
+domain = "running"
+statement = "Elke drinks about 500 ml per hour on long runs."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-08-10
+value = "500"
+type = "number"
+attribute = "fluid-ml-per-hour"
+
+[[fact]]
+id = "running-094"
+domain = "running"
+statement = "Elke decides on 31 August 2026 to see the physio once a month until the half marathon."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-08-31
+value = "2026-08-31"
+type = "date"
+attribute = "physio-checkup-decision-date"
+
+[[fact]]
+id = "running-095"
+domain = "running"
+statement = "A physio session costs 34 euro from summer 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-08-31
+value = "34"
+type = "amount"
+attribute = "physio-session-price"
+
+[[fact]]
+id = "running-096"
+domain = "running"
+statement = "The first monthly physio check-up is on 15 September 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-09-15
+value = "2026-09-15"
+type = "date"
+attribute = "physio-checkup-date"
+
+[[fact]]
+id = "running-098"
+domain = "running"
+statement = "Elke runs 168 km in September 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-09-01, 2026-09-30]
+value = "168"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-099"
+domain = "running"
+statement = "Elke runs 18 times in September 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-09-01, 2026-09-30]
+value = "18"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-100"
+domain = "running"
+statement = "Elke's longest run in September 2026 is 19 km, on 27 September."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-09-27
+value = "19"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-101"
+domain = "running"
+statement = "Elke runs a 10 km time trial in 0:52:48 on 19 September 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-09-19
+value = "0:52:48"
+type = "text"
+attribute = "ten-k-time-trial"
+
+[[fact]]
+id = "running-102"
+domain = "running"
+statement = "Elke packs 3 gels for the half marathon."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-10-15
+value = "3"
+type = "number"
+attribute = "race-gels-packed"
+
+[[fact]]
+id = "running-104"
+domain = "running"
+statement = "The bib for the half marathon is picked up in Heverlee on 17 October 2026."
+about = ["p-elke", "pl-heverlee"]
+origin = "F-running"
+date = 2026-10-17
+value = "2026-10-17"
+type = "date"
+attribute = "bib-pickup-date"
+
+[[fact]]
+id = "running-105"
+domain = "running"
+statement = "Elke finishes the half marathon in Heverlee in 2:04:37."
+about = ["p-elke", "pl-heverlee"]
+origin = "F-running"
+date = 2026-10-18
+value = "2:04:37"
+type = "text"
+attribute = "race-finish-time"
+event = "t-29"
+
+[[fact]]
+id = "running-106"
+domain = "running"
+statement = "Elke's bib number at the half marathon is 2316."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-10-18
+value = "2316"
+type = "code"
+attribute = "race-bib"
+
+[[fact]]
+id = "running-108"
+domain = "running"
+statement = "Elke runs the first half of the half marathon in 1:01:50."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-10-18
+value = "1:01:50"
+type = "text"
+attribute = "first-half-split"
+
+[[fact]]
+id = "running-109"
+domain = "running"
+statement = "Elke runs the second half of the half marathon in 1:02:47."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-10-18
+value = "1:02:47"
+type = "text"
+attribute = "second-half-split"
+
+[[fact]]
+id = "running-111"
+domain = "running"
+statement = "Elke takes 3 gels during the half marathon, at km 7, 13 and 18."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-10-18
+value = "km 7, 13 and 18"
+type = "text"
+attribute = "race-gel-markers"
+
+[[fact]]
+id = "running-112"
+domain = "running"
+statement = "Elke runs 103 km in October 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-10-01, 2026-10-31]
+value = "103"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-113"
+domain = "running"
+statement = "Elke runs 13 times in October 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-10-01, 2026-10-31]
+value = "13"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-114"
+domain = "running"
+statement = "The taper for the half marathon starts on 5 October 2026."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-10-05
+value = "2026-10-05"
+type = "date"
+attribute = "taper-start"
+
+[[fact]]
+id = "running-115"
+domain = "running"
+statement = "After the half marathon Elke rests for 7 days, 19 to 25 October 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-10-19, 2026-10-25]
+value = "7"
+type = "number"
+attribute = "rest-days"
+
+[[fact]]
+id = "running-117"
+domain = "running"
+statement = "Elke runs 63 km in November 2026, up to 27 November."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-11-01, 2026-11-27]
+value = "63"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-118"
+domain = "running"
+statement = "Elke runs 11 times in November 2026, up to 27 November."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-11-01, 2026-11-27]
+value = "11"
+type = "number"
+attribute = "monthly-runs"
+
+[[fact]]
+id = "running-119"
+domain = "running"
+statement = "Elke's longest run in November 2026 is 12 km."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-11-22
+value = "12"
+type = "number"
+attribute = "monthly-longest-run-km"
+
+[[fact]]
+id = "running-120"
+domain = "running"
+statement = "Elke buys new running shoes on 7 November 2026 for 149 euro."
+about = ["p-elke"]
+origin = "F-running"
+date = 2026-11-07
+value = "149"
+type = "amount"
+attribute = "shoe-price"
+
+[[fact]]
+id = "running-121"
+domain = "running"
+statement = "Elke runs 61 km in June 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-06-01, 2025-06-30]
+value = "61"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-122"
+domain = "running"
+statement = "Elke runs 52 km in August 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-08-01, 2025-08-31]
+value = "52"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-123"
+domain = "running"
+statement = "Elke runs 92 km in October 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-10-01, 2025-10-31]
+value = "92"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-124"
+domain = "running"
+statement = "Elke runs 81 km in December 2025."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-12-01, 2025-12-31]
+value = "81"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-125"
+domain = "running"
+statement = "Elke runs 22 km in February 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-02-01, 2026-02-28]
+value = "22"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-126"
+domain = "running"
+statement = "Elke runs 9 km in March 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-03-01, 2026-03-31]
+value = "9"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-127"
+domain = "running"
+statement = "Elke runs 31 km in April 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-04-01, 2026-04-30]
+value = "31"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-128"
+domain = "running"
+statement = "Elke runs 86 km in June 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-06-01, 2026-06-30]
+value = "86"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-129"
+domain = "running"
+statement = "Elke runs 152 km in August 2026."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-08-01, 2026-08-31]
+value = "152"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-130"
+domain = "running"
+statement = "Elke runs 544 km in 2025, from June to December."
+about = ["p-elke"]
+origin = "F-running"
+period = [2025-06-01, 2025-12-31]
+value = "544"
+type = "number"
+attribute = "yearly-km"
+
+[[fact]]
+id = "running-131"
+domain = "running"
+statement = "Elke runs 888 km in 2026, up to 15 November."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-01-01, 2026-11-15]
+value = "888"
+type = "number"
+attribute = "yearly-km"
+
+[[fact]]
+id = "running-132"
+domain = "running"
+statement = "Week 1 of the half marathon schedule totals 30 km."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-07-27, 2026-08-02]
+value = "30"
+type = "number"
+attribute = "schedule-week-1-km"
+
+[[fact]]
+id = "running-134"
+domain = "running"
+statement = "Week 9 of the half marathon schedule, 21 to 27 September 2026, is the peak week and totals 48 km."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-09-21, 2026-09-27]
+value = "48"
+type = "number"
+attribute = "schedule-week-9-km"
+
+[[fact]]
+id = "running-135"
+domain = "running"
+statement = "Week 11 of the half marathon schedule, the first taper week, totals 34 km."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-10-05, 2026-10-11]
+value = "34"
+type = "number"
+attribute = "schedule-week-11-km"
+
+[[fact]]
+id = "running-136"
+domain = "running"
+statement = "Race week, week 12 of the schedule, totals 29 km, the race included."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-10-12, 2026-10-18]
+value = "29"
+type = "number"
+attribute = "schedule-week-12-km"
+
+[[fact]]
+id = "running-138"
+domain = "running"
+statement = "Elke plans 3 easy runs a week in December 2026, without a schedule."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-12-01, 2026-12-31]
+value = "3"
+type = "number"
+attribute = "december-runs-per-week"
+plan = true
+
+[[fact]]
+id = "running-139"
+domain = "running"
+statement = "Elke plans to start structured training again on 4 January 2027."
+about = ["p-elke"]
+origin = "F-running"
+date = 2027-01-04
+value = "2027-01-04"
+type = "date"
+attribute = "training-restart-date"
+plan = true
+
+[[fact]]
+id = "running-140"
+domain = "running"
+statement = "Elke's goal for spring 2027 is a 10 km under 52 minutes."
+about = ["p-elke"]
+origin = "F-running"
+period = [2027-03-01, 2027-04-30]
+value = "10 km under 52 minutes"
+type = "text"
+attribute = "spring-2027-goal"
+plan = true
+
+[[fact]]
+id = "running-142"
+domain = "running"
+statement = "By 15 November 2026 Elke has run 31 km that month."
+about = ["p-elke"]
+origin = "F-running"
+period = [2026-11-01, 2026-11-15]
+value = "31"
+type = "number"
+attribute = "monthly-km"
+
+[[fact]]
+id = "running-240"
+domain = "running"
+statement = "Ann Bauwelinck is Elke's physiotherapist."
+about = ["p-elke", "p-ann"]
+origin = "F-running"
+period = [2026-02-09, 2026-04-28]
+value = "Ann Bauwelinck"
+type = "name"
+attribute = "physio"
+
+[[fact]]
+id = "running-241"
+domain = "running"
+statement = "Jens Raes is Elke's running coach at AC Molenveld."
+about = ["p-elke", "p-jens", "o-molenveld"]
+origin = "F-running"
+date = 2026-07-20
+value = "Jens Raes"
+type = "name"
+attribute = "running-coach"

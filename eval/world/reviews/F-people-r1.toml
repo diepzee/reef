@@ -1,0 +1,46 @@
+# Reviewed 75 facts and 15 outline entries.
+# Findings: 5. Blocking: 2.
+# The snapshot is the facts-stage corpus digest. Item revisions include the facts,
+# outlines and shared inputs used in this sitting.
+
+unit = "F-people"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "personal/people/tom-lievrouw.md"
+revision = "e8954c5dd1854d7be90040591e0db7f1918915a597a25958f33baf1bb5aa7378"
+verdicts = { B2 = "fix" }
+reason = "[blocking] outline/F-people.toml, personal/people/tom-lievrouw.md. Plan §4 and l-18. The card links straight back to the family's car and plans to state Tom's Garage Kesselberg employment (people-040) alongside how he takes cars in (people-041 and people-042). That gives the reader the service relationship and Tom's number on the card itself."
+suggestion = "Drop the car backlink. Put the garage's opening day in a garage or car note and keep the contact card free of a connection to the family's car."
+
+[[item]]
+id = "people-049"
+revision = "1ed677cd84dac35dae0d539fa4f982848cb487ba74c51a586ad369d93b13bd9c"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-people.toml, people-049. Plan §3. Saturday emergency-only availability and the Saturday surcharge are independent facts. The number value records only the surcharge."
+suggestion = "Record the availability condition and the 50 percent surcharge as separate facts."
+
+[[item]]
+id = "people-238"
+revision = "d79ef2bb5238fbc68be232a34296de985824c66fc39577e97278e39d9064a394"
+verdicts = { B2 = "fix" }
+reason = "[minor] facts/F-people.toml, people-238. Plan §§3–4 and l-04. The pair reserves the attribute phone-extension, while the fact uses extension."
+suggestion = "Use phone-extension for the fact's attribute."
+
+[[item]]
+id = "personal/people/ann-bauwelinck.md"
+revision = "eb7c9956b69caad48669fd8d365826a7a568a1413acec475800afa562d69aa50"
+verdicts = { A8 = "fix" }
+reason = "[minor] outline/F-people.toml, personal/people/ann-bauwelinck.md. Plan §2. This is the third linkless people card in addition to the two allocated to Sarah and Leen."
+suggestion = "Give one card a relevant link that preserves the linked pair. Keep the linkless total at two."
+
+[[item]]
+id = "personal/people/jens-raes.md"
+revision = "14ac5beda51bc6a0e6913b445e3765be546900809c604e0edf5c54bad069fc84"
+verdicts = { A11 = "fix" }
+reason = "[minor] outline/F-people.toml, personal/people/jens-raes.md. The 150–300 word card has a phone number, an e-mail address, a club membership year and a time to call. Those facts make a brief contact note. Stretching them reads like a profile assembled to hit the length band."
+suggestion = "Add practical details Elke would use when getting in touch, while keeping his link to Elke's running in the role engram."

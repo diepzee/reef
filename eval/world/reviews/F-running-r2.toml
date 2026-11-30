@@ -1,0 +1,64 @@
+# S7, round 2. Recheck of round 1 blockers and the surrounding revisions.
+# Findings: 1 (0 blocking).
+
+unit = "F-running"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
+
+[[item]]
+id = "running-047"
+revision = "dc23a216707ac373076a2bd35cd2c1cd057d23839cd0616cdc891ad764f136d7"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 resolved in facts/F-running.toml. The first physio visit is Monday 9 February 2026, one day before the Copenhagen flight."
+
+[[item]]
+id = "running-048"
+revision = "40427da41df512e95fb3196275224b6d9a6d38a87ba450f8cfa4eb05ff7a4101"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 resolved in facts/F-running.toml. The diagnosis is dated to the first visit on 9 February 2026."
+
+[[item]]
+id = "running-049"
+revision = "d8b4e2ea3bd513775e193825216a7f1dc6da5106e67762632491c1bc0d91f7c9"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 resolved in facts/F-running.toml. The prescription is dated to 9 February 2026 with the first visit."
+
+[[item]]
+id = "running-050"
+revision = "ebc719bdffdffb83db645dd6e8b07d08b9ed300dfa451f6d18cae1988d05ddf3"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 resolved in facts/F-running.toml. The recorded session price is dated to 9 February 2026 with the first visit."
+
+[[item]]
+id = "running-052"
+revision = "9cf469d1757ea3d9832e4bcbea9b4e7758b19dd15c9d99d28b86a1783db1688e"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 resolved in facts/F-running.toml. The starting step-down prescription is dated to the first visit on 9 February 2026."
+
+[[item]]
+id = "running-240"
+revision = "837ae30099dcd2023199ab4118179cb30380b23a93e0f6a8bd044048c8b54bae"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 1 resolved in facts/F-running.toml. The l-13 bridge begins on the first visit date, 9 February 2026, which also matches people-245."
+
+[[item]]
+id = "running-063"
+revision = "8803e7fbcf34fe301641451c95b87b9b05343883d1c05ed19da20ea5ec099306"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 2 resolved in facts/F-running.toml. The knee injury ended the spring plan in February. The return-to-running plan replaces it and lowers the weekly peak from 35 km to 28 km."
+
+[[item]]
+id = "personal/lopen/kilometers-per-maand.md"
+revision = "0c4a129d6d8d02c1f38131b00859b0e54aa78ab7c9907e63dc32d22e357f299d"
+verdicts = { A9 = "good" }
+reason = "Round 1 finding 3 resolved in outline/F-running.toml. The mileage list gives 31 km through 15 November and the November log gives 63 km through 27 November. The mileage rows in the list add up to 888 km for 2026 through 15 November."
+
+[[item]]
+id = "running-070"
+revision = "c44ed20cb3dd278865928ef26c46a5f1c271ed1841b7925709cc7ec6e2c28914"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 4 resolved in facts/F-running.toml. The statement now establishes registration on 2 July, matching race-signup-date. [minor] Plan §3 calls for one fact per statement. The edit leaves the decision to run alongside the separately verifiable registration."
+suggestion = "Keep the statement focused on the registration on 2 July."

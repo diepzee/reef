@@ -1,0 +1,347 @@
+# Manifest of unit E-work-a: the peilnet-sync and adr clusters and four
+# engrams in no cluster, all English, in personal.
+
+[[engram]]
+ref = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+kind = "meet"
+language = "en"
+date = 2025-09-08
+cluster = ""
+mentions = ["p-arno", "p-hilde", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-001", anchor = "Peilnet sync: usually Wednesday" },
+  { id = "work-002", anchor = "Arno builds the live data feed" },
+  { id = "work-003", anchor = "First sprint ends 19 September" },
+  { id = "work-004", anchor = "Sprints of two weeks" },
+  { id = "work-005", anchor = "Okan moves the v1 history into the new store. 3.2 million readings" },
+  { id = "work-006", anchor = "Book all v2 hours on kw-pn2-2025" },
+  { id = "work-007", anchor = "Lotte makes the first screens of the new dashboard, by 3 October" },
+  { id = "work-086", anchor = "First demo to Hilde: 30 October" },
+  { id = "work-101", anchor = "Okan moves the v1 history into the new store" },
+  { id = "work-104", anchor = "usually Wednesday, 10:00" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2025-09-17.md"
+kind = "meet"
+language = "en"
+date = 2025-09-17
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2025-10-15.md", attribute = "open-issues" }
+mentions = ["p-arno", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-008", anchor = "12 open issues" },
+  { id = "work-009", anchor = "Planned to be done by 3 October" },
+  { id = "work-010", anchor = "The six test sensors in the pond behind the office" },
+]
+
+[[engram]]
+ref = "personal/work/adr-001-time-series-storage.md"
+kind = "dec"
+language = "en"
+date = 2025-09-25
+cluster = "adr"
+competes = { ref = "personal/work/adr-003-alarm-check.md", attribute = "adr-decided" }
+mentions = ["p-arno", "p-okan"]
+facts = [
+  { id = "work-011", anchor = "Readings go into Postgres, one partition per month" },
+  { id = "work-012", anchor = "Decided: 25 September 2025" },
+  { id = "work-013", anchor = "At one reading every 15 minutes, a sensor gives 35,040 readings a year" },
+  { id = "work-096", anchor = "We keep one database to run" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-environments.md"
+kind = "ref"
+language = "en"
+date = 2025-10-06
+cluster = ""
+mentions = []
+facts = [
+  { id = "work-014", anchor = "staging: staging.peilnet.kwelwater.example" },
+  { id = "work-015", anchor = "production: app.peilnet.kwelwater.example" },
+  { id = "work-016", anchor = "Routine fixes go to production on Thursday, 07:00 to 08:00" },
+  { id = "work-098", anchor = "customer demo: demo.peilnet.kwelwater.example" },
+  { id = "work-102", anchor = "A release that needs downtime goes in at night, outside the Thursday window, on a date agreed with the customers" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2025-10-15.md"
+kind = "meet"
+language = "en"
+date = 2025-10-15
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2025-12-03.md", attribute = "open-issues" }
+mentions = ["p-arno", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-017", anchor = "31 open issues" },
+  { id = "work-018", anchor = "The live data feed runs on staging since Monday 13 October" },
+  { id = "work-019", anchor = "It needs sensor firmware 4.2 or later" },
+  { id = "work-094", anchor = "Lotte's first screens came in on 10 October, a week after the date we'd set" },
+]
+
+[[engram]]
+ref = "personal/work/adr-002-raw-reading-retention.md"
+kind = "dec"
+language = "en"
+date = 2025-10-23
+cluster = "adr"
+competes = { ref = "personal/work/adr-005-raw-reading-retention-24-months.md", attribute = "raw-reading-retention-months" }
+mentions = ["p-arno", "p-okan"]
+facts = [
+  { id = "work-020", anchor = "Raw readings are kept for 12 months" },
+  { id = "work-021", anchor = "Decided 23 October 2025" },
+  { id = "work-022", anchor = "Once raw readings are deleted, their hourly averages are kept for 10 years" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-alarm-levels.md"
+kind = "ref"
+language = "en"
+date = 2025-11-13
+cluster = ""
+mentions = ["p-arno", "p-okan"]
+facts = [
+  { id = "work-023", anchor = "Three alarm levels" },
+  { id = "work-024", anchor = "Water rises more than 5 cm in an hour" },
+  { id = "work-025", anchor = "By default at 30 cm below top of bank" },
+  { id = "work-026", anchor = "By default at 10 cm below top of bank" },
+  { id = "work-099", anchor = "A customer can set its own alarm margins per sensor" },
+  { id = "work-100", anchor = "P3 is also raised when a sensor sends nothing for 2 hours" },
+]
+
+[[engram]]
+ref = "personal/work/adr-003-alarm-check.md"
+kind = "dec"
+language = "en"
+date = 2025-11-20
+cluster = "adr"
+competes = { ref = "personal/work/adr-004-gateway-buffer.md", attribute = "adr-decided" }
+mentions = ["p-arno", "p-okan"]
+facts = [
+  { id = "work-027", anchor = "A job that runs every minute" },
+  { id = "work-028", anchor = "decided: 20 November 2025" },
+  { id = "work-029", anchor = "An alarm clears only after two readings in a row below the level" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2025-12-03.md"
+kind = "meet"
+language = "en"
+date = 2025-12-03
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-01-21.md", attribute = "open-issues" }
+mentions = ["o-dender-oost", "p-arno", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-030", anchor = "38 open issues" },
+  { id = "work-031", anchor = "Peilnet 2.0 planned for 7 January 2026" },
+  { id = "work-032", anchor = "Code freeze for 2.0: 19 December" },
+  { id = "work-095", anchor = "No Peilnet deploys from 22 December to 4 January" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-v2-build-log.md"
+kind = "log"
+language = "en"
+date = 2026-01-09
+cluster = ""
+mentions = ["p-arno", "p-hilde", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-033", anchor = "2025-10-08 — v1 history move done" },
+  { id = "work-034", anchor = "500 simulated sensors" },
+  { id = "work-035", anchor = "95 percent of chart queries answered within 340 ms" },
+  { id = "work-036", anchor = "2025-12-11 — security test. Three issues to fix before 2.0" },
+  { id = "work-037", anchor = "the six test sensors in the pond run firmware 4.2 from today" },
+  { id = "work-087", anchor = "database cpu peaked at 62 percent" },
+  { id = "work-088", anchor = "2026-01-06 — all three findings of the security test fixed" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-01-21.md"
+kind = "meet"
+language = "en"
+date = 2026-01-21
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-02-04.md", attribute = "open-issues" }
+mentions = ["o-dender-oost", "p-arno", "p-geert", "p-lotte"]
+facts = [
+  { id = "work-038", anchor = "Open issues: 26" },
+  { id = "work-039", anchor = "Data uptime in the first week: 97.2 percent" },
+  { id = "work-040", anchor = "One of the eight pilot sites needs a longer mast for its gateway" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-02-04.md"
+kind = "meet"
+language = "en"
+date = 2026-02-04
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-03-04.md", attribute = "open-issues" }
+updates = [
+  { old = "work-042", new = "work-043", line = 2026-02-11 },
+]
+mentions = ["o-dender-oost", "p-arno", "p-lotte"]
+facts = [
+  { id = "work-041", anchor = "Open: 29 issues" },
+  { id = "work-042", anchor = "Mid-term review with Dender-Oost: 26 February" },
+  { id = "work-043", anchor = "mid-term review moved to 3 March" },
+  { id = "work-044", anchor = "Arno writes a proposal for buffering readings in the gateway, by 11 February" },
+]
+
+[[engram]]
+ref = "personal/work/adr-004-gateway-buffer.md"
+kind = "dec"
+language = "en"
+date = 2026-02-12
+cluster = "adr"
+competes = { ref = "personal/work/adr-006-reading-interval.md", attribute = "adr-decided" }
+mentions = ["o-dender-oost", "p-arno", "p-okan"]
+facts = [
+  { id = "work-045", anchor = "A gateway keeps up to 72 hours of readings when its line is down" },
+  { id = "work-046", anchor = "Decided on 12 February 2026" },
+  { id = "work-047", anchor = "it sends its buffered readings in batches of 500" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-03-04.md"
+kind = "meet"
+language = "en"
+date = 2026-03-04
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-04-15.md", attribute = "open-issues" }
+mentions = ["o-dender-oost", "p-arno", "p-lotte"]
+facts = [
+  { id = "work-240", anchor = "the data lead [[people/okan-sevindik.md]]" },
+  { id = "work-048", anchor = "24 open issues" },
+  { id = "work-049", anchor = "Pilot data uptime in February: 97.8 percent" },
+  { id = "work-050", anchor = "From 9 March a weekly CSV export of readings goes to Dender-Oost" },
+  { id = "work-051", anchor = "Code freeze for 2.1: 24 March" },
+  { id = "work-105", anchor = "who sends them in writing beforehand" },
+]
+
+[[engram]]
+ref = "personal/work/adr-005-raw-reading-retention-24-months.md"
+kind = "dec"
+language = "en"
+date = 2026-03-26
+cluster = "adr"
+competes = { ref = "personal/work/adr-002-raw-reading-retention.md", attribute = "raw-reading-retention-months" }
+replaces = ["personal/work/adr-002-raw-reading-retention.md"]
+mentions = ["o-dender-oost", "p-arno", "p-okan"]
+facts = [
+  { id = "work-022", anchor = "Once raw readings are deleted, their hourly averages are still kept for 10 years" },
+  { id = "work-052", anchor = "Raw readings are kept for 24 months instead of 12" },
+  { id = "work-053", anchor = "Decided 26 March 2026" },
+  { id = "work-054", anchor = "Dender-Oost asks for the raw readings of two full winters for its flood reports" },
+  { id = "work-055", anchor = "The larger database disk costs 14 euro a month more" },
+  { id = "work-056", anchor = "A disk alarm goes off when the database disk is 80 percent full" },
+  { id = "work-097", anchor = "Raw readings past their retention are deleted in the first night of each month" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-04-15.md"
+kind = "meet"
+language = "en"
+date = 2026-04-15
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-06-24.md", attribute = "open-issues" }
+mentions = ["o-dender-oost", "p-arno", "p-geert", "p-lotte"]
+facts = [
+  { id = "work-063", anchor = "18 open issues" },
+  { id = "work-064", anchor = "Pilot close-out with Dender-Oost: 28 April" },
+  { id = "work-093", anchor = "Arno spends two days a week on the battery firmware" },
+]
+
+[[engram]]
+ref = "personal/work/adr-006-reading-interval.md"
+kind = "dec"
+language = "en"
+date = 2026-06-18
+cluster = "adr"
+competes = { ref = "personal/work/adr-007-certificate-renewal.md", attribute = "adr-decided" }
+updates = [
+  { old = "work-066", new = "work-067", line = 2026-07-15 },
+]
+mentions = ["o-vlaamse-kreken"]
+facts = [
+  { id = "work-066", anchor = "A customer can set the reading interval as low as 10 minutes" },
+  { id = "work-067", anchor = "the shortest interval a customer can set is now 5 minutes" },
+  { id = "work-068", anchor = "Decided 18 June 2026" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-06-24.md"
+kind = "meet"
+language = "en"
+date = 2026-06-24
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-09-16.md", attribute = "open-issues" }
+mentions = ["o-vlaamse-kreken", "p-arno"]
+facts = [
+  { id = "work-069", anchor = "open issues: 22" },
+  { id = "work-070", anchor = "code freeze 2.2: 21 August" },
+  { id = "work-071", anchor = "Arno on holiday from 13 to 31 July" },
+  { id = "work-092", anchor = "first sprint of the alerts work ends 26 June" },
+]
+
+[[engram]]
+ref = "personal/work/adr-007-certificate-renewal.md"
+kind = "dec"
+language = "en"
+date = 2026-07-02
+cluster = "adr"
+competes = { ref = "personal/work/adr-008-text-message-alerts.md", attribute = "adr-decided" }
+mentions = ["p-arno", "p-okan"]
+facts = [
+  { id = "work-072", anchor = "Peilnet's certificates are renewed automatically 30 days before they expire" },
+  { id = "work-073", anchor = "decided 2 July 2026" },
+  { id = "work-074", anchor = "A warning goes out when a certificate expires within 14 days" },
+]
+
+[[engram]]
+ref = "personal/work/adr-008-text-message-alerts.md"
+kind = "dec"
+language = "en"
+date = 2026-08-27
+cluster = "adr"
+competes = { ref = "personal/work/adr-001-time-series-storage.md", attribute = "adr-decided" }
+mentions = []
+facts = [
+  { id = "work-075", anchor = "P3: by text message. Nothing else goes by text" },
+  { id = "work-076", anchor = "Decided: 27 August 2026" },
+  { id = "work-077", anchor = "Peilnet sends at most one text message per sensor every 30 minutes" },
+  { id = "work-103", anchor = "P1: by e-mail - P2: by e-mail" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-09-16.md"
+kind = "meet"
+language = "en"
+date = 2026-09-16
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-11-18.md", attribute = "open-issues" }
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-arno", "p-geert", "p-lotte", "p-okan", "p-sofie"]
+facts = [
+  { id = "work-078", anchor = "27 open issues" },
+  { id = "work-079", anchor = "On day one at Vlaamse Kreken, 59 of the 60 sensors sent readings" },
+  { id = "work-080", anchor = "VK-044: the one that sent nothing on day one" },
+  { id = "work-081", anchor = "Sofie gets the first weekly water-level report on 21 September" },
+  { id = "work-089", anchor = "The upgrade to 2.2 on the night of 6 September took 38 minutes" },
+  { id = "work-090", anchor = "new antenna for vk-044 on 18 September" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-11-18.md"
+kind = "meet"
+language = "en"
+date = 2026-11-18
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2025-09-17.md", attribute = "open-issues" }
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-arno", "p-geert", "p-sofie"]
+facts = [
+  { id = "work-082", anchor = "Open issues: 15" },
+  { id = "work-083", anchor = "37 text messages in the first week" },
+  { id = "work-084", anchor = "4 of those were false alarms" },
+  { id = "work-085", anchor = "The last Peilnet sync of 2026 is on 16 December" },
+  { id = "work-091", anchor = "Dender-Oost wants text-message alerts from 4 January 2027" },
+]

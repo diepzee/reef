@@ -1,0 +1,160 @@
+unit = "paraphrase-a"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "paraphrase-a-04"
+revision = "18b66eb904c3951f162fb3db991e0119b92c59dbe6702a435f28fe1dd594a1a6"
+verdicts = { B5 = "good" }
+reason = "The December sync dates the holiday deploy freeze from 22 December 2025 through 4 January 2026. The build log gives the start only and distinguishes it from the earlier code freeze."
+premises = ["There was a release freeze over Christmas 2025.", "The freeze had a start and an end date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-05"
+revision = "98fcb10fee2818219adb767c82fea0dc3f09f4bf385aaf1a1ae82aed3164ab91"
+verdicts = { B5 = "good" }
+reason = "The June sync gives Arno’s 13–31 July holiday and makes clear that he handles gateway questions. The April sync and certificate ADR discuss his work or mention the holiday without dating it."
+premises = ["There was an identifiable gateway engineer.", "That engineer took leave in summer 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-07"
+revision = "62636de760e9bffffc20f33953a6255f47ab86dcb8c63d98257b3af6f2aa2ed1"
+verdicts = { B5 = "good" }
+reason = "The 2027 roadmap gives Elke’s €310,000 request and the 11 January 2027 v3 start. The other notes describe 2026 work or a separate training budget."
+premises = ["Elke submitted a proposed 2027 budget.", "Work on the next major version has a planned start."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-11"
+revision = "c88697dfc43865ccd591e55438b8a90df8db92aa256b372b8929b7b304e24cdf"
+verdicts = { B5 = "good" }
+reason = "The June review prep gives the intended 4% request and Elke’s self-rating of 4/5. The completed review and form record the employer’s rating and the raise awarded."
+premises = ["Elke had a June annual review.", "She intended to ask for a raise at that review.", "She gave herself a score."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-14"
+revision = "14002f14294746d9f39ca660ab7738c632b0ba42c62862d500925fa95307b9f5"
+verdicts = { B5 = "good" }
+reason = "The radiator instructions put the key in the hall-cupboard drawer and give a pressure range of 1.5–2 bar after bleeding. The service and chores notes cover other boiler work."
+premises = ["There is a small key for the heating that is kept somewhere.", "After using it for the heating task, the boiler pressure has a target."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-16"
+revision = "22f4dd3d1ffcb3709ae15c88cf42825242b734360e98c0409092191f91ab37d1"
+verdicts = { B5 = "good" }
+reason = "The decision gives €15,000 per dispute and a three-month waiting period for contractor disputes after the 1 July 2026 policy start, so that cover starts on 1 October 2026."
+premises = ["Elke and Joris have cover for a dispute with the roofing firm.", "The cover has a limit and a start date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-17"
+revision = "665ac93fd22950a038c81f5435b4af154e2e63de4d825c89791decdd97278595"
+verdicts = { B5 = "good" }
+reason = "The roof-work checklist gives 15 January 2027 as the city permit deadline for the skip. The roof-work plan sends the reader to the checklist for that deadline."
+premises = ["The roofing job needs a container and a parking space for it.", "They have to apply to the city for that space.", "There is a deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-20"
+revision = "72ec68a44b34c1a2f652e568f5b5f4f4113bb416e5dbe4c58183e6555fc87ecc"
+verdicts = { B5 = "good" }
+reason = "The pension note gives Elke’s €1,050 annual contribution and a 30% tax reduction. The tax records show a different contribution for 2025."
+premises = ["Elke sets aside money annually for retirement.", "The contribution yields a tax benefit."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-22"
+revision = "dc5d93323358ef8d39829b6afd2fa91a924d22462910400594f885541d057890"
+verdicts = { B5 = "good" }
+reason = "The dated June 2026 entry gives €1,402 for Tuur and €1,836 for Mila. The question’s explicit date grounds both balances, which occur only in the expected note."
+premises = ["Tuur and Mila each had money in the bank at the end of June 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-24"
+revision = "35ca994350ac0a28fbe4f623dfcc4d13797aaab7186a67bd00a0371020a4d812"
+verdicts = { B5 = "good" }
+reason = "The January sync records 97.2% first-week uptime and the low site behind a dyke that needed a taller mast. The other pilot notes describe targets, later incidents, or results over a different period."
+premises = ["There was a Dender-Oost pilot with a first week.", "One site repeatedly dropped out during that week.", "There was an identifiable cause."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-a-25"
+revision = "b6b53a005b01256e97868c8f68a8349e0bf3f655582592895875b0301623e93b"
+verdicts = { B5 = "good" }
+reason = "The training policy sets a four-week application lead time and three training days per year. The leave instructions set a different notice period for ordinary leave."
+premises = ["Elke has to request training in advance.", "Her employer gives her an annual training-day allowance."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

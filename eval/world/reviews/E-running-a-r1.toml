@@ -1,0 +1,122 @@
+unit = "E-running-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/lopen/10km-leuven-2025.md"
+revision = "a396807c56abf93930ee4904fda675d085063bbf0eb7b8aff6e904131e3bc683"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/lopen/training-2025-07.md"
+revision = "fb1c4973d3fa9e32da8bc7f98eb5107ed10cbd1d13d3986a6c378c6bbff56799"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/ac-molenveld-lidmaatschap.md"
+revision = "2d4997e83ca0ce8aeeb24f2d5753b3ac408fccbd11adf264f461a7f0ae02e4d5"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 The fact base does not record Joris’s Tuesday bedtime arrangement with Elke."
+suggestion = "Keep the Tuesday and Thursday training times, and make Elke’s attendance preference independent of a specific agreement with Joris."
+names = [
+  { text = "AC Molenveld", roster = "o-molenveld" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/lopen/warm-up-and-intervals.md"
+revision = "d910df5fee3d3a6d339e1b9898378a5be14014f8b350893a9331e363bb1b11ef"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/trainingslog-2025-09.md"
+revision = "7e71c32ccf100d3f67ba48937e0685a7de2585a42b03c2fb95457752eae51553"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/heart-rate-zones.md"
+revision = "5719808e7a9027cf243eb1f5de0839581edcfc91deb92c9b380f239601e3b2f0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/10km-aalst-2025.md"
+revision = "21096701c909539288d2298e58576e27a3b8319c6f4617413f52d15d4b8db6ee"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+]
+
+[[item]]
+id = "personal/lopen/training-2025-11.md"
+revision = "5370ae6de0f3f55e99c655c5b28931e01177a7cbe09c89260a50a485bb608dfd"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+]
+
+[[item]]
+id = "personal/lopen/training-plan-spring-2026.md"
+revision = "cffe3ac471ab4676a97ac626f1db5039eb6b14e63a9efd4f1a067cac33ed741a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+]
+
+[[item]]
+id = "personal/lopen/training-2026-01.md"
+revision = "9ffc2956ad8a6b1f6bf60d0a28e1b4142e91bccde5ef5977be22701b4e8d2b9c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+]
+
+[[item]]
+id = "personal/lopen/physio-log-2026.md"
+revision = "0091a75d5309652a151004223677ae47545be83b1b23ff4fa02efb10ece61345"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 Running-053 gives the 20-minute run-walk clearance on 24 March but does not set an every-other-day maximum."
+suggestion = "Keep the documented clearance and duration, or add the frequency to the fact base and manifest."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+]
+
+[[item]]
+id = "personal/lopen/kine-oefeningen-knie.md"
+revision = "8f6ade62b5b2e56a60b3612e147ab3572bbef3fa50f8556ad2767a33c30aa139"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3 The transcribed exercise sheet prescribes a daily schedule with exceptions for a swollen knee or a bad night, which the recorded exercise facts do not give."
+suggestion = "Ground that schedule and its exceptions, or retain only the documented exercises and their doses."
+names = [
+]
+
+[[item]]
+id = "personal/lopen/herstelschema-2026.md"
+revision = "c9825d6b41d1128c2fa7d5bb110a79a99fe8927146f55893756a884d7a2cd9fc"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The specific details match the facts and the note reads naturally."
+names = [
+]

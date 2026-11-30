@@ -1,0 +1,30 @@
+# Example outline of unit F-house-a: the engrams and files it plans.
+
+[[engram]]
+ref = "gezin/huis/dak-offerte-2026-02.md"
+kind = "ref"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-05.md", attribute = "roof-quote-total" }
+length = "short"
+links = []
+role = "replaced"
+facts = ["house-001"]
+
+[[engram]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+kind = "ref"
+language = "nl"
+cluster = "offerte"
+competes = { ref = "gezin/huis/dak-offerte-2026-02.md", attribute = "roof-quote-total" }
+length = "short"
+links = ["gezin/huis/dak-offerte-2026-02.md"]
+role = "replacing"
+replaces = ["gezin/huis/dak-offerte-2026-02.md"]
+facts = ["house-002", "house-003", "house-004", "house-005"]
+
+[[file]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+format = "html"
+attached_to = "gezin/huis/dak-offerte-2026-05.md"
+facts = []

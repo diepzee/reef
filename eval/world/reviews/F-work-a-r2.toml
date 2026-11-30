@@ -1,0 +1,58 @@
+# Sitting S5, round 2. Recheck of round 1 blockers and the effects of their fixes.
+# Snapshot computed in memory. Revisions hash the reviewed item and its evidence.
+
+unit = "F-work-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "11a191f7c94de6c3d53cd7ab268064f8abcafcfc60936dfe9b3a37cc5be8cd5e"
+
+[[item]]
+id = "work-001"
+revision = "3ba2c15dc8f0b8bb39121df9de2d81f3ffe54253b6f8a1de415fda200c6e26ea"
+verdicts = { A6 = "fix" }
+reason = "[blocking] facts/F-work-a.toml, work-001. A6 and plan section 7. The recorded syncs now all fit the Wednesday cadence, including 4 March. The new every-Wednesday rule still schedules meetings on 23 and 30 December 2026, after the final sync on 16 December in work-085."
+suggestion = "Describe Wednesday as the usual cadence or specify the year-end break. Keep the 4 March source and the 16 December final sync."
+
+[[item]]
+id = "work-005"
+revision = "d57cdfebac23bd07397e6ec6252e2b800fab8100bc02157e353a27bf7d54b20f"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 2 resolved. The kickoff lists the reading count in work-005 and the migration owner in work-101."
+
+[[item]]
+id = "work-016"
+revision = "d7dfeeee1673838e57146ef2c4ae32c1b2edf4b312ea7c97b3ac8f2340a03c1c"
+verdicts = { A6 = "good" }
+reason = "Round 1 finding 3 resolved. The Thursday window is for routine fixes. Work-102 allows customer-agreed night installs when downtime is needed, which fits the 2.2 upgrade in work-313 and work-314."
+
+[[item]]
+id = "work-020"
+revision = "7f5965214916288140260bd7d0af793d1131c6d79adea3493dd3ade8d3242044"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 4 resolved. Work-020 gives the raw-reading retention period. Work-022 gives the hourly-average retention rule and appears in both ADRs."
+
+[[item]]
+id = "work-104"
+revision = "8678cbf296379b31f20271a40f5c22cc8ce09211929e21284792ef16015c3ede"
+verdicts = { A10 = "good" }
+reason = "Round 1 finding 5 resolved by removing the time change in work-065. Work-104 sets a single 10:00 start time in the kickoff. The April sync outline no longer lists the removed change."
+
+[[item]]
+id = "work-075"
+revision = "3ede970cf160a40311a8aa9d05cdd86898de7ebe4f0cd447cc7ceec5b04bba92"
+verdicts = { A2 = "good" }
+reason = "Round 1 finding 6 resolved. The ADR lists the P3 text-message rule in work-075 and the P1/P2 e-mail rule in work-103."
+
+[[item]]
+id = "work-077"
+revision = "0f7067d094f7706eb578bfbac786a1b76562e617a329be9e647eb4309f8f1dd8"
+verdicts = { A11 = "good" }
+reason = "Round 1 finding 7 resolved. Peilnet sends the text messages and throttles them per sensor. A silent sensor remains a valid P3 trigger under work-100."
+
+[[item]]
+id = "work-094"
+revision = "9e316bdd380c573cca5240afb3722924096dc56e92839aa5d53659c13554581a"
+verdicts = { A6 = "good", A10 = "good" }
+reason = "Round 1 finding 8 resolved. The 15 October sync reports actual delivery on 10 October under its own attribute. Work-007 keeps the original 3 October deadline."

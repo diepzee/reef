@@ -1,0 +1,33 @@
+# Example review record of a question unit: B5's five points per turn,
+# the premises, and for follow_up whether turn two is clear alone and
+# together with turn one.
+
+unit = "follow_up-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a8c10fa61aeac5423592bcb437e26875238614c16ef9a0b8c056b6100f5aefe"
+
+[[item]]
+id = "follow_up-a-01"
+revision = "0818091c1b4d973bc3399052b1de32013ad769eb0ee7fc79a116da4ea0b1776e"
+verdicts = { B5 = "good" }
+reason = "Both turns are what a person would say; turn two leans on turn one."
+premises = ["There is planned roof work.", "That job asks for an advance."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

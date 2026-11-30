@@ -1,0 +1,225 @@
+unit = "change_of_subject"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "change_of_subject-07"
+revision = "1d7a3399aebd0f0842562bc9d9d740577af3ff78c70c7fccb7bae83a457171d9"
+verdicts = { B5 = "good" }
+reason = "The school calendar gives 21 December 2026. The pension note gives an ongoing €87.50 monthly contribution from October 2026. The school holiday and pension saving are independent."
+premises = ["T1: The children have a Christmas school holiday starting on a date in 2026.", "T2: Elke makes an ongoing monthly pension-savings contribution."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-08"
+revision = "d0768fbdf940a6cb83ff0e9e1073373c1934848c56e5410781feebdb3b3258f6"
+verdicts = { B5 = "good" }
+reason = "The expense note gives €92/day for Denmark and the standard 800 m session gives 4:20 per repeat. The work travel and training questions are independent. Plan §§3 and 7 (near). The half-marathon plan says the repeats get longer and gives no competing time per repeat."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Kwelwater pays a daily allowance for work trips to Denmark.", "T2: Elke has an interval session with a time target per repeat."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-09"
+revision = "420559a2921181f1cf8c004c41c867e22649dff0a8dcf9b3fb4f5113ff05a7d1"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption, turn 1. The music-academy note records Wednesday at 13:30 for school year 2025–2026. The present-tense question assumes Mila still has that class and asks for its schedule after that school year. The Durbuy note gives €340 for two nights."
+suggestion = "Use a spare question asking when Mila had music theory in 2025–2026, or ground a current timetable with evidence."
+premises = ["T1: Mila attends a scheduled music theory class.", "T2: They stayed two nights at a gîte in Durbuy and paid for them."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-10"
+revision = "b622598ce69775d7940f189d9b98303b8f6e625262e5435d1e61ef21c8593162"
+verdicts = { B5 = "good" }
+reason = "The alarm reference gives 10 cm below the bank top by default, and the vegetable note reports eight tomato plants in 2026. The topics are independent. Plan §§3 and 7 (near). For turn 2 the shakshuka recipe gives a quantity of canned tomatoes and no competing garden planting count."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: The highest alarm uses a default distance from the top of the bank.", "T2: Elke planted a countable number of tomato plants in 2026."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-11"
+revision = "5ee85f54c961039bce3af4ee68bdea4bf6febd233da462c138f039a799d0e8b5"
+verdicts = { B5 = "good" }
+reason = "Choir expenses record €24 for the scarf, and the swimming note dates the 100 m badge to 30 May 2026. The topics are independent. Plan §§3 and 7 (near). The concert clothing list says to buy the scarf but gives no price. The summer childcare note supplies no competing date for earning a badge."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Elke paid for a choir scarf.", "T2: Mila earned a 100-metre swimming badge on a recorded date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-12"
+revision = "0ef77cbd85d2b866f9dc4d844976da9e1a01a20183ce57288e4efbe118c872fe"
+verdicts = { B5 = "good" }
+reason = "The Dender-Oost contract is worth €21,600 per year. The running goal is a sub-52-minute 10 km in spring 2027. The topics are independent. Plan §§3 and 7 (near). For turn 2 the Aalst and Heverlee notes give past race results and no competing spring running goal."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Dender-Oost has a yearly contract with a stated value.", "T2: Elke has set a running goal for spring 2027."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-13"
+revision = "fe19ec0582088ac413d3bea835037b9f5d17bdc3f6f7ee76e7af97a27f727095"
+verdicts = { B5 = "good" }
+reason = "The refinancing decision gives €132 a month in savings. Rita’s stew recipe gives one 33 cl bottle of brown beer. The topics are independent. Plan §§3 and 7 (near). The pumpkin soup recipe gives no competing amount of beer."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: They have a new loan that saves them money every month compared with the previous one.", "T2: Elke’s mother’s stoofvlees recipe uses beer in a specified quantity."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-14"
+revision = "7b94869599b109d890ebe3b7959bc12617082449018e347cdfa68047e34b14a0"
+verdicts = { B5 = "bad" }
+reason = "B5 Natural, turn 2. ‘How many oats’ asks for a count of individual oats. The granola recipe measures oats by weight, 500 g. The alerts ADR gives a 30-minute minimum between texts per sensor. The topics are independent. Plan §§3 and 7 (near). For turn 2 the custard tart and pancake recipes give no competing quantity of oats."
+suggestion = "Drop the conversation under rulings 8 and 13. For a spare, ask how many grams of oats go in one batch."
+premises = ["T1: Peilnet sends repeat text alerts about the same sensor after a specified delay.", "T2: Elke has a granola recipe that uses oats in a specified quantity."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "bad"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-15"
+revision = "734dba94c7fb40e042e3372552ba49b7d57454b3efe509d8f5f7b765b1b8b7e0"
+verdicts = { B5 = "good" }
+reason = "The fourth-year meeting note records 23 pupils in Mila’s class, and the car maintenance note records the next service at 75,000 km. The topics are independent. Plan §§3 and 7 (near). The two other school meeting notes give no competing class size."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Mila is in fourth year and her class has a recorded pupil count.", "T2: The car’s next service has a mileage threshold."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-16"
+revision = "4f486f133ea1b8e566c2cfe14427d2703114b7b836d22bab4b3341d5878e2659"
+verdicts = { B5 = "good" }
+reason = "The role note caps PM3 at €5,900 gross per month. The bike log records €65 for Elke’s own bike and distinguishes the shared cargo bike. The topics are independent. Plan §§3 and 7 (near). The cargo-bike list gives purchase costs and no competing service price."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Elke’s pay grade has a salary band with an upper bound.", "T2: Her bike has had a check-up that cost a recorded amount."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

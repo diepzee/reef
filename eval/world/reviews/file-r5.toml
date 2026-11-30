@@ -1,0 +1,50 @@
+unit = "file"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "file-13"
+revision = "5583dc95d3050788c42921ad7170caabf14d40f6222158647ebddb70a7ace011"
+verdicts = { B5 = "good" }
+reason = "Okan's dated sizing estimate gives about 12 GB for 24 months of raw readings under its stated assumptions. The question identifies that estimate. For the plan §7 near check, the three ADRs discuss storage and retention, but give no competing disk-space estimate."
+suggestion = "Remove the three ADRs from near."
+premises = ["Okan estimated storage for raw readings.", "His estimate covered keeping 24 months of those readings."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-14"
+revision = "73e5c920f444b400398b4d757fa614d5ddffad8619dbf0405ad50b7930b65b30"
+verdicts = { B5 = "good" }
+reason = "The 2.2 changelog estimates about 40 minutes of downtime. The September sync records the different actual duration of 38 minutes. For the plan §7 near check, the 2.2 release note mentions downtime but gives no duration."
+suggestion = "Remove the 2.2 release note from near and keep the September sync."
+premises = ["There was a Peilnet upgrade to version 2.2.", "The team expected Peilnet to be offline for some time during the upgrade."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "file-21"
+revision = "2e4e3928314f637525fedebeace78162edc62f8512bca8653d8d7130109a3a59"
+verdicts = { B5 = "good" }
+reason = "The booked itinerary gives 18:35 for Elke's 13 February 2026 flight home. The question identifies the trip without tying it to the present. The trip note and decision give only the evening, and the expenses note records the taxi back to the airport."
+premises = ["Elke had a flight home from Copenhagen booked for February 2026.", "That flight had a scheduled departure time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

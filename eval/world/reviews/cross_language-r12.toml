@@ -1,0 +1,370 @@
+unit = "cross_language"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "cross_language-01"
+revision = "d1e73a14a7062344e02f2a7cbf7f5f069914b5a82a474efe243d3b257d8198ca"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They have a pastéis de nata recipe with an oven temperature and baking time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-03"
+revision = "13a9424b19e0fc00267eb78b808dba4b6b2aa17430c8be5f9ca880cba165059e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["They own an oven for which warranty status can be checked.", "They have a storage location for appliance receipts."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-04"
+revision = "aeff95786274ac6dff0b2b5a6d56d1949ac9b6667f5590975656281a22079abf"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The cargo bike is due or was due a first check. Elke's own bike was serviced in the spring and the shop charged her."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-06"
+revision = "eb9c51a5631147aa630b2aedb327a15819551c84235d13b44a00d445f7a0b29b"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran a half marathon in October. She has an exact finishing time and comparable splits."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-07"
+revision = "7cf4370c15a87743a68578bd1ee5b38bab78c9ac08dd06eae14a3df0a68ef91f"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke has a pumpkin soup recipe.", "It has a yield in portions and a cooking time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-08"
+revision = "d00f04667b7fe60be9cc50371d2e1e33d807c0b1be619fa542794320f4c06f87"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke registered for the Heverlee half marathon."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-09"
+revision = "af4beec4a16ff17f37c724648280a69450428f32b4834a927e6ba63197181a5e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is an autumn 2026 weekly meal plan for the household.", "Joris is assigned to cook on some evenings."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-10"
+revision = "682c8c61c35465f80cd37ed23bb8e8c970182ef6cef3ec668bec9461e6a39b46"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Work trips within Belgium have a nightly hotel limit and a daily meal allowance or reimbursement limit."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-11"
+revision = "f3b65e41fa9d2982784ab35c87f08dfa3cb64c6d908bd357f93ba617718fb8c8"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There is a loop around the lake in Gérardmer.", "Elke holidayed there and ran the loop."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-12"
+revision = "8be78554df8a75161bf36fb4fe44e08bbcedd9a034bdb428db6f7baf71c741b3"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran a 10 km test in September before the half marathon."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-13"
+revision = "ac478c56aef68a8e8b7457a1ab65a22f3be5e1cb1427b648a8582d557ebc5715"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke visits a physiotherapist whose fee per visit she wants to know."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-14"
+revision = "3d3c0d3c971b4d0caa27810b31455b8e20e2f366e50c140192ba1207272b607c"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke had a one-on-one with Bram in November.", "Bram discussed Elke's 2027 training budget in that meeting."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-15"
+revision = "9a24cd5842a7c231a7557e7fff44e5ba25715d3b042a657363d6ad8688b33f79"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke intended to revisit whether to stay at Kwelwater."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-16"
+revision = "7464b196e1e1d1e1896be8d8f499f391527049b924676db6d5d67848630c7db9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Peilnet v2 has a budget and people working on it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-17"
+revision = "a507ee0df6fb474f79491b911ad69238fe7ebb2c57cad51233428fb371e4c61f"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Vijfklank has a 2026–2027 season and singers in that season."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-18"
+revision = "b372655ef7420b9239a19078c62ef997d1a5a3b82f20b57c430514b8720b916a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke has a lasagne recipe that goes in the oven."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-19"
+revision = "f600dc89f7eae9836a422c0c217452bf2fc9107fca3004242135ca0fe52597cb"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household received a quote for its shower.", "The quote includes tiling."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-20"
+revision = "1b28a61a0daca1976201fb5be36bcbde65bb3e3754530743e00210ddf1539d40"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There was a Porto trip plan for Elke's party.", "The plan budgeted for a boat trip on the river and parking at the airport."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-21"
+revision = "d6c4a96507501b4d4555031722e8b8f1f6b1b1ab5effc523b8efa069774ea073"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The household took a holiday in Gérardmer and spent money on food during it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-22"
+revision = "70edb72ece102e9a2d067e10b70fbf407510fb773532a8ecf51ea185b8fd65be"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke and her household looked for a second-hand car with spending and age limits."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-23"
+revision = "d1c5a782bb2f2e18d1765e95a74208d394dce3affcc087dd117d23ef578fea5e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran in September 2025."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-24"
+revision = "af4737479e647e5a9466f45456f85068d782bf7ae8d70b87858f2c9e00a0f273"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke ran in 2026 and is asking for a cumulative total to mid-November."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-25"
+revision = "2652a02374369f99c044c5327bf590e9ea68d5ab2e63ccfecbbb9eba40bbfaf4"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke had a training budget for 2026.", "A course used part of that budget."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-26"
+revision = "6ec5b158d8c9673ed671da103c85d20e54f6a20e2f0e90b806bccf4883a59f1e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke pays a share of joint costs.", "Elke and Joris each have their own account."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-27"
+revision = "ab875057ae5af55c0dbb8db083000e2a97567c7b3f350d2f606d6872d8f886e7"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There was a Peilnet update in November.", "It brought changes, and issues were closed as part of the release."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-28"
+revision = "111d725f495ffeeb32f4070a7e575d965a48ab3e454a0faef16370034b81ade6"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Elke had a contract discussion in April 2026.", "She asked for a gross monthly salary in that discussion."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

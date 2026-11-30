@@ -1,0 +1,50 @@
+unit = "cross_language"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "cross_language-03"
+revision = "13a9424b19e0fc00267eb78b808dba4b6b2aa17430c8be5f9ca880cba165059e"
+verdicts = { B5 = "good" }
+reason = "The English warranty note gives the permanent expiry on 15 March 2026, before the world freeze, and the location of the blue folder. The other appliance notes give different warranty dates."
+premises = ["They own an oven for which warranty status can be checked.", "They have a storage location for appliance receipts."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-07"
+revision = "7cf4370c15a87743a68578bd1ee5b38bab78c9ac08dd06eae14a3df0a68ef91f"
+verdicts = { B5 = "good" }
+reason = "The Dutch recipe gives four portions and 25 minutes. Lasagne and stew supply alternative recipe yields and times. Plan §7: meal-planning.md calls the soup quick and mentions leftovers, without giving a competing yield or duration."
+premises = ["Elke has a pumpkin soup recipe.", "It has a yield in portions and a cooking time."]
+suggestion = "Remove meal-planning.md from near or choose a recipe that gives another yield or cook time."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-08"
+revision = "d00f04667b7fe60be9cc50371d2e1e33d807c0b1be619fa542794320f4c06f87"
+verdicts = { B5 = "good" }
+reason = "The English decision dates registration to 2 July 2026. Plan §7: training-2026-07.md only corroborates early July, while the race and training-plan notes give race or plan dates rather than competing registration dates."
+premises = ["Elke registered for the Heverlee half marathon."]
+suggestion = "Replace the near items with plausible different registration dates, or omit unsupported neighbours where the format permits."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

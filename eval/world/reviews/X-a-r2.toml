@@ -1,0 +1,111 @@
+unit = "X-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "54297c7bab6c6ede1de64ee0910ffd892e2427fcd88c3a547e5ba08189a78403"
+
+[[item]]
+id = "personal/file/peilnet-storage-estimate.md"
+revision = "e39780a87e9dc44039b7c6f56faa994f2a58e53d81099253c1680254da5998d9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Okan Sevindik", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/file/peilnet-2-2-changelog.txt"
+revision = "ce4decfb1263014956d2ca62ab99638b62375a8fa2408f7fac52a96e5c755e45"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11 and plan §3, the revised issue 402 passage describes a gateway failing to resend readings, while work-312 still assigns that failure to the sensors."
+suggestion = "Align work-312 and its anchor with the gateway replay described in work-045 and work-047."
+names = [
+]
+
+[[item]]
+id = "personal/file/vlaamse-kreken-contract-terms.md"
+revision = "46e35bc24ea9eee895913c6da7612aa0c917fae58919def56fa665b5575cafc9"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/file/loonbrief-2026-07.txt"
+revision = "ae4fdca9d4df5034b5f370564c07c65fba8a4c58fc2f01939a23a06ebf34f667"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/file/review-2026-form.html"
+revision = "18006a586fbc351d0dd5295df2fecdbfab66aa29f5b166e840af84503e238370"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Bram Vercauteren", roster = "p-bram" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "gezin/file/zonnedauw-contractvoorwaarden.txt"
+revision = "4ccf0cd6e343f704207f51c8813d7c841295bc0d660eca0cb4b154918d18fbce"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Zonnedauw Energie", roster = "o-zonnedauw" },
+]
+
+[[item]]
+id = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+revision = "5048ef4df518059ada7dbdcad696d014a57bd03700a7bb37e4fff42dfb23fb83"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, “Dit attest bij uw papieren bewaren” still presents the report as the certificate, which has no issuer."
+suggestion = "Label it as an extract and refer to the separate certificate by number, or identify the issuer."
+names = [
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"
+revision = "abdab7d30c9510e5238b25400f058741c5903ffac5173ca60cd722526773a673"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, moving €241,600 to the balance of the old loan leaves the revised credit amount unstated in a document presented as an offer for signature."
+suggestion = "Label it as an extract and remove the signature line, or ground and state the amount offered separately."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/file/begroting-2027-jaarkosten.txt"
+revision = "d1578e12900a3d986808920c04a15e87be023a11ec3da7cbd6c99ce79e827012"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Elke", roster = "p-elke" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "oma Rita", roster = "p-rita" },
+]

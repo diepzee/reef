@@ -1,0 +1,120 @@
+unit = "plain-a"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-a-02"
+revision = "ae6defa8279589592ef6708eebd7822d162d050aecf9b1a5ee3bbd288d10384f"
+verdicts = { B5 = "good" }
+reason = "ADR-001 gives 25 September 2025, monthly Postgres partitions and the reason for keeping one database. The build log repeats the date without the rationale. The near items deal with retention or storage sizing."
+premises = ["The team decided where Peilnet stores its readings.", "That decision has a date and a reason."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-11"
+revision = "06751939f8cda08e3baf63ffc4cda08d6792f662609b834e67793b3e540cda8a"
+verdicts = { B5 = "good" }
+reason = "The 2025 review gives 12 June and a 3% raise from 1 July. The one-on-one log can corroborate the date only. The near items give the preparation or outcome for 2026."
+premises = ["I had a 2025 review with Hilde.", "I got a raise at that review."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-13"
+revision = "88fd0765e9d10508685e797eb1e2821b6b5be142224b68667b10e8037a48a482"
+verdicts = { B5 = "good" }
+reason = "The role profile gives PM3, €4,700–€5,900 gross per month and PM4 as the next grade. The contract, contract decision and payslip give related employment or pay details without the band and next grade."
+premises = ["I have a job grade.", "That grade has a pay range and a grade directly above it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-17"
+revision = "4897966c1029780e6dd6e1c8d9e9e4ffe8bcbd139eac09cee6ee1202166cbf27"
+verdicts = { B5 = "good" }
+reason = "The November 2025 energy scan records label D. The roof and attic work is planned for 2027. Plan §7 near check found that the two quotes cover energy measures and the mortgage discussion covers financing. None gives a competing label or score."
+suggestion = "Remove the mortgage discussion from near and keep energy records only if they are plausible alternatives for this lookup."
+premises = ["Our house has an energy label."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-19"
+revision = "8aa7dc6efc15c97c5a6dc89690a8298cf8bbdf1e70739586be078145523f807c"
+verdicts = { B5 = "good" }
+reason = "The 2027 budget gives €1,150 for groceries and €365 for other household costs per month. The 2026 budgets give other values and the 2027 attachment gives annual or irregular costs."
+premises = ["We have a budget for 2027 with monthly provisions for groceries and household costs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-20"
+revision = "0b34d1ad901f47ff34590b8cde50be3956560ef2dcd48f91073c0a0e961b81e0"
+verdicts = { B5 = "good" }
+reason = "The joint account note records 0.75% base interest and a conditional 0.5% loyalty premium. The near items cover the children’s interest or Elke’s pension savings."
+premises = ["We have a joint savings account that pays interest."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-21"
+revision = "250043a68483b8c978fbb6fd65f265c273940289bf1c94d8121f324326c1339e"
+verdicts = { B5 = "good" }
+reason = "The how-to records boxes 1361 and 1384 and the online deadline of 15 July 2026 for income from 2025. The related checklist, assessment and certificates give other information for the same return."
+premises = ["The tax return has fields for pension savings and childcare.", "There was a deadline to file the return for 2025 income online."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-24"
+revision = "751087524bd2fa06db10ee67f9fc420df75367c50c6d2812215ffc4a9303f4d1"
+verdicts = { B5 = "good" }
+reason = "The January meeting note records the year-end balance of €2,340 and 34 singers. The choir card gives 37 singers for another season. The choir expenses note gives fees and personal spending."
+suggestion = "For plan §7, prefer a near item with a different choir balance or membership figure to the personal expenses note."
+premises = ["The choir held a general meeting in January 2026.", "The balance and the number of members were discussed there."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

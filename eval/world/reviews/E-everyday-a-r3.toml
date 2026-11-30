@@ -1,0 +1,51 @@
+unit = "E-everyday-a"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "personal/thuis/appliance-warranties.md"
+revision = "60b38fea86afb80348baa991a8ba63cc0bc3cff5e51db82870d6c843b5e0cf2d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/koffiemachine-ontkalken.md"
+revision = "8b071d40e061d6fdd70ff3a073accd9bdea9434c8cdd092f5816fb9f85a621ac"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/meal-planning.md"
+revision = "95af54994c2613cad87573d3671bd8924e1ca94ad71c1282d755968109bcb333"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recipe-shakshuka.md"
+revision = "6aa97513fd311b5981244e23ab14f90ce26589b6368cdfa2a032d06a7170f79d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/robot-vacuum-log.md"
+revision = "392df5afddb36efaea573d30537ca8c35aa33343cbc414f551584eb5090806bb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]

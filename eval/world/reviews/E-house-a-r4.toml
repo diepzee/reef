@@ -1,0 +1,16 @@
+unit = "E-house-a"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "a20312445b4cdc706a475343f7977e21eeaea0b74310c1a5a2c6a9d044e6a2dd"
+
+[[item]]
+id = "gezin/huis/offerte-badkamer-2026.md"
+revision = "10e59873a2f7e9750b713c4491634238b760dcef8b2ef4ffb7ba46dceb977d9a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The quote still names Stijn and the card no longer links back to the quote. The maintenance log supplies the l-07 role and card link."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Stijn Moerman", roster = "p-stijn" },
+]

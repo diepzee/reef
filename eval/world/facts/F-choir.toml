@@ -1,0 +1,1162 @@
+# Facts of unit F-choir (ids 001-249). Domain choir: Elke's singing in
+# Koor Vijfklank, from her first rehearsal on 2 October 2025 (t-06) to the
+# plans for the Christmas concert of 20 December 2026 (t-32).
+#
+# Regular rehearsals are on Thursdays at Muziekacademie Vijverhof. Pieces have no
+# capitalised titles (the roster holds none), so notes name them by the
+# lower-case names the singers use: "het wiegelied", "de sterrenhymne".
+
+# ------------------------------------------------------- the choir itself
+
+[[fact]]
+id = "choir-001"
+domain = "choir"
+statement = "Elke joins Koor Vijfklank on 2 October 2025, at her first rehearsal."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-02
+value = "2025-10-02"
+type = "date"
+attribute = "choir-join-date"
+event = "t-06"
+
+[[fact]]
+id = "choir-002"
+domain = "choir"
+statement = "Elke sings in the alto section of Koor Vijfklank."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2026-11-30]
+value = "alt"
+type = "text"
+attribute = "voice-part"
+
+[[fact]]
+id = "choir-003"
+domain = "choir"
+statement = "Koor Vijfklank rehearses on Thursday evenings."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2026-11-30]
+value = "donderdag"
+type = "text"
+attribute = "rehearsal-day"
+
+[[fact]]
+id = "choir-004"
+domain = "choir"
+statement = "Through 22 January 2026, the regular Thursday rehearsals start at 20:00."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2026-01-22]
+value = "20:00"
+type = "text"
+attribute = "rehearsal-start-time"
+
+[[fact]]
+id = "choir-005"
+domain = "choir"
+statement = "From 29 January 2026, the regular Thursday rehearsals start at 19:45."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2026-01-29, 2026-11-30]
+value = "19:45"
+type = "text"
+attribute = "rehearsal-start-time"
+
+[[fact]]
+id = "choir-006"
+domain = "choir"
+statement = "The regular Thursday rehearsals end at 22:00."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2026-11-30]
+value = "22:00"
+type = "text"
+attribute = "rehearsal-end-time"
+
+[[fact]]
+id = "choir-007"
+domain = "choir"
+statement = "Koor Vijfklank holds its regular Thursday rehearsals at Muziekacademie Vijverhof."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+period = [2025-10-02, 2026-11-30]
+value = "Muziekacademie Vijverhof"
+type = "name"
+attribute = "rehearsal-venue"
+
+[[fact]]
+id = "choir-008"
+domain = "choir"
+statement = "Koor Vijfklank has 34 singers in season 2025-26."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2025-09-01, 2026-06-30]
+value = "34"
+type = "number"
+attribute = "choir-member-count"
+
+[[fact]]
+id = "choir-009"
+domain = "choir"
+statement = "Koor Vijfklank has 37 singers in season 2026-27."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2026-09-01, 2026-11-30]
+value = "37"
+type = "number"
+attribute = "choir-member-count"
+
+# ------------------------------------------------------------------ costs
+
+[[fact]]
+id = "choir-010"
+domain = "choir"
+statement = "Elke pays the membership fee for season 2025-26, 95 euro, on 9 October 2025."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-09
+value = "95"
+type = "amount"
+attribute = "membership-fee"
+
+[[fact]]
+id = "choir-011"
+domain = "choir"
+statement = "Elke pays 18 euro for a black choir folder and scores on 16 October 2025."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-16
+value = "18"
+type = "amount"
+attribute = "score-cost"
+
+[[fact]]
+id = "choir-012"
+domain = "choir"
+statement = "Elke pays 24 euro for the bordeaux concert scarf on 4 December 2025."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2025-12-04
+value = "24"
+type = "amount"
+attribute = "concert-scarf-cost"
+
+[[fact]]
+id = "choir-013"
+domain = "choir"
+statement = "Elke's choir costs for season 2025-26 total 137 euro (fee 95, folder and scores 18, scarf 24)."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-09, 2026-06-30]
+value = "137"
+type = "amount"
+attribute = "choir-costs-total"
+
+[[fact]]
+id = "choir-014"
+domain = "choir"
+statement = "The general meeting of 22 January 2026 sets the membership fee for season 2026-27 at 110 euro."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-22
+value = "110"
+type = "amount"
+attribute = "membership-fee"
+
+[[fact]]
+id = "choir-015"
+domain = "choir"
+statement = "Elke pays the membership fee for season 2026-27 on 10 September 2026."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2026-09-10
+value = "2026-09-10"
+type = "date"
+attribute = "membership-fee-paid-date"
+
+[[fact]]
+id = "choir-016"
+domain = "choir"
+statement = "Elke pays 6 euro for the new scores of the Christmas programme 2026 on 15 October 2026."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2026-10-15
+value = "6"
+type = "amount"
+attribute = "score-cost"
+
+# -------------------------------------------- general meeting, January 2026
+
+[[fact]]
+id = "choir-017"
+domain = "choir"
+statement = "Koor Vijfklank holds its general meeting on 22 January 2026, after the rehearsal."
+about = ["o-vijfklank", "p-elke"]
+origin = "F-choir"
+date = 2026-01-22
+value = "2026-01-22"
+type = "date"
+attribute = "general-meeting-date"
+
+[[fact]]
+id = "choir-018"
+domain = "choir"
+statement = "Koor Vijfklank has 2340 euro in its account at the end of 2025."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-12-31
+value = "2340"
+type = "amount"
+attribute = "choir-balance"
+
+[[fact]]
+id = "choir-019"
+domain = "choir"
+statement = "The Christmas concert 2025 leaves the choir a profit of 1160 euro."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-20
+value = "1160"
+type = "amount"
+attribute = "concert-profit"
+event = "t-08"
+
+[[fact]]
+id = "choir-020"
+domain = "choir"
+statement = "At the general meeting of 22 January 2026 Elke joins the concert working group."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-22
+value = "concertwerkgroep"
+type = "text"
+attribute = "choir-committee"
+
+[[fact]]
+id = "choir-021"
+domain = "choir"
+statement = "The spring concert of Koor Vijfklank is on 13 June 2026."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-06-13
+value = "2026-06-13"
+type = "date"
+attribute = "concert-date"
+event = "t-23"
+
+# ------------------------------------------------------------- rehearsals
+
+[[fact]]
+id = "choir-022"
+domain = "choir"
+statement = "In October 2025 the rehearsals work mostly on the cradle song (het wiegelied)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2025-10-30]
+value = "wiegelied"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-023"
+domain = "choir"
+statement = "Elke misses the rehearsal of 23 October 2025 because she is ill."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-23
+value = "2025-10-23"
+type = "date"
+attribute = "missed-rehearsal"
+
+[[fact]]
+id = "choir-024"
+domain = "choir"
+statement = "In November 2025 the rehearsals work mostly on the star hymn (de sterrenhymne)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2025-11-06, 2025-11-27]
+value = "sterrenhymne"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-025"
+domain = "choir"
+statement = "There is an extra Saturday rehearsal on 29 November 2025."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-11-29
+value = "2025-11-29"
+type = "date"
+attribute = "extra-rehearsal-date"
+
+[[fact]]
+id = "choir-026"
+domain = "choir"
+statement = "The singers must know the Christmas canon (de kerstcanon) by heart by 11 December 2025."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-11-27
+value = "2025-12-11"
+type = "date"
+attribute = "memorise-deadline"
+
+[[fact]]
+id = "choir-027"
+domain = "choir"
+statement = "The dress rehearsal for the Christmas concert 2025 is on 18 December 2025 in Zaal Ter Wilgen."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-18
+value = "2025-12-18"
+type = "date"
+attribute = "dress-rehearsal-date"
+
+[[fact]]
+id = "choir-028"
+domain = "choir"
+statement = "The dress rehearsal of 18 December 2025 works mostly on the Christmas canon (de kerstcanon)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-12-18
+value = "kerstcanon"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-029"
+domain = "choir"
+statement = "At the dress rehearsal of 18 December 2025 Elke is given her place for the Christmas concert 2025: second row, far left."
+about = ["p-elke", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-18
+value = "tweede rij, uiterst links"
+type = "text"
+attribute = "standing-position"
+
+[[fact]]
+id = "choir-030"
+domain = "choir"
+statement = "In January 2026 the rehearsals work mostly on the spring song (het lentelied)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2026-01-08, 2026-01-29]
+value = "lentelied"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-031"
+domain = "choir"
+statement = "The rehearsal of 15 January 2026 is cancelled because of snow."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-15
+value = "2026-01-15"
+type = "date"
+attribute = "cancelled-rehearsal"
+
+[[fact]]
+id = "choir-032"
+domain = "choir"
+statement = "In March 2026 the rehearsals work mostly on the sailors' song (het zeemanslied)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2026-03-05, 2026-03-26]
+value = "zeemanslied"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-033"
+domain = "choir"
+statement = "The alto section has an extra sectional rehearsal with Ilse Wauters on 19 March 2026."
+about = ["o-vijfklank", "p-ilse", "p-elke"]
+origin = "F-choir"
+date = 2026-03-19
+value = "2026-03-19"
+type = "date"
+attribute = "sectional-rehearsal-date"
+
+[[fact]]
+id = "choir-034"
+domain = "choir"
+statement = "In May 2026 the rehearsals work mostly on the bird psalm (de vogelpsalm)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2026-05-07, 2026-05-28]
+value = "vogelpsalm"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-035"
+domain = "choir"
+statement = "There is no rehearsal on 14 May 2026, Ascension Day."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-05-14
+value = "2026-05-14"
+type = "date"
+attribute = "cancelled-rehearsal"
+
+[[fact]]
+id = "choir-036"
+domain = "choir"
+statement = "The dress rehearsal for the spring concert 2026 is on 11 June 2026."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-06-11
+value = "2026-06-11"
+type = "date"
+attribute = "dress-rehearsal-date"
+
+[[fact]]
+id = "choir-037"
+domain = "choir"
+statement = "In September 2026 the rehearsals work mostly on the winter hymn (de winterhymne)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+period = [2026-09-03, 2026-09-24]
+value = "winterhymne"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-038"
+domain = "choir"
+statement = "From 3 September 2026 the choir rehearses in room 2.14 of Muziekacademie Vijverhof."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-09-03
+value = "2.14"
+type = "code"
+attribute = "rehearsal-room"
+
+[[fact]]
+id = "choir-039"
+domain = "choir"
+statement = "From October 2026 the choir rehearses in room 0.03 of Muziekacademie Vijverhof, announced on 24 September 2026."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-09-24
+value = "0.03"
+type = "code"
+attribute = "rehearsal-room"
+supersedes = "choir-038"
+change = "updated"
+
+[[fact]]
+id = "choir-040"
+domain = "choir"
+statement = "Season 2026-27 starts with the rehearsal of 3 September 2026."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-09-03
+value = "2026-09-03"
+type = "date"
+attribute = "season-start"
+
+[[fact]]
+id = "choir-041"
+domain = "choir"
+statement = "The rehearsal of 12 November 2026 works mostly on the closing chorale (het slotkoraal)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-12
+value = "slotkoraal"
+type = "name"
+attribute = "rehearsal-main-piece"
+
+[[fact]]
+id = "choir-042"
+domain = "choir"
+statement = "Elke will miss the rehearsal of 26 November 2026."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-26
+value = "2026-11-26"
+type = "date"
+attribute = "missed-rehearsal"
+
+[[fact]]
+id = "choir-043"
+domain = "choir"
+statement = "There is an extra Saturday rehearsal on 21 November 2026."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-21
+value = "2026-11-21"
+type = "date"
+attribute = "extra-rehearsal-date"
+
+[[fact]]
+id = "choir-044"
+domain = "choir"
+statement = "The dress rehearsal for the Christmas concert 2026 is on 17 December 2026 in Zaal Ter Wilgen."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2026-12-17
+value = "2026-12-17"
+type = "date"
+attribute = "dress-rehearsal-date"
+plan = true
+
+# ------------------------------------------------- Christmas concert 2025
+
+[[fact]]
+id = "choir-045"
+domain = "choir"
+statement = "The Christmas concert 2025 of Koor Vijfklank is on 20 December 2025."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-20
+value = "2025-12-20"
+type = "date"
+attribute = "concert-date"
+event = "t-08"
+
+[[fact]]
+id = "choir-046"
+domain = "choir"
+statement = "The Christmas concert 2025 starts at 20:00."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-12-20
+value = "20:00"
+type = "text"
+attribute = "concert-start-time"
+
+[[fact]]
+id = "choir-047"
+domain = "choir"
+statement = "The Christmas concert 2025 takes place in Zaal Ter Wilgen."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-20
+value = "Zaal Ter Wilgen"
+type = "name"
+attribute = "concert-venue"
+
+[[fact]]
+id = "choir-048"
+domain = "choir"
+statement = "For the Christmas concert 2025 the singers gather at 18:45."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-20
+value = "18:45"
+type = "text"
+attribute = "concert-call-time"
+
+[[fact]]
+id = "choir-049"
+domain = "choir"
+statement = "A ticket for the Christmas concert 2025 costs 12 euro."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-11-06
+value = "12"
+type = "amount"
+attribute = "concert-ticket-price"
+
+[[fact]]
+id = "choir-050"
+domain = "choir"
+statement = "Elke sells 14 tickets for the Christmas concert 2025."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2025-12-18
+value = "14"
+type = "number"
+attribute = "tickets-sold-by-elke"
+
+[[fact]]
+id = "choir-051"
+domain = "choir"
+statement = "186 people attend the Christmas concert 2025."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2025-12-20
+value = "186"
+type = "number"
+attribute = "concert-audience"
+
+[[fact]]
+id = "choir-052"
+domain = "choir"
+statement = "Rita Vervaet comes from Aalst to the Christmas concert 2025."
+about = ["p-rita", "p-elke"]
+origin = "F-choir"
+date = 2025-12-20
+value = "Rita Vervaet"
+type = "name"
+attribute = "concert-guest"
+
+[[fact]]
+id = "choir-053"
+domain = "choir"
+statement = "For the Christmas concert the singers wear black with the bordeaux choir scarf."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-09
+value = "zwart met bordeaux sjaal"
+type = "text"
+attribute = "concert-dress"
+
+# --------------------------------------------------- spring concert 2026
+
+[[fact]]
+id = "choir-054"
+domain = "choir"
+statement = "The spring concert 2026 starts at 19:30."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-06-13
+value = "19:30"
+type = "text"
+attribute = "concert-start-time"
+
+[[fact]]
+id = "choir-055"
+domain = "choir"
+statement = "The spring concert 2026 takes place in the garden of Muziekacademie Vijverhof."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-06-13
+value = "Muziekacademie Vijverhof"
+type = "name"
+attribute = "concert-venue"
+
+[[fact]]
+id = "choir-056"
+domain = "choir"
+statement = "For the spring concert 2026 the singers gather at 19:00."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-06-13
+value = "19:00"
+type = "text"
+attribute = "concert-call-time"
+
+[[fact]]
+id = "choir-057"
+domain = "choir"
+statement = "A ticket for the spring concert 2026 costs 10 euro."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-05-07
+value = "10"
+type = "amount"
+attribute = "concert-ticket-price"
+
+[[fact]]
+id = "choir-058"
+domain = "choir"
+statement = "On 14 June 2026, 142 tickets for the spring concert are counted as sold."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-06-14
+value = "142"
+type = "number"
+attribute = "concert-tickets-sold"
+
+[[fact]]
+id = "choir-059"
+domain = "choir"
+statement = "The final count of 16 June 2026 gives 171 tickets sold for the spring concert."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-06-16
+value = "171"
+type = "number"
+attribute = "concert-tickets-sold"
+supersedes = "choir-058"
+change = "updated"
+
+[[fact]]
+id = "choir-060"
+domain = "choir"
+statement = "For the spring concert 2026 the singers wear a white top and black trousers or skirt."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-05-28
+value = "wit bovenstuk, zwarte broek of rok"
+type = "text"
+attribute = "concert-dress"
+
+# ------------------------------------------ open day Vijverhof, September 2026
+
+[[fact]]
+id = "choir-061"
+domain = "choir"
+statement = "Koor Vijfklank sings at the open day of Muziekacademie Vijverhof on 26 September 2026."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-09-26
+value = "2026-09-26"
+type = "date"
+attribute = "concert-date"
+
+[[fact]]
+id = "choir-062"
+domain = "choir"
+statement = "For the open day of 26 September 2026 the singers gather at 13:30."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-09-26
+value = "13:30"
+type = "text"
+attribute = "concert-call-time"
+
+[[fact]]
+id = "choir-063"
+domain = "choir"
+statement = "At the open day of 26 September 2026 the choir sings three pieces."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-09-26
+value = "3"
+type = "number"
+attribute = "concert-piece-count"
+
+# ------------------------------------------------ Christmas concert 2026
+
+[[fact]]
+id = "choir-064"
+domain = "choir"
+statement = "The Christmas concert 2026 of Koor Vijfklank is on Sunday 20 December 2026."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2026-12-20
+value = "2026-12-20"
+type = "date"
+attribute = "concert-date"
+event = "t-32"
+plan = true
+
+[[fact]]
+id = "choir-065"
+domain = "choir"
+statement = "The Christmas concert 2026 starts at 15:00."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-12-20
+value = "15:00"
+type = "text"
+attribute = "concert-start-time"
+plan = true
+
+[[fact]]
+id = "choir-066"
+domain = "choir"
+statement = "For the Christmas concert 2026 the singers gather at 13:45."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2026-12-20
+value = "13:45"
+type = "text"
+attribute = "concert-call-time"
+plan = true
+
+[[fact]]
+id = "choir-067"
+domain = "choir"
+statement = "The Christmas concert 2026 takes place in Zaal Ter Wilgen."
+about = ["o-vijfklank", "pl-ter-wilgen"]
+origin = "F-choir"
+date = 2026-12-20
+value = "Zaal Ter Wilgen"
+type = "name"
+attribute = "concert-venue"
+plan = true
+
+[[fact]]
+id = "choir-068"
+domain = "choir"
+statement = "On 8 October 2026 a ticket for the Christmas concert 2026 costs 12 euro."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-10-08
+value = "12"
+type = "amount"
+attribute = "concert-ticket-price"
+
+[[fact]]
+id = "choir-069"
+domain = "choir"
+statement = "From 19 November 2026 a ticket for the Christmas concert 2026 costs 14 euro."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-19
+value = "14"
+type = "amount"
+attribute = "concert-ticket-price"
+supersedes = "choir-068"
+change = "updated"
+
+[[fact]]
+id = "choir-070"
+domain = "choir"
+statement = "Elke takes 15 tickets for the Christmas concert 2026 to sell."
+about = ["p-elke", "o-vijfklank"]
+origin = "F-choir"
+date = 2026-10-08
+value = "15"
+type = "number"
+attribute = "tickets-to-sell"
+
+# ------------------------------------------------------------- repertoire
+
+[[fact]]
+id = "choir-071"
+domain = "choir"
+statement = "The programme of the Christmas concert 2025 opens with the star hymn (de sterrenhymne)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-16
+value = "sterrenhymne"
+type = "name"
+attribute = "concert-opening-piece"
+
+[[fact]]
+id = "choir-072"
+domain = "choir"
+statement = "The programme of the Christmas concert 2025 has 8 pieces."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-16
+value = "8"
+type = "number"
+attribute = "concert-piece-count"
+
+[[fact]]
+id = "choir-073"
+domain = "choir"
+statement = "The programme of the Christmas concert 2025 closes with the Christmas canon (de kerstcanon)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-16
+value = "kerstcanon"
+type = "name"
+attribute = "concert-closing-piece"
+
+[[fact]]
+id = "choir-074"
+domain = "choir"
+statement = "The programme of the spring concert 2026 opens with the spring song (het lentelied)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-08
+value = "lentelied"
+type = "name"
+attribute = "concert-opening-piece"
+
+[[fact]]
+id = "choir-075"
+domain = "choir"
+statement = "The programme of the spring concert 2026 has 9 pieces."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-08
+value = "9"
+type = "number"
+attribute = "concert-piece-count"
+
+[[fact]]
+id = "choir-076"
+domain = "choir"
+statement = "The programme of the spring concert 2026 closes with the farewell song (het afscheidslied)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-08
+value = "afscheidslied"
+type = "name"
+attribute = "concert-closing-piece"
+
+[[fact]]
+id = "choir-077"
+domain = "choir"
+statement = "The first programme of the Christmas concert 2026, of 1 October 2026, opens with the cradle song (het wiegelied)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-10-01
+value = "wiegelied"
+type = "name"
+attribute = "concert-opening-piece"
+
+[[fact]]
+id = "choir-078"
+domain = "choir"
+statement = "The first programme of the Christmas concert 2026 has 10 pieces."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-10-01
+value = "10"
+type = "number"
+attribute = "concert-piece-count"
+
+[[fact]]
+id = "choir-079"
+domain = "choir"
+statement = "The final programme of the Christmas concert 2026, of 19 November 2026, opens with the winter hymn (de winterhymne)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-19
+value = "winterhymne"
+type = "name"
+attribute = "concert-opening-piece"
+supersedes = "choir-077"
+change = "replaced"
+
+[[fact]]
+id = "choir-080"
+domain = "choir"
+statement = "The final programme of the Christmas concert 2026 has 11 pieces."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-19
+value = "11"
+type = "number"
+attribute = "concert-piece-count"
+supersedes = "choir-078"
+change = "replaced"
+
+[[fact]]
+id = "choir-081"
+domain = "choir"
+statement = "The final programme of the Christmas concert 2026 closes with the closing chorale (het slotkoraal)."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-19
+value = "slotkoraal"
+type = "name"
+attribute = "concert-closing-piece"
+
+# --------------------------------------------- practice at home, warm-up
+
+[[fact]]
+id = "choir-082"
+domain = "choir"
+statement = "From 5 October 2025 Elke aims to practise at home three times a week for 20 minutes."
+about = ["p-elke"]
+origin = "F-choir"
+date = 2025-10-05
+value = "3 keer 20 minuten"
+type = "text"
+attribute = "practice-goal"
+
+[[fact]]
+id = "choir-083"
+domain = "choir"
+statement = "Elke practises at home 9 times between 1 and 19 December 2025."
+about = ["p-elke"]
+origin = "F-choir"
+period = [2025-12-01, 2025-12-19]
+value = "9"
+type = "number"
+attribute = "practice-sessions"
+
+[[fact]]
+id = "choir-084"
+domain = "choir"
+statement = "From 25 May 2026, before the spring concert, Elke aims to practise four times a week for 20 minutes."
+about = ["p-elke"]
+origin = "F-choir"
+date = 2026-05-25
+value = "4 keer 20 minuten"
+type = "text"
+attribute = "practice-goal"
+
+[[fact]]
+id = "choir-085"
+domain = "choir"
+statement = "Elke's voice warm-up takes 10 minutes."
+about = ["p-elke"]
+origin = "F-choir"
+date = 2025-10-05
+value = "10"
+type = "number"
+attribute = "warmup-minutes"
+
+# ------------------------------- the schedule for autumn 2026 (file only)
+
+[[fact]]
+id = "choir-086"
+domain = "choir"
+statement = "The rehearsal schedule for autumn 2026, sent out on 3 September 2026, has 14 Thursday rehearsals, from 3 September to 17 December 2026."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-09-03
+value = "14"
+type = "number"
+attribute = "rehearsal-count"
+
+[[fact]]
+id = "choir-087"
+domain = "choir"
+statement = "There is no rehearsal on 5 November 2026, in the autumn holiday."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-05
+value = "herfstvakantie"
+type = "text"
+attribute = "rehearsal-break"
+
+[[fact]]
+id = "choir-098"
+domain = "choir"
+statement = "There is no rehearsal on 29 October 2026, because Muziekacademie Vijverhof needs the room that evening."
+about = ["o-vijfklank", "o-vijverhof"]
+origin = "F-choir"
+date = 2026-10-29
+value = "2026-10-29"
+type = "date"
+attribute = "rehearsal-cancelled"
+
+[[fact]]
+id = "choir-088"
+domain = "choir"
+statement = "The first rehearsal of 2027 is on 7 January 2027."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2027-01-07
+value = "2027-01-07"
+type = "date"
+attribute = "season-restart"
+plan = true
+
+# ------------------------------------------- hours of the Saturday rehearsals
+
+[[fact]]
+id = "choir-089"
+domain = "choir"
+statement = "The extra Saturday rehearsal of 29 November 2025 runs from 10:00 to 13:00."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-11-29
+value = "10:00-13:00"
+type = "text"
+attribute = "extra-rehearsal-hours"
+
+[[fact]]
+id = "choir-090"
+domain = "choir"
+statement = "The extra Saturday rehearsal of 21 November 2026 runs from 10:00 to 13:00."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-21
+value = "10:00-13:00"
+type = "text"
+attribute = "extra-rehearsal-hours"
+
+# ------------------------------------------------- what Elke practised at home
+
+[[fact]]
+id = "choir-091"
+domain = "choir"
+statement = "On 7 October 2025 Elke practises the alto part of the cradle song (het wiegelied) at home."
+about = ["p-elke"]
+origin = "F-choir"
+date = 2025-10-07
+value = "wiegelied"
+type = "name"
+attribute = "practice-piece"
+
+[[fact]]
+id = "choir-092"
+domain = "choir"
+statement = "On 9 December 2025 Elke practises the Christmas canon (de kerstcanon) by heart at home, without the score."
+about = ["p-elke"]
+origin = "F-choir"
+date = 2025-12-09
+value = "kerstcanon"
+type = "name"
+attribute = "practice-piece"
+
+[[fact]]
+id = "choir-093"
+domain = "choir"
+statement = "On 2 June 2026 Elke practises the bird psalm (de vogelpsalm) at home."
+about = ["p-elke"]
+origin = "F-choir"
+date = 2026-06-02
+value = "vogelpsalm"
+type = "name"
+attribute = "practice-piece"
+
+# ---------------------------------------------- order of the concert programmes
+# Written in a note as one line, in this order, joined by ", ".
+
+[[fact]]
+id = "choir-094"
+domain = "choir"
+statement = "The order of the Christmas concert 2025 programme is: sterrenhymne, wiegelied, herdersdans, sneeuwlied, engelenroep, nachtgebed, lichtmars, kerstcanon."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2025-10-16
+value = "sterrenhymne, wiegelied, herdersdans, sneeuwlied, engelenroep, nachtgebed, lichtmars, kerstcanon"
+type = "text"
+attribute = "concert-programme-order"
+
+[[fact]]
+id = "choir-095"
+domain = "choir"
+statement = "The order of the spring concert 2026 programme is: lentelied, meilied, zeemanslied, molenaarsdans, vogelpsalm, rivierlied, zomerwals, wandellied, afscheidslied."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-01-08
+value = "lentelied, meilied, zeemanslied, molenaarsdans, vogelpsalm, rivierlied, zomerwals, wandellied, afscheidslied"
+type = "text"
+attribute = "concert-programme-order"
+
+[[fact]]
+id = "choir-096"
+domain = "choir"
+statement = "The order in the first programme of the Christmas concert 2026, of 1 October 2026, is: wiegelied, winterhymne, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, kerstcanon, slotkoraal."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-10-01
+value = "wiegelied, winterhymne, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, kerstcanon, slotkoraal"
+type = "text"
+attribute = "concert-programme-order"
+
+[[fact]]
+id = "choir-097"
+domain = "choir"
+statement = "The order in the final programme of the Christmas concert 2026, of 19 November 2026, is: winterhymne, wiegelied, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, herdersdans, kerstcanon, slotkoraal."
+about = ["o-vijfklank"]
+origin = "F-choir"
+date = 2026-11-19
+value = "winterhymne, wiegelied, sterrenhymne, sneeuwlied, ijsvogellied, engelenroep, nachtgebed, kaarsenlied, herdersdans, kerstcanon, slotkoraal"
+type = "text"
+attribute = "concert-programme-order"
+supersedes = "choir-096"
+change = "replaced"
+
+# --------------------------------------------------- bridges of pairs l-15, l-16
+
+[[fact]]
+id = "choir-240"
+domain = "choir"
+statement = "Marc Theunis is the conductor of Koor Vijfklank."
+about = ["p-marc", "o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2026-11-30]
+value = "Marc Theunis"
+type = "name"
+attribute = "conductor"
+event = "t-06"
+
+[[fact]]
+id = "choir-241"
+domain = "choir"
+statement = "Ilse Wauters is the pianist of Koor Vijfklank."
+about = ["p-ilse", "o-vijfklank"]
+origin = "F-choir"
+period = [2025-10-02, 2026-11-30]
+value = "Ilse Wauters"
+type = "name"
+attribute = "pianist"

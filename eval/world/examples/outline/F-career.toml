@@ -1,0 +1,19 @@
+# Example outline of unit F-career.
+
+[[engram]]
+ref = "personal/career/one-on-one-2026-04-14.md"
+kind = "meet"
+language = "en"
+cluster = ""
+length = "short"
+links = ["personal/people/bram-vercauteren.md"]
+facts = ["career-001"]
+
+[[engram]]
+ref = "personal/people/bram-vercauteren.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "short"
+links = []
+facts = ["career-002"]

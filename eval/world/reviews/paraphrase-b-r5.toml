@@ -1,0 +1,91 @@
+unit = "paraphrase-b"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "paraphrase-b-02"
+revision = "b7c424f173c5c97737c743c3a95f9c9bb930bfff31982ac299ad4f12bcc2f420"
+verdicts = { B5 = "good" }
+reason = "The summer-care note prices the three days for both children at €45. The wording asks the price for 2026. The swim log gives costs for a different children's activity."
+premises = ["There was a municipal play scheme relevant to the family's summer childcare in 2026.", "The scheme had a price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-03"
+revision = "b9e7b1b4f624e6a352ba8c3d56d76e5d8fa7b4f8ce5e4fe324930e9c7ccef4da"
+verdicts = { B5 = "good" }
+reason = "The school invoice note gives €138.50 for Mila and €102.40 for Tuur for the named 2025–26 school year. The neighbours give a home celebration cost, a later school supplies total or a monthly budget."
+premises = ["Mila and Tuur attended the school in 2025–26.", "The school charged costs for each child for that school year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-06"
+revision = "d0fe10feefcb87348a63c0607c582b7838913ce1f0656ddb3ddb1dc7d27da88d"
+verdicts = { B5 = "good" }
+reason = "The January training log dates the start of the right-knee pain to 28 January 2026. The physio log places it in late January. The other neighbours cover shin pain, exercises or return to running."
+premises = ["Elke had the knee pain she is asking about.", "It first started on an identifiable day."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-08"
+revision = "5922f74e4b71f873c302efa8c3270e5bbec04916bcd3edec04d3ca40d1c6555e"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The archive records 2,050 scans by 15 November 2026 and estimates about 2,400 prints in the albums. It also includes loose shoebox prints in the scanning project and leaves those uncounted. The Christmas gift note mentions the project and prices a separate photo book."
+suggestion = "Drop this question under ruling 8. Its one redraft still asks for a total the archive does not establish."
+premises = ["Elke had a project to scan a collection of her mum's old photos.", "Elke had started scanning the photos by 15 November 2026.", "The collection to scan had a total count."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-15"
+revision = "4aab3665fb6c9ed00444d687384ea1eb1304d7be14c612211e0e95ef4a7d28ef"
+verdicts = { B5 = "good" }
+reason = "The open-day note gives a 13:30 call and three planned pieces. The concert notes give other call times and the September log records rehearsal for the open day."
+premises = ["The music academy held an open day at which Elke's choir was due to perform.", "Elke had a required arrival time.", "The choir planned to sing a set number of songs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-17"
+revision = "4a79079280f5da871d22af21eb120e40392f90b68929e6dfa6358ea1bad53275"
+verdicts = { B5 = "good" }
+reason = "The expense log records the €1,284 trip total on 16 February, alongside the original submission. The planning note gives an estimate, the claims note gives the amount on resubmission and the travel guide gives general spending limits."
+premises = ["Elke went on a work trip to Copenhagen.", "She sent in the expense claim for that trip.", "An all-in trip cost could be given at the time she submitted the claim."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

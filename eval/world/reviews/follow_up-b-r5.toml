@@ -1,0 +1,33 @@
+unit = "follow_up-b"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "follow_up-b-19"
+revision = "12228352a8342a0f390762783cfaba5ae4e54e221bef78c76311351fe9788247"
+verdicts = { B5 = "good" }
+reason = "The July kick-off gives 11 September 2026 as the installation deadline and records 20 measuring sites on creeks or near pumping stations and sluices. The past-tense follow-up refers to that deployment, before the October extension. Corpus searches found no second answer. Plan §7 (near). The Vlaamse Kreken customer card gives a go-live date and a sensor count. The Dender-Oost card gives 13 sites, a competing count for turn 2, and a date when its sensors were in use. Neither card gives an installation deadline. The contract annex gives a sensor count and terms, without either requested measure."
+suggestion = "For turn 1 use a neighbour with a different installation deadline. For turn 2 retain the Dender-Oost site count and remove or replace the two other neighbours."
+premises = [
+  "Turn 1: There was a sensor installation at Vlaamse Kreken with a deadline.",
+  "Turn 2: The sensors from that installation were spread across several sites along the water.",
+]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

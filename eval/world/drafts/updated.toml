@@ -1,0 +1,211 @@
+# Drafts of unit updated, pilot of gate G4: the first six slots of the
+# family. Each was written from its slot's brief alone and saved before
+# any engram, fact or manifest was opened.
+#
+# Round 1: upd-02 and upd-04 were dropped after review (their questions
+# assumed an event still to come that had already passed). Their places
+# are taken by the spares upd-26 and upd-27. The draft of the spare upd-25
+# was written too, but dropped at grounding: the sync of 4 March 2026 also
+# gives the day of the review, and the review was long past by the
+# freeze. With upd-22 dropped earlier, no spare is left.
+#
+# Round 2: upd-27 dropped after review (True: "opzij" also covers the
+# roof pot of 250 euro a month). No spare is left to replace it.
+
+[[draft]]
+slot = "upd-01"
+from = "upd-01"
+brief = "In October Elke looks at what the supermarket has cost them so far this month. She wants to know how much the family budget now allows for groceries each month. She asks in Dutch."
+why = "She is checking the month's grocery spending against the budget and needs the current monthly amount."
+text = "Hoeveel mogen we nu per maand aan boodschappen uitgeven?"
+
+[[draft]]
+slot = "upd-03"
+from = "upd-03"
+brief = "Elke wonders whether the children's savings accounts still pay enough to leave the money there. She wants to know the base rate those accounts pay now. She asks in Dutch."
+why = "She wants the current base rate to judge whether the children's savings can stay where they are."
+text = "Hoeveel basisrente krijgen de spaarrekeningen van de kinderen nu nog?"
+
+[[draft]]
+slot = "upd-05"
+from = "upd-05"
+brief = "Going through the bank statement, Elke wonders whether the monthly amount for gas and electricity is right. She wants to know what the monthly advance is now. She asks in Dutch."
+why = "She is checking the bank statement and wants the monthly advance as it stands now."
+text = "Hoeveel is ons maandelijks voorschot voor gas en elektriciteit nu?"
+
+[[draft]]
+slot = "upd-06"
+from = "upd-06"
+brief = "Elke and Mila browse a furniture shop for Mila's bedroom. Elke wants to know how much they may spend on the bedroom in all. She asks in Dutch."
+why = "She is in the shop with Mila and wants the total they may spend on the bedroom."
+text = "Hoeveel mogen we in totaal uitgeven aan de kamer van Mila?"
+
+[[draft]]
+slot = "upd-26"
+from = "upd-26"
+brief = "Finance asks Elke what the contract with the polder board brings in per year since it grew. She looks up the yearly amount. She asks in English."
+why = "Finance wants the yearly amount of the Vlaamse Kreken contract as it stands after it grew."
+text = "How much does the Vlaamse Kreken contract bring in per year now?"
+
+# Stage 4b: drafts for the free slots, each written from its brief alone
+# and saved before any engram, fact or manifest was opened. Dropped at
+# grounding, kept here as the record: upd-11, upd-13, upd-24.
+
+[[draft]]
+slot = "upd-07"
+from = "upd-07"
+brief = "Elke enters the autumn service of the central heating boiler into the household accounts. She wants the amount they paid for it in the end. She asks in Dutch."
+why = "She is entering the boiler service in the accounts and needs what they paid in the end."
+# Redrafted once under ruling 8 (S20 round 4, True and No assumption: the note gives the invoice after the credit note, not that it was paid; it now asks what the service cost).
+# Before: "Hoeveel hebben we uiteindelijk betaald voor het onderhoud van de cv-ketel?"
+text = "Hoeveel kostte het onderhoud van de cv-ketel uiteindelijk?"
+
+[[draft]]
+slot = "upd-08"
+from = "upd-08"
+brief = "Elke asks for a morning off in spring to take Mila to her allergy test. She wants to know which day the test is now. She asks in Dutch."
+why = "She needs the day of the allergy test to ask for the morning off."
+# Redrafted once under ruling 8 (S20 round 4, No assumption: the moved date, 22 April 2026, had passed by the freeze; it no longer asks as if the test is still ahead).
+# Before: "Op welke dag is de allergietest van Mila nu?"
+text = "Op welke dag zou de allergietest van Mila uiteindelijk doorgaan?"
+
+[[draft]]
+slot = "upd-09"
+from = "upd-09"
+brief = "Mila needs a packed lunch and a rain jacket for her class trip this autumn. Elke wants to know which day the trip is now. She asks in Dutch."
+why = "She needs the day of the class trip to have lunch and rain jacket ready."
+# Redrafted once under ruling 8 (S20 round 4, No assumption: the moved date, 16 October 2026, had passed by the freeze; it no longer asks as if the trip is still ahead).
+# Before: "Op welke dag gaat Mila nu op klasuitstap?"
+text = "Op welke dag zou Mila uiteindelijk op klasuitstap gaan?"
+
+# upd-10 dropped in S20 round 4 (Fits: "les" may be the music theory lesson,
+# which has no update). Kept here as the record.
+[[draft]]
+slot = "upd-10"
+from = "upd-10"
+brief = "Elke and Joris split who drives Mila to her instrument lesson at the music academy this week. Elke wants to know on which day and at what time that lesson is now. She asks in Dutch."
+why = "She and Joris are sharing the driving and need the lesson's day and time."
+text = "Op welke dag en om hoe laat heeft Mila nu les aan de muziekacademie?"
+
+[[draft]]
+slot = "upd-11"
+from = "upd-11"
+brief = "After the summer, Elke and Joris settle what the holiday cost. Elke wants the full price of the chalet stay, everything included. She asks in Dutch."
+why = "They are settling the holiday costs and she needs the full price of the chalet."
+text = "Hoeveel heeft het chalet in totaal gekost, alles inbegrepen?"
+
+[[draft]]
+slot = "upd-12"
+from = "upd-12"
+brief = "Elke books a taxi to the airport for the city trip to Porto. She wants to know what time the outbound flight leaves now. She asks in Dutch."
+why = "She is booking the taxi and needs the departure time of the flight out."
+# Redrafted once under ruling 8 (S20 round 4, No assumption: the flight of 14 May 2026 had left by the freeze; it no longer asks as if the flight is still ahead).
+# Before: "Hoe laat vertrekt onze vlucht naar Porto nu?"
+text = "Hoe laat zou onze vlucht naar Porto uiteindelijk vertrekken?"
+
+[[draft]]
+slot = "upd-13"
+from = "upd-13"
+brief = "Late in October Elke plans the coming weeks in her calendar. She wants to know which day her next one-on-one with Bram is now. She asks in English."
+why = "She is planning her calendar and needs the day of the next one-on-one."
+text = "When is my next one-on-one with Bram?"
+
+[[draft]]
+slot = "upd-14"
+from = "upd-14"
+brief = "A neighbour wants to come and hear Elke sing at the Christmas concert. Elke wants to tell her what a ticket costs now. She asks in Dutch."
+why = "A neighbour wants to come and she needs the ticket price."
+text = "Hoeveel kost een kaartje voor het kerstconcert nu?"
+
+[[draft]]
+slot = "upd-15"
+from = "upd-15"
+brief = "Elke writes a short look back on the choir's season for the members' newsletter. She wants the final number of tickets sold for the spring concert. She asks in Dutch."
+why = "She is writing the season's look back and needs the final ticket count."
+text = "Hoeveel kaarten hebben we uiteindelijk verkocht voor het lenteconcert?"
+
+[[draft]]
+slot = "upd-16"
+from = "upd-16"
+brief = "One evening in October Elke arrives at the music academy for choir practice. She wants to know which room the choir uses now. She asks in Dutch."
+why = "She has arrived for practice and needs the room."
+text = "In welk lokaal repeteert het koor nu?"
+
+[[draft]]
+slot = "upd-17"
+from = "upd-17"
+brief = "A race sign-up form asks for a recent 10 km time. Elke wants her official time of the 10 km in Leuven. She asks in Dutch."
+why = "A sign-up form asks for her 10 km time and she wants the official one."
+text = "Wat was mijn officiële tijd op de 10 km van Leuven?"
+
+[[draft]]
+slot = "upd-18"
+from = "upd-18"
+brief = "Elke does her knee exercises on the living-room floor. She wants to know how many step-downs she does per set now. She asks in Dutch."
+why = "She is doing her knee exercises and needs the number per set."
+text = "Hoeveel step-downs doe ik nu per reeks?"
+
+[[draft]]
+slot = "upd-19"
+from = "upd-19"
+brief = "Elke shops for Sinterklaas presents for Mila and Tuur. She wants to know how much she and Joris agreed to spend per child this year. She asks in Dutch."
+why = "She is shopping for presents and needs the agreed amount per child."
+# Redrafted once under ruling 8 (S20 round 4, Stable: it now names the year instead of "dit jaar").
+# Before: "Hoeveel mogen we dit jaar per kind uitgeven aan Sinterklaas?"
+text = "Hoeveel mogen we in 2026 per kind uitgeven aan Sinterklaas?"
+
+[[draft]]
+slot = "upd-20"
+from = "upd-20"
+brief = "The coffee tastes bitter again. Elke wonders how often she is supposed to descale the coffee machine these days. She asks in Dutch."
+why = "The coffee is bitter and she wants to know how often to descale."
+text = "Hoe vaak moet ik de koffiemachine nu ontkalken?"
+
+[[draft]]
+slot = "upd-21"
+from = "upd-21"
+brief = "On a Sunday morning Elke makes pancake batter with Tuur. She wants to know how much milk goes in. She asks in Dutch."
+why = "She is making batter and needs the amount of milk."
+text = "Hoeveel melk moet er in het pannenkoekenbeslag?"
+
+[[draft]]
+slot = "upd-23"
+from = "upd-23"
+brief = "Finance asks Elke to check the next invoice to the polder board. She wants to know how many sensors their contract covers now. She asks in English."
+why = "She is checking the invoice and needs the number of sensors the contract covers."
+text = "How many sensors does the Vlaamse Kreken contract cover now?"
+
+[[draft]]
+slot = "upd-24"
+from = "upd-24"
+brief = "A customer asks when the new alerts in Peilnet will be available. Elke checks when the alerts project is due to launch now. She asks in English."
+why = "A customer asks and she needs the launch date of the alerts."
+text = "When are the new Peilnet alerts due to go live now?"
+
+[[draft]]
+slot = "upd-28"
+from = "upd-28"
+brief = "Elke tidies up the folder on the mortgage refinancing and writes the key dates on its cover. She wants to know which day the signing of the new loan was last set for. She asks in Dutch."
+why = "She is writing the key dates on the folder and needs the last set signing day."
+text = "Op welke dag zouden we de nieuwe lening uiteindelijk tekenen?"
+
+[[draft]]
+slot = "upd-29"
+from = "upd-29"
+brief = "The tax assessment on income 2025 has come in. Elke wants to compare its refund with the simulation they made in March, after the certificate for childcare came in. She asks in Dutch."
+why = "The assessment is in and she wants the refund the March simulation gave, to compare."
+text = "Hoeveel zouden we terugkrijgen volgens de belastingsimulatie van maart 2026, met het attest van de kinderopvang erbij?"
+
+[[draft]]
+slot = "upd-30"
+from = "upd-30"
+brief = "Elke works out how much her new contract of May 2026 raised her pay. She wants the gross monthly salary her old contract paid her in the first months of 2026, just before the switch. She asks in Dutch."
+why = "She works out her raise and needs the old gross monthly pay of early 2026."
+text = "Hoeveel verdiende ik bruto per maand met mijn oude contract, begin 2026?"
+
+[[draft]]
+slot = "upd-31"
+from = "upd-31"
+brief = "Elke sorts out her calendar for autumn 2026. The one-on-one with Bram that was planned for the end of October was moved, and she wants to know to which day. She asks in English."
+why = "She is sorting out her calendar and needs the new day of the moved one-on-one."
+text = "Which day was my one-on-one with Bram at the end of October moved to?"

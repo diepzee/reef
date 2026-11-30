@@ -1,0 +1,136 @@
+unit = "change_of_subject"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "change_of_subject-01"
+revision = "57abd184eb942fa4e8011412ea9cf1ff21de62f1a21aa1f3f8ae15f3f115467d"
+verdicts = { B5 = "good" }
+reason = "B5. The Hilde meeting cadence and the hourly fluid target for a long run are both grounded and concern unrelated subjects."
+premises = ["T1: Elke used to meet Hilde on a recurring day or schedule.", "T2: Elke has an identifiable long run and a target hourly fluid intake."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-02"
+revision = "ac369f131df20f9a795e1a3aca8ae99fef57a890a12068eb57eb0e8170d300f3"
+verdicts = { B5 = "good" }
+reason = "B5. The all-hands demo date and Mila's card expiry are independently grounded and unrelated. Plan §7 (near). For turn 1, `review-2026.md` and `review-2026-prep.md` mention the same demo without an alternative date. The Hilde log supplies a different timing cue."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: Elke presented a new Peilnet to the whole company on a specific date.", "T2: Mila has an identity card with an expiry date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-03"
+revision = "a9e0550251bf7f39d307c080a0f3541eb7b65e5b72b6b4bd5d8246a65cc75e7f"
+verdicts = { B5 = "good" }
+reason = "B5. The older contract states the seniority date, while the radiator note gives the refill threshold. The questions are unrelated. Plan §7 (near). For turn 1, `contract-kwelwater-2026.md` says the seniority is unchanged and points back to the expected contract. It gives no competing date."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: Elke works at Kwelwater and has a date from which her seniority runs.", "T2: Their heating system has a pressure threshold below which water should be added."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-04"
+revision = "ce273f952f53bf7936472626e254497ee025161b5f292783ba87ef3986838d1e"
+verdicts = { B5 = "good" }
+reason = "B5. The October rehearsal log identifies the piece, while the subscriptions note states the music fee. The questions concern unrelated decisions."
+premises = ["T1: Elke joined a choir. There was one piece the choir worked on most in her first month.", "T2: Elke has a music subscription with a monthly price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-05"
+revision = "979ede99350451e6bee31707512e833635dfe348aace6c58566decb2d18ad436"
+verdicts = { B5 = "good" }
+reason = "B5. The room note gives the delivery date and the separate concert note gives the singers' arrival time. Plan §7 (near). For turn 1, `kamer-mila-2026.md` gives buying and painting plans and no alternate bed delivery date."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: A new bed is due to be delivered for Tuur.", "T2: There is a Christmas concert in 2026 at which Elke's group has a required arrival time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "change_of_subject-06"
+revision = "34cb9bc902fb83b57bac1a8202666f1ce4be8528cdb289a3bae7b413069c0509"
+verdicts = { B5 = "good" }
+reason = "B5. The gateway decision states the batch size and the unrelated shakshuka recipe gives the egg count. Plan §7 (near). For turn 2, `recipe-pastel-de-nata.md` calls for yolks but gives no egg count."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["T1: A gateway stores readings offline and sends them in batches on reconnect.", "T2: Elke has a shakshuka recipe with a prescribed number of eggs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

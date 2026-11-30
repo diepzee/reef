@@ -1,0 +1,30 @@
+Half marathon schedule, 12 weeks
+
+Runner: Elke Vervaet
+Goal race: half marathon in Heverlee, Sunday 18 October 2026
+Start: Monday 27 July 2026
+Runs per week: 4
+
+week      dates                         phase           total
+-------   ---------------------------   -------------   -------
+Week 1    27 July - 2 August            build-up        30 km
+Week 2    3 August - 9 August           build-up        32 km
+Week 3    10 August - 16 August         build-up        35 km
+Week 4    17 August - 23 August         recovery        28 km
+Week 5    24 August - 30 August         main block      38 km
+Week 6    31 August - 6 September       main block      41 km
+Week 7    7 September - 13 September    main block      44 km
+Week 8    14 September - 20 September  recovery        36 km
+Week 9    21 September - 27 September   peak            48 km
+Week 10   28 September - 4 October      main block      42 km
+Week 11   5 October - 11 October        taper           34 km
+Week 12   12 October - 18 October       race week       29 km (race included)
+
+Notes
+- The totals include warm-up and cool-down.
+- The longest long run is 19 km. No full distance before race day.
+- Recovery weeks are not optional. Keep them easy, even if you feel fresh.
+- Missed a run? Leave it out. Do not move it to the next day.
+- Build-up: one quality session a week, the rest easy.
+- Main block: intervals, tempo, an easy run and the long run.
+- In race week: short easy runs, a few strides, then the race on Sunday.

@@ -1,0 +1,244 @@
+unit = "plain-a"
+round = 12
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "plain-a-01"
+revision = "d1f7d8fa7364612e2a3b4f5b8ec28cfe9ac07515ea38c6498287301417a383e6"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Peilnet has a demo environment with a URL."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-02"
+revision = "ae6defa8279589592ef6708eebd7822d162d050aecf9b1a5ee3bbd288d10384f"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The team decided where Peilnet stores its readings.", "That decision has a date and a reason."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-03"
+revision = "28d417fd4008649ed2cba1ebcd2bff3c692163e6f1c035f7227222e11116ea43"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["A gateway can hold readings offline for a limited period before losing them."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-06"
+revision = "2cd36a15a1c2a4cd64a7390ac85b5013c316b8ed85c66d755b9b96db4ff385cb"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Sensors are due to be installed at Vlaamse Kreken by a deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-07"
+revision = "350c76298a7272e594851b6558e7da1786a871c64f9f887b8ce18596bbc4e827"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Peilnet has a per-sensor price applicable to a customer with about 150 sensors."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-10"
+revision = "d6ba7086145491a7d39cd0af219fccbf67a36b375f808eae160d5f117437707f"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Peilnet has more than one alarm level and each has a trigger."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-11"
+revision = "06751939f8cda08e3baf63ffc4cda08d6792f662609b834e67793b3e540cda8a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["I had a 2025 review with Hilde.", "I got a raise at that review."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-12"
+revision = "521682d76bf95c481b4b02d28a8bc4fcdab8ca7fde3d07bc7efd91327d469d4a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Bram and Elke held a one-on-one in June and agreed on her summer leave there."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-13"
+revision = "88fd0765e9d10508685e797eb1e2821b6b5be142224b68667b10e8037a48a482"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["I have a job grade.", "That grade has a pay range and a grade directly above it."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-14"
+revision = "eff630721e74e5bb913a4987f9837067dd982f7de505a323c9562d59bc6cfa51"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["There was a quote for insulating the attic.", "Elke needs its details for the renovation grant."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-17"
+revision = "4897966c1029780e6dd6e1c8d9e9e4ffe8bcbd139eac09cee6ee1202166cbf27"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Our house has an energy label."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-18"
+revision = "1cb4de969b886823b2a3fc101f9bafd8797e698e18aab12d29745cf07d5a530a"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The technician serviced the boiler in 2025, took readings and gave advice."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-19"
+revision = "8aa7dc6efc15c97c5a6dc89690a8298cf8bbdf1e70739586be078145523f807c"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["We have a budget for 2027 with monthly provisions for groceries and household costs."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-20"
+revision = "0b34d1ad901f47ff34590b8cde50be3956560ef2dcd48f91073c0a0e961b81e0"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["We have a joint savings account that pays interest."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-21"
+revision = "250043a68483b8c978fbb6fd65f265c273940289bf1c94d8121f324326c1339e"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The tax return has fields for pension savings and childcare.", "There was a deadline to file the return for 2025 income online."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-23"
+revision = "368d7c7ff816e53be3540f5ed791b9944135a7fdbed5b255da2a5208ec2f00b9"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["Okan works on identifiable days of the week."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-24"
+revision = "751087524bd2fa06db10ee67f9fc420df75367c50c6d2812215ffc4a9303f4d1"
+verdicts = { B5 = "good" }
+reason = "carried over: the change between the snapshots does not touch this question"
+premises = ["The choir held a general meeting in January 2026.", "The balance and the number of members were discussed there."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

@@ -1,0 +1,204 @@
+# Manifest of unit E-running-a: the first 13 engrams of outline F-running.
+
+[[engram]]
+ref = "personal/lopen/10km-leuven-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-06-01
+cluster = "race"
+competes = { ref = "personal/lopen/10km-aalst-2025.md", attribute = "race-finish-time" }
+updates = [
+  { old = "running-002", new = "running-003", line = 2025-06-03 },
+]
+mentions = ["pl-leuven"]
+facts = [
+  { id = "running-001", anchor = "gelopen in Leuven op 1 juni 2025" },
+  { id = "running-002", anchor = "Tijd volgens de eerste uitslag: 0:58:41" },
+  { id = "running-003", anchor = "mijn chiptijd is 0:58:36" },
+  { id = "running-004", anchor = "Inschrijving: 12 euro" },
+  { id = "running-005", anchor = "Borstnummer 1187" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-2025-07.md"
+kind = "log"
+language = "en"
+date = 2025-07-31
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2025-09.md", attribute = "monthly-km" }
+mentions = []
+facts = [
+  { id = "running-007", anchor = "Volume: 74 km" },
+  { id = "running-008", anchor = "74 km in 13 runs" },
+  { id = "running-009", anchor = "Longest run so far: 12 km" },
+  { id = "running-010", anchor = "New shoes, 139 euro" },
+]
+
+[[engram]]
+ref = "personal/lopen/ac-molenveld-lidmaatschap.md"
+kind = "ref"
+language = "nl"
+date = 2025-09-02
+cluster = ""
+mentions = ["o-molenveld", "pl-heverlee"]
+facts = [
+  { id = "running-012", anchor = "Lid geworden op 2 september 2025" },
+  { id = "running-013", anchor = "Lidgeld seizoen 2025-26: 95 euro" },
+  { id = "running-014", anchor = "Lidnummer: mv-25-0418" },
+  { id = "running-015", anchor = "groepstrainingen zijn op dinsdag en donderdag om 19:00" },
+  { id = "running-016", anchor = "op de atletiekpiste in Heverlee" },
+]
+
+[[engram]]
+ref = "personal/lopen/warm-up-and-intervals.md"
+kind = "how"
+language = "en"
+date = 2025-09-10
+cluster = ""
+mentions = []
+facts = [
+  { id = "running-017", anchor = "15 minutes of easy jogging" },
+  { id = "running-019", anchor = "6 x 800 m, with 90 seconds of jogging in between" },
+  { id = "running-020", anchor = "Target per 800 m: 4:20" },
+]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2025-09.md"
+kind = "log"
+language = "nl"
+date = 2025-09-30
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2025-07.md", attribute = "monthly-km" }
+mentions = []
+facts = [
+  { id = "running-021", anchor = "Volume deze maand: 88 km" },
+  { id = "running-022", anchor = "14 keer gelopen" },
+  { id = "running-023", anchor = "langste loop tot nu toe: 14 km" },
+]
+
+[[engram]]
+ref = "personal/lopen/heart-rate-zones.md"
+kind = "how"
+language = "en"
+date = 2025-10-15
+cluster = ""
+mentions = []
+facts = [
+  { id = "running-025", anchor = "Max heart rate: 186" },
+  { id = "running-027", anchor = "upper limit 148 bpm" },
+]
+
+[[engram]]
+ref = "personal/lopen/10km-aalst-2025.md"
+kind = "ref"
+language = "nl"
+date = 2025-11-09
+cluster = "race"
+competes = { ref = "personal/lopen/10km-leuven-2025.md", attribute = "race-finish-time" }
+mentions = ["pl-aalst"]
+facts = [
+  { id = "running-029", anchor = "10 km Aalst, 9 november 2025" },
+  { id = "running-030", anchor = "Tijd: 0:56:12, over de finish" },
+  { id = "running-031", anchor = "Inschrijving 10 euro" },
+  { id = "running-032", anchor = "De nacht ervoor bij mama geslapen" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-2025-11.md"
+kind = "log"
+language = "en"
+date = 2025-11-30
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2025-09.md", attribute = "monthly-km" }
+mentions = ["pl-aalst"]
+facts = [
+  { id = "running-033", anchor = "Volume for November: 96 km" },
+  { id = "running-034", anchor = "96 km in 15 runs" },
+  { id = "running-035", anchor = "Longest run of the month: 15 km" },
+  { id = "running-036", anchor = "5 days of rest" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-plan-spring-2026.md"
+kind = "proj"
+language = "en"
+date = 2025-12-29
+cluster = "training-plan"
+competes = { ref = "personal/lopen/herstelschema-2026.md", attribute = "plan-peak-weekly-km" }
+mentions = ["pl-copenhagen"]
+facts = [
+  { id = "running-038", anchor = "12 weeks, from 5 January to 29 March 2026" },
+  { id = "running-039", anchor = "3 runs per week" },
+  { id = "running-040", anchor = "Peak at 35 km per week" },
+  { id = "running-041", anchor = "Longest long run: 17 km" },
+  { id = "running-042", anchor = "a 10 km under 55 minutes by mid-April 2026" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-2026-01.md"
+kind = "log"
+language = "en"
+date = 2026-01-31
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2025-11.md", attribute = "monthly-km" }
+mentions = ["pl-copenhagen"]
+facts = [
+  { id = "running-043", anchor = "Month volume: 104 km" },
+  { id = "running-044", anchor = "104 km in 15 runs" },
+  { id = "running-045", anchor = "Long run of 16 km" },
+  { id = "running-046", anchor = "Pain in the right knee" },
+]
+
+[[engram]]
+ref = "personal/lopen/physio-log-2026.md"
+kind = "log"
+language = "en"
+date = 2026-04-28
+cluster = "physio"
+competes = { ref = "personal/lopen/kine-oefeningen-knie.md", attribute = "step-down-reps" }
+mentions = ["pl-copenhagen"]
+facts = [
+  { id = "running-240", anchor = "my physio [[people/ann-bauwelinck.md]]" },
+  { id = "running-047", anchor = "Monday 9 February 2026 First session, the day before Copenhagen" },
+  { id = "running-048", anchor = "runner's knee, in the right knee" },
+  { id = "running-049", anchor = "The prescription is for 9 sessions" },
+  { id = "running-050", anchor = "32 euro per session" },
+  { id = "running-052", anchor = "step-downs in sets of 10" },
+  { id = "running-053", anchor = "Allowed to run again from 24 March: 20 minutes of run-walk" },
+  { id = "running-054", anchor = "28 April Last session of the spring" },
+  { id = "running-055", anchor = "Used 8 of the 9 sessions" },
+]
+
+[[engram]]
+ref = "personal/lopen/kine-oefeningen-knie.md"
+kind = "how"
+language = "nl"
+date = 2026-03-03
+cluster = "physio"
+competes = { ref = "personal/lopen/physio-log-2026.md", attribute = "step-down-reps" }
+updates = [
+  { old = "running-056", new = "running-057", line = 2026-04-07 },
+]
+mentions = []
+facts = [
+  { id = "running-056", anchor = "Step-downs van de onderste trede: 3 x 12" },
+  { id = "running-057", anchor = "step-downs naar 3 x 15" },
+  { id = "running-058", anchor = "Wall sit: 45 seconden" },
+]
+
+[[engram]]
+ref = "personal/lopen/herstelschema-2026.md"
+kind = "proj"
+language = "nl"
+date = 2026-04-30
+cluster = "training-plan"
+competes = { ref = "personal/lopen/training-plan-spring-2026.md", attribute = "plan-peak-weekly-km" }
+replaces = ["personal/lopen/training-plan-spring-2026.md"]
+mentions = []
+facts = [
+  { id = "running-061", anchor = "9 weken, van 4 mei tot 5 juli 2026" },
+  { id = "running-062", anchor = "3 keer per week" },
+  { id = "running-063", anchor = "piek: 28 km per week in plaats van 35" },
+  { id = "running-065", anchor = "4 minuten lopen, 1 minuut wandelen" },
+  { id = "running-053", anchor = "Sinds 24 maart mag ik weer lopen, eerst 20 minuten wandelen en lopen afwisselen" },
+]

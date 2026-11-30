@@ -1,0 +1,13 @@
+# Facts added by unit E-house-b (ids 600-699).
+# The boiler log of 2026 needs a second dated entry; the booking is it.
+
+[[fact]]
+id = "house-600"
+domain = "house"
+statement = "On 5 October 2026 the yearly boiler service is booked for 20 October 2026."
+about = ["pl-home"]
+origin = "E-house-b"
+date = 2026-10-05
+value = "2026-10-05"
+type = "date"
+attribute = "boiler-service-booked"

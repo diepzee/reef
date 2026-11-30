@@ -1,0 +1,51 @@
+unit = "paraphrase-b"
+round = 7
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "paraphrase-b-26"
+revision = "229977d6ac53c71021dfd945db2d896055e820d9d4d76ab0d65c5840a9050d41"
+verdicts = { B5 = "good" }
+reason = "The plumbing log records €120 for repairing the burst pipe after the back tap froze. The incident is identifiable without the real date, and the title and file name pass the paraphrase rule. Plan §7: the chores list records winter preparation, Stijn's card gives rates, and the bathroom damage log gives no repair price."
+suggestion = "Remove the three near entries or use a note giving a competing plumbing repair total. The expected log is unclustered."
+premises = ["There was an outdoor tap at the back of the house.", "That tap froze and the pipe burst on the same occasion.", "That incident cost the household money."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-27"
+revision = "2dd5147b2e738b02bc6620e748be33dcd1c8c6faa88726dca7483e74865521a5"
+verdicts = { B5 = "good" }
+reason = "The November training log gives five days without running because of shin pain after Aalst. The race note establishes the distance and year, and the expected title and file name pass the paraphrase rule. The July 2026 log mentions a couple of days off for sore shins. Plan §7: the race note and monthly mileage summary give no competing rest duration."
+suggestion = "Keep training-2026-07.md and remove 10km-aalst-2025.md and kilometers-per-maand.md from near."
+premises = ["Elke ran the 10 km in Aalst in 2025.", "She took a break from running after that race because of trouble with her shin."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-28"
+revision = "f96c9d497d2a2d5c6ee3b79711d0fa6bc2191b798a6a99df55afb781e5b989aa"
+verdicts = { B5 = "good" }
+reason = "The 15 October sync gives 4.2 as the minimum sensor firmware when the feed first ran on staging. The event is fixed and the expected title and file name pass the paraphrase rule. Plan §7: the build log gives 4.2 as the test sensors' installed version and leaves the minimum unstated. The kick-off and September sync give no firmware version."
+suggestion = "Replace the near entries with a note giving a competing firmware requirement or version. Plan §3 requires a near entry for this clustered engram."
+premises = ["The live data feed ran on staging.", "A minimum sensor firmware version was required when it first ran there."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

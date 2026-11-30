@@ -1,0 +1,230 @@
+# Drafts of unit paraphrase-b, pilot of gate G4: the first six entries.
+# Each draft was written from its slot's brief alone, before any engram,
+# fact or manifest was opened.
+
+[[draft]]
+slot = "para-25"
+from = "para-25"
+brief = "Tuur has a sore ear again. Elke wants to know when he is due back at the doctor, and what she and Joris decided in the autumn about the small operation. She asks in Dutch."
+why = "Tuur's ear plays up again; she wants the next appointment and what they settled on about the operation."
+text = "Wanneer moet Tuur terug naar de dokter voor zijn oor, en wat hadden we in het najaar beslist over die kleine operatie?"
+
+[[draft]]
+slot = "para-26"
+from = "para-26"
+brief = "Elke starts to plan who looks after the children next summer. She looks back at what the town's play days cost them this year. She asks in Dutch."
+why = "She plans next summer's childcare and wants to know what the play days cost this year."
+# Redrafted once under ruling 8 (S19 round 4, True and No assumption): it now asks what the play days cost; the note gives the price, not that it was paid.
+# Before: "Hoeveel hebben we in 2026 betaald voor de speelpleinwerking?"
+text = "Hoeveel kostte de speelpleinwerking in 2026?"
+
+[[draft]]
+slot = "para-27"
+from = "para-27"
+brief = "Joris makes the yearly overview of what the children cost. He asks Elke what the school charged for each of them over the last school year. She asks in Dutch."
+why = "Joris needs the school bills per child for the yearly overview of the children's costs."
+# Redrafted once under ruling 8 (S19 round 4, Stable): it now names the school year.
+# Before: "Hoeveel heeft de school vorig schooljaar aangerekend voor Mila en voor Tuur?"
+text = "Hoeveel heeft de school in het schooljaar 2025-26 aangerekend voor Mila en voor Tuur?"
+
+[[draft]]
+slot = "para-28"
+from = "para-28"
+brief = "Tuur's new teacher asks how fluently he could read when the last school year ended. Elke looks back at what his teacher told them in June. She asks in Dutch."
+why = "The new teacher wants to know how well Tuur read at the end of last year; she looks up what the old teacher said."
+text = "Wat zei de juf in juni over hoe vlot Tuur kan lezen?"
+
+[[draft]]
+slot = "para-29"
+from = "para-29"
+brief = "Elke goes to the athletics track alone on a weekday evening. She wants to remember how long to loosen up first, and what pace to aim for on each fast lap. She asks in English."
+why = "She trains on the track alone and wants the warm-up time and the pace for the fast laps."
+text = "How long should I warm up before intervals on the track, and what pace do I run the fast laps at?"
+
+[[draft]]
+slot = "para-30"
+from = "para-30"
+brief = "Elke's physio asks on what day the trouble in her leg first came up last winter. Elke looks back at her notes of that month. She asks in English."
+why = "The physio wants the day the leg trouble started; she looks it up in her notes."
+# Redrafted once under ruling 8 (S19 round 4, True): it now names the knee, so the older shin and foot complaints do not answer it.
+# Before: "What day did my leg first start hurting?"
+text = "What day did my knee first start hurting?"
+
+# The pilot dropped the six drafts above because they share words with
+# their answer. The drafts below were written afresh from spare slots'
+# briefs alone, before any engram was opened, and were dropped for the
+# same reason. Ruling 9 brought all nine back: each is now a question in
+# questions/paraphrase-b.toml, in the family the tool's rule gives.
+
+[[draft]]
+slot = "para-33"
+from = "para-33"
+brief = "Elke plans her running for next summer and looks back at her very first summer after her first race: how far her longest outing went that July. She asks in English."
+why = "She plans next summer's running and wants to compare with her longest run of that first summer."
+text = "How far was my longest run in July 2025?"
+
+[[draft]]
+slot = "para-50"
+from = "para-50"
+brief = "Rita asks on the phone how far Elke has come with putting her old albums on the computer, and how many there were to do. She asks in English."
+why = "Her mother asks about the photo albums; Elke wants the count done and the total."
+# Redrafted once under ruling 8 (S19 round 4, True and Stable): it now asks for photos, which the note counts, not albums, and names the date of the count.
+# Before: "How many of mum's old photo albums have I scanned so far, and how many are there in total?"
+text = "How many of mum's old photos had I scanned by 15 November 2026, and how many are there in total?"
+
+[[draft]]
+slot = "para-51"
+from = "para-51"
+brief = "The children want the crunchy oat breakfast from the oven again. Elke checks how hot the oven goes, and how long a jar of it stays good. She asks in English."
+why = "She makes the granola again and needs the oven temperature and how long it keeps."
+text = "What temperature does the granola go in the oven at, and how long does a jar keep?"
+
+# Stage 4b: drafts for the free paraphrase slots, each written from
+# its slot's brief alone, before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "para-31"
+from = "para-31"
+brief = "A friend from the club is coming back from an injury. She asks Elke on what day, after her own injury, she first ran ten kilometres again without it hurting. She asks in Dutch."
+why = "A club friend comes back from an injury; Elke wants the day she herself first ran ten kilometres again without pain."
+text = "Op welke dag liep ik na mijn blessure voor het eerst weer tien kilometer zonder pijn?"
+
+[[draft]]
+slot = "para-32"
+from = "para-32"
+brief = "Joris sees the new trainers by the door and asks what they cost. Elke also wonders what her longest outing was this month. She asks in Dutch."
+why = "Joris asks what the new running shoes cost; Elke also wants her longest run of November 2026."
+text = "Hoeveel hebben mijn nieuwe loopschoenen gekost, en wat was mijn langste loop in november 2026?"
+
+[[draft]]
+slot = "para-34"
+from = "para-34"
+brief = "The Christmas concert is close. Elke wonders where on stage she stood last year, and which piece took up most of the last evening in the hall before it. She asks in Dutch."
+why = "The Christmas concert is near; she wants her place on stage in 2025 and the piece they worked on longest at the last rehearsal in the hall."
+text = "Waar stond ik op het podium bij het kerstconcert van 2025, en welk stuk hebben we op de laatste repetitie in de zaal daarvoor het langst geoefend?"
+
+[[draft]]
+slot = "para-35"
+from = "para-35"
+brief = "A new singer asks Elke how last year's December show began and ended, and how many songs it had. She asks in Dutch."
+why = "A new singer asks about the December 2025 concert: the first and last song, and how many songs."
+text = "Met welk lied begon en eindigde het kerstconcert van 2025, en hoeveel liedjes zongen we in totaal?"
+
+[[draft]]
+slot = "para-36"
+from = "para-36"
+brief = "Elke thinks ahead to next spring's concert and looks back at the last weeks before this year's: which hard piece they worked on, and when the final run-through in concert clothes was. She asks in Dutch."
+why = "Looking ahead to next spring, she wants the hard piece of the weeks before the 2026 spring concert and the date of the dress rehearsal."
+text = "Aan welk moeilijk stuk werkten we in de weken voor het lenteconcert van 2026, en wanneer was de generale repetitie?"
+
+[[draft]]
+slot = "para-37"
+from = "para-37"
+brief = "The conductor wants an extra weekend session before Christmas again. Elke wants to know how long last year's lasted, and which piece they worked on most that month. She asks in Dutch."
+why = "The conductor wants an extra weekend session again; she wants how long the one in December 2025 lasted and the piece they rehearsed most that month."
+text = "Hoe lang duurde de extra weekendrepetitie in december 2025, en welk stuk hebben we die maand het meest geoefend?"
+
+[[draft]]
+slot = "para-38"
+from = "para-38"
+brief = "A friend heard the choir sang at the music school's open house this autumn. Elke tries to remember at what time she had to be there and how many songs they did. She asks in Dutch."
+why = "A friend heard the choir at the music school's open day; Elke wants the time she had to be there and the number of songs."
+# Redrafted once under ruling 8 (S19 round 4, True and No assumption): it now asks how many pieces were planned; no note says how many were sung.
+# Before: "Hoe laat moest ik er zijn voor het optreden op de opendeurdag van de muziekacademie, en hoeveel liedjes zongen we?"
+text = "Hoe laat moest ik er zijn voor het optreden op de opendeurdag van de muziekacademie, en hoeveel liedjes zouden we zingen?"
+
+[[draft]]
+slot = "para-39"
+from = "para-39"
+brief = "A colleague goes to the same water conference next year and asks Elke what a night at her hotel cost, and what she paid to get in. She asks in English."
+why = "A colleague goes to the same conference; Elke wants the hotel price per night and the registration fee."
+text = "What did my hotel cost per night at the water conference, and how much was the registration fee?"
+
+[[draft]]
+slot = "para-40"
+from = "para-40"
+brief = "Bram asks what Elke's trip to the conference in the north cost the firm in the end, all things counted. She asks in English."
+why = "Bram wants the final cost of the Copenhagen trip to the firm, everything included."
+# Redrafted once under ruling 8 (S19 round 4, True): it now asks for the total written down with the claim; no note gives a total after the claim was corrected.
+# Before: "How much did the Copenhagen trip cost the company in the end, everything included?"
+text = "What did the whole Copenhagen trip come to, everything included, when I sent in the expense claim?"
+
+[[draft]]
+slot = "para-41"
+from = "para-41"
+brief = "The family thinks about driving south again next summer. Joris asks how many kilometres it is to the place they stayed this July, and at what point they had planned for Elke to take the wheel. She asks in Dutch."
+why = "Planning another drive south, Joris wants the distance to Gérardmer and where Elke was to take over the wheel."
+text = "Hoeveel kilometer is het naar Gérardmer, en waar hadden we gepland dat ik het stuur zou overnemen?"
+
+[[draft]]
+slot = "para-42"
+from = "para-42"
+brief = "Elke and Joris think about another city break with the children. She wants to know what the plane tickets and the guesthouse came to for the four of them in May. She asks in Dutch."
+why = "Thinking of another city break, she wants what the flights and the guesthouse cost for the four of them in Porto."
+text = "Hoeveel kostten de vliegtuigtickets en het pension voor ons vieren in Porto?"
+
+[[draft]]
+slot = "para-43"
+from = "para-43"
+brief = "A neighbour wants to grow herbs in a wooden box at waist height, like the one in Elke's garden. He asks what she paid for hers and how big it is. She asks in English."
+why = "A neighbour wants a raised herb box like hers; she wants the price and the size."
+text = "What did I pay for the raised herb bed, and what are its measurements?"
+
+[[draft]]
+slot = "para-45"
+from = "para-45"
+brief = "The little cleaning robot keeps leaving crumbs behind. Elke wonders how often she was meant to clean its filter, and when it runs by itself. She asks in English."
+why = "The robot vacuum leaves crumbs; she wants how often to clean its filter and when it runs on its own."
+text = "How often should I clean the robot vacuum's filter, and when is it set to run?"
+
+[[draft]]
+slot = "para-46"
+from = "para-46"
+brief = "Tuur comes home with green knees on his new trousers again. Elke wants to know how long to leave them in to soak, and in what. She asks in Dutch."
+why = "Tuur has grass stains again; she wants how long to soak the trousers and in what."
+text = "Hoe lang moet ik grasvlekken laten weken, en waarin?"
+
+[[draft]]
+slot = "para-47"
+from = "para-47"
+brief = "On a Saturday evening the fridge is nearly empty. Elke makes the pan dish of eggs baked in spicy red sauce and wonders how long the sauce bubbles on its own first. She asks in English."
+why = "She makes shakshuka and wants how long the sauce simmers before the eggs go in."
+text = "How long does the sauce simmer for shakshuka before the eggs go in?"
+
+[[draft]]
+slot = "para-48"
+from = "para-48"
+brief = "The family plans a day out on bikes. Joris asks how many of them fit on the back of the car, and Elke also wonders when the first-aid box in it runs out. She asks in Dutch."
+why = "A bike day out: Joris wants how many bikes fit on the carrier, Elke when the car's first-aid kit expires."
+text = "Hoeveel fietsen kunnen er op de fietsdrager, en tot wanneer is de verbanddoos in de auto goed?"
+
+[[draft]]
+slot = "para-49"
+from = "para-49"
+brief = "There is blackened fruit in the bowl again, and Elke wants to bake a sweet loaf with it. She checks how hot the oven should be and for how long. She asks in Dutch."
+why = "Overripe bananas: she wants the oven temperature and baking time for banana bread."
+text = "Op hoeveel graden en hoe lang moet het bananenbrood in de oven?"
+
+# Stage 4b, batch Q0-8: drafts for the free paraphrase slots, each written
+# from its slot's brief alone, before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "para-52"
+from = "para-52"
+brief = "The first frost is forecast, and Joris asks what it cost them last winter when the tap at the back of the house froze and its pipe burst. Elke looks it up. She asks in Dutch."
+why = "Frost is coming; Joris wants to know what the frozen outside tap and the burst pipe cost them."
+text = "Wat heeft het ons gekost toen de buitenkraan achteraan bevroor en de leiding sprong?"
+
+[[draft]]
+slot = "para-53"
+from = "para-53"
+brief = "After a race Elke feels her shin again. She remembers the same pain after the 10 km in Aalst in 2025, and wants to know how many days she did not run then. She asks in English."
+why = "Her shin hurts again after a race; she wants how many days she rested after the same pain following the Aalst 10 km of 2025."
+text = "How many days did I stop running because of my shin after the 10 km in Aalst in 2025?"
+
+[[draft]]
+slot = "para-54"
+from = "para-54"
+brief = "Elke writes a look back on the first weeks of the Peilnet v2 build in autumn 2025. She wants to know which sensor firmware the live data feed needed at the least, as the team noted it just after the feed first ran on staging. She asks in English."
+why = "For a look back on the Peilnet v2 build, she wants the lowest sensor firmware the live feed needed when it first ran on staging."
+text = "What was the minimum sensor firmware the live data feed needed when it first ran on staging?"

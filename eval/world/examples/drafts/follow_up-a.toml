@@ -1,0 +1,18 @@
+# Example drafts of unit follow_up-a: one per turn. A turn's brief is named
+# as "<slot>#<turn>".
+
+[[draft]]
+slot = "follow-01"
+turn = 1
+from = "follow-01#1"
+brief = "Elke is filling in the family calendar and wants to know when the roof work begins."
+why = "She needs the start date for the calendar."
+text = "Wanneer beginnen ze aan ons dak?"
+
+[[draft]]
+slot = "follow-01"
+turn = 2
+from = "follow-01#2"
+brief = "Right after, she wants to know how much of that job she pays up front."
+why = "The same job; she does not name it again."
+text = "En hoeveel voorschot moeten we betalen?"

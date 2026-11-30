@@ -1,0 +1,12 @@
+VERDICT: revise
+FINDINGS: 7
+BLOCKING: 7
+SENT BACK: linked
+
+1. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-02` · B5 Fits, plan §4.** The Peilnet kickoff and September sync identify Okan through his ownership of the historical data migration, weekly report and sensor-health dashboard. Repair or replace the pair so those notes cannot substitute for the March role engram.
+2. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-04` · B5 Fits, plan §4.** Nathalie’s card links to Elke’s contract decision and gives the only Kwelwater internal extension. Together those details identify the contact with the decision engram removed. Remove that route from the card and rerun the removal test.
+3. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-06` · B5 Fits, plan §4.** Koen’s card links to the roof plan under “Wat er gepland is,” and the signed May quote points to the same plan for the family’s roof. Remove the identifying reverse link from the card.
+4. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-07` · B5 Fits, plan §4.** The bathroom quote names Stijn as the person who inspected and quoted for the shower leak. The rainwater-pump note names him as the person who restored the water supply, and his card points to the sanitary maintenance log. Repair these alternate routes or replace the pair.
+5. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-09` · B5 Fits, plan §4.** The refinancing decision links to Femke for advice on the mortgage insurance. Her card names the lender and links back to the mortgage meeting as “Eerste gesprek.” Remove both routes to identifying the adviser or replace the pair.
+6. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-12` · B5 Fits, plan §4.** The children’s other visit notes establish a recurring doctor, and Leen’s card names “dokter Haesaert” and gives the corpus’s only doctor’s consultation schedule. Repair or replace the pair so the January visit is needed to identify the card.
+7. [blocking] **linked · `eval/world/questions/linked.toml` · `linked-14` · B5 Fits, plan §4.** Jens’s card names the running club, refers to decisions that need his input and links directly to Elke’s half-marathon plan. The card identifies the coach with the plan engram removed. Remove the clues that reconstruct the coaching role from the card and rerun the removal test.

@@ -1,0 +1,12 @@
+# Example manifest of file unit X-a: per file, the facts it states.
+
+[[file]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+attached_to = "gezin/huis/dak-offerte-2026-05.md"
+description = "Offerte van Dakwerken Leiendal, mei 2026, met de prijs per post"
+date = 2026-05-08
+facts = [
+  { id = "house-700", anchor = "Dakgoten vervangen: 1.250 euro" },
+  { id = "house-701", anchor = "Stelling: 900 euro" },
+  { id = "house-702", anchor = "Waarborg op het dak: 10 jaar" },
+]

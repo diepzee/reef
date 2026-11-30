@@ -1,0 +1,49 @@
+unit = "replaced"
+round = 7
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "replaced-20"
+revision = "e2d74a33a368a92b206f75d406a311f39642f47c00dbf7920404d4e45aabae1a"
+verdicts = { B5 = "good" }
+reason = "The upcoming Christmas concert's final programme gives the full running order, beginning with the winterhymne. The provisional 2026 programme and the 2025 programme give different running orders."
+premises = ["Elke's choir has a Christmas concert and will sing pieces at it.", "A running order for the pieces has been set."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-21"
+revision = "0eebdecc3684821ce2c876c8901e53093e4da285b4cea66b7ab55afada4c96cf"
+verdicts = { B5 = "good" }
+reason = "The active employment contract says Elke signed on 20 April 2026. The signing date is fixed by the corpus. Plan §7: the old contract mentions a signed copy and gives a salary effective date. The decision note gives a 24 April deadline. Neither gives an actual competing signature date."
+suggestion = "Replace the near entries with a similar record that states another contract's actual signing date. The Dender-Oost contract note gives 27 May 2026."
+premises = ["Elke has a current contract.", "She signed that contract."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-22"
+revision = "fe240c7f9b869111cdc7f440d749626a9e2b2979e08e9aa5ab8832f989cf79a0"
+verdicts = { B5 = "good" }
+reason = "The current policy gives €141.20 a year for the familiale alone and lists legal expenses cover separately. The old policy gives €132.60, the legal expenses decision gives the €38.50 add-on, and the home insurance note gives a different annual premium."
+premises = ["The household pays for family liability insurance.", "There is an annual price for the family liability cover on its own, excluding legal expenses cover."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

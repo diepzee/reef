@@ -1,0 +1,31 @@
+unit = "change_of_subject"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "change_of_subject-09"
+revision = "388242f5beefeca60d3bce97976e72e0e7f419346b72d94882c6ce34cbc2cbe8"
+verdicts = { B5 = "good" }
+reason = "The music-academy note records Wednesday at 13:30 for 2025–2026. The Durbuy note prices two nights at €340. The turns concern unrelated subjects, and corpus searches found no second answer to either. Mila's swim log gives a different lesson time for the same school year. Plan §7 (near). The Gérardmer and Porto trip notes give whole-trip budgets without an amount for lodging."
+suggestion = "For turn 2 use the Gérardmer and Porto booking notes, which give lodging prices."
+premises = [
+  "Turn 1: Mila took music theory in the 2025–2026 school year and had a class schedule.",
+  "Turn 2: Elke and her party stayed for two nights at a gîte in Durbuy and incurred a lodging cost.",
+]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

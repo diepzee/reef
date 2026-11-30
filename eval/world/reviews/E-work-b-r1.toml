@@ -1,0 +1,268 @@
+unit = "E-work-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/work/project-brief-peilnet-v2.md"
+revision = "3a24d7cd34da4d8eed0737380241e05ea6fba3e880ad1b5c540b143135b43c5f"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the brief adds an exact count of one v1 customer and a requirement for Hilde to receive a written update after every sprint, neither of which appears in the fact base."
+suggestion = "Generalise the description of the early product and the reporting cadence."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/project-brief-dender-oost-pilot.md"
+revision = "cc6b9740c36ed715ddc7147f55a3a2e9a79a2f9d759707cc74d12483694e547d"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the brief adds first-week operator training and a commitment to provide one contact who answers within about a day, without facts for those terms."
+suggestion = "Keep the training and contact actions with timing and coverage left open, or ground the terms."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+]
+
+[[item]]
+id = "personal/work/project-brief-battery-life-2026-02.md"
+revision = "738af4225310253af140641959d2420f03ab4d47a0fcfd60dd0154f068c1f31c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Arno De Smet", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/work/project-brief-battery-life-2026-05.md"
+revision = "2a0dc7b0306948cb6fc790f4e635fd8b6347a0346f7ac37903f82f99b47efc67"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the rewrite adds a rollout stage limited to exactly one customer before general release, which the fact base does not specify."
+suggestion = "Describe a staged firmware rollout without fixing the first customer count."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Arno De Smet", roster = "p-arno" },
+]
+
+[[item]]
+id = "personal/work/project-brief-peilnet-alerts.md"
+revision = "1eb0fbc2c191a05b96a6af3a0dc878f78b9e2d58fd35617418499342844254f2"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the brief says Vlaamse Kreken gets alerts as part of its go-live, which was 15 September under work-291, ahead of both the original 1 October launch and the revised 10 November launch."
+suggestion = "Keep Vlaamse Kreken first for alerts and remove the tie to the September go-live."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/customer-dender-oost-2026-01.md"
+revision = "88db2d29d5637f6acdcc9cfc7a48c99f2f78fe9ace207633b2a149a4426eb153"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the customer sheet adds a first-week installation commitment and says the flat fee is invoiced at the start, details absent from the pilot facts."
+suggestion = "Keep the crew arrangements and flat fee, and omit or ground the installation week and invoice timing."
+names = [
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+  { text = "Waterschap Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/work/customer-dender-oost-2026-06.md"
+revision = "0956a5c58f59d1a9f7b2cc8d7708307f864a346f13ab003df4977f31d8e1f938"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Waterschap Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/work/customer-vlaamse-kreken.md"
+revision = "2dca3045bb1702a073a0e9be7353efb85473112eeac939969861b082d83915df"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the customer sheet makes Elke the sole named contact on Kwelwater’s side until go-live, an assignment absent from the fact base."
+suggestion = "Generalise the note about handling questions or ground the exact assignment and end date."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Sofie Mortelmans", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/customer-meeting-dender-oost-2026-04-28.md"
+revision = "8229937c9aa229f483368f544efc024b0cbca334c19f44e3d5919c5e1f0b98ca"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the close-out says both failed sensors were replaced, although work-293 establishes two sensor failures and the incident log records two battery replacements."
+suggestion = "Say the two sensors failed in the frost and describe battery replacements if needed."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+]
+
+[[item]]
+id = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+revision = "f63ed6e00e965cfd1fef3aab71ca6f125a7649caf19971c715f30cb8d8bb81e0"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the kick-off makes Elke the single contact on Kwelwater’s side until go-live, which is absent from the fact base."
+suggestion = "Keep the agreed contact arrangements and omit or ground Elke’s exact assignment and end date."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Okan", roster = "p-okan" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Sofie Mortelmans", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/release-notes-peilnet-2-0.md"
+revision = "d834eef7edb4097846e67ec7ef5836377eb568742cb44f71a2b8a7fe1424843e"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Lotte", roster = "p-lotte" },
+]
+
+[[item]]
+id = "personal/work/release-notes-peilnet-2-1.md"
+revision = "9ef2c71aaa6f7f14aa67015996ce727c77c682615ca9ab6f018bf03c7ed08d40"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Geert", roster = "p-geert" },
+]
+
+[[item]]
+id = "personal/work/release-notes-peilnet-2-2.md"
+revision = "ce0340d13fb2b1bfa88837d9a68600562557eabef6dea467f51aa28ebc8e8747"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11, the release notes put outage backfill on the sensors, while work-045 and work-047 assign storing and replaying readings to the gateway."
+suggestion = "Specify that the gateway replays buffered readings after its connection returns and align the changelog."
+names = [
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/release-notes-peilnet-2-3.md"
+revision = "32a30a7da57718af578f1163cc721a7217a266f8673cf977a45fbe1c2b801b2b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sensor-specs.md"
+revision = "d0b8bd99fbeb43b4354ba484142c9066137b117d236414b3e51813221668d50b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/work/kwelwater-office-practical.md"
+revision = "3f1fa4c22c041e29a3c69c5ce85461179b74d72465d1f2279a64b7deee6d249f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/work/peilnet-pricing.md"
+revision = "9ac3593390ce19d1ad60ae2b8aecdc131ddc977fa697a890e316cee28be71639"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the pricing note adds a one-off installation charge per site and an annual price review after summer, neither stated in the pricing facts."
+suggestion = "Generalise the installation exclusion and remove or ground the review schedule."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/work/peilnet-incident-log.md"
+revision = "ab38f3fda3a6e147af4f545c5718af8a0c336faebe0b2df6c38891da12b2261b"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the incident log dates the replacement of both batteries to 18 February, while work-332 establishes only that the two sensors stopped on 17 February."
+suggestion = "Keep the repair description and remove or ground the exact day it happened."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/pilot-retro-2026-05-06.md"
+revision = "fb7cd4c24c20f07784965585402b6b62f24fd8e1011a641eedeef46b44c29b06"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan Sevindik", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-roadmap-2026.md"
+revision = "43c0f607649d25a8e1ddcc2360335499e44ebcc5b06233617f121309d366cf07"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11, the roadmap adds an unlisted monthly written update for Hilde and calls the 31 March 2.1 release the first release after a pilot that ends on 30 April under work-258."
+suggestion = "Use wording such as “Spring: fixes from the pilot,” state the release dates in the voice of the roadmap, and generalise the reporting cadence."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Hilde", roster = "p-hilde" },
+]
+
+[[item]]
+id = "personal/work/goals-2026-second-half.md"
+revision = "b4d54545794a0da17621c849070ad7db80e63ee6841a7b0a26bd909733db00f8"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the July goals add a monthly written check limited to one page and reviews at the end of September and again in December without facts for that schedule."
+suggestion = "Keep the goals and a general reminder to review progress, or ground the schedule and format."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Bram", roster = "p-bram" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-roadmap-2027.md"
+revision = "feba310dcd7a5d02b057d0d08f66405d2b1a7e62ad52b7903b488b347d318314"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11, the roadmap adds a late-November status for the third-customer talks without a supporting fact and points to the September sync, which does not discuss those talks."
+suggestion = "Omit or ground the status and remove the unrelated link."
+names = [
+  { text = "Bram", roster = "p-bram" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]

@@ -1,0 +1,89 @@
+unit = "E-money"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f369ae6ea530794a571715186580d0688cf8ce182b4bfb19de85a23bf085ee95"
+
+[[item]]
+id = "gezin/geld/begroting-2026.md"
+revision = "a1c85990622645b2d4538c78e329be429d854f6d7ab5a205e8e51855a4d71ec8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised spending and statement checks leave their timing open and distinguish the €190 allowance from the contract advance."
+names = [
+  { text = "Elke", roster = "p-elke" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+revision = "0e3a2d7b6ea1dbb0b841cffaf356c00e2b954d0504b42c862ddd2004ee07e772"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The meeting still identifies Femke by role and card link alone and leaves her direct number on the card."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
+revision = "91d90861b2ba2746e422bf52d8e05ff5ed38b363f1433a221e44bd23ab82cf5f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The revised quote attributes the email to IJzerberg and removes its route to Femke’s direct line."
+names = [
+  { text = "Demervallei", roster = "o-demervallei" },
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/geld/belastingaangifte-2025-invullen.md"
+revision = "9840448b5aab31b5773c40dea420c64b3def77ef26d356fab76008713c530bc8"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The card-reader duration is gone and the shortened service-voucher instruction still supports money-079."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "personal/geld/pensioensparen.md"
+revision = "1b3cba0ea91deb88a7acccda1be8666f9a5354b3e7c0aca875c867ad396367eb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The monthly amounts and one-off payment add up to the listed pension savings ceiling."
+names = [
+  { text = "IJzerberg", roster = "o-ijzerberg" },
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-werk-2026.md"
+revision = "e40cb47cd41f5a2bd3005e0c680bfa720a1e8de7f002aa285eba5fd61762e304"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The revised log puts the €386.40 submission on 16 February and the €412.60 correction later, but money-103 dates €386.40 to 17 February and career-084 dates €412.60 to 16 February."
+suggestion = "Align the facts and anchors with the initial €386.40 submission on 16 February and the corrected €412.60 resubmission on 17 February, as distinguished by travel-062 and travel-500."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kopenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/geld/onkosten-indienen.md"
+revision = "6c070108dcd70a9ee8e1328f9120274a0105fd47f2d2f4527c97f19427cfc120"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "The revised instruction says the portal converts foreign receipts, while personal/reizen/how-to-book-work-travel.md still says Elke converts them herself."
+suggestion = "Use a single conversion procedure in both notes."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/geld/domiciliering-stopzetten.md"
+revision = "4c766482a3bed0277bd50ab8d9bfd6c0d7580751b0e1dd9bc13416e422d2763e"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The stop and block options are still distinguished, with the unlisted one-payment limit removed."
+names = [
+]

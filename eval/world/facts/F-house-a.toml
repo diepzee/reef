@@ -1,0 +1,940 @@
+# Facts of unit F-house-a (ids 001-249): roof and other quotes, the energy
+# contracts, the plumbing log, the water damage and the insurer's card.
+# Bridge and card facts of pairs l-06, l-07 and l-08 sit at 240-243.
+
+# ------------------------------------------------ first roof quote (Feb 2026)
+
+[[fact]]
+id = "house-001"
+domain = "house"
+statement = "The first roof quote from Dakwerken Leiendal totals 18,400 euro, VAT included."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-02-18
+value = "18400"
+type = "amount"
+attribute = "quote-total"
+event = "t-13"
+
+[[fact]]
+id = "house-002"
+domain = "house"
+statement = "The first roof quote from Dakwerken Leiendal has the number LD 26/114."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-02-18
+value = "LD 26/114"
+type = "code"
+attribute = "quote-number"
+
+[[fact]]
+id = "house-003"
+domain = "house"
+statement = "The first roof quote is valid until 31 March 2026."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-02-18
+value = "2026-03-31"
+type = "date"
+attribute = "quote-valid-until"
+
+[[fact]]
+id = "house-004"
+domain = "house"
+statement = "The roof quotes cover the rear roof slope of 64 square metres."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-02-18
+value = "64"
+type = "number"
+attribute = "roof-area-m2"
+
+# ----------------------------------------------- second roof quote (May 2026)
+
+[[fact]]
+id = "house-005"
+domain = "house"
+statement = "The second roof quote from Dakwerken Leiendal totals 16,900 euro, VAT included."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "16900"
+type = "amount"
+attribute = "quote-total"
+supersedes = "house-001"
+change = "replaced"
+event = "t-21"
+
+[[fact]]
+id = "house-006"
+domain = "house"
+statement = "The second roof quote from Dakwerken Leiendal has the number LD 26/287."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "LD 26/287"
+type = "code"
+attribute = "quote-number"
+
+[[fact]]
+id = "house-007"
+domain = "house"
+statement = "The second roof quote asks for a deposit of 30 percent, to be paid within ten days of signing."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "30"
+type = "number"
+attribute = "roof-deposit-percent"
+
+[[fact]]
+id = "house-008"
+domain = "house"
+statement = "Dakwerken Leiendal lowers the deposit for the roof work to 25 percent."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-06-03
+value = "25"
+type = "number"
+attribute = "roof-deposit-percent"
+supersedes = "house-007"
+change = "updated"
+
+[[fact]]
+id = "house-009"
+domain = "house"
+statement = "The second roof quote includes new zinc gutters for 1,450 euro."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "1450"
+type = "amount"
+attribute = "gutter-price"
+
+[[fact]]
+id = "house-010"
+domain = "house"
+statement = "The second roof quote is valid until 15 July 2026."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "2026-07-15"
+type = "date"
+attribute = "quote-valid-until"
+
+[[fact]]
+id = "house-011"
+domain = "house"
+statement = "The roof quotes charge VAT at 6 percent."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "6"
+type = "number"
+attribute = "vat-percent"
+
+[[fact]]
+id = "house-012"
+domain = "house"
+statement = "Elke and Joris sign the second roof quote on 5 June 2026."
+about = ["p-elke", "p-joris", "o-leiendal"]
+origin = "F-house-a"
+date = 2026-06-05
+value = "2026-06-05"
+type = "date"
+attribute = "quote-signed"
+
+# --------------------------------------------- roof quote line items (file)
+
+[[fact]]
+id = "house-013"
+domain = "house"
+statement = "In the second roof quote, the scaffolding costs 1,250 euro."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "1250"
+type = "amount"
+attribute = "roof-line-scaffolding"
+
+[[fact]]
+id = "house-014"
+domain = "house"
+statement = "In the second roof quote, removing and carting off the old tiles costs 1,900 euro."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "1900"
+type = "amount"
+attribute = "roof-line-removal"
+
+[[fact]]
+id = "house-015"
+domain = "house"
+statement = "In the second roof quote, the new underlayment and battens cost 3,650 euro."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "3650"
+type = "amount"
+attribute = "roof-line-underlayment"
+
+[[fact]]
+id = "house-016"
+domain = "house"
+statement = "In the second roof quote, the new roof tiles cost 6,300 euro."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "6300"
+type = "amount"
+attribute = "roof-line-tiles"
+
+[[fact]]
+id = "house-017"
+domain = "house"
+statement = "In the second roof quote, the ridge tiles and finishing cost 950 euro."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "950"
+type = "amount"
+attribute = "roof-line-ridge"
+
+[[fact]]
+id = "house-018"
+domain = "house"
+statement = "In the second roof quote, the lead flashing and connections cost 1,400 euro."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-05-26
+value = "1400"
+type = "amount"
+attribute = "roof-line-flashing"
+
+# ------------------------------------------------------ roof plan for 2027
+
+[[fact]]
+id = "house-019"
+domain = "house"
+statement = "The roof work is planned to start on 1 February 2027."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2027-02-01
+value = "2027-02-01"
+type = "date"
+attribute = "roof-work-start"
+plan = true
+event = "t-33"
+
+[[fact]]
+id = "house-020"
+domain = "house"
+statement = "The roof work is planned to be finished on 12 February 2027."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2027-02-12
+value = "2027-02-12"
+type = "date"
+attribute = "roof-work-end"
+plan = true
+event = "t-33"
+
+[[fact]]
+id = "house-021"
+domain = "house"
+statement = "Elke and Joris pay a deposit of 4,225 euro for the roof work on 8 June 2026."
+about = ["p-elke", "p-joris", "o-leiendal"]
+origin = "F-house-a"
+date = 2026-06-08
+value = "4225"
+type = "amount"
+attribute = "roof-deposit-paid"
+
+[[fact]]
+id = "house-022"
+domain = "house"
+statement = "After the deposit, 12,675 euro of the roof quote is still to be paid when the work is done."
+about = ["o-leiendal"]
+origin = "F-house-a"
+date = 2026-06-08
+value = "12675"
+type = "amount"
+attribute = "roof-balance"
+
+[[fact]]
+id = "house-023"
+domain = "house"
+statement = "Elke and Joris set aside 22,000 euro of savings for the roof and the attic insulation together."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-08
+value = "22000"
+type = "amount"
+attribute = "roof-budget"
+
+[[fact]]
+id = "house-024"
+domain = "house"
+statement = "The attic insulation is done during the roof work."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-08
+value = "together with the roof work"
+type = "text"
+attribute = "insulation-timing"
+
+[[fact]]
+id = "house-025"
+domain = "house"
+statement = "The scaffolding goes up on 29 January 2027, before the roof work starts."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2027-01-29
+value = "2027-01-29"
+type = "date"
+attribute = "scaffolding-date"
+plan = true
+
+[[fact]]
+id = "house-026"
+domain = "house"
+statement = "The attic must be emptied by 30 January 2027."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2027-01-30
+value = "2027-01-30"
+type = "date"
+attribute = "attic-empty-by"
+plan = true
+
+[[fact]]
+id = "house-027"
+domain = "house"
+statement = "The parking permit for the skip in front of the house has to be requested by 15 January 2027."
+about = ["pl-home", "pl-leuven"]
+origin = "F-house-a"
+date = 2027-01-15
+value = "2027-01-15"
+type = "date"
+attribute = "parking-permit-deadline"
+plan = true
+
+# ------------------------------------------------------- attic insulation
+
+[[fact]]
+id = "house-028"
+domain = "house"
+statement = "The quote from Dakwerken Leiendal for insulating the attic totals 4,980 euro, VAT included."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-02
+value = "4980"
+type = "amount"
+attribute = "quote-total"
+
+[[fact]]
+id = "house-029"
+domain = "house"
+statement = "The attic insulation is 20 centimetres thick."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-02
+value = "20"
+type = "number"
+attribute = "insulation-thickness-cm"
+
+[[fact]]
+id = "house-030"
+domain = "house"
+statement = "The attic floor to be insulated is 42 square metres."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-06-02
+value = "42"
+type = "number"
+attribute = "attic-area-m2"
+
+[[fact]]
+id = "house-031"
+domain = "house"
+statement = "The attic insulation reaches an Rd value of 5.3."
+about = ["o-leiendal", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-02
+value = "5.3"
+type = "number"
+attribute = "insulation-rd"
+
+[[fact]]
+id = "house-032"
+domain = "house"
+statement = "Elke and Joris expect a renovation grant of 840 euro for the attic insulation."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-02
+value = "840"
+type = "amount"
+attribute = "insulation-grant"
+
+# --------------------------------------------------------- bathroom quote
+
+[[fact]]
+id = "house-033"
+domain = "house"
+statement = "Stijn Moerman's quote for repairing the bathroom totals 3,260 euro, VAT included."
+about = ["p-stijn", "pl-home"]
+origin = "F-house-a"
+date = 2026-09-03
+value = "3260"
+type = "amount"
+attribute = "quote-total"
+
+[[fact]]
+id = "house-034"
+domain = "house"
+statement = "The bathroom repair includes retiling 6 square metres around the shower."
+about = ["p-stijn", "pl-home"]
+origin = "F-house-a"
+date = 2026-09-03
+value = "6"
+type = "number"
+attribute = "tiles-area-m2"
+
+[[fact]]
+id = "house-035"
+domain = "house"
+statement = "The bathroom repair is planned to start on 21 September 2026."
+about = ["p-stijn", "pl-home"]
+origin = "F-house-a"
+date = 2026-09-03
+value = "2026-09-21"
+type = "date"
+attribute = "bathroom-work-start"
+
+# ------------------------------------------------------ solar panel quote
+
+[[fact]]
+id = "house-036"
+domain = "house"
+statement = "Zonnedauw Energie's quote for solar panels totals 7,460 euro, VAT included."
+about = ["o-zonnedauw", "pl-home"]
+origin = "F-house-a"
+date = 2026-03-20
+value = "7460"
+type = "amount"
+attribute = "quote-total"
+
+[[fact]]
+id = "house-037"
+domain = "house"
+statement = "The solar panel quote is for 4.1 kWp in total."
+about = ["o-zonnedauw", "pl-home"]
+origin = "F-house-a"
+date = 2026-03-20
+value = "4.1"
+type = "number"
+attribute = "solar-kwp"
+
+[[fact]]
+id = "house-038"
+domain = "house"
+statement = "The solar panels would yield about 3,900 kWh a year."
+about = ["o-zonnedauw", "pl-home"]
+origin = "F-house-a"
+date = 2026-03-20
+value = "3900"
+type = "number"
+attribute = "solar-yield-kwh"
+
+[[fact]]
+id = "house-039"
+domain = "house"
+statement = "Elke and Joris decide to wait with solar panels until the roof is redone."
+about = ["p-elke", "p-joris", "pl-home"]
+origin = "F-house-a"
+date = 2026-03-22
+value = "wait until after the roof work"
+type = "text"
+attribute = "solar-decision"
+
+# ------------------------------------------------ Netvonk contract (2025)
+
+[[fact]]
+id = "house-040"
+domain = "house"
+statement = "Under the Netvonk contract, electricity at home costs 0.342 euro per kWh."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "0.342"
+type = "amount"
+attribute = "electricity-price"
+
+[[fact]]
+id = "house-041"
+domain = "house"
+statement = "Under the Netvonk contract, gas at home costs 0.118 euro per kWh."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "0.118"
+type = "amount"
+attribute = "gas-price"
+
+[[fact]]
+id = "house-042"
+domain = "house"
+statement = "Under the Netvonk contract, the monthly advance for gas and electricity is 196 euro."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "196"
+type = "amount"
+attribute = "energy-monthly-advance"
+
+[[fact]]
+id = "house-043"
+domain = "house"
+statement = "The family's customer number at Netvonk is NV-552190."
+about = ["o-netvonk"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "NV-552190"
+type = "code"
+attribute = "energy-customer-number"
+
+[[fact]]
+id = "house-044"
+domain = "house"
+statement = "The Netvonk contract runs until 31 December 2025."
+about = ["o-netvonk"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "2025-12-31"
+type = "date"
+attribute = "energy-contract-end"
+
+# ------------------------------------- choosing an energy supplier (Nov 2025)
+
+[[fact]]
+id = "house-045"
+domain = "house"
+statement = "The family uses about 3,650 kWh of electricity a year."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "3650"
+type = "number"
+attribute = "electricity-use-kwh"
+
+[[fact]]
+id = "house-046"
+domain = "house"
+statement = "The family uses about 11,800 kWh of gas a year."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "11800"
+type = "number"
+attribute = "gas-use-kwh"
+
+[[fact]]
+id = "house-047"
+domain = "house"
+statement = "Netvonk offers to renew at 0.329 euro per kWh for electricity."
+about = ["o-netvonk"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "0.329"
+type = "amount"
+attribute = "electricity-price-offer"
+
+[[fact]]
+id = "house-048"
+domain = "house"
+statement = "Zonnedauw Energie offers electricity at 0.287 euro per kWh."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "0.287"
+type = "amount"
+attribute = "electricity-price-offer"
+
+[[fact]]
+id = "house-049"
+domain = "house"
+statement = "Zonnedauw Energie fixes its prices for 3 years."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "3"
+type = "number"
+attribute = "contract-term-years"
+
+[[fact]]
+id = "house-050"
+domain = "house"
+statement = "Switching to Zonnedauw Energie saves the family about 400 euro a year."
+about = ["o-zonnedauw", "pl-home"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "400"
+type = "amount"
+attribute = "energy-saving-estimate"
+
+[[fact]]
+id = "house-051"
+domain = "house"
+statement = "Elke and Joris decide to switch to Zonnedauw Energie from 1 January 2026."
+about = ["p-elke", "p-joris", "o-zonnedauw"]
+origin = "F-house-a"
+date = 2025-11-22
+value = "2026-01-01"
+type = "date"
+attribute = "energy-switch-date"
+event = "t-10"
+
+# ---------------------------------------------- Zonnedauw contract (2026)
+
+[[fact]]
+id = "house-052"
+domain = "house"
+statement = "Under the Zonnedauw contract, electricity at home costs 0.287 euro per kWh."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "0.287"
+type = "amount"
+attribute = "electricity-price"
+supersedes = "house-040"
+change = "replaced"
+event = "t-10"
+
+[[fact]]
+id = "house-053"
+domain = "house"
+statement = "Under the Zonnedauw contract, gas at home costs 0.101 euro per kWh."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "0.101"
+type = "amount"
+attribute = "gas-price"
+supersedes = "house-041"
+change = "replaced"
+
+[[fact]]
+id = "house-054"
+domain = "house"
+statement = "Under the Zonnedauw contract, the monthly advance for gas and electricity is 168 euro."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "168"
+type = "amount"
+attribute = "energy-monthly-advance"
+supersedes = "house-042"
+change = "replaced"
+
+[[fact]]
+id = "house-055"
+domain = "house"
+statement = "Zonnedauw Energie raises the monthly advance to 179 euro, because grid costs go up."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-06-18
+value = "179"
+type = "amount"
+attribute = "energy-monthly-advance"
+supersedes = "house-054"
+change = "updated"
+
+[[fact]]
+id = "house-056"
+domain = "house"
+statement = "The family's customer number at Zonnedauw Energie is ZD-0048213."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "ZD-0048213"
+type = "code"
+attribute = "energy-customer-number"
+
+[[fact]]
+id = "house-057"
+domain = "house"
+statement = "The Zonnedauw contract runs with fixed prices until 31 December 2028."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "2028-12-31"
+type = "date"
+attribute = "energy-contract-end"
+
+[[fact]]
+id = "house-058"
+domain = "house"
+statement = "Zonnedauw Energie's customer service number is 000 00 00 40."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-05
+value = "000 00 00 40"
+type = "code"
+attribute = "phone"
+
+# ------------------------------------------ Zonnedauw contract terms (file)
+
+[[fact]]
+id = "house-059"
+domain = "house"
+statement = "The Zonnedauw contract has the contract number ZDC-77310."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "ZDC-77310"
+type = "code"
+attribute = "energy-contract-number"
+
+[[fact]]
+id = "house-060"
+domain = "house"
+statement = "The Zonnedauw contract charges a fixed fee of 4.50 euro a month for electricity."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "4.5"
+type = "amount"
+attribute = "electricity-fixed-fee"
+
+[[fact]]
+id = "house-061"
+domain = "house"
+statement = "Zonnedauw Energie collects the monthly advance on the 15th of each month."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "15"
+type = "number"
+attribute = "advance-collection-day"
+
+[[fact]]
+id = "house-062"
+domain = "house"
+statement = "The Zonnedauw contract can be ended with one month's notice."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "1"
+type = "number"
+attribute = "notice-months"
+
+# ------------------------------------------------- meter readings (how-to)
+
+[[fact]]
+id = "house-063"
+domain = "house"
+statement = "The electricity meter at home has the number 1SAG4471203."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-02
+value = "1SAG4471203"
+type = "code"
+attribute = "electricity-meter-number"
+
+[[fact]]
+id = "house-064"
+domain = "house"
+statement = "The electricity meter reads 41,207 kWh at the switch on 1 January 2026."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "41207"
+type = "number"
+attribute = "electricity-meter-reading"
+
+[[fact]]
+id = "house-065"
+domain = "house"
+statement = "The gas meter reads 8,812.4 cubic metres at the switch on 1 January 2026."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "8812.4"
+type = "number"
+attribute = "gas-meter-reading"
+
+# ------------------------------------------------- plumbing log (pair l-07)
+
+[[fact]]
+id = "house-066"
+domain = "house"
+statement = "On 19 August 2025 the kitchen tap gets a new cartridge, for 85 euro."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2025-08-19
+value = "85"
+type = "amount"
+attribute = "plumbing-invoice"
+
+[[fact]]
+id = "house-067"
+domain = "house"
+statement = "On 27 January 2026 the frozen pipe of the outside tap is repaired, for 120 euro."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-01-27
+value = "120"
+type = "amount"
+attribute = "plumbing-invoice"
+
+[[fact]]
+id = "house-068"
+domain = "house"
+statement = "The bathroom repair is finished on 23 September 2026."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-09-23
+value = "2026-09-23"
+type = "date"
+attribute = "bathroom-work-end"
+
+[[fact]]
+id = "house-069"
+domain = "house"
+statement = "On 2 October 2026 the hot-water boiler is descaled, for 110 euro."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-10-02
+value = "110"
+type = "amount"
+attribute = "plumbing-invoice"
+
+# ------------------------------------------- water damage (pair l-08 source)
+
+[[fact]]
+id = "house-070"
+domain = "house"
+statement = "The leak under the shower is found on 22 August 2026, by a stain on the living-room ceiling."
+about = ["pl-home"]
+origin = "F-house-a"
+date = 2026-08-22
+value = "2026-08-22"
+type = "date"
+attribute = "water-damage-date"
+
+[[fact]]
+id = "house-071"
+domain = "house"
+statement = "The water-damage claim has the file number HS-26-07731."
+about = ["o-hoeksteen"]
+origin = "F-house-a"
+date = 2026-08-24
+value = "HS-26-07731"
+type = "code"
+attribute = "claim-number"
+
+[[fact]]
+id = "house-072"
+domain = "house"
+statement = "The loss adjuster comes to look at the water damage on 1 September 2026."
+about = ["o-hoeksteen", "pl-home"]
+origin = "F-house-a"
+date = 2026-08-24
+value = "2026-09-01"
+type = "date"
+attribute = "adjuster-visit"
+
+# ------------------------------------------- insurer's card (pair l-08 card)
+
+[[fact]]
+id = "house-073"
+domain = "house"
+statement = "The family's client number at Verzekeringen Hoeksteen is HK-310452."
+about = ["o-hoeksteen"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "HK-310452"
+type = "code"
+attribute = "insurance-client-number"
+
+[[fact]]
+id = "house-074"
+domain = "house"
+statement = "Verzekeringen Hoeksteen's e-mail address for clients is klanten@hoeksteen.example."
+about = ["o-hoeksteen"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "klanten@hoeksteen.example"
+type = "code"
+attribute = "email"
+
+# ------------------------------------- split from house-037 and house-062
+
+[[fact]]
+id = "house-075"
+domain = "house"
+statement = "The solar panel quote is for 10 panels."
+about = ["o-zonnedauw", "pl-home"]
+origin = "F-house-a"
+date = 2026-03-20
+value = "10"
+type = "number"
+attribute = "solar-panel-count"
+
+[[fact]]
+id = "house-076"
+domain = "house"
+statement = "Ending the Zonnedauw contract costs no fee."
+about = ["o-zonnedauw"]
+origin = "F-house-a"
+date = 2026-01-01
+value = "0"
+type = "amount"
+attribute = "termination-fee"
+
+# ----------------------------------------- pair facts (l-06, l-07, l-08)
+
+[[fact]]
+id = "house-240"
+domain = "house"
+statement = "Koen De Paepe is the roofer who will do the roof work."
+about = ["p-koen", "pl-home"]
+origin = "F-house-a"
+date = 2026-06-08
+value = "Koen De Paepe"
+type = "name"
+attribute = "roofer"
+
+[[fact]]
+id = "house-241"
+domain = "house"
+statement = "Stijn Moerman is the family's plumber."
+about = ["p-stijn"]
+origin = "F-house-a"
+date = 2025-08-19
+value = "Stijn Moerman"
+type = "name"
+attribute = "plumber"
+
+[[fact]]
+id = "house-242"
+domain = "house"
+statement = "Verzekeringen Hoeksteen insures the house and handles the water-damage claim."
+about = ["o-hoeksteen", "pl-home"]
+origin = "F-house-a"
+date = 2026-08-24
+value = "Verzekeringen Hoeksteen"
+type = "name"
+attribute = "home-insurer"
+
+[[fact]]
+id = "house-243"
+domain = "house"
+statement = "Verzekeringen Hoeksteen's line for reporting a claim is 000 00 00 41."
+about = ["o-hoeksteen"]
+origin = "F-house-a"
+date = 2025-06-20
+value = "000 00 00 41"
+type = "code"
+attribute = "claims-phone"

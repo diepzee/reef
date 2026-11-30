@@ -1,0 +1,27 @@
+unit = "E-running-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "personal/lopen/training-2026-07.md"
+revision = "c4d0a4d83a6a22b0268b38c6c8ac8af40bd9cb9a981ac9b6f844a6506e6db36c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The 27 July entry gives the grounded plan start and records skipping the run as Elke’s own decision."
+names = [
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Vosges", roster = "pl-vosges" },
+]
+
+[[item]]
+id = "personal/lopen/kilometers-per-maand.md"
+revision = "ded653a22e983520395d591a055abe5dc3fa1a01c34dace022f1223d29240b38"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The round 2 verdicts still apply to this identical revision."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+]

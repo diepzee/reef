@@ -1,0 +1,34 @@
+# S6 round 3. Both date corrections are in place. One related date conflict is blocking and one format finding is minor.
+
+unit = "F-kids"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "e152e62dc41fde67156b473d6efcdfa9a7eb6e92b9b3dddf9e66be72a5d5447d"
+
+[[item]]
+id = "choir-087"
+revision = "157ef3d3b3536d853ccca1f161c6405b949f9d337ba43fb6c81c390462115bea"
+verdicts = { A11 = "fix" }
+reason = "[blocking] A11 and §7 (dates). The correction to facts/F-kids.toml, kids-125, puts the Flemish autumn break on 2–8 November. The linked fact in facts/F-choir.toml, choir-087, still places both the 29 October and 5 November rehearsal cancellations in that holiday. The first date falls outside it."
+suggestion = "Keep kids-125 at 2–8 November and have F-choir record 29 October as a separate choir cancellation. Keep 5 November as the holiday cancellation and preserve the rehearsal count."
+
+[[item]]
+id = "kids-125"
+revision = "842aa755203df1b92bf24db4317a4f9ebfd7f3739c64ee47b23ce1a03dd00ca8"
+verdicts = { A11 = "good" }
+reason = "Round 2 finding 1 is resolved in facts/F-kids.toml, kids-125. The statement and period give 2–8 November 2026, the start value is 2026-11-02, and the school calendar outline agrees."
+
+[[item]]
+id = "kids-128"
+revision = "989ed6d41a329114e26bdc5030e5d57523b05140dc31f985bf5533aff6eba882"
+verdicts = { A11 = "good" }
+reason = "Round 2 finding 2 is resolved. In facts/F-kids.toml, kids-128 gives 8–14 February 2027 and kids-129 accounts for the five missed school days from 15 to 19 February during t-34. The school calendar outline carries both facts."
+
+[[item]]
+id = "kids-129"
+revision = "c54bfbd51840172f9d3131389ea1c38ec2c5d0ef33a9788634cc5e45d8cb7c9d"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3 (one fact per statement). In facts/F-kids.toml, kids-129 combines the planned absence and Elke's separate action of notifying the school in writing. Its value represents only the absence start."
+suggestion = "Keep the absence dates in kids-129 and give the planned written notice its own fact in the school calendar outline if the notice stays."

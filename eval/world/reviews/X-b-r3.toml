@@ -1,0 +1,58 @@
+unit = "X-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"
+revision = "9df48fd3680f01330cd51fc062152e8bd689f82de7313a66c05b36e4275be69f"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "personal/file/bestelbon-auto-2026-03.txt"
+revision = "3c61dfef2fac472508e5e8c6964e8d314a19f05811984c07adfc635115fbb877"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "GARAGE KESSELBERG", roster = "o-kesselberg" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "personal/file/copenhagen-2026-02-itinerary.txt"
+revision = "e7c251aa6dfbee8e8015da6eb5cfee561b6b7407bd4a6b413aa3cf9969571f67"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "A3: The revised route gives Belgium as the outbound origin and return destination, but travel-055 and travel-056 only establish the Copenhagen end and the departure times. A11: The booked itinerary still leaves the outbound departure airport and the return arrival airport unidentified."
+suggestion = "Add facts for the flight endpoints and give the airports or airport codes in both directions."
+names = [
+  { text = "Belgium", roster = "pl-belgium" },
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/file/wasmachine-factuur-2026-08.txt"
+revision = "bb92d28bd0e2388164ffc5fdacabfb375f669f0514b4aab537bb2551da0f7321"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The file still presents itself as an issued invoice without identifying the business that issued it."
+suggestion = "Identify a fact-backed seller in the roster or present the file as Elke’s invoice extract and remove the seller’s voice."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]

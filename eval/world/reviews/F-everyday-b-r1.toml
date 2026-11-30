@@ -1,0 +1,53 @@
+# Reviewed 82 facts and 17 outline entries.
+# Findings: 7. Blocking: 4.
+# The snapshot is the facts-stage corpus digest. Item revisions include the facts,
+# outlines and shared inputs used in this sitting.
+
+unit = "F-everyday-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "personal/thuis/auto-blauwe-hybride.md"
+revision = "abb050a4ce821181557d49f330ef1ff6f0994f4f73aa5ba23108fa8d3a87d746"
+verdicts = { A10 = "fix", B2 = "fix" }
+reason = "[blocking] outline/F-everyday-b.toml, personal/thuis/auto-blauwe-hybride.md. Plan §§2 and 4. This is a second replacement chain for everyday alongside the washer, where §2 allocates one. This entry also states everyday-240 and links Tom's card, so the car purchase note identifies who services the car even if the September role note is removed."
+suggestion = "Keep the washer as the everyday replacement and keep the two car notes as dated references. Leave everyday-240 and the role-to-card link on auto-onderhoud-2026-09.md only."
+
+[[item]]
+id = "everyday-256"
+revision = "655b4771580495d14c4d7c1dd997b068a91abaa05c0d6af88e80c65d5946cf2d"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-everyday-b.toml, everyday-256. The newer car was built in 2022 and the old car in 2014 (everyday-251). The statements give manufacturing years for two different cars, and the old car's manufacturing year stays true."
+suggestion = "Keep the years as facts about the two cars and drop the supersession."
+
+[[item]]
+id = "everyday-260"
+revision = "0bca3f42d8bb0aac65e558f4961909ff23cba64332bd51ccbda416bd08e57477"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-everyday-b.toml, everyday-260. The 2.5 bar recommendation is for the hybrid and the 2.3 bar recommendation in everyday-254 is for the estate. These are different cars' tyre specifications."
+suggestion = "Keep the pressure specifications as facts about the two cars and drop the supersession."
+
+[[item]]
+id = "personal/thuis/auto-onderhoud-2026-09.md"
+revision = "542003df9de6b30eecd8bce408fa3c532986dc3d18904b1a920677269adeab1e"
+verdicts = { A6 = "fix", B2 = "fix" }
+reason = "[blocking] outline/F-everyday-b.toml, personal/thuis/auto-onderhoud-2026-09.md. Plan §4 and l-18. The source is written on 29 September 2026, but its outline includes everyday-270, which records winter tyres already fitted on 24 October 2026."
+suggestion = "Move everyday-270 to a note that can contain the October event, such as auto-uitrusting.md, and keep the September source date."
+
+[[item]]
+id = "personal/thuis/cadeaus-sinterklaas-2025.md"
+revision = "02672af4a58eabb65b4871682f1596d8551441bd5aa1e0889762029282be82fa"
+verdicts = { A11 = "fix", A8 = "fix" }
+reason = "[minor] outline/F-everyday-b.toml, personal/thuis/cadeaus-sinterklaas-2025.md. The 60 euro budget per child in everyday-278 sits beside a 189 euro bike in everyday-281 and Rita's 100 euro contribution in everyday-282. The remaining 89 euro is 29 above the budget, which the plan never accounts for. [minor] outline/F-everyday-b.toml, personal/thuis/cadeaus-sinterklaas-2025.md. Plan §2. The gift list links to bike-log.md, which records Elke's bike and the later cargo bike. It contains no detail about Tuur's 20-inch gift bike."
+suggestion = "State the family's exception, add the missing contribution or reconcile the amounts. Use a link that relates to Tuur's gift or the family's gift planning."
+
+[[item]]
+id = "personal/thuis/knife-sharpening.md"
+revision = "1af5c2647879e8a355cb03fc3f1f16f19ca4911f8eeb51d49fd9fc0cbfd8fc07"
+verdicts = { A8 = "fix" }
+reason = "[minor] outline/F-everyday-b.toml, personal/thuis/knife-sharpening.md. Plan §2. Everyday has three planned linkless notes including this one, afvalophaling.md and vlekken-verwijderen.md. The domain plan allocates two."
+suggestion = "Keep two named linkless notes and give the third a relevant link."

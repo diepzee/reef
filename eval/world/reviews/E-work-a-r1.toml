@@ -1,0 +1,252 @@
+unit = "E-work-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "3c7dc7aca6723e9d0bc5bcfd150d020c03f7a7e457e25c479c2991007faaad79"
+
+[[item]]
+id = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+revision = "621c82ec2617a47aedfe543720ab84c7fee8760f3f43acb46ed4de98c4f64bd4"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the kickoff adds an exact count of one v1 customer and one machine running its alarm script, plus a one-page limit on the storage ADR, without facts for those details."
+suggestion = "Keep the v1 history and the request for a written storage decision, and generalise the counts and page limit."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2025-09-17.md"
+revision = "92a7a353e028c5a1929e917ed78b500b3a3af4876f1a4610379d9afbace8be1b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/adr-001-time-series-storage.md"
+revision = "a6fdfd02631e647548453c64ce709770e69d7893852a0c5b1d9bcd644bf5013d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-environments.md"
+revision = "67e7a72a1cf4e96322264fc7f69fd34ed7713b9a0bf7ad32b8d7d5fc3fc9a7f4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2025-10-15.md"
+revision = "045c786d2c79be8fc5cfbb9e27aa74d05b07b0bd534d769018923a318ad47f9a"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/adr-002-raw-reading-retention.md"
+revision = "4cbe839488652fa1ef213795e1771781f7f54e9f5ea2c69e153caa3b86bcb81a"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the ADR adds an unlisted one-year cutoff for requests in the v1 logs and an unlisted rule that hourly averages are generated at month-end."
+suggestion = "Keep the 12-month raw and 10-year hourly retention periods, and generalise the request history and the rollup timing."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-alarm-levels.md"
+revision = "4cc9c7054d3a7228d521cb2fc51d1c6a24232f0c6f590c3dc3aebf15eafedf71"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/adr-003-alarm-check.md"
+revision = "b130989fc40db32f5917d4d1dacbe90be69a1b17f1b135411cbf48efb42d9e39"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2025-12-03.md"
+revision = "276b73eb2b19f399caa031ec0a5434479c6bf3fe2822d8f84350c5d705c23eb6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-v2-build-log.md"
+revision = "5c91ae948c18abb82e080a67100a3016c0be42d213b4b8124e5f8c963d8199f2"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "Under A3, the log adds a one-gateway first-sprint milestone, a full-day load test and a single release-blocking fix without supporting facts."
+suggestion = "Keep the recorded sprint, load-test and release facts and remove or ground the extra counts and duration."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-01-21.md"
+revision = "f7a20ffa499b96746fd3e145f98ea694a142793b209d9ea0b0faaffae4f94b22"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Lotte", roster = "p-lotte" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-02-04.md"
+revision = "c64e48cbe9d659b30e39075be0a72ba700652fa0f49186f51ed261dad715bb68"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Lotte", roster = "p-lotte" },
+]
+
+[[item]]
+id = "personal/work/adr-004-gateway-buffer.md"
+revision = "664da46f103030e58a1f85c77addd46f8df8a900e8868053751fa0fb736b097e"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-03-04.md"
+revision = "600493b6a287c8823f781a5b3e86897c50084b8241df79fd9740492d16c938d2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Lotte", roster = "p-lotte" },
+]
+
+[[item]]
+id = "personal/work/adr-005-raw-reading-retention-24-months.md"
+revision = "b18735faf8294677eab7f7508b132f756a8c6cecb3b75f5cc30d36802a758815"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-04-15.md"
+revision = "9942096bbaaacd564f742e9390281e4804a157b5392a805167a716ed64a1975c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Lotte", roster = "p-lotte" },
+]
+
+[[item]]
+id = "personal/work/adr-006-reading-interval.md"
+revision = "77479e87020dac1635cd41ee7df7260b2a3979f90f31f70eef7824c12cb817e7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-06-24.md"
+revision = "90c8453ae23b05d5df18fc79fc2f81ccbe923ee612b348d386f8f43944e1b0c4"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11 and plan §4, naming Lotte against the first sketches of the alert screens identifies her as the alerts designer outside the l-03 source."
+suggestion = "Keep the design update and omit the owner’s name in that bullet."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/adr-007-certificate-renewal.md"
+revision = "30c4e820b93e9a091651e48fc2b2955afd3bcc6c8cfae3f07e81cde51f5a36b7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/adr-008-text-message-alerts.md"
+revision = "4adb8eb7b2fcea65c9568c1f13f79b9460654673cf5634434d9edca230af5d6b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No issues under A3, A5 or A11."
+names = [
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-09-16.md"
+revision = "88d7bad7cb2add20b346aa86a2f741e3fc69d8ee85262bebe6bab51f0fae941b"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "Under A11 and plan §4, the line about the second round of “Lotte’s alert screens” identifies her as the alerts designer outside the l-03 source."
+suggestion = "Keep the screen feedback and omit the owner’s name in that bullet."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-sync-2026-11-18.md"
+revision = "761299a9136c78883d2fb90d4beddfd54d31fbec9b6942103622f69489937fa4"
+verdicts = { A3 = "fix", A5 = "good", A11 = "fix" }
+reason = "Under A3 and A11, the note adds unlisted claims that all four false alarms were silent-sensor P3s at night on one gateway and says the gateway restart also stopped the Dender-Oost sync, whose incident entry attributes its failure to an export-job setting."
+suggestion = "Keep the false-alarm count, leave the cause open, and remove the asserted link to the Dender-Oost outage."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]

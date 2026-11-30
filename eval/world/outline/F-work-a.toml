@@ -1,0 +1,231 @@
+# Outline of unit F-work-a: 22 English work engrams in personal, and one file.
+# F-work-b took the project-brief, customer and release-notes clusters whole;
+# this unit takes peilnet-sync (10) and adr (8), plus four engrams in no cluster.
+# Engrams are listed in the order they are written.
+
+[[engram]]
+ref = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+kind = "meet"
+language = "en"
+cluster = ""
+length = "long"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/people/okan-sevindik.md", "personal/people/lotte-wynendaele.md"]
+facts = ["work-001", "work-002", "work-003", "work-004", "work-005", "work-006", "work-007", "work-086", "work-101", "work-104"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2025-09-17.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2025-10-15.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/peilnet-v2-kickoff-2025-09-08.md", "personal/people/okan-sevindik.md"]
+facts = ["work-008", "work-009", "work-010"]
+
+[[engram]]
+ref = "personal/work/adr-001-time-series-storage.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-003-alarm-check.md", attribute = "adr-decided" }
+length = "middle"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-sync-2025-09-17.md"]
+facts = ["work-011", "work-012", "work-013", "work-096"]
+
+[[engram]]
+ref = "personal/work/peilnet-environments.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "short"
+links = []
+facts = ["work-014", "work-015", "work-016", "work-098", "work-102"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2025-10-15.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2025-12-03.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/adr-001-time-series-storage.md", "personal/work/peilnet-environments.md"]
+facts = ["work-017", "work-018", "work-019", "work-094"]
+
+[[engram]]
+ref = "personal/work/adr-002-raw-reading-retention.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-005-raw-reading-retention-24-months.md", attribute = "raw-reading-retention-months" }
+length = "middle"
+links = ["personal/work/adr-001-time-series-storage.md", "personal/work/peilnet-sync-2025-10-15.md"]
+role = "replaced"
+facts = ["work-020", "work-021", "work-022"]
+
+[[engram]]
+ref = "personal/work/peilnet-alarm-levels.md"
+kind = "ref"
+language = "en"
+cluster = ""
+length = "middle"
+links = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-sensor-specs.md"]
+facts = ["work-023", "work-024", "work-025", "work-026", "work-099", "work-100"]
+
+[[engram]]
+ref = "personal/work/adr-003-alarm-check.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-004-gateway-buffer.md", attribute = "adr-decided" }
+length = "middle"
+links = ["personal/work/peilnet-alarm-levels.md", "personal/work/adr-001-time-series-storage.md"]
+facts = ["work-027", "work-028", "work-029"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2025-12-03.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-01-21.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/adr-003-alarm-check.md", "personal/work/peilnet-alarm-levels.md", "personal/work/peilnet-v2-build-log.md"]
+facts = ["work-030", "work-031", "work-032", "work-095"]
+
+[[engram]]
+ref = "personal/work/peilnet-v2-build-log.md"
+kind = "log"
+language = "en"
+cluster = ""
+length = "long"
+links = ["personal/work/peilnet-v2-kickoff-2025-09-08.md", "personal/work/peilnet-environments.md", "personal/work/adr-001-time-series-storage.md", "personal/work/release-notes-peilnet-2-0.md"]
+facts = ["work-033", "work-034", "work-035", "work-036", "work-037", "work-087", "work-088"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-01-21.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-02-04.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/project-brief-dender-oost-pilot.md", "personal/work/release-notes-peilnet-2-0.md"]
+facts = ["work-038", "work-039", "work-040"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-02-04.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-03-04.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/peilnet-incident-log.md", "personal/work/project-brief-dender-oost-pilot.md", "personal/work/customer-dender-oost-2026-01.md"]
+role = "updated"
+facts = ["work-041", "work-042", "work-043", "work-044"]
+
+[[engram]]
+ref = "personal/work/adr-004-gateway-buffer.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-006-reading-interval.md", attribute = "adr-decided" }
+length = "middle"
+links = ["personal/work/peilnet-incident-log.md", "personal/work/peilnet-sync-2026-02-04.md", "personal/work/peilnet-sensor-specs.md"]
+facts = ["work-045", "work-046", "work-047"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-03-04.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-04-15.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/people/okan-sevindik.md", "personal/work/adr-004-gateway-buffer.md", "personal/work/adr-002-raw-reading-retention.md"]
+facts = ["work-240", "work-048", "work-049", "work-050", "work-051", "work-105"]
+
+[[engram]]
+ref = "personal/work/adr-005-raw-reading-retention-24-months.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-002-raw-reading-retention.md", attribute = "raw-reading-retention-months" }
+length = "long"
+links = ["personal/work/adr-002-raw-reading-retention.md", "personal/work/peilnet-incident-log.md", "personal/work/peilnet-sync-2026-03-04.md"]
+role = "replacing"
+replaces = ["personal/work/adr-002-raw-reading-retention.md"]
+facts = ["work-022", "work-052", "work-053", "work-054", "work-055", "work-056", "work-097"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-04-15.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-06-24.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/release-notes-peilnet-2-1.md", "personal/work/adr-005-raw-reading-retention-24-months.md", "personal/work/project-brief-battery-life-2026-02.md"]
+facts = ["work-063", "work-064", "work-093"]
+
+[[engram]]
+ref = "personal/work/adr-006-reading-interval.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-007-certificate-renewal.md", attribute = "adr-decided" }
+length = "middle"
+links = ["personal/work/customer-vlaamse-kreken.md", "personal/work/adr-001-time-series-storage.md"]
+role = "updated"
+facts = ["work-066", "work-067", "work-068"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-06-24.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-09-16.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/adr-006-reading-interval.md", "personal/work/project-brief-peilnet-alerts.md", "personal/work/customer-vlaamse-kreken.md"]
+facts = ["work-069", "work-070", "work-071", "work-092"]
+
+[[engram]]
+ref = "personal/work/adr-007-certificate-renewal.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-008-text-message-alerts.md", attribute = "adr-decided" }
+length = "middle"
+links = ["personal/work/peilnet-incident-log.md", "personal/work/peilnet-environments.md"]
+facts = ["work-072", "work-073", "work-074"]
+
+[[engram]]
+ref = "personal/work/adr-008-text-message-alerts.md"
+kind = "dec"
+language = "en"
+cluster = "adr"
+competes = { ref = "personal/work/adr-001-time-series-storage.md", attribute = "adr-decided" }
+length = "middle"
+links = ["personal/work/project-brief-peilnet-alerts.md", "personal/work/peilnet-alarm-levels.md", "personal/work/adr-003-alarm-check.md"]
+facts = ["work-075", "work-076", "work-077", "work-103"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-09-16.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2026-11-18.md", attribute = "open-issues" }
+length = "long"
+links = ["personal/work/customer-vlaamse-kreken.md", "personal/work/release-notes-peilnet-2-2.md", "personal/work/adr-008-text-message-alerts.md"]
+facts = ["work-078", "work-079", "work-080", "work-081", "work-089", "work-090"]
+
+[[engram]]
+ref = "personal/work/peilnet-sync-2026-11-18.md"
+kind = "meet"
+language = "en"
+cluster = "peilnet-sync"
+competes = { ref = "personal/work/peilnet-sync-2025-09-17.md", attribute = "open-issues" }
+length = "middle"
+links = ["personal/work/release-notes-peilnet-2-3.md", "personal/work/peilnet-incident-log.md", "personal/work/peilnet-sync-2026-09-16.md"]
+facts = ["work-082", "work-083", "work-084", "work-085", "work-091"]
+
+[[file]]
+ref = "personal/file/peilnet-storage-estimate.md"
+format = "md"
+attached_to = "personal/work/adr-005-raw-reading-retention-24-months.md"
+facts = ["work-057", "work-058", "work-059", "work-060", "work-061", "work-062"]

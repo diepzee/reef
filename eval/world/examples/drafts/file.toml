@@ -1,0 +1,8 @@
+# Example drafts of unit file.
+
+[[draft]]
+slot = "file-01"
+from = "file-01"
+brief = "Elke goes through the details of the latest roof quote and wants the price of one line on it, the gutters."
+why = "She wonders whether the gutters can wait a year."
+text = "Wat rekent Leiendal voor de nieuwe dakgoten?"

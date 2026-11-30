@@ -1,0 +1,109 @@
+unit = "E-people"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "601b0dda018867efe602babc69ea663f55da84a10de06b599d5e520f4cfc037d"
+
+[[item]]
+id = "personal/people/bram-vercauteren.md"
+revision = "00615d34c75a715209a4f87e02d3b4519ad0eee519fc7c2693af237b85652628"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Bram Vercauteren", roster = "p-bram" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Leuven", roster = "pl-leuven" },
+]
+
+[[item]]
+id = "personal/people/okan-sevindik.md"
+revision = "afe8312c87fd4fed3f08c6d48dba442720e324d64aca586fbdc8ec25bf4fdced"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan Sevindik", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/people/lotte-wynendaele.md"
+revision = "53617f62a1fb0e6125a46c88384c9defe8f8cafe1bfb19dc240d9442b992a8d4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Leuven", roster = "pl-leuven" },
+  { text = "Lotte Wynendaele", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/people/ann-bauwelinck.md"
+revision = "b1324622a4e97b5bde7bbaaf9eeb20e2880645f2cfb835eaa1250e7547ee8fec"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Ann Bauwelinck", roster = "p-ann" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Jens", roster = "p-jens" },
+]
+
+[[item]]
+id = "personal/people/jens-raes.md"
+revision = "3f5f37bff6769c73e8d747a611649951c35ef6137c7e474fc654f2a886b045c0"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "AC Molenveld", roster = "o-molenveld" },
+  { text = "Jens Raes", roster = "p-jens" },
+]
+
+[[item]]
+id = "personal/people/ilse-wauters.md"
+revision = "8a1f7d2b69afb5519ec828bc0ecdd074de1635c65086b27cfaad25f4a47d02a4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Heverlee", roster = "pl-heverlee" },
+  { text = "Ilse Wauters", roster = "p-ilse" },
+  { text = "Marc", roster = "p-marc" },
+]
+
+[[item]]
+id = "personal/people/tom-lievrouw.md"
+revision = "1a387a001f2d9b7df72b2a5370a7fa3e9fe26726216eeae7d33a664d93bbcac7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Marc", roster = "p-marc" },
+  { text = "Tom Lievrouw", roster = "p-tom" },
+]
+
+[[item]]
+id = "gezin/people/femke-claes.md"
+revision = "e77da5b60303977efa4e29a63e724be2080c3508633a63d15909289b3587b3b3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Femke Claes", roster = "p-femke" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Spaarbank IJzerberg", roster = "o-ijzerberg" },
+]
+
+[[item]]
+id = "gezin/people/sarah-verlinde.md"
+revision = "f146ef60d97153084f160f07ce089e7d8f730766e55fe8395eb22cda9326bc52"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Basisschool Het Bramenpad", roster = "o-bramenpad" },
+  { text = "Het Bramenpad", roster = "o-bramenpad" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Sarah Verlinde", roster = "p-sarah" },
+]

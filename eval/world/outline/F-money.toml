@@ -1,0 +1,258 @@
+# Outline of unit F-money: 22 engrams (gezin 14, personal 8) and 2 files.
+# All engrams are Dutch. Comments above an entry are notes for E-money and X-a.
+
+# Budget 2026, set on 28 December 2025 (t-09). The lines add up to 4,700.
+[[engram]]
+ref = "gezin/geld/begroting-2026.md"
+kind = "proj"
+language = "nl"
+cluster = "yearly-budget"
+competes = { ref = "gezin/geld/begroting-2026-herzien.md", attribute = "groceries-budget-monthly" }
+length = "long"
+links = ["gezin/geld/spaarrekeningen-kinderen.md"]
+role = "replaced"
+facts = ["money-001", "money-002", "money-003", "money-004", "money-005", "money-006", "money-007", "money-008", "money-009", "money-010", "money-011", "money-012", "money-013", "money-014", "money-015", "money-016"]
+
+# Written 28 June 2026, replaces the budget of December. Also updated in place on 2026-09-14: groceries 1,050 to 1,100 and savings 350 to 300, on one update line. Lines still add up to 4,700. The new roof fund (money-020) is for roof costs outside the quotes, not the quotes themselves.
+[[engram]]
+ref = "gezin/geld/begroting-2026-herzien.md"
+kind = "proj"
+language = "nl"
+cluster = "yearly-budget"
+competes = { ref = "gezin/geld/begroting-2027.md", attribute = "groceries-budget-monthly" }
+length = "middle"
+links = ["gezin/geld/begroting-2026.md", "gezin/huis/dakwerken-planning-2027.md", "gezin/geld/belastingaangifte-2025-checklist.md"]
+role = "replacing"
+replaces = ["gezin/geld/begroting-2026.md"]
+facts = ["money-017", "money-018", "money-019", "money-020", "money-021", "money-022", "money-003", "money-004", "money-005", "money-006", "money-007", "money-008", "money-009", "money-011", "money-012", "money-013"]
+
+# Budget 2027, set on 27 November 2026 (t-31). Mortgage line is the new 1,280; lines add up to 4,700.
+[[engram]]
+ref = "gezin/geld/begroting-2027.md"
+kind = "proj"
+language = "nl"
+cluster = "yearly-budget"
+competes = { ref = "gezin/geld/begroting-2026.md", attribute = "groceries-budget-monthly" }
+length = "middle"
+links = ["gezin/geld/begroting-2026-herzien.md", "gezin/geld/beslissing-herfinanciering.md", "gezin/geld/spaarrekeningen.md", "gezin/geld/spaarrekeningen-kinderen.md", "gezin/huis/dakwerken-planning-2027.md"]
+facts = ["money-023", "money-024", "money-053", "money-025", "money-026", "money-027", "money-028", "money-029", "money-030", "money-031", "money-032", "money-033", "money-034"]
+
+# Source of pair l-09. A reference note of the current loan, written for the talk on 7 October with 'onze adviseur' (t-28): payment, balance, rate, years left, early-repayment fee. Names Femke only as 'onze adviseur' followed by the link to her card (money-240). Calls the loan 'de huidige lening' or 'de hypotheek' and never names the lender: no 'IJzerberg', no link to its card, no 'de bank' or 'onze bank'.
+[[engram]]
+ref = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["gezin/people/femke-claes.md", "gezin/geld/begroting-2026-herzien.md"]
+facts = ["money-240", "money-038", "money-039", "money-040", "money-041", "money-042", "money-003"]
+
+# First IJzerberg offer, 9 October 2026.
+[[engram]]
+ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md"
+kind = "ref"
+language = "nl"
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", attribute = "mortgage-offer-rate" }
+length = "short"
+links = ["gezin/geld/hypotheek-gesprek-2026-10-07.md", "gezin/geld/spaarbank-ijzerberg.md"]
+role = "replaced"
+facts = ["money-043", "money-044", "money-045", "money-046"]
+
+# Revised IJzerberg offer, 21 October 2026, after Demervallei's offer. Links Femke's card without any adviser word (pair l-09).
+[[engram]]
+ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
+kind = "ref"
+language = "nl"
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-demervallei-2026-10.md", attribute = "mortgage-offer-rate" }
+length = "middle"
+links = ["gezin/geld/hypotheekofferte-demervallei-2026-10.md", "gezin/geld/spaarbank-ijzerberg.md", "gezin/people/femke-claes.md"]
+role = "replacing"
+replaces = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md"]
+facts = ["money-052", "money-053", "money-054", "money-055", "money-056", "money-038"]
+
+# Demervallei's offer, 16 October 2026. May call Demervallei 'de andere bank' (its roster role), never 'de bank' alone.
+[[engram]]
+ref = "gezin/geld/hypotheekofferte-demervallei-2026-10.md"
+kind = "ref"
+language = "nl"
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md", attribute = "mortgage-offer-rate" }
+length = "middle"
+links = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md", "gezin/geld/hypotheek-gesprek-2026-10-07.md"]
+facts = ["money-047", "money-048", "money-049", "money-050", "money-051", "money-038"]
+
+# Decision of 26 October 2026: they accept the revised offer before it expires on 6 November, so its terms hold for the later signing. Update line 2026-11-05: signing moves from 12 to 17 November (t-30). No adviser word beside Femke's link.
+[[engram]]
+ref = "gezin/geld/beslissing-herfinanciering.md"
+kind = "dec"
+language = "nl"
+cluster = "mortgage"
+competes = { ref = "gezin/geld/hypotheekofferte-demervallei-2026-10.md", attribute = "mortgage-offer-rate" }
+length = "long"
+links = ["gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md", "gezin/geld/hypotheekofferte-demervallei-2026-10.md", "gezin/people/femke-claes.md", "gezin/geld/spaarbank-ijzerberg.md", "gezin/geld/begroting-2026-herzien.md"]
+role = "updated"
+facts = ["money-060", "money-061", "money-062", "money-063", "money-064", "money-065", "money-066", "money-067", "money-052", "money-053", "money-056", "money-054", "money-047", "money-048", "money-049", "money-051", "money-003", "money-039"]
+
+# Checklist of certificates, 24 February 2026 (t-14). Update line 2026-03-10: childcare certificate in, refund 1,240 to 1,395. Service vouchers (money-073) are noted as spent, with no certificate needed: they no longer count for tax. No refund figure includes them.
+[[engram]]
+ref = "gezin/geld/belastingaangifte-2025-checklist.md"
+kind = "list"
+language = "nl"
+cluster = "tax-return"
+competes = { ref = "gezin/geld/belastingaangifte-2025-invullen.md", attribute = "tax-refund-income-2025" }
+length = "middle"
+links = ["gezin/geld/begroting-2026.md"]
+role = "updated"
+facts = ["money-068", "money-069", "money-070", "money-071", "money-072", "money-073", "money-080"]
+
+# How we fill in the joint return; written on filing day, 18 June 2026. Says the service vouchers (money-073) stay off the return from income 2025 on (money-079).
+[[engram]]
+ref = "gezin/geld/belastingaangifte-2025-invullen.md"
+kind = "how"
+language = "nl"
+cluster = "tax-return"
+competes = { ref = "gezin/geld/aanslagbiljet-2025.md", attribute = "tax-refund-income-2025" }
+length = "long"
+links = ["gezin/geld/belastingaangifte-2025-checklist.md", "gezin/geld/spaarbank-ijzerberg.md"]
+facts = ["money-074", "money-075", "money-076", "money-077", "money-078", "money-079", "money-080", "money-070", "money-071", "money-072", "money-073"]
+
+# Tax assessment of 22 September 2026: 1,371 instead of 1,418, because only 382 of the 486 childcare costs count.
+[[engram]]
+ref = "gezin/geld/aanslagbiljet-2025.md"
+kind = "ref"
+language = "nl"
+cluster = "tax-return"
+competes = { ref = "gezin/geld/belastingaangifte-2025-checklist.md", attribute = "tax-refund-income-2025" }
+length = "middle"
+links = ["gezin/geld/belastingaangifte-2025-invullen.md", "gezin/geld/begroting-2026-herzien.md"]
+facts = ["money-081", "money-082", "money-075", "money-070"]
+
+# Source of pair l-10, 31 August 2026: 'de bank' followed by the link to the IJzerberg card. Does not name IJzerberg otherwise. The roof fund (money-087) is for roof costs the quotes do not cover (money-020); it is not the 22,000 set aside in June for the roof and attic quotes (house-023).
+[[engram]]
+ref = "gezin/geld/spaarrekeningen.md"
+kind = "list"
+language = "nl"
+cluster = "savings"
+competes = { ref = "gezin/geld/spaarrekeningen-kinderen.md", attribute = "savings-base-rate" }
+length = "middle"
+links = ["gezin/geld/spaarbank-ijzerberg.md", "gezin/geld/spaarrekeningen-kinderen.md", "gezin/geld/begroting-2026-herzien.md"]
+facts = ["money-241", "money-083", "money-084", "money-085", "money-086", "money-087", "money-016", "money-088"]
+
+# Card of pair l-10. Holds no role term: never 'de bank', 'onze bank', 'the bank' or 'our bank'. The only item with the office hours. Does not link the children's savings log (removal test, pair l-10).
+[[engram]]
+ref = "gezin/geld/spaarbank-ijzerberg.md"
+kind = "ref"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["money-242", "money-093", "money-094"]
+
+# Log of Mila's and Tuur's savings accounts from September 2025. Update line 2026-10-01: rate 1.25 to 1 percent. Pair l-10: no 'de bank' or 'onze bank', does not name IJzerberg and does not link its card; it links the source, spaarrekeningen.md, instead.
+[[engram]]
+ref = "gezin/geld/spaarrekeningen-kinderen.md"
+kind = "log"
+language = "nl"
+cluster = "savings"
+competes = { ref = "gezin/geld/spaarrekeningen.md", attribute = "savings-base-rate" }
+length = "middle"
+links = ["gezin/geld/spaarrekeningen.md", "gezin/geld/begroting-2026.md"]
+role = "updated"
+facts = ["money-088", "money-089", "money-090", "money-091", "money-092"]
+
+# Decision of 12 September 2026 to raise pension savings to the ceiling. 87.50 a month reaches it over a full year; for 2026 a one-off 22.50 tops it up (9 x 85 + 3 x 87.50 + 22.50 = 1,050). Links gezin notes as [[gezin:geld/...]].
+[[engram]]
+ref = "personal/geld/pensioensparen.md"
+kind = "dec"
+language = "nl"
+cluster = "savings"
+competes = { ref = "gezin/geld/spaarrekeningen.md", attribute = "monthly-transfer" }
+length = "middle"
+links = ["gezin/geld/spaarrekeningen.md", "personal/geld/fiscale-attesten-2025.md", "gezin/geld/begroting-2026-herzien.md"]
+facts = ["money-095", "money-096", "money-097", "money-098", "money-072", "money-118"]
+
+# Decision of 30 August 2025 on own accounts next to the joint one.
+[[engram]]
+ref = "personal/geld/beslissing-eigen-rekening.md"
+kind = "dec"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/geld/eigen-rekening-log.md", "gezin/geld/spaarbank-ijzerberg.md"]
+facts = ["money-009", "money-099", "money-100"]
+
+# Log of Elke's own account, September 2025 to November 2026.
+[[engram]]
+ref = "personal/geld/eigen-rekening-log.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/geld/beslissing-eigen-rekening.md", "personal/geld/abonnementen.md"]
+facts = ["money-009", "money-101", "money-102", "money-030"]
+
+# Log of work expense claims in 2026.
+[[engram]]
+ref = "personal/geld/onkosten-werk-2026.md"
+kind = "log"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/geld/onkosten-indienen.md"]
+facts = ["money-103", "money-104", "money-105", "money-106", "money-107", "money-108"]
+
+# How to file an expense claim at Kwelwater. No manager role term together with Bram's name (pair l-01).
+[[engram]]
+ref = "personal/geld/onkosten-indienen.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["personal/geld/onkosten-werk-2026.md"]
+facts = ["money-109", "money-104", "money-105"]
+
+# Linkless. How to stop a direct debit, written when the old phone plan stopped.
+[[engram]]
+ref = "personal/geld/domiciliering-stopzetten.md"
+kind = "how"
+language = "nl"
+cluster = ""
+length = "middle"
+links = []
+facts = ["money-110", "money-117", "money-111", "money-112"]
+
+# Elke's own tax certificates for income 2025, 20 February 2026.
+[[engram]]
+ref = "personal/geld/fiscale-attesten-2025.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "middle"
+links = ["gezin/geld/belastingaangifte-2025-checklist.md", "gezin/geld/spaarbank-ijzerberg.md"]
+facts = ["money-072", "money-080"]
+
+# Linkless. Elke's monthly subscriptions.
+[[engram]]
+ref = "personal/geld/abonnementen.md"
+kind = "list"
+language = "nl"
+cluster = ""
+length = "short"
+links = []
+facts = ["money-112", "money-113", "money-114", "money-115", "money-116"]
+
+# The revised offer as the bank sends it: term, payment day, total interest.
+[[file]]
+ref = "gezin/file/hypotheekofferte-ijzerberg-2026-10-21.html"
+format = "html"
+attached_to = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
+facts = ["money-057", "money-058", "money-059", "money-052", "money-053", "money-056"]
+
+# Yearly and irregular costs behind the 2027 budget.
+[[file]]
+ref = "gezin/file/begroting-2027-jaarkosten.txt"
+format = "txt"
+attached_to = "gezin/geld/begroting-2027.md"
+facts = ["money-035", "money-036", "money-037"]

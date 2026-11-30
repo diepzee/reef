@@ -1,0 +1,182 @@
+# Drafts of unit paraphrase-a, written from each slot's brief alone,
+# saved before any engram, fact or manifest was opened.
+
+[[draft]]
+slot = "para-01"
+from = "para-01"
+brief = "A field worker of a water board phones Elke: the warning on his screen is still red, although the creek has clearly gone down again. Elke wants to explain what has to happen before the warning goes away. She asks in English."
+why = "She wants to tell the field worker what clears a warning."
+text = "What needs to happen before a red warning clears once the creek has gone down?"
+
+[[draft]]
+slot = "para-02"
+from = "para-02"
+brief = "Elke's browser shows a security warning on some other firm's website, and she thinks back to the summer, when her own app went dark for that reason. She wants to know how far ahead her team now takes care of it. She asks in English."
+why = "The browser warning reminds her of the summer outage."
+text = "How many days before they expire do we renew our certificates now?"
+
+[[draft]]
+slot = "para-03"
+from = "para-03"
+brief = "The head of a customer's field crew asks Elke whether his people's phones will buzz for every warning, and how often at most. Elke checks what the team settled on. She asks in English."
+why = "A crew lead worries his people get swamped with messages."
+text = "Do field crews get a phone alert for every warning, or is there a cap?"
+
+[[draft]]
+slot = "para-04"
+from = "para-04"
+brief = "It is the end of November and Elke plans her team's last weeks of the year. She wants to know over which days nothing new went out to customers during last year's holidays. She asks in English."
+why = "She plans the end of the year around last year's quiet days."
+text = "What were the dates of the release freeze over Christmas 2025?"
+
+[[draft]]
+slot = "para-05"
+from = "para-05"
+brief = "Elke fills in the team's overview of days off for 2026. She checks when the engineer who looks after the gateways was away this summer. She asks in English."
+why = "She fills in the overview of days off."
+text = "When was the gateway engineer on leave in summer 2026?"
+
+[[draft]]
+slot = "para-06"
+from = "para-06"
+brief = "Elke writes a short update for her manager on how the new phone warnings did in their first week at the first customer that got them, and what the other water board now wants. She asks in English."
+why = "She writes a short update for her manager."
+text = "How did the phone alerts do in their first week, and what does the other customer want now?"
+
+[[draft]]
+slot = "para-07"
+from = "para-07"
+brief = "Someone from finance phones Elke about what her team wants to spend next year. She wants to recall the sum she put forward, and when the next big version of the product gets going. She asks in English."
+why = "Finance asks about next year's spending."
+text = "What budget did I put in for 2027, and when does work on the next major version start?"
+
+[[draft]]
+slot = "para-08"
+from = "para-08"
+brief = "In December Elke will look back on the second half of the year with Bram. She wants to recall what they agreed in summer about how reliable the data had to be, and by when a new customer had to sign. She asks in English."
+why = "She prepares the look-back with Bram."
+text = "What targets did Bram and I set for the second half of 2026 on data reliability and signing a new customer?"
+
+[[draft]]
+slot = "para-09"
+from = "para-09"
+brief = "An engineer who looks after a sluice asks Elke how precise the water readings are, and how many devices can share one box in the field. She asks in English."
+why = "An engineer asks about the readings and the field boxes."
+text = "How accurate are our water level readings, and how many sensors can share one gateway?"
+
+[[draft]]
+slot = "para-10"
+from = "para-10"
+brief = "Sales asks Elke what she told the first water board at the meeting where the trial was wrapped up: how reliable the data had been up to then, and how many devices had broken. She asks in English."
+why = "Sales wants what she reported when the trial closed."
+text = "What did I tell the customer at the pilot wrap-up about uptime and broken sensors?"
+
+[[draft]]
+slot = "para-12"
+from = "para-12"
+brief = "Over dinner Joris asks about Elke's pay. She wants to recall how much more she meant to ask for at her yearly talk with her boss in June, and what mark she gave herself. She asks in Dutch."
+why = "Joris asks about her pay over dinner."
+text = "Hoeveel opslag wilde ik vragen op mijn jaargesprek in juni, en welke score gaf ik mezelf?"
+
+[[draft]]
+slot = "para-13"
+from = "para-13"
+brief = "It is the end of the month and Elke has a pile of receipts from driving to a customer. She wants to know by when the company needs them. She asks in English."
+why = "She has a pile of receipts at the end of the month."
+text = "By when does the company need my mileage receipts?"
+
+[[draft]]
+slot = "para-14"
+from = "para-14"
+brief = "A colleague who has just moved to Bram's team asks Elke how long her regular talks alone with him take. She checks what they set up after the spring reshuffle. She asks in English."
+why = "A new colleague in Bram's team asks."
+text = "How long do my one-on-ones with Bram last?"
+
+[[draft]]
+slot = "para-15"
+from = "para-15"
+brief = "The heating upstairs gurgles and stays cold. Joris asks Elke where the little key for it is kept and what the gauge on the boiler should read afterwards. She asks in Dutch."
+why = "The heating upstairs stays cold and Joris looks for the key."
+text = "Waar ligt het sleuteltje voor de verwarming, en hoeveel moet de druk op de ketel daarna zijn?"
+
+[[draft]]
+slot = "para-16"
+from = "para-16"
+brief = "A friend who works from home asks Elke why she and Joris did not put their study up under the roof, and how much they set aside to fit out the room they chose. She asks in Dutch."
+why = "A friend who works from home asks."
+text = "Waarom hebben we ons bureau niet op zolder gezet, en hoeveel hadden we voorzien om de kamer in te richten?"
+
+[[draft]]
+slot = "para-17"
+from = "para-17"
+brief = "The roof job starts in a few months, and Joris wonders what happens if they end up in a quarrel with the firm. Elke checks what they arranged for that kind of trouble: up to what sum it pays, and from when it helps. She asks in Dutch."
+why = "Joris worries about a quarrel with the roof firm."
+text = "Tot welk bedrag zijn we verzekerd als we in een geschil komen met de dakfirma, en vanaf wanneer?"
+
+[[draft]]
+slot = "para-18"
+from = "para-18"
+brief = "Elke fills in the family calendar for January. She wants to know by when they must ask the town for a spot in the street for the big rubbish bin the roofers need. She asks in Dutch."
+why = "She fills in the family calendar for January."
+text = "Tegen wanneer moeten we bij de stad de parkeerplaats voor de container aanvragen?"
+
+[[draft]]
+slot = "para-19"
+from = "para-19"
+brief = "A neighbour has just had his roof covered with panels that make power from sunlight. He asks Elke what they were offered for theirs, and why they held off. She asks in Dutch."
+why = "A neighbour with new panels asks."
+text = "Wat zouden panelen op ons dak gekost hebben, en waarom hebben we dat uitgesteld?"
+
+[[draft]]
+slot = "para-20"
+from = "para-20"
+brief = "Months later Joris asks Elke when the man from the insurer came round to look at the damage after the bathroom leak. She asks in Dutch."
+why = "Joris asks months later."
+text = "Wanneer kwam de expert van de verzekering kijken na dat lek in de badkamer?"
+
+[[draft]]
+slot = "para-21"
+from = "para-21"
+brief = "Elke works on next year's household sums. She wants to recall how much a year she decided to put away for when she stops working, and what that gives back on her taxes. She asks in Dutch."
+why = "She works on next year's household sums."
+text = "Hoeveel leg ik per jaar opzij voor mijn oude dag, en wat levert dat op aan belastingvoordeel?"
+
+[[draft]]
+slot = "para-22"
+from = "para-22"
+brief = "A sports club keeps taking money from Elke's account after she quit. She wants to know how long she has to get a payment back that was taken wrongly. She asks in Dutch."
+why = "A sports club keeps taking money after she quit."
+text = "Hoeveel tijd heb ik om geld terug te vragen dat de sportclub onterecht van mijn rekening heeft gehaald?"
+
+[[draft]]
+slot = "para-23"
+from = "para-23"
+brief = "Tuur asks at breakfast how much money he has in the bank, and whether his sister has more. Elke looks up the last time she noted what the children have. She asks in Dutch."
+why = "Tuur asks at breakfast."
+# Redrafted once under ruling 8 (B5 True, round 2). Before:
+# "Hoeveel geld hebben Tuur en Mila op de bank?"
+text = "Hoeveel geld hadden Tuur en Mila eind juni 2026 op de bank?"
+
+[[draft]]
+slot = "para-24"
+from = "para-24"
+brief = "Joris phones the tax office's help line about the childcare costs. Elke wants to know how much the state paid back in the end on last year's income, and how much of the childcare it accepted. She asks in Dutch."
+why = "Joris phones the tax help line about childcare."
+text = "Hoeveel hebben we uiteindelijk teruggekregen van de belastingen voor 2025, en hoeveel kinderopvang hebben ze aanvaard?"
+
+# Round 1: drafts from the spare slots para-11 and para-44, written from
+# the brief alone before any engram was opened.
+
+[[draft]]
+slot = "para-11"
+from = "para-11"
+brief = "Elke writes a look-back on the trial at the first water board and wants to know how the opening week went, and what was wrong at the one place that kept going quiet. She asks in English."
+why = "She writes a look-back on the Dender-Oost pilot."
+text = "How did the first week of the Dender-Oost pilot go, and what was the problem with the site that kept dropping out?"
+
+[[draft]]
+slot = "para-44"
+from = "para-44"
+brief = "Elke sees a two-day workshop in spring that she would like to take. She wonders how far ahead she has to put in the request, and how many days a year the company gives for courses. She asks in Dutch."
+why = "She wants to take a two-day workshop in spring."
+text = "Hoe lang op voorhand moet ik een opleiding aanvragen, en hoeveel opleidingsdagen krijg ik per jaar?"

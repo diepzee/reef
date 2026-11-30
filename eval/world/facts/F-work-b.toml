@@ -1,0 +1,1147 @@
+# Facts of unit F-work-b: the work domain.
+# The clusters project-brief, customer and release-notes, whole, and eight
+# notes in no cluster. F-work-a has peilnet-sync and adr.
+
+[[fact]]
+id = "work-250"
+domain = "work"
+statement = "Work on Peilnet v2 starts on 8 September 2025."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-09-08
+value = "2025-09-08"
+type = "date"
+attribute = "project-start"
+event = "t-05"
+
+[[fact]]
+id = "work-251"
+domain = "work"
+statement = "The Peilnet v2 project has a budget of 240,000 euro."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-09-05
+value = "240000"
+type = "amount"
+attribute = "project-budget"
+
+[[fact]]
+id = "work-252"
+domain = "work"
+statement = "Peilnet v2 must be ready for the Dender-Oost pilot by 12 January 2026."
+about = ["o-kwelwater", "o-dender-oost"]
+origin = "F-work-b"
+date = 2025-09-05
+value = "2026-01-12"
+type = "date"
+attribute = "project-deadline"
+
+[[fact]]
+id = "work-253"
+domain = "work"
+statement = "The Peilnet v2 team has four people: Elke, Okan, Lotte and Arno."
+about = ["p-elke", "p-okan", "p-lotte", "p-arno"]
+origin = "F-work-b"
+date = 2025-09-05
+value = "4"
+type = "number"
+attribute = "team-size"
+
+[[fact]]
+id = "work-254"
+domain = "work"
+statement = "A Peilnet v1 sensor sends a reading every 30 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-09-05
+value = "30"
+type = "number"
+attribute = "v1-reading-interval-minutes"
+
+[[fact]]
+id = "work-255"
+domain = "work"
+statement = "A Peilnet v2 sensor sends a reading every 15 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-09-05
+value = "15"
+type = "number"
+attribute = "reading-interval-minutes"
+
+[[fact]]
+id = "work-256"
+domain = "work"
+statement = "Hilde Verhaegen approves the Peilnet v2 brief on 12 September 2025."
+about = ["p-hilde"]
+origin = "F-work-b"
+date = 2025-09-12
+value = "2025-09-12"
+type = "date"
+attribute = "brief-approved"
+
+[[fact]]
+id = "work-257"
+domain = "work"
+statement = "The Peilnet pilot at Dender-Oost starts on 12 January 2026."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2025-11-20
+value = "2026-01-12"
+type = "date"
+attribute = "pilot-start"
+event = "t-11"
+
+[[fact]]
+id = "work-258"
+domain = "work"
+statement = "The Peilnet pilot at Dender-Oost ends on 30 April 2026."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2025-11-20
+value = "2026-04-30"
+type = "date"
+attribute = "pilot-end"
+event = "t-11"
+
+[[fact]]
+id = "work-259"
+domain = "work"
+statement = "The Dender-Oost pilot has 24 sensors in use."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+period = [2026-01-12, 2026-04-30]
+value = "24"
+type = "number"
+attribute = "sensor-count"
+
+[[fact]]
+id = "work-260"
+domain = "work"
+statement = "The Dender-Oost pilot project has a budget of 38,000 euro."
+about = ["o-kwelwater", "o-dender-oost"]
+origin = "F-work-b"
+date = 2025-11-20
+value = "38000"
+type = "amount"
+attribute = "project-budget"
+
+[[fact]]
+id = "work-261"
+domain = "work"
+statement = "The pilot succeeds when data uptime is at least 98 percent."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2025-11-20
+value = "98"
+type = "number"
+attribute = "uptime-target-percent"
+
+[[fact]]
+id = "work-262"
+domain = "work"
+statement = "Dender-Oost pays a flat fee of 4,800 euro for the pilot."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2025-11-20
+value = "4800"
+type = "amount"
+attribute = "pilot-fee"
+
+[[fact]]
+id = "work-263"
+domain = "work"
+statement = "Geert Van Laere is Kwelwater's contact person at Dender-Oost."
+about = ["p-geert", "o-dender-oost"]
+origin = "F-work-b"
+date = 2025-11-20
+value = "Geert Van Laere"
+type = "name"
+attribute = "customer-contact"
+
+[[fact]]
+id = "work-264"
+domain = "work"
+statement = "A Peilnet sensor lasts 14 months on one battery."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-20
+value = "14"
+type = "number"
+attribute = "battery-life-months"
+
+[[fact]]
+id = "work-265"
+domain = "work"
+statement = "The battery project aims for a sensor battery life of 24 months."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-02-19
+value = "24"
+type = "number"
+attribute = "battery-target-months"
+
+[[fact]]
+id = "work-266"
+domain = "work"
+statement = "The battery project has a budget of 45,000 euro."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-02-19
+value = "45000"
+type = "amount"
+attribute = "project-budget"
+
+[[fact]]
+id = "work-267"
+domain = "work"
+statement = "The battery project must be done by 30 June 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-02-19
+value = "2026-06-30"
+type = "date"
+attribute = "project-deadline"
+
+[[fact]]
+id = "work-268"
+domain = "work"
+statement = "Arno De Smet leads the firmware work of the battery project."
+about = ["p-arno"]
+origin = "F-work-b"
+date = 2026-02-19
+value = "Arno De Smet"
+type = "name"
+attribute = "firmware-lead"
+
+[[fact]]
+id = "work-269"
+domain = "work"
+statement = "The new battery brief lowers the target to 20 months."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-05-21
+value = "20"
+type = "number"
+attribute = "battery-target-months"
+supersedes = "work-265"
+change = "replaced"
+
+[[fact]]
+id = "work-270"
+domain = "work"
+statement = "The new battery brief raises the budget to 52,000 euro."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-05-21
+value = "52000"
+type = "amount"
+attribute = "project-budget"
+supersedes = "work-266"
+change = "replaced"
+
+[[fact]]
+id = "work-271"
+domain = "work"
+statement = "The new battery brief moves the deadline to 30 September 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-05-21
+value = "2026-09-30"
+type = "date"
+attribute = "project-deadline"
+supersedes = "work-267"
+change = "replaced"
+
+[[fact]]
+id = "work-272"
+domain = "work"
+statement = "In frost, the pilot sensors drained their battery 30 percent faster."
+about = ["o-kwelwater", "o-dender-oost"]
+origin = "F-work-b"
+date = 2026-05-21
+value = "30"
+type = "number"
+attribute = "frost-drain-percent"
+
+[[fact]]
+id = "work-273"
+domain = "work"
+statement = "Peilnet alerts must reach the customer within 5 minutes of a level being passed."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-06-03
+value = "5"
+type = "number"
+attribute = "alert-delay-minutes"
+
+[[fact]]
+id = "work-274"
+domain = "work"
+statement = "The Peilnet alerts project has a budget of 60,000 euro."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-06-03
+value = "60000"
+type = "amount"
+attribute = "project-budget"
+
+[[fact]]
+id = "work-275"
+domain = "work"
+statement = "Work on Peilnet alerts starts on 15 June 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-06-03
+value = "2026-06-15"
+type = "date"
+attribute = "project-start"
+
+[[fact]]
+id = "work-276"
+domain = "work"
+statement = "Peilnet alerts are planned to launch on 1 October 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-06-03
+value = "2026-10-01"
+type = "date"
+attribute = "project-deadline"
+
+[[fact]]
+id = "work-277"
+domain = "work"
+statement = "The launch of Peilnet alerts moves to 10 November 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-10
+value = "2026-11-10"
+type = "date"
+attribute = "project-deadline"
+supersedes = "work-276"
+change = "updated"
+
+[[fact]]
+id = "work-278"
+domain = "work"
+statement = "Vlaamse Kreken is the first customer to get Peilnet alerts."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-03
+value = "Polderbestuur Vlaamse Kreken"
+type = "name"
+attribute = "first-alerts-customer"
+
+[[fact]]
+id = "work-279"
+domain = "work"
+statement = "During the pilot the Dender-Oost sensors stand at 8 measuring sites."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-01-08
+value = "8"
+type = "number"
+attribute = "site-count"
+
+[[fact]]
+id = "work-280"
+domain = "work"
+statement = "From 1 June 2026 Dender-Oost has 40 sensors in use, under a yearly contract."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+period = [2026-06-01, 2026-11-30]
+value = "40"
+type = "number"
+attribute = "sensor-count"
+supersedes = "work-259"
+change = "replaced"
+
+[[fact]]
+id = "work-281"
+domain = "work"
+statement = "From 1 June 2026 the Dender-Oost sensors stand at 13 measuring sites."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+period = [2026-06-01, 2026-11-30]
+value = "13"
+type = "number"
+attribute = "site-count"
+supersedes = "work-279"
+change = "replaced"
+
+[[fact]]
+id = "work-282"
+domain = "work"
+statement = "Dender-Oost pays 540 euro per sensor per year."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-06-01
+value = "540"
+type = "amount"
+attribute = "price-per-sensor"
+
+[[fact]]
+id = "work-283"
+domain = "work"
+statement = "Dender-Oost's yearly contract is worth 21,600 euro a year."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-06-01
+value = "21600"
+type = "amount"
+attribute = "annual-fee"
+
+[[fact]]
+id = "work-284"
+domain = "work"
+statement = "Dender-Oost signs its yearly contract on 27 May 2026."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-05-27
+value = "2026-05-27"
+type = "date"
+attribute = "contract-signed"
+
+[[fact]]
+id = "work-285"
+domain = "work"
+statement = "Sofie Mortelmans is Kwelwater's contact person at Vlaamse Kreken."
+about = ["p-sofie", "o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-22
+value = "Sofie Mortelmans"
+type = "name"
+attribute = "customer-contact"
+
+[[fact]]
+id = "work-286"
+domain = "work"
+statement = "Vlaamse Kreken's contract covers 60 sensors."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-22
+value = "60"
+type = "number"
+attribute = "sensor-count"
+
+[[fact]]
+id = "work-287"
+domain = "work"
+statement = "From 21 October 2026 Vlaamse Kreken's contract covers 72 sensors."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-10-21
+value = "72"
+type = "number"
+attribute = "sensor-count"
+supersedes = "work-286"
+change = "updated"
+
+[[fact]]
+id = "work-288"
+domain = "work"
+statement = "Vlaamse Kreken pays 520 euro per sensor per year."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-22
+value = "520"
+type = "amount"
+attribute = "price-per-sensor"
+
+[[fact]]
+id = "work-289"
+domain = "work"
+statement = "Vlaamse Kreken's contract is worth 31,200 euro a year."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-22
+value = "31200"
+type = "amount"
+attribute = "annual-fee"
+
+[[fact]]
+id = "work-290"
+domain = "work"
+statement = "With 72 sensors, Vlaamse Kreken's contract is worth 37,440 euro a year."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-10-21
+value = "37440"
+type = "amount"
+attribute = "annual-fee"
+supersedes = "work-289"
+change = "updated"
+
+[[fact]]
+id = "work-291"
+domain = "work"
+statement = "Peilnet goes live at Vlaamse Kreken on 15 September 2026."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-22
+value = "2026-09-15"
+type = "date"
+attribute = "go-live"
+event = "t-27"
+
+[[fact]]
+id = "work-292"
+domain = "work"
+statement = "Data uptime of the Dender-Oost pilot from 12 January to 27 April 2026 is 98.6 percent."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-04-28
+value = "98.6"
+type = "number"
+attribute = "pilot-uptime-percent"
+
+[[fact]]
+id = "work-293"
+domain = "work"
+statement = "By 28 April 2026, two of the 24 pilot sensors at Dender-Oost have failed."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-04-28
+value = "2"
+type = "number"
+attribute = "failed-sensors"
+
+[[fact]]
+id = "work-294"
+domain = "work"
+statement = "Geert Van Laere asks for an offer for 40 sensors after the pilot."
+about = ["p-geert", "o-dender-oost"]
+origin = "F-work-b"
+date = 2026-04-28
+value = "40"
+type = "number"
+attribute = "requested-sensor-count"
+
+[[fact]]
+id = "work-295"
+domain = "work"
+statement = "At the close-out meeting Elke offers Dender-Oost 540 euro per sensor per year."
+about = ["p-elke", "o-dender-oost"]
+origin = "F-work-b"
+date = 2026-04-28
+value = "540"
+type = "amount"
+attribute = "price-per-sensor"
+
+[[fact]]
+id = "work-296"
+domain = "work"
+statement = "Sensor installation at Vlaamse Kreken starts on 17 August 2026."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-07-09
+value = "2026-08-17"
+type = "date"
+attribute = "install-start"
+
+[[fact]]
+id = "work-297"
+domain = "work"
+statement = "Sensor installation at Vlaamse Kreken must be finished by 11 September 2026."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-07-09
+value = "2026-09-11"
+type = "date"
+attribute = "install-end"
+
+[[fact]]
+id = "work-298"
+domain = "work"
+statement = "The Vlaamse Kreken sensors stand at 20 measuring sites."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-07-09
+value = "20"
+type = "number"
+attribute = "site-count"
+
+[[fact]]
+id = "work-299"
+domain = "work"
+statement = "Sofie Mortelmans wants a weekly water-level report every Monday."
+about = ["p-sofie", "o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-07-09
+value = "Monday"
+type = "text"
+attribute = "report-day"
+
+[[fact]]
+id = "work-300"
+domain = "work"
+statement = "Peilnet 2.0 is released on 9 January 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-01-09
+value = "2026-01-09"
+type = "date"
+attribute = "release-date"
+
+[[fact]]
+id = "work-301"
+domain = "work"
+statement = "Peilnet 2.0 closes 41 issues."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-01-09
+value = "41"
+type = "number"
+attribute = "fixed-issue-count"
+
+[[fact]]
+id = "work-302"
+domain = "work"
+statement = "Peilnet 2.1 is released on 2 April 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-04-02
+value = "2026-04-02"
+type = "date"
+attribute = "release-date"
+
+[[fact]]
+id = "work-303"
+domain = "work"
+statement = "Peilnet 2.1 closes 23 issues."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-04-02
+value = "23"
+type = "number"
+attribute = "fixed-issue-count"
+
+[[fact]]
+id = "work-304"
+domain = "work"
+statement = "Peilnet 2.1 shows the battery level of each sensor."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-04-02
+value = "battery level per sensor"
+type = "text"
+attribute = "headline-feature"
+
+[[fact]]
+id = "work-305"
+domain = "work"
+statement = "Peilnet 2.2 is released on 7 September 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-07
+value = "2026-09-07"
+type = "date"
+attribute = "release-date"
+
+[[fact]]
+id = "work-306"
+domain = "work"
+statement = "Peilnet 2.2 closes 17 issues."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-07
+value = "17"
+type = "number"
+attribute = "fixed-issue-count"
+
+[[fact]]
+id = "work-307"
+domain = "work"
+statement = "From Peilnet 2.2 a customer can set the reading interval as low as 5 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-07
+value = "5"
+type = "number"
+attribute = "min-reading-interval-minutes"
+
+[[fact]]
+id = "work-308"
+domain = "work"
+statement = "Peilnet 2.3 is released on 10 November 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-11-10
+value = "2026-11-10"
+type = "date"
+attribute = "release-date"
+
+[[fact]]
+id = "work-309"
+domain = "work"
+statement = "Peilnet 2.3 closes 9 issues."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-11-10
+value = "9"
+type = "number"
+attribute = "fixed-issue-count"
+
+[[fact]]
+id = "work-310"
+domain = "work"
+statement = "Peilnet 2.3 brings the first alerts by text message."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-11-10
+value = "alerts by text message"
+type = "text"
+attribute = "headline-feature"
+
+[[fact]]
+id = "work-311"
+domain = "work"
+statement = "Issue 388, fixed in Peilnet 2.2, is battery levels that drift in frost."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-07
+value = "388"
+type = "code"
+attribute = "issue-number"
+
+[[fact]]
+id = "work-312"
+domain = "work"
+statement = "Issue 402, fixed in Peilnet 2.2, is gateways not resending buffered readings after an outage."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-07
+value = "402"
+type = "code"
+attribute = "issue-number"
+
+[[fact]]
+id = "work-313"
+domain = "work"
+statement = "The upgrade to Peilnet 2.2 is expected to take Peilnet offline for about 40 minutes."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-06
+value = "40"
+type = "number"
+attribute = "upgrade-downtime-minutes"
+
+[[fact]]
+id = "work-314"
+domain = "work"
+statement = "The upgrade to Peilnet 2.2 runs on the night of Sunday 6 September 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-09-06
+value = "2026-09-06"
+type = "date"
+attribute = "upgrade-date"
+
+[[fact]]
+id = "work-315"
+domain = "work"
+statement = "The Vlaamse Kreken contract has number 2026-031."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "2026-031"
+type = "code"
+attribute = "contract-number"
+
+[[fact]]
+id = "work-316"
+domain = "work"
+statement = "The Vlaamse Kreken contract runs for 36 months."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "36"
+type = "number"
+attribute = "contract-term-months"
+
+[[fact]]
+id = "work-317"
+domain = "work"
+statement = "Either side must give 6 months' notice to end the Vlaamse Kreken contract."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "6"
+type = "number"
+attribute = "notice-months"
+
+[[fact]]
+id = "work-318"
+domain = "work"
+statement = "Kwelwater must answer a critical fault at Vlaamse Kreken within 4 hours."
+about = ["o-kwelwater", "o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "4"
+type = "number"
+attribute = "response-hours"
+
+[[fact]]
+id = "work-319"
+domain = "work"
+statement = "Vlaamse Kreken pays invoices within 30 days."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "30"
+type = "number"
+attribute = "payment-days"
+
+[[fact]]
+id = "work-320"
+domain = "work"
+statement = "The Vlaamse Kreken price per sensor is fixed until 31 December 2027."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "2027-12-31"
+type = "date"
+attribute = "price-fixed-until"
+
+[[fact]]
+id = "work-321"
+domain = "work"
+statement = "Vlaamse Kreken signs its contract on 19 June 2026."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-06-19
+value = "2026-06-19"
+type = "date"
+attribute = "contract-signed"
+
+[[fact]]
+id = "work-322"
+domain = "work"
+statement = "A Peilnet sensor measures the water level to within 5 millimetres."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-20
+value = "5"
+type = "number"
+attribute = "accuracy-mm"
+
+[[fact]]
+id = "work-323"
+domain = "work"
+statement = "One Peilnet gateway serves up to 30 sensors."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-20
+value = "30"
+type = "number"
+attribute = "gateway-capacity"
+
+[[fact]]
+id = "work-324"
+domain = "work"
+statement = "Building one Peilnet sensor costs Kwelwater 185 euro."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-20
+value = "185"
+type = "amount"
+attribute = "unit-cost"
+
+[[fact]]
+id = "work-325"
+domain = "work"
+statement = "Kwelwater's office is at Peilkaai 9, 3000 Leuven."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-01
+value = "Peilkaai 9, 3000 Leuven"
+type = "text"
+attribute = "office-address"
+
+[[fact]]
+id = "work-326"
+domain = "work"
+statement = "The code of the bike shed at the Kwelwater office is 4471."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-01
+value = "4471"
+type = "code"
+attribute = "bike-shed-code"
+
+[[fact]]
+id = "work-327"
+domain = "work"
+statement = "The Peilnet team sits on the third floor."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-10-01
+value = "3"
+type = "number"
+attribute = "floor"
+
+[[fact]]
+id = "work-328"
+domain = "work"
+statement = "Peilnet's list price is 540 euro per sensor per year."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-04-24
+value = "540"
+type = "amount"
+attribute = "price-per-sensor"
+
+[[fact]]
+id = "work-329"
+domain = "work"
+statement = "From 50 sensors Peilnet costs 520 euro per sensor per year."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-04-24
+value = "520"
+type = "amount"
+attribute = "price-per-sensor-50"
+
+[[fact]]
+id = "work-330"
+domain = "work"
+statement = "From 100 sensors Peilnet costs 495 euro per sensor per year."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-04-24
+value = "495"
+type = "amount"
+attribute = "price-per-sensor-100"
+
+[[fact]]
+id = "work-331"
+domain = "work"
+statement = "On 3 February 2026 a gateway at Dender-Oost is down for 6 hours."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-02-03
+value = "6"
+type = "number"
+attribute = "outage-hours"
+
+[[fact]]
+id = "work-332"
+domain = "work"
+statement = "On 17 February 2026 two pilot sensors at Dender-Oost stop working in the frost."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-02-17
+value = "2"
+type = "number"
+attribute = "sensors-offline"
+
+[[fact]]
+id = "work-333"
+domain = "work"
+statement = "On 19 March 2026 a full database disk loses 50 minutes of readings."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-03-19
+value = "50"
+type = "number"
+attribute = "data-loss-minutes"
+
+[[fact]]
+id = "work-334"
+domain = "work"
+statement = "On 30 June 2026 an expired certificate takes the Peilnet app down for 3 hours."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-06-30
+value = "3"
+type = "number"
+attribute = "outage-hours"
+
+[[fact]]
+id = "work-335"
+domain = "work"
+statement = "On 22 September 2026 five sensors at Vlaamse Kreken send no data."
+about = ["o-vlaamse-kreken"]
+origin = "F-work-b"
+date = 2026-09-22
+value = "5"
+type = "number"
+attribute = "sensors-offline"
+
+[[fact]]
+id = "work-336"
+domain = "work"
+statement = "On 12 November 2026 the sync for Dender-Oost stops for 4 hours after the 2.3 update."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-11-12
+value = "4"
+type = "number"
+attribute = "outage-hours"
+
+[[fact]]
+id = "work-337"
+domain = "work"
+statement = "Okan Sevindik builds a sensor health dashboard by 29 May 2026."
+about = ["p-okan"]
+origin = "F-work-b"
+date = 2026-05-06
+value = "2026-05-29"
+type = "date"
+attribute = "dashboard-due"
+
+[[fact]]
+id = "work-338"
+domain = "work"
+statement = "From the next customer on, every sensor is tested in the pond before it is installed."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-05-06
+value = "in the pond"
+type = "text"
+attribute = "pre-install-test"
+
+[[fact]]
+id = "work-339"
+domain = "work"
+statement = "The 2026 roadmap plans Peilnet 2.1 for 31 March 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-12-15
+value = "2026-03-31"
+type = "date"
+attribute = "planned-release"
+
+[[fact]]
+id = "work-340"
+domain = "work"
+statement = "The 2026 roadmap plans Peilnet 2.2 for 1 September 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-12-15
+value = "2026-09-01"
+type = "date"
+attribute = "planned-release"
+
+[[fact]]
+id = "work-341"
+domain = "work"
+statement = "The 2026 roadmap aims to sign a second customer by 30 June 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2025-12-15
+value = "2026-06-30"
+type = "date"
+attribute = "customer-goal-date"
+
+[[fact]]
+id = "work-342"
+domain = "work"
+statement = "Hilde Verhaegen signs off the 2026 roadmap on 18 December 2025."
+about = ["p-hilde"]
+origin = "F-work-b"
+date = 2025-12-18
+value = "2025-12-18"
+type = "date"
+attribute = "roadmap-signoff"
+
+[[fact]]
+id = "work-343"
+domain = "work"
+statement = "The goal for the second half of 2026 is 99.5 percent data uptime."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-07-01
+value = "99.5"
+type = "number"
+attribute = "uptime-target-percent"
+
+[[fact]]
+id = "work-344"
+domain = "work"
+statement = "The goal is to sign a third customer by 31 December 2026."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-07-01
+value = "2026-12-31"
+type = "date"
+attribute = "customer-goal-date"
+
+[[fact]]
+id = "work-345"
+domain = "work"
+statement = "Elke agrees the goals for the second half of 2026 with Bram Vercauteren on 1 July 2026."
+about = ["p-elke", "p-bram"]
+origin = "F-work-b"
+date = 2026-07-01
+value = "2026-07-01"
+type = "date"
+attribute = "goals-agreed"
+
+[[fact]]
+id = "work-346"
+domain = "work"
+statement = "On 20 November 2026 Peilnet has 112 sensors in the field."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2026-11-20
+value = "112"
+type = "number"
+attribute = "sensors-live"
+
+[[fact]]
+id = "work-347"
+domain = "work"
+statement = "Elke asks for a team budget of 310,000 euro for 2027."
+about = ["p-elke", "o-kwelwater"]
+origin = "F-work-b"
+date = 2026-11-20
+value = "310000"
+type = "amount"
+attribute = "team-budget"
+
+[[fact]]
+id = "work-348"
+domain = "work"
+statement = "Bram Vercauteren signs off the 2027 roadmap on 26 November 2026."
+about = ["p-bram"]
+origin = "F-work-b"
+date = 2026-11-26
+value = "2026-11-26"
+type = "date"
+attribute = "roadmap-signoff"
+
+[[fact]]
+id = "work-349"
+domain = "work"
+statement = "Work on Peilnet v3 is planned to start on 11 January 2027."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2027-01-11
+value = "2027-01-11"
+type = "date"
+attribute = "project-start"
+plan = true
+
+[[fact]]
+id = "work-350"
+domain = "work"
+statement = "Kwelwater plans to have 200 sensors in the field by the end of 2027."
+about = ["o-kwelwater"]
+origin = "F-work-b"
+date = 2027-12-31
+value = "200"
+type = "number"
+attribute = "sensor-target"
+plan = true
+
+[[fact]]
+id = "work-351"
+domain = "work"
+statement = "Final data uptime over the whole Dender-Oost pilot, 12 January to 30 April 2026, is 98.5 percent."
+about = ["o-dender-oost"]
+origin = "F-work-b"
+date = 2026-05-06
+value = "98.5"
+type = "number"
+attribute = "pilot-final-uptime-percent"

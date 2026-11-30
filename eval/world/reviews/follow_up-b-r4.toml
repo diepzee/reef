@@ -1,0 +1,580 @@
+unit = "follow_up-b"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "follow_up-b-11"
+revision = "03d085c4eb70916c9ed393b3a7427cf3da0c953ae4e931c2aa3db886b13bd2e8"
+verdicts = { B5 = "good" }
+reason = "Turn 1 no longer asserts that the streaks returned. The dishwasher log has rinse-aid setting 4 and a salt refill interval of about six weeks. Rinse aid identifies the dishwasher for turn 2. Plan §§3 and 7 (near). The warranty and vacuum notes give no alternative rinse-aid setting. The water-softener note also gives six weeks and the vacuum note gives a filter-cleaning interval."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Elke previously set the dishwasher’s rinse aid.", "T2: The dishwasher uses salt that needs topping up on a regular basis."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-12"
+revision = "4b73d917f511695580e80e92dc793b4a8db94f7f798ee89de2fd88efe964fbcb"
+verdicts = { B5 = "bad" }
+reason = "B5 Natural and True, turn 1. ‘When did the roadmap … plan Peilnet 2.2?’ reads as asking when the planning happened. The grounded date, 1 September 2026, is the release date in the plan. Turn 2 picks up the roadmap and its 30 June signing goal. Plan §§3 and 7 (near). For turn 1 the 2027 roadmap and second-half goals give no competing date for 2.2. For turn 2 the 2.2 release notes give no signing date."
+suggestion = "Drop the conversation under rulings 8 and 13. For a spare, ask directly when 2.2 was supposed to ship."
+premises = ["T1: The team made a roadmap at the end of 2025 that scheduled Peilnet 2.2.", "T2: The same roadmap set a signing deadline for a new customer other than Dender-Oost."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "bad"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-13"
+revision = "0c4edb447ccf7f6200ce88a95053688571c9a6f4b9a551493330ac2fc6c73a82"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits, turn 2. It names Arno and the battery work, so it is intelligible by itself. The 15 April sync gives 18 open issues and two days a week on firmware. Plan §§3 and 7 (near). The May battery brief gives no open-issue count for turn 1. The March and June syncs give no alternative share of Arno’s week for turn 2."
+suggestion = "Replace it with a conversation in which turn 1 supplies the subject that turn 2 needs."
+premises = ["T1: There was a reorganisation in April 2026 and a first sync after it with an open-issue tally.", "T2: Arno was assigned battery work for a share of his working week."]
+alone = "clear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "fix"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-14"
+revision = "1cf10fab47bd24490c02e2c05c11a8fa6451bac10f9e49764d935d56ccecca50"
+verdicts = { B5 = "bad" }
+reason = "B5 Natural, turn 1. ‘How fast did the chart queries answer’ is unidiomatic for query response times. The build log states that 95% completed within 340 ms and that the test used 500 simulated sensors. Plan §§3 and 7 (near). The v2 brief and storage estimate give design or capacity figures, with no alternate measured chart response or simulated test count."
+suggestion = "Drop the conversation under rulings 8 and 13. For a spare, ask about query response time or how long the charts took to load."
+premises = ["T1: The new Peilnet was load-tested and the chart queries were timed.", "T2: The same load test used a countable number of simulated sensors."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "bad"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-15"
+revision = "1621ecc1d5db472610bcdf544f97ec4c64baf5d9f768c5e2b9a2eaa89f6d6598"
+verdicts = { B5 = "good" }
+reason = "The pilot brief gives an agreed threshold of at least 98% and an internal budget of €38,000. ‘Its’ means the Dender-Oost pilot after turn 1. Plan §§3 and 7 (near). For turn 2 the close-out and retro report pilot results and give no competing project budget."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Dender-Oost had a pilot with an agreed data uptime success threshold.", "T2: The same pilot had a budget."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-16"
+revision = "28b76550954838bf370ea3717fd1855c390b60e05fb6f3646260340bca23d355"
+verdicts = { B5 = "good" }
+reason = "The right-knee physio log says nine sessions were prescribed and eight used. ‘Those’ picks up that prescription. Plan §§3 and 7 (near). The knee-exercises sheet gives exercise repetitions and supplies neither a prescribed appointment count nor an appointment tally."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: A doctor prescribed sessions for Elke’s knee with a numerical allowance.", "T2: Elke used a recorded number of the sessions on that prescription."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-17"
+revision = "16358e9e6596c95a1db41e970f8d0d9f26fc4dca29a15f9cf2742232baef327c"
+verdicts = { B5 = "good" }
+reason = "The school bills give €31.40 for Tuur and €47.20 for Mila for term one of 2025–2026. ‘Die van Mila’ inherits the bill and term. Plan §§3 and 7 (near). For turn 2 the lentefeest note gives Tuur’s party budget and expenses, with no corresponding school costs for Mila."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Tuur had a school bill for the first trimester of 2025–2026.", "T2: Mila had a corresponding bill for the same trimester."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-18"
+revision = "4c43f2c700ef85c9e39c741d1c10397c81bf1c27286caf1d88e0164b5e81c5fd"
+verdicts = { B5 = "fix" }
+reason = "B5 Fits, True and Stable, turn 2. It asks a complete standalone question about cooking frequency. ‘Since September’ names no year or end date. The four-night average belongs to the 8 November 2026 review and covers the period up to that review. Plan §§3 and 7 (near). The lasagne and stoofvlees recipes give no competing weekly cooking frequency."
+suggestion = "Use a spare conversation whose second turn depends on the plan or review established in turn 1. Anchor the actual average to September–November 2026 as measured on 8 November."
+premises = ["T1: Their meal plan provides for cooking on a certain number of evenings per week.", "T2: Their actual cooking frequency has been tracked since a particular September."]
+alone = "clear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "fix"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "follow_up-b-19"
+revision = "51f418cd4cc449ce99acfcdcac2ee2035135e0d9833072a5a013bd495befe760"
+verdicts = { B5 = "fix" }
+reason = "B5 True, turn 2. The July kick-off gives an 11 September 2026 installation deadline and 20 sites for the original deployment. The customer note records an October expansion from 60 to 72 sensors. The present-tense follow-up can ask for the expanded deployment, whose site count is unrecorded. Plan §§3 and 7 (near). The contract annex gives a total sensor count and gives neither an installation deadline nor a site count."
+suggestion = "Use a spare conversation that asks for the number of sites at the original installation."
+premises = ["T1: The sensor installation at Vlaamse Kreken had a deadline.", "T2: Those sensors are spread across multiple waterside sites."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-20"
+revision = "7f6ac4b698db88805194e3a5b04331dcd1a909b275aff2b3dcf0661eb30ae700"
+verdicts = { B5 = "good" }
+reason = "The November 2025 Aalst race note gives 0:56:12 and €10. Turn 1 fixes the race whose entry fee turn 2 asks for. Leuven and Heverlee give different times and fees."
+premises = ["T1: Elke ran a race in Aalst in November 2025 and had a recorded finish time.", "T2: That race charged an entry fee."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-21"
+revision = "b5d800cc4df357dd284c9f12d5b8249dc80663cb6ec68832ad9ae9bdd9cd2866"
+verdicts = { B5 = "good" }
+reason = "The attic quote gives the expected €840 grant and a €4,980 total including VAT. Turn 1 identifies the work whose quote is meant. Plan §§3 and 7 (near). For turn 1 the roof, bathroom and solar quotes supply prices without competing grant estimates."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: They expected a grant for attic insulation.", "T2: There is a quote covering the attic insulation with a total."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-22"
+revision = "e785e2b9432ab4f43938abac958fdcd8e4189071503b3745a6f000ac5bbe5e74"
+verdicts = { B5 = "good" }
+reason = "The monthly running log gives 22 km for February 2026 and 9 km for March 2026. Turn 1 supplies the activity, measure and year. Plan §§3 and 7 (near). The physio log describes the injury and individual sessions, with no competing monthly distance total."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Elke’s running distance in February 2026 was recorded or can be established.", "T2: The same measure is available for March 2026."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-23"
+revision = "7019b47c35d33d67cb1be5e2c2cb8ead3e7f6a0ebd5e0d4da52bac3318138acd"
+verdicts = { B5 = "good" }
+reason = "The pancake recipe gives three eggs and about 14 pancakes. Turn 1 identifies what ‘dat’ makes. Plan §§3 and 7 (near). For turn 1 the banana-bread recipe mentions eggs without a count. The lasagne recipe gives no counted egg ingredient."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: The pancake batter has a recipe that uses eggs.", "T2: One batch of that batter yields a recorded number of pancakes."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-24"
+revision = "09a43140a2c11cdea6a573468f0caa19bae763ad033f57c9501cef3da0f45f7b"
+verdicts = { B5 = "good" }
+reason = "The Leuven race note gives bib 1187 and the corrected 0:58:36 chip time. Turn 1 identifies the race for ‘daar’. Aalst and Heverlee have their own race results."
+premises = ["T1: Elke ran a first 10 km race in Leuven and was assigned a bib number.", "T2: She has a recorded finish time for that race."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-25"
+revision = "a120380006dc5fb8816510025dd0349dfcb0868be63e20da3d8742267f0fb110"
+verdicts = { B5 = "good" }
+reason = "The 2026 Sinterklaas note has Mila’s camera wish and Sunday 6 December as the home celebration. Turn 1 supplies the occasion and year. Plan §§3 and 7 (near). For turn 2 the 2025 gift lists give no competing date for a family celebration. The Christmas list gives a venue."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Mila had a wish list for Sinterklaas 2026.", "T2: The household has a planned day for that Sinterklaas celebration at home."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-26"
+revision = "bd30eaa357a7db52bb2e9f01e693af8061c32c46f847cddbb983c12e186f9f4c"
+verdicts = { B5 = "good" }
+reason = "The summer booking gives €84 tourist tax and the 22 January 2026 deposit payment. The past stay in turn 1 singles out the summer booking over the February 2027 trip. Plan §§3 and 7 (near). The winter booking gives no competing tourist tax in turn 1. The rental terms give deposit conditions and an amount, with no competing payment date for turn 2."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: They stayed in Gérardmer and the stay incurred tourist tax.", "T2: They paid an advance for that same stay on a recorded date."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-27"
+revision = "558ce2a00d0f53cab1a14337adcf2740efe39165febac8a326a5547cb2ae682f"
+verdicts = { B5 = "good" }
+reason = "The coffee-machine note says 500 ml of water and a 25-minute programme. The descaling in turn 1 identifies the programme in turn 2. Plan §§3 and 7 (near). The appliance warranty list and washing-machine note give no competing descaler dilution or programme duration."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: There is a sachet of descaler for the coffee machine and it is mixed with a specified amount of water.", "T2: The coffee machine has a descaling programme with a specified duration."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-28"
+revision = "1731c39bc33943d1afa3aa5e9e03de6b0aa3047315d8f7cf40c3d989ee590743"
+verdicts = { B5 = "bad" }
+reason = "B5 Natural, turn 1. ‘Met hoeveel lopen en wandelen begon mijn schema’ is awkward Dutch for asking about opening run–walk intervals. The plan states four minutes running and one walking, and runs for nine weeks. Plan §§3 and 7 (near). For turn 2 the knee exercise sheet gives no programme duration in weeks."
+suggestion = "Drop the conversation under rulings 8 and 13. For a spare, ask in ordinary Dutch how long the running and walking intervals were at the start."
+premises = ["T1: Elke had a plan to return to running after a knee injury that started with amounts of running and walking.", "T2: The plan ran for a specified number of weeks."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "bad"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-29"
+revision = "3723cf895d0aba7176c1be5034a52d2ad347d47a1f1c5f6dfb51bb78ee5f5e88"
+verdicts = { B5 = "good" }
+reason = "Tuur’s autumn parent meeting is dated 25 November 2025 and Elke spoke to Karolien Pauwels. Turn 1 identifies the occasion. Plan §§3 and 7 (near). For turn 2 the June report meeting gives Karolien again, for a different meeting. Use a meeting with a different teacher."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: There was a parent–teacher meeting concerning Tuur in autumn 2025.", "T2: Elke spoke to a teacher at that meeting."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-30"
+revision = "672730f1de39ca0406df7e22b22eedbfebe7a42dff6527bccd857f9584c5e1a1"
+verdicts = { B5 = "good" }
+reason = "The 4 March sync gives February uptime of 97.8% and the 9 March start of the weekly CSV. Turn 1 identifies Dender-Oost, and the September sync confirms the export continued. Plan §§3 and 7 (near). For turn 2 the February sync, pilot customer card and retro give no alternative start date for a regular export."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Dender-Oost had a pilot with measured data uptime in February 2026.", "T2: Dender-Oost has been receiving a weekly export with a recorded start."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-31"
+revision = "479cf164556cef43111786e0bf2e89c38e79ed394db6fc1adedc75000c0cb588"
+verdicts = { B5 = "fix" }
+reason = "B5 True and B1, turn 2. The recorded fact is the rescheduled review date. The note says the buffer decision was wanted before the review, which was originally 26 February and moved to 3 March. The ADR records the actual decision on 12 February. Plan §§3 and 7 (near). The March sync discusses rollout and gives no competing proposal or decision deadline."
+suggestion = "Use a spare question that fixes which planned deadline it asks for. Ground the decision deadline and the before-review relationship, using the proper date."
+premises = ["T1: Arno was assigned a written proposal for the gateway buffer, and a deadline was agreed in early February 2026.", "T2: There was a desired date for deciding on the buffer."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-32"
+revision = "39a72a90932b576df183aa7b8c7aaf40429fba26dc2c538270ab35e0fc3dc134"
+verdicts = { B5 = "good" }
+reason = "The September sync says 59 sensors reported on day one and 27 issues were open at the first sync after go-live. ‘After that’ inherits the Vlaamse Kreken go-live. Plan §§3 and 7 (near). The wins log gives the go-live date but neither a competing number of sensors reporting nor an issue count."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Vlaamse Kreken went live on a particular day and some sensors sent readings that day.", "T2: There was a first team meeting after go-live with a recorded open-issue count."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-33"
+revision = "f7b2002fd0d88d1853e99d114a0dcdd98297c28456ba4b5fed1087d38fb0a8fc"
+verdicts = { B5 = "good" }
+reason = "The November sync gives the requested 4 January 2027 text start and the 16 December last Peilnet sync before the year-end break. The date in turn 1 makes ‘before then’ clear. Plan §§3 and 7 (near). For turn 2 the 2027 roadmap and 2.3 release notes give no competing sync date."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Dender-Oost requested text-message alerts from a specified day.", "T2: The team has a final meeting before that start date."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "follow_up-b-34"
+revision = "306f31ce3a5f02a171776563893c0ea73835a4ebbe0ffa581f775e5162a44940"
+verdicts = { B5 = "good" }
+reason = "The half-marathon plan gives the initial 2:05:00 target and a tempo pace of 5:35/km. Turn 1 establishes the plan. The schedule gives no tempo pace and the race note only describes finishing slightly under the original target. Plan §§3 and 7 (near). For turn 2 the surrounding running notes and schedule give no competing planned tempo pace."
+suggestion = "Remove these near items or replace them with neighbours that offer a different answer."
+premises = ["T1: Elke had a plan for an October 2026 half marathon with an initial time target that she changed.", "T2: The same plan prescribed a pace for tempo runs."]
+alone = "unclear"
+together = "clear"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

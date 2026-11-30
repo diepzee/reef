@@ -1,0 +1,89 @@
+unit = "X-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "601b0dda018867efe602babc69ea663f55da84a10de06b599d5e520f4cfc037d"
+
+[[item]]
+id = "gezin/file/medicatieschema-tuur-2026-01.txt"
+revision = "b58dbb538cc3ffd35eb7bf9bf1118c2e7f523edcd4c82e624efb9628a6c9e2f6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Tuur Vanmaele", roster = "p-tuur" },
+]
+
+[[item]]
+id = "gezin/file/zwemclub-uurrooster-2026-2027.html"
+revision = "32d334ee92a788822402487879f055401b6d3ef0724cccbaeb6762884e3a98d2"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "De Waterhoentjes", roster = "o-waterhoentjes" },
+  { text = "Tuur Vanmaele", roster = "p-tuur" },
+  { text = "Zwemclub De Waterhoentjes", roster = "o-waterhoentjes" },
+]
+
+[[item]]
+id = "personal/file/half-marathon-schedule-2026.txt"
+revision = "02d4714935f5511a4b8e4663c55f45e72ac6a5e253a6c68d60b220ea5d0665f4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Heverlee", roster = "pl-heverlee" },
+]
+
+[[item]]
+id = "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"
+revision = "bbbc959c135ae10f00e784c73f2848412f29cb2d706069ca83ce95c1301c0073"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The clause makes the advance payable after 11 May even if unpaid, while travel-015 establishes the cutoff for cancelling without losing the advance."
+suggestion = "Use the documented cutoff for refunding the paid advance or add a fact for the stronger payment term."
+names = [
+  { text = "Chalet Bruyère-Haute", roster = "pl-gerardmer-house" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Gérardmer", roster = "pl-gerardmer" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "personal/file/copenhagen-2026-02-itinerary.txt"
+revision = "bc39c896cdaea2efdb6f1d0d49e16dab67357260f664786eaaf64a3a44f73475"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The booked itinerary still omits the outbound departure airport and the return destination."
+suggestion = "Give the fact-backed route in both directions."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Kwelwater NV", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/file/wasmachine-factuur-2026-08.txt"
+revision = "bb92d28bd0e2388164ffc5fdacabfb375f669f0514b4aab537bb2551da0f7321"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The invoice still has no seller identity."
+suggestion = "Identify a fictional seller backed by the roster and facts."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]
+
+[[item]]
+id = "personal/file/bestelbon-auto-2026-03.txt"
+revision = "09e8b37019b2ebfdc7516f967d8ee3bd748479b4c09a6b52bd37788941e3b647"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The build year and odometer reading narrow down the car but still leave the order form without a vehicle identifier."
+suggestion = "Add a fact-backed vehicle or stock identifier."
+names = [
+  { text = "Elke Vervaet", roster = "p-elke" },
+  { text = "GARAGE KESSELBERG", roster = "o-kesselberg" },
+  { text = "Joris Vanmaele", roster = "p-joris" },
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Kwikstaartdreef 14", roster = "pl-home" },
+]

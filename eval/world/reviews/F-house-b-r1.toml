@@ -1,0 +1,24 @@
+# S6 facts and outline review. Minor findings do not hold up the unit.
+# Reviewed 66 facts and 15 outline items. 79 items good, 2 with findings.
+# Findings: 0 blocking, 2 minor.
+
+unit = "F-house-b"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "gezin/huis/onderhoud-cv-ketel-2025.md"
+revision = "19dbe658a22ab7dd3643019138dd7353ae1605b6e07802c5e2e5b285c2134f0c"
+verdicts = { A7 = "fix" }
+reason = "[minor] §2. The combined house outlines allocate nine references and three how-tos. The target is eight references and four how-tos."
+suggestion = "Convert one reference into a genuine how-to. This service note could guide the next service booking while retaining its invoice for the cluster."
+
+[[item]]
+id = "house-270"
+revision = "8872af50cf78a06885323b4899e83c0446364459b6a3fd046cb9edcf814d8dc3"
+verdicts = { A11 = "fix" }
+reason = "[minor] A11. The boiler dates to 2014, and the October 2026 electrode is credited under warranty. The record gives no purchase or earlier replacement that explains why the part is still covered."
+suggestion = "Say which warranty applies, or give the real reason the technician issued the credit."

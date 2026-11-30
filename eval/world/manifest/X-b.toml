@@ -1,0 +1,150 @@
+# Manifest of file unit X-b: per file, the facts it states.
+# Besides the facts its outline gives it, each file lists the facts from the
+# fact base it repeats, so a question writer sees every item that answers.
+
+# ------------------------------------------------------------------ kids
+
+[[file]]
+ref = "gezin/file/medicatieschema-tuur-2026-01.txt"
+attached_to = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+description = "Medicatieschema amoxicilline voor Tuur, januari 2026"
+date = 2026-01-20
+facts = [
+  { id = "kids-059", anchor = "Antibioticum: amoxicilline" },
+  { id = "kids-060", anchor = "Dosis: 5 ml om 8:00, 14:00 en 20:00" },
+  { id = "kids-061", anchor = "Laatste dosis: maandag 26 januari 2026" },
+]
+
+[[file]]
+ref = "gezin/file/zwemclub-uurrooster-2026-2027.html"
+attached_to = "gezin/kinderen/zwemles-tuur-2026-2027.md"
+description = "Uurrooster en kosten zwemles Tuur bij De Waterhoentjes, seizoen 2026-27"
+date = 2026-08-24
+facts = [
+  { id = "kids-036", anchor = "Tuur Vanmaele zwemt dit seizoen in groep 3" },
+  { id = "kids-038", anchor = "Verzekering: 15 euro per lid per jaar. Die rekenen we eenmalig aan, bovenop het lesgeld" },
+  { id = "kids-039", anchor = "Een les van groep 3 duurt 45 minuten" },
+  { id = "kids-034", anchor = "Les: woensdag om 16:30" },
+  { id = "kids-035", anchor = "Lesgeld groep 3: 92 euro per trimester" },
+  { id = "kids-037", anchor = "Eerste les: woensdag 2 september 2026" },
+]
+
+# --------------------------------------------------------------- running
+
+[[file]]
+ref = "personal/file/half-marathon-schedule-2026.txt"
+attached_to = "personal/lopen/training-plan-half-marathon.md"
+description = "Half marathon schedule, 12 weeks, km per week"
+date = 2026-07-20
+facts = [
+  { id = "running-132", anchor = "Week 1 27 July - 2 August build-up 30 km" },
+  { id = "running-700", anchor = "Week 2 3 August - 9 August build-up 32 km" },
+  { id = "running-701", anchor = "Week 3 10 August - 16 August build-up 35 km" },
+  { id = "running-702", anchor = "Week 4 17 August - 23 August recovery 28 km" },
+  { id = "running-703", anchor = "Week 5 24 August - 30 August main block 38 km" },
+  { id = "running-704", anchor = "Week 6 31 August - 6 September main block 41 km" },
+  { id = "running-705", anchor = "Week 7 7 September - 13 September main block 44 km" },
+  { id = "running-706", anchor = "Week 8 14 September - 20 September recovery 36 km" },
+  { id = "running-134", anchor = "Week 9 21 September - 27 September peak 48 km" },
+  { id = "running-707", anchor = "Week 10 28 September - 4 October main block 42 km" },
+  { id = "running-135", anchor = "Week 11 5 October - 11 October taper 34 km" },
+  { id = "running-136", anchor = "Week 12 12 October - 18 October race week 29 km (race included)" },
+  { id = "running-071", anchor = "half marathon in Heverlee, Sunday 18 October 2026" },
+  { id = "running-075", anchor = "Half marathon schedule, 12 weeks" },
+  { id = "running-076", anchor = "Runs per week: 4" },
+  { id = "running-078", anchor = "The longest long run is 19 km" },
+]
+
+# ----------------------------------------------------------------- choir
+
+[[file]]
+ref = "personal/file/repetitieschema-najaar-2026.html"
+attached_to = "personal/koor/repetities-september-2026.md"
+description = "Repetitieschema Koor Vijfklank, najaar 2026"
+date = 2026-09-03
+facts = [
+  { id = "choir-086", anchor = "Dit najaar repeteren we 14 keer op donderdag, van 3 september tot en met 17 december 2026" },
+  { id = "choir-098", anchor = "29 oktober: geen repetitie, Muziekacademie Vijverhof heeft het lokaal die avond nodig" },
+  { id = "choir-087", anchor = "5 november: geen repetitie (herfstvakantie)" },
+  { id = "choir-043", anchor = "zaterdag 21 november: extra repetitie" },
+  { id = "choir-090", anchor = "extra repetitie van 10:00 tot 13:00" },
+  { id = "choir-044", anchor = "donderdag 17 december: generale repetitie in Zaal Ter Wilgen" },
+  { id = "choir-088", anchor = "De eerste repetitie in 2027 is op donderdag 7 januari" },
+  { id = "choir-003", anchor = "repeteren we 14 keer op donderdag" },
+  { id = "choir-005", anchor = "van 19:45 tot 22:00" },
+  { id = "choir-006", anchor = "van 19:45 tot 22:00" },
+  { id = "choir-007", anchor = "De gewone repetities zijn in Muziekacademie Vijverhof" },
+  { id = "choir-040", anchor = "donderdag 3 september: eerste repetitie van het seizoen" },
+]
+
+# ---------------------------------------------------------------- travel
+
+[[file]]
+ref = "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"
+attached_to = "gezin/reizen/boeking-chalet-zomer-2026.md"
+description = "Huurcontract en voorwaarden Chalet Bruyère-Haute, zomer 2026"
+date = 2026-01-20
+facts = [
+  { id = "travel-015", anchor = "kosteloos annuleren tot 11 mei 2026" },
+  { id = "travel-016", anchor = "Eindschoonmaak (optioneel): 95 euro" },
+  { id = "travel-017", anchor = "Beddengoed huren: 14 euro per bed" },
+  { id = "travel-018", anchor = "Saldo: 1.372 euro" },
+  { id = "travel-019", anchor = "8 kWh per dag is inbegrepen in de huurprijs. Voor elke kWh daarboven betaalt u 0,25 euro" },
+  { id = "travel-001", anchor = "Chemin des Sapins 3, 88400 Gérardmer" },
+  { id = "travel-003", anchor = "Aankomst vanaf 16:00" },
+  { id = "travel-004", anchor = "Vertrek uiterlijk om 10:00" },
+  { id = "travel-005", anchor = "Waarborg: 300 euro, te betalen bij aankomst" },
+  { id = "travel-008", anchor = "Boekingsnummer: 2026-117" },
+  { id = "travel-009", anchor = "Verblijf: 14 nachten, van zaterdag 11 juli tot zaterdag 25 juli 2026" },
+  { id = "travel-010", anchor = "Huurprijs voor het verblijf: 1.960 euro" },
+  { id = "travel-013", anchor = "te betalen uiterlijk op 11 juni 2026" },
+]
+
+[[file]]
+ref = "personal/file/copenhagen-2026-02-itinerary.txt"
+attached_to = "personal/reizen/copenhagen-2026-02.md"
+description = "Travel desk itinerary for Copenhagen, February 2026: flights and hotel"
+date = 2026-01-19
+facts = [
+  { id = "travel-054", anchor = "Request number: 26-0147" },
+  { id = "travel-055", anchor = "Tuesday 10 February 2026, departs 07:10" },
+  { id = "travel-056", anchor = "Friday 13 February 2026, departs Copenhagen 18:35" },
+  { id = "travel-057", anchor = "Confirmation number: 88213" },
+  { id = "travel-700", anchor = "Flight out, from the airport at Zaventem to Copenhagen" },
+  { id = "travel-701", anchor = "Flight back, from Copenhagen to the airport at Zaventem" },
+]
+
+# -------------------------------------------------------------- everyday
+
+[[file]]
+ref = "personal/file/wasmachine-factuur-2026-08.txt"
+attached_to = "personal/thuis/wasmachine-2026.md"
+description = "Overgetypte factuur van de nieuwe wasmachine, augustus 2026"
+date = 2026-08-13
+facts = [
+  { id = "everyday-043", anchor = "wasmachine lw-8260, trommel 9 kg 649,00 euro" },
+  { id = "everyday-050", anchor = "levering en installatie 35,00 euro" },
+  { id = "everyday-051", anchor = "ophalen oude wasmachine 25,00 euro" },
+  { id = "everyday-052", anchor = "totaal factuur, btw inbegrepen 709,00 euro" },
+  { id = "everyday-053", anchor = "Nummer: vf26-0417" },
+  { id = "everyday-045", anchor = "wasmachine lw-8260" },
+  { id = "everyday-048", anchor = "trommel 9 kg" },
+  { id = "everyday-049", anchor = "Garantie: twee jaar, tot 13 augustus 2028" },
+]
+
+[[file]]
+ref = "personal/file/bestelbon-auto-2026-03.txt"
+attached_to = "personal/thuis/auto-blauwe-hybride.md"
+description = "Bestelbon nieuwe auto, Garage Kesselberg, maart 2026"
+date = 2026-03-09
+facts = [
+  { id = "everyday-258", anchor = "totaalprijs, btw inbegrepen 21.900 euro" },
+  { id = "everyday-327", anchor = "voertuig, prijs van de wagen zelf 20.950 euro" },
+  { id = "everyday-328", anchor = "set winterbanden op velgen 690 euro" },
+  { id = "everyday-329", anchor = "rijklaar maken en aflevering 260 euro" },
+  { id = "everyday-330", anchor = "voorschot betaald op 9 maart 2026 2.000 euro" },
+  { id = "everyday-331", anchor = "Waarborg: 12 maanden op de wagen" },
+  { id = "everyday-256", anchor = "hybride, kleur blauw, bouwjaar 2022" },
+  { id = "everyday-257", anchor = "Kilometerstand: 38.900 km" },
+  { id = "everyday-700", anchor = "Ons stocknummer: 26-0388" },
+]

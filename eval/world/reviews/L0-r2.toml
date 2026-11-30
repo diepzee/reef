@@ -1,0 +1,122 @@
+# Sitting S4, round 2. Judgements without a round-one finding carry forward.
+# Revisions hash the pair row, corpus snapshot and supporting review inputs.
+unit = "L0"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "7a5649ecc060df6411fc72a6c5e067bf3c3528ef003102b70587c4ba61580a7e"
+
+[[item]]
+id = "l-01"
+revision = "208d037de111b5d7a07aee4010730c62c1933e986b5eb0cf42b848acdd44be80"
+verdicts = { A6 = "good" }
+reason = "The revised wording separates the role start on 1 April from the source date on 6 October."
+
+[[item]]
+id = "l-02"
+revision = "b98cefc36b596a74bd4050ebb4ec1c449de599e47c6ca6e13d435dad26ae2b02"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-03"
+revision = "13839f6eab7a53af6104d026b29c3c6aeffb59ff33feaad5d778d83c01d71416"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-04"
+revision = "386ada15ca735010fead75d47ec6febe884ff3f088eef9e872fbe11de3356e23"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-04. The revised question asks for Nathalie's personal extension, as in people-238. The F-career outline and the career-241 fact comment still instruct the source writer to use the old bridge anchor, 'HR [[people/nathalie-ostyn.md]]'. The source plan therefore conflicts with the revised anchor, and career-044 uses bare 'HR' for the department."
+suggestion = "Update the bridge anchor in outline/F-career.toml and the career-241 comment in facts/F-career.toml to 'the HR partner [[people/nathalie-ostyn.md]]'. Keep the department wording for career-044."
+
+[[item]]
+id = "l-05"
+revision = "ccd3c3d474b75e3cfc3e2d282f93c1982c36fdaa5b26379b363e0a490ff88449"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-06"
+revision = "ff3625713c1ef4f0bdf098846f435dfd2d8eeecdd2a7d9f35e610e1ad5ae53cb"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-07"
+revision = "91770226a1229a98dddae1dd63aef09983b116fc26cffa4ec4dfe526899045ec"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-08"
+revision = "063675e2e8175c4815d91eed1fc1e324672525d531f9c6d9097055ea12648fe3"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-08. The removal-test issue remains. In outline/F-house-b.toml, woningverzekering-2026.md states house-255, which identifies Hoeksteen as the home insurer, and links to the card with house-243. A reader can follow that link to the claims number after the claim note is removed."
+suggestion = "Keep Hoeksteen named in its policy and make the lookup depend on a relation unique to the claim note, or choose another pair that passes removal."
+
+[[item]]
+id = "l-09"
+revision = "0dda4ad3fb08309e89ace893c5b9cfa4f3fba6a556b07df4329b762905b66cf2"
+verdicts = { A4 = "good" }
+reason = "The rejection is supported. Facts money-038 and money-039 describe the current mortgage without naming the lender in their statements. The F-money outline and the revised pair agree on the lender-neutral wording and the adviser anchor."
+
+[[item]]
+id = "l-10"
+revision = "3d49a56f76b50200d64001e334f3a3c26a67a4c8a5372a7e34f2f31ac0497659"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-10. The revised context bars the bypass, but outline/F-money.toml still links spaarrekeningen-kinderen.md directly to the IJzerberg card and the card back to that log. The same savings-to-card route remains in the source plan."
+suggestion = "Remove the direct links between the children's savings log and the IJzerberg card. The log can link to spaarrekeningen.md."
+
+[[item]]
+id = "l-11"
+revision = "83b6bbc17f50069bf1933628d5f528ffbb012f414bec988e7096d387e0fc0fbc"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-11. The revised context requires an unnamed teacher in the November meeting. Outline/F-kids.toml still assigns kids-001 to oudercontact-mila-2025-11.md, and that fact explicitly names Sarah. The third-year results in the same note still let a reader identify her without the June report note."
+suggestion = "Restate kids-001 without Sarah's name and retain the date and third-year results."
+
+[[item]]
+id = "l-12"
+revision = "677d64d5eb0e6d100a542f97cde682435dbfb39f857fe4d98084b00fdaa0a88a"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-12. The revised context requires the March visit to omit Leen's name and card link. Outline/F-kids.toml still instructs the writer to name and link her in doktersbezoek-mila-2026-03.md, and kids-065 and kids-068 still name her."
+suggestion = "Remove the March note's card link and the instruction to name Leen. Restate kids-065 and kids-068 without her name, keeping the visit date and suspected diagnosis."
+
+[[item]]
+id = "l-13"
+revision = "55a428ce6c1ea663d6b06c35e02458ce326f9c94caae33cf6d5eaa8c12966541"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-14"
+revision = "c1fd0630ae7371de0e719a43b4daa2420d247dd2ce12e175c7873d1b80090741"
+verdicts = { A6 = "good" }
+reason = "The revised comment separates 20 July, when the plan was written, from 27 July, when training starts."
+
+[[item]]
+id = "l-15"
+revision = "4236b29849d645020b2c4ea9fb5e0d6f5cb1c42d20a94e58b01e4ceebca6e787"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-16"
+revision = "96bf6373929b85da772c3257b2380986133cca293fca2d243368269976fdab25"
+verdicts = { A4 = "good", A5 = "good", A6 = "good", B5 = "good" }
+reason = "Round-one judgement carried forward."
+
+[[item]]
+id = "l-17"
+revision = "bc63d2d19845429d41bbb534acfe471b96cd150af6b0b83e6511a7be23c011cb"
+verdicts = { B5 = "fix" }
+reason = "[blocking] Plan §4, links/pairs.toml l-17. The winter return gives Elke a reason to ask, but the removal-test issue remains. The summer booking identifies Chalet Bruyère-Haute in travel-007, gives the July dates in travel-009, and links to the card with travel-241. It can identify the July rental and lead to the code without the trip note."
+suggestion = "Keep the chalet named in the booking and choose a lookup that depends on information unique to the trip note, or choose another pair that passes removal."
+
+[[item]]
+id = "l-18"
+revision = "12d7a9e1986d33f8316e4b48f6e25d6269703d424d95daa0c0d58ebbfc5f20e7"
+verdicts = { B5 = "good" }
+reason = "The revised context and F-everyday-b outline reserve everyday-240 and Tom's card link for the service log. The purchase note can identify the garage as seller."

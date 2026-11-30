@@ -1,0 +1,20 @@
+# Example questions of unit linked. The slot is the pair's id.
+
+[[question]]
+id = "linked-01"
+slot = "l-01"
+family = "linked"
+language = "en"
+text = "What's my manager's mobile number again?"
+why = "Copied from the pair, as section 4 of the plan says."
+facts = ["career-001", "career-002"]
+check = "000 00 00 12"
+near = []
+
+[[question.expect]]
+ref = "personal/career/one-on-one-2026-04-14.md"
+facts = ["career-001"]
+
+[[question.expect]]
+ref = "personal/people/bram-vercauteren.md"
+facts = ["career-002"]

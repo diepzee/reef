@@ -1,0 +1,94 @@
+unit = "cross_language"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "cross_language-01"
+revision = "d1e73a14a7062344e02f2a7cbf7f5f069914b5a82a474efe243d3b257d8198ca"
+verdicts = { B5 = "good" }
+reason = "B5. The English recipe gives 250 degrees for 14 minutes."
+premises = ["They have a pastéis de nata recipe with an oven temperature and baking time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-02"
+revision = "b439ede179a4c5e56640a5b017bf6e21b12cf5d4543f83967275d460af9fee4e"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. “Dit najaar” changes the meal plan being asked about with the calendar year. Plan §7 (near). `recept-stoofvlees.md` and `recept-pompoensoep.md` contain recipes and no competing cooking schedule."
+suggestion = "Name autumn 2026 or the September 2026 meal plan."
+premises = ["They made an autumn meal plan assigning Joris specific cooking evenings."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "cross_language-03"
+revision = "13a9424b19e0fc00267eb78b808dba4b6b2aa17430c8be5f9ca880cba165059e"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. Whether the oven is still covered changes at the 15 March 2026 expiry."
+suggestion = "Ask when the oven warranty ended or give an explicit date for checking coverage."
+premises = ["The household has an oven whose warranty can be checked. They have a usual place for appliance receipts."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "cross_language-04"
+revision = "aeff95786274ac6dff0b2b5a6d56d1949ac9b6667f5590975656281a22079abf"
+verdicts = { B5 = "good" }
+reason = "B5. The English bike log records the cargo bike's first check and the €65 spring service of Elke's bike. Plan §7 (near). `bike-flat-tyre.md` describes a home tube repair and gives no check or shop service price."
+suggestion = "Remove or replace the listed near items with plausible different-answer neighbours."
+premises = ["The cargo bike is due or was due a first check. Elke's own bike was serviced in the spring and the shop charged her."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-05"
+revision = "01d90622eb4c8854492042bcb7cc0c5f9f1c4a15ace9505f52229196ec7193b9"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The €45 meal cap applies in Belgium. Abroad, Kwelwater uses a country allowance, and the question omits the destination."
+suggestion = "Specify a work trip within Belgium."
+premises = ["Kwelwater has a hotel limit per night and a meal allowance per day for work travel."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "cross_language-06"
+revision = "eb9c51a5631147aa630b2aedb327a15819551c84235d13b44a00d445f7a0b29b"
+verdicts = { B5 = "good" }
+reason = "B5. The English race note gives the exact time and both half splits."
+premises = ["Elke ran a half marathon in October. She has an exact finishing time and comparable splits."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

@@ -1,0 +1,928 @@
+# Facts of unit F-people (ids 001-249; asked facts 235-249 from
+# links/pairs.toml).
+#
+# The 15 person cards: 10 in personal (work, running, choir, car), 5 in
+# gezin (roofer, plumber, mortgage adviser, teacher, paediatrician). Each
+# card holds contact details and a few practical things Elke needs when she
+# deals with that person. Phone numbers, e-mail addresses and Ann's address
+# come from the roster.
+#
+# Cards never say what the person is to Elke (manager, coach, roofer...),
+# not in a role term and not in other words: that link stands only in the
+# role engram of each pair. So no fact here says what job a person does for
+# the family, and Koen's card does not name his firm.
+#
+# Fact dates: the day Elke learns or notes the thing, or the day it starts
+# to hold.
+#
+# Stijn's rate: 52 euro an hour, billed per started half hour, plus a call-
+# out fee of 14 euro. That fits his invoices in F-house-b: unblocking the
+# shower drain (92) is 14 + 1.5 h x 52; the other invoices add parts.
+
+# ------------------------------------------------ Hilde Verhaegen (personal)
+
+[[fact]]
+id = "people-001"
+domain = "people"
+statement = "Hilde Verhaegen's mobile number is 000 00 00 10."
+about = ["p-hilde"]
+origin = "F-people"
+date = 2025-06-12
+value = "000 00 00 10"
+type = "code"
+attribute = "phone"
+event = "t-02"
+
+[[fact]]
+id = "people-002"
+domain = "people"
+statement = "Hilde Verhaegen's farewell drinks at Kwelwater are on Friday 27 March 2026."
+about = ["p-hilde", "o-kwelwater"]
+origin = "F-people"
+date = 2026-03-27
+value = "2026-03-27"
+type = "date"
+attribute = "farewell-drinks"
+
+[[fact]]
+id = "people-003"
+domain = "people"
+statement = "Hilde Verhaegen's last day at Kwelwater is 31 March 2026."
+about = ["p-hilde", "o-kwelwater"]
+origin = "F-people"
+date = 2026-03-31
+value = "2026-03-31"
+type = "date"
+attribute = "last-day"
+event = "t-17"
+
+[[fact]]
+id = "people-004"
+domain = "people"
+statement = "From 1 April 2026 Hilde Verhaegen's e-mail address is hilde.verhaegen@hydrolune.example."
+about = ["p-hilde"]
+origin = "F-people"
+date = 2026-04-01
+value = "hilde.verhaegen@hydrolune.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-005"
+domain = "people"
+statement = "At Hydrolune NV Hilde Verhaegen is head of product."
+about = ["p-hilde", "o-hydrolune"]
+origin = "F-people"
+date = 2026-04-01
+value = "head of product"
+type = "text"
+attribute = "job-title"
+
+[[fact]]
+id = "people-006"
+domain = "people"
+statement = "Elke and Hilde Verhaegen have lunch in Leuven on 19 June 2026."
+about = ["p-hilde", "p-elke", "pl-leuven"]
+origin = "F-people"
+date = 2026-06-19
+value = "2026-06-19"
+type = "date"
+attribute = "last-lunch"
+
+[[fact]]
+id = "people-239"
+domain = "people"
+statement = "Hilde Verhaegen works at Hydrolune NV from 1 April 2026."
+about = ["p-hilde", "o-hydrolune"]
+origin = "F-people"
+date = 2026-04-01
+value = "Hydrolune NV"
+type = "name"
+attribute = "employer"
+event = "t-17"
+
+# ----------------------------------------------- Bram Vercauteren (personal)
+
+[[fact]]
+id = "people-235"
+domain = "people"
+statement = "Bram Vercauteren's phone number is 000 00 00 11."
+about = ["p-bram"]
+origin = "F-people"
+date = 2026-04-01
+value = "000 00 00 11"
+type = "code"
+attribute = "phone"
+event = "t-18"
+
+[[fact]]
+id = "people-007"
+domain = "people"
+statement = "Bram Vercauteren's e-mail address is bram.vercauteren@kwelwater.example."
+about = ["p-bram"]
+origin = "F-people"
+date = 2026-04-01
+value = "bram.vercauteren@kwelwater.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-008"
+domain = "people"
+statement = "Before 1 April 2026 Bram Vercauteren led Kwelwater's sensor hardware team."
+about = ["p-bram", "o-kwelwater"]
+origin = "F-people"
+date = 2026-04-01
+value = "sensor hardware team"
+type = "text"
+attribute = "previous-team"
+
+[[fact]]
+id = "people-009"
+domain = "people"
+statement = "Bram Vercauteren is in the Leuven office on Tuesdays and Thursdays."
+about = ["p-bram", "o-kwelwater", "pl-leuven"]
+origin = "F-people"
+date = 2026-04-14
+value = "Tuesday and Thursday"
+type = "text"
+attribute = "office-days"
+
+[[fact]]
+id = "people-010"
+domain = "people"
+statement = "Bram Vercauteren lives in Aalst."
+about = ["p-bram", "pl-aalst"]
+origin = "F-people"
+date = 2026-04-14
+value = "Aalst"
+type = "name"
+attribute = "home-town"
+
+[[fact]]
+id = "people-011"
+domain = "people"
+statement = "Bram Vercauteren is on holiday from 3 to 21 August 2026."
+about = ["p-bram"]
+origin = "F-people"
+period = [2026-08-03, 2026-08-21]
+value = "3 to 21 August 2026"
+type = "text"
+attribute = "holiday"
+
+# -------------------------------------------------- Okan Sevindik (personal)
+
+[[fact]]
+id = "people-012"
+domain = "people"
+statement = "Okan Sevindik's phone number is 000 00 00 12."
+about = ["p-okan"]
+origin = "F-people"
+date = 2025-09-08
+value = "000 00 00 12"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-013"
+domain = "people"
+statement = "Okan Sevindik's e-mail address is okan.sevindik@kwelwater.example."
+about = ["p-okan"]
+origin = "F-people"
+date = 2025-09-08
+value = "okan.sevindik@kwelwater.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-014"
+domain = "people"
+statement = "Okan Sevindik has worked at Kwelwater since 2019."
+about = ["p-okan", "o-kwelwater"]
+origin = "F-people"
+date = 2025-09-08
+value = "2019"
+type = "number"
+attribute = "start-year"
+
+[[fact]]
+id = "people-015"
+domain = "people"
+statement = "Okan Sevindik works four days a week from 1 September 2025."
+about = ["p-okan"]
+origin = "F-people"
+date = 2025-09-01
+value = "2025-09-01"
+type = "date"
+attribute = "four-day-week-start"
+
+[[fact]]
+id = "people-236"
+domain = "people"
+statement = "Okan Sevindik works on Monday, Tuesday, Thursday and Friday; he is off on Wednesday."
+about = ["p-okan"]
+origin = "F-people"
+date = 2025-09-01
+value = "Monday, Tuesday, Thursday and Friday"
+type = "text"
+attribute = "working-days"
+
+[[fact]]
+id = "people-016"
+domain = "people"
+statement = "Okan Sevindik lives in Heverlee."
+about = ["p-okan", "pl-heverlee"]
+origin = "F-people"
+date = 2025-09-08
+value = "Heverlee"
+type = "name"
+attribute = "home-town"
+
+# ----------------------------------------------- Lotte Wynendaele (personal)
+
+[[fact]]
+id = "people-017"
+domain = "people"
+statement = "Lotte Wynendaele's phone number is 000 00 00 13."
+about = ["p-lotte"]
+origin = "F-people"
+date = 2025-09-08
+value = "000 00 00 13"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-237"
+domain = "people"
+statement = "Lotte Wynendaele's e-mail address is lotte.wynendaele@kwelwater.example."
+about = ["p-lotte"]
+origin = "F-people"
+date = 2025-09-08
+value = "lotte.wynendaele@kwelwater.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-018"
+domain = "people"
+statement = "Lotte Wynendaele started at Kwelwater on 2 June 2025."
+about = ["p-lotte", "o-kwelwater"]
+origin = "F-people"
+date = 2025-06-02
+value = "2025-06-02"
+type = "date"
+attribute = "start-date"
+
+[[fact]]
+id = "people-019"
+domain = "people"
+statement = "Lotte Wynendaele works from home on Mondays and Fridays."
+about = ["p-lotte"]
+origin = "F-people"
+date = 2025-09-08
+value = "Monday and Friday"
+type = "text"
+attribute = "remote-days"
+
+[[fact]]
+id = "people-020"
+domain = "people"
+statement = "Lotte Wynendaele lives in Leuven."
+about = ["p-lotte", "pl-leuven"]
+origin = "F-people"
+date = 2025-09-08
+value = "Leuven"
+type = "name"
+attribute = "home-town"
+
+# ------------------------------------------------- Nathalie Ostyn (personal)
+
+[[fact]]
+id = "people-021"
+domain = "people"
+statement = "Nathalie Ostyn's phone number is 000 00 00 14."
+about = ["p-nathalie"]
+origin = "F-people"
+date = 2026-04-07
+value = "000 00 00 14"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-022"
+domain = "people"
+statement = "Nathalie Ostyn's e-mail address is nathalie.ostyn@kwelwater.example."
+about = ["p-nathalie"]
+origin = "F-people"
+date = 2026-04-07
+value = "nathalie.ostyn@kwelwater.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-238"
+domain = "people"
+statement = "Nathalie Ostyn's internal extension at Kwelwater is 2147."
+about = ["p-nathalie", "o-kwelwater"]
+origin = "F-people"
+date = 2026-04-07
+value = "2147"
+type = "code"
+attribute = "extension"
+
+[[fact]]
+id = "people-023"
+domain = "people"
+statement = "Nathalie Ostyn is in the Leuven office on Mondays and Thursdays."
+about = ["p-nathalie", "o-kwelwater", "pl-leuven"]
+origin = "F-people"
+date = 2026-04-07
+value = "Monday and Thursday"
+type = "text"
+attribute = "office-days"
+
+# ------------------------------------------------ Ann Bauwelinck (personal)
+
+[[fact]]
+id = "people-024"
+domain = "people"
+statement = "Ann Bauwelinck's phone number is 000 00 00 30."
+about = ["p-ann"]
+origin = "F-people"
+date = 2026-02-09
+value = "000 00 00 30"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-245"
+domain = "people"
+statement = "Ann Bauwelinck's practice is at Lindenhoflaan 7, 3001 Heverlee."
+about = ["p-ann", "pl-heverlee"]
+origin = "F-people"
+date = 2026-02-09
+value = "Lindenhoflaan 7, 3001 Heverlee"
+type = "text"
+attribute = "address"
+
+[[fact]]
+id = "people-025"
+domain = "people"
+statement = "An appointment with Ann Bauwelinck lasts 30 minutes."
+about = ["p-ann"]
+origin = "F-people"
+date = 2026-02-09
+value = "30"
+type = "number"
+attribute = "appointment-minutes"
+
+[[fact]]
+id = "people-026"
+domain = "people"
+statement = "Ann Bauwelinck asks for a cancellation at least 24 hours ahead."
+about = ["p-ann"]
+origin = "F-people"
+date = 2026-02-09
+value = "24"
+type = "number"
+attribute = "cancel-notice-hours"
+
+[[fact]]
+id = "people-027"
+domain = "people"
+statement = "Ann Bauwelinck's practice is closed on Wednesday afternoons."
+about = ["p-ann"]
+origin = "F-people"
+date = 2026-02-09
+value = "Wednesday afternoon"
+type = "text"
+attribute = "closed"
+
+[[fact]]
+id = "people-028"
+domain = "people"
+statement = "Appointments with Ann Bauwelinck are made by phone between 8:00 and 9:00."
+about = ["p-ann"]
+origin = "F-people"
+date = 2026-02-09
+value = "8:00 to 9:00"
+type = "text"
+attribute = "booking-hours"
+
+[[fact]]
+id = "people-062"
+domain = "people"
+statement = "Elke got Ann Bauwelinck's name from Jens Raes."
+about = ["p-ann", "p-jens"]
+origin = "F-people"
+date = 2026-02-09
+value = "Jens Raes"
+type = "name"
+attribute = "recommended-by"
+
+# ----------------------------------------------------- Jens Raes (personal)
+
+[[fact]]
+id = "people-246"
+domain = "people"
+statement = "Jens Raes's phone number is 000 00 00 31."
+about = ["p-jens"]
+origin = "F-people"
+date = 2025-06-03
+value = "000 00 00 31"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-029"
+domain = "people"
+statement = "Jens Raes's e-mail address is jens.raes@acmolenveld.example."
+about = ["p-jens"]
+origin = "F-people"
+date = 2025-06-03
+value = "jens.raes@acmolenveld.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-030"
+domain = "people"
+statement = "Jens Raes has been a member of AC Molenveld since 2018."
+about = ["p-jens", "o-molenveld"]
+origin = "F-people"
+date = 2025-06-03
+value = "2018"
+type = "number"
+attribute = "member-since"
+
+[[fact]]
+id = "people-031"
+domain = "people"
+statement = "Jens Raes can be called on weekdays after 18:00."
+about = ["p-jens"]
+origin = "F-people"
+date = 2025-06-03
+value = "weekdays after 18:00"
+type = "text"
+attribute = "call-times"
+
+[[fact]]
+id = "people-063"
+domain = "people"
+statement = "Jens Raes would rather get a text message than a voicemail."
+about = ["p-jens"]
+origin = "F-people"
+date = 2025-06-03
+value = "text message"
+type = "text"
+attribute = "contact-preference"
+
+[[fact]]
+id = "people-064"
+domain = "people"
+statement = "Jens Raes is away from 1 to 15 August 2026."
+about = ["p-jens"]
+origin = "F-people"
+period = [2026-08-01, 2026-08-15]
+value = "1 to 15 August 2026"
+type = "text"
+attribute = "holiday"
+
+# -------------------------------------------------- Marc Theunis (personal)
+
+[[fact]]
+id = "people-032"
+domain = "people"
+statement = "Marc Theunis's phone number is 000 00 00 32."
+about = ["p-marc"]
+origin = "F-people"
+date = 2025-10-02
+value = "000 00 00 32"
+type = "code"
+attribute = "phone"
+event = "t-06"
+
+[[fact]]
+id = "people-247"
+domain = "people"
+statement = "Marc Theunis's e-mail address is marc.theunis@vijfklank.example."
+about = ["p-marc"]
+origin = "F-people"
+date = 2025-10-02
+value = "marc.theunis@vijfklank.example"
+type = "code"
+attribute = "email"
+event = "t-06"
+
+[[fact]]
+id = "people-033"
+domain = "people"
+statement = "Marc Theunis teaches singing at Muziekacademie Vijverhof."
+about = ["p-marc", "o-vijverhof"]
+origin = "F-people"
+date = 2025-10-02
+value = "Muziekacademie Vijverhof"
+type = "name"
+attribute = "other-employer"
+
+[[fact]]
+id = "people-034"
+domain = "people"
+statement = "Marc Theunis lives in Kessel-Lo."
+about = ["p-marc", "pl-kessel-lo"]
+origin = "F-people"
+date = 2025-10-02
+value = "Kessel-Lo"
+type = "name"
+attribute = "home-town"
+
+[[fact]]
+id = "people-035"
+domain = "people"
+statement = "Marc Theunis is away from 4 to 26 July 2026."
+about = ["p-marc"]
+origin = "F-people"
+period = [2026-07-04, 2026-07-26]
+value = "4 to 26 July 2026"
+type = "text"
+attribute = "holiday"
+
+# -------------------------------------------------- Ilse Wauters (personal)
+
+[[fact]]
+id = "people-248"
+domain = "people"
+statement = "Ilse Wauters's phone number is 000 00 00 33."
+about = ["p-ilse"]
+origin = "F-people"
+date = 2025-10-02
+value = "000 00 00 33"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-036"
+domain = "people"
+statement = "Ilse Wauters's e-mail address is ilse.wauters@vijfklank.example."
+about = ["p-ilse"]
+origin = "F-people"
+date = 2025-10-02
+value = "ilse.wauters@vijfklank.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-037"
+domain = "people"
+statement = "An extra practice with Ilse Wauters costs 15 euro per half hour."
+about = ["p-ilse"]
+origin = "F-people"
+date = 2026-05-31
+value = "15"
+type = "amount"
+attribute = "practice-fee"
+
+[[fact]]
+id = "people-038"
+domain = "people"
+statement = "Ilse Wauters gives extra practice on Sunday afternoons only."
+about = ["p-ilse"]
+origin = "F-people"
+date = 2026-05-31
+value = "Sunday afternoon"
+type = "text"
+attribute = "practice-times"
+
+[[fact]]
+id = "people-039"
+domain = "people"
+statement = "Ilse Wauters lives in Heverlee."
+about = ["p-ilse", "pl-heverlee"]
+origin = "F-people"
+date = 2025-10-02
+value = "Heverlee"
+type = "name"
+attribute = "home-town"
+
+# ------------------------------------------------- Tom Lievrouw (personal)
+
+[[fact]]
+id = "people-249"
+domain = "people"
+statement = "Tom Lievrouw's phone number is 000 00 00 34."
+about = ["p-tom"]
+origin = "F-people"
+date = 2026-03-14
+value = "000 00 00 34"
+type = "code"
+attribute = "phone"
+event = "t-16"
+
+[[fact]]
+id = "people-040"
+domain = "people"
+statement = "Tom Lievrouw is best called over lunch, between 12:00 and 13:00."
+about = ["p-tom"]
+origin = "F-people"
+date = 2026-03-14
+value = "12:00 to 13:00"
+type = "text"
+attribute = "call-times"
+
+[[fact]]
+id = "people-041"
+domain = "people"
+statement = "Tom Lievrouw lives in Kessel-Lo."
+about = ["p-tom", "pl-kessel-lo"]
+origin = "F-people"
+date = 2026-03-14
+value = "Kessel-Lo"
+type = "name"
+attribute = "home-town"
+
+[[fact]]
+id = "people-042"
+domain = "people"
+statement = "Elke got Tom Lievrouw's number from Marc Theunis."
+about = ["p-tom", "p-marc"]
+origin = "F-people"
+date = 2026-03-14
+value = "Marc Theunis"
+type = "name"
+attribute = "recommended-by"
+
+# --------------------------------------------------- Koen De Paepe (gezin)
+
+[[fact]]
+id = "people-240"
+domain = "people"
+statement = "Koen De Paepe's mobile number is 000 00 00 20."
+about = ["p-koen"]
+origin = "F-people"
+date = 2026-01-26
+value = "000 00 00 20"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-043"
+domain = "people"
+statement = "Stijn Moerman gave the family Koen De Paepe's name on 26 January 2026."
+about = ["p-koen", "p-stijn"]
+origin = "F-people"
+date = 2026-01-26
+value = "Stijn Moerman"
+type = "name"
+attribute = "recommended-by"
+
+[[fact]]
+id = "people-044"
+domain = "people"
+statement = "Koen De Paepe is best called between 7:00 and 8:00 or after 17:00."
+about = ["p-koen"]
+origin = "F-people"
+date = 2026-01-26
+value = "7:00 to 8:00 or after 17:00"
+type = "text"
+attribute = "call-times"
+
+[[fact]]
+id = "people-045"
+domain = "people"
+statement = "Koen De Paepe lives in Kessel-Lo."
+about = ["p-koen", "pl-kessel-lo"]
+origin = "F-people"
+date = 2026-01-26
+value = "Kessel-Lo"
+type = "name"
+attribute = "home-town"
+
+# --------------------------------------------------- Stijn Moerman (gezin)
+
+[[fact]]
+id = "people-046"
+domain = "people"
+statement = "Stijn Moerman's phone number is 000 00 00 21."
+about = ["p-stijn"]
+origin = "F-people"
+date = 2025-07-08
+value = "000 00 00 21"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-241"
+domain = "people"
+statement = "Stijn Moerman charges 52 euro an hour."
+about = ["p-stijn"]
+origin = "F-people"
+date = 2025-07-08
+value = "52"
+type = "amount"
+attribute = "hourly-rate"
+
+[[fact]]
+id = "people-047"
+domain = "people"
+statement = "Stijn Moerman charges a call-out fee of 14 euro per visit."
+about = ["p-stijn"]
+origin = "F-people"
+date = 2025-07-08
+value = "14"
+type = "amount"
+attribute = "call-out-fee"
+
+[[fact]]
+id = "people-048"
+domain = "people"
+statement = "Stijn Moerman bills per started half hour."
+about = ["p-stijn"]
+origin = "F-people"
+date = 2025-07-08
+value = "per started half hour"
+type = "text"
+attribute = "billing-unit"
+
+[[fact]]
+id = "people-049"
+domain = "people"
+statement = "Stijn Moerman charges 50 percent extra on Saturdays."
+about = ["p-stijn"]
+origin = "F-people"
+date = 2025-07-08
+value = "50"
+type = "number"
+attribute = "saturday-surcharge-percent"
+
+[[fact]]
+id = "people-061"
+domain = "people"
+statement = "Stijn Moerman comes on Saturdays only for emergencies."
+about = ["p-stijn"]
+origin = "F-people"
+date = 2025-07-08
+value = "emergencies only"
+type = "text"
+attribute = "saturday-availability"
+
+# ----------------------------------------------------- Femke Claes (gezin)
+
+[[fact]]
+id = "people-242"
+domain = "people"
+statement = "Femke Claes's direct line is 000 00 00 22."
+about = ["p-femke"]
+origin = "F-people"
+date = 2026-10-05
+value = "000 00 00 22"
+type = "code"
+attribute = "phone"
+event = "t-28"
+
+[[fact]]
+id = "people-050"
+domain = "people"
+statement = "Femke Claes's e-mail address is femke.claes@ijzerberg.example."
+about = ["p-femke"]
+origin = "F-people"
+date = 2026-10-05
+value = "femke.claes@ijzerberg.example"
+type = "code"
+attribute = "email"
+
+[[fact]]
+id = "people-051"
+domain = "people"
+statement = "Femke Claes works at the Kessel-Lo office of Spaarbank IJzerberg."
+about = ["p-femke", "o-ijzerberg", "pl-kessel-lo"]
+origin = "F-people"
+date = 2026-10-05
+value = "Spaarbank IJzerberg"
+type = "name"
+attribute = "employer"
+
+[[fact]]
+id = "people-052"
+domain = "people"
+statement = "Femke Claes is in the office on Tuesday, Wednesday and Friday."
+about = ["p-femke"]
+origin = "F-people"
+date = 2026-10-05
+value = "Tuesday, Wednesday and Friday"
+type = "text"
+attribute = "office-days"
+
+[[fact]]
+id = "people-053"
+domain = "people"
+statement = "Femke Claes wants documents by e-mail at least 2 working days before an appointment."
+about = ["p-femke"]
+origin = "F-people"
+date = 2026-10-05
+value = "2"
+type = "number"
+attribute = "documents-lead-days"
+
+# -------------------------------------------------- Sarah Verlinde (gezin)
+
+[[fact]]
+id = "people-243"
+domain = "people"
+statement = "Sarah Verlinde's school e-mail address is sarah.verlinde@bramenpad.example."
+about = ["p-sarah", "o-bramenpad"]
+origin = "F-people"
+date = 2025-09-01
+value = "sarah.verlinde@bramenpad.example"
+type = "code"
+attribute = "email"
+event = "t-04"
+
+[[fact]]
+id = "people-054"
+domain = "people"
+statement = "Sarah Verlinde can be seen without an appointment on Tuesdays from 15:30 to 16:30."
+about = ["p-sarah"]
+origin = "F-people"
+date = 2025-09-01
+value = "Tuesday 15:30 to 16:30"
+type = "text"
+attribute = "contact-hours"
+
+[[fact]]
+id = "people-055"
+domain = "people"
+statement = "Sarah Verlinde has taught at Basisschool Het Bramenpad since 2021."
+about = ["p-sarah", "o-bramenpad"]
+origin = "F-people"
+date = 2025-09-01
+value = "2021"
+type = "number"
+attribute = "start-year"
+
+[[fact]]
+id = "people-056"
+domain = "people"
+statement = "Sarah Verlinde's class has 22 pupils in school year 2025-2026."
+about = ["p-sarah"]
+origin = "F-people"
+date = 2025-09-01
+value = "22"
+type = "number"
+attribute = "class-size"
+
+[[fact]]
+id = "people-057"
+domain = "people"
+statement = "Sarah Verlinde answers e-mail within 2 school days."
+about = ["p-sarah"]
+origin = "F-people"
+date = 2025-09-01
+value = "2"
+type = "number"
+attribute = "reply-days"
+
+# -------------------------------------------------- Leen Haesaert (gezin)
+
+[[fact]]
+id = "people-058"
+domain = "people"
+statement = "Leen Haesaert's phone number is 000 00 00 23."
+about = ["p-leen"]
+origin = "F-people"
+date = 2025-09-15
+value = "000 00 00 23"
+type = "code"
+attribute = "phone"
+
+[[fact]]
+id = "people-244"
+domain = "people"
+statement = "Leen Haesaert holds consultations on Monday, Tuesday and Thursday from 16:00 to 19:00 and on Saturday from 9:00 to 12:00."
+about = ["p-leen"]
+origin = "F-people"
+date = 2025-09-15
+value = "Monday, Tuesday and Thursday 16:00 to 19:00; Saturday 9:00 to 12:00"
+type = "text"
+attribute = "consulting-hours"
+
+[[fact]]
+id = "people-059"
+domain = "people"
+statement = "Appointments with Leen Haesaert are made by phone between 8:30 and 9:30."
+about = ["p-leen"]
+origin = "F-people"
+date = 2025-09-15
+value = "8:30 to 9:30"
+type = "text"
+attribute = "booking-hours"
+
+[[fact]]
+id = "people-060"
+domain = "people"
+statement = "Leen Haesaert's practice is closed from 27 July to 14 August 2026."
+about = ["p-leen"]
+origin = "F-people"
+period = [2026-07-27, 2026-08-14]
+value = "27 July to 14 August 2026"
+type = "text"
+attribute = "closed"

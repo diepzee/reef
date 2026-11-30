@@ -1,0 +1,119 @@
+# Drafts of unit linked: each pair's question, copied verbatim from
+# links/pairs.toml (plan section 4, gate GL), with the pair's brief. The
+# questions were written at L0 from the brief alone, before any engram
+# existed, and were saved here before any engram was opened. The drafts of
+# l-01, l-03, l-05 and l-10 grounded but failed the removal test; they stay
+# as written, without a question (see questions/linked.toml). So do the drafts
+# of l-02, l-07, l-09 and l-12, dropped in review round 1.
+
+[[draft]]
+slot = "l-01"
+from = "l-01"
+brief = "Elke wants to ring the person she has reported to at Kwelwater since the reorganisation, and asks her assistant for the number."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Can you give me my manager's phone number?"
+
+[[draft]]
+slot = "l-02"
+from = "l-02"
+brief = "Elke wants to plan a working session with the colleague who looks after the Peilnet data, and asks which days of the week that colleague works."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Which days does our data lead work?"
+
+[[draft]]
+slot = "l-03"
+from = "l-03"
+brief = "Elke wants to send screens for the Peilnet alerts to the colleague who designs them, and asks for that colleague's work e-mail address."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "What's our designer's email address?"
+
+[[draft]]
+slot = "l-04"
+from = "l-04"
+brief = "Elke has a question about her new employment contract and wants to phone the one colleague on the personnel side who handled it with her. She asks for that person's own short internal number."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "What's our HR partner's extension again?"
+
+[[draft]]
+slot = "l-05"
+from = "l-05"
+brief = "Elke wonders which company the person who was her boss until the end of March went to, and asks her assistant."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Which company did my old manager move to?"
+
+[[draft]]
+slot = "l-06"
+from = "l-06"
+brief = "Elke wants to call the man who will redo their roof next winter, and asks for his mobile number."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wat is het gsm-nummer van de dakwerker?"
+
+[[draft]]
+slot = "l-07"
+from = "l-07"
+brief = "Elke has a dripping tap and wonders what it costs per hour to have the man who does their pipes come by."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Hoeveel vraagt de loodgieter per uur?"
+
+[[draft]]
+slot = "l-09"
+from = "l-09"
+brief = "Elke wants to phone the woman who helped them with the new home loan, straight and not through the switchboard."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wat is het rechtstreekse nummer van onze adviseur?"
+
+[[draft]]
+slot = "l-10"
+from = "l-10"
+brief = "Elke wants to drop by the office where they keep their savings, and asks when it is open."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wat zijn de openingsuren van de bank?"
+
+[[draft]]
+slot = "l-11"
+from = "l-11"
+brief = "Elke wants to send a thank-you note to the teacher Mila had last school year, and asks for that teacher's school e-mail address."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wat was het mailadres van Mila's juf in het derde leerjaar?"
+
+[[draft]]
+slot = "l-12"
+from = "l-12"
+brief = "Tuur is ill and Elke wants to know when the children's doctor sees patients."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wanneer houdt de kinderarts consultatie?"
+
+[[draft]]
+slot = "l-13"
+from = "l-13"
+brief = "Elke has to go back for treatment of a running injury and needs the street address of the practice."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "What's my physio's address?"
+
+[[draft]]
+slot = "l-14"
+from = "l-14"
+brief = "Elke wants to call the person who trains her for running, to talk about her training, and asks for his number."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "What's the coach's phone number?"
+
+[[draft]]
+slot = "l-15"
+from = "l-15"
+brief = "Elke is going to miss a choir rehearsal and wants to e-mail the man who leads the choir."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wat is het mailadres van de dirigent?"
+
+[[draft]]
+slot = "l-16"
+from = "l-16"
+brief = "Elke wants to arrange an extra practice with the woman who plays the piano for the choir, and asks for her number."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Heb je het nummer van de pianiste?"
+
+[[draft]]
+slot = "l-18"
+from = "l-18"
+brief = "The car makes a strange noise and Elke wants to phone the man who services it."
+why = "Copied from the pair, as section 4 of the plan says."
+text = "Wat is het nummer van de garagist?"

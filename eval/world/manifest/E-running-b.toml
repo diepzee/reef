@@ -1,0 +1,220 @@
+# Manifest of unit E-running-b: the engrams of F-running from the 14th on.
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2026-05.md"
+kind = "log"
+language = "nl"
+date = 2026-05-31
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2026-01.md", attribute = "monthly-km" }
+mentions = []
+facts = [
+  { id = "running-066", anchor = "month total 64 km" },
+  { id = "running-067", anchor = "13 keer gelopen" },
+  { id = "running-068", anchor = "Langste: 10 km op 24 mei" },
+  { id = "running-069", anchor = "24/5 – eerste 10 km zonder pijn sinds de blessure" },
+]
+
+[[engram]]
+ref = "personal/lopen/half-marathon-signup-decision.md"
+kind = "dec"
+language = "en"
+date = 2026-07-02
+cluster = "race"
+competes = { ref = "personal/lopen/10km-leuven-2025.md", attribute = "race-entry-fee" }
+mentions = ["pl-heverlee"]
+facts = [
+  { id = "running-070", anchor = "Decided 2 July 2026, and registered the same evening at the early-bird fee." },
+  { id = "running-071", anchor = "half marathon in Heverlee on 18 October 2026" },
+  { id = "running-072", anchor = "Early-bird entry: 38 euro" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-plan-half-marathon.md"
+kind = "proj"
+language = "en"
+date = 2026-07-20
+cluster = "training-plan"
+competes = { ref = "personal/lopen/herstelschema-2026.md", attribute = "plan-peak-weekly-km" }
+updates = [
+  { old = "running-079", new = "running-080", line = 2026-09-21 },
+]
+mentions = ["pl-heverlee"]
+facts = [
+  { id = "running-074", anchor = "Plan starts Monday 27 July 2026" },
+  { id = "running-075", anchor = "12 weeks, to race day" },
+  { id = "running-076", anchor = "4 runs per week" },
+  { id = "running-077", anchor = "Peak: 48 km per week" },
+  { id = "running-078", anchor = "Longest long run: 19 km" },
+  { id = "running-079", anchor = "Target time: 2:05:00" },
+  { id = "running-080", anchor = "target now 2:02:00, after the time trial" },
+  { id = "running-081", anchor = "Tempo pace 5:35 per km" },
+  { id = "running-071", anchor = "the half marathon in Heverlee, 18 October 2026" },
+  { id = "running-241", anchor = "the coach [[people/jens-raes.md]]" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-2026-07.md"
+kind = "log"
+language = "en"
+date = 2026-07-31
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2026-05.md", attribute = "monthly-km" }
+mentions = ["pl-heverlee", "pl-gerardmer", "pl-vosges"]
+facts = [
+  { id = "running-083", anchor = "Month total: 118 km in July" },
+  { id = "running-084", anchor = "17 runs" },
+  { id = "running-085", anchor = "Long one into the Vosges: 15 km, longest run of the month" },
+  { id = "running-087", anchor = "First lake loop. 6.6 km all the way round" },
+  { id = "running-088", anchor = "Lake loop count for the holiday: 5" },
+  { id = "running-074", anchor = "Day 1 of the [[lopen/training-plan-half-marathon.md]]" },
+]
+
+[[engram]]
+ref = "personal/lopen/fuelling-long-runs.md"
+kind = "how"
+language = "en"
+date = 2026-08-10
+cluster = ""
+mentions = []
+facts = [
+  { id = "running-089", anchor = "First gel after 40 minutes" },
+  { id = "running-090", anchor = "one gel every 35 minutes" },
+  { id = "running-091", anchor = "Drink about 500 ml per hour" },
+]
+
+[[engram]]
+ref = "personal/lopen/physio-check-ups-decision.md"
+kind = "dec"
+language = "en"
+date = 2026-08-31
+cluster = "physio"
+competes = { ref = "personal/lopen/physio-log-2026.md", attribute = "physio-session-price" }
+mentions = []
+facts = [
+  { id = "running-094", anchor = "see the physio once a month until the half marathon" },
+  { id = "running-095", anchor = "34 euro per session since the summer" },
+  { id = "running-096", anchor = "15 September 2026, booked" },
+]
+
+[[engram]]
+ref = "personal/lopen/training-2026-09.md"
+kind = "log"
+language = "en"
+date = 2026-09-30
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2026-07.md", attribute = "monthly-km" }
+mentions = ["pl-heverlee"]
+facts = [
+  { id = "running-098", anchor = "Month total: 168 km in September" },
+  { id = "running-099", anchor = "18 runs" },
+  { id = "running-100", anchor = "Longest run: 19 km on 27 September" },
+  { id = "running-101", anchor = "10 km time trial: 0:52:48" },
+  { id = "running-096", anchor = "First monthly physio check-up" },
+  { id = "running-080", anchor = "New target 2:02:00" },
+]
+
+[[engram]]
+ref = "personal/lopen/race-day-packing-list.md"
+kind = "list"
+language = "en"
+date = 2026-10-15
+cluster = ""
+mentions = ["pl-heverlee"]
+facts = [
+  { id = "running-102", anchor = "3 gels" },
+  { id = "running-104", anchor = "Bib pickup: Saturday 17 October, Heverlee" },
+]
+
+[[engram]]
+ref = "personal/lopen/half-marathon-heverlee-2026.md"
+kind = "ref"
+language = "en"
+date = 2026-10-18
+cluster = "race"
+competes = { ref = "personal/lopen/10km-aalst-2025.md", attribute = "race-finish-time" }
+mentions = ["pl-heverlee", "pl-aalst"]
+facts = [
+  { id = "running-071", anchor = "Race: half marathon in Heverlee, Sunday 18 October 2026" },
+  { id = "running-105", anchor = "netto tijd 2:04:37" },
+  { id = "running-106", anchor = "Bib: 2316" },
+  { id = "running-108", anchor = "First half: 1:01:50" },
+  { id = "running-109", anchor = "Second half: 1:02:47" },
+  { id = "running-111", anchor = "Gels: 3, at km 7, 13 and 18" },
+  { id = "running-072", anchor = "Entry: 38 euro, early bird" },
+]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2026-10.md"
+kind = "log"
+language = "nl"
+date = 2026-10-31
+cluster = "training-month"
+competes = { ref = "personal/lopen/training-2026-09.md", attribute = "monthly-km" }
+mentions = ["pl-heverlee"]
+facts = [
+  { id = "running-112", anchor = "month total 103 km" },
+  { id = "running-113", anchor = "13 keer gelopen" },
+  { id = "running-114", anchor = "5/10 – taper begint" },
+  { id = "running-115", anchor = "19/10 t.e.m. 25/10 – 7 dagen rust na de halve" },
+  { id = "running-071", anchor = "18/10 – halve marathon in Heverlee" },
+]
+
+[[engram]]
+ref = "personal/lopen/trainingslog-2026-11.md"
+kind = "log"
+language = "nl"
+date = 2026-11-27
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2026-10.md", attribute = "monthly-km" }
+mentions = []
+facts = [
+  { id = "running-117", anchor = "november: month total 63 km" },
+  { id = "running-118", anchor = "11 keer gelopen" },
+  { id = "running-119", anchor = "langste van de maand: 12 km" },
+  { id = "running-120", anchor = "7/11 – nieuwe loopschoenen gekocht, 149 euro" },
+]
+
+[[engram]]
+ref = "personal/lopen/running-goals-2027.md"
+kind = "proj"
+language = "en"
+date = 2026-11-26
+cluster = ""
+mentions = []
+facts = [
+  { id = "running-138", anchor = "December: 3 easy runs a week, no schedule" },
+  { id = "running-139", anchor = "Back to structured training from 4 January 2027" },
+  { id = "running-140", anchor = "Spring 2027: 10 km under 52 minutes" },
+]
+
+[[engram]]
+ref = "personal/lopen/kilometers-per-maand.md"
+kind = "list"
+language = "nl"
+date = 2026-11-15
+cluster = "training-month"
+competes = { ref = "personal/lopen/trainingslog-2026-11.md", attribute = "monthly-km" }
+mentions = ["pl-gerardmer", "pl-aalst"]
+facts = [
+  { id = "running-121", anchor = "juni 2025: 61 km" },
+  { id = "running-007", anchor = "juli 2025: 74 km" },
+  { id = "running-122", anchor = "augustus 2025: 52 km" },
+  { id = "running-021", anchor = "september 2025: 88 km" },
+  { id = "running-123", anchor = "oktober 2025: 92 km" },
+  { id = "running-033", anchor = "november 2025: 96 km" },
+  { id = "running-124", anchor = "december 2025: 81 km" },
+  { id = "running-043", anchor = "januari 2026: 104 km" },
+  { id = "running-125", anchor = "februari 2026: 22 km" },
+  { id = "running-126", anchor = "maart 2026: 9 km" },
+  { id = "running-127", anchor = "april 2026: 31 km" },
+  { id = "running-066", anchor = "mei 2026: 64 km" },
+  { id = "running-128", anchor = "juni 2026: 86 km" },
+  { id = "running-083", anchor = "juli 2026: 118 km" },
+  { id = "running-129", anchor = "augustus 2026: 152 km" },
+  { id = "running-098", anchor = "september 2026: 168 km" },
+  { id = "running-112", anchor = "oktober 2026: 103 km" },
+  { id = "running-142", anchor = "november 2026: 31 km tot nu (15/11)" },
+  { id = "running-130", anchor = "Totaal 2025: 544 km (juni tot december)" },
+  { id = "running-131", anchor = "Totaal 2026 tot 15 november: 888 km" },
+]

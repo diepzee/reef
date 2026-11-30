@@ -1,0 +1,17 @@
+unit = "E-people"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "personal/people/tom-lievrouw.md"
+revision = "1a387a001f2d9b7df72b2a5370a7fa3e9fe26726216eeae7d33a664d93bbcac7"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Kessel-Lo", roster = "pl-kessel-lo" },
+  { text = "Marc", roster = "p-marc" },
+  { text = "Tom Lievrouw", roster = "p-tom" },
+]

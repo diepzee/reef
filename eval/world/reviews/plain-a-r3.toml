@@ -1,0 +1,66 @@
+unit = "plain-a"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "plain-a-11"
+revision = "7503f094409bf6d89e1fef65034fcbe434153dc68b6db3014231f6e1a87e19c7"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The review gives 12 June 2025, the 3% raise and the main pilot objective. It explicitly says the other objectives still had to be written up."
+suggestion = "Draft a question about the main documented objective, the review date and the raise."
+premises = ["Elke had a 2025 review with Hilde.", "Elke got a raise at that review.", "Elke and Hilde set objectives at that review."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-20"
+revision = "ec3da2af91de6ea9f4547531722691464bb94b1ac06e4084d763833c9c6283f5"
+verdicts = { B5 = "fix" }
+reason = "B5 True. Removing the obsolete standing-order fact fixes the grounding error. The recorded €21,380 balance is still from 31 August 2026, and the question asks how much is in the account at the time of asking."
+suggestion = "Draft a question asking for the 31 August 2026 balance and the recorded interest rates."
+premises = ["Elke has a joint savings account.", "The account pays interest and has a balance to look up."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-21"
+revision = "3615f2163cf54cf633467c516ff92f0c974b9d3078b34673f9556dfc2e5e4837"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The facts identify the pension savings and childcare boxes and the online deadline for income year 2025. The question leaves the entries, income year and filing method unspecified. Removing the service-voucher fact does not resolve that scope mismatch."
+suggestion = "Draft a question that specifies pension savings, childcare and the online return for 2025 income."
+premises = ["The tax return Elke has in mind has relevant boxes with distinct uses.", "That return had a filing deadline."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "plain-a-24"
+revision = "0570e2aeee322b7ec189e3199c05e19fdcdc59916f50d8178b7e1502bae0729e"
+verdicts = { B5 = "fix" }
+reason = "B5 True and plan §§3 and 5. Removing choir-014 brings the grounding within the slot pool. The draft still asks what the meeting said about the finances and members, and the removed €110 membership fee was a financial decision voted on at that meeting."
+suggestion = "Use a compatible slot whose pool includes the fee, or draft a question limited to the recorded balance, concert profit and membership count."
+premises = ["The choir held a general meeting in January 2026.", "The meeting covered the choir's finances and membership."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"

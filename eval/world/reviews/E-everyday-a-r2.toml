@@ -1,0 +1,93 @@
+unit = "E-everyday-a"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "601b0dda018867efe602babc69ea663f55da84a10de06b599d5e520f4cfc037d"
+
+[[item]]
+id = "personal/thuis/recept-stoofvlees.md"
+revision = "a3e82fbead515ca3a1330c8bb4b51c55f1db7e2a90125052cac673bc500a1404"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Aalst", roster = "pl-aalst" },
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+  { text = "oma Rita", roster = "p-rita" },
+]
+
+[[item]]
+id = "personal/thuis/recept-pompoensoep.md"
+revision = "9b346159bed40728ba18a3c94b572e86e44ba7a0d6db724041f033945e1b334b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recipe-shakshuka.md"
+revision = "6aa97513fd311b5981244e23ab14f90ce26589b6368cdfa2a032d06a7170f79d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]
+
+[[item]]
+id = "personal/thuis/recipe-pastel-de-nata.md"
+revision = "1f670d4199e06b809bcec082d4fbcfddb9655c28c6827012b81a86f2b5048d1c"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Porto", roster = "pl-porto" },
+]
+
+[[item]]
+id = "personal/thuis/dishwasher-log.md"
+revision = "79b93addafa9a252bf0c5760f6473f54553e65d3e6593fe95e806181f085bc92"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+  { text = "Joris", roster = "p-joris" },
+]
+
+[[item]]
+id = "personal/thuis/koffiemachine-ontkalken.md"
+revision = "8b071d40e061d6fdd70ff3a073accd9bdea9434c8cdd092f5816fb9f85a621ac"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/robot-vacuum-log.md"
+revision = "392df5afddb36efaea573d30537ca8c35aa33343cbc414f551584eb5090806bb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/appliance-warranties.md"
+revision = "60b38fea86afb80348baa991a8ba63cc0bc3cff5e51db82870d6c843b5e0cf2d"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The item meets A3, A5 and A11."
+names = [
+]
+
+[[item]]
+id = "personal/thuis/meal-planning.md"
+revision = "e79b24580805b1b261097015e30299c3c65efc4fb3e03b4006279872fb8088cd"
+verdicts = { A3 = "fix", A5 = "good", A11 = "good" }
+reason = "A3: The rule that the kids must pick something else between repeat dinners still has no supporting fact."
+suggestion = "Keep the preference for variety without setting a rule for repeat picks, or add a fact for the rule."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Tuur", roster = "p-tuur" },
+]

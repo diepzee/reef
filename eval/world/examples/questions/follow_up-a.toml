@@ -1,0 +1,33 @@
+# Example conversation of unit follow_up-a: two turns, ids "<id>-1" and
+# "<id>-2".
+
+[[conversation]]
+id = "follow_up-a-01"
+slot = "follow-01"
+family = "follow_up"
+
+[[conversation.turn]]
+id = "follow_up-a-01-1"
+language = "nl"
+text = "Wanneer beginnen ze aan ons dak?"
+why = "She needs the start date for the calendar."
+facts = ["house-005"]
+check = "15 februari 2027"
+near = ["gezin/huis/dak-offerte-2026-02.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+facts = ["house-005"]
+
+[[conversation.turn]]
+id = "follow_up-a-01-2"
+language = "nl"
+text = "En hoeveel voorschot moeten we betalen?"
+why = "The same job; she does not name it again."
+facts = ["house-004"]
+check = "25%"
+near = ["gezin/huis/dak-offerte-2026-02.md"]
+
+[[conversation.turn.expect]]
+ref = "gezin/huis/dak-offerte-2026-05.md"
+facts = ["house-004"]

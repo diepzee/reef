@@ -1,0 +1,36 @@
+VERDICT: revise
+FINDINGS: 31
+BLOCKING: 31
+SENT BACK: E-everyday-a, E-everyday-b, E-people, X-b
+
+1. [blocking] E-everyday-a · `personal/thuis/recept-stoofvlees.md` · A3. One clove and a spoonful of sugar or syrup lack supporting facts. Ground the quantities or leave them open.
+2. [blocking] E-everyday-a · `personal/thuis/recept-pompoensoep.md` · A3. The single stock cube lacks a supporting fact. Ground the quantity or say to use stock.
+3. [blocking] E-everyday-a · `personal/thuis/recipe-pastel-de-nata.md` · A3. One pastry slice per muffin cup lacks a supporting fact. Ground the quantity or just describe lining the cups.
+4. [blocking] E-everyday-a · `personal/thuis/dishwasher-log.md` · A11. The `everyday-057` anchor gives the E24 code and date but omits the kinked drain hose. Extend the anchor through the diagnosis.
+5. [blocking] E-everyday-a · `personal/thuis/koffiemachine-ontkalken.md` · A3. The extra plain-water rinse lacks a supporting fact. Ground the step or remove the count.
+6. [blocking] E-everyday-a · `personal/thuis/appliance-warranties.md` · A3. The one-month reminder interval lacks a supporting fact. Ground the interval or leave it open.
+7. [blocking] E-everyday-a · `personal/thuis/meal-planning.md` · A3. The one-new-dinner-per-week limit and the rule against picking the same dinner twice in a row lack supporting facts. Ground or soften both rules.
+8. [blocking] E-everyday-b · `personal/thuis/auto-blauwe-hybride.md` · A11. The payment note sends Elke to the order form for the remaining source of funds. The form gives the deposit and balance due. Remove the pointer or document the remaining source.
+9. [blocking] E-everyday-b · `personal/thuis/auto-onderhoud-2026-09.md` · A11. The log calls the first service nearly due at 47,350 km. `everyday-261` puts it at 45,000 km. Say it was already due.
+10. [blocking] E-everyday-b · `personal/thuis/cadeaus-sinterklaas-2025.md` · A3. The fact base gives no count for Mila pointing at the drawing case three times. Ground or drop the count.
+11. [blocking] E-everyday-b · `personal/thuis/beslissing-nieuwe-auto.md` · A3, A11. The same-day purchase rule lacks a fact, and the `everyday-252` anchor gives only June for the 21 June 2025 odometer reading. Ground or soften the rule and give the exact date in the anchor.
+12. [blocking] E-everyday-b · `personal/thuis/cargo-bike-list.md` · A11. The `everyday-296` anchor gives an expected date for a fact about completed delivery. Use `bike-log.md` for completed delivery and ground the expected date separately if needed.
+13. [blocking] E-everyday-b · `personal/thuis/auto-uitrusting.md` · A3. The tyre change around Easter lacks a supporting fact. Ground the timing or leave it open.
+14. [blocking] E-everyday-b · `personal/thuis/bike-flat-tyre.md` · A3. The fact base gives no count of two tyre levers. Ground the count or say to use tyre levers.
+15. [blocking] E-everyday-b · `personal/thuis/growing-vegetables.md` · A3. The advice to grow one or two courgette plants and pinch out tomato side shoots weekly lacks supporting facts. Ground the count and interval or leave them open.
+16. [blocking] E-everyday-b · `personal/thuis/bike-log.md` · A3. The two trips around the block after delivery lack a supporting fact. Ground or drop the count.
+17. [blocking] E-everyday-b · `personal/thuis/photo-archive.md` · A3. One folder per album and two copies on the laptop and external drive lack supporting facts. Ground the setup or remove the exact counts.
+18. [blocking] E-people · `personal/people/bram-vercauteren.md` · A3. Bram’s one-page preference lacks a supporting fact. Ground it or say he prefers short documents.
+19. [blocking] E-people · `personal/people/okan-sevindik.md` · A11. The card says Okan never works Wednesdays, yet the build log records him running the migration on Wednesday 8 October 2025 (`work-033`). Describe Wednesday as his usual day off.
+20. [blocking] E-people · `personal/people/lotte-wynendaele.md` · A3. The Tuesday–Thursday office schedule and the preference for a single feedback list lack supporting facts. Ground both or keep the confirmed work-from-home days and general feedback preference.
+21. [blocking] E-people · `personal/people/jens-raes.md` · A3. The one-question-per-text limit lacks a supporting fact. Ground it or keep the advice to send a short text.
+22. [blocking] E-people · `personal/people/ilse-wauters.md` · A11. The card cites the Thursday 19 March alto sectional as an example of extra practice in the Sunday-only at-home section. Identify it as a separate choir rehearsal.
+23. [blocking] E-people · `gezin/people/femke-claes.md` · A11. The `people-053` anchor gives the two-working-day lead time but omits what must be emailed. Extend it to include the instruction to email the documents.
+24. [blocking] E-people · `gezin/people/sarah-verlinde.md` · A3. The one-question-per-email rule lacks a supporting fact. Ground it or say to keep emails short and concrete.
+25. [blocking] X-b · `gezin/file/medicatieschema-tuur-2026-01.txt` · A11. The checklist puts two doses before the Tuesday consultation window on the day Tuur receives the prescription. Align the first day with the visit.
+26. [blocking] X-b · `gezin/file/zwemclub-uurrooster-2026-2027.html` · A11. The `kids-038` anchor gives the annual insurance fee but omits that it is billed once on top of lesson fees. Extend the anchor through the billing terms.
+27. [blocking] X-b · `personal/file/half-marathon-schedule-2026.txt` · A3, A11. The rest days, the week-9 placement of the 19 km run, and the race-week session split lack supporting facts. The header also implies two hard sessions during the build-up, where the training plan allows one. Ground the schedule details and label the listed run types as the main-block pattern.
+28. [blocking] X-b · `gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html` · A3. The deposit due at booking, its forfeiture after 11 May, and full rent due for cancellation after 11 June lack supporting facts. Ground those terms or retain the documented amounts and deadlines.
+29. [blocking] X-b · `personal/file/copenhagen-2026-02-itinerary.txt` · A3, A11. The one-piece luggage allowance lacks a fact. The 19 January itinerary also reports February checkout payment as complete and omits the outbound departure airport and return destination. Ground or remove the allowance, give both routes, and phrase checkout payment as an instruction.
+30. [blocking] X-b · `personal/file/wasmachine-factuur-2026-08.txt` · A3, A11. Payment on delivery and free recycling lack supporting facts, and the invoice lacks a seller’s identity. Ground or remove the payment and recycling details and identify the fictional seller.
+31. [blocking] X-b · `personal/file/bestelbon-auto-2026-03.txt` · A3, A11. The €19,900 due at delivery, deposit forfeiture on buyer cancellation, and two-copy claim lack supporting facts. Colour and powertrain alone leave the vehicle unidentified. Ground or remove the terms and add a fact-backed vehicle identifier.

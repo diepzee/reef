@@ -1,0 +1,357 @@
+# Manifest of unit E-work-b: the work engrams of the clusters project-brief,
+# customer and release-notes, and eight work notes in no cluster.
+
+[[engram]]
+ref = "personal/work/project-brief-peilnet-v2.md"
+kind = "proj"
+language = "en"
+date = 2025-09-12
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-dender-oost-pilot.md", attribute = "project-budget" }
+mentions = ["o-dender-oost", "p-arno", "p-hilde", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-250", anchor = "Start: 8 September 2025" },
+  { id = "work-251", anchor = "Budget: 240,000 euro" },
+  { id = "work-252", anchor = "Must be ready for the Dender-Oost pilot by 12 January 2026" },
+  { id = "work-253", anchor = "Team, 4 people: me, Okan, Lotte and Arno" },
+  { id = "work-254", anchor = "v1 sensors send a reading every 30 minutes" },
+  { id = "work-255", anchor = "Readings: every 15 minutes in v2" },
+  { id = "work-256", anchor = "Approved by Hilde [[people/hilde-verhaegen.md]] on 12 September 2025" },
+]
+
+[[engram]]
+ref = "personal/work/project-brief-dender-oost-pilot.md"
+kind = "proj"
+language = "en"
+date = 2025-11-20
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-peilnet-v2.md", attribute = "project-budget" }
+mentions = ["o-dender-oost", "p-geert"]
+facts = [
+  { id = "work-257", anchor = "Pilot:** 12 January 2026" },
+  { id = "work-258", anchor = "12 January 2026 to 30 April 2026" },
+  { id = "work-259", anchor = "Sensors:** 24 in use" },
+  { id = "work-260", anchor = "Our budget:** 38,000 euro" },
+  { id = "work-261", anchor = "data uptime is at least 98 percent" },
+  { id = "work-262", anchor = "a flat fee of 4,800 euro for the whole pilot" },
+  { id = "work-263", anchor = "Their contact:** Geert Van Laere" },
+]
+
+[[engram]]
+ref = "personal/work/project-brief-battery-life-2026-02.md"
+kind = "proj"
+language = "en"
+date = 2026-02-19
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-battery-life-2026-05.md", attribute = "project-budget" }
+mentions = ["o-dender-oost", "p-arno"]
+facts = [
+  { id = "work-264", anchor = "lasts 14 months on one battery" },
+  { id = "work-265", anchor = "Target: 24 months on one battery" },
+  { id = "work-266", anchor = "Budget: 45,000 euro" },
+  { id = "work-267", anchor = "Deadline: 30 June 2026" },
+  { id = "work-268", anchor = "Firmware lead: Arno De Smet" },
+]
+
+[[engram]]
+ref = "personal/work/project-brief-battery-life-2026-05.md"
+kind = "proj"
+language = "en"
+date = 2026-05-21
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-battery-life-2026-02.md", attribute = "project-budget" }
+replaces = ["personal/work/project-brief-battery-life-2026-02.md"]
+mentions = ["p-arno"]
+facts = [
+  { id = "work-264", anchor = "A sensor still lasts 14 months on one battery" },
+  { id = "work-269", anchor = "Target: 20 months on one battery" },
+  { id = "work-270", anchor = "Budget: 52,000 euro" },
+  { id = "work-271", anchor = "Deadline: 30 September 2026" },
+  { id = "work-268", anchor = "Firmware lead: Arno De Smet" },
+  { id = "work-272", anchor = "drained their battery 30 percent faster" },
+]
+
+[[engram]]
+ref = "personal/work/project-brief-peilnet-alerts.md"
+kind = "proj"
+language = "en"
+date = 2026-06-03
+cluster = "project-brief"
+competes = { ref = "personal/work/project-brief-battery-life-2026-05.md", attribute = "project-budget" }
+updates = [
+  { old = "work-276", new = "work-277", line = 2026-09-10 },
+]
+mentions = ["o-vlaamse-kreken", "p-arno"]
+facts = [
+  { id = "work-241", anchor = "our designer [[people/lotte-wynendaele.md]]" },
+  { id = "work-273", anchor = "within 5 minutes of a level being passed" },
+  { id = "work-274", anchor = "Budget: 60,000 euro" },
+  { id = "work-275", anchor = "Start: 15 June 2026" },
+  { id = "work-276", anchor = "Launch: 1 October 2026" },
+  { id = "work-277", anchor = "launch moved to 10 November 2026" },
+  { id = "work-278", anchor = "Vlaamse Kreken gets alerts first" },
+]
+
+[[engram]]
+ref = "personal/work/customer-dender-oost-2026-01.md"
+kind = "ref"
+language = "en"
+date = 2026-01-08
+cluster = "customer"
+competes = { ref = "personal/work/customer-dender-oost-2026-06.md", attribute = "sensor-count" }
+mentions = ["o-dender-oost", "p-geert"]
+facts = [
+  { id = "work-263", anchor = "Contact | Geert Van Laere" },
+  { id = "work-259", anchor = "Sensors | 24" },
+  { id = "work-262", anchor = "flat fee 4,800 euro for the pilot" },
+  { id = "work-279", anchor = "Measuring sites | 8" },
+  { id = "work-257", anchor = "Pilot | 12 January 2026" },
+  { id = "work-258", anchor = "12 January 2026 to 30 April 2026" },
+]
+
+[[engram]]
+ref = "personal/work/customer-dender-oost-2026-06.md"
+kind = "ref"
+language = "en"
+date = 2026-06-01
+cluster = "customer"
+competes = { ref = "personal/work/customer-dender-oost-2026-01.md", attribute = "sensor-count" }
+replaces = ["personal/work/customer-dender-oost-2026-01.md"]
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-geert"]
+facts = [
+  { id = "work-263", anchor = "Contact | Geert Van Laere" },
+  { id = "work-280", anchor = "Sensors | 40 in use from 1 June 2026" },
+  { id = "work-281", anchor = "Measuring sites | 13" },
+  { id = "work-282", anchor = "540 euro per sensor per year" },
+  { id = "work-283", anchor = "21,600 euro a year" },
+  { id = "work-284", anchor = "signed 27 May 2026" },
+]
+
+[[engram]]
+ref = "personal/work/customer-vlaamse-kreken.md"
+kind = "ref"
+language = "en"
+date = 2026-06-22
+cluster = "customer"
+competes = { ref = "personal/work/customer-dender-oost-2026-06.md", attribute = "price-per-sensor" }
+updates = [
+  { old = "work-286", new = "work-287", line = 2026-10-21 },
+  { old = "work-289", new = "work-290", line = 2026-10-21 },
+]
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-geert", "p-sofie"]
+facts = [
+  { id = "work-285", anchor = "Contact: Sofie Mortelmans" },
+  { id = "work-286", anchor = "Sensors: 60" },
+  { id = "work-287", anchor = "now 72 sensors" },
+  { id = "work-288", anchor = "Price: 520 euro per sensor per year" },
+  { id = "work-289", anchor = "Contract value: 31,200 euro a year" },
+  { id = "work-290", anchor = "37,440 euro a year" },
+  { id = "work-291", anchor = "Peilnet goes live at Vlaamse Kreken on 15 September 2026" },
+  { id = "work-321", anchor = "Contract signed on 19 June 2026" },
+]
+
+[[engram]]
+ref = "personal/work/customer-meeting-dender-oost-2026-04-28.md"
+kind = "meet"
+language = "en"
+date = 2026-04-28
+cluster = "customer"
+competes = { ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", attribute = "price-per-sensor" }
+mentions = ["o-dender-oost", "p-arno", "p-geert"]
+facts = [
+  { id = "work-292", anchor = "Data uptime from 12 January to 27 April 2026: 98.6 percent" },
+  { id = "work-293", anchor = "Two of the 24 sensors failed" },
+  { id = "work-294", anchor = "Geert asked for an offer for 40 sensors" },
+  { id = "work-295", anchor = "We offered 540 euro per sensor per year" },
+  { id = "work-263", anchor = "Geert Van Laere" },
+]
+
+[[engram]]
+ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+kind = "meet"
+language = "en"
+date = 2026-07-09
+cluster = "customer"
+competes = { ref = "personal/work/customer-meeting-dender-oost-2026-04-28.md", attribute = "price-per-sensor" }
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-arno", "p-okan", "p-sofie"]
+facts = [
+  { id = "work-285", anchor = "Sofie Mortelmans" },
+  { id = "work-286", anchor = "The contract covers 60 sensors" },
+  { id = "work-288", anchor = "520 euro per sensor per year" },
+  { id = "work-296", anchor = "Sensor installation starts on 17 August 2026" },
+  { id = "work-297", anchor = "It must be finished by 11 September 2026" },
+  { id = "work-298", anchor = "The sensors stand at 20 measuring sites" },
+  { id = "work-299", anchor = "Sofie wants a weekly water-level report every Monday" },
+  { id = "work-278", anchor = "the first customer to get Peilnet alerts" },
+]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-0.md"
+kind = "list"
+language = "en"
+date = 2026-01-09
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-1.md", attribute = "fixed-issue-count" }
+mentions = ["p-lotte"]
+facts = [
+  { id = "work-300", anchor = "Release date: 9 January 2026" },
+  { id = "work-301", anchor = "41 issues closed" },
+  { id = "work-255", anchor = "readings every 15 minutes" },
+]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-1.md"
+kind = "list"
+language = "en"
+date = 2026-04-02
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-0.md", attribute = "fixed-issue-count" }
+mentions = ["p-arno", "p-geert"]
+facts = [
+  { id = "work-302", anchor = "Release date: 2 April 2026" },
+  { id = "work-303", anchor = "23 issues closed" },
+  { id = "work-304", anchor = "Peilnet 2.1 shows the battery level of each sensor" },
+]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-2.md"
+kind = "list"
+language = "en"
+date = 2026-09-07
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-3.md", attribute = "fixed-issue-count" }
+mentions = ["o-vlaamse-kreken", "p-sofie"]
+facts = [
+  { id = "work-305", anchor = "Release date: 7 September 2026" },
+  { id = "work-306", anchor = "17 issues closed" },
+  { id = "work-307", anchor = "a customer can set the reading interval as low as 5 minutes" },
+  { id = "work-314", anchor = "The upgrade to Peilnet 2.2 runs on the night of Sunday 6 September 2026" },
+]
+
+[[engram]]
+ref = "personal/work/release-notes-peilnet-2-3.md"
+kind = "list"
+language = "en"
+date = 2026-11-10
+cluster = "release-notes"
+competes = { ref = "personal/work/release-notes-peilnet-2-2.md", attribute = "fixed-issue-count" }
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-sofie"]
+facts = [
+  { id = "work-308", anchor = "Release date: 10 November 2026" },
+  { id = "work-309", anchor = "9 issues closed" },
+  { id = "work-310", anchor = "Peilnet 2.3 brings the first alerts by text message" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-sensor-specs.md"
+kind = "ref"
+language = "en"
+date = 2025-10-20
+cluster = ""
+mentions = ["o-kwelwater", "p-arno"]
+facts = [
+  { id = "work-264", anchor = "lasts 14 months on one battery" },
+  { id = "work-255", anchor = "Sends a reading every 15 minutes in v2" },
+  { id = "work-322", anchor = "measures the water level to within 5 millimetres" },
+  { id = "work-323", anchor = "One gateway serves up to 30 sensors" },
+  { id = "work-324", anchor = "Building one Peilnet sensor costs Kwelwater 185 euro" },
+]
+
+[[engram]]
+ref = "personal/work/kwelwater-office-practical.md"
+kind = "ref"
+language = "en"
+date = 2025-10-01
+cluster = ""
+mentions = ["o-kwelwater", "pl-leuven"]
+facts = [
+  { id = "work-325", anchor = "Peilkaai 9, 3000 Leuven" },
+  { id = "work-326", anchor = "bike shed code 4471" },
+  { id = "work-327", anchor = "third floor" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-pricing.md"
+kind = "ref"
+language = "en"
+date = 2026-04-24
+cluster = ""
+mentions = ["o-dender-oost"]
+facts = [
+  { id = "work-328", anchor = "list price 540 euro" },
+  { id = "work-329", anchor = "from 50 | 520 euro" },
+  { id = "work-330", anchor = "from 100 | 495 euro" },
+  { id = "work-262", anchor = "paid a flat fee of 4,800 euro" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-incident-log.md"
+kind = "log"
+language = "en"
+date = 2026-11-12
+cluster = ""
+mentions = ["o-dender-oost", "o-vlaamse-kreken", "p-arno", "p-geert", "p-sofie"]
+facts = [
+  { id = "work-331", anchor = "2026-02-03: A gateway at Dender-Oost is down for 6 hours" },
+  { id = "work-332", anchor = "2026-02-17: Two pilot sensors at Dender-Oost stop working in the frost" },
+  { id = "work-333", anchor = "2026-03-19: A full database disk loses 50 minutes of readings" },
+  { id = "work-334", anchor = "2026-06-30: An expired certificate takes the Peilnet app down for 3 hours" },
+  { id = "work-335", anchor = "2026-09-22: Five sensors at Vlaamse Kreken send no data" },
+  { id = "work-336", anchor = "2026-11-12: The sync for Dender-Oost stops for 4 hours after the 2.3 update" },
+]
+
+[[engram]]
+ref = "personal/work/pilot-retro-2026-05-06.md"
+kind = "meet"
+language = "en"
+date = 2026-05-06
+cluster = ""
+mentions = ["o-dender-oost", "p-arno", "p-geert", "p-lotte", "p-okan"]
+facts = [
+  { id = "work-337", anchor = "builds a sensor health dashboard by 29 May 2026" },
+  { id = "work-338", anchor = "every sensor is tested in the pond before it is installed" },
+  { id = "work-351", anchor = "Final data uptime over the whole pilot, 12 January to 30 April 2026: 98.5 percent" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-roadmap-2026.md"
+kind = "proj"
+language = "en"
+date = 2025-12-18
+cluster = ""
+mentions = ["o-dender-oost", "p-arno", "p-geert", "p-hilde"]
+facts = [
+  { id = "work-339", anchor = "Peilnet 2.1 on 31 March 2026" },
+  { id = "work-340", anchor = "Peilnet 2.2 on 1 September 2026" },
+  { id = "work-341", anchor = "sign a second customer by 30 June 2026" },
+  { id = "work-342", anchor = "Signed off by Hilde [[people/hilde-verhaegen.md]] on 18 December 2025" },
+  { id = "work-252", anchor = "Peilnet v2 must be ready for the Dender-Oost pilot by 12 January 2026" },
+]
+
+[[engram]]
+ref = "personal/work/goals-2026-second-half.md"
+kind = "proj"
+language = "en"
+date = 2026-07-01
+cluster = ""
+mentions = ["o-vlaamse-kreken", "p-arno", "p-bram"]
+facts = [
+  { id = "work-343", anchor = "99.5 percent data uptime" },
+  { id = "work-344", anchor = "Sign a third customer by 31 December 2026" },
+  { id = "work-345", anchor = "Agreed with Bram [[people/bram-vercauteren.md]] on 1 July 2026" },
+]
+
+[[engram]]
+ref = "personal/work/peilnet-roadmap-2027.md"
+kind = "proj"
+language = "en"
+date = 2026-11-26
+cluster = ""
+mentions = ["o-dender-oost", "o-kwelwater", "o-vlaamse-kreken", "p-bram"]
+facts = [
+  { id = "work-346", anchor = "On 20 November 2026 Peilnet has 112 sensors in the field" },
+  { id = "work-347", anchor = "team budget of 310,000 euro for 2027" },
+  { id = "work-348", anchor = "Signed off by Bram [[people/bram-vercauteren.md]] on 26 November 2026" },
+  { id = "work-349", anchor = "Work on Peilnet v3 starts on 11 January 2027" },
+  { id = "work-350", anchor = "200 sensors in the field by the end of 2027" },
+]

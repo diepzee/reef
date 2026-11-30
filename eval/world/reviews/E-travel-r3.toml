@@ -1,0 +1,54 @@
+unit = "E-travel"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "f75fbbd8c4e3290f9a8bbd6bfe8eb9cfddaf02f1b9935dfbe5c90cde14baa74a"
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02.md"
+revision = "1e48c3c94fd741cc02fff2518981c31da58a7042e8a72261dfb0e16bb2760d95"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The anchor gives the whole-trip estimate in travel-049, and the note says unplanned taxis can be claimed while the Danish allowance covers meals."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/reizen/copenhagen-2026-02-expenses.md"
+revision = "78862e012bfcaa9b2055c368509715b01900f2fd3dbdf454440c3fd973ab8e9b"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11: The log dates the original claim to 16 February and the corrected claim to 17 February, but money-103 dates the original €386.40 to the 17th and career-084 dates the corrected €412.60 to the 16th."
+suggestion = "Coordinate with F-money and F-career to date money-103 to 16 February and career-084 to 17 February."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Denmark", roster = "pl-denmark" },
+  { text = "Hotel Havnelys", roster = "pl-copenhagen-hotel" },
+]
+
+[[item]]
+id = "personal/reizen/how-to-book-work-travel.md"
+revision = "ef5813132ec1bbed20fecf9e9d937da1abdd46e36ee9acd541789cc4011f34ca"
+verdicts = { A3 = "good", A5 = "good", A11 = "fix" }
+reason = "A11 and plan §3: The guide says the portal converts foreign receipts while onkosten-indienen.md says to convert them by hand, and travel-067 and its anchor give a general €45 cap that the guide limits to domestic trips."
+suggestion = "Use the same conversion rule in both guides and state the domestic scope in travel-067 and its anchor."
+names = [
+  { text = "Copenhagen", roster = "pl-copenhagen" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+]
+
+[[item]]
+id = "personal/reizen/travel-documents.md"
+revision = "f7fa1b10a9ff9264d88cb4221257a6f482a0955abc5b761e84203671a24cc83b"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "The card is listed as a later addition without assigning it the policy decision date."
+names = [
+  { text = "Joris", roster = "p-joris" },
+  { text = "Mila", roster = "p-mila" },
+  { text = "Porto", roster = "pl-porto" },
+  { text = "Tuur", roster = "p-tuur" },
+]

@@ -1,0 +1,15 @@
+# Sitting S5, round 3. Recheck of the round 2 blocking finding.
+# Snapshot computed in memory. The revision hashes the item and its evidence.
+
+unit = "F-work-b"
+round = 3
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "e152e62dc41fde67156b473d6efcdfa9a7eb6e92b9b3dddf9e66be72a5d5447d"
+
+[[item]]
+id = "personal/work/customer-vlaamse-kreken.md"
+revision = "bf2bff60ca867bfab20b60a0a01ff808288aad5cdea84ac0aa54262d946d780c"
+verdicts = { A9 = "good" }
+reason = "Round 2 finding 2 resolved. In outline/F-work-b.toml, the Vlaamse Kreken note competes with the June Dender-Oost note on price-per-sensor. Work-288 and work-282 give 520 and 540 euro per sensor per year. The January and June Dender-Oost notes still compare sensors in use."

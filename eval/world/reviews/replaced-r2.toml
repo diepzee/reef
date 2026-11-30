@@ -1,0 +1,80 @@
+unit = "replaced"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "replaced-03"
+revision = "4110d23b126c4e81e20777e76b086bda856fe642bb0b34e5b319686b8fa9fa82"
+verdicts = { B5 = "bad" }
+reason = "B5 True. The stored May quote detail file independently lists the same €16,900 for quote LD 26/287. The work plan also gives the €4,225 deposit and €12,675 remainder."
+premises = ["There is a most recent roof quote with a total."]
+suggestion = "Use a current value available only in the replacement engram."
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-04"
+revision = "51561173770d18f1c64b2683a9ac63e1f42e60a8dd4022c538a70162b04ae1da"
+verdicts = { B5 = "bad" }
+reason = "B5 True. The Zonnedauw contract terms file also gives €0.101 per kWh for gas under the active contract."
+premises = ["They currently pay a per-kWh rate for gas."]
+suggestion = "Use a current value available only in the replacement engram."
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-06"
+revision = "a360fe9332eadf861daf742b62111679cb894f3f4cb6ccd96a35426a8b8eabeb"
+verdicts = { B5 = "bad" }
+reason = "B5 True and Stable. The club schedule file independently names Tuur and gives Wednesday at 16:30. Dit schooljaar shifts with the calendar."
+premises = ["Tuur has swimming lessons in the school year meant by “dit schooljaar”.", "The lessons have a scheduled time."]
+suggestion = "Draft a question with the explicit school year and a current value unique to the replacement engram."
+
+[[item.points]]
+natural = "good"
+true = "bad"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "replaced-16"
+revision = "9622196e103bb4fe076849ac6336bfca1f03a7eac15a3a8dd3bb30696ad03cd1"
+verdicts = { B5 = "good" }
+reason = "The rewritten May brief gives the last recorded deadline, 30 September 2026. The earlier brief gives 30 June. The alerts brief gives a different project schedule."
+premises = ["There is a battery project with a current deadline."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "replaced-17"
+revision = "9f8f0aa35a57e9059890bccbbf45ea5a9e18f47b23bdc1af433676c5d0972952"
+verdicts = { B5 = "good" }
+reason = "The replacement states the actual six-day family pass price of €648. The first plan gives an estimate of €520. Plan §7: the chalet booking gives rent and booking details but no competing ski-pass price."
+premises = ["They have a family ski pass in mind for their trip.", "The current pass has a price."]
+suggestion = "Remove the chalet booking from near or replace it with a plausible alternative ski-pass price."
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

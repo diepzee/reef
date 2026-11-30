@@ -1,0 +1,182 @@
+# Timeline of the eval world, frozen on 30 November 2026.
+# Non-plan events run from 1 June 2025 to 27 November 2026 (17 months).
+# Events after 30 November 2026 have plan = true.
+
+# ------------------------------------------------------------------ 2025
+
+[[event]]
+id = "t-01"
+date = 2025-06-01
+summary = "Elke runs her first 10 km race, in Leuven."
+
+[[event]]
+id = "t-02"
+date = 2025-06-12
+summary = "Yearly review 2025 with Hilde Verhaegen at Kwelwater."
+
+[[event]]
+id = "t-03"
+date = 2025-06-27
+summary = "School reports for Mila (second year) and Tuur (third kindergarten year) at Basisschool Het Bramenpad."
+
+[[event]]
+id = "t-04"
+date = 2025-09-01
+summary = "New school year: Mila starts third year with Sarah Verlinde, Tuur starts first year with Karolien Pauwels."
+
+[[event]]
+id = "t-05"
+date = 2025-09-08
+summary = "Work on Peilnet v2 starts at Kwelwater."
+
+[[event]]
+id = "t-06"
+date = 2025-10-02
+summary = "Elke joins Koor Vijfklank; first rehearsal with Marc Theunis."
+
+[[event]]
+id = "t-07"
+period = [2025-10-10, 2025-10-12]
+summary = "Family weekend in Durbuy, at Gîte du Vieux Saule."
+
+[[event]]
+id = "t-08"
+date = 2025-12-20
+summary = "Christmas concert of Koor Vijfklank in Zaal Ter Wilgen."
+
+[[event]]
+id = "t-09"
+date = 2025-12-28
+summary = "Elke and Joris set the family budget for 2026."
+
+# ------------------------------------------------------------------ 2026
+
+[[event]]
+id = "t-10"
+date = 2026-01-01
+summary = "New energy contract with Zonnedauw Energie starts, replacing Netvonk."
+
+[[event]]
+id = "t-11"
+period = [2026-01-12, 2026-04-30]
+summary = "Peilnet pilot at Waterschap Dender-Oost."
+
+[[event]]
+id = "t-12"
+period = [2026-02-10, 2026-02-13]
+summary = "Work trip to Copenhagen, staying at Hotel Havnelys."
+
+[[event]]
+id = "t-13"
+date = 2026-02-18
+summary = "First roof quote from Dakwerken Leiendal."
+
+[[event]]
+id = "t-14"
+date = 2026-02-24
+summary = "Papers for the tax return on income 2025 gathered and a first simulation made."
+
+[[event]]
+id = "t-15"
+date = 2026-03-07
+summary = "The old family car is sold."
+
+[[event]]
+id = "t-16"
+date = 2026-03-14
+summary = "The new family car is bought; from then on Tom Lievrouw services it at Garage Kesselberg."
+
+[[event]]
+id = "t-17"
+date = 2026-03-31
+summary = "Hilde Verhaegen's last day as Elke's manager; she leaves Kwelwater for Hydrolune NV."
+
+[[event]]
+id = "t-18"
+date = 2026-04-01
+summary = "Reorganisation at Kwelwater takes effect; Bram Vercauteren becomes Elke's manager."
+
+[[event]]
+id = "t-19"
+date = 2026-04-20
+summary = "Elke signs her new employment contract after the reorganisation."
+
+[[event]]
+id = "t-20"
+period = [2026-05-14, 2026-05-17]
+summary = "Family city trip to Porto, staying at Casa da Ribeira Azul."
+
+[[event]]
+id = "t-21"
+date = 2026-05-26
+summary = "Second roof quote from Dakwerken Leiendal, replacing the first."
+
+[[event]]
+id = "t-22"
+date = 2026-06-11
+summary = "Yearly review 2026 with Bram Vercauteren at Kwelwater."
+
+[[event]]
+id = "t-23"
+date = 2026-06-13
+summary = "Spring concert of Koor Vijfklank."
+
+[[event]]
+id = "t-24"
+date = 2026-06-25
+summary = "School report meetings for Mila (with Sarah Verlinde) and Tuur (with Karolien Pauwels)."
+
+[[event]]
+id = "t-25"
+period = [2026-07-11, 2026-07-25]
+summary = "Summer holiday in Gérardmer, at Chalet Bruyère-Haute."
+
+[[event]]
+id = "t-26"
+date = 2026-09-01
+summary = "New school year: Mila starts fourth year with Wim Baert, Tuur starts second year."
+
+[[event]]
+id = "t-27"
+date = 2026-09-15
+summary = "Peilnet goes live at Polderbestuur Vlaamse Kreken."
+
+[[event]]
+id = "t-28"
+period = [2026-10-05, 2026-10-23]
+summary = "Mortgage offers collected from Spaarbank IJzerberg and Kredietkas Demervallei."
+
+[[event]]
+id = "t-29"
+date = 2026-10-18
+summary = "Elke runs the half marathon in Heverlee."
+
+[[event]]
+id = "t-30"
+date = 2026-11-17
+summary = "Mortgage refinanced with Spaarbank IJzerberg."
+
+[[event]]
+id = "t-31"
+date = 2026-11-27
+summary = "Elke and Joris set the family budget for 2027."
+
+# ----------------------------------------------------------------- plans
+
+[[event]]
+id = "t-32"
+date = 2026-12-20
+summary = "Christmas concert of Koor Vijfklank."
+plan = true
+
+[[event]]
+id = "t-33"
+period = [2027-02-01, 2027-02-12]
+summary = "Roof work by Dakwerken Leiendal."
+plan = true
+
+[[event]]
+id = "t-34"
+period = [2027-02-13, 2027-02-21]
+summary = "Family ski trip."
+plan = true

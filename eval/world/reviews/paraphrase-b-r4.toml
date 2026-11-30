@@ -1,0 +1,370 @@
+unit = "paraphrase-b"
+round = 4
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "paraphrase-b-01"
+revision = "083c74aeac01f9969501e75e2d66e1a0846e1016459d0c7d29f8232a9e270e01"
+verdicts = { B5 = "good" }
+reason = "The October decision gives the 3 March 2027 follow-up and the decision to defer ear tubes until spring. Plan §7. The swimming timetable gives lesson times and no competing medical follow-up or decision."
+suggestion = "Remove the swimming timetable from near. Keep the competing doctor visits."
+premises = ["Tuur is due back at the doctor for his ear.", "Elke and Joris made an autumn decision about the small operation for his ear."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-02"
+revision = "807839477384c09fbde938657aec7ac0a2b1f5c5d540876663999fc24d885c34"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The summer-care note prices three days at €45 and still lists registration as a to-do. It does not establish that the family paid. Plan §7. The school calendar and Gérardmer itinerary give no competing summer childcare cost."
+suggestion = "Ask about the quoted cost of those three days, or ground the question in a record of payment. Remove or replace the school calendar and Gérardmer itinerary in near."
+premises = ["The family paid for speelpleinwerking in 2026."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-03"
+revision = "9e7599b60bc389a526e36f2ef0e58f165928281e1bef60abf989f8ce542aead9"
+verdicts = { B5 = "fix" }
+reason = "B5 Stable. In the sitting’s calendar, the school bills give €138.50 and €102.40 for 2025–26, but “vorig schooljaar” changes referent with the real calendar."
+suggestion = "Name the 2025–26 school year."
+premises = ["The school charged amounts for both Mila and Tuur in the preceding school year."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "paraphrase-b-04"
+revision = "860845b8328b65d4349546373f607047dba94f34ac30335b246cc03515058ba0"
+verdicts = { B5 = "good" }
+reason = "Tuur’s June report meeting gives 42 words per minute and records his teacher’s assessment that he made a leap after the spring break. Other meetings concern earlier progress or Mila."
+premises = ["Tuur’s teacher gave feedback in June about how fluently he reads."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-05"
+revision = "96c3c7702fcbb6a6550b8f586c666c3021fd1ed62243646317c4f365d63176c5"
+verdicts = { B5 = "good" }
+reason = "The track routine gives 15 minutes of easy jogging before drills and strides, then a target of 4:20 per 800 m. The plans and schedule refer to intervals without giving both figures."
+premises = ["Elke has a track-interval routine with a warm-up and fast laps.", "The routine specifies a warm-up duration and a target pace for the fast laps."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-06"
+revision = "8bac0e9565b16661524c0bcc839b361e92b93e670a246d50ae4f2b23d9257d74"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The January log dates the right-knee onset to 28 January 2026. The November 2025 log dates an earlier left-shin episode, and the July 2025 log also mentions earlier foot pain. “My leg” does not identify the January episode."
+suggestion = "Name the right-knee episode or otherwise distinguish it from the older leg complaints."
+premises = ["Elke’s leg started hurting.", "The onset of the relevant episode can be dated to a day."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-07"
+revision = "e19e46b16b65500db12f04a0cedb260c07c4a233dcd4117f5665d014d9cc60a6"
+verdicts = { B5 = "good" }
+reason = "The July 2025 log identifies the 27 July run of 12 km as the longest. The other records give different months’ longest runs or the total July mileage."
+premises = ["Elke ran in July 2025.", "There is a longest run for that month."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-08"
+revision = "603217a17fe8991f5bf3cc6f91b41321b80aedc9aedb929e2b9936d1e1220ebf"
+verdicts = { B5 = "fix" }
+reason = "B5 True and Stable. The archive records 2,050 scanned prints as of 15 November 2026 and about 2,400 prints to scan. It gives no number of albums scanned or total albums. “So far” also leaves the checkpoint relative. Plan §7. The Sinterklaas list is about a camera gift and gives no competing archive count."
+suggestion = "Ask for prints scanned by 15 November 2026 and the estimated total of prints. Remove the Sinterklaas gift list from near."
+premises = ["Elke’s mother has old photo albums.", "Elke has been scanning those albums.", "There is a total number of albums in the project."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "fix"
+
+[[item]]
+id = "paraphrase-b-09"
+revision = "94c3141b36f45b2c96ed8a688350f7e1040465c7b25230381b0f5e4e03f158a0"
+verdicts = { B5 = "good" }
+reason = "The granola recipe gives 160 degrees and three weeks in a closed jar. The other recipes concern different dishes with different settings."
+premises = ["The granola recipe calls for an oven temperature.", "The granola is kept in a jar and has a shelf life."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-10"
+revision = "abf50401a0e27c240b17ae17b43fa613c78b6fe726cb58685fddb7f03fb34b4f"
+verdicts = { B5 = "good" }
+reason = "The May log dates the first pain-free 10 km after the knee injury to 24 May 2026. The half-marathon decision confirms the month without giving the day."
+premises = ["Elke had an injury.", "After it, she ran ten kilometres pain-free again for the first time on a particular day."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-11"
+revision = "de7c4bb62bcd2b5266d129b5ad2336ee34fbac602a14f440e49bbecf9daa031d"
+verdicts = { B5 = "good" }
+reason = "The November 2026 log records €149 for the new shoes and a longest run of 12 km. The other records cover another purchase, another month, or total rather than longest distance."
+premises = ["Elke bought new running shoes.", "Elke ran in November 2026 and had a longest run that month."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-12"
+revision = "2056c24539564166800ba620686e7a6f88a902fc01b0092e63ec73a280cedd17"
+verdicts = { B5 = "good" }
+reason = "The dress-rehearsal note assigns Elke the far left of the second row for the 2025 concert and says the group spent most of the rehearsal on the Christmas canon. The concert account links to it without supplying both details."
+premises = ["Elke was on stage at the 2025 Christmas concert.", "There was a last rehearsal in the hall before that concert.", "One piece was practised the longest there."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-13"
+revision = "176945301313784686a53955268246579b4e23de21c961bd2429cac7b6d12c64"
+verdicts = { B5 = "good" }
+reason = "The 2025 programme gives the star hymn, Christmas canon and eight pieces. The concert account corroborates the opening and discusses some numbers without giving the complete answer."
+premises = ["Elke sang as part of the 2025 Christmas concert.", "The concert had an opening song, a closing song and a countable total of songs sung."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-14"
+revision = "3ad5feaa13b445ed870f96dd07aa2bae1b6e7c43ca92c579ed679e0b7d7c4852"
+verdicts = { B5 = "good" }
+reason = "The May rehearsal notes identify the bird psalm and the 11 June 2026 dress rehearsal. March rehearsals focused on another piece, and the other notes lack the dress-rehearsal date."
+premises = ["There was a 2026 spring concert.", "The choir worked on a difficult piece in the weeks before it.", "There was a dress rehearsal for that concert."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-15"
+revision = "ea65d867faa9f3292966b54a7519a8f5073d5b2895b7190ef5e16a6ba9c1541b"
+verdicts = { B5 = "fix" }
+reason = "B5 True and No assumption. The open-day note sets the 13:30 call and plans three pieces. Its set list is still undecided and there is no account of how many pieces the choir actually sang."
+suggestion = "Ask for the planned call time and number of pieces, or ground the actual count in an account of the performance."
+premises = ["The choir performed at the music academy’s open day.", "Elke had an arrival time and took part in singing a set of songs."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-16"
+revision = "74b7870e4c9dc419adcecc37826c261131ef4005093cc4180674591d8f98726a"
+verdicts = { B5 = "good" }
+reason = "The conference note gives a nightly rate of €168 and a €260 registration fee. The expense log gives the total hotel bill and the itinerary confirms three nights, without either item supplying the registration fee."
+premises = ["Elke attended a water conference, stayed at a hotel and paid a nightly rate.", "There was a conference registration fee."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-17"
+revision = "a4c25f4a71c148a6f0755e60bb02cab0e2adb21e171f1800ef8b41a6afbcfabb"
+verdicts = { B5 = "fix" }
+reason = "B5 True. The expenses note records €1,284 on 16 February, before finance returned the claim on 17 February. The work-expense log says the original claim changed, and the corrected claim in expense-claims.md gives €412.60 without an all-in trip total. The recorded €1,284 does not establish the final company cost."
+suggestion = "Ask for the trip total written down on 16 February, or ground the final company cost in a record that includes the corrected claim."
+premises = ["There was a Copenhagen trip that cost the company money.", "Its final all-in cost can be determined."]
+
+[[item.points]]
+natural = "good"
+true = "fix"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-18"
+revision = "33748b08e6ef7073fb160f96dba926605ada58fc1dee6d6a85fb0dbe373b5ac9"
+verdicts = { B5 = "good" }
+reason = "The Gérardmer plan gives 480 km door to door and the planned handoff after 250 km. The trip report describes the actual handoff. Plan §7. The chalet booking gives lodging terms and no competing route or handoff."
+suggestion = "Remove the chalet booking from near or use another note about the drive."
+premises = ["There is a relevant driving distance to Gérardmer.", "The family planned a switch to Elke as driver at a particular place."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-19"
+revision = "0a394600055c8ef10a101d29dd2dbbcb825439b661b597bf9b6267a3b1ead7a7"
+verdicts = { B5 = "good" }
+reason = "The Porto booking gives €732 for return flights and €486 for the guesthouse for four. Plan §7. The city-trip packing list gives a baggage allowance and no competing travel or accommodation price."
+suggestion = "Remove the packing list from near or use an alternate price for flights or lodging."
+premises = ["The four family members had flights and guesthouse accommodation for a trip to Porto."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-20"
+revision = "79ca5eb6fcd7f5bde7c593e25753e9bf68e8d1b7109018aa74b93f795e6585ab"
+verdicts = { B5 = "good" }
+reason = "The garden note gives €79 and 120 by 80 cm, with herbs planted along one side. Plan §7. The bin collection and meal planning notes give no comparable garden purchase or dimensions."
+suggestion = "Remove both near entries or replace them with plausible alternatives for a garden purchase or measurements."
+premises = ["Elke paid for a raised herb bed.", "The bed has recorded dimensions."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-21"
+revision = "559d48018be0e6c9257d32d8526eea9b281a87479470821bc4824e0ad5db839a"
+verdicts = { B5 = "good" }
+reason = "The vacuum log gives filter cleaning every four weeks and a weekday schedule of 10:00. Other appliance notes give different maintenance intervals or warranty dates."
+premises = ["Elke has a robot vacuum with a filter that needs cleaning.", "The vacuum is set to run on a schedule."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-22"
+revision = "4d0846d4f392ca1151675212af09769d851728369dba3d1a9f161a1a3c846b5f"
+verdicts = { B5 = "good" }
+reason = "The stain note gives 30 minutes in water with vinegar. Plan §7. The two washing-machine notes give settings and maintenance, without a competing stain treatment or soak time."
+suggestion = "Remove both machine notes from near or use another stain-treatment instruction with a competing method or time."
+premises = ["The treatment for the grass stains involves soaking in something for a specified time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-23"
+revision = "b236d663dec292412375aad80b59b89dee9dcbf463297a62d0309c513765c92d"
+verdicts = { B5 = "good" }
+reason = "The shakshuka recipe gives 20 minutes before adding the eggs. Plan §7. The granola timing is for baking oats and gives no competing stovetop cooking time before adding eggs."
+suggestion = "Remove granola from near or replace it with a recipe that suggests a different sauce-cooking time."
+premises = ["The shakshuka recipe calls for the sauce to simmer before the eggs go in."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-24"
+revision = "b3195647cc134a47433f7669f37a83e2fa7f087819a0714d64d5d28ec96dfb65"
+verdicts = { B5 = "good" }
+reason = "The car equipment note gives capacity for three bikes and a first-aid-kit expiry of 31 May 2027. Plan §7. The cargo-bike note is about buying and using a bike and gives no competing car-rack capacity or first-aid expiry."
+suggestion = "Remove the cargo-bike list from near or use a competing rack or vehicle-equipment note."
+premises = ["The family has a bike rack with a bike capacity.", "There is a first-aid kit in the car with an expiry date."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "paraphrase-b-25"
+revision = "a79b7dc6c21b48c63d57ee5b0984069143040882d9563fa1052c5bba94209535"
+verdicts = { B5 = "good" }
+reason = "The banana-bread recipe gives 175 degrees and 60 minutes. Plan §7. The pancake recipe links to banana bread and mentions keeping pancakes warm in the oven, without an alternative baking temperature or duration."
+suggestion = "Remove the pancake recipe from near or use another recipe with a competing oven temperature or duration."
+premises = ["The banana bread recipe calls for an oven temperature and a baking time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

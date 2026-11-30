@@ -1,0 +1,58 @@
+VERDICT: revise
+FINDINGS: 40
+BLOCKING: 34
+SENT BACK: plain-a, paraphrase-a, plain-b, updated, replaced, follow_up-b
+
+1. [blocking] `plain-a` · `eval/world/questions/plain-a.toml` · `plain-a-11` · B5 True. The review records one objective and explicitly says the others were still to be written up. Draft a question asking for the main documented objective alongside the date and raise.
+2. [blocking] `plain-a` · `eval/world/questions/plain-a.toml` · `plain-a-20` · B5 True. The €21,380 balance is from 31 August 2026. The standing order changed from €350 to €300 in September and cannot establish a current balance. Ask for the dated balance and the listed interest rates.
+3. [blocking] `plain-a` · `eval/world/questions/plain-a.toml` · `plain-a-21` · B5 True, plan §3. The question asks generally which box is which and when the return was due. The grounding gives two boxes, a service-voucher exclusion and the online deadline for 2025 income. Name the two entries and the specific return in a new draft.
+4. [blocking] `plain-a` · `eval/world/questions/plain-a.toml` · `plain-a-22` · B5 True. The note says the card was ready on 24 June. Collection required a separate appointment, whose date is unrecorded. Ask how long the card took to be ready.
+5. [blocking] `plain-a` · `eval/world/questions/plain-a.toml` · `plain-a-24` · Plan §§3 and 5. The €110 fee is grounded in `choir-014`, outside the `plain-40` pool. Use a matching slot whose pool includes that fact or draft a question the existing pool can ground.
+6. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-02` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-02`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+7. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-03` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-03`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+8. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-04` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-04`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+9. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-05` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-05`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+10. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-07` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-07`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+11. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-08` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-08`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+12. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-09` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-09`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+13. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-10` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-10`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+14. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-11` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-12`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+15. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-13` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-14`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+16. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-14` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-15`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+17. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-15` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-16`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+18. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-16` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-17`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+19. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-17` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-18`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+20. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-18` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-19`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+21. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-19` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-20`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+22. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-20` · Plan §§3 and 5. The question declares `plain` on paraphrase slot `para-21`. Move the unchanged draft and question to a compatible plain slot or use a matching spare.
+23. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-22` · B5 True, plan §§3 and 5. The question declares `plain` on paraphrase slot `para-23`. The €25 monthly transfers cannot establish current balances because the accounts also accrue interest and receive gifts. Draft a question for the 30 June 2026 balances in a compatible plain slot.
+24. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-23` · B5 True and No assumption, plan §§3 and 5. The question declares `plain` on paraphrase slot `para-24`. The assessment confirms €1,371 due back, and receipt of the payment is unrecorded. Draft a question about the final assessment in a compatible plain slot.
+25. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-24` · Plan §§3, 5 and 7. The question declares `plain` on paraphrase slot `para-11`. The Hilde log calls the first week rough and gives neither a competing uptime figure nor a cause. Move the unchanged draft and question to a compatible plain slot and remove or replace that `near` item.
+26. [blocking] `paraphrase-a` · `eval/world/questions/paraphrase-a.toml` · `paraphrase-a-25` · Plan §§3, 5 and 7. The question declares `plain` on paraphrase slot `para-44`. The October one-on-one gives a course price and supplies neither a request deadline nor a training-day allowance. Move the unchanged draft and question to a compatible plain slot and remove or replace that `near` item.
+27. [blocking] `plain-b` · `eval/world/questions/plain-b.toml` · `plain-b-02` · B5 True, plan §3. The grounding includes the letter count and eye-test advice. It omits the teacher’s feedback that Tuur was on track and that they should read together without forcing it. Ground that feedback or narrow the new draft.
+28. [blocking] `plain-b` · `eval/world/questions/plain-b.toml` · `plain-b-07` · B5 True, plan §§3 and 7. The facts give both prices and the choice, while the question also asks how they decided. The `near` notes give neither a competing decision nor an option price. Ground the reasons or draft a narrower question, and use comparable `near` items.
+29. [blocking] `updated` · `eval/world/questions/updated.toml` · `updated-08` · B5 True. The budget sets aside €300 for ordinary savings and €250 for the roof each month. The question leaves the destination open. Ask for the current monthly transfer to the joint savings account.
+30. [blocking] `replaced` · `eval/world/questions/replaced.toml` · `replaced-03` · B5 True. `dak-offerte-2026-05-details.html` independently gives €16,900 for the same quote. The deposit and remainder in the work plan also add to €16,900. Ask for a current value unique to the replacement engram.
+31. [blocking] `replaced` · `eval/world/questions/replaced.toml` · `replaced-04` · B5 True. `zonnedauw-contractvoorwaarden.txt` independently gives the active €0.101/kWh gas rate. Ask for a current value unique to the replacement engram.
+32. [blocking] `replaced` · `eval/world/questions/replaced.toml` · `replaced-06` · B5 True and Stable. `zwemclub-uurrooster-2026-2027.html` independently names Tuur and gives Wednesday at 16:30. “Dit schooljaar” shifts with the calendar. Name the school year and ask for a current value unique to the replacement engram.
+33. [blocking] `follow_up-b` · `eval/world/questions/follow_up-b.toml` · `follow_up-b-07` · B5 True, plan §7. Turn 1 asks for the whole lentefeest cost, while €712 excludes the €12 school charge. Ask specifically about the party at home and keep turn 2 dependent on it. The school bill gives no competing catering cost for turn 2. Remove or replace it there.
+34. [blocking] `follow_up-b` · `eval/world/questions/follow_up-b.toml` · `follow_up-b-08` · B5 True, plan §7. In turn 1, `zwembrevetten-mila.md` dates the camp’s last day to 10 July 2026, independently identifying the week of 6 July. Ask for a camp detail unique to the expected engram and keep turn 2 dependent on turn 1.
+35. [minor] `cross_language` · `eval/world/questions/cross_language.toml` · `cross_language-07` · Plan §7. `meal-planning.md` calls the soup quick and mentions leftovers, without a competing cooking time or yield. Remove it from `near` or use another recipe with a time or yield.
+36. [minor] `cross_language` · `eval/world/questions/cross_language.toml` · `cross_language-08` · Plan §7. The July log corroborates early July. The other two notes give race or training dates. Use `near` items that plausibly suggest a different registration date.
+37. [minor] `replaced` · `eval/world/questions/replaced.toml` · `replaced-17` · Plan §7. The chalet booking gives rent and booking details without a competing ski-pass price. Remove it from `near` or replace it with a plausible alternate price.
+38. [minor] `file` · `eval/world/questions/file.toml` · `file-02` · Plan §7. The supplier-choice note says Zonnedauw handled cancellation of the old Netvonk contract. It gives no competing notice period for leaving Zonnedauw. Remove or replace it in `near`.
+39. [minor] `file` · `eval/world/questions/file.toml` · `file-20` · Plan §7. The customer sheet, kick-off and Dender-Oost contract give no competing notice period. Remove or replace those `near` items.
+40. [minor] `two_engrams` · `eval/world/questions/two_engrams.toml` · `two_engrams-02` · B5 Stable. “Vorig jaar” leaves the comparison years relative to the calendar. Name the 2025 and 2026 policies in a new draft.
+
+| Declared family | Judged | Good on all five B5 points |
+|---|---:|---:|
+| `plain` | 30 | 22 |
+| `paraphrase` | 0 | 0 |
+| `cross_language` | 3 | 3 |
+| `identifier` | 0 | 0 |
+| `updated` | 3 | 2 |
+| `replaced` | 5 | 2 |
+| `follow_up` | 3 | 1 |
+| `change_of_subject` | 0 | 0 |
+| `file` | 2 | 2 |
+| `two_engrams` | 4 | 3 |

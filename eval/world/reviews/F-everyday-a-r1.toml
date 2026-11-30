@@ -1,0 +1,109 @@
+# Reviewed 82 facts and 18 outline entries.
+# Findings: 14. Blocking: 11.
+# The snapshot is the facts-stage corpus digest. Item revisions include the facts,
+# outlines and shared inputs used in this sitting.
+
+unit = "F-everyday-a"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "everyday-032"
+revision = "c317e84dddaff3c01ae499408f46427c32ea40c2b2a060c954fad4384f23d951"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-032. Plan §3. The recipe's baking temperature and the home oven's maximum temperature are separate facts. The single oven-temperature value covers only the recipe."
+suggestion = "Keep 250 degrees as the recipe temperature. Drop the oven maximum from this statement or give it its own fact."
+
+[[item]]
+id = "everyday-037"
+revision = "3463aa4a6b2f7718c20708e6a48bfd280caaee3cb55762bac163b4ca9d93de09"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-037. Plan §3. The WM-7140 wool cycle has two independent settings, temperature and maximum spin. The value records only the spin."
+suggestion = "Give the 30-degree setting its own fact if the note will state it."
+
+[[item]]
+id = "everyday-038"
+revision = "4c8d3fc10ee3ca07f038a90cd6b8c12742773b531724090856953147afdce5d1"
+verdicts = { A4 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-038. The fact defines E21 as a blocked filter. In the same file everyday-041 says cleaning that filter does not clear the error and everyday-042 identifies the pump as the repair."
+suggestion = "Define E21 as a drainage error and list a blocked filter as one possible cause."
+
+[[item]]
+id = "everyday-041"
+revision = "339b1f93b11aae296a35500be2cbcd51ea9f245f8197ccce902efa51665a7fc9"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-041. Plan §3. The breakdown date and the result of cleaning the filter are independent facts. The date value does not capture the troubleshooting result."
+suggestion = "Keep the breakdown date and give the failed filter clean a separate fact."
+
+[[item]]
+id = "everyday-046"
+revision = "adfab107cdac31ec5a0631d7825c49389b06b3360d4c802e3fe4d4623cbc240e"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-046. Plan §3. The LW-8260 wool cycle has two independent settings, temperature and maximum spin. The value records only the spin."
+suggestion = "Give the 30-degree setting its own fact if the note will state it."
+
+[[item]]
+id = "everyday-065"
+revision = "cb0d1d7a2efa7c58f4e40e8f6b7433ccddfd874c159a2810d64f0f4e2355dd53"
+verdicts = { A2 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-065. Plan §3. The robot vacuum's purchase date and purchase price are independently usable facts. The value records only the price."
+suggestion = "Give the purchase date its own fact and include it in the robot vacuum log."
+
+[[item]]
+id = "everyday-079"
+revision = "c0a29ba1b3913ae612be6731da4a873341224af7747be9d917d9ee6193f8a226"
+verdicts = { A10 = "fix" }
+reason = "[blocking] facts/F-everyday-a.toml, everyday-079. Plan §§2–3. The same weekly meal plan moves from five cooked dinners in everyday-074 to four, but the change is unmarked and the outline places it in an unclustered note. Everyday-078 also says the plan was kept without saying what was kept."
+suggestion = "Clarify what the family retained. Keep the planned count at five if four is an observed outcome. If four is the new plan, mark the supersession and reconcile the cluster and update allocation."
+
+[[item]]
+id = "personal/thuis/recipe-shakshuka.md"
+revision = "36081ab1673b5c67e9fc31c23a75b08d0d314d42c1766cece2def5eaad2dfdd8"
+verdicts = { A9 = "fix" }
+reason = "[blocking] outline/F-everyday-a.toml, personal/thuis/recipe-shakshuka.md. Plan §2. The English egg-count fact everyday-026 points to the Dutch pancake fact everyday-022. The ordinary anchors use eggs and eieren, with no shared word for the differing ingredient."
+suggestion = "Choose an English recipe rival or use a different attribute with natural shared wording and distinct values."
+
+[[item]]
+id = "personal/thuis/koffiemachine-ontkalken.md"
+revision = "4908272bbb843281456ecc8c601a35b3ce89ae80d18b80ec5e1ddf962cc58a28"
+verdicts = { A9 = "fix" }
+reason = "[blocking] outline/F-everyday-a.toml, personal/thuis/koffiemachine-ontkalken.md. Plan §2. The English warranty list repeats the exact coffee-machine warranty fact everyday-064. Its other warranty dates give different values for other appliances, but the outline offers no natural shared warranty wording with this Dutch note."
+suggestion = "Choose a Dutch appliance note with its own warranty date, such as wasmachine-2026.md."
+
+[[item]]
+id = "personal/thuis/robot-vacuum-log.md"
+revision = "90865863812db25bd829a3223ee59f6a01ce06ab76307797a82b4f0edbc68acf"
+verdicts = { A9 = "fix" }
+reason = "[blocking] outline/F-everyday-a.toml, personal/thuis/robot-vacuum-log.md. Plan §2. The English robot vacuum log points to the Dutch descaling note on warranty end. Warranty and garantie are the natural labels, and the differing dates do not supply shared wording."
+suggestion = "Use the English dishwasher log's separately stated warranty date as the rival."
+
+[[item]]
+id = "personal/thuis/appliance-warranties.md"
+revision = "fbff4ee1a1aa445008af132b4caadb9b637af083636924e6f4f36c2e468d2503"
+verdicts = { A9 = "fix" }
+reason = "[blocking] outline/F-everyday-a.toml, personal/thuis/appliance-warranties.md. Plan §2. The English list repeats the Dutch washing-machine rival's warranty fact everyday-049. The exact same answer is in both notes, and the ordinary wording for their other warranty dates differs by language."
+suggestion = "Identify a rival with a distinct warranty fact the list does not copy and a natural common label."
+
+[[item]]
+id = "everyday-066"
+revision = "6b8a4ea138ac5884a5ffd9a7061d35afc048008399da231167c14b147e6338e5"
+verdicts = { A2 = "fix" }
+reason = "[minor] facts/F-everyday-a.toml, everyday-066. Plan §3. The robot vacuum schedule says weekdays at 10:00, while its text value records only 10:00."
+suggestion = "Record the full recurring schedule in the text value."
+
+[[item]]
+id = "personal/thuis/dishwasher-log.md"
+revision = "e144934c6afb1cfea501157e8935e76b6c9817776273835fbf69428ba869940e"
+verdicts = { A6 = "fix" }
+reason = "[minor] outline/F-everyday-a.toml, personal/thuis/dishwasher-log.md. The comment above everyday-054 in facts/F-everyday-a.toml describes a log through October 2026. The dated entries in this outline end on 7 February 2026."
+suggestion = "Correct the stated end month or add the intended October entry if one belongs in the log."
+
+[[item]]
+id = "personal/thuis/meal-planning.md"
+revision = "906c129ad42c388b4645e58d9363dc16b453cb5ad295e3e6d55a736b723605b9"
+verdicts = { A8 = "fix", A11 = "fix" }
+reason = "[minor] outline/F-everyday-a.toml, personal/thuis/meal-planning.md. Plan §2. A weeknight dinner plan links to every recipe in the batch, including breakfast granola, banana bread and custard tarts. The facts give no reason those recipes belong in the school-week dinner plan."
+suggestion = "Link the recipes the family actually uses for those dinners and give any other recipe a link where it fits."

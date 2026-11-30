@@ -1,0 +1,52 @@
+# S6 facts and outline review. Minor findings do not hold up the unit.
+# Reviewed 119 facts and 24 outline items. 137 items good, 6 with findings.
+# Findings: 2 blocking, 5 minor.
+
+unit = "F-money"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "725702caca7b907ca081a6ff543c005080235f8c564a5ffa1820e334ec8c9e9a"
+
+[[item]]
+id = "gezin/geld/hypotheek-gesprek-2026-10-07.md"
+revision = "7feedfbde051122dd0b3df773cc09a0b09222db7fb442a64e36d336616c2828d"
+verdicts = { B2 = "fix", A7 = "fix" }
+reason = "[blocking] §4, pair `l-09`. The outline says the adviser note omits IJzerberg, but it assigns `money-003` and `money-038`, whose statements name the bank.\n[minor] §2. The money outline has five references and one meeting note. The target is six references and zero meeting notes."
+suggestion = "§4, pair `l-09`. Keep the named-bank facts in other notes. Give the adviser note lender-neutral loan details and render `money-240` as the role and link.\n§2. Make this a reference to the loan terms prepared after the meeting on 7 October. Keep the adviser role and card link."
+
+[[item]]
+id = "money-079"
+revision = "f252caf9f26ef5c2a223ed5816b5433e97033112d2fa2f6f727faf24de0eb64a"
+verdicts = { A11 = "fix" }
+reason = "[blocking] A11. The tax how-to puts service vouchers bought in 2025 in the return of this Leuven household. Flanders ended the tax reduction for purchases from 1 January 2025."
+suggestion = "Remove the tax instruction and keep `money-073` as household spending. Reconcile any estimate that included the deduction."
+
+[[item]]
+id = "money-055"
+revision = "4fc143b1cc017a8bcf5135c9a4928ffe580657a2a055dfafff27d27dd20f30ee"
+verdicts = { A6 = "fix" }
+reason = "[minor] A6. The revised offer expires on 6 November. Both the original signing date in `money-065` and the rescheduled date in `money-066` come later."
+suggestion = "Record acceptance by 6 November or an extension that covers the signing."
+
+[[item]]
+id = "personal/geld/pensioensparen.md"
+revision = "9a98a013c9999b4a035048e519fc5365e65fa788a82c1a99a9a6f4983c79c75f"
+verdicts = { A4 = "fix" }
+reason = "[minor] A4. The plan says Elke raises her 2026 pension saving to the €1,050 ceiling. Nine payments of €85 plus three of €87.50 total €1,027.50."
+suggestion = "Say she raised the monthly rate to reach the ceiling in a full year, or record the €22.50 top-up."
+
+[[item]]
+id = "money-087"
+revision = "c41effa3921c4ac50c383124b2072d7ed4d18467bfe2cebfcbf441982b5d8a77"
+verdicts = { A11 = "fix" }
+reason = "[minor] A11. The roof fund starts in July and holds €500 in August, though `house-023` already sets aside €22,000 for the roof and attic in June. The two notes leave the purpose of the new transfers unclear."
+suggestion = "Say whether the monthly fund replenishes the earmarked savings or pays a separate part of the work."
+
+[[item]]
+id = "money-110"
+revision = "9b43aa70ec9000d75275496b1751e55d5577901a6183678d742b12ebed991837"
+verdicts = { A2 = "fix" }
+reason = "[minor] §3. The old mobile plan's €19 monthly price and its 31 January end date are two facts. The row only gives the price a value."
+suggestion = "Keep the price here and give the end date its own fact."

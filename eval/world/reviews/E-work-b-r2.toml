@@ -1,0 +1,168 @@
+unit = "E-work-b"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "54297c7bab6c6ede1de64ee0910ffd892e2427fcd88c3a547e5ba08189a78403"
+
+[[item]]
+id = "personal/work/project-brief-peilnet-v2.md"
+revision = "0f641f7a96545cc04fd066a878415fd3b6bf0d7d1c851ede1e65af535ed07a36"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Hilde", roster = "p-hilde" },
+  { text = "Lotte", roster = "p-lotte" },
+  { text = "Okan", roster = "p-okan" },
+]
+
+[[item]]
+id = "personal/work/project-brief-dender-oost-pilot.md"
+revision = "5c1d9b9e20c1cecc15068e45870a22a06b3b8650abafdc30b2f3c179e9fdd2fc"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+]
+
+[[item]]
+id = "personal/work/project-brief-battery-life-2026-05.md"
+revision = "8da73de99ffcf82aa3099e29423d64596e1888dd2bf10e83e95f0ff997f98554"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Arno De Smet", roster = "p-arno" },
+]
+
+[[item]]
+id = "personal/work/project-brief-peilnet-alerts.md"
+revision = "af0abf5564ddb80af5e3c64f14ed7d46871b265220196939eb736854d3c9f9eb"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/customer-dender-oost-2026-01.md"
+revision = "ab644ca93c0d303134ab12dc4285f20c8b539904ee0aa52414d3b1a8a3077c65"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+  { text = "Waterschap Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/work/customer-vlaamse-kreken.md"
+revision = "933b5867c91ccb3432681111c904844c99a970d85bf786d6e368d61825d8d6fe"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Polderbestuur Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Sofie Mortelmans", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/customer-meeting-dender-oost-2026-04-28.md"
+revision = "f189774d178079ba893b777946fd7c70b9818efb4f3c796c46f7a004c0b74432"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Geert Van Laere", roster = "p-geert" },
+]
+
+[[item]]
+id = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+revision = "28b20fa404e6779277fbdfda535b35d3fbf8d09ba34c60e2b9d7da091f866d80"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Okan", roster = "p-okan" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Sofie Mortelmans", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/release-notes-peilnet-2-2.md"
+revision = "7a30f25f6524c21176030b50e8873112202d82d7943da0c0b5004fbb981debf4"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-pricing.md"
+revision = "7471cde98d81941dd6001768ce80c1eccda76f2d032a7952e37b1da569a748c6"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+]
+
+[[item]]
+id = "personal/work/peilnet-incident-log.md"
+revision = "e79eee1d6e4614f049ad034eea1db17cd8ad40187c98d64cb5f9324a4cf9d427"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Sofie", roster = "p-sofie" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-roadmap-2026.md"
+revision = "e0e3d5e96c95f7708f3dea11627a51e634b76e8ce4da5adf6000f923e0607bb3"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Geert", roster = "p-geert" },
+  { text = "Hilde", roster = "p-hilde" },
+]
+
+[[item]]
+id = "personal/work/goals-2026-second-half.md"
+revision = "bb68c17f96aa481aa9a09585e523a763c34173733e6ed7cd19150206ad015f26"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Arno", roster = "p-arno" },
+  { text = "Bram", roster = "p-bram" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]
+
+[[item]]
+id = "personal/work/peilnet-roadmap-2027.md"
+revision = "6f7cdb366b9c9d6caa942fa22ad9247615ae3178352fda410ba0a185dd4ed1bd"
+verdicts = { A3 = "good", A5 = "good", A11 = "good" }
+reason = "No outstanding issues under A3, A5 or A11."
+names = [
+  { text = "Bram", roster = "p-bram" },
+  { text = "Dender-Oost", roster = "o-dender-oost" },
+  { text = "Kwelwater", roster = "o-kwelwater" },
+  { text = "Vlaamse Kreken", roster = "o-vlaamse-kreken" },
+]

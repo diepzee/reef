@@ -1,0 +1,20 @@
+unit = "identifier"
+round = 5
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-11-29
+snapshot = "47ebd327ce9f186411a6007c4c00a4847c16b533897ff98189c21fe501676aba"
+
+[[item]]
+id = "identifier-13"
+revision = "173b981d06f564fe0f01a5d0fabf5c4654fb2b267e457de2de0005a8cf560e32"
+verdicts = { B5 = "good" }
+reason = "The kickoff note assigns kw-pn2-2025 to Peilnet v2 work. The question asks for the assigned code without assuming that anyone used it. No other item gives it, and the expected note has no cluster."
+premises = ["Peilnet v2 was a work project.", "There was a cost code for work on Peilnet v2."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
