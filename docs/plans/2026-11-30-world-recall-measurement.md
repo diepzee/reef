@@ -1,7 +1,7 @@
 # Measure priming and spreading on the eval world
 
-Status: prepared locally, 30 November 2026. No production load or measurement
-has run. RUG-102 is merged as PR #207. RUG-25 remains open until measured.
+Status: world loaded and indexed; measurement running, 30 November 2026.
+RUG-102 is merged as PR #207. RUG-25 remains open until results are recorded.
 
 ## What is ready
 
@@ -25,39 +25,29 @@ Never read private eval directories or use the owner's notes for this run.
 
 ## Before a production run
 
-The handoff requires explicit approval to write 250 engrams and 18 files to
-a dedicated made-up production account. Preparing the measurement does not
-grant that approval.
-
 A read-only database check on 30 November found one flagged test account:
 two spaces, both owned by it, no other members, 38 engrams and three files.
-It has been reset before. It is isolated but not empty. Reusing it would
-mix with or replace existing test data; that choice remains with Wouter.
+Wouter approved loading and explicitly chose to replace that existing data.
 
-The loader still needs a production entry point. Do not disable the local
-guard in `seed.py` or use its local superuser connection in production.
-The entry point must:
+`scripts/eval/world_account.py` is the production entry point. It accepts
+only the frozen digest and selects exactly one flagged account, without
+printing its identity. It checks isolation, active jobs, object-key conflicts
+and the exact reviewed counts. `load --replace --expect-engrams 38
+--expect-files 3` replaced the database contents in one transaction, using
+Reef's test-account reset checks and the existing world loader. It uploaded
+and verified the 18 file objects and queued their embeddings. Old objects
+were erased after commit. Existing spaces and memberships were retained;
+the loader ensures the world has its required shared-space alias.
 
-1. Accept only the frozen world export and a flagged test account. Check
-   that its two spaces have no other members and contain no unrelated data.
-   Do not reset the existing conversation fixture or a real account.
-2. Validate the export before writing. Reuse `world_load.load_export` for
-   new engrams and file records, with the same equality checks on retries.
-3. Store the 18 original file objects through the configured object store.
-   The current loader writes attachment records and read pages, but does
-   not upload those bytes or request their embeddings. Queue file embeddings
-   through `embedding.request_file` as the test person; normal engram saves
-   already request engram embeddings.
-4. Report counts only. Check for an enabled embedding service, all 250
-   engrams and 18 files present, no missing vectors, and no pending or failed
-   indexing jobs. Readiness alone is insufficient if embeddings are disabled.
-   Suppress exception detail that could expose text, references or identity.
-5. Make no global configuration changes. Do not handle credentials; use the
-   deployment's existing environment and authenticated tooling.
+The count-only check before measurement showed 250 engrams, 18 files, zero
+missing vectors, zero pending or failed jobs, and 73 search-log rows.
+Embeddings and file reading were enabled. Priming and spreading were off.
 
-The first-place and per-turn reporting change is local to this branch. It
-must be available to the measuring process before running the matrix; no
-additional merge or deployment has been approved.
+The local seed command remains local-only. No deployment variables or
+credentials were changed. Reviewed local code was sent on stdin to one-off
+Railway Python processes, so running it needed no additional merge or deploy.
+The existing conversation reset still restores the old fixture; running it
+would replace this world.
 
 ## Run matrix
 
@@ -72,8 +62,14 @@ All switches and lifts below are command arguments for that process only.
 | Priming tuning | on | off | 0.5, then 1.0 |
 | Spreading tuning | off | on | 0.5, then 1.0 |
 
-For each run, pass the same `recall_sets.json` on stdin. Example, once the
-approved target and reporting code are ready:
+`scripts/eval/world_measure.py` runs this matrix with three repetitions,
+after one baseline warm-up. It selects the sole flagged account, requires
+the complete world to be indexed, and stops if retrieval emits a warning.
+Each round begins with baseline; the second reverses the variant order.
+It prints only numeric reports and restores process settings on exit.
+
+For each run, pass the same `recall_sets.json` on stdin. The underlying
+single-run command, when the reporting code is available in the deployment:
 
 ```sh
 railway ssh -s reef-app -- uv run --frozen --no-dev \
@@ -82,10 +78,10 @@ railway ssh -s reef-app -- uv run --frozen --no-dev \
   < eval/world/build/recall_sets.json
 ```
 
-Warm the corpus with one untimed run. Record at least three measured runs
+Warm the corpus with one discarded run. Record at least three measured runs
 per configuration, interleaving baselines to reveal load or cache effects.
-Record the deployed commit, export digest, model configuration without
-secret values, settings, counts and timing spread. Keep outputs numeric.
+Record the deployed commit, export digest, relevant settings, counts and
+timing spread. Keep outputs numeric.
 Do not treat a single elapsed-time difference as a latency result.
 
 ## Report and decision
@@ -101,6 +97,8 @@ own set and no loss on any other set. Check subject changes separately.
 First-place gains are useful evidence but do not replace that threshold.
 If separate mechanisms help, compare the chosen combination with baseline
 for the design's maximum 20 ms median overhead.
+The script passes session history directly; its timer excludes MCP transport
+and production search-log lookup. It cannot alone certify end-to-end latency.
 
 This world run cannot establish the design's full release gate: private
 sets are excluded by the handoff, and one household with eight linked
