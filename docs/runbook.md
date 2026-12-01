@@ -730,6 +730,27 @@ any error. The worker's own log lines arrive there too, each with the file
 and line in reef's code that wrote it. No person, no error message and no
 traceback is sent.
 
+**Account memory settings.** Each person can open **Memory** from the account
+menu at `/app/memory`. Choices apply to their searches across Reef clients,
+including shared spaces. They do not change another person's searches.
+`GET /api/me/memory` reads the choices and service availability;
+`PATCH /api/me/memory` saves only supplied boolean fields. A null value clears
+that choice and follows the deployment default again.
+
+Priming and spreading remain off by default. `REEF_SEARCH_PRIMING` and
+`REEF_SEARCH_SPREADING` now set defaults, not global kill switches: an account
+can explicitly opt in or out. The two mechanisms are experimental; the eval
+world does not yet establish their broader benefit. Priming needs a logged
+assistant session and never primes `brief`.
+
+Search by meaning still needs the embedding service. Reranking still needs
+its service, global enable switch and minimum engram count. Searching inside
+files still needs `REEF_FILE_TEXT`. Turning these account choices off skips
+their search stages; it does not stop background indexing or delete stored
+text, vectors or logs. Exact searches and explicit caller restrictions still
+apply. Preferences add one small, self-only database read per search, with
+no cross-request cache or changes to process settings.
+
 **Embeddings (18 Nov 2026).** The worker embeds each engram's pieces for
 search by meaning. **On in production since 19 November 2026:**
 `REEF_EMBEDDING_URL=http://reef-embed.railway.internal:11434` on both
@@ -1908,8 +1929,8 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | dev | `REEF_DEV_INSECURE` | `0` | Admit an HTTP connection without a token, as the dev person. On only when set to exactly 1. |
 | dev | `REEF_DEV_PRINCIPAL_EMAIL` | (none) | Who a connection without a token is, in development. |
 | worker | `REEF_WORKER_POLL_SECONDS` | `5` | How long it waits before looking again when idle. |
-| search | `REEF_SEARCH_PRIMING` | `0` | Lift matches returned earlier in this session; off until the test sets decide. |
-| search | `REEF_SEARCH_SPREADING` | `0` | Lift matches linked from good matches; off until the test sets decide. |
+| search | `REEF_SEARCH_PRIMING` | `0` | Default for session priming; each account can override it in Memory settings. |
+| search | `REEF_SEARCH_SPREADING` | `0` | Default for linked-match spreading; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_PRIMING_LIFT` | `0.3` | The largest lift from earlier results, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_SPREADING_LIFT` | `0.3` | The largest lift from links, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_LOG` | `0` | Log searches for 90 days. Off unless switched on: the privacy page promises that people are told first. |

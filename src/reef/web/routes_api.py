@@ -21,7 +21,7 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import usage
+from reef import memory_settings, usage
 from reef.access import AccessDenied, Principal, arm, resolve_space
 from reef.account import delete_account_rows
 from reef.appearance import AppearanceError, get_appearances, set_appearance
@@ -350,6 +350,23 @@ async def _appearances(request: Request, principal: Principal) -> dict:
     :returns: ``{"spaces": {slug: {color, glyph}}}``
     """
     return {"spaces": await get_appearances(principal)}
+
+
+async def _memory_settings(request: Request, principal: Principal) -> dict:
+    """Return the authenticated person's memory choices and availability."""
+    return await memory_settings.describe(principal)
+
+
+async def _set_memory_settings(request: Request, principal: Principal) -> dict:
+    """Update only supplied choices for the authenticated person.
+
+    :raises BadRequest: if a key or value is not a supported choice
+    """
+    payload = await _json_body(request)
+    try:
+        return await memory_settings.update(principal, payload)
+    except ValueError as exc:
+        raise BadRequest(str(exc)) from exc
 
 
 async def _set_appearance(request: Request, principal: Principal) -> dict:
@@ -978,6 +995,8 @@ def register_api_routes(mcp) -> None:
     _registered.add(id(mcp))
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
+    mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))
+    mcp.custom_route("/api/me/memory", methods=["PATCH"])(api(_set_memory_settings))
     mcp.custom_route("/api/me/avatar", methods=["GET"])(api(_get_avatar))
     mcp.custom_route("/api/me/avatar", methods=["PUT"])(api(_put_avatar))
     mcp.custom_route("/api/me/avatar", methods=["DELETE"])(api(_delete_avatar))

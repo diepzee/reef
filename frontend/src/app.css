@@ -1742,6 +1742,63 @@ button.danger {
   font-size: var(--text-base);
 }
 
+/* Account search controls, with a 44px target around each switch. */
+.memory-control {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.memory-title { font-weight: 700; }
+.memory-control p { margin: 0.4rem 0 0; }
+.memory-badge {
+  display: inline-block;
+  margin-left: 0.65rem;
+  font-size: var(--text-xs);
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.4rem;
+}
+.memory-switch {
+  appearance: none;
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: -7px 0 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.memory-switch::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border: 1px solid var(--muted);
+  border-radius: 14px;
+  background: var(--ground);
+}
+.memory-switch::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.memory-switch:checked::before { background: var(--accent-soft); border-color: var(--accent); }
+.memory-switch:checked::after { transform: translateX(18px); background: var(--accent); }
+.memory-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.memory-switch:disabled { opacity: 0.5; cursor: default; }
+.memory-status { min-height: 1.5em; }
+
 /* Driven by the button beside it, which says what it does; the native
    control's "no file chosen" would only contradict that. */
 .profile-file {

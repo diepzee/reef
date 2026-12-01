@@ -627,7 +627,10 @@ END
 #: What a person may rewrite on their own ``persons`` row. An allowlist, so a
 #: column added later arrives unwritable and says so, rather than arriving
 #: writable and saying nothing.
-_PERSON_SELF_COLUMNS = "display_name, avatar_mime, avatar_bytes, session_epoch"
+_PERSON_SELF_COLUMNS = (
+    "display_name, avatar_mime, avatar_bytes, session_epoch, "
+    "search_priming, search_spreading, search_semantic, search_rerank, search_file_text"
+)
 
 
 def person_column_grant_statements() -> list[str]:
