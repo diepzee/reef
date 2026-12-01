@@ -119,6 +119,14 @@ export function AccountMenu({
             Profile
           </Link>
           <Link
+            to="/memory"
+            role="menuitem"
+            className="acct-item"
+            onClick={() => setOpen(false)}
+          >
+            Memory
+          </Link>
+          <Link
             to="/export"
             role="menuitem"
             className="acct-item"

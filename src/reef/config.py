@@ -265,11 +265,11 @@ class SearchSettings(BaseSettings):
 
     priming: bool = Field(
         False,
-        description="Lift matches returned earlier in this session; off until the test sets decide.",
+        description="Default for session priming; each account can override it in Memory settings.",
     )
     spreading: bool = Field(
         False,
-        description="Lift matches linked from good matches; off until the test sets decide.",
+        description="Default for linked-match spreading; each account can override it in Memory settings.",
     )
     priming_lift: float = Field(
         0.3,

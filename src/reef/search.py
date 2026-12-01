@@ -11,7 +11,7 @@ With reading switched on (``REEF_FILE_TEXT``), a file is also found by the
 words on its pages and by the meaning of its chunks (see
 :mod:`reef.filechunks`), and a file hit names the page it was found on. With
 it off and both ranking switches off, every statement is the one search ran
-before files had text.
+before files had text, apart from the per-account preference read.
 
 Every query runs in the same armed transaction as every other read, so the
 row-level policies scope it — a search can only ever rank content the
@@ -54,6 +54,7 @@ from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.indexfields import summary
 from reef.links import replacements
+from reef.memory_settings import MemorySettings, for_search
 from reef.models import AttachmentStatus, Engram
 
 log = logging.getLogger(__name__)
@@ -2012,6 +2013,7 @@ async def _lift_order(
     ranking: list[tuple[str, UUID]],
     aliases: dict[UUID, str],
     earlier: list[list[UUID]] | None,
+    preferences: MemorySettings,
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, dict]]:
     """Lift matches and name their sources inside the search's transaction.
 
@@ -2022,13 +2024,14 @@ async def _lift_order(
     :param ranking: at most fifty candidates, after any reranker and file spread
     :param aliases: the reader's names for their spaces
     :param earlier: supplied history, or None to read this session's log
+    :param preferences: this search's resolved per-account choices
     :returns: the order and notes for engrams that rose
     """
     settings = get_settings().search
     savepoint = await DB.current_transaction.get().savepoint()
     try:
         primed: dict[UUID, float] = {}
-        if settings.priming:
+        if preferences.priming:
             if earlier is None:
                 session_id = usage.current_session_id()
                 earlier = (
@@ -2039,7 +2042,7 @@ async def _lift_order(
             primed = lifting.primed_weights(earlier)
         linked: dict[UUID, float] = {}
         origins: dict[UUID, dict[UUID, float]] = {}
-        if settings.spreading:
+        if preferences.spreading:
             sources = {
                 row_id: 1 / place
                 for place, (kind, row_id) in enumerate(
@@ -2178,9 +2181,10 @@ async def search_engrams(
     :param log: record the search in the person's search log. Set by the
         tools a person's assistant calls, not by scripts. See
         :mod:`reef.searchlog`, which records nothing unless switched on.
-    :param semantic: merge in the ranking by meaning when there is one.
+    :param semantic: allow the ranking by meaning when the account permits it.
         False measures keyword search alone.
-    :param rerank: let the reranker reorder the first results when there
+    :param rerank: let the reranker reorder results when the account permits it
+        and there
         is one. False measures the search without it.
     :param passages: give each hit a ``passage`` too: its piece or chunk
         closest to the query, as the reranker reads it, cut to
@@ -2223,11 +2227,16 @@ async def search_engrams(
     settings = get_settings()
     limit = max(1, min(limit, settings.search.max_results))
     exact = _EXACT.search(query) is not None
-    lift_on = not exact and (settings.search.priming or settings.search.spreading)
-    file_text = settings.reading.enabled
+    preferences = await for_search(principal)
+    lift_on = not exact and (preferences.priming or preferences.spreading)
+    file_text = preferences.file_text
     files_in_five = settings.search.files_in_five
-    embedded = await embedding.embed_question(query) if semantic and not exact else None
-    reread = rerank and not exact and reranking.wanted()
+    embedded = (
+        await embedding.embed_question(query)
+        if semantic and preferences.semantic and not exact
+        else None
+    )
+    reread = rerank and preferences.rerank and not exact and reranking.wanted()
     reading = _Reading(candidates=[])
     async with transaction_scope():
         aliases = await alias_map(principal)
@@ -2349,7 +2358,7 @@ async def search_engrams(
             ranking = spread(ranking, _is_file_hit, files_in_five)
         if lift_on and ranking:
             lifted, why = await _lift_order(
-                principal, ranking[: lifting.CANDIDATES], aliases, earlier
+                principal, ranking[: lifting.CANDIDATES], aliases, earlier, preferences
             )
             ranking = lifted + ranking[lifting.CANDIDATES :]
         ranking, notes = await _replacement_order(ranking[:limit], space_ids, aliases)

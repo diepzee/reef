@@ -130,6 +130,13 @@ class Person(Table, tablename="persons", db=DB):
     #: this inherits the rule instead of restating it, and nothing has to
     #: be added to ``enable_statements``.
     last_seen_release = Varchar(null=True, default=None)
+    # Null inherits the deployment default; explicit choices belong to the
+    # searching person, including when searching a shared space.
+    search_priming = Boolean(null=True, default=None)
+    search_spreading = Boolean(null=True, default=None)
+    search_semantic = Boolean(null=True, default=None)
+    search_rerank = Boolean(null=True, default=None)
+    search_file_text = Boolean(null=True, default=None)
 
 
 class Space(Table, tablename="spaces", db=DB):

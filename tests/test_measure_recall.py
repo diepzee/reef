@@ -170,6 +170,20 @@ async def test_plain_questions_keep_old_counts_and_add_empty_sets(
     }
 
 
+async def test_saved_account_choices_refuse_measurement_until_reset(household):
+    """Process flags must not silently lose to an account override."""
+    from reef.access import Principal
+    from reef.memory_settings import update
+
+    person = household["wouter"]
+    principal = Principal(person_id=person.id, email=person.email)
+    await update(principal, {"priming": True})
+    with pytest.raises(ValueError, match="Reset the evaluation account"):
+        await measure_recall.measure(principal, [])
+    await update(principal, {"priming": None})
+    assert (await measure_recall.measure(principal, []))["engrams"]["asked"] == 0
+
+
 @pytest.mark.parametrize("fails", [False, True])
 async def test_switch_flags_apply_only_during_this_measurement(
     household, monkeypatch, fails

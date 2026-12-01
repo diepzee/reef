@@ -77,6 +77,7 @@ test("the menu holds profile, export, and sign-out", () => {
   renderMenu();
   fireEvent.click(trigger());
   expect(screen.getByText("Profile").getAttribute("href")).toBe("/profile");
+  expect(screen.getByText("Memory").getAttribute("href")).toBe("/memory");
   expect(screen.getByText("Export").getAttribute("href")).toBe("/export");
   expect(screen.getByText("Sign out")).toBeDefined();
   // Sign out is separated from the navigation items rather than sitting

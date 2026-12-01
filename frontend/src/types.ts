@@ -77,6 +77,15 @@ export interface Me {
   avatar: string | null;
 }
 
+/** Account search controls returned by GET/PATCH /api/me/memory. */
+export type MemorySetting = "priming" | "spreading" | "semantic" | "rerank" | "file_text";
+export interface MemorySettings {
+  values: Record<MemorySetting, boolean>;
+  defaults: Record<MemorySetting, boolean>;
+  available: Record<MemorySetting, boolean>;
+  rerank_min_engrams: number;
+}
+
 /**
  * One member of a shared space's roster.
  *

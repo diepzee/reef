@@ -13,6 +13,7 @@ from reef.access import Principal, arm
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.engrams import save_engram
+from reef.memory_settings import for_search
 from reef.models import Attachment, AttachmentStatus, Engram, FilePage, Link
 
 service = shared_service
@@ -272,7 +273,7 @@ async def test_files_in_the_first_twenty_do_not_admit_later_sources(
     async with transaction_scope():
         await arm(me)
         order, notes = await search._lift_order(
-            me, candidates, {rows[0].space_id: "personal"}, []
+            me, candidates, {rows[0].space_id: "personal"}, [], await for_search(me)
         )
     assert order == candidates and notes == {}
 
@@ -297,7 +298,11 @@ async def test_only_spreading_sources_seed_the_link_read(matches, monkeypatch):
     async with transaction_scope():
         await arm(me)
         await search._lift_order(
-            me, candidates, {rows[0].space_id: "personal"}, [[primed]]
+            me,
+            candidates,
+            {rows[0].space_id: "personal"},
+            [[primed]],
+            await for_search(me),
         )
     assert seen == [
         [row_id for kind, row_id in candidates[:20] if kind == "page"] + [primed]
@@ -330,6 +335,7 @@ async def test_replaced_primed_sources_keep_priming_but_pass_nothing(
             [("page", r.id) for r in rows],
             {rows[0].space_id: "personal"},
             [[rows[5].id]],
+            await for_search(me),
         )
     assert notes[rows[5].id]["primed"] is True
     assert all(rows[5].id not in origins for origins in captured[0][1].values())
@@ -430,7 +436,14 @@ async def test_both_off_keep_the_original_statements_and_cut(
     if file_text:
         assert len([hit for hit in hits if hit["kind"] == "file"]) == 1
     assert all("why" not in hit for hit in hits)
-    hashes = [hashlib.sha256(sql.encode()).hexdigest() for sql, _ in recorded]
+    # The per-account snapshot adds one select and its initial RLS arm.
+    # The statements which find and rank candidates must remain unchanged.
+    preference_reads = [
+        i for i, (sql, _) in enumerate(recorded) if '"search_priming"' in sql
+    ]
+    assert len(preference_reads) == 1
+    assert preference_reads[0] == 1
+    hashes = [hashlib.sha256(sql.encode()).hexdigest() for sql, _ in recorded[2:]]
     assert hashes == (BASELINE_READING if file_text else BASELINE)[route], "\n".join(
         hashes
     )
