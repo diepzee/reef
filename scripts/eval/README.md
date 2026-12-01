@@ -281,6 +281,15 @@ for each lift and record any later choice alongside the results.
 | off | 1.0 | | | | | |
 | 0.3 | 0.3 | | | | | |
 
+## How the two rankings are merged
+
+`scripts/eval/world_fusion.py` measures the eval world under other merge
+settings (`rrf_k`, `fusion_depth`, `semantic_weight`), with words alone and
+with meaning alone. It reads the exported recall sets on stdin, changes
+settings for its own process only, logs no search and prints numbers only.
+`--depth 50` shows how far down a missed answer stands. The run of
+1 December 2026 is in `docs/eval/2026-12-01-fusion-eval-world.md`.
+
 ## Source and licence
 
 LongMemEval, Wu et al., 2024, cleaned release, MIT licence.
