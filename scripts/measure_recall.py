@@ -10,13 +10,18 @@ reference holds ``/file/``. Each question is searched with the first five
 results, passages on, and nothing written to the search log. Prints numbers
 only, never a question, reference or passage::
 
-    {"engrams": {"asked", "found_at_5"},
-     "files": {"asked", "found_at_5", "answer_in_passage"},
-     "median_ms": ..., "sets": {"name": {"asked", "found_at_5", "median_ms"}}}
+    {"engrams": {"asked", "found_at_1", "found_at_5"},
+     "files": {"asked", "found_at_1", "found_at_5", "answer_in_passage"},
+     "median_ms": ..., "sets": {"name": {"asked", "found_at_1",
+                                            "found_at_5", "median_ms"}}}
 
 A question may name its ``set``. A ``{"session": [question, ...]}`` item
 asks its questions in order and passes earlier results to the next search.
 History ends with that item. No MCP session or search log is needed.
+Named sets also report session turns separately under ``turns``, keyed by
+their one-based position. Read ``follow_up.turns["2"]`` to judge priming.
+Both hit counts mean at least one expected item was found; they do not
+prove that every item needed for a multi-engram answer was returned.
 
 ``answer_in_passage`` counts file questions with an answer where an expected
 file came back in the first five and its passage holds the answer, compared
@@ -121,11 +126,12 @@ async def measure(principal: Principal, questions: list[dict]) -> dict:
     :raises ValueError: if saved account choices would override process flags
     """
     await require_defaults(principal)
-    engrams = {"asked": 0, "found_at_5": 0}
-    files = {"asked": 0, "found_at_5": 0, "answer_in_passage": 0}
+    engrams = {"asked": 0, "found_at_1": 0, "found_at_5": 0}
+    files = {"asked": 0, "found_at_1": 0, "found_at_5": 0, "answer_in_passage": 0}
     milliseconds: list[float] = []
     sets: dict[str, dict] = {}
     times: dict[str, list[float]] = {}
+    turn_times: dict[tuple[str, str], list[float]] = {}
     for item in questions:
         group = item.get("session", [item])
         earlier: list[list[UUID]] = []
@@ -145,14 +151,28 @@ async def measure(principal: Principal, questions: list[dict]) -> dict:
             elapsed = (time.monotonic() - started) * 1000
             milliseconds.append(elapsed)
             found = [hit for hit in hits[:K] if ref_of(hit) in expected]
+            first = bool(hits and ref_of(hits[0]) in expected)
             tally = files if for_files else engrams
             tally["asked"] += 1
+            tally["found_at_1"] += first
             tally["found_at_5"] += bool(found)
             if name := question.get("set"):
-                counts = sets.setdefault(name, {"asked": 0, "found_at_5": 0})
+                counts = sets.setdefault(
+                    name, {"asked": 0, "found_at_1": 0, "found_at_5": 0}
+                )
                 counts["asked"] += 1
+                counts["found_at_1"] += first
                 counts["found_at_5"] += bool(found)
                 times.setdefault(name, []).append(elapsed)
+                if "session" in item:
+                    position = str(index + 1)
+                    turn = counts.setdefault("turns", {}).setdefault(
+                        position, {"asked": 0, "found_at_1": 0, "found_at_5": 0}
+                    )
+                    turn["asked"] += 1
+                    turn["found_at_1"] += first
+                    turn["found_at_5"] += bool(found)
+                    turn_times.setdefault((name, position), []).append(elapsed)
             answer = question.get("answer")
             if for_files and answer:
                 wanted = squash(answer)
@@ -165,6 +185,8 @@ async def measure(principal: Principal, questions: list[dict]) -> dict:
                 earlier.insert(0, await _result_ids(principal, hits[:K]))
     for name, tally in sets.items():
         tally["median_ms"] = round(statistics.median(times[name]), 1)
+        for position, turn in tally.get("turns", {}).items():
+            turn["median_ms"] = round(statistics.median(turn_times[name, position]), 1)
     return {
         "engrams": engrams,
         "files": files,

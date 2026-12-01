@@ -248,6 +248,13 @@ and median search time, overall and per named set. Resolving result ids for
 the next turn is outside the search timer. No question, reference or passage
 is printed.
 
+Counts include `found_at_1` as well as `found_at_5`. Named sets split session
+turns under `turns`, keyed by position: use `sets.follow_up.turns["2"]` to
+judge priming without mixing in the opening question. Each hit count means
+at least one expected item was returned, not that all required items were.
+See `docs/plans/2026-11-30-world-recall-measurement.md` for the eval-world
+matrix and the remaining production-loading work.
+
 A mechanism passes when its own set gains at least two answers in the first
 five, and no other set loses any. Check both public sets, both private sets,
 the existing 40 engram and 20 file questions, and the benchmark slice in CI.

@@ -60,8 +60,13 @@ async def test_measuring_prints_numbers_only_and_logs_no_search(
         ["--email", person.email, "--file-text", "on"], json.dumps(questions)
     )
     report = json.loads(out)
-    assert report["engrams"] == {"asked": 2, "found_at_5": 1}
-    assert report["files"] == {"asked": 1, "found_at_5": 1, "answer_in_passage": 1}
+    assert report["engrams"] == {"asked": 2, "found_at_1": 1, "found_at_5": 1}
+    assert report["files"] == {
+        "asked": 1,
+        "found_at_1": 1,
+        "found_at_5": 1,
+        "answer_in_passage": 1,
+    }
     assert report["median_ms"] >= 0
     for private in (MARKER, "xylophone", "polis", "boiler", "starts at eight"):
         assert private not in out
@@ -135,7 +140,7 @@ async def test_sessions_pass_only_their_earlier_engram_ids_and_count_sets(
     )
     report = await measure_recall.measure(me, questions)
     assert seen == [[], [[a.id]], [[b.id], [a.id]], []]
-    assert report["engrams"] == {"asked": 4, "found_at_5": 3}
+    assert report["engrams"] == {"asked": 4, "found_at_1": 3, "found_at_5": 3}
     assert report["sets"]["follow_up"]["asked"] == 1
     assert report["sets"]["follow_up"]["found_at_5"] == 1
     assert report["sets"]["change_of_subject"]["found_at_5"] == 0
@@ -158,8 +163,8 @@ async def test_plain_questions_keep_old_counts_and_add_empty_sets(
         me, [{"text": "question", "expected": ["personal/missing.md"]}]
     )
     assert report == {
-        "engrams": {"asked": 1, "found_at_5": 0},
-        "files": {"asked": 0, "found_at_5": 0, "answer_in_passage": 0},
+        "engrams": {"asked": 1, "found_at_1": 0, "found_at_5": 0},
+        "files": {"asked": 0, "found_at_1": 0, "found_at_5": 0, "answer_in_passage": 0},
         "median_ms": report["median_ms"],
         "sets": {},
     }
@@ -234,6 +239,55 @@ async def test_switch_flags_apply_only_during_this_measurement(
         settings.priming_lift,
         settings.spreading_lift,
     ) == before
+
+
+async def test_first_place_and_second_turns_have_separate_counts(
+    household, monkeypatch
+):
+    """A second-place hit counts at five, and session openers cannot hide misses."""
+    person = household["wouter"]
+    me = Principal(person_id=person.id, email=person.email)
+    wanted = {"kind": "page", "cove": "personal", "path": "answer.md"}
+    other = {"kind": "page", "cove": "personal", "path": "other.md"}
+    responses = iter([[wanted], [other, wanted], [wanted], [other] * 5 + [wanted], []])
+
+    async def search(*args, **kwargs):
+        """Return known ranks, including a hit beyond the measurement cut."""
+        return next(responses)
+
+    async def ids(*args):
+        """Keep this scoring test independent of reference resolution."""
+        return []
+
+    monkeypatch.setattr(measure_recall, "search_engrams", search)
+    monkeypatch.setattr(measure_recall, "_result_ids", ids)
+    question = {
+        "text": MARKER,
+        "expected": ["personal/answer.md"],
+        "set": "follow_up",
+    }
+    report = await measure_recall.measure(
+        me, [{"session": [question, question]} for _ in range(2)] + [question]
+    )
+    assert report["engrams"] == {"asked": 5, "found_at_1": 2, "found_at_5": 3}
+    family = report["sets"]["follow_up"]
+    assert family["asked"] == 5
+    assert family["found_at_1"] == 2
+    assert family["found_at_5"] == 3
+    assert family["turns"]["1"] == {
+        "asked": 2,
+        "found_at_1": 2,
+        "found_at_5": 2,
+        "median_ms": family["turns"]["1"]["median_ms"],
+    }
+    assert family["turns"]["2"] == {
+        "asked": 2,
+        "found_at_1": 0,
+        "found_at_5": 1,
+        "median_ms": family["turns"]["2"]["median_ms"],
+    }
+    assert MARKER not in json.dumps(report)
+    assert "answer.md" not in json.dumps(report)
 
 
 @pytest.mark.parametrize(
