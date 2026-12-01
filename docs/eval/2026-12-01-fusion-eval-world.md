@@ -1,0 +1,135 @@
+# Why cross-language questions miss, measured on the eval world
+
+1 December 2026. Measuring only: no setting was changed in production and
+no product code was changed.
+
+**Finding: the search by meaning finds these answers; the merge with the
+word ranking throws them away.** One setting decides it. With
+`REEF_SEARCH_RRF_K` at 10 instead of 60, search finds 17 more answers in the
+first five on the eval world (244 → 261 of 284) and loses one.
+
+**Recommendation: lower `rrf_k` to 10, after one check on a large memory.**
+The eval world is one small household. The benchmark and the private set
+must show no loss first (see "What is still open").
+
+## The question
+
+On the eval world, with search by meaning on, a question asked in one
+language about a note in the other is found in the first five results 10
+times in 26. That is the largest gap the world shows. Three things could
+cause it: the embedding model is weak across languages, the reranker does
+not run on a small memory, or the two rankings are merged badly.
+
+## Result
+
+Every search asks for five results, as `recall` does. Numbers are answers
+found in the first five; "@1" is answers at first place.
+
+| Variant | All @1 | All @5 | Cross-language (26) | Linked cards (8) | Files (20) | Paraphrase (22) | Plain (59) | Follow-up, second question (26) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Today** (k 60, depth 50, weight 2) | 178 | 244 | 10 | 3 | 19 | 20 | 57 | 16 |
+| Words only | 133 | 209 | 2 | 2 | 12 | 15 | 54 | 14 |
+| Meaning only | 198 | 254 | 23 | 6 | 20 | 18 | 58 | 11 |
+| **k 10** | 184 | **261** | **23** | **6** | 20 | 20 | 58 | 15 |
+| k 5 | 188 | 259 | 23 | 6 | 20 | 20 | 58 | 13 |
+| k 20 | 181 | 253 | 16 | 5 | 20 | 20 | 57 | 16 |
+| Weight 4 | 181 | 245 | 14 | 3 | 20 | 20 | 57 | 13 |
+| Weight 8 | 185 | 252 | 20 | 6 | 20 | 20 | 57 | 11 |
+| Depth 10 | 177 | 242 | 12 | 6 | 20 | 17 | 57 | 11 |
+| Depth 20 | 176 | 240 | 8 | 3 | 20 | 18 | 57 | 15 |
+| k 10 and depth 20 | 183 | 259 | 22 | 6 | 20 | 19 | 58 | 15 |
+
+The other families do not move with k: first question of a follow-up 25 of
+26, change of subject 12 and 15 of 15, identifier 19 of 19, updated 22 of
+22, replaced 14 of 14, two engrams 12 of 12. Every family and both cuts are
+in the raw file beside this report.
+
+What the table says:
+
+- **The embedding model is not the problem.** Meaning alone finds 23 of the
+  26 cross-language answers, and 16 at first place.
+- **The merge is.** Today's merge keeps 10 of those 23.
+- **k 10 keeps all 23** and gives up one answer elsewhere: a second question
+  of a follow-up (16 → 15). k 5 gives up three there.
+- **Linked cards go from 3 to 6 of 8** with k 10. Spreading, built for
+  exactly these questions, gained none (report of 30 November).
+- **Raising the weight of meaning helps less and costs more.** Weight 8
+  finds 20 cross-language answers and loses 5 second questions.
+- **Cutting the depth does not help.**
+- **First place is still weak across languages**: 6 of 26 with k 10, against
+  16 with meaning alone. k repairs the first five, not the first place.
+
+## Why k decides it
+
+The two rankings are merged by place: a result scores `1 / (k + place)` in
+the word ranking, plus twice that in the meaning ranking.
+
+With k at 60, first place scores 1/61 and fiftieth place 1/110. That is
+less than a factor two. So standing in both rankings, anywhere, counts for
+more than standing first in one.
+
+In a memory of 250 engrams, the fifty closest in meaning are a fifth of
+all engrams. Nearly every note that shares a word with the question is
+therefore "in both". A note that only meaning can find, because it is in
+the other language, loses to five notes that merely share a word.
+
+The constant 60 comes from the paper on this method. It was never measured
+here. The weight was (19 November, at k 60).
+
+## How far down the missed answers stand
+
+Asked for fifty results, to see the places. This is not the same search as
+above: replaced engrams step behind every current one in what is returned,
+so the more results a search asks for, the further back they go. That is
+why "today" finds 238 in the first five here and 244 above.
+
+| Variant | Cross-language @1 | @5 | @10 | @50 |
+|---|---:|---:|---:|---:|
+| Today | 3 | 10 | 16 | 25 |
+| Words only | 2 | 2 | 2 | 11 |
+| Meaning only | 16 | 24 | 25 | 25 |
+
+## What is still open
+
+1. **A large memory.** The weight was chosen on the benchmark in
+   `scripts/eval` and on the private set of real engrams. k 10 must be measured
+   there before the default changes. A small k makes the first places of
+   each ranking count more; in a large memory that could lose exact word
+   hits that today's merge protects.
+2. **The reranker was not measured.** In the one-off process it warned
+   three times and then rested, so that run equals "today" and is marked
+   invalid in the raw file. Nobody under 1,000 engrams uses the reranker,
+   so this says nothing about real use, but it is worth a look whether the
+   service answers at all.
+3. **First place across languages** stays low after k 10. That needs
+   another idea than a constant.
+4. **Follow-up second questions** ("En voor taal?") are found by words more
+   than by meaning: words only 14, meaning only 11, merged 16. They are the
+   family that pays when meaning counts more.
+
+## Method
+
+- Production commit `d8514ca`. The measuring code ran as one-off processes
+  in the app container, sent on stdin, as on 30 November. No deploy, no
+  variable changed. Settings were changed inside the measuring process only
+  and restored after each variant.
+- The world: frozen export `f317efcf…`, 250 engrams and 18 files in the one
+  flagged test account, fully indexed. 243 entries, 284 turns. A linked
+  question expects only the card that holds the answer.
+- Every question was searched by itself, without session history. Priming
+  and spreading were off. File reading and embeddings were on. Nothing was
+  written to the search log.
+- One run per variant. The counts of 30 November were the same across three
+  runs, and "today" here equals that baseline exactly (178 and 244). No run
+  warned, except the reranker run.
+- Times are not a result of this report. Medians per run lay between 64 and
+  73 ms for every merged variant; a single run cannot show a difference.
+- `scripts/eval/world_fusion.py` holds the variants and prints numbers only.
+
+## Limits
+
+- One made-up household, 268 items, two languages. Eight linked questions:
+  one is 12.5 points.
+- A hit means one expected item was found. For `two_engrams` that does not
+  prove both notes came back.
+- Private data was not used.
