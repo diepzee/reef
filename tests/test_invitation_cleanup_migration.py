@@ -203,7 +203,13 @@ async def test_upgrade_removes_only_obsolete_overloads_preserving_invitations(
         assert after == {
             name: row for name, row in before.items() if name not in OBSOLETE
         }
-        assert await admin.fetch("SELECT * FROM persons ORDER BY id") == rows
+        # The deployment wrapper also applies later migrations, which may add
+        # nullable columns. Every original field and row must remain intact.
+        original_columns = tuple(rows[0].keys())
+        after_rows = await admin.fetch("SELECT * FROM persons ORDER BY id")
+        assert [
+            {name: row[name] for name in original_columns} for row in after_rows
+        ] == [dict(row) for row in rows]
         assert await _integer_status(preceding) == status
         assert await _invitation_status(preceding) == status
         await _upgrade(preceding)

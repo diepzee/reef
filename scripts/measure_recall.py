@@ -46,6 +46,7 @@ from reef.access import Principal, alias_map
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.identity import person_by_email
+from reef.memory_settings import require_defaults
 from reef.models import Engram
 from reef.search import search_engrams
 
@@ -117,7 +118,9 @@ async def measure(principal: Principal, questions: list[dict]) -> dict:
     :param principal: the person who searches
     :param questions: checked questions
     :returns: the numbers, as the module describes
+    :raises ValueError: if saved account choices would override process flags
     """
+    await require_defaults(principal)
     engrams = {"asked": 0, "found_at_5": 0}
     files = {"asked": 0, "found_at_5": 0, "answer_in_passage": 0}
     milliseconds: list[float] = []

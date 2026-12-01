@@ -751,6 +751,10 @@ text, vectors or logs. Exact searches and explicit caller restrictions still
 apply. Preferences add one small, self-only database read per search, with
 no cross-request cache or changes to process settings.
 
+Before a process-flag measurement, use **Use Reef defaults** on the evaluation
+account. `scripts/measure_recall.py` refuses accounts with saved overrides,
+so its baseline and variants cannot silently use different account choices.
+
 **Embeddings (18 Nov 2026).** The worker embeds each engram's pieces for
 search by meaning. **On in production since 19 November 2026:**
 `REEF_EMBEDDING_URL=http://reef-embed.railway.internal:11434` on both

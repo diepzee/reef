@@ -72,6 +72,26 @@ async def for_search(principal: Principal) -> MemorySettings:
     return MemorySettings(**values)
 
 
+async def require_defaults(principal: Principal) -> None:
+    """Refuse process-flag measurements when account choices would override them.
+
+    :param principal: the account whose retrieval is being measured
+    :raises ValueError: if any choice is saved, even if it matches today's default
+    """
+    async with transaction_scope():
+        await arm(principal)
+        row = (
+            await Person.select(*COLUMNS.values())
+            .where(Person.id == principal.person_id)
+            .first()
+        )
+    if row and any(value is not None for value in row.values()):
+        raise ValueError(
+            "Reset the evaluation account's Memory settings to Reef defaults "
+            "before measuring."
+        )
+
+
 async def describe(principal: Principal) -> dict:
     """Describe saved choices and deployment availability for the web page.
 
