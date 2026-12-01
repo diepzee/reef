@@ -1,6 +1,6 @@
 # Priming and spreading on the eval world
 
-30 November 2026 — RUG-25. **Recommendation: keep both switches off.** Neither mechanism gained an answer on its target set at any tested lift. Under the design’s rule to stop after one tuning round, I recommend removing these implementations; that remains Wouter’s decision in RUG-38. No switch was enabled globally and no mechanism was removed.
+30 November 2026 — RUG-25. Interpretation corrected 1 December 2026. **Recommendation: keep both off by default while gathering stronger evidence.** Neither mechanism improved the net first-five count on its target set at the tested lifts in this world. Their broader effectiveness remains unresolved. The earlier recommendation to remove the implementations was too strong and is withdrawn. No switch was enabled globally and no mechanism was removed.
 
 ## Result
 
@@ -16,9 +16,9 @@ For each setting, retrieval counts were identical across its three repetitions. 
 | Spreading 0.5 | 245/284 | 16/26 | 3/8 | 15/15 | 75.2 | 73.7–82.9 |
 | Spreading 1 | 243/284 | 16/26 | 3/8 | 15/15 | 80.1 | 72.6–90.1 |
 
-The gate requires at least two additional answers at five on the mechanism’s own set, with no losses on other sets. Priming gained **0/26** follow-up answers. Spreading gained **0/8** linked cards. Spreading at 0.5 gained one cross-language answer; at 1.0 it also lost two paraphrase answers. Subject changes lost none.
+The gate requires at least two additional answers at five on the mechanism’s own set, with no losses on other sets. Priming changed the net follow-up count by **0/26**. Spreading changed the net linked-card count by **0/8**. Spreading at 0.5 raised the cross-language count by one; at 1.0 the paraphrase count also fell by two. Subject-change counts were unchanged. These are aggregate differences, not paired per-question wins and losses: unchanged counts can hide offsetting changes.
 
-One linked question is **12.5 percentage points**. Eight questions provide limited evidence; this result supports keeping this implementation off, not a claim that link-based retrieval can never help.
+One linked question is **12.5 percentage points**. Eight questions provide limited evidence. Together with 26 follow-up second turns from one invented household, they are too narrow for a conclusion about broader usefulness. The three repetitions check repeatability; they do not increase the number of independent questions.
 
 ## Every family
 
@@ -64,6 +64,8 @@ first five. It does not show that session context or links are useless.
 - After the matrix and diagnostics, the world was still fully indexed with zero pending or failed jobs. The search-log count stayed at 73. Both production switches were still off.
 
 ## Limits and deviations
+
+- Before judging either mechanism more broadly, record paired per-question wins, losses and rank changes, plus whether each expected answer entered the candidate pool. Expand the target sets with independent situations. The current aggregate counts and bounded-reordering diagnostic do not justify removal.
 
 - The world replaces the earlier small public fixture for this measurement. Private sets and the owner’s notes were excluded as instructed. The older 40-engram/20-file private regression sets and benchmark slice were not measured here. This does not satisfy the design’s full release gate.
 - A hit means at least one expected item appears. The `two_engrams` score does not prove that both required engrams were returned.
