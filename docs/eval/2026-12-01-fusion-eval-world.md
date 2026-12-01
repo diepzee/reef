@@ -89,13 +89,50 @@ why "today" finds 238 in the first five here and 244 above.
 | Words only | 2 | 2 | 2 | 11 |
 | Meaning only | 16 | 24 | 25 | 25 |
 
+## The check on a larger memory and on the private set
+
+Run later on 1 December, locally, through the product code, with
+EmbeddingGemma 300m on a local Ollama. A separate local database was made
+for it and removed afterwards. Words and meaning together, no reranker.
+
+Benchmark: 100 questions, 4,546 engrams, first five results.
+
+| `rrf_k` | any@5 | all@5 | MRR |
+|---|---:|---:|---:|
+| Words only | 53.0% | 24.0% | 0.437 |
+| 60 (today) | 69.0% | 39.0% | 0.526 |
+| 20 | 70.0% | 41.0% | 0.544 |
+| 10 | 69.0% | 42.0% | 0.541 |
+| 5 | 74.0% | 43.0% | 0.545 |
+
+Private set: 40 questions about real engrams, numbers only.
+
+| `rrf_k` | any@5 | all@5 | MRR |
+|---|---:|---:|---:|
+| Words only | 80.0% | 67.5% | 0.663 |
+| 60 (today) | 100% | 100% | 0.905 |
+| 20 | 100% | 100% | 0.907 |
+| 10 | 100% | 100% | 0.921 |
+| 5 | 100% | 100% | 0.956 |
+
+- **A smaller k loses nothing on either set.** The fear that exact word
+  hits would be lost in a larger memory did not come true here.
+- **k 10** finds as many benchmark questions as today, with more complete
+  answers (all@5 39 → 42) and answers higher up.
+- **k 5** is best on the benchmark (+5 questions) and puts answers highest
+  on the private set. On the eval world it finds two fewer than k 10 (259
+  against 261): it costs three second questions of a follow-up, and it puts
+  more answers first (188 against 184).
+
+Limits of this check: the benchmark ran on its 100-question slice, not on
+all 470 questions (18,239 engrams), where the weight was chosen. One
+benchmark question is one point. The 20 private file questions were not
+asked; the benchmark runner does not ask them.
+
 ## What is still open
 
-1. **A large memory.** The weight was chosen on the benchmark in
-   `scripts/eval` and on the private set of real engrams. k 10 must be measured
-   there before the default changes. A small k makes the first places of
-   each ranking count more; in a large memory that could lose exact word
-   hits that today's merge protects.
+1. **The full benchmark.** All 470 questions, 18,239 engrams, at the k
+   that is chosen, before or right after the default changes.
 2. **The reranker was not measured.** In the one-off process it warned
    three times and then rested, so that run equals "today" and is marked
    invalid in the raw file. Nobody under 1,000 engrams uses the reranker,
