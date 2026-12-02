@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { MemorySettings } from "../types";
 
-const DEFAULTS = { priming: false, spreading: false, semantic: true, rerank: true, file_text: true };
+const DEFAULTS = { priming: false, spreading: false, semantic: true, rerank: true, file_text: true, codes_first: false };
 let stored: MemorySettings;
 let sent: { method: string; path: string; body: Record<string, boolean | null> }[];
 let failLoad = false;
@@ -30,7 +30,7 @@ mock.module("../api", () => ({
 const { default: Memory } = await import("./Memory");
 
 beforeEach(() => {
-  stored = { values: { ...DEFAULTS }, defaults: { ...DEFAULTS }, available: { priming: true, spreading: true, semantic: true, rerank: true, file_text: true }, rerank_min_engrams: 1000 };
+  stored = { values: { ...DEFAULTS }, defaults: { ...DEFAULTS }, available: { priming: true, spreading: true, semantic: true, rerank: true, file_text: true, codes_first: true }, rerank_min_engrams: 1000 };
   sent = [];
   failLoad = false;
   failSave = false;
@@ -74,7 +74,7 @@ test("unavailable services are explained and cannot be changed", async () => {
   render(<Memory />);
   expect((await toggle("Search by meaning")).disabled).toBe(true);
   expect(screen.getByText(/Currently unavailable/)).toBeDefined();
-  expect(screen.getAllByText("Experimental")).toHaveLength(2);
+  expect(screen.getAllByText("Experimental")).toHaveLength(3);
   expect(screen.getByText(/1,000 engrams/)).toBeDefined();
 });
 
@@ -87,7 +87,7 @@ test("reset clears overrides and restores defaults", async () => {
   await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Saved"));
   expect((await toggle("Priming")).checked).toBe(false);
   expect((await toggle("Search by meaning")).checked).toBe(true);
-  expect(sent[0]!.body).toEqual({ priming: null, spreading: null, semantic: null, rerank: null, file_text: null });
+  expect(sent[0]!.body).toEqual({ semantic: null, rerank: null, file_text: null, codes_first: null, priming: null, spreading: null });
 });
 
 test("failed load offers a working retry", async () => {
@@ -98,4 +98,34 @@ test("failed load offers a working retry", async () => {
   failLoad = false;
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect((await toggle("Priming")).checked).toBe(false);
+});
+
+test("every switch has a tooltip that explains it, on focus and on a tap", async () => {
+  render(<Memory />);
+  await toggle("Priming");
+  const names = ["Search by meaning", "Rerank results", "Search inside files", "Typed codes first", "Priming", "Spreading"];
+  for (const name of names) {
+    const button = screen.getByRole("button", { name: `About ${name}` });
+    const tip = document.getElementById(button.getAttribute("aria-describedby") ?? "") as HTMLElement;
+    expect(tip.getAttribute("role")).toBe("tooltip");
+    expect(tip.textContent?.length ?? 0).toBeGreaterThan(80);
+    expect(tip.hidden).toBe(true);
+    fireEvent.focus(button);
+    expect(tip.hidden).toBe(false);
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(tip.hidden).toBe(true);
+    fireEvent.click(button);
+    expect(tip.hidden).toBe(false);
+    fireEvent.blur(button);
+  }
+  expect(screen.getAllByRole("switch")).toHaveLength(names.length);
+});
+
+test("the typed codes switch persists its own choice", async () => {
+  render(<Memory />);
+  const codes = await toggle("Typed codes first");
+  expect(codes.checked).toBe(false);
+  fireEvent.click(codes);
+  await waitFor(() => expect(codes.checked).toBe(true));
+  expect(sent).toEqual([{ method: "PATCH", path: "/api/me/memory", body: { codes_first: true } }]);
 });

@@ -61,10 +61,12 @@ def test_newest_search_counts_half_and_each_one_back_half_of_that():
     weights = primed_weights([[a, b], [b, c], [d]])
     assert weights == {a: 0.5, b: 0.75, c: 0.25, d: 0.125}
 
+
 def test_only_the_first_three_of_a_search_and_ten_engrams_in_all():
     ids = [uuid4() for _ in range(20)]
     weights = primed_weights([ids[0:5], ids[5:10], ids[10:15], ids[15:20]])
     assert set(weights) == set(ids[0:3] + ids[5:8] + ids[10:13] + ids[15:16])
+
 
 def test_a_source_shares_half_its_weight_among_its_neighbours():
     a, b, c = uuid4(), uuid4(), uuid4()
@@ -72,63 +74,103 @@ def test_a_source_shares_half_its_weight_among_its_neighbours():
     assert received[b] == received[c] == 0.25
     assert origins[b] == {a: 0.25}
 
+
 def test_the_second_round_passes_half_of_what_was_received():
     a, b, c = uuid4(), uuid4(), uuid4()
     received, origins = linked_weights({a: 1.0}, {a: [b], b: [a, c]}, set())
     assert received[b] == 0.5
-    assert received[c] == 0.125          # half of 0.5, shared with a
-    assert origins[c] == {b: 0.125}      # the direct sender
+    assert received[c] == 0.125  # half of 0.5, shared with a
+    assert origins[c] == {b: 0.125}  # the direct sender
+
 
 def test_a_source_gets_nothing_back_from_itself():
     a, b = uuid4(), uuid4()
     received, _ = linked_weights({a: 1.0}, {a: [b], b: [a]}, set())
     assert a not in received
 
+
 def test_a_replaced_engram_receives_nothing_and_passes_nothing():
     a, old, c = uuid4(), uuid4(), uuid4()
     received, _ = linked_weights({a: 1.0}, {a: [old], old: [c]}, {old})
     assert old not in received and c not in received
 
+
 def test_full_lift_of_point_three_moves_the_sixth_to_fifth_and_no_further():
     ids = [uuid4() for _ in range(8)]
-    order, why = lift([("page", i) for i in ids], {ids[5]: 0.5}, {}, {},
-                      priming_lift=0.3, spreading_lift=0.3)
+    order, why = lift(
+        [("page", i) for i in ids],
+        {ids[5]: 0.5},
+        {},
+        {},
+        priming_lift=0.3,
+        spreading_lift=0.3,
+    )
     assert [i for _, i in order].index(ids[5]) == 4
     assert why[ids[5]] == Why(place_by_match=6, primed=True, linked_from=())
-    assert ids[4] not in why      # pushed down by one: no note
+    assert ids[4] not in why  # pushed down by one: no note
     assert ids[0] not in why
+
 
 def test_at_point_three_the_seventh_stays_out_of_the_first_five():
     ids = [uuid4() for _ in range(8)]
-    order, _ = lift([("page", i) for i in ids], {ids[6]: 0.5}, {}, {},
-                    priming_lift=0.3, spreading_lift=0.3)
+    order, _ = lift(
+        [("page", i) for i in ids],
+        {ids[6]: 0.5},
+        {},
+        {},
+        priming_lift=0.3,
+        spreading_lift=0.3,
+    )
     assert [i for _, i in order].index(ids[6]) >= 5
+
 
 def test_shares_use_fixed_references_and_are_capped():
     ids = [uuid4() for _ in range(10)]
-    order, _ = lift([("page", i) for i in ids], {}, {ids[8]: 1.0, ids[9]: 0.1}, {},
-                    priming_lift=0.3, spreading_lift=1.0)
-    assert [i for _, i in order].index(ids[8]) == 4      # 1/9 * 2 beats 1/5
-    assert [i for _, i in order].index(ids[9]) == 9      # 1/10 * 1.2 stays last
+    order, _ = lift(
+        [("page", i) for i in ids],
+        {},
+        {ids[8]: 1.0, ids[9]: 0.1},
+        {},
+        priming_lift=0.3,
+        spreading_lift=1.0,
+    )
+    assert [i for _, i in order].index(ids[8]) == 4  # 1/9 * 2 beats 1/5
+    assert [i for _, i in order].index(ids[9]) == 9  # 1/10 * 1.2 stays last
+
 
 def test_files_keep_their_place_among_candidates():
     f, a, b = uuid4(), uuid4(), uuid4()
-    order, why = lift([("file", f), ("page", a), ("page", b)], {f: 0.5}, {f: 1.0}, {},
-                      priming_lift=1.0, spreading_lift=1.0)
+    order, why = lift(
+        [("file", f), ("page", a), ("page", b)],
+        {f: 0.5},
+        {f: 1.0},
+        {},
+        priming_lift=1.0,
+        spreading_lift=1.0,
+    )
     assert order == [("file", f), ("page", a), ("page", b)] and why == {}
+
 
 def test_no_weight_means_the_same_order_and_no_notes():
     ids = [uuid4() for _ in range(5)]
-    order, why = lift([("page", i) for i in ids], {}, {}, {},
-                      priming_lift=0.3, spreading_lift=0.3)
+    order, why = lift(
+        [("page", i) for i in ids], {}, {}, {}, priming_lift=0.3, spreading_lift=0.3
+    )
     assert order == [("page", i) for i in ids] and why == {}
+
 
 def test_linked_from_names_the_three_strongest_sources_strongest_first():
     target, s1, s2, s3, s4 = (uuid4() for _ in range(5))
     origins = {target: {s1: 0.1, s2: 0.4, s3: 0.3, s4: 0.2}}
     ids = [uuid4() for _ in range(5)] + [target]
-    _, why = lift([("page", i) for i in ids], {}, {target: 1.0}, origins,
-                  priming_lift=0.3, spreading_lift=0.3)
+    _, why = lift(
+        [("page", i) for i in ids],
+        {},
+        {target: 1.0},
+        origins,
+        priming_lift=0.3,
+        spreading_lift=0.3,
+    )
     assert why[target].linked_from == (s2, s3, s4)
 ```
 

@@ -50,6 +50,7 @@ from uuid import UUID
 from reef import embedding, filechunks, lifting, links, searchlog, sections, usage
 from reef import rerank as reranking
 from reef.access import Principal, alias_map, arm, resolve_space
+from reef.codes import codes
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.indexfields import summary
@@ -386,14 +387,42 @@ _PAGE_RESULTS_SQL = _results_sql(_KEYWORD_ORDER, pages=True)
 #:   files crowd out the engrams that answer it. Measured on 19 November 2026
 #:   on real engrams and files, 40 questions: with that credit 82.5% found
 #:   a right engram in the first five, without it 95.0%.
-_RANKING_SQL = f"""
-    SELECT hits.kind, hits.id,
-        ({{}} AND (hits.every_word OR hits.kind = 'file'))
+_SURE = """({} AND (hits.every_word OR hits.kind = 'file'))
         OR (hits.kind = 'page' AND NOT EXISTS (
             SELECT 1 FROM engram_embeddings e
-            WHERE e.engram_id = hits.id AND e.model_id = {{}} AND e.dims = {{}}
-        )) AS sure
+            WHERE e.engram_id = hits.id AND e.model_id = {} AND e.dims = {}
+        )) AS sure"""
+
+_RANKING_SQL = f"""
+    SELECT hits.kind, hits.id,
+        {_SURE}
     FROM hits ORDER BY {_KEYWORD_ORDER}
+"""
+
+#: As :data:`_RANKING_SQL`, with ``holds_code``: whether the engram, or the
+#: file by its own row or a page, holds a code typed in the question. The
+#: last two parameters are the codes joined by ``or``, parsed as the search
+#: vectors were built, in English and in Dutch. Postgres reads ``RUG-35`` as
+#: the phrase ``rug`` then ``-35``, so ``RUG 35`` written elsewhere matches
+#: too. Only the rows in ``hits`` are tested. See :mod:`reef.codes`.
+_RANKING_CODES_SQL = f"""
+    SELECT hits.kind, hits.id,
+        {_SURE},
+        CASE WHEN hits.kind = 'page' THEN EXISTS (
+            SELECT 1 FROM engrams c
+            WHERE c.id = hits.id AND c.search_vector @@ typed.codes
+        ) ELSE EXISTS (
+            SELECT 1 FROM attachments c
+            WHERE c.id = hits.id AND c.search_vector @@ typed.codes
+        ) OR EXISTS (
+            SELECT 1 FROM file_pages c
+            WHERE c.attachment_id = hits.id AND c.search_vector @@ typed.codes
+        ) END AS holds_code
+    FROM hits, (
+        SELECT websearch_to_tsquery('english', {{}})
+            || websearch_to_tsquery('dutch', {{}}) AS codes
+    ) typed
+    ORDER BY {_KEYWORD_ORDER}
 """
 
 #: The rows the fusion chose, in its order. They pass through the same
@@ -811,7 +840,9 @@ async def _replacement_order(
 
 
 def fuse(
-    lexical: list[tuple[str, UUID, bool]], semantic: list[tuple[str, UUID]]
+    lexical: list[tuple[str, UUID, bool]],
+    semantic: list[tuple[str, UUID]],
+    coded: frozenset[tuple[str, UUID]] = frozenset(),
 ) -> list[tuple[str, UUID]]:
     """Merge the keyword ranking and the meaning ranking into one.
 
@@ -830,12 +861,18 @@ def fuse(
     absent costs it nothing. A sure hit that is in the meaning ranking is
     judged by its real place, like any other.
 
+    A keyword hit in ``coded`` holds a code typed in the question (see
+    :mod:`reef.codes`). It counts in the meaning ranking at its keyword place
+    or its real place, whichever is better, so the best of them comes first
+    at any ``REEF_SEARCH_RRF_K``. Several keep the keyword ranking's order.
+
     A row is its kind and id together: an engram and a file are two rows,
     whatever their ids.
 
     :param lexical: kind, id and sureness of the keyword hits, best first
     :param semantic: kind and id of the engrams and files closest in
         meaning, best first
+    :param coded: the keyword hits that hold a typed code
     :returns: kind and id of every row in either ranking, best first
     """
     k = get_settings().search.rrf_k
@@ -844,7 +881,9 @@ def fuse(
     score: dict[tuple[str, UUID], float] = {}
     for rank, (kind, row_id, sure) in enumerate(lexical, 1):
         by_meaning = place.pop((kind, row_id), None)
-        if sure and by_meaning is None:
+        if (kind, row_id) in coded:
+            by_meaning = rank if by_meaning is None else min(by_meaning, rank)
+        elif sure and by_meaning is None:
             by_meaning = rank
         score[(kind, row_id)] = 1.0 / (k + rank) + (
             weight / (k + by_meaning) if by_meaning else 0.0
@@ -2297,8 +2336,9 @@ async def search_engrams(
             texts = await _read_engrams(engram_ids) if passages else []
         elif closest:
             model_id, vector = embedded
+            typed = codes(query) if preferences.codes_first else []
             keyword = await Engram.raw(
-                hits_sql + _RANKING_SQL,
+                hits_sql + (_RANKING_CODES_SQL if typed else _RANKING_SQL),
                 *_hits_params(
                     query,
                     space_ids,
@@ -2312,9 +2352,16 @@ async def search_engrams(
                 len(query.split()) <= settings.search.sure_words,
                 model_id,
                 len(vector),
+                *([" or ".join(typed)] * 2 if typed else []),
             )
             ranking = fuse(
-                [(row["kind"], row["id"], row["sure"]) for row in keyword], closest
+                [(row["kind"], row["id"], row["sure"]) for row in keyword],
+                closest,
+                frozenset(
+                    (row["kind"], row["id"])
+                    for row in keyword
+                    if typed and row["holds_code"]
+                ),
             )
         else:
             keyword = await Engram.raw(

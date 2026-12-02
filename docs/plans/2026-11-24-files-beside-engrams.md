@@ -85,7 +85,15 @@ def test_files_over_the_limit_wait_for_the_next_block():
     """Five files in front leave two places of the first five to engrams."""
     ranking = [F(1), F(2), F(3), F(4), F(5), E(1), E(2), F(6), E(3)]
     assert spread(ranking, is_file, 3) == [
-        F(1), F(2), F(3), E(1), E(2), F(4), F(5), F(6), E(3),
+        F(1),
+        F(2),
+        F(3),
+        E(1),
+        E(2),
+        F(4),
+        F(5),
+        F(6),
+        E(3),
     ]
 
 
@@ -110,7 +118,14 @@ def test_the_limits_at_both_ends():
     ranking = [F(1), E(1), F(2), E(2), F(3), F(4), F(5), F(6)]
     assert spread(ranking, is_file, 5) == ranking
     assert spread(ranking, is_file, 0) == [
-        E(1), E(2), F(1), F(2), F(3), F(4), F(5), F(6),
+        E(1),
+        E(2),
+        F(1),
+        F(2),
+        F(3),
+        F(4),
+        F(5),
+        F(6),
     ]
 
 
@@ -126,7 +141,9 @@ def test_any_order_keeps_each_kind_in_order_and_settles_at_once():
         for limit in range(6):
             out = spread(rows, is_file, limit)
             assert sorted(out) == sorted(rows)
-            assert [r for r in out if not is_file(r)] == [r for r in rows if not is_file(r)]
+            assert [r for r in out if not is_file(r)] == [
+                r for r in rows if not is_file(r)
+            ]
             assert [r for r in out if is_file(r)] == [r for r in rows if is_file(r)]
             assert spread(out, is_file, limit) == out
             for start in range(0, len(out), 5):
@@ -199,11 +216,16 @@ async def test_files_cannot_push_the_right_engram_out_of_the_first_five(
     five, which hold at most three files."""
     me = principal_for(household["wouter"])
     await _engram(me, service, "personal", "auto.md", "The vehicle is due in May.")
-    await _engram(me, service, "personal", "garage.md", "The vehicle garage is in Ghent.")
+    await _engram(
+        me, service, "personal", "garage.md", "The vehicle garage is in Ghent."
+    )
     depth = get_settings().search.fusion_depth
     for number in range(depth + 5):
         file = await _file(
-            me, household["w_personal"], f"garage-{number}.pdf", "A garage bill.",
+            me,
+            household["w_personal"],
+            f"garage-{number}.pdf",
+            "A garage bill.",
             [f"The vehicle went in, vehicle check, vehicle bill {number}."],
         )
         await embedding.embed_file(me, file, service)
@@ -217,10 +239,15 @@ async def test_by_words_alone_files_leave_room_for_engrams(tx, household):
     engrams that hold it: the first five hold both engrams."""
     me = principal_for(household["wouter"])
     for path in ("auto.md", "garage.md"):
-        await save_engram(me, "personal", path, "The xylophone is due in May.", message="x")
+        await save_engram(
+            me, "personal", path, "The xylophone is due in May.", message="x"
+        )
     for number in range(6):
         await _file(
-            me, household["w_personal"], f"recital-{number}.pdf", "A programme.",
+            me,
+            household["w_personal"],
+            f"recital-{number}.pdf",
+            "A programme.",
             ["The xylophone recital starts at eight. xylophone xylophone"],
         )
     hits = await search_engrams(me, "xylophone", limit=5)
@@ -233,10 +260,15 @@ async def test_the_rule_holds_after_the_reranker(tx, household, service, reranke
     first five still hold at most three files."""
     me = principal_for(household["wouter"])
     await _engram(me, service, "personal", "auto.md", "The vehicle is due in May.")
-    await _engram(me, service, "personal", "garage.md", "The vehicle garage is in Ghent.")
+    await _engram(
+        me, service, "personal", "garage.md", "The vehicle garage is in Ghent."
+    )
     for number in range(8):
         file = await _file(
-            me, household["w_personal"], f"garage-{number}.pdf", "A garage bill.",
+            me,
+            household["w_personal"],
+            f"garage-{number}.pdf",
+            "A garage bill.",
             [f"The vehicle went in for its yearly check, bill {number}."],
         )
         await embedding.embed_file(me, file, service)
@@ -250,7 +282,10 @@ async def test_only_files_still_fill_the_results(tx, household, service):
     me = principal_for(household["wouter"])
     for number in range(6):
         file = await _file(
-            me, household["w_personal"], f"garage-{number}.pdf", "A garage bill.",
+            me,
+            household["w_personal"],
+            f"garage-{number}.pdf",
+            "A garage bill.",
             [f"The vehicle went in for its yearly check, bill {number}."],
         )
         await embedding.embed_file(me, file, service)
@@ -265,7 +300,10 @@ async def test_the_setting_decides_how_many_files(tx, household, service, monkey
     await _engram(me, service, "personal", "auto.md", "The vehicle is due in May.")
     for number in range(6):
         file = await _file(
-            me, household["w_personal"], f"garage-{number}.pdf", "A garage bill.",
+            me,
+            household["w_personal"],
+            f"garage-{number}.pdf",
+            "A garage bill.",
             [f"The vehicle went in, vehicle check, vehicle bill {number}."],
         )
         await embedding.embed_file(me, file, service)
@@ -325,7 +363,12 @@ Behaviour:
 ```python
 #: A page chunk longer than a passage whose telling sentence lies behind the
 #: cut: one paragraph of filler, then the sentence in a paragraph of its own.
-BURIED = "The vehicle papers. " + "word " * 330 + "\n\nThe vehicle inspection sticker is number QX-7731.\n\n" + "word " * 20
+BURIED = (
+    "The vehicle papers. "
+    + "word " * 330
+    + "\n\nThe vehicle inspection sticker is number QX-7731.\n\n"
+    + "word " * 20
+)
 
 
 async def test_a_long_chunk_is_cut_around_the_questions_words(tx, household, service):
@@ -334,11 +377,16 @@ async def test_a_long_chunk_is_cut_around_the_questions_words(tx, household, ser
     their paragraph."""
     me = principal_for(household["wouter"])
     file = await _file(
-        me, household["w_personal"], "papers.pdf", "Car papers.",
+        me,
+        household["w_personal"],
+        "papers.pdf",
+        "Car papers.",
         [f"Holiday plans. {FILLER}", BURIED],
     )
     await embedding.embed_file(me, file, service)
-    [hit] = _files(await search_engrams(me, "vehicle inspection sticker", passages=True))
+    [hit] = _files(
+        await search_engrams(me, "vehicle inspection sticker", passages=True)
+    )
     assert "QX-7731" in hit["passage"]
     assert hit["passage"].startswith("papers.pdf\nCar papers.\npage 2\n\n…\n\n")
     assert len(hit["passage"]) <= PASSAGE_CHARS
@@ -352,12 +400,17 @@ async def test_a_long_chunk_without_the_questions_words_starts_at_its_start(
     passage is the chunk's first 1,500 characters, as before."""
     me = principal_for(household["wouter"])
     file = await _file(
-        me, household["w_personal"], "papers.pdf", "Car papers.",
+        me,
+        household["w_personal"],
+        "papers.pdf",
+        "Car papers.",
         [f"Holiday plans. {FILLER}", BURIED],
     )
     await embedding.embed_file(me, file, service)
     [hit] = _files(await search_engrams(me, "car", passages=True))
-    chunks = filechunks.split("papers.pdf", "Car papers.", [(1, f"Holiday plans. {FILLER}"), (2, BURIED)])
+    chunks = filechunks.split(
+        "papers.pdf", "Car papers.", [(1, f"Holiday plans. {FILLER}"), (2, BURIED)]
+    )
     closest = next(chunk for chunk in chunks if chunk.anchor == "p2")
     assert hit["passage"] == closest.text[:PASSAGE_CHARS]
 
@@ -366,9 +419,13 @@ async def test_the_whole_file_chunk_follows_the_words_too(tx, household, service
     """A file of one long page: its whole-file chunk is closest, and the
     passage shows the paragraph behind the cut that holds the words."""
     me = principal_for(household["wouter"])
-    file = await _file(me, household["w_personal"], "papers.pdf", "Car papers.", [BURIED])
+    file = await _file(
+        me, household["w_personal"], "papers.pdf", "Car papers.", [BURIED]
+    )
     await embedding.embed_file(me, file, service)
-    [hit] = _files(await search_engrams(me, "vehicle inspection sticker", passages=True))
+    [hit] = _files(
+        await search_engrams(me, "vehicle inspection sticker", passages=True)
+    )
     assert "QX-7731" in hit["passage"]
     assert len(hit["passage"]) <= PASSAGE_CHARS
 
@@ -380,14 +437,21 @@ async def test_a_failing_headline_of_the_chunks_leaves_the_start(
     the passage is the chunk's start."""
     me = principal_for(household["wouter"])
     file = await _file(
-        me, household["w_personal"], "papers.pdf", "Car papers.",
+        me,
+        household["w_personal"],
+        "papers.pdf",
+        "Car papers.",
         [f"Holiday plans. {FILLER}", BURIED],
     )
     await embedding.embed_file(me, file, service)
     # Break exactly the new statement: name its constant here once it exists.
     monkeypatch.setattr(search, "_CHUNK_HEADLINES_SQL", "SELECT nothing FROM nowhere")
-    [hit] = _files(await search_engrams(me, "vehicle inspection sticker", passages=True))
-    assert hit["passage"].startswith("papers.pdf\nCar papers.\npage 2\n\nThe vehicle papers.")
+    [hit] = _files(
+        await search_engrams(me, "vehicle inspection sticker", passages=True)
+    )
+    assert hit["passage"].startswith(
+        "papers.pdf\nCar papers.\npage 2\n\nThe vehicle papers."
+    )
 ```
 
 Name the new statement `_CHUNK_HEADLINES_SQL` so the last test can break it. Add one pure test of the cutting helper for the rule in point 4: a fragment that crosses the cut gives `chunk.text[:PASSAGE_CHARS]`.

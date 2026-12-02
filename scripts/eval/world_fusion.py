@@ -56,6 +56,9 @@ VARIANTS: list[tuple[str, dict[str, Any], bool]] = [
     ("weight_8", {"search.semantic_weight": 8.0}, True),
     ("k_10_depth_20", {"search.rrf_k": 10, "search.fusion_depth": 20}, True),
     ("rerank_all", {"rerank.min_engrams": 0}, True),
+    ("codes_first", {"search.codes_first": True}, True),
+    ("codes_first_k_10", {"search.codes_first": True, "search.rrf_k": 10}, True),
+    ("codes_first_k_5", {"search.codes_first": True, "search.rrf_k": 5}, True),
 ]
 """Each variant: its name, the settings it changes, and whether meaning is on."""
 

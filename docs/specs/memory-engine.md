@@ -124,7 +124,15 @@ Three more rules:
 - A question with a quoted phrase or an exclusion is searched by words
   only.
 - In a question of at most three words, an engram that holds every word
-  keeps its place whatever the meaning ranking says.
+  keeps its word place in the merge when the meaning ranking does not have
+  it. When the meaning ranking does have it, its real place there counts.
+- Behind a flag, off by default (`REEF_SEARCH_CODES_FIRST`, RUG-104; each
+  person can turn it on in Memory settings as "Typed codes first"): a word hit that
+  holds a code typed in the question (a ticket, customer or policy number,
+  a number plate, an e-mail address) counts in the meaning ranking at its
+  word place, so it comes first at any `REEF_SEARCH_RRF_K`. Which words are
+  codes: `reef.codes`. Design:
+  `docs/specs/2026-12-02-codes-keep-their-place-design.md`.
 
 Decided and measured:
 
@@ -590,11 +598,12 @@ Found while merging the documents:
 18. **On for everyone?** (RUG-38): a yes or no for priming and for
     spreading, from numbers. Measured 30 November: no gain. Decided 1
     December: off, kept in the code.
-19. **The merge constant and identifiers** (RUG-104, parked). `k` is 20.
+19. **The merge constant and identifiers** (RUG-104). `k` is 20.
     Going lower finds more cross-language answers (23 of 26 at 10) but can
-    push a typed identifier down. A design that keeps identifiers first by a
-    rule is in PR #216; it waits until real use shows the remaining misses
-    matter.
+    push a typed identifier down. The rule that keeps a typed code first is
+    built behind a flag, off (`REEF_SEARCH_CODES_FIRST`). Open: measure it
+    with questions that type a code, then decide on the flag and on a lower
+    `k`.
 
 ## 7. Risks being watched
 
@@ -643,7 +652,8 @@ Found while merging the documents:
 | 30 Nov 2026 | The eval world (RUG-102) is the yardstick for the memory engine: one made-up household, 250 engrams, 18 files, 243 questions. |
 | 1 Dec 2026 | Priming and spreading stay switched off and stay in the code (RUG-38). |
 | 1 Dec 2026 | `REEF_SEARCH_RRF_K` stays 60 until identifiers keep their place by an explicit rule (RUG-104). |
-| 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 20: most of the gain, and identifiers stay first. The rule for identifiers is parked. |
+| 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 20: most of the gain, and identifiers stay first. |
+| 2 Dec 2026 | The rule that keeps a typed code first is built behind a flag, off until measured. |
 
 ## 9. Where this came from
 

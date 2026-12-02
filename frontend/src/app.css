@@ -1799,6 +1799,37 @@ button.danger {
 .memory-switch:disabled { opacity: 0.5; cursor: default; }
 .memory-status { min-height: 1.5em; }
 
+/* A small "?" beside a setting; its explanation shows on hover, focus or tap. */
+.info-tip { position: relative; display: inline-block; margin-left: 0.4rem; vertical-align: middle; }
+.info-tip-button {
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1;
+  cursor: help;
+}
+.info-tip-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.info-tip-text {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  top: calc(100% + 0.4rem);
+  width: min(22rem, 80vw);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
+  background: var(--ground);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: 400;
+}
+.info-tip-text[hidden] { display: none; }
+
 /* Driven by the button beside it, which says what it does; the native
    control's "no file chosen" would only contradict that. */
 .profile-file {

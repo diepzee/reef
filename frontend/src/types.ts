@@ -78,7 +78,7 @@ export interface Me {
 }
 
 /** Account search controls returned by GET/PATCH /api/me/memory. */
-export type MemorySetting = "priming" | "spreading" | "semantic" | "rerank" | "file_text";
+export type MemorySetting = "priming" | "spreading" | "semantic" | "rerank" | "file_text" | "codes_first";
 export interface MemorySettings {
   values: Record<MemorySetting, boolean>;
   defaults: Record<MemorySetting, boolean>;

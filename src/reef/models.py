@@ -137,6 +137,7 @@ class Person(Table, tablename="persons", db=DB):
     search_semantic = Boolean(null=True, default=None)
     search_rerank = Boolean(null=True, default=None)
     search_file_text = Boolean(null=True, default=None)
+    search_codes_first = Boolean(null=True, default=None)
 
 
 class Space(Table, tablename="spaces", db=DB):
