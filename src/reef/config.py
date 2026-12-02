@@ -307,12 +307,17 @@ class SearchSettings(BaseSettings):
     #   10    261               23                   69%              100%
     #   5     259               23                   74%              100%
     #
-    # It stays 60: a smaller k also lets a typed identifier fall behind
-    # engrams close in meaning (test_the_engram_with_the_exact_words_is_not_
-    # pushed_out fails below 20). Lower it once identifiers keep their place
-    # by their own rule (RUG-104). See docs/eval/2026-12-01-fusion-eval-world.md.
+    # 20 since 2 December 2026: most of the gain, and a typed identifier still
+    # comes first (test_the_engram_with_the_exact_words_is_not_pushed_out
+    # fails below 20). Going lower needs identifiers to keep their place by a
+    # rule of their own (RUG-104). See docs/eval/2026-12-01-fusion-eval-world.md.
     rrf_k: int = Field(
-        60, ge=1, description="The constant of reciprocal rank fusion, from the paper."
+        20,
+        ge=1,
+        description=(
+            "Measured. The constant of reciprocal rank fusion: the smaller, the "
+            "more a high place in one ranking counts against standing in both."
+        ),
     )
     # Measured through the product code on 19 November 2026, on the benchmark
     # in scripts/eval and on a private set of real engrams. Share of questions
