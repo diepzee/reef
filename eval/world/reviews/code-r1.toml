@@ -1,0 +1,314 @@
+unit = "code"
+round = 1
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-12-02
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "code-01"
+revision = "53a7f8d3ff07eb10857a72addf7686564028d891b8cbd2a9e5c3bbe37896cc28"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The water-damage note records the claim, the adjuster's visit and a report due by email. The question also asserts that a letter arrived from the insurer about this dossier. Ruling 21 illustrates the code family with this scenario, while the letter's arrival is missing from the frozen notes."
+premises = ["Er kwam een brief van de verzekeraar over dossier hs-26-07731.", "Een expert kwam de schade in dat dossier bekijken."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "code-02"
+revision = "927fd040b438c4a60160cc2ba828c920a1e41f8a3f52f63122ebf3b8e3948849"
+verdicts = { B5 = "good" }
+reason = "The policy note identifies won-114562 and states the insured contents amount. The other policy notes concern different cover."
+premises = ["Polis won-114562 verzekert onze inboedel voor een bedrag."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-03"
+revision = "d254130a2ba3415ff48d73844cafe3ff93e504df9c8ecbe27971431016de6dc3"
+verdicts = { B5 = "good" }
+reason = "The Netvonk note ties nv-552190 to its monthly advance. The Zonnedauw figures are for a different customer number and contract."
+premises = ["Klantnummer nv-552190 had een maandelijks voorschot."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-04"
+revision = "dda954765aea654c9ee5dad78b8002a26b1e6a5e5bcfbc56ba8fac4f48d0a331"
+verdicts = { B5 = "good" }
+reason = "The conditions identify zdc-77310 and give one month's notice. The Zonnedauw note points to the conditions for the actual term."
+premises = ["Contract zdc-77310 heeft een opzegtermijn."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-05"
+revision = "8490357a39d9c4716b07364179eb7f3c8b9bbcc2c5dbe0ea9b1f339c298e3c63"
+verdicts = { B5 = "good" }
+reason = "The service report ties ON-2026-04417 to the certificate supplied with it and records the measured efficiency. The other service notes give other measurements."
+premises = ["Het onderhoudsattest ON-2026-04417 van de ketel is binnengekomen.", "Bij dat onderhoud is het rendement gemeten."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-06"
+revision = "a3f59c7313d2764a1b673a7a745b047f52983bb483bf10cbd571eee8ec988554"
+verdicts = { B5 = "good" }
+reason = "The quote contains the recognised word 26/114 and gives its expiry date. The replacement quote has a different number and date."
+premises = ["Offerte ld 26/114 kwam van de dakwerker en had een einddatum voor haar geldigheid."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-07"
+revision = "26512e875199672481d88251895b073dabaa59a4538550d5aae5895f1fd06f31"
+verdicts = { B5 = "good" }
+reason = "The old car's plate and its front tyre pressure stand together. The blue car's pressure is for a different plate."
+premises = ["De auto had nummerplaat 1KQT417 en voor zijn voorbanden was een bandenspanning opgegeven."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-08"
+revision = "19a2954fea04ad5b23fb35a8a4f11b8e897f4a611bd69cee54265f83a9eb8d5f"
+verdicts = { B5 = "good" }
+reason = "The blue car's note gives the planned mileage for 2HNV952. The maintenance log gives the actual mileage for the late service."
+premises = ["De auto heeft nummerplaat 2HNV952 en de eerste onderhoudsbeurt was bij een bepaalde kilometerstand voorzien."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-09"
+revision = "7cdec00664dc80ff97767c4c83297bc6371fb9bfc30743ac982e8f460b56f78e"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The frozen corpus places vf26-0417 on the washing-machine invoice, which states the removal charge. It supplies no account statement bearing that reference."
+premises = ["Op het rekeninguittreksel staat vf26-0417.", "Voor het meenemen van de oude wasmachine is een bedrag aangerekend."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "code-10"
+revision = "8ece93e9a540c2717f85f48190fec558e6587924d132be1f8006366f5bd14a2b"
+verdicts = { B5 = "fix" }
+reason = "B5 No assumption. The dishwasher log records one e24 episode, resolved when the hose was straightened, and says it had been fine since. The question asserts a fresh recurrence. The purchase date itself is uniquely grounded."
+premises = ["The dishwasher is displaying e24 and has done so before.", "We bought the dishwasher.", "The speaker needs its purchase date for the warranty."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "fix"
+stable = "good"
+
+[[item]]
+id = "code-11"
+revision = "85c931f4d9a98f0c3fd98c22a940cdc18e3d1d5e1043489d110b530d965ff141"
+verdicts = { B5 = "good" }
+reason = "The same note ties 22914 to Tuur, records the club's quarterly invoices and gives the 2025-26 price. The later season's price is separate."
+premises = ["De spreker vindt een factuur van de zwemclub voor lidnummer 22914.", "Tuur volgde in 2025-26 zwemlessen waarvoor een trimestrieel bedrag gold."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-12"
+revision = "d7bf97666e24fdd822571dc1d3ab032a419fd220fee25e8a1345cd54ff5c28ab"
+verdicts = { B5 = "good" }
+reason = "The club note gives mv-25-0418, the 2025-26 membership fee and payment by transfer. The race registration is a separate expense."
+premises = ["De spreker betaalde in het seizoen 2025-26 aan de loopclub.", "Het lidnummer van de spreker bij die club is mv-25-0418."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-13"
+revision = "a5f104becb4ed0ad3613b438a6872193c7366f54abf1a122942659f33868b034"
+verdicts = { B5 = "good" }
+reason = "The booking note states the tax for 2026-117. The rental terms repeat the number and give rent and other fees, and the trip budget refers back to the booking for the tax."
+premises = ["Er gold toeristenbelasting voor boeking 2026-117."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-14"
+revision = "b19f2117de4c10236650076b8e9712acdd9a15298651d3f4fd8d9d3bcbaaec01"
+verdicts = { B5 = "good" }
+reason = "The winter booking states the fixed total rent for 2027-031. The summer booking is a different stay and the ski trip note refers back to the winter booking for the rent."
+premises = ["Boeking 2027-031 heeft een huurbedrag."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-15"
+revision = "b6320fcfe7f52818e6565528e5c7b85de1212231f012d2f8e64d4dc558d146fe"
+verdicts = { B5 = "good" }
+reason = "The Porto booking identifies 731942 as the flight booking and gives the checked-bag surcharge. The packing and trip notes offer no competing fee."
+premises = ["Een ingecheckte koffer kostte bij boeking 731942 extra."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-16"
+revision = "77d7f8f3b7b8c918350e67955a442fb31a923badc7cb320ee5020469bbad9a78"
+verdicts = { B5 = "good" }
+reason = "The decision ties 48813 to the chosen annual cover and its price. The price quoted for the Porto trip alone is a separate option."
+premises = ["48813 identifies a travel assistance policy with a price."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-17"
+revision = "0f212266edc689df3e867cfc477ca76989e17971a372c3378cd15666cab35e2e"
+verdicts = { B5 = "good" }
+reason = "The booked itinerary ties the scheduled return departure to 26-0147. The trip note identifies the evening broadly and the expense note gives the costs."
+premises = ["Travel request 26-0147 covers the speaker's trip.", "A return flight was booked with a scheduled departure time."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-18"
+revision = "59db28779cc318ef5e1789433e3183bab1e48c3ff250deae6035c44b4ba1965b"
+verdicts = { B5 = "good" }
+reason = "The kick-off notes record kw-pn2-2025 and the agreed sprint length. The other notes mention short sprints or the first sprint's end date."
+premises = ["There was a kick-off for kw-pn2-2025.", "The team agreed on a sprint length at that kick-off."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-19"
+revision = "04e88ca021805a448a01fa36473c909025a340b2995f7a711412c5234c34e032"
+verdicts = { B5 = "good" }
+reason = "The sync records the planned antenna replacement date for VK-044. The wins log gives only an approximate week for the replacement."
+premises = ["VK-044 was scheduled to get a new antenna."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-20"
+revision = "58dd3fafac692aaed5d4c66fb37005c321d352e14a0a7c6cb3e27a8c75dad04f"
+verdicts = { B5 = "good" }
+reason = "The contract terms tie the critical-fault response time to 2026-031. The meeting notes refer back to the contract for the response time."
+premises = ["Contract 2026-031 stipulates a response time for critical faults."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-21"
+revision = "89f7c771b4c147353d64e95fab88de8e140afbb5ad44c1b515ed91b647d386ba"
+verdicts = { B5 = "good" }
+reason = "ADR-007 gives the warning threshold separately from the renewal threshold. The incident log explains the outage and points to the decision."
+premises = ["ADR-007 specifies a certificate expiry threshold for a warning."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-22"
+revision = "fcca1eab0e2b44031a50fa4fb1d5b4025d47f5d031763e9ac206bbcb8858c604"
+verdicts = { B5 = "good" }
+reason = "The role profile identifies PM3 and states the upper end of its band. The contract and review record Elke's own salary figures."
+premises = ["PM3 has a salary band with an upper limit."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

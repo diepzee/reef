@@ -1,0 +1,16 @@
+# Example questions of unit code.
+
+[[question]]
+id = "code-01"
+slot = "code-01"
+family = "code"
+language = "nl"
+text = "Leiendal mailt over offerte 2026-117. Wat rekenen ze daarin voor de stelling?"
+why = "Leiendal's mail names only the quote number, and she wants to check one line."
+facts = ["house-701"]
+check = "900 euro"
+near = ["gezin/huis/dak-offerte-2026-05.md"]
+
+[[question.expect]]
+ref = "gezin/file/dak-offerte-2026-05-details.html"
+facts = ["house-701"]

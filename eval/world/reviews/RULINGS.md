@@ -311,3 +311,27 @@ above: B1 and B6 early on (they could not be met as worded), `paraphrase`
 (redefined, 40 to 20, ruling 9), `linked` (12 to 8, ruling 10), and C1
 (the sets export, ruling 18). In rulings 10 and 15 I did not follow Sol.
 The owner can overturn any of these.
+
+## 2 December 2026, a family for typed codes (RUG-104)
+
+**Ruling 21: the world opens for one new family, `code`.** Search can keep
+an engram that holds a code typed in the question first, behind the
+switch "Typed codes first" (`REEF_SEARCH_CODES_FIRST`, design
+`docs/specs/2026-12-02-codes-keep-their-place-design.md`). No question of
+the world types a code: the `identifier` family asks for one. So the
+switch cannot be measured.
+
+- A `code` question types a code Elke has in front of her (a letter, an
+  e-mail, a screen) and asks about something else in the note that holds
+  it. Example: "Er kwam een brief over dossier hs-26-07731, wat was dat
+  ook weer?"
+- The code is a word that `reef.codes` recognises, and it stands in the
+  expected engram or file. The answer is not the code itself.
+- At least 15 questions. Slots in a new batch, `Q0-9`.
+- Engrams, files, facts, manifests and the other families stay frozen
+  (ruling 17). Only the new slots, drafts, questions and their review
+  records are added.
+- Lighter than the first build: one slot batch with one review sitting of
+  up to two rounds, one question unit with one review sitting of up to
+  three rounds. Claude Opus 5.5 writes, GPT-6.2 Sol reviews, and I read
+  every question before the family counts.

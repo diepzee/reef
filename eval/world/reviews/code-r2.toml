@@ -1,0 +1,34 @@
+unit = "code"
+round = 2
+writer = "claude-opus-5.5"
+reviewer = "gpt-6.2-sol"
+date = 2026-12-02
+snapshot = "9fd8bb4ec03177d822ad377e688d5feac6e3408beed3db01afe4a5e2dbc98cea"
+
+[[item]]
+id = "code-01"
+revision = "c0b28d76a9abca8acf7cbf4be72d8383772c8056ac368011d301ff1a4043654c"
+verdicts = { B5 = "good" }
+reason = "The revised question asks when the adjuster visited for the named claim. The water-damage note confirms the visit on 1 September 2026. Searches for the claim number and expert found no competing answer."
+premises = ["Dossier hs-26-07731 bestaat.", "Een expert kwam de schade voor dat dossier bekijken."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"
+
+[[item]]
+id = "code-09"
+revision = "495d08a406488c9d58cc7606d0598231bc7f7afcf3c4fce701809c32a823d9fb"
+verdicts = { B5 = "good" }
+reason = "The revised question asks for the removal charge tied to vf26-0417. The invoice identifies that number and lists a 25 euro charge for collecting the old washing machine. The nearby notes and broader searches supplied no other answer to the charge."
+premises = ["De aankoop waarbij de oude wasmachine werd meegenomen, heeft referentie vf26-0417.", "De winkel rekende een bedrag aan voor het meenemen van de oude wasmachine."]
+
+[[item.points]]
+natural = "good"
+true = "good"
+fits = "good"
+no_assumption = "good"
+stable = "good"

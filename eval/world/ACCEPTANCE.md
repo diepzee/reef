@@ -64,6 +64,7 @@ Families and their smallest size:
 | `linked` | One engram says who or what is meant, by a role; the fact stands in a linked engram under that person's or thing's own name. Neither is enough alone | 8 |
 | `file` | The answer stands inside a file | 15 |
 | `two_engrams` | The answer needs two engrams; both are expected | 12 |
+| `code` | Types a code the person has in front of them, such as a file or customer number, and asks about the note that holds it; the code is not the answer | 15 |
 
 No question is reworded to enter or leave a family: the family follows from
 the question as a person would ask it (rulings 8 to 10 of 29 November 2026
@@ -82,7 +83,10 @@ in `reviews/RULINGS.md` say why `paraphrase` and `linked` changed).
   `replaced`: the expected engram replaces another. `updated`: the facts
   asked about have an earlier value. `cross_language`: the question's
   language differs from the expected engram's. `two_engrams`: exactly two
-  expected engrams, each stating a fact the other does not.
+  expected engrams, each stating a fact the other does not. `code`: the
+  question holds a word that `reef.codes` recognises as a code, that word
+  stands in an expected item, the check phrase is not the code, and the
+  brief of the question's slot names the code.
 - **B3 (M) Counts and spread.** Every family has its smallest size. No
   engram is expected by more than four questions. At least half of the
   engrams are expected by at least one question. At least 40% of the

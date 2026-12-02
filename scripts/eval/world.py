@@ -55,6 +55,7 @@ from world_schema import (
     load_world,
 )
 
+from reef.codes import codes
 from reef.indexfields import reference_targets, resolve_references
 from reef.reading.formats import text_parts
 from reef.reading.kinds import likely_kind
@@ -158,9 +159,10 @@ MINIMA = {
     "linked": 8,
     "file": 15,
     "two_engrams": 12,
+    "code": 15,
 }
 """B3: the smallest size of each family (``paraphrase`` and ``linked`` as
-rulings 9 and 10 in ``reviews/RULINGS.md`` set them)."""
+rulings 9 and 10 in ``reviews/RULINGS.md`` set them, ``code`` as ruling 21)."""
 
 LEDGER_TURNS = 307
 """The planned number of turns, which the ledger's targets are scaled from."""
@@ -2247,6 +2249,48 @@ class Checks:
         if len(turn.expect) != 2 or len(engrams) != 2:
             return ["expects exactly two engrams"]
         return self._two_apart(turn)
+
+    def _b2_code(self, turn: Turn, *_: object) -> list[str]:
+        """A code question types a code that stands in an expected item.
+
+        A code is a word ``reef.codes`` finds in the question. It stands in an
+        item as a whole word, whatever its case, as the word search finds it.
+        The writer reads only the brief, so the brief of the question's slot
+        names the code. The check phrase is not one of the codes (ruling 21).
+
+        :param turn: the question
+        :returns: what is wrong
+        """
+        typed = codes(turn.text)
+        if not typed:
+            return ["holds no word that reef.codes takes for a code"]
+        problems = []
+        if not any(
+            _has_phrase(code, text, ignore_case=True)
+            for code in typed
+            for ref in turn.refs
+            for text in self.texts(ref)
+        ):
+            problems.append(f"no expected item holds {', '.join(typed)}")
+        row = next((r for r in self.world.questions if r.id == turn.entry), None)
+        slot = next(
+            (s for s in self.world.slots if row and s.id == row.data.get("slot")),
+            None,
+        )
+        brief = slot.data.get("brief") if slot else None
+        named = (
+            {code.casefold() for code in codes(brief)}
+            if isinstance(brief, str)
+            else set()
+        )
+        if not named & {code.casefold() for code in typed}:
+            problems.append("types no code that its slot's brief names")
+        check = turn.data.get("check")
+        if isinstance(check, str) and check.strip().casefold() in {
+            code.casefold() for code in typed
+        }:
+            problems.append(f"the check phrase {check!r} is the code itself")
+        return problems
 
     def _b2_follow_up(self, turn: Turn, *_: object) -> list[str]:
         """Turn two of a follow-up holds no word of its expected engrams' titles.

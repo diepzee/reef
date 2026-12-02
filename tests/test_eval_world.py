@@ -2548,6 +2548,208 @@ def test_the_smallest_sizes_follow_rulings_9_and_10() -> None:
     assert dict(world_tool.BAR.minima) == world_tool.MINIMA
 
 
+# --- the code family (ruling 21) ---------------------------------------------------
+
+CODE_TEXT = (
+    "Leiendal mailt over offerte 2026-117. Wat rekenen ze daarin voor de stelling?"
+)
+
+
+def test_code_is_a_family_of_at_least_15() -> None:
+    """Ruling 21: ``code`` is a family, and B3 needs 15 of it."""
+    assert "code" in world_schema.FAMILIES
+    assert world_tool.MINIMA["code"] == 15
+    assert dict(world_tool.BAR.minima)["code"] == 15
+
+
+def test_the_examples_hold_a_code_question_on_a_code_slot() -> None:
+    """The examples have a code slot in batch Q0-9 and a code question on it."""
+    world = world_schema.load_world(EXAMPLES)
+    [slot] = [row for row in world.slots if row.data["family"] == "code"]
+    assert slot.source == "slots/Q0-9.toml"
+    [question] = [row for row in world.questions if row.data["family"] == "code"]
+    assert question.data["slot"] == slot.id
+
+
+def test_a_code_question_sits_on_a_code_slot(tiny: Path) -> None:
+    """A code slot holds only a code question, and a code question only a code slot.
+
+    :param tiny: a copy of the examples
+    """
+    edit(tiny, "questions/code.toml", 'slot = "code-01"', 'slot = "file-01"')
+    assert_caught(problems(tiny, "questions"), "family differs from its slot's, 'file'")
+    edit(tiny, "questions/code.toml", 'slot = "file-01"', 'slot = "code-01"')
+    edit(tiny, "questions/code.toml", 'family = "code"', 'family = "file"')
+    assert_caught(problems(tiny, "questions"), "family differs from its slot's, 'code'")
+
+
+def test_b2_code_holds_on_the_example(tiny: Path) -> None:
+    """The example code question meets every B2 rule of its family.
+
+    :param tiny: a copy of the examples
+    """
+    found = checks(tiny).b2()
+    assert not [item for item in found.items if item.startswith("code-01:")], found
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "wanted"),
+    [
+        (
+            CODE_TEXT,
+            "Leiendal mailt over hun offerte. Wat rekenen ze voor de stelling?",
+            "code-01: holds no word that reef.codes takes for a code",
+        ),
+        (
+            "offerte 2026-117.",
+            "offerte 2026-118.",
+            "code-01: no expected item holds 2026-118",
+        ),
+        (
+            "offerte 2026-117.",
+            "offerte 026-117.",
+            "code-01: no expected item holds 026-117",
+        ),
+        (
+            'check = "900 euro"',
+            'check = "2026-117"',
+            "code-01: the check phrase '2026-117' is the code itself",
+        ),
+    ],
+)
+def test_b2_code_catches_each_fault(
+    tiny: Path, old: str, new: str, wanted: str
+) -> None:
+    """No code, a code no expected item holds as a whole word, or the code as answer.
+
+    :param tiny: a copy of the examples
+    :param old: text in the example question
+    :param new: what replaces it
+    :param wanted: a piece of the B2 item
+    """
+    path = tiny / "questions" / "code.toml"
+    path.write_text(path.read_text(encoding="utf-8").replace(old, new))
+    assert_fails(checks(tiny).b2(), wanted)
+
+
+def test_a_code_slot_brief_names_the_code(tiny: Path) -> None:
+    """The writer reads only the brief, so a code slot's brief names the code.
+
+    :param tiny: a copy of the examples
+    """
+    assert not [p for p in problems(tiny, "questions") if "code-01" in p]
+    edit(tiny, "slots/Q0-9.toml", "quote 2026-117 in", "quote number in")
+    assert_caught(
+        problems(tiny, "questions"),
+        "a code slot's brief names the code Elke has in front of her",
+    )
+
+
+def test_b2_code_needs_a_code_of_the_slot_brief(tiny: Path) -> None:
+    """The question types a code its slot's brief names, not another one.
+
+    :param tiny: a copy of the examples
+    """
+    edit(tiny, "files/gezin/dak-offerte-2026-05-details.html", "<p>W", "<p>DW-117. W")
+    edit(tiny, "questions/code.toml", "offerte 2026-117.", "dossier DW-117.")
+    assert_fails(
+        checks(tiny).b2(), "code-01: types no code that its slot's brief names"
+    )
+
+
+def test_b2_code_holds_on_an_expected_engram(tiny: Path) -> None:
+    """A code question may expect an engram: Bram's card holds his e-mail address.
+
+    :param tiny: a copy of the examples
+    """
+    address = "bram.vercauteren@kwelwater.example"
+    edit(
+        tiny,
+        "slots/Q0-9.toml",
+        "the roofer's quote 2026-117 in front of her",
+        f"a mail from {address} in front of her",
+    )
+    edit(
+        tiny,
+        "questions/code.toml",
+        CODE_TEXT,
+        f"Ik kreeg een mail van {address}. Wat is zijn gsm-nummer?",
+    )
+    edit(tiny, "questions/code.toml", 'check = "900 euro"', 'check = "000 00 00 12"')
+    edit(
+        tiny,
+        "questions/code.toml",
+        'ref = "gezin/file/dak-offerte-2026-05-details.html"',
+        'ref = "personal/people/bram-vercauteren.md"',
+    )
+    path = tiny / "questions" / "code.toml"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace('"house-701"', '"career-002"'),
+        encoding="utf-8",
+    )
+    found = checks(tiny).b2()
+    assert not [item for item in found.items if item.startswith("code-01:")], found
+
+
+def test_complete_b3_counts_the_code_family(tiny: Path) -> None:
+    """Complete validation asks 15 code questions and finds the one example.
+
+    :param tiny: a copy of the examples
+    """
+    assert_fails(checks(tiny, world_tool.BAR).b3(True), "code: 1 entries, need 15")
+
+
+def test_b2_code_matches_the_code_whatever_its_case(tiny: Path) -> None:
+    """A code typed in other capitals still stands in the expected item.
+
+    :param tiny: a copy of the examples
+    """
+    edit(tiny, "files/gezin/dak-offerte-2026-05-details.html", "<p>W", "<p>DW-117. W")
+    edit(tiny, "slots/Q0-9.toml", "quote 2026-117", "file DW-117")
+    path = tiny / "questions" / "code.toml"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("offerte 2026-117.", "dossier dw-117.")
+    )
+    found = checks(tiny).b2()
+    assert not [item for item in found.items if item.startswith("code-01:")], found
+
+
+def test_export_and_the_b6_record_carry_the_code_family(tiny: Path) -> None:
+    """``questions.json`` gives kind ``code``, ``recall_sets.json`` set ``code``.
+
+    :param tiny: a copy of the examples
+    """
+    assert world_tool.main(["--world", str(tiny), "export"]) == 0
+    build = tiny / "build"
+    questions = json.loads((build / "questions.json").read_text())
+    sets = json.loads((build / "recall_sets.json").read_text())
+    [entry] = [q for q in questions if q["id"] == "code-01"]
+    assert (entry["kind"], entry["answer"]) == ("code", "900 euro")
+    [item] = [s for s in sets if s.get("id") == "code-01"]
+    assert (item["set"], item["answer"]) == ("code", "900 euro")
+    found = checks(tiny)
+    turns = [{"id": t.id, "family": t.family, "hits": []} for t in found.turns]
+    assert world_load.rates(found, turns)["code"] == {
+        "turns": 1,
+        "found": 0,
+        "share": 0.0,
+    }
+
+
+def test_stats_counts_the_code_family(
+    tiny: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``stats`` counts code questions and ``stats --usage`` gives their deficit.
+
+    :param tiny: a copy of the examples
+    :param capsys: pytest's output capture
+    """
+    world_tool.main(["--world", str(tiny), "stats"])
+    assert ", code 1/1\n" in capsys.readouterr().out
+    world_tool.main(["--world", str(tiny), "stats", "--usage"])
+    assert "  code: 1, 1, 15  deficit 14" in capsys.readouterr().out
+
+
 def test_b2_a_role_term_for_two_cards_fails(tiny: Path) -> None:
     """No role term points to two cards.
 
@@ -2578,7 +2780,7 @@ def test_b3_caps_and_minima(tiny: Path) -> None:
     assert_fails(short.b3(True), "replaced: 0 entries, need 1")
     spread = checks(tiny, replace(TINY, expected_share=0.9, clustered_turn_share=0.9))
     assert_fails(spread.b3(True), "engrams expected: 3/4")
-    assert_fails(spread.b3(True), "turns expecting a clustered engram: 3/5")
+    assert_fails(spread.b3(True), "turns expecting a clustered engram: 3/6")
 
 
 def test_b4_refuses_a_relative_day(tiny: Path) -> None:
@@ -2835,11 +3037,11 @@ def test_b6_reads_the_record_and_applies_the_bounds(tiny: Path) -> None:
     write_b6(tiny, {"plain-a-01", "file-01", "follow_up-a-01-1"})
     found = lines(tiny)["B6"]
     assert found.status == "holds", str(found)
-    assert found.measure == "plain=1/1 need>=1 all=3/5 need 2-4"
+    assert found.measure == "plain=1/1 need>=1 all=3/6 need 3-4"
     write_b6(tiny, {"file-01", "follow_up-a-01-1"})
     assert lines(tiny)["B6"].status == "fails"
     write_b6(tiny, {turn.id for turn in checks(tiny).turns})
-    assert "all=5/5" in lines(tiny)["B6"].measure
+    assert "all=6/6" in lines(tiny)["B6"].measure
 
 
 @pytest.mark.parametrize(
@@ -2884,18 +3086,18 @@ def test_b6_is_stale_after_a_change_and_fails_when_malformed(tiny: Path) -> None
     ("found", "measure", "holds"),
     [
         (
-            {"plain-a-01", "file-01"},
-            "plain=1/1 need>=1 all=2/5 need 2-4",
+            {"plain-a-01", "file-01", "code-01"},
+            "plain=1/1 need>=1 all=3/6 need 3-4",
             True,
         ),
         (
-            {"plain-a-01"},
-            "plain=1/1 need>=1 all=1/5 need 2-4",
+            {"plain-a-01", "file-01"},
+            "plain=1/1 need>=1 all=2/6 need 3-4",
             False,
         ),
         (
             {"plain-a-01", "file-01", "linked-01", "follow_up-a-01-1"},
-            "plain=1/1 need>=1 all=4/5 need 2-4",
+            "plain=1/1 need>=1 all=4/6 need 3-4",
             True,
         ),
         (
@@ -2906,12 +3108,12 @@ def test_b6_is_stale_after_a_change_and_fails_when_malformed(tiny: Path) -> None
                 "follow_up-a-01-1",
                 "follow_up-a-01-2",
             },
-            "plain=1/1 need>=1 all=5/5 need 2-4",
+            "plain=1/1 need>=1 all=5/6 need 3-4",
             False,
         ),
         (
-            {"file-01", "linked-01"},
-            "plain=0/1 need>=1 all=2/5 need 2-4",
+            {"file-01", "linked-01", "code-01"},
+            "plain=0/1 need>=1 all=3/6 need 3-4",
             False,
         ),
     ],
@@ -2937,11 +3139,11 @@ def test_b6_has_no_bound_on_paraphrase(tiny: Path) -> None:
     :param tiny: a copy of the examples
     """
     edit(tiny, "questions/plain-a.toml", 'family = "plain"', 'family = "paraphrase"')
-    write_b6(tiny, {"plain-a-01", "file-01"})
+    write_b6(tiny, {"plain-a-01", "file-01", "code-01"})
     line = lines(tiny)["B6"]
-    assert line.measure == "plain=0/0 need>=0 all=2/5 need 2-4"
+    assert line.measure == "plain=0/0 need>=0 all=3/6 need 3-4"
     assert line.status == "holds"
-    write_b6(tiny, {"file-01", "linked-01"})
+    write_b6(tiny, {"file-01", "linked-01", "code-01"})
     assert lines(tiny)["B6"].status == "holds"
 
 
@@ -2997,7 +3199,7 @@ def test_a_missing_record_still_gives_numbers(tiny: Path) -> None:
     """
     line = lines(tiny)["B6"]
     assert str(line) == (
-        "B6 fails record=missing at build/b6.json turns=5 need plain>=1 all 2-4"
+        "B6 fails record=missing at build/b6.json turns=6 need plain>=1 all 3-4"
     )
 
 
@@ -3037,7 +3239,7 @@ def test_stats_counts_and_snapshots(
     out = capsys.readouterr().out
     assert "engrams 4: personal 2, gezin 2" in out
     assert "replaced pairs 1, engrams updated in place 1" in out
-    assert "questions 4 entries, 5 turns" in out
+    assert "questions 5 entries, 6 turns" in out
     world_tool.main(["--world", root, "stats", "--snapshot"])
     first = capsys.readouterr().out.split()[-1]
     edit(tiny, OLD_QUOTE, OLD_LINE, "- Geldig tot eind mei.")
@@ -3064,7 +3266,7 @@ def test_stats_gives_the_b6_rate_of_every_family(
     """
     world_tool.main(["--world", str(tiny), "stats"])
     assert "B6 found per family: no record at build/b6.json" in capsys.readouterr().out
-    write_b6(tiny, {"plain-a-01", "file-01"})
+    write_b6(tiny, {"plain-a-01", "file-01", "code-01"})
     world_tool.main(["--world", str(tiny), "stats"])
     last = capsys.readouterr().out.splitlines()[-1]
     assert last.startswith("B6 found per family (B6 holds): plain 1/1 (100.0%), ")
@@ -3072,6 +3274,7 @@ def test_stats_gives_the_b6_rate_of_every_family(
         assert f" {family} " in last, family
     assert "paraphrase 0/0 (-)" in last
     assert "linked 0/1 (0.0%)" in last
+    assert last.endswith("code 1/1 (100.0%)")
 
 
 def test_stats_usage_words_and_watch(
@@ -3087,7 +3290,7 @@ def test_stats_usage_words_and_watch(
     out = capsys.readouterr().out
     assert "  plain: 1, 1, 40  deficit 39" in out
     assert "  distinct expected engrams (half of 4) 3, need 2\n" in out
-    assert "  turns expecting a clustered engram (40% of 5) 0, need 2  deficit 2" in out
+    assert "  turns expecting a clustered engram (40% of 6) 0, need 3  deficit 3" in out
     assert "  distinct expected engrams 3, need 3\n" in out
     world_tool.main(["--world", root, "stats", "--words", "E-house-a", "plain-a"])
     out = capsys.readouterr().out
@@ -3696,7 +3899,7 @@ async def test_b6_searches_a_tiny_world_and_writes_its_record(
     assert world_load.projected(rates)["plain"]["planned"] == 46
 
 
-B6_TINY = "B6 fails plain=1/1 need>=1 all=5/5 need 2-4"
+B6_TINY = "B6 fails plain=1/1 need>=1 all=6/6 need 3-4"
 """What B6 says of the examples, searched in the test database: every turn is
 found, which is over the upper bound of 80%."""
 

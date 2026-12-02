@@ -1280,3 +1280,100 @@ My own check, separate from the tests:
 
 Every line of `validate` holds, the tests pass with and without the gate,
 lint passes, and every line of sections A to D holds. Gate G5 passes.
+
+## 2026-12-02 · code family
+
+This section closes the `code` family of ruling 21. No engram, file,
+fact, manifest, slot batch other than `Q0-9`, or other family's question
+changed.
+
+### Ruling 13: what was taken out
+
+I checked the latest record of every `code` question in
+`questions/code.toml` against `code-r1.toml` and `code-r2.toml`.
+
+- No question was taken out in this step. All 21 questions have a latest
+  record that is good on all five points, and no record is out of date.
+- code-01 and code-09 were sent back in round 1 (point No assumption).
+  Both were redrafted. Their round 2 records are good on all five points.
+- code-10 was already out before this step. Its round 1 record says
+  "fix" on No assumption: the question says the dishwasher shows e24
+  again, but the log records one e24 fault, fixed, and "fine since". The
+  writer found no honest redraft (`code-responses.md`). Its draft stays
+  in `drafts/code.toml`.
+- No point of a `code` question is set aside in `overrides.toml`.
+
+The `code` family has 21 questions. It needs at least 15.
+
+### `validate --items`
+
+`uv run --frozen python scripts/eval/world.py validate --items`, run
+after the tests below. It exits with 0 and lists no failing item.
+
+```
+schema holds problems=0 need=0 review items of dropped questions=63 review entries of dropped or renamed ids=6
+A1 holds engrams=250 gezin=75 personal=175 files=18 need engrams>=240 gezin>=40 files>=12
+A2 holds anchors=1490/1490 facts stated=1279/1279
+A3 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A4 holds problems=0 need=0 engrams=250 need>0
+A5 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need fix=0 bad=0
+A6 holds span=17 months (2025-06-01 to 2026-11-30) need>=14 and last<=2026-11-30
+A7 holds kinds with>=15: 7 need>=6; nl=58.4% en=41.6% need>=25%; median=191 need 120-350; over600=12.0% need>=10% under80=12.0% need>=10%
+A8 holds average=2.11 need>=1.5 none=21 need>=15 broken=0
+A9 holds clustered=172/250 (68.8%) need>=60%
+A10 holds replaced=15 need>=12 updated=31 need>=20
+A11 holds good=268/268 fix=0 bad=0 missing=0 stale=0 need good>=95% bad=0
+B1 holds turns=305 problems=0 need=0
+B2 holds turns=305 problems=0 need=0
+B3 holds cap=4 need<=4 expected=190/250 (76.0%) need>=50% clustered turns=209/305 (68.5%) need>=40% families short=0
+B4 holds turns=305 with a relative day=0 need=0
+B5 holds good per family: plain 59/59; paraphrase 22/22; cross_language 26/26; identifier 19/19; updated 22/22; replaced 14/14; follow_up 26/26; change_of_subject 15/15; linked 8/8; file 20/20; two_engrams 12/12; code 21/21 need>=95% points set aside by a ruling=3
+B6 holds plain=54/59 need>=42 all=233/305 need 107-244
+```
+
+Before the tests, the same command printed the same lines, except
+`B6 stale the record is older than eval/world, scripts/eval,
+tests/test_eval_world.py`. The gated test run refreshed the record.
+
+### B6 record: `build/b6.json`
+
+Searched by words alone on Reef's test database:
+`search_engrams(principal, text, limit=5, semantic=False, rerank=False,
+files=True)`, no embeddings.
+
+| Family | Turns | Found in first five | Share |
+| --- | --- | --- | --- |
+| plain | 59 | 54 | 91.5% |
+| paraphrase | 22 | 15 | 68.2% |
+| cross_language | 26 | 2 | 7.7% |
+| identifier | 19 | 17 | 89.5% |
+| updated | 22 | 21 | 95.5% |
+| replaced | 14 | 13 | 92.9% |
+| follow_up | 52 | 36 | 69.2% |
+| change_of_subject | 30 | 25 | 83.3% |
+| linked | 8 | 6 | 75.0% |
+| file | 20 | 12 | 60.0% |
+| two_engrams | 12 | 12 | 100.0% |
+| code | 21 | 20 | 95.2% |
+| all | 305 | 233 | 76.4% |
+
+`plain` needs at least 70% (42 of 59). All questions together need 35%
+to 80% (107 to 244 of 305). Both hold.
+
+### `export` and `build/recall_sets.json`
+
+`uv run --frozen python scripts/eval/world.py export` wrote
+`build/export.json`, `build/questions.json` and `build/recall_sets.json`.
+`build/recall_sets.json` holds 21 `code` questions, code-01 to code-22
+without code-10.
+
+### Tests and lint
+
+- `EVAL_WORLD_GATE=G5 just test-py tests/test_eval_world.py`: 284 passed.
+  `test_the_real_world_validates` and `test_b6_on_the_real_world` ran
+  and printed `B6 holds plain=54/59 need>=42 all=233/305 need 107-244`.
+  I ran the gated tests a second time to see that output. The record is
+  from that run, with the same numbers.
+- `just test-py tests/test_eval_world.py`: 284 passed.
+- `just lint`: passes (ruff check: all checks passed; ruff format: 339
+  files already formatted).

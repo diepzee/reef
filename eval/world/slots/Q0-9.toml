@@ -1,0 +1,214 @@
+# Slots of batch Q0-9: the family `code` (ruling 21).
+#
+# A code question types a code Elke has in front of her (a letter, an
+# e-mail, a screen, an invoice) and asks about something else in the item
+# that holds it. Each brief names the code exactly as the item writes it,
+# so the writer can type it; the code is never the answer. `reef.codes`
+# finds every code, and each code stands in its expected item and in no
+# item listed under `near`. One other item holds a code too: the rental
+# terms of the summer chalet stay hold 2026-117 (code-13). They do not
+# state the tourist tax that code-13 asks for, so they are left out of
+# `near` and give no second answer.
+#
+# Each slot uses its own code. The first pool fact is the one the brief
+# asks for, and the expected item is the only item that states it. The
+# other pool facts are other facts of the same item, none of them a code.
+# `near` lists the items closest in subject that do not hold the code: the
+# other insurance notes for a policy number, the other car for a plate, the
+# other chalet booking for a booking number, the engram a file is attached
+# to.
+#
+# Spread: house 6, everyday 4, travel 5, work 4, kids 1, running 1,
+# career 1. Expected items: 16 engrams and 6 files. Each brief ends with
+# the language Elke asks in, the language of the expected item: Dutch 14,
+# English 8. 22 slots for 15 questions, so up to seven can be dropped.
+
+# ================================================================ house
+
+[[slot]]
+id = "code-01"
+family = "code"
+brief = "A letter from the insurer arrives about file hs-26-07731. Elke no longer remembers on which day the loss adjuster came to look at that damage. She asks in Dutch."
+pool = ["house-072", "house-070", "house-242"]
+near = ["gezin/huis/verzekeringen-hoeksteen.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/offerte-badkamer-2026.md", "gezin/huis/onderhoud-sanitair-log.md"]
+expect = ["gezin/huis/waterschade-badkamer-2026.md"]
+
+[[slot]]
+id = "code-02"
+family = "code"
+brief = "The yearly notice for policy won-114562 is on the table. Elke wants to know for how much the contents of the house are insured under that policy. She asks in Dutch."
+pool = ["house-258", "house-256", "house-257"]
+near = ["gezin/huis/familiale-verzekering-2026.md", "gezin/huis/familiale-verzekering-2025.md", "gezin/huis/verzekeringen-hoeksteen.md"]
+expect = ["gezin/huis/woningverzekering-2026.md"]
+
+[[slot]]
+id = "code-03"
+family = "code"
+brief = "A last bill from the old energy supplier names customer number nv-552190. Elke wants to know how much the monthly advance under that contract was. She asks in Dutch."
+pool = ["house-042", "house-040", "house-041", "house-044"]
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/keuze-energieleverancier-2025.md", "gezin/huis/meterstanden-doorgeven.md"]
+expect = ["gezin/huis/energiecontract-netvonk-2025.md"]
+
+[[slot]]
+id = "code-04"
+family = "code"
+brief = "Elke has an e-mail from the energy supplier about contract zdc-77310. She wants to know how much notice she must give to end that contract. She asks in Dutch."
+pool = ["house-062", "house-060", "house-061", "house-076"]
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+expect = ["gezin/file/zonnedauw-contractvoorwaarden.txt"]
+
+[[slot]]
+id = "code-05"
+family = "code"
+brief = "The boiler's maintenance certificate ON-2026-04417 comes in the post. Elke wants to know what efficiency was measured at that service. She asks in Dutch."
+pool = ["house-278", "house-271", "house-269", "house-273"]
+near = ["gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/huis/onderhoud-cv-ketel-2025.md", "gezin/huis/radiatoren-ontluchten.md"]
+expect = ["gezin/file/onderhoudsrapport-cv-ketel-2026.txt"]
+
+[[slot]]
+id = "code-06"
+family = "code"
+brief = "Elke finds the roofer's first quote, ld 26/114, in a pile of papers. She wants to know until when that quote was valid. She asks in Dutch."
+pool = ["house-003", "house-001", "house-004"]
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/file/dak-offerte-2026-05-details.html", "gezin/huis/checklist-dakwerken.md"]
+expect = ["gezin/huis/dak-offerte-2026-02.md"]
+
+# ============================================================= everyday
+
+[[slot]]
+id = "code-07"
+family = "code"
+brief = "Elke finds an old tyre-shop invoice for the car with plate 1KQT417. She wants to know what pressure the front tyres of that car needed. She asks in Dutch."
+pool = ["everyday-254", "everyday-253", "everyday-252"]
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/beslissing-nieuwe-auto.md", "personal/thuis/auto-onderhoud-2026-09.md"]
+expect = ["personal/thuis/auto-grijze-break.md"]
+
+[[slot]]
+id = "code-08"
+family = "code"
+brief = "The first service of the car with plate 2HNV952 was done late, in September. Elke has the papers of that car in front of her and wants to know at what mileage that first service had been due. She asks in Dutch."
+pool = ["everyday-261", "everyday-262", "everyday-260"]
+near = ["personal/thuis/auto-grijze-break.md", "personal/thuis/auto-onderhoud-2026-09.md", "personal/thuis/beslissing-nieuwe-auto.md", "personal/file/bestelbon-auto-2026-03.txt"]
+expect = ["personal/thuis/auto-blauwe-hybride.md"]
+
+[[slot]]
+id = "code-09"
+family = "code"
+brief = "A bank statement shows a payment with reference vf26-0417, the shop's invoice for the new washing machine. Elke wants to know what the shop charged to take the old machine away. She asks in Dutch."
+pool = ["everyday-051", "everyday-050", "everyday-043"]
+near = ["personal/thuis/wasmachine-2026.md", "personal/thuis/beslissing-wasmachine.md", "personal/thuis/appliance-warranties.md"]
+expect = ["personal/file/wasmachine-factuur-2026-08.txt"]
+
+[[slot]]
+id = "code-10"
+family = "code"
+brief = "The dishwasher shows e24 on its display again, and this time it does not go away. Elke wants to claim the repair under the warranty and needs the day they bought that machine. She asks in English."
+pool = ["everyday-054", "everyday-055", "everyday-059"]
+near = ["personal/thuis/appliance-warranties.md", "personal/thuis/wasmachine-2026.md", "personal/thuis/robot-vacuum-log.md"]
+expect = ["personal/thuis/dishwasher-log.md"]
+
+# ================================================================= kids
+
+[[slot]]
+id = "code-11"
+family = "code"
+brief = "An old invoice from the swimming club for member number 22914 turns up. Elke wants to know what Tuur's lessons cost per term in school year 2025-26. She asks in Dutch."
+pool = ["kids-031", "kids-030", "kids-032"]
+near = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/zwembrevetten-mila.md", "gezin/file/zwemclub-uurrooster-2026-2027.html"]
+expect = ["gezin/kinderen/zwemles-tuur-2025-2026.md"]
+
+# ============================================================== running
+
+[[slot]]
+id = "code-12"
+family = "code"
+brief = "The running club e-mails a payment reminder for member mv-25-0418. Elke wants to know what she paid for the club in the 2025-26 season. She asks in Dutch."
+pool = ["running-013", "running-015", "running-012", "running-016"]
+near = ["personal/lopen/trainingslog-2025-09.md", "personal/lopen/half-marathon-signup-decision.md", "personal/people/jens-raes.md"]
+expect = ["personal/lopen/ac-molenveld-lidmaatschap.md"]
+
+# =============================================================== travel
+
+[[slot]]
+id = "code-13"
+family = "code"
+brief = "Elke is adding up the costs of the summer holiday and has the chalet owner's e-mail about booking 2026-117 open. She wants to know how much tourist tax that stay cost. She asks in Dutch."
+pool = ["travel-014", "travel-012", "travel-009", "travel-011"]
+near = ["gezin/reizen/boeking-chalet-winter-2027.md", "gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/gerardmer-2026.md"]
+expect = ["gezin/reizen/boeking-chalet-zomer-2026.md"]
+
+[[slot]]
+id = "code-14"
+family = "code"
+brief = "The chalet owner e-mails about booking 2027-031. Elke wants to know what the rent for that stay comes to in all. She asks in Dutch."
+pool = ["travel-022", "travel-024", "travel-023", "travel-020"]
+near = ["gezin/reizen/boeking-chalet-zomer-2026.md", "gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/skireis-2027.md"]
+expect = ["gezin/reizen/boeking-chalet-winter-2027.md"]
+
+[[slot]]
+id = "code-15"
+family = "code"
+brief = "Elke finds the airline's e-mail for booking 731942, the flights of the Porto trip. She wants to know what one checked bag cost extra on those flights. She asks in Dutch."
+pool = ["travel-032", "travel-027", "travel-025"]
+near = ["gezin/reizen/porto-2026.md", "personal/reizen/packing-list-city-trip.md", "personal/reizen/decision-travel-insurance.md"]
+expect = ["personal/reizen/boeking-porto-2026.md"]
+
+[[slot]]
+id = "code-16"
+family = "code"
+brief = "Elke finds the card of travel assistance policy 48813 in her wallet. She wants to know what that policy costs. She asks in English."
+pool = ["travel-074", "travel-075", "travel-076"]
+near = ["personal/reizen/travel-documents.md", "gezin/reizen/porto-2026.md", "personal/reizen/packing-list-city-trip.md"]
+expect = ["personal/reizen/decision-travel-insurance.md"]
+
+[[slot]]
+id = "code-17"
+family = "code"
+brief = "Finance asks Elke about a taxi receipt under travel request 26-0147. To explain the taxi, she wants to know at what time her flight back on that trip was booked to leave. She asks in English."
+pool = ["travel-056", "travel-055", "travel-701"]
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/how-to-book-work-travel.md"]
+expect = ["personal/file/copenhagen-2026-02-itinerary.txt"]
+
+# ================================================================= work
+
+[[slot]]
+id = "code-18"
+family = "code"
+brief = "Finance sends Elke a list of the hours booked on kw-pn2-2025, week by week. She wants to add them up per sprint, so she needs the sprint length the team agreed on at the kick-off of that project. She asks in English."
+pool = ["work-004", "work-003", "work-005", "work-086"]
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-v2-build-log.md", "personal/work/peilnet-sync-2025-09-17.md"]
+expect = ["personal/work/peilnet-v2-kickoff-2025-09-08.md"]
+
+[[slot]]
+id = "code-19"
+family = "code"
+brief = "Sensor VK-044 is on the alarm list on Elke's screen. She wants to know on which day it was to get a new antenna. She asks in English."
+pool = ["work-090", "work-079", "work-078", "work-081"]
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", "personal/work/peilnet-sync-2026-11-18.md", "personal/work/peilnet-sensor-specs.md"]
+expect = ["personal/work/peilnet-sync-2026-09-16.md"]
+
+[[slot]]
+id = "code-20"
+family = "code"
+brief = "A support ticket from a customer quotes contract 2026-031. Elke wants to know how fast Kwelwater must answer a critical fault under that contract. She asks in English."
+pool = ["work-318", "work-317", "work-316", "work-319"]
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", "personal/work/peilnet-pricing.md"]
+expect = ["personal/file/vlaamse-kreken-contract-terms.md"]
+
+[[slot]]
+id = "code-21"
+family = "code"
+brief = "A colleague's change names ADR-007 in its title. Elke wants to know how close to expiry a certificate must be before a warning goes out under that decision. She asks in English."
+pool = ["work-074", "work-072", "work-073"]
+near = ["personal/work/peilnet-environments.md", "personal/work/adr-008-text-message-alerts.md", "personal/work/adr-005-raw-reading-retention-24-months.md"]
+expect = ["personal/work/adr-007-certificate-renewal.md"]
+
+# =============================================================== career
+
+[[slot]]
+id = "code-22"
+family = "code"
+brief = "A letter from HR names her grade, PM3. Elke wants to know where the salary band of that grade ends. She asks in English."
+pool = ["career-028", "career-027", "career-030"]
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/review-2026.md", "personal/career/decision-new-contract-2026-04.md"]
+expect = ["personal/career/role-senior-product-manager.md"]

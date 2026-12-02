@@ -1,5 +1,14 @@
 [
   {
+    "id": "code-01",
+    "text": "Leiendal mailt over offerte 2026-117. Wat rekenen ze daarin voor de stelling?",
+    "expected": [
+      "gezin/file/world-ea36285f0147/dak-offerte-2026-05-details.html"
+    ],
+    "kind": "code",
+    "answer": "900 euro"
+  },
+  {
     "id": "file-01",
     "text": "Wat rekent Leiendal voor de nieuwe dakgoten?",
     "expected": [
