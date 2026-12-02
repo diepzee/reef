@@ -4,13 +4,17 @@
 no product code was changed.
 
 **Finding: the search by meaning finds these answers; the merge with the
-word ranking throws them away.** One setting decides it. With
-`REEF_SEARCH_RRF_K` at 10 instead of 60, search finds 17 more answers in the
-first five on the eval world (244 → 261 of 284) and loses one.
+word ranking throws them away.** One setting decides it, the merge constant
+`REEF_SEARCH_RRF_K`. With it at 10 instead of 60, search finds 17 more
+answers in the first five on the eval world (244 → 261 of 284) and loses one.
+On the benchmark and the private set a smaller constant loses nothing.
 
-**Recommendation: lower `rrf_k` to 10, after one check on a large memory.**
-The eval world is one small household. The benchmark and the private set
-must show no loss first (see "What is still open").
+**Decision (1 December 2026): the default stays 60 for now.** A smaller
+constant also weakens a guarantee the measured sets do not test: when a
+person types an identifier, the engram that holds it comes first. A test
+guards that, and it fails at 5, 8 and 10. The constant can go down once
+identifiers are protected by their own rule (RUG-104). See "Why the default
+did not change".
 
 ## The question
 
@@ -59,22 +63,42 @@ What the table says:
 - **First place is still weak across languages**: 6 of 26 with k 10, against
   16 with meaning alone. k repairs the first five, not the first place.
 
-## Why k decides it
+## What reciprocal rank fusion is
 
-The two rankings are merged by place: a result scores `1 / (k + place)` in
-the word ranking, plus twice that in the meaning ranking.
+Search makes two rankings for every question: one by words, one by meaning.
+Their scores cannot be compared, so the two rankings are merged by place.
+Each result gets `1 / (k + place)` for its place in the word ranking, plus
+twice that for its place in the meaning ranking (`REEF_SEARCH_SEMANTIC_WEIGHT`
+2). The highest sum comes first.
 
-With k at 60, first place scores 1/61 and fiftieth place 1/110. That is
-less than a factor two. So standing in both rankings, anywhere, counts for
-more than standing first in one.
+| `k` | Worth of place 1 | Worth of place 50 | Place 1 is worth |
+|---:|---:|---:|---:|
+| 60 | 1/61 | 1/110 | 1.8 times place 50 |
+| 20 | 1/21 | 1/70 | 3.3 times |
+| 5 | 1/6 | 1/55 | 9.2 times |
+
+A large `k` makes every place worth about the same, so being in both
+rankings counts most. A small `k` makes a high place in one ranking count
+most.
+
+The method is common: Cormack, Clarke and Büttcher proposed it in 2009, and
+Elasticsearch, OpenSearch, Azure AI Search and several vector databases
+offer it. Most use the paper's 60. The paper chose 60 on large document
+collections, where place 50 is still a good result. In a memory of a few
+hundred engrams, place 50 is a fifth of everything.
+
+## Why k decides it here
+
+With `k` at 60, standing in both rankings, anywhere, counts for more than
+standing first in one (table above).
 
 In a memory of 250 engrams, the fifty closest in meaning are a fifth of
 all engrams. Nearly every note that shares a word with the question is
 therefore "in both". A note that only meaning can find, because it is in
 the other language, loses to five notes that merely share a word.
 
-The constant 60 comes from the paper on this method. It was never measured
-here. The weight was (19 November, at k 60).
+The constant 60 was never measured here. The weight of meaning was
+(19 November, at `k` 60).
 
 ## How far down the missed answers stand
 
@@ -129,18 +153,54 @@ all 470 questions (18,239 engrams), where the weight was chosen. One
 benchmark question is one point. The 20 private file questions were not
 asked; the benchmark runner does not ask them.
 
-## What is still open
+## Why the default did not change
 
-1. **The full benchmark.** All 470 questions, 18,239 engrams, at the k
-   that is chosen, before or right after the default changes.
-2. **The reranker was not measured.** In the one-off process it warned
+Setting the default to 5 made one existing test fail:
+`test_the_engram_with_the_exact_words_is_not_pushed_out` in
+`tests/test_search_hybrid.py`. It searches `vehicle RUG-35` in a memory of
+twelve engrams about cars and one engram that holds `RUG-35`, and requires
+that engram first. It fails at 5, 8 and 10 and passes at 20 and 60.
+
+The test is right. The same mechanism works both ways:
+
+- A small `k` helps the engram that stands first **by meaning only**: a
+  note in the other language.
+- A small `k` hurts the engram that stands first **by words only**: the
+  note that holds the identifier somebody typed, when the model places it
+  low.
+
+An engram first by words and at place `m` by meaning beats the engram first
+by meaning only while `m` is below `k + 2`. At 60 that covers the whole
+fusion depth of 50; at 20 the first 21 places; at 5 the first 6. Today the
+large constant is what protects identifiers, by accident rather than by
+rule. The "sure" rule in `search.fuse` does not help here: it only applies
+to a word hit that is missing from the meaning ranking, and in a small
+memory nearly nothing is missing.
+
+The measured sets did not show this cost because none of their questions
+contains an identifier. They ask for one ("what is our customer number?");
+they do not type one.
+
+The way forward (RUG-104):
+
+1. Protect identifiers by an explicit rule: a word hit that holds an
+   identifier from the question keeps its word place in the merge.
+2. Add questions that contain an identifier to the eval world.
+3. Then lower `k`, and measure the eval world, the benchmark and the
+   private set again.
+
+
+1. **Identifiers.** The rule above, and questions that test it.
+2. **The full benchmark.** All 470 questions, 18,239 engrams, at the `k`
+   that is chosen, before the default changes.
+3. **The reranker was not measured.** In the one-off process it warned
    three times and then rested, so that run equals "today" and is marked
    invalid in the raw file. Nobody under 1,000 engrams uses the reranker,
    so this says nothing about real use, but it is worth a look whether the
    service answers at all.
-3. **First place across languages** stays low after k 10. That needs
+4. **First place across languages** stays low after k 10. That needs
    another idea than a constant.
-4. **Follow-up second questions** ("En voor taal?") are found by words more
+5. **Follow-up second questions** ("En voor taal?") are found by words more
    than by meaning: words only 14, meaning only 11, merged 16. They are the
    family that pays when meaning counts more.
 

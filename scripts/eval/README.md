@@ -267,8 +267,10 @@ one round of tuning the lift, the design calls for its removal. The private
 sets, measured results and the decision to switch on belong to the follow-up
 work, RUG-38. Put only numbers from private sets in the report.
 
-Leave this table empty until measured. For the combined row, start at 0.3
-for each lift and record any later choice alongside the results.
+Measured on the eval world on 30 November 2026 instead of these sets:
+neither mechanism gained an answer at any lift. The numbers are in
+`docs/eval/2026-11-30-priming-spreading-world.md`; both stay off (RUG-38).
+The table below was left for these older sets and stays empty.
 
 | Priming | Spreading | Linked @5 | Follow-up @5 | Subject changes @5 | Median ms | Losses on other sets |
 |---|---|---|---|---|---|---|

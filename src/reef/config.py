@@ -297,6 +297,20 @@ class SearchSettings(BaseSettings):
         le=500,
         description="How many results of each ranking take part in the fusion.",
     )
+    # A result scores 1 / (k + place) in each ranking. With 60, place 1 is
+    # worth 1.8 times place 50, so standing in both rankings counts most.
+    # Measured on 1 December 2026, first five results:
+    #
+    #   k     eval world (284)  cross-language (26)  benchmark (100)  private (40)
+    #   60    244               10                   69%              100%
+    #   20    253               16                   70%              100%
+    #   10    261               23                   69%              100%
+    #   5     259               23                   74%              100%
+    #
+    # It stays 60: a smaller k also lets a typed identifier fall behind
+    # engrams close in meaning (test_the_engram_with_the_exact_words_is_not_
+    # pushed_out fails below 20). Lower it once identifiers keep their place
+    # by their own rule (RUG-104). See docs/eval/2026-12-01-fusion-eval-world.md.
     rrf_k: int = Field(
         60, ge=1, description="The constant of reciprocal rank fusion, from the paper."
     )
