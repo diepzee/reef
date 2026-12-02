@@ -506,3 +506,33 @@ async def test_inserted_replacement_keeps_room_after_reranking(
         "new.md",
         "old.md",
     ]
+
+
+@pytest.mark.parametrize("codes_first", [True, False])
+async def test_a_typed_code_keeps_its_replaced_engram_first(
+    household, service, monkeypatch, codes_first
+) -> None:
+    """Typing the old contract's number finds the old contract, marked as replaced."""
+    monkeypatch.setattr(get_settings().search, "codes_first", codes_first)
+    me = caller_for(household["wouter"])
+    old = await save_as(me, "personal", "old.md", "Energy contract nv-552190.")
+    new = await replace(me, "new.md", "old.md", "Energy contract, the new one.")
+    for engram in (old, new):
+        async with transaction_scope():
+            assert await embedding.embed_engram(me.principal, engram.id, service) > 0
+    hits = await search_engrams(me.principal, "energy contract nv-552190")
+    paths = [hit["path"] for hit in hits]
+    if codes_first:
+        assert paths[0] == "old.md"
+        assert hits[0]["replaced_by"] == [
+            {"space": "personal", "path": "new.md", "title": "new"}
+        ]
+    else:
+        assert paths == ["new.md", "old.md"]
+
+
+def test_demote_moves_nothing_it_is_not_given() -> None:
+    """A replaced engram left out of the map stays where it is."""
+    old, new = uuid4(), uuid4()
+    ranking = [("page", old), ("page", new)]
+    assert demote(ranking, {}, {new}) is ranking

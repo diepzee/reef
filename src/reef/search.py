@@ -782,13 +782,22 @@ def _replacement_insertions(
 
 
 async def _replacement_order(
-    ranking: list[tuple[str, UUID]], space_ids: list[UUID], aliases: dict[UUID, str]
+    ranking: list[tuple[str, UUID]],
+    space_ids: list[UUID],
+    aliases: dict[UUID, str],
+    keep: frozenset[UUID] = frozenset(),
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, dict]]:
     """Adjust one ranking and name its visible replacements in a batch.
+
+    A replaced engram in ``keep`` holds a code typed in the question (see
+    :mod:`reef.codes`): somebody who types the number of the old contract
+    wants the old contract. It keeps its place and no replacement is put
+    before it, but it still says what replaced it.
 
     :param ranking: hits already cut to the asked length
     :param space_ids: searched spaces; empty means all readable spaces
     :param aliases: the reader's names for spaces
+    :param keep: replaced engrams that keep their place
     :returns: the ranking and replacement notes for old and inserted hits
     """
     replaced = await replacements(
@@ -832,11 +841,12 @@ async def _replacement_order(
         for end, row in details.items()
         if end in ends and (not space_ids or row["space_id"] in space_ids)
     }
-    for new, old_hits in _replacement_insertions(ranking, replaced, insertable).items():
+    moving = {source: ends for source, ends in replaced.items() if source not in keep}
+    for new, old_hits in _replacement_insertions(ranking, moving, insertable).items():
         notes.setdefault(new, {})["replaces"] = [
             refs[old] for old in old_hits if old in refs
         ]
-    return demote(ranking, replaced, insertable), notes
+    return demote(ranking, moving, insertable), notes
 
 
 def fuse(
@@ -2276,6 +2286,8 @@ async def search_engrams(
         else None
     )
     reread = rerank and preferences.rerank and not exact and reranking.wanted()
+    # Rows that hold a code typed in the question; only the fused route has them.
+    coded: frozenset[tuple[str, UUID]] = frozenset()
     reading = _Reading(candidates=[])
     async with transaction_scope():
         aliases = await alias_map(principal)
@@ -2354,14 +2366,15 @@ async def search_engrams(
                 len(vector),
                 *([" or ".join(typed)] * 2 if typed else []),
             )
+            coded = frozenset(
+                (row["kind"], row["id"])
+                for row in keyword
+                if typed and row["holds_code"]
+            )
             ranking = fuse(
                 [(row["kind"], row["id"], row["sure"]) for row in keyword],
                 closest,
-                frozenset(
-                    (row["kind"], row["id"])
-                    for row in keyword
-                    if typed and row["holds_code"]
-                ),
+                coded,
             )
         else:
             keyword = await Engram.raw(
@@ -2408,7 +2421,12 @@ async def search_engrams(
                 principal, ranking[: lifting.CANDIDATES], aliases, earlier, preferences
             )
             ranking = lifted + ranking[lifting.CANDIDATES :]
-        ranking, notes = await _replacement_order(ranking[:limit], space_ids, aliases)
+        ranking, notes = await _replacement_order(
+            ranking[:limit],
+            space_ids,
+            aliases,
+            frozenset(row_id for kind, row_id in coded if kind == "page"),
+        )
         if file_text:
             ranking = spread(ranking, _is_file_hit, files_in_five)
         chosen = ranking[:limit]
