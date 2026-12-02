@@ -271,6 +271,13 @@ class SearchSettings(BaseSettings):
         False,
         description="Default for linked-match spreading; each account can override it in Memory settings.",
     )
+    codes_first: bool = Field(
+        False,
+        description=(
+            "Feature flag. A word hit that holds a code typed in the question "
+            "keeps its word place in the merge. Off until measured (RUG-104)."
+        ),
+    )
     priming_lift: float = Field(
         0.3,
         ge=0,

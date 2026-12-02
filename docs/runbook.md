@@ -1935,6 +1935,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | worker | `REEF_WORKER_POLL_SECONDS` | `5` | How long it waits before looking again when idle. |
 | search | `REEF_SEARCH_PRIMING` | `0` | Default for session priming; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_SPREADING` | `0` | Default for linked-match spreading; each account can override it in Memory settings. |
+| search | `REEF_SEARCH_CODES_FIRST` | `0` | Feature flag. A word hit that holds a code typed in the question keeps its word place in the merge. Off until measured (RUG-104). |
 | search | `REEF_SEARCH_PRIMING_LIFT` | `0.3` | The largest lift from earlier results, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_SPREADING_LIFT` | `0.3` | The largest lift from links, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_LOG` | `0` | Log searches for 90 days. Off unless switched on: the privacy page promises that people are told first. |

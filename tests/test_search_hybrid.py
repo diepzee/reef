@@ -502,6 +502,29 @@ async def test_the_engram_with_the_exact_words_is_not_pushed_out(
     assert _paths(await search_engrams(me, "vehicle RUG-35"))[0] == "ticket.md"
 
 
+@pytest.mark.parametrize("k", [5, 10, 20, 60])
+async def test_a_typed_code_comes_first_at_any_k_with_the_flag_on(
+    tx, household, service, monkeypatch, k
+):
+    monkeypatch.setattr(get_settings().search, "rrf_k", k)
+    monkeypatch.setattr(get_settings().search, "codes_first", True)
+    me = principal_for(household["wouter"])
+    await _many_cars(me, service)
+    await _engram(me, service, "personal", "ticket.md", "RUG-35 is about the house.")
+    assert _paths(await search_engrams(me, "vehicle RUG-35"))[0] == "ticket.md"
+
+
+async def test_with_the_flag_on_a_question_without_a_code_is_unchanged(
+    tx, household, service, monkeypatch
+):
+    me = principal_for(household["wouter"])
+    await _many_cars(me, service)
+    await _engram(me, service, "personal", "ticket.md", "The house is fine.")
+    before = _paths(await search_engrams(me, "vehicle house"))
+    monkeypatch.setattr(get_settings().search, "codes_first", True)
+    assert _paths(await search_engrams(me, "vehicle house")) == before
+
+
 async def test_a_file_that_never_landed_stays_out(tx, household, service):
     me = principal_for(household["wouter"])
     await _engram(me, service, "personal", "auto.md", "The garage visit is in May.")
@@ -564,6 +587,31 @@ def test_fusion_judges_a_sure_hit_by_its_real_place_when_it_has_one():
     )
     # Closest in meaning wins: a place by words counts for less.
     assert merged == [("page", second), ("page", first)]
+
+
+def test_fusion_puts_a_coded_hit_first_against_fifty_closer_rows(monkeypatch):
+    monkeypatch.setattr(get_settings().search, "rrf_k", 5)
+    ticket = ("page", uuid4())
+    close = [("page", uuid4()) for _ in range(FUSION_DEPTH - 1)]
+    merged = fuse([(*ticket, False)], [*close, ticket], frozenset({ticket}))
+    assert merged[0] == ticket
+
+
+def test_fusion_keeps_the_keyword_order_among_coded_hits():
+    first, second, close = ("page", uuid4()), ("page", uuid4()), ("page", uuid4())
+    merged = fuse(
+        [(*first, False), (*second, False)],
+        [close, second, first],
+        frozenset({first, second}),
+    )
+    assert merged[:2] == [first, second]
+
+
+def test_fusion_without_codes_is_unchanged():
+    rows = [("page", uuid4()) for _ in range(4)]
+    lexical = [(*rows[0], False), (*rows[1], True)]
+    semantic = [rows[2], rows[1], rows[3]]
+    assert fuse(lexical, semantic, frozenset()) == fuse(lexical, semantic)
 
 
 def test_fusion_reads_no_deeper_than_it_is_given():
