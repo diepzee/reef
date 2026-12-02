@@ -2336,7 +2336,7 @@ async def search_engrams(
             texts = await _read_engrams(engram_ids) if passages else []
         elif closest:
             model_id, vector = embedded
-            typed = codes(query) if settings.search.codes_first else []
+            typed = codes(query) if preferences.codes_first else []
             keyword = await Engram.raw(
                 hits_sql + (_RANKING_CODES_SQL if typed else _RANKING_SQL),
                 *_hits_params(

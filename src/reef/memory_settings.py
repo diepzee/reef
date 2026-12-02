@@ -7,7 +7,7 @@ from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.models import Person
 
-NAMES = ("priming", "spreading", "semantic", "rerank", "file_text")
+NAMES = ("priming", "spreading", "semantic", "rerank", "file_text", "codes_first")
 COLUMNS = {name: getattr(Person, f"search_{name}") for name in NAMES}
 
 
@@ -20,6 +20,7 @@ class MemorySettings:
     semantic: bool
     rerank: bool
     file_text: bool
+    codes_first: bool
 
 
 def defaults() -> dict[str, bool]:
@@ -31,6 +32,7 @@ def defaults() -> dict[str, bool]:
         "semantic": True,
         "rerank": settings.rerank.enabled,
         "file_text": settings.reading.enabled,
+        "codes_first": settings.search.codes_first,
     }
 
 
@@ -108,6 +110,8 @@ async def describe(principal: Principal) -> dict:
             "semantic": bool(settings.embedding.url),
             "rerank": settings.rerank.enabled and bool(settings.rerank.url),
             "file_text": settings.reading.enabled,
+            # The rule acts where words and meaning are merged.
+            "codes_first": bool(settings.embedding.url),
         },
         "rerank_min_engrams": settings.rerank.min_engrams,
     }

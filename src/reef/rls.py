@@ -629,7 +629,8 @@ END
 #: writable and saying nothing.
 _PERSON_SELF_COLUMNS = (
     "display_name, avatar_mime, avatar_bytes, session_epoch, "
-    "search_priming, search_spreading, search_semantic, search_rerank, search_file_text"
+    "search_priming, search_spreading, search_semantic, search_rerank, search_file_text, "
+    "search_codes_first"
 )
 
 

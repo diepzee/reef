@@ -274,7 +274,8 @@ class SearchSettings(BaseSettings):
     codes_first: bool = Field(
         False,
         description=(
-            "Feature flag. A word hit that holds a code typed in the question "
+            "Default for typed codes first; each account can override it in "
+            "Memory settings. A word hit that holds a code typed in the question "
             "keeps its word place in the merge. Off until measured (RUG-104)."
         ),
     )

@@ -126,7 +126,8 @@ Three more rules:
 - In a question of at most three words, an engram that holds every word
   keeps its word place in the merge when the meaning ranking does not have
   it. When the meaning ranking does have it, its real place there counts.
-- Behind a flag, off (`REEF_SEARCH_CODES_FIRST`, RUG-104): a word hit that
+- Behind a flag, off by default (`REEF_SEARCH_CODES_FIRST`, RUG-104; each
+  person can turn it on in Memory settings as "Typed codes first"): a word hit that
   holds a code typed in the question (a ticket, customer or policy number,
   a number plate, an e-mail address) counts in the meaning ranking at its
   word place, so it comes first at any `REEF_SEARCH_RRF_K`. Which words are
