@@ -14,6 +14,7 @@
 > - Ruling 13: after the last round, a question not good on all five points is dropped (section 7).
 > - Ruling 14: `reviews/overrides.toml` holds the owner's rulings on reviewed points; `validate` counts them on the B5 line (sections 3 and 6).
 > - Ruling 16: `reviews/history.toml` lists ids dropped or renamed after a review; a record entry that names one is not a schema problem, and `validate` counts them on the schema line (section 3).
+> - Ruling 21 (2 December 2026): a new family, `code`, needs 15; slots in batch Q0-9; the question types a code `reef.codes` finds, the code stands in an expected item, the check phrase is not the code, and the slot's brief names the code (sections 3 and 5).
 
 Decisions for every worker. Ids such as A1 and B6 are criteria in
 `ACCEPTANCE.md`. Examples are not part of the world. Paths are under
@@ -191,7 +192,11 @@ slot files together are the ledger.
 
 **Brief.** One to three plain sentences: who asks, what Elke is doing,
 and the expected engram's subject in everyday words. `validate` checks
-that it quotes no anchor and names no fact value.
+that it quotes no anchor and names no fact value. A `code` brief also
+names the code Elke has in front of her, exactly as it stands in the
+expected item; the code is not the answer, so it gives nothing away.
+`validate` checks that the brief holds a code `reef.codes` finds, and B2
+that the question types one of the brief's codes (ruling 21).
 
 **Draft — `drafts/<unit>.toml`.** `[[draft]]`: `slot` (or `slot` and
 `turn`), `from` (the slot, turn or pair whose brief the writer read),

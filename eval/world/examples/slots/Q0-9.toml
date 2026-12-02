@@ -1,0 +1,10 @@
+# Example slots of batch Q0-9. A code slot: Elke has a code in front of
+# her and asks about something else in the item that holds it (ruling 21).
+
+[[slot]]
+id = "code-01"
+family = "code"
+brief = "Elke has the roofer's quote 2026-117 in front of her and wants to know one price on that quote, the scaffolding."
+pool = ["house-700", "house-701", "house-702"]
+near = ["gezin/huis/dak-offerte-2026-05.md"]
+expect = ["gezin/file/dak-offerte-2026-05-details.html"]

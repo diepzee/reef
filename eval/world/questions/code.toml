@@ -1,0 +1,316 @@
+# Questions of unit code (batch Q0-9). Each text is its draft, word for word.
+
+[[question]]
+id = "code-01"
+slot = "code-01"
+family = "code"
+language = "nl"
+text = "Op welke dag kwam de expert ook weer kijken voor dossier hs-26-07731?"
+why = "The insurer's letter names only the file number, and she has forgotten when the adjuster came."
+facts = ["house-072"]
+check = "De expert komt kijken op 1 september 2026"
+near = ["gezin/huis/verzekeringen-hoeksteen.md", "gezin/huis/woningverzekering-2026.md", "gezin/huis/offerte-badkamer-2026.md", "gezin/huis/onderhoud-sanitair-log.md"]
+
+[[question.expect]]
+ref = "gezin/huis/waterschade-badkamer-2026.md"
+facts = ["house-072"]
+
+[[question]]
+id = "code-02"
+slot = "code-02"
+family = "code"
+language = "nl"
+text = "Voor hoeveel is onze inboedel verzekerd bij polis won-114562?"
+why = "The yearly notice is on the table and she wants to check the cover for the contents."
+facts = ["house-258"]
+check = "verzekerd voor 85.000 euro"
+near = ["gezin/huis/familiale-verzekering-2026.md", "gezin/huis/familiale-verzekering-2025.md", "gezin/huis/verzekeringen-hoeksteen.md"]
+
+[[question.expect]]
+ref = "gezin/huis/woningverzekering-2026.md"
+facts = ["house-258"]
+
+[[question]]
+id = "code-03"
+slot = "code-03"
+family = "code"
+language = "nl"
+text = "Hoeveel was het maandelijkse voorschot bij klantnummer nv-552190?"
+why = "The old supplier's last bill names the customer number; she wants the monthly advance under it."
+facts = ["house-042"]
+check = "196 euro per maand"
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/keuze-energieleverancier-2025.md", "gezin/huis/meterstanden-doorgeven.md"]
+
+[[question.expect]]
+ref = "gezin/huis/energiecontract-netvonk-2025.md"
+facts = ["house-042"]
+
+[[question]]
+id = "code-04"
+slot = "code-04"
+family = "code"
+language = "nl"
+text = "Wat is de opzegtermijn van contract zdc-77310?"
+why = "An e-mail from the energy supplier names the contract; she wants to know the notice period."
+facts = ["house-062"]
+check = "opzegtermijn van één maand"
+near = ["gezin/huis/energiecontract-zonnedauw-2026.md", "gezin/huis/energiecontract-netvonk-2025.md", "gezin/huis/keuze-energieleverancier-2025.md"]
+
+[[question.expect]]
+ref = "gezin/file/zonnedauw-contractvoorwaarden.txt"
+facts = ["house-062"]
+
+[[question]]
+id = "code-05"
+slot = "code-05"
+family = "code"
+language = "nl"
+text = "Het onderhoudsattest ON-2026-04417 van de ketel is binnen. Welk rendement hebben ze toen gemeten?"
+why = "The boiler certificate came in the post; she wants the efficiency measured at that service."
+facts = ["house-278"]
+check = "gemeten rendement: 96,8%"
+near = ["gezin/huis/onderhoud-cv-ketel-2026.md", "gezin/huis/onderhoud-cv-ketel-2025.md", "gezin/huis/radiatoren-ontluchten.md"]
+
+[[question.expect]]
+ref = "gezin/file/onderhoudsrapport-cv-ketel-2026.txt"
+facts = ["house-278"]
+
+[[question]]
+id = "code-06"
+slot = "code-06"
+family = "code"
+language = "nl"
+text = "Tot wanneer was offerte ld 26/114 van de dakwerker geldig?"
+why = "She finds the roofer's first quote in a pile and wonders until when it held."
+facts = ["house-003"]
+check = "Geldig tot 31 maart 2026"
+near = ["gezin/huis/dak-offerte-2026-05.md", "gezin/file/dak-offerte-2026-05-details.html", "gezin/huis/checklist-dakwerken.md"]
+
+[[question.expect]]
+ref = "gezin/huis/dak-offerte-2026-02.md"
+facts = ["house-003"]
+
+[[question]]
+id = "code-07"
+slot = "code-07"
+family = "code"
+language = "nl"
+text = "Wat was de bandenspanning vooraan voor de auto met nummerplaat 1KQT417?"
+why = "An old tyre invoice names the plate; she wants the front tyre pressure of that car."
+facts = ["everyday-254"]
+check = "Bandenspanning vooraan: 2,3 bar"
+near = ["personal/thuis/auto-blauwe-hybride.md", "personal/thuis/beslissing-nieuwe-auto.md", "personal/thuis/auto-onderhoud-2026-09.md"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-grijze-break.md"
+facts = ["everyday-254"]
+
+[[question]]
+id = "code-08"
+slot = "code-08"
+family = "code"
+language = "nl"
+text = "Bij hoeveel kilometer was de eerste beurt van de 2HNV952 eigenlijk voorzien?"
+why = "With the car's papers in front of her, she wants to know at what mileage the first service was due."
+facts = ["everyday-261"]
+check = "Eerste onderhoud bij 45.000 km"
+near = ["personal/thuis/auto-grijze-break.md", "personal/thuis/auto-onderhoud-2026-09.md", "personal/thuis/beslissing-nieuwe-auto.md", "personal/file/bestelbon-auto-2026-03.txt"]
+
+[[question.expect]]
+ref = "personal/thuis/auto-blauwe-hybride.md"
+facts = ["everyday-261"]
+
+[[question]]
+id = "code-09"
+slot = "code-09"
+family = "code"
+language = "nl"
+text = "Hoeveel rekenden ze bij vf26-0417 voor het meenemen van de oude wasmachine?"
+why = "The bank statement shows the shop's reference; she wants the charge for taking the old machine away."
+facts = ["everyday-051"]
+check = "ophalen oude wasmachine 25,00 euro"
+near = ["personal/thuis/wasmachine-2026.md", "personal/thuis/beslissing-wasmachine.md", "personal/thuis/appliance-warranties.md"]
+
+[[question.expect]]
+ref = "personal/file/wasmachine-factuur-2026-08.txt"
+facts = ["everyday-051"]
+
+[[question]]
+id = "code-11"
+slot = "code-11"
+family = "code"
+language = "nl"
+text = "Ik vind een factuur van de zwemclub voor lidnummer 22914. Wat kostten Tuurs zwemlessen per trimester in 2025-26?"
+why = "An old swimming club invoice turns up; she wants the cost per term of Tuur's lessons that year."
+facts = ["kids-031"]
+check = "85 euro per trimester"
+near = ["gezin/kinderen/zwemles-tuur-2026-2027.md", "gezin/kinderen/zwembrevetten-mila.md", "gezin/file/zwemclub-uurrooster-2026-2027.html"]
+
+[[question.expect]]
+ref = "gezin/kinderen/zwemles-tuur-2025-2026.md"
+facts = ["kids-031"]
+
+[[question]]
+id = "code-12"
+slot = "code-12"
+family = "code"
+language = "nl"
+text = "Wat betaalde ik in seizoen 2025-26 aan de loopclub, lidnummer mv-25-0418?"
+why = "A reminder from the running club names her member number; she wants what she paid for the season."
+facts = ["running-013"]
+check = "Lidgeld seizoen 2025-26: 95 euro"
+near = ["personal/lopen/trainingslog-2025-09.md", "personal/lopen/half-marathon-signup-decision.md", "personal/people/jens-raes.md"]
+
+[[question.expect]]
+ref = "personal/lopen/ac-molenveld-lidmaatschap.md"
+facts = ["running-013"]
+
+[[question]]
+id = "code-13"
+slot = "code-13"
+family = "code"
+language = "nl"
+text = "Hoeveel was de toeristenbelasting bij boeking 2026-117?"
+why = "Adding up the summer holiday, she wants the tourist tax on that booking."
+facts = ["travel-014"]
+check = "Toeristenbelasting: 84 euro"
+near = ["gezin/reizen/boeking-chalet-winter-2027.md", "gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/gerardmer-2026.md", "gezin/file/huurvoorwaarden-chalet-bruyere-haute-2026.html"]
+
+[[question.expect]]
+ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
+facts = ["travel-014"]
+
+[[question]]
+id = "code-14"
+slot = "code-14"
+family = "code"
+language = "nl"
+text = "Hoeveel komt de huur voor boeking 2027-031 in totaal?"
+why = "The chalet owner writes about a booking; she wants the total rent for it."
+facts = ["travel-022"]
+check = "huur: 1.180 euro in totaal"
+near = ["gezin/reizen/boeking-chalet-zomer-2026.md", "gezin/reizen/chalet-bruyere-haute.md", "gezin/reizen/skireis-2027.md"]
+
+[[question.expect]]
+ref = "gezin/reizen/boeking-chalet-winter-2027.md"
+facts = ["travel-022"]
+
+[[question]]
+id = "code-15"
+slot = "code-15"
+family = "code"
+language = "nl"
+text = "Hoeveel kostte een ingecheckte koffer extra bij boeking 731942?"
+why = "The airline's e-mail names the booking; she wants the extra cost of one checked bag."
+facts = ["travel-032"]
+check = "Een ingecheckte koffer kost 45 euro extra"
+near = ["gezin/reizen/porto-2026.md", "personal/reizen/packing-list-city-trip.md", "personal/reizen/decision-travel-insurance.md"]
+
+[[question.expect]]
+ref = "personal/reizen/boeking-porto-2026.md"
+facts = ["travel-032"]
+
+[[question]]
+id = "code-16"
+slot = "code-16"
+family = "code"
+language = "en"
+text = "What does travel assistance policy 48813 cost?"
+why = "The card in her wallet names the policy number; she wants to know its cost."
+facts = ["travel-074"]
+check = "96 euro a year"
+near = ["personal/reizen/travel-documents.md", "gezin/reizen/porto-2026.md", "personal/reizen/packing-list-city-trip.md"]
+
+[[question.expect]]
+ref = "personal/reizen/decision-travel-insurance.md"
+facts = ["travel-074"]
+
+[[question]]
+id = "code-17"
+slot = "code-17"
+family = "code"
+language = "en"
+text = "What time was my return flight on travel request 26-0147 booked to leave?"
+why = "Finance asks about a taxi; the departure time of her return flight explains it."
+facts = ["travel-056"]
+check = "departs Copenhagen 18:35"
+near = ["personal/reizen/copenhagen-2026-02.md", "personal/reizen/copenhagen-2026-02-expenses.md", "personal/reizen/how-to-book-work-travel.md"]
+
+[[question.expect]]
+ref = "personal/file/copenhagen-2026-02-itinerary.txt"
+facts = ["travel-056"]
+
+[[question]]
+id = "code-18"
+slot = "code-18"
+family = "code"
+language = "en"
+text = "What sprint length did we agree on at the kick-off for kw-pn2-2025?"
+why = "To add up booked hours per sprint she needs the sprint length agreed at the kick-off."
+facts = ["work-004"]
+check = "Sprints of two weeks"
+near = ["personal/work/project-brief-peilnet-v2.md", "personal/work/peilnet-v2-build-log.md", "personal/work/peilnet-sync-2025-09-17.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+facts = ["work-004"]
+
+[[question]]
+id = "code-19"
+slot = "code-19"
+family = "code"
+language = "en"
+text = "When was VK-044 supposed to get a new antenna?"
+why = "The sensor is on the alarm list; she wants the day its antenna was to be replaced."
+facts = ["work-090"]
+check = "new antenna for vk-044 on 18 September"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", "personal/work/peilnet-sync-2026-11-18.md", "personal/work/peilnet-sensor-specs.md", "personal/career/wins-log.md"]
+
+[[question.expect]]
+ref = "personal/work/peilnet-sync-2026-09-16.md"
+facts = ["work-090"]
+
+[[question]]
+id = "code-20"
+slot = "code-20"
+family = "code"
+language = "en"
+text = "How fast do we have to respond to a critical fault under contract 2026-031?"
+why = "A customer's ticket quotes the contract; she wants the response time for a critical fault."
+facts = ["work-318"]
+check = "Kwelwater answers a critical fault within 4 hours"
+near = ["personal/work/customer-vlaamse-kreken.md", "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md", "personal/work/peilnet-pricing.md"]
+
+[[question.expect]]
+ref = "personal/file/vlaamse-kreken-contract-terms.md"
+facts = ["work-318"]
+
+[[question]]
+id = "code-21"
+slot = "code-21"
+family = "code"
+language = "en"
+text = "Under ADR-007, how close to expiry does a certificate have to be before we warn?"
+why = "A colleague's change cites the decision; she wants the certificate warning threshold."
+facts = ["work-074"]
+check = "A warning goes out when a certificate expires within 14 days"
+near = ["personal/work/peilnet-environments.md", "personal/work/adr-008-text-message-alerts.md", "personal/work/adr-005-raw-reading-retention-24-months.md", "personal/work/peilnet-incident-log.md"]
+
+[[question.expect]]
+ref = "personal/work/adr-007-certificate-renewal.md"
+facts = ["work-074"]
+
+[[question]]
+id = "code-22"
+slot = "code-22"
+family = "code"
+language = "en"
+text = "Where does the salary band for PM3 top out?"
+why = "HR's letter names her grade; she wants the top of its salary band."
+facts = ["career-028"]
+check = "to 5,900 euro gross a month"
+near = ["personal/career/contract-kwelwater-2026.md", "personal/career/review-2026.md", "personal/career/decision-new-contract-2026-04.md"]
+
+[[question.expect]]
+ref = "personal/career/role-senior-product-manager.md"
+facts = ["career-028"]

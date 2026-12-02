@@ -20,6 +20,7 @@ from datetime import date, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from reef.codes import codes
 from reef.engrams import InvalidPath, normalize_path
 from reef.indexfields import reference_targets, resolve_references
 from reef.models import LinkKind
@@ -86,6 +87,7 @@ FAMILIES = (
     "linked",
     "file",
     "two_engrams",
+    "code",
 )
 """Question families, as in section B of the acceptance criteria."""
 
@@ -1453,6 +1455,8 @@ class _Checker:
                 report(f"family must be one of {', '.join(FAMILIES)}")
             elif family == "linked":
                 report("linked questions use their pair, not a slot")
+            elif family == "code" and not codes(str(data.get("brief", ""))):
+                report("a code slot's brief names the code Elke has in front of her")
             for target in _strings(data.get("near")):
                 self.ref(target, report, "near")
             for part in parts:

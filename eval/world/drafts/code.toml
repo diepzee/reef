@@ -1,0 +1,158 @@
+# Drafts of unit code, written from the slot briefs alone (batch Q0-9).
+# Round 1 (ruling 8): code-01 and code-09 were redrafted once to leave out
+# a premise the notes do not hold (the insurer's letter, the bank
+# statement). code-10 was dropped; its draft stays as history (ruling 12).
+
+[[draft]]
+slot = "code-01"
+from = "code-01"
+brief = "A letter from the insurer arrives about file hs-26-07731. Elke no longer remembers on which day the loss adjuster came to look at that damage. She asks in Dutch."
+why = "The insurer's letter names only the file number, and she has forgotten when the adjuster came."
+text = "Op welke dag kwam de expert ook weer kijken voor dossier hs-26-07731?"
+
+[[draft]]
+slot = "code-02"
+from = "code-02"
+brief = "The yearly notice for policy won-114562 is on the table. Elke wants to know for how much the contents of the house are insured under that policy. She asks in Dutch."
+why = "The yearly notice is on the table and she wants to check the cover for the contents."
+text = "Voor hoeveel is onze inboedel verzekerd bij polis won-114562?"
+
+[[draft]]
+slot = "code-03"
+from = "code-03"
+brief = "A last bill from the old energy supplier names customer number nv-552190. Elke wants to know how much the monthly advance under that contract was. She asks in Dutch."
+why = "The old supplier's last bill names the customer number; she wants the monthly advance under it."
+text = "Hoeveel was het maandelijkse voorschot bij klantnummer nv-552190?"
+
+[[draft]]
+slot = "code-04"
+from = "code-04"
+brief = "Elke has an e-mail from the energy supplier about contract zdc-77310. She wants to know how much notice she must give to end that contract. She asks in Dutch."
+why = "An e-mail from the energy supplier names the contract; she wants to know the notice period."
+text = "Wat is de opzegtermijn van contract zdc-77310?"
+
+[[draft]]
+slot = "code-05"
+from = "code-05"
+brief = "The boiler's maintenance certificate ON-2026-04417 comes in the post. Elke wants to know what efficiency was measured at that service. She asks in Dutch."
+why = "The boiler certificate came in the post; she wants the efficiency measured at that service."
+text = "Het onderhoudsattest ON-2026-04417 van de ketel is binnen. Welk rendement hebben ze toen gemeten?"
+
+[[draft]]
+slot = "code-06"
+from = "code-06"
+brief = "Elke finds the roofer's first quote, ld 26/114, in a pile of papers. She wants to know until when that quote was valid. She asks in Dutch."
+why = "She finds the roofer's first quote in a pile and wonders until when it held."
+text = "Tot wanneer was offerte ld 26/114 van de dakwerker geldig?"
+
+[[draft]]
+slot = "code-07"
+from = "code-07"
+brief = "Elke finds an old tyre-shop invoice for the car with plate 1KQT417. She wants to know what pressure the front tyres of that car needed. She asks in Dutch."
+why = "An old tyre invoice names the plate; she wants the front tyre pressure of that car."
+text = "Wat was de bandenspanning vooraan voor de auto met nummerplaat 1KQT417?"
+
+[[draft]]
+slot = "code-08"
+from = "code-08"
+brief = "The first service of the car with plate 2HNV952 was done late, in September. Elke has the papers of that car in front of her and wants to know at what mileage that first service had been due. She asks in Dutch."
+why = "With the car's papers in front of her, she wants to know at what mileage the first service was due."
+text = "Bij hoeveel kilometer was de eerste beurt van de 2HNV952 eigenlijk voorzien?"
+
+[[draft]]
+slot = "code-09"
+from = "code-09"
+brief = "A bank statement shows a payment with reference vf26-0417, the shop's invoice for the new washing machine. Elke wants to know what the shop charged to take the old machine away. She asks in Dutch."
+why = "The bank statement shows the shop's reference; she wants the charge for taking the old machine away."
+text = "Hoeveel rekenden ze bij vf26-0417 voor het meenemen van de oude wasmachine?"
+
+[[draft]]
+slot = "code-10"
+from = "code-10"
+brief = "The dishwasher shows e24 on its display again, and this time it does not go away. Elke wants to claim the repair under the warranty and needs the day they bought that machine. She asks in English."
+why = "The dishwasher error is back and she needs the purchase date for the warranty claim."
+text = "The dishwasher shows e24 again. When did we buy it? I need the date for the warranty."
+
+[[draft]]
+slot = "code-11"
+from = "code-11"
+brief = "An old invoice from the swimming club for member number 22914 turns up. Elke wants to know what Tuur's lessons cost per term in school year 2025-26. She asks in Dutch."
+why = "An old swimming club invoice turns up; she wants the cost per term of Tuur's lessons that year."
+text = "Ik vind een factuur van de zwemclub voor lidnummer 22914. Wat kostten Tuurs zwemlessen per trimester in 2025-26?"
+
+[[draft]]
+slot = "code-12"
+from = "code-12"
+brief = "The running club e-mails a payment reminder for member mv-25-0418. Elke wants to know what she paid for the club in the 2025-26 season. She asks in Dutch."
+why = "A reminder from the running club names her member number; she wants what she paid for the season."
+text = "Wat betaalde ik in seizoen 2025-26 aan de loopclub, lidnummer mv-25-0418?"
+
+[[draft]]
+slot = "code-13"
+from = "code-13"
+brief = "Elke is adding up the costs of the summer holiday and has the chalet owner's e-mail about booking 2026-117 open. She wants to know how much tourist tax that stay cost. She asks in Dutch."
+why = "Adding up the summer holiday, she wants the tourist tax on that booking."
+text = "Hoeveel was de toeristenbelasting bij boeking 2026-117?"
+
+[[draft]]
+slot = "code-14"
+from = "code-14"
+brief = "The chalet owner e-mails about booking 2027-031. Elke wants to know what the rent for that stay comes to in all. She asks in Dutch."
+why = "The chalet owner writes about a booking; she wants the total rent for it."
+text = "Hoeveel komt de huur voor boeking 2027-031 in totaal?"
+
+[[draft]]
+slot = "code-15"
+from = "code-15"
+brief = "Elke finds the airline's e-mail for booking 731942, the flights of the Porto trip. She wants to know what one checked bag cost extra on those flights. She asks in Dutch."
+why = "The airline's e-mail names the booking; she wants the extra cost of one checked bag."
+text = "Hoeveel kostte een ingecheckte koffer extra bij boeking 731942?"
+
+[[draft]]
+slot = "code-16"
+from = "code-16"
+brief = "Elke finds the card of travel assistance policy 48813 in her wallet. She wants to know what that policy costs. She asks in English."
+why = "The card in her wallet names the policy number; she wants to know its cost."
+text = "What does travel assistance policy 48813 cost?"
+
+[[draft]]
+slot = "code-17"
+from = "code-17"
+brief = "Finance asks Elke about a taxi receipt under travel request 26-0147. To explain the taxi, she wants to know at what time her flight back on that trip was booked to leave. She asks in English."
+why = "Finance asks about a taxi; the departure time of her return flight explains it."
+text = "What time was my return flight on travel request 26-0147 booked to leave?"
+
+[[draft]]
+slot = "code-18"
+from = "code-18"
+brief = "Finance sends Elke a list of the hours booked on kw-pn2-2025, week by week. She wants to add them up per sprint, so she needs the sprint length the team agreed on at the kick-off of that project. She asks in English."
+why = "To add up booked hours per sprint she needs the sprint length agreed at the kick-off."
+text = "What sprint length did we agree on at the kick-off for kw-pn2-2025?"
+
+[[draft]]
+slot = "code-19"
+from = "code-19"
+brief = "Sensor VK-044 is on the alarm list on Elke's screen. She wants to know on which day it was to get a new antenna. She asks in English."
+why = "The sensor is on the alarm list; she wants the day its antenna was to be replaced."
+text = "When was VK-044 supposed to get a new antenna?"
+
+[[draft]]
+slot = "code-20"
+from = "code-20"
+brief = "A support ticket from a customer quotes contract 2026-031. Elke wants to know how fast Kwelwater must answer a critical fault under that contract. She asks in English."
+why = "A customer's ticket quotes the contract; she wants the response time for a critical fault."
+text = "How fast do we have to respond to a critical fault under contract 2026-031?"
+
+[[draft]]
+slot = "code-21"
+from = "code-21"
+brief = "A colleague's change names ADR-007 in its title. Elke wants to know how close to expiry a certificate must be before a warning goes out under that decision. She asks in English."
+why = "A colleague's change cites the decision; she wants the certificate warning threshold."
+text = "Under ADR-007, how close to expiry does a certificate have to be before we warn?"
+
+[[draft]]
+slot = "code-22"
+from = "code-22"
+brief = "A letter from HR names her grade, PM3. Elke wants to know where the salary band of that grade ends. She asks in English."
+why = "HR's letter names her grade; she wants the top of its salary band."
+text = "Where does the salary band for PM3 top out?"
