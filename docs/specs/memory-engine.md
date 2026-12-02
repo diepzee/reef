@@ -99,8 +99,12 @@ connector's `search`. Its steps:
    every engram piece: one for the whole engram and one per level 2 or 3
    heading. Each piece is embedded with its title, description and heading
    path in front. An engram counts for its closest piece.
-3. **Fusion.** Both rankings merge by reciprocal rank, with the meaning
-   ranking counted twice (`REEF_SEARCH_SEMANTIC_WEIGHT` 2).
+3. **Fusion.** Both rankings merge by reciprocal rank: a result gets
+   `1 / (k + place)` for its place in each ranking, and the meaning
+   ranking counts twice (`REEF_SEARCH_SEMANTIC_WEIGHT` 2). `k` is
+   `REEF_SEARCH_RRF_K`, 60, the value from the paper. A large `k` makes
+   every place worth about the same, so being in both rankings counts
+   most; a small `k` makes a high place in one ranking count most.
 4. **Reranking.** A reranker reorders the first 15 results, reading two
    passages of each. It runs only for a memory of 1,000 engrams or more
    (`REEF_RERANK_MIN_ENGRAMS`). That number is a judgement, not a
@@ -134,6 +138,16 @@ Decided and measured:
 - On the private question set, locally: words alone 80%, words and
   meaning 100%. In production with file reading on (25 November 2026):
   37 of 40 engram questions and 18 of 20 file questions.
+- On the eval world (made-up household, 284 questions), in production's
+  test account (1 December 2026): 244 found in the first five. Questions
+  in one language about a note in the other: 10 of 26, while meaning alone
+  finds 23. The merge drops them: at `k` 60 a note found only by meaning
+  loses to notes that merely share a word. `k` 10 finds 261 and 23 of 26;
+  on the benchmark slice and the private set a smaller `k` loses nothing.
+  `k` stays 60 for now, because the large constant is also what keeps a
+  typed identifier first (a test fails below 20). Lowering it waits for an
+  explicit rule for identifiers (RUG-104). Report:
+  `docs/eval/2026-12-01-fusion-eval-world.md`.
 
 Two findings about row-level security shape the search (17 November 2026):
 
@@ -308,6 +322,13 @@ The design for this part is `docs/specs/2026-11-28-priming-spreading-design.md`.
 Its first build leaves out the bonus for activation and the "associated"
 list in `open`: there is no usage data to rank by or to test on yet.
 
+Built and measured (RUG-25). On the eval world, at lifts 0.3, 0.5 and 1.0,
+priming gained no follow-up answer (16 of 26) and spreading no linked card
+(3 of 8): most missed answers start below place ten, too low for a bounded
+lift (`docs/eval/2026-11-30-priming-spreading-world.md`). Decided 1
+December 2026: both stay in the code, switched off, and are not removed for
+now (RUG-38).
+
 Decided 17 November 2026: priming and spreading each ship behind their own
 switch. They go on for everyone only after passing the mechanism gate
 (section 3.4). RUG-32 builds the test set that can show whether
@@ -456,7 +477,7 @@ Nothing of this is built.
 | 3 | Search by meaning, reranker | RUG-35 | Done |
 | 4 | Links, typed links, replaced engrams | RUG-36 | Done |
 | 5 | Reading files | RUG-37 | Phase 1 done, phase 2 open |
-| 6 | Priming, spreading, recall path; its test set | RUG-25, RUG-32 | Next in this order |
+| 6 | Priming, spreading, recall path; its test set | RUG-25, RUG-32 | Built and switched off; measured on the eval world (RUG-102), no gain |
 | 7 | Dream journal and undo; the two gates | RUG-26, RUG-27 | |
 | 8 | Index with a budget | RUG-81 | Right before dreaming |
 | 9 | Dreaming | RUG-28 | |
@@ -566,7 +587,12 @@ Found while merging the documents:
     must be able to see it, and seats, authorship and deletion each need
     a rule for it.
 18. **On for everyone?** (RUG-38): a yes or no for priming and for
-    spreading, from numbers.
+    spreading, from numbers. Measured 30 November: no gain. Decided 1
+    December: off, kept in the code.
+19. **The merge constant and identifiers** (RUG-104). A smaller
+    `REEF_SEARCH_RRF_K` finds far more cross-language answers but can push
+    a typed identifier down. Open: what counts as an identifier, and the
+    rule that keeps it first.
 
 ## 7. Risks being watched
 
@@ -612,6 +638,9 @@ Found while merging the documents:
 | 28 Nov 2026 | A dream can be undone in the web app and through the assistant, with the person's yes. |
 | 28 Nov 2026 | Which model dreams is open until the design of RUG-28. |
 | 28 Nov 2026 | Priming feeds on what the session's earlier searches returned. Activation keeps the strict rule: only opening and writing count. |
+| 30 Nov 2026 | The eval world (RUG-102) is the yardstick for the memory engine: one made-up household, 250 engrams, 18 files, 243 questions. |
+| 1 Dec 2026 | Priming and spreading stay switched off and stay in the code (RUG-38). |
+| 1 Dec 2026 | `REEF_SEARCH_RRF_K` stays 60 until identifiers keep their place by an explicit rule (RUG-104). |
 
 ## 9. Where this came from
 
