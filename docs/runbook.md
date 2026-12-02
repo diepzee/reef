@@ -1935,13 +1935,13 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | worker | `REEF_WORKER_POLL_SECONDS` | `5` | How long it waits before looking again when idle. |
 | search | `REEF_SEARCH_PRIMING` | `0` | Default for session priming; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_SPREADING` | `0` | Default for linked-match spreading; each account can override it in Memory settings. |
-| search | `REEF_SEARCH_CODES_FIRST` | `0` | Default for typed codes first; each account can override it in Memory settings. A word hit that holds a code typed in the question keeps its word place in the merge. Off until measured (RUG-104). |
+| search | `REEF_SEARCH_CODES_FIRST` | `1` | Default for typed codes first; each account can override it in Memory settings. A word hit that holds a code typed in the question keeps its word place in the merge. On since 2 December 2026 (RUG-104). |
 | search | `REEF_SEARCH_PRIMING_LIFT` | `0.3` | The largest lift from earlier results, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_SPREADING_LIFT` | `0.3` | The largest lift from links, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_LOG` | `0` | Log searches for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | search | `REEF_SEARCH_MAX_RESULTS` | `50` | The most results one search returns. |
 | search | `REEF_SEARCH_FUSION_DEPTH` | `50` | How many results of each ranking take part in the fusion. |
-| search | `REEF_SEARCH_RRF_K` | `20` | Measured. The constant of reciprocal rank fusion: the smaller, the more a high place in one ranking counts against standing in both. |
+| search | `REEF_SEARCH_RRF_K` | `10` | Measured. The constant of reciprocal rank fusion: the smaller, the more a high place in one ranking counts against standing in both. |
 | search | `REEF_SEARCH_SEMANTIC_WEIGHT` | `2` | Measured. How much a place in the meaning ranking counts, against 1 for a place in the keyword ranking. |
 | search | `REEF_SEARCH_FILES_IN_FIVE` | `3` | With reading on, the most files among every five results. 5 is no limit. |
 | search | `REEF_SEARCH_SURE_WORDS` | `3` | Measured. The longest query in which an engram holding every word keeps its keyword place in the fusion. |

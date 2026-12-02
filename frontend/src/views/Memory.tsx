@@ -29,7 +29,6 @@ const CONTROLS: { key: MemorySetting; title: string; detail: string; help: strin
     title: "Typed codes first",
     detail: "When your question holds a code, such as a ticket or customer number, show the engram that holds it first.",
     help: "A code is something you type exactly: a ticket, customer or policy number, a number plate, an e-mail address. With this on, the engram that holds it comes first, even when other engrams are closer in meaning. Years, dates, amounts and numbers of four digits or fewer do not count as codes. It works together with search by meaning.",
-    experimental: true,
   },
   {
     key: "priming",
