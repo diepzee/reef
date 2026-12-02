@@ -52,10 +52,8 @@ raw file beside this report.
 
 ## Open
 
-1. Should a typed code also overrule "replaced engrams step back"? Somebody
-   who types the number of the old contract probably wants the old
-   contract. That changes how replaced engrams behave and is a separate
-   decision.
+1. Should a typed code also overrule "replaced engrams step back"? Decided
+   yes on 2 December 2026; built with the same switch.
 2. The full benchmark (470 questions) at the chosen `k`.
 
 ## Method

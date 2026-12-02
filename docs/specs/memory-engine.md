@@ -111,7 +111,7 @@ connector's `search`. Its steps:
    measurement: on a private set of 32 engrams the reranker added
    nothing, on 18,000 benchmark engrams it added ten points, and nothing
    was measured in between.
-5. **Replaced engrams step back** (section 2.3).
+5. **Replaced engrams step back** (section 2.3), unless they hold a code typed in the question.
 6. **Files beside engrams** (decided 24 November 2026). With file reading
    on, engrams and files are candidates each on their own, and every five
    results hold at most three files (`REEF_SEARCH_FILES_IN_FIVE`). A
@@ -133,7 +133,10 @@ Three more rules:
   a number plate, an e-mail address) counts in the meaning ranking at its
   word place, so it comes first at any `REEF_SEARCH_RRF_K`. Which words are
   codes: `reef.codes`. Design:
-  `docs/specs/2026-12-02-codes-keep-their-place-design.md`.
+  `docs/specs/2026-12-02-codes-keep-their-place-design.md`. With the same
+  switch, a replaced engram that holds the typed code does not step back:
+  somebody who types the number of the old contract wants the old
+  contract. It still says what replaced it.
 
 Decided and measured:
 
@@ -600,9 +603,8 @@ Found while merging the documents:
     spreading, from numbers. Measured 30 November: no gain. Decided 1
     December: off, kept in the code.
 19. **The merge constant and identifiers** (RUG-104). Settled on 2
-    December 2026: `k` is 10 and typed codes first is on by default. Open:
-    whether a typed code should also keep a replaced engram from stepping
-    back.
+    December 2026: `k` is 10 and typed codes first is on by default. A
+    typed code also keeps a replaced engram from stepping back.
 
 ## 7. Risks being watched
 
@@ -654,6 +656,7 @@ Found while merging the documents:
 | 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 20: most of the gain, and identifiers stay first. |
 | 2 Dec 2026 | The rule that keeps a typed code first is built behind a flag, off until measured. |
 | 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 10 and typed codes first is on by default, after the code family showed no cost (`docs/eval/2026-12-02-typed-codes.md`). |
+| 2 Dec 2026 | A typed code keeps a replaced engram from stepping back; it still says what replaced it. |
 
 ## 9. Where this came from
 
