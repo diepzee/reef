@@ -102,7 +102,7 @@ connector's `search`. Its steps:
 3. **Fusion.** Both rankings merge by reciprocal rank: a result gets
    `1 / (k + place)` for its place in each ranking, and the meaning
    ranking counts twice (`REEF_SEARCH_SEMANTIC_WEIGHT` 2). `k` is
-   `REEF_SEARCH_RRF_K`, 60, the value from the paper. A large `k` makes
+   `REEF_SEARCH_RRF_K`, 20 since 2 December 2026 (the paper's value is 60). A large `k` makes
    every place worth about the same, so being in both rankings counts
    most; a small `k` makes a high place in one ranking count most.
 4. **Reranking.** A reranker reorders the first 15 results, reading two
@@ -144,9 +144,10 @@ Decided and measured:
   finds 23. The merge drops them: at `k` 60 a note found only by meaning
   loses to notes that merely share a word. `k` 10 finds 261 and 23 of 26;
   on the benchmark slice and the private set a smaller `k` loses nothing.
-  `k` stays 60 for now, because the large constant is also what keeps a
-  typed identifier first (a test fails below 20). Lowering it waits for an
-  explicit rule for identifiers (RUG-104). Report:
+  `k` went to 20 on 2 December 2026: 253 found, 16 of 26 across
+  languages, and a typed identifier still comes first (a test fails below
+  20). Going lower waits for an explicit rule for identifiers (RUG-104,
+  parked; design in PR #216). Report:
   `docs/eval/2026-12-01-fusion-eval-world.md`.
 
 Two findings about row-level security shape the search (17 November 2026):
@@ -589,10 +590,11 @@ Found while merging the documents:
 18. **On for everyone?** (RUG-38): a yes or no for priming and for
     spreading, from numbers. Measured 30 November: no gain. Decided 1
     December: off, kept in the code.
-19. **The merge constant and identifiers** (RUG-104). A smaller
-    `REEF_SEARCH_RRF_K` finds far more cross-language answers but can push
-    a typed identifier down. Open: what counts as an identifier, and the
-    rule that keeps it first.
+19. **The merge constant and identifiers** (RUG-104, parked). `k` is 20.
+    Going lower finds more cross-language answers (23 of 26 at 10) but can
+    push a typed identifier down. A design that keeps identifiers first by a
+    rule is in PR #216; it waits until real use shows the remaining misses
+    matter.
 
 ## 7. Risks being watched
 
@@ -641,6 +643,7 @@ Found while merging the documents:
 | 30 Nov 2026 | The eval world (RUG-102) is the yardstick for the memory engine: one made-up household, 250 engrams, 18 files, 243 questions. |
 | 1 Dec 2026 | Priming and spreading stay switched off and stay in the code (RUG-38). |
 | 1 Dec 2026 | `REEF_SEARCH_RRF_K` stays 60 until identifiers keep their place by an explicit rule (RUG-104). |
+| 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 20: most of the gain, and identifiers stay first. The rule for identifiers is parked. |
 
 ## 9. Where this came from
 

@@ -1940,7 +1940,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | search | `REEF_SEARCH_LOG` | `0` | Log searches for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | search | `REEF_SEARCH_MAX_RESULTS` | `50` | The most results one search returns. |
 | search | `REEF_SEARCH_FUSION_DEPTH` | `50` | How many results of each ranking take part in the fusion. |
-| search | `REEF_SEARCH_RRF_K` | `60` | The constant of reciprocal rank fusion, from the paper. |
+| search | `REEF_SEARCH_RRF_K` | `20` | Measured. The constant of reciprocal rank fusion: the smaller, the more a high place in one ranking counts against standing in both. |
 | search | `REEF_SEARCH_SEMANTIC_WEIGHT` | `2` | Measured. How much a place in the meaning ranking counts, against 1 for a place in the keyword ranking. |
 | search | `REEF_SEARCH_FILES_IN_FIVE` | `3` | With reading on, the most files among every five results. 5 is no limit. |
 | search | `REEF_SEARCH_SURE_WORDS` | `3` | Measured. The longest query in which an engram holding every word keeps its keyword place in the fusion. |

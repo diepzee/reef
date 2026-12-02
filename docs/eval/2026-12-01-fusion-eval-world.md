@@ -9,7 +9,12 @@ word ranking throws them away.** One setting decides it, the merge constant
 answers in the first five on the eval world (244 → 261 of 284) and loses one.
 On the benchmark and the private set a smaller constant loses nothing.
 
-**Decision (1 December 2026): the default stays 60 for now.** A smaller
+**Decision (2 December 2026): the default is 20.** It finds 253 of 284 on
+the eval world (60: 244) and 16 of 26 across languages (60: 10), loses
+nothing on the benchmark slice or the private set, and keeps the guarantee
+below. The decision of 1 December to keep 60 is replaced.
+
+**Why not lower (1 December 2026).** A smaller
 constant also weakens a guarantee the measured sets do not test: when a
 person types an identifier, the engram that holds it comes first. A test
 guards that, and it fails at 5, 8 and 10. The constant can go down once
