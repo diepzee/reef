@@ -102,7 +102,7 @@ connector's `search`. Its steps:
 3. **Fusion.** Both rankings merge by reciprocal rank: a result gets
    `1 / (k + place)` for its place in each ranking, and the meaning
    ranking counts twice (`REEF_SEARCH_SEMANTIC_WEIGHT` 2). `k` is
-   `REEF_SEARCH_RRF_K`, 20 since 2 December 2026 (the paper's value is 60). A large `k` makes
+   `REEF_SEARCH_RRF_K`, 10 since 2 December 2026 (the paper's value is 60). A large `k` makes
    every place worth about the same, so being in both rankings counts
    most; a small `k` makes a high place in one ranking count most.
 4. **Reranking.** A reranker reorders the first 15 results, reading two
@@ -126,8 +126,9 @@ Three more rules:
 - In a question of at most three words, an engram that holds every word
   keeps its word place in the merge when the meaning ranking does not have
   it. When the meaning ranking does have it, its real place there counts.
-- Behind a flag, off by default (`REEF_SEARCH_CODES_FIRST`, RUG-104; each
-  person can turn it on in Memory settings as "Typed codes first"): a word hit that
+- Typed codes first, on by default since 2 December 2026
+  (`REEF_SEARCH_CODES_FIRST`, RUG-104; each person can switch it off in
+  Memory settings): a word hit that
   holds a code typed in the question (a ticket, customer or policy number,
   a number plate, an e-mail address) counts in the meaning ranking at its
   word place, so it comes first at any `REEF_SEARCH_RRF_K`. Which words are
@@ -598,12 +599,10 @@ Found while merging the documents:
 18. **On for everyone?** (RUG-38): a yes or no for priming and for
     spreading, from numbers. Measured 30 November: no gain. Decided 1
     December: off, kept in the code.
-19. **The merge constant and identifiers** (RUG-104). `k` is 20.
-    Going lower finds more cross-language answers (23 of 26 at 10) but can
-    push a typed identifier down. The rule that keeps a typed code first is
-    built behind a flag, off (`REEF_SEARCH_CODES_FIRST`). Open: measure it
-    with questions that type a code, then decide on the flag and on a lower
-    `k`.
+19. **The merge constant and identifiers** (RUG-104). Settled on 2
+    December 2026: `k` is 10 and typed codes first is on by default. Open:
+    whether a typed code should also keep a replaced engram from stepping
+    back.
 
 ## 7. Risks being watched
 
@@ -654,6 +653,7 @@ Found while merging the documents:
 | 1 Dec 2026 | `REEF_SEARCH_RRF_K` stays 60 until identifiers keep their place by an explicit rule (RUG-104). |
 | 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 20: most of the gain, and identifiers stay first. |
 | 2 Dec 2026 | The rule that keeps a typed code first is built behind a flag, off until measured. |
+| 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 10 and typed codes first is on by default, after the code family showed no cost (`docs/eval/2026-12-02-typed-codes.md`). |
 
 ## 9. Where this came from
 

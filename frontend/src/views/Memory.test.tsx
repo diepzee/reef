@@ -74,7 +74,7 @@ test("unavailable services are explained and cannot be changed", async () => {
   render(<Memory />);
   expect((await toggle("Search by meaning")).disabled).toBe(true);
   expect(screen.getByText(/Currently unavailable/)).toBeDefined();
-  expect(screen.getAllByText("Experimental")).toHaveLength(3);
+  expect(screen.getAllByText("Experimental")).toHaveLength(2);
   expect(screen.getByText(/1,000 engrams/)).toBeDefined();
 });
 

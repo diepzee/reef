@@ -272,11 +272,11 @@ class SearchSettings(BaseSettings):
         description="Default for linked-match spreading; each account can override it in Memory settings.",
     )
     codes_first: bool = Field(
-        False,
+        True,
         description=(
             "Default for typed codes first; each account can override it in "
             "Memory settings. A word hit that holds a code typed in the question "
-            "keeps its word place in the merge. Off until measured (RUG-104)."
+            "keeps its word place in the merge. On since 2 December 2026 (RUG-104)."
         ),
     )
     priming_lift: float = Field(
@@ -315,12 +315,16 @@ class SearchSettings(BaseSettings):
     #   10    261               23                   69%              100%
     #   5     259               23                   74%              100%
     #
-    # 20 since 2 December 2026: most of the gain, and a typed identifier still
-    # comes first (test_the_engram_with_the_exact_words_is_not_pushed_out
-    # fails below 20). Going lower needs identifiers to keep their place by a
-    # rule of their own (RUG-104). See docs/eval/2026-12-01-fusion-eval-world.md.
+    # With the code family added (21 questions that type a code), measured on
+    # 2 December 2026: k 20 finds 274 of 305, k 10 282 and k 5 280; typed
+    # codes are 18 of 21 first at every k.
+    #
+    # 10 since 2 December 2026, together with "typed codes first" on by
+    # default: below 20 a typed identifier can otherwise fall behind
+    # (test_the_engram_with_the_exact_words_is_not_pushed_out). See
+    # docs/eval/2026-12-01-fusion-eval-world.md and 2026-12-02-typed-codes.md.
     rrf_k: int = Field(
-        20,
+        10,
         ge=1,
         description=(
             "Measured. The constant of reciprocal rank fusion: the smaller, the "

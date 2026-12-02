@@ -9,6 +9,10 @@ word ranking throws them away.** One setting decides it, the merge constant
 answers in the first five on the eval world (244 → 261 of 284) and loses one.
 On the benchmark and the private set a smaller constant loses nothing.
 
+**Decision, later on 2 December 2026: the default is 10, with typed codes
+first on by default** (`docs/eval/2026-12-02-typed-codes.md`). The text
+below records the step before it.
+
 **Decision (2 December 2026): the default is 20.** It finds 253 of 284 on
 the eval world (60: 244) and 16 of 26 across languages (60: 10), loses
 nothing on the benchmark slice or the private set, and keeps the guarantee
