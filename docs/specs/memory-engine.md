@@ -561,6 +561,8 @@ Found while merging the documents:
    model sends engram text out too. The choice is made in the design of
    RUG-28: an outside model behind switches (as for scans), a model Reef
    runs itself, or both.
+   Decided 3 December 2026: an outside model behind the deployment's and
+   the space's switch, both off by default (dreaming design).
 7. **Human writes.** The design gives a person's own write in the web
    editor twice the weight of an assistant's. Today it counts once
    (RUG-96).
@@ -582,16 +584,23 @@ Found while merging the documents:
     point rolls a dream back, and a mechanism must gain three. The
     benchmark reports "found in the first five" and the mean reciprocal
     rank, not nDCG. RUG-27 has to choose.
+    Decided 3 December 2026: found in the first five, found first, and
+    a facts check on the eval world (dreaming design).
 11. **The privacy check in the gate.** The first design had a nightly leak
     test: a second, made-up person with a separate space replays the
     day's questions and must get nothing back. It needs something that
     runs across people, which Reef does not have. RUG-27 has to say what
     the check is.
+    Decided 3 December 2026: every engram a dream writes into a space
+    draws only on that space, checked per dream (dreaming design).
 12. **A dream's "replaces".** An assistant's "replaces" needs the person's
     yes (26 November 2026). The typed links design left the dreamer out.
     A dream acts without asking, so either it never writes "replaces" and
     only flags, or the yes is asked the next morning. RUG-28 or RUG-39
     decides.
+    Decided 3 December 2026: a dream may mark a merged engram as
+    replaced without asking; the journal shows it and it can be
+    undone.
 13. **A daily limit on what counts as use.** The plan of 17 November keeps
     one per person, so a loop cannot pump an engram's activation. It is
     not built, and nothing dropped it. It matters once something ranks by
@@ -599,6 +608,8 @@ Found while merging the documents:
 14. **A guard against shrinking.** The first design refuses a `write` that
     makes an engram more than half shorter, unless a reason is given. It
     is not built, and nothing dropped it.
+    Decided 3 December 2026 for dreams: a rewrite may not drop a
+    number, date, name or code. For assistants it stays open.
 15. **A search by meaning that can come back empty.** Today the closest
     engrams always come back, however far they are. A distance limit was
     left open in RUG-35.
@@ -669,6 +680,10 @@ Found while merging the documents:
 | 2 Dec 2026 | The rule that keeps a typed code first is built behind a flag, off until measured. |
 | 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 10 and typed codes first is on by default, after the code family showed no cost (`docs/eval/2026-12-02-typed-codes.md`). |
 | 2 Dec 2026 | A typed code keeps a replaced engram from stepping back; it still says what replaced it. |
+| 3 Dec 2026 | Dreaming rewrites memory to keep it correct and current, as Anthropic and OpenAI describe it. It may not drop a fact, and people's later changes win. This replaces "a dream only adds" and "duplicates are never merged" (`docs/specs/2026-12-03-dreaming-design.md`). |
+| 3 Dec 2026 | A dream works from the engrams themselves, not from conversations. |
+| 3 Dec 2026 | A dream uses an outside model behind the deployment's and the space's switch, both off by default. |
+| 3 Dec 2026 | A dream may mark a merged engram as replaced; any member who may write a shared space may undo a dream's change there. |
 | 3 Dec 2026 | Build the 16,000-character index budget now, with folder expansion and no model. Keep small indexes unchanged; rank main engrams by distinct inbound links, 90-day use and update time. Recall before filing is a protocol rule, with no server check on remember (RUG-81). |
 
 ## 9. Where this came from
