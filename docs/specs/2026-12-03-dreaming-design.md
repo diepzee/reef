@@ -70,7 +70,7 @@ Five jobs. Each has its own switch, is measured on its own (section
    they are, what is going on now) and chooses which engrams count as
    main. It never makes the index larger than the budget.
 
-Which model reads and rewrites is open (see "Left open").
+Which model reads and rewrites: see "Decided by Wouter".
 
 ## What keeps it safe
 
@@ -171,28 +171,19 @@ Each step is its own pull request and its own switch, off by default.
 | The index with a budget is separate from dreaming (RUG-81) | RUG-81 builds the simple budget now; a dream improves what loads first later |
 | The gates measure nDCG@10 | Found in the first five, found first, and the facts check |
 
-## Left open, for Wouter
+## Decided by Wouter, 3 December 2026
 
-1. **Which model dreams** (open point 6). Rewriting notes needs a language
-   model, and it reads the notes. On 20 November it was decided that only
-   scans may leave Reef. So either:
-   - **a model Reef runs itself**, on its own machine, like the embedding
-     service: nothing leaves Reef, but it costs a server with enough
-     memory, and small models write less well; or
-   - **an outside model** (such as Claude Haiku) behind two switches, the
-     deployment's and the space's, as for scans: better writing, but note
-     text leaves Reef, which reverses the decision of 20 November for
-     those who switch it on.
-
-   Recommendation: an outside model behind both switches, off by default,
-   and a self-run model as the later option. That needs your explicit
-   decision, because it changes what Reef promises.
-2. **A dream's "replaces"** (open point 12). A merge marks the old note as
-   replaced. An assistant needs your yes for that; a dream does not ask.
-   Recommendation: a dream may, because the journal shows it and it can be
+1. **Which model dreams** (open point 6): **an outside model** (such as
+   Claude Haiku), behind two switches, the deployment's and the space's,
+   both off by default, as for scans. This extends the decision of 20
+   November ("only scans may leave Reef"): note text leaves Reef only for a
+   space where dreaming with an outside model is switched on. A model Reef
+   runs itself stays possible later. The privacy page says so before the
+   switch can go on.
+2. **A dream's "replaces"** (open point 12): **a dream may** mark a merged
+   note as replaced without asking. The journal shows it and it can be
    undone.
-3. **Who may undo in a shared space.** Recommendation: anyone who may
-   write there.
+3. **Who may undo in a shared space:** **any member who may write there.**
 
 ## Out of scope
 
