@@ -459,7 +459,11 @@ async def test_a_big_memory_stays_under_the_client_cut_off(household):
         full = len(json.dumps(asdict(await build_index(me.principal))))
     index = await find.load_index(me, "")
     assert _space(index, "personal")["files"] == 400
-    assert len(_space(index, "personal")["engrams"]) == 100
+    assert len(_space(index, "personal")["engrams"]) == 10
+    assert (
+        len(json.dumps({k: v for k, v in index.items() if k != "operating_protocol"}))
+        <= 16_000
+    )
     assert len(json.dumps(index)) < 45_000
     assert len(json.dumps(index["spaces"])) < full / 3
 

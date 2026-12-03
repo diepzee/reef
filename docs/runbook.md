@@ -1910,6 +1910,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | database | `REEF_TEST_DATABASE_URL` | `postgresql://reef:reef@localhost:5433/reef_test` | The database the test suite empties and fills. |
 | database | `REEF_MIGRATION_DATABASE_URL` | (none) | A role that may change the schema. Empty: the app's own role. See Settings.migration_dsn. |
 | engrams | `REEF_ENGRAM_MAX_CHARS` | `200000` | The longest engram, in characters. |
+| index | `REEF_INDEX_BUDGET_CHARS` | `16000` | The index character budget, excluding protocol and persona. |
 | files | `REEF_S3_ENDPOINT` | (none) | The S3-compatible bucket's address. |
 | files | `REEF_S3_BUCKET` | (none) | The bucket's name. |
 | files | `REEF_S3_ACCESS_KEY` | (none) | The bucket's access key. Secret. |

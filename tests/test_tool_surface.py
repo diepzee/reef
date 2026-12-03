@@ -724,6 +724,29 @@ async def test_load_index_reaches_the_client_protocol_first(client):
     assert list(result.structured_content) == ["operating_protocol", "spaces"]
 
 
+async def test_load_index_expands_folders_through_mcp(client, household, monkeypatch):
+    """The actual tool accepts space and folder and returns a bounded index."""
+    me = principal_for(household["wouter"])
+    async with transaction_scope():
+        for n in range(20):
+            await save_engram(
+                me, "personal", f"notes/{n}.md", "An opening. " * 20, message="x"
+            )
+        await save_engram(me, "personal", "other.md", "Other.", message="x")
+    monkeypatch.setattr(get_settings().index, "budget_chars", 1_000)
+    result = await client.call_tool(
+        "load_index", {"reason": "start", "space": "personal", "folder": "notes/"}
+    )
+    assert not result.is_error
+    answer = json.loads("".join(block.text for block in result.content))
+    assert answer == result.structured_content
+    answer.pop("operating_protocol")
+    assert len(json.dumps(answer)) <= 1_000
+    assert "recall" in answer["notice"]
+    assert len(answer["spaces"]) == 1
+    assert all(line.startswith("notes/") for line in answer["spaces"][0]["engrams"])
+
+
 # --- the call log: calls the gate refuses ----------------------------------------
 #
 # A call to an old name, or with arguments that do not fit, never reaches a

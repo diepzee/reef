@@ -285,24 +285,37 @@ sits behind its mechanism's switch and is tuned on the test sets.
 
 ### 3.1 An index with a budget (RUG-81)
 
-Decided 25 November 2026: build this right before dreaming starts.
+Decided 3 December 2026: build the simple budget now, without a model.
+Dreaming will later replace the choice of main engrams.
 
-- The index gets a budget of 16,000 characters. Within it, the index lists
-  every engram, as today.
+- The index gets a budget of 16,000 characters, set by
+  `REEF_INDEX_BUDGET_CHARS`. It counts the JSON index, including space
+  details and escaping, but excludes protocol and persona. Within it, the
+  answer stays exactly as before, in path order.
 - Past the budget it shows the `meta/` engrams, the ten main engrams (by
-  inbound links, use and recency) and one line per folder.
+  distinct readable inbound links, then this person's uses in
+  `engram_access` in the last 90 days, then `updated_at`) and one line per
+  immediate child folder: remaining count, latest date and three top
+  titles in the same ranking. The ten are chosen across the requested
+  spaces, apart from `meta/`. Alias and path break ties. One function,
+  `rank_main_engrams`, owns the choice for dreaming to replace.
 - `load_index(space=…, folder=…)` opens one level down, within the same
-  budget.
+  budget. A folder requires a space and matches descendants only.
 - The protocol tells the assistant that `recall` finds any engram, listed
-  or not, and to `recall` a subject before filing a fact about it.
+  or not, and to `recall` a subject before `remember`, `write` or `log`,
+  then add the fact to the engram that covers it. There is no server-side
+  subject check on `remember`.
 
 This changes a decision of 17 November, that the index must never miss an
 engram. That still holds within the budget. Past it, a collapsed line
 stands for several engrams.
 
 Not in that ticket: stored groups for a large flat folder. They need
-dreaming to compute and name them. Until then such a folder opens past
-the budget, and the answer says so and points to `recall`.
+dreaming to compute and name them. Until then a flat folder still stays
+within the budget: the answer says it cannot collapse further and points
+to `recall`. If even the overview cannot fit (many folders, long lines or
+large member lists), whole entries are omitted with the same notice.
+Paths and membership lists are never cut. The web app keeps its full index.
 
 Measured on 27 November 2026: Codex cuts a tool result at about 10,000
 tokens, and a memory of today's size already reaches that.
@@ -492,7 +505,7 @@ Nothing of this is built.
 | 5 | Reading files | RUG-37 | Phase 1 done, phase 2 open |
 | 6 | Priming, spreading, recall path; its test set | RUG-25, RUG-32 | Built and switched off; measured on the eval world (RUG-102), no gain |
 | 7 | Dream journal and undo; the two gates | RUG-26, RUG-27 | |
-| 8 | Index with a budget | RUG-81 | Right before dreaming |
+| 8 | Index with a budget | RUG-81 | Built; client conversation checks pending |
 | 9 | Dreaming | RUG-28 | |
 | 10 | Associations, learned cues, dormancy | RUG-29, RUG-30, RUG-31 | |
 | 11 | Episodes and gists | RUG-24 | |
@@ -551,13 +564,12 @@ Found while merging the documents:
 7. **Human writes.** The design gives a person's own write in the web
    editor twice the weight of an assistant's. Today it counts once
    (RUG-96).
-8. **The index within the budget.** The plan of 17 November orders the index by
-   state: active first, dormant last. Today it is ordered by path. No
-   later decision changed the plan, so it stands until RUG-81's design
-   settles it. RUG-81 also asks whether use helps choose the main
-   engrams, whether `remember` should check on the server that an engram
-   about the subject exists, and whether Codex's smaller limit moves the
-   ticket forward.
+8. **The index within the budget.** Settled 3 December 2026 (RUG-81):
+   keep path order and the full answer while it fits; above the budget,
+   rank by distinct inbound links, then the person's use in the last 90
+   days, then update time. Build now. The filing rule stays in the
+   protocol; `remember` gets no server-side subject check. Dreaming will
+   improve the choice later, through the same function (section 3.1).
 9. **Validity dates.** The first design gave engrams and links a period
    in which they hold, and let a search for a period prefer what was
    valid then. The link table has the columns; nothing writes them.
@@ -657,6 +669,7 @@ Found while merging the documents:
 | 2 Dec 2026 | The rule that keeps a typed code first is built behind a flag, off until measured. |
 | 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 10 and typed codes first is on by default, after the code family showed no cost (`docs/eval/2026-12-02-typed-codes.md`). |
 | 2 Dec 2026 | A typed code keeps a replaced engram from stepping back; it still says what replaced it. |
+| 3 Dec 2026 | Build the 16,000-character index budget now, with folder expansion and no model. Keep small indexes unchanged; rank main engrams by distinct inbound links, 90-day use and update time. Recall before filing is a protocol rule, with no server check on remember (RUG-81). |
 
 ## 9. Where this came from
 

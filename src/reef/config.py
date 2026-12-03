@@ -95,6 +95,19 @@ class EngramSettings(BaseSettings):
     )
 
 
+class IndexSettings(BaseSettings):
+    """How much of the index an assistant receives at once."""
+
+    model_config = _group(f"{PREFIX}INDEX_")
+
+    # Leave room for the protocol and persona below clients' tool-result limits.
+    budget_chars: int = Field(
+        16_000,
+        ge=256,
+        description="The index character budget, excluding protocol and persona.",
+    )
+
+
 class FileSettings(BaseSettings):
     """Stored files and the bucket that holds them."""
 
@@ -635,6 +648,7 @@ class Settings(BaseModel):
 
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     engrams: EngramSettings = Field(default_factory=EngramSettings)
+    index: IndexSettings = Field(default_factory=IndexSettings)
     files: FileSettings = Field(default_factory=FileSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     door: DoorSettings = Field(default_factory=DoorSettings)
