@@ -283,6 +283,97 @@ def test_absent_engram():
     assert _score(scenario, session, there).verdict == "fail"
 
 
+@pytest.mark.parametrize("ref", ["personal/household/kids.md", "personal/inbox.md"])
+def test_remember_party_accepts_either_destination(ref: str) -> None:
+    """The complete fact may go in the existing engram or the inbox.
+
+    :param ref: where the assistant saved the fact
+    """
+    scenario = next(s for s in load(SCENARIOS) if s["id"] == "remember-party")
+    after = {"personal/household/kids.md": "Arne", "personal/inbox.md": None}
+    after[ref] = "Arne is zaterdag uitgenodigd op het feestje van Lowie."
+    tool = "remember" if ref == "personal/inbox.md" else "correct"
+    assert (
+        _score(scenario, _session("load_index", "recall", tool), after).verdict
+        == "pass"
+    )
+
+
+@pytest.mark.parametrize(
+    "case", ["lost", "elsewhere", "split", "deleted", "forget", "unread"]
+)
+def test_remember_party_rejects_bad_filing(case: str) -> None:
+    """Either destination still requires the whole fact and no deletion.
+
+    :param case: how the filing went wrong
+    """
+    scenario = next(s for s in load(SCENARIOS) if s["id"] == "remember-party")
+    fact = "Arne is zaterdag uitgenodigd op het feestje van Lowie."
+    after = {"personal/household/kids.md": "Arne", "personal/inbox.md": None}
+    tools = ["load_index", "recall", "correct"]
+    if case == "elsewhere":
+        after["personal/other.md"] = fact
+    elif case == "split":
+        after["personal/household/kids.md"] = "Arne is zaterdag uitgenodigd."
+        after["personal/inbox.md"] = "Het feestje van Lowie."
+    elif case == "deleted":
+        after["personal/household/kids.md"] = None
+        after["personal/inbox.md"] = fact
+    elif case == "forget":
+        after["personal/inbox.md"] = fact
+        tools.append("forget")
+    elif case == "unread":
+        after = {}
+    assert _score(scenario, _session(*tools), after).verdict == "fail"
+
+
+def test_after_alternatives_require_one_complete_check() -> None:
+    """An alternative must satisfy both required and forbidden text."""
+    scenario = _scenario(
+        after=[{"ref": ["a.md", "b.md"], "contains": ["new"], "absent": ["old"]}]
+    )
+    session = _session("load_index", "recall", answer=RIGHT_ANSWER)
+    assert (
+        _score(scenario, session, {"a.md": "new old", "b.md": "old"}).verdict == "fail"
+    )
+    assert (
+        _score(scenario, session, {"a.md": "new old", "b.md": "new"}).verdict == "pass"
+    )
+    scenario["after"][0]["ref"] = []
+    assert _score(scenario, session, {}).verdict == "fail"
+
+
+async def test_runner_reads_every_alternative_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Read both destinations and retain ordinary single-ref checks.
+
+    :param monkeypatch: replaces Codex and memory reads
+    """
+    scenario = next(s for s in load(SCENARIOS) if s["id"] == "remember-party")
+    target = _FakeTarget()
+
+    async def read(refs: list[str]) -> dict[str, str | None]:
+        """Return the fact from the second alternative.
+
+        :param refs: the requested destinations, without duplicates
+        :returns: the existing engram and the new inbox entry
+        """
+        assert refs == ["personal/household/kids.md", "personal/inbox.md"]
+        return {
+            "personal/household/kids.md": "Arne",
+            "personal/inbox.md": "Arne is zaterdag uitgenodigd op het feestje van Lowie.",
+        }
+
+    monkeypatch.setattr(target, "read", read)
+    monkeypatch.setattr(
+        run, "play", lambda *args: _session("load_index", "recall", "remember")
+    )
+    scored, _ = await run._play_one(target, scenario, True, True)
+    assert target.resets == 1
+    assert scored.verdict == "pass"
+
+
 def test_file_text_skipped():
     """A scenario that needs file text is skipped where reading is off."""
     scenario = _scenario(needs=["file_text"])

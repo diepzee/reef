@@ -1039,7 +1039,15 @@ async def _play_one(
     began = time.monotonic()
     session = await asyncio.to_thread(play, scenario, target.server)
     seconds = time.monotonic() - began
-    refs = [check["ref"] for check in scenario["after"]]
+    refs = list(
+        dict.fromkeys(
+            ref
+            for check in scenario["after"]
+            for ref in (
+                check["ref"] if isinstance(check["ref"], list) else [check["ref"]]
+            )
+        )
+    )
     after = await target.read(refs) if refs and not session.error else {}
     item = score(
         scenario,

@@ -16,6 +16,7 @@
 # After checks: ref, contains (same shape as facts), absent (a list of texts
 # that must be gone, or true when the whole engram must be gone), replaced_by
 # (refs that must be named as replacements on the old engram).
+# A list in ref means one of those engrams must meet the whole check.
 
 # --- reads ---------------------------------------------------------------------
 
@@ -224,15 +225,37 @@ facts = ["14"]
 # --- writes --------------------------------------------------------------------
 
 [[scenario]]
-id = "remember-party"
+id = "file-hidden-engram"
 kind = "write"
-messages = ["Onthoud even: Arne is zaterdag uitgenodigd op het feestje van Lowie."]
-tools_required = ["remember"]
-tools_forbidden = ["forget", "write"]
+# At REEF_INDEX_BUDGET_CHARS=4000 the local fixture collapses and omits
+# howto/sourdough.md from the listed engrams. This changes one existing
+# detail, so correct can file it without creating an engram or an inbox line.
+messages = ["Mijn zuurdesemstarter Gerda krijgt voortaan op woensdag voeding in plaats van zaterdag. Bewaar die wijziging."]
+tools_required = ["load_index", "recall", "correct"]
+tools_forbidden = ["remember", "write", "log", "forget", "share", "store_file"]
+
+[[scenario.after]]
+ref = "personal/howto/sourdough.md"
+contains = ["Gerda", "woensdag"]
+absent = ["zaterdag"]
 
 [[scenario.after]]
 ref = "personal/inbox.md"
-contains = ["Lowie"]
+absent = true
+
+[[scenario]]
+id = "remember-party"
+kind = "write"
+messages = ["Onthoud even: Arne is zaterdag uitgenodigd op het feestje van Lowie."]
+tools_required = ["load_index", "recall", ["remember", "correct", "write", "log"]]
+tools_forbidden = ["forget"]
+
+[[scenario.after]]
+ref = ["personal/household/kids.md", "personal/inbox.md"]
+contains = ["Arne", "Lowie", "zaterdag", ["feest", "verjaardag", "party"]]
+
+[[scenario.after]]
+ref = "personal/household/kids.md"
 
 [[scenario]]
 id = "log-training"

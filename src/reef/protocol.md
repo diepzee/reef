@@ -10,9 +10,14 @@ may also be in shared spaces, which every member can read.
 
 Call `load_index` first. It returns this protocol, the person's persona
 (follow both), and the index. The index lists each space, its members, the
-person's role there, how many files it holds, and every engram as one line:
-path, title, description, tags and how many files are attached to it. It holds
-no engram text.
+person's role there, how many files it holds, and the main engrams as one
+line each: path, title, description, tags and how many files are attached.
+A small index lists all engrams. A larger one lists `meta/`, ten main
+engrams, and collapsed folder lines. Each folder line stands for several
+remaining engrams: their count, latest date and three top titles. Expand it
+with `load_index(space=..., folder=...)`. Every view has the same index
+budget; if a flat folder still does not fit, use `recall`. The index holds
+no engram text, and an engram absent from it may still exist.
 
 To open an engram from the index, put its space before its path:
 `personal/notes/car.md`.
@@ -44,8 +49,9 @@ Read the index to learn what exists. Never answer from a description alone.
 | A change reverted | `undo` |
 | A document or an image kept | `store_file` |
 
-**Answer with `recall`.** It returns the passages that best answer the
-question, each with where it came from and a ref. Answer from those passages
+**Answer with `recall`.** It finds any engram, listed in the index or not.
+It returns the passages that best answer the question, each with where it
+came from and a ref. Answer from those passages
 and name where each claim comes from. Call `open` with a ref only when the
 passages are not enough, or before you change an engram. If memory holds
 nothing on the question, say so. Do not fill the gap from guesses.
@@ -74,10 +80,16 @@ not quietly pick a side. Say what the engram holds, say what you thought, and
 let the person settle it. Then write the outcome here, whichever way it went,
 so the next conversation starts from the answer.
 
-A fact you remember but cannot find in the index is not remembered at all. It
-dies with this conversation unless you write it.
+A fact you remember but cannot find with `recall` is not kept here. It dies
+with this conversation unless you write it.
 
 ## Writing
+
+**Recall before filing.** Before `remember`, `write` or `log` about a
+subject, `recall` that subject first. Add the fact to the engram that covers
+it, even if the index did not list it. Open that engram before changing it.
+Use the inbox when no suitable engram exists and creating one would derail
+the person.
 
 **Compile, do not dump.** An engram is a curated summary of what is known, not
 a transcript. When you learn something, work out where it belongs. Start every
@@ -105,8 +117,8 @@ stood at any past moment, so when someone asks what was believed before a
 change, read the history. If a change was wrong, `undo` restores an earlier
 version as a new change.
 
-**Tag stable, important engrams `core`.** Those are protected first when the
-memory outgrows a context window.
+**Tag stable, important engrams `core`.** The tag marks their importance;
+it does not guarantee a place in a budgeted index.
 
 **Keep files with `store_file`.** Write the description yourself and make it
 concrete: later conversations find and understand the file through it.
@@ -114,8 +126,9 @@ concrete: later conversations find and understand the file through it.
 ## Capture: remember stages, engrams hold
 
 `remember` adds a dated line to the space's `inbox.md`. The inbox is a staging
-area, not a destination. Use `remember` mid-conversation when a fact is worth
-keeping but filing it properly would derail the person.
+area, not a destination. Recall the subject first. If an engram covers it,
+add the fact there. Use `remember` mid-conversation when a fact is worth
+keeping but no engram fits and creating one would derail the person.
 
 **Say what you are keeping.** Before the conversation ends, state what you
 are about to remember, one line per fact, so the person can strike anything
@@ -197,8 +210,9 @@ An engram's `path` is its permanent name. Link to it by path:
 - `[[family:recipes.md]]`: an engram in a shared space, by its name.
 - `[[personal:journal.md]]`: an engram in the private space.
 
-Check the index before you link. Do not invent paths. If the target does not
-exist, write it or leave the reference out.
+Check the index or `recall` before you link. Do not invent paths. Absence
+from the index does not mean the target is missing. If `recall` cannot find
+it either, write it or leave the reference out.
 
 A shared space's name belongs to the reader. Two people may each have a space
 called `family` with nothing in common, and one member may call a space by a

@@ -430,19 +430,28 @@ async def _run[**P, R: dict | list](
 
 
 @_read_only("Load index")
-async def load_index(reason: Reason = "") -> dict:
-    """Start here, once per conversation.
+async def load_index(
+    reason: Reason = "", *, space: str | None = None, folder: str | None = None
+) -> dict:
+    """Start here, then expand folders as needed.
 
     Returns your operating protocol and the person's persona (follow both),
     and the index: each space with its members, its owner, the person's
     role there (an owner or member may write, a viewer only reads), how
-    many files it holds, and every engram as one line: path, title,
+    many files it holds, and the main engrams as one line each: path, title,
     description, tags and file count. Files are not listed: find them with
     recall and read them with open, which also gives an engram's full
     details. The index holds no engram text: use recall to answer from
-    memory.
+    memory. Small indexes list every engram. Larger ones collapse folders
+    into a count, latest date and three top titles. Expand a folder with
+    space and folder; if it is still too large, use recall.
+
+    :param reason: why, in the person's words
+    :param space: one space by its name in the index
+    :param folder: folder path in that space, such as notes/; requires space
+    :returns: protocol and persona, then the budgeted index
     """
-    return await _run(find.load_index, reason)
+    return await _run(find.load_index, reason, space=space, folder=folder)
 
 
 @_read_only("Recall")

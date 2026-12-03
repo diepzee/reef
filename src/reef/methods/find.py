@@ -1,8 +1,8 @@
 """Find: the methods an assistant reads memory with.
 
 - :func:`load_index` starts a conversation: the operating protocol and the
-  persona, then the index per space: one line per engram, a count of files,
-  and the space's members.
+  persona, then the budgeted index per space: engram lines and folder
+  summaries, a count of files, and the space's members.
 - :func:`recall` answers a question with passages, each saying where it
   comes from and giving a reference to open it.
 - :func:`open` reads whole engrams and stored files by reference.
@@ -42,6 +42,7 @@ from reef.config import get_settings
 from reef.context import build_index, latest_editors
 from reef.db import transaction_scope
 from reef.engrams import get_engram, get_engram_as_of
+from reef.indexbudget import budget_index, index_chars, rank_main_engrams
 from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
@@ -80,11 +81,14 @@ NOT_FOUND = "not_found"
 
 
 @method("load_index")
-async def load_index(caller: Caller, reason: str) -> dict:
+async def load_index(
+    caller: Caller, reason: str, space: str | None = None, folder: str | None = None
+) -> dict:
     """Return the operating protocol, the persona and the index, per space.
 
-    The payload stays small so a client never cuts it: the protocol comes
-    first, then the spaces, and each engram is one line. Files are not
+    The index has a character budget, apart from protocol and persona.
+    Within it the old answer is unchanged. Past it, meta/ and the ten main
+    engrams lead, with folder summaries for the rest. Files are not
     listed, only counted; an assistant finds them with :func:`recall` and
     reads them with :func:`open`. Each space also lists its members by
     display name, so the assistant knows who will read what it writes there,
@@ -95,13 +99,26 @@ async def load_index(caller: Caller, reason: str) -> dict:
 
     :param caller: who is calling
     :param reason: why, in the caller's words
+    :param space: one space by the caller's alias, or all spaces
+    :param folder: folder to expand in that space; requires space
     :returns: ``operating_protocol`` (the protocol, then the persona), then
         ``spaces``. Each space has ``alias``, ``role`` (the caller's own, see
         :func:`_role`), ``owner`` (the owner's display name), ``members``,
         ``files`` (how many ready files it holds) and ``engrams``, one line
-        each (see :func:`_engram_line`)
+        each (see :func:`_engram_line`). A collapsed index adds ``folders``
+        to each space and a ``notice`` explaining what is omitted
+    :raises MethodError: unknown_space for an inaccessible space, or
+        invalid_path for a folder without a space or a malformed folder
     """
     principal = caller.principal
+    if folder is not None and space is None:
+        raise MethodError("invalid_path")
+    prefix = (folder or "").removesuffix("/")
+    if (folder and folder.startswith("/")) or (
+        prefix and any(part in ("", ".", "..") for part in prefix.split("/"))
+    ):
+        raise MethodError("invalid_path")
+    prefix = prefix + "/" if prefix else ""
     async with transaction_scope():
         protocol = await build_instructions(principal)
         index = asdict(await build_index(principal))
@@ -114,25 +131,41 @@ async def load_index(caller: Caller, reason: str) -> dict:
             ).where(Membership.person_id == principal.person_id)
         }
         space_ids = {alias: space_id for space_id, alias in aliases.items()}
+        if space is not None and space not in space_ids:
+            raise MethodError("unknown_space")
+        index["spaces"] = [
+            item for item in index["spaces"] if space is None or item["alias"] == space
+        ]
+        for item in index["spaces"]:
+            item["engrams"] = [
+                engram
+                for engram in item["engrams"]
+                if engram["path"].startswith(prefix)
+            ]
         shaped = []
-        for space in index["spaces"]:
-            space_id = space_ids[space["alias"]]
+        for item in index["spaces"]:
+            space_id = space_ids[item["alias"]]
             owner = await space_owner(space_id)
-            files_on = Counter(file["engram_path"] for file in space["attachments"])
+            files_on = Counter(file["engram_path"] for file in item["attachments"])
             shaped.append(
                 {
-                    "alias": space["alias"],
+                    "alias": item["alias"],
                     "role": _role(principal, spaces[space_id], roles.get(space_id)),
                     "owner": owner["display_name"] if owner else None,
                     "members": await member_names(space_id),
-                    "files": len(space["attachments"]),
+                    "files": len(item["attachments"]),
                     "engrams": [
-                        _engram_line(engram, files_on[engram["path"]], space["alias"])
-                        for engram in space["engrams"]
+                        _engram_line(engram, files_on[engram["path"]], item["alias"])
+                        for engram in item["engrams"]
                     ],
                 }
             )
-    return {"operating_protocol": protocol, "spaces": shaped}
+        result = {"spaces": shaped}
+        budget = get_settings().index.budget_chars
+        if index_chars(result) > budget:
+            ranked = await rank_main_engrams(principal, index["spaces"])
+            result = budget_index(shaped, ranked, prefix, budget)
+    return {"operating_protocol": protocol, **result}
 
 
 def _engram_line(engram: dict, files: int, space: str = "") -> str:

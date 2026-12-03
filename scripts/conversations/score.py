@@ -165,6 +165,13 @@ def _check_after(checks: list[dict], after: dict[str, str | dict | None]) -> lis
     reasons: list[str] = []
     for check in checks:
         ref = check["ref"]
+        if isinstance(ref, list):
+            if not any(
+                not _check_after([{**check, "ref": candidate}], after)
+                for candidate in ref
+            ):
+                reasons.append(f"none of {ref} meets the memory check")
+            continue
         if ref not in after:
             reasons.append(f"{ref} was not read afterwards")
             continue
