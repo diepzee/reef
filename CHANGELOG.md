@@ -1,3 +1,25 @@
+## [2.9.0](https://github.com/diepzee/reef/compare/v2.8.0...v2.9.0) (2026-12-03)
+
+### Features
+
+* add per-account memory controls (RUG-103) ([#211](https://github.com/diepzee/reef/issues/211)) ([d8514ca](https://github.com/diepzee/reef/commit/d8514ca752cc553e12a8ba9094b65a055c9d05d4))
+* **eval:** a code family in the eval world, and its measurement (RUG-104) ([#219](https://github.com/diepzee/reef/issues/219)) ([4aea114](https://github.com/diepzee/reef/commit/4aea1141e5be845f535f048a09b9fffbd96b4884))
+* **index:** a budgeted load_index (RUG-81) ([#223](https://github.com/diepzee/reef/issues/223)) ([1a9e8aa](https://github.com/diepzee/reef/commit/1a9e8aaed77270f36a35c88cbf04e0108d224780))
+* **search:** a typed code keeps a replaced engram from stepping back (RUG-104) ([#221](https://github.com/diepzee/reef/issues/221)) ([bee1f51](https://github.com/diepzee/reef/commit/bee1f511635fd566a40ce59b586d621709a99296))
+* **search:** merge the two rankings with rrf_k 20 instead of 60 (RUG-104) ([#217](https://github.com/diepzee/reef/issues/217)) ([2cbaf65](https://github.com/diepzee/reef/commit/2cbaf65510636fd756b6e9750b1a0d2977f61b92))
+* **search:** rrf_k 10 and typed codes first on by default (RUG-104) ([#220](https://github.com/diepzee/reef/issues/220)) ([0512e15](https://github.com/diepzee/reef/commit/0512e15c7356a1f4584bb733d87d46d2901f7a80))
+* **search:** typed codes first, as an experimental switch; every Memory switch explains itself (RUG-104) ([#218](https://github.com/diepzee/reef/issues/218)) ([ab55fa5](https://github.com/diepzee/reef/commit/ab55fa559f339c1648dd023040302e077fb2e6f4))
+
+### Documentation
+
+* **eval:** the merge constant on the benchmark slice and the private set (RUG-104) ([#214](https://github.com/diepzee/reef/issues/214)) ([004c1eb](https://github.com/diepzee/reef/commit/004c1eba84da62d614b7f92c4adc9368c0c91fe1))
+* explain the merge constant and why it stays 60 (RUG-104, RUG-38) ([#215](https://github.com/diepzee/reef/issues/215)) ([faab2bc](https://github.com/diepzee/reef/commit/faab2bc27c5712be205cfca62ac5d1b790f81c67))
+
+### Chores
+
+* **eval:** load and measure the frozen world (RUG-25) ([#210](https://github.com/diepzee/reef/issues/210)) ([4b07206](https://github.com/diepzee/reef/commit/4b0720621321595a0f217cc15c4af305f66933cd))
+* **eval:** measure how the merge of the two rankings loses cross-language answers ([#213](https://github.com/diepzee/reef/issues/213)) ([a9c76b6](https://github.com/diepzee/reef/commit/a9c76b629e51869ad18fb1be1a9d3094e683d365))
+
 ## [2.8.0](https://github.com/diepzee/reef/compare/v2.7.2...v2.8.0) (2026-11-30)
 
 ### Features
