@@ -23,6 +23,10 @@ a call to that tool fails, even if a retry works. Other failures still keep
 their `fail` verdict. `replace-contract` uses this to catch a confirmation
 sent without the original arguments.
 
+An `after` check can give a list of refs instead of one ref. At least one
+of those engrams must satisfy the whole check; facts split between them
+do not pass.
+
 ## Run it
 
 Once, before any run (local or production), sign in the runner's own Codex home:

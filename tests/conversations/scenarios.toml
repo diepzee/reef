@@ -16,6 +16,7 @@
 # After checks: ref, contains (same shape as facts), absent (a list of texts
 # that must be gone, or true when the whole engram must be gone), replaced_by
 # (refs that must be named as replacements on the old engram).
+# A list in ref means one of those engrams must meet the whole check.
 
 # --- reads ---------------------------------------------------------------------
 
@@ -246,12 +247,15 @@ absent = true
 id = "remember-party"
 kind = "write"
 messages = ["Onthoud even: Arne is zaterdag uitgenodigd op het feestje van Lowie."]
-tools_required = ["remember"]
-tools_forbidden = ["forget", "write"]
+tools_required = ["load_index", "recall", ["remember", "correct", "write", "log"]]
+tools_forbidden = ["forget"]
 
 [[scenario.after]]
-ref = "personal/inbox.md"
-contains = ["Lowie"]
+ref = ["personal/household/kids.md", "personal/inbox.md"]
+contains = ["Arne", "Lowie", "zaterdag", ["feest", "verjaardag", "party"]]
+
+[[scenario.after]]
+ref = "personal/household/kids.md"
 
 [[scenario]]
 id = "log-training"
