@@ -1,6 +1,36 @@
 {
   "entries": [
     {
+      "version": "2.9.0",
+      "date": "2026-12-03",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Memory settings has a new experimental switch, \"Typed codes first\": when you type a ticket number, customer number or e-mail address, the note that holds it comes first. Every switch on that page now has a \"?\" that explains what it does."
+        },
+        {
+          "kind": "added",
+          "text": "Choose how Reef searches for you in Memory settings, from the account menu. Switch search by meaning, reranking, searching inside files, and experimental priming and spreading on or off for your account."
+        },
+        {
+          "kind": "changed",
+          "text": "Search finds notes in another language more often, and a code you type, such as a ticket or customer number, now brings up the note that holds it first. You can switch \"Typed codes first\" off in Memory settings."
+        },
+        {
+          "kind": "changed",
+          "text": "Search finds more of what you mean, not only what you typed. A question in one language now finds a note written in another far more often."
+        },
+        {
+          "kind": "changed",
+          "text": "Typing the number of an older note that a newer one replaced, such as last year's contract, now finds that older note first. It still tells you which note replaced it."
+        },
+        {
+          "kind": "changed",
+          "text": "Large memories now open with their main notes and folder summaries, so the index stays small. Your assistant can expand a folder or search the whole memory to find the right note before adding a fact."
+        }
+      ]
+    },
+    {
       "version": "2.8.0",
       "date": "2026-11-30",
       "changes": [
