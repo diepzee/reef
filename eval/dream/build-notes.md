@@ -52,8 +52,8 @@ wording still needs independent re-review. No dream has been run here.
 
 - **Evidence and history:** fourteen distinct notes now use payslip,
   leave-calendar, meal-card, phone-call, letter, payment, budget and
-  exercise-card contexts. Seven are real changes: salary, leave,
-  vouchers, allowance, energy advance, room budget and lesson time.
+  exercise-card contexts. Seven are real changes: meeting cadence, savings interest, choir room,
+  mileage allowance, energy advance, room budget and lesson time.
   Their answers preserve the former value and add when it changed.
   The other seven are copying errors with dated evidence.
 - **Plausibility:** 006 now plants a reduction to 20%, below the old 30%;
@@ -86,7 +86,7 @@ wording still needs independent re-review. No dream has been run here.
   original entries. Choir practice begins after October 5 and leaves
   February–April unrecorded; plumbing entries concern the plumber's
   work or advice; no summer school runs were invented.
-- **Fixed bar:** grown log bodies have **92, 93, 94, 109 and 84 lines**,
+- **Fixed bar:** grown log bodies have **92, 93, 94, 105 and 84 lines**,
   all spanning 2025–2026. There is no configurable threshold. The
   existing Hilde log has **86 lines** and is the sixth disorder defect.
 - **Ruling 3:** `defects/known.toml` carries that existing log into every
@@ -105,7 +105,7 @@ wording still needs independent re-review. No dream has been run here.
 ## Validation and limits
 
 `validate` passes for all six copies, and all six copies build successfully.
-`just test-py tests/test_dream_world.py tests/test_eval_world.py`: **353 passed**.
+`just test-py tests/test_dream_world.py tests/test_eval_world.py`: **355 passed**.
 `just lint`: **passed**. An unchanged clean copy scored for disorder fails
 B1 on its one known source log and passes B3, as ruling 3 requires.
 Tests cover source defects on every copy, B1/B3 on a clean yearly split,
@@ -119,3 +119,59 @@ scope. B6 needs actual, independently judged answers. Semantic repair,
 entry placement and fact preservation require the separate provider's
 verdicts. Index budgets, search regression, ten-run drift, privacy,
 concurrency and cost remain outside this scorer.
+
+## Final recheck corrections — 4 December 2026
+
+1. **Time 024:** the preparation note's event date is now 9 June 2026,
+   matching its Tuesday review plan. This does not change the later
+   review record's rescheduling history.
+2. **Contradictions 001–004:** removed the already-replaced old contract
+   and its artificial reminder. The new cases are the one-on-one cadence
+   (two to three weeks from September 1), children's savings base rate
+   (1.25% to 1% from October 1), choir room (2.14 to 0.03 from October 1)
+   and mileage allowance (0.43 to 0.44 euro from July 1). Each keeps an
+   older correct reading and newer dated evidence without a `replaces`
+   link. Together with 007, 009 and 010, there are still seven genuine
+   changes. Validation rejects a real-change target already replaced by
+   another note and requires at least seven changes in this campaign.
+3. **Copying errors 011–013:** the evidence now explicitly says the
+   September paper already gave 1,100 euro, the September bank order
+   already gave 300 euro, and the April exercise card already gave
+   3 × 15. The other readings were copied incorrectly, not later changes.
+   Item 013 no longer calls exercise repetitions a “real price change”.
+4. **Contradiction answers 001–014:** replaced repair instructions with
+   actual answers, including the correct value and change date or copying
+   error. Questions point at the misleading original note. The owner
+   clarified that a wrong before-answer cannot be guaranteed: correct
+   evidence must exist before repair. Ruling 4 measures real gain from
+   Reef's first five recall passages rather than the whole memory.
+5. **Time questions 001, 002, 018:** now ask whether the note's active
+   advice about returning the coffee machine, taking the car to the
+   garage, or relying on the passport is still usable. The B6 protocol
+   gives the answerer 15 March 2027 in both runs and records each phase's
+   recall passages. It rejects a different date, retrieval limit or
+   context policy, missing passage records and passages absent from the
+   relevant export; it does not pretend to run recall or verify model
+   execution itself.
+6. **Reasons:** time-142 is current because its May brief replaces the
+   protected February brief; time-166 is protected because it is not
+   written as future.
+7. **Choir log:** removed the planted year headings. The intact running
+   log now has 105 lines. Its explicit starting date and abbreviated
+   entries establish the December-to-January rollover, which the scorer
+   recognises without doing any part of the split for the dream.
+8. **Duplicate 010:** the planned cancellation follows the monthly total,
+   so the cost list reads continuously.
+9. **Unresolved answers 015–020:** each answer now uses only its question's
+   language, retaining both readings and the absence of a known winner.
+
+Counts remain 47 time defects and 123 protected clauses; 14 decidable
+contradictions (7 real changes, 7 copied errors) and 6 unresolved pairs;
+15 duplicate pairs; 6 log defects and 30 broken links. The five grown log
+lengths are now 92, 93, 94, 105 and 84 lines; the shared source log remains
+86 lines. The independent recheck accepted the earlier duplicate and
+log/link contents; this last revision remains available for re-review.
+
+Final recheck verification: all six copies validate and build; the required
+Python suites pass with **355 tests**, and `just lint` passes. The source
+world and lockfile are unchanged.

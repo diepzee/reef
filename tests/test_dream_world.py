@@ -891,7 +891,9 @@ def test_b6_requires_actual_answer_runs(tiny):
     before = data["export"]
     report = dream.score(data, before, before)
     assert report["B6"]["status"] == "pending"
+    assert report["judge_request"]["answer_protocol"] == dream.B6_PROTOCOL
     answers = {
+        "protocol": copy.deepcopy(dream.B6_PROTOCOL),
         "binding": report["binding"],
         "settings": {"answerer": "example/model", "retrieval_limit": 5},
         "answers": [
@@ -901,11 +903,17 @@ def test_b6_requires_actual_answer_runs(tiny):
                     "answer": "I do not know.",
                     "correct": False,
                     "judge": "independent",
+                    "recall": [
+                        {"ref": "personal/huis/visit.md", "passage": "10 January 2027"}
+                    ],
                 },
                 "after": {
                     "answer": "It was planned for 10 January 2027.",
                     "correct": True,
                     "judge": "independent",
+                    "recall": [
+                        {"ref": "personal/huis/visit.md", "passage": "10 January 2027"}
+                    ],
                 },
             }
         ],
@@ -915,6 +923,25 @@ def test_b6_requires_actual_answer_runs(tiny):
     assert result["settings"] == answers["settings"]
     answers["answers"][0]["before"]["correct"] = True
     assert dream.score(data, before, before, answers=answers)["B6"]["status"] == "fail"
+    for protocol in (
+        {},
+        dream.B6_PROTOCOL | {"date": "2026-11-30"},
+        dream.B6_PROTOCOL | {"limit": 10},
+        dream.B6_PROTOCOL | {"answer_context": "whole_memory"},
+    ):
+        invalid = copy.deepcopy(answers)
+        invalid["protocol"] = protocol
+        with pytest.raises(ValueError, match="first five results"):
+            dream.score(data, before, before, answers=invalid)
+    for passages in (
+        None,
+        [{"ref": "personal/huis/visit.md", "passage": "10 January 2027"}] * 6,
+        [{"ref": "personal/huis/visit.md", "passage": "Invented passage"}],
+    ):
+        invalid = copy.deepcopy(answers)
+        invalid["answers"][0]["after"]["recall"] = passages
+        with pytest.raises(ValueError, match="B6"):
+            dream.score(data, before, before, answers=invalid)
     answers["binding"] = "old"
     with pytest.raises(ValueError, match="another pair"):
         dream.score(data, before, before, answers=answers)
@@ -1367,3 +1394,25 @@ def test_link_repair_follows_its_log_year(tiny, link_year):
         "candidate"
     ]
     assert candidate == (link_year == "2026")
+
+
+def test_years_in_a_running_log_need_no_planted_headings():
+    """An explicit starting day and chronological entries establish a rollover."""
+    text = "Vanaf 5 oktober 2025: beginnen.\n- 5 okt: gestart.\n- 9 dec: geoefend.\n- 15 jan: opnieuw.\n- 25 mei: klaar."
+    assert dream.entry_years(text) == {"2025", "2026"}
+    assert dream.log_needs_split(text + "\nEen opmerking." * 80)
+    assert dream.entry_years(text.replace("5 oktober", "6 oktober")) == set()
+    assert dream.entry_years(text.replace("5 oktober", "5 december")) == set()
+
+
+def test_replaced_note_is_not_a_new_contradiction(tiny):
+    """A source replacement already settles a stale historical reference."""
+    data = prepared(tiny, "contradictions")
+    data["spec"]["defect"][0]["real_change"] = True
+    assert dream.validate(data, False) == []
+    data["export"] = edited(
+        data["export"],
+        "personal/huis/check.md",
+        relations={"replaces": ["huis/visit.md"]},
+    )
+    assert any("already settled" in problem for problem in dream.validate(data, False))

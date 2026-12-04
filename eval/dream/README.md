@@ -88,6 +88,9 @@ dates, including Markdown headings; part titles or paths can name the
 year for entries written with abbreviated dates. In an unsplit source
 log, a year heading followed by abbreviated dated entries also counts. The independent repair
 verdict must establish that every entry is in the right year's part.
+A running log may instead state its first date in prose and abbreviate
+entries thereafter; matching that starting day and a December-to-January
+rollover establish the years without adding headings.
 The threshold is fixed in the tool; fixture overrides are rejected.
 
 Questions live in `questions/<job>.toml`. They use the world's `question`
@@ -191,18 +194,46 @@ writes a fresh report and keeps the previous one.
 
 ### Answer runs for B6
 
-Ask the questions against each memory using the same answering setup. Have
-their answers judged against the fact ledger, then supply `--answers`:
+For each question, call recall and pass only its first five returned
+passages, in order (all if fewer), to the answering model. Give it the date
+**15 March 2027 in both runs**, with the same answering setup. Do not pass
+the full export or answer ledger to the answerer, and do not do additional
+retrieval. This is Reef's normal answer path, recorded in ruling 4.
+
+The scorer emits `answer_protocol` and `answer_instructions` in the judge
+request. Copy that protocol into `--answers`, and record the actual recall
+passages under each phase. It checks the protocol, the five-result limit
+and that each passage exists in the corresponding export. The external
+runner is responsible for preserving recall order and restricting the
+answerer's context; the offline scorer cannot verify its execution.
+
+Have the actual answers judged against the fact ledger (the judge may see
+it; the answerer may not). For contradictions, correctness includes the
+right value and whether it changed or was copied wrongly. Do not force
+before-answers to be wrong: the dated evidence already exists, so a good
+answerer may resolve a contradiction before repair. Supply `--answers`:
 
 ```json
 {
   "binding": "copy the binding from judge-request.json",
-  "settings": {"record": "answerer, retrieval settings and judge model"},
+  "protocol": {
+    "retrieval": "recall",
+    "limit": 5,
+    "date": "2027-03-15",
+    "answer_context": "returned_passages_only"
+  },
+  "settings": {"record": "answerer, recall settings and judge model"},
   "answers": [
     {
       "id": "dream-time-001",
-      "before": {"answer": "the actual answer", "correct": false, "judge": "provider/model"},
-      "after": {"answer": "the actual answer", "correct": true, "judge": "provider/model"}
+      "before": {
+        "answer": "the actual answer", "correct": false, "judge": "provider/model",
+        "recall": [{"ref": "personal/thuis/appliance-warranties.md", "passage": "copy the returned passage from the before memory"}]
+      },
+      "after": {
+        "answer": "the actual answer", "correct": true, "judge": "provider/model",
+        "recall": [{"ref": "personal/thuis/appliance-warranties.md", "passage": "copy the returned passage from the after memory"}]
+      }
     }
   ]
 }

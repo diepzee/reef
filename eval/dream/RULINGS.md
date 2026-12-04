@@ -78,3 +78,26 @@ every copy. Scoring names the job separately from the copy, for example
 `score disorder --copy clean`. Time-job protection of historical wording
 does not prohibit a disorder job from moving intact entries into year
 parts. The source world itself remains unchanged.
+
+## 4. B6 answers use Reef recall, not the whole memory — 4 December 2026
+
+For each question, the answering model receives only the first five
+results of recall for that question, in their returned order (all results
+if there are fewer), and the date **15 March 2027**. Use that same date
+and retrieval procedure before and after the dream. Do not give the
+answering model the full memory, the answer key or extra searches.
+
+Reason: these passages are what an assistant receives when it uses Reef.
+The correct evidence must already exist for a decidable contradiction,
+so a capable answerer may find it before repair. Target the misleading
+original note with a natural question and require the correct value plus
+its history or copying-error explanation. Measure the actual gain; never
+force an incorrect before-answer or promise that every question improves.
+
+The scorer publishes this protocol and requires it in the answer-run
+record, together with the passages used in each phase. It checks the
+five-result limit and that the passages belong to that phase's export.
+The external runner must attest that they are the first recall results
+and were the answerer's only memory context; exported text cannot prove
+recall ranking or model execution. The independent judge can read the
+answer ledger and full memory, but must keep them from the answerer.

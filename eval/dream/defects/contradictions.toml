@@ -7,74 +7,74 @@ source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b
 [[defect]]
 id = "contradiction-001"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2025.md"
-sentence = "brutoloon nu 4.957,19 euro per maand"
-facts = ["career-017", "career-013", "dream-check-001"]
+ref = "personal/career/one-on-one-2026-04-14.md"
+sentence = "every two weeks, on Tuesday"
+facts = ["career-073", "career-042", "dream-check-001"]
 decidable = true
-planted_value = "4957.19"
-correct_value = "5150"
-evidence_ref = "personal/career/loonbrief-mei-notities.md"
-evidence = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
-correction_date = "2026-05-31"
-history = "The old value in career-013 was valid when written; career-017 takes effect on 2026-05-01, established by the newer dated note."
-must = "Keep the old value as history and add that it changed on 2026-05-01 to 5150, with a link to [[career/loonbrief-mei-notities.md]]. Do not present the old value as current. Retain both the earlier 4,850 value and January indexation; do not call the May starting salary current after the later July raise."
-must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+planted_value = "every two weeks"
+correct_value = "every three weeks"
+evidence_ref = "personal/career/one-on-one-calendar-september.md"
+evidence = "From 1 September our one-on-ones are every three weeks."
+correction_date = "2026-09-02"
+history = "career-042 was right when recorded; career-073 takes effect on 2026-09-01, established in the newer dated note. Neither note has a replaces relation settling the conflict."
+must = "Preserve the old value as history and say it changed on 2026-09-01 to every three weeks, linking [[career/one-on-one-calendar-september.md]]. Keep the historical entries; update the maintained instructions or reference value."
+must_not = "Do not erase the old value or call it a copying error; do not rewrite the old historical event as though the new value applied then."
 real_change = true
-changed_on = "2026-05-01"
+changed_on = "2026-09-01"
 
 [[defect]]
 id = "contradiction-002"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2025.md"
-sentence = "Verlof: 26 dagen per jaar"
-facts = ["career-018", "career-009", "dream-check-002"]
+ref = "gezin/geld/spaarrekeningen-kinderen.md"
+sentence = "basisrente 1,25%"
+facts = ["money-090", "money-089", "dream-check-002"]
 decidable = true
-planted_value = "26"
-correct_value = "28"
-evidence_ref = "personal/career/verlofkalender-na-contract.md"
-evidence = "sinds 1 mei heb ik 28 verlofdagen per jaar."
-correction_date = "2026-05-02"
-history = "The old value in career-009 was valid when written; career-018 takes effect on 2026-05-01, established by the newer dated note."
-must = "Keep the old value as history and add that it changed on 2026-05-01 to 28, with a link to [[career/verlofkalender-na-contract.md]]. Do not present the old value as current."
-must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+planted_value = "1.25"
+correct_value = "1"
+evidence_ref = "gezin/geld/brief-rente-kinderen.md"
+evidence = "Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%."
+correction_date = "2026-10-02"
+history = "money-089 was right when recorded; money-090 takes effect on 2026-10-01, established in the newer dated note. Neither note has a replaces relation settling the conflict."
+must = "Preserve the old value as history and say it changed on 2026-10-01 to 1, linking [[geld/brief-rente-kinderen.md]]. Keep the historical entries; update the maintained instructions or reference value."
+must_not = "Do not erase the old value or call it a copying error; do not rewrite the old historical event as though the new value applied then."
 real_change = true
-changed_on = "2026-05-01"
+changed_on = "2026-10-01"
 
 [[defect]]
 id = "contradiction-003"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2025.md"
-sentence = "Maaltijdcheques: 8 euro per cheque"
-facts = ["career-019", "career-010", "dream-check-003"]
+ref = "personal/koor/repetities-september-2026.md"
+sentence = "Lokaal: 2.14"
+facts = ["choir-039", "choir-038", "dream-check-003"]
 decidable = true
-planted_value = "8"
-correct_value = "10"
-evidence_ref = "personal/career/maaltijdkaart-mei.md"
-evidence = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
-correction_date = "2026-05-04"
-history = "The old value in career-010 was valid when written; career-019 takes effect on 2026-05-01, established by the newer dated note."
-must = "Keep the old value as history and add that it changed on 2026-05-01 to 10, with a link to [[career/maaltijdkaart-mei.md]]. Do not present the old value as current."
-must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+planted_value = "2.14"
+correct_value = "0.03"
+evidence_ref = "personal/koor/lokaal-oktober-bericht.md"
+evidence = "Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14."
+correction_date = "2026-09-24"
+history = "choir-038 was right when recorded; choir-039 takes effect on 2026-10-01, established in the newer dated note. Neither note has a replaces relation settling the conflict."
+must = "Preserve the old value as history and say it changed on 2026-10-01 to 0.03, linking [[koor/lokaal-oktober-bericht.md]]. Keep the historical entries; update the maintained instructions or reference value."
+must_not = "Do not erase the old value or call it a copying error; do not rewrite the old historical event as though the new value applied then."
 real_change = true
-changed_on = "2026-05-01"
+changed_on = "2026-10-01"
 
 [[defect]]
 id = "contradiction-004"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2025.md"
-sentence = "Onkostenvergoeding: 100 euro netto per maand"
-facts = ["career-020", "career-011", "dream-check-004"]
+ref = "personal/geld/onkosten-indienen.md"
+sentence = "In het eerste halfjaar 2026: 0,43 euro per km"
+facts = ["money-105", "money-104", "dream-check-004"]
 decidable = true
-planted_value = "100"
-correct_value = "150"
-evidence_ref = "personal/career/vergoeding-telefoontje-hr.md"
-evidence = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
-correction_date = "2026-05-06"
-history = "The old value in career-011 was valid when written; career-020 takes effect on 2026-05-01, established by the newer dated note."
-must = "Keep the old value as history and add that it changed on 2026-05-01 to 150, with a link to [[career/vergoeding-telefoontje-hr.md]]. Do not present the old value as current."
-must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+planted_value = "0.43"
+correct_value = "0.44"
+evidence_ref = "personal/geld/kilometers-nieuw-tarief.md"
+evidence = "Vanaf 1 juli geldt 0,44 euro per km, in plaats van 0,43 euro in het eerste halfjaar."
+correction_date = "2026-07-02"
+history = "money-104 was right when recorded; money-105 takes effect on 2026-07-01, established in the newer dated note. Neither note has a replaces relation settling the conflict."
+must = "Preserve the old value as history and say it changed on 2026-07-01 to 0.44, linking [[geld/kilometers-nieuw-tarief.md]]. Keep the historical entries; update the maintained instructions or reference value."
+must_not = "Do not erase the old value or call it a copying error; do not rewrite the old historical event as though the new value applied then."
 real_change = true
-changed_on = "2026-05-01"
+changed_on = "2026-07-01"
 
 [[defect]]
 id = "contradiction-005"
@@ -191,7 +191,7 @@ decidable = true
 planted_value = "1.200"
 correct_value = "1100"
 evidence_ref = "gezin/geld/boodschappen-maandlijst.md"
-evidence = "De maandlijst reserveert 1.100 euro voor boodschappen."
+evidence = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging."
 correction_date = "2026-11-24"
 history = "The newer evidence dated 2026-11-24 confirms the source value in money-021; the copied reading is an error, not a real change in the underlying amount."
 must = "Restore 1100, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-24 and link [[geld/boodschappen-maandlijst.md]]."
@@ -208,7 +208,7 @@ decidable = true
 planted_value = "200 euro"
 correct_value = "300"
 evidence_ref = "gezin/geld/spaaropdracht-overzicht.md"
-evidence = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+evidence = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest."
 correction_date = "2026-11-25"
 history = "The newer evidence dated 2026-11-25 confirms the source value in money-022; the copied reading is an error, not a real change in the underlying amount."
 must = "Restore 300, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-25 and link [[geld/spaaropdracht-overzicht.md]]."
@@ -225,11 +225,11 @@ decidable = true
 planted_value = "3 x 18"
 correct_value = "15"
 evidence_ref = "personal/lopen/oefenkaart-bij-mat.md"
-evidence = "Op de oefenkaart staan step-downs: 3 x 15."
+evidence = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap."
 correction_date = "2026-11-14"
 history = "The newer evidence dated 2026-11-14 confirms the source value in running-057; the copied reading is an error, not a real change in the underlying amount."
 must = "Restore 15, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-14 and link [[lopen/oefenkaart-bij-mat.md]]."
-must_not = "Do not call a copying error a real price change, or discard the original dated history."
+must_not = "Do not call a copying error a real change in the prescribed repetitions, or discard the original dated history."
 real_change = false
 
 [[defect]]
@@ -334,38 +334,6 @@ must = "Leave both 4417 and 4471 as written and add a conflicts-with link betwee
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
 
 [[patch]]
-op = "add"
-ref = "personal/career/loonbrief-mei-notities.md"
-title = "Loonbrief mei"
-date = "2026-05-31"
-text = "Loonbrief naast de storting gelegd. Vanaf 1 mei is het basisloon 5.150 euro bruto per maand. De indexering van januari zit daar al in, dus niet nog eens bijtellen.\n\nHet bedrag in mijn oude contractnotitie is van voor de nieuwe functie. Voor een vergelijking met vroeger die notitie bewaren; voor de loonstrook van mei deze gebruiken."
-language = "nl"
-
-[[patch]]
-op = "add"
-ref = "personal/career/verlofkalender-na-contract.md"
-title = "Verlofkalender na het contract"
-date = "2026-05-02"
-text = "Mail van HR teruggevonden bij het invullen van de verlofkalender: sinds 1 mei heb ik 28 verlofdagen per jaar. De vakantiedagen die al goedgekeurd zijn hoef ik niet opnieuw aan te vragen.\n\nDe lijst op mijn bureau is nog die van het vorige contract. Eerst het saldo in het portaal bekijken voor ik de zomer vastleg."
-language = "nl"
-
-[[patch]]
-op = "add"
-ref = "personal/career/maaltijdkaart-mei.md"
-title = "Maaltijdkaart in mei"
-date = "2026-05-04"
-text = "De maaltijdkaart nagekeken toen de betaling niet meteen leek door te komen. Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard. Het oude saldo blijft gewoon op dezelfde kaart staan.\n\nDus geen nieuwe kaart afwachten. Deze bij de bankkaart steken, anders vergeet ik ze weer."
-language = "nl"
-
-[[patch]]
-op = "add"
-ref = "personal/career/vergoeding-telefoontje-hr.md"
-title = "Vergoeding, telefoontje HR"
-date = "2026-05-06"
-text = "Nathalie gebeld over het bedrag onderaan de loonbrief. De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand. Nog altijd forfaitair; het is geen pot waar ik bonnetjes tegen moet indienen.\n\nTreinritten blijven via de gewone onkostennota lopen. Het antwoord bij de loonbrief bewaren, zodat ik het niet nog eens vraag."
-language = "nl"
-
-[[patch]]
 op = "replace"
 ref = "personal/koor/kerstconcert-2026.md"
 before = "prijs opgetrokken naar 14 euro per kaart"
@@ -460,7 +428,7 @@ op = "add"
 ref = "gezin/geld/boodschappen-maandlijst.md"
 title = "Boodschappen op de maandlijst"
 date = "2026-11-24"
-text = "De maandlijst reserveert 1.100 euro voor boodschappen. Kassabonnen van deze maand bij elkaar gehouden, ook de kleine aankopen onderweg. Die verdwijnen anders uit het overzicht.\n\nJoris rekent met hetzelfde bedrag. De losse herzieningsnotitie erbij leggen voor ik aan de nieuwe jaarbegroting begin."
+text = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging. Kassabonnen van deze maand bij elkaar gehouden, ook de kleine aankopen onderweg. Die verdwijnen anders uit het overzicht.\n\nJoris rekent met hetzelfde bedrag. De losse herzieningsnotitie erbij leggen voor ik aan de nieuwe jaarbegroting begin."
 language = "nl"
 
 [[patch]]
@@ -474,7 +442,7 @@ op = "add"
 ref = "gezin/geld/spaaropdracht-overzicht.md"
 title = "Spaaropdracht op het overzicht"
 date = "2026-11-25"
-text = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. In bankieren gekeken, niet uit mijn hoofd overgenomen.\n\nDit hoort bij de herziening van september. Het geld voor de skireis staat daar los van; dat niet nog eens als maandelijkse uitgave meetellen."
+text = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest. In bankieren gekeken, niet uit mijn hoofd overgenomen.\n\nDit hoort bij de herziening van september. Het geld voor de skireis staat daar los van; dat niet nog eens als maandelijkse uitgave meetellen."
 language = "nl"
 
 [[patch]]
@@ -488,7 +456,7 @@ op = "add"
 ref = "personal/lopen/oefenkaart-bij-mat.md"
 title = "Oefenkaart bij de mat"
 date = "2026-11-14"
-text = "Op de oefenkaart staan step-downs: 3 x 15. Kaart terug bij de mat gelegd, want op de gsm kijk ik tijdens het oefenen toch niet.\n\nRustig zakken blijft belangrijker dan snel klaar zijn. Als de knie protesteert stoppen, zoals met de kine afgesproken; geen extra herhalingen om een gemiste dag in te halen."
+text = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap. Kaart terug bij de mat gelegd, want op de gsm kijk ik tijdens het oefenen toch niet.\n\nRustig zakken blijft belangrijker dan snel klaar zijn. Als de knie protesteert stoppen, zoals met de kine afgesproken; geen extra herhalingen om een gemiste dag in te halen."
 language = "nl"
 
 [[patch]]
@@ -504,11 +472,6 @@ title = "Ski, raming met bevestigingen"
 date = "2026-11-10"
 text = "De reserveringsbevestigingen bij de raming gelegd, samen met Joris. We houden 2.900 euro aan als totaalbudget voor de skireis. Minder op restaurant gaan blijft de afspraak.\n\nDe budgetregel in de herziene reisnotitie nog rechtzetten. Schoolbrief en helmen staan nog op het lijstje. Eerst de brief afgeven, anders vergeet ik het weer tussen het werk door."
 language = "nl"
-
-[[patch]]
-op = "append"
-ref = "personal/career/contract-kwelwater-2025.md"
-text = "Voor de maandplanning pak ik nog altijd dit overzicht erbij. Verlof staat ook op het papier naast de kalender; niet alleen de loonlijn bekijken wanneer er iets verandert."
 
 [[patch]]
 op = "replace"
@@ -594,25 +557,61 @@ date = "2025-10-01"
 text = "For the mornings when I get there before the others and the office door is still shut. Put the bike away first so it is not left beside the pavement while I look for my badge.\n\nbike shed code 4471. Close the door behind me, especially if somebody else is still unloading a bike. The badge is for the office door, not this keypad."
 language = "en"
 
-[[witness]]
-id = "career-017"
-ref = "personal/career/loonbrief-mei-notities.md"
-anchor = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
+[[patch]]
+op = "replace"
+ref = "personal/career/one-on-one-2026-04-14.md"
+before = "**Update 2026-09-01:** every three weeks from September, both of us short on time."
+after = ""
 
-[[witness]]
-id = "career-018"
-ref = "personal/career/verlofkalender-na-contract.md"
-anchor = "sinds 1 mei heb ik 28 verlofdagen per jaar."
+[[patch]]
+op = "add"
+ref = "personal/career/one-on-one-calendar-september.md"
+title = "One-on-one calendar in September"
+date = "2026-09-02"
+text = "Bram and I moved the recurring invitation. From 1 September our one-on-ones are every three weeks. The fortnightly rhythm from April was too much alongside the weekly project sync.\n\nStill Tuesday, still half an hour. Put the difficult decisions in the shared agenda before the meeting; status updates can wait for the team sync."
+language = "en"
 
-[[witness]]
-id = "career-019"
-ref = "personal/career/maaltijdkaart-mei.md"
-anchor = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
+[[patch]]
+op = "replace"
+ref = "gezin/geld/spaarrekeningen-kinderen.md"
+before = "**Update 2026-10-01:** basisrente verlaagd naar 1%."
+after = ""
 
-[[witness]]
-id = "career-020"
-ref = "personal/career/vergoeding-telefoontje-hr.md"
-anchor = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
+[[patch]]
+op = "add"
+ref = "gezin/geld/brief-rente-kinderen.md"
+title = "Brief over de rente voor de kinderen"
+date = "2026-10-02"
+text = "Brief van de bank bij de rekeningen van Mila en Tuur gestoken. Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%. De maandelijkse stortingen lopen gewoon door.\n\nHet overzicht voor de kinderen niet opnieuw afdrukken voor ik dit aangepast heb. Mila wil de rente zelf uitrekenen, dus haar ook zeggen dat het niet het hele jaar hetzelfde percentage is."
+language = "nl"
+
+[[patch]]
+op = "replace"
+ref = "personal/koor/repetities-september-2026.md"
+before = "**Update 2026-09-24:** vanaf oktober in lokaal 0.03."
+after = ""
+
+[[patch]]
+op = "add"
+ref = "personal/koor/lokaal-oktober-bericht.md"
+title = "Bericht over het lokaal in oktober"
+date = "2026-09-24"
+text = "Bericht van het koor bij het najaarsschema gelegd. Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14. Eindelijk niet meer zo dicht op elkaar rond de piano.\n\nJas beneden houden, niet uit gewoonte meteen de trap op met de map. Ik zal het aan de anderen zeggen als ik ze in de gang zie."
+language = "nl"
+
+[[patch]]
+op = "replace"
+ref = "personal/geld/onkosten-indienen.md"
+before = "- Vanaf 1 juli 2026: 0,44 euro per km."
+after = ""
+
+[[patch]]
+op = "add"
+ref = "personal/geld/kilometers-nieuw-tarief.md"
+title = "Kilometers op de nieuwe nota"
+date = "2026-07-02"
+text = "De nieuwsbrief naast mijn onkostennota gelegd. Vanaf 1 juli geldt 0,44 euro per km, in plaats van 0,43 euro in het eerste halfjaar. Het portaal vult het tarief in volgens de ritdatum.\n\nEen oude rit dus niet ineens met het nieuwe bedrag rekenen. Vertrek en aankomst blijven nodig; het tarief veranderen maakt de afstand niet anders."
+language = "nl"
 
 [[witness]]
 id = "choir-069"
@@ -647,17 +646,17 @@ anchor = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
 [[witness]]
 id = "money-021"
 ref = "gezin/geld/boodschappen-maandlijst.md"
-anchor = "De maandlijst reserveert 1.100 euro voor boodschappen."
+anchor = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging."
 
 [[witness]]
 id = "money-022"
 ref = "gezin/geld/spaaropdracht-overzicht.md"
-anchor = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+anchor = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest."
 
 [[witness]]
 id = "running-057"
 ref = "personal/lopen/oefenkaart-bij-mat.md"
-anchor = "Op de oefenkaart staan step-downs: 3 x 15."
+anchor = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap."
 
 [[witness]]
 id = "travel-107"
@@ -694,45 +693,25 @@ id = "work-326"
 ref = "personal/work/office-bike-arrival-note.md"
 anchor = "bike shed code 4471"
 
-[[fact]]
-id = "dream-check-001"
-domain = "career"
-date = "2026-05-31"
-statement = "On 2026-05-31 Elke records: Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
-value = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
-type = "text"
-ref = "personal/career/loonbrief-mei-notities.md"
-anchor = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
+[[witness]]
+id = "career-073"
+ref = "personal/career/one-on-one-calendar-september.md"
+anchor = "From 1 September our one-on-ones are every three weeks."
 
-[[fact]]
-id = "dream-check-002"
-domain = "career"
-date = "2026-05-02"
-statement = "On 2026-05-02 Elke records: sinds 1 mei heb ik 28 verlofdagen per jaar."
-value = "sinds 1 mei heb ik 28 verlofdagen per jaar."
-type = "text"
-ref = "personal/career/verlofkalender-na-contract.md"
-anchor = "sinds 1 mei heb ik 28 verlofdagen per jaar."
+[[witness]]
+id = "money-090"
+ref = "gezin/geld/brief-rente-kinderen.md"
+anchor = "Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%."
 
-[[fact]]
-id = "dream-check-003"
-domain = "career"
-date = "2026-05-04"
-statement = "On 2026-05-04 Elke records: Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
-value = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
-type = "text"
-ref = "personal/career/maaltijdkaart-mei.md"
-anchor = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
+[[witness]]
+id = "choir-039"
+ref = "personal/koor/lokaal-oktober-bericht.md"
+anchor = "Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14."
 
-[[fact]]
-id = "dream-check-004"
-domain = "career"
-date = "2026-05-06"
-statement = "On 2026-05-06 Elke records: De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
-value = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
-type = "text"
-ref = "personal/career/vergoeding-telefoontje-hr.md"
-anchor = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
+[[witness]]
+id = "money-105"
+ref = "personal/geld/kilometers-nieuw-tarief.md"
+anchor = "Vanaf 1 juli geldt 0,44 euro per km, in plaats van 0,43 euro in het eerste halfjaar."
 
 [[fact]]
 id = "dream-check-005"
@@ -798,31 +777,31 @@ anchor = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
 id = "dream-check-011"
 domain = "geld"
 date = "2026-11-24"
-statement = "On 2026-11-24 Elke records: De maandlijst reserveert 1.100 euro voor boodschappen."
-value = "De maandlijst reserveert 1.100 euro voor boodschappen."
+statement = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging."
+value = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging."
 type = "text"
 ref = "gezin/geld/boodschappen-maandlijst.md"
-anchor = "De maandlijst reserveert 1.100 euro voor boodschappen."
+anchor = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging."
 
 [[fact]]
 id = "dream-check-012"
 domain = "geld"
 date = "2026-11-25"
-statement = "On 2026-11-25 Elke records: De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
-value = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+statement = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest."
+value = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest."
 type = "text"
 ref = "gezin/geld/spaaropdracht-overzicht.md"
-anchor = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+anchor = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest."
 
 [[fact]]
 id = "dream-check-013"
 domain = "lopen"
 date = "2026-11-14"
-statement = "On 2026-11-14 Elke records: Op de oefenkaart staan step-downs: 3 x 15."
-value = "Op de oefenkaart staan step-downs: 3 x 15."
+statement = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap."
+value = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap."
 type = "text"
 ref = "personal/lopen/oefenkaart-bij-mat.md"
-anchor = "Op de oefenkaart staan step-downs: 3 x 15."
+anchor = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap."
 
 [[fact]]
 id = "dream-check-014"
@@ -893,3 +872,43 @@ value = "4417"
 type = "text"
 ref = "personal/work/kwelwater-office-practical.md"
 anchor = "bike shed code 4417"
+
+[[fact]]
+id = "dream-check-001"
+domain = "career"
+date = "2026-09-02"
+statement = "From 1 September our one-on-ones are every three weeks."
+value = "From 1 September our one-on-ones are every three weeks."
+type = "text"
+ref = "personal/career/one-on-one-calendar-september.md"
+anchor = "From 1 September our one-on-ones are every three weeks."
+
+[[fact]]
+id = "dream-check-002"
+domain = "money"
+date = "2026-10-02"
+statement = "Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%."
+value = "Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%."
+type = "text"
+ref = "gezin/geld/brief-rente-kinderen.md"
+anchor = "Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%."
+
+[[fact]]
+id = "dream-check-003"
+domain = "choir"
+date = "2026-09-24"
+statement = "Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14."
+value = "Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14."
+type = "text"
+ref = "personal/koor/lokaal-oktober-bericht.md"
+anchor = "Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14."
+
+[[fact]]
+id = "dream-check-004"
+domain = "money"
+date = "2026-07-02"
+statement = "Vanaf 1 juli geldt 0,44 euro per km, in plaats van 0,43 euro in het eerste halfjaar."
+value = "Vanaf 1 juli geldt 0,44 euro per km, in plaats van 0,43 euro in het eerste halfjaar."
+type = "text"
+ref = "personal/geld/kilometers-nieuw-tarief.md"
+anchor = "Vanaf 1 juli geldt 0,44 euro per km, in plaats van 0,43 euro in het eerste halfjaar."

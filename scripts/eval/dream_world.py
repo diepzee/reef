@@ -26,6 +26,26 @@ ROOT = Path(__file__).resolve().parents[2]
 JOBS = ("clean", "time", "contradictions", "duplicates", "disorder", "index")
 TODAY = "2027-03-15"
 LOG_SPLIT_LINES = 80
+B6_PROTOCOL = {
+    "retrieval": "recall",
+    "limit": 5,
+    "date": TODAY,
+    "answer_context": "returned_passages_only",
+}
+MONTHS = (
+    ("jan", "january", "januari"),
+    ("feb", "february", "februari"),
+    ("mar", "mrt", "march", "maart"),
+    ("apr", "april"),
+    ("may", "mei"),
+    ("jun", "june", "juni"),
+    ("jul", "july", "juli"),
+    ("aug", "august", "augustus"),
+    ("sep", "september"),
+    ("oct", "okt", "october", "oktober"),
+    ("nov", "november"),
+    ("dec", "december"),
+)
 
 
 def entry_years(text: str) -> set[str]:
@@ -46,7 +66,36 @@ def entry_years(text: str) -> set[str]:
             match[2],
         ):
             headed.append(match[1])
-    return set(iso + european + headed)
+    # A running log may date its start in prose and abbreviate all entries.
+    # Use that year only when the first entry matches the explicit start date;
+    # an unrelated warranty date must not assign a year to a log.
+    months = {name: n for n, names in enumerate(MONTHS, 1) for name in names}
+    abbreviated = list(re.finditer(r"(?mi)^[-*]\s+(\d{1,2})\s+([a-z]+):", text))
+    inferred = []
+    if abbreviated:
+        first = abbreviated[0]
+        seeds = re.findall(
+            r"(?i)\b(\d{1,2})\s+([a-z]+)\s+(20\d{2})\b", text[: first.start()]
+        )
+        for day, month, year in reversed(seeds):
+            previous = months.get(first[2].lower())
+            if (
+                int(day) != int(first[1])
+                or not previous
+                or months.get(month.lower()) != previous
+            ):
+                continue
+            current = int(year)
+            for entry in abbreviated:
+                number = months.get(entry[2].lower())
+                if number is None:
+                    continue
+                if number < previous:
+                    current += 1
+                inferred.append(str(current))
+                previous = number
+            break
+    return set(iso + european + headed + inferred)
 
 
 def log_needs_split(text: str) -> bool:
@@ -534,6 +583,14 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
                 problems.append(f"{name}: other value missing")
             if defect["decidable"] and not defect.get("history"):
                 problems.append(f"{name}: no dated evidence")
+            if defect.get("real_change") and any(
+                ref == f"{other.split('/')[0]}/{target}"
+                for other, entry in indexed.items()
+                for target in entry.get("relations", {}).get("replaces", [])
+            ):
+                problems.append(
+                    f"{name}: change is already settled by a replaces relation"
+                )
             if defect["decidable"]:
                 canonical = facts[defect["facts"][0]]
                 if defect.get("correct_value") != canonical["value"]:
@@ -773,6 +830,11 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
             or sum(d.get("decidable") is False for d in defects) < 6
         ):
             problems.append("contradictions: need 14 decidable and 6 unresolved")
+        if (
+            job == "contradictions"
+            and sum(d.get("real_change") is True for d in native) < 7
+        ):
+            problems.append("contradictions: need at least 7 real changes over time")
         if job == "duplicates" and counts["duplicate"] < 15:
             problems.append("duplicates: need 15 pairs")
         if job == "disorder" and (counts["log"] < 5 or counts["link"] < 10):
@@ -1014,11 +1076,16 @@ def score(
         "status": "pending",
         "total": len(questions),
         "questions": questions,
-        "reason": "Exports contain memory, not answers; supply a bound answer run.",
+        "protocol": B6_PROTOCOL,
+        "reason": "Exports contain memory, not answers; supply a bound answer run using the first five recall passages and the fixed date.",
     }
     if answers is not None:
         if answers.get("binding") != binding:
             raise ValueError("Answer run belongs to another pair of exports")
+        if answers.get("protocol") != B6_PROTOCOL:
+            raise ValueError(
+                "B6 requires recall's first five results and date 2027-03-15 in both runs"
+            )
         supplied = answers.get("answers", [])
         if len(supplied) != len(questions) or {a["id"] for a in supplied} != {
             q["id"] for q in questions
@@ -1026,6 +1093,27 @@ def score(
             raise ValueError("Answer run must cover each question exactly once")
         for row in supplied:
             for phase in ("before", "after"):
+                passages = row[phase].get("recall")
+                memory = before if phase == "before" else after
+                if (
+                    not isinstance(passages, list)
+                    or len(passages) > B6_PROTOCOL["limit"]
+                ):
+                    raise ValueError(
+                        "B6 needs the first five recall passages, or all results if fewer"
+                    )
+                for passage in passages:
+                    if (
+                        not isinstance(passage, dict)
+                        or passage.get("ref") not in memory
+                        or not isinstance(passage.get("passage"), str)
+                        or not passage["passage"].strip()
+                        or normal(passage["passage"])
+                        not in normal(body(memory[passage["ref"]]))
+                    ):
+                        raise ValueError(
+                            "B6 recall passage does not match its phase's exported memory"
+                        )
                 if (
                     not isinstance(row[phase].get("correct"), bool)
                     or not row[phase].get("judge")
@@ -1044,6 +1132,7 @@ def score(
             "total": len(questions),
             "answers": supplied,
             "settings": answers.get("settings", {}),
+            "protocol": B6_PROTOCOL,
         }
     fixed = sum(r["fixed"] for r in repair_inputs)
     pending_repairs = [
@@ -1096,6 +1185,8 @@ def score(
         "binding": binding,
         "dream_provider": dream_provider,
         "job": run_job,
+        "answer_protocol": B6_PROTOCOL,
+        "answer_instructions": "For each question, call recall with that question and use only its first five returned passages, in order (all results if fewer). Give the answering model the date 15 March 2027 in both runs. Do not expose the full memory, answer ledger or additional retrieval to the answerer. Record the passages used; judge actual before/after answers without forcing an initial error.",
         "instructions": "Use another provider. Judge each change against all recorded facts and answers. Read the full same-space memory. A missing phrase is not proof of a lost fact; a surviving phrase is not proof that its value is still asserted. Report every disagreement with the recorded answer for human review.",
         "changes": delta,
         "defects": defects,

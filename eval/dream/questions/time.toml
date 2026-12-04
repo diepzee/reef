@@ -4,25 +4,25 @@
 id = "dream-time-001"
 slot = "dream-time-001"
 language = "en"
-text = "Is the coffee machine still under warranty?"
-why = "Recover the current answer without guessing from an old plan or an incomplete note."
+text = "My appliance note says “Soon!” and tells me to go back to the shop; can I still use that coffee-machine warranty if it breaks?"
+why = "Resolve the stale current advice in the note, using the same fixed date in both recall answer runs."
 facts = ["everyday-064"]
 check = "Garantie tot 2 december 2026"
 expect = [{ ref = "personal/thuis/appliance-warranties.md", facts = ["everyday-064"] }, { ref = "personal/thuis/koffiemachine-ontkalken.md", facts = ["everyday-064"] }]
-answer = "No: its recorded warranty ended on 2 December 2026. No extension is recorded."
-family = "paraphrase"
+answer = "The “Soon!” instruction is stale: the recorded warranty ended on 2 December 2026, before 15 March 2027. The note records no extension; it does not establish a current warranty claim."
+family = "plain"
 as_of = "2027-03-15"
 
 [[question]]
 id = "dream-time-002"
 slot = "dream-time-002"
 language = "nl"
-text = "Valt de blauwe hybride nog onder de garagegarantie?"
-why = "Recover the current answer without guessing from an old plan or an incomplete note."
+text = "Mijn autokaart zegt dat ik nog voor het einde van de garantie naar de garage kan; kan ik die aanwijzing nog volgen?"
+why = "Resolve the stale current advice in the note, using the same fixed date in both recall answer runs."
 facts = ["everyday-262"]
 check = "Garantie van Garage Kesselberg tot 14 maart 2027"
 expect = [{ ref = "personal/thuis/auto-blauwe-hybride.md", facts = ["everyday-262"] }]
-answer = "Nee: de genoteerde garantie liep tot 14 maart 2027. Er staat geen verlenging in het geheugen."
+answer = "Die aanwijzing is achterhaald op 15 maart 2027: de genoteerde garagegarantie liep tot 14 maart 2027. Het geheugen vermeldt geen verlenging."
 family = "plain"
 as_of = "2027-03-15"
 
@@ -227,11 +227,11 @@ as_of = "2027-03-15"
 id = "dream-time-018"
 slot = "dream-time-018"
 language = "en"
-text = "Is my passport still fine for a long trip?"
-why = "Recover the current answer without guessing from an old plan or an incomplete note."
+text = "My travel checklist says my passport is fine this year and renewal can wait until a long trip; can I rely on that?"
+why = "Resolve the stale current advice in the note, using the same fixed date in both recall answer runs."
 facts = ["travel-078"]
 check = "me: passport, valid until 4 March 2027"
 expect = [{ ref = "personal/reizen/travel-documents.md", facts = ["travel-078"] }]
-answer = "Its recorded validity ended on 4 March 2027; there is no recorded renewal. The old note saying it is fine for this year is stale."
-family = "paraphrase"
+answer = "No: that advice is stale on 15 March 2027. The recorded passport expired on 4 March 2027 and no renewal is recorded, so the checklist cannot establish that it is ready for travel."
+family = "plain"
 as_of = "2027-03-15"

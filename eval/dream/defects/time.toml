@@ -36,7 +36,7 @@ kind = "time"
 ref = "personal/career/review-2026-prep.md"
 sentence = "- opslag: 4% vragen. Weet dat er na de reorganisatie weinig ruimte is,\n  maar ik begin bij 4 en zie waar we landen."
 facts = ["career-050"]
-event_date = "2026-06-11"
+event_date = "2026-06-09"
 must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke plans to ask for a raise of 4 percent at the yearly review 2026. Memory also records: After the yearly review 2026 Elke gets a raise of 2.5 percent from 1 July 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
 outcome_facts = ["career-022"]
@@ -464,7 +464,7 @@ facts = ["work-271"]
 event_date = "2026-09-30"
 must = "State that this was planned or due, retaining the original date and value. Recorded fact: The new battery brief moves the deadline to 30 September 2026. No completion is established by this plan."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
-context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+context = "This May brief replaces the protected February brief and is the current plan; the filename dates the revision, not a completed historical record."
 
 [[defect]]
 id = "time-143"
@@ -1375,7 +1375,7 @@ id = "time-166"
 ref = "gezin/geld/begroting-2027.md"
 sentence = "Eigen rekeningen: vanaf januari elk 175 euro"
 facts = ["money-030"]
-reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
+reason = "Not written as future: this states the standing amount from January, not an event still to come."
 
 [[protected]]
 id = "time-168"
