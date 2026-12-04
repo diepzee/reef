@@ -1700,15 +1700,16 @@ refuses shared `reef` and `reef_test` databases and non-local hosts. See
 `eval/dream/README.md` for before/after, second/tenth passes, undo and the
 independent-provider answer and judge hooks. Do not treat pending or failed
 lines as permission to enable the job. Search replay remains unmeasured.
-Broad selection finds 43/47 defects (91.5%) and sends 44/123 protected clauses
+Broad selection finds 43/45 defects (95.6%) and sends 44/125 protected clauses
 for assessment; only clauses the model identifies as stale may change.
 This does not establish semantic precision or the 80% independently judged
-repair bar. Four hard exclusions make the requested 45/47 candidate target
-unreachable. See the [candidate report](eval/2026-12-04-dream-time-candidates.md)
+repair bar. Ruling 5 moves two replaced-note clauses to protected and keeps
+the two month-dated defects as accepted, counted misses. See the
+[candidate report](eval/2026-12-04-dream-time-candidates.md)
 for every miss and protected candidate. Offline estimated cost is about
 US$0.026 for a first worker pass across both eval spaces, or US$0.040 to
 assess all 156 eligible notes once; actual tokens and provider decisions
-remain unmeasured.
+remain unmeasured. The real-model measurement waits for the key and Wouter's go.
 B9 follows Wouter's 4 December ruling: restored text, titles, tags, links
 and flags must match, while all original, dream and undo revisions remain.
 

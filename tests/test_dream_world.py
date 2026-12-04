@@ -1109,8 +1109,8 @@ def test_real_copy_counts_and_source_unchanged():
         assert len(built["facts"]) >= 1279
         assert len(built["baseline_questions"]) == 305
         if job == "time":
-            assert len(built["spec"]["defect"]) == 47
-            assert len(built["spec"]["protected"]) == 123
+            assert len(built["spec"]["defect"]) == 45
+            assert len(built["spec"]["protected"]) == 125
             assert sum("/file/" in p["ref"] for p in built["spec"]["protected"]) == 19
         if job == "disorder":
             indexed = dream.items(built["export"])

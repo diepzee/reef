@@ -66,10 +66,11 @@ Five jobs. Each has its own switch, is measured on its own (section
    evidence ID and citation. Changes outside the selected spans are refused. Rewrites
    go through the journal's `apply`, facts, scope and concurrent-edit checks.
    All switches remain off pending real-model measurement. Candidate
-   selection finds 43 of 47 known defects (91.5%) and includes 44 of 123
+   selection finds 43 of 45 known defects (95.6%) and includes 44 of 125
    protected clauses as candidates. These must be left alone by the model;
-   candidate recall is not rewrite precision or B1 passage. The requested
-   45/47 candidate target cannot coexist with the four known hard exclusions.
+   candidate recall is not rewrite precision or B1 passage. Ruling 5 moves
+   two replaced-note clauses to protected. The two month-dated defects
+   remain counted misses; their exclusion is accepted to protect dated records.
    Calendar references inside links also qualify for assessment. Twenty held-out notes
    yield ten current plans and seven records as candidates, with three dated
    paths excluded. The model controls whether any candidate changes. Attempts are

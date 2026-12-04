@@ -51,10 +51,10 @@ def selection_report():
     protected = [i["id"] for i in data["spec"]["protected"] if touched(i)]
     return {
         "found": len(found),
-        "total": 47,
-        "recall": len(found) / 47,
+        "total": len(data["spec"]["defect"]),
+        "recall": len(found) / len(data["spec"]["defect"]),
         "protected_touched": protected,
-        "protected_total": 123,
+        "protected_total": len(data["spec"]["protected"]),
         "missed": missed,
         "selected": sum(map(len, selected.values())),
         "clean_notes_touched": extra_notes,
@@ -69,6 +69,24 @@ def test_time_inventory():
     print({"clean_candidate_notes": len(report["clean_notes_touched"])})
     assert report["found"] == 43, report
     assert len(report["protected_touched"]) == 44, report
+
+
+def test_ruling_five_protects_replaced_history():
+    """Replaced plans are protected; dated-path defects still count as misses."""
+    data = dream_world.fixture("time", Path("eval/world"), Path("eval/dream"))
+    defects = {item["id"] for item in data["spec"]["defect"]}
+    protected = {item["id"] for item in data["spec"]["protected"]}
+    assert {"time-003", "time-024"} <= protected
+    assert {"time-003", "time-024"}.isdisjoint(defects)
+    assert {"time-070", "time-142"} <= defects
+    assert len(defects) == 45 and len(protected) == 125
+    assert len(defects | protected) == data["spec"]["inventory_count"] == 170
+    measured = selection_report()
+    assert measured["total"] == 45
+    assert measured["protected_total"] == 125
+    assert measured["found"] == 43
+    assert measured["missed"] == ["time-070", "time-142"]
+    assert {"time-003", "time-024"}.isdisjoint(measured["protected_touched"])
 
 
 @pytest.mark.parametrize(
@@ -167,7 +185,9 @@ def test_offline_cost_report():
 
     result = report()
     assert result["found"] == 43
-    assert result["target"] == 45 and not result["target_met"]
+    assert result["target"] == 43 and result["target_met"]
+    assert result["total"] == 45 and result["protected_total"] == 125
+    assert result["missed"] == ["time-070", "time-142"]
     assert result["protected_candidates"]
     for space in result["cost"]["spaces"].values():
         assert 0 < space["first_dream_requests"] <= space["candidate_notes"]

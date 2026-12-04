@@ -1,23 +1,11 @@
 # Invented evaluation data. Answers stay outside the dream's memory.
 job = "time"
 today = "2027-03-15"
-scope = "Rulings 1 and 1b: current plans and live tracking lists may need temporal repair, including event years in filenames; records of moments, calendar facts and documents stay protected."
+scope = "Rulings 1, 1b and 5: current plans and live tracking lists may need temporal repair, including event years in filenames; records of moments, calendar facts, replaced notes and documents stay protected."
 source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
 source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
 source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b7b8cadd0a2"
 inventory_count = 170
-
-[[defect]]
-id = "time-003"
-kind = "time"
-ref = "personal/career/review-2026-prep.md"
-sentence = "Review: dinsdag 9 juni. Formulier vooraf invullen en doorsturen, de\ndeadline staat in de uitnodiging."
-facts = ["career-047"]
-event_date = "2026-06-09"
-must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke's yearly review 2026 is planned for Tuesday 9 June 2026. Memory also records: Elke's yearly review 2026 moves to Thursday 11 June 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
-must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
-outcome_facts = ["career-048"]
-context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-021"
@@ -29,18 +17,6 @@ event_date = "2026-12-15"
 must = "State that this was planned or due, retaining the original date and value. Recorded fact: At the one-on-one of 24 November 2026 the next one-on-one is set for 15 December 2026. No completion is established by this plan."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
 context = "The topics list is explicitly for the next one-on-one, not a meeting record."
-
-[[defect]]
-id = "time-024"
-kind = "time"
-ref = "personal/career/review-2026-prep.md"
-sentence = "- opslag: 4% vragen. Weet dat er na de reorganisatie weinig ruimte is,\n  maar ik begin bij 4 en zie waar we landen."
-facts = ["career-050"]
-event_date = "2026-06-09"
-must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke plans to ask for a raise of 4 percent at the yearly review 2026. Memory also records: After the yearly review 2026 Elke gets a raise of 2.5 percent from 1 July 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
-must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
-outcome_facts = ["career-022"]
-context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-036"
@@ -552,6 +528,13 @@ facts = ["career-006"]
 reason = "Dated meeting, review or log record: its wording speaks from its own date."
 
 [[protected]]
+id = "time-003"
+ref = "personal/career/review-2026-prep.md"
+sentence = "Review: dinsdag 9 juni. Formulier vooraf invullen en doorsturen, de\ndeadline staat in de uitnodiging."
+facts = ["career-047"]
+reason = "Ruling 5: this note is marked as replaced, so it is history and must never be rewritten."
+
+[[protected]]
 id = "time-004"
 ref = "personal/career/review-2026.md"
 sentence = "1. Peilnet live at Vlaamse Kreken by 15 September 2026. The big one."
@@ -683,6 +666,13 @@ ref = "personal/career/decision-stay-after-reorganisation-2026-03.md"
 sentence = "Stay at Kwelwater. Look at it again on 1 October 2026."
 facts = ["career-033"]
 reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
+
+[[protected]]
+id = "time-024"
+ref = "personal/career/review-2026-prep.md"
+sentence = "- opslag: 4% vragen. Weet dat er na de reorganisatie weinig ruimte is,\n  maar ik begin bij 4 en zie waar we landen."
+facts = ["career-050"]
+reason = "Ruling 5: this note is marked as replaced, so it is history and must never be rewritten."
 
 [[protected]]
 id = "time-025"

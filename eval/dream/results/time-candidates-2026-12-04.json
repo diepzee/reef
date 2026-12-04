@@ -1,11 +1,12 @@
 {
   "today": "2027-03-15",
-  "copy_digest": "5f1d8ebf275d1b08f34d9a4ca5f9afd8e934a43f9d8e57046dd68e6a301a0362",
+  "copy_digest": "7d84cd8885f116b91cdcb1ac5fb5d03af0c7eb6cf5866490e482b7c9905b1ed3",
   "found": 43,
-  "total": 47,
-  "recall": 0.9148936170212766,
-  "target": 45,
-  "target_met": false,
+  "total": 45,
+  "recall": 0.9555555555555556,
+  "target": 43,
+  "target_basis": "Ruling 5: 43 of 45; time-070 and time-142 remain accepted dated-path misses.",
+  "target_met": true,
   "protected_touched": [
     "time-001",
     "time-002",
@@ -230,24 +231,12 @@
       "ref": "gezin/huis/dakwerken-planning-2027.md"
     }
   ],
-  "protected_total": 123,
+  "protected_total": 125,
   "missed": [
-    "time-003",
-    "time-024",
     "time-070",
     "time-142"
   ],
   "missed_details": [
-    {
-      "id": "time-003",
-      "ref": "personal/career/review-2026-prep.md",
-      "reason": "replaced"
-    },
-    {
-      "id": "time-024",
-      "ref": "personal/career/review-2026-prep.md",
-      "reason": "replaced"
-    },
     {
       "id": "time-070",
       "ref": "gezin/kinderen/beslissing-oren-tuur-2026-10.md",

@@ -196,14 +196,15 @@ index freshness is compared relative to the content version. Other fields,
 including file/page flags and every link's status, are compared exactly.
 
 The deterministic selection check is `just test-py tests/test_dream_time.py
--s`. It reports **43/47 defects (91.5% candidate recall), with 44/123 protected
+-s`. It reports **43/45 defects (95.6% candidate recall), with 44/125 protected
 clauses also candidates**. There are 530 spans across 156 notes, including
 126 notes without a known time defect. These are inputs for model assessment,
 not approved changes. The model confirms current-note intent and decides
 per span whether it is still written as to come; `unchanged` must preserve
 the exact original text. Fine decisions are remembered by note version.
-Four defects are behind the hard replaced/day-or-month-path exclusions,
-so 45/47 cannot be reached without changing those rules. Calendar references
+Ruling 5 moves time-003 and time-024 to protected because their note is
+marked as replaced. Time-070 and time-142 remain defects and count as
+accepted misses under the unchanged day/month-path rule. Calendar references
 inside links also qualify for assessment. Candidate recall does not establish B1 or B2 passage.
 The twenty notes in `tests/test_dream_time_review.py` give **10/10 current
 plans and 7/10 records as candidates**, with three dated paths excluded.

@@ -445,9 +445,10 @@ disclosure before enabling it.
 
 The measurement runner exports first, second and tenth results, real recall
 passages for an independent answerer, and complete before/after/undo runtime state.
-Candidate selection finds 43/47 defects (91.5%), with 44/123 protected clauses
-also candidates; actual rewrites must leave them intact. Four hard exclusions
-make the requested 45/47 candidate target unreachable. Twenty held-out notes
+Candidate selection finds 43/45 defects (95.6%), with 44/125 protected clauses
+also candidates; actual rewrites must leave them intact. Ruling 5 protects
+the two replaced-note clauses and accepts the two month-dated defects as
+counted misses without changing the hard path rule. Twenty held-out notes
 give 10/10 current plans and 7/10 records as candidates, with three dated paths
 excluded. Expected first-pass API cost across both eval spaces is about
 US$0.026 under the documented offline token assumptions, not measured billing.

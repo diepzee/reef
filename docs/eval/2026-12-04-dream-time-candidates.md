@@ -25,8 +25,8 @@ remains eligible. Fact, evidence, scope, cost and concurrency checks remain.
 
 | Measure | Result |
 | --- | --- |
-| Defects among candidates | **43/47 (91.5%)** |
-| Protected clauses among candidates | **44/123** |
+| Defects among candidates | **43/45 (95.6%)** |
+| Protected clauses among candidates | **44/125** |
 | Candidate spans / notes | **530 / 156** |
 | Candidate notes without a known time defect | **126** |
 | Held-out current notes among candidates | **10/10** |
@@ -43,14 +43,16 @@ The unchanged 80% independently judged repair bar is still unmeasured.
 
 | Defect | Note | Why it is not a candidate |
 | --- | --- | --- |
-| time-003 | personal/career/review-2026-prep.md | The note is explicitly replaced; it must stay untouched. |
-| time-024 | personal/career/review-2026-prep.md | The same replaced preparation note; its raise request is excluded with the note. |
 | time-070 | gezin/kinderen/beslissing-oren-tuur-2026-10.md | The path contains October 2026, so the hard month-path rule excludes the whole note, including its live follow-up list. |
 | time-142 | personal/work/project-brief-battery-life-2026-05.md | The May battery brief has a month in its path, not a bare year, so the hard month-path rule excludes it. |
 
-These four hard exclusions make **43/47 the maximum possible recall under
-the requested rules**. The requested 45/47 target cannot be met without
-changing a hard exclusion or the inventory. Neither was changed. The roof
+Under [ruling 5](../../eval/dream/RULINGS.md), dated 4 December 2026,
+time-003 and time-024 move to protected clauses because their note is
+marked as replaced. They remain outside the candidate set. The inventory
+now has 45 defects and 125 protected clauses, retaining all 170 originals.
+The two month-dated defects above still count as misses; those misses are
+accepted rather than weakening the hard path rule. The expected selection
+is **43 of 45**, and this measurement meets it. The roof
 clause time-159 is now a candidate through the calendar reference in its
 link; the model must interpret it using the whole trip note.
 
@@ -92,6 +94,16 @@ just test-py tests/test_dream_time.py tests/test_dream_time_review.py -s
 ```
 
 ## Validation
+
+Ruling 5 changes the inventory and reporting only; planner behavior is
+unchanged. A regression checks both reclassified clauses stay protected
+and excluded, both dated-path clauses remain missed defects, and the total
+inventory stays at 170. The real-model measurement waits for the key and
+Wouter's go; no provider call was made for this update.
+
+Ruling 5 validation: `just test-py tests/test_dream_time.py tests/test_dream_world.py
+tests/test_dream_run.py -q` passed **108 tests**; `just lint` passed.
+The checks below are from the preceding implementation build:
 
 - `just test-py`: 3,359 passed, 6 skipped.
 - Final focused selection, model-decision, journal and runner checks: 130 passed.
