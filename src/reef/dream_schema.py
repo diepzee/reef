@@ -187,4 +187,25 @@ def dream_statements() -> list[str]:
             f"GRANT UPDATE (undone_at, undone_by, undo_note) ON dream_actions TO {role}; "
             "END IF; END $$"
         )
-    return statements
+    return statements + outside_model_statements()
+
+
+def outside_model_statements() -> list[str]:
+    """Let only the current owner change a space's outside-provider consent.
+
+    Ordinary roles retain UPDATE(version) only. The bounded helper also
+    checks membership, including for the owner, before changing consent.
+
+    :returns: SQL to install after the consent column exists
+    """
+    return _function_ddl(
+        "reef_allow_outside_model(p_space uuid, p_allow boolean)",
+        f"""UPDATE spaces SET allow_outside_model = p_allow
+            WHERE id = p_space AND owner_person_id = {PRINCIPAL}
+            AND id IN (SELECT space_id FROM memberships WHERE person_id = {PRINCIPAL}
+              AND role = 'member') RETURNING true""",
+        returns="boolean",
+        reads=("memberships",),
+        writes=("spaces",),
+        volatility="VOLATILE",
+    )

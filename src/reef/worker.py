@@ -8,6 +8,7 @@ Run as: ``python -m reef.worker``
 """
 
 import asyncio
+import contextvars
 import logging
 import os
 import signal
@@ -36,6 +37,7 @@ from reef.jobs import (
     BACKFILL_INDEX_FIELDS,
     BACKFILL_LINKS,
     CHECK_DREAM,
+    DREAM_TIME,
     EMBED_ENGRAM,
     EMBED_FILE,
     READ_FILE,
@@ -334,6 +336,25 @@ async def run_job(job: ClaimedJob, worker: str) -> str:
     """
     with telemetry.job_span(job.id, job.kind, job.attempts) as result:
         try:
+            if job.kind == DREAM_TIME:
+                # Model requests must not hold an apply transaction open.
+                # Usage reservations commit before text leaves the worker.
+                from reef.dream_time_job import run_person
+
+                async with transaction_scope():
+                    principal = await hold(job, worker)
+                    if principal is None:
+                        result["outcome"] = "dropped"
+                        return "dropped"
+                    # Keep only the job lease locked. A fresh context prevents
+                    # the planner from inheriting this ambient transaction;
+                    # reads, usage reservations and apply commit independently.
+                    await asyncio.create_task(
+                        run_person(principal), context=contextvars.Context()
+                    )
+                    await complete(job)
+                result["outcome"] = "done"
+                return "done"
             async with transaction_scope():
                 principal = await hold(job, worker)
                 if principal is None:

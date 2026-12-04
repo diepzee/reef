@@ -17,6 +17,7 @@ from uuid import uuid4
 from piccolo.columns import (
     UUID,
     Array,
+    BigInt,
     Boolean,
     Bytea,
     Column,
@@ -161,6 +162,7 @@ class Space(Table, tablename="spaces", db=DB):
     # tests/test_migration_chain.py compares the two and fails on any new
     # instance of it.
     owner_person_id = ForeignKey(Person, null=False)
+    allow_outside_model = Boolean(default=False)
     version = Integer(default=0)
 
 
@@ -713,6 +715,10 @@ class Dream(Table, tablename="dreams", db=DB):
     max_actions = Integer(default=200)
     small_cap = Integer(default=10)
     reason_code = Varchar(null=True, default=None)
+    input_tokens = BigInt(default=0)
+    output_tokens = BigInt(default=0)
+    cost_microusd = BigInt(default=0)
+    duration_ms = BigInt(default=0)
 
 
 class DreamAction(Table, tablename="dream_actions", db=DB):

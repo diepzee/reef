@@ -51,6 +51,21 @@ Five jobs. Each has its own switch, is measured on its own (section
    as future ("the roofer comes on 12 January", "deadline 30 September")
    is rewritten to say what is known: that it was planned for that date.
    A dream never invents an outcome it cannot find in memory.
+   Built on 4 December 2026: `dream_time` selects dated future clauses in
+   current Dutch and English notes without a model. Historical records,
+   superseded notes and stored files are excluded; live tracking sections
+   of dated decisions remain eligible. The planner reads one owned space
+   through `DreamReader`, looks for explicitly recorded later outcomes,
+   then sends only one note, selected spans, that evidence and today's date
+   to Anthropic. Changes outside the selected spans are refused. Rewrites
+   go through the journal's `apply`, facts, scope and concurrent-edit checks.
+   All switches remain off pending real-model measurement. Candidate
+   selection finds 41 of 47 known defects (87.2%), touches 0 of 123 protected
+   clauses and selects no note without a known defect. This measures
+   selection, not the quality of model rewrites. Six defects remain
+   unselected: two in a replaced preparation note and four indirect or
+   relative-date clauses. The runner and independent-provider hooks are
+   documented in `eval/dream/README.md`.
 2. **Resolve contradictions.** Two notes disagree on the same thing (the
    monthly advance is 179 euro in one, 196 in another). The dream finds
    which is newer from dates and history, rewrites the older note to say

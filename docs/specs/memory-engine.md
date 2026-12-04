@@ -403,10 +403,44 @@ Built in step 1 (4 December 2026), before any dream planning job or model call:
 This implements the 3 December decision that rewrites may shorten text
 when facts survive, replacing the older additive-only proposal.
 
+The first planner, **bring time up to date** (RUG-28), is built behind
+`REEF_DREAM_TIME`, `REEF_DREAM_ENABLED`, `REEF_DREAM_OUTSIDE_MODEL` and the
+owner's `spaces.allow_outside_model` permission. All default to false.
+Activity queues a delayed worker job for that person. Its lease stays locked
+while the planner uses separate, short transactions for scoped reads, usage
+reservations and checked apply. Model calls never hold the apply transaction.
+The worker always uses the real UTC date; only the measurement runner reads
+`REEF_DREAM_EVAL_TODAY`.
+
+The deterministic Dutch/English selector excludes records, superseded notes
+and files, and selects expired future clauses in current notes or live
+tracking sections. It reads through one `DreamReader` per owned space,
+including same-space replacement links. It looks for dated, explicit outcome
+evidence before asking Anthropic to rewrite one note. The model may only change
+selected spans; facts, shared-space sources and later edits remain checked by
+`apply`. New completion words without evidence and still-future rewrites are
+refused. These lexical guards do not prove meaning: the independent B2 judge
+remains required. Requests and error bodies never enter logs or traces.
+
+Dream rows now record numeric input/output tokens, estimated cost in millionths
+of a dollar, and elapsed milliseconds. Every request reserves a conservative
+cost before sending; timed-out requests retain that reservation. Retries share
+the per-space dream cap. The default model is `claude-haiku-5-5`; its key exists
+only on the worker. Space owners control the generic outside AI setting in the
+web app, with database enforcement and a disclosure before enabling it.
+
+The measurement runner exports first, second and tenth results, real recall
+passages for an independent answerer, and complete before/undo runtime state.
+Candidate selection finds 41/47 defects and touches 0/123 protected clauses.
+Real-model gain, semantic correctness and search replay remain to be measured.
+The runner reports the existing B9 mismatch honestly: undo appends restored
+revisions, while the scorer currently requires identical revision identities
+and flags. It does not erase history to make that comparison pass.
+
 ### 3.4 Two gates (RUG-27)
 
-The structural part is built. Search replay and each job's mechanism gate
-are still for the next step; there is no dream planner or model call yet.
+The structural part and the first time planner are built. Search replay and
+the real-model mechanism gate remain outstanding; the switches stay off.
 
 - A prepared plan applies and journals inside one short transaction and
   savepoint. Failed checks roll back the whole batch and retain only a
@@ -436,7 +470,8 @@ are still for the next step; there is no dream planner or model call yet.
   on 3 December, with no cross-person work.
 - `REEF_DREAM_ENABLED` defaults to false. With it off, apply does nothing,
   the journal remains empty on an unused deployment, and existing dreams
-  remain readable and undoable. Tests alone construct made-up dreams.
+  remain readable and undoable. Local tests use fake models; no test needs an
+  outside API key.
 
 ### 3.5 Dreaming (RUG-28)
 

@@ -27,6 +27,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { AvatarStack } from "../components/Avatar";
 import { LookPicker } from "../components/LookPicker";
+import { OutsideModelSetting } from "../components/OutsideModelSetting";
 import { SpaceGlyph } from "../components/spaceGlyph";
 import { useIndex } from "../IndexProvider";
 import { relativeTime } from "../relativeTime";
@@ -148,6 +149,8 @@ export default function SpaceView() {
           )}
         </>
       )}
+
+      <OutsideModelSetting key={space} alias={space} />
 
     </div>
   );

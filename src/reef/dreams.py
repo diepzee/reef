@@ -309,6 +309,25 @@ class DreamReader:
             self._versions.update({row.id: row.version for row in rows})
             return rows
 
+    async def replaced_ids(self) -> set[UUID]:
+        """Read active replacements inside this reader's one space.
+
+        :returns: historical note ids that a newer note replaced
+        """
+        async with transaction_scope():
+            await arm(self.principal)
+            rows = (
+                await Link.select(Link.to_engram_id).where(
+                    Link.kind == "supersedes",
+                    Link.status == "active",
+                    Link.to_engram_id.is_in(list(self._versions)),
+                    Link.from_engram_id.is_in(list(self._versions)),
+                )
+                if self._versions
+                else []
+            )
+            return {row["to_engram_id"] for row in rows}
+
 
 async def _record_links(
     dream: Dream,
@@ -607,6 +626,8 @@ async def apply(
     *,
     allowed_kinds: frozenset[str] = KINDS,
     reader: DreamReader | None = None,
+    dream_id: UUID | None = None,
+    refusal_code: str | None = None,
 ) -> dict:
     """Apply a prepared plan atomically, retaining only a reason when checks refuse it.
 
@@ -614,6 +635,8 @@ async def apply(
     :param plans: work prepared before entering this short transaction
     :param allowed_kinds: permitted primitives, including automatic link changes
     :param reader: the space-bound reader used to prepare the plan
+    :param dream_id: an existing planning header with model usage already recorded
+    :param refusal_code: closed planner failure code; apply no changes
     :returns: dream id, status, reason code and number skipped
     """
     settings = get_settings().dream
@@ -625,7 +648,14 @@ async def apply(
         # before any row locks to preserve the ordinary save lock order.
         if any(p.kind in {"link", "unlink"} for p in plans):
             await lock_typed_links()
-        dream = Dream(
+        dream = (
+            await Dream.objects().where(Dream.id == dream_id).lock_rows().first()
+            if dream_id
+            else None
+        )
+        if dream_id and (dream is None or dream.status != "planning"):
+            raise DreamRefused("not_planning")
+        dream = dream or Dream(
             person_id=principal.person_id,
             allowed_kinds=sorted(allowed_kinds),
             max_actions=settings.max_actions,
@@ -636,10 +666,12 @@ async def apply(
         await Dream.raw("SAVEPOINT dream_apply")
         skipped = 0
         try:
+            if refusal_code:
+                raise DreamRefused(refusal_code)
             if (
                 reader is None
                 or reader.principal.person_id != principal.person_id
-                or not reader._versions
+                or (plans and not reader._versions)
             ):
                 raise DreamRefused("recorded_reads_required")
             if any(p.space != reader.space for p in plans):

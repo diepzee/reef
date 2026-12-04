@@ -188,8 +188,19 @@ footer a { color: var(--muted); }
     <span class="reef-name">reef</span> is built to be read and written by an AI assistant you connect to it,
     such as Claude. When you do that, the engrams your assistant reads are sent
     to whoever runs it, and their privacy terms apply to that exchange — not
-    <span class="reef-name">reef</span>'s. <span class="reef-name">reef</span> does not choose your assistant and does not send your engrams
-    anywhere on its own.
+    <span class="reef-name">reef</span>'s. <span class="reef-name">reef</span> does not choose your assistant.
+  </p>
+  <h2>Outside AI for dreaming</h2>
+  <p>
+    Dreaming can update old plans in your memory. It is off by default.
+    When the service enables it and a space's owner turns on “Allow outside AI”
+    in that space's settings, text from that space is sent to Anthropic to
+    rewrite selected notes. This includes shared spaces: all members can see
+    the setting, and only the owner can change it. Other spaces do not provide
+    text for that rewrite. Stored files are not sent by this dream job.
+    Turning the setting off stops future requests; it cannot recall text
+    already sent. Anthropic's privacy terms apply to its processing.
+    Changes appear in the Dream journal and can be undone.
   </p>
   <p><span class="reef-name">reef</span> does not train any model on your content.</p>
 

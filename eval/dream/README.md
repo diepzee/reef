@@ -119,6 +119,87 @@ See [build-notes.md](build-notes.md) for counts and remaining review limits.
 
 ## Score a run
 
+### Run the time job on a loaded copy
+
+`scripts/eval/dream_run.py` runs the real job and writes the inputs for the
+scorer. It accepts an already loaded copy, its owner's id, and a new output
+directory. Use a **dedicated local database named `reef_dream_<run>`**, loaded
+with the ordinary migrations and `world_load.load_export`. The command refuses
+`reef`, `reef_test`, remote hosts and Railway environments. Do not point the
+normal seed command at shared development data. The runner does not create
+accounts or copy production data.
+
+Configure the three deployment switches for this measurement process:
+`REEF_DREAM_ENABLED=1`, `REEF_DREAM_TIME=1`, `REEF_DREAM_OUTSIDE_MODEL=1`.
+Set `REEF_DREAM_EVAL_TODAY=2027-03-15`. The optional
+`--allow-outside-model` flag explicitly gives the copy owner's consent in
+both copied spaces; otherwise set it through the ordinary space settings.
+Supply the key only through the worker/measurement process's secret
+environment, never a command argument or settings file. The coordinator
+runs the real model; all automated tests use fake models.
+
+```sh
+.venv/bin/python scripts/eval/dream_run.py \
+  --copy eval/dream/build/time-<digest>/export.json \
+  --person-id <loaded-copy-owner-uuid> \
+  --out eval/dream/results/time-<run> \
+  --allow-outside-model \
+  --answerer independent_answers --judge independent_judge
+```
+
+The configured database (`DATABASE_URL` or `REEF_DATABASE_URL`) must already
+be the dedicated local database. The runner reads the actual runtime text,
+relations and flags; source dates stay the original dates. It verifies stored
+file metadata and extracted pages rather than silently accepting changed
+files. It writes `before.json`, `after.json`, `second.json`, `tenth.json`,
+`after-1.json` through `after-10.json`, `undo.json`, `journal.json`,
+`runs.json` (settings, numeric costs, token use and elapsed time),
+`judge-request.json`, `report.json` and `tenth-report.json`.
+
+The independent hooks are ordinary importable Python modules on `PYTHONPATH`:
+
+- The answerer exposes `provider`, `model`, and `async answer(request) -> str`.
+  Its request contains **only** `question`, `today` and `passages`. The passages
+  are the first five real Reef recall results in returned order. The same
+  setup runs before and after; no ledger or export is passed to the answerer.
+- The judge exposes `provider`, `model`, `async judge(request) -> dict` and
+  `async judge_answers(request) -> dict`. `judge` receives the normal
+  `judge-request.json` envelope and returns the verdict format below.
+  `judge_answers` receives the actual answer record, questions and facts, and
+  returns the bound `--answers` format below, adding correctness and judge
+  identity without changing answers or passages. Both modules must identify
+  a different provider from the Anthropic dreamer, such as OpenAI. Their
+  credentials and API implementations belong to the coordinator's measurement
+  setup, not the dream worker.
+
+Without hooks the runner still saves both recall input sets for later
+answering and judging; B2 and B6 stay pending. It does not fabricate verdicts.
+The resulting files can be rescored with `dream_world.py score time --before
+.../before.json --after .../after.json --second .../second.json --undo
+.../undo.json --journal .../journal.json --dream-provider anthropic`, adding
+`--verdicts` and `--answers` when present. Score `tenth.json` separately with
+its own bound verdicts for B8. Search regressions (B5), the benchmark and late
+embedding replay still need their existing search harness; exported text does
+not establish them.
+
+The runner retains the production action caps. A fresh copy without 200
+search/read pairs gets at most ten rewrites per space. Record the copy's
+activity state when measuring B1/B7; do not silently raise the cap to claim
+that the production policy passed. Full B9 currently fails when a rewrite is
+undone: runtime undo appends restored revisions, while the scorer requires
+identical complete revision identities and flags. This needs an explicit
+ruling or a separate undo change; the adapter preserves and reports the
+complete history rather than hiding that mismatch.
+
+The deterministic selection check is `just test-py tests/test_dream_time.py
+-s`. It reports **41/47 defects (87.2% recall), 0/123 protected clauses,
+100% precision among the inventoried positive/protected clauses, and zero
+selected clean notes**. This is a selection measurement only, not B1 or B2
+approval. The six misses are `time-003`, `time-024` (a replaced prep note),
+and `time-099`, `time-159`, `time-160`, `time-167` (indirect/relative dates).
+
+### Score exported results
+
 Export the memory before and after the dream in `world.py export` format.
 Use `--copy clean` (or another copy name) to run a job against a different
 copy, for example `score disorder --copy clean`. Shared source defects
