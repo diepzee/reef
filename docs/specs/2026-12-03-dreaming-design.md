@@ -53,18 +53,26 @@ Five jobs. Each has its own switch, is measured on its own (section
    A dream never invents an outcome it cannot find in memory.
    Built on 4 December 2026: `dream_time` selects dated future clauses in
    current Dutch and English notes without a model. Historical records,
-   superseded notes and stored files are excluded; live tracking sections
-   of dated decisions remain eligible. The planner reads one owned space
+   superseded notes, stored files and dated paths are excluded, including
+   from outcome evidence. The planner reads one owned space
    through `DreamReader`, looks for explicitly recorded later outcomes,
    then sends only one note, selected spans, that evidence and today's date
-   to Anthropic. Changes outside the selected spans are refused. Rewrites
+   to Anthropic. The model first confirms that the whole note describes the
+   present, then returns structured clause decisions: planned, with a
+   planning phrase in the note's language, or happened, with a supplied
+   evidence ID and citation. Changes outside the selected spans are refused. Rewrites
    go through the journal's `apply`, facts, scope and concurrent-edit checks.
    All switches remain off pending real-model measurement. Candidate
-   selection finds 41 of 47 known defects (87.2%), touches 0 of 123 protected
+   selection finds 29 of 47 known defects (61.7%), touches 0 of 123 protected
    clauses and selects no note without a known defect. This measures
-   selection, not the quality of model rewrites. Six defects remain
-   unselected: two in a replaced preparation note and four indirect or
-   relative-date clauses. The runner and independent-provider hooks are
+   selection, not the quality of model rewrites, and does not meet the
+   unchanged 80% bar. Broader record protection and explicit future wording
+   sacrifice recall of implicit plans. A separate set of twenty new notes
+   selects all ten current plans and none of ten records; before the review
+   fixes it selected eight current plans and eight records. Attempts are
+   remembered by note version; one refusal cannot discard other rewrites,
+   and per-person daily spend includes all spaces and retries.
+   The runner and independent-provider hooks are
    documented in `eval/dream/README.md`.
 2. **Resolve contradictions.** Two notes disagree on the same thing (the
    monthly advance is 179 euro in one, 196 in another). The dream finds

@@ -257,6 +257,7 @@ async def measure(
         if number == 10:
             tenth = exported
         dream_world.write_json(output / f"after-{number}.json", exported)
+    _, final_audit = await copy_adapter.snapshot()
     for results in reversed(runs):
         for result in reversed(results):
             if "dream" in result:
@@ -274,7 +275,12 @@ async def measure(
         data, before, after, second=second, undo=undone, dream_provider=provider
     )
     binding = report["binding"]
-    journal = {"binding": binding, "before": initial_audit, "undo": undo_audit}
+    journal = {
+        "binding": binding,
+        "before": initial_audit,
+        "after": final_audit,
+        "undo": undo_audit,
+    }
     for name, value in (
         ("before", before),
         ("after", after),

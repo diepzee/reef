@@ -662,14 +662,25 @@ class DreamSettings(BaseSettings):
         description="Maximum estimated cost in dollars per space dream, including uncertain requests.",
     )
     input_usd_per_million: float = Field(
-        5,
+        0.10,
         gt=0,
         description="Input token price used for the dream cost ceiling; set at or above the chosen model's price.",
     )
     output_usd_per_million: float = Field(
-        25,
+        0.50,
         gt=0,
         description="Output token price used for the dream cost ceiling; set at or above the chosen model's price.",
+    )
+    long_input_usd_per_million: float = Field(
+        0.50, gt=0, description="Input price for prompts over 100,000 tokens."
+    )
+    long_output_usd_per_million: float = Field(
+        2.50, gt=0, description="Output price for prompts over 100,000 tokens."
+    )
+    daily_cost_cap_usd: float = Field(
+        1,
+        gt=0,
+        description="Maximum estimated dream spend per person per UTC day, across all spaces and retries.",
     )
     eval_today: str = Field(
         "",

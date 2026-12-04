@@ -32,6 +32,12 @@ MONTHS = {
     for name in names.split()
 }
 _MONTH = "|".join(MONTHS)
+_PATH_DATE = re.compile(
+    rf"(?<!\d)(?:20\d{{2}}[-_/]\d{{1,2}}(?:[-_/]\d{{1,2}})?|"
+    rf"\d{{1,2}}[-_/]\d{{1,2}}[-_/]20\d{{2}}|"
+    rf"(?:{_MONTH})[-_ /]20\d{{2}}|20\d{{2}}[-_ /](?:{_MONTH}))(?!\d)",
+    re.IGNORECASE,
+)
 _DATE = re.compile(
     rf"\b(?:(?P<iso>20\d{{2}}-\d{{2}}-\d{{2}})|"
     rf"(?P<day>\d{{1,2}})\s+(?P<month>{_MONTH})(?:\s+(?P<year>20\d{{2}}))?)\b",
@@ -46,16 +52,15 @@ _PAST = re.compile(
 )
 _FUTURE = re.compile(
     r"\b(will|comes|coming|goes live|starts?|planned|scheduled|due|launch|deadline|delivery|pickup|"
-    r"goal race|away from|on holiday|to be finished|next|soon|before then|review|"
-    r"back to structured|review:|vertrek|verzamelen|begin|begint|beginnen|"
-    r"komt|komen|moet|moeten|gepland|tegen|uiterlijk|levering|vieren|"
+    r"away from|on holiday|to be finished|vertrek|verzamelen|begint|beginnen|"
+    r"komt|komen|zal|zullen|moet|moeten|gepland|uiterlijk|levering|vieren|"
     r"vervalt|na de garantie|voor die datum|afwezig|gesloten|ondertekening|eerste aflossing|"
-    r"missen school|zwemkamp|weer aan het werk|speelpleinwerking|kuisen|waar|"
-    r"bij oma|nog doen)\b",
+    r"missen school|weer aan het werk|nog doen)\b",
     re.IGNORECASE,
 )
 _RECORD = re.compile(
-    r"\b(meeting|sync|kickoff|kick-off|retro|review|log|logboek|verslag|"
+    r"\b(notulen|vergadering|overleg|gesprek|dagboek|minutes|journal|standup|"
+    r"meeting|sync|kickoff|kick-off|retro|review|log|logboek|verslag|"
     r"repetities?|oudercontact|doktersbezoek|waterschade|consult|bezoek|offerte|boeking|release.notes|itinerary)\b",
     re.IGNORECASE,
 )
@@ -168,7 +173,12 @@ def select_clauses(
     """
     label = path + " " + title
     prose = _LINK.sub("", body)
-    if replaced or path.startswith("file/") or _SNAPSHOT.search(prose[:1000]):
+    if (
+        replaced
+        or path.startswith("file/")
+        or _PATH_DATE.search(path)
+        or _SNAPSHOT.search(prose[:1000])
+    ):
         return []
     if re.search(
         r"^#{1,6}\s+(achteraf|retrospective|afterwards)\s*$",
@@ -177,11 +187,7 @@ def select_clauses(
     ):
         return []
     prep = bool(re.search(r"\bprep\b|voorbereiding", label, re.IGNORECASE))
-    named_plan = bool(re.search(r"\bplan(?:ning)?\b|checklist", label, re.IGNORECASE))
-    if not prep and (
-        _RECORD.search(label)
-        or (not named_plan and re.search(r"20\d{2}-\d{2}-\d{2}", path))
-    ):
+    if not prep and _RECORD.search(label.replace("_", " ")):
         return []
     decision = bool(
         _DECISION.search(prose[:700])
@@ -222,13 +228,7 @@ def select_clauses(
         if _HISTORY.search(original):
             continue
         future = _FUTURE.search(original)
-        plan = re.search(
-            r"plan|concert|opendeur|herstelschema|zomeropvang", label, re.IGNORECASE
-        )
-        if not future and not (
-            plan
-            and not re.search(r"\b(was|were|had|werd|waren)\b", clean, re.IGNORECASE)
-        ):
+        if not future:
             continue
         selected.append(Clause(start, end, text, max(found)))
     return selected
@@ -245,7 +245,9 @@ def only_selected_changed(before: str, after: str, clauses: list[Clause]) -> boo
     for kind, a, b, _, _ in SequenceMatcher(
         None, before, after, autojunk=False
     ).get_opcodes():
-        if kind != "equal" and not any(c.start <= a and b <= c.end for c in clauses):
+        if kind != "equal" and not any(
+            c.start <= a < c.end and b <= c.end for c in clauses
+        ):
             return False
     return True
 
@@ -283,6 +285,9 @@ def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
     )
     evidence = []
     for note in notes:
+        # Hard exclusions apply to evidence as well as rewrite targets.
+        if note.path.startswith("file/") or _PATH_DATE.search(note.path):
+            continue
         for _, _, text, _ in blocks(note.body):
             if text == clause.text or not _OUTCOME.search(text) or _FUTURE.search(text):
                 continue
@@ -291,7 +296,9 @@ def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
                 continue
             overlap = words & set(re.findall(r"\b[\w-]{3,}\b", text.casefold()))
             if len(overlap) >= 2:
-                evidence.append({"path": note.path, "text": text[:2000]})
+                evidence.append(
+                    {"id": str(note.id), "path": note.path, "text": text[:2000]}
+                )
     return evidence[:3]
 
 

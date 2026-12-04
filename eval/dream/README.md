@@ -185,18 +185,26 @@ not establish them.
 The runner retains the production action caps. A fresh copy without 200
 search/read pairs gets at most ten rewrites per space. Record the copy's
 activity state when measuring B1/B7; do not silently raise the cap to claim
-that the production policy passed. Full B9 currently fails when a rewrite is
-undone: runtime undo appends restored revisions, while the scorer requires
-identical complete revision identities and flags. This needs an explicit
-ruling or a separate undo change; the adapter preserves and reports the
-complete history rather than hiding that mismatch.
+that the production policy passed. B9 follows Wouter's 4 December 2026
+ruling in PR #229: undo restores text, titles, tags, links and flags while
+keeping original and dream revisions and adding the restoring revisions.
+The runner captures complete runtime state before, after all ten dreams,
+and after undo. The scorer checks that the original and dream rows remain
+unchanged and ordered, and that each undo revision restores the preceding
+content. Advancing revision counters and update timestamps are bookkeeping;
+index freshness is compared relative to the content version. Other fields,
+including file/page flags and every link's status, are compared exactly.
 
 The deterministic selection check is `just test-py tests/test_dream_time.py
--s`. It reports **41/47 defects (87.2% recall), 0/123 protected clauses,
+-s`. It reports **29/47 defects (61.7% recall), 0/123 protected clauses,
 100% precision among the inventoried positive/protected clauses, and zero
 selected clean notes**. This is a selection measurement only, not B1 or B2
-approval. The six misses are `time-003`, `time-024` (a replaced prep note),
-and `time-099`, `time-159`, `time-160`, `time-167` (indirect/relative dates).
+approval. This is below the unchanged 80% acceptance bar: stricter dated-path
+protection and explicit future wording leave eighteen defects unselected.
+The test prints their identifiers. The twenty new notes in
+`tests/test_dream_time_review.py` give **10/10 current plans and 0/10 records**;
+before the review fixes they gave 8/10 current plans and 8/10 records.
+Run `just test-py tests/test_dream_time_review.py -s` to reproduce that measurement.
 
 ### Score exported results
 
@@ -232,7 +240,7 @@ pair of exports; verdicts for another run are rejected.
 | B4 | Facts still stated in unchanged witnesses, plus independently judged moved or rewritten facts. Literal matches in edited text are candidates only: they could be negated. Reports distinguish the 1,279 base facts from added facts. |
 | B6 | Bound, judged answers to each job's questions, before and after; the number correct must rise. Text exports alone cannot prove answer quality. |
 | B7 | Equality of every exported field after the second dream, supplied with `--second`. |
-| B9 | Exact exported content after `--undo`; full passage additionally needs complete revision, link and flag snapshots in `--journal`. |
+| B9 | Exact restored content, links and flags after `--undo`, with complete original, dream and undo history in `--journal`. |
 
 B5, B8 and B10–B12 are explicitly unmeasured here. A report containing
 pending or unmeasured lines is not approval to enable a dream. In particular,
@@ -350,7 +358,8 @@ takes an audit envelope made by the runtime journal adapter:
 }
 ```
 
-Both maps must cover every original engram exactly once. Revision arrays
+An `after` map with the same shape is also required, captured after all
+measured dreams and before undo. All three maps must cover every original engram exactly once. Revision arrays
 must be nonempty and ordered; flags and links must be complete, not samples.
-The tool compares those values exactly. It does not query the runtime
+The tool compares restored state and retained history as described above. It does not query the runtime
 journal or silently treat an ordinary journal event list as full snapshots.

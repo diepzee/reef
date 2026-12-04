@@ -975,6 +975,7 @@ def test_b9_export_equality_does_not_prove_revision_equality(tiny):
     journal = {
         "binding": report["binding"],
         "before": snapshot,
+        "after": copy.deepcopy(snapshot),
         "undo": copy.deepcopy(snapshot),
     }
     assert (
@@ -991,6 +992,27 @@ def test_b9_export_equality_does_not_prove_revision_equality(tiny):
         dream.score(data, before, before, undo=before, journal=journal)
     changed = edited(before, "personal/huis/pump.md", body="Red.")
     assert dream.score(data, before, before, undo=changed)["B9"]["status"] == "fail"
+
+
+@pytest.mark.parametrize("corruption", ["original", "dream", "undo", "flag", "link"])
+def test_b9_keeps_history_and_restores_state(corruption):
+    """A restored body alone cannot hide erased history or changed flags."""
+    original = {"id": "r1", "path": "p", "body": "Plan", "title": "P", "tags": []}
+    written = original | {"id": "r2", "body": "Past plan", "channel": "dream"}
+    restored = original | {"id": "r3", "message": "Undo dream"}
+    before = {"p": {"revisions": [original], "flags": {"main": False}, "links": []}}
+    after = copy.deepcopy(before)
+    after["p"]["revisions"].append(written)
+    undo = copy.deepcopy(after)
+    undo["p"]["revisions"].append(restored)
+    assert dream.restored_audit(before, after, undo) == ([], [])
+    if corruption in {"original", "dream", "undo"}:
+        undo["p"]["revisions"].pop({"original": 0, "dream": 1, "undo": 2}[corruption])
+    elif corruption == "flag":
+        undo["p"]["flags"]["main"] = True
+    else:
+        undo["p"]["links"].append({"id": "extra", "status": "active"})
+    assert any(dream.restored_audit(before, after, undo))
 
 
 def test_before_export_must_identify_the_copy(tiny):

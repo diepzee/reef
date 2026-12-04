@@ -53,7 +53,18 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
             :returns: rewritten note
             """
             calls.append(request)
-            return request["note"].replace("is planned", "was planned")
+            return {
+                "describes_present": True,
+                "clauses": [
+                    {
+                        "index": i,
+                        "status": "planned",
+                        "evidence_id": None,
+                        "text": c["text"].replace("is planned", "was planned"),
+                    }
+                    for i, c in enumerate(request["clauses"])
+                ],
+            }
 
     adapter = dream_run.LoadedCopy(caller.principal, data["export"])
 
@@ -85,9 +96,8 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
     assert len(answer_inputs) == 2 * len(data["questions"])
     assert len(calls) == 1
     assert report["B7"]["status"] == "pass"
-    # Undo preserves history as new revisions; the full identity comparison
-    # therefore fails B9 honestly instead of deleting the journal to pass it.
-    assert report["B9"]["status"] == "fail"
+    assert report["B9"]["status"] == "pass"
+    assert report["B9"]["history_preserved"]
     assert dream_world.items(
         json.loads((output / "before.json").read_text())
     ) == dream_world.items(json.loads((output / "undo.json").read_text()))

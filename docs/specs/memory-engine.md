@@ -412,30 +412,41 @@ reservations and checked apply. Model calls never hold the apply transaction.
 The worker always uses the real UTC date; only the measurement runner reads
 `REEF_DREAM_EVAL_TODAY`.
 
-The deterministic Dutch/English selector excludes records, superseded notes
-and files, and selects expired future clauses in current notes or live
+The deterministic Dutch/English selector excludes records, superseded notes,
+dated paths and files, and selects expired future clauses in current notes or live
 tracking sections. It reads through one `DreamReader` per owned space,
 including same-space replacement links. It looks for dated, explicit outcome
 evidence before asking Anthropic to rewrite one note. The model may only change
-selected spans; facts, shared-space sources and later edits remain checked by
-`apply`. New completion words without evidence and still-future rewrites are
-refused. These lexical guards do not prove meaning: the independent B2 judge
+selected spans after confirming the whole note describes the present. Each
+structured clause is either planned (with a planning phrase in the note's
+language and no new content words) or happened (with a supplied evidence ID
+and citation). Facts, scope and later edits remain checked by `apply` in
+per-note savepoints. These checks do not prove meaning: the independent B2 judge
 remains required. Requests and error bodies never enter logs or traces.
 
 Dream rows now record numeric input/output tokens, estimated cost in millionths
 of a dollar, and elapsed milliseconds. Every request reserves a conservative
 cost before sending; timed-out requests retain that reservation. Retries share
-the per-space dream cap. The default model is `claude-haiku-5-5`; its key exists
+the per-space dream cap and the person's UTC daily cap across spaces. A
+database lock serializes reservations and durable note-version claims;
+unchanged or refused versions are not sent again. No candidates means no
+journal row. A failure closes a created row, while a failed note is skipped
+and a cost limit still lets completed plans apply. The default model is
+`claude-haiku-5-5`, with thinking explicitly disabled and tiered list prices;
+its key exists
 only on the worker. Space owners control the generic outside AI setting in the
-web app, with database enforcement and a disclosure before enabling it.
+web app, with database enforcement, reset on every ownership change, and a
+disclosure before enabling it.
 
 The measurement runner exports first, second and tenth results, real recall
-passages for an independent answerer, and complete before/undo runtime state.
-Candidate selection finds 41/47 defects and touches 0/123 protected clauses.
+passages for an independent answerer, and complete before/after/undo runtime state.
+Candidate selection finds 29/47 defects (below the 80% bar) and touches 0/123
+protected clauses. Twenty unseen notes give 10/10 current plans and 0/10 records.
 Real-model gain, semantic correctness and search replay remain to be measured.
-The runner reports the existing B9 mismatch honestly: undo appends restored
-revisions, while the scorer currently requires identical revision identities
-and flags. It does not erase history to make that comparison pass.
+Under Wouter's 4 December B9 ruling, undo restores exact content, links and
+flags while retaining every original and dream revision and adding the undo
+revisions. The scorer excludes advancing revision counters and update times
+from state equality and compares index freshness relative to the version.
 
 ### 3.4 Two gates (RUG-27)
 

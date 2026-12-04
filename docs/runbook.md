@@ -1640,7 +1640,8 @@ time job needs all four switches: `REEF_DREAM_ENABLED=1`,
 **Allow outside AI** setting. All default to off. The space setting applies
 to that space only and is also intended for later outside-model scans.
 Only its owner may change it; members can see it. The privacy page describes
-Anthropic processing before consent is enabled.
+Anthropic processing before consent is enabled. Every ownership change resets
+the space switch to off; the new owner must opt in.
 
 Set `REEF_DREAM_ANTHROPIC_API_KEY` on **reef-worker only**, using the deployment's
 secret manager. Never print it, put it in a command-line argument, or set it on
@@ -1656,26 +1657,51 @@ The Anthropic [Messages API](https://platform.claude.com/docs/en/api/messages/cr
 supplies numeric token usage. Timeouts and retries are bounded by
 `REEF_DREAM_TIMEOUT_SECONDS` and `REEF_DREAM_RETRIES`. Each attempt reserves
 cost before sending; requests with unknown outcomes keep that reservation.
-`REEF_DREAM_COST_CAP_USD` caps the sum per space dream. Set the input/output
-prices per million tokens at or above the chosen model's prices; these are
-conservative estimates, not an invoice. `REEF_DREAM_MAX_OUTPUT_TOKENS`
+`REEF_DREAM_COST_CAP_USD` caps the sum per space dream (default US$1).
+`REEF_DREAM_DAILY_COST_CAP_USD` caps all dreams and spaces for one person
+per UTC day (also US$1). Reservations are serialized in the database, and
+uncertain calls keep their reservation. The day boundary stops an ongoing
+dream before another request. These are estimated API spending limits, not
+charges to a person. At an example exchange rate of €0.90 per US dollar,
+each default cap is €0.90: at most that estimated spend per dream and per
+person per day, before tax. The actual euro amount depends on billing's
+exchange rate; this is a dollar cap, not a fixed euro cap.
+
+As checked on 4 December 2026, Anthropic's
+[Haiku 5.5 documentation](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
+lists US$0.10 input / US$0.50 output per million tokens for prompts of up to
+100,000 tokens, and US$0.50 / US$2.50 above that threshold. These are the
+defaults for `REEF_DREAM_INPUT_USD_PER_MILLION`,
+`REEF_DREAM_OUTPUT_USD_PER_MILLION`, `REEF_DREAM_LONG_INPUT_USD_PER_MILLION`
+and `REEF_DREAM_LONG_OUTPUT_USD_PER_MILLION`. Set all four appropriately
+when changing models. The client chooses a tier for the whole request,
+using the conservative input bound when reserving and actual usage when
+settling. Haiku 5.5 thinks by default; the request explicitly sends
+`thinking: {type: disabled}`, as supported by Anthropic's
+[thinking API](https://platform.claude.com/docs/en/build-with-claude/thinking).
+Unexpected thinking blocks are ignored. `REEF_DREAM_MAX_OUTPUT_TOKENS`
 bounds a rewrite. `REEF_DREAM_DELAY_SECONDS` defaults to one hour after the
 activity that first queued the job.
 
 Journal rows record input tokens, output tokens, cost in millionths of a
 dollar and elapsed milliseconds. Failures contain closed reason codes only;
-no prompts, notes, API errors or people enter worker logs. A missing key,
-cost limit, malformed output, unselected change, lost fact or scope failure
-leaves the batch unchanged. Existing journal undo remains available with
-dreaming off.
+no prompts, notes, API errors or people enter worker logs. Attempted note IDs
+and versions are claimed durably before sending, including refusals and
+unchanged answers. Only a new note version is eligible on a later run.
+An empty selection creates no journal row. A failed note is skipped; a
+reservation refused before any request leaves its version eligible later. A
+cost limit stops generation and applies already prepared valid rewrites.
+Each rewrite gets its own checked savepoint. Disabling dreaming before
+apply refuses the existing row. Existing undo remains available with dreaming off.
 
 Measurement uses a dedicated local `reef_dream_<run>` database. The runner
 refuses shared `reef` and `reef_test` databases and non-local hosts. See
 `eval/dream/README.md` for before/after, second/tenth passes, undo and the
 independent-provider answer and judge hooks. Do not treat pending or failed
-lines as permission to enable the job. In particular, search replay remains
-unmeasured here, and B9's identical-history requirement conflicts with the
-existing append-only undo; the runner reports that failure explicitly.
+lines as permission to enable the job. Search replay remains unmeasured,
+and conservative selection recall is 29/47 (61.7%), below the 80% bar.
+B9 follows Wouter's 4 December ruling: restored text, titles, tags, links
+and flags must match, while all original, dream and undo revisions remain.
 
 ## Test conversations
 
@@ -2053,8 +2079,11 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | dream | `REEF_DREAM_RETRIES` | `2` | Retries after a temporary model failure. |
 | dream | `REEF_DREAM_MAX_OUTPUT_TOKENS` | `4096` | Most output tokens per rewrite. |
 | dream | `REEF_DREAM_COST_CAP_USD` | `1` | Maximum estimated cost in dollars per space dream, including uncertain requests. |
-| dream | `REEF_DREAM_INPUT_USD_PER_MILLION` | `5` | Input token price used for the dream cost ceiling; set at or above the chosen model's price. |
-| dream | `REEF_DREAM_OUTPUT_USD_PER_MILLION` | `25` | Output token price used for the dream cost ceiling; set at or above the chosen model's price. |
+| dream | `REEF_DREAM_INPUT_USD_PER_MILLION` | `0.1` | Input token price used for the dream cost ceiling; set at or above the chosen model's price. |
+| dream | `REEF_DREAM_OUTPUT_USD_PER_MILLION` | `0.5` | Output token price used for the dream cost ceiling; set at or above the chosen model's price. |
+| dream | `REEF_DREAM_LONG_INPUT_USD_PER_MILLION` | `0.5` | Input price for prompts over 100,000 tokens. |
+| dream | `REEF_DREAM_LONG_OUTPUT_USD_PER_MILLION` | `2.5` | Output price for prompts over 100,000 tokens. |
+| dream | `REEF_DREAM_DAILY_COST_CAP_USD` | `1` | Maximum estimated dream spend per person per UTC day, across all spaces and retries. |
 | dream | `REEF_DREAM_EVAL_TODAY` | (none) | Frozen YYYY-MM-DD date read only by the measuring runner. Workers always use the real date. |
 | dream | `REEF_DREAM_DELAY_SECONDS` | `3600` | Wait after activity before a queued time dream runs. |
 | dream | `REEF_DREAM_MAX_ACTIONS` | `200` | Most changes per space per dream. |

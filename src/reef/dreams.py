@@ -628,6 +628,7 @@ async def apply(
     reader: DreamReader | None = None,
     dream_id: UUID | None = None,
     refusal_code: str | None = None,
+    independent_rewrites: bool = False,
 ) -> dict:
     """Apply a prepared plan atomically, retaining only a reason when checks refuse it.
 
@@ -637,10 +638,11 @@ async def apply(
     :param reader: the space-bound reader used to prepare the plan
     :param dream_id: an existing planning header with model usage already recorded
     :param refusal_code: closed planner failure code; apply no changes
+    :param independent_rewrites: isolate each time rewrite and its automatic links
     :returns: dream id, status, reason code and number skipped
     """
     settings = get_settings().dream
-    if not settings.enabled:
+    if not settings.enabled and dream_id is None:
         return {"status": "disabled"}
     async with transaction_scope():
         await arm(principal)
@@ -666,6 +668,8 @@ async def apply(
         await Dream.raw("SAVEPOINT dream_apply")
         skipped = 0
         try:
+            if not settings.enabled:
+                raise DreamRefused("dream_disabled")
             if refusal_code:
                 raise DreamRefused(refusal_code)
             if (
@@ -698,7 +702,20 @@ async def apply(
             if len(set(targets)) != len(targets):
                 raise DreamRefused("repeated_write")
             for plan in plans:
-                skipped += not await _apply_one(principal, dream, plan, reader)
+                if not independent_rewrites:
+                    skipped += not await _apply_one(principal, dream, plan, reader)
+                    continue
+                if plan.kind != "rewrite":
+                    raise DreamRefused("independent_rewrite_required")
+                await Dream.raw("SAVEPOINT dream_note")
+                try:
+                    skipped += not await _apply_one(principal, dream, plan, reader)
+                    await structural_checks(dream)
+                except DreamRefused:
+                    await Dream.raw("ROLLBACK TO SAVEPOINT dream_note")
+                    skipped += 1
+                finally:
+                    await Dream.raw("RELEASE SAVEPOINT dream_note")
             await structural_checks(dream)
             await Dream.raw(
                 "SELECT set_config('app.dream_id', '', true), set_config('app.dream_space_id', '', true)"

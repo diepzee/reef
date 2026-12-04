@@ -1,0 +1,485 @@
+"""Regression cases from the independent review, including unseen note shapes."""
+
+import asyncio
+import json
+from datetime import date
+
+import httpx
+import pytest
+from conftest import caller_for, save_as
+
+from reef.access import arm
+from reef.config import DreamSettings, get_settings
+from reef.db import transaction_scope
+from reef.dream_model import AnthropicDreamModel, Usage
+from reef.dream_time import only_selected_changed, select_clauses
+from reef.dream_time_job import run_space
+from reef.dream_time_output import validate_output
+from reef.dreams import DreamReader, DreamRefused
+from reef.models import Dream, Space
+from reef.spaces import outside_model_settings
+
+TODAY = date(2027, 3, 15)
+# Written independently of the dream world: ten records, then ten current notes.
+HELD_OUT = [
+    ("notulen", "Notulen", "De elektricien komt op 14 februari 2026.", False),
+    ("vergadering", "Vergadering", "Mara zal op 2 maart 2026 bellen.", False),
+    ("overleg", "Overleg", "De schilder komt op 3 januari 2026.", False),
+    ("gesprek", "Gesprek", "De levering staat gepland op 7 juni 2026.", False),
+    ("dagboek", "Dagboek", "Ik zal op 8 juli 2026 vertrekken.", False),
+    ("minutes", "Minutes", "The surveyor will visit on 4 April 2026.", False),
+    ("journal", "Journal", "The ferry is scheduled for 9 May 2026.", False),
+    ("standup/12-01-2026", "Standup", "We will ship on 13 January 2026.", False),
+    ("planning/2026_01", "Plan", "Bo comes on 10 January 2026.", False),
+    ("planning/januari-2026", "Plan", "Bo komt op 10 januari 2026.", False),
+    (
+        "huis/elektricien",
+        "Elektricien",
+        "De elektricien komt op 14 februari 2026.",
+        True,
+    ),
+    ("werk/telefoon", "Telefoon", "Mara zal op 2 maart 2026 bellen.", True),
+    ("huis/schilder", "Schilder", "De schilder komt op 3 januari 2026.", True),
+    ("bestelling", "Bestelling", "De levering staat gepland op 7 juni 2026.", True),
+    ("reis", "Reis", "Ik zal op 8 juli 2026 vertrekken.", True),
+    ("house/surveyor", "Surveyor", "The surveyor will visit on 4 April 2026.", True),
+    ("travel/ferry", "Ferry", "The ferry is scheduled for 9 May 2026.", True),
+    ("work/shipment", "Shipment", "We will ship on 13 January 2026.", True),
+    ("visitor", "Visitor", "Bo comes on 10 January 2026.", True),
+    ("bezoeker", "Bezoeker", "Bo komt op 10 januari 2026.", True),
+]
+
+
+def test_held_out_selection():
+    """Report recall and record hits on twenty previously unseen notes."""
+    selected = [bool(select_clauses(p, t, b, TODAY)) for p, t, b, _ in HELD_OUT]
+    print(
+        {
+            "current_found": sum(selected[10:]),
+            "current_total": 10,
+            "records_touched": sum(selected[:10]),
+            "records_total": 10,
+        }
+    )
+    assert selected == [expected for _, _, _, expected in HELD_OUT]
+
+
+def test_no_insert_at_span_end():
+    """Appending a new assertion just after an allowed span is outside it."""
+    before = "Bo comes on 10 January 2026."
+    spans = select_clauses("visitor", "Visitor", before, TODAY)
+    assert not only_selected_changed(before, before + " He came.", spans)
+
+
+async def test_thinking_is_disabled_and_ignored(monkeypatch):
+    """Ignore unexpected thinking blocks while parsing structured text."""
+    monkeypatch.setenv("REEF_DREAM_ANTHROPIC_API_KEY", "fake-test-key")
+    expected = {"describes_present": False, "clauses": []}
+
+    async def persist(usage):
+        """Accept numeric usage in this transport-only test."""
+
+    async def answer(request):
+        """Assert explicit configuration and return mixed content."""
+        payload = json.loads(request.content)
+        assert payload["thinking"] == {"type": "disabled"}
+        assert payload["output_config"]["format"]["type"] == "json_schema"
+        return httpx.Response(
+            200,
+            json={
+                "usage": {"input_tokens": 100, "output_tokens": 20},
+                "stop_reason": "end_turn",
+                "content": [
+                    {"type": "thinking", "thinking": "private"},
+                    {"type": "text", "text": json.dumps(expected)},
+                ],
+            },
+        )
+
+    client = AnthropicDreamModel(
+        DreamSettings(), persist=persist, transport=httpx.MockTransport(answer)
+    )
+    assert await client.rewrite({"note": "Before"}) == expected
+    assert client.usage.cost_microusd == 20
+
+
+async def test_transfer_resets_consent(world):
+    """An owner's consent never survives transfer, including transfer back."""
+    owner, member, space = world
+    async with transaction_scope():
+        caller = caller_for(owner)
+        await outside_model_settings(caller.principal, "team", True)
+        await Space.raw(
+            "SELECT reef_transfer_space_ownership({}, {})", space.id, member.id
+        )
+        assert not (await Space.objects().get(Space.id == space.id)).allow_outside_model
+        await arm(caller_for(member).principal)
+        await Space.raw("SELECT reef_allow_outside_model({}, true)", space.id)
+        await Space.raw(
+            "SELECT reef_transfer_space_ownership({}, {})", space.id, owner.id
+        )
+        assert not (await Space.objects().get(Space.id == space.id)).allow_outside_model
+
+
+@pytest.fixture
+async def consented(world, monkeypatch):
+    """Prepare two stale notes and enable all consent gates."""
+    for key in ("enabled", "time", "outside_model"):
+        monkeypatch.setattr(get_settings().dream, key, True)
+    caller = caller_for(world[0])
+    for path in ("a", "b"):
+        await save_as(caller, "personal", path, "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(caller.principal, "personal", True)
+    return caller
+
+
+class StructuredFake:
+    """Return a conservative, structured past plan."""
+
+    calls = 0
+
+    def __init__(self, settings, *, persist):
+        """Bind the usage recorder supplied by the job."""
+        self.persist = persist
+
+    async def rewrite(self, request):
+        """Confirm current intent and rewrite each supplied span."""
+        type(self).calls += 1
+        return {
+            "describes_present": True,
+            "clauses": [
+                {
+                    "index": i,
+                    "status": "planned",
+                    "evidence_id": None,
+                    "text": c["text"].replace("comes", "was planned"),
+                }
+                for i, c in enumerate(request["clauses"])
+            ],
+        }
+
+
+async def test_bad_note_does_not_discard_good_note(consented):
+    """A refused first note must not prevent the second note being applied."""
+
+    class Mixed(StructuredFake):
+        async def rewrite(self, request):
+            """Refuse the first request only."""
+            if not self.calls:
+                type(self).calls += 1
+                raise DreamRefused("model_invalid")
+            return await super().rewrite(request)
+
+    result = await run_space(
+        consented.principal, "personal", today=TODAY, model_factory=Mixed
+    )
+    assert result["status"] == "applied"
+    assert Mixed.calls == 2
+    await run_space(consented.principal, "personal", today=TODAY, model_factory=Mixed)
+    assert Mixed.calls == 2
+
+
+@pytest.mark.parametrize("method", ["read", "replaced_ids"])
+async def test_reader_failure_never_leaves_planning(consented, monkeypatch, method):
+    """Read failures are terminal, and never reach the provider."""
+
+    async def fail(self):
+        """Raise a sanitized test failure."""
+        raise RuntimeError("private error")
+
+    monkeypatch.setattr(DreamReader, method, fail)
+    result = await run_space(
+        consented.principal, "personal", model_factory=StructuredFake
+    )
+    assert result["reason_code"] == "planner_failed"
+    async with transaction_scope():
+        await arm(consented.principal)
+        assert not await Dream.exists().where(Dream.status == "planning")
+
+
+async def test_no_candidates_no_journal(world, monkeypatch):
+    """Empty spaces do not accumulate dream journal rows."""
+    for key in ("enabled", "time", "outside_model"):
+        monkeypatch.setattr(get_settings().dream, key, True)
+    caller = caller_for(world[0])
+    async with transaction_scope():
+        await outside_model_settings(caller.principal, "personal", True)
+    result = await run_space(caller.principal, "personal", model_factory=StructuredFake)
+    assert result["reason_code"] == "no_candidates"
+    async with transaction_scope():
+        await arm(caller.principal)
+        assert await Dream.count() == 0
+
+
+@pytest.mark.parametrize(
+    "status,evidence_id,text",
+    [
+        ("planned", None, "De loodgieter kwam op 12 januari 2026."),
+        ("happened", "invented", "De loodgieter kwam op 12 januari 2026."),
+        (
+            "planned",
+            None,
+            "De loodgieter was gepland op 12 januari 2026. De loodgieter kwam.",
+        ),
+        ("planned", None, "De loodgieter was planned op 12 januari 2026."),
+        ("unknown", None, "De loodgieter was gepland op 12 januari 2026."),
+    ],
+)
+def test_unrecorded_outcomes_are_refused(status, evidence_id, text):
+    """Neither a status label nor a planning phrase licenses a new outcome."""
+    body = "De loodgieter komt op 12 januari 2026."
+    clauses = select_clauses("huis", "Huis", body, TODAY)
+    with pytest.raises(DreamRefused):
+        validate_output(
+            body,
+            clauses,
+            [[]],
+            {
+                "describes_present": True,
+                "clauses": [
+                    {
+                        "index": 0,
+                        "status": status,
+                        "evidence_id": evidence_id,
+                        "text": text,
+                    }
+                ],
+            },
+        )
+
+
+async def test_whole_note_record_veto_and_no_retry(consented):
+    """A model's historical-record decision leaves the note alone on later runs."""
+
+    class Record(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Identify a record missed by the lexical filter."""
+            type(self).calls += 1
+            return {"describes_present": False, "clauses": []}
+
+    await run_space(consented.principal, "personal", model_factory=Record)
+    assert Record.calls == 2
+    await run_space(consented.principal, "personal", model_factory=Record)
+    assert Record.calls == 2
+    await save_as(consented, "personal", "a", "Bo comes on 11 January 2026.")
+    await run_space(consented.principal, "personal", model_factory=Record)
+    assert Record.calls == 3
+
+
+async def test_daily_budget_survives_jobs_and_preserves_completed_work(consented):
+    """A stopped batch applies prepared work, and later jobs share its spend."""
+
+    class Costly(StructuredFake):
+        sent = 0
+
+        async def rewrite(self, request):
+            """Reserve a costly call before simulating a provider response."""
+            await self.persist(Usage(10, 10, 600_000 * (self.sent + 1)))
+            type(self).sent += 1
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=Costly)
+    assert result["status"] == "applied"
+    assert result["note_refusals"] == ["daily_cost_cap"]
+    assert Costly.sent == 1
+    await save_as(consented, "personal", "c", "Bo comes on 11 January 2026.")
+    result = await run_space(consented.principal, "personal", model_factory=Costly)
+    assert result["reason_code"] == "daily_cost_cap"
+    assert Costly.sent == 1
+
+
+async def test_switch_off_during_model_closes_row(consented, monkeypatch):
+    """Turning dreaming off after planning refuses the durable header."""
+
+    class Off(StructuredFake):
+        async def rewrite(self, request):
+            """Turn off the switch after preparing valid output."""
+            output = await super().rewrite(request)
+            monkeypatch.setattr(get_settings().dream, "enabled", False)
+            return output
+
+    result = await run_space(consented.principal, "personal", model_factory=Off)
+    assert result["status"] == "refused"
+    assert result["reason_code"] == "dream_disabled"
+    async with transaction_scope():
+        await arm(consented.principal)
+        assert not await Dream.exists().where(Dream.status == "planning")
+
+
+async def test_apply_refusal_is_per_note(consented, monkeypatch):
+    """A late per-note guard cannot discard another valid prepared action."""
+    from reef import dreams
+
+    original = dreams._apply_one
+    calls = []
+
+    async def fail_one(*args):
+        """Refuse the second action, after the first has been written."""
+        calls.append(1)
+        if len(calls) == 2:
+            raise DreamRefused("facts_lost")
+        return await original(*args)
+
+    monkeypatch.setattr(dreams, "_apply_one", fail_one)
+    result = await run_space(
+        consented.principal, "personal", model_factory=StructuredFake
+    )
+    assert result["status"] == "applied"
+    assert result["skipped"] == 1
+
+
+def test_happened_requires_this_clauses_evidence():
+    """Evidence for another clause cannot authorize the target's outcome."""
+    body = "Bo comes on 10 January 2026."
+    clauses = select_clauses("visitor", "Visitor", body, TODAY)
+    record = {
+        "id": "record-1",
+        "path": "receipt",
+        "text": "Bo delivered on 10 January 2026.",
+    }
+    output = {
+        "describes_present": True,
+        "clauses": [
+            {
+                "index": 0,
+                "status": "happened",
+                "evidence_id": "record-1",
+                "text": "Bo was planned on 10 January 2026; Bo delivered on 10 January 2026 [[receipt]].",
+            }
+        ],
+    }
+    assert "delivered" in validate_output(body, clauses, [[record]], output)
+    with pytest.raises(DreamRefused, match="unsupported_outcome"):
+        validate_output(body, clauses, [[]], output)
+
+
+async def test_hard_exclusions_are_not_sent_as_evidence(consented):
+    """Stored-file notes and dated paths never appear in provider inputs."""
+    for path in ("file/receipt", "archive/2026_01", "archive/januari-2026"):
+        await save_as(consented, "personal", path, "Bo delivered on 10 January 2026.")
+
+    class Inspect(StructuredFake):
+        async def rewrite(self, request):
+            """Check every selected clause's evidence before answering."""
+            assert all(not c["outcomes"] for c in request["clauses"])
+            return await super().rewrite(request)
+
+    assert (await run_space(consented.principal, "personal", model_factory=Inspect))[
+        "status"
+    ] == "applied"
+
+
+async def test_daily_budget_is_shared_by_spaces_not_people(consented, world):
+    """Two spaces share an owner's cap, while another owner has their own cap."""
+
+    class Charged(StructuredFake):
+        sent = 0
+
+        def __init__(self, settings, *, persist):
+            """Start cumulative usage for this dream."""
+            super().__init__(settings, persist=persist)
+            self.cost = 0
+
+        async def rewrite(self, request):
+            """Reserve half the daily allowance per request."""
+            self.cost += 500_000
+            await self.persist(Usage(10, 10, self.cost))
+            type(self).sent += 1
+            return await super().rewrite(request)
+
+    assert (await run_space(consented.principal, "personal", model_factory=Charged))[
+        "status"
+    ] == "applied"
+    await save_as(consented, "team", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(consented.principal, "team", True)
+    result = await run_space(consented.principal, "team", model_factory=Charged)
+    assert result["reason_code"] == "daily_cost_cap"
+    assert Charged.sent == 2
+    member = caller_for(world[1])
+    await save_as(member, "personal", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(member.principal, "personal", True)
+    assert (await run_space(member.principal, "personal", model_factory=Charged))[
+        "status"
+    ] == "applied"
+    assert Charged.sent == 3
+
+
+async def test_concurrent_jobs_claim_each_version_once(consented):
+    """Concurrent planners cannot both send the same note version."""
+
+    class Concurrent(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Yield while another planner has the same source snapshot."""
+            await asyncio.sleep(0)
+            return await super().rewrite(request)
+
+    await asyncio.gather(
+        *(
+            run_space(consented.principal, "personal", model_factory=Concurrent)
+            for _ in range(2)
+        )
+    )
+    assert Concurrent.calls == 2
+
+
+def test_price_tiers():
+    """The long-prompt rate applies to input and output above 100,000 tokens."""
+    model = AnthropicDreamModel(DreamSettings(), persist=None)
+    assert model.prices(100_000) == (0.10, 0.50)
+    assert model.prices(100_001) == (0.50, 2.50)
+
+
+async def test_per_dream_cap_keeps_prepared_rewrite(consented):
+    """The per-dream cap stops sending without losing completed work."""
+
+    class Capped(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Let one note finish, then refuse the next reservation."""
+            if self.calls:
+                raise DreamRefused("cost_cap")
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=Capped)
+    assert result["status"] == "applied"
+    assert result["note_refusals"] == ["cost_cap"]
+
+
+async def test_cancelled_request_closes_planning_row(consented):
+    """An interrupted provider call leaves a terminal row and a durable attempt."""
+
+    class Cancelled(StructuredFake):
+        async def rewrite(self, request):
+            """Simulate cancellation while a request is in flight."""
+            raise asyncio.CancelledError
+
+    result = await run_space(consented.principal, "personal", model_factory=Cancelled)
+    assert result["reason_code"] == "planner_cancelled"
+    async with transaction_scope():
+        await arm(consented.principal)
+        assert not await Dream.exists().where(Dream.status == "planning")
+
+
+async def test_unissued_cap_refusal_does_not_consume_note_version(consented):
+    """A budget refusal before any request leaves the note eligible later."""
+
+    class NoBudget(StructuredFake):
+        async def rewrite(self, request):
+            """Stop before reserving or sending anything."""
+            raise DreamRefused("daily_cost_cap")
+
+    await run_space(consented.principal, "personal", model_factory=NoBudget)
+
+    class Later(StructuredFake):
+        calls = 0
+
+    await run_space(consented.principal, "personal", model_factory=Later)
+    assert Later.calls == 2

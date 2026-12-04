@@ -1,5 +1,6 @@
 """Local fake-model tests for consent, journal checks and numeric cost limits."""
 
+import json
 from datetime import date
 from uuid import UUID
 
@@ -42,7 +43,18 @@ class FakeModel:
         """
         FakeModel.calls += 1
         await self.persist(Usage(100, 30, 250))
-        return request["note"].replace("komt", "was gepland")
+        return {
+            "describes_present": True,
+            "clauses": [
+                {
+                    "index": i,
+                    "status": "planned",
+                    "evidence_id": None,
+                    "text": c["text"].replace("komt", "was gepland"),
+                }
+                for i, c in enumerate(request["clauses"])
+            ],
+        }
 
 
 @pytest.fixture(autouse=True)
@@ -160,7 +172,11 @@ async def test_fact_drop_refused(world):
             :param request: test note
             :returns: text missing the code
             """
-            return (await super().rewrite(request)).replace("AB-42", "")
+            output = await super().rewrite(request)
+            output["clauses"][0]["text"] = output["clauses"][0]["text"].replace(
+                "AB-42", ""
+            )
+            return output
 
     result = await run_space(caller.principal, "personal", model_factory=DroppingModel)
     assert result["reason_code"] == "facts_lost"
@@ -195,7 +211,9 @@ async def test_client_cap_retry_usage_and_no_text(monkeypatch, caplog):
         return httpx.Response(503, text="PRIVATE NOTE ERROR")
 
     client = AnthropicDreamModel(
-        DreamSettings(cost_cap_usd=0.000001),
+        DreamSettings(
+            cost_cap_usd=0.000001, input_usd_per_million=5, output_usd_per_million=25
+        ),
         persist=persist,
         transport=httpx.MockTransport(failing),
     )
@@ -227,15 +245,23 @@ async def test_client_records_tokens(monkeypatch):
             json={
                 "usage": {"input_tokens": 100, "output_tokens": 20},
                 "stop_reason": "end_turn",
-                "content": [{"type": "text", "text": "Rewritten"}],
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps({"describes_present": False, "clauses": []}),
+                    }
+                ],
             },
         )
 
     client = AnthropicDreamModel(
         DreamSettings(), persist=persist, transport=httpx.MockTransport(answer)
     )
-    assert await client.rewrite({"note": "Before"}) == "Rewritten"
-    assert stored[-1] == (100, 20, 1000)
+    assert await client.rewrite({"note": "Before"}) == {
+        "describes_present": False,
+        "clauses": [],
+    }
+    assert stored[-1] == (100, 20, 20)
 
 
 def test_unchosen_text_cannot_change():
@@ -320,7 +346,18 @@ async def test_outcome_input_stays_in_space(world):
             :returns: a valid planned wording
             """
             assert "Private secret" not in str(request)
-            return request["note"].replace("comes", "was planned")
+            return {
+                "describes_present": True,
+                "clauses": [
+                    {
+                        "index": i,
+                        "status": "planned",
+                        "evidence_id": None,
+                        "text": c["text"].replace("comes", "was planned"),
+                    }
+                    for i, c in enumerate(request["clauses"])
+                ],
+            }
 
     assert (await run_space(caller.principal, "team", model_factory=InspectModel))[
         "status"
@@ -382,9 +419,11 @@ async def test_unsupported_outcome_refused(world):
     class InventingModel(FakeModel):
         async def rewrite(self, request):
             """Invent an outcome to exercise the conservative outcome check."""
-            return (await super().rewrite(request)).replace(
+            output = await super().rewrite(request)
+            output["clauses"][0]["text"] = output["clauses"][0]["text"].replace(
                 "AB-42.", "AB-42. Delivered."
             )
+            return output
 
     result = await run_space(caller.principal, "personal", model_factory=InventingModel)
     assert result["reason_code"] == "unsupported_outcome"
