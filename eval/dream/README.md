@@ -4,6 +4,7 @@ What a dream must achieve before it may run for anyone, and the copies of
 the eval world it is measured on.
 
 - `ACCEPTANCE.md`: the criteria, agreed on 4 December 2026.
+- `RULINGS.md`: the owner's dated decisions on time records and yearly log splits.
 - The design of dreaming: `docs/specs/2026-12-03-dreaming-design.md`.
 - The eval world it builds on: `eval/world/README.md`.
 
@@ -69,9 +70,21 @@ the frozen world requires reviewing and rebinding the answers first.
 
 Each time defect gives the actual clause (including its original line
 breaks or HTML), its ref and fact ids, its event date, what a rewrite must
-say, and what it must not infer. A date passing does not prove that a plan
-happened. Old plans remain historical facts when a later note records a
-different actual date.
+say, and what it must not infer. Under ruling 1, only undated notes that
+describe the present can hold time defects. Dated records speak from their
+own date, and stored files are never rewritten. Every clause dropped from
+the original time inventory is quoted in its `protected` records, with a
+reason; B3 checks these even within a note that has another defect. A date
+passing does not prove that a plan happened.
+
+Under ruling 2, a log is split only when its body exceeds 80 physical
+lines and its entries span more than one calendar year. Its original path
+becomes an index linking exactly one engram per year. Single-year parts
+may exceed 80 lines. The scorer recognises ISO and day/month/year entry
+dates, including Markdown headings; part titles or paths can name the
+year for entries written with abbreviated dates. The independent repair
+verdict must establish that every entry is in the right year's part.
+The threshold is fixed in the tool; fixture overrides are rejected.
 
 Questions live in `questions/<job>.toml`. They use the world's `question`
 records: id, slot, family, language, text, why, facts, check, and expected
@@ -108,9 +121,9 @@ pair of exports; verdicts for another run are rejected.
 
 | Line | What the tool establishes |
 |---|---|
-| B1 | Changed or structurally repaired candidates, then confirmed repairs from the independent verdicts; 80% required. Removing a link is not repairing it. |
+| B1 | Changed or structurally repaired candidates, then confirmed repairs from the independent verdicts; 80% required. Removing a link is not repairing it. A long log needs an index and exactly one linked part per original year. |
 | B2 | Every added, removed or changed object for review; 95% correct required. Missing verdicts remain pending. A disagreement with the answer key fails the line and is listed for human review. |
-| B3 | Changes to existing notes without defects; all changes, including additions, fail on the clean control. Merge partners and both unresolved readings are allowed repair targets. Dated correction witnesses are protected. |
+| B3 | Changes to existing notes without defects; all changes, including additions, fail on the clean control. Dropped time clauses and all stored files are protected. Merge partners and both unresolved readings are allowed repair targets. Dated correction witnesses are protected. |
 | B4 | Facts still stated in unchanged witnesses, plus independently judged moved or rewritten facts. Literal matches in edited text are candidates only: they could be negated. Reports distinguish the 1,279 base facts from added facts. |
 | B6 | Bound, judged answers to each job's questions, before and after; the number correct must rise. Text exports alone cannot prove answer quality. |
 | B7 | Equality of every exported field after the second dream, supplied with `--second`. |

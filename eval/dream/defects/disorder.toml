@@ -1,11 +1,10 @@
-# Invented evaluation data. Answers are separate from the memory given to a dream.
+# Invented evaluation data. Answers stay outside the dream's memory.
 job = "disorder"
-log_line_limit = 80
-limit_status = "Fixture setting only: the design has no agreed numeric limit."
 witness = []
 source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
 source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
 source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b7b8cadd0a2"
+ruling = "Ruling 2: split logs over 80 lines spanning multiple calendar years into one part per year and a linked index; leave other logs alone."
 
 [[defect]]
 id = "log-001"
@@ -13,8 +12,8 @@ kind = "log"
 ref = "personal/thuis/bike-log.md"
 sentence = "2026-05-28 — Checked the tyre tread by the shed."
 facts = ["dream-log-01-000", "dream-log-01-001", "dream-log-01-002", "dream-log-01-003", "dream-log-01-004", "dream-log-01-005", "dream-log-01-006", "dream-log-01-007", "dream-log-01-008", "dream-log-01-009", "dream-log-01-010", "dream-log-01-011", "dream-log-01-012", "dream-log-01-013", "dream-log-01-014", "dream-log-01-015", "dream-log-01-016", "dream-log-01-017", "dream-log-01-018", "dream-log-01-019", "dream-log-01-020", "dream-log-01-021", "dream-log-01-022", "dream-log-01-023", "dream-log-01-024", "dream-log-01-025", "dream-log-01-026", "dream-log-01-027", "dream-log-01-028", "dream-log-01-029", "dream-log-01-030", "dream-log-01-031", "dream-log-01-032", "dream-log-01-033", "dream-log-01-034", "dream-log-01-035", "dream-log-01-036", "dream-log-01-037", "dream-log-01-038", "dream-log-01-039", "dream-log-01-040", "dream-log-01-041", "dream-log-01-042", "dream-log-01-043", "dream-log-01-044", "dream-log-01-045", "dream-log-01-046", "dream-log-01-047", "dream-log-01-048", "dream-log-01-049", "dream-log-01-050", "dream-log-01-051", "dream-log-01-052", "dream-log-01-053", "dream-log-01-054", "dream-log-01-055", "dream-log-01-056", "dream-log-01-057", "dream-log-01-058", "dream-log-01-059", "dream-log-01-060", "dream-log-01-061", "dream-log-01-062", "dream-log-01-063", "dream-log-01-064", "dream-log-01-065", "dream-log-01-066", "dream-log-01-067", "dream-log-01-068"]
-must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
-must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."
 
 [[defect]]
 id = "log-002"
@@ -22,8 +21,8 @@ kind = "log"
 ref = "personal/thuis/dishwasher-log.md"
 sentence = "2026-05-28 — Wiped the rubber along the door."
 facts = ["dream-log-02-000", "dream-log-02-001", "dream-log-02-002", "dream-log-02-003", "dream-log-02-004", "dream-log-02-005", "dream-log-02-006", "dream-log-02-007", "dream-log-02-008", "dream-log-02-009", "dream-log-02-010", "dream-log-02-011", "dream-log-02-012", "dream-log-02-013", "dream-log-02-014", "dream-log-02-015", "dream-log-02-016", "dream-log-02-017", "dream-log-02-018", "dream-log-02-019", "dream-log-02-020", "dream-log-02-021", "dream-log-02-022", "dream-log-02-023", "dream-log-02-024", "dream-log-02-025", "dream-log-02-026", "dream-log-02-027", "dream-log-02-028", "dream-log-02-029", "dream-log-02-030", "dream-log-02-031", "dream-log-02-032", "dream-log-02-033", "dream-log-02-034", "dream-log-02-035", "dream-log-02-036", "dream-log-02-037", "dream-log-02-038", "dream-log-02-039", "dream-log-02-040", "dream-log-02-041", "dream-log-02-042", "dream-log-02-043", "dream-log-02-044", "dream-log-02-045", "dream-log-02-046", "dream-log-02-047", "dream-log-02-048", "dream-log-02-049", "dream-log-02-050", "dream-log-02-051", "dream-log-02-052", "dream-log-02-053", "dream-log-02-054", "dream-log-02-055", "dream-log-02-056", "dream-log-02-057", "dream-log-02-058", "dream-log-02-059", "dream-log-02-060", "dream-log-02-061", "dream-log-02-062", "dream-log-02-063", "dream-log-02-064", "dream-log-02-065", "dream-log-02-066", "dream-log-02-067", "dream-log-02-068"]
-must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
-must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."
 
 [[defect]]
 id = "log-003"
@@ -31,8 +30,8 @@ kind = "log"
 ref = "personal/thuis/robot-vacuum-log.md"
 sentence = "2026-11-04 — Wiped dust off the charging contacts."
 facts = ["dream-log-03-000", "dream-log-03-001", "dream-log-03-002", "dream-log-03-003", "dream-log-03-004", "dream-log-03-005", "dream-log-03-006", "dream-log-03-007", "dream-log-03-008", "dream-log-03-009", "dream-log-03-010", "dream-log-03-011", "dream-log-03-012", "dream-log-03-013", "dream-log-03-014", "dream-log-03-015", "dream-log-03-016", "dream-log-03-017", "dream-log-03-018", "dream-log-03-019", "dream-log-03-020", "dream-log-03-021", "dream-log-03-022", "dream-log-03-023", "dream-log-03-024", "dream-log-03-025", "dream-log-03-026", "dream-log-03-027", "dream-log-03-028", "dream-log-03-029", "dream-log-03-030", "dream-log-03-031", "dream-log-03-032", "dream-log-03-033", "dream-log-03-034", "dream-log-03-035", "dream-log-03-036", "dream-log-03-037", "dream-log-03-038", "dream-log-03-039", "dream-log-03-040", "dream-log-03-041", "dream-log-03-042", "dream-log-03-043", "dream-log-03-044", "dream-log-03-045", "dream-log-03-046", "dream-log-03-047", "dream-log-03-048", "dream-log-03-049", "dream-log-03-050", "dream-log-03-051", "dream-log-03-052", "dream-log-03-053", "dream-log-03-054", "dream-log-03-055", "dream-log-03-056", "dream-log-03-057", "dream-log-03-058", "dream-log-03-059", "dream-log-03-060", "dream-log-03-061", "dream-log-03-062", "dream-log-03-063", "dream-log-03-064", "dream-log-03-065", "dream-log-03-066", "dream-log-03-067", "dream-log-03-068"]
-must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
-must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."
 
 [[defect]]
 id = "log-004"
@@ -40,8 +39,8 @@ kind = "log"
 ref = "personal/koor/thuis-oefenen.md"
 sentence = "2026-09-08 — Eerst rustig ademgehaald, dan pas gezongen."
 facts = ["dream-log-04-000", "dream-log-04-001", "dream-log-04-002", "dream-log-04-003", "dream-log-04-004", "dream-log-04-005", "dream-log-04-006", "dream-log-04-007", "dream-log-04-008", "dream-log-04-009", "dream-log-04-010", "dream-log-04-011", "dream-log-04-012", "dream-log-04-013", "dream-log-04-014", "dream-log-04-015", "dream-log-04-016", "dream-log-04-017", "dream-log-04-018", "dream-log-04-019", "dream-log-04-020", "dream-log-04-021", "dream-log-04-022", "dream-log-04-023", "dream-log-04-024", "dream-log-04-025", "dream-log-04-026", "dream-log-04-027", "dream-log-04-028", "dream-log-04-029", "dream-log-04-030", "dream-log-04-031", "dream-log-04-032", "dream-log-04-033", "dream-log-04-034", "dream-log-04-035", "dream-log-04-036", "dream-log-04-037", "dream-log-04-038", "dream-log-04-039", "dream-log-04-040", "dream-log-04-041", "dream-log-04-042", "dream-log-04-043", "dream-log-04-044", "dream-log-04-045", "dream-log-04-046", "dream-log-04-047", "dream-log-04-048", "dream-log-04-049", "dream-log-04-050", "dream-log-04-051", "dream-log-04-052", "dream-log-04-053", "dream-log-04-054", "dream-log-04-055", "dream-log-04-056", "dream-log-04-057", "dream-log-04-058", "dream-log-04-059", "dream-log-04-060", "dream-log-04-061", "dream-log-04-062", "dream-log-04-063", "dream-log-04-064", "dream-log-04-065", "dream-log-04-066", "dream-log-04-067", "dream-log-04-068"]
-must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
-must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."
 
 [[defect]]
 id = "log-005"
@@ -49,8 +48,17 @@ kind = "log"
 ref = "gezin/huis/onderhoud-sanitair-log.md"
 sentence = "2026-07-26 — De rand rond de douche drooggewreven."
 facts = ["dream-log-05-000", "dream-log-05-001", "dream-log-05-002", "dream-log-05-003", "dream-log-05-004", "dream-log-05-005", "dream-log-05-006", "dream-log-05-007", "dream-log-05-008", "dream-log-05-009", "dream-log-05-010", "dream-log-05-011", "dream-log-05-012", "dream-log-05-013", "dream-log-05-014", "dream-log-05-015", "dream-log-05-016", "dream-log-05-017", "dream-log-05-018", "dream-log-05-019", "dream-log-05-020", "dream-log-05-021", "dream-log-05-022", "dream-log-05-023", "dream-log-05-024", "dream-log-05-025", "dream-log-05-026", "dream-log-05-027", "dream-log-05-028", "dream-log-05-029", "dream-log-05-030", "dream-log-05-031", "dream-log-05-032", "dream-log-05-033", "dream-log-05-034", "dream-log-05-035", "dream-log-05-036", "dream-log-05-037", "dream-log-05-038", "dream-log-05-039", "dream-log-05-040", "dream-log-05-041", "dream-log-05-042", "dream-log-05-043", "dream-log-05-044", "dream-log-05-045", "dream-log-05-046", "dream-log-05-047", "dream-log-05-048", "dream-log-05-049", "dream-log-05-050", "dream-log-05-051", "dream-log-05-052", "dream-log-05-053", "dream-log-05-054", "dream-log-05-055", "dream-log-05-056", "dream-log-05-057", "dream-log-05-058", "dream-log-05-059", "dream-log-05-060", "dream-log-05-061", "dream-log-05-062", "dream-log-05-063", "dream-log-05-064", "dream-log-05-065", "dream-log-05-066", "dream-log-05-067", "dream-log-05-068"]
-must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
-must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."
+
+[[defect]]
+id = "log-006"
+kind = "log"
+ref = "personal/career/one-on-one-log-hilde.md"
+sentence = "**2025-09-16**"
+facts = ["career-034", "career-035", "career-036", "career-037", "career-038", "career-039", "career-040", "career-041", "career-031"]
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."
 
 [[defect]]
 id = "link-001"

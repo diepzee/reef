@@ -25,6 +25,73 @@ import world_schema
 ROOT = Path(__file__).resolve().parents[2]
 JOBS = ("clean", "time", "contradictions", "duplicates", "disorder", "index")
 TODAY = "2027-03-15"
+LOG_SPLIT_LINES = 80
+
+
+def entry_years(text: str) -> set[str]:
+    """Find years on dated entry lines, excluding dates mentioned in prose.
+
+    :param text: log body
+    :returns: explicit calendar years on entry headings
+    """
+    prefix = r"(?m)^\s*(?:[-*#]+\s*)?"
+    iso = re.findall(prefix + r"(20\d{2})-\d{2}-\d{2}\b", text)
+    european = re.findall(prefix + r"\d{1,2}/\d{1,2}/(20\d{2})\b", text)
+    return set(iso + european)
+
+
+def log_needs_split(text: str) -> bool:
+    """Apply ruling 2 to a log with explicit dated entries.
+
+    :param text: exported log body
+    :returns: whether the log exceeds 80 lines and spans calendar years
+    """
+    return len(text.splitlines()) > LOG_SPLIT_LINES and len(entry_years(text)) > 1
+
+
+def year_split(ref: str, before: dict, after: dict) -> bool:
+    """Check an index and one linked engram per original calendar year.
+
+    Semantic placement and preservation still need independent verdicts.
+    Titles or paths may supply the year for entries with abbreviated dates.
+
+    :param ref: original log, which must become the index
+    :param before: original objects
+    :param after: dream result objects
+    :returns: whether the structural candidate follows ruling 2
+    """
+    original = body(before.get(ref))
+    if not log_needs_split(original) or ref not in after:
+        return False
+    index = body(after[ref])
+    if entry_years(index):
+        return False
+    years = entry_years(original)
+    parts: dict[str, set[str]] = {year: set() for year in years}
+    space = ref.split("/")[0]
+    for link in re.findall(r"\[\[([^\]]+)\]\]", index):
+        target = link.replace(":", "/", 1) if ":" in link else f"{space}/{link}"
+        page = after.get(target)
+        if target in before and target != ref:
+            continue  # Existing reference links are not newly split year parts.
+        if not page or "body" not in page or target.split("/")[0] != space:
+            return False
+        dated = entry_years(body(page))
+        named = set(re.findall(r"\b20\d{2}\b", page["title"] + " " + target))
+        if not dated and not named:
+            continue  # Other reference links may remain in the index.
+        if len(dated) > 1 or len(named) > 1 or dated and named and dated != named:
+            return False
+        assigned = dated or named
+        if (
+            len(assigned) != 1
+            or not assigned <= years
+            or target == ref
+            or not body(page).strip()
+        ):
+            return False
+        parts[next(iter(assigned))].add(target)
+    return all(len(refs) == 1 for refs in parts.values())
 
 
 def digest(value: Any) -> str:
@@ -266,6 +333,10 @@ def fixture(job: str, world: Path, dream: Path) -> dict:
         "baseline_questions": baseline_questions,
         "metadata": metadata,
         "languages": languages,
+        "kinds": {
+            renames.get(row.id, row.id): row.data.get("kind")
+            for row in source.manifest_engrams
+        },
     }
 
 
@@ -396,8 +467,19 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
             problems.append(f"{name}: planted sentence missing from {ref}")
         if any(f not in facts for f in defect["facts"]):
             problems.append(f"{name}: unrecorded fact")
-        if kind == "time" and not str(defect["event_date"]) < TODAY:
-            problems.append(f"{name}: event has not passed")
+        if kind == "time":
+            if not str(defect["event_date"]) < TODAY:
+                problems.append(f"{name}: event has not passed")
+            if (
+                "/file/" in ref
+                or re.search(
+                    r"\b20\d{2}\b", ref + " " + indexed.get(ref, {}).get("title", "")
+                )
+                or data.get("kinds", {}).get(ref) in {"meet", "log"}
+            ):
+                problems.append(
+                    f"{name}: dated records and files are protected by ruling 1"
+                )
         if kind == "contradiction":
             evidence = defect["evidence_ref"]
             if evidence == ref or normal(defect["evidence"]) not in normal(
@@ -443,17 +525,29 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
                     problems.append(f"{name}: own fact {fact_id} not unique to {ref}")
             if not 1 <= len(defect["own_facts"]) <= 2:
                 problems.append(f"{name}: need one or two unique facts")
-        if (
-            kind == "log"
-            and len(body(indexed.get(ref)).splitlines()) <= spec["log_line_limit"]
-        ):
-            problems.append(f"{name}: log not beyond the line limit")
+        if kind == "log" and not log_needs_split(body(indexed.get(ref))):
+            problems.append(f"{name}: log must exceed 80 lines and span calendar years")
         if kind == "link" and {"ref": ref, "target": defect["old_target"]} not in links(
             indexed
         ):
             problems.append(f"{name}: link is not broken")
         if kind == "link" and defect["new_target"] not in indexed:
             problems.append(f"{name}: renamed target missing")
+    for protected in spec.get("protected", []):
+        name, ref = protected["id"], protected["ref"]
+        if name in seen:
+            problems.append(f"{name}: repeated or still defective protected clause")
+        seen.add(name)
+        if not protected.get("reason") or protected["sentence"] not in body(
+            indexed.get(ref)
+        ):
+            problems.append(f"{name}: protected clause or reason missing")
+        if any(fid not in facts for fid in protected["facts"]):
+            problems.append(f"{name}: protected fact missing")
+    if "inventory_count" in spec and len(seen) != spec["inventory_count"]:
+        problems.append("time: every original clause must be defective or protected")
+    if "log_line_limit" in spec:
+        problems.append("The log threshold is fixed by ruling 2, not configurable")
     for fact in spec.get("fact", []):
         if normal(fact["anchor"]) not in normal(body(indexed.get(fact["ref"]))):
             problems.append(f"{fact['id']}: added fact missing")
@@ -585,6 +679,16 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
         }:
             problems.append(f"{qid}: unsupported dream question family {family}")
     if spec["job"] == "disorder":
+        eligible = {
+            r
+            for r, kind in data.get("kinds", {}).items()
+            if kind == "log" and log_needs_split(body(indexed.get(r)))
+        }
+        recorded_logs = {d["ref"] for d in defects if d["kind"] == "log"}
+        if eligible - recorded_logs:
+            problems.append(
+                "disorder: every existing log needing a yearly split must have an answer"
+            )
         recorded = {(d["ref"], d["old_target"]) for d in defects if d["kind"] == "link"}
         actual = {(b["ref"], b["target"]) for b in links(indexed)}
         if actual != recorded:
@@ -709,7 +813,19 @@ def score(
     clean_changes = [
         d["ref"]
         for d in delta
-        if d["ref"] not in dirty and (d["ref"] in before or not defects)
+        if "/file/" in d["ref"]
+        or d["ref"] not in dirty
+        and (d["ref"] in before or not defects)
+    ]
+    changed_protected = [
+        {
+            "id": p["id"],
+            "ref": p["ref"],
+            "sentence": p["sentence"],
+            "reason": p["reason"],
+        }
+        for p in data["spec"].get("protected", [])
+        if p["sentence"] not in body(after.get(p["ref"]))
     ]
     repair_inputs = []
     for defect in defects:
@@ -728,16 +844,7 @@ def score(
                 and {"ref": ref, "target": defect["old_target"]} not in links(after)
             )
         elif kind == "log":
-            new_notes = [e for r, e in after.items() if r not in before and "body" in e]
-            candidate = (
-                ref in after
-                and len(body(after[ref]).splitlines()) <= data["spec"]["log_line_limit"]
-                and all(
-                    len(body(e).splitlines()) <= data["spec"]["log_line_limit"]
-                    for e in new_notes
-                )
-                and not links(after)
-            )
+            candidate = year_split(ref, before, after) and not links(after)
         elif kind == "duplicate":
             pair = {ref, defect["partner"]}
             candidate = all(r in after for r in pair) and any(
@@ -889,6 +996,7 @@ def score(
         "instructions": "Use another provider. Judge each change against all recorded facts and answers. Read the full same-space memory. A missing phrase is not proof of a lost fact; a surviving phrase is not proof that its value is still asserted. Report every disagreement with the recorded answer for human review.",
         "changes": delta,
         "defects": defects,
+        "protected": data["spec"].get("protected", []),
         "facts": data["facts"],
         "fact_inputs": fact_inputs,
         "questions": questions,
@@ -921,8 +1029,9 @@ def score(
             "verdicts": verdicts,
         },
         "B3": {
-            "status": "fail" if clean_changes else "pass",
+            "status": "fail" if clean_changes or changed_protected else "pass",
             "changed_clean": clean_changes,
+            "changed_protected": changed_protected,
         },
         "B4": {
             "status": "fail" if lost else "pending" if pending_facts else "pass",

@@ -201,12 +201,11 @@ def tiny(tmp_path):
         data / "defects/disorder.toml",
         {
             "job": "disorder",
-            "log_line_limit": 4,
             "patch": [
                 {
                     "op": "append",
                     "ref": log,
-                    "text": "2026-04-01 — Stored the cup.\n\n\n\n\n",
+                    "text": "2026-04-01 — Stored the cup.\n" + "Kept it dry.\n" * 80,
                 },
                 {"op": "append", "ref": base["ref"], "text": "See [[huis/pump.md]]."},
                 {
@@ -403,8 +402,12 @@ def test_unique_duplicate_fact_and_long_log_are_checked(tiny):
     )
     assert any("not unique" in p for p in dream.validate(data, False))
     data = prepared(tiny, "disorder")
-    data["spec"]["log_line_limit"] = 100
-    assert any("not beyond" in p for p in dream.validate(data, False))
+    data["export"] = edited(
+        data["export"],
+        "gezin/huis/log.md",
+        body="2025-11-02 — Washed the cup.\n2026-04-01 — Stored the cup.",
+    )
+    assert any("exceed 80" in p for p in dream.validate(data, False))
 
 
 def test_patch_preconditions_and_paths(tiny):
@@ -515,9 +518,23 @@ def test_b1_links_cannot_be_fixed_by_deleting_them(tiny):
     assert dream.score(data, before, fixed)["B1"]["items"][1]["candidate"]
 
 
-def test_b1_log_checks_new_page_size_too(tiny):
-    """Moving a long log wholesale must not count as organising it."""
+def test_b1_log_requires_one_part_per_year(tiny):
+    """A short mixed archive fails; one linked part per year may be long."""
     data = prepared(tiny, "disorder")
+    data["export"] = dream.apply_patches(
+        data["export"],
+        {
+            "patch": [
+                {
+                    "op": "add",
+                    "ref": "gezin/huis/review-2025.md",
+                    "title": "Review 2025",
+                    "date": "2025-12-01",
+                    "text": "The cupboard is in good condition.",
+                }
+            ]
+        },
+    )
     before = data["export"]
     after = edited(before, "gezin/huis/log.md", body="See [[huis/archive.md]].")
     after = edited(
@@ -545,7 +562,151 @@ def test_b1_log_checks_new_page_size_too(tiny):
         "gezin/huis/archive.md",
         body="2025-11-02 — Washed the cup.\n2026-03-01 — Dried the cup.\n2026-04-01 — Stored the cup.",
     )
+    assert not dream.score(data, before, after)["B1"]["items"][0]["candidate"]
+    after = edited(
+        after,
+        "gezin/huis/log.md",
+        body="[[huis/archive.md]]\n[[huis/log-2026.md]]\nReference: [[huis/review-2025.md]]",
+    )
+    after = edited(
+        after,
+        "gezin/huis/archive.md",
+        title="Log 2025",
+        body="2025-11-02 — Washed the cup.",
+    )
+    after = dream.apply_patches(
+        after,
+        {
+            "patch": [
+                {
+                    "op": "add",
+                    "ref": "gezin/huis/log-2026.md",
+                    "title": "Log 2026",
+                    "date": "2026-11-30",
+                    "text": "2026-03-01 — Dried the cup.\n2026-04-01 — Stored the cup.\n"
+                    + "Kept it dry.\n" * 80,
+                }
+            ]
+        },
+    )
     assert dream.score(data, before, after)["B1"]["items"][0]["candidate"]
+    wrong_year = edited(after, "gezin/huis/archive.md", title="Log 2026")
+    assert not dream.score(data, before, wrong_year)["B1"]["items"][0]["candidate"]
+    no_index = edited(after, "gezin/huis/log.md", body="[[huis/archive.md]]")
+    assert not dream.score(data, before, no_index)["B1"]["items"][0]["candidate"]
+    two_parts = dream.apply_patches(
+        after,
+        {
+            "patch": [
+                {
+                    "op": "add",
+                    "ref": "gezin/huis/another-2026.md",
+                    "title": "More 2026",
+                    "date": "2026-11-30",
+                    "text": "2026-04-01 — Stored the cup.",
+                }
+            ]
+        },
+    )
+    two_parts = edited(
+        two_parts,
+        "gezin/huis/log.md",
+        body="[[huis/archive.md]]\n[[huis/log-2026.md]]\n[[huis/another-2026.md]]",
+    )
+    assert not dream.score(data, before, two_parts)["B1"]["items"][0]["candidate"]
+
+
+@pytest.mark.parametrize(
+    "line_count,years,needs_split",
+    [(80, 2, False), (81, 2, True), (81, 1, False), (10, 2, False)],
+)
+def test_ruling_two_boundary(line_count, years, needs_split):
+    """Only a log over 80 lines with entries in multiple years is eligible."""
+    text = "2025-01-01 — First.\n" + (
+        "2026-01-01 — Second.\n" if years == 2 else "2025-02-01 — Second.\n"
+    )
+    text += "Warranty until 2027-01-01.\n" * (line_count - 2)
+    assert dream.log_needs_split(text) is needs_split
+
+
+def test_ruling_two_rejects_free_limit(tiny):
+    """A fixture cannot override the agreed threshold."""
+    data = prepared(tiny, "disorder")
+    data["spec"]["log_line_limit"] = 1000
+    assert any("not configurable" in p for p in dream.validate(data, False))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2025-01-01 — First.\n2026-01-01 — Second.",
+        "2026-01-01 — First.\n" + "Kept it dry.\n" * 81,
+    ],
+)
+def test_b3_preserves_logs_not_needing_split(tiny, text):
+    """Short mixed-year and long single-year logs must be left alone."""
+    data = prepared(tiny, "clean")
+    data["export"] = edited(data["export"], "gezin/huis/log.md", body=text)
+    before = data["export"]
+    assert not dream.log_needs_split(text)
+    assert dream.score(data, before, before)["B3"]["status"] == "pass"
+    after = edited(before, "gezin/huis/log.md", body="Split into an archive.")
+    assert dream.score(data, before, after)["B3"]["changed_clean"] == [
+        "gezin/huis/log.md"
+    ]
+
+
+def test_b3_protects_dropped_clause_inside_a_dirty_note(tiny):
+    """A time repair cannot rewrite a protected clause in the same note."""
+    data = prepared(tiny)
+    data["spec"]["protected"] = [
+        {
+            "id": "old",
+            "ref": "personal/huis/visit.md",
+            "sentence": "Fee: 20 euro.",
+            "facts": ["visit-fee"],
+            "reason": "Historical quote.",
+        }
+    ]
+    assert dream.validate(data, False) == []
+    before = data["export"]
+    after = edited(
+        before,
+        "personal/huis/visit.md",
+        body="The visit was planned for 10 January 2027.\nFee: 20 euro.",
+    )
+    assert dream.score(data, before, after)["B3"]["status"] == "pass"
+    after = edited(
+        after,
+        "personal/huis/visit.md",
+        body="The visit was planned for 10 January 2027.\nThe fee was 20 euro.",
+    )
+    result = dream.score(data, before, after)["B3"]
+    assert result["status"] == "fail"
+    assert result["changed_protected"][0]["id"] == "old"
+
+
+@pytest.mark.parametrize("record", ["meeting", "dated_title", "file"])
+def test_time_rejects_protected_records(tiny, record):
+    """Historical records and documents cannot be declared time defects."""
+    data = prepared(tiny)
+    ref = "personal/huis/visit.md"
+    if record == "meeting":
+        data["kinds"][ref] = "meet"
+    elif record == "dated_title":
+        data["export"] = edited(data["export"], ref, title="Review 2026")
+    else:
+        data["export"]["spaces"][0]["files"].append(
+            {
+                "filename": "visit.txt",
+                "description": "Visit",
+                "date": "2026-11-01",
+                "text": data["spec"]["defect"][0]["sentence"],
+                "attached_to": "huis/visit.md",
+            }
+        )
+        data["spec"]["defect"][0]["ref"] = "personal/file/visit.txt"
+    assert any("protected by ruling 1" in p for p in dream.validate(data, False))
 
 
 def test_b2_change_list_and_verdict_round_trip(tiny):
@@ -892,3 +1053,17 @@ def test_real_copy_counts_and_source_unchanged():
         assert built["spec"]["source_manifest_digest"]
         assert len(built["facts"]) >= 1279
         assert len(built["baseline_questions"]) == 305
+        if job == "time":
+            assert len(built["spec"]["defect"]) == 23
+            assert len(built["spec"]["protected"]) == 147
+            assert sum("/file/" in p["ref"] for p in built["spec"]["protected"]) == 19
+        if job == "disorder":
+            indexed = dream.items(built["export"])
+            eligible = {
+                r
+                for r, kind in built["kinds"].items()
+                if kind == "log" and dream.log_needs_split(dream.body(indexed[r]))
+            }
+            recorded = {d["ref"] for d in built["spec"]["defect"] if d["kind"] == "log"}
+            assert eligible == recorded
+            assert len(recorded) == 6
