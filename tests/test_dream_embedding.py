@@ -4,6 +4,7 @@ from uuid import UUID
 
 import pytest
 from conftest import caller_for, save_as
+from dream_helpers import apply
 from test_dreams import rewrite, setup_note
 from test_embedding import FakeEmbedder
 
@@ -11,7 +12,6 @@ from reef import embedding, worker
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.dreams import apply
 from reef.models import Dream
 
 
@@ -28,7 +28,7 @@ def service(monkeypatch):
 
 
 async def test_worker_checks_after_embedding(world, service):
-    """The real job handler calls the late gate; no dream job is scheduled."""
+    """A separate check job runs after the embedding job commits."""
     caller, note = await setup_note(world)
     result = await apply(caller.principal, [rewrite(note)])
     await worker.drain("dream-test")
@@ -58,6 +58,12 @@ async def test_hook_waits_for_every_changed_engram(world, service):
         ).status == "applied"
         await embedding.embed_engram(caller.principal, second.id, service)
         await after_embedding(caller.principal, second.id, service.model_id)
+        assert (
+            await Dream.objects().get(Dream.id == UUID(result["dream"]))
+        ).status == "applied"
+    await worker.drain("late-check-test")
+    async with transaction_scope():
+        await arm(caller.principal)
         assert (
             await Dream.objects().get(Dream.id == UUID(result["dream"]))
         ).status == "checked"

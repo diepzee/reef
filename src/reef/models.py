@@ -727,7 +727,7 @@ class DreamAction(Table, tablename="dream_actions", db=DB):
     position = Integer()
     kind = Varchar()
     space_id = ForeignKey(Space, index=True)
-    engram_id = UUID(null=True, default=None)
+    engram_id = UUID(null=True, default=None, index=True)
     link_id = UUID(null=True, default=None)
     revision_before = UUID(null=True, default=None)
     revision_after = UUID(null=True, default=None)

@@ -26,7 +26,7 @@ from reef.links import (
     sync_typed_links,
     sync_wiki_links,
 )
-from reef.models import AccessKind, Attachment, Engram, Revision, Space, SpaceKind
+from reef.models import AccessKind, Attachment, Engram, Link, Revision, Space, SpaceKind
 from reef.relations import Relations, refuse_stored_block
 
 PROTECTED_PREFIX = "meta/"
@@ -337,6 +337,7 @@ async def save_engram(
     relations: Relations | None = None,
     replacements_confirmed: bool = False,
     new_id: UUID | None = None,
+    link_changes: list[tuple[Link | None, Link]] | None = None,
 ) -> Engram:
     """Create or overwrite an engram: snapshot a revision, bump engram and space versions.
 
@@ -360,6 +361,7 @@ async def save_engram(
     :param relations: relations already read by write or the web save route
     :param replacements_confirmed: the caller checked the person's yes
     :param new_id: optional id for a creation, so a prepared dream can reference it
+    :param link_changes: collect links actually changed by this dream save
     :raises PrivateContentLeak: for personal text written into a space
     :raises ProtectedPath: for meta/ paths without allow_protected
     :raises InvalidPath: when a new engram's path cannot be normalized
@@ -465,7 +467,9 @@ async def save_engram(
     # After the engram row is written: the links point at it, and retiring old
     # ones reads the targets it now stores.
     resolver = await Resolver.for_person(principal)
-    await sync_wiki_links(resolver, engram.id, space.id, engram.reference_targets)
+    await sync_wiki_links(
+        resolver, engram.id, space.id, engram.reference_targets, link_changes
+    )
     if not relations.empty:
         await sync_typed_links(resolver, engram.id, space.id, relations)
     if created:
@@ -475,6 +479,7 @@ async def save_engram(
             space.id,
             engram.path,
             same_space_only=channel == "dream",
+            changes=link_changes,
         )
     if via is not None:
         await usage.record(principal, engram.id, via)

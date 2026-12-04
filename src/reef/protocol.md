@@ -118,7 +118,9 @@ change, read the history. If a change was wrong, `undo` restores an earlier
 version as a new change.
 
 **Undo a dream in two calls.** `catch_up` reports each dream's counts by
-space and its id. Call `undo(dream="…")` for the whole dream, or add
+space and its id. It returns at most 50 dreams; if `dream_next_offset` is
+present, call `catch_up` again with that value as `dream_offset` and the
+same `since` to continue. Call `undo(dream="…")` for the whole dream, or add
 `action="…"` for one change. Show the returned effect to the person and
 ask for their yes. Only after that, repeat the same arguments with
 `confirm="…"` from the first call. The token works once, expires after ten

@@ -33,6 +33,7 @@ def dream_statements() -> list[str]:
             f"WITH CHECK ({write})"
         ),
         "CREATE UNIQUE INDEX IF NOT EXISTS dream_actions_order ON dream_actions (dream_id, position)",
+        "CREATE INDEX IF NOT EXISTS dream_actions_engram_id ON dream_actions (engram_id)",
         "ALTER TABLE dream_actions DROP CONSTRAINT IF EXISTS dream_actions_kind",
         "ALTER TABLE dream_actions ADD CONSTRAINT dream_actions_kind CHECK (kind IN ('create', 'rewrite', 'link', 'unlink'))",
         "ALTER TABLE dreams DROP CONSTRAINT IF EXISTS dreams_status",
@@ -61,12 +62,58 @@ def dream_statements() -> list[str]:
         "DROP TRIGGER IF EXISTS link_version ON links",
         "CREATE TRIGGER link_version BEFORE UPDATE ON links FOR EACH ROW EXECUTE FUNCTION reef_link_version()",
         # Restrictive: ordinary saves keep their existing policies; a dream
-        # transaction may only write the person's own spaces.
+        # transaction may only write the one owned target space.
         "DROP POLICY IF EXISTS dream_owner_write ON engrams",
         (
             "CREATE POLICY dream_owner_write ON engrams AS RESTRICTIVE FOR ALL USING ("
             "NULLIF(current_setting('app.dream_id', true), '') IS NULL OR "
-            f"space_id IN (SELECT id FROM spaces WHERE owner_person_id = {PRINCIPAL}))"
+            "(space_id = NULLIF(current_setting('app.dream_space_id', true), '')::uuid AND "
+            f"space_id IN (SELECT id FROM spaces WHERE owner_person_id = {PRINCIPAL})))"
+        ),
+        *_function_ddl(
+            "reef_dream_retire_links(p_engram uuid)",
+            f"""DECLARE target uuid;
+            BEGIN
+              target := NULLIF(current_setting('app.dream_space_id', true), '')::uuid;
+              IF NOT EXISTS (SELECT 1 FROM dreams d JOIN spaces s ON s.id = target
+                JOIN engrams e ON e.space_id = s.id WHERE e.id = p_engram
+                AND d.id = NULLIF(current_setting('app.dream_id', true), '')::uuid
+                AND d.person_id = {PRINCIPAL} AND s.owner_person_id = {PRINCIPAL}
+                AND d.status = 'planning') THEN RAISE EXCEPTION 'dream_scope'; END IF;
+              IF EXISTS (SELECT 1 FROM links l JOIN engrams e ON e.id = l.to_engram_id
+                JOIN engrams p ON p.id = l.from_engram_id WHERE p.id = p_engram
+                AND l.source = 'wikilink' AND l.status = 'active'
+                AND NOT (l.target_text = ANY(COALESCE(p.reference_targets, '{{}}')))
+                AND e.space_id <> target) THEN RAISE EXCEPTION USING ERRCODE = 'PDR01', MESSAGE = 'dream_link_scope'; END IF;
+              RETURN QUERY UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
+                FROM engrams p WHERE p.id = p_engram AND l.from_engram_id = p.id
+                AND l.source = 'wikilink' AND l.status = 'active'
+                AND NOT (l.target_text = ANY(COALESCE(p.reference_targets, '{{}}')))
+                AND l.to_engram_id IN (SELECT id FROM engrams WHERE space_id = target)
+                RETURNING l.*;
+            END""",
+            returns="SETOF links",
+            reads=("dreams", "spaces", "engrams"),
+            writes=("links",),
+            volatility="VOLATILE",
+            language="plpgsql",
+        ),
+        *_function_ddl(
+            "reef_dream_status(p_dream uuid)",
+            f"""BEGIN
+              IF NOT EXISTS (SELECT 1 FROM dream_actions WHERE dream_id = p_dream
+                AND space_id IN (SELECT space_id FROM memberships WHERE
+                  person_id = {PRINCIPAL} AND role = 'member')) THEN RETURN; END IF;
+              UPDATE dreams SET status = CASE WHEN EXISTS (SELECT 1 FROM dream_actions
+                WHERE dream_id = p_dream AND undone_at IS NULL) THEN 'partly_undone'
+                ELSE 'undone' END WHERE id = p_dream AND EXISTS (SELECT 1 FROM dream_actions
+                WHERE dream_id = p_dream AND undone_at IS NOT NULL);
+            END""",
+            returns="void",
+            reads=("dream_actions", "memberships"),
+            writes=("dreams",),
+            volatility="VOLATILE",
+            language="plpgsql",
         ),
         *_function_ddl(
             "reef_dream_remove(p_action uuid)",
@@ -108,7 +155,8 @@ def dream_statements() -> list[str]:
               IF NOT FOUND OR a.undone_at IS NOT NULL THEN RETURN false; END IF;
               IF NOT p_undo AND NOT EXISTS (SELECT 1 FROM dreams WHERE
                 id = a.dream_id AND person_id = {PRINCIPAL} AND status = 'planning'
-                AND id::text = current_setting('app.dream_id', true)) THEN
+                AND id::text = current_setting('app.dream_id', true)
+                AND a.space_id = NULLIF(current_setting('app.dream_space_id', true), '')::uuid) THEN
                 RETURN false;
               END IF;
               UPDATE links SET status = CASE WHEN p_undo THEN

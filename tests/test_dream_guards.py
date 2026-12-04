@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from conftest import caller_for, save_as
+from dream_helpers import apply
 from test_dreams import (
     actions_for,
     rewrite,
@@ -15,7 +16,7 @@ from test_dreams import (
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.dreams import PlannedAction, apply, late_check, undo_actions
+from reef.dreams import PlannedAction, late_check, undo_actions
 from reef.engrams import get_engram
 from reef.methods import MethodError, maintain
 from reef.models import Dream, EngramAccess, Link, LinkKind, SearchLog
@@ -65,6 +66,7 @@ async def test_small_cap_boundary(world, monkeypatch, count):
 async def test_hidden_later_link_prevents_creation_undo(world):
     """Removing a shared creation cannot erase somebody else's private backlink."""
     alice = caller_for(world[0])
+    await save_as(alice, "team", "evidence.md", "Evidence.")
     result = await apply(
         alice.principal, [PlannedAction("create", "team", path="new.md", body="New.")]
     )

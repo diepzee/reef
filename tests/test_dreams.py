@@ -5,13 +5,15 @@ from uuid import UUID
 
 import pytest
 from conftest import _login, caller_for, save_as
+from dream_helpers import apply
 
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.dreams import (
+    DreamReader,
+    DreamRefused,
     PlannedAction,
-    apply,
     journal,
     late_check,
     missing_facts,
@@ -192,7 +194,7 @@ async def test_merge_keeps_moved_fact_and_undo_dependency(world):
     result = await apply(
         caller.principal,
         [
-            rewrite(target, "Advance 179 euro changed to 196 euro."),
+            rewrite(target, "Advance 179 euro. Advance 196 euro."),
             rewrite(old, "Advance changed.", merged_into=target.id),
             PlannedAction(
                 "link",
@@ -215,6 +217,7 @@ async def test_merge_keeps_moved_fact_and_undo_dependency(world):
 async def test_same_space_sources_only_and_owner_only(world):
     """Readable private evidence may not feed a shared engram."""
     caller, private = await setup_note(world)
+    await save_as(caller, "team", "evidence", "Shared.")
     result = await apply(
         caller.principal,
         [
@@ -229,10 +232,8 @@ async def test_same_space_sources_only_and_owner_only(world):
     )
     assert result["reason_code"] == "source_space"
     bob = caller_for(world[1])
-    result = await apply(
-        bob.principal, [PlannedAction("create", "team", path="not-owner", body="Text")]
-    )
-    assert result["reason_code"] == "space_not_owned"
+    with pytest.raises(DreamRefused, match="space_not_owned"):
+        await DreamReader(bob.principal, "team").read()
 
 
 async def test_caps_and_automatic_links(world, monkeypatch):
@@ -298,9 +299,9 @@ async def test_shared_visibility_and_writer_undo(world, graph):
     """A member sees and undoes only their own space's part of a dream."""
     caller, note = await setup_note(world)
     shared = await save_as(caller, "team", "shared", "Shared value 42.")
+    await apply(caller.principal, [rewrite(note)])
     result = await apply(
-        caller.principal,
-        [rewrite(note), rewrite(shared, "Shared value 42. Updated.", "team")],
+        caller.principal, [rewrite(shared, "Shared value 42. Updated.", "team")]
     )
     bob = caller_for(world[1])
     async with transaction_scope():

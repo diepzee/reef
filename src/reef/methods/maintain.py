@@ -293,7 +293,9 @@ async def _undo_dream(
                 raise MethodError("stale_token")
             await staged.consume(caller, confirm)
             try:
-                return await dreams.undo_actions(caller.principal, dream_id, action_id)
+                return await dreams.undo_actions(
+                    caller.principal, dream_id, action_id, channel=caller.writer
+                )
             except dreams.DreamRefused as error:
                 raise MethodError(error.code) from None
         return {

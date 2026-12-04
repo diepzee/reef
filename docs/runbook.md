@@ -1,13 +1,15 @@
 # rif — go-live runbook
 
 Dreaming is off by default (`REEF_DREAM_ENABLED=0`). The journal and undo
-are available, but this release has no dream job or model call. The checked
+are available, but this release has no dream planning job or model call. The checked
 apply path allows at most `REEF_DREAM_MAX_ACTIONS=200` changes per space;
 below 200 search/use pairs it allows `REEF_DREAM_SMALL_CAP=10` rewrites.
 Turning the switch off stops new applies and leaves existing history and
 undo available. The existing embedding worker calls `reef.dreams.after_embedding`
-after success. Once every changed section has its current vector, it runs
-`late_check` as the dream's person. With no embedding service, the future
+after success. With dreaming off, this hook does no queries. Once every
+changed section has its current vector, it queues `check_dream`; that job
+runs `late_check` as the dream's person in its own transaction. Check failures
+retry without rolling back vectors or their charge. With no embedding service, the future
 dream caller must call `late_check` directly; search replay is not built yet.
 
 rif went live on **6 Aug 2026**. This document is now two things: a record of

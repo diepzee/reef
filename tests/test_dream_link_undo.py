@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from conftest import save_as
+from dream_helpers import apply
 from test_dreams import (
     actions_for,
     rewrite,
@@ -12,7 +13,7 @@ from test_dreams import (
 
 from reef.access import arm
 from reef.db import transaction_scope
-from reef.dreams import PlannedAction, apply, undo_actions
+from reef.dreams import PlannedAction, undo_actions
 from reef.models import Link, LinkKind
 from reef.relations import Relations
 

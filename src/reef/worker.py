@@ -35,6 +35,7 @@ from reef.jobs import (
     BACKFILL_FILES,
     BACKFILL_INDEX_FIELDS,
     BACKFILL_LINKS,
+    CHECK_DREAM,
     EMBED_ENGRAM,
     EMBED_FILE,
     READ_FILE,
@@ -124,6 +125,17 @@ async def _embed_engram(principal: Principal, job: ClaimedJob) -> None:
             )
         else:
             await dreams.after_embedding(principal, engram_id, embedder.model_id)
+
+
+async def _check_dream(principal: Principal, job: ClaimedJob) -> None:
+    """Check completed dream embeddings in an independent job transaction.
+
+    :param principal: the dream's person
+    :param job: dream ids queued after their vectors were written
+    """
+    if get_settings().dream.enabled:
+        for dream_id in job.subject_ids:
+            await dreams.late_check(principal, dream_id)
 
 
 async def _embed_file(principal: Principal, job: ClaimedJob) -> None:
@@ -284,6 +296,7 @@ HANDLERS: dict[str, Handler] = {
     BACKFILL_LINKS: _backfill_links,
     REFRESH_ACTIVATION: _refresh_activation,
     EMBED_ENGRAM: _embed_engram,
+    CHECK_DREAM: _check_dream,
     EMBED_FILE: _embed_file,
     BACKFILL_EMBEDDINGS: _backfill_embeddings,
     READ_FILE: _read_file,

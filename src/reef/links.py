@@ -182,7 +182,11 @@ class Resolver:
 
 
 async def _insert(
-    principal: Principal, from_engram_id: UUID, to_engram_id: UUID, text: str
+    principal: Principal,
+    from_engram_id: UUID,
+    to_engram_id: UUID,
+    text: str,
+    changes: list[tuple[Link | None, Link]] | None = None,
 ) -> None:
     """Store one wiki link, unless the same link is already live.
 
@@ -190,10 +194,11 @@ async def _insert(
     :param from_engram_id: the engram the link was written in
     :param to_engram_id: the engram it points at
     :param text: the target as written
+    :param changes: collect only rows this operation actually inserted
     """
-    await Link.raw(
+    rows = await Link.raw(
         "INSERT INTO links (id, from_engram_id, to_engram_id, target_text, author_id) "
-        "VALUES ({}, {}, {}, {}, {}) ON CONFLICT DO NOTHING",
+        "VALUES ({}, {}, {}, {}, {}) ON CONFLICT DO NOTHING RETURNING *",
         uuid4(),
         from_engram_id,
         to_engram_id,
@@ -201,9 +206,16 @@ async def _insert(
         principal.person_id,
     )
 
+    if changes is not None:
+        changes.extend((None, Link(**row)) for row in rows)
+
 
 async def sync_wiki_links(
-    resolver: Resolver, engram_id: UUID, space_id: UUID, targets: list[str]
+    resolver: Resolver,
+    engram_id: UUID,
+    space_id: UUID,
+    targets: list[str],
+    changes: list[tuple[Link | None, Link]] | None = None,
 ) -> None:
     """Make the stored wiki links of one engram match its body.
 
@@ -214,8 +226,19 @@ async def sync_wiki_links(
     :param engram_id: the engram that was saved
     :param space_id: its space
     :param targets: its wiki-link targets, as written
+    :param changes: collect actual dream link mutations
     """
-    await Link.raw("SELECT reef_retire_links({})", engram_id)
+    if changes is None:
+        await Link.raw("SELECT reef_retire_links({})", engram_id)
+    else:
+        retired = await Link.raw("SELECT * FROM reef_dream_retire_links({})", engram_id)
+        for row in retired:
+            changes.append(
+                (
+                    Link(**{**row, "version": row["version"] - 1, "status": "active"}),
+                    Link(**row),
+                )
+            )
     wanted = resolver.wanted(space_id, targets)
     if not wanted:
         return
@@ -235,7 +258,7 @@ async def sync_wiki_links(
         text = wanted.get((row["space_id"], row["path"]))
         if text is None or row["id"] == engram_id or row["id"] in live:
             continue
-        await _insert(resolver.principal, engram_id, row["id"], text)
+        await _insert(resolver.principal, engram_id, row["id"], text, changes)
 
 
 async def connect_waiting_links(
@@ -245,6 +268,7 @@ async def connect_waiting_links(
     path: str,
     *,
     same_space_only: bool = False,
+    changes: list[tuple[Link | None, Link]] | None = None,
 ) -> None:
     """Link a newly created engram from the engrams that were already naming it.
 
@@ -270,6 +294,7 @@ async def connect_waiting_links(
     :param space_id: its space
     :param path: its path
     :param same_space_only: dreams may resolve waiting links only in this space
+    :param changes: collect actual inserted links
     """
     own_personal = [
         space.id
@@ -303,7 +328,7 @@ async def connect_waiting_links(
         if (space_id, path) not in resolver.wanted(row["space_id"], [row["text"]]):
             continue
         seen.add(row["id"])
-        await _insert(resolver.principal, row["id"], engram_id, row["text"])
+        await _insert(resolver.principal, row["id"], engram_id, row["text"], changes)
 
 
 async def links_of(principal: Principal, engram_id: UUID) -> dict[str, list[dict]]:

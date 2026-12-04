@@ -611,12 +611,15 @@ async def _read_file(
 
 
 @method("catch_up")
-async def catch_up(caller: Caller, reason: str, since: str | None = None) -> dict:
+async def catch_up(
+    caller: Caller, reason: str, since: str | None = None, dream_offset: int = 0
+) -> dict:
     """List what changed in the caller's spaces: who wrote what, where, when.
 
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param since: a moment in ISO 8601; the last 7 days when None
+    :param dream_offset: skip this many dream groups to read the next page
     :returns: ``since``, the window in words, and ``events``, newest first.
         See :func:`reef.activity.whats_new`.
     :raises MethodError: ``invalid_since`` when ``since`` is not a moment
@@ -631,8 +634,11 @@ async def catch_up(caller: Caller, reason: str, since: str | None = None) -> dic
         dreams = await journal(
             caller.principal,
             since=moment or datetime.now().astimezone() - timedelta(days=7),
+            offset=dream_offset,
         )
     result = {"since": since if since is not None else DEFAULT_WINDOW, "events": events}
+    if len(dreams) == 50:
+        result["dream_next_offset"] = max(0, dream_offset) + len(dreams)
     if dreams:
         result["dreams"] = [
             {k: v for k, v in d.items() if k != "actions"} for d in dreams

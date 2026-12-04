@@ -989,7 +989,15 @@ async def _dream_journal(request: Request, principal: Principal) -> dict:
     :param principal: the authenticated reader
     :returns: visible dreams and per-space actions
     """
-    return {"dreams": await dreams.journal(principal)}
+    try:
+        offset = max(0, int(request.query_params.get("offset", "0")))
+    except ValueError:
+        raise BadRequest("Choose a journal page.") from None
+    page = await dreams.journal(principal, offset=offset)
+    return {
+        "dreams": page,
+        "next_offset": offset + len(page) if len(page) == 50 else None,
+    }
 
 
 async def _undo_dream(request: Request, principal: Principal) -> dict:

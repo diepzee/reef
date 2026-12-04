@@ -9,9 +9,10 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
+from difflib import SequenceMatcher
 from uuid import UUID
 
-from reef import embedding, sections
+from reef import embedding, jobs, sections
 from reef.access import Principal, alias_map, arm, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -75,8 +76,6 @@ _GRAMMAR = frozenset(
         "goes",
         "go",
         "going",
-        "planned",
-        "scheduled",
         "de",
         "het",
         "een",
@@ -112,8 +111,6 @@ _GRAMMAR = frozenset(
         "komen",
         "gaat",
         "gaan",
-        "gepland",
-        "afgesproken",
     ]
 )
 _TOKEN = re.compile(
@@ -131,23 +128,31 @@ def missing_facts(old: str, new: str, merged: str = "") -> frozenset[str]:
 
     :param old: original text
     :param new: proposed text
-    :param merged: text of the same-space merge destination, if any
+    :param merged: text introduced by this dream at the same-space destination
     :returns: missing normalised tokens; never log this value
     """
 
-    def tokens(text: str) -> set[str]:
-        """Normalise Unicode and case without changing values or separators."""
+    def words(text: str) -> list[str]:
+        """Split without changing numeric values or separators."""
+        return _TOKEN.findall(unicodedata.normalize("NFC", text))
+
+    def labelled(text: str) -> set[tuple[str, str]]:
+        """Bind numeric facts to the preceding word, including date components."""
+        parts = [word.casefold() for word in words(text)]
         return {
-            word.casefold()
-            for word in _TOKEN.findall(unicodedata.normalize("NFC", text))
+            (parts[i - 1], word)
+            for i, word in enumerate(parts)
+            if i and any(c.isdigit() for c in word)
         }
 
-    required = {
-        word.casefold()
-        for word in _TOKEN.findall(unicodedata.normalize("NFC", old))
-        if word not in _GRAMMAR
-    }
-    return frozenset(required - tokens(new + "\n" + merged))
+    required = {word.casefold() for word in words(old) if word not in _GRAMMAR}
+    available = {word.casefold() for word in words(new + "\n" + merged)}
+    missing = required - available
+    # Return the value itself, preserving the public diagnostic format.
+    missing.update(
+        value for _, value in labelled(old) - (labelled(new) | labelled(merged))
+    )
+    return frozenset(missing)
 
 
 class DreamRefused(Exception):
@@ -212,30 +217,62 @@ async def _pairs() -> int:
     return rows[0]["n"]
 
 
-async def _links(space_id: UUID) -> dict[UUID, Link]:
-    """Snapshot readable links in a space for journalling automatic wiki changes.
+class DreamReader:
+    """The planner's only memory input, bound to one owned target space.
 
-    :param space_id: the source space
-    :returns: link ids to rows
+    Every returned engram is recorded, including its version. Plans cannot
+    substitute a caller-declared source list for these reads. Keep this
+    reader with the plan and pass it to :func:`apply`.
     """
-    rows = await Link.objects().where(Link.from_engram_id.space_id == space_id)
-    return {row.id: row for row in rows}
+
+    def __init__(self, principal: Principal, space: str) -> None:
+        """Bind identity and target before reading.
+
+        :param principal: the dream's person
+        :param space: the one target alias
+        """
+        self.principal = principal
+        self.space = space
+        self.space_id: UUID | None = None
+        self._versions: dict[UUID, int] = {}
+
+    async def read(self, ids: list[UUID] | None = None) -> list[Engram]:
+        """Read only the target space and record every returned row.
+
+        :param ids: selected subjects, or all engrams of this space
+        :returns: the planner's scoped memory input
+        :raises DreamRefused: if the target is not owned by the person
+        """
+        async with transaction_scope():
+            await arm(self.principal)
+            space = await resolve_writable_space(self.principal, self.space)
+            if space.owner_person_id != self.principal.person_id:
+                raise DreamRefused("space_not_owned")
+            self.space_id = space.id
+            query = Engram.objects().where(Engram.space_id == space.id)
+            if ids is not None:
+                if not ids:
+                    return []
+                query = query.where(Engram.id.is_in(ids))
+            rows = await query
+            self._versions.update({row.id: row.version for row in rows})
+            return rows
 
 
 async def _record_links(
-    dream: Dream, space_id: UUID, before: dict, sources: list[UUID]
+    dream: Dream,
+    space_id: UUID,
+    changes: list[tuple[Link | None, Link]],
+    sources: list[UUID],
 ) -> None:
     """Journal every link created or retired by a save.
 
     :param dream: the owning pass
     :param space_id: the affected space
-    :param before: link state before the save
+    :param changes: only rows returned by this save's link mutations
     :param sources: same-space evidence ids
     """
-    for link_id, link in (await _links(space_id)).items():
-        old = before.get(link_id)
-        if old is not None and old.version == link.version:
-            continue
+    for old, link in changes:
         source_revision = await _revision(link.from_engram_id)
         await DreamAction(
             dream_id=dream.id,
@@ -243,7 +280,7 @@ async def _record_links(
             kind="link" if old is None else "unlink",
             space_id=space_id,
             engram_id=link.from_engram_id,
-            link_id=link_id,
+            link_id=link.id,
             version_before=old.version if old else None,
             version_after=link.version,
             revision_after=source_revision.id if source_revision else None,
@@ -253,12 +290,15 @@ async def _record_links(
         ).save()
 
 
-async def _apply_one(principal: Principal, dream: Dream, plan: PlannedAction) -> bool:
+async def _apply_one(
+    principal: Principal, dream: Dream, plan: PlannedAction, reader: DreamReader
+) -> bool:
     """Apply one version-checked action and journal its automatic link changes.
 
     :param principal: the dream's person
     :param dream: the journal header
     :param plan: the proposed action
+    :param reader: recorded planning reads
     :returns: False when a later edit won
     :raises DreamRefused: for an invalid plan or source
     """
@@ -281,7 +321,9 @@ async def _apply_one(principal: Principal, dream: Dream, plan: PlannedAction) ->
             return False
     elif await get_engram(principal, plan.space, plan.path):
         return False
-    sources = set(plan.source_ids)
+    sources = set(reader._versions)
+    if not set(plan.source_ids).issubset(sources):
+        raise DreamRefused("source_space")
     if current:
         sources.add(current.id)
     if plan.merged_into:
@@ -297,8 +339,10 @@ async def _apply_one(principal: Principal, dream: Dream, plan: PlannedAction) ->
     )
     if len(found) != len(sources) or any(row["space_id"] != space.id for row in found):
         raise DreamRefused("source_space")
-    before_links = await _links(space.id)
+    changes: list[tuple[Link | None, Link]] = []
     if plan.kind in {"create", "rewrite"}:
+        if current and reader._versions.get(current.id) != plan.expected_version:
+            raise DreamRefused("unread_subject")
         before = await _revision(current.id) if current else None
         if current and before is None:
             raise DreamRefused("history_missing")
@@ -314,6 +358,7 @@ async def _apply_one(principal: Principal, dream: Dream, plan: PlannedAction) ->
             channel="dream",
             via=None,
             new_id=plan.engram_id if plan.kind == "create" else None,
+            link_changes=changes,
         )
         after = await _revision(saved.id)
         await DreamAction(
@@ -329,7 +374,7 @@ async def _apply_one(principal: Principal, dream: Dream, plan: PlannedAction) ->
             source_ids=list(sources),
             merged_into=plan.merged_into,
         ).save()
-        await _record_links(dream, space.id, before_links, list(sources))
+        await _record_links(dream, space.id, changes, list(sources))
     elif plan.kind == "link":
         if plan.target_id is None or plan.target_id == current.id:
             raise DreamRefused("invalid_link")
@@ -360,16 +405,18 @@ async def _apply_one(principal: Principal, dream: Dream, plan: PlannedAction) ->
         )
         if exists:
             return False
-        await Link(
+        link = Link(
             from_engram_id=current.id,
             to_engram_id=plan.target_id,
             kind=plan.link_kind,
             source="dream",
             author_id=principal.person_id,
-        ).save()
-        await _record_links(dream, space.id, before_links, list(sources))
+        )
+        await link.save()
+        changes.append((None, link))
+        await _record_links(dream, space.id, changes, list(sources))
     else:
-        link = before_links.get(plan.link_id)
+        link = await Link.objects().where(Link.id == plan.link_id).first()
         if link is None or link.from_engram_id != current.id or link.status != "active":
             return False
         # A link plan carries the link version separately from its source
@@ -418,6 +465,14 @@ async def structural_checks(dream: Dream) -> None:
         and sum(a.kind == "rewrite" for a in actions) > dream.small_cap
     ):
         raise DreamRefused("small_cap")
+    writes = {
+        a.engram_id: a.position for a in actions if a.kind in {"create", "rewrite"}
+    }
+    if any(
+        a.link_id and a.engram_id in writes and a.position < writes[a.engram_id]
+        for a in actions
+    ):
+        raise DreamRefused("action_order")
     for action in actions:
         if action.kind not in dream.allowed_kinds:
             raise DreamRefused("kind_not_allowed")
@@ -435,31 +490,63 @@ async def structural_checks(dream: Dream) -> None:
         if action.kind == "rewrite":
             before = await Revision.objects().get(Revision.id == action.revision_before)
             after = await Revision.objects().get(Revision.id == action.revision_after)
+            destination = next(
+                (
+                    a
+                    for a in actions
+                    if a.engram_id == action.merged_into
+                    and a.kind in {"create", "rewrite"}
+                ),
+                None,
+            )
             merged = (
-                await Engram.objects().get(Engram.id == action.merged_into)
-                if action.merged_into
+                await Revision.objects().get(Revision.id == destination.revision_after)
+                if destination
                 else None
             )
             if before is None or after is None:
                 raise DreamRefused("history_missing")
             if action.merged_into and (
                 merged is None
-                or merged.space_id != action.space_id
+                or destination.space_id != action.space_id
                 or not await Link.exists().where(
-                    Link.from_engram_id == merged.id,
+                    Link.from_engram_id == action.merged_into,
                     Link.to_engram_id == action.engram_id,
                     Link.kind == "supersedes",
                     Link.status == "active",
                 )
             ):
                 raise DreamRefused("merge_missing")
+            if not set(before.tags).issubset(
+                set(after.tags) | (set(merged.tags) if merged else set())
+            ):
+                raise DreamRefused("facts_lost")
             old_text = before.title + "\n" + before.body
             new_text = after.title + "\n" + after.body
-            if missing_facts(
-                old_text,
-                new_text,
-                (merged.title + "\n" + merged.body) if merged else "",
-            ):
+            moved = ""
+            if merged:
+                previous = (
+                    await Revision.objects().get(
+                        Revision.id == destination.revision_before
+                    )
+                    if destination.revision_before
+                    else None
+                )
+                original = (
+                    (previous.title + "\n" + previous.body).splitlines()
+                    if previous
+                    else []
+                )
+                written = (merged.title + "\n" + merged.body).splitlines()
+                moved = "\n".join(
+                    line
+                    for op, _, _, start, end in SequenceMatcher(
+                        a=original, b=written, autojunk=False
+                    ).get_opcodes()
+                    if op in {"insert", "replace"}
+                    for line in written[start:end]
+                )
+            if missing_facts(old_text, new_text, moved):
                 raise DreamRefused("facts_lost")
 
 
@@ -468,12 +555,14 @@ async def apply(
     plans: list[PlannedAction],
     *,
     allowed_kinds: frozenset[str] = KINDS,
+    reader: DreamReader | None = None,
 ) -> dict:
     """Apply a prepared plan atomically, retaining only a reason when checks refuse it.
 
     :param principal: the person to run as
     :param plans: work prepared before entering this short transaction
     :param allowed_kinds: permitted primitives, including automatic link changes
+    :param reader: the space-bound reader used to prepare the plan
     :returns: dream id, status, reason code and number skipped
     """
     settings = get_settings().dream
@@ -481,7 +570,10 @@ async def apply(
         return {"status": "disabled"}
     async with transaction_scope():
         await arm(principal)
-        await lock_typed_links()
+        # Acquire the typed graph lock only for plans that change typed edges,
+        # before any row locks to preserve the ordinary save lock order.
+        if any(p.kind in {"link", "unlink"} for p in plans):
+            await lock_typed_links()
         dream = Dream(
             person_id=principal.person_id,
             allowed_kinds=sorted(allowed_kinds),
@@ -493,6 +585,23 @@ async def apply(
         await Dream.raw("SAVEPOINT dream_apply")
         skipped = 0
         try:
+            if (
+                reader is None
+                or reader.principal.person_id != principal.person_id
+                or not reader._versions
+            ):
+                raise DreamRefused("recorded_reads_required")
+            if any(p.space != reader.space for p in plans):
+                raise DreamRefused("source_space")
+            space = await resolve_writable_space(principal, reader.space)
+            if (
+                space.owner_person_id != principal.person_id
+                or space.id != reader.space_id
+            ):
+                raise DreamRefused("space_not_owned")
+            await Dream.raw(
+                "SELECT set_config('app.dream_space_id', {}, true)", str(space.id)
+            )
             await Dream.raw(
                 "SELECT set_config('app.dream_id', {}, true)", str(dream.id)
             )
@@ -506,9 +615,11 @@ async def apply(
             if len(set(targets)) != len(targets):
                 raise DreamRefused("repeated_write")
             for plan in plans:
-                skipped += not await _apply_one(principal, dream, plan)
+                skipped += not await _apply_one(principal, dream, plan, reader)
             await structural_checks(dream)
-            await Dream.raw("SELECT set_config('app.dream_id', '', true)")
+            await Dream.raw(
+                "SELECT set_config('app.dream_id', '', true), set_config('app.dream_space_id', '', true)"
+            )
             await Dream.raw("RELEASE SAVEPOINT dream_apply")
             dream.applied_at = datetime.now().astimezone().replace(tzinfo=None)
             dream.checked_at = dream.applied_at
@@ -518,7 +629,11 @@ async def apply(
             await Dream.raw("RELEASE SAVEPOINT dream_apply")
             dream.status = "refused"
             dream.reason_code = (
-                error.code if isinstance(error, DreamRefused) else "apply_failed"
+                error.code
+                if isinstance(error, DreamRefused)
+                else "link_scope"
+                if getattr(error, "sqlstate", None) == "PDR01"
+                else "apply_failed"
             )
             dream.checked_at = datetime.now().astimezone().replace(tzinfo=None)
         await dream.save()
@@ -531,7 +646,11 @@ async def apply(
 
 
 async def undo_actions(
-    principal: Principal, dream_id: UUID, action_id: UUID | None = None
+    principal: Principal,
+    dream_id: UUID,
+    action_id: UUID | None = None,
+    *,
+    channel: str = "person",
 ) -> dict:
     """Undo writable actions in reverse order without overwriting later changes.
 
@@ -541,6 +660,7 @@ async def undo_actions(
     :param principal: the person asking to undo
     :param dream_id: the dream to undo
     :param action_id: restrict undo to one action
+    :param channel: the caller, assistant, person or system
     :returns: action ids with stable outcome codes
     :raises DreamRefused: when no requested action is writable
     """
@@ -570,7 +690,7 @@ async def undo_actions(
             note = (
                 "already_undone"
                 if action.undone_at
-                else await _undo_one(principal, action)
+                else await _undo_one(principal, action, channel)
             )
             if note != "already_undone":
                 values = {DreamAction.undo_note: note}
@@ -585,23 +705,16 @@ async def undo_actions(
                     )
                 await DreamAction.update(values).where(DreamAction.id == action.id)
             results.append({"action": str(action.id), "outcome": note})
-        # A co-member cannot see or update the owner's header, including the
-        # status of private actions. Their journal is derived from action rows.
-        dream = await Dream.objects().where(Dream.id == dream_id).first()
-        if dream:
-            pending = await DreamAction.exists().where(
-                DreamAction.dream_id == dream_id, DreamAction.undone_at.is_null()
-            )
-            dream.status = "partly_undone" if pending else "undone"
-            await dream.save()
+        await Dream.raw("SELECT reef_dream_status({})", dream_id)
     return {"dream": str(dream_id), "actions": results}
 
 
-async def _undo_one(principal: Principal, action: DreamAction) -> str:
+async def _undo_one(principal: Principal, action: DreamAction, channel: str) -> str:
     """Restore one action's exact earlier content or link state.
 
     :param principal: the person making the undo
     :param action: a locked, writable action
+    :param channel: who requested the undo
     :returns: a closed outcome code
     """
     if action.link_id:
@@ -701,7 +814,7 @@ async def _undo_one(principal: Principal, action: DreamAction) -> str:
             body=before.body,
             message="Undo dream",
             author_id=principal.person_id,
-            channel="person",
+            channel=channel,
             created_at=now,
         ).save()
         await Space.update({Space.version: Space.version + 1}).where(
@@ -714,9 +827,9 @@ async def _undo_one(principal: Principal, action: DreamAction) -> str:
 async def late_check(principal: Principal, dream_id: UUID) -> dict:
     """Run structural checks after embedding, undoing the dream if a check fails.
 
-    Search replay belongs to the next gate implementation. The existing
-    embedding worker calls this through :func:`after_embedding`; there is
-    no dream job.
+    Search replay belongs to the next gate implementation. Embedding queues
+    a separate check job through :func:`after_embedding`, so a gate failure
+    cannot roll back vectors or their charge. There is no planning job.
 
     :param principal: the dream's person
     :param dream_id: an applied dream
@@ -733,7 +846,7 @@ async def late_check(principal: Principal, dream_id: UUID) -> dict:
         try:
             await structural_checks(dream)
         except DreamRefused as error:
-            result = await undo_actions(principal, dream_id)
+            result = await undo_actions(principal, dream_id, channel="system")
             await Dream.update(
                 {
                     Dream.reason_code: error.code,
@@ -750,7 +863,7 @@ async def late_check(principal: Principal, dream_id: UUID) -> dict:
 
 
 async def after_embedding(principal: Principal, engram_id: UUID, model_id: str) -> None:
-    """Check pending dreams once all their changed engrams have current vectors.
+    """Queue checks once all a dream's changed engrams have current vectors.
 
     Compare every section hash, not merely the existence of an old vector.
     Failed or capped embedding therefore cannot mark a dream checked. A
@@ -760,6 +873,8 @@ async def after_embedding(principal: Principal, engram_id: UUID, model_id: str) 
     :param engram_id: the engram the worker just embedded
     :param model_id: the model whose vectors were written
     """
+    if not get_settings().dream.enabled:
+        return
     await arm(principal)
     related = await DreamAction.select(DreamAction.dream_id).where(
         DreamAction.engram_id == engram_id,
@@ -798,10 +913,16 @@ async def after_embedding(principal: Principal, engram_id: UUID, model_id: str) 
             } != wanted:
                 break
         else:
-            await late_check(principal, dream.id)
+            await jobs.enqueue(principal, jobs.CHECK_DREAM, (dream.id,))
 
 
-async def journal(principal: Principal, since: datetime | None = None) -> list[dict]:
+async def journal(
+    principal: Principal,
+    since: datetime | None = None,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[dict]:
     """List visible dreams and per-space counts, with ids and no engram text.
 
     Only the owner sees a header. A shared-space member gets a group made
@@ -809,12 +930,33 @@ async def journal(principal: Principal, since: datetime | None = None) -> list[d
 
     :param principal: the reader
     :param since: include dreams with activity since this moment
+    :param limit: at most 100 dream groups per page
+    :param offset: number of groups already read
     :returns: JSON-ready journal groups with action-level undo information
     """
     aliases = await alias_map(principal)
-    headers = await Dream.objects().order_by(Dream.started_at, ascending=False)
-    actions = await DreamAction.objects().order_by(
-        DreamAction.created_at, DreamAction.position, ascending=False
+    cutoff = (
+        since.astimezone().replace(tzinfo=None) if since and since.tzinfo else since
+    )
+    page = await Dream.raw(
+        "WITH visible AS (SELECT id AS dream_id, started_at AS at FROM dreams "
+        "UNION ALL SELECT dream_id, min(created_at) AS at FROM dream_actions GROUP BY dream_id), "
+        "groups AS (SELECT dream_id, min(at) AS at FROM visible GROUP BY dream_id) "
+        "SELECT dream_id, at FROM groups WHERE ({}::timestamp IS NULL OR at > {}::timestamp) "
+        "ORDER BY at DESC, dream_id DESC LIMIT {} OFFSET {}",
+        cutoff,
+        cutoff,
+        max(1, min(limit, 100)),
+        max(0, offset),
+    )
+    if not page:
+        return []
+    ids = [row["dream_id"] for row in page]
+    headers = await Dream.objects().where(Dream.id.is_in(ids))
+    actions = (
+        await DreamAction.objects()
+        .where(DreamAction.dream_id.is_in(ids))
+        .order_by(DreamAction.created_at, DreamAction.position, ascending=False)
     )
     subject_ids = list({action.engram_id for action in actions if action.engram_id})
     paths = (
@@ -870,17 +1012,13 @@ async def journal(principal: Principal, since: datetime | None = None) -> list[d
                 "can_undo": action.space_id in writable and action.undone_at is None,
             }
         )
-    cutoff = (
-        since.astimezone().replace(tzinfo=None) if since and since.tzinfo else since
-    )
     results = []
     for group in groups.values():
-        if cutoff and datetime.fromisoformat(group["at"]) <= cutoff:
-            continue
         group["can_undo"] = any(a["can_undo"] for a in group["actions"])
         group["undo"] = {
             "dream": group["dream"],
             "next": "Call undo with this dream, then confirm after the person says yes.",
         }
         results.append(group)
-    return sorted(results, key=lambda group: group["at"], reverse=True)
+    by_id = {group["dream"]: group for group in results}
+    return [by_id[str(row["dream_id"])] for row in page]

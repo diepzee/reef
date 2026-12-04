@@ -1467,6 +1467,7 @@ _RETIRE_LINKS = f"""
     UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
     FROM engrams p
     WHERE p.id = p_engram
+      AND NULLIF(current_setting('app.dream_id', true), '') IS NULL
       AND l.from_engram_id = p.id
       AND p.space_id IN (
           SELECT space_id FROM memberships
@@ -1482,6 +1483,7 @@ _RETIRE_TYPED_LINKS = f"""
     UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
     FROM engrams p
     WHERE p.id = p_engram
+      AND NULLIF(current_setting('app.dream_id', true), '') IS NULL
       AND l.from_engram_id = p.id
       AND p.space_id IN (
           SELECT space_id FROM memberships

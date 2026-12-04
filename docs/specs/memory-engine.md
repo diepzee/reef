@@ -362,7 +362,7 @@ association finds what matching misses, and a weekly measure of churn.
 
 ### 3.3 Dream journal and undo (RUG-26)
 
-Built in step 1 (4 December 2026), before any dream job or model call:
+Built in step 1 (4 December 2026), before any dream planning job or model call:
 
 - `dreams` keeps the person, phase times, status, allowed changes, gate
   numbers and refusal code. `dream_actions` keeps ordered changes: create,
@@ -375,18 +375,24 @@ Built in step 1 (4 December 2026), before any dream job or model call:
   undo a change or their writable part of a whole dream. Assistant `undo`
   takes `dream`, optional `action`, then a single-use `confirm` token after
   the person's yes. Consent expires and is bound to the person and current
-  action state.
+  action state. Journal queries filter dates in SQL and return pages of at
+  most 50 dreams in the web app and `catch_up`.
 - Undo walks backwards, checks versions, and records why it skipped a
   later change. Rewrites restore body, title, tags and path as a new
-  revision. Links have their own versions. Creating an engram is undone by
+  revision with the caller's channel (`system` for automatic undo). Links
+  have their own versions. Shared-member undo also updates the owner's
+  status through a bounded database helper. Creating an engram is undone by
   removing it and its history, only if unchanged and no live link or file
   still uses it; the journal keeps its ids. Earlier revisions of rewritten
   engrams remain. A merge destination cannot be undone before the rewrite
   that moved facts into it. Undo a rewrite's automatic wiki-link changes
   before the rewrite itself; whole-dream undo already uses this order.
   Restoring a replacement link is skipped if a later link would make a cycle.
-- A dream transaction sets `app.dream_id`; a trigger stamps revisions with
-  channel `dream`. Shared content writes require the space owner.
+- A dream transaction sets `app.dream_id` and `app.dream_space_id`; row
+  security restricts it to that one owned space and a trigger stamps
+  revisions with channel `dream`. A planner reads memory only through
+  `DreamReader`, bound to that target. Apply requires recorded reads and
+  journals them; caller-declared source ids cannot replace those reads.
 - `catch_up` adds per-dream counts by space and how to undo, without
   engram text or titles. Its ordinary activity list omits dream revisions.
 
@@ -396,26 +402,31 @@ when facts survive, replacing the older additive-only proposal.
 ### 3.4 Two gates (RUG-27)
 
 The structural part is built. Search replay and each job's mechanism gate
-are still for the next step; there is no dream worker or model call yet.
+are still for the next step; there is no dream planner or model call yet.
 
 - A prepared plan applies and journals inside one short transaction and
   savepoint. Failed checks roll back the whole batch and retain only a
   refusal header. A stale target version is left alone.
-- A pure Dutch/English lexical facts check preserves complete number,
-  date, code and content-word tokens in each rewrite, or in its same-space
-  replacement engram. It is conservative: valid paraphrases may be refused.
-  It does not claim to prove semantic equivalence or preserve relationships
-  between facts. Capitalised tokens remain required even when they could be
-  grammatical words. The future mechanism gate must check meaning too.
-- Every recorded source must still be in the destination's space.
+- A pure Dutch/English facts check preserves numbers and dates with their
+  preceding word, names, codes, planning and negation words, and tags.
+  Merged facts must appear in text introduced by this dream at the same-space
+  destination, not unrelated existing text. It is conservative: valid
+  paraphrases may be refused. The future mechanism gate must check meaning too.
+- Every recorded source must still be in the destination's space. Saves
+  return only the links they actually inserted or retired for journalling;
+  another member's concurrent link changes are never claimed by the dream.
+  A rewrite that would retire a link outside the target space is refused.
 - `REEF_DREAM_MAX_ACTIONS` defaults to 200 per space, including automatic
   wiki-link changes. Below 200 distinct search/read pairs in the same
   session within an hour, `REEF_DREAM_SMALL_CAP` defaults to 10 rewrites.
 - Plans must combine multiple content writes to one engram, or multiple
   changes to one link, before applying. This keeps individual undo precise;
-  repeated targets are refused atomically.
-- The existing embedding worker calls `late_check` once every changed
-  engram's section hashes match its stored vectors. It reruns structural
+  repeated targets are refused atomically. A link change before a later
+  rewrite of its source is also refused, including automatically resolved
+  waiting links. Content-only applies do not take the global typed-link lock.
+- The existing embedding worker queues a separate `check_dream` job once
+  every changed engram's section hashes match its stored vectors. Its own
+  transaction reruns structural
   checks and uses guarded journal undo on failure. Search replay will be
   added here in step 2: found in the first five and found first, as decided
   on 3 December, with no cross-person work.

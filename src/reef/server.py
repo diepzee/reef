@@ -514,15 +514,18 @@ async def open_refs(
 
 
 @_read_only("Catch up")
-async def catch_up(reason: Reason = "", *, since: str | None = None) -> dict:
+async def catch_up(
+    reason: Reason = "", *, since: str | None = None, dream_offset: int = 0
+) -> dict:
     """List what changed in the person's spaces: who wrote what, where, when.
 
     Use it when the person returns after time away, or asks what others have
     been doing.
 
     :param since: a moment in ISO 8601; leave out for the last 7 days
+    :param dream_offset: use dream_next_offset to read the next journal page
     """
-    return await _run(find.catch_up, reason, since=since)
+    return await _run(find.catch_up, reason, since=since, dream_offset=dream_offset)
 
 
 @_additive("Remember")

@@ -18,15 +18,17 @@ export default function DreamJournal() {
   const [busy, setBusy] = useState(false);
   const [selection, setSelection] = useState<{ dream: string; action?: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [nextOffset, setNextOffset] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
-    apiGet<{ dreams: Dream[] }>("/api/dreams").then(
-      (data) => { if (active) { setDreams(data.dreams); setError(""); } },
+    apiGet<{ dreams: Dream[]; next_offset?: number | null }>(offset ? `/api/dreams?offset=${offset}` : "/api/dreams").then(
+      (data) => { if (active) { setDreams(data.dreams); setNextOffset(data.next_offset ?? null); setError(""); } },
       () => { if (active) setError("Your dream journal could not be loaded."); },
     );
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, offset]);
 
   async function undo() {
     if (!selection) return;
@@ -49,6 +51,8 @@ export default function DreamJournal() {
     {message && <p role="status">{message}</p>}
     {!dreams && !error && <p role="status">Loading journal…</p>}
     {dreams?.length === 0 && <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>}
+    {offset > 0 && <button disabled={busy} onClick={() => { setOffset(0); setSelection(null); }}>Newest dreams</button>}
+    {nextOffset !== null && <button disabled={busy} onClick={() => { setOffset(nextOffset); setSelection(null); }}>Older dreams</button>}
     {selection && <div className="notice" role="group" aria-label="Confirm undo">
       <p>Undo {selection.action ? "this change" : "this dream's changes in spaces you may write"}? Later changes will be kept.</p>
       <button disabled={busy} onClick={undo}>Confirm undo</button>{" "}

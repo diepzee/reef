@@ -5,17 +5,19 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 let dreams: object[] = [];
 let sent: object[] = [];
 let fail = false;
+let nextOffset: number | null = null;
+let requested: string[] = [];
 mock.module("../api", () => ({
   ApiError: class extends Error {},
   apiDownload: () => Promise.resolve(),
-  apiGet: async () => { if (fail) throw new Error("offline"); return { dreams }; },
+  apiGet: async (path: string) => { requested.push(path); if (fail) throw new Error("offline"); return { dreams, next_offset: nextOffset }; },
   apiSend: async (method: string, path: string, body: object) => {
     sent.push({ method, path, body });
     return { actions: [{ outcome: "later_change" }] };
   },
 }));
 const { default: DreamJournal } = await import("./DreamJournal");
-beforeEach(() => { dreams = []; sent = []; fail = false; });
+beforeEach(() => { dreams = []; sent = []; fail = false; nextOffset = null; requested = []; });
 afterEach(cleanup);
 
 test("the empty journal explains the switch", async () => {
@@ -54,4 +56,13 @@ test("failed loads can be retried", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByText(/No dreams yet/);
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("journal navigation requests the next SQL page", async () => {
+  nextOffset = 50;
+  render(<DreamJournal />);
+  fireEvent.click(await screen.findByRole("button", { name: "Older dreams" }));
+  await waitFor(() => expect(requested).toContain("/api/dreams?offset=50"));
+  fireEvent.click(screen.getByRole("button", { name: "Newest dreams" }));
+  await waitFor(() => expect(requested[requested.length - 1]).toBe("/api/dreams"));
 });
