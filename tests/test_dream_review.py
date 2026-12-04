@@ -228,6 +228,8 @@ async def test_late_check_failure_does_not_rollback_embedding(world, monkeypatch
     [
         ("budget 500, deadline 3 May", "budget 3, deadline 500 May"),
         ("budget 500, deadline 3 mei", "budget 3, deadline 500 mei"),
+        ("deadline 3 May, meeting 4 June", "deadline 3 June, meeting 4 May"),
+        ("deadline 3 mei, overleg 4 juni", "deadline 3 juni, overleg 4 mei"),
         ("planned 3 May", "3 May"),
         ("scheduled visit", "visit"),
         ("gepland bezoek", "bezoek"),

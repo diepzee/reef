@@ -139,11 +139,56 @@ def missing_facts(old: str, new: str, merged: str = "") -> frozenset[str]:
     def labelled(text: str) -> set[tuple[str, str]]:
         """Bind numeric facts to the preceding word, including date components."""
         parts = [word.casefold() for word in words(text)]
-        return {
-            (parts[i - 1], word)
+        facts = {
+            (parts[i - 1] if i else "", word)
             for i, word in enumerate(parts)
-            if i and any(c.isdigit() for c in word)
+            if any(c.isdigit() for c in word)
         }
+        months = {
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+            "januari",
+            "februari",
+            "maart",
+            "mei",
+            "juni",
+            "juli",
+            "augustus",
+            "oktober",
+            "jan",
+            "feb",
+            "mar",
+            "mrt",
+            "apr",
+            "jun",
+            "jul",
+            "aug",
+            "sep",
+            "sept",
+            "oct",
+            "okt",
+            "nov",
+            "dec",
+        }
+        for i in range(len(parts) - 1):
+            if (parts[i].isdigit() and parts[i + 1] in months) or (
+                parts[i] in months and parts[i + 1].isdigit()
+            ):
+                end = i + 2
+                if end < len(parts) and parts[end].isdigit():
+                    end += 1
+                facts.add((parts[i - 1] if i else "", " ".join(parts[i:end])))
+        return facts
 
     required = {word.casefold() for word in words(old) if word not in _GRAMMAR}
     available = {word.casefold() for word in words(new + "\n" + merged)}
