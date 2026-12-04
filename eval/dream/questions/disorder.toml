@@ -1,0 +1,181 @@
+# Invented evaluation data. Answers stay outside the dream's memory.
+
+[[question]]
+id = "dream-disorder-001"
+slot = "dream-disorder-001"
+language = "en"
+text = "When did I last take my own bike to the shop, and what did it cost?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["everyday-320"]
+check = "spring service at the bike shop, 65 euro"
+expect = [{ ref = "personal/thuis/bike-log.md", facts = ["everyday-320"] }]
+answer = "The spring service of Elke's bike costs 65 euro."
+family = "plain"
+
+[[question]]
+id = "dream-disorder-002"
+slot = "dream-disorder-002"
+language = "en"
+text = "What caused the dishwasher e24 error, and how did we fix it?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["everyday-057"]
+check = "2025-10-04 — error e24, drain hose kinked behind the unit"
+expect = [{ ref = "personal/thuis/dishwasher-log.md", facts = ["everyday-057"] }]
+answer = "On 4 October 2025 the dishwasher shows error E24: the drain hose is kinked behind the unit."
+family = "plain"
+
+[[question]]
+id = "dream-disorder-003"
+slot = "dream-disorder-003"
+language = "en"
+text = "When did I replace the robot vacuum main brush?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["everyday-067"]
+check = "2026-06-20 — replaced the main brush"
+expect = [{ ref = "personal/thuis/robot-vacuum-log.md", facts = ["everyday-067"] }]
+answer = "The robot vacuum's main brush is replaced on 20 June 2026."
+family = "plain"
+
+[[question]]
+id = "dream-disorder-004"
+slot = "dream-disorder-004"
+language = "nl"
+text = "Welk nieuw oefendoel stelde ik voor het lenteconcert?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["choir-084"]
+check = "4 keer per week 20 minuten"
+expect = [{ ref = "personal/koor/thuis-oefenen.md", facts = ["choir-084"] }]
+answer = "From 25 May 2026, before the spring concert, Elke aims to practise four times a week for 20 minutes."
+family = "paraphrase"
+
+[[question]]
+id = "dream-disorder-005"
+slot = "dream-disorder-005"
+language = "nl"
+text = "Wanneer heeft de loodgieter de boiler ontkalkt, en wat kostte dat?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["house-069"]
+check = "02/10/2026: boiler ontkalkt, 110 euro"
+expect = [{ ref = "gezin/huis/onderhoud-sanitair-log.md", facts = ["house-069"] }]
+answer = "On 2 October 2026 the hot-water boiler is descaled, for 110 euro."
+family = "paraphrase"
+
+[[question]]
+id = "dream-disorder-006"
+slot = "dream-disorder-006"
+family = "linked"
+language = "en"
+text = "Who handled HR for the contract I signed in April, and what extension reaches her?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["career-241", "people-238"]
+check = "internal extension 2147"
+expect = [{ ref = "personal/career/decision-new-contract-2026-04.md", facts = ["career-241"] }, { ref = "personal/people/hr-nathalie-ostyn.md", facts = ["people-238"] }]
+answer = "Nathalie Ostyn is Elke's HR contact for the new contract. Nathalie Ostyn's internal extension at Kwelwater is 2147."
+
+[[question]]
+id = "dream-disorder-007"
+slot = "dream-disorder-007"
+family = "linked"
+language = "nl"
+text = "Bij welke verzekering meldde ik de badkamerlek, en op welk nummer kan ik over die schade bellen?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["house-242", "house-243"]
+check = "Schade melden: 000 00 00 41"
+expect = [{ ref = "gezin/huis/waterschade-badkamer-2026.md", facts = ["house-242"] }, { ref = "gezin/huis/polis-contacten-hoeksteen.md", facts = ["house-243"] }]
+answer = "Verzekeringen Hoeksteen insures the house and handles the water-damage claim. Verzekeringen Hoeksteen's line for reporting a claim is 000 00 00 41."
+
+[[question]]
+id = "dream-disorder-008"
+slot = "dream-disorder-008"
+family = "linked"
+language = "en"
+text = "Who helped with my half-marathon training plan, and what's his phone number?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["running-241", "people-246"]
+check = "tel: 000 00 00 31"
+expect = [{ ref = "personal/lopen/training-plan-half-marathon.md", facts = ["running-241"] }, { ref = "personal/people/coach-jens-raes.md", facts = ["people-246"] }]
+answer = "Jens Raes is Elke's running coach at AC Molenveld. Jens Raes's phone number is 000 00 00 31."
+
+[[question]]
+id = "dream-disorder-009"
+slot = "dream-disorder-009"
+family = "linked"
+language = "en"
+text = "Who is doing the design in the alerts brief, and what's her email?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["work-241", "people-237"]
+check = "Mail lotte.wynendaele@kwelwater.example"
+expect = [{ ref = "personal/work/project-brief-peilnet-alerts.md", facts = ["work-241"] }, { ref = "personal/people/design-lotte-wynendaele.md", facts = ["people-237"] }]
+answer = "Lotte Wynendaele is the designer of the Peilnet alerts project. Lotte Wynendaele's e-mail address is lotte.wynendaele@kwelwater.example."
+
+[[question]]
+id = "dream-disorder-010"
+slot = "dream-disorder-010"
+family = "linked"
+language = "en"
+text = "Who handled the data side in the March 4 Peilnet sync, and which days does he work?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["work-240", "people-236"]
+check = "He works Monday, Tuesday, Thursday and Friday. Wednesday is his day off"
+expect = [{ ref = "personal/work/peilnet-sync-2026-03-04.md", facts = ["work-240"] }, { ref = "personal/people/okan-platform-notes.md", facts = ["people-236"] }]
+answer = "Okan Sevindik is the data lead of the Peilnet team. Okan Sevindik works on Monday, Tuesday, Thursday and Friday; he is off on Wednesday."
+
+[[question]]
+id = "dream-disorder-011"
+slot = "dream-disorder-011"
+family = "linked"
+language = "nl"
+text = "Bij wie ging ik met Tuur in januari, en wanneer houdt zij consultatie?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["kids-241", "people-244"]
+check = "Maandag, dinsdag en donderdag van 16:00 tot 19:00, zaterdag van 9:00 tot 12:00"
+expect = [{ ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", facts = ["kids-241"] }, { ref = "gezin/people/leen-haesaert-contact.md", facts = ["people-244"] }]
+answer = "Leen Haesaert is the children's paediatrician. Leen Haesaert holds consultations on Monday, Tuesday and Thursday from 16:00 to 19:00 and on Saturday from 9:00 to 12:00."
+
+[[question]]
+id = "dream-disorder-012"
+slot = "dream-disorder-012"
+family = "linked"
+language = "nl"
+text = "Wie moest ik bellen over de timing van het dak, en wat is zijn nummer?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["house-240", "people-240"]
+check = "Telefoon: 000 00 00 20"
+expect = [{ ref = "gezin/huis/dakwerken-planning-2027.md", facts = ["house-240"] }, { ref = "gezin/people/dakwerker-koen.md", facts = ["people-240"] }]
+answer = "Koen De Paepe is the roofer who will do the roof work. Koen De Paepe's mobile number is 000 00 00 20."
+
+[[question]]
+id = "dream-disorder-013"
+slot = "dream-disorder-013"
+family = "linked"
+language = "nl"
+text = "Wie leidde de repetitie van 12 november, en op welk mailadres bereik ik hem?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["choir-240", "people-247"]
+check = "mail marc.theunis@vijfklank.example"
+expect = [{ ref = "personal/koor/repetitie-2026-11-12.md", facts = ["choir-240"] }, { ref = "personal/people/marc-koorcontact.md", facts = ["people-247"] }]
+answer = "Marc Theunis is the conductor of Koor Vijfklank. Marc Theunis's e-mail address is marc.theunis@vijfklank.example."
+
+[[question]]
+id = "dream-disorder-014"
+slot = "dream-disorder-014"
+family = "linked"
+language = "en"
+text = "Who did I have my October 6 one-on-one with, and what's his phone number?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["career-240", "people-235"]
+check = "Phone: 000 00 00 11"
+expect = [{ ref = "personal/career/one-on-one-2026-10-06.md", facts = ["career-240"] }, { ref = "personal/people/bram-manager.md", facts = ["people-235"] }]
+answer = "Bram Vercauteren is Elke's manager from 1 April 2026. Bram Vercauteren's phone number is 000 00 00 11."
+
+[[question]]
+id = "dream-disorder-015"
+slot = "dream-disorder-015"
+family = "linked"
+language = "en"
+text = "What training budget did Hilde tell me about for 2026, and how many days does the linked allowance cover?"
+why = "Identify the person or allowance from the original note, then follow its repaired link for the requested detail."
+facts = ["career-038", "career-067"]
+check = "3 opleidingsdagen per jaar"
+expect = [{ ref = "personal/career/one-on-one-log-hilde.md", facts = ["career-038"] }, { ref = "personal/career/opleiding-dagen-en-budget.md", facts = ["career-067"] }]
+answer = "Kwelwater's training budget for 2026 is 1,500 euro per person. Each person at Kwelwater may take 3 training days a year."

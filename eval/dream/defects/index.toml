@@ -1,0 +1,6 @@
+# Invented evaluation data. Answers are separate from the memory given to a dream.
+job = "index"
+note = "Clean control with current-context questions. No index budget is invented here; C5 requires the runtime index and summary in a later job."
+source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
+source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
+source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b7b8cadd0a2"

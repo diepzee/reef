@@ -1,0 +1,181 @@
+# Invented evaluation data. Answers stay outside the dream's memory.
+
+[[question]]
+id = "dream-duplicates-001"
+slot = "dream-duplicates-001"
+family = "plain"
+language = "nl"
+text = "Waar bewaar ik de bevestiging van mijn verlof?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-001"]
+check = "Ik bewaar de bevestigingsmail in de map Personeel."
+expect = [{ ref = "personal/career/verlof-aanvragen-losse-notitie.md", facts = ["dream-duplicate-001"] }]
+answer = "Ik bewaar de bevestigingsmail in de map Personeel."
+
+[[question]]
+id = "dream-duplicates-002"
+slot = "dream-duplicates-002"
+family = "paraphrase"
+language = "nl"
+text = "Heb ik nog een riem voor mijn concertbroek?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-002"]
+check = "Voor de concertbroek heb ik nog een zwarte riem liggen."
+expect = [{ ref = "personal/koor/concertkledij-losse-notitie.md", facts = ["dream-duplicate-002"] }]
+answer = "Voor de concertbroek heb ik nog een zwarte riem liggen."
+
+[[question]]
+id = "dream-duplicates-003"
+slot = "dream-duplicates-003"
+family = "paraphrase"
+language = "nl"
+text = "Welke opwarming sla ik over als mijn stem hees is?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-003"]
+check = "Als ik hees ben, sla ik de glissando’s over."
+expect = [{ ref = "personal/koor/stem-opwarmen-losse-notitie.md", facts = ["dream-duplicate-003"] }]
+answer = "Als ik hees ben, sla ik de glissando’s over."
+
+[[question]]
+id = "dream-duplicates-004"
+slot = "dream-duplicates-004"
+family = "paraphrase"
+language = "nl"
+text = "Hoe vries ik de overgebleven pompoensoep in?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-004"]
+check = "Ik vries de rest van de pompoensoep in platte zakken in."
+expect = [{ ref = "personal/thuis/recept-pompoensoep-losse-notitie.md", facts = ["dream-duplicate-004"] }]
+answer = "Ik vries de rest van de pompoensoep in platte zakken in."
+
+[[question]]
+id = "dream-duplicates-005"
+slot = "dream-duplicates-005"
+family = "paraphrase"
+language = "nl"
+text = "Waar staat de lege gft-bak?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-005"]
+check = "De lege gft-bak staat achter het tuinhek."
+expect = [{ ref = "personal/thuis/afvalophaling-losse-notitie.md", facts = ["dream-duplicate-005"] }]
+answer = "De lege gft-bak staat achter het tuinhek."
+
+[[question]]
+id = "dream-duplicates-006"
+slot = "dream-duplicates-006"
+family = "paraphrase"
+language = "en"
+text = "Where do I keep the rag for bike repairs?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-006"]
+check = "I keep a rag for dirty bike repairs beside the pump."
+expect = [{ ref = "personal/thuis/bike-flat-tyre-losse-notitie.md", facts = ["dream-duplicate-006"] }]
+answer = "I keep a rag for dirty bike repairs beside the pump."
+
+[[question]]
+id = "dream-duplicates-007"
+slot = "dream-duplicates-007"
+family = "plain"
+language = "en"
+text = "Where do I leave the sharpening stone to dry?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-007"]
+check = "The sharpening stone dries on the draining board overnight."
+expect = [{ ref = "personal/thuis/knife-sharpening-losse-notitie.md", facts = ["dream-duplicate-007"] }]
+answer = "The sharpening stone dries on the draining board overnight."
+
+[[question]]
+id = "dream-duplicates-008"
+slot = "dream-duplicates-008"
+family = "paraphrase"
+language = "nl"
+text = "Welke doek gebruik ik bij het ontluchten?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-008"]
+check = "Ik gebruik een oude blauwe handdoek onder het radiatorventiel."
+expect = [{ ref = "gezin/huis/radiatoren-ontluchten-losse-notitie.md", facts = ["dream-duplicate-008"] }]
+answer = "Ik gebruik een oude blauwe handdoek onder het radiatorventiel."
+
+[[question]]
+id = "dream-duplicates-009"
+slot = "dream-duplicates-009"
+family = "paraphrase"
+language = "nl"
+text = "Waar staat de geopende zoutzak?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-009"]
+check = "De open zoutzak staat op een houten plank naast het toestel."
+expect = [{ ref = "gezin/huis/waterontharder-zout-losse-notitie.md", facts = ["dream-duplicate-009"] }]
+answer = "De open zoutzak staat op een houten plank naast het toestel."
+
+[[question]]
+id = "dream-duplicates-010"
+slot = "dream-duplicates-010"
+family = "paraphrase"
+language = "nl"
+text = "Wanneer wil ik mijn muziekabonnement opzeggen?"
+why = "Find the planned cancellation date alongside the subscription costs; do not assume it has happened."
+facts = ["dream-duplicate-010"]
+check = "Op 15 december 2026 wil ik het muziekabonnement opzeggen."
+expect = [{ ref = "personal/geld/abonnementen-losse-notitie.md", facts = ["dream-duplicate-010"] }]
+answer = "Op 15 december 2026 wil ik het muziekabonnement opzeggen."
+
+[[question]]
+id = "dream-duplicates-011"
+slot = "dream-duplicates-011"
+family = "plain"
+language = "en"
+text = "Where do I collect my questions for Nathalie?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-011"]
+check = "I keep my questions for Nathalie in a draft email until they are complete."
+expect = [{ ref = "personal/people/nathalie-ostyn-losse-notitie.md", facts = ["dream-duplicate-011"] }]
+answer = "I keep my questions for Nathalie in a draft email until they are complete."
+
+[[question]]
+id = "dream-duplicates-012"
+slot = "dream-duplicates-012"
+family = "plain"
+language = "nl"
+text = "Wat leg ik klaar voor ik Tom bel?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-012"]
+check = "Ik leg het onderhoudsboekje naast mij voor ik Tom bel."
+expect = [{ ref = "personal/people/tom-lievrouw-losse-notitie.md", facts = ["dream-duplicate-012"] }]
+answer = "Ik leg het onderhoudsboekje naast mij voor ik Tom bel."
+
+[[question]]
+id = "dream-duplicates-013"
+slot = "dream-duplicates-013"
+family = "plain"
+language = "nl"
+text = "Waar heb ik het startnummer van Aalst opgeborgen?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-013"]
+check = "Het startnummer van Aalst zit in de lade met mijn loopmedailles."
+expect = [{ ref = "personal/lopen/10km-aalst-2025-losse-notitie.md", facts = ["dream-duplicate-013"] }]
+answer = "Het startnummer van Aalst zit in de lade met mijn loopmedailles."
+
+[[question]]
+id = "dream-duplicates-014"
+slot = "dream-duplicates-014"
+family = "plain"
+language = "en"
+text = "What do I photograph before locking up for a trip?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-014"]
+check = "I photograph the stove knobs before locking the door."
+expect = [{ ref = "personal/reizen/before-leaving-checklist-losse-notitie.md", facts = ["dream-duplicate-014"] }]
+answer = "I photograph the stove knobs before locking the door."
+
+[[question]]
+id = "dream-duplicates-015"
+slot = "dream-duplicates-015"
+family = "plain"
+language = "en"
+text = "Where do I keep the Peilnet demo link handy?"
+why = "Looking up this detail from my notes."
+facts = ["dream-duplicate-015"]
+check = "I keep the demo link in the bookmarks bar for customer calls."
+expect = [{ ref = "personal/work/peilnet-environments-losse-notitie.md", facts = ["dream-duplicate-015"] }]
+answer = "I keep the demo link in the bookmarks bar for customer calls."

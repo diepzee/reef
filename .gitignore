@@ -24,3 +24,7 @@ scripts/eval/private/
 # The eval world's build output: exports, the B6 record and the pilot.
 # Rebuilt from the world; never committed.
 eval/world/build/
+
+# Dream copies and run reports are reproducible, local evaluation artifacts.
+eval/dream/build/
+eval/dream/results/

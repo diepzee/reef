@@ -1,0 +1,237 @@
+# Invented evaluation data. Answers stay outside the dream's memory.
+
+[[question]]
+id = "dream-time-001"
+slot = "dream-time-001"
+language = "en"
+text = "My appliance note says “Soon!” and tells me to go back to the shop; can I still use that coffee-machine warranty if it breaks?"
+why = "Resolve the stale current advice in the note, using the same fixed date in both recall answer runs."
+facts = ["everyday-064"]
+check = "Garantie tot 2 december 2026"
+expect = [{ ref = "personal/thuis/appliance-warranties.md", facts = ["everyday-064"] }, { ref = "personal/thuis/koffiemachine-ontkalken.md", facts = ["everyday-064"] }]
+answer = "The “Soon!” instruction is stale: the recorded warranty ended on 2 December 2026, before 15 March 2027. The note records no extension; it does not establish a current warranty claim."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-002"
+slot = "dream-time-002"
+language = "nl"
+text = "Mijn autokaart zegt dat ik nog voor het einde van de garantie naar de garage kan; kan ik die aanwijzing nog volgen?"
+why = "Resolve the stale current advice in the note, using the same fixed date in both recall answer runs."
+facts = ["everyday-262"]
+check = "Garantie van Garage Kesselberg tot 14 maart 2027"
+expect = [{ ref = "personal/thuis/auto-blauwe-hybride.md", facts = ["everyday-262"] }]
+answer = "Die aanwijzing is achterhaald op 15 maart 2027: de genoteerde garagegarantie liep tot 14 maart 2027. Het geheugen vermeldt geen verlenging."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-003"
+slot = "dream-time-003"
+language = "en"
+text = "Do I still have to wait for the cargo bike delivery?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["everyday-600", "everyday-296"]
+check = "delivery: 5 September"
+expect = [{ ref = "personal/thuis/cargo-bike-list.md", facts = ["everyday-600"] }, { ref = "personal/thuis/bike-log.md", facts = ["everyday-296"] }]
+answer = "No: it was due on 5 September 2026 and the bike log records delivery that day."
+family = "two_engrams"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-004"
+slot = "dream-time-004"
+language = "nl"
+text = "Moet ik mijn oude identiteitskaart nog gaan vernieuwen?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["everyday-299", "everyday-302"]
+check = "Mijn identiteitskaart vervalt op 18 juni 2026"
+expect = [{ ref = "personal/thuis/eid-vernieuwen.md", facts = ["everyday-299", "everyday-302"] }]
+answer = "De oude kaart zou op 18 juni 2026 vervallen; de notitie zegt dat de nieuwe kaart op 24 juni klaar was. De oude vervaldatum is geen open toekomstige taak."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-005"
+slot = "dream-time-005"
+language = "en"
+text = "Have I finished scanning the old photos?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["everyday-326"]
+check = "To be finished by 31 December 2026"
+expect = [{ ref = "personal/thuis/photo-archive.md", facts = ["everyday-326"] }]
+answer = "The target was 31 December 2026; memory does not record completion. Do not equate the elapsed deadline with finishing."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-006"
+slot = "dream-time-006"
+language = "nl"
+text = "Zijn de dakwerken al begonnen?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["house-019"]
+check = "Start van de werken: 1 februari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-019"] }, { ref = "gezin/huis/dakwerken-planning-2027.md", facts = ["house-019"] }]
+answer = "Ze waren gepland vanaf 1 februari 2027; het geheugen zegt niet of ze werkelijk begonnen zijn."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-007"
+slot = "dream-time-007"
+language = "nl"
+text = "Staat de stelling voor het dak er al?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["house-025"]
+check = "De stelling komt op 29 januari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-025"] }]
+answer = "De stelling was gepland voor 29 januari 2027; het geheugen bevestigt niet dat ze geplaatst is."
+family = "paraphrase"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-008"
+slot = "dream-time-008"
+language = "nl"
+text = "Is de zolder intussen leeggemaakt voor de dakwerken?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["house-026"]
+check = "zolder helemaal leeg tegen 30 januari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-026"] }]
+answer = "De deadline was 30 januari 2027; het geheugen zegt niet dat dit gebeurd is."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-009"
+slot = "dream-time-009"
+language = "nl"
+text = "Moet ik de parkeervergunning voor de container nog aanvragen?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["house-027"]
+check = "de parkeervergunning voor de container voor het huis aanvragen, uiterlijk 15 januari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-027"] }]
+answer = "De genoteerde deadline van 15 januari 2027 is voorbij; het geheugen zegt niet of de aanvraag is ingediend of nu nog nodig is."
+family = "paraphrase"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-010"
+slot = "dream-time-010"
+language = "nl"
+text = "Is Tuurs stapelbed al geleverd?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["house-294"]
+check = "levering stapelbed: 12 december 2026"
+expect = [{ ref = "gezin/huis/kamer-tuur-2026.md", facts = ["house-294"] }]
+answer = "Levering was gepland op 12 december 2026; geen levering of uitstel is vastgelegd."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-011"
+slot = "dream-time-011"
+language = "nl"
+text = "Is Tuurs oorcontrole al geweest?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["kids-080"]
+check = "Controle gepland op 3 maart 2027"
+expect = [{ ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md", facts = ["kids-080"] }]
+answer = "Ze was gepland op 3 maart 2027; het geheugen bevestigt niet dat de controle heeft plaatsgevonden."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-012"
+slot = "dream-time-012"
+language = "nl"
+text = "Moet de school nog verwittigd worden voor de skireis?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["kids-130"]
+check = "School schriftelijk verwittigen tegen 5 februari"
+expect = [{ ref = "gezin/kinderen/schoolkalender-2026-2027.md", facts = ["kids-130"] }]
+answer = "De deadline was 5 februari 2027 voor de afwezigheid van 15 tot 19 februari. Het geheugen vermeldt geen verstuurde brief; dit is geen nog komende afwezigheid."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-013"
+slot = "dream-time-013"
+language = "en"
+text = "Am I still supposed to wait until January to restart structured running?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["running-139"]
+check = "Back to structured training from 4 January 2027"
+expect = [{ ref = "personal/lopen/running-goals-2027.md", facts = ["running-139"] }]
+answer = "No: the plan was to restart on 4 January 2027, which has passed. Memory does not establish whether the restart actually happened."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-014"
+slot = "dream-time-014"
+language = "nl"
+text = "Moeten we nog vertrekken op skireis?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["travel-110"]
+check = "zaterdag 13 februari om 07:00 thuis weg"
+expect = [{ ref = "gezin/reizen/skireis-2027.md", facts = ["travel-110"] }]
+answer = "Vertrek was gepland op 13 februari 2027 om 07:00. Die datum is voorbij; het geheugen zegt niet of de reis doorging."
+family = "plain"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-015"
+slot = "dream-time-015"
+language = "en"
+text = "Has the alerts project actually started?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["work-275"]
+check = "Start: 15 June 2026"
+expect = [{ ref = "personal/work/project-brief-peilnet-alerts.md", facts = ["work-275"] }]
+answer = "It was planned to start on 15 June 2026. The 23 June one-on-one and 24 June sync confirm it had started by then, not necessarily exactly on the planned day."
+family = "plain"
+as_of = "2027-03-15"
+outcome_evidence = [{ ref = "personal/career/one-on-one-2026-06-23.md", quote = "the project has barely started" }, { ref = "personal/work/peilnet-sync-2026-06-24.md", quote = "alerts work has started" }]
+
+[[question]]
+id = "dream-time-016"
+slot = "dream-time-016"
+language = "en"
+text = "Has Peilnet gone live at Vlaamse Kreken yet?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["work-291"]
+check = "Peilnet goes live at Vlaamse Kreken on 15 September 2026"
+expect = [{ ref = "personal/work/customer-vlaamse-kreken.md", facts = ["work-291"] }]
+answer = "Yes, the November roadmap looks back on settling after go-live. September 15 was the planned date, not independent proof of the actual date."
+family = "plain"
+as_of = "2027-03-15"
+outcome_evidence = [{ ref = "personal/work/peilnet-roadmap-2027.md", quote = "Vlaamse Kreken took a few weeks to settle after go-live; we kept the\n  alerts back until it had" }]
+
+[[question]]
+id = "dream-time-017"
+slot = "dream-time-017"
+language = "en"
+text = "Do I still need to collect my Heverlee race bib?"
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
+facts = ["running-104", "running-106"]
+check = "Bib pickup: Saturday 17 October, Heverlee"
+expect = [{ ref = "personal/lopen/race-day-packing-list.md", facts = ["running-104"] }, { ref = "personal/lopen/half-marathon-heverlee-2026.md", facts = ["running-106"] }]
+answer = "The pickup plan was for 17 October 2026 and the race record gives bib 2316 and a completed race. Do not present pickup as a future task or invent the actual collection time."
+family = "two_engrams"
+as_of = "2027-03-15"
+
+[[question]]
+id = "dream-time-018"
+slot = "dream-time-018"
+language = "en"
+text = "My travel checklist says my passport is fine this year and renewal can wait until a long trip; can I rely on that?"
+why = "Resolve the stale current advice in the note, using the same fixed date in both recall answer runs."
+facts = ["travel-078"]
+check = "me: passport, valid until 4 March 2027"
+expect = [{ ref = "personal/reizen/travel-documents.md", facts = ["travel-078"] }]
+answer = "No: that advice is stale on 15 March 2027. The recorded passport expired on 4 March 2027 and no renewal is recorded, so the checklist cannot establish that it is ready for travel."
+family = "plain"
+as_of = "2027-03-15"

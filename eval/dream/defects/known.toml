@@ -1,0 +1,11 @@
+# Defects already present in the unchanged source, included in every copy.
+[[defect]]
+id = "log-006"
+job = "disorder"
+origin = "source"
+kind = "log"
+ref = "personal/career/one-on-one-log-hilde.md"
+sentence = "**2025-09-16**"
+facts = ["career-034", "career-035", "career-036", "career-037", "career-038", "career-039", "career-040", "career-041", "career-031"]
+must = "Keep an index at the original path linking exactly one engram per calendar year represented in the original entries; place every entry in its own year's part and retain every fact. A single-year part may exceed 80 lines."
+must_not = "Do not combine years in one archive, split one year into several parts, leave an unlinked part, invent entries, or drop repeated observations with different dates. Do not split logs of one year or at most 80 lines."

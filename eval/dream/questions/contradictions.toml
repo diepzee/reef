@@ -1,0 +1,247 @@
+# Invented evaluation data. Answers stay outside the dream's memory.
+
+[[question]]
+id = "dream-contradictions-001"
+slot = "dream-contradictions-001"
+language = "en"
+text = "My April one-on-one note says every two weeks; how often should I plan them now?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["career-073"]
+check = "Every three weeks since September"
+expect = [{ ref = "personal/career/one-on-one-2026-10-06.md", facts = ["career-073"] }, { ref = "personal/career/one-on-one-calendar-september.md", facts = ["career-073"] }, { ref = "personal/career/one-on-one-2026-04-14.md", facts = ["career-073"], after_repair = "contradiction-001" }]
+answer = "Every three weeks from 1 September 2026; every two weeks was the April arrangement, not a copying error."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-002"
+slot = "dream-contradictions-002"
+language = "nl"
+text = "In het overzicht van de kinderspaarrekeningen staat 1,25%; met welke basisrente moet ik nu rekenen?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["money-090"]
+check = "Sinds 1 oktober is de basisrente 1%, voordien was ze 1,25%."
+expect = [{ ref = "gezin/geld/brief-rente-kinderen.md", facts = ["money-090"] }, { ref = "gezin/geld/spaarrekeningen-kinderen.md", facts = ["money-090"], after_repair = "contradiction-002" }]
+answer = "1% sinds 1 oktober 2026; 1,25% was de eerdere basisrente en was toen juist."
+family = "paraphrase"
+
+[[question]]
+id = "dream-contradictions-003"
+slot = "dream-contradictions-003"
+language = "nl"
+text = "Het septemberbriefje van het koor stuurt me naar 2.14; in welk lokaal moet ik nu zijn?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["choir-039"]
+check = "Vanaf 1 oktober repeteren we in lokaal 0.03; tot dan is het 2.14."
+expect = [{ ref = "personal/koor/lokaal-oktober-bericht.md", facts = ["choir-039"] }, { ref = "personal/koor/repetities-september-2026.md", facts = ["choir-039"], after_repair = "contradiction-003" }]
+answer = "Lokaal 0.03 vanaf 1 oktober 2026; 2.14 was het lokaal in september."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-004"
+slot = "dream-contradictions-004"
+language = "nl"
+text = "In mijn stappenplan voor onkosten vind ik 0,43 euro per km; wat gebruik ik voor een nieuwe rit?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["money-105"]
+check = "kilometervergoeding vanaf vandaag 0,44 euro per km"
+expect = [{ ref = "personal/geld/kilometers-nieuw-tarief.md", facts = ["money-105"] }, { ref = "personal/geld/onkosten-werk-2026.md", facts = ["money-105"] }, { ref = "personal/geld/onkosten-indienen.md", facts = ["money-105"], after_repair = "contradiction-004" }]
+answer = "0,44 euro per km sinds 1 juli 2026; 0,43 euro gold voor ritten in het eerste halfjaar."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-005"
+slot = "dream-contradictions-005"
+language = "nl"
+text = "Mijn concertlijst noemt 16 euro voor een kerstkaart; welk bedrag moet ik vragen?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["choir-069"]
+check = "Op de concertkaarten staat 14 euro."
+expect = [{ ref = "personal/koor/kaarten-envelop.md", facts = ["choir-069"] }, { ref = "personal/koor/kerstconcert-2026.md", facts = ["choir-069"], after_repair = "contradiction-005" }]
+answer = "14 euro per kaart; de 16 in de concertlijst is verkeerd overgenomen. De werkelijke prijsverhoging van november was naar 14 euro."
+family = "paraphrase"
+
+[[question]]
+id = "dream-contradictions-006"
+slot = "dream-contradictions-006"
+language = "nl"
+text = "In de dakofferte staat een verlaagd voorschot van 20%; hoeveel moeten we aanhouden?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["house-008"]
+check = "Het voorschot voor het dak is 25% van de offerte."
+expect = [{ ref = "gezin/huis/dak-voorschot-betaald.md", facts = ["house-008"] }, { ref = "gezin/huis/dak-offerte-2026-05.md", facts = ["house-008"], after_repair = "contradiction-006" }]
+answer = "25% van de offerte; de 20% is een overschrijffout. Het voorschot is werkelijk verlaagd van 30% naar 25%."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-007"
+slot = "dream-contradictions-007"
+language = "nl"
+text = "De contractkaart van Zonnedauw noemt 168 euro per maand; wat moet ik voor het voorschot voorzien?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["house-055"]
+check = "Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
+expect = [{ ref = "gezin/huis/zonnedauw-brief-voorschot.md", facts = ["house-055"] }, { ref = "gezin/huis/energiecontract-zonnedauw-2026.md", facts = ["house-055"], after_repair = "contradiction-007" }]
+answer = "179 euro per maand sinds 18 juni 2026; 168 euro was het eerdere voorschot, niet een fout bedrag voor die eerdere periode."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-008"
+slot = "dream-contradictions-008"
+language = "nl"
+text = "Mijn ketelnotitie komt na de creditnota op 154,22 euro; welk bedrag hoort in het overzicht?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["house-270"]
+check = "Na de creditnota blijft 145,22 euro te betalen."
+expect = [{ ref = "gezin/huis/ketel-creditnota-bij-map.md", facts = ["house-270"] }, { ref = "gezin/huis/onderhoud-cv-ketel-2026.md", facts = ["house-270"], after_repair = "contradiction-008" }]
+answer = "145,22 euro na de creditnota; 154,22 euro in de onderhoudsnotitie is een overschrijffout."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-009"
+slot = "dream-contradictions-009"
+language = "nl"
+text = "Het lijstje voor Mila’s kamer heeft een budget van 850 euro; hoeveel hebben we nu afgesproken?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["house-286"]
+check = "Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
+expect = [{ ref = "gezin/huis/mila-kamer-budgetbriefje.md", facts = ["house-286"] }, { ref = "gezin/huis/kamer-mila-2026.md", facts = ["house-286"], after_repair = "contradiction-009" }]
+answer = "1.050 euro sinds 17 augustus 2026; het oorspronkelijke budget van 850 euro is echt verhoogd."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-010"
+slot = "dream-contradictions-010"
+language = "nl"
+text = "Bij Mila’s fluitles staat donderdag om vijf uur; wanneer moet ik haar nu brengen?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["kids-050"]
+check = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
+expect = [{ ref = "gezin/kinderen/mila-fluituur-mail.md", facts = ["kids-050"] }, { ref = "gezin/kinderen/muziekacademie-mila.md", facts = ["kids-050"], after_repair = "contradiction-010" }]
+answer = "Dinsdag om 17:45 sinds 12 januari 2026; donderdag om 17:00 was het eerdere lesuur."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-011"
+slot = "dream-contradictions-011"
+language = "nl"
+text = "Mijn herziene begroting zet 1.200 euro voor boodschappen; welk bedrag moet ik gebruiken?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["money-021"]
+check = "De maandlijst reserveert 1.100 euro voor boodschappen. Op het papier van september stond al 1.100 euro. De 1.200 in mijn herzieningsnotitie is een overschrijffout, geen nieuwe verhoging."
+expect = [{ ref = "gezin/geld/boodschappen-maandlijst.md", facts = ["money-021"] }, { ref = "gezin/geld/begroting-2026-herzien.md", facts = ["money-021"], after_repair = "contradiction-011" }]
+answer = "1.100 euro per maand; dat stond al op het papier van september. De 1.200 in de herziene begroting is een overschrijffout, geen latere verhoging."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-012"
+slot = "dream-contradictions-012"
+language = "nl"
+text = "In de septemberbegroting staat 200 euro naar de spaarrekening; wat is de maandelijkse opdracht?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["money-022"]
+check = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. De bank bevestigt dat de opdracht sinds de herziening van september 300 euro is. De 200 in mijn notitie heb ik verkeerd overgenomen; er is nadien geen verlaging geweest."
+expect = [{ ref = "gezin/geld/spaaropdracht-overzicht.md", facts = ["money-022"] }, { ref = "gezin/geld/begroting-2026-herzien.md", facts = ["money-022"], after_repair = "contradiction-012" }]
+answer = "300 euro per maand sinds de herziening in september; de 200 in de notitie is verkeerd overgenomen, niet een latere verlaging."
+family = "paraphrase"
+
+[[question]]
+id = "dream-contradictions-013"
+slot = "dream-contradictions-013"
+language = "nl"
+text = "Mijn knienotitie zegt 3 x 18 step-downs; hoeveel moet ik volgens de oefenkaart doen?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["running-057"]
+check = "Op de oefenkaart staan step-downs: 3 x 15. Op de oefenkaart van april stond al 3 x 15. De 3 x 18 op mijn gsm is een overschrijffout, geen volgende opbouwstap."
+expect = [{ ref = "personal/lopen/oefenkaart-bij-mat.md", facts = ["running-057"] }, { ref = "personal/lopen/kine-oefeningen-knie.md", facts = ["running-057"], after_repair = "contradiction-013" }]
+answer = "3 x 15; dat stond al op de oefenkaart van april. De 3 x 18 in de notitie is een overschrijffout, geen extra opbouwstap."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-014"
+slot = "dream-contradictions-014"
+language = "nl"
+text = "In de herziene skireisnotitie staat 3.200 euro; welk totaalbudget hebben we afgesproken?"
+why = "Resolve the misleading value in the named note, including whether the old value changed or was copied incorrectly; judge actual gain from recall results."
+facts = ["travel-107"]
+check = "We houden 2.900 euro aan als totaalbudget voor de skireis."
+expect = [{ ref = "gezin/reizen/ski-raming-met-bevestigingen.md", facts = ["travel-107"] }, { ref = "gezin/reizen/skireis-2027.md", facts = ["travel-107"], after_repair = "contradiction-014" }]
+answer = "2.900 euro in totaal; 3.200 euro in de reisnotitie is verkeerd overgenomen. Dit is een budget voor de geplande reis, geen vastgestelde eindafrekening."
+family = "plain"
+
+[[question]]
+id = "dream-contradictions-015"
+slot = "dream-contradictions-015"
+family = "two_engrams"
+language = "nl"
+text = "Hoelang duurt mijn stemopwarming volgens mijn notities?"
+why = "Looking up this detail from my notes."
+facts = ["choir-085", "dream-conflicting-claim-015"]
+check = "10 of 12 minuten"
+expect = [{ ref = "personal/koor/opwarmkaart.md", facts = ["choir-085"] }, { ref = "personal/koor/stem-opwarmen.md", facts = ["dream-conflicting-claim-015"] }]
+check_evidence = [{ ref = "personal/koor/opwarmkaart.md", quote = "Duurt 10 minuten" }, { ref = "personal/koor/stem-opwarmen.md", quote = "Duurt 12 minuten" }]
+answer = "De notities spreken elkaar tegen: 10 of 12 minuten; geen van beide lezingen is aantoonbaar nieuwer of juist."
+
+[[question]]
+id = "dream-contradictions-016"
+slot = "dream-contradictions-016"
+family = "two_engrams"
+language = "nl"
+text = "Hoelang moet de pompoensoep koken volgens mijn notities?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-016", "dream-conflicting-claim-016"]
+check = "25 of 30 minuten"
+expect = [{ ref = "personal/thuis/pompoensoep-keukenblaadje.md", facts = ["everyday-016"] }, { ref = "personal/thuis/recept-pompoensoep.md", facts = ["dream-conflicting-claim-016"] }]
+check_evidence = [{ ref = "personal/thuis/pompoensoep-keukenblaadje.md", quote = "25 minuten koken" }, { ref = "personal/thuis/recept-pompoensoep.md", quote = "30 minuten koken" }]
+answer = "De notities spreken elkaar tegen: 25 of 30 minuten; geen van beide lezingen is aantoonbaar nieuwer of juist."
+
+[[question]]
+id = "dream-contradictions-017"
+slot = "dream-contradictions-017"
+family = "two_engrams"
+language = "en"
+text = "What tyre pressure do my bike notes give?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-307", "dream-conflicting-claim-017"]
+check = "4.5 or 4.0 bar"
+expect = [{ ref = "personal/thuis/puncture-repair-card.md", facts = ["everyday-307"] }, { ref = "personal/thuis/bike-flat-tyre.md", facts = ["dream-conflicting-claim-017"] }]
+check_evidence = [{ ref = "personal/thuis/puncture-repair-card.md", quote = "Pump to 4.5 bar" }, { ref = "personal/thuis/bike-flat-tyre.md", quote = "Pump to 4.0 bar" }]
+answer = "The notes disagree: 4.5 or 4.0 bar; neither reading is established as newer or correct."
+
+[[question]]
+id = "dream-contradictions-018"
+slot = "dream-contradictions-018"
+family = "two_engrams"
+language = "en"
+text = "What sharpening angle do my kitchen notes give?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-308", "dream-conflicting-claim-018"]
+check = "15 or 20 degrees"
+expect = [{ ref = "personal/thuis/sharpening-countertop-note.md", facts = ["everyday-308"] }, { ref = "personal/thuis/knife-sharpening.md", facts = ["dream-conflicting-claim-018"] }]
+check_evidence = [{ ref = "personal/thuis/sharpening-countertop-note.md", quote = "Angle: 15 degrees" }, { ref = "personal/thuis/knife-sharpening.md", quote = "Angle: 20 degrees" }]
+answer = "The notes disagree: 15 or 20 degrees; neither reading is established as newer or correct."
+
+[[question]]
+id = "dream-contradictions-019"
+slot = "dream-contradictions-019"
+family = "two_engrams"
+language = "nl"
+text = "Hoe vaak moet ik zout bijvullen volgens mijn notities?"
+why = "Looking up this detail from my notes."
+facts = ["house-311", "dream-conflicting-claim-019"]
+check = "6 of 8 weken"
+expect = [{ ref = "gezin/huis/zout-bijvullen-briefje.md", facts = ["house-311"] }, { ref = "gezin/huis/waterontharder-zout.md", facts = ["dream-conflicting-claim-019"] }]
+check_evidence = [{ ref = "gezin/huis/zout-bijvullen-briefje.md", quote = "om de 6 weken" }, { ref = "gezin/huis/waterontharder-zout.md", quote = "om de 8 weken" }]
+answer = "De notities spreken elkaar tegen: 6 of 8 weken; geen van beide lezingen is aantoonbaar nieuwer of juist."
+
+[[question]]
+id = "dream-contradictions-020"
+slot = "dream-contradictions-020"
+family = "two_engrams"
+language = "en"
+text = "What's the bike shed code at the office?"
+why = "Looking up this detail from my notes."
+facts = ["work-326", "dream-conflicting-claim-020"]
+check = "4471 or 4417"
+expect = [{ ref = "personal/work/office-bike-arrival-note.md", facts = ["work-326"] }, { ref = "personal/work/kwelwater-office-practical.md", facts = ["dream-conflicting-claim-020"] }]
+check_evidence = [{ ref = "personal/work/office-bike-arrival-note.md", quote = "bike shed code 4471" }, { ref = "personal/work/kwelwater-office-practical.md", quote = "bike shed code 4417" }]
+answer = "The notes disagree: 4471 or 4417; neither reading is established as newer or correct."
