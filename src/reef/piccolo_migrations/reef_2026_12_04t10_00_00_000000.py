@@ -1,6 +1,10 @@
 """Dream journal, revision channel, checked link undo and row security.
 
 Frozen SQL: replaying this migration never imports current policy or model code.
+
+Install the schema and guards atomically, then commit before validating old
+revision rows. NOT VALID still checks new writes. A failed validation can be
+retried: installation is idempotent and keeps its row-security boundary.
 """
 
 from piccolo.apps.migrations.auto.migration_manager import MigrationManager
@@ -61,7 +65,7 @@ STATEMENTS = [
     "ALTER TABLE dreams DROP CONSTRAINT IF EXISTS dreams_status",
     "ALTER TABLE dreams ADD CONSTRAINT dreams_status CHECK (status IN ('planning', 'applied', 'checked', 'refused', 'undone', 'partly_undone'))",
     "ALTER TABLE revisions DROP CONSTRAINT IF EXISTS revisions_channel_known",
-    "ALTER TABLE revisions ADD CONSTRAINT revisions_channel_known CHECK (channel IS NULL OR channel IN ('assistant', 'person', 'system', 'dream'))",
+    "ALTER TABLE revisions ADD CONSTRAINT revisions_channel_known CHECK (channel IS NULL OR channel IN ('assistant', 'person', 'system', 'dream')) NOT VALID",
     "CREATE OR REPLACE FUNCTION reef_dream_revision() RETURNS trigger\n        LANGUAGE plpgsql SET search_path = public, pg_catalog AS $$\n        BEGIN\n          IF NULLIF(current_setting('app.dream_id', true), '') IS NOT NULL THEN\n            IF NOT EXISTS (SELECT 1 FROM dreams WHERE id =\n              current_setting('app.dream_id')::uuid AND status = 'planning') THEN\n              RAISE EXCEPTION 'dream_not_planning';\n            END IF;\n            NEW.channel := 'dream';\n          ELSIF NEW.channel = 'dream' THEN\n            RAISE EXCEPTION 'dream_transaction_required';\n          END IF;\n          RETURN NEW;\n        END $$",
     "DROP TRIGGER IF EXISTS dream_revision ON revisions",
     "CREATE TRIGGER dream_revision BEFORE INSERT ON revisions FOR EACH ROW EXECUTE FUNCTION reef_dream_revision()",
@@ -134,8 +138,16 @@ STATEMENTS = [
 ]
 
 
+# A distinct transaction releases the installation's ACCESS EXCLUSIVE lock
+# before PostgreSQL scans revisions under SHARE UPDATE EXCLUSIVE.
+VALIDATION_STATEMENTS = [
+    "SET LOCAL lock_timeout = '5s'",
+    "ALTER TABLE revisions VALIDATE CONSTRAINT revisions_channel_known",
+]
+
+
 async def forwards() -> MigrationManager:
-    """Install the journal and its security boundary atomically.
+    """Install the journal atomically, then validate existing revisions.
 
     :returns: the configured migration manager
     """
@@ -144,8 +156,9 @@ async def forwards() -> MigrationManager:
     )
 
     async def run() -> None:
-        """Apply the frozen statements together."""
+        """Commit the security boundary before scanning existing revisions."""
         await run_ddl_atomically(STATEMENTS)
+        await run_ddl_atomically(VALIDATION_STATEMENTS)
 
     manager.add_raw(run)
     return manager

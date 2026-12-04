@@ -430,3 +430,74 @@ async def test_the_chain_creates_every_policy_reef_rls_declares(drilled):
         f"declared in reef.rls but no migration creates them: "
         f"{sorted(declared - present)}"
     )
+
+
+async def test_dream_revision_validation_releases_the_installation_lock(
+    drilled, monkeypatch
+):
+    """The real migration commits NOT VALID before scanning with a weaker lock.
+
+    :param drilled: the database built by the migration chain
+    :param monkeypatch: route this migration's connections to the isolated drill
+    """
+    import importlib
+
+    from reef.db import DB, run_ddl_atomically
+
+    module = importlib.import_module(
+        "reef.piccolo_migrations.reef_2026_12_04t10_00_00_000000"
+    )
+    phases = []
+
+    async def connect():
+        """Keep the real transaction helper on the isolated migration database."""
+        return await asyncpg.connect(drilled)
+
+    async def execute(statements):
+        """Observe the committed constraint between the two real transactions.
+
+        :param statements: one phase of the frozen migration
+        """
+        validating = any("VALIDATE CONSTRAINT" in sql for sql in statements)
+        observer = await connect()
+        try:
+            if validating:
+                # A separate connection must already see the committed guard.
+                assert (
+                    await observer.fetchval(
+                        "SELECT convalidated FROM pg_constraint WHERE conrelid = 'revisions'::regclass "
+                        "AND conname = 'revisions_channel_known'"
+                    )
+                    is False
+                )
+        finally:
+            await observer.close()
+        check_locks = """DO $$ BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_locks WHERE pid = pg_backend_pid()
+            AND relation = 'revisions'::regclass AND mode = 'ShareUpdateExclusiveLock' AND granted)
+            OR EXISTS (SELECT 1 FROM pg_locks WHERE pid = pg_backend_pid()
+            AND relation = 'revisions'::regclass AND mode = 'AccessExclusiveLock' AND granted)
+          THEN RAISE EXCEPTION 'validation_lock_too_strong'; END IF;
+        END $$"""
+        await run_ddl_atomically(
+            [*statements, check_locks] if validating else statements
+        )
+        phases.append(validating)
+
+    monkeypatch.setattr(type(DB), "get_new_connection", staticmethod(connect))
+    monkeypatch.setattr(module, "run_ddl_atomically", execute)
+    manager = await module.forwards()
+    for callback in manager.raw:
+        await callback()
+    assert phases == [False, True]
+    observer = await connect()
+    try:
+        assert (
+            await observer.fetchval(
+                "SELECT convalidated FROM pg_constraint WHERE conrelid = 'revisions'::regclass "
+                "AND conname = 'revisions_channel_known'"
+            )
+            is True
+        )
+    finally:
+        await observer.close()

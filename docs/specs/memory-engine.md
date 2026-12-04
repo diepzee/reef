@@ -393,6 +393,10 @@ Built in step 1 (4 December 2026), before any dream planning job or model call:
   revisions with channel `dream`. A planner reads memory only through
   `DreamReader`, bound to that target. Apply requires recorded reads and
   journals them; caller-declared source ids cannot replace those reads.
+  A planner must read memory only through `DreamReader`. The database cannot
+  tie a plan's text to what was read, so any other route of reading breaks
+  the source rule. Recorded reads and row security enforce scope; they do
+  not prove where the planner obtained its text.
 - `catch_up` adds per-dream counts by space and how to undo, without
   engram text or titles. Its ordinary activity list omits dream revisions.
 

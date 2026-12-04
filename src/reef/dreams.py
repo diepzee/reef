@@ -123,7 +123,8 @@ def missing_facts(old: str, new: str, merged: str = "") -> frozenset[str]:
     """Return old fact tokens absent from the rewrite and its merge destination.
 
     Dutch and English grammar can change, while content words, names, dates,
-    numbers and codes must remain. This errs on the side of refusing a valid
+    numbers and codes must remain. Every number retains its preceding word,
+    even when no month or date appears. This errs on the side of refusing a valid
     paraphrase; it does not prove that a sentence still means the same thing.
 
     :param old: original text
@@ -268,6 +269,11 @@ class DreamReader:
     Every returned engram is recorded, including its version. Plans cannot
     substitute a caller-declared source list for these reads. Keep this
     reader with the plan and pass it to :func:`apply`.
+
+    A planner must read memory only through DreamReader. The database cannot
+    tie a plan's text to what was read, so any other route of reading breaks
+    the source rule. Recorded reads and row security enforce scope; they do
+    not prove where the planner obtained its text.
     """
 
     def __init__(self, principal: Principal, space: str) -> None:
