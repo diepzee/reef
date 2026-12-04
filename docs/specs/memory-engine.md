@@ -412,13 +412,16 @@ reservations and checked apply. Model calls never hold the apply transaction.
 The worker always uses the real UTC date; only the measurement runner reads
 `REEF_DREAM_EVAL_TODAY`.
 
-The deterministic Dutch/English selector excludes records, superseded notes,
-dated paths and files, and selects expired future clauses in current notes or live
-tracking sections. It reads through one `DreamReader` per owned space,
+The deterministic Dutch/English selector excludes replaced notes, files and
+paths containing a day or month, never a bare event year. Every span with a
+past calendar reference becomes a candidate, including records, validity
+dates and already corrected text. Partial calendar periods use their first
+day for selection only; the model resolves their meaning from the whole note.
+It reads through one `DreamReader` per owned space,
 including same-space replacement links. It looks for dated, explicit outcome
 evidence before asking Anthropic to rewrite one note. The model may only change
 selected spans after confirming the whole note describes the present. Each
-structured clause is either planned (with a planning phrase in the note's
+structured clause is unchanged (exact original text), planned (with a planning phrase in the note's
 language and no new content words) or happened (with a supplied evidence ID
 and citation). Facts, scope and later edits remain checked by `apply` in
 per-note savepoints. These checks do not prove meaning: the independent B2 judge
@@ -429,7 +432,9 @@ of a dollar, and elapsed milliseconds. Every request reserves a conservative
 cost before sending; timed-out requests retain that reservation. Retries share
 the per-space dream cap and the person's UTC daily cap across spaces. A
 database lock serializes reservations and durable note-version claims;
-unchanged or refused versions are not sent again. No candidates means no
+unchanged or refused versions are not sent again. A successful output version
+is remembered too: it already includes the model's fine-clause decisions.
+No candidates means no
 journal row. A failure closes a created row, while a failed note is skipped
 and a cost limit still lets completed plans apply. The default model is
 `claude-haiku-5-5`, with thinking explicitly disabled and tiered list prices;
@@ -440,8 +445,12 @@ disclosure before enabling it.
 
 The measurement runner exports first, second and tenth results, real recall
 passages for an independent answerer, and complete before/after/undo runtime state.
-Candidate selection finds 29/47 defects (below the 80% bar) and touches 0/123
-protected clauses. Twenty unseen notes give 10/10 current plans and 0/10 records.
+Candidate selection finds 43/47 defects (91.5%), with 44/123 protected clauses
+also candidates; actual rewrites must leave them intact. Four hard exclusions
+make the requested 45/47 candidate target unreachable. Twenty held-out notes
+give 10/10 current plans and 7/10 records as candidates, with three dated paths
+excluded. Expected first-pass API cost across both eval spaces is about
+US$0.026 under the documented offline token assumptions, not measured billing.
 Real-model gain, semantic correctness and search replay remain to be measured.
 Under Wouter's 4 December B9 ruling, undo restores exact content, links and
 flags while retaining every original and dream revision and adding the undo

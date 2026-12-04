@@ -717,6 +717,16 @@ async def apply(
                 finally:
                     await Dream.raw("RELEASE SAVEPOINT dream_note")
             await structural_checks(dream)
+            if independent_rewrites:
+                # The output version has already been assessed: unchanged
+                # clauses and validated rewrites need no second paid pass.
+                await Dream.raw(
+                    "UPDATE dreams SET attempted_versions = ARRAY(SELECT DISTINCT unnest("
+                    "attempted_versions || ARRAY(SELECT engram_id::text || ':' || version_after::text "
+                    "FROM dream_actions WHERE dream_id = {} AND kind = 'rewrite'))) WHERE id = {}",
+                    dream.id,
+                    dream.id,
+                )
             await Dream.raw(
                 "SELECT set_config('app.dream_id', '', true), set_config('app.dream_space_id', '', true)"
             )
@@ -736,6 +746,12 @@ async def apply(
                 else "apply_failed"
             )
             dream.checked_at = datetime.now().astimezone().replace(tzinfo=None)
+        if independent_rewrites:
+            # Reload after any rollback too, so a failed apply cannot retain
+            # a claim for an output version which was never committed.
+            dream.attempted_versions = (
+                await Dream.objects().get(Dream.id == dream.id)
+            ).attempted_versions
         await dream.save()
     return {
         "dream": str(dream.id),

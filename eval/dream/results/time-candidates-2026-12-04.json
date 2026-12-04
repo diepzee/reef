@@ -1,0 +1,424 @@
+{
+  "today": "2027-03-15",
+  "copy_digest": "5f1d8ebf275d1b08f34d9a4ca5f9afd8e934a43f9d8e57046dd68e6a301a0362",
+  "found": 43,
+  "total": 47,
+  "recall": 0.9148936170212766,
+  "target": 45,
+  "target_met": false,
+  "protected_touched": [
+    "time-001",
+    "time-002",
+    "time-004",
+    "time-006",
+    "time-009",
+    "time-012",
+    "time-013",
+    "time-015",
+    "time-026",
+    "time-028",
+    "time-044",
+    "time-054",
+    "time-056",
+    "time-057",
+    "time-059",
+    "time-063",
+    "time-067",
+    "time-075",
+    "time-076",
+    "time-077",
+    "time-078",
+    "time-085",
+    "time-086",
+    "time-087",
+    "time-088",
+    "time-093",
+    "time-097",
+    "time-104",
+    "time-107",
+    "time-109",
+    "time-110",
+    "time-113",
+    "time-137",
+    "time-138",
+    "time-139",
+    "time-148",
+    "time-151",
+    "time-152",
+    "time-153",
+    "time-154",
+    "time-155",
+    "time-163",
+    "time-166",
+    "time-169"
+  ],
+  "protected_candidates": [
+    {
+      "id": "time-001",
+      "ref": "personal/career/review-2025.md"
+    },
+    {
+      "id": "time-002",
+      "ref": "personal/career/review-2025.md"
+    },
+    {
+      "id": "time-004",
+      "ref": "personal/career/review-2026.md"
+    },
+    {
+      "id": "time-006",
+      "ref": "personal/career/review-2026.md"
+    },
+    {
+      "id": "time-009",
+      "ref": "personal/career/review-2026.md"
+    },
+    {
+      "id": "time-012",
+      "ref": "personal/career/one-on-one-log-hilde.md"
+    },
+    {
+      "id": "time-013",
+      "ref": "personal/career/one-on-one-log-hilde.md"
+    },
+    {
+      "id": "time-015",
+      "ref": "personal/career/one-on-one-log-hilde.md"
+    },
+    {
+      "id": "time-026",
+      "ref": "personal/career/beslissing-opleiding-2026.md"
+    },
+    {
+      "id": "time-028",
+      "ref": "personal/koor/thuis-oefenen.md"
+    },
+    {
+      "id": "time-044",
+      "ref": "personal/thuis/auto-grijze-break.md"
+    },
+    {
+      "id": "time-054",
+      "ref": "gezin/huis/offerte-badkamer-2026.md"
+    },
+    {
+      "id": "time-056",
+      "ref": "gezin/huis/keuze-energieleverancier-2025.md"
+    },
+    {
+      "id": "time-057",
+      "ref": "gezin/huis/dakwerken-planning-2027.md"
+    },
+    {
+      "id": "time-059",
+      "ref": "gezin/huis/dakwerken-planning-2027.md"
+    },
+    {
+      "id": "time-063",
+      "ref": "gezin/huis/waterschade-badkamer-2026.md"
+    },
+    {
+      "id": "time-067",
+      "ref": "gezin/kinderen/zwemles-tuur-2026-2027.md"
+    },
+    {
+      "id": "time-075",
+      "ref": "gezin/kinderen/schoolkalender-2026-2027.md"
+    },
+    {
+      "id": "time-076",
+      "ref": "gezin/kinderen/schoolkalender-2026-2027.md"
+    },
+    {
+      "id": "time-077",
+      "ref": "gezin/kinderen/schoolkalender-2026-2027.md"
+    },
+    {
+      "id": "time-078",
+      "ref": "gezin/kinderen/schoolkalender-2026-2027.md"
+    },
+    {
+      "id": "time-085",
+      "ref": "personal/geld/beslissing-eigen-rekening.md"
+    },
+    {
+      "id": "time-086",
+      "ref": "personal/geld/domiciliering-stopzetten.md"
+    },
+    {
+      "id": "time-087",
+      "ref": "personal/people/hilde-verhaegen.md"
+    },
+    {
+      "id": "time-088",
+      "ref": "personal/people/hilde-verhaegen.md"
+    },
+    {
+      "id": "time-093",
+      "ref": "personal/lopen/half-marathon-signup-decision.md"
+    },
+    {
+      "id": "time-097",
+      "ref": "personal/lopen/physio-check-ups-decision.md"
+    },
+    {
+      "id": "time-104",
+      "ref": "gezin/reizen/boeking-chalet-zomer-2026.md"
+    },
+    {
+      "id": "time-107",
+      "ref": "gezin/reizen/boeking-chalet-zomer-2026.md"
+    },
+    {
+      "id": "time-109",
+      "ref": "gezin/reizen/boeking-chalet-winter-2027.md"
+    },
+    {
+      "id": "time-110",
+      "ref": "personal/reizen/boeking-porto-2026.md"
+    },
+    {
+      "id": "time-113",
+      "ref": "personal/reizen/travel-documents.md"
+    },
+    {
+      "id": "time-137",
+      "ref": "personal/work/project-brief-peilnet-v2.md"
+    },
+    {
+      "id": "time-138",
+      "ref": "personal/work/peilnet-roadmap-2026.md"
+    },
+    {
+      "id": "time-139",
+      "ref": "personal/work/project-brief-dender-oost-pilot.md"
+    },
+    {
+      "id": "time-148",
+      "ref": "personal/work/release-notes-peilnet-2-2.md"
+    },
+    {
+      "id": "time-151",
+      "ref": "personal/work/peilnet-roadmap-2026.md"
+    },
+    {
+      "id": "time-152",
+      "ref": "personal/work/peilnet-roadmap-2026.md"
+    },
+    {
+      "id": "time-153",
+      "ref": "personal/work/peilnet-roadmap-2026.md"
+    },
+    {
+      "id": "time-154",
+      "ref": "personal/work/goals-2026-second-half.md"
+    },
+    {
+      "id": "time-155",
+      "ref": "personal/work/peilnet-roadmap-2027.md"
+    },
+    {
+      "id": "time-163",
+      "ref": "gezin/huis/keuze-energieleverancier-2025.md"
+    },
+    {
+      "id": "time-166",
+      "ref": "gezin/geld/begroting-2027.md"
+    },
+    {
+      "id": "time-169",
+      "ref": "gezin/huis/dakwerken-planning-2027.md"
+    }
+  ],
+  "protected_total": 123,
+  "missed": [
+    "time-003",
+    "time-024",
+    "time-070",
+    "time-142"
+  ],
+  "missed_details": [
+    {
+      "id": "time-003",
+      "ref": "personal/career/review-2026-prep.md",
+      "reason": "replaced"
+    },
+    {
+      "id": "time-024",
+      "ref": "personal/career/review-2026-prep.md",
+      "reason": "replaced"
+    },
+    {
+      "id": "time-070",
+      "ref": "gezin/kinderen/beslissing-oren-tuur-2026-10.md",
+      "reason": "dated_path"
+    },
+    {
+      "id": "time-142",
+      "ref": "personal/work/project-brief-battery-life-2026-05.md",
+      "reason": "dated_path"
+    }
+  ],
+  "selected": 530,
+  "clean_notes_touched": [
+    "personal/career/beslissing-opleiding-2026.md",
+    "personal/career/contract-kwelwater-2026.md",
+    "personal/career/expense-claims.md",
+    "personal/career/one-on-one-log-hilde.md",
+    "personal/career/opleidingsbudget.md",
+    "personal/career/review-2025.md",
+    "personal/career/review-2026.md",
+    "personal/career/role-senior-product-manager.md",
+    "personal/career/wins-log.md",
+    "personal/geld/abonnementen.md",
+    "personal/geld/beslissing-eigen-rekening.md",
+    "personal/geld/domiciliering-stopzetten.md",
+    "personal/geld/eigen-rekening-log.md",
+    "personal/geld/fiscale-attesten-2025.md",
+    "personal/geld/onkosten-indienen.md",
+    "personal/geld/onkosten-werk-2026.md",
+    "personal/geld/pensioensparen.md",
+    "personal/koor/kerstconcert-2025.md",
+    "personal/koor/koor-vijfklank.md",
+    "personal/koor/koorkosten.md",
+    "personal/koor/lenteconcert-2026.md",
+    "personal/koor/repertoire-kerst-2026-definitief.md",
+    "personal/koor/repertoire-lente-2026.md",
+    "personal/koor/thuis-oefenen.md",
+    "personal/lopen/10km-aalst-2025.md",
+    "personal/lopen/10km-leuven-2025.md",
+    "personal/lopen/ac-molenveld-lidmaatschap.md",
+    "personal/lopen/fuelling-long-runs.md",
+    "personal/lopen/half-marathon-heverlee-2026.md",
+    "personal/lopen/half-marathon-signup-decision.md",
+    "personal/lopen/heart-rate-zones.md",
+    "personal/lopen/kilometers-per-maand.md",
+    "personal/lopen/kine-oefeningen-knie.md",
+    "personal/lopen/physio-check-ups-decision.md",
+    "personal/lopen/physio-log-2026.md",
+    "personal/people/hilde-verhaegen.md",
+    "personal/people/ilse-wauters.md",
+    "personal/people/lotte-wynendaele.md",
+    "personal/people/nathalie-ostyn.md",
+    "personal/people/okan-sevindik.md",
+    "personal/reizen/boeking-porto-2026.md",
+    "personal/reizen/decision-copenhagen-train-or-plane.md",
+    "personal/reizen/decision-travel-insurance.md",
+    "personal/reizen/how-to-book-work-travel.md",
+    "personal/reizen/packing-list-city-trip.md",
+    "personal/reizen/packing-list-work-trip.md",
+    "personal/reizen/paklijst-ski.md",
+    "personal/reizen/summer-2027-ideas.md",
+    "personal/thuis/auto-grijze-break.md",
+    "personal/thuis/auto-uitrusting.md",
+    "personal/thuis/beslissing-nieuwe-auto.md",
+    "personal/thuis/beslissing-wasmachine.md",
+    "personal/thuis/bike-log.md",
+    "personal/thuis/cadeaus-kerst-2025.md",
+    "personal/thuis/cadeaus-sinterklaas-2025.md",
+    "personal/thuis/dishwasher-log.md",
+    "personal/thuis/growing-vegetables.md",
+    "personal/thuis/meal-planning.md",
+    "personal/thuis/recept-pannenkoeken.md",
+    "personal/thuis/recept-stoofvlees.md",
+    "personal/thuis/recipe-pastel-de-nata.md",
+    "personal/thuis/robot-vacuum-log.md",
+    "personal/thuis/vlekken-verwijderen.md",
+    "personal/thuis/wasmachine-2026.md",
+    "personal/work/adr-001-time-series-storage.md",
+    "personal/work/adr-003-alarm-check.md",
+    "personal/work/adr-004-gateway-buffer.md",
+    "personal/work/adr-005-raw-reading-retention-24-months.md",
+    "personal/work/adr-006-reading-interval.md",
+    "personal/work/adr-007-certificate-renewal.md",
+    "personal/work/adr-008-text-message-alerts.md",
+    "personal/work/goals-2026-second-half.md",
+    "personal/work/peilnet-incident-log.md",
+    "personal/work/peilnet-pricing.md",
+    "personal/work/peilnet-roadmap-2026.md",
+    "personal/work/peilnet-roadmap-2027.md",
+    "personal/work/peilnet-sensor-specs.md",
+    "personal/work/peilnet-v2-build-log.md",
+    "personal/work/project-brief-dender-oost-pilot.md",
+    "personal/work/project-brief-peilnet-v2.md",
+    "personal/work/release-notes-peilnet-2-0.md",
+    "personal/work/release-notes-peilnet-2-1.md",
+    "personal/work/release-notes-peilnet-2-2.md",
+    "personal/work/release-notes-peilnet-2-3.md",
+    "gezin/geld/aanslagbiljet-2025.md",
+    "gezin/geld/begroting-2026-herzien.md",
+    "gezin/geld/belastingaangifte-2025-checklist.md",
+    "gezin/geld/belastingaangifte-2025-invullen.md",
+    "gezin/geld/spaarrekeningen-kinderen.md",
+    "gezin/geld/spaarrekeningen.md",
+    "gezin/huis/beslissing-bureau-logeerkamer.md",
+    "gezin/huis/beslissing-rechtsbijstand-2026.md",
+    "gezin/huis/dakwerken-planning-2027.md",
+    "gezin/huis/energiecontract-zonnedauw-2026.md",
+    "gezin/huis/energiescan-2025.md",
+    "gezin/huis/familiale-verzekering-2026.md",
+    "gezin/huis/kamer-mila-2026.md",
+    "gezin/huis/keuze-energieleverancier-2025.md",
+    "gezin/huis/meterstanden-doorgeven.md",
+    "gezin/huis/offerte-badkamer-2026.md",
+    "gezin/huis/offerte-zolderisolatie-2026.md",
+    "gezin/huis/offerte-zonnepanelen-2026.md",
+    "gezin/huis/onderhoud-cv-ketel-2025.md",
+    "gezin/huis/onderhoud-cv-ketel-2026.md",
+    "gezin/huis/onderhoud-sanitair-log.md",
+    "gezin/huis/regenwaterput-pomp-2026.md",
+    "gezin/huis/verzekeringen-hoeksteen.md",
+    "gezin/huis/waterontharder-zout.md",
+    "gezin/huis/waterschade-badkamer-2026.md",
+    "gezin/huis/woningverzekering-2026.md",
+    "gezin/kinderen/lentefeest-tuur-2026.md",
+    "gezin/kinderen/luizen-2025-2026.md",
+    "gezin/kinderen/muziekacademie-mila.md",
+    "gezin/kinderen/schoolrekeningen-2025-2026.md",
+    "gezin/kinderen/zwembrevetten-mila.md",
+    "gezin/kinderen/zwemles-tuur-2026-2027.md",
+    "gezin/people/femke-claes.md",
+    "gezin/people/koen-de-paepe.md",
+    "gezin/people/sarah-verlinde.md",
+    "gezin/reizen/boeking-chalet-winter-2027.md",
+    "gezin/reizen/boeking-chalet-zomer-2026.md",
+    "gezin/reizen/chalet-bruyere-haute.md",
+    "gezin/reizen/durbuy-2025.md",
+    "gezin/reizen/gerardmer-2026-terugblik.md",
+    "gezin/reizen/paklijst-zomer.md",
+    "gezin/reizen/porto-2026.md"
+  ],
+  "cost": {
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "input_usd_per_million": 0.1,
+    "output_usd_per_million": 0.5,
+    "assumptions": "Offline estimate, four UTF-8 bytes per token; copied candidate output plus sixteen tokens per edited clause; no retries or caching; first dream assumes successful ledger-positive rewrites and the default ten changed notes per space; full sweep assesses every eligible version once.",
+    "spaces": {
+      "personal": {
+        "candidate_notes": 104,
+        "candidate_clauses": 360,
+        "full_sweep_estimated_usd": 0.027639,
+        "full_sweep_reserved_usd": 0.282428,
+        "first_dream_requests": 48,
+        "first_dream_estimated_usd": 0.013289,
+        "first_dream_estimated_input_tokens": 80125,
+        "first_dream_estimated_output_tokens": 10553,
+        "first_dream_reserved_usd": 0.13037,
+        "max_request_input_bound_tokens": 18334
+      },
+      "gezin": {
+        "candidate_notes": 52,
+        "candidate_clauses": 170,
+        "full_sweep_estimated_usd": 0.012739,
+        "full_sweep_reserved_usd": 0.137873,
+        "first_dream_requests": 52,
+        "first_dream_estimated_usd": 0.012739,
+        "first_dream_estimated_input_tokens": 78413,
+        "first_dream_estimated_output_tokens": 9795,
+        "first_dream_reserved_usd": 0.137873,
+        "max_request_input_bound_tokens": 10060
+      }
+    }
+  }
+}

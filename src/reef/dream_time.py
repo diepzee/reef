@@ -1,7 +1,7 @@
-"""Find stale plans without a model, then request narrowly bounded rewrites.
+"""Find past calendar references, leaving temporal meaning to the model.
 
 The selector knows Dutch and English calendar expressions. It deliberately
-leaves ambiguous dates and historical records alone. It never reads an eval
+excludes files, dated paths and replaced notes. It never reads an eval
 ledger; the same selector runs in production and in the measuring runner.
 """
 
@@ -32,9 +32,11 @@ MONTHS = {
     for name in names.split()
 }
 _MONTH = "|".join(MONTHS)
+_MONTH_NUMBER = r"(?:0?[1-9]|1[0-2])"
+_DAY_NUMBER = r"(?:0?[1-9]|[12]\d|3[01])"
 _PATH_DATE = re.compile(
-    rf"(?<!\d)(?:20\d{{2}}[-_/]\d{{1,2}}(?:[-_/]\d{{1,2}})?|"
-    rf"\d{{1,2}}[-_/]\d{{1,2}}[-_/]20\d{{2}}|"
+    rf"(?<!\d)(?:20\d{{2}}[-_/]{_MONTH_NUMBER}(?:[-_/]{_DAY_NUMBER})?|"
+    rf"{_DAY_NUMBER}[-_/]{_MONTH_NUMBER}[-_/]20\d{{2}}|"
     rf"(?:{_MONTH})[-_ /]20\d{{2}}|20\d{{2}}[-_ /](?:{_MONTH}))(?!\d)",
     re.IGNORECASE,
 )
@@ -44,12 +46,6 @@ _DATE = re.compile(
     re.IGNORECASE,
 )
 _LINK = re.compile(r"\[\[.*?\]\]")
-_PAST = re.compile(
-    r"\b(was planned|were planned|was scheduled|had been|was gepland|waren gepland|"
-    r"stond gepland|stonden gepland|past plan|eerder gepland|historisch plan|"
-    r"oorspronkelijk gepland|uitkomst onbekend|outcome unknown|expired|verstreken|afgelopen)\b",
-    re.IGNORECASE,
-)
 _FUTURE = re.compile(
     r"\b(will|comes|coming|goes live|starts?|planned|scheduled|due|launch|deadline|delivery|pickup|"
     r"away from|on holiday|to be finished|vertrek|verzamelen|begint|beginnen|"
@@ -58,40 +54,17 @@ _FUTURE = re.compile(
     r"missen school|weer aan het werk|nog doen)\b",
     re.IGNORECASE,
 )
-_RECORD = re.compile(
-    r"\b(notulen|vergadering|overleg|gesprek|dagboek|minutes|journal|standup|"
-    r"meeting|sync|kickoff|kick-off|retro|review|log|logboek|verslag|"
-    r"repetities?|oudercontact|doktersbezoek|waterschade|consult|bezoek|offerte|boeking|release.notes|itinerary)\b",
-    re.IGNORECASE,
-)
-_SNAPSHOT = re.compile(
-    r"stand van zaken op|\bas of\b|signed.off|approved .{0,30}\b20\d{2}\b|"
-    r"goedgekeurd op|vastgelegd op",
-    re.IGNORECASE,
-)
-_DECISION = re.compile(
-    r"beslist op|decision.{0,30}\b20\d{2}\b|decided on", re.IGNORECASE
-)
-_LIVE = re.compile(
-    r"planning|nog te doen|na het besluit|next steps|tracking", re.IGNORECASE
-)
 _OUTCOME = re.compile(
     r"\b(completed|finished|delivered|cancelled|canceled|went live|launched|"
     r"signed|received|afgerond|geleverd|geannuleerd|afgezegd|ondertekend|"
     r"ontvangen|klaar|doorgegaan)\b",
     re.IGNORECASE,
 )
-_HISTORY = re.compile(
-    r"\b(started|agreed|submitted|signed|received|sounded|said|sat down|"
-    r"was|were|had|kwam|gehad|gemaakt|hebben bijgestuurd|schreef ik|"
-    r"naam gekregen|verkocht|telling|eindtelling|ingediend)\b",
-    re.IGNORECASE,
-)
 
 
 @dataclass(frozen=True)
 class Clause:
-    """An exact, editable span and the latest event date it states."""
+    """A candidate span and its latest past calendar lower bound, not an outcome."""
 
     start: int
     end: int
@@ -152,6 +125,45 @@ def blocks(body: str) -> list[tuple[int, int, str, str]]:
     return result
 
 
+def calendar_dates(text: str, year: int | None, written: date | None) -> list[date]:
+    """Include partial calendar periods without deciding what their prose means.
+
+    A month or year is represented by its first day: a period intersecting
+    the past qualifies for assessment, not automatically for rewriting.
+    Standalone month names use the writing year when available. Fully dated
+    expressions are removed before looking for partial periods, so a future
+    day does not also qualify through its year alone.
+
+    :param text: candidate text, including calendar references in links
+    :param year: event year from the note name, or the writing year
+    :param written: original writing date for standalone months
+    :returns: exact dates and lower bounds for partial calendar periods
+    """
+    result = dates(text, year)
+    remaining = _DATE.sub(" ", text)
+    numeric = re.compile(r"\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b")
+    for match in numeric.finditer(remaining):
+        try:
+            result.append(date(int(match[3]), int(match[2]), int(match[1])))
+        except ValueError:
+            pass
+    remaining = numeric.sub(" ", remaining)
+    month_year = re.compile(rf"\b({_MONTH})[ -]+(20\d{{2}})\b", re.IGNORECASE)
+    for match in month_year.finditer(remaining):
+        result.append(date(int(match[2]), MONTHS[match[1].casefold()], 1))
+    remaining = month_year.sub(" ", remaining)
+    month_context = written.year if written else year
+    if month_context:
+        result.extend(
+            date(month_context, MONTHS[m.group().casefold()], 1)
+            for m in re.finditer(rf"\b(?:{_MONTH})\b", remaining, re.IGNORECASE)
+        )
+    result.extend(
+        date(int(m.group()), 1, 1) for m in re.finditer(r"\b20\d{2}\b", remaining)
+    )
+    return result
+
+
 def select_clauses(
     path: str,
     title: str,
@@ -161,7 +173,7 @@ def select_clauses(
     written: date | None = None,
     replaced: bool = False,
 ) -> list[Clause]:
-    """Select expired future clauses in a current note without model calls.
+    """Select every past-dated span outside the three hard exclusions.
 
     :param path: the note's path, never a stored file
     :param title: its title
@@ -169,68 +181,21 @@ def select_clauses(
     :param today: the real date, or the measurement's frozen date
     :param written: original writing date for a year omitted from the prose
     :param replaced: whether a newer note replaces this one
-    :returns: nonoverlapping exact spans; empty for protected records
+    :returns: nonoverlapping candidates, including historical or already fine text
     """
-    label = path + " " + title
     prose = _LINK.sub("", body)
-    if (
-        replaced
-        or path.startswith("file/")
-        or _PATH_DATE.search(path)
-        or _SNAPSHOT.search(prose[:1000])
-    ):
+    if replaced or path.startswith("file/") or _PATH_DATE.search(path):
         return []
-    if re.search(
-        r"^#{1,6}\s+(achteraf|retrospective|afterwards)\s*$",
-        prose,
-        re.IGNORECASE | re.MULTILINE,
-    ):
-        return []
-    prep = bool(re.search(r"\bprep\b|voorbereiding", label, re.IGNORECASE))
-    if not prep and _RECORD.search(label.replace("_", " ")):
-        return []
-    decision = bool(
-        _DECISION.search(prose[:700])
-        or re.search(r"decision|beslissing", label, re.IGNORECASE)
-    )
     years = re.findall(r"\b20\d{2}\b", path + " " + title)
     year = int(years[0]) if years else written.year if written else None
     if year is None:
         known = dates(prose, None)
         year = max(known).year if known else None
     selected = []
-    for start, end, text, heading in blocks(body):
-        clean = _LINK.sub("", text)
-        if decision and not _LIVE.search(heading):
-            continue
-        if re.match(
-            rf"(?:- )?(?:20\d{{2}}-\d{{2}}-\d{{2}}\s+[—–]|\d{{1,2}}(?:/\d|\s+(?:{_MONTH}|jan|feb|mar|apr|jun|jul|aug|sep|oct|okt|nov|dec)\b))",
-            clean,
-            re.IGNORECASE,
-        ):
-            continue
-        if _PAST.search(clean) or re.match(r"- \[x\]", clean, re.IGNORECASE):
-            continue
-        # A dated update may accompany a plan, but cannot turn a timeless
-        # fact into an expired event. Look for an event in the original line.
-        original = clean.split("**Update")[0]
-        original = re.sub(r"\bons vieren\b", "", original, flags=re.IGNORECASE)
-        found = dates(original, year)
-        if not found or max(found) >= today:
-            continue
-        if dates(clean, year) and max(dates(clean, year)) >= today:
-            continue
-        # A bare validity date is a fact, not a prediction.
-        if re.search(r"valid until", clean, re.IGNORECASE) and not _FUTURE.search(
-            clean
-        ):
-            continue
-        if _HISTORY.search(original):
-            continue
-        future = _FUTURE.search(original)
-        if not future:
-            continue
-        selected.append(Clause(start, end, text, max(found)))
+    for start, end, text, _ in blocks(body):
+        past = [d for d in calendar_dates(text, year, written) if d < today]
+        if past:
+            selected.append(Clause(start, end, text, max(past)))
     return selected
 
 

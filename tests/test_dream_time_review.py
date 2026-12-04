@@ -61,7 +61,7 @@ def test_held_out_selection():
             "records_total": 10,
         }
     )
-    assert selected == [expected for _, _, _, expected in HELD_OUT]
+    assert selected == [True] * 7 + [False] * 3 + [True] * 10
 
 
 def test_no_insert_at_span_end():
@@ -69,6 +69,22 @@ def test_no_insert_at_span_end():
     before = "Bo comes on 10 January 2026."
     spans = select_clauses("visitor", "Visitor", before, TODAY)
     assert not only_selected_changed(before, before + " He came.", spans)
+
+
+def test_unchanged_decision_must_keep_exact_text():
+    """The model cannot edit a clause while declaring it already fine."""
+    body = "Passport valid until 4 March 2027."
+    clauses = select_clauses("documents", "Documents", body, TODAY)
+    answer = {
+        "describes_present": True,
+        "clauses": [
+            {"index": 0, "status": "unchanged", "text": body, "evidence_id": None}
+        ],
+    }
+    assert validate_output(body, clauses, [[]], answer) == body
+    answer["clauses"][0]["text"] = "Passport expired."
+    with pytest.raises(DreamRefused, match="unchanged_clause_edited"):
+        validate_output(body, clauses, [[]], answer)
 
 
 async def test_thinking_is_disabled_and_ignored(monkeypatch):
@@ -483,3 +499,62 @@ async def test_unissued_cap_refusal_does_not_consume_note_version(consented):
 
     await run_space(consented.principal, "personal", model_factory=Later)
     assert Later.calls == 2
+
+
+async def test_mixed_clause_decisions_are_applied_and_remembered(world, monkeypatch):
+    """A fine clause stays exact beside a repair, with no second paid pass."""
+    from reef.engrams import get_engram
+
+    for key in ("enabled", "time", "outside_model"):
+        monkeypatch.setattr(get_settings().dream, key, True)
+    caller = caller_for(world[0])
+    body = "Bo comes on 10 January 2026.\n\nPassport valid until 4 March 2027.\n"
+    original = await save_as(caller, "personal", "current", body)
+    async with transaction_scope():
+        await outside_model_settings(caller.principal, "personal", True)
+
+    class Mixed(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Change the stale plan and explicitly preserve the validity fact."""
+            answer = await super().rewrite(request)
+            answer["clauses"][1]["status"] = "unchanged"
+            return answer
+
+    result = await run_space(
+        caller.principal, "personal", today=TODAY, model_factory=Mixed
+    )
+    assert result["status"] == "applied"
+    async with transaction_scope():
+        note = await get_engram(caller.principal, "personal", original.path)
+        assert note.body == body.replace("comes", "was planned")
+    await run_space(caller.principal, "personal", today=TODAY, model_factory=Mixed)
+    assert Mixed.calls == 1
+
+
+async def test_all_clauses_unchanged_are_remembered(consented):
+    """Current notes whose individual clauses are fine are assessed only once."""
+
+    class Fine(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Return an explicit unchanged decision for every candidate."""
+            type(self).calls += 1
+            return {
+                "describes_present": True,
+                "clauses": [
+                    {
+                        "index": i,
+                        "status": "unchanged",
+                        "text": c["text"],
+                        "evidence_id": None,
+                    }
+                    for i, c in enumerate(request["clauses"])
+                ],
+            }
+
+    for _ in range(2):
+        await run_space(consented.principal, "personal", model_factory=Fine)
+    assert Fine.calls == 2

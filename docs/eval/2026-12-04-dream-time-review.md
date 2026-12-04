@@ -1,5 +1,8 @@
 # Time dream: independent review fixes
 
+The candidate-selection measurements below are historical. The later
+[broad-candidate report](2026-12-04-dream-time-candidates.md) supersedes them.
+
 PR: [#228](https://github.com/diepzee/reef/pull/228). Ticket: RUG-28.
 All outside-model switches remain off by default. These checks used fake
 models and isolated test databases; no production measurement was run.

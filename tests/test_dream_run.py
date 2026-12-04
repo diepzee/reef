@@ -58,7 +58,9 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
                 "clauses": [
                     {
                         "index": i,
-                        "status": "planned",
+                        "status": "planned"
+                        if "is planned" in c["text"]
+                        else "unchanged",
                         "evidence_id": None,
                         "text": c["text"].replace("is planned", "was planned"),
                     }
@@ -94,7 +96,7 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
         answerer=SimpleNamespace(provider="independent", model="fake", answer=answer),
     )
     assert len(answer_inputs) == 2 * len(data["questions"])
-    assert len(calls) == 1
+    assert len(calls) == 2  # The historical log is assessed once, then remembered.
     assert report["B7"]["status"] == "pass"
     assert report["B9"]["status"] == "pass"
     assert report["B9"]["history_preserved"]

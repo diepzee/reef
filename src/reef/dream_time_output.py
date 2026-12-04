@@ -85,6 +85,11 @@ def validate_output(
         text = decision.get("text")
         if not isinstance(text, str):
             raise DreamRefused("model_invalid")
+        if decision.get("status") == "unchanged":
+            if text != clause.text or decision.get("evidence_id") is not None:
+                raise DreamRefused("unchanged_clause_edited")
+            replacements.append(clause.text)
+            continue
         original_words = set(re.findall(r"\w+", clause.text.casefold()))
         allowed = original_words | _PLANNING_WORDS
         if decision.get("status") == "planned":

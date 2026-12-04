@@ -51,26 +51,30 @@ Five jobs. Each has its own switch, is measured on its own (section
    as future ("the roofer comes on 12 January", "deadline 30 September")
    is rewritten to say what is known: that it was planned for that date.
    A dream never invents an outcome it cannot find in memory.
-   Built on 4 December 2026: `dream_time` selects dated future clauses in
-   current Dutch and English notes without a model. Historical records,
-   superseded notes, stored files and dated paths are excluded, including
+   Built on 4 December 2026: `dream_time` selects every span containing a
+   past calendar date, without guessing whether its wording is stale.
+   Replaced notes, stored files and day/month-dated paths are excluded;
+   bare event years are eligible. Files and dated paths are excluded also
    from outcome evidence. The planner reads one owned space
    through `DreamReader`, looks for explicitly recorded later outcomes,
    then sends only one note, selected spans, that evidence and today's date
    to Anthropic. The model first confirms that the whole note describes the
-   present, then returns structured clause decisions: planned, with a
+   present, then decides for each candidate whether it still presents a
+   past event as to come. Fine clauses return unchanged and must retain
+   their exact text. Stale clauses return planned, with a
    planning phrase in the note's language, or happened, with a supplied
    evidence ID and citation. Changes outside the selected spans are refused. Rewrites
    go through the journal's `apply`, facts, scope and concurrent-edit checks.
    All switches remain off pending real-model measurement. Candidate
-   selection finds 29 of 47 known defects (61.7%), touches 0 of 123 protected
-   clauses and selects no note without a known defect. This measures
-   selection, not the quality of model rewrites, and does not meet the
-   unchanged 80% bar. Broader record protection and explicit future wording
-   sacrifice recall of implicit plans. A separate set of twenty new notes
-   selects all ten current plans and none of ten records; before the review
-   fixes it selected eight current plans and eight records. Attempts are
-   remembered by note version; one refusal cannot discard other rewrites,
+   selection finds 43 of 47 known defects (91.5%) and includes 44 of 123
+   protected clauses as candidates. These must be left alone by the model;
+   candidate recall is not rewrite precision or B1 passage. The requested
+   45/47 candidate target cannot coexist with the four known hard exclusions.
+   Calendar references inside links also qualify for assessment. Twenty held-out notes
+   yield ten current plans and seven records as candidates, with three dated
+   paths excluded. The model controls whether any candidate changes. Attempts are
+   remembered by note version, including fine clauses and the successfully
+   assessed output version; one refusal cannot discard other rewrites,
    and per-person daily spend includes all spaces and retries.
    The runner and independent-provider hooks are
    documented in `eval/dream/README.md`.

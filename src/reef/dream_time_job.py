@@ -186,14 +186,6 @@ async def run_space(
                 )
                 if rewritten == note.body:
                     continue
-                if select_clauses(
-                    note.path,
-                    note.title,
-                    rewritten,
-                    now,
-                    written=note.created_at.date(),
-                ):
-                    raise DreamRefused("still_future")
                 plans.append(
                     PlannedAction(
                         "rewrite",
