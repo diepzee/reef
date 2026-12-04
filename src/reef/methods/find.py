@@ -624,7 +624,20 @@ async def catch_up(caller: Caller, reason: str, since: str | None = None) -> dic
     moment = _moment(since, "invalid_since")
     async with transaction_scope():
         events = await whats_new(caller.principal, since=moment)
-    return {"since": since if since is not None else DEFAULT_WINDOW, "events": events}
+        from datetime import timedelta
+
+        from reef.dreams import journal
+
+        dreams = await journal(
+            caller.principal,
+            since=moment or datetime.now().astimezone() - timedelta(days=7),
+        )
+    result = {"since": since if since is not None else DEFAULT_WINDOW, "events": events}
+    if dreams:
+        result["dreams"] = [
+            {k: v for k, v in d.items() if k != "actions"} for d in dreams
+        ]
+    return result
 
 
 def _moment(text: str | None, code: str) -> datetime | None:

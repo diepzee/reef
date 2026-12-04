@@ -675,7 +675,14 @@ async def correct(
 
 @_destructive("Undo")
 async def undo(
-    reason: Reason = "", *, space: str, engram: str, version: int | None = None
+    reason: Reason = "",
+    *,
+    space: str | None = None,
+    engram: str | None = None,
+    version: int | None = None,
+    dream: str | None = None,
+    action: str | None = None,
+    confirm: str | None = None,
 ) -> dict:
     """Restore an earlier version of an engram, as a new change.
 
@@ -686,9 +693,19 @@ async def undo(
     :param engram: the engram's path
     :param version: the version to restore; leave out for the one before the
         current version
+    :param dream: undo a dream instead, in two calls with the person's yes
+    :param action: undo one action of that dream
+    :param confirm: the first call's token, after showing its effect and asking
     """
     return await _run(
-        maintain.undo, reason, space=space, engram=engram, version=version
+        maintain.undo,
+        reason,
+        space=space,
+        engram=engram,
+        version=version,
+        dream=dream,
+        action=action,
+        confirm=confirm,
     )
 
 

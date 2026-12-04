@@ -21,7 +21,7 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import memory_settings, usage
+from reef import dreams, memory_settings, usage
 from reef.access import AccessDenied, Principal, arm, resolve_space
 from reef.account import delete_account_rows
 from reef.appearance import AppearanceError, get_appearances, set_appearance
@@ -982,6 +982,36 @@ async def _delete_account(request: Request, principal: Principal) -> Response:
     return response
 
 
+async def _dream_journal(request: Request, principal: Principal) -> dict:
+    """Return this person's visible dream journal, without engram text.
+
+    :param request: the incoming request
+    :param principal: the authenticated reader
+    :returns: visible dreams and per-space actions
+    """
+    return {"dreams": await dreams.journal(principal)}
+
+
+async def _undo_dream(request: Request, principal: Principal) -> dict:
+    """Undo the selected dream changes after a click in the journal.
+
+    :param request: CSRF-checked request with dream and optional action ids
+    :param principal: the authenticated person
+    :returns: individual undo outcomes
+    """
+    payload = await _json_body(request)
+    try:
+        dream_id = UUID(_require_str(payload, "dream"))
+        action = _optional_str(payload, "action")
+        action_id = UUID(action) if action else None
+    except ValueError:
+        raise BadRequest("Choose a dream from the journal.") from None
+    try:
+        return await dreams.undo_actions(principal, dream_id, action_id)
+    except dreams.DreamRefused:
+        raise AccessDenied from None
+
+
 def register_api_routes(mcp) -> None:
     """Register the ``/api/*`` data endpoints on ``mcp``.
 
@@ -996,6 +1026,8 @@ def register_api_routes(mcp) -> None:
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
     mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))
+    mcp.custom_route("/api/dreams", methods=["GET"])(api(_dream_journal))
+    mcp.custom_route("/api/dreams/undo", methods=["POST"])(api(_undo_dream))
     mcp.custom_route("/api/me/memory", methods=["PATCH"])(api(_set_memory_settings))
     mcp.custom_route("/api/me/avatar", methods=["GET"])(api(_get_avatar))
     mcp.custom_route("/api/me/avatar", methods=["PUT"])(api(_put_avatar))

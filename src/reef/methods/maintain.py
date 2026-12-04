@@ -14,7 +14,9 @@ refused as a write to them is.
 is logged. Titles and file names appear only in the reply to the caller.
 """
 
-from reef import filetext
+from uuid import UUID
+
+from reef import dreams, filetext
 from reef.access import resolve_writable_space
 from reef.attachments import S3ObjectStore, delete_attachment, get_attachment
 from reef.config import get_settings
@@ -156,9 +158,12 @@ async def correct(
 async def undo(
     caller: Caller,
     reason: str,
-    space: str,
-    engram: str,
+    space: str | None = None,
+    engram: str | None = None,
     version: int | None = None,
+    dream: str | None = None,
+    action: str | None = None,
+    confirm: str | None = None,
 ) -> dict:
     """Restore an earlier version of an engram, as a new change.
 
@@ -173,12 +178,21 @@ async def undo(
     :param space: the caller's name for the space
     :param engram: the engram's path
     :param version: the version to restore, or None for the one before this
+    :param dream: a dream id instead of an engram; takes two calls
+    :param action: undo just this action of the dream
+    :param confirm: the staged token after the person's yes
     :returns: ``space``, ``engram`` and the new ``version``
     :raises MethodError: ``use_instruct``, ``protected_path``,
         ``unknown_space``, ``read_only``, ``not_found``,
         ``nothing_to_undo``, ``no_such_version``, ``version_conflict``,
         ``engram_too_large`` or ``private_content``
     """
+    if dream is not None:
+        if space is not None or engram is not None or version is not None:
+            raise MethodError("invalid_undo")
+        return await _undo_dream(caller, dream, action, confirm)
+    if not space or not engram or action is not None or confirm is not None:
+        raise MethodError("invalid_undo")
     _refuse_meta(engram)
     async with transaction_scope():
         current = await _find(caller, space, engram)
@@ -210,6 +224,83 @@ async def undo(
                 channel=caller.writer,
             )
     return _changed(space, saved)
+
+
+async def _undo_dream(
+    caller: Caller, dream: str, action: str | None, confirm: str | None
+) -> dict:
+    """Stage or perform an undo, binding consent to the current visible actions.
+
+    :param caller: who asked
+    :param dream: the dream id
+    :param action: optional action id
+    :param confirm: the first call's token
+    :returns: a preview or the undo outcomes
+    :raises MethodError: for an inaccessible subject or stale consent
+    """
+    try:
+        dream_id = UUID(dream)
+        action_id = UUID(action) if action else None
+    except ValueError:
+        raise MethodError("not_found") from None
+    subject = await staged.take(caller, "undo_dream", confirm) if confirm else None
+    async with transaction_scope():
+        from reef.access import arm
+        from reef.links import lock_typed_links
+        from reef.models import DreamAction, Link, Membership
+
+        await arm(caller.principal)
+        await lock_typed_links()
+        writable = [
+            r["space_id"]
+            for r in await Membership.select(Membership.space_id).where(
+                Membership.person_id == caller.principal.person_id,
+                Membership.role == "member",
+            )
+        ]
+        if not writable:
+            raise MethodError("not_found")
+        query = DreamAction.objects().where(
+            DreamAction.dream_id == dream_id, DreamAction.space_id.is_in(writable)
+        )
+        if action_id:
+            query = query.where(DreamAction.id == action_id)
+        rows = await query.order_by(DreamAction.position).lock_rows()
+        if not rows:
+            raise MethodError("not_found")
+        snapshot = []
+        for row in rows:
+            model, target = (
+                (Link, row.link_id) if row.link_id else (Engram, row.engram_id)
+            )
+            current = (
+                await model.objects().where(model.id == target).lock_rows().first()
+            )
+            snapshot.append(
+                [
+                    str(row.id),
+                    current.version if current else None,
+                    row.undone_at.isoformat() if row.undone_at else None,
+                ]
+            )
+        wanted = {
+            "dream": str(dream_id),
+            "action": str(action_id) if action_id else None,
+            "snapshot": snapshot,
+        }
+        if confirm:
+            if subject != wanted:
+                raise MethodError("stale_token")
+            await staged.consume(caller, confirm)
+            try:
+                return await dreams.undo_actions(caller.principal, dream_id, action_id)
+            except dreams.DreamRefused as error:
+                raise MethodError(error.code) from None
+        return {
+            "dream": str(dream_id),
+            "effect": f"Undo {len(rows)} dream changes in spaces you may write. Later changes are kept and reported.",
+            **staged.stage(caller, "undo_dream", wanted),
+        }
 
 
 def _restored_tags(current: Engram, old: Revision) -> list[str]:

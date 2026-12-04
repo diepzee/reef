@@ -17,7 +17,15 @@ from collections import Counter
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
-from reef import calllog, embedding, filetext, searchlog, telemetry, write_tokens
+from reef import (
+    calllog,
+    dreams,
+    embedding,
+    filetext,
+    searchlog,
+    telemetry,
+    write_tokens,
+)
 from reef.access import Principal
 from reef.config import get_settings
 from reef.context import backfill_index_fields
@@ -114,6 +122,8 @@ async def _embed_engram(principal: Principal, job: ClaimedJob) -> None:
                 engram_id,
                 delay=timedelta(seconds=retry.failure_retry_seconds),
             )
+        else:
+            await dreams.after_embedding(principal, engram_id, embedder.model_id)
 
 
 async def _embed_file(principal: Principal, job: ClaimedJob) -> None:

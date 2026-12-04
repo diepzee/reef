@@ -319,6 +319,7 @@ def _declared(pattern: str) -> set[str]:
     """
     import re
 
+    from reef.dream_schema import dream_statements
     from reef.rls import (
         alias_statements,
         appearance_statements,
@@ -351,6 +352,7 @@ def _declared(pattern: str) -> set[str]:
         + file_text_statements()
         + test_account_statements()
         + write_token_statements()
+        + dream_statements()
     )
     return set(re.findall(pattern, everything))
 

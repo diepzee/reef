@@ -362,41 +362,73 @@ association finds what matching misses, and a weekly measure of churn.
 
 ### 3.3 Dream journal and undo (RUG-26)
 
-This must exist before a dream is allowed to act.
+Built in step 1 (4 December 2026), before any dream job or model call:
 
-- Every action of a dream is a journal entry with the state before and
-  after.
-- A whole dream can be undone, or one entry.
-- **Two ways to undo** (decided 28 November 2026): in the web app's dream
-  journal, and through the assistant with the `undo` tool, in two calls
-  with the person's yes, as "replaces", `share` and `forget` work. This
-  replaces "people only, in the web interface" of 17 November.
-- An undo skips anything a person changed after the dream, and says so.
-- A dream may add to an engram a person wrote only in ways that add: a
-  link, a pointer to a gist. It never shortens the text. The database
-  enforces this.
-- `catch_up` shows what the night did.
-- A dream's work can always be told apart. A revision already records
-  whether an assistant, a person or the system made the change
-  (`revisions.channel`), and links have a `dream` source.
+- `dreams` keeps the person, phase times, status, allowed changes, gate
+  numbers and refusal code. `dream_actions` keeps ordered changes: create,
+  rewrite, add link and retire link. These primitives cover merges, splits,
+  topic pages, repaired links and main-tag changes. Rows hold ids and
+  versions, never copies of engram text.
+- Row security shows a header only to its person. A member sees actions
+  only in their spaces; shared views derive their counts from those rows.
+- The small **Dream journal** page lists these counts and lets a writer
+  undo a change or their writable part of a whole dream. Assistant `undo`
+  takes `dream`, optional `action`, then a single-use `confirm` token after
+  the person's yes. Consent expires and is bound to the person and current
+  action state.
+- Undo walks backwards, checks versions, and records why it skipped a
+  later change. Rewrites restore body, title, tags and path as a new
+  revision. Links have their own versions. Creating an engram is undone by
+  removing it and its history, only if unchanged and no live link or file
+  still uses it; the journal keeps its ids. Earlier revisions of rewritten
+  engrams remain. A merge destination cannot be undone before the rewrite
+  that moved facts into it. Undo a rewrite's automatic wiki-link changes
+  before the rewrite itself; whole-dream undo already uses this order.
+  Restoring a replacement link is skipped if a later link would make a cycle.
+- A dream transaction sets `app.dream_id`; a trigger stamps revisions with
+  channel `dream`. Shared content writes require the space owner.
+- `catch_up` adds per-dream counts by space and how to undo, without
+  engram text or titles. Its ordinary activity list omits dream revisions.
+
+This implements the 3 December decision that rewrites may shorten text
+when facts survive, replacing the older additive-only proposal.
 
 ### 3.4 Two gates (RUG-27)
 
-Removing approval is safe only if something else can say no.
+The structural part is built. Search replay and each job's mechanism gate
+are still for the next step; there is no dream worker or model call yet.
 
-- **Mechanism gate.** Before a switch goes on for anyone, the mechanism
-  must pass on the benchmark person. This works from the first day.
-- **Nightly gate.** Each dream is checked against that person's own pairs
-  of search and use. Until a person has 200 pairs, gists and duplicate
-  flags are capped at ten actions per night.
-- A dream **plans first**, with no transaction open, because model calls
-  are slow. Then it applies its changes, replays the test questions, and
-  commits or rolls back, in one short transaction.
-- A drop of more than one point rolls the dream back. So does any failed
-  privacy check, with an alert. Which measure the points are of, and what
-  the privacy check is, are open (section 6, points 10 and 11).
+- A prepared plan applies and journals inside one short transaction and
+  savepoint. Failed checks roll back the whole batch and retain only a
+  refusal header. A stale target version is left alone.
+- A pure Dutch/English lexical facts check preserves complete number,
+  date, code and content-word tokens in each rewrite, or in its same-space
+  replacement engram. It is conservative: valid paraphrases may be refused.
+  It does not claim to prove semantic equivalence or preserve relationships
+  between facts. Capitalised tokens remain required even when they could be
+  grammatical words. The future mechanism gate must check meaning too.
+- Every recorded source must still be in the destination's space.
+- `REEF_DREAM_MAX_ACTIONS` defaults to 200 per space, including automatic
+  wiki-link changes. Below 200 distinct search/read pairs in the same
+  session within an hour, `REEF_DREAM_SMALL_CAP` defaults to 10 rewrites.
+- Plans must combine multiple content writes to one engram, or multiple
+  changes to one link, before applying. This keeps individual undo precise;
+  repeated targets are refused atomically.
+- The existing embedding worker calls `late_check` once every changed
+  engram's section hashes match its stored vectors. It reruns structural
+  checks and uses guarded journal undo on failure. Search replay will be
+  added here in step 2: found in the first five and found first, as decided
+  on 3 December, with no cross-person work.
+- `REEF_DREAM_ENABLED` defaults to false. With it off, apply does nothing,
+  the journal remains empty on an unused deployment, and existing dreams
+  remain readable and undoable. Tests alone construct made-up dreams.
 
 ### 3.5 Dreaming (RUG-28)
+
+The jobs below remain planned. The 3 December design supersedes the older
+additive-only plan: bring time up to date first, then resolve contradictions,
+merge duplicates, organise pages, and improve what loads first. Each job
+needs its own measured gate and switch; none is implemented by step 1.
 
 - A dream runs **per person, as that person**. There is no system account.
 - It acts; it does not propose. There is no review queue and no approval
@@ -404,14 +436,15 @@ Removing approval is safe only if something else can say no.
 - **Replay** chooses what a dream works on: 60% recent, 20% surprising
   (misses, contradictions, corrections), 20% a random sample of old
   engrams. The random share keeps old structure from being overwritten.
-- What a dream does: recompute activation, mark contradictions, write
-  gists, flag and link duplicates, and tidy a log that grew into parts.
+- What a dream does: bring stale plans up to date without inventing their
+  outcome, resolve contradictions, merge duplicates, organise linked pages,
+  and improve the budgeted index.
 - **Write only what memory failed to predict.** Before a dream adds a fact
   or a link, it searches. If the search already returns it, it skips.
-- **Duplicates are flagged and linked, never merged** (17 November 2026).
-  Whether dreaming may later integrate them is RUG-39.
-- How a dream says that one engram replaces another is open (section 6,
-  point 12).
+- **Duplicates may be merged** (3 December 2026): keep their facts in the
+  merged engram and retain the old engram, marked as replaced.
+- A dream may add a replacement link without approval. The journal and
+  undo make it visible and reversible.
 - At most 200 content actions per space per night. Updates of
   associations do not count toward it.
 - **A dream runs after a person's own activity**, not every night for

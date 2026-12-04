@@ -196,13 +196,20 @@ async def test_upgrade_removes_only_obsolete_overloads_preserving_invitations(
         with pytest.raises(AssertionError, match="AmbiguousFunctionError"):
             await _invitation_status(preceding)
 
-        await _upgrade(preceding)
+        # Check this migration's exact effect before the deployment wrapper
+        # also applies newer migrations which legitimately change helpers.
+        from reef.piccolo_migrations.reef_2026_11_30t10_00_00_000000 import STATEMENTS
 
+        async with admin.transaction():
+            for statement in STATEMENTS:
+                await admin.execute(statement)
         after = await _functions(admin)
         assert OBSOLETE.isdisjoint(after), "upgrade left obsolete timestamp overloads"
         assert after == {
             name: row for name, row in before.items() if name not in OBSOLETE
         }
+        await _upgrade(preceding)
+        after = await _functions(admin)
         # The deployment wrapper also applies later migrations, which may add
         # nullable columns. Every original field and row must remain intact.
         original_columns = tuple(rows[0].keys())

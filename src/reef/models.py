@@ -408,6 +408,7 @@ class Link(Table, tablename="links", db=DB):
     """
 
     id = UUID(primary_key=True, default=uuid4)
+    version = Integer(default=1)
     # Both NOT NULL in the migrated schema; see Space.owner_person_id.
     from_engram_id = ForeignKey(Engram, null=False)
     to_engram_id = ForeignKey(Engram, null=False)
@@ -697,6 +698,51 @@ class UsedWriteToken(Table, tablename="used_write_tokens", db=DB):
     used_at = Timestamptz(default=TimestamptzNow())
 
 
+class Dream(Table, tablename="dreams", db=DB):
+    """One person's checked pass; identifiers, times and numbers only."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person)
+    started_at = Timestamp(default=TimestampNow())
+    applied_at = Timestamp(null=True, default=None)
+    checked_at = Timestamp(null=True, default=None)
+    late_checked_at = Timestamp(null=True, default=None)
+    status = Varchar(default="planning")
+    allowed_kinds = Array(base_column=Varchar(), default=list)
+    search_use_pairs = Integer(default=0)
+    max_actions = Integer(default=200)
+    small_cap = Integer(default=10)
+    reason_code = Varchar(null=True, default=None)
+
+
+class DreamAction(Table, tablename="dream_actions", db=DB):
+    """An ordered change, referring to history without duplicating text.
+
+    Subject ids deliberately survive a forgotten engram or link. Space and
+    dream foreign keys still erase the journal with the account or space.
+    """
+
+    id = UUID(primary_key=True, default=uuid4)
+    dream_id = ForeignKey(Dream, index=True)
+    position = Integer()
+    kind = Varchar()
+    space_id = ForeignKey(Space, index=True)
+    engram_id = UUID(null=True, default=None)
+    link_id = UUID(null=True, default=None)
+    revision_before = UUID(null=True, default=None)
+    revision_after = UUID(null=True, default=None)
+    version_before = Integer(null=True, default=None)
+    version_after = Integer(null=True, default=None)
+    source_ids = Array(base_column=UUID(), default=list)
+    merged_into = UUID(null=True, default=None)
+    link_status_before = Varchar(null=True, default=None)
+    link_status_after = Varchar(null=True, default=None)
+    created_at = Timestamp(default=TimestampNow())
+    undone_at = Timestamp(null=True, default=None)
+    undone_by = UUID(null=True, default=None)
+    undo_note = Varchar(null=True, default=None)
+
+
 TABLES = [
     Person,
     Space,
@@ -719,4 +765,6 @@ TABLES = [
     ReadingSpend,
     TestAccount,
     UsedWriteToken,
+    Dream,
+    DreamAction,
 ]

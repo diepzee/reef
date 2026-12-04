@@ -239,7 +239,12 @@ async def sync_wiki_links(
 
 
 async def connect_waiting_links(
-    resolver: Resolver, engram_id: UUID, space_id: UUID, path: str
+    resolver: Resolver,
+    engram_id: UUID,
+    space_id: UUID,
+    path: str,
+    *,
+    same_space_only: bool = False,
 ) -> None:
     """Link a newly created engram from the engrams that were already naming it.
 
@@ -264,6 +269,7 @@ async def connect_waiting_links(
     :param engram_id: the engram that was just created
     :param space_id: its space
     :param path: its path
+    :param same_space_only: dreams may resolve waiting links only in this space
     """
     own_personal = [
         space.id
@@ -276,7 +282,12 @@ async def connect_waiting_links(
         "FROM engrams p, unnest(p.reference_targets) AS t(text) "
         "WHERE p.space_id = ANY({}::uuid[]) AND p.id <> {} "
         "AND p.indexed_version = p.version AND position({} in t.text) > 0",
-        [str(candidate) for candidate in {space_id, *own_personal}],
+        [
+            str(candidate)
+            for candidate in (
+                {space_id} if same_space_only else {space_id, *own_personal}
+            )
+        ],
         engram_id,
         path,
     )

@@ -632,6 +632,19 @@ class ReadingSettings(BaseSettings):
     )
 
 
+class DreamSettings(BaseSettings):
+    """Limits for checked dream changes; no job is scheduled by these settings."""
+
+    model_config = _group(f"{PREFIX}DREAM_")
+    enabled: bool = Field(
+        False, description="Allow checked dream changes. Off by default."
+    )
+    max_actions: int = Field(200, ge=1, description="Most changes per space per dream.")
+    small_cap: int = Field(
+        10, ge=0, description="Most rewrites below 200 search and use pairs."
+    )
+
+
 class Settings(BaseModel):
     """Every setting of reef, grouped by what it is for.
 
@@ -661,6 +674,7 @@ class Settings(BaseModel):
     usage: UsageSettings = Field(default_factory=UsageSettings)
     calls: CallSettings = Field(default_factory=CallSettings)
     reading: ReadingSettings = Field(default_factory=ReadingSettings)
+    dream: DreamSettings = Field(default_factory=DreamSettings)
 
     @model_validator(mode="after")
     def _a_page_fits_an_engram(self) -> "Settings":

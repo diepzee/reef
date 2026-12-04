@@ -8,6 +8,7 @@ the ambient transaction, and an unarmed one returns nothing.
 
 import re
 from datetime import datetime
+from uuid import UUID, uuid4
 
 from piccolo.columns.defaults.timestamp import TimestampNow
 
@@ -335,6 +336,7 @@ async def save_engram(
     channel: str = "assistant",
     relations: Relations | None = None,
     replacements_confirmed: bool = False,
+    new_id: UUID | None = None,
 ) -> Engram:
     """Create or overwrite an engram: snapshot a revision, bump engram and space versions.
 
@@ -357,6 +359,7 @@ async def save_engram(
         for a call over MCP, ``person`` for the website
     :param relations: relations already read by write or the web save route
     :param replacements_confirmed: the caller checked the person's yes
+    :param new_id: optional id for a creation, so a prepared dream can reference it
     :raises PrivateContentLeak: for personal text written into a space
     :raises ProtectedPath: for meta/ paths without allow_protected
     :raises InvalidPath: when a new engram's path cannot be normalized
@@ -418,6 +421,7 @@ async def save_engram(
     if engram is None:
         now = _now()
         engram = Engram(
+            id=new_id or uuid4(),
             space_id=space.id,
             path=path,
             title=title or path.removesuffix(".md"),
@@ -465,7 +469,13 @@ async def save_engram(
     if not relations.empty:
         await sync_typed_links(resolver, engram.id, space.id, relations)
     if created:
-        await connect_waiting_links(resolver, engram.id, space.id, engram.path)
+        await connect_waiting_links(
+            resolver,
+            engram.id,
+            space.id,
+            engram.path,
+            same_space_only=channel == "dream",
+        )
     if via is not None:
         await usage.record(principal, engram.id, via)
     await embedding.request(principal, engram.id)

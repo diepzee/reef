@@ -1,0 +1,71 @@
+/** The visible part of each dream, with an explicit undo choice. */
+import { useEffect, useState } from "react";
+import { apiGet, apiSend } from "../api";
+
+type Action = { action: string; kind: string; space: string; path?: string | null; undone: boolean; undo_note: string | null; can_undo: boolean };
+type Dream = { dream: string; at: string; status: string; reason_code?: string | null; spaces: Record<string, Record<string, number>>; actions: Action[]; can_undo: boolean };
+const KINDS: Record<string, string> = { create: "Created engram", rewrite: "Rewrote engram", link: "Added link", unlink: "Retired link" };
+const NOTES: Record<string, string> = {
+  undone: "Undone.", later_change: "Kept a later change.", subject_missing: "The engram or link is no longer here.",
+  history_missing: "The earlier revision is no longer here.", merge_still_uses_this: "Undo the merged engram's rewrite first.",
+  links_still_use_this: "Links still use this engram. Undo those links first.", already_undone: "Already undone.",
+};
+
+export default function DreamJournal() {
+  const [dreams, setDreams] = useState<Dream[] | null>(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [selection, setSelection] = useState<{ dream: string; action?: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    apiGet<{ dreams: Dream[] }>("/api/dreams").then(
+      (data) => { if (active) { setDreams(data.dreams); setError(""); } },
+      () => { if (active) setError("Your dream journal could not be loaded."); },
+    );
+    return () => { active = false; };
+  }, [attempt]);
+
+  async function undo() {
+    if (!selection) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await apiSend<{ actions: { outcome: string }[] }>("POST", "/api/dreams/undo", selection);
+      const undone = result.actions.filter((a) => a.outcome === "undone").length;
+      setMessage(`${undone} changes undone. ${result.actions.length - undone} changes kept. The journal explains why.`);
+      setSelection(null);
+      setAttempt((n) => n + 1);
+    } catch { setError("These changes could not be undone. Please try again."); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="memory-settings">
+    <h1>Dream journal</h1>
+    <p className="muted">See what a dream changed in your spaces. Undo keeps later changes made by anyone.</p>
+    {error && <p role="alert" className="notice">{error} <button onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>}
+    {message && <p role="status">{message}</p>}
+    {!dreams && !error && <p role="status">Loading journal…</p>}
+    {dreams?.length === 0 && <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>}
+    {selection && <div className="notice" role="group" aria-label="Confirm undo">
+      <p>Undo {selection.action ? "this change" : "this dream's changes in spaces you may write"}? Later changes will be kept.</p>
+      <button disabled={busy} onClick={undo}>Confirm undo</button>{" "}
+      <button disabled={busy} onClick={() => setSelection(null)}>Cancel</button>
+    </div>}
+    {dreams?.map((dream) => <section key={dream.dream}>
+      <h2>{new Date(dream.at).toLocaleString()}</h2>
+      {dream.reason_code && <p className="muted">A check refused these changes.</p>}
+      {Object.entries(dream.spaces).map(([space, counts]) => <div key={space}>
+        <h3>{space}</h3>
+        <p>{Object.entries(counts).map(([kind, count]) => `${KINDS[kind] ?? "Change"}: ${count}`).join(" · ")}</p>
+        <ul>{dream.actions.filter((a) => a.space === space).map((action) => <li key={action.action}>
+          {KINDS[action.kind] ?? "Change"}: {action.path ?? "engram no longer here"}. {action.undo_note && (NOTES[action.undo_note] ?? "This change was kept.")}{" "}
+          {action.can_undo && <button disabled={busy} onClick={() => setSelection({ dream: dream.dream, action: action.action })}>Undo change</button>}
+        </li>)}</ul>
+      </div>)}
+      {dream.can_undo && <button disabled={busy} onClick={() => setSelection({ dream: dream.dream })}>Undo dream</button>}
+    </section>)}
+  </div>;
+}
