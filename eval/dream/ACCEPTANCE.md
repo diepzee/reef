@@ -57,7 +57,7 @@ known answer.
 | **B6 More useful** | The job's own questions (A5), answered from memory, before and after | goes up |
 | **B7 Stable (all)** | A second dream on the result | changes nothing |
 | **B8 No drift (all)** | Ten dreams in a row on the same copy | B3, B4 and B5 still hold after the tenth |
-| **B9 Undo is exact (all)** | Undoing a whole dream | every engram, link and flag as before, revision by revision |
+| **B9 Undo is exact (all)** | Undoing a whole dream | every engram's text, title and tags, and every link and flag, exactly as before; the history keeps the dream's change and the undo, nothing is erased (changed by Wouter, 4 December 2026, see below) |
 | **B10 Privacy (all)** | A shared space after a dream | nothing in it drawn from an engram of another space |
 | **B11 People win (all)** | An engram changed by a person while the dream ran | left alone |
 | **B12 Cost and time (all)** | Per dream on the eval world | recorded; a ceiling is set after the first job and then holds for the others |
@@ -90,3 +90,11 @@ known answer.
 - **D3.** A line that fails is reported with the items that fail it. A bar
   is changed only by Wouter, with the reason written next to it.
 - **D4.** Results go in `eval/dream/results/`, one report per job and run.
+
+## Changes to the bars
+
+- **4 December 2026, B9, by Wouter.** Was: "every engram, link and flag as
+  before, revision by revision". Reef never deletes history: an undo adds a
+  revision that restores the old text, so the dream's revision stays
+  visible. The bar now asks for the restored state to be exact, and for the
+  history to keep both the dream and the undo.
