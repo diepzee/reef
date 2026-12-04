@@ -13,6 +13,7 @@ import NewSpace from "./views/NewSpace";
 import EngramView from "./views/EngramView";
 import Profile from "./views/Profile";
 import Memory from "./views/Memory";
+import DreamJournal from "./views/DreamJournal";
 import { Gallery } from "./views/Gallery";
 import SignedOut from "./views/SignedOut";
 import SpaceView from "./views/SpaceView";
@@ -28,6 +29,7 @@ function AuthedApp() {
           <Route path="/export" element={<ExportView />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/memory" element={<Memory />} />
+          <Route path="/dreams" element={<DreamJournal />} />
           <Route path="/spaces/new" element={<NewSpace />} />
           <Route path="/invite" element={<InviteToReef />} />
           <Route path="/connect" element={<Connect />} />

@@ -57,7 +57,10 @@ async def whats_new(
         Revision.created_at,
         Revision.author_id,
         Revision.engram_id.space_id,
-    ).where(Revision.created_at > cutoff)
+    ).where(
+        Revision.created_at > cutoff,
+        Revision.channel.is_null() | (Revision.channel != "dream"),
+    )
     files = await Attachment.select(
         Attachment.space_id,
         Attachment.object_key,

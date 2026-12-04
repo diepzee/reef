@@ -49,6 +49,7 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "invalid_undo": "Name an engram and space, or a dream with an optional action.",
     "relation_invalid": "Write each relation as wiki links, such as about: [[house.md]]. Use each key once.",
     "relation_block_in_body": "The engram's text starts with a block of relation lines. Rewrite the engram with write, which reads the block.",
     "relation_too_many": "A relation key may name at most 20 engrams. Split this list.",

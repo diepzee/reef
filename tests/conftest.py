@@ -27,6 +27,7 @@ from piccolo.table import create_db_tables, drop_db_tables
 from reef.access import Principal
 from reef.attachments import add_attachment
 from reef.db import DB, transaction_scope
+from reef.dream_schema import dream_statements
 from reef.engrams import save_engram
 from reef.methods import Caller
 from reef.models import TABLES, Attachment, Engram, Person, Space, SpaceKind
@@ -332,6 +333,7 @@ async def schema():
         + avatar_statements()
         + person_column_grant_statements()
         + write_token_statements()
+        + dream_statements()
     ):
         await DB._run_in_new_connection(statement)
     yield

@@ -47,6 +47,9 @@ REFRESH_ACTIVATION = "refresh_activation"
 #: rename, and a worker that no longer knew it would fail them all.
 EMBED_ENGRAM = "embed_page"
 
+#: Structural checks run after embedding commits, in their own retryable job.
+CHECK_DREAM = "check_dream"
+
 #: Embed every engram of the person's that has no current vectors.
 BACKFILL_EMBEDDINGS = "backfill_embeddings"
 

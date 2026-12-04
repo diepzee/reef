@@ -110,6 +110,7 @@ export function AccountMenu({
 
       {open && (
         <div className="acct-menu" role="menu">
+          <Link to="/dreams" role="menuitem" className="acct-item" onClick={() => setOpen(false)}>Dream journal</Link>
           <Link
             to="/profile"
             role="menuitem"

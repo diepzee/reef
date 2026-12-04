@@ -117,6 +117,19 @@ stood at any past moment, so when someone asks what was believed before a
 change, read the history. If a change was wrong, `undo` restores an earlier
 version as a new change.
 
+**Undo a dream in two calls.** `catch_up` reports each dream's counts by
+space and its id. It returns at most 50 dreams; if `dream_next_offset` is
+present, call `catch_up` again with that value as `dream_offset` and the
+same `since` to continue. Call `undo(dream="…")` for the whole dream, or add
+`action="…"` for one change. Show the returned effect to the person and
+ask for their yes. Only after that, repeat the same arguments with
+`confirm="…"` from the first call. The token works once, expires after ten
+minutes, and is refused if the person, selection or current action state
+changed. Do not send `space`, `engram` or `version` with a dream. In shared
+spaces, a member who may write can undo only the changes in spaces they may
+write. Later changes are kept; report each skipped action and its reason.
+The Dream journal in the web app offers the same choices.
+
 **Tag stable, important engrams `core`.** The tag marks their importance;
 it does not guarantee a place in a budgeted index.
 

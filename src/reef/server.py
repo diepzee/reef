@@ -514,15 +514,18 @@ async def open_refs(
 
 
 @_read_only("Catch up")
-async def catch_up(reason: Reason = "", *, since: str | None = None) -> dict:
+async def catch_up(
+    reason: Reason = "", *, since: str | None = None, dream_offset: int = 0
+) -> dict:
     """List what changed in the person's spaces: who wrote what, where, when.
 
     Use it when the person returns after time away, or asks what others have
     been doing.
 
     :param since: a moment in ISO 8601; leave out for the last 7 days
+    :param dream_offset: use dream_next_offset to read the next journal page
     """
-    return await _run(find.catch_up, reason, since=since)
+    return await _run(find.catch_up, reason, since=since, dream_offset=dream_offset)
 
 
 @_additive("Remember")
@@ -675,7 +678,14 @@ async def correct(
 
 @_destructive("Undo")
 async def undo(
-    reason: Reason = "", *, space: str, engram: str, version: int | None = None
+    reason: Reason = "",
+    *,
+    space: str | None = None,
+    engram: str | None = None,
+    version: int | None = None,
+    dream: str | None = None,
+    action: str | None = None,
+    confirm: str | None = None,
 ) -> dict:
     """Restore an earlier version of an engram, as a new change.
 
@@ -686,9 +696,19 @@ async def undo(
     :param engram: the engram's path
     :param version: the version to restore; leave out for the one before the
         current version
+    :param dream: undo a dream instead, in two calls with the person's yes
+    :param action: undo one action of that dream
+    :param confirm: the first call's token, after showing its effect and asking
     """
     return await _run(
-        maintain.undo, reason, space=space, engram=engram, version=version
+        maintain.undo,
+        reason,
+        space=space,
+        engram=engram,
+        version=version,
+        dream=dream,
+        action=action,
+        confirm=confirm,
     )
 
 

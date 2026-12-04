@@ -1467,6 +1467,7 @@ _RETIRE_LINKS = f"""
     UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
     FROM engrams p
     WHERE p.id = p_engram
+      AND NULLIF(current_setting('app.dream_id', true), '') IS NULL
       AND l.from_engram_id = p.id
       AND p.space_id IN (
           SELECT space_id FROM memberships
@@ -1482,12 +1483,13 @@ _RETIRE_TYPED_LINKS = f"""
     UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
     FROM engrams p
     WHERE p.id = p_engram
+      AND NULLIF(current_setting('app.dream_id', true), '') IS NULL
       AND l.from_engram_id = p.id
       AND p.space_id IN (
           SELECT space_id FROM memberships
           WHERE person_id = {PRINCIPAL} AND role = 'member'
       )
-      AND l.source = 'author'
+      AND l.source IN ('author', 'dream')
       AND l.kind = p_kind
       AND l.status = 'active'
       AND NOT (l.to_engram_id = ANY (COALESCE(p_keep, '{{}}'::uuid[])))
@@ -1911,7 +1913,7 @@ def call_log_statements() -> list[str]:
         "ALTER TABLE revisions DROP CONSTRAINT IF EXISTS revisions_channel_known",
         (
             f"ALTER TABLE revisions ADD CONSTRAINT revisions_channel_known "
-            f"CHECK (channel IS NULL OR channel IN ({writers}))"
+            f"CHECK (channel IS NULL OR channel IN ({writers}, 'dream'))"
         ),
         # What a person's own reading of their log uses.
         (

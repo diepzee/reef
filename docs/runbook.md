@@ -1,5 +1,17 @@
 # rif — go-live runbook
 
+Dreaming is off by default (`REEF_DREAM_ENABLED=0`). The journal and undo
+are available, but this release has no dream planning job or model call. The checked
+apply path allows at most `REEF_DREAM_MAX_ACTIONS=200` changes per space;
+below 200 search/use pairs it allows `REEF_DREAM_SMALL_CAP=10` rewrites.
+Turning the switch off stops new applies and leaves existing history and
+undo available. The existing embedding worker calls `reef.dreams.after_embedding`
+after success. With dreaming off, this hook does no queries. Once every
+changed section has its current vector, it queues `check_dream`; that job
+runs `late_check` as the dream's person in its own transaction. Check failures
+retry without rolling back vectors or their charge. With no embedding service, the future
+dream caller must call `late_check` directly; search replay is not built yet.
+
 rif went live on **6 Aug 2026**. This document is now two things: a record of
 how it got there, and the list of what is still open. Each phase explains what
 it does, why it exists, and what "done" looks like. The completed phases keep
@@ -1988,6 +2000,9 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | reading | `REEF_FILE_TEXT_DAILY_PAGES` | `2000` | The most pages read for one person in one day. |
 | reading | `REEF_FILE_TEXT_RETRY_SECONDS` | `21600` | How long a file waits when its person's daily pages are spent. |
 | reading | `REEF_FILE_TEXT_MEMORY_MB` | `1024` | The most memory the process reading one file may use, in MB. |
+| dream | `REEF_DREAM_ENABLED` | `0` | Allow checked dream changes. Off by default. |
+| dream | `REEF_DREAM_MAX_ACTIONS` | `200` | Most changes per space per dream. |
+| dream | `REEF_DREAM_SMALL_CAP` | `10` | Most rewrites below 200 search and use pairs. |
 <!-- settings:end -->
 
 **Escape hatches, in order of severity:**
