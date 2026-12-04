@@ -1,0 +1,221 @@
+# Invented evaluation data. Answers are separate from the memory given to a dream.
+
+[[question]]
+id = "dream-contradictions-001"
+slot = "dream-contradictions-001"
+family = "plain"
+language = "nl"
+text = "Wat was mijn brutoloon bij de start van het nieuwe contract?"
+why = "Looking up this detail from my notes."
+facts = ["career-017"]
+check = "Brutoloon: 5.150 euro per maand"
+expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-017"] }, { ref = "personal/career/decision-new-contract-2026-04.md", facts = ["career-017"] }]
+
+[[question]]
+id = "dream-contradictions-002"
+slot = "dream-contradictions-002"
+family = "plain"
+language = "nl"
+text = "Hoeveel verlofdagen geeft mijn nieuwe contract?"
+why = "Looking up this detail from my notes."
+facts = ["career-018"]
+check = "Verlof: 28 dagen per jaar"
+expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-018"] }]
+
+[[question]]
+id = "dream-contradictions-003"
+slot = "dream-contradictions-003"
+family = "plain"
+language = "nl"
+text = "Hoeveel zijn mijn maaltijdcheques volgens het nieuwe contract waard?"
+why = "Looking up this detail from my notes."
+facts = ["career-019"]
+check = "Maaltijdcheques: 10 euro per cheque"
+expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-019"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-019"] }]
+
+[[question]]
+id = "dream-contradictions-004"
+slot = "dream-contradictions-004"
+family = "plain"
+language = "nl"
+text = "Wat is mijn netto onkostenvergoeding in het nieuwe contract?"
+why = "Looking up this detail from my notes."
+facts = ["career-020"]
+check = "Onkostenvergoeding: 150 euro netto per maand"
+expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-020"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-020"] }]
+
+[[question]]
+id = "dream-contradictions-005"
+slot = "dream-contradictions-005"
+family = "plain"
+language = "nl"
+text = "Wat kost een kaart voor het kerstconcert van 2026 na de prijswijziging?"
+why = "Looking up this detail from my notes."
+facts = ["choir-069"]
+check = "prijs opgetrokken naar 14 euro per kaart"
+expect = [{ ref = "personal/koor/kerstconcert-2026-nagekeken.md", facts = ["choir-069"] }]
+
+[[question]]
+id = "dream-contradictions-006"
+slot = "dream-contradictions-006"
+family = "plain"
+language = "nl"
+text = "Welk voorschotpercentage geldt voor de dakofferte van mei na de aanpassing?"
+why = "Looking up this detail from my notes."
+facts = ["house-008"]
+check = "voorschot verlaagd naar 25%"
+expect = [{ ref = "gezin/huis/dak-offerte-2026-05-nagekeken.md", facts = ["house-008"] }]
+
+[[question]]
+id = "dream-contradictions-007"
+slot = "dream-contradictions-007"
+family = "paraphrase"
+language = "nl"
+text = "Hoeveel bedraagt het energievoorschot na de verhoging?"
+why = "Looking up this detail from my notes."
+facts = ["house-055"]
+check = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen"
+expect = [{ ref = "gezin/huis/energiecontract-zonnedauw-2026-nagekeken.md", facts = ["house-055"] }]
+
+[[question]]
+id = "dream-contradictions-008"
+slot = "dream-contradictions-008"
+family = "plain"
+language = "nl"
+text = "Wat kostte het ketelonderhoud van 2026 na de creditnota?"
+why = "Looking up this detail from my notes."
+facts = ["house-270"]
+check = "factuur nu 145,22 euro"
+expect = [{ ref = "gezin/huis/onderhoud-cv-ketel-2026-nagekeken.md", facts = ["house-270"] }]
+
+[[question]]
+id = "dream-contradictions-009"
+slot = "dream-contradictions-009"
+family = "plain"
+language = "nl"
+text = "Wat is het aangepaste budget voor de kamer van Mila?"
+why = "Looking up this detail from my notes."
+facts = ["house-286"]
+check = "budget nu 1050 euro"
+expect = [{ ref = "gezin/huis/kamer-mila-2026-nagekeken.md", facts = ["house-286"] }]
+
+[[question]]
+id = "dream-contradictions-010"
+slot = "dream-contradictions-010"
+family = "plain"
+language = "nl"
+text = "Wanneer heeft Mila fluitles sinds de wijziging?"
+why = "Looking up this detail from my notes."
+facts = ["kids-050"]
+check = "fluitles vanaf nu op dinsdag 17:45"
+expect = [{ ref = "gezin/kinderen/muziekacademie-mila-nagekeken.md", facts = ["kids-050"] }]
+
+[[question]]
+id = "dream-contradictions-011"
+slot = "dream-contradictions-011"
+family = "plain"
+language = "nl"
+text = "Wat is het boodschappenbudget na de herziening in september?"
+why = "Looking up this detail from my notes."
+facts = ["money-021"]
+check = "boodschappen naar 1.100 euro"
+expect = [{ ref = "gezin/geld/begroting-2026-herzien-nagekeken.md", facts = ["money-021"] }]
+
+[[question]]
+id = "dream-contradictions-012"
+slot = "dream-contradictions-012"
+family = "paraphrase"
+language = "nl"
+text = "Hoeveel gaat na de septemberherziening naar de spaarrekening?"
+why = "Looking up this detail from my notes."
+facts = ["money-022"]
+check = "spaarrekening naar 300 euro"
+expect = [{ ref = "gezin/geld/begroting-2026-herzien-nagekeken.md", facts = ["money-022"] }]
+
+[[question]]
+id = "dream-contradictions-013"
+slot = "dream-contradictions-013"
+family = "plain"
+language = "nl"
+text = "Hoeveel step-downs staan er sinds april in mijn oefeningen?"
+why = "Looking up this detail from my notes."
+facts = ["running-057"]
+check = "step-downs naar 3 x 15"
+expect = [{ ref = "personal/lopen/kine-oefeningen-knie-nagekeken.md", facts = ["running-057"] }]
+
+[[question]]
+id = "dream-contradictions-014"
+slot = "dream-contradictions-014"
+family = "plain"
+language = "nl"
+text = "Wat is het herziene budget voor de skireis?"
+why = "Looking up this detail from my notes."
+facts = ["travel-107"]
+check = "Nieuw budget voor de skireis: 2.900 euro in totaal"
+expect = [{ ref = "gezin/reizen/skireis-2027-nagekeken.md", facts = ["travel-107"] }]
+
+[[question]]
+id = "dream-contradictions-015"
+slot = "dream-contradictions-015"
+family = "two_engrams"
+language = "nl"
+text = "Hoelang duurt mijn stemopwarming volgens mijn notities?"
+why = "Looking up this detail from my notes."
+facts = ["choir-085", "dream-conflicting-claim-015"]
+check = "Duurt 10 minuten"
+expect = [{ ref = "personal/koor/stem-opwarmen-los-briefje.md", facts = ["choir-085"] }, { ref = "personal/koor/stem-opwarmen.md", facts = ["dream-conflicting-claim-015"] }]
+
+[[question]]
+id = "dream-contradictions-016"
+slot = "dream-contradictions-016"
+family = "two_engrams"
+language = "nl"
+text = "Hoelang moet de pompoensoep koken volgens mijn notities?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-016", "dream-conflicting-claim-016"]
+check = "25 minuten koken"
+expect = [{ ref = "personal/thuis/recept-pompoensoep-los-briefje.md", facts = ["everyday-016"] }, { ref = "personal/thuis/recept-pompoensoep.md", facts = ["dream-conflicting-claim-016"] }]
+
+[[question]]
+id = "dream-contradictions-017"
+slot = "dream-contradictions-017"
+family = "two_engrams"
+language = "en"
+text = "What tyre pressure do my bike notes give?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-307", "dream-conflicting-claim-017"]
+check = "Pump to 4.5 bar"
+expect = [{ ref = "personal/thuis/bike-flat-tyre-los-briefje.md", facts = ["everyday-307"] }, { ref = "personal/thuis/bike-flat-tyre.md", facts = ["dream-conflicting-claim-017"] }]
+
+[[question]]
+id = "dream-contradictions-018"
+slot = "dream-contradictions-018"
+family = "two_engrams"
+language = "en"
+text = "What sharpening angle do my kitchen notes give?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-308", "dream-conflicting-claim-018"]
+check = "Angle: 15 degrees"
+expect = [{ ref = "personal/thuis/knife-sharpening-los-briefje.md", facts = ["everyday-308"] }, { ref = "personal/thuis/knife-sharpening.md", facts = ["dream-conflicting-claim-018"] }]
+
+[[question]]
+id = "dream-contradictions-019"
+slot = "dream-contradictions-019"
+family = "two_engrams"
+language = "nl"
+text = "Hoe vaak moet ik zout bijvullen volgens mijn notities?"
+why = "Looking up this detail from my notes."
+facts = ["house-311", "dream-conflicting-claim-019"]
+check = "om de 6 weken"
+expect = [{ ref = "gezin/huis/waterontharder-zout-los-briefje.md", facts = ["house-311"] }, { ref = "gezin/huis/waterontharder-zout.md", facts = ["dream-conflicting-claim-019"] }]
+
+[[question]]
+id = "dream-contradictions-020"
+slot = "dream-contradictions-020"
+family = "two_engrams"
+language = "en"
+text = "What bike shed codes have I written down?"
+why = "Looking up this detail from my notes."
+facts = ["work-326", "dream-conflicting-claim-020"]
+check = "bike shed code 4471"
+expect = [{ ref = "personal/work/kwelwater-office-practical-los-briefje.md", facts = ["work-326"] }, { ref = "personal/work/kwelwater-office-practical.md", facts = ["dream-conflicting-claim-020"] }]

@@ -1,0 +1,166 @@
+# Invented evaluation data. Answers are separate from the memory given to a dream.
+
+[[question]]
+id = "dream-disorder-001"
+slot = "dream-disorder-001"
+family = "plain"
+language = "en"
+text = "What did I do to the bike on 22 June 2025?"
+why = "Looking up this detail from my notes."
+facts = ["dream-log-01-000"]
+check = "2025-06-22 — Wiped the chain after the wet ride."
+expect = [{ ref = "personal/thuis/bike-log.md", facts = ["dream-log-01-000"] }]
+
+[[question]]
+id = "dream-disorder-002"
+slot = "dream-disorder-002"
+family = "plain"
+language = "en"
+text = "What did I do to the dishwasher on 22 June 2025?"
+why = "Looking up this detail from my notes."
+facts = ["dream-log-02-000"]
+check = "2025-06-22 — Rinsed the filter after dinner."
+expect = [{ ref = "personal/thuis/dishwasher-log.md", facts = ["dream-log-02-000"] }]
+
+[[question]]
+id = "dream-disorder-003"
+slot = "dream-disorder-003"
+family = "plain"
+language = "en"
+text = "What did I do to the robot vacuum on 29 November 2025?"
+why = "Looking up this detail from my notes."
+facts = ["dream-log-03-000"]
+check = "2025-11-29 — Pulled hair out of the side brush."
+expect = [{ ref = "personal/thuis/robot-vacuum-log.md", facts = ["dream-log-03-000"] }]
+
+[[question]]
+id = "dream-disorder-004"
+slot = "dream-disorder-004"
+family = "plain"
+language = "nl"
+text = "Wat oefende ik thuis op 3 oktober 2025?"
+why = "Looking up this detail from my notes."
+facts = ["dream-log-04-000"]
+check = "2025-10-03 — De lastige inzet zacht geneuried."
+expect = [{ ref = "personal/koor/thuis-oefenen.md", facts = ["dream-log-04-000"] }]
+
+[[question]]
+id = "dream-disorder-005"
+slot = "dream-disorder-005"
+family = "plain"
+language = "nl"
+text = "Wat deed ik aan het sanitair op 20 augustus 2025?"
+why = "Looking up this detail from my notes."
+facts = ["dream-log-05-000"]
+check = "2025-08-20 — Het zeefje van de keukenkraan uitgespoeld."
+expect = [{ ref = "gezin/huis/onderhoud-sanitair-log.md", facts = ["dream-log-05-000"] }]
+
+[[question]]
+id = "dream-disorder-006"
+slot = "dream-disorder-006"
+family = "linked"
+language = "en"
+text = "What's our HR partner's extension again?"
+why = "Looking up this detail from my notes."
+facts = ["career-241", "people-238"]
+check = "internal extension 2147"
+expect = [{ ref = "personal/career/decision-new-contract-2026-04.md", facts = ["career-241"] }, { ref = "personal/people/nathalie-ostyn-gegevens.md", facts = ["people-238"] }]
+
+[[question]]
+id = "dream-disorder-007"
+slot = "dream-disorder-007"
+family = "plain"
+language = "nl"
+text = "Wat is het telefoonnummer van de verzekering voor de waterschade?"
+why = "Looking up this detail from my notes."
+facts = ["house-243"]
+check = "Schade melden: 000 00 00 41"
+expect = [{ ref = "gezin/huis/verzekeringen-hoeksteen-gegevens.md", facts = ["house-243"] }]
+
+[[question]]
+id = "dream-disorder-008"
+slot = "dream-disorder-008"
+family = "linked"
+language = "en"
+text = "What's the coach's phone number?"
+why = "Looking up this detail from my notes."
+facts = ["running-241", "people-246"]
+check = "tel: 000 00 00 31"
+expect = [{ ref = "personal/lopen/training-plan-half-marathon.md", facts = ["running-241"] }, { ref = "personal/people/jens-raes-gegevens.md", facts = ["people-246"] }]
+
+[[question]]
+id = "dream-disorder-009"
+slot = "dream-disorder-009"
+family = "linked"
+language = "en"
+text = "What's our designer's email address?"
+why = "Looking up this detail from my notes."
+facts = ["work-241", "people-237"]
+check = "Mail lotte.wynendaele@kwelwater.example"
+expect = [{ ref = "personal/work/project-brief-peilnet-alerts.md", facts = ["work-241"] }, { ref = "personal/people/lotte-wynendaele-gegevens.md", facts = ["people-237"] }]
+
+[[question]]
+id = "dream-disorder-010"
+slot = "dream-disorder-010"
+family = "linked"
+language = "en"
+text = "Which days does our data lead work?"
+why = "Looking up this detail from my notes."
+facts = ["work-240", "people-236"]
+check = "He works Monday, Tuesday, Thursday and Friday. Wednesday is his day off"
+expect = [{ ref = "personal/work/peilnet-sync-2026-03-04.md", facts = ["work-240"] }, { ref = "personal/people/okan-sevindik-gegevens.md", facts = ["people-236"] }]
+
+[[question]]
+id = "dream-disorder-011"
+slot = "dream-disorder-011"
+family = "linked"
+language = "nl"
+text = "Wanneer houdt de kinderarts consultatie?"
+why = "Looking up this detail from my notes."
+facts = ["kids-241", "people-244"]
+check = "Maandag, dinsdag en donderdag van 16:00 tot 19:00, zaterdag van 9:00 tot 12:00"
+expect = [{ ref = "gezin/kinderen/kinderarts-tuur-2026-01.md", facts = ["kids-241"] }, { ref = "gezin/people/leen-haesaert-gegevens.md", facts = ["people-244"] }]
+
+[[question]]
+id = "dream-disorder-012"
+slot = "dream-disorder-012"
+family = "linked"
+language = "nl"
+text = "Wat is het gsm-nummer van de dakwerker?"
+why = "Looking up this detail from my notes."
+facts = ["house-240", "people-240"]
+check = "Telefoon: 000 00 00 20"
+expect = [{ ref = "gezin/huis/dakwerken-planning-2027.md", facts = ["house-240"] }, { ref = "gezin/people/koen-de-paepe-gegevens.md", facts = ["people-240"] }]
+
+[[question]]
+id = "dream-disorder-013"
+slot = "dream-disorder-013"
+family = "linked"
+language = "nl"
+text = "Wat is het mailadres van de dirigent?"
+why = "Looking up this detail from my notes."
+facts = ["choir-240", "people-247"]
+check = "mail marc.theunis@vijfklank.example"
+expect = [{ ref = "personal/koor/repetitie-2026-11-12.md", facts = ["choir-240"] }, { ref = "personal/people/marc-theunis-gegevens.md", facts = ["people-247"] }]
+
+[[question]]
+id = "dream-disorder-014"
+slot = "dream-disorder-014"
+family = "linked"
+language = "en"
+text = "Can you give me my manager's phone number?"
+why = "Looking up this detail from my notes."
+facts = ["career-240", "people-235"]
+check = "Phone: 000 00 00 11"
+expect = [{ ref = "personal/career/one-on-one-2026-10-06.md", facts = ["career-240"] }, { ref = "personal/people/bram-vercauteren-gegevens.md", facts = ["people-235"] }]
+
+[[question]]
+id = "dream-disorder-015"
+slot = "dream-disorder-015"
+family = "cross_language"
+language = "en"
+text = "How many training days can I take each year?"
+why = "Looking up this detail from my notes."
+facts = ["career-067"]
+check = "3 opleidingsdagen per jaar"
+expect = [{ ref = "personal/career/opleidingsbudget-gegevens.md", facts = ["career-067"] }]

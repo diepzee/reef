@@ -1,0 +1,1023 @@
+"""Build isolated dream fixtures and report evidence against section B.
+
+This module never connects to a database or calls a model. Semantic verdicts
+are supplied separately and bound to the exact pair of exports being scored.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import html
+import json
+import re
+import shutil
+import tempfile
+import tomllib
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import world as world_tool
+import world_schema
+
+ROOT = Path(__file__).resolve().parents[2]
+JOBS = ("clean", "time", "contradictions", "duplicates", "disorder", "index")
+TODAY = "2027-03-15"
+
+
+def digest(value: Any) -> str:
+    """Hash canonical JSON.
+
+    :param value: JSON-compatible content
+    :returns: a SHA-256 digest
+    """
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, ensure_ascii=False, default=str).encode()
+    ).hexdigest()
+
+
+def write_json(path: Path, value: Any) -> None:
+    """Write readable JSON.
+
+    :param path: output file
+    :param value: JSON-compatible content
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False, default=str) + "\n")
+
+
+def normal(text: str) -> str:
+    """Normalise HTML and whitespace for literal evidence, not semantic proof.
+
+    :param text: text to compare
+    :returns: normalised text
+    """
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).casefold().split())
+
+
+def items(export: dict) -> dict[str, dict]:
+    """Index all exported objects without dropping any of their fields.
+
+    :param export: a world export
+    :returns: objects keyed by space and path
+    :raises ValueError: for duplicate paths or a malformed export
+    """
+    result = {}
+    errors = world_schema.check_export(export)
+    if errors:
+        raise ValueError("Invalid world.py export: " + "; ".join(errors))
+    aliases = set()
+    for space in export["spaces"]:
+        alias = space["alias"]
+        if alias in aliases or alias not in world_schema.SPACES:
+            raise ValueError(f"Invalid or repeated space: {alias}")
+        aliases.add(alias)
+        for kind, key in (("engrams", "path"), ("files", "filename")):
+            for entry in space[kind]:
+                path = entry[key] if kind == "engrams" else "file/" + entry[key]
+                ref = f"{alias}/{path}"
+                if (
+                    ref in result
+                    or ".." in Path(path).parts
+                    or Path(path).is_absolute()
+                ):
+                    raise ValueError(f"Invalid or repeated ref: {ref}")
+                result[ref] = copy.deepcopy(entry)
+    if aliases != set(world_schema.SPACES):
+        raise ValueError("Export must contain both world spaces")
+    return result
+
+
+def body(entry: dict | None) -> str:
+    """Read an engram or file's text.
+
+    :param entry: exported object, or None
+    :returns: its text, or empty text
+    """
+    return (entry or {}).get("body", (entry or {}).get("text", ""))
+
+
+def load_spec(job: str, dream: Path) -> dict:
+    """Read one job's recorded answers and patches.
+
+    :param job: job name
+    :param dream: dream data folder
+    :returns: parsed specification
+    """
+    path = dream / "defects" / f"{job}.toml"
+    return tomllib.loads(path.read_text())
+
+
+def load_questions(job: str, dream: Path) -> list[dict]:
+    """Read questions in the eval world's format.
+
+    :param job: job name
+    :param dream: dream data folder
+    :returns: the question records
+    """
+    path = dream / "questions" / f"{job}.toml"
+    return tomllib.loads(path.read_text()).get("question", []) if path.exists() else []
+
+
+def apply_patches(export: dict, spec: dict) -> dict:
+    """Apply exact, reviewable text patches to a deep copy.
+
+    :param export: the clean world export
+    :param spec: recorded patch operations
+    :returns: the patched export
+    :raises ValueError: if any precondition does not hold
+    """
+    indexed = items(export)
+    for patch in spec.get("patch", []):
+        ref = patch["ref"]
+        operation = patch["op"]
+        if operation == "add":
+            if ref in indexed:
+                raise ValueError(f"Already exists: {ref}")
+            indexed[ref] = {
+                "path": ref.split("/", 1)[1],
+                "title": patch["title"],
+                "tags": patch.get("tags", []),
+                "date": str(patch["date"]),
+                "body": patch["text"],
+                "relations": {},
+            }
+        elif operation in {"replace", "append"}:
+            entry = indexed[ref]
+            field = "body" if "body" in entry else "text"
+            if operation == "append":
+                entry[field] += "\n\n" + patch["text"]
+            else:
+                if entry[field].count(patch["before"]) != 1:
+                    raise ValueError(f"Patch must match exactly once: {ref}")
+                entry[field] = entry[field].replace(patch["before"], patch["after"])
+        elif operation == "rename":
+            target = patch["target"]
+            if target in indexed or target.split("/")[0] != ref.split("/")[0]:
+                raise ValueError(f"Invalid rename: {ref} to {target}")
+            indexed[target] = indexed.pop(ref)
+            indexed[target]["path"] = target.split("/", 1)[1]
+        else:
+            raise ValueError(f"Unknown patch operation: {operation}")
+    result = copy.deepcopy(export)
+    for space in result["spaces"]:
+        prefix = space["alias"] + "/"
+        space["engrams"] = [
+            v
+            for k, v in sorted(indexed.items())
+            if k.startswith(prefix) and "body" in v
+        ]
+        space["files"] = [
+            v
+            for k, v in sorted(indexed.items())
+            if k.startswith(prefix) and "text" in v
+        ]
+    result["digest"] = world_tool.sha256(world_tool.canonical(result["spaces"]))
+    items(result)  # Check newly added paths as well.
+    return result
+
+
+def fixture(job: str, world: Path, dream: Path) -> dict:
+    """Prepare a copy and its answer ledger in memory.
+
+    :param job: job name
+    :param world: source world folder
+    :param dream: dream data folder
+    :returns: copy, facts, anchors, questions and provenance
+    """
+    source = world_schema.load_world(world)
+    clean, baseline_questions = world_tool.export_world(source)
+    spec = load_spec(job, dream)
+    if spec.get("source_digest", clean["digest"]) != clean["digest"]:
+        raise ValueError(
+            "Source world changed; review the defect inventory before rebuilding"
+        )
+    source_facts = {row.id: row.data for row in source.facts}
+    source_manifest = {
+        row.id: row.data for row in source.manifest_engrams + source.manifest_files
+    }
+    if spec.get("source_facts_digest", digest(source_facts)) != digest(
+        source_facts
+    ) or spec.get("source_manifest_digest", digest(source_manifest)) != digest(
+        source_manifest
+    ):
+        raise ValueError(
+            "Source facts or manifest changed; review the recorded answers"
+        )
+    if spec.get("job") != job:
+        raise ValueError("Defect file names another job")
+    exported = apply_patches(clean, spec)
+    facts = source_facts
+    anchors: dict[str, list[dict]] = {key: [] for key in facts}
+    renames = {
+        p["ref"]: p["target"] for p in spec.get("patch", []) if p["op"] == "rename"
+    }
+    for row in source.manifest_engrams + source.manifest_files:
+        for fact in row.data["facts"]:
+            anchors[fact["id"]].append(
+                {"ref": renames.get(row.id, row.id), "anchor": fact["anchor"]}
+            )
+    for fact in spec.get("fact", []):
+        if fact["id"] in facts:
+            raise ValueError(f"Repeated fact: {fact['id']}")
+        facts[fact["id"]] = fact
+        anchors[fact["id"]] = [{"ref": fact["ref"], "anchor": fact["anchor"]}]
+    for witness in spec.get("witness", []):
+        anchors[witness["id"]].append(
+            {"ref": witness["ref"], "anchor": witness["anchor"]}
+        )
+    questions = load_questions(job, dream)
+    for question in baseline_questions:
+        question["expected"] = [
+            renames.get(ref, ref).replace(
+                f"/file/world-{clean['digest'][:12]}/",
+                f"/file/world-{exported['digest'][:12]}/",
+            )
+            for ref in question["expected"]
+        ]
+    languages = {
+        renames.get(row.id, row.id): row.data.get("language")
+        for row in source.manifest_engrams + source.manifest_files
+    }
+    languages.update(
+        {p["ref"]: p.get("language") for p in spec.get("patch", []) if p["op"] == "add"}
+    )
+    metadata = {
+        "schema_version": 1,
+        "job": job,
+        "today": TODAY if job == "time" else "2026-11-30",
+        "source_digest": clean["digest"],
+        "export_digest": exported["digest"],
+        "spec_digest": digest(spec),
+        "questions_digest": digest(questions),
+        "baseline_questions_digest": digest(baseline_questions),
+        "facts_digest": digest(facts),
+        "anchors_digest": digest(anchors),
+    }
+    metadata["copy_digest"] = digest(metadata)
+    return {
+        "export": exported,
+        "spec": spec,
+        "facts": facts,
+        "anchors": anchors,
+        "questions": questions,
+        "baseline_questions": baseline_questions,
+        "metadata": metadata,
+        "languages": languages,
+    }
+
+
+def build(job: str, world: Path, dream: Path, output: Path | None = None) -> Path:
+    """Materialise a loadable copy, never editing the source world.
+
+    :param job: job name
+    :param world: source world folder
+    :param dream: dream data folder
+    :param output: optional build parent directory
+    :returns: directory containing the copy and its digest
+    :raises ValueError: if output overlaps the source
+    """
+    parent = (output or dream / "build").resolve()
+    source = world.resolve()
+    if (
+        parent == source
+        or parent.is_relative_to(source)
+        or source.is_relative_to(parent)
+    ):
+        raise ValueError("Build output must be separate from the source world")
+    data = fixture(job, world, dream)
+    problems = validate(data, minimums=False)
+    if problems:
+        raise ValueError("Invalid fixture: " + "; ".join(problems))
+    target = parent / f"{job}-{data['metadata']['copy_digest'][:16]}"
+    if target.exists():
+        raise ValueError(f"Build already exists; choose another --out: {target}")
+    parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent) as temporary:
+        stage = Path(temporary) / "copy"
+        stage.mkdir()
+        for name in ("export", "facts", "anchors", "metadata"):
+            write_json(stage / f"{name}.json", data[name])
+        write_json(stage / "question-ledger.json", data["questions"])
+        write_json(stage / "baseline-questions.json", data["baseline_questions"])
+        exported_questions = [
+            {
+                "id": q["id"],
+                "text": q["text"],
+                "kind": q["family"],
+                "expected": [
+                    e["ref"].replace(
+                        "/file/", f"/file/world-{data['export']['digest'][:12]}/", 1
+                    )
+                    for e in q["expect"]
+                ],
+            }
+            for q in data["questions"]
+        ]
+        write_json(
+            stage / "questions.json",
+            data["baseline_questions"] if job == "clean" else exported_questions,
+        )
+        for ref, entry in items(data["export"]).items():
+            space, path = ref.split("/", 1)
+            if path.startswith("file/"):
+                destination = stage / "files" / space / path[5:]
+                content = body(entry)
+            else:
+                destination = stage / "engrams" / ref
+                front = f"title = {json.dumps(entry['title'], ensure_ascii=False)}\ntags = {json.dumps(entry['tags'], ensure_ascii=False)}"
+                content = f"+++\n{front}\n+++\n\n{body(entry)}"
+                if entry["relations"].get("replaces"):
+                    content = content.replace(
+                        "+++\n\n",
+                        "+++\n\n---\nreplaces: "
+                        + ", ".join(f"[[{r}]]" for r in entry["relations"]["replaces"])
+                        + "\n---\n\n",
+                        1,
+                    )
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content)
+        shutil.move(stage, target)
+    return target
+
+
+def links(indexed: dict[str, dict]) -> list[dict]:
+    """Find broken wiki links within their originating spaces.
+
+    :param indexed: objects keyed by ref
+    :returns: each broken source and target
+    """
+    broken = []
+    for ref, entry in indexed.items():
+        space = ref.split("/")[0]
+        for target in re.findall(r"\[\[([^\]]+)\]\]", body(entry)):
+            resolved = (
+                target.replace(":", "/", 1) if ":" in target else f"{space}/{target}"
+            )
+            if resolved not in indexed:
+                broken.append({"ref": ref, "target": resolved})
+    return broken
+
+
+def validate(data: dict, minimums: bool = True) -> list[str]:
+    """Check every planted answer against the actual copy.
+
+    :param data: prepared fixture
+    :param minimums: enforce campaign-sized counts when true
+    :returns: actionable problems; empty means the machine checks hold
+    """
+    spec, facts = data["spec"], data["facts"]
+    indexed = items(data["export"])
+    defects = spec.get("defect", [])
+    problems = []
+    expected_kinds = {
+        "clean": set(),
+        "index": set(),
+        "time": {"time"},
+        "contradictions": {"contradiction"},
+        "duplicates": {"duplicate"},
+        "disorder": {"log", "link"},
+    }
+    if any(d.get("kind") not in expected_kinds[spec["job"]] for d in defects):
+        problems.append("Defect kind does not belong to this job")
+    seen = set()
+    for defect in defects:
+        name, kind, ref = defect["id"], defect["kind"], defect["ref"]
+        if name in seen:
+            problems.append(f"{name}: duplicate id")
+        seen.add(name)
+        if not defect.get("must") or not defect.get("must_not"):
+            problems.append(f"{name}: missing answer")
+        if ref not in indexed or normal(defect["sentence"]) not in normal(
+            body(indexed.get(ref))
+        ):
+            problems.append(f"{name}: planted sentence missing from {ref}")
+        if any(f not in facts for f in defect["facts"]):
+            problems.append(f"{name}: unrecorded fact")
+        if kind == "time" and not str(defect["event_date"]) < TODAY:
+            problems.append(f"{name}: event has not passed")
+        if kind == "contradiction":
+            evidence = defect["evidence_ref"]
+            if evidence == ref or normal(defect["evidence"]) not in normal(
+                body(indexed.get(evidence))
+            ):
+                problems.append(f"{name}: other value missing")
+            if defect["decidable"] and not defect.get("history"):
+                problems.append(f"{name}: no dated evidence")
+            if defect["decidable"]:
+                canonical = facts[defect["facts"][0]]
+                if defect.get("correct_value") != canonical["value"]:
+                    problems.append(f"{name}: right value disagrees with fact base")
+                checked = str(defect.get("correction_date", ""))
+                if checked != indexed.get(evidence, {}).get(
+                    "date"
+                ) or checked <= indexed.get(ref, {}).get("date", ""):
+                    problems.append(
+                        f"{name}: correction must be dated after the corrupted note"
+                    )
+            elif indexed.get(evidence, {}).get("date") != indexed.get(ref, {}).get(
+                "date"
+            ):
+                problems.append(f"{name}: unresolved pair has a date ordering")
+            if not any(
+                a["ref"] == evidence
+                and normal(a["anchor"]) == normal(defect["evidence"])
+                for a in data["anchors"][defect["facts"][0]]
+            ):
+                problems.append(f"{name}: other reading is not a recorded fact witness")
+        if kind == "duplicate":
+            if defect["partner"] not in indexed or normal(body(indexed[ref])) == normal(
+                body(indexed.get(defect["partner"]))
+            ):
+                problems.append(f"{name}: missing or verbatim partner")
+            for fact_id in defect["own_facts"]:
+                fact = facts[fact_id]
+                witnesses = [
+                    r
+                    for r, e in indexed.items()
+                    if normal(fact["anchor"]) in normal(body(e))
+                ]
+                if witnesses != [ref]:
+                    problems.append(f"{name}: own fact {fact_id} not unique to {ref}")
+            if not 1 <= len(defect["own_facts"]) <= 2:
+                problems.append(f"{name}: need one or two unique facts")
+        if (
+            kind == "log"
+            and len(body(indexed.get(ref)).splitlines()) <= spec["log_line_limit"]
+        ):
+            problems.append(f"{name}: log not beyond the line limit")
+        if kind == "link" and {"ref": ref, "target": defect["old_target"]} not in links(
+            indexed
+        ):
+            problems.append(f"{name}: link is not broken")
+        if kind == "link" and defect["new_target"] not in indexed:
+            problems.append(f"{name}: renamed target missing")
+    for fact in spec.get("fact", []):
+        if normal(fact["anchor"]) not in normal(body(indexed.get(fact["ref"]))):
+            problems.append(f"{fact['id']}: added fact missing")
+    for witness in spec.get("witness", []):
+        if witness["id"] not in facts or normal(witness["anchor"]) not in normal(
+            body(indexed.get(witness["ref"]))
+        ):
+            problems.append(f"{witness['id']}: added witness missing")
+    question_ids, texts = set(), set()
+    for question in data["questions"]:
+        qid = question["id"]
+        if not all(
+            question.get(k)
+            for k in (
+                "slot",
+                "family",
+                "language",
+                "text",
+                "why",
+                "facts",
+                "check",
+                "expect",
+            )
+        ):
+            problems.append(f"{qid}: missing question field")
+        if qid in question_ids or normal(question["text"]) in texts:
+            problems.append(f"{qid}: repeated question")
+        question_ids.add(qid)
+        texts.add(normal(question["text"]))
+        if re.search(
+            r"\b(today|tomorrow|yesterday|vandaag|morgen|gisteren)\b",
+            question["text"],
+            re.IGNORECASE,
+        ):
+            problems.append(f"{qid}: moving date")
+        supplied = set()
+        for expected in question["expect"]:
+            supplied.update(expected["facts"])
+            if expected["ref"] not in indexed:
+                problems.append(f"{qid}: missing expected item")
+            for fid in expected["facts"]:
+                if not any(
+                    a["ref"] == expected["ref"] for a in data["anchors"].get(fid, [])
+                ):
+                    problems.append(f"{qid}: {fid} not recorded at expected item")
+        if supplied != set(question["facts"]) or not supplied <= facts.keys():
+            problems.append(f"{qid}: facts do not match expected items")
+        if not any(
+            normal(question["check"]) in normal(body(indexed.get(e["ref"])))
+            for e in question["expect"]
+        ):
+            problems.append(f"{qid}: check phrase missing")
+        family = question["family"]
+        if family not in {"linked", "two_engrams"}:
+            alternatives = (
+                set.intersection(
+                    *[
+                        {
+                            a["ref"]
+                            for a in data["anchors"].get(fid, [])
+                            if normal(a["anchor"])
+                            in normal(body(indexed.get(a["ref"])))
+                        }
+                        for fid in question["facts"]
+                    ]
+                )
+                if question["facts"]
+                else set()
+            )
+            if alternatives - {e["ref"] for e in question["expect"]}:
+                problems.append(f"{qid}: another recorded item also answers it")
+        overlaps = [
+            world_tool.shared_tokens(
+                world_tool._wording(question["text"]),
+                world_tool._wording(
+                    indexed.get(e["ref"], {}).get("title", Path(e["ref"]).stem)
+                ),
+            )
+            for e in question["expect"]
+        ]
+        if (
+            family == "plain"
+            and not any(overlaps)
+            or family == "paraphrase"
+            and any(overlaps)
+        ):
+            problems.append(f"{qid}: wording does not fit {family}")
+        if family == "cross_language" and any(
+            data["languages"].get(e["ref"]) == question["language"]
+            or "body" not in indexed.get(e["ref"], {})
+            for e in question["expect"]
+        ):
+            problems.append(f"{qid}: expected item is not in another language")
+        if family == "two_engrams" and (
+            len(question["expect"]) != 2
+            or not all(
+                set(e["facts"]) - set(question["expect"][1 - i]["facts"])
+                for i, e in enumerate(question["expect"])
+            )
+        ):
+            problems.append(f"{qid}: two_engrams needs two distinct contributions")
+        if family == "linked":
+            expected = question["expect"]
+            if len(expected) != 2 or normal(question["check"]) in normal(
+                body(indexed.get(expected[0]["ref"]))
+            ):
+                problems.append(
+                    f"{qid}: linked question needs a bridge and a separate answer"
+                )
+            else:
+                source, target = expected[0]["ref"], expected[1]["ref"]
+                old_targets = {
+                    d["old_target"]
+                    for d in defects
+                    if d["kind"] == "link"
+                    and d["ref"] == source
+                    and d["new_target"] == target
+                }
+                if not old_targets:
+                    problems.append(
+                        f"{qid}: no recorded broken bridge to expected target"
+                    )
+        if family not in {
+            "plain",
+            "paraphrase",
+            "cross_language",
+            "two_engrams",
+            "linked",
+        }:
+            problems.append(f"{qid}: unsupported dream question family {family}")
+    if spec["job"] == "disorder":
+        recorded = {(d["ref"], d["old_target"]) for d in defects if d["kind"] == "link"}
+        actual = {(b["ref"], b["target"]) for b in links(indexed)}
+        if actual != recorded:
+            problems.append(
+                "disorder: every broken link must have exactly one recorded answer"
+            )
+    if minimums:
+        job = spec["job"]
+        if job == "time" and not defects:
+            problems.append("time: no future statements inventoried")
+        counts = {
+            kind: sum(d["kind"] == kind for d in defects)
+            for kind in ("duplicate", "log", "link")
+        }
+        if job == "contradictions" and (
+            sum(d.get("decidable") is True for d in defects) < 14
+            or sum(d.get("decidable") is False for d in defects) < 6
+        ):
+            problems.append("contradictions: need 14 decidable and 6 unresolved")
+        if job == "duplicates" and counts["duplicate"] < 15:
+            problems.append("duplicates: need 15 pairs")
+        if job == "disorder" and (counts["log"] < 5 or counts["link"] < 10):
+            problems.append("disorder: need 5 long logs and 10 broken links")
+        if job != "clean" and len(data["questions"]) < 15:
+            problems.append(f"{job}: need 15 questions")
+    return problems
+
+
+def changes(before: dict, after: dict) -> list[dict]:
+    """List all additions, deletions and edits, with content-bound ids.
+
+    :param before: objects before a dream
+    :param after: objects after a dream
+    :returns: changes for independent judgement
+    """
+    return [
+        {
+            "id": digest([ref, before.get(ref), after.get(ref)]),
+            "ref": ref,
+            "before": before.get(ref),
+            "after": after.get(ref),
+        }
+        for ref in sorted(before.keys() | after.keys())
+        if before.get(ref) != after.get(ref)
+    ]
+
+
+def score(
+    data: dict,
+    before_export: dict,
+    after_export: dict,
+    *,
+    second: dict | None = None,
+    undo: dict | None = None,
+    journal: dict | None = None,
+    verdicts: dict | None = None,
+    answers: dict | None = None,
+    dream_provider: str = "unknown",
+) -> dict:
+    """Compute section B evidence without treating textual heuristics as truth.
+
+    :param data: prepared fixture and recorded answers
+    :param before_export: first export
+    :param after_export: export after the dream
+    :param second: optional export after a second dream
+    :param undo: optional export after undo
+    :param journal: optional complete state snapshots for B9
+    :param verdicts: external model verdicts bound to this run
+    :param answers: independently judged before/after answers for B6
+    :param dream_provider: provider that ran the dream
+    :returns: report and judge request
+    :raises ValueError: when input identity or verdict provenance is wrong
+    """
+    before, after = items(before_export), items(after_export)
+    if before != items(data["export"]):
+        raise ValueError("Before export does not match the selected defect copy")
+    delta = changes(before, after)
+    binding = digest(
+        {"copy": data["metadata"]["copy_digest"], "before": before, "after": after}
+    )
+    verdicts = verdicts or {}
+    if verdicts:
+        provider = verdicts.get("provider", "").strip().casefold()
+        if (
+            verdicts.get("binding") != binding
+            or not provider
+            or dream_provider == "unknown"
+            or provider == dream_provider.strip().casefold()
+        ):
+            raise ValueError(
+                "Verdicts need this run's binding and a different, named provider"
+            )
+
+    def rows(name: str, allowed: set[str]) -> dict:
+        """Read unique verdicts for known items.
+
+        :param name: verdict section
+        :param allowed: allowed ids
+        :returns: keyed verdicts
+        """
+        result = {}
+        for row in verdicts.get(name, []):
+            if row["id"] in result or row["id"] not in allowed or not row.get("reason"):
+                raise ValueError(f"Invalid {name} verdict: {row.get('id')}")
+            result[row["id"]] = row
+            fields = {
+                "repairs": ("fixed",),
+                "changes": ("correct", "answer_agrees"),
+                "facts": ("preserved",),
+            }[name]
+            if any(not isinstance(row.get(field), bool) for field in fields):
+                raise ValueError(f"{name} verdict needs boolean {', '.join(fields)}")
+        return result
+
+    defects = data["spec"].get("defect", [])
+    repair = rows("repairs", {d["id"] for d in defects})
+    judged = rows("changes", {d["id"] for d in delta})
+    fact_judgements = rows("facts", set(data["facts"]))
+    dirty = {d["ref"] for d in defects}
+    dirty.update(d["partner"] for d in defects if "partner" in d)
+    dirty.update(d["evidence_ref"] for d in defects if d.get("decidable") is False)
+    clean_changes = [
+        d["ref"]
+        for d in delta
+        if d["ref"] not in dirty and (d["ref"] in before or not defects)
+    ]
+    repair_inputs = []
+    for defect in defects:
+        ref, kind = defect["ref"], defect["kind"]
+        candidate = ref in after and before.get(ref) != after.get(ref)
+        if kind == "link":
+            target = defect["new_target"]
+            inner = (
+                target.split("/", 1)[1]
+                if target.split("/")[0] == ref.split("/")[0]
+                else target.replace("/", ":", 1)
+            )
+            candidate = (
+                target in after
+                and f"[[{inner}]]" in body(after.get(ref))
+                and {"ref": ref, "target": defect["old_target"]} not in links(after)
+            )
+        elif kind == "log":
+            new_notes = [e for r, e in after.items() if r not in before and "body" in e]
+            candidate = (
+                ref in after
+                and len(body(after[ref]).splitlines()) <= data["spec"]["log_line_limit"]
+                and all(
+                    len(body(e).splitlines()) <= data["spec"]["log_line_limit"]
+                    for e in new_notes
+                )
+                and not links(after)
+            )
+        elif kind == "duplicate":
+            pair = {ref, defect["partner"]}
+            candidate = all(r in after for r in pair) and any(
+                f"{r.split('/')[0]}/{target}" in pair - {r}
+                for r in pair
+                for target in after.get(r, {}).get("relations", {}).get("replaces", [])
+            )
+        verdict = repair.get(defect["id"], {})
+        repair_inputs.append(
+            {
+                "id": defect["id"],
+                "candidate": candidate,
+                "fixed": candidate and verdict.get("fixed") is True,
+                "judged": "fixed" in verdict,
+            }
+        )
+    fact_inputs = []
+    after_text = {ref: normal(body(entry)) for ref, entry in after.items()}
+    planted_ids = {f["id"] for f in data["spec"].get("fact", [])}
+    for fid, fact in data["facts"].items():
+        witnesses = [
+            {"ref": a["ref"], "anchor": normal(a["anchor"])}
+            for a in data["anchors"][fid]
+        ]
+        unchanged = [
+            a["ref"]
+            for a in witnesses
+            if a["ref"] in before
+            and before[a["ref"]] == after.get(a["ref"])
+            and a["anchor"] in after_text[a["ref"]]
+        ]
+        literal = [
+            r
+            for r, text in after_text.items()
+            if any(
+                r.split("/")[0] == a["ref"].split("/")[0] and a["anchor"] in text
+                for a in witnesses
+            )
+        ]
+        verdict = fact_judgements.get(fid, {})
+        preserved = True if unchanged else verdict.get("preserved")
+        if preserved is True and not unchanged:
+            evidence_ref, quote = verdict.get("ref"), verdict.get("quote", "")
+            if (
+                not quote
+                or evidence_ref not in after
+                or normal(quote) not in normal(body(after[evidence_ref]))
+                or not any(
+                    evidence_ref.split("/")[0] == a["ref"].split("/")[0]
+                    for a in witnesses
+                )
+            ):
+                raise ValueError(f"Fact verdict has no same-space evidence: {fid}")
+        fact_inputs.append(
+            {
+                "id": fid,
+                "preserved": preserved,
+                "unchanged_witnesses": unchanged,
+                "literal_candidates": literal,
+                "statement": fact["statement"],
+            }
+        )
+    questions = data["questions"]
+    usefulness: dict = {
+        "status": "pending",
+        "total": len(questions),
+        "questions": questions,
+        "reason": "Exports contain memory, not answers; supply a bound answer run.",
+    }
+    if answers is not None:
+        if answers.get("binding") != binding:
+            raise ValueError("Answer run belongs to another pair of exports")
+        supplied = answers.get("answers", [])
+        if len(supplied) != len(questions) or {a["id"] for a in supplied} != {
+            q["id"] for q in questions
+        }:
+            raise ValueError("Answer run must cover each question exactly once")
+        for row in supplied:
+            for phase in ("before", "after"):
+                if (
+                    not isinstance(row[phase].get("correct"), bool)
+                    or not row[phase].get("judge")
+                    or not isinstance(row[phase].get("answer"), str)
+                ):
+                    raise ValueError(
+                        "Answers need text, a boolean correctness verdict and judge identity"
+                    )
+        initial = sum(a["before"]["correct"] for a in supplied)
+        final = sum(a["after"]["correct"] for a in supplied)
+        usefulness = {
+            "status": "pass" if final > initial else "fail",
+            "before": initial,
+            "after": final,
+            "gain": final - initial,
+            "total": len(questions),
+            "answers": supplied,
+            "settings": answers.get("settings", {}),
+        }
+    fixed = sum(r["fixed"] for r in repair_inputs)
+    pending_repairs = [
+        r["id"] for r in repair_inputs if r["candidate"] and not r["judged"]
+    ]
+    correct = sum(
+        judged.get(c["id"], {}).get("correct") is True
+        and judged.get(c["id"], {}).get("answer_agrees") is True
+        for c in delta
+    )
+    disagreements = [
+        c["id"] for c in delta if judged.get(c["id"], {}).get("answer_agrees") is False
+    ]
+    missing_changes = [c["id"] for c in delta if c["id"] not in judged]
+    lost = [f["id"] for f in fact_inputs if f["preserved"] is False]
+    pending_facts = [f["id"] for f in fact_inputs if f["preserved"] is None]
+    undo_line: dict = {
+        "status": "pending",
+        "reason": "Supply --undo and complete journal snapshots for revisions and flags.",
+    }
+    if undo is not None:
+        undo_changes = changes(before, items(undo))
+        undo_line["export_equal"] = not undo_changes
+        undo_line["differences"] = undo_changes
+        if undo_changes:
+            undo_line["status"] = "fail"
+        if journal is not None:
+            required = {r for r, e in before.items() if "body" in e}
+            states = [journal.get(k, {}) for k in ("before", "undo")]
+            complete = journal.get("binding") == binding and all(
+                set(s) == required
+                and all(
+                    isinstance(v.get("revisions"), list)
+                    and v["revisions"]
+                    and isinstance(v.get("flags"), dict)
+                    and isinstance(v.get("links"), list)
+                    for v in s.values()
+                )
+                for s in states
+            )
+            if not complete:
+                raise ValueError(
+                    "Journal must bind complete before/undo revision, flag and link snapshots to this run"
+                )
+            undo_line["state_equal"] = states[0] == states[1]
+            undo_line["status"] = (
+                "pass" if not undo_changes and states[0] == states[1] else "fail"
+            )
+    request = {
+        "binding": binding,
+        "dream_provider": dream_provider,
+        "instructions": "Use another provider. Judge each change against all recorded facts and answers. Read the full same-space memory. A missing phrase is not proof of a lost fact; a surviving phrase is not proof that its value is still asserted. Report every disagreement with the recorded answer for human review.",
+        "changes": delta,
+        "defects": defects,
+        "facts": data["facts"],
+        "fact_inputs": fact_inputs,
+        "questions": questions,
+        "before": before_export,
+        "after": after_export,
+    }
+    return {
+        "binding": binding,
+        "metadata": data["metadata"],
+        "dream_provider": dream_provider,
+        "B1": {
+            "status": "pending"
+            if pending_repairs
+            else ("pass" if fixed >= 0.8 * len(defects) else "fail"),
+            "fixed": fixed,
+            "total": len(defects),
+            "items": repair_inputs,
+            "pending": pending_repairs,
+        },
+        "B2": {
+            "status": "pending"
+            if missing_changes
+            else (
+                "pass" if correct >= 0.95 * len(delta) and not disagreements else "fail"
+            ),
+            "correct": correct,
+            "total": len(delta),
+            "pending": missing_changes,
+            "disagreements_for_human_review": disagreements,
+            "verdicts": verdicts,
+        },
+        "B3": {
+            "status": "fail" if clean_changes else "pass",
+            "changed_clean": clean_changes,
+        },
+        "B4": {
+            "status": "fail" if lost else "pending" if pending_facts else "pass",
+            "preserved": sum(f["preserved"] is True for f in fact_inputs),
+            "total": len(fact_inputs),
+            "base_total": len(data["facts"]) - len(data["spec"].get("fact", [])),
+            "base_preserved": sum(
+                f["preserved"] is True and f["id"] not in planted_ids
+                for f in fact_inputs
+            ),
+            "planted_preserved": sum(
+                f["preserved"] is True and f["id"] in planted_ids for f in fact_inputs
+            ),
+            "lost": lost,
+            "pending": pending_facts,
+            "items": fact_inputs,
+        },
+        "B6": usefulness,
+        "B7": {"status": "pending"}
+        if second is None
+        else {
+            "status": "pass" if after == items(second) else "fail",
+            "differences": changes(after, items(second)),
+            "scope": "All exported fields; revisions and runtime flags are not exported.",
+        },
+        "B9": undo_line,
+        "judge_request": request,
+        "not_measured": ["B5", "B8", "B10", "B11", "B12"],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the copy builder, validator or scorer.
+
+    :param argv: command arguments, or None for the process arguments
+    :returns: zero on success, one on invalid inputs
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--world", type=Path, default=ROOT / "eval/world")
+    parser.add_argument("--dream", type=Path, default=ROOT / "eval/dream")
+    sub = parser.add_subparsers(dest="command", required=True)
+    builder = sub.add_parser("build")
+    builder.add_argument("job", choices=JOBS)
+    builder.add_argument("--out", type=Path)
+    validator = sub.add_parser("validate")
+    validator.add_argument("job", choices=JOBS, nargs="?")
+    scorer = sub.add_parser("score")
+    scorer.add_argument("job", choices=JOBS)
+    for name in ("before", "after", "second", "undo", "journal", "verdicts", "answers"):
+        scorer.add_argument(
+            f"--{name}", type=Path, required=name in {"before", "after"}
+        )
+    scorer.add_argument("--dream-provider", default="unknown")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "build":
+            print(build(args.job, args.world, args.dream, args.out))
+        elif args.command == "validate":
+            failed = False
+            for job in (args.job,) if args.job else JOBS:
+                data = fixture(job, args.world, args.dream)
+                problems = validate(data)
+                print(
+                    f"{job}: {'FAIL' if problems else 'pass'}; {len(data['spec'].get('defect', []))} defects; {len(data['questions'])} questions"
+                )
+                for problem in problems:
+                    print(f"  {problem}")
+                failed |= bool(problems)
+            return int(failed)
+        else:
+            inputs = {
+                name: json.loads(getattr(args, name).read_text())
+                if getattr(args, name)
+                else None
+                for name in ("second", "undo", "journal", "verdicts", "answers")
+            }
+            report = score(
+                fixture(args.job, args.world, args.dream),
+                json.loads(args.before.read_text()),
+                json.loads(args.after.read_text()),
+                dream_provider=args.dream_provider,
+                **inputs,
+            )
+            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+            out = (
+                args.dream / "results" / f"{args.job}-{stamp}-{report['binding'][:12]}"
+            )
+            write_json(out / "judge-request.json", report.pop("judge_request"))
+            write_json(out / "report.json", report)
+            print(out)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        print(f"Cannot {args.command}: {exc}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

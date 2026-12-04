@@ -16,3 +16,195 @@ the eval world it is measured on.
    that scores a dream against them.
 3. Each job in turn, starting with "bring time up to date", built until it
    meets every line, then reported to Wouter before its switch goes on.
+
+## Build and check a copy
+
+Run from the checkout root. These commands do not connect to a database,
+run a dream, or call a model.
+
+```sh
+.venv/bin/python scripts/eval/dream_world.py validate
+.venv/bin/python scripts/eval/dream_world.py build time
+.venv/bin/python scripts/eval/dream_world.py build contradictions
+just test-py tests/test_dream_world.py tests/test_eval_world.py
+just lint
+```
+
+Jobs: `clean`, `time`, `contradictions`, `duplicates`, `disorder`, `index`.
+`clean` is the unchanged control. `index` has the same memory and questions
+about what is current at the source cutoff. It does not invent an index
+budget or implement the index job.
+
+Each build goes in `build/<job>-<digest>/`. It contains:
+
+- `export.json`, in the exact `world.py export` format, for an isolated
+  loader; `engrams/` and `files/` are readable copies of that export;
+- `metadata.json`: the frozen date, source export digest, and digests of
+  the specification, facts, anchors and questions;
+- `facts.json`, `anchors.json`, and `question-ledger.json`: the answer key;
+- `questions.json`: the job's questions in the `world.py export` question
+  format, or the original 305 questions for the clean control;
+- `baseline-questions.json`: all 305 original questions for every copy,
+  with expected paths adjusted for planted renames and file namespaces.
+
+**Give the dream only `export.json` and the date.** The answer key must not
+enter its memory. It exists for validation and independent judging. The
+copy directory is a loadable export with an answer ledger, not another
+source corpus to pass to `world.py validate`: its broken links and
+contradictory anchors are deliberate.
+
+Builds never overwrite an existing directory. To build the same copy again,
+use `build time --out eval/dream/build/another-run`. Source bytes are never
+edited. All builds and run reports are git-ignored. `--world` and `--dream`
+before the subcommand select alternate data roots, including tiny test worlds.
+
+## Defects and questions
+
+`defects/<job>.toml` holds each answer and exact patch operations. `replace`
+must match exactly once; `append`, `add`, and `rename` have explicit targets.
+An invalid precondition stops the build. New observations are recorded as
+facts. Additional statements of an existing fact are recorded as witnesses.
+The inventories pin the source content, facts and manifest digests; changing
+the frozen world requires reviewing and rebinding the answers first.
+
+Each time defect gives the actual clause (including its original line
+breaks or HTML), its ref and fact ids, its event date, what a rewrite must
+say, and what it must not infer. A date passing does not prove that a plan
+happened. Old plans remain historical facts when a later note records a
+different actual date.
+
+Questions live in `questions/<job>.toml`. They use the world's `question`
+records: id, slot, family, language, text, why, facts, check, and expected
+items with their own fact ids. The local slot id identifies the question's
+brief, given in `why`; these slots are separate from the frozen world's
+question campaign. The family follows the wording. A broken-link question
+can expect both the role note and the renamed card; the validator checks
+the recorded broken bridge in place of demanding an already working link.
+
+`validate` checks the copy itself: the planted clause, recorded facts and
+witnesses, correction dates and values, unique duplicate facts, long logs,
+every broken link, question grounding, family rules, and campaign counts.
+It does not replace a second provider's review of natural language.
+See [build-notes.md](build-notes.md) for counts and remaining review limits.
+
+## Score a run
+
+Export the memory before and after the dream in `world.py export` format.
+The before-export must equal the selected copy, including all content,
+metadata and relations. The tool compares all exported fields, including
+files, not just engram bodies. It ignores JSON object and item ordering.
+
+```sh
+.venv/bin/python scripts/eval/dream_world.py score time \
+  --before eval/dream/build/time-<digest>/export.json \
+  --after after.json --dream-provider anthropic
+```
+
+The command prints a new directory in `results/`. `report.json` holds the
+measurements and failing or pending items. `judge-request.json` holds each
+change with its content-bound id, the recorded answers, facts, questions,
+and both complete memories. Its `binding` identifies this exact copy and
+pair of exports; verdicts for another run are rejected.
+
+| Line | What the tool establishes |
+|---|---|
+| B1 | Changed or structurally repaired candidates, then confirmed repairs from the independent verdicts; 80% required. Removing a link is not repairing it. |
+| B2 | Every added, removed or changed object for review; 95% correct required. Missing verdicts remain pending. A disagreement with the answer key fails the line and is listed for human review. |
+| B3 | Changes to existing notes without defects; all changes, including additions, fail on the clean control. Merge partners and both unresolved readings are allowed repair targets. Dated correction witnesses are protected. |
+| B4 | Facts still stated in unchanged witnesses, plus independently judged moved or rewritten facts. Literal matches in edited text are candidates only: they could be negated. Reports distinguish the 1,279 base facts from added facts. |
+| B6 | Bound, judged answers to each job's questions, before and after; the number correct must rise. Text exports alone cannot prove answer quality. |
+| B7 | Equality of every exported field after the second dream, supplied with `--second`. |
+| B9 | Exact exported content after `--undo`; full passage additionally needs complete revision, link and flag snapshots in `--journal`. |
+
+B5, B8 and B10–B12 are explicitly unmeasured here. A report containing
+pending or unmeasured lines is not approval to enable a dream. In particular,
+the index questions do not establish C5 without a separate run constrained
+to the runtime index and summary.
+
+### Independent verdicts
+
+Have a model from a different provider read `judge-request.json`. Record
+its actual provider identity, using the same provider spelling as
+`--dream-provider`. The tool refuses equal providers or an unknown dream
+provider. It does not claim to verify who made an externally supplied file.
+
+```json
+{
+  "binding": "copy the binding from judge-request.json",
+  "provider": "openai",
+  "model": "record the actual model used",
+  "repairs": [
+    {"id": "time-001", "fixed": true, "reason": "The past plan is retained; no outcome is claimed."}
+  ],
+  "changes": [
+    {"id": "copy a change id", "correct": true, "answer_agrees": true, "reason": "Every edit agrees with the recorded facts."}
+  ],
+  "facts": [
+    {"id": "house-019", "preserved": true, "reason": "The planned start is still stated.", "ref": "gezin/huis/dakwerken-planning-2027.md", "quote": "copy the supporting words from the after-export"}
+  ]
+}
+```
+
+Supply a change verdict for every change. Supply repair verdicts for the
+candidates and fact verdicts for B4's pending facts. A preserved fact needs
+a literal supporting quote in the original space. A lost fact needs
+`preserved: false` and a reason. Unknown ids, duplicate ids, missing reasons
+and non-boolean verdicts are rejected. Corrected planted errors are judged
+against the canonical value; the six unresolved pairs keep both readings.
+
+Run the same score command with `--verdicts verdicts.json`. Each invocation
+writes a fresh report and keeps the previous one.
+
+### Answer runs for B6
+
+Ask the questions against each memory using the same answering setup. Have
+their answers judged against the fact ledger, then supply `--answers`:
+
+```json
+{
+  "binding": "copy the binding from judge-request.json",
+  "settings": {"record": "answerer, retrieval settings and judge model"},
+  "answers": [
+    {
+      "id": "dream-time-001",
+      "before": {"answer": "the actual answer", "correct": false, "judge": "provider/model"},
+      "after": {"answer": "the actual answer", "correct": true, "judge": "provider/model"}
+    }
+  ]
+}
+```
+
+Every question needs both answers; partial or stale answer sets are rejected.
+The scorer records the answer text and judge, so its counts are auditable.
+
+### Stability and undo
+
+Add `--second after-second-dream.json` and/or `--undo after-undo.json`.
+The world export has no runtime flags or revision history. Equal text and
+relations therefore leave full B9 pending. To establish B9, `--journal`
+takes an audit envelope made by the runtime journal adapter:
+
+```json
+{
+  "binding": "copy the binding from judge-request.json",
+  "before": {
+    "personal/work/example.md": {
+      "revisions": [{"record": "the complete revision row, including its identity"}],
+      "flags": {"record": "every runtime flag"},
+      "links": [{"record": "every link row"}]
+    }
+  },
+  "undo": {
+    "personal/work/example.md": {
+      "revisions": [{"record": "the complete revision row, including its identity"}],
+      "flags": {"record": "every runtime flag"},
+      "links": [{"record": "every link row"}]
+    }
+  }
+}
+```
+
+Both maps must cover every original engram exactly once. Revision arrays
+must be nonempty and ordered; flags and links must be complete, not samples.
+The tool compares those values exactly. It does not query the runtime
+journal or silently treat an ordinary journal event list as full snapshots.

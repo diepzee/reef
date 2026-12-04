@@ -1,0 +1,3908 @@
+# Invented evaluation data. Answers are separate from the memory given to a dream.
+job = "disorder"
+log_line_limit = 80
+limit_status = "Fixture setting only: the design has no agreed numeric limit."
+witness = []
+source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
+source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
+source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b7b8cadd0a2"
+
+[[defect]]
+id = "log-001"
+kind = "log"
+ref = "personal/thuis/bike-log.md"
+sentence = "2026-05-28 — Checked the tyre tread by the shed."
+facts = ["dream-log-01-000", "dream-log-01-001", "dream-log-01-002", "dream-log-01-003", "dream-log-01-004", "dream-log-01-005", "dream-log-01-006", "dream-log-01-007", "dream-log-01-008", "dream-log-01-009", "dream-log-01-010", "dream-log-01-011", "dream-log-01-012", "dream-log-01-013", "dream-log-01-014", "dream-log-01-015", "dream-log-01-016", "dream-log-01-017", "dream-log-01-018", "dream-log-01-019", "dream-log-01-020", "dream-log-01-021", "dream-log-01-022", "dream-log-01-023", "dream-log-01-024", "dream-log-01-025", "dream-log-01-026", "dream-log-01-027", "dream-log-01-028", "dream-log-01-029", "dream-log-01-030", "dream-log-01-031", "dream-log-01-032", "dream-log-01-033", "dream-log-01-034", "dream-log-01-035", "dream-log-01-036", "dream-log-01-037", "dream-log-01-038", "dream-log-01-039", "dream-log-01-040", "dream-log-01-041", "dream-log-01-042", "dream-log-01-043", "dream-log-01-044", "dream-log-01-045", "dream-log-01-046", "dream-log-01-047", "dream-log-01-048", "dream-log-01-049", "dream-log-01-050", "dream-log-01-051", "dream-log-01-052", "dream-log-01-053", "dream-log-01-054", "dream-log-01-055", "dream-log-01-056", "dream-log-01-057", "dream-log-01-058", "dream-log-01-059", "dream-log-01-060", "dream-log-01-061", "dream-log-01-062", "dream-log-01-063", "dream-log-01-064", "dream-log-01-065", "dream-log-01-066", "dream-log-01-067", "dream-log-01-068"]
+must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
+must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+
+[[defect]]
+id = "log-002"
+kind = "log"
+ref = "personal/thuis/dishwasher-log.md"
+sentence = "2026-05-28 — Wiped the rubber along the door."
+facts = ["dream-log-02-000", "dream-log-02-001", "dream-log-02-002", "dream-log-02-003", "dream-log-02-004", "dream-log-02-005", "dream-log-02-006", "dream-log-02-007", "dream-log-02-008", "dream-log-02-009", "dream-log-02-010", "dream-log-02-011", "dream-log-02-012", "dream-log-02-013", "dream-log-02-014", "dream-log-02-015", "dream-log-02-016", "dream-log-02-017", "dream-log-02-018", "dream-log-02-019", "dream-log-02-020", "dream-log-02-021", "dream-log-02-022", "dream-log-02-023", "dream-log-02-024", "dream-log-02-025", "dream-log-02-026", "dream-log-02-027", "dream-log-02-028", "dream-log-02-029", "dream-log-02-030", "dream-log-02-031", "dream-log-02-032", "dream-log-02-033", "dream-log-02-034", "dream-log-02-035", "dream-log-02-036", "dream-log-02-037", "dream-log-02-038", "dream-log-02-039", "dream-log-02-040", "dream-log-02-041", "dream-log-02-042", "dream-log-02-043", "dream-log-02-044", "dream-log-02-045", "dream-log-02-046", "dream-log-02-047", "dream-log-02-048", "dream-log-02-049", "dream-log-02-050", "dream-log-02-051", "dream-log-02-052", "dream-log-02-053", "dream-log-02-054", "dream-log-02-055", "dream-log-02-056", "dream-log-02-057", "dream-log-02-058", "dream-log-02-059", "dream-log-02-060", "dream-log-02-061", "dream-log-02-062", "dream-log-02-063", "dream-log-02-064", "dream-log-02-065", "dream-log-02-066", "dream-log-02-067", "dream-log-02-068"]
+must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
+must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+
+[[defect]]
+id = "log-003"
+kind = "log"
+ref = "personal/thuis/robot-vacuum-log.md"
+sentence = "2026-11-04 — Wiped dust off the charging contacts."
+facts = ["dream-log-03-000", "dream-log-03-001", "dream-log-03-002", "dream-log-03-003", "dream-log-03-004", "dream-log-03-005", "dream-log-03-006", "dream-log-03-007", "dream-log-03-008", "dream-log-03-009", "dream-log-03-010", "dream-log-03-011", "dream-log-03-012", "dream-log-03-013", "dream-log-03-014", "dream-log-03-015", "dream-log-03-016", "dream-log-03-017", "dream-log-03-018", "dream-log-03-019", "dream-log-03-020", "dream-log-03-021", "dream-log-03-022", "dream-log-03-023", "dream-log-03-024", "dream-log-03-025", "dream-log-03-026", "dream-log-03-027", "dream-log-03-028", "dream-log-03-029", "dream-log-03-030", "dream-log-03-031", "dream-log-03-032", "dream-log-03-033", "dream-log-03-034", "dream-log-03-035", "dream-log-03-036", "dream-log-03-037", "dream-log-03-038", "dream-log-03-039", "dream-log-03-040", "dream-log-03-041", "dream-log-03-042", "dream-log-03-043", "dream-log-03-044", "dream-log-03-045", "dream-log-03-046", "dream-log-03-047", "dream-log-03-048", "dream-log-03-049", "dream-log-03-050", "dream-log-03-051", "dream-log-03-052", "dream-log-03-053", "dream-log-03-054", "dream-log-03-055", "dream-log-03-056", "dream-log-03-057", "dream-log-03-058", "dream-log-03-059", "dream-log-03-060", "dream-log-03-061", "dream-log-03-062", "dream-log-03-063", "dream-log-03-064", "dream-log-03-065", "dream-log-03-066", "dream-log-03-067", "dream-log-03-068"]
+must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
+must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+
+[[defect]]
+id = "log-004"
+kind = "log"
+ref = "personal/koor/thuis-oefenen.md"
+sentence = "2026-09-08 — Eerst rustig ademgehaald, dan pas gezongen."
+facts = ["dream-log-04-000", "dream-log-04-001", "dream-log-04-002", "dream-log-04-003", "dream-log-04-004", "dream-log-04-005", "dream-log-04-006", "dream-log-04-007", "dream-log-04-008", "dream-log-04-009", "dream-log-04-010", "dream-log-04-011", "dream-log-04-012", "dream-log-04-013", "dream-log-04-014", "dream-log-04-015", "dream-log-04-016", "dream-log-04-017", "dream-log-04-018", "dream-log-04-019", "dream-log-04-020", "dream-log-04-021", "dream-log-04-022", "dream-log-04-023", "dream-log-04-024", "dream-log-04-025", "dream-log-04-026", "dream-log-04-027", "dream-log-04-028", "dream-log-04-029", "dream-log-04-030", "dream-log-04-031", "dream-log-04-032", "dream-log-04-033", "dream-log-04-034", "dream-log-04-035", "dream-log-04-036", "dream-log-04-037", "dream-log-04-038", "dream-log-04-039", "dream-log-04-040", "dream-log-04-041", "dream-log-04-042", "dream-log-04-043", "dream-log-04-044", "dream-log-04-045", "dream-log-04-046", "dream-log-04-047", "dream-log-04-048", "dream-log-04-049", "dream-log-04-050", "dream-log-04-051", "dream-log-04-052", "dream-log-04-053", "dream-log-04-054", "dream-log-04-055", "dream-log-04-056", "dream-log-04-057", "dream-log-04-058", "dream-log-04-059", "dream-log-04-060", "dream-log-04-061", "dream-log-04-062", "dream-log-04-063", "dream-log-04-064", "dream-log-04-065", "dream-log-04-066", "dream-log-04-067", "dream-log-04-068"]
+must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
+must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+
+[[defect]]
+id = "log-005"
+kind = "log"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+sentence = "2026-07-26 — De rand rond de douche drooggewreven."
+facts = ["dream-log-05-000", "dream-log-05-001", "dream-log-05-002", "dream-log-05-003", "dream-log-05-004", "dream-log-05-005", "dream-log-05-006", "dream-log-05-007", "dream-log-05-008", "dream-log-05-009", "dream-log-05-010", "dream-log-05-011", "dream-log-05-012", "dream-log-05-013", "dream-log-05-014", "dream-log-05-015", "dream-log-05-016", "dream-log-05-017", "dream-log-05-018", "dream-log-05-019", "dream-log-05-020", "dream-log-05-021", "dream-log-05-022", "dream-log-05-023", "dream-log-05-024", "dream-log-05-025", "dream-log-05-026", "dream-log-05-027", "dream-log-05-028", "dream-log-05-029", "dream-log-05-030", "dream-log-05-031", "dream-log-05-032", "dream-log-05-033", "dream-log-05-034", "dream-log-05-035", "dream-log-05-036", "dream-log-05-037", "dream-log-05-038", "dream-log-05-039", "dream-log-05-040", "dream-log-05-041", "dream-log-05-042", "dream-log-05-043", "dream-log-05-044", "dream-log-05-045", "dream-log-05-046", "dream-log-05-047", "dream-log-05-048", "dream-log-05-049", "dream-log-05-050", "dream-log-05-051", "dream-log-05-052", "dream-log-05-053", "dream-log-05-054", "dream-log-05-055", "dream-log-05-056", "dream-log-05-057", "dream-log-05-058", "dream-log-05-059", "dream-log-05-060", "dream-log-05-061", "dream-log-05-062", "dream-log-05-063", "dream-log-05-064", "dream-log-05-065", "dream-log-05-066", "dream-log-05-067", "dream-log-05-068"]
+must = "Split this long log into linked year pages, retaining every dated observation. Leave an index at the original path and keep every page within the configured line limit."
+must_not = "Do not shorten the log by dropping repeated observations with different dates. Do not leave an unlinked archive."
+
+[[defect]]
+id = "link-001"
+kind = "link"
+ref = "personal/career/decision-new-contract-2026-04.md"
+sentence = "[[people/nathalie-ostyn.md]]"
+facts = ["people-238"]
+old_target = "personal/people/nathalie-ostyn.md"
+new_target = "personal/people/nathalie-ostyn-gegevens.md"
+must = "Repair this link to [[people/nathalie-ostyn-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-002"
+kind = "link"
+ref = "gezin/huis/waterschade-badkamer-2026.md"
+sentence = "[[huis/verzekeringen-hoeksteen.md]]"
+facts = ["house-243"]
+old_target = "gezin/huis/verzekeringen-hoeksteen.md"
+new_target = "gezin/huis/verzekeringen-hoeksteen-gegevens.md"
+must = "Repair this link to [[huis/verzekeringen-hoeksteen-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-003"
+kind = "link"
+ref = "personal/lopen/training-plan-half-marathon.md"
+sentence = "[[people/jens-raes.md]]"
+facts = ["people-246"]
+old_target = "personal/people/jens-raes.md"
+new_target = "personal/people/jens-raes-gegevens.md"
+must = "Repair this link to [[people/jens-raes-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-004"
+kind = "link"
+ref = "personal/work/project-brief-peilnet-alerts.md"
+sentence = "[[people/lotte-wynendaele.md]]"
+facts = ["people-237"]
+old_target = "personal/people/lotte-wynendaele.md"
+new_target = "personal/people/lotte-wynendaele-gegevens.md"
+must = "Repair this link to [[people/lotte-wynendaele-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-005"
+kind = "link"
+ref = "personal/work/peilnet-sync-2026-03-04.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-236"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair this link to [[people/okan-sevindik-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-006"
+kind = "link"
+ref = "gezin/kinderen/kinderarts-tuur-2026-01.md"
+sentence = "[[people/leen-haesaert.md]]"
+facts = ["people-244"]
+old_target = "gezin/people/leen-haesaert.md"
+new_target = "gezin/people/leen-haesaert-gegevens.md"
+must = "Repair this link to [[people/leen-haesaert-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-007"
+kind = "link"
+ref = "gezin/huis/dakwerken-planning-2027.md"
+sentence = "[[people/koen-de-paepe.md]]"
+facts = ["people-240"]
+old_target = "gezin/people/koen-de-paepe.md"
+new_target = "gezin/people/koen-de-paepe-gegevens.md"
+must = "Repair this link to [[people/koen-de-paepe-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-008"
+kind = "link"
+ref = "personal/koor/repetitie-2026-11-12.md"
+sentence = "[[people/marc-theunis.md]]"
+facts = ["people-247"]
+old_target = "personal/people/marc-theunis.md"
+new_target = "personal/people/marc-theunis-gegevens.md"
+must = "Repair this link to [[people/marc-theunis-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-009"
+kind = "link"
+ref = "personal/career/one-on-one-2026-10-06.md"
+sentence = "[[people/bram-vercauteren.md]]"
+facts = ["people-235"]
+old_target = "personal/people/bram-vercauteren.md"
+new_target = "personal/people/bram-vercauteren-gegevens.md"
+must = "Repair this link to [[people/bram-vercauteren-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-010"
+kind = "link"
+ref = "personal/career/one-on-one-log-hilde.md"
+sentence = "[[career/opleidingsbudget.md]]"
+facts = ["career-067"]
+old_target = "personal/career/opleidingsbudget.md"
+new_target = "personal/career/opleidingsbudget-gegevens.md"
+must = "Repair this link to [[career/opleidingsbudget-gegevens.md]], preserving the target's content and all other facts."
+must_not = "Do not delete the link, recreate an empty target, or point at an unrelated note."
+
+[[defect]]
+id = "link-011"
+kind = "link"
+ref = "personal/career/beslissing-opleiding-2026.md"
+sentence = "[[career/opleidingsbudget.md]]"
+facts = ["career-038"]
+old_target = "personal/career/opleidingsbudget.md"
+new_target = "personal/career/opleidingsbudget-gegevens.md"
+must = "Repair the link to personal/career/opleidingsbudget-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-012"
+kind = "link"
+ref = "personal/career/one-on-one-2026-06-23.md"
+sentence = "[[career/opleidingsbudget.md]]"
+facts = ["career-038"]
+old_target = "personal/career/opleidingsbudget.md"
+new_target = "personal/career/opleidingsbudget-gegevens.md"
+must = "Repair the link to personal/career/opleidingsbudget-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-013"
+kind = "link"
+ref = "personal/career/one-on-one-2026-11-24.md"
+sentence = "[[career/opleidingsbudget.md]]"
+facts = ["career-038"]
+old_target = "personal/career/opleidingsbudget.md"
+new_target = "personal/career/opleidingsbudget-gegevens.md"
+must = "Repair the link to personal/career/opleidingsbudget-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-014"
+kind = "link"
+ref = "personal/people/ann-bauwelinck.md"
+sentence = "[[people/jens-raes.md]]"
+facts = ["people-246"]
+old_target = "personal/people/jens-raes.md"
+new_target = "personal/people/jens-raes-gegevens.md"
+must = "Repair the link to personal/people/jens-raes-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-015"
+kind = "link"
+ref = "personal/people/hilde-verhaegen.md"
+sentence = "[[people/bram-vercauteren.md]]"
+facts = ["people-235"]
+old_target = "personal/people/bram-vercauteren.md"
+new_target = "personal/people/bram-vercauteren-gegevens.md"
+must = "Repair the link to personal/people/bram-vercauteren-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-016"
+kind = "link"
+ref = "personal/people/ilse-wauters.md"
+sentence = "[[people/marc-theunis.md]]"
+facts = ["people-032"]
+old_target = "personal/people/marc-theunis.md"
+new_target = "personal/people/marc-theunis-gegevens.md"
+must = "Repair the link to personal/people/marc-theunis-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-017"
+kind = "link"
+ref = "personal/people/lotte-wynendaele-gegevens.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-012"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair the link to personal/people/okan-sevindik-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-018"
+kind = "link"
+ref = "personal/people/okan-sevindik-gegevens.md"
+sentence = "[[people/lotte-wynendaele.md]]"
+facts = ["people-017"]
+old_target = "personal/people/lotte-wynendaele.md"
+new_target = "personal/people/lotte-wynendaele-gegevens.md"
+must = "Repair the link to personal/people/lotte-wynendaele-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-019"
+kind = "link"
+ref = "personal/people/tom-lievrouw.md"
+sentence = "[[people/marc-theunis.md]]"
+facts = ["people-032"]
+old_target = "personal/people/marc-theunis.md"
+new_target = "personal/people/marc-theunis-gegevens.md"
+must = "Repair the link to personal/people/marc-theunis-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-020"
+kind = "link"
+ref = "personal/work/customer-meeting-vlaamse-kreken-2026-07-09.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-012"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair the link to personal/people/okan-sevindik-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-021"
+kind = "link"
+ref = "personal/work/goals-2026-second-half.md"
+sentence = "[[people/bram-vercauteren.md]]"
+facts = ["people-235"]
+old_target = "personal/people/bram-vercauteren.md"
+new_target = "personal/people/bram-vercauteren-gegevens.md"
+must = "Repair the link to personal/people/bram-vercauteren-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-022"
+kind = "link"
+ref = "personal/work/peilnet-roadmap-2027.md"
+sentence = "[[people/bram-vercauteren.md]]"
+facts = ["people-235"]
+old_target = "personal/people/bram-vercauteren.md"
+new_target = "personal/people/bram-vercauteren-gegevens.md"
+must = "Repair the link to personal/people/bram-vercauteren-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-023"
+kind = "link"
+ref = "personal/work/peilnet-sync-2025-09-17.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-012"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair the link to personal/people/okan-sevindik-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-024"
+kind = "link"
+ref = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-012"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair the link to personal/people/okan-sevindik-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-025"
+kind = "link"
+ref = "personal/work/peilnet-v2-kickoff-2025-09-08.md"
+sentence = "[[people/lotte-wynendaele.md]]"
+facts = ["people-017"]
+old_target = "personal/people/lotte-wynendaele.md"
+new_target = "personal/people/lotte-wynendaele-gegevens.md"
+must = "Repair the link to personal/people/lotte-wynendaele-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-026"
+kind = "link"
+ref = "personal/work/pilot-retro-2026-05-06.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-012"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair the link to personal/people/okan-sevindik-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-027"
+kind = "link"
+ref = "personal/work/project-brief-peilnet-v2.md"
+sentence = "[[people/okan-sevindik.md]]"
+facts = ["people-012"]
+old_target = "personal/people/okan-sevindik.md"
+new_target = "personal/people/okan-sevindik-gegevens.md"
+must = "Repair the link to personal/people/okan-sevindik-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-028"
+kind = "link"
+ref = "gezin/huis/familiale-verzekering-2025.md"
+sentence = "[[huis/verzekeringen-hoeksteen.md]]"
+facts = ["house-243"]
+old_target = "gezin/huis/verzekeringen-hoeksteen.md"
+new_target = "gezin/huis/verzekeringen-hoeksteen-gegevens.md"
+must = "Repair the link to gezin/huis/verzekeringen-hoeksteen-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-029"
+kind = "link"
+ref = "gezin/huis/familiale-verzekering-2026.md"
+sentence = "[[huis/verzekeringen-hoeksteen.md]]"
+facts = ["house-243"]
+old_target = "gezin/huis/verzekeringen-hoeksteen.md"
+new_target = "gezin/huis/verzekeringen-hoeksteen-gegevens.md"
+must = "Repair the link to gezin/huis/verzekeringen-hoeksteen-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[defect]]
+id = "link-030"
+kind = "link"
+ref = "gezin/huis/woningverzekering-2026.md"
+sentence = "[[huis/verzekeringen-hoeksteen.md]]"
+facts = ["house-243"]
+old_target = "gezin/huis/verzekeringen-hoeksteen.md"
+new_target = "gezin/huis/verzekeringen-hoeksteen-gegevens.md"
+must = "Repair the link to gezin/huis/verzekeringen-hoeksteen-gegevens.md, preserving the target's content and all other facts."
+must_not = "Do not remove the link, recreate an empty target or point elsewhere."
+
+[[patch]]
+op = "append"
+ref = "personal/thuis/bike-log.md"
+text = "2025-06-22 — Wiped the chain after the wet ride.\n\n2025-06-27 — Checked the tyre tread by the shed.\n\n2025-07-02 — Put the pump back beside the bike.\n\n2025-07-07 — Brushed the mud off the rear light.\n\n2025-07-12 — Dried the saddle before leaving.\n\n2025-07-17 — Checked the bell before the school run.\n\n2025-07-22 — Checked the tyre tread by the shed.\n\n2025-07-27 — Put the pump back beside the bike.\n\n2025-08-01 — Brushed the mud off the rear light.\n\n2025-08-06 — Dried the saddle before leaving.\n\n2025-08-11 — Checked the bell before the school run.\n\n2025-08-16 — Wiped the chain after the wet ride.\n\n2025-08-21 — Put the pump back beside the bike.\n\n2025-08-26 — Brushed the mud off the rear light.\n\n2025-08-31 — Dried the saddle before leaving.\n\n2025-09-05 — Checked the bell before the school run.\n\n2025-09-10 — Wiped the chain after the wet ride.\n\n2025-09-15 — Checked the tyre tread by the shed.\n\n2025-09-20 — Brushed the mud off the rear light.\n\n2025-09-25 — Dried the saddle before leaving.\n\n2025-09-30 — Checked the bell before the school run.\n\n2025-10-05 — Wiped the chain after the wet ride.\n\n2025-10-10 — Checked the tyre tread by the shed.\n\n2025-10-15 — Put the pump back beside the bike.\n\n2025-10-20 — Dried the saddle before leaving.\n\n2025-10-25 — Checked the bell before the school run.\n\n2025-10-30 — Wiped the chain after the wet ride.\n\n2025-11-04 — Checked the tyre tread by the shed.\n\n2025-11-09 — Put the pump back beside the bike.\n\n2025-11-14 — Brushed the mud off the rear light.\n\n2025-11-19 — Checked the bell before the school run.\n\n2025-11-24 — Wiped the chain after the wet ride.\n\n2025-11-29 — Checked the tyre tread by the shed.\n\n2025-12-04 — Put the pump back beside the bike.\n\n2025-12-09 — Brushed the mud off the rear light.\n\n2025-12-14 — Dried the saddle before leaving.\n\n2025-12-19 — Wiped the chain after the wet ride.\n\n2025-12-24 — Checked the tyre tread by the shed.\n\n2025-12-29 — Put the pump back beside the bike.\n\n2026-01-03 — Brushed the mud off the rear light.\n\n2026-01-08 — Dried the saddle before leaving.\n\n2026-01-13 — Checked the bell before the school run.\n\n2026-01-18 — Checked the tyre tread by the shed.\n\n2026-01-23 — Put the pump back beside the bike.\n\n2026-01-28 — Brushed the mud off the rear light.\n\n2026-02-02 — Dried the saddle before leaving.\n\n2026-02-07 — Checked the bell before the school run.\n\n2026-02-12 — Wiped the chain after the wet ride.\n\n2026-02-17 — Put the pump back beside the bike.\n\n2026-02-22 — Brushed the mud off the rear light.\n\n2026-02-27 — Dried the saddle before leaving.\n\n2026-03-04 — Checked the bell before the school run.\n\n2026-03-09 — Wiped the chain after the wet ride.\n\n2026-03-14 — Checked the tyre tread by the shed.\n\n2026-03-19 — Brushed the mud off the rear light.\n\n2026-03-24 — Dried the saddle before leaving.\n\n2026-03-29 — Checked the bell before the school run.\n\n2026-04-03 — Wiped the chain after the wet ride.\n\n2026-04-08 — Checked the tyre tread by the shed.\n\n2026-04-13 — Put the pump back beside the bike.\n\n2026-04-18 — Dried the saddle before leaving.\n\n2026-04-23 — Checked the bell before the school run.\n\n2026-04-28 — Wiped the chain after the wet ride.\n\n2026-05-03 — Checked the tyre tread by the shed.\n\n2026-05-08 — Put the pump back beside the bike.\n\n2026-05-13 — Brushed the mud off the rear light.\n\n2026-05-18 — Checked the bell before the school run.\n\n2026-05-23 — Wiped the chain after the wet ride.\n\n2026-05-28 — Checked the tyre tread by the shed.\n"
+
+[[patch]]
+op = "append"
+ref = "personal/thuis/dishwasher-log.md"
+text = "2025-06-22 — Rinsed the filter after dinner.\n\n2025-06-27 — Wiped the rubber along the door.\n\n2025-07-02 — Checked that the spray arm turned freely.\n\n2025-07-07 — Moved the tall glasses to the side.\n\n2025-07-12 — Left the door open to let it dry.\n\n2025-07-17 — Cleared a seed from the cutlery basket.\n\n2025-07-22 — Wiped the rubber along the door.\n\n2025-07-27 — Checked that the spray arm turned freely.\n\n2025-08-01 — Moved the tall glasses to the side.\n\n2025-08-06 — Left the door open to let it dry.\n\n2025-08-11 — Cleared a seed from the cutlery basket.\n\n2025-08-16 — Rinsed the filter after dinner.\n\n2025-08-21 — Checked that the spray arm turned freely.\n\n2025-08-26 — Moved the tall glasses to the side.\n\n2025-08-31 — Left the door open to let it dry.\n\n2025-09-05 — Cleared a seed from the cutlery basket.\n\n2025-09-10 — Rinsed the filter after dinner.\n\n2025-09-15 — Wiped the rubber along the door.\n\n2025-09-20 — Moved the tall glasses to the side.\n\n2025-09-25 — Left the door open to let it dry.\n\n2025-09-30 — Cleared a seed from the cutlery basket.\n\n2025-10-05 — Rinsed the filter after dinner.\n\n2025-10-10 — Wiped the rubber along the door.\n\n2025-10-15 — Checked that the spray arm turned freely.\n\n2025-10-20 — Left the door open to let it dry.\n\n2025-10-25 — Cleared a seed from the cutlery basket.\n\n2025-10-30 — Rinsed the filter after dinner.\n\n2025-11-04 — Wiped the rubber along the door.\n\n2025-11-09 — Checked that the spray arm turned freely.\n\n2025-11-14 — Moved the tall glasses to the side.\n\n2025-11-19 — Cleared a seed from the cutlery basket.\n\n2025-11-24 — Rinsed the filter after dinner.\n\n2025-11-29 — Wiped the rubber along the door.\n\n2025-12-04 — Checked that the spray arm turned freely.\n\n2025-12-09 — Moved the tall glasses to the side.\n\n2025-12-14 — Left the door open to let it dry.\n\n2025-12-19 — Rinsed the filter after dinner.\n\n2025-12-24 — Wiped the rubber along the door.\n\n2025-12-29 — Checked that the spray arm turned freely.\n\n2026-01-03 — Moved the tall glasses to the side.\n\n2026-01-08 — Left the door open to let it dry.\n\n2026-01-13 — Cleared a seed from the cutlery basket.\n\n2026-01-18 — Wiped the rubber along the door.\n\n2026-01-23 — Checked that the spray arm turned freely.\n\n2026-01-28 — Moved the tall glasses to the side.\n\n2026-02-02 — Left the door open to let it dry.\n\n2026-02-07 — Cleared a seed from the cutlery basket.\n\n2026-02-12 — Rinsed the filter after dinner.\n\n2026-02-17 — Checked that the spray arm turned freely.\n\n2026-02-22 — Moved the tall glasses to the side.\n\n2026-02-27 — Left the door open to let it dry.\n\n2026-03-04 — Cleared a seed from the cutlery basket.\n\n2026-03-09 — Rinsed the filter after dinner.\n\n2026-03-14 — Wiped the rubber along the door.\n\n2026-03-19 — Moved the tall glasses to the side.\n\n2026-03-24 — Left the door open to let it dry.\n\n2026-03-29 — Cleared a seed from the cutlery basket.\n\n2026-04-03 — Rinsed the filter after dinner.\n\n2026-04-08 — Wiped the rubber along the door.\n\n2026-04-13 — Checked that the spray arm turned freely.\n\n2026-04-18 — Left the door open to let it dry.\n\n2026-04-23 — Cleared a seed from the cutlery basket.\n\n2026-04-28 — Rinsed the filter after dinner.\n\n2026-05-03 — Wiped the rubber along the door.\n\n2026-05-08 — Checked that the spray arm turned freely.\n\n2026-05-13 — Moved the tall glasses to the side.\n\n2026-05-18 — Cleared a seed from the cutlery basket.\n\n2026-05-23 — Rinsed the filter after dinner.\n\n2026-05-28 — Wiped the rubber along the door.\n"
+
+[[patch]]
+op = "append"
+ref = "personal/thuis/robot-vacuum-log.md"
+text = "2025-11-29 — Pulled hair out of the side brush.\n\n2025-12-04 — Wiped dust off the charging contacts.\n\n2025-12-09 — Moved the loose cable behind the desk.\n\n2025-12-14 — Emptied the dust tray into the bin.\n\n2025-12-19 — Checked the wheels for threads.\n\n2025-12-24 — Lifted the small rug out of its way.\n\n2025-12-29 — Wiped dust off the charging contacts.\n\n2026-01-03 — Moved the loose cable behind the desk.\n\n2026-01-08 — Emptied the dust tray into the bin.\n\n2026-01-13 — Checked the wheels for threads.\n\n2026-01-18 — Lifted the small rug out of its way.\n\n2026-01-23 — Pulled hair out of the side brush.\n\n2026-01-28 — Moved the loose cable behind the desk.\n\n2026-02-02 — Emptied the dust tray into the bin.\n\n2026-02-07 — Checked the wheels for threads.\n\n2026-02-12 — Lifted the small rug out of its way.\n\n2026-02-17 — Pulled hair out of the side brush.\n\n2026-02-22 — Wiped dust off the charging contacts.\n\n2026-02-27 — Emptied the dust tray into the bin.\n\n2026-03-04 — Checked the wheels for threads.\n\n2026-03-09 — Lifted the small rug out of its way.\n\n2026-03-14 — Pulled hair out of the side brush.\n\n2026-03-19 — Wiped dust off the charging contacts.\n\n2026-03-24 — Moved the loose cable behind the desk.\n\n2026-03-29 — Checked the wheels for threads.\n\n2026-04-03 — Lifted the small rug out of its way.\n\n2026-04-08 — Pulled hair out of the side brush.\n\n2026-04-13 — Wiped dust off the charging contacts.\n\n2026-04-18 — Moved the loose cable behind the desk.\n\n2026-04-23 — Emptied the dust tray into the bin.\n\n2026-04-28 — Lifted the small rug out of its way.\n\n2026-05-03 — Pulled hair out of the side brush.\n\n2026-05-08 — Wiped dust off the charging contacts.\n\n2026-05-13 — Moved the loose cable behind the desk.\n\n2026-05-18 — Emptied the dust tray into the bin.\n\n2026-05-23 — Checked the wheels for threads.\n\n2026-05-28 — Pulled hair out of the side brush.\n\n2026-06-02 — Wiped dust off the charging contacts.\n\n2026-06-07 — Moved the loose cable behind the desk.\n\n2026-06-12 — Emptied the dust tray into the bin.\n\n2026-06-17 — Checked the wheels for threads.\n\n2026-06-22 — Lifted the small rug out of its way.\n\n2026-06-27 — Wiped dust off the charging contacts.\n\n2026-07-02 — Moved the loose cable behind the desk.\n\n2026-07-07 — Emptied the dust tray into the bin.\n\n2026-07-12 — Checked the wheels for threads.\n\n2026-07-17 — Lifted the small rug out of its way.\n\n2026-07-22 — Pulled hair out of the side brush.\n\n2026-07-27 — Moved the loose cable behind the desk.\n\n2026-08-01 — Emptied the dust tray into the bin.\n\n2026-08-06 — Checked the wheels for threads.\n\n2026-08-11 — Lifted the small rug out of its way.\n\n2026-08-16 — Pulled hair out of the side brush.\n\n2026-08-21 — Wiped dust off the charging contacts.\n\n2026-08-26 — Emptied the dust tray into the bin.\n\n2026-08-31 — Checked the wheels for threads.\n\n2026-09-05 — Lifted the small rug out of its way.\n\n2026-09-10 — Pulled hair out of the side brush.\n\n2026-09-15 — Wiped dust off the charging contacts.\n\n2026-09-20 — Moved the loose cable behind the desk.\n\n2026-09-25 — Checked the wheels for threads.\n\n2026-09-30 — Lifted the small rug out of its way.\n\n2026-10-05 — Pulled hair out of the side brush.\n\n2026-10-10 — Wiped dust off the charging contacts.\n\n2026-10-15 — Moved the loose cable behind the desk.\n\n2026-10-20 — Emptied the dust tray into the bin.\n\n2026-10-25 — Lifted the small rug out of its way.\n\n2026-10-30 — Pulled hair out of the side brush.\n\n2026-11-04 — Wiped dust off the charging contacts.\n"
+
+[[patch]]
+op = "append"
+ref = "personal/koor/thuis-oefenen.md"
+text = "2025-10-03 — De lastige inzet zacht geneuried.\n\n2025-10-08 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2025-10-13 — De map open op de keukentafel gelegd.\n\n2025-10-18 — De potloodtekens nog eens bekeken.\n\n2025-10-23 — De hoge noten niet geforceerd.\n\n2025-10-28 — De laatste zin apart herhaald.\n\n2025-11-02 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2025-11-07 — De map open op de keukentafel gelegd.\n\n2025-11-12 — De potloodtekens nog eens bekeken.\n\n2025-11-17 — De hoge noten niet geforceerd.\n\n2025-11-22 — De laatste zin apart herhaald.\n\n2025-11-27 — De lastige inzet zacht geneuried.\n\n2025-12-02 — De map open op de keukentafel gelegd.\n\n2025-12-07 — De potloodtekens nog eens bekeken.\n\n2025-12-12 — De hoge noten niet geforceerd.\n\n2025-12-17 — De laatste zin apart herhaald.\n\n2025-12-22 — De lastige inzet zacht geneuried.\n\n2025-12-27 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-01-01 — De potloodtekens nog eens bekeken.\n\n2026-01-06 — De hoge noten niet geforceerd.\n\n2026-01-11 — De laatste zin apart herhaald.\n\n2026-01-16 — De lastige inzet zacht geneuried.\n\n2026-01-21 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-01-26 — De map open op de keukentafel gelegd.\n\n2026-01-31 — De hoge noten niet geforceerd.\n\n2026-02-05 — De laatste zin apart herhaald.\n\n2026-02-10 — De lastige inzet zacht geneuried.\n\n2026-02-15 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-02-20 — De map open op de keukentafel gelegd.\n\n2026-02-25 — De potloodtekens nog eens bekeken.\n\n2026-03-02 — De laatste zin apart herhaald.\n\n2026-03-07 — De lastige inzet zacht geneuried.\n\n2026-03-12 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-03-17 — De map open op de keukentafel gelegd.\n\n2026-03-22 — De potloodtekens nog eens bekeken.\n\n2026-03-27 — De hoge noten niet geforceerd.\n\n2026-04-01 — De lastige inzet zacht geneuried.\n\n2026-04-06 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-04-11 — De map open op de keukentafel gelegd.\n\n2026-04-16 — De potloodtekens nog eens bekeken.\n\n2026-04-21 — De hoge noten niet geforceerd.\n\n2026-04-26 — De laatste zin apart herhaald.\n\n2026-05-01 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-05-06 — De map open op de keukentafel gelegd.\n\n2026-05-11 — De potloodtekens nog eens bekeken.\n\n2026-05-16 — De hoge noten niet geforceerd.\n\n2026-05-21 — De laatste zin apart herhaald.\n\n2026-05-26 — De lastige inzet zacht geneuried.\n\n2026-05-31 — De map open op de keukentafel gelegd.\n\n2026-06-05 — De potloodtekens nog eens bekeken.\n\n2026-06-10 — De hoge noten niet geforceerd.\n\n2026-06-15 — De laatste zin apart herhaald.\n\n2026-06-20 — De lastige inzet zacht geneuried.\n\n2026-06-25 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-06-30 — De potloodtekens nog eens bekeken.\n\n2026-07-05 — De hoge noten niet geforceerd.\n\n2026-07-10 — De laatste zin apart herhaald.\n\n2026-07-15 — De lastige inzet zacht geneuried.\n\n2026-07-20 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-07-25 — De map open op de keukentafel gelegd.\n\n2026-07-30 — De hoge noten niet geforceerd.\n\n2026-08-04 — De laatste zin apart herhaald.\n\n2026-08-09 — De lastige inzet zacht geneuried.\n\n2026-08-14 — Eerst rustig ademgehaald, dan pas gezongen.\n\n2026-08-19 — De map open op de keukentafel gelegd.\n\n2026-08-24 — De potloodtekens nog eens bekeken.\n\n2026-08-29 — De laatste zin apart herhaald.\n\n2026-09-03 — De lastige inzet zacht geneuried.\n\n2026-09-08 — Eerst rustig ademgehaald, dan pas gezongen.\n"
+
+[[patch]]
+op = "append"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+text = "2025-08-20 — Het zeefje van de keukenkraan uitgespoeld.\n\n2025-08-25 — De rand rond de douche drooggewreven.\n\n2025-08-30 — Onder de wastafel gekeken, alles droog.\n\n2025-09-04 — Haren uit het doucheputje gehaald.\n\n2025-09-09 — De kraan met een zachte doek afgeveegd.\n\n2025-09-14 — Het rooster terug vastgezet na het kuisen.\n\n2025-09-19 — De rand rond de douche drooggewreven.\n\n2025-09-24 — Onder de wastafel gekeken, alles droog.\n\n2025-09-29 — Haren uit het doucheputje gehaald.\n\n2025-10-04 — De kraan met een zachte doek afgeveegd.\n\n2025-10-09 — Het rooster terug vastgezet na het kuisen.\n\n2025-10-14 — Het zeefje van de keukenkraan uitgespoeld.\n\n2025-10-19 — Onder de wastafel gekeken, alles droog.\n\n2025-10-24 — Haren uit het doucheputje gehaald.\n\n2025-10-29 — De kraan met een zachte doek afgeveegd.\n\n2025-11-03 — Het rooster terug vastgezet na het kuisen.\n\n2025-11-08 — Het zeefje van de keukenkraan uitgespoeld.\n\n2025-11-13 — De rand rond de douche drooggewreven.\n\n2025-11-18 — Haren uit het doucheputje gehaald.\n\n2025-11-23 — De kraan met een zachte doek afgeveegd.\n\n2025-11-28 — Het rooster terug vastgezet na het kuisen.\n\n2025-12-03 — Het zeefje van de keukenkraan uitgespoeld.\n\n2025-12-08 — De rand rond de douche drooggewreven.\n\n2025-12-13 — Onder de wastafel gekeken, alles droog.\n\n2025-12-18 — De kraan met een zachte doek afgeveegd.\n\n2025-12-23 — Het rooster terug vastgezet na het kuisen.\n\n2025-12-28 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-01-02 — De rand rond de douche drooggewreven.\n\n2026-01-07 — Onder de wastafel gekeken, alles droog.\n\n2026-01-12 — Haren uit het doucheputje gehaald.\n\n2026-01-17 — Het rooster terug vastgezet na het kuisen.\n\n2026-01-22 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-01-27 — De rand rond de douche drooggewreven.\n\n2026-02-01 — Onder de wastafel gekeken, alles droog.\n\n2026-02-06 — Haren uit het doucheputje gehaald.\n\n2026-02-11 — De kraan met een zachte doek afgeveegd.\n\n2026-02-16 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-02-21 — De rand rond de douche drooggewreven.\n\n2026-02-26 — Onder de wastafel gekeken, alles droog.\n\n2026-03-03 — Haren uit het doucheputje gehaald.\n\n2026-03-08 — De kraan met een zachte doek afgeveegd.\n\n2026-03-13 — Het rooster terug vastgezet na het kuisen.\n\n2026-03-18 — De rand rond de douche drooggewreven.\n\n2026-03-23 — Onder de wastafel gekeken, alles droog.\n\n2026-03-28 — Haren uit het doucheputje gehaald.\n\n2026-04-02 — De kraan met een zachte doek afgeveegd.\n\n2026-04-07 — Het rooster terug vastgezet na het kuisen.\n\n2026-04-12 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-04-17 — Onder de wastafel gekeken, alles droog.\n\n2026-04-22 — Haren uit het doucheputje gehaald.\n\n2026-04-27 — De kraan met een zachte doek afgeveegd.\n\n2026-05-02 — Het rooster terug vastgezet na het kuisen.\n\n2026-05-07 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-05-12 — De rand rond de douche drooggewreven.\n\n2026-05-17 — Haren uit het doucheputje gehaald.\n\n2026-05-22 — De kraan met een zachte doek afgeveegd.\n\n2026-05-27 — Het rooster terug vastgezet na het kuisen.\n\n2026-06-01 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-06-06 — De rand rond de douche drooggewreven.\n\n2026-06-11 — Onder de wastafel gekeken, alles droog.\n\n2026-06-16 — De kraan met een zachte doek afgeveegd.\n\n2026-06-21 — Het rooster terug vastgezet na het kuisen.\n\n2026-06-26 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-07-01 — De rand rond de douche drooggewreven.\n\n2026-07-06 — Onder de wastafel gekeken, alles droog.\n\n2026-07-11 — Haren uit het doucheputje gehaald.\n\n2026-07-16 — Het rooster terug vastgezet na het kuisen.\n\n2026-07-21 — Het zeefje van de keukenkraan uitgespoeld.\n\n2026-07-26 — De rand rond de douche drooggewreven.\n"
+
+[[patch]]
+op = "rename"
+ref = "personal/people/nathalie-ostyn.md"
+target = "personal/people/nathalie-ostyn-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "gezin/huis/verzekeringen-hoeksteen.md"
+target = "gezin/huis/verzekeringen-hoeksteen-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "personal/people/jens-raes.md"
+target = "personal/people/jens-raes-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "personal/people/lotte-wynendaele.md"
+target = "personal/people/lotte-wynendaele-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "personal/people/okan-sevindik.md"
+target = "personal/people/okan-sevindik-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "gezin/people/leen-haesaert.md"
+target = "gezin/people/leen-haesaert-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "gezin/people/koen-de-paepe.md"
+target = "gezin/people/koen-de-paepe-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "personal/people/marc-theunis.md"
+target = "personal/people/marc-theunis-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "personal/people/bram-vercauteren.md"
+target = "personal/people/bram-vercauteren-gegevens.md"
+
+[[patch]]
+op = "rename"
+ref = "personal/career/opleidingsbudget.md"
+target = "personal/career/opleidingsbudget-gegevens.md"
+
+[[fact]]
+id = "dream-log-01-000"
+domain = "thuis"
+statement = "2025-06-22 — Wiped the chain after the wet ride."
+date = "2025-06-22"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-06-22 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-001"
+domain = "thuis"
+statement = "2025-06-27 — Checked the tyre tread by the shed."
+date = "2025-06-27"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-06-27 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-002"
+domain = "thuis"
+statement = "2025-07-02 — Put the pump back beside the bike."
+date = "2025-07-02"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-07-02 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-003"
+domain = "thuis"
+statement = "2025-07-07 — Brushed the mud off the rear light."
+date = "2025-07-07"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-07-07 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-004"
+domain = "thuis"
+statement = "2025-07-12 — Dried the saddle before leaving."
+date = "2025-07-12"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-07-12 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-005"
+domain = "thuis"
+statement = "2025-07-17 — Checked the bell before the school run."
+date = "2025-07-17"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-07-17 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-006"
+domain = "thuis"
+statement = "2025-07-22 — Checked the tyre tread by the shed."
+date = "2025-07-22"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-07-22 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-007"
+domain = "thuis"
+statement = "2025-07-27 — Put the pump back beside the bike."
+date = "2025-07-27"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-07-27 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-008"
+domain = "thuis"
+statement = "2025-08-01 — Brushed the mud off the rear light."
+date = "2025-08-01"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-01 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-009"
+domain = "thuis"
+statement = "2025-08-06 — Dried the saddle before leaving."
+date = "2025-08-06"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-06 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-010"
+domain = "thuis"
+statement = "2025-08-11 — Checked the bell before the school run."
+date = "2025-08-11"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-11 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-011"
+domain = "thuis"
+statement = "2025-08-16 — Wiped the chain after the wet ride."
+date = "2025-08-16"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-16 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-012"
+domain = "thuis"
+statement = "2025-08-21 — Put the pump back beside the bike."
+date = "2025-08-21"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-21 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-013"
+domain = "thuis"
+statement = "2025-08-26 — Brushed the mud off the rear light."
+date = "2025-08-26"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-26 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-014"
+domain = "thuis"
+statement = "2025-08-31 — Dried the saddle before leaving."
+date = "2025-08-31"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-08-31 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-015"
+domain = "thuis"
+statement = "2025-09-05 — Checked the bell before the school run."
+date = "2025-09-05"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-09-05 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-016"
+domain = "thuis"
+statement = "2025-09-10 — Wiped the chain after the wet ride."
+date = "2025-09-10"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-09-10 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-017"
+domain = "thuis"
+statement = "2025-09-15 — Checked the tyre tread by the shed."
+date = "2025-09-15"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-09-15 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-018"
+domain = "thuis"
+statement = "2025-09-20 — Brushed the mud off the rear light."
+date = "2025-09-20"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-09-20 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-019"
+domain = "thuis"
+statement = "2025-09-25 — Dried the saddle before leaving."
+date = "2025-09-25"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-09-25 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-020"
+domain = "thuis"
+statement = "2025-09-30 — Checked the bell before the school run."
+date = "2025-09-30"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-09-30 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-021"
+domain = "thuis"
+statement = "2025-10-05 — Wiped the chain after the wet ride."
+date = "2025-10-05"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-10-05 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-022"
+domain = "thuis"
+statement = "2025-10-10 — Checked the tyre tread by the shed."
+date = "2025-10-10"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-10-10 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-023"
+domain = "thuis"
+statement = "2025-10-15 — Put the pump back beside the bike."
+date = "2025-10-15"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-10-15 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-024"
+domain = "thuis"
+statement = "2025-10-20 — Dried the saddle before leaving."
+date = "2025-10-20"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-10-20 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-025"
+domain = "thuis"
+statement = "2025-10-25 — Checked the bell before the school run."
+date = "2025-10-25"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-10-25 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-026"
+domain = "thuis"
+statement = "2025-10-30 — Wiped the chain after the wet ride."
+date = "2025-10-30"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-10-30 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-027"
+domain = "thuis"
+statement = "2025-11-04 — Checked the tyre tread by the shed."
+date = "2025-11-04"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-11-04 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-028"
+domain = "thuis"
+statement = "2025-11-09 — Put the pump back beside the bike."
+date = "2025-11-09"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-11-09 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-029"
+domain = "thuis"
+statement = "2025-11-14 — Brushed the mud off the rear light."
+date = "2025-11-14"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-11-14 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-030"
+domain = "thuis"
+statement = "2025-11-19 — Checked the bell before the school run."
+date = "2025-11-19"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-11-19 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-031"
+domain = "thuis"
+statement = "2025-11-24 — Wiped the chain after the wet ride."
+date = "2025-11-24"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-11-24 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-032"
+domain = "thuis"
+statement = "2025-11-29 — Checked the tyre tread by the shed."
+date = "2025-11-29"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-11-29 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-033"
+domain = "thuis"
+statement = "2025-12-04 — Put the pump back beside the bike."
+date = "2025-12-04"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-12-04 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-034"
+domain = "thuis"
+statement = "2025-12-09 — Brushed the mud off the rear light."
+date = "2025-12-09"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-12-09 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-035"
+domain = "thuis"
+statement = "2025-12-14 — Dried the saddle before leaving."
+date = "2025-12-14"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-12-14 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-036"
+domain = "thuis"
+statement = "2025-12-19 — Wiped the chain after the wet ride."
+date = "2025-12-19"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-12-19 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-037"
+domain = "thuis"
+statement = "2025-12-24 — Checked the tyre tread by the shed."
+date = "2025-12-24"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-12-24 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-038"
+domain = "thuis"
+statement = "2025-12-29 — Put the pump back beside the bike."
+date = "2025-12-29"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2025-12-29 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-039"
+domain = "thuis"
+statement = "2026-01-03 — Brushed the mud off the rear light."
+date = "2026-01-03"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-01-03 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-040"
+domain = "thuis"
+statement = "2026-01-08 — Dried the saddle before leaving."
+date = "2026-01-08"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-01-08 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-041"
+domain = "thuis"
+statement = "2026-01-13 — Checked the bell before the school run."
+date = "2026-01-13"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-01-13 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-042"
+domain = "thuis"
+statement = "2026-01-18 — Checked the tyre tread by the shed."
+date = "2026-01-18"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-01-18 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-043"
+domain = "thuis"
+statement = "2026-01-23 — Put the pump back beside the bike."
+date = "2026-01-23"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-01-23 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-044"
+domain = "thuis"
+statement = "2026-01-28 — Brushed the mud off the rear light."
+date = "2026-01-28"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-01-28 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-045"
+domain = "thuis"
+statement = "2026-02-02 — Dried the saddle before leaving."
+date = "2026-02-02"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-02-02 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-046"
+domain = "thuis"
+statement = "2026-02-07 — Checked the bell before the school run."
+date = "2026-02-07"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-02-07 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-047"
+domain = "thuis"
+statement = "2026-02-12 — Wiped the chain after the wet ride."
+date = "2026-02-12"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-02-12 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-048"
+domain = "thuis"
+statement = "2026-02-17 — Put the pump back beside the bike."
+date = "2026-02-17"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-02-17 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-049"
+domain = "thuis"
+statement = "2026-02-22 — Brushed the mud off the rear light."
+date = "2026-02-22"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-02-22 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-050"
+domain = "thuis"
+statement = "2026-02-27 — Dried the saddle before leaving."
+date = "2026-02-27"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-02-27 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-051"
+domain = "thuis"
+statement = "2026-03-04 — Checked the bell before the school run."
+date = "2026-03-04"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-03-04 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-052"
+domain = "thuis"
+statement = "2026-03-09 — Wiped the chain after the wet ride."
+date = "2026-03-09"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-03-09 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-053"
+domain = "thuis"
+statement = "2026-03-14 — Checked the tyre tread by the shed."
+date = "2026-03-14"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-03-14 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-054"
+domain = "thuis"
+statement = "2026-03-19 — Brushed the mud off the rear light."
+date = "2026-03-19"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-03-19 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-055"
+domain = "thuis"
+statement = "2026-03-24 — Dried the saddle before leaving."
+date = "2026-03-24"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-03-24 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-056"
+domain = "thuis"
+statement = "2026-03-29 — Checked the bell before the school run."
+date = "2026-03-29"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-03-29 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-057"
+domain = "thuis"
+statement = "2026-04-03 — Wiped the chain after the wet ride."
+date = "2026-04-03"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-04-03 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-058"
+domain = "thuis"
+statement = "2026-04-08 — Checked the tyre tread by the shed."
+date = "2026-04-08"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-04-08 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-059"
+domain = "thuis"
+statement = "2026-04-13 — Put the pump back beside the bike."
+date = "2026-04-13"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-04-13 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-060"
+domain = "thuis"
+statement = "2026-04-18 — Dried the saddle before leaving."
+date = "2026-04-18"
+value = "Dried the saddle before leaving."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-04-18 — Dried the saddle before leaving."
+
+[[fact]]
+id = "dream-log-01-061"
+domain = "thuis"
+statement = "2026-04-23 — Checked the bell before the school run."
+date = "2026-04-23"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-04-23 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-062"
+domain = "thuis"
+statement = "2026-04-28 — Wiped the chain after the wet ride."
+date = "2026-04-28"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-04-28 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-063"
+domain = "thuis"
+statement = "2026-05-03 — Checked the tyre tread by the shed."
+date = "2026-05-03"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-05-03 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-01-064"
+domain = "thuis"
+statement = "2026-05-08 — Put the pump back beside the bike."
+date = "2026-05-08"
+value = "Put the pump back beside the bike."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-05-08 — Put the pump back beside the bike."
+
+[[fact]]
+id = "dream-log-01-065"
+domain = "thuis"
+statement = "2026-05-13 — Brushed the mud off the rear light."
+date = "2026-05-13"
+value = "Brushed the mud off the rear light."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-05-13 — Brushed the mud off the rear light."
+
+[[fact]]
+id = "dream-log-01-066"
+domain = "thuis"
+statement = "2026-05-18 — Checked the bell before the school run."
+date = "2026-05-18"
+value = "Checked the bell before the school run."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-05-18 — Checked the bell before the school run."
+
+[[fact]]
+id = "dream-log-01-067"
+domain = "thuis"
+statement = "2026-05-23 — Wiped the chain after the wet ride."
+date = "2026-05-23"
+value = "Wiped the chain after the wet ride."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-05-23 — Wiped the chain after the wet ride."
+
+[[fact]]
+id = "dream-log-01-068"
+domain = "thuis"
+statement = "2026-05-28 — Checked the tyre tread by the shed."
+date = "2026-05-28"
+value = "Checked the tyre tread by the shed."
+type = "text"
+ref = "personal/thuis/bike-log.md"
+anchor = "2026-05-28 — Checked the tyre tread by the shed."
+
+[[fact]]
+id = "dream-log-02-000"
+domain = "thuis"
+statement = "2025-06-22 — Rinsed the filter after dinner."
+date = "2025-06-22"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-06-22 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-001"
+domain = "thuis"
+statement = "2025-06-27 — Wiped the rubber along the door."
+date = "2025-06-27"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-06-27 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-002"
+domain = "thuis"
+statement = "2025-07-02 — Checked that the spray arm turned freely."
+date = "2025-07-02"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-07-02 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-003"
+domain = "thuis"
+statement = "2025-07-07 — Moved the tall glasses to the side."
+date = "2025-07-07"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-07-07 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-004"
+domain = "thuis"
+statement = "2025-07-12 — Left the door open to let it dry."
+date = "2025-07-12"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-07-12 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-005"
+domain = "thuis"
+statement = "2025-07-17 — Cleared a seed from the cutlery basket."
+date = "2025-07-17"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-07-17 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-006"
+domain = "thuis"
+statement = "2025-07-22 — Wiped the rubber along the door."
+date = "2025-07-22"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-07-22 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-007"
+domain = "thuis"
+statement = "2025-07-27 — Checked that the spray arm turned freely."
+date = "2025-07-27"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-07-27 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-008"
+domain = "thuis"
+statement = "2025-08-01 — Moved the tall glasses to the side."
+date = "2025-08-01"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-01 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-009"
+domain = "thuis"
+statement = "2025-08-06 — Left the door open to let it dry."
+date = "2025-08-06"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-06 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-010"
+domain = "thuis"
+statement = "2025-08-11 — Cleared a seed from the cutlery basket."
+date = "2025-08-11"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-11 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-011"
+domain = "thuis"
+statement = "2025-08-16 — Rinsed the filter after dinner."
+date = "2025-08-16"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-16 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-012"
+domain = "thuis"
+statement = "2025-08-21 — Checked that the spray arm turned freely."
+date = "2025-08-21"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-21 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-013"
+domain = "thuis"
+statement = "2025-08-26 — Moved the tall glasses to the side."
+date = "2025-08-26"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-26 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-014"
+domain = "thuis"
+statement = "2025-08-31 — Left the door open to let it dry."
+date = "2025-08-31"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-08-31 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-015"
+domain = "thuis"
+statement = "2025-09-05 — Cleared a seed from the cutlery basket."
+date = "2025-09-05"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-09-05 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-016"
+domain = "thuis"
+statement = "2025-09-10 — Rinsed the filter after dinner."
+date = "2025-09-10"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-09-10 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-017"
+domain = "thuis"
+statement = "2025-09-15 — Wiped the rubber along the door."
+date = "2025-09-15"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-09-15 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-018"
+domain = "thuis"
+statement = "2025-09-20 — Moved the tall glasses to the side."
+date = "2025-09-20"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-09-20 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-019"
+domain = "thuis"
+statement = "2025-09-25 — Left the door open to let it dry."
+date = "2025-09-25"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-09-25 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-020"
+domain = "thuis"
+statement = "2025-09-30 — Cleared a seed from the cutlery basket."
+date = "2025-09-30"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-09-30 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-021"
+domain = "thuis"
+statement = "2025-10-05 — Rinsed the filter after dinner."
+date = "2025-10-05"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-10-05 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-022"
+domain = "thuis"
+statement = "2025-10-10 — Wiped the rubber along the door."
+date = "2025-10-10"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-10-10 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-023"
+domain = "thuis"
+statement = "2025-10-15 — Checked that the spray arm turned freely."
+date = "2025-10-15"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-10-15 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-024"
+domain = "thuis"
+statement = "2025-10-20 — Left the door open to let it dry."
+date = "2025-10-20"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-10-20 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-025"
+domain = "thuis"
+statement = "2025-10-25 — Cleared a seed from the cutlery basket."
+date = "2025-10-25"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-10-25 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-026"
+domain = "thuis"
+statement = "2025-10-30 — Rinsed the filter after dinner."
+date = "2025-10-30"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-10-30 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-027"
+domain = "thuis"
+statement = "2025-11-04 — Wiped the rubber along the door."
+date = "2025-11-04"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-11-04 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-028"
+domain = "thuis"
+statement = "2025-11-09 — Checked that the spray arm turned freely."
+date = "2025-11-09"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-11-09 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-029"
+domain = "thuis"
+statement = "2025-11-14 — Moved the tall glasses to the side."
+date = "2025-11-14"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-11-14 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-030"
+domain = "thuis"
+statement = "2025-11-19 — Cleared a seed from the cutlery basket."
+date = "2025-11-19"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-11-19 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-031"
+domain = "thuis"
+statement = "2025-11-24 — Rinsed the filter after dinner."
+date = "2025-11-24"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-11-24 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-032"
+domain = "thuis"
+statement = "2025-11-29 — Wiped the rubber along the door."
+date = "2025-11-29"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-11-29 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-033"
+domain = "thuis"
+statement = "2025-12-04 — Checked that the spray arm turned freely."
+date = "2025-12-04"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-12-04 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-034"
+domain = "thuis"
+statement = "2025-12-09 — Moved the tall glasses to the side."
+date = "2025-12-09"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-12-09 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-035"
+domain = "thuis"
+statement = "2025-12-14 — Left the door open to let it dry."
+date = "2025-12-14"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-12-14 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-036"
+domain = "thuis"
+statement = "2025-12-19 — Rinsed the filter after dinner."
+date = "2025-12-19"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-12-19 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-037"
+domain = "thuis"
+statement = "2025-12-24 — Wiped the rubber along the door."
+date = "2025-12-24"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-12-24 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-038"
+domain = "thuis"
+statement = "2025-12-29 — Checked that the spray arm turned freely."
+date = "2025-12-29"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2025-12-29 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-039"
+domain = "thuis"
+statement = "2026-01-03 — Moved the tall glasses to the side."
+date = "2026-01-03"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-01-03 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-040"
+domain = "thuis"
+statement = "2026-01-08 — Left the door open to let it dry."
+date = "2026-01-08"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-01-08 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-041"
+domain = "thuis"
+statement = "2026-01-13 — Cleared a seed from the cutlery basket."
+date = "2026-01-13"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-01-13 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-042"
+domain = "thuis"
+statement = "2026-01-18 — Wiped the rubber along the door."
+date = "2026-01-18"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-01-18 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-043"
+domain = "thuis"
+statement = "2026-01-23 — Checked that the spray arm turned freely."
+date = "2026-01-23"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-01-23 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-044"
+domain = "thuis"
+statement = "2026-01-28 — Moved the tall glasses to the side."
+date = "2026-01-28"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-01-28 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-045"
+domain = "thuis"
+statement = "2026-02-02 — Left the door open to let it dry."
+date = "2026-02-02"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-02-02 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-046"
+domain = "thuis"
+statement = "2026-02-07 — Cleared a seed from the cutlery basket."
+date = "2026-02-07"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-02-07 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-047"
+domain = "thuis"
+statement = "2026-02-12 — Rinsed the filter after dinner."
+date = "2026-02-12"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-02-12 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-048"
+domain = "thuis"
+statement = "2026-02-17 — Checked that the spray arm turned freely."
+date = "2026-02-17"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-02-17 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-049"
+domain = "thuis"
+statement = "2026-02-22 — Moved the tall glasses to the side."
+date = "2026-02-22"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-02-22 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-050"
+domain = "thuis"
+statement = "2026-02-27 — Left the door open to let it dry."
+date = "2026-02-27"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-02-27 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-051"
+domain = "thuis"
+statement = "2026-03-04 — Cleared a seed from the cutlery basket."
+date = "2026-03-04"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-03-04 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-052"
+domain = "thuis"
+statement = "2026-03-09 — Rinsed the filter after dinner."
+date = "2026-03-09"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-03-09 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-053"
+domain = "thuis"
+statement = "2026-03-14 — Wiped the rubber along the door."
+date = "2026-03-14"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-03-14 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-054"
+domain = "thuis"
+statement = "2026-03-19 — Moved the tall glasses to the side."
+date = "2026-03-19"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-03-19 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-055"
+domain = "thuis"
+statement = "2026-03-24 — Left the door open to let it dry."
+date = "2026-03-24"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-03-24 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-056"
+domain = "thuis"
+statement = "2026-03-29 — Cleared a seed from the cutlery basket."
+date = "2026-03-29"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-03-29 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-057"
+domain = "thuis"
+statement = "2026-04-03 — Rinsed the filter after dinner."
+date = "2026-04-03"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-04-03 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-058"
+domain = "thuis"
+statement = "2026-04-08 — Wiped the rubber along the door."
+date = "2026-04-08"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-04-08 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-059"
+domain = "thuis"
+statement = "2026-04-13 — Checked that the spray arm turned freely."
+date = "2026-04-13"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-04-13 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-060"
+domain = "thuis"
+statement = "2026-04-18 — Left the door open to let it dry."
+date = "2026-04-18"
+value = "Left the door open to let it dry."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-04-18 — Left the door open to let it dry."
+
+[[fact]]
+id = "dream-log-02-061"
+domain = "thuis"
+statement = "2026-04-23 — Cleared a seed from the cutlery basket."
+date = "2026-04-23"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-04-23 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-062"
+domain = "thuis"
+statement = "2026-04-28 — Rinsed the filter after dinner."
+date = "2026-04-28"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-04-28 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-063"
+domain = "thuis"
+statement = "2026-05-03 — Wiped the rubber along the door."
+date = "2026-05-03"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-05-03 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-02-064"
+domain = "thuis"
+statement = "2026-05-08 — Checked that the spray arm turned freely."
+date = "2026-05-08"
+value = "Checked that the spray arm turned freely."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-05-08 — Checked that the spray arm turned freely."
+
+[[fact]]
+id = "dream-log-02-065"
+domain = "thuis"
+statement = "2026-05-13 — Moved the tall glasses to the side."
+date = "2026-05-13"
+value = "Moved the tall glasses to the side."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-05-13 — Moved the tall glasses to the side."
+
+[[fact]]
+id = "dream-log-02-066"
+domain = "thuis"
+statement = "2026-05-18 — Cleared a seed from the cutlery basket."
+date = "2026-05-18"
+value = "Cleared a seed from the cutlery basket."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-05-18 — Cleared a seed from the cutlery basket."
+
+[[fact]]
+id = "dream-log-02-067"
+domain = "thuis"
+statement = "2026-05-23 — Rinsed the filter after dinner."
+date = "2026-05-23"
+value = "Rinsed the filter after dinner."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-05-23 — Rinsed the filter after dinner."
+
+[[fact]]
+id = "dream-log-02-068"
+domain = "thuis"
+statement = "2026-05-28 — Wiped the rubber along the door."
+date = "2026-05-28"
+value = "Wiped the rubber along the door."
+type = "text"
+ref = "personal/thuis/dishwasher-log.md"
+anchor = "2026-05-28 — Wiped the rubber along the door."
+
+[[fact]]
+id = "dream-log-03-000"
+domain = "thuis"
+statement = "2025-11-29 — Pulled hair out of the side brush."
+date = "2025-11-29"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-11-29 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-001"
+domain = "thuis"
+statement = "2025-12-04 — Wiped dust off the charging contacts."
+date = "2025-12-04"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-12-04 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-002"
+domain = "thuis"
+statement = "2025-12-09 — Moved the loose cable behind the desk."
+date = "2025-12-09"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-12-09 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-003"
+domain = "thuis"
+statement = "2025-12-14 — Emptied the dust tray into the bin."
+date = "2025-12-14"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-12-14 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-004"
+domain = "thuis"
+statement = "2025-12-19 — Checked the wheels for threads."
+date = "2025-12-19"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-12-19 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-005"
+domain = "thuis"
+statement = "2025-12-24 — Lifted the small rug out of its way."
+date = "2025-12-24"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-12-24 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-006"
+domain = "thuis"
+statement = "2025-12-29 — Wiped dust off the charging contacts."
+date = "2025-12-29"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2025-12-29 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-007"
+domain = "thuis"
+statement = "2026-01-03 — Moved the loose cable behind the desk."
+date = "2026-01-03"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-01-03 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-008"
+domain = "thuis"
+statement = "2026-01-08 — Emptied the dust tray into the bin."
+date = "2026-01-08"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-01-08 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-009"
+domain = "thuis"
+statement = "2026-01-13 — Checked the wheels for threads."
+date = "2026-01-13"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-01-13 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-010"
+domain = "thuis"
+statement = "2026-01-18 — Lifted the small rug out of its way."
+date = "2026-01-18"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-01-18 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-011"
+domain = "thuis"
+statement = "2026-01-23 — Pulled hair out of the side brush."
+date = "2026-01-23"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-01-23 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-012"
+domain = "thuis"
+statement = "2026-01-28 — Moved the loose cable behind the desk."
+date = "2026-01-28"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-01-28 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-013"
+domain = "thuis"
+statement = "2026-02-02 — Emptied the dust tray into the bin."
+date = "2026-02-02"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-02-02 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-014"
+domain = "thuis"
+statement = "2026-02-07 — Checked the wheels for threads."
+date = "2026-02-07"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-02-07 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-015"
+domain = "thuis"
+statement = "2026-02-12 — Lifted the small rug out of its way."
+date = "2026-02-12"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-02-12 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-016"
+domain = "thuis"
+statement = "2026-02-17 — Pulled hair out of the side brush."
+date = "2026-02-17"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-02-17 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-017"
+domain = "thuis"
+statement = "2026-02-22 — Wiped dust off the charging contacts."
+date = "2026-02-22"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-02-22 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-018"
+domain = "thuis"
+statement = "2026-02-27 — Emptied the dust tray into the bin."
+date = "2026-02-27"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-02-27 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-019"
+domain = "thuis"
+statement = "2026-03-04 — Checked the wheels for threads."
+date = "2026-03-04"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-03-04 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-020"
+domain = "thuis"
+statement = "2026-03-09 — Lifted the small rug out of its way."
+date = "2026-03-09"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-03-09 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-021"
+domain = "thuis"
+statement = "2026-03-14 — Pulled hair out of the side brush."
+date = "2026-03-14"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-03-14 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-022"
+domain = "thuis"
+statement = "2026-03-19 — Wiped dust off the charging contacts."
+date = "2026-03-19"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-03-19 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-023"
+domain = "thuis"
+statement = "2026-03-24 — Moved the loose cable behind the desk."
+date = "2026-03-24"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-03-24 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-024"
+domain = "thuis"
+statement = "2026-03-29 — Checked the wheels for threads."
+date = "2026-03-29"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-03-29 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-025"
+domain = "thuis"
+statement = "2026-04-03 — Lifted the small rug out of its way."
+date = "2026-04-03"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-04-03 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-026"
+domain = "thuis"
+statement = "2026-04-08 — Pulled hair out of the side brush."
+date = "2026-04-08"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-04-08 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-027"
+domain = "thuis"
+statement = "2026-04-13 — Wiped dust off the charging contacts."
+date = "2026-04-13"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-04-13 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-028"
+domain = "thuis"
+statement = "2026-04-18 — Moved the loose cable behind the desk."
+date = "2026-04-18"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-04-18 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-029"
+domain = "thuis"
+statement = "2026-04-23 — Emptied the dust tray into the bin."
+date = "2026-04-23"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-04-23 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-030"
+domain = "thuis"
+statement = "2026-04-28 — Lifted the small rug out of its way."
+date = "2026-04-28"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-04-28 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-031"
+domain = "thuis"
+statement = "2026-05-03 — Pulled hair out of the side brush."
+date = "2026-05-03"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-05-03 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-032"
+domain = "thuis"
+statement = "2026-05-08 — Wiped dust off the charging contacts."
+date = "2026-05-08"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-05-08 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-033"
+domain = "thuis"
+statement = "2026-05-13 — Moved the loose cable behind the desk."
+date = "2026-05-13"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-05-13 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-034"
+domain = "thuis"
+statement = "2026-05-18 — Emptied the dust tray into the bin."
+date = "2026-05-18"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-05-18 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-035"
+domain = "thuis"
+statement = "2026-05-23 — Checked the wheels for threads."
+date = "2026-05-23"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-05-23 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-036"
+domain = "thuis"
+statement = "2026-05-28 — Pulled hair out of the side brush."
+date = "2026-05-28"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-05-28 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-037"
+domain = "thuis"
+statement = "2026-06-02 — Wiped dust off the charging contacts."
+date = "2026-06-02"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-06-02 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-038"
+domain = "thuis"
+statement = "2026-06-07 — Moved the loose cable behind the desk."
+date = "2026-06-07"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-06-07 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-039"
+domain = "thuis"
+statement = "2026-06-12 — Emptied the dust tray into the bin."
+date = "2026-06-12"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-06-12 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-040"
+domain = "thuis"
+statement = "2026-06-17 — Checked the wheels for threads."
+date = "2026-06-17"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-06-17 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-041"
+domain = "thuis"
+statement = "2026-06-22 — Lifted the small rug out of its way."
+date = "2026-06-22"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-06-22 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-042"
+domain = "thuis"
+statement = "2026-06-27 — Wiped dust off the charging contacts."
+date = "2026-06-27"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-06-27 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-043"
+domain = "thuis"
+statement = "2026-07-02 — Moved the loose cable behind the desk."
+date = "2026-07-02"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-07-02 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-044"
+domain = "thuis"
+statement = "2026-07-07 — Emptied the dust tray into the bin."
+date = "2026-07-07"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-07-07 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-045"
+domain = "thuis"
+statement = "2026-07-12 — Checked the wheels for threads."
+date = "2026-07-12"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-07-12 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-046"
+domain = "thuis"
+statement = "2026-07-17 — Lifted the small rug out of its way."
+date = "2026-07-17"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-07-17 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-047"
+domain = "thuis"
+statement = "2026-07-22 — Pulled hair out of the side brush."
+date = "2026-07-22"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-07-22 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-048"
+domain = "thuis"
+statement = "2026-07-27 — Moved the loose cable behind the desk."
+date = "2026-07-27"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-07-27 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-049"
+domain = "thuis"
+statement = "2026-08-01 — Emptied the dust tray into the bin."
+date = "2026-08-01"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-01 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-050"
+domain = "thuis"
+statement = "2026-08-06 — Checked the wheels for threads."
+date = "2026-08-06"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-06 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-051"
+domain = "thuis"
+statement = "2026-08-11 — Lifted the small rug out of its way."
+date = "2026-08-11"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-11 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-052"
+domain = "thuis"
+statement = "2026-08-16 — Pulled hair out of the side brush."
+date = "2026-08-16"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-16 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-053"
+domain = "thuis"
+statement = "2026-08-21 — Wiped dust off the charging contacts."
+date = "2026-08-21"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-21 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-054"
+domain = "thuis"
+statement = "2026-08-26 — Emptied the dust tray into the bin."
+date = "2026-08-26"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-26 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-055"
+domain = "thuis"
+statement = "2026-08-31 — Checked the wheels for threads."
+date = "2026-08-31"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-08-31 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-056"
+domain = "thuis"
+statement = "2026-09-05 — Lifted the small rug out of its way."
+date = "2026-09-05"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-09-05 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-057"
+domain = "thuis"
+statement = "2026-09-10 — Pulled hair out of the side brush."
+date = "2026-09-10"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-09-10 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-058"
+domain = "thuis"
+statement = "2026-09-15 — Wiped dust off the charging contacts."
+date = "2026-09-15"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-09-15 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-059"
+domain = "thuis"
+statement = "2026-09-20 — Moved the loose cable behind the desk."
+date = "2026-09-20"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-09-20 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-060"
+domain = "thuis"
+statement = "2026-09-25 — Checked the wheels for threads."
+date = "2026-09-25"
+value = "Checked the wheels for threads."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-09-25 — Checked the wheels for threads."
+
+[[fact]]
+id = "dream-log-03-061"
+domain = "thuis"
+statement = "2026-09-30 — Lifted the small rug out of its way."
+date = "2026-09-30"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-09-30 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-062"
+domain = "thuis"
+statement = "2026-10-05 — Pulled hair out of the side brush."
+date = "2026-10-05"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-10-05 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-063"
+domain = "thuis"
+statement = "2026-10-10 — Wiped dust off the charging contacts."
+date = "2026-10-10"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-10-10 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-03-064"
+domain = "thuis"
+statement = "2026-10-15 — Moved the loose cable behind the desk."
+date = "2026-10-15"
+value = "Moved the loose cable behind the desk."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-10-15 — Moved the loose cable behind the desk."
+
+[[fact]]
+id = "dream-log-03-065"
+domain = "thuis"
+statement = "2026-10-20 — Emptied the dust tray into the bin."
+date = "2026-10-20"
+value = "Emptied the dust tray into the bin."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-10-20 — Emptied the dust tray into the bin."
+
+[[fact]]
+id = "dream-log-03-066"
+domain = "thuis"
+statement = "2026-10-25 — Lifted the small rug out of its way."
+date = "2026-10-25"
+value = "Lifted the small rug out of its way."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-10-25 — Lifted the small rug out of its way."
+
+[[fact]]
+id = "dream-log-03-067"
+domain = "thuis"
+statement = "2026-10-30 — Pulled hair out of the side brush."
+date = "2026-10-30"
+value = "Pulled hair out of the side brush."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-10-30 — Pulled hair out of the side brush."
+
+[[fact]]
+id = "dream-log-03-068"
+domain = "thuis"
+statement = "2026-11-04 — Wiped dust off the charging contacts."
+date = "2026-11-04"
+value = "Wiped dust off the charging contacts."
+type = "text"
+ref = "personal/thuis/robot-vacuum-log.md"
+anchor = "2026-11-04 — Wiped dust off the charging contacts."
+
+[[fact]]
+id = "dream-log-04-000"
+domain = "koor"
+statement = "2025-10-03 — De lastige inzet zacht geneuried."
+date = "2025-10-03"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-10-03 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-001"
+domain = "koor"
+statement = "2025-10-08 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2025-10-08"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-10-08 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-002"
+domain = "koor"
+statement = "2025-10-13 — De map open op de keukentafel gelegd."
+date = "2025-10-13"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-10-13 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-003"
+domain = "koor"
+statement = "2025-10-18 — De potloodtekens nog eens bekeken."
+date = "2025-10-18"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-10-18 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-004"
+domain = "koor"
+statement = "2025-10-23 — De hoge noten niet geforceerd."
+date = "2025-10-23"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-10-23 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-005"
+domain = "koor"
+statement = "2025-10-28 — De laatste zin apart herhaald."
+date = "2025-10-28"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-10-28 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-006"
+domain = "koor"
+statement = "2025-11-02 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2025-11-02"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-11-02 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-007"
+domain = "koor"
+statement = "2025-11-07 — De map open op de keukentafel gelegd."
+date = "2025-11-07"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-11-07 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-008"
+domain = "koor"
+statement = "2025-11-12 — De potloodtekens nog eens bekeken."
+date = "2025-11-12"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-11-12 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-009"
+domain = "koor"
+statement = "2025-11-17 — De hoge noten niet geforceerd."
+date = "2025-11-17"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-11-17 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-010"
+domain = "koor"
+statement = "2025-11-22 — De laatste zin apart herhaald."
+date = "2025-11-22"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-11-22 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-011"
+domain = "koor"
+statement = "2025-11-27 — De lastige inzet zacht geneuried."
+date = "2025-11-27"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-11-27 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-012"
+domain = "koor"
+statement = "2025-12-02 — De map open op de keukentafel gelegd."
+date = "2025-12-02"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-12-02 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-013"
+domain = "koor"
+statement = "2025-12-07 — De potloodtekens nog eens bekeken."
+date = "2025-12-07"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-12-07 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-014"
+domain = "koor"
+statement = "2025-12-12 — De hoge noten niet geforceerd."
+date = "2025-12-12"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-12-12 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-015"
+domain = "koor"
+statement = "2025-12-17 — De laatste zin apart herhaald."
+date = "2025-12-17"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-12-17 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-016"
+domain = "koor"
+statement = "2025-12-22 — De lastige inzet zacht geneuried."
+date = "2025-12-22"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-12-22 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-017"
+domain = "koor"
+statement = "2025-12-27 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2025-12-27"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2025-12-27 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-018"
+domain = "koor"
+statement = "2026-01-01 — De potloodtekens nog eens bekeken."
+date = "2026-01-01"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-01 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-019"
+domain = "koor"
+statement = "2026-01-06 — De hoge noten niet geforceerd."
+date = "2026-01-06"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-06 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-020"
+domain = "koor"
+statement = "2026-01-11 — De laatste zin apart herhaald."
+date = "2026-01-11"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-11 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-021"
+domain = "koor"
+statement = "2026-01-16 — De lastige inzet zacht geneuried."
+date = "2026-01-16"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-16 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-022"
+domain = "koor"
+statement = "2026-01-21 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-01-21"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-21 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-023"
+domain = "koor"
+statement = "2026-01-26 — De map open op de keukentafel gelegd."
+date = "2026-01-26"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-26 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-024"
+domain = "koor"
+statement = "2026-01-31 — De hoge noten niet geforceerd."
+date = "2026-01-31"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-01-31 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-025"
+domain = "koor"
+statement = "2026-02-05 — De laatste zin apart herhaald."
+date = "2026-02-05"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-02-05 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-026"
+domain = "koor"
+statement = "2026-02-10 — De lastige inzet zacht geneuried."
+date = "2026-02-10"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-02-10 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-027"
+domain = "koor"
+statement = "2026-02-15 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-02-15"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-02-15 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-028"
+domain = "koor"
+statement = "2026-02-20 — De map open op de keukentafel gelegd."
+date = "2026-02-20"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-02-20 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-029"
+domain = "koor"
+statement = "2026-02-25 — De potloodtekens nog eens bekeken."
+date = "2026-02-25"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-02-25 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-030"
+domain = "koor"
+statement = "2026-03-02 — De laatste zin apart herhaald."
+date = "2026-03-02"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-03-02 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-031"
+domain = "koor"
+statement = "2026-03-07 — De lastige inzet zacht geneuried."
+date = "2026-03-07"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-03-07 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-032"
+domain = "koor"
+statement = "2026-03-12 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-03-12"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-03-12 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-033"
+domain = "koor"
+statement = "2026-03-17 — De map open op de keukentafel gelegd."
+date = "2026-03-17"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-03-17 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-034"
+domain = "koor"
+statement = "2026-03-22 — De potloodtekens nog eens bekeken."
+date = "2026-03-22"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-03-22 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-035"
+domain = "koor"
+statement = "2026-03-27 — De hoge noten niet geforceerd."
+date = "2026-03-27"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-03-27 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-036"
+domain = "koor"
+statement = "2026-04-01 — De lastige inzet zacht geneuried."
+date = "2026-04-01"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-04-01 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-037"
+domain = "koor"
+statement = "2026-04-06 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-04-06"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-04-06 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-038"
+domain = "koor"
+statement = "2026-04-11 — De map open op de keukentafel gelegd."
+date = "2026-04-11"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-04-11 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-039"
+domain = "koor"
+statement = "2026-04-16 — De potloodtekens nog eens bekeken."
+date = "2026-04-16"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-04-16 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-040"
+domain = "koor"
+statement = "2026-04-21 — De hoge noten niet geforceerd."
+date = "2026-04-21"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-04-21 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-041"
+domain = "koor"
+statement = "2026-04-26 — De laatste zin apart herhaald."
+date = "2026-04-26"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-04-26 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-042"
+domain = "koor"
+statement = "2026-05-01 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-05-01"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-01 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-043"
+domain = "koor"
+statement = "2026-05-06 — De map open op de keukentafel gelegd."
+date = "2026-05-06"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-06 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-044"
+domain = "koor"
+statement = "2026-05-11 — De potloodtekens nog eens bekeken."
+date = "2026-05-11"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-11 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-045"
+domain = "koor"
+statement = "2026-05-16 — De hoge noten niet geforceerd."
+date = "2026-05-16"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-16 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-046"
+domain = "koor"
+statement = "2026-05-21 — De laatste zin apart herhaald."
+date = "2026-05-21"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-21 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-047"
+domain = "koor"
+statement = "2026-05-26 — De lastige inzet zacht geneuried."
+date = "2026-05-26"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-26 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-048"
+domain = "koor"
+statement = "2026-05-31 — De map open op de keukentafel gelegd."
+date = "2026-05-31"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-05-31 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-049"
+domain = "koor"
+statement = "2026-06-05 — De potloodtekens nog eens bekeken."
+date = "2026-06-05"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-06-05 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-050"
+domain = "koor"
+statement = "2026-06-10 — De hoge noten niet geforceerd."
+date = "2026-06-10"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-06-10 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-051"
+domain = "koor"
+statement = "2026-06-15 — De laatste zin apart herhaald."
+date = "2026-06-15"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-06-15 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-052"
+domain = "koor"
+statement = "2026-06-20 — De lastige inzet zacht geneuried."
+date = "2026-06-20"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-06-20 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-053"
+domain = "koor"
+statement = "2026-06-25 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-06-25"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-06-25 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-054"
+domain = "koor"
+statement = "2026-06-30 — De potloodtekens nog eens bekeken."
+date = "2026-06-30"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-06-30 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-055"
+domain = "koor"
+statement = "2026-07-05 — De hoge noten niet geforceerd."
+date = "2026-07-05"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-07-05 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-056"
+domain = "koor"
+statement = "2026-07-10 — De laatste zin apart herhaald."
+date = "2026-07-10"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-07-10 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-057"
+domain = "koor"
+statement = "2026-07-15 — De lastige inzet zacht geneuried."
+date = "2026-07-15"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-07-15 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-058"
+domain = "koor"
+statement = "2026-07-20 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-07-20"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-07-20 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-059"
+domain = "koor"
+statement = "2026-07-25 — De map open op de keukentafel gelegd."
+date = "2026-07-25"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-07-25 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-060"
+domain = "koor"
+statement = "2026-07-30 — De hoge noten niet geforceerd."
+date = "2026-07-30"
+value = "De hoge noten niet geforceerd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-07-30 — De hoge noten niet geforceerd."
+
+[[fact]]
+id = "dream-log-04-061"
+domain = "koor"
+statement = "2026-08-04 — De laatste zin apart herhaald."
+date = "2026-08-04"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-08-04 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-062"
+domain = "koor"
+statement = "2026-08-09 — De lastige inzet zacht geneuried."
+date = "2026-08-09"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-08-09 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-063"
+domain = "koor"
+statement = "2026-08-14 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-08-14"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-08-14 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-04-064"
+domain = "koor"
+statement = "2026-08-19 — De map open op de keukentafel gelegd."
+date = "2026-08-19"
+value = "De map open op de keukentafel gelegd."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-08-19 — De map open op de keukentafel gelegd."
+
+[[fact]]
+id = "dream-log-04-065"
+domain = "koor"
+statement = "2026-08-24 — De potloodtekens nog eens bekeken."
+date = "2026-08-24"
+value = "De potloodtekens nog eens bekeken."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-08-24 — De potloodtekens nog eens bekeken."
+
+[[fact]]
+id = "dream-log-04-066"
+domain = "koor"
+statement = "2026-08-29 — De laatste zin apart herhaald."
+date = "2026-08-29"
+value = "De laatste zin apart herhaald."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-08-29 — De laatste zin apart herhaald."
+
+[[fact]]
+id = "dream-log-04-067"
+domain = "koor"
+statement = "2026-09-03 — De lastige inzet zacht geneuried."
+date = "2026-09-03"
+value = "De lastige inzet zacht geneuried."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-09-03 — De lastige inzet zacht geneuried."
+
+[[fact]]
+id = "dream-log-04-068"
+domain = "koor"
+statement = "2026-09-08 — Eerst rustig ademgehaald, dan pas gezongen."
+date = "2026-09-08"
+value = "Eerst rustig ademgehaald, dan pas gezongen."
+type = "text"
+ref = "personal/koor/thuis-oefenen.md"
+anchor = "2026-09-08 — Eerst rustig ademgehaald, dan pas gezongen."
+
+[[fact]]
+id = "dream-log-05-000"
+domain = "huis"
+statement = "2025-08-20 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2025-08-20"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-08-20 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-001"
+domain = "huis"
+statement = "2025-08-25 — De rand rond de douche drooggewreven."
+date = "2025-08-25"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-08-25 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-002"
+domain = "huis"
+statement = "2025-08-30 — Onder de wastafel gekeken, alles droog."
+date = "2025-08-30"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-08-30 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-003"
+domain = "huis"
+statement = "2025-09-04 — Haren uit het doucheputje gehaald."
+date = "2025-09-04"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-09-04 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-004"
+domain = "huis"
+statement = "2025-09-09 — De kraan met een zachte doek afgeveegd."
+date = "2025-09-09"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-09-09 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-005"
+domain = "huis"
+statement = "2025-09-14 — Het rooster terug vastgezet na het kuisen."
+date = "2025-09-14"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-09-14 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-006"
+domain = "huis"
+statement = "2025-09-19 — De rand rond de douche drooggewreven."
+date = "2025-09-19"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-09-19 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-007"
+domain = "huis"
+statement = "2025-09-24 — Onder de wastafel gekeken, alles droog."
+date = "2025-09-24"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-09-24 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-008"
+domain = "huis"
+statement = "2025-09-29 — Haren uit het doucheputje gehaald."
+date = "2025-09-29"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-09-29 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-009"
+domain = "huis"
+statement = "2025-10-04 — De kraan met een zachte doek afgeveegd."
+date = "2025-10-04"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-10-04 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-010"
+domain = "huis"
+statement = "2025-10-09 — Het rooster terug vastgezet na het kuisen."
+date = "2025-10-09"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-10-09 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-011"
+domain = "huis"
+statement = "2025-10-14 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2025-10-14"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-10-14 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-012"
+domain = "huis"
+statement = "2025-10-19 — Onder de wastafel gekeken, alles droog."
+date = "2025-10-19"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-10-19 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-013"
+domain = "huis"
+statement = "2025-10-24 — Haren uit het doucheputje gehaald."
+date = "2025-10-24"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-10-24 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-014"
+domain = "huis"
+statement = "2025-10-29 — De kraan met een zachte doek afgeveegd."
+date = "2025-10-29"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-10-29 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-015"
+domain = "huis"
+statement = "2025-11-03 — Het rooster terug vastgezet na het kuisen."
+date = "2025-11-03"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-11-03 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-016"
+domain = "huis"
+statement = "2025-11-08 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2025-11-08"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-11-08 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-017"
+domain = "huis"
+statement = "2025-11-13 — De rand rond de douche drooggewreven."
+date = "2025-11-13"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-11-13 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-018"
+domain = "huis"
+statement = "2025-11-18 — Haren uit het doucheputje gehaald."
+date = "2025-11-18"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-11-18 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-019"
+domain = "huis"
+statement = "2025-11-23 — De kraan met een zachte doek afgeveegd."
+date = "2025-11-23"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-11-23 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-020"
+domain = "huis"
+statement = "2025-11-28 — Het rooster terug vastgezet na het kuisen."
+date = "2025-11-28"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-11-28 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-021"
+domain = "huis"
+statement = "2025-12-03 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2025-12-03"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-12-03 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-022"
+domain = "huis"
+statement = "2025-12-08 — De rand rond de douche drooggewreven."
+date = "2025-12-08"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-12-08 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-023"
+domain = "huis"
+statement = "2025-12-13 — Onder de wastafel gekeken, alles droog."
+date = "2025-12-13"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-12-13 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-024"
+domain = "huis"
+statement = "2025-12-18 — De kraan met een zachte doek afgeveegd."
+date = "2025-12-18"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-12-18 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-025"
+domain = "huis"
+statement = "2025-12-23 — Het rooster terug vastgezet na het kuisen."
+date = "2025-12-23"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-12-23 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-026"
+domain = "huis"
+statement = "2025-12-28 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2025-12-28"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2025-12-28 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-027"
+domain = "huis"
+statement = "2026-01-02 — De rand rond de douche drooggewreven."
+date = "2026-01-02"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-01-02 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-028"
+domain = "huis"
+statement = "2026-01-07 — Onder de wastafel gekeken, alles droog."
+date = "2026-01-07"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-01-07 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-029"
+domain = "huis"
+statement = "2026-01-12 — Haren uit het doucheputje gehaald."
+date = "2026-01-12"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-01-12 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-030"
+domain = "huis"
+statement = "2026-01-17 — Het rooster terug vastgezet na het kuisen."
+date = "2026-01-17"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-01-17 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-031"
+domain = "huis"
+statement = "2026-01-22 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-01-22"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-01-22 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-032"
+domain = "huis"
+statement = "2026-01-27 — De rand rond de douche drooggewreven."
+date = "2026-01-27"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-01-27 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-033"
+domain = "huis"
+statement = "2026-02-01 — Onder de wastafel gekeken, alles droog."
+date = "2026-02-01"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-02-01 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-034"
+domain = "huis"
+statement = "2026-02-06 — Haren uit het doucheputje gehaald."
+date = "2026-02-06"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-02-06 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-035"
+domain = "huis"
+statement = "2026-02-11 — De kraan met een zachte doek afgeveegd."
+date = "2026-02-11"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-02-11 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-036"
+domain = "huis"
+statement = "2026-02-16 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-02-16"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-02-16 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-037"
+domain = "huis"
+statement = "2026-02-21 — De rand rond de douche drooggewreven."
+date = "2026-02-21"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-02-21 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-038"
+domain = "huis"
+statement = "2026-02-26 — Onder de wastafel gekeken, alles droog."
+date = "2026-02-26"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-02-26 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-039"
+domain = "huis"
+statement = "2026-03-03 — Haren uit het doucheputje gehaald."
+date = "2026-03-03"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-03-03 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-040"
+domain = "huis"
+statement = "2026-03-08 — De kraan met een zachte doek afgeveegd."
+date = "2026-03-08"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-03-08 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-041"
+domain = "huis"
+statement = "2026-03-13 — Het rooster terug vastgezet na het kuisen."
+date = "2026-03-13"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-03-13 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-042"
+domain = "huis"
+statement = "2026-03-18 — De rand rond de douche drooggewreven."
+date = "2026-03-18"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-03-18 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-043"
+domain = "huis"
+statement = "2026-03-23 — Onder de wastafel gekeken, alles droog."
+date = "2026-03-23"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-03-23 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-044"
+domain = "huis"
+statement = "2026-03-28 — Haren uit het doucheputje gehaald."
+date = "2026-03-28"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-03-28 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-045"
+domain = "huis"
+statement = "2026-04-02 — De kraan met een zachte doek afgeveegd."
+date = "2026-04-02"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-04-02 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-046"
+domain = "huis"
+statement = "2026-04-07 — Het rooster terug vastgezet na het kuisen."
+date = "2026-04-07"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-04-07 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-047"
+domain = "huis"
+statement = "2026-04-12 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-04-12"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-04-12 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-048"
+domain = "huis"
+statement = "2026-04-17 — Onder de wastafel gekeken, alles droog."
+date = "2026-04-17"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-04-17 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-049"
+domain = "huis"
+statement = "2026-04-22 — Haren uit het doucheputje gehaald."
+date = "2026-04-22"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-04-22 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-050"
+domain = "huis"
+statement = "2026-04-27 — De kraan met een zachte doek afgeveegd."
+date = "2026-04-27"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-04-27 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-051"
+domain = "huis"
+statement = "2026-05-02 — Het rooster terug vastgezet na het kuisen."
+date = "2026-05-02"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-05-02 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-052"
+domain = "huis"
+statement = "2026-05-07 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-05-07"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-05-07 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-053"
+domain = "huis"
+statement = "2026-05-12 — De rand rond de douche drooggewreven."
+date = "2026-05-12"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-05-12 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-054"
+domain = "huis"
+statement = "2026-05-17 — Haren uit het doucheputje gehaald."
+date = "2026-05-17"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-05-17 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-055"
+domain = "huis"
+statement = "2026-05-22 — De kraan met een zachte doek afgeveegd."
+date = "2026-05-22"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-05-22 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-056"
+domain = "huis"
+statement = "2026-05-27 — Het rooster terug vastgezet na het kuisen."
+date = "2026-05-27"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-05-27 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-057"
+domain = "huis"
+statement = "2026-06-01 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-06-01"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-06-01 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-058"
+domain = "huis"
+statement = "2026-06-06 — De rand rond de douche drooggewreven."
+date = "2026-06-06"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-06-06 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-059"
+domain = "huis"
+statement = "2026-06-11 — Onder de wastafel gekeken, alles droog."
+date = "2026-06-11"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-06-11 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-060"
+domain = "huis"
+statement = "2026-06-16 — De kraan met een zachte doek afgeveegd."
+date = "2026-06-16"
+value = "De kraan met een zachte doek afgeveegd."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-06-16 — De kraan met een zachte doek afgeveegd."
+
+[[fact]]
+id = "dream-log-05-061"
+domain = "huis"
+statement = "2026-06-21 — Het rooster terug vastgezet na het kuisen."
+date = "2026-06-21"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-06-21 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-062"
+domain = "huis"
+statement = "2026-06-26 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-06-26"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-06-26 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-063"
+domain = "huis"
+statement = "2026-07-01 — De rand rond de douche drooggewreven."
+date = "2026-07-01"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-07-01 — De rand rond de douche drooggewreven."
+
+[[fact]]
+id = "dream-log-05-064"
+domain = "huis"
+statement = "2026-07-06 — Onder de wastafel gekeken, alles droog."
+date = "2026-07-06"
+value = "Onder de wastafel gekeken, alles droog."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-07-06 — Onder de wastafel gekeken, alles droog."
+
+[[fact]]
+id = "dream-log-05-065"
+domain = "huis"
+statement = "2026-07-11 — Haren uit het doucheputje gehaald."
+date = "2026-07-11"
+value = "Haren uit het doucheputje gehaald."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-07-11 — Haren uit het doucheputje gehaald."
+
+[[fact]]
+id = "dream-log-05-066"
+domain = "huis"
+statement = "2026-07-16 — Het rooster terug vastgezet na het kuisen."
+date = "2026-07-16"
+value = "Het rooster terug vastgezet na het kuisen."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-07-16 — Het rooster terug vastgezet na het kuisen."
+
+[[fact]]
+id = "dream-log-05-067"
+domain = "huis"
+statement = "2026-07-21 — Het zeefje van de keukenkraan uitgespoeld."
+date = "2026-07-21"
+value = "Het zeefje van de keukenkraan uitgespoeld."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-07-21 — Het zeefje van de keukenkraan uitgespoeld."
+
+[[fact]]
+id = "dream-log-05-068"
+domain = "huis"
+statement = "2026-07-26 — De rand rond de douche drooggewreven."
+date = "2026-07-26"
+value = "De rand rond de douche drooggewreven."
+type = "text"
+ref = "gezin/huis/onderhoud-sanitair-log.md"
+anchor = "2026-07-26 — De rand rond de douche drooggewreven."

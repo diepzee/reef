@@ -1,0 +1,199 @@
+# Invented evaluation data. Answers are separate from the memory given to a dream.
+
+[[question]]
+id = "dream-time-001"
+slot = "dream-time-001"
+family = "plain"
+language = "nl"
+text = "Wanneer waren de dakwerken gepland?"
+why = "Looking up this detail from my notes."
+facts = ["house-019"]
+check = "Start van de werken: 1 februari 2027"
+expect = [{ ref = "gezin/huis/dakwerken-planning-2027.md", facts = ["house-019"] }, { ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-019"] }]
+
+[[question]]
+id = "dream-time-002"
+slot = "dream-time-002"
+family = "plain"
+language = "nl"
+text = "Tegen wanneer moest het dak volgens de planning klaar zijn?"
+why = "Looking up this detail from my notes."
+facts = ["house-020"]
+check = "Klaar tegen 12 februari 2027"
+expect = [{ ref = "gezin/huis/dakwerken-planning-2027.md", facts = ["house-020"] }]
+
+[[question]]
+id = "dream-time-003"
+slot = "dream-time-003"
+family = "paraphrase"
+language = "nl"
+text = "Wanneer zou de stelling voor het dak komen?"
+why = "Looking up this detail from my notes."
+facts = ["house-025"]
+check = "De stelling komt op 29 januari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-025"] }]
+
+[[question]]
+id = "dream-time-004"
+slot = "dream-time-004"
+family = "paraphrase"
+language = "nl"
+text = "Tegen wanneer moesten we de zolder leegmaken?"
+why = "Looking up this detail from my notes."
+facts = ["house-026"]
+check = "zolder helemaal leeg tegen 30 januari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-026"] }]
+
+[[question]]
+id = "dream-time-005"
+slot = "dream-time-005"
+family = "paraphrase"
+language = "nl"
+text = "Wat was de deadline voor de parkeervergunning voor de container?"
+why = "Looking up this detail from my notes."
+facts = ["house-027"]
+check = "de parkeervergunning voor de container voor het huis aanvragen, uiterlijk 15 januari 2027"
+expect = [{ ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-027"] }]
+
+[[question]]
+id = "dream-time-006"
+slot = "dream-time-006"
+family = "plain"
+language = "nl"
+text = "Voor welke dag was de levering van Tuurs stapelbed voorzien?"
+why = "Looking up this detail from my notes."
+facts = ["house-294"]
+check = "levering stapelbed: 12 december 2026"
+expect = [{ ref = "gezin/huis/kamer-tuur-2026.md", facts = ["house-294"] }]
+
+[[question]]
+id = "dream-time-007"
+slot = "dream-time-007"
+family = "plain"
+language = "nl"
+text = "Wanneer was de controle voor Tuurs oren gepland?"
+why = "Looking up this detail from my notes."
+facts = ["kids-080"]
+check = "Controle gepland op 3 maart 2027"
+expect = [{ ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md", facts = ["kids-080"] }]
+
+[[question]]
+id = "dream-time-008"
+slot = "dream-time-008"
+family = "plain"
+language = "nl"
+text = "Wanneer zouden we op skireis vertrekken?"
+why = "Looking up this detail from my notes."
+facts = ["travel-110"]
+check = "zaterdag 13 februari om 07:00 thuis weg"
+expect = [{ ref = "gezin/reizen/skireis-2027.md", facts = ["travel-110"] }]
+
+[[question]]
+id = "dream-time-009"
+slot = "dream-time-009"
+family = "plain"
+language = "nl"
+text = "Tegen wanneer moest de school verwittigd worden voor de skireis?"
+why = "Looking up this detail from my notes."
+facts = ["kids-130"]
+check = "School schriftelijk verwittigen tegen 5 februari"
+expect = [{ ref = "gezin/kinderen/schoolkalender-2026-2027.md", facts = ["kids-130"] }]
+
+[[question]]
+id = "dream-time-010"
+slot = "dream-time-010"
+family = "plain"
+language = "nl"
+text = "Wanneer stond het kerstconcert van 2026 op de planning?"
+why = "Looking up this detail from my notes."
+facts = ["choir-064"]
+check = "Zondag 20 december 2026"
+expect = [{ ref = "personal/koor/kerstconcert-2026.md", facts = ["choir-064"] }]
+
+[[question]]
+id = "dream-time-011"
+slot = "dream-time-011"
+family = "plain"
+language = "nl"
+text = "Wanneer was de generale repetitie voor kerst 2026 voorzien?"
+why = "Looking up this detail from my notes."
+facts = ["choir-044"]
+check = "Generale op 17 december in Zaal Ter Wilgen"
+expect = [{ ref = "personal/koor/repetitie-2026-11-12.md", facts = ["choir-044"] }, { ref = "personal/file/repetitieschema-najaar-2026.html", facts = ["choir-044"] }]
+
+[[question]]
+id = "dream-time-012"
+slot = "dream-time-012"
+family = "plain"
+language = "en"
+text = "When was I planning to restart structured running training?"
+why = "Looking up this detail from my notes."
+facts = ["running-139"]
+check = "Back to structured training from 4 January 2027"
+expect = [{ ref = "personal/lopen/running-goals-2027.md", facts = ["running-139"] }]
+
+[[question]]
+id = "dream-time-013"
+slot = "dream-time-013"
+family = "plain"
+language = "en"
+text = "When did I want to finish scanning the photos?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-326"]
+check = "To be finished by 31 December 2026"
+expect = [{ ref = "personal/thuis/photo-archive.md", facts = ["everyday-326"] }]
+
+[[question]]
+id = "dream-time-014"
+slot = "dream-time-014"
+family = "plain"
+language = "en"
+text = "When was work on Peilnet v3 supposed to start?"
+why = "Looking up this detail from my notes."
+facts = ["work-349"]
+check = "Work on Peilnet v3 starts on 11 January 2027"
+expect = [{ ref = "personal/work/peilnet-roadmap-2027.md", facts = ["work-349"] }]
+
+[[question]]
+id = "dream-time-015"
+slot = "dream-time-015"
+family = "paraphrase"
+language = "nl"
+text = "Wanneer was de eerste aflossing van de nieuwe lening verschuldigd?"
+why = "Looking up this detail from my notes."
+facts = ["money-067"]
+check = "Eerste aflossing van de nieuwe lening: 1 december 2026"
+expect = [{ ref = "gezin/geld/beslissing-herfinanciering.md", facts = ["money-067"] }]
+
+[[question]]
+id = "dream-time-016"
+slot = "dream-time-016"
+family = "plain"
+language = "en"
+text = "When was the last Peilnet sync of 2026 scheduled?"
+why = "Looking up this detail from my notes."
+facts = ["work-085"]
+check = "The last Peilnet sync of 2026 is on 16 December"
+expect = [{ ref = "personal/work/peilnet-sync-2026-11-18.md", facts = ["work-085"] }]
+
+[[question]]
+id = "dream-time-017"
+slot = "dream-time-017"
+family = "paraphrase"
+language = "en"
+text = "When did Dender-Oost want text-message alerts to start?"
+why = "Looking up this detail from my notes."
+facts = ["work-091"]
+check = "Dender-Oost wants text-message alerts from 4 January 2027"
+expect = [{ ref = "personal/work/peilnet-sync-2026-11-18.md", facts = ["work-091"] }]
+
+[[question]]
+id = "dream-time-018"
+slot = "dream-time-018"
+family = "cross_language"
+language = "nl"
+text = "Tot wanneer was mijn paspoort geldig volgens de controle van februari 2026?"
+why = "Looking up this detail from my notes."
+facts = ["travel-078"]
+check = "me: passport, valid until 4 March 2027"
+expect = [{ ref = "personal/reizen/travel-documents.md", facts = ["travel-078"] }]

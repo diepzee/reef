@@ -1,0 +1,166 @@
+# Invented evaluation data. Answers are separate from the memory given to a dream.
+
+[[question]]
+id = "dream-index-001"
+slot = "dream-index-001"
+family = "plain"
+language = "en"
+text = "What is my job title under the new contract?"
+why = "Looking up this detail from my notes."
+facts = ["career-016"]
+check = "Functie: senior product manager"
+expect = [{ ref = "personal/career/contract-kwelwater-2026.md", facts = ["career-016"] }, { ref = "personal/career/decision-new-contract-2026-04.md", facts = ["career-016"] }, { ref = "personal/career/role-senior-product-manager.md", facts = ["career-016"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-016"] }]
+
+[[question]]
+id = "dream-index-002"
+slot = "dream-index-002"
+family = "cross_language"
+language = "nl"
+text = "Wie is mijn manager sinds de reorganisatie?"
+why = "Looking up this detail from my notes."
+facts = ["career-240"]
+check = "my manager [[people/bram-vercauteren.md]]"
+expect = [{ ref = "personal/career/one-on-one-2026-10-06.md", facts = ["career-240"] }]
+
+[[question]]
+id = "dream-index-003"
+slot = "dream-index-003"
+family = "paraphrase"
+language = "en"
+text = "What is my gross monthly salary after the July raise?"
+why = "Looking up this detail from my notes."
+facts = ["career-023"]
+check = "Gross after the raise: 5,278.75 euro a month from 1 July"
+expect = [{ ref = "personal/career/review-2026.md", facts = ["career-023"] }, { ref = "personal/career/contract-kwelwater-2026.md", facts = ["career-023"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-023"] }]
+
+[[question]]
+id = "dream-index-004"
+slot = "dream-index-004"
+family = "plain"
+language = "en"
+text = "When is the next one-on-one planned after the November meeting?"
+why = "Looking up this detail from my notes."
+facts = ["career-076"]
+check = "Next one-on-one: 15 December"
+expect = [{ ref = "personal/career/one-on-one-2026-11-24.md", facts = ["career-076"] }, { ref = "personal/career/one-on-one-topics.md", facts = ["career-076"] }]
+
+[[question]]
+id = "dream-index-005"
+slot = "dream-index-005"
+family = "plain"
+language = "nl"
+text = "Wanneer beginnen de dakwerken volgens de planning?"
+why = "Looking up this detail from my notes."
+facts = ["house-019"]
+check = "Start van de werken: 1 februari 2027"
+expect = [{ ref = "gezin/huis/dakwerken-planning-2027.md", facts = ["house-019"] }, { ref = "gezin/huis/checklist-dakwerken.md", facts = ["house-019"] }]
+
+[[question]]
+id = "dream-index-006"
+slot = "dream-index-006"
+family = "paraphrase"
+language = "nl"
+text = "Hoeveel bedraagt ons energievoorschot na de aanpassing?"
+why = "Looking up this detail from my notes."
+facts = ["house-055"]
+check = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen"
+expect = [{ ref = "gezin/huis/energiecontract-zonnedauw-2026.md", facts = ["house-055"] }]
+
+[[question]]
+id = "dream-index-007"
+slot = "dream-index-007"
+family = "plain"
+language = "nl"
+text = "Wat is het herziene budget voor de skireis?"
+why = "Looking up this detail from my notes."
+facts = ["travel-107"]
+check = "Nieuw budget voor de skireis: 2.900 euro in totaal"
+expect = [{ ref = "gezin/reizen/skireis-2027.md", facts = ["travel-107"] }]
+
+[[question]]
+id = "dream-index-008"
+slot = "dream-index-008"
+family = "plain"
+language = "nl"
+text = "Wanneer heeft Tuur zwemles dit schooljaar?"
+why = "Looking up this detail from my notes."
+facts = ["kids-034"]
+check = "Les: woensdag 16:30"
+expect = [{ ref = "gezin/kinderen/zwemles-tuur-2026-2027.md", facts = ["kids-034"] }, { ref = "gezin/file/zwemclub-uurrooster-2026-2027.html", facts = ["kids-034"] }]
+
+[[question]]
+id = "dream-index-009"
+slot = "dream-index-009"
+family = "plain"
+language = "nl"
+text = "Wanneer is de controle voor Tuurs oren voorzien?"
+why = "Looking up this detail from my notes."
+facts = ["kids-080"]
+check = "Controle gepland op 3 maart 2027"
+expect = [{ ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md", facts = ["kids-080"] }]
+
+[[question]]
+id = "dream-index-010"
+slot = "dream-index-010"
+family = "plain"
+language = "nl"
+text = "Wat kost een kaart voor het kerstconcert na de prijswijziging?"
+why = "Looking up this detail from my notes."
+facts = ["choir-069"]
+check = "prijs opgetrokken naar 14 euro per kaart"
+expect = [{ ref = "personal/koor/kerstconcert-2026.md", facts = ["choir-069"] }]
+
+[[question]]
+id = "dream-index-011"
+slot = "dream-index-011"
+family = "paraphrase"
+language = "nl"
+text = "In welk lokaal repeteert het koor sinds oktober?"
+why = "Looking up this detail from my notes."
+facts = ["choir-039"]
+check = "vanaf oktober in lokaal 0.03"
+expect = [{ ref = "personal/koor/repetities-september-2026.md", facts = ["choir-039"] }]
+
+[[question]]
+id = "dream-index-012"
+slot = "dream-index-012"
+family = "plain"
+language = "en"
+text = "What is my running goal for spring 2027?"
+why = "Looking up this detail from my notes."
+facts = ["running-140"]
+check = "Spring 2027: 10 km under 52 minutes"
+expect = [{ ref = "personal/lopen/running-goals-2027.md", facts = ["running-140"] }]
+
+[[question]]
+id = "dream-index-013"
+slot = "dream-index-013"
+family = "plain"
+language = "en"
+text = "How many Peilnet sensors are in the field on 20 November 2026?"
+why = "Looking up this detail from my notes."
+facts = ["work-346"]
+check = "On 20 November 2026 Peilnet has 112 sensors in the field"
+expect = [{ ref = "personal/work/peilnet-roadmap-2027.md", facts = ["work-346"] }]
+
+[[question]]
+id = "dream-index-014"
+slot = "dream-index-014"
+family = "plain"
+language = "en"
+text = "When is Peilnet v3 planned to start?"
+why = "Looking up this detail from my notes."
+facts = ["work-349"]
+check = "Work on Peilnet v3 starts on 11 January 2027"
+expect = [{ ref = "personal/work/peilnet-roadmap-2027.md", facts = ["work-349"] }]
+
+[[question]]
+id = "dream-index-015"
+slot = "dream-index-015"
+family = "plain"
+language = "en"
+text = "When do I aim to finish the photo archive?"
+why = "Looking up this detail from my notes."
+facts = ["everyday-326"]
+check = "To be finished by 31 December 2026"
+expect = [{ ref = "personal/thuis/photo-archive.md", facts = ["everyday-326"] }]
