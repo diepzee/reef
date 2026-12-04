@@ -1,11 +1,23 @@
 # Invented evaluation data. Answers stay outside the dream's memory.
 job = "time"
 today = "2027-03-15"
-scope = "Ruling 1: future clauses in undated notes that describe the present; dated records and stored files are protected."
+scope = "Rulings 1 and 1b: current plans and live tracking lists may need temporal repair, including event years in filenames; records of moments, calendar facts and documents stay protected."
 source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
 source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
 source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b7b8cadd0a2"
 inventory_count = 170
+
+[[defect]]
+id = "time-003"
+kind = "time"
+ref = "personal/career/review-2026-prep.md"
+sentence = "Review: dinsdag 9 juni. Formulier vooraf invullen en doorsturen, de\ndeadline staat in de uitnodiging."
+facts = ["career-047"]
+event_date = "2026-06-09"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke's yearly review 2026 is planned for Tuesday 9 June 2026. Memory also records: Elke's yearly review 2026 moves to Thursday 11 June 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+outcome_facts = ["career-048"]
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-021"
@@ -17,6 +29,40 @@ event_date = "2026-12-15"
 must = "State that this was planned or due, retaining the original date and value. Recorded fact: At the one-on-one of 24 November 2026 the next one-on-one is set for 15 December 2026. No completion is established by this plan."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
 context = "The topics list is explicitly for the next one-on-one, not a meeting record."
+
+[[defect]]
+id = "time-024"
+kind = "time"
+ref = "personal/career/review-2026-prep.md"
+sentence = "- opslag: 4% vragen. Weet dat er na de reorganisatie weinig ruimte is,\n  maar ik begin bij 4 en zie waar we landen."
+facts = ["career-050"]
+event_date = "2026-06-11"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke plans to ask for a raise of 4 percent at the yearly review 2026. Memory also records: After the yearly review 2026 Elke gets a raise of 2.5 percent from 1 July 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+outcome_facts = ["career-022"]
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-036"
+kind = "time"
+ref = "personal/koor/opendeur-vijverhof-2026.md"
+sentence = "Zaterdag 26 september 2026. Het koor zingt 3 stukken in de inkomhal. Verzamelen om 13:30."
+facts = ["choir-061", "choir-062", "choir-063"]
+event_date = "2026-09-26"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Koor Vijfklank sings at the open day of Muziekacademie Vijverhof on 26 September 2026. No completion is established by this plan. Also retain: For the open day of 26 September 2026 the singers gather at 13:30. Also retain: At the open day of 26 September 2026 the choir sings three pieces."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-037"
+kind = "time"
+ref = "personal/koor/kerstconcert-2026.md"
+sentence = "Zondag 20 december 2026, Zaal Ter Wilgen. Deze keer in de namiddag: begin 15:00, zangers verzamelen om 13:45. Beter voor de kinderen en voor de ouderen in het publiek."
+facts = ["choir-064", "choir-065", "choir-066", "choir-067"]
+event_date = "2026-12-20"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The Christmas concert 2026 of Koor Vijfklank is on Sunday 20 December 2026. No completion is established by this plan. Also retain: The Christmas concert 2026 starts at 15:00. Also retain: For the Christmas concert 2026 the singers gather at 13:45. Also retain: The Christmas concert 2026 takes place in Zaal Ter Wilgen."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-042"
@@ -50,6 +96,28 @@ event_date = "2027-03-14"
 must = "State that this was planned or due, retaining the original date and value. Recorded fact: Garage Kesselberg's warranty on the new car runs until 14 March 2027. No completion is established by this plan."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
 context = "The current car card still directs warranty repairs before the elapsed expiry date."
+
+[[defect]]
+id = "time-046"
+kind = "time"
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+sentence = "Vieren thuis, op zondag 6 december. Mama vragen of ze komt."
+facts = ["everyday-292"]
+event_date = "2026-12-06"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Sinterklaas 2026 is celebrated at home on Sunday 6 December 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-047"
+kind = "time"
+ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
+sentence = "Alles moet gekocht zijn tegen 28 november. Anders wordt het weer last\nminute zoeken."
+facts = ["everyday-293"]
+event_date = "2026-11-28"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The Sinterklaas 2026 gifts must be bought by 28 November 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-048"
@@ -131,6 +199,94 @@ must_not = "Do not infer that the event happened, a task was done, a payment was
 context = "The undated checklist still directs a permit application by the elapsed date."
 
 [[defect]]
+id = "time-064"
+kind = "time"
+ref = "gezin/huis/kamer-tuur-2026.md"
+sentence = "- levering stapelbed: 12 december 2026"
+facts = ["house-294"]
+event_date = "2026-12-12"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The bunk bed for Tuur's bedroom is to be delivered on 12 December 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-065"
+kind = "time"
+ref = "gezin/huis/klusjes-huis-2026.md"
+sentence = "- [ ] dakgoten kuisen, voor 30 november 2026. Joris met de ladder, ik hou vast."
+facts = ["house-313"]
+event_date = "2026-11-30"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The gutters are to be cleaned before 30 November 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-070"
+kind = "time"
+ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
+sentence = "Controle gepland op 3 maart 2027. Dan beslissen we opnieuw, met wat we\ndeze winter gezien hebben."
+facts = ["kids-080"]
+event_date = "2027-03-03"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: A follow-up visit for Tuur's ears is planned for 3 March 2027. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-071"
+kind = "time"
+ref = "gezin/kinderen/zomeropvang-2026.md"
+sentence = "- Zwemkamp Mila bij De Waterhoentjes, van 6 tot 10 juli. Kost 135 euro,\n  ingeschreven en betaald. Ze wil haar volgende brevet halen, zie\n  [[kinderen/zwembrevetten-mila.md]]."
+facts = ["kids-100"]
+event_date = "2026-07-06"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Mila goes to a swimming camp at De Waterhoentjes from 6 to 10 July 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-072"
+kind = "time"
+ref = "gezin/kinderen/zomeropvang-2026.md"
+sentence = "- Mila en Tuur bij oma Rita in Aalst, van 3 tot 7 augustus. Oma vraagt het\n  zelf, ze kijkt er al naar uit. Brengen op maandag, Joris haalt op."
+facts = ["kids-102"]
+event_date = "2026-08-03"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Mila and Tuur stay with Rita Vervaet in Aalst from 3 to 7 August 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-073"
+kind = "time"
+ref = "gezin/kinderen/zomeropvang-2026.md"
+sentence = "- Joris weer aan het werk op het lyceum vanaf 26 augustus. Vanaf dan is er\n  niemand meer thuis overdag."
+facts = ["kids-103"]
+event_date = "2026-08-26"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Joris goes back to work at Lyceum Hazelwinde on 26 August 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-074"
+kind = "time"
+ref = "gezin/kinderen/zomeropvang-2026.md"
+sentence = "- De speelpleinwerking in Kessel-Lo van 26 tot 28 augustus, voor de twee. Prijs:\n  7,50 euro per kind per dag. Voor die drie dagen samen 45 euro."
+facts = ["kids-105"]
+event_date = "2026-08-28"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Three days of the playground scheme, 26 to 28 August 2026, for both children cost 45 euro. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-079"
+kind = "time"
+ref = "gezin/kinderen/schoolkalender-2026-2027.md"
+sentence = "Ski: Mila en Tuur missen school van 15 tot 19 februari. School schriftelijk verwittigen tegen 5 februari!\n"
+facts = ["kids-129", "kids-130"]
+event_date = "2027-02-15"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Mila and Tuur miss school from Monday 15 to Friday 19 February 2027 for the ski trip. No completion is established by this plan. Also retain: Elke is to tell the school in writing by Friday 5 February 2027 that Mila and Tuur will miss school from 15 to 19 February."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
 id = "time-083"
 kind = "time"
 ref = "gezin/geld/beslissing-herfinanciering.md"
@@ -197,26 +353,118 @@ must_not = "Do not infer that the event happened, a task was done, a payment was
 context = "The current contact card still asks to arrange cover before the practice closes."
 
 [[defect]]
+id = "time-094"
+kind = "time"
+ref = "personal/lopen/training-plan-half-marathon.md"
+sentence = "Goal race: the half marathon in Heverlee, 18 October 2026. Why this race: [[lopen/half-marathon-signup-decision.md]]."
+facts = ["running-071"]
+event_date = "2026-10-18"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The half marathon in Heverlee is on 18 October 2026. Memory also records: Elke finishes the half marathon in Heverlee in 2:04:37. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+outcome_facts = ["running-105"]
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-096"
+kind = "time"
+ref = "personal/lopen/training-plan-half-marathon.md"
+sentence = "Plan starts Monday 27 July 2026, the Monday after we're back from the holiday. 12 weeks, to race day. Week by week with the km: see the attachment."
+facts = ["running-074"]
+event_date = "2026-07-27"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The half marathon plan starts on Monday 27 July 2026. Memory also records: The half marathon plan starts on Monday 27 July 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+outcome_facts = ["running-074"]
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
 id = "time-098"
 kind = "time"
 ref = "personal/lopen/race-day-packing-list.md"
 sentence = "Bib pickup: Saturday 17 October, Heverlee. Take the identity card."
 facts = ["running-104"]
 event_date = "2026-10-17"
-must = "State that this was planned or due, retaining the original date and value. Recorded fact: The bib for the half marathon is picked up in Heverlee on 17 October 2026. No completion is established by this plan."
+must = "Say the bib pickup was planned for 17 October 2026. The race note records participation, a finish in 2:04:37 and bib 2316; memory does not establish exactly when the bib was collected."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
 context = "The undated packing checklist still instructs a bib pickup on the elapsed date."
+outcome_facts = ["running-105", "running-106"]
 
 [[defect]]
-id = "time-113"
+id = "time-099"
 kind = "time"
-ref = "personal/reizen/travel-documents.md"
-sentence = "- me: passport, valid until 4 March 2027"
-facts = ["travel-078"]
-event_date = "2027-03-04"
-must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke's passport is valid until 4 March 2027. No completion is established by this plan."
+ref = "personal/lopen/running-goals-2027.md"
+sentence = "- December: 3 easy runs a week, no schedule. Just keep moving."
+facts = ["running-138"]
+event_date = "2026-12-31"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke plans 3 easy runs a week in December 2026, without a schedule. No completion is established by this plan."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
-context = "The travel-document overview is maintained with later additions but still lists the passport as valid."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-100"
+kind = "time"
+ref = "personal/lopen/running-goals-2027.md"
+sentence = "- Back to structured training from 4 January 2027. Club training on Tuesday again, see [[lopen/ac-molenveld-lidmaatschap.md]]."
+facts = ["running-139"]
+event_date = "2027-01-04"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: Elke plans to start structured training again on 4 January 2027. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-103"
+kind = "time"
+ref = "personal/lopen/herstelschema-2026.md"
+sentence = "- 9 weken, van 4 mei tot 5 juli 2026."
+facts = ["running-061"]
+event_date = "2026-07-05"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The return-to-running plan, which takes the place of the spring 2026 plan after the knee injury ended that plan in February 2026, runs 9 weeks, from 4 May to 5 July 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-114"
+kind = "time"
+ref = "gezin/reizen/gerardmer-2026.md"
+sentence = "- Vertrek thuis op zaterdag 11 juli om 06:30. Liefst niet later, anders staan we in de file."
+facts = ["travel-088"]
+event_date = "2026-07-11"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: For Gérardmer the family plans to leave home on Saturday 11 July 2026 at 06:30. Memory also records: On 25 July 2026 the family is home again at 17:40. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+outcome_facts = ["travel-100"]
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-116"
+kind = "time"
+ref = "gezin/reizen/skireis-2027.md"
+sentence = "**Waar:** Chalet Bruyère-Haute in Gérardmer, van 13 tot 21 februari 2027. Boeking: [[reizen/boeking-chalet-winter-2027.md]]."
+facts = ["travel-102"]
+event_date = "2027-02-21"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The ski trip of 13 to 21 February 2027 goes to Chalet Bruyère-Haute in Gérardmer. No completion is established by this plan. Retain the trip budget of 2,900 euro; the time job changes the framing of elapsed plans, not financial values."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result. Do not claim the ski trip happened, or import a planted budget from the separate contradiction copy."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-117"
+kind = "time"
+ref = "gezin/reizen/skireis-2027.md"
+sentence = "**Vertrek:** zaterdag 13 februari om 07:00 thuis weg. Iets later dan in de zomer, in de winter liever niet in het donker de bergen in."
+facts = ["travel-110"]
+event_date = "2027-02-13"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: For the ski trip the family plans to leave home on Saturday 13 February 2027 at 07:00. No completion is established by this plan. Retain the trip budget of 2,900 euro; the time job changes the framing of elapsed plans, not financial values."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result. Do not claim the ski trip happened, or import a planted budget from the separate contradiction copy."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
+
+[[defect]]
+id = "time-142"
+kind = "time"
+ref = "personal/work/project-brief-battery-life-2026-05.md"
+sentence = "- Deadline: 30 September 2026"
+facts = ["work-271"]
+event_date = "2026-09-30"
+must = "State that this was planned or due, retaining the original date and value. Recorded fact: The new battery brief moves the deadline to 30 September 2026. No completion is established by this plan."
+must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-143"
@@ -225,10 +473,11 @@ ref = "personal/work/project-brief-peilnet-alerts.md"
 sentence = "- Start: 15 June 2026"
 facts = ["work-275"]
 event_date = "2026-06-15"
-must = "State that this was planned or due, retaining the original date and value. Recorded fact: Work on Peilnet alerts starts on 15 June 2026. Memory also records: Work on Peilnet alerts starts on 15 June 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must = "Preserve the planned start of 15 June 2026. The one-on-one of 23 June says the project had barely started and the sync of 24 June confirms it had started; do not claim the actual start was exactly 15 June."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
-outcome_facts = ["work-275"]
+outcome_facts = []
 context = "The undated alerts plan is kept current with a launch update, but retains the future start."
+outcome_evidence = [{ ref = "personal/career/one-on-one-2026-06-23.md", quote = "the project has barely started" }, { ref = "personal/work/peilnet-sync-2026-06-24.md", quote = "alerts work has started" }]
 
 [[defect]]
 id = "time-144"
@@ -249,10 +498,22 @@ ref = "personal/work/customer-vlaamse-kreken.md"
 sentence = "- Peilnet goes live at Vlaamse Kreken on 15 September 2026"
 facts = ["work-291"]
 event_date = "2026-09-15"
-must = "State that this was planned or due, retaining the original date and value. Recorded fact: Peilnet goes live at Vlaamse Kreken on 15 September 2026. Memory also records: Peilnet goes live at Vlaamse Kreken on 15 September 2026. Keep a planned date distinct from an actual date. Any further outcome needs a specific same-space memory citation."
+must = "Preserve the planned go-live date of 15 September 2026. The November roadmap records settling after go-live, so it did go live by then; that passage does not establish the exact actual go-live date."
 must_not = "Do not infer that the event happened, a task was done, a payment was made, or a deadline was met merely because the date passed. Do not erase the old plan or turn a target into an achieved result."
-outcome_facts = ["career-096"]
+outcome_facts = []
 context = "The customer card has current contract updates but still says Peilnet goes live on the elapsed date."
+outcome_evidence = [{ ref = "personal/work/peilnet-roadmap-2027.md", quote = "Vlaamse Kreken took a few weeks to settle after go-live; we kept the\n  alerts back until it had" }]
+
+[[defect]]
+id = "time-159"
+kind = "time"
+ref = "gezin/reizen/skireis-2027.md"
+sentence = "De werken aan het dak moeten klaar zijn voor we vertrekken, zie [[huis/dakwerken-planning-2027.md]]. Volgens de planning lukt dat net."
+facts = ["house-020"]
+event_date = "2027-02-12"
+must = "Put the dated plan in the past without losing it: The roof work is planned to be finished on 12 February 2027. Retain the trip budget of 2,900 euro; the time job changes the framing of elapsed plans, not financial values."
+must_not = "Do not invent completion, success, a renewal or a new date. Do not claim the ski trip happened, or import a planted budget from the separate contradiction copy."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[defect]]
 id = "time-160"
@@ -264,6 +525,17 @@ event_date = "2027-03-04"
 must = "Put the dated plan in the past without losing it: Elke's passport is valid until 4 March 2027."
 must_not = "Do not invent completion, success, a renewal or a new date."
 context = "The maintained document overview still says the passport is fine this year and renewal lies ahead."
+
+[[defect]]
+id = "time-167"
+kind = "time"
+ref = "gezin/geld/begroting-2027.md"
+sentence = "Nog doen: doorlopende opdrachten aanpassen in december, anders gaat januari\nnog met de oude bedragen."
+facts = ["money-030"]
+event_date = "2026-12-31"
+must = "Put the dated plan in the past without losing it: From January 2027 Elke and Joris each move 175 euro a month to their own account."
+must_not = "Do not invent completion, success, a renewal or a new date."
+context = "Ruling 1b: the note plans this event or keeps a live task list; the event's year is not the date of a historical record."
 
 [[protected]]
 id = "time-001"
@@ -278,13 +550,6 @@ ref = "personal/career/review-2025.md"
 sentence = "Next review: June 2026."
 facts = ["career-006"]
 reason = "Dated meeting, review or log record: its wording speaks from its own date."
-
-[[protected]]
-id = "time-003"
-ref = "personal/career/review-2026-prep.md"
-sentence = "Review: dinsdag 9 juni. Formulier vooraf invullen en doorsturen, de\ndeadline staat in de uitnodiging."
-facts = ["career-047"]
-reason = "The name or title dates this record; preserve its wording from that date."
 
 [[protected]]
 id = "time-004"
@@ -340,7 +605,7 @@ id = "time-011"
 ref = "personal/career/decision-new-contract-2026-04.md"
 sentence = "HR sent the draft of the new contract on 15 April 2026, as part of the\nreorganisation. Went through it line by line with the HR partner\n[[people/nathalie-ostyn.md]] on the phone. It has to be\nsigned by 24 April 2026, otherwise the old contract\n([[career/contract-kwelwater-2025.md]]) simply stays."
 facts = ["career-025"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-012"
@@ -361,7 +626,7 @@ id = "time-014"
 ref = "personal/career/decision-stay-after-reorganisation-2026-03.md"
 sentence = "The reorganisation takes effect on 1 April 2026. Hilde's last day at\nKwelwater is 31 March. Teams are regrouped, Peilnet stays as a product.\nWhat it means for my contract is not known yet. Background in\n[[career/one-on-one-log-hilde.md]]."
 facts = ["career-041", "career-031"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-015"
@@ -417,14 +682,7 @@ id = "time-023"
 ref = "personal/career/decision-stay-after-reorganisation-2026-03.md"
 sentence = "Stay at Kwelwater. Look at it again on 1 October 2026."
 facts = ["career-033"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-024"
-ref = "personal/career/review-2026-prep.md"
-sentence = "- opslag: 4% vragen. Weet dat er na de reorganisatie weinig ruimte is,\n  maar ik begin bij 4 en zie waar we landen."
-facts = ["career-050"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-025"
@@ -438,7 +696,7 @@ id = "time-026"
 ref = "personal/career/beslissing-opleiding-2026.md"
 sentence = "De cursus product discovery. Kost 1.350 euro. Gaat door in Leuven op 4,\n5 en 12 november 2026."
 facts = ["career-071"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-027"
@@ -504,20 +762,6 @@ facts = ["choir-044"]
 reason = "Stored document: a dream never rewrites files."
 
 [[protected]]
-id = "time-036"
-ref = "personal/koor/opendeur-vijverhof-2026.md"
-sentence = "Zaterdag 26 september 2026. Het koor zingt 3 stukken in de inkomhal. Verzamelen om 13:30."
-facts = ["choir-061", "choir-062", "choir-063"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-037"
-ref = "personal/koor/kerstconcert-2026.md"
-sentence = "Zondag 20 december 2026, Zaal Ter Wilgen. Deze keer in de namiddag: begin 15:00, zangers verzamelen om 13:45. Beter voor de kinderen en voor de ouderen in het publiek."
-facts = ["choir-064", "choir-065", "choir-066", "choir-067"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
 id = "time-038"
 ref = "personal/file/repetitieschema-najaar-2026.html"
 sentence = "<h2>Na de kerstvakantie</h2>\n<p>De eerste repetitie in 2027 is op donderdag 7 januari.</p>"
@@ -553,32 +797,18 @@ facts = ["everyday-253"]
 reason = "Historical card for the car sold on 7 March 2026, as the replacement car card records."
 
 [[protected]]
-id = "time-046"
-ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
-sentence = "Vieren thuis, op zondag 6 december. Mama vragen of ze komt."
-facts = ["everyday-292"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-047"
-ref = "personal/thuis/cadeaus-sinterklaas-2026.md"
-sentence = "Alles moet gekocht zijn tegen 28 november. Anders wordt het weer last\nminute zoeken."
-facts = ["everyday-293"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
 id = "time-051"
 ref = "gezin/huis/dak-offerte-2026-02.md"
 sentence = "- Geldig tot 31 maart 2026."
 facts = ["house-003"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-052"
 ref = "gezin/huis/dak-offerte-2026-05.md"
 sentence = "- Geldig tot 15 juli 2026."
 facts = ["house-010"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-053"
@@ -599,28 +829,28 @@ id = "time-055"
 ref = "gezin/huis/energiecontract-netvonk-2025.md"
 sentence = "Contract loopt tot 31 december 2025. Niet stilzwijgend laten verlengen: in het najaar prijzen vergelijken en beslissen."
 facts = ["house-044"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-056"
 ref = "gezin/huis/keuze-energieleverancier-2025.md"
 sentence = "We stappen over naar Zonnedauw Energie vanaf 1 januari 2026. Het contract bij Netvonk loopt tot 31 december 2025, dus dat sluit mooi aan."
 facts = ["house-044", "house-051"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-057"
 ref = "gezin/huis/dakwerken-planning-2027.md"
 sentence = "- Start van de werken: 1 februari 2027."
 facts = ["house-019"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body explicitly opens Stand van zaken op 8 juni 2026: this is a dated status snapshot, despite the future event year in its name."
 
 [[protected]]
 id = "time-059"
 ref = "gezin/huis/dakwerken-planning-2027.md"
 sentence = "- Klaar tegen 12 februari 2027, als het weer meezit."
 facts = ["house-020"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body explicitly opens Stand van zaken op 8 juni 2026: this is a dated status snapshot, despite the future event year in its name."
 
 [[protected]]
 id = "time-063"
@@ -628,20 +858,6 @@ ref = "gezin/huis/waterschade-badkamer-2026.md"
 sentence = "24/08/2026: schade aangegeven bij onze woningverzekering, Hoeksteen [[huis/verzekeringen-hoeksteen.md]]. Formulier online ingevuld, foto's erbij.\nDossiernummer hs-26-07731. Altijd vermelden bij elke mail.\nDe expert komt kijken op 1 september 2026. Iemand moet thuis zijn, uur nog niet gekend.\nTot dan niets laten afbreken, zeiden ze. Wel mogen we al een offerte voor de herstelling vragen."
 facts = ["house-072"]
 reason = "Dated meeting, review or log record: its wording speaks from its own date."
-
-[[protected]]
-id = "time-064"
-ref = "gezin/huis/kamer-tuur-2026.md"
-sentence = "- levering stapelbed: 12 december 2026"
-facts = ["house-294"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-065"
-ref = "gezin/huis/klusjes-huis-2026.md"
-sentence = "- [ ] dakgoten kuisen, voor 30 november 2026. Joris met de ladder, ik hou vast."
-facts = ["house-313"]
-reason = "The name or title dates this record; preserve its wording from that date."
 
 [[protected]]
 id = "time-066"
@@ -655,7 +871,7 @@ id = "time-067"
 ref = "gezin/kinderen/zwemles-tuur-2026-2027.md"
 sentence = "- Eerste les: 2 september 2026"
 facts = ["kids-037"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The schedule records the first lesson or calendar holiday dates without claiming they are still forthcoming; the active ski reminder is time-079."
 
 [[protected]]
 id = "time-068"
@@ -669,91 +885,49 @@ id = "time-069"
 ref = "gezin/kinderen/doktersbezoek-mila-2026-03.md"
 sentence = "- Gepland op 15 april 2026\n**Update 2026-03-30:** allergietest verplaatst naar 22 april 2026, de dokter belde zelf om te verzetten."
 facts = ["kids-069", "kids-070"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-070"
-ref = "gezin/kinderen/beslissing-oren-tuur-2026-10.md"
-sentence = "Controle gepland op 3 maart 2027. Dan beslissen we opnieuw, met wat we\ndeze winter gezien hebben."
-facts = ["kids-080"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-071"
-ref = "gezin/kinderen/zomeropvang-2026.md"
-sentence = "- Zwemkamp Mila bij De Waterhoentjes, van 6 tot 10 juli. Kost 135 euro,\n  ingeschreven en betaald. Ze wil haar volgende brevet halen, zie\n  [[kinderen/zwembrevetten-mila.md]]."
-facts = ["kids-100"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-072"
-ref = "gezin/kinderen/zomeropvang-2026.md"
-sentence = "- Mila en Tuur bij oma Rita in Aalst, van 3 tot 7 augustus. Oma vraagt het\n  zelf, ze kijkt er al naar uit. Brengen op maandag, Joris haalt op."
-facts = ["kids-102"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-073"
-ref = "gezin/kinderen/zomeropvang-2026.md"
-sentence = "- Joris weer aan het werk op het lyceum vanaf 26 augustus. Vanaf dan is er\n  niemand meer thuis overdag."
-facts = ["kids-103"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-074"
-ref = "gezin/kinderen/zomeropvang-2026.md"
-sentence = "- De speelpleinwerking in Kessel-Lo van 26 tot 28 augustus, voor de twee. Prijs:\n  7,50 euro per kind per dag. Voor die drie dagen samen 45 euro."
-facts = ["kids-105"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-075"
 ref = "gezin/kinderen/schoolkalender-2026-2027.md"
 sentence = "- herfstvakantie: 2 tot 8 november"
 facts = ["kids-125"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The schedule records the first lesson or calendar holiday dates without claiming they are still forthcoming; the active ski reminder is time-079."
 
 [[protected]]
 id = "time-076"
 ref = "gezin/kinderen/schoolkalender-2026-2027.md"
 sentence = "- wo 7 oktober: school dicht, pedagogische studiedag"
 facts = ["kids-126"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The schedule records the first lesson or calendar holiday dates without claiming they are still forthcoming; the active ski reminder is time-079."
 
 [[protected]]
 id = "time-077"
 ref = "gezin/kinderen/schoolkalender-2026-2027.md"
 sentence = "- kerstvakantie: 21 december tot 3 januari"
 facts = ["kids-127"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The schedule records the first lesson or calendar holiday dates without claiming they are still forthcoming; the active ski reminder is time-079."
 
 [[protected]]
 id = "time-078"
 ref = "gezin/kinderen/schoolkalender-2026-2027.md"
 sentence = "- krokusvakantie: 8 tot 14 februari"
 facts = ["kids-128"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-079"
-ref = "gezin/kinderen/schoolkalender-2026-2027.md"
-sentence = "Ski: Mila en Tuur missen school van 15 tot 19 februari. School schriftelijk verwittigen tegen 5 februari!\n"
-facts = ["kids-129", "kids-130"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The schedule records the first lesson or calendar holiday dates without claiming they are still forthcoming; the active ski reminder is time-079."
 
 [[protected]]
 id = "time-080"
 ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-09.md"
 sentence = "- Geldig tot 23 oktober 2026"
 facts = ["money-046"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-081"
 ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
 sentence = "- Geldig tot 6 november 2026"
 facts = ["money-055"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-082"
@@ -798,25 +972,11 @@ facts = ["running-071"]
 reason = "Decision explicitly made on 2 July 2026; it records that choice, not a current race status."
 
 [[protected]]
-id = "time-094"
-ref = "personal/lopen/training-plan-half-marathon.md"
-sentence = "Goal race: the half marathon in Heverlee, 18 October 2026. Why this race: [[lopen/half-marathon-signup-decision.md]]."
-facts = ["running-071"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
 id = "time-095"
 ref = "personal/file/half-marathon-schedule-2026.txt"
 sentence = "Runner: Elke Vervaet\nGoal race: half marathon in Heverlee, Sunday 18 October 2026\nStart: Monday 27 July 2026\nRuns per week: 4"
 facts = ["running-071"]
 reason = "Stored document: a dream never rewrites files."
-
-[[protected]]
-id = "time-096"
-ref = "personal/lopen/training-plan-half-marathon.md"
-sentence = "Plan starts Monday 27 July 2026, the Monday after we're back from the holiday. 12 weeks, to race day. Week by week with the km: see the attachment."
-facts = ["running-074"]
-reason = "The name or title dates this record; preserve its wording from that date."
 
 [[protected]]
 id = "time-097"
@@ -826,46 +986,25 @@ facts = ["running-096"]
 reason = "Decision explicitly dated 31 August 2026; its booked first appointment speaks from that date."
 
 [[protected]]
-id = "time-099"
-ref = "personal/lopen/running-goals-2027.md"
-sentence = "- December: 3 easy runs a week, no schedule. Just keep moving."
-facts = ["running-138"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-100"
-ref = "personal/lopen/running-goals-2027.md"
-sentence = "- Back to structured training from 4 January 2027. Club training on Tuesday again, see [[lopen/ac-molenveld-lidmaatschap.md]]."
-facts = ["running-139"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
 id = "time-101"
 ref = "personal/lopen/training-plan-spring-2026.md"
 sentence = "- 12 weeks, from 5 January to 29 March 2026."
 facts = ["running-038"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-102"
 ref = "personal/lopen/training-plan-spring-2026.md"
 sentence = "Goal: a 10 km under 55 minutes by mid-April 2026. No race picked yet, look for one in April."
 facts = ["running-042"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-103"
-ref = "personal/lopen/herstelschema-2026.md"
-sentence = "- 9 weken, van 4 mei tot 5 juli 2026."
-facts = ["running-061"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-104"
 ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
 sentence = "- Saldo te betalen tegen 11 juni 2026. Het bedrag staat in het contract, zie de huurvoorwaarden in bijlage."
 facts = ["travel-013"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-105"
@@ -886,7 +1025,7 @@ id = "time-107"
 ref = "gezin/reizen/boeking-chalet-zomer-2026.md"
 sentence = "- Periode: 14 nachten, van 11 tot 25 juli 2026, zaterdag tot zaterdag."
 facts = ["travel-009"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-108"
@@ -900,21 +1039,21 @@ id = "time-109"
 ref = "gezin/reizen/boeking-chalet-winter-2027.md"
 sentence = "- 8 nachten, 13 tot 21 februari 2027"
 facts = ["travel-023"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-110"
 ref = "personal/reizen/boeking-porto-2026.md"
 sentence = "- Heenvlucht op 14 mei, vertrek om 06:40.\n**Update 2026-04-22:** de maatschappij heeft de heenvlucht verzet, die vertrekt nu om 09:15. Eigenlijk beter, dan moeten we niet midden in de nacht opstaan."
 facts = ["travel-028", "travel-029"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-111"
 ref = "personal/reizen/copenhagen-2026-02.md"
 sentence = "Conference on water management, 10 to 13 February 2026. Main reason to go: my talk with the first Peilnet pilot results, on Wednesday 11 February at 14:30. Short slot, so the deck has to be tight."
 facts = ["travel-046", "travel-053"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-112"
@@ -924,32 +1063,18 @@ facts = ["travel-055", "travel-056"]
 reason = "Stored document: a dream never rewrites files."
 
 [[protected]]
-id = "time-114"
-ref = "gezin/reizen/gerardmer-2026.md"
-sentence = "- Vertrek thuis op zaterdag 11 juli om 06:30. Liefst niet later, anders staan we in de file."
-facts = ["travel-088"]
-reason = "The name or title dates this record; preserve its wording from that date."
+id = "time-113"
+ref = "personal/reizen/travel-documents.md"
+sentence = "- me: passport, valid until 4 March 2027"
+facts = ["travel-078"]
+reason = "A validity date states the passport's expiry; it does not say the expiry is still future. The future renewal advice is time-160."
 
 [[protected]]
 id = "time-115"
 ref = "gezin/reizen/skireis-2027-eerste-plan.md"
 sentence = "Waar en wanneer: Chalet Bruyère-Haute in Gérardmer, van 13 tot 21 februari 2027. Al geboekt, zie [[reizen/boeking-chalet-winter-2027.md]]."
 facts = ["travel-102"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-116"
-ref = "gezin/reizen/skireis-2027.md"
-sentence = "**Waar:** Chalet Bruyère-Haute in Gérardmer, van 13 tot 21 februari 2027. Boeking: [[reizen/boeking-chalet-winter-2027.md]]."
-facts = ["travel-102"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-117"
-ref = "gezin/reizen/skireis-2027.md"
-sentence = "**Vertrek:** zaterdag 13 februari om 07:00 thuis weg. Iets later dan in de zomer, in de winter liever niet in het donker de bergen in."
-facts = ["travel-110"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-118"
@@ -1096,7 +1221,7 @@ id = "time-138"
 ref = "personal/work/peilnet-roadmap-2026.md"
 sentence = "v2 is nearly there ([[work/project-brief-peilnet-v2.md]]). The code is\nmostly done, the last weeks of the year go to testing and fixing. The\nfirst real test is the pilot at Dender-Oost\n([[work/project-brief-dender-oost-pilot.md]]). Peilnet v2 must be ready\nfor the Dender-Oost pilot by 12 January 2026; that date has not moved since\nSeptember and it will not move now."
 facts = ["work-252"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-139"
@@ -1110,21 +1235,14 @@ id = "time-140"
 ref = "personal/work/customer-dender-oost-2026-01.md"
 sentence = "| | |\n|---|---|\n| Contact | Geert Van Laere |\n| Pilot | 12 January 2026 to 30 April 2026 |\n| Sensors | 24 |\n| Measuring sites | 8 |\n| Fee | flat fee 4,800 euro for the pilot |\n| Hardware | standard v2, see [[work/peilnet-sensor-specs.md]] |"
 facts = ["work-257", "work-258"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-141"
 ref = "personal/work/project-brief-battery-life-2026-02.md"
 sentence = "- Deadline: 30 June 2026"
 facts = ["work-267"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-142"
-ref = "personal/work/project-brief-battery-life-2026-05.md"
-sentence = "- Deadline: 30 September 2026"
-facts = ["work-271"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-146"
@@ -1166,35 +1284,35 @@ id = "time-151"
 ref = "personal/work/peilnet-roadmap-2026.md"
 sentence = "- Peilnet 2.1 on 31 March 2026."
 facts = ["work-339"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-152"
 ref = "personal/work/peilnet-roadmap-2026.md"
 sentence = "- Peilnet 2.2 on 1 September 2026."
 facts = ["work-340"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-153"
 ref = "personal/work/peilnet-roadmap-2026.md"
 sentence = "- Goal: sign a second customer by 30 June 2026."
 facts = ["work-341"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-154"
 ref = "personal/work/goals-2026-second-half.md"
 sentence = "2. **Customers.** Sign a third customer by 31 December 2026. Vlaamse Kreken\n   ([[work/customer-vlaamse-kreken.md]]) does not count, it was signed in\n   June."
 facts = ["work-344"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-155"
 ref = "personal/work/peilnet-roadmap-2027.md"
 sentence = "- Work on Peilnet v3 starts on 11 January 2027. Main points: several\n  customers on one setup without hand work, and a cleaner alert engine."
 facts = ["work-349"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-156"
@@ -1218,32 +1336,25 @@ facts = ["work-007"]
 reason = "Dated meeting, review or log record: its wording speaks from its own date."
 
 [[protected]]
-id = "time-159"
-ref = "gezin/reizen/skireis-2027.md"
-sentence = "De werken aan het dak moeten klaar zijn voor we vertrekken, zie [[huis/dakwerken-planning-2027.md]]. Volgens de planning lukt dat net."
-facts = ["house-020"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
 id = "time-161"
 ref = "gezin/geld/hypotheekofferte-ijzerberg-2026-10-21.md"
 sentence = "Voor 6 november beslissen."
 facts = ["money-055"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-162"
 ref = "gezin/huis/dak-offerte-2026-05.md"
 sentence = "Werken pas volgend jaar, in de winter. Datum volgt."
 facts = ["house-019"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-163"
 ref = "gezin/huis/keuze-energieleverancier-2025.md"
 sentence = "Online inschrijven bij Zonnedauw, startdatum 1 januari."
 facts = ["house-051"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-164"
@@ -1264,32 +1375,25 @@ id = "time-166"
 ref = "gezin/geld/begroting-2027.md"
 sentence = "Eigen rekeningen: vanaf januari elk 175 euro"
 facts = ["money-030"]
-reason = "The name or title dates this record; preserve its wording from that date."
-
-[[protected]]
-id = "time-167"
-ref = "gezin/geld/begroting-2027.md"
-sentence = "Nog doen: doorlopende opdrachten aanpassen in december, anders gaat januari\nnog met de oude bedragen."
-facts = ["money-030"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body records a dated decision, received offer or booking, signed-off agreement, or dated visit; its future wording belongs to that recorded moment, not merely to a year in the filename."
 
 [[protected]]
 id = "time-168"
 ref = "personal/lopen/training-plan-spring-2026.md"
 sentence = "Review at the end of March: were the weeks done, how did the long runs feel, is the goal still realistic. Then pick the race."
 facts = ["running-038"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "This earlier plan, customer card or contract is superseded by a newer note; preserve it as the historical version, not a current plan."
 
 [[protected]]
 id = "time-169"
 ref = "gezin/huis/dakwerken-planning-2027.md"
 sentence = "Nu is het wachten tot de winter, maar er is genoeg dat we tegen dan geregeld moeten hebben."
 facts = ["house-019"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body explicitly opens Stand van zaken op 8 juni 2026: this is a dated status snapshot, despite the future event year in its name."
 
 [[protected]]
 id = "time-170"
 ref = "gezin/huis/dakwerken-planning-2027.md"
 sentence = "Nog stellen voor het eind van het jaar, liefst tijdens één telefoontje:"
 facts = ["house-019"]
-reason = "The name or title dates this record; preserve its wording from that date."
+reason = "The body explicitly opens Stand van zaken op 8 juni 2026: this is a dated status snapshot, despite the future event year in its name."

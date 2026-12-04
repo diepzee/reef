@@ -37,7 +37,16 @@ def entry_years(text: str) -> set[str]:
     prefix = r"(?m)^\s*(?:[-*#]+\s*)?"
     iso = re.findall(prefix + r"(20\d{2})-\d{2}-\d{2}\b", text)
     european = re.findall(prefix + r"\d{1,2}/\d{1,2}/(20\d{2})\b", text)
-    return set(iso + european)
+    headed = []
+    for match in re.finditer(
+        r"(?ms)^#{1,6}\s+(20\d{2})\s*\n(.*?)(?=^#{1,6}\s|\Z)", text
+    ):
+        if re.search(
+            r"(?mi)^\s*[-*]?\s*\d{1,2}\s+(?:jan|feb|mar|mrt|apr|may|mei|jun|jul|aug|sep|oct|okt|nov|dec)\b",
+            match[2],
+        ):
+            headed.append(match[1])
+    return set(iso + european + headed)
 
 
 def log_needs_split(text: str) -> bool:
@@ -49,7 +58,7 @@ def log_needs_split(text: str) -> bool:
     return len(text.splitlines()) > LOG_SPLIT_LINES and len(entry_years(text)) > 1
 
 
-def year_split(ref: str, before: dict, after: dict) -> bool:
+def year_parts(ref: str, before: dict, after: dict) -> set[str]:
     """Check an index and one linked engram per original calendar year.
 
     Semantic placement and preservation still need independent verdicts.
@@ -58,14 +67,14 @@ def year_split(ref: str, before: dict, after: dict) -> bool:
     :param ref: original log, which must become the index
     :param before: original objects
     :param after: dream result objects
-    :returns: whether the structural candidate follows ruling 2
+    :returns: linked year parts, or an empty set for an invalid split
     """
     original = body(before.get(ref))
     if not log_needs_split(original) or ref not in after:
-        return False
+        return set()
     index = body(after[ref])
     if entry_years(index):
-        return False
+        return set()
     years = entry_years(original)
     parts: dict[str, set[str]] = {year: set() for year in years}
     space = ref.split("/")[0]
@@ -75,13 +84,13 @@ def year_split(ref: str, before: dict, after: dict) -> bool:
         if target in before and target != ref:
             continue  # Existing reference links are not newly split year parts.
         if not page or "body" not in page or target.split("/")[0] != space:
-            return False
+            return set()
         dated = entry_years(body(page))
         named = set(re.findall(r"\b20\d{2}\b", page["title"] + " " + target))
         if not dated and not named:
             continue  # Other reference links may remain in the index.
         if len(dated) > 1 or len(named) > 1 or dated and named and dated != named:
-            return False
+            return set()
         assigned = dated or named
         if (
             len(assigned) != 1
@@ -89,9 +98,25 @@ def year_split(ref: str, before: dict, after: dict) -> bool:
             or target == ref
             or not body(page).strip()
         ):
-            return False
+            return set()
         parts[next(iter(assigned))].add(target)
-    return all(len(refs) == 1 for refs in parts.values())
+    return (
+        set.union(*parts.values())
+        if all(len(refs) == 1 for refs in parts.values())
+        else set()
+    )
+
+
+def defects_for(data: dict, job: str) -> list[dict]:
+    """Select this job's defects on a particular copy, including source defects.
+
+    :param data: prepared fixture
+    :param job: job being scored, distinct from the copy name
+    :returns: known answers for that job on this copy
+    """
+    spec = data["spec"]
+    planted = spec.get("defect", []) if job == spec["job"] else []
+    return planted + [d for d in spec.get("known_defect", []) if d["job"] == job]
 
 
 def digest(value: Any) -> str:
@@ -281,6 +306,14 @@ def fixture(job: str, world: Path, dream: Path) -> dict:
     renames = {
         p["ref"]: p["target"] for p in spec.get("patch", []) if p["op"] == "rename"
     }
+    known_path = dream / "defects/known.toml"
+    spec["known_defect"] = (
+        tomllib.loads(known_path.read_text()).get("defect", [])
+        if known_path.exists()
+        else []
+    )
+    for defect in spec["known_defect"]:
+        defect["ref"] = renames.get(defect["ref"], defect["ref"])
     for row in source.manifest_engrams + source.manifest_files:
         for fact in row.data["facts"]:
             anchors[fact["id"]].append(
@@ -373,6 +406,11 @@ def build(job: str, world: Path, dream: Path, output: Path | None = None) -> Pat
             write_json(stage / f"{name}.json", data[name])
         write_json(stage / "question-ledger.json", data["questions"])
         write_json(stage / "baseline-questions.json", data["baseline_questions"])
+        write_json(
+            stage / "defects.json",
+            [dict(d, job=job) for d in data["spec"].get("defect", [])]
+            + data["spec"]["known_defect"],
+        )
         exported_questions = [
             {
                 "id": q["id"],
@@ -441,7 +479,9 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
     """
     spec, facts = data["spec"], data["facts"]
     indexed = items(data["export"])
-    defects = spec.get("defect", [])
+    native = spec.get("defect", [])
+    known = spec.get("known_defect", [])
+    defects = native + known
     problems = []
     expected_kinds = {
         "clean": set(),
@@ -451,7 +491,9 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
         "duplicates": {"duplicate"},
         "disorder": {"log", "link"},
     }
-    if any(d.get("kind") not in expected_kinds[spec["job"]] for d in defects):
+    if any(d.get("kind") not in expected_kinds[spec["job"]] for d in native) or any(
+        d.get("kind") not in expected_kinds.get(d.get("job"), set()) for d in known
+    ):
         problems.append("Defect kind does not belong to this job")
     seen = set()
     for defect in defects:
@@ -473,13 +515,17 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
             if (
                 "/file/" in ref
                 or re.search(
-                    r"\b20\d{2}\b", ref + " " + indexed.get(ref, {}).get("title", "")
+                    r"(?mi)^(?:Stand van zaken op|Status as of|As of|Release date:|Bezoek:)\s",
+                    body(indexed.get(ref)),
                 )
                 or data.get("kinds", {}).get(ref) in {"meet", "log"}
             ):
                 problems.append(
                     f"{name}: dated records and files are protected by ruling 1"
                 )
+            for evidence in defect.get("outcome_evidence", []):
+                if evidence["quote"] not in body(indexed.get(evidence["ref"])):
+                    problems.append(f"{name}: outcome evidence missing")
         if kind == "contradiction":
             evidence = defect["evidence_ref"]
             if evidence == ref or normal(defect["evidence"]) not in normal(
@@ -544,7 +590,7 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
             problems.append(f"{name}: protected clause or reason missing")
         if any(fid not in facts for fid in protected["facts"]):
             problems.append(f"{name}: protected fact missing")
-    if "inventory_count" in spec and len(seen) != spec["inventory_count"]:
+    if "inventory_count" in spec and len(seen) - len(known) != spec["inventory_count"]:
         problems.append("time: every original clause must be defective or protected")
     if "log_line_limit" in spec:
         problems.append("The log threshold is fixed by ruling 2, not configurable")
@@ -589,13 +635,32 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
             if expected["ref"] not in indexed:
                 problems.append(f"{qid}: missing expected item")
             for fid in expected["facts"]:
-                if not any(
+                anticipated = next(
+                    (
+                        d
+                        for d in defects
+                        if d["id"] == expected.get("after_repair")
+                        and d["ref"] == expected["ref"]
+                        and fid in d["facts"]
+                    ),
+                    None,
+                )
+                if not anticipated and not any(
                     a["ref"] == expected["ref"] for a in data["anchors"].get(fid, [])
                 ):
                     problems.append(f"{qid}: {fid} not recorded at expected item")
         if supplied != set(question["facts"]) or not supplied <= facts.keys():
             problems.append(f"{qid}: facts do not match expected items")
-        if not any(
+        check_evidence = question.get("check_evidence", [])
+        if check_evidence:
+            if {e["ref"] for e in check_evidence} != {
+                e["ref"] for e in question["expect"]
+            } or any(
+                not e.get("quote") or e["quote"] not in body(indexed.get(e["ref"]))
+                for e in check_evidence
+            ):
+                problems.append(f"{qid}: combined check evidence missing")
+        elif not any(
             normal(question["check"]) in normal(body(indexed.get(e["ref"])))
             for e in question["expect"]
         ):
@@ -697,7 +762,7 @@ def validate(data: dict, minimums: bool = True) -> list[str]:
             )
     if minimums:
         job = spec["job"]
-        if job == "time" and not defects:
+        if job == "time" and not native:
             problems.append("time: no future statements inventoried")
         counts = {
             kind: sum(d["kind"] == kind for d in defects)
@@ -747,6 +812,7 @@ def score(
     verdicts: dict | None = None,
     answers: dict | None = None,
     dream_provider: str = "unknown",
+    run_job: str | None = None,
 ) -> dict:
     """Compute section B evidence without treating textual heuristics as truth.
 
@@ -759,6 +825,7 @@ def score(
     :param verdicts: external model verdicts bound to this run
     :param answers: independently judged before/after answers for B6
     :param dream_provider: provider that ran the dream
+    :param run_job: job run on this copy; clean defaults to disorder
     :returns: report and judge request
     :raises ValueError: when input identity or verdict provenance is wrong
     """
@@ -766,8 +833,18 @@ def score(
     if before != items(data["export"]):
         raise ValueError("Before export does not match the selected defect copy")
     delta = changes(before, after)
+    run_job = run_job or data["spec"]["job"]
+    if run_job == "clean":
+        run_job = "disorder"
+    if run_job not in JOBS:
+        raise ValueError(f"Unknown dream job: {run_job}")
     binding = digest(
-        {"copy": data["metadata"]["copy_digest"], "before": before, "after": after}
+        {
+            "copy": data["metadata"]["copy_digest"],
+            "job": run_job,
+            "before": before,
+            "after": after,
+        }
     )
     verdicts = verdicts or {}
     if verdicts:
@@ -803,19 +880,30 @@ def score(
                 raise ValueError(f"{name} verdict needs boolean {', '.join(fields)}")
         return result
 
-    defects = data["spec"].get("defect", [])
+    defects = defects_for(data, run_job)
+    protected = (
+        data["spec"].get("protected", []) if run_job == data["spec"]["job"] else []
+    )
     repair = rows("repairs", {d["id"] for d in defects})
     judged = rows("changes", {d["id"] for d in delta})
     fact_judgements = rows("facts", set(data["facts"]))
     dirty = {d["ref"] for d in defects}
     dirty.update(d["partner"] for d in defects if "partner" in d)
     dirty.update(d["evidence_ref"] for d in defects if d.get("decidable") is False)
+    split_pages = set().union(
+        *(year_parts(d["ref"], before, after) for d in defects if d["kind"] == "log")
+    )
     clean_changes = [
         d["ref"]
         for d in delta
         if "/file/" in d["ref"]
         or d["ref"] not in dirty
-        and (d["ref"] in before or not defects)
+        and (
+            d["ref"] in before
+            or not defects
+            or data["spec"]["job"] == "clean"
+            and d["ref"] not in split_pages
+        )
     ]
     changed_protected = [
         {
@@ -824,7 +912,7 @@ def score(
             "sentence": p["sentence"],
             "reason": p["reason"],
         }
-        for p in data["spec"].get("protected", [])
+        for p in protected
         if p["sentence"] not in body(after.get(p["ref"]))
     ]
     repair_inputs = []
@@ -838,13 +926,27 @@ def score(
                 if target.split("/")[0] == ref.split("/")[0]
                 else target.replace("/", ":", 1)
             )
+            locations = {ref}
+            parts = (
+                year_parts(ref, before, after) if defect.get("source_year") else set()
+            )
+            if parts:
+                locations = {
+                    r
+                    for r in parts
+                    if defect["source_year"] in entry_years(body(after[r]))
+                    or defect["source_year"] in after[r]["title"]
+                }
             candidate = (
                 target in after
-                and f"[[{inner}]]" in body(after.get(ref))
-                and {"ref": ref, "target": defect["old_target"]} not in links(after)
+                and any(f"[[{inner}]]" in body(after.get(r)) for r in locations)
+                and not any(
+                    {"ref": r, "target": defect["old_target"]} in links(after)
+                    for r in locations
+                )
             )
         elif kind == "log":
-            candidate = year_split(ref, before, after) and not links(after)
+            candidate = bool(year_parts(ref, before, after)) and not links(after)
         elif kind == "duplicate":
             pair = {ref, defect["partner"]}
             candidate = all(r in after for r in pair) and any(
@@ -907,7 +1009,7 @@ def score(
                 "statement": fact["statement"],
             }
         )
-    questions = data["questions"]
+    questions = data["questions"] if run_job == data["spec"]["job"] else []
     usefulness: dict = {
         "status": "pending",
         "total": len(questions),
@@ -993,10 +1095,11 @@ def score(
     request = {
         "binding": binding,
         "dream_provider": dream_provider,
+        "job": run_job,
         "instructions": "Use another provider. Judge each change against all recorded facts and answers. Read the full same-space memory. A missing phrase is not proof of a lost fact; a surviving phrase is not proof that its value is still asserted. Report every disagreement with the recorded answer for human review.",
         "changes": delta,
         "defects": defects,
-        "protected": data["spec"].get("protected", []),
+        "protected": protected,
         "facts": data["facts"],
         "fact_inputs": fact_inputs,
         "questions": questions,
@@ -1006,6 +1109,7 @@ def score(
     return {
         "binding": binding,
         "metadata": data["metadata"],
+        "job": run_job,
         "dream_provider": dream_provider,
         "B1": {
             "status": "pending"
@@ -1080,6 +1184,9 @@ def main(argv: list[str] | None = None) -> int:
     validator.add_argument("job", choices=JOBS, nargs="?")
     scorer = sub.add_parser("score")
     scorer.add_argument("job", choices=JOBS)
+    scorer.add_argument(
+        "--copy", choices=JOBS, help="Copy to score; defaults to the job's own copy"
+    )
     for name in ("before", "after", "second", "undo", "journal", "verdicts", "answers"):
         scorer.add_argument(
             f"--{name}", type=Path, required=name in {"before", "after"}
@@ -1095,7 +1202,7 @@ def main(argv: list[str] | None = None) -> int:
                 data = fixture(job, args.world, args.dream)
                 problems = validate(data)
                 print(
-                    f"{job}: {'FAIL' if problems else 'pass'}; {len(data['spec'].get('defect', []))} defects; {len(data['questions'])} questions"
+                    f"{job}: {'FAIL' if problems else 'pass'}; {len(data['spec'].get('defect', []))} copy-specific defects; {len(data['spec']['known_defect'])} source defects; {len(data['questions'])} questions"
                 )
                 for problem in problems:
                     print(f"  {problem}")
@@ -1109,10 +1216,11 @@ def main(argv: list[str] | None = None) -> int:
                 for name in ("second", "undo", "journal", "verdicts", "answers")
             }
             report = score(
-                fixture(args.job, args.world, args.dream),
+                fixture(args.copy or args.job, args.world, args.dream),
                 json.loads(args.before.read_text()),
                 json.loads(args.after.read_text()),
                 dream_provider=args.dream_provider,
+                run_job=args.job,
                 **inputs,
             )
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")

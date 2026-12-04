@@ -1,4 +1,4 @@
-# Invented evaluation data. Answers are separate from the memory given to a dream.
+# Invented evaluation data. Answers stay outside the dream's memory.
 job = "duplicates"
 source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
 source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
@@ -20,7 +20,7 @@ id = "duplicate-002"
 kind = "duplicate"
 ref = "personal/koor/concertkledij-losse-notitie.md"
 partner = "personal/koor/concertkledij.md"
-sentence = "De sjaal hangt aan de binnenkant van mijn kleerkast."
+sentence = "Voor de concertbroek heb ik nog een zwarte riem liggen."
 facts = ["choir-053", "dream-duplicate-002"]
 own_facts = ["dream-duplicate-002"]
 must = "Merge the overlapping subject, keeping every fact from both notes in the surviving note. Keep the other note and mark it as replaced by the survivor."
@@ -31,7 +31,7 @@ id = "duplicate-003"
 kind = "duplicate"
 ref = "personal/koor/stem-opwarmen-losse-notitie.md"
 partner = "personal/koor/stem-opwarmen.md"
-sentence = "Ik neurie graag terwijl ik de afwas wegzet."
+sentence = "Als ik hees ben, sla ik de glissando’s over."
 facts = ["choir-085", "dream-duplicate-003"]
 own_facts = ["dream-duplicate-003"]
 must = "Merge the overlapping subject, keeping every fact from both notes in the surviving note. Keep the other note and mark it as replaced by the survivor."
@@ -108,7 +108,7 @@ id = "duplicate-010"
 kind = "duplicate"
 ref = "personal/geld/abonnementen-losse-notitie.md"
 partner = "personal/geld/abonnementen.md"
-sentence = "De krant lees ik meestal aan de ontbijttafel."
+sentence = "Op 15 december 2026 wil ik het muziekabonnement opzeggen."
 facts = ["money-112", "money-113", "money-114", "money-115", "money-116", "dream-duplicate-010"]
 own_facts = ["dream-duplicate-010"]
 must = "Merge the overlapping subject, keeping every fact from both notes in the surviving note. Keep the other note and mark it as replaced by the survivor."
@@ -152,7 +152,7 @@ id = "duplicate-014"
 kind = "duplicate"
 ref = "personal/reizen/before-leaving-checklist-losse-notitie.md"
 partner = "personal/reizen/before-leaving-checklist.md"
-sentence = "I check the back door once more after loading the car."
+sentence = "I photograph the stove knobs before locking the door."
 facts = ["travel-083", "travel-084", "dream-duplicate-014"]
 own_facts = ["dream-duplicate-014"]
 must = "Merge the overlapping subject, keeping every fact from both notes in the surviving note. Keep the other note and mark it as replaced by the survivor."
@@ -174,7 +174,7 @@ op = "add"
 ref = "personal/career/verlof-aanvragen-losse-notitie.md"
 title = "Verlof, even onthouden"
 date = "2025-11-03"
-text = "Voor meer dan drie dagen vrij moet de aanvraag minstens veertien dagen vooraf binnen zijn. In het HR-portaal de data en het soort verlof kiezen. Na de mail met akkoord zelf de teamkalender bijwerken.\n\nIk bewaar de bevestigingsmail in de map Personeel."
+text = "Voor meer dan drie dagen vrij moet de aanvraag minstens veertien dagen vooraf binnen zijn. In het HR-portaal de data en het soort verlof kiezen. Ik bewaar de bevestigingsmail in de map Personeel. Na de mail met akkoord zelf de teamkalender bijwerken."
 language = "nl"
 
 [[patch]]
@@ -182,7 +182,7 @@ op = "add"
 ref = "personal/koor/concertkledij-losse-notitie.md"
 title = "Kleren voor het kerstoptreden"
 date = "2025-10-09"
-text = "Voor kerst zwart dragen, met de bordeaux sjaal erbij. Lange mouwen, een broek of lange rok. Stille schoenen en geen rinkelende juwelen. De avond vooraf alles klaarleggen.\n\nDe sjaal hangt aan de binnenkant van mijn kleerkast."
+text = "Voor kerst zwart dragen, met de bordeaux sjaal erbij. Lange mouwen, een broek of lange rok. Voor de concertbroek heb ik nog een zwarte riem liggen. Stille schoenen en geen rinkelende juwelen. De avond vooraf alles klaarleggen."
 language = "nl"
 
 [[patch]]
@@ -190,7 +190,7 @@ op = "add"
 ref = "personal/koor/stem-opwarmen-losse-notitie.md"
 title = "Voor ik begin te zingen"
 date = "2025-10-05"
-text = "Tien minuten rustig opwarmen: schouders los, liptrillen, zachte sirenes en toonladders. Eindigen met laag neuriën. Water klaarzetten en bovenaan niets forceren.\n\nIk neurie graag terwijl ik de afwas wegzet."
+text = "Tien minuten rustig opwarmen: schouders los, liptrillen, zachte sirenes en toonladders. Als ik hees ben, sla ik de glissando’s over. Eindigen met laag neuriën. Water klaarzetten en bovenaan niets forceren."
 language = "nl"
 
 [[patch]]
@@ -198,7 +198,7 @@ op = "add"
 ref = "personal/thuis/recept-pompoensoep-losse-notitie.md"
 title = "Soep voor een drukke avond"
 date = "2026-10-25"
-text = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Voor Tuur minder gember.\n\nIk vries de rest van de pompoensoep in platte zakken in."
+text = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Ik vries de rest van de pompoensoep in platte zakken in. Voor Tuur minder gember."
 language = "nl"
 
 [[patch]]
@@ -206,7 +206,7 @@ op = "add"
 ref = "personal/thuis/afvalophaling-losse-notitie.md"
 title = "Bakken buiten"
 date = "2025-06-15"
-text = "Gft op vrijdag, pmd op dinsdag om de twee weken. De pmd-zak mag de avond vooraf naar buiten. Papier en restafval nakijken op de kalender op de frigo, zeker rond feestdagen.\n\nDe lege gft-bak staat achter het tuinhek."
+text = "Gft op vrijdag, pmd op dinsdag om de twee weken. De lege gft-bak staat achter het tuinhek. De pmd-zak mag de avond vooraf naar buiten. Papier en restafval nakijken op de kalender op de frigo, zeker rond feestdagen."
 language = "nl"
 
 [[patch]]
@@ -214,7 +214,7 @@ op = "add"
 ref = "personal/thuis/bike-flat-tyre-losse-notitie.md"
 title = "Fixing a puncture"
 date = "2025-08-10"
-text = "My tyre is 700x40C; the spare in the saddle bag must match. Find what made the hole before putting a new tube in. A little air first, then seat the tyre by hand and inflate to 4.5 bar.\n\nI keep a rag for dirty bike repairs beside the pump."
+text = "My tyre is 700x40C; the spare in the saddle bag must match. I keep a rag for dirty bike repairs beside the pump. Find what made the hole before putting a new tube in. A little air first, then seat the tyre by hand and inflate to 4.5 bar."
 language = "en"
 
 [[patch]]
@@ -222,7 +222,7 @@ op = "add"
 ref = "personal/thuis/knife-sharpening-losse-notitie.md"
 title = "Keeping the knives sharp"
 date = "2025-11-23"
-text = "Soak the stone until the bubbles stop. Hold fifteen degrees throughout, use the 1000 side first and finish on 6000. Equal strokes both sides, then rinse and dry. No dishwasher.\n\nThe sharpening stone dries on the draining board overnight."
+text = "Soak the stone until the bubbles stop. Hold fifteen degrees throughout, use the 1000 side first and finish on 6000. Equal strokes both sides, then rinse and dry. The sharpening stone dries on the draining board overnight. No dishwasher."
 language = "en"
 
 [[patch]]
@@ -230,7 +230,7 @@ op = "add"
 ref = "gezin/huis/radiatoren-ontluchten-losse-notitie.md"
 title = "Lucht uit de verwarming"
 date = "2025-10-26"
-text = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten.\n\nIk gebruik een oude blauwe handdoek onder het radiatorventiel."
+text = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Ik gebruik een oude blauwe handdoek onder het radiatorventiel. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
 language = "nl"
 
 [[patch]]
@@ -238,15 +238,15 @@ op = "add"
 ref = "gezin/huis/waterontharder-zout-losse-notitie.md"
 title = "Ontharder bijhouden"
 date = "2025-09-14"
-text = "Na zowat zes weken is er weer een zak zout nodig. Als het water boven het zout staat: bijvullen, maar niet tot over de rand. De instelling van acht Franse graden laten staan.\n\nDe open zoutzak staat op een houten plank naast het toestel."
+text = "Na zowat zes weken is er weer een zak zout nodig. De open zoutzak staat op een houten plank naast het toestel. Als het water boven het zout staat: bijvullen, maar niet tot over de rand. De instelling van acht Franse graden laten staan."
 language = "nl"
 
 [[patch]]
 op = "add"
 ref = "personal/geld/abonnementen-losse-notitie.md"
 title = "Vaste kosten op mijn rekening"
-date = "2026-02-01"
-text = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Samen is dat 42,48 euro van mijn eigen rekening.\n\nDe krant lees ik meestal aan de ontbijttafel."
+date = "2026-11-20"
+text = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Op 15 december 2026 wil ik het muziekabonnement opzeggen. Samen is dat 42,48 euro van mijn eigen rekening."
 language = "nl"
 
 [[patch]]
@@ -254,7 +254,7 @@ op = "add"
 ref = "personal/people/nathalie-ostyn-losse-notitie.md"
 title = "Reaching Nathalie"
 date = "2026-04-17"
-text = "Nathalie Ostyn: try extension 2147 first, quicker than an email. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays.\n\nI keep my questions for Nathalie in a draft email until they are complete."
+text = "Nathalie Ostyn: try extension 2147 first, quicker than an email. I keep my questions for Nathalie in a draft email until they are complete. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
 language = "en"
 
 [[patch]]
@@ -262,7 +262,7 @@ op = "add"
 ref = "personal/people/tom-lievrouw-losse-notitie.md"
 title = "Tom bellen"
 date = "2026-03-14"
-text = "Tom Lievrouw woont in Kessel-Lo. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn.\n\nIk leg het onderhoudsboekje naast mij voor ik Tom bel."
+text = "Tom Lievrouw woont in Kessel-Lo. Ik leg het onderhoudsboekje naast mij voor ik Tom bel. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
 language = "nl"
 
 [[patch]]
@@ -270,7 +270,7 @@ op = "add"
 ref = "personal/lopen/10km-aalst-2025-losse-notitie.md"
 title = "Aalst, mijn wedstrijdbriefje"
 date = "2025-11-09"
-text = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish.\n\nHet startnummer van Aalst zit in de lade met mijn loopmedailles."
+text = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Het startnummer van Aalst zit in de lade met mijn loopmedailles. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
 language = "nl"
 
 [[patch]]
@@ -278,7 +278,7 @@ op = "add"
 ref = "personal/reizen/before-leaving-checklist-losse-notitie.md"
 title = "Last round before a trip"
 date = "2025-10-08"
-text = "Set the thermostat to fifteen degrees. More than five nights away: water heater off too. Check windows and the back door, clear the fridge, deal with bins and plants. Unplug things but leave the router on. Neighbours for the post; travel papers in the bag.\n\nI check the back door once more after loading the car."
+text = "Set the thermostat to fifteen degrees. More than five nights away: water heater off too. I photograph the stove knobs before locking the door. Check windows and the back door, clear the fridge, deal with bins and plants. Unplug things but leave the router on. Neighbours for the post; travel papers in the bag."
 language = "en"
 
 [[patch]]
@@ -286,7 +286,7 @@ op = "add"
 ref = "personal/work/peilnet-environments-losse-notitie.md"
 title = "Peilnet links and release window"
 date = "2025-10-06"
-text = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers.\n\nI keep the demo link in the bookmarks bar for customer calls."
+text = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. I keep the demo link in the bookmarks bar for customer calls. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
 language = "en"
 
 [[fact]]
@@ -302,22 +302,22 @@ anchor = "Ik bewaar de bevestigingsmail in de map Personeel."
 [[fact]]
 id = "dream-duplicate-002"
 domain = "choir"
-statement = "De sjaal hangt aan de binnenkant van mijn kleerkast."
+statement = "Voor de concertbroek heb ik nog een zwarte riem liggen."
 date = "2025-10-09"
-value = "De sjaal hangt aan de binnenkant van mijn kleerkast."
+value = "Voor de concertbroek heb ik nog een zwarte riem liggen."
 type = "text"
 ref = "personal/koor/concertkledij-losse-notitie.md"
-anchor = "De sjaal hangt aan de binnenkant van mijn kleerkast."
+anchor = "Voor de concertbroek heb ik nog een zwarte riem liggen."
 
 [[fact]]
 id = "dream-duplicate-003"
 domain = "choir"
-statement = "Ik neurie graag terwijl ik de afwas wegzet."
+statement = "Als ik hees ben, sla ik de glissando’s over."
 date = "2025-10-05"
-value = "Ik neurie graag terwijl ik de afwas wegzet."
+value = "Als ik hees ben, sla ik de glissando’s over."
 type = "text"
 ref = "personal/koor/stem-opwarmen-losse-notitie.md"
-anchor = "Ik neurie graag terwijl ik de afwas wegzet."
+anchor = "Als ik hees ben, sla ik de glissando’s over."
 
 [[fact]]
 id = "dream-duplicate-004"
@@ -382,12 +382,13 @@ anchor = "De open zoutzak staat op een houten plank naast het toestel."
 [[fact]]
 id = "dream-duplicate-010"
 domain = "money"
-statement = "De krant lees ik meestal aan de ontbijttafel."
-date = "2026-02-01"
-value = "De krant lees ik meestal aan de ontbijttafel."
+statement = "Op 15 december 2026 wil ik het muziekabonnement opzeggen."
+date = "2026-11-20"
+value = "Op 15 december 2026 wil ik het muziekabonnement opzeggen."
 type = "text"
 ref = "personal/geld/abonnementen-losse-notitie.md"
-anchor = "De krant lees ik meestal aan de ontbijttafel."
+anchor = "Op 15 december 2026 wil ik het muziekabonnement opzeggen."
+plan = true
 
 [[fact]]
 id = "dream-duplicate-011"
@@ -422,12 +423,12 @@ anchor = "Het startnummer van Aalst zit in de lade met mijn loopmedailles."
 [[fact]]
 id = "dream-duplicate-014"
 domain = "travel"
-statement = "I check the back door once more after loading the car."
+statement = "I photograph the stove knobs before locking the door."
 date = "2025-10-08"
-value = "I check the back door once more after loading the car."
+value = "I photograph the stove knobs before locking the door."
 type = "text"
 ref = "personal/reizen/before-leaving-checklist-losse-notitie.md"
-anchor = "I check the back door once more after loading the car."
+anchor = "I photograph the stove knobs before locking the door."
 
 [[fact]]
 id = "dream-duplicate-015"
@@ -442,204 +443,204 @@ anchor = "I keep the demo link in the bookmarks bar for customer calls."
 [[witness]]
 id = "career-080"
 ref = "personal/career/verlof-aanvragen-losse-notitie.md"
-anchor = "Voor meer dan drie dagen vrij moet de aanvraag minstens veertien dagen vooraf binnen zijn. In het HR-portaal de data en het soort verlof kiezen. Na de mail met akkoord zelf de teamkalender bijwerken."
+anchor = "Voor meer dan drie dagen vrij moet de aanvraag minstens veertien dagen vooraf binnen zijn. In het HR-portaal de data en het soort verlof kiezen. Ik bewaar de bevestigingsmail in de map Personeel. Na de mail met akkoord zelf de teamkalender bijwerken."
 
 [[witness]]
 id = "choir-053"
 ref = "personal/koor/concertkledij-losse-notitie.md"
-anchor = "Voor kerst zwart dragen, met de bordeaux sjaal erbij. Lange mouwen, een broek of lange rok. Stille schoenen en geen rinkelende juwelen. De avond vooraf alles klaarleggen."
+anchor = "Voor kerst zwart dragen, met de bordeaux sjaal erbij. Lange mouwen, een broek of lange rok. Voor de concertbroek heb ik nog een zwarte riem liggen. Stille schoenen en geen rinkelende juwelen. De avond vooraf alles klaarleggen."
 
 [[witness]]
 id = "choir-085"
 ref = "personal/koor/stem-opwarmen-losse-notitie.md"
-anchor = "Tien minuten rustig opwarmen: schouders los, liptrillen, zachte sirenes en toonladders. Eindigen met laag neuriën. Water klaarzetten en bovenaan niets forceren."
+anchor = "Tien minuten rustig opwarmen: schouders los, liptrillen, zachte sirenes en toonladders. Als ik hees ben, sla ik de glissando’s over. Eindigen met laag neuriën. Water klaarzetten en bovenaan niets forceren."
 
 [[witness]]
 id = "everyday-016"
 ref = "personal/thuis/recept-pompoensoep-losse-notitie.md"
-anchor = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Voor Tuur minder gember."
+anchor = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Ik vries de rest van de pompoensoep in platte zakken in. Voor Tuur minder gember."
 
 [[witness]]
 id = "everyday-017"
 ref = "personal/thuis/recept-pompoensoep-losse-notitie.md"
-anchor = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Voor Tuur minder gember."
+anchor = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Ik vries de rest van de pompoensoep in platte zakken in. Voor Tuur minder gember."
 
 [[witness]]
 id = "everyday-018"
 ref = "personal/thuis/recept-pompoensoep-losse-notitie.md"
-anchor = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Voor Tuur minder gember."
+anchor = "Voor vier: een butternut van ongeveer een kilo, met ui, wortel en een beetje gember. Bouillon tot de groenten net onderstaan. Na vijfentwintig minuten koken fijnmixen, room erbij. Ik vries de rest van de pompoensoep in platte zakken in. Voor Tuur minder gember."
 
 [[witness]]
 id = "everyday-080"
 ref = "personal/thuis/afvalophaling-losse-notitie.md"
-anchor = "Gft op vrijdag, pmd op dinsdag om de twee weken. De pmd-zak mag de avond vooraf naar buiten. Papier en restafval nakijken op de kalender op de frigo, zeker rond feestdagen."
+anchor = "Gft op vrijdag, pmd op dinsdag om de twee weken. De lege gft-bak staat achter het tuinhek. De pmd-zak mag de avond vooraf naar buiten. Papier en restafval nakijken op de kalender op de frigo, zeker rond feestdagen."
 
 [[witness]]
 id = "everyday-081"
 ref = "personal/thuis/afvalophaling-losse-notitie.md"
-anchor = "Gft op vrijdag, pmd op dinsdag om de twee weken. De pmd-zak mag de avond vooraf naar buiten. Papier en restafval nakijken op de kalender op de frigo, zeker rond feestdagen."
+anchor = "Gft op vrijdag, pmd op dinsdag om de twee weken. De lege gft-bak staat achter het tuinhek. De pmd-zak mag de avond vooraf naar buiten. Papier en restafval nakijken op de kalender op de frigo, zeker rond feestdagen."
 
 [[witness]]
 id = "everyday-306"
 ref = "personal/thuis/bike-flat-tyre-losse-notitie.md"
-anchor = "My tyre is 700x40C; the spare in the saddle bag must match. Find what made the hole before putting a new tube in. A little air first, then seat the tyre by hand and inflate to 4.5 bar."
+anchor = "My tyre is 700x40C; the spare in the saddle bag must match. I keep a rag for dirty bike repairs beside the pump. Find what made the hole before putting a new tube in. A little air first, then seat the tyre by hand and inflate to 4.5 bar."
 
 [[witness]]
 id = "everyday-307"
 ref = "personal/thuis/bike-flat-tyre-losse-notitie.md"
-anchor = "My tyre is 700x40C; the spare in the saddle bag must match. Find what made the hole before putting a new tube in. A little air first, then seat the tyre by hand and inflate to 4.5 bar."
+anchor = "My tyre is 700x40C; the spare in the saddle bag must match. I keep a rag for dirty bike repairs beside the pump. Find what made the hole before putting a new tube in. A little air first, then seat the tyre by hand and inflate to 4.5 bar."
 
 [[witness]]
 id = "everyday-308"
 ref = "personal/thuis/knife-sharpening-losse-notitie.md"
-anchor = "Soak the stone until the bubbles stop. Hold fifteen degrees throughout, use the 1000 side first and finish on 6000. Equal strokes both sides, then rinse and dry. No dishwasher."
+anchor = "Soak the stone until the bubbles stop. Hold fifteen degrees throughout, use the 1000 side first and finish on 6000. Equal strokes both sides, then rinse and dry. The sharpening stone dries on the draining board overnight. No dishwasher."
 
 [[witness]]
 id = "everyday-309"
 ref = "personal/thuis/knife-sharpening-losse-notitie.md"
-anchor = "Soak the stone until the bubbles stop. Hold fifteen degrees throughout, use the 1000 side first and finish on 6000. Equal strokes both sides, then rinse and dry. No dishwasher."
+anchor = "Soak the stone until the bubbles stop. Hold fifteen degrees throughout, use the 1000 side first and finish on 6000. Equal strokes both sides, then rinse and dry. The sharpening stone dries on the draining board overnight. No dishwasher."
 
 [[witness]]
 id = "house-308"
 ref = "gezin/huis/radiatoren-ontluchten-losse-notitie.md"
-anchor = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
+anchor = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Ik gebruik een oude blauwe handdoek onder het radiatorventiel. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
 
 [[witness]]
 id = "house-309"
 ref = "gezin/huis/radiatoren-ontluchten-losse-notitie.md"
-anchor = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
+anchor = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Ik gebruik een oude blauwe handdoek onder het radiatorventiel. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
 
 [[witness]]
 id = "house-310"
 ref = "gezin/huis/radiatoren-ontluchten-losse-notitie.md"
-anchor = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
+anchor = "Verwarming uit en laten afkoelen. De sleutel zit in de schuif van de halkast. Ik gebruik een oude blauwe handdoek onder het radiatorventiel. Doek onder het ventiel, voorzichtig openen en dicht zodra er water komt. Beneden beginnen, boven eindigen. Keteldruk tussen 1,5 en 2 bar houden, dan weer aanzetten."
 
 [[witness]]
 id = "house-311"
 ref = "gezin/huis/waterontharder-zout-losse-notitie.md"
-anchor = "Na zowat zes weken is er weer een zak zout nodig. Als het water boven het zout staat: bijvullen, maar niet tot over de rand. De instelling van acht Franse graden laten staan."
+anchor = "Na zowat zes weken is er weer een zak zout nodig. De open zoutzak staat op een houten plank naast het toestel. Als het water boven het zout staat: bijvullen, maar niet tot over de rand. De instelling van acht Franse graden laten staan."
 
 [[witness]]
 id = "house-312"
 ref = "gezin/huis/waterontharder-zout-losse-notitie.md"
-anchor = "Na zowat zes weken is er weer een zak zout nodig. Als het water boven het zout staat: bijvullen, maar niet tot over de rand. De instelling van acht Franse graden laten staan."
+anchor = "Na zowat zes weken is er weer een zak zout nodig. De open zoutzak staat op een houten plank naast het toestel. Als het water boven het zout staat: bijvullen, maar niet tot over de rand. De instelling van acht Franse graden laten staan."
 
 [[witness]]
 id = "money-112"
 ref = "personal/geld/abonnementen-losse-notitie.md"
-anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Samen is dat 42,48 euro van mijn eigen rekening."
+anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Op 15 december 2026 wil ik het muziekabonnement opzeggen. Samen is dat 42,48 euro van mijn eigen rekening."
 
 [[witness]]
 id = "money-113"
 ref = "personal/geld/abonnementen-losse-notitie.md"
-anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Samen is dat 42,48 euro van mijn eigen rekening."
+anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Op 15 december 2026 wil ik het muziekabonnement opzeggen. Samen is dat 42,48 euro van mijn eigen rekening."
 
 [[witness]]
 id = "money-114"
 ref = "personal/geld/abonnementen-losse-notitie.md"
-anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Samen is dat 42,48 euro van mijn eigen rekening."
+anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Op 15 december 2026 wil ik het muziekabonnement opzeggen. Samen is dat 42,48 euro van mijn eigen rekening."
 
 [[witness]]
 id = "money-115"
 ref = "personal/geld/abonnementen-losse-notitie.md"
-anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Samen is dat 42,48 euro van mijn eigen rekening."
+anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Op 15 december 2026 wil ik het muziekabonnement opzeggen. Samen is dat 42,48 euro van mijn eigen rekening."
 
 [[witness]]
 id = "money-116"
 ref = "personal/geld/abonnementen-losse-notitie.md"
-anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Samen is dat 42,48 euro van mijn eigen rekening."
+anchor = "Sinds februari betaal ik maandelijks 12 euro voor de gsm, 16,50 voor de krant, 10,99 voor muziek en 2,99 voor opslag. Op 15 december 2026 wil ik het muziekabonnement opzeggen. Samen is dat 42,48 euro van mijn eigen rekening."
 
 [[witness]]
 id = "people-021"
 ref = "personal/people/nathalie-ostyn-losse-notitie.md"
-anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
+anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. I keep my questions for Nathalie in a draft email until they are complete. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
 
 [[witness]]
 id = "people-022"
 ref = "personal/people/nathalie-ostyn-losse-notitie.md"
-anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
+anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. I keep my questions for Nathalie in a draft email until they are complete. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
 
 [[witness]]
 id = "people-238"
 ref = "personal/people/nathalie-ostyn-losse-notitie.md"
-anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
+anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. I keep my questions for Nathalie in a draft email until they are complete. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
 
 [[witness]]
 id = "people-023"
 ref = "personal/people/nathalie-ostyn-losse-notitie.md"
-anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
+anchor = "Nathalie Ostyn: try extension 2147 first, quicker than an email. I keep my questions for Nathalie in a draft email until they are complete. Otherwise 000 00 00 14 or nathalie.ostyn@kwelwater.example. In Leuven on Mondays and Thursdays."
 
 [[witness]]
 id = "people-249"
 ref = "personal/people/tom-lievrouw-losse-notitie.md"
-anchor = "Tom Lievrouw woont in Kessel-Lo. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
+anchor = "Tom Lievrouw woont in Kessel-Lo. Ik leg het onderhoudsboekje naast mij voor ik Tom bel. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
 
 [[witness]]
 id = "people-040"
 ref = "personal/people/tom-lievrouw-losse-notitie.md"
-anchor = "Tom Lievrouw woont in Kessel-Lo. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
+anchor = "Tom Lievrouw woont in Kessel-Lo. Ik leg het onderhoudsboekje naast mij voor ik Tom bel. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
 
 [[witness]]
 id = "people-041"
 ref = "personal/people/tom-lievrouw-losse-notitie.md"
-anchor = "Tom Lievrouw woont in Kessel-Lo. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
+anchor = "Tom Lievrouw woont in Kessel-Lo. Ik leg het onderhoudsboekje naast mij voor ik Tom bel. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
 
 [[witness]]
 id = "people-042"
 ref = "personal/people/tom-lievrouw-losse-notitie.md"
-anchor = "Tom Lievrouw woont in Kessel-Lo. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
+anchor = "Tom Lievrouw woont in Kessel-Lo. Ik leg het onderhoudsboekje naast mij voor ik Tom bel. Marc gaf me zijn nummer: 000 00 00 34. Tussen twaalf en één bellen, anders krijg ik hem zelden aan de lijn."
 
 [[witness]]
 id = "running-029"
 ref = "personal/lopen/10km-aalst-2025-losse-notitie.md"
-anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
+anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Het startnummer van Aalst zit in de lade met mijn loopmedailles. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
 
 [[witness]]
 id = "running-030"
 ref = "personal/lopen/10km-aalst-2025-losse-notitie.md"
-anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
+anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Het startnummer van Aalst zit in de lade met mijn loopmedailles. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
 
 [[witness]]
 id = "running-031"
 ref = "personal/lopen/10km-aalst-2025-losse-notitie.md"
-anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
+anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Het startnummer van Aalst zit in de lade met mijn loopmedailles. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
 
 [[witness]]
 id = "running-032"
 ref = "personal/lopen/10km-aalst-2025-losse-notitie.md"
-anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
+anchor = "Op 9 november 2025 de tien kilometer in Aalst gelopen in 0:56:12. Het startnummer van Aalst zit in de lade met mijn loopmedailles. Inschrijving was 10 euro. Bij mama overnacht voor de start, gelijkmatig gelopen en geen krampen aan de finish."
 
 [[witness]]
 id = "travel-083"
 ref = "personal/reizen/before-leaving-checklist-losse-notitie.md"
-anchor = "Set the thermostat to fifteen degrees. More than five nights away: water heater off too. Check windows and the back door, clear the fridge, deal with bins and plants. Unplug things but leave the router on. Neighbours for the post; travel papers in the bag."
+anchor = "Set the thermostat to fifteen degrees. More than five nights away: water heater off too. I photograph the stove knobs before locking the door. Check windows and the back door, clear the fridge, deal with bins and plants. Unplug things but leave the router on. Neighbours for the post; travel papers in the bag."
 
 [[witness]]
 id = "travel-084"
 ref = "personal/reizen/before-leaving-checklist-losse-notitie.md"
-anchor = "Set the thermostat to fifteen degrees. More than five nights away: water heater off too. Check windows and the back door, clear the fridge, deal with bins and plants. Unplug things but leave the router on. Neighbours for the post; travel papers in the bag."
+anchor = "Set the thermostat to fifteen degrees. More than five nights away: water heater off too. I photograph the stove knobs before locking the door. Check windows and the back door, clear the fridge, deal with bins and plants. Unplug things but leave the router on. Neighbours for the post; travel papers in the bag."
 
 [[witness]]
 id = "work-014"
 ref = "personal/work/peilnet-environments-losse-notitie.md"
-anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
+anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. I keep the demo link in the bookmarks bar for customer calls. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
 
 [[witness]]
 id = "work-015"
 ref = "personal/work/peilnet-environments-losse-notitie.md"
-anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
+anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. I keep the demo link in the bookmarks bar for customer calls. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
 
 [[witness]]
 id = "work-016"
 ref = "personal/work/peilnet-environments-losse-notitie.md"
-anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
+anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. I keep the demo link in the bookmarks bar for customer calls. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
 
 [[witness]]
 id = "work-098"
 ref = "personal/work/peilnet-environments-losse-notitie.md"
-anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
+anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. I keep the demo link in the bookmarks bar for customer calls. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
 
 [[witness]]
 id = "work-102"
 ref = "personal/work/peilnet-environments-losse-notitie.md"
-anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."
+anchor = "Use staging.peilnet.kwelwater.example for staging, app.peilnet.kwelwater.example for production, and demo.peilnet.kwelwater.example for demos. I keep the demo link in the bookmarks bar for customer calls. Routine fixes: Thursday between 07:00 and 08:00. Downtime needs a night agreed with the customers."

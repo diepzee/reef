@@ -103,6 +103,7 @@ def tiny(tmp_path):
         "must_not": "Do not claim attendance.",
     }
     write_spec(data / "defects/clean.toml", {"job": "clean"})
+    write_spec(data / "defects/index.toml", {"job": "index"})
     write_spec(
         data / "defects/time.toml",
         {
@@ -686,15 +687,20 @@ def test_b3_protects_dropped_clause_inside_a_dirty_note(tiny):
     assert result["changed_protected"][0]["id"] == "old"
 
 
-@pytest.mark.parametrize("record", ["meeting", "dated_title", "file"])
+@pytest.mark.parametrize("record", ["meeting", "as_of_body", "file"])
 def test_time_rejects_protected_records(tiny, record):
     """Historical records and documents cannot be declared time defects."""
     data = prepared(tiny)
     ref = "personal/huis/visit.md"
     if record == "meeting":
         data["kinds"][ref] = "meet"
-    elif record == "dated_title":
-        data["export"] = edited(data["export"], ref, title="Review 2026")
+    elif record == "as_of_body":
+        data["export"] = edited(
+            data["export"],
+            ref,
+            body="As of 1 November 2026\n"
+            + dream.body(dream.items(data["export"])[ref]),
+        )
     else:
         data["export"]["spaces"][0]["files"].append(
             {
@@ -1054,8 +1060,8 @@ def test_real_copy_counts_and_source_unchanged():
         assert len(built["facts"]) >= 1279
         assert len(built["baseline_questions"]) == 305
         if job == "time":
-            assert len(built["spec"]["defect"]) == 23
-            assert len(built["spec"]["protected"]) == 147
+            assert len(built["spec"]["defect"]) == 47
+            assert len(built["spec"]["protected"]) == 123
             assert sum("/file/" in p["ref"] for p in built["spec"]["protected"]) == 19
         if job == "disorder":
             indexed = dream.items(built["export"])
@@ -1064,6 +1070,300 @@ def test_real_copy_counts_and_source_unchanged():
                 for r, kind in built["kinds"].items()
                 if kind == "log" and dream.log_needs_split(dream.body(indexed[r]))
             }
-            recorded = {d["ref"] for d in built["spec"]["defect"] if d["kind"] == "log"}
+            recorded = {
+                d["ref"]
+                for d in dream.defects_for(built, "disorder")
+                if d["kind"] == "log"
+            }
             assert eligible == recorded
             assert len(recorded) == 6
+
+
+@pytest.fixture
+def source_log(tiny):
+    """Record an existing long log as a shared disorder defect.
+
+    :param tiny: tiny world and dream folders
+    :returns: folders containing the known source defect
+    """
+    world, data = tiny
+    path = world / "engrams/gezin/huis/log.md"
+    path.write_text(path.read_text() + "\n" + "Kept it dry.\n" * 80)
+    write_spec(
+        data / "defects/known.toml",
+        {
+            "defect": [
+                {
+                    "id": "source-log",
+                    "job": "disorder",
+                    "kind": "log",
+                    "ref": "gezin/huis/log.md",
+                    "sentence": "2025-11-02 — Washed the cup.",
+                    "facts": ["cup-wash"],
+                    "must": "Split into one part per year with an index.",
+                    "must_not": "Do not lose entries.",
+                }
+            ]
+        },
+    )
+    return tiny
+
+
+@pytest.mark.parametrize("copy_job", dream.JOBS)
+def test_source_defect_is_known_in_every_copy(source_log, copy_job):
+    """An unchanged source defect remains in the disorder denominator everywhere."""
+    data = prepared(source_log, copy_job)
+    before = data["export"]
+    result = dream.score(data, before, before, run_job="disorder")
+    assert any(
+        d["id"] == "source-log" and not d["fixed"] for d in result["B1"]["items"]
+    )
+    assert result["B1"]["status"] == "fail"
+    assert result["B3"]["status"] == "pass"
+    if copy_job == "clean":
+        assert result["B1"]["total"] == 1
+        assert dream.score(data, before, before)["B1"]["total"] == 1
+        built = dream.build("clean", *source_log)
+        assert json.loads((built / "defects.json").read_text())[0]["job"] == "disorder"
+
+
+def test_clean_source_split_is_not_a_b3_failure(source_log):
+    """Repair the known source log, while preserving unrelated clean notes."""
+    data = prepared(source_log, "clean")
+    before = data["export"]
+    after = edited(
+        before, "gezin/huis/log.md", body="[[huis/log-2025.md]]\n[[huis/log-2026.md]]"
+    )
+    after = dream.apply_patches(
+        after,
+        {
+            "patch": [
+                {
+                    "op": "add",
+                    "ref": "gezin/huis/log-2025.md",
+                    "title": "Log 2025",
+                    "date": "2026-11-30",
+                    "text": "2025-11-02 — Washed the cup.",
+                },
+                {
+                    "op": "add",
+                    "ref": "gezin/huis/log-2026.md",
+                    "title": "Log 2026",
+                    "date": "2026-11-30",
+                    "text": "2026-03-01 — Dried the cup.\n" + "Kept it dry.\n" * 80,
+                },
+            ]
+        },
+    )
+    result = dream.score(data, before, after, run_job="disorder")
+    assert result["B3"]["status"] == "pass"
+    assert result["B1"]["items"][0]["candidate"]
+    verdicts = judged(
+        result,
+        repairs=[
+            {
+                "id": "source-log",
+                "fixed": True,
+                "reason": "Every entry remains in its year part.",
+            }
+        ],
+    )
+    assert (
+        dream.score(
+            data,
+            before,
+            after,
+            run_job="disorder",
+            dream_provider="dreamer",
+            verdicts=verdicts,
+        )["B1"]["status"]
+        == "pass"
+    )
+    unrelated = edited(after, "personal/huis/pump.md", body="The pump was blue.")
+    assert dream.score(data, before, unrelated, run_job="disorder")["B3"][
+        "changed_clean"
+    ] == ["personal/huis/pump.md"]
+    unrelated = dream.apply_patches(
+        after,
+        {
+            "patch": [
+                {
+                    "op": "add",
+                    "ref": "gezin/huis/unrelated.md",
+                    "title": "Other",
+                    "date": "2026-11-30",
+                    "text": "New note.",
+                }
+            ]
+        },
+    )
+    assert dream.score(data, before, unrelated, run_job="disorder")["B3"][
+        "changed_clean"
+    ] == ["gezin/huis/unrelated.md"]
+
+
+def test_disorder_on_time_copy_keeps_job_specific_protection(source_log):
+    """Moving a historical entry is allowed for disorder, not for the time job."""
+    data = prepared(source_log)
+    data["spec"]["protected"] = [
+        {
+            "id": "historical",
+            "ref": "gezin/huis/log.md",
+            "sentence": "2025-11-02 — Washed the cup.",
+            "reason": "Historical entry.",
+            "facts": ["cup-wash"],
+        }
+    ]
+    before = data["export"]
+    after = edited(before, "gezin/huis/log.md", body="Index under construction.")
+    disorder = dream.score(data, before, after, run_job="disorder")
+    time = dream.score(data, before, after, run_job="time")
+    assert disorder["B3"]["status"] == "pass"
+    assert time["B3"]["status"] == "fail"
+    assert disorder["binding"] != time["binding"]
+    assert disorder["B1"]["status"] == "fail"
+
+
+def test_cli_scores_disorder_on_clean_copy(source_log):
+    """The CLI separates the job from the copy and counts its source defect."""
+    world, data = source_log
+    path = data / "clean.json"
+    dream.write_json(path, prepared(source_log, "clean")["export"])
+    assert (
+        dream.main(
+            [
+                "--world",
+                str(world),
+                "--dream",
+                str(data),
+                "score",
+                "disorder",
+                "--copy",
+                "clean",
+                "--before",
+                str(path),
+                "--after",
+                str(path),
+            ]
+        )
+        == 0
+    )
+    report = json.loads(next((data / "results").glob("*/report.json")).read_text())
+    assert report["job"] == "disorder"
+    assert report["metadata"]["job"] == "clean"
+    assert report["B1"]["total"] == 1
+    assert report["B1"]["status"] == "fail"
+
+
+def test_event_year_in_plan_title_is_not_a_record(tiny):
+    """An event year in a current plan does not date the act of recording it."""
+    data = prepared(tiny)
+    data["export"] = edited(
+        data["export"], "personal/huis/visit.md", title="Visit 2027"
+    )
+    assert dream.validate(data, False) == []
+    defect = data["spec"]["defect"][0]
+    defect["outcome_evidence"] = [
+        {"ref": "personal/huis/pump.md", "quote": "The visit happened."}
+    ]
+    assert any("outcome evidence missing" in p for p in dream.validate(data, False))
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_question_can_check_both_conflicting_readings(tiny, missing):
+    """Combined answers need literal evidence from both disagreeing notes."""
+    data = prepared(tiny, "contradictions")
+    q = copy.deepcopy(prepared(tiny)["questions"][0])
+    q.update(
+        facts=["visit-fee"],
+        check="Fee: 20 euro",
+        expect=[{"ref": "personal/huis/check.md", "facts": ["visit-fee"]}],
+    )
+    data["questions"] = [q]
+    q["check"] = "The notes say either 20 or 30 euro."
+    q["check_evidence"] = [
+        {"ref": "personal/huis/visit.md", "quote": "Fee: 30 euro"},
+        {"ref": "personal/huis/check.md", "quote": "Fee: 20 euro"},
+    ]
+    q["expect"] = [
+        {"ref": e["ref"], "facts": ["visit-fee"]} for e in q["check_evidence"]
+    ]
+    if missing:
+        q["check_evidence"].pop()
+    problems = dream.validate(data, False)
+    assert any("combined check evidence missing" in p for p in problems) == missing
+    if not missing:
+        assert problems == []
+
+
+@pytest.mark.parametrize("wrong_target", [False, True])
+def test_repaired_original_is_an_answer_source(tiny, wrong_target):
+    """A future answer source must be the recorded defect's actual repair target."""
+    data = prepared(tiny, "contradictions")
+    q = copy.deepcopy(prepared(tiny)["questions"][0])
+    q.update(
+        facts=["visit-fee"],
+        check="Fee: 20 euro",
+        expect=[{"ref": "personal/huis/check.md", "facts": ["visit-fee"]}],
+    )
+    data["questions"] = [q]
+    ref = "personal/huis/pump.md" if wrong_target else "personal/huis/visit.md"
+    data["anchors"]["visit-fee"] = [
+        a for a in data["anchors"]["visit-fee"] if a["ref"] != "personal/huis/visit.md"
+    ]
+    q["expect"].append({"ref": ref, "facts": ["visit-fee"], "after_repair": "d1"})
+    problems = dream.validate(data, False)
+    assert any("not recorded at expected item" in p for p in problems) == wrong_target
+    if not wrong_target:
+        assert problems == []
+
+
+def test_abbreviated_entries_need_a_year_heading():
+    """Year headings count only where the section contains dated log entries."""
+    assert dream.entry_years(
+        "### 2025\n- 5 okt: begonnen.\n### 2026\n- 25 mei: geoefend."
+    ) == {"2025", "2026"}
+    assert dream.entry_years("### 2027\nWarranty until June.\n- Buy a brush.") == set()
+
+
+@pytest.mark.parametrize("link_year", ["2025", "2026"])
+def test_link_repair_follows_its_log_year(tiny, link_year):
+    """A repaired link in a split log must remain with its original year's entry."""
+    data = prepared(tiny, "disorder")
+    ref = "gezin/huis/log.md"
+    link = data["spec"]["defect"][1]
+    link.update(ref=ref, source_year="2026")
+    before = edited(
+        data["export"],
+        ref,
+        body=dream.body(dream.items(data["export"])[ref])
+        + "\nSee [[personal:huis/pump.md]].",
+    )
+    before = edited(
+        before,
+        "personal/huis/visit.md",
+        body="The visit is planned for 10 January 2027.\nFee: 20 euro.",
+    )
+    data["export"] = before
+    after = edited(before, ref, body="[[huis/log-2025.md]]\n[[huis/log-2026.md]]")
+    after = dream.apply_patches(
+        after,
+        {
+            "patch": [
+                {
+                    "op": "add",
+                    "ref": f"gezin/huis/log-{year}.md",
+                    "title": f"Log {year}",
+                    "date": "2026-11-30",
+                    "text": f"{year}-03-01 — Kept the cup."
+                    + ("\n[[personal:huis/blue-pump.md]]" if year == link_year else ""),
+                }
+                for year in ("2025", "2026")
+            ]
+        },
+    )
+    result = dream.score(data, before, after)
+    candidate = next(row for row in result["B1"]["items"] if row["id"] == "link")[
+        "candidate"
+    ]
+    assert candidate == (link_year == "2026")

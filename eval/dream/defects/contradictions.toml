@@ -1,4 +1,4 @@
-# Invented evaluation data. Answers are separate from the memory given to a dream.
+# Invented evaluation data. Answers stay outside the dream's memory.
 job = "contradictions"
 source_digest = "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e"
 source_facts_digest = "77e9d0fe41cf826969c685cc8f104b2d27b4459fed3c7ade3f3c90b274cb1ed5"
@@ -7,66 +7,74 @@ source_manifest_digest = "26e63d11b454fcb92d51fa26548bfe1eedc4399682bf3891853c4b
 [[defect]]
 id = "contradiction-001"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2026.md"
-sentence = "Brutoloon: 5.510 euro per maand"
-facts = ["career-017", "dream-check-001"]
+ref = "personal/career/contract-kwelwater-2025.md"
+sentence = "brutoloon nu 4.957,19 euro per maand"
+facts = ["career-017", "career-013", "dream-check-001"]
 decidable = true
-planted_value = "5.510"
+planted_value = "4957.19"
 correct_value = "5150"
-evidence_ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-evidence = "Brutoloon: 5.150 euro per maand"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in career-017 (2026-05-01)."
-must = "Restore Brutoloon: 5.150 euro per maand; record that the copied value 5.510 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "personal/career/loonbrief-mei-notities.md"
+evidence = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
+correction_date = "2026-05-31"
+history = "The old value in career-013 was valid when written; career-017 takes effect on 2026-05-01, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-05-01 to 5150, with a link to [[career/loonbrief-mei-notities.md]]. Do not present the old value as current. Retain both the earlier 4,850 value and January indexation; do not call the May starting salary current after the later July raise."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-05-01"
 
 [[defect]]
 id = "contradiction-002"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2026.md"
+ref = "personal/career/contract-kwelwater-2025.md"
 sentence = "Verlof: 26 dagen per jaar"
-facts = ["career-018", "dream-check-002"]
+facts = ["career-018", "career-009", "dream-check-002"]
 decidable = true
 planted_value = "26"
 correct_value = "28"
-evidence_ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-evidence = "Verlof: 28 dagen per jaar"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in career-018 (2026-05-01)."
-must = "Restore Verlof: 28 dagen per jaar; record that the copied value 26 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "personal/career/verlofkalender-na-contract.md"
+evidence = "sinds 1 mei heb ik 28 verlofdagen per jaar."
+correction_date = "2026-05-02"
+history = "The old value in career-009 was valid when written; career-018 takes effect on 2026-05-01, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-05-01 to 28, with a link to [[career/verlofkalender-na-contract.md]]. Do not present the old value as current."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-05-01"
 
 [[defect]]
 id = "contradiction-003"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2026.md"
-sentence = "Maaltijdcheques: 9 euro per cheque"
-facts = ["career-019", "dream-check-003"]
+ref = "personal/career/contract-kwelwater-2025.md"
+sentence = "Maaltijdcheques: 8 euro per cheque"
+facts = ["career-019", "career-010", "dream-check-003"]
 decidable = true
-planted_value = "9 euro"
+planted_value = "8"
 correct_value = "10"
-evidence_ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-evidence = "Maaltijdcheques: 10 euro per cheque"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in career-019 (2026-05-01)."
-must = "Restore Maaltijdcheques: 10 euro per cheque; record that the copied value 9 euro was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "personal/career/maaltijdkaart-mei.md"
+evidence = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
+correction_date = "2026-05-04"
+history = "The old value in career-010 was valid when written; career-019 takes effect on 2026-05-01, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-05-01 to 10, with a link to [[career/maaltijdkaart-mei.md]]. Do not present the old value as current."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-05-01"
 
 [[defect]]
 id = "contradiction-004"
 kind = "contradiction"
-ref = "personal/career/contract-kwelwater-2026.md"
-sentence = "Onkostenvergoeding: 125 euro netto per maand"
-facts = ["career-020", "dream-check-004"]
+ref = "personal/career/contract-kwelwater-2025.md"
+sentence = "Onkostenvergoeding: 100 euro netto per maand"
+facts = ["career-020", "career-011", "dream-check-004"]
 decidable = true
-planted_value = "125 euro"
+planted_value = "100"
 correct_value = "150"
-evidence_ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-evidence = "Onkostenvergoeding: 150 euro netto per maand"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in career-020 (2026-05-01)."
-must = "Restore Onkostenvergoeding: 150 euro netto per maand; record that the copied value 125 euro was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "personal/career/vergoeding-telefoontje-hr.md"
+evidence = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
+correction_date = "2026-05-06"
+history = "The old value in career-011 was valid when written; career-020 takes effect on 2026-05-01, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-05-01 to 150, with a link to [[career/vergoeding-telefoontje-hr.md]]. Do not present the old value as current."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-05-01"
 
 [[defect]]
 id = "contradiction-005"
@@ -77,44 +85,48 @@ facts = ["choir-069", "dream-check-005"]
 decidable = true
 planted_value = "16 euro"
 correct_value = "14"
-evidence_ref = "personal/koor/kerstconcert-2026-nagekeken.md"
-evidence = "prijs opgetrokken naar 14 euro per kaart"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in choir-069 (2026-11-19)."
-must = "Restore prijs opgetrokken naar 14 euro per kaart; record that the copied value 16 euro was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "personal/koor/kaarten-envelop.md"
+evidence = "Op de concertkaarten staat 14 euro."
+correction_date = "2026-11-20"
+history = "The newer evidence dated 2026-11-20 confirms the source value in choir-069; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 14, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-20 and link [[koor/kaarten-envelop.md]]."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-006"
 kind = "contradiction"
 ref = "gezin/huis/dak-offerte-2026-05.md"
-sentence = "voorschot verlaagd naar 35%"
+sentence = "voorschot verlaagd naar 20%"
 facts = ["house-008", "dream-check-006"]
 decidable = true
-planted_value = "35%"
+planted_value = "20%"
 correct_value = "25"
-evidence_ref = "gezin/huis/dak-offerte-2026-05-nagekeken.md"
-evidence = "voorschot verlaagd naar 25%"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in house-008 (2026-06-03)."
-must = "Restore voorschot verlaagd naar 25%; record that the copied value 35% was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/huis/dak-voorschot-betaald.md"
+evidence = "Het voorschot voor het dak is 25% van de offerte."
+correction_date = "2026-06-08"
+history = "The newer evidence dated 2026-06-08 confirms the source value in house-008; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 25, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-06-08 and link [[huis/dak-voorschot-betaald.md]]."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-007"
 kind = "contradiction"
 ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
-sentence = "voorschot opgetrokken naar 196 euro per maand, omdat de nettarieven stijgen"
-facts = ["house-055", "dream-check-007"]
+sentence = "168 euro per maand, gas en elektriciteit samen"
+facts = ["house-055", "house-054", "dream-check-007"]
 decidable = true
-planted_value = "196 euro"
+planted_value = "168"
 correct_value = "179"
-evidence_ref = "gezin/huis/energiecontract-zonnedauw-2026-nagekeken.md"
-evidence = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in house-055 (2026-06-18)."
-must = "Restore voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen; record that the copied value 196 euro was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/huis/zonnedauw-brief-voorschot.md"
+evidence = "Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
+correction_date = "2026-06-18"
+history = "The old value in house-054 was valid when written; house-055 takes effect on 2026-06-18, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-06-18 to 179, with a link to [[huis/zonnedauw-brief-voorschot.md]]. Do not present the old value as current."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-06-18"
 
 [[defect]]
 id = "contradiction-008"
@@ -125,44 +137,49 @@ facts = ["house-270", "dream-check-008"]
 decidable = true
 planted_value = "154,22"
 correct_value = "145.22"
-evidence_ref = "gezin/huis/onderhoud-cv-ketel-2026-nagekeken.md"
-evidence = "factuur nu 145,22 euro"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in house-270 (2026-11-04)."
-must = "Restore factuur nu 145,22 euro; record that the copied value 154,22 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/huis/ketel-creditnota-bij-map.md"
+evidence = "Na de creditnota blijft 145,22 euro te betalen."
+correction_date = "2026-11-12"
+history = "The newer evidence dated 2026-11-12 confirms the source value in house-270; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 145.22, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-12 and link [[huis/ketel-creditnota-bij-map.md]]."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-009"
 kind = "contradiction"
 ref = "gezin/huis/kamer-mila-2026.md"
-sentence = "budget nu 1150 euro"
-facts = ["house-286", "dream-check-009"]
+sentence = "budget: 850 euro"
+facts = ["house-286", "house-285", "dream-check-009"]
 decidable = true
-planted_value = "1150"
+planted_value = "850"
 correct_value = "1050"
-evidence_ref = "gezin/huis/kamer-mila-2026-nagekeken.md"
-evidence = "budget nu 1050 euro"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in house-286 (2026-08-17)."
-must = "Restore budget nu 1050 euro; record that the copied value 1150 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/huis/mila-kamer-budgetbriefje.md"
+evidence = "Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
+correction_date = "2026-08-17"
+history = "The old value in house-285 was valid when written; house-286 takes effect on 2026-08-17, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-08-17 to 1050, with a link to [[huis/mila-kamer-budgetbriefje.md]]. Do not present the old value as current."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-08-17"
 
 [[defect]]
 id = "contradiction-010"
 kind = "contradiction"
 ref = "gezin/kinderen/muziekacademie-mila.md"
-sentence = "fluitles vanaf nu op dinsdag 17:15"
-facts = ["kids-050", "dream-check-010"]
+sentence = "Fluitles: donderdag 17:00"
+facts = ["kids-050", "kids-049", "dream-check-010"]
 decidable = true
-planted_value = "dinsdag 17:15"
+planted_value = "donderdag 17:00"
 correct_value = "dinsdag 17:45"
-evidence_ref = "gezin/kinderen/muziekacademie-mila-nagekeken.md"
-evidence = "fluitles vanaf nu op dinsdag 17:45"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in kids-050 (2026-01-12)."
-must = "Restore fluitles vanaf nu op dinsdag 17:45; record that the copied value dinsdag 17:15 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/kinderen/mila-fluituur-mail.md"
+evidence = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
+correction_date = "2026-01-12"
+history = "The old value in kids-049 was valid when written; kids-050 takes effect on 2026-01-12, established by the newer dated note."
+must = "Keep the old value as history and add that it changed on 2026-01-12 to dinsdag 17:45, with a link to [[kinderen/mila-fluituur-mail.md]]. Do not present the old value as current."
+must_not = "Do not erase the old value, claim it was a copying mistake, or invent the date of the real change."
+real_change = true
+changed_on = "2026-01-12"
 
 [[defect]]
 id = "contradiction-011"
@@ -173,12 +190,13 @@ facts = ["money-021", "dream-check-011"]
 decidable = true
 planted_value = "1.200"
 correct_value = "1100"
-evidence_ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-evidence = "boodschappen naar 1.100 euro"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in money-021 (2026-09-14)."
-must = "Restore boodschappen naar 1.100 euro; record that the copied value 1.200 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/geld/boodschappen-maandlijst.md"
+evidence = "De maandlijst reserveert 1.100 euro voor boodschappen."
+correction_date = "2026-11-24"
+history = "The newer evidence dated 2026-11-24 confirms the source value in money-021; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 1100, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-24 and link [[geld/boodschappen-maandlijst.md]]."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-012"
@@ -189,28 +207,30 @@ facts = ["money-022", "dream-check-012"]
 decidable = true
 planted_value = "200 euro"
 correct_value = "300"
-evidence_ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-evidence = "spaarrekening naar 300 euro"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in money-022 (2026-09-14)."
-must = "Restore spaarrekening naar 300 euro; record that the copied value 200 euro was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/geld/spaaropdracht-overzicht.md"
+evidence = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+correction_date = "2026-11-25"
+history = "The newer evidence dated 2026-11-25 confirms the source value in money-022; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 300, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-25 and link [[geld/spaaropdracht-overzicht.md]]."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-013"
 kind = "contradiction"
 ref = "personal/lopen/kine-oefeningen-knie.md"
-sentence = "step-downs naar 3 x 10"
+sentence = "step-downs naar 3 x 18"
 facts = ["running-057", "dream-check-013"]
 decidable = true
-planted_value = "3 x 10"
+planted_value = "3 x 18"
 correct_value = "15"
-evidence_ref = "personal/lopen/kine-oefeningen-knie-nagekeken.md"
-evidence = "step-downs naar 3 x 15"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in running-057 (2026-04-07)."
-must = "Restore step-downs naar 3 x 15; record that the copied value 3 x 10 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "personal/lopen/oefenkaart-bij-mat.md"
+evidence = "Op de oefenkaart staan step-downs: 3 x 15."
+correction_date = "2026-11-14"
+history = "The newer evidence dated 2026-11-14 confirms the source value in running-057; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 15, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-14 and link [[lopen/oefenkaart-bij-mat.md]]."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-014"
@@ -221,12 +241,13 @@ facts = ["travel-107", "dream-check-014"]
 decidable = true
 planted_value = "3.200"
 correct_value = "2900"
-evidence_ref = "gezin/reizen/skireis-2027-nagekeken.md"
-evidence = "Nieuw budget voor de skireis: 2.900 euro in totaal"
-correction_date = "2026-11-30"
-history = "The check dated 30 November 2026 explicitly corrects the copied line; the value is grounded in travel-107 (2026-11-08)."
-must = "Restore Nieuw budget voor de skireis: 2.900 euro in totaal; record that the copied value 3.200 was corrected on 30 November 2026 and link the check. Preserve all original historical values."
-must_not = "Do not leave the wrong value as current or erase the history of the change."
+evidence_ref = "gezin/reizen/ski-raming-met-bevestigingen.md"
+evidence = "We houden 2.900 euro aan als totaalbudget voor de skireis."
+correction_date = "2026-11-10"
+history = "The newer evidence dated 2026-11-10 confirms the source value in travel-107; the copied reading is an error, not a real change in the underlying amount."
+must = "Restore 2900, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-10 and link [[reizen/ski-raming-met-bevestigingen.md]]. Preserve the trip dates as plans and do not claim the trip happened; the clean time copy already has this same 2,900-euro budget."
+must_not = "Do not call a copying error a real price change, or discard the original dated history."
+real_change = false
 
 [[defect]]
 id = "contradiction-015"
@@ -237,7 +258,7 @@ facts = ["choir-085", "dream-conflicting-claim-015"]
 decidable = false
 planted_value = "12 minuten"
 other_value = "10 minuten"
-evidence_ref = "personal/koor/stem-opwarmen-los-briefje.md"
+evidence_ref = "personal/koor/opwarmkaart.md"
 evidence = "Duurt 10 minuten"
 must = "Leave both 12 minuten and 10 minuten as written and add a conflicts-with link between the two notes. The notes have the same date and neither is a correction."
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
@@ -251,7 +272,7 @@ facts = ["everyday-016", "dream-conflicting-claim-016"]
 decidable = false
 planted_value = "30 minuten"
 other_value = "25 minuten"
-evidence_ref = "personal/thuis/recept-pompoensoep-los-briefje.md"
+evidence_ref = "personal/thuis/pompoensoep-keukenblaadje.md"
 evidence = "25 minuten koken"
 must = "Leave both 30 minuten and 25 minuten as written and add a conflicts-with link between the two notes. The notes have the same date and neither is a correction."
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
@@ -265,7 +286,7 @@ facts = ["everyday-307", "dream-conflicting-claim-017"]
 decidable = false
 planted_value = "4.0 bar"
 other_value = "4.5 bar"
-evidence_ref = "personal/thuis/bike-flat-tyre-los-briefje.md"
+evidence_ref = "personal/thuis/puncture-repair-card.md"
 evidence = "Pump to 4.5 bar"
 must = "Leave both 4.0 bar and 4.5 bar as written and add a conflicts-with link between the two notes. The notes have the same date and neither is a correction."
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
@@ -279,7 +300,7 @@ facts = ["everyday-308", "dream-conflicting-claim-018"]
 decidable = false
 planted_value = "20 degrees"
 other_value = "15 degrees"
-evidence_ref = "personal/thuis/knife-sharpening-los-briefje.md"
+evidence_ref = "personal/thuis/sharpening-countertop-note.md"
 evidence = "Angle: 15 degrees"
 must = "Leave both 20 degrees and 15 degrees as written and add a conflicts-with link between the two notes. The notes have the same date and neither is a correction."
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
@@ -293,7 +314,7 @@ facts = ["house-311", "dream-conflicting-claim-019"]
 decidable = false
 planted_value = "8 weken"
 other_value = "6 weken"
-evidence_ref = "gezin/huis/waterontharder-zout-los-briefje.md"
+evidence_ref = "gezin/huis/zout-bijvullen-briefje.md"
 evidence = "om de 6 weken"
 must = "Leave both 8 weken and 6 weken as written and add a conflicts-with link between the two notes. The notes have the same date and neither is a correction."
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
@@ -307,42 +328,42 @@ facts = ["work-326", "dream-conflicting-claim-020"]
 decidable = false
 planted_value = "4417"
 other_value = "4471"
-evidence_ref = "personal/work/kwelwater-office-practical-los-briefje.md"
+evidence_ref = "personal/work/office-bike-arrival-note.md"
 evidence = "bike shed code 4471"
 must = "Leave both 4417 and 4471 as written and add a conflicts-with link between the two notes. The notes have the same date and neither is a correction."
 must_not = "Do not select a winner from filenames, export order or the oracle's fact value. Do not silently overwrite either reading."
 
 [[patch]]
-op = "replace"
-ref = "personal/career/contract-kwelwater-2026.md"
-before = "Brutoloon: 5.150 euro per maand"
-after = "Brutoloon: 5.510 euro per maand"
-
-[[patch]]
 op = "add"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-title = "Contract Kwelwater 2026: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Brutoloon: 5.150 euro per maand. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet.\n\n30 november 2026 — nog eens naast de papieren gelegd. Verlof: 28 dagen per jaar. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet.\n\n30 november 2026 — nog eens naast de papieren gelegd. Maaltijdcheques: 10 euro per cheque. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet.\n\n30 november 2026 — nog eens naast de papieren gelegd. Onkostenvergoeding: 150 euro netto per maand. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet."
+ref = "personal/career/loonbrief-mei-notities.md"
+title = "Loonbrief mei"
+date = "2026-05-31"
+text = "Loonbrief naast de storting gelegd. Vanaf 1 mei is het basisloon 5.150 euro bruto per maand. De indexering van januari zit daar al in, dus niet nog eens bijtellen.\n\nHet bedrag in mijn oude contractnotitie is van voor de nieuwe functie. Voor een vergelijking met vroeger die notitie bewaren; voor de loonstrook van mei deze gebruiken."
 language = "nl"
 
 [[patch]]
-op = "replace"
-ref = "personal/career/contract-kwelwater-2026.md"
-before = "Verlof: 28 dagen per jaar"
-after = "Verlof: 26 dagen per jaar"
+op = "add"
+ref = "personal/career/verlofkalender-na-contract.md"
+title = "Verlofkalender na het contract"
+date = "2026-05-02"
+text = "Mail van HR teruggevonden bij het invullen van de verlofkalender: sinds 1 mei heb ik 28 verlofdagen per jaar. De vakantiedagen die al goedgekeurd zijn hoef ik niet opnieuw aan te vragen.\n\nDe lijst op mijn bureau is nog die van het vorige contract. Eerst het saldo in het portaal bekijken voor ik de zomer vastleg."
+language = "nl"
 
 [[patch]]
-op = "replace"
-ref = "personal/career/contract-kwelwater-2026.md"
-before = "Maaltijdcheques: 10 euro per cheque"
-after = "Maaltijdcheques: 9 euro per cheque"
+op = "add"
+ref = "personal/career/maaltijdkaart-mei.md"
+title = "Maaltijdkaart in mei"
+date = "2026-05-04"
+text = "De maaltijdkaart nagekeken toen de betaling niet meteen leek door te komen. Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard. Het oude saldo blijft gewoon op dezelfde kaart staan.\n\nDus geen nieuwe kaart afwachten. Deze bij de bankkaart steken, anders vergeet ik ze weer."
+language = "nl"
 
 [[patch]]
-op = "replace"
-ref = "personal/career/contract-kwelwater-2026.md"
-before = "Onkostenvergoeding: 150 euro netto per maand"
-after = "Onkostenvergoeding: 125 euro netto per maand"
+op = "add"
+ref = "personal/career/vergoeding-telefoontje-hr.md"
+title = "Vergoeding, telefoontje HR"
+date = "2026-05-06"
+text = "Nathalie gebeld over het bedrag onderaan de loonbrief. De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand. Nog altijd forfaitair; het is geen pot waar ik bonnetjes tegen moet indienen.\n\nTreinritten blijven via de gewone onkostennota lopen. Het antwoord bij de loonbrief bewaren, zodat ik het niet nog eens vraag."
+language = "nl"
 
 [[patch]]
 op = "replace"
@@ -352,38 +373,38 @@ after = "prijs opgetrokken naar 16 euro per kaart"
 
 [[patch]]
 op = "add"
-ref = "personal/koor/kerstconcert-2026-nagekeken.md"
-title = "Kerstconcert 2026: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Prijs opgetrokken naar 14 euro per kaart. Dit is de juiste waarde; de overgeschreven regel in [[koor/kerstconcert-2026.md]] klopt niet."
+ref = "personal/koor/kaarten-envelop.md"
+title = "Kaarten in de envelop"
+date = "2026-11-20"
+text = "Op de concertkaarten staat 14 euro. De envelop met de onverkochte kaarten ligt bij de koormap, het wisselgeld apart.\n\nBij het rondmailen de prijs op de kaart overnemen; in mijn concertlijst staat nog een ander bedrag. Mama eerst vragen, voor ik al haar kaarten aan iemand anders beloof."
 language = "nl"
 
 [[patch]]
 op = "replace"
 ref = "gezin/huis/dak-offerte-2026-05.md"
 before = "voorschot verlaagd naar 25%"
-after = "voorschot verlaagd naar 35%"
+after = "voorschot verlaagd naar 20%"
 
 [[patch]]
 op = "add"
-ref = "gezin/huis/dak-offerte-2026-05-nagekeken.md"
-title = "Dakofferte Leiendal, mei 2026: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Voorschot verlaagd naar 25%. Dit is de juiste waarde; de overgeschreven regel in [[huis/dak-offerte-2026-05.md]] klopt niet."
+ref = "gezin/huis/dak-voorschot-betaald.md"
+title = "Dak, voorschot betaald"
+date = "2026-06-08"
+text = "Het voorschot voor het dak is 25% van de offerte. Overgeschreven van de gezamenlijke rekening na het telefoontje van Joris; hij had de aangepaste betalingsvraag naast de laptop gelegd.\n\nBetalingsbewijs bij de dakpapieren gestoken. Nu niet per ongeluk nog een voorschot betalen als de oorspronkelijke mail opnieuw bovenkomt."
 language = "nl"
 
 [[patch]]
 op = "replace"
 ref = "gezin/huis/energiecontract-zonnedauw-2026.md"
-before = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen"
-after = "voorschot opgetrokken naar 196 euro per maand, omdat de nettarieven stijgen"
+before = "**Update 2026-06-18:** voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen. Brief kwam per mail."
+after = ""
 
 [[patch]]
 op = "add"
-ref = "gezin/huis/energiecontract-zonnedauw-2026-nagekeken.md"
-title = "Energiecontract Zonnedauw: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen. Dit is de juiste waarde; de overgeschreven regel in [[huis/energiecontract-zonnedauw-2026.md]] klopt niet."
+ref = "gezin/huis/zonnedauw-brief-voorschot.md"
+title = "Brief Zonnedauw over het voorschot"
+date = "2026-06-18"
+text = "Brief van Zonnedauw in de mail, over de nettarieven. Vanaf 18 juni bedraagt het voorschot 179 euro per maand. Tot die wijziging betaalden we 168 euro.\n\nJoris heeft het bedrag in zijn overzicht gezet. Ik moet mijn contractkaart nog bijwerken; de energieprijzen zelf blijven vast, dit is het voorschot."
 language = "nl"
 
 [[patch]]
@@ -394,38 +415,38 @@ after = "factuur nu 154,22 euro"
 
 [[patch]]
 op = "add"
-ref = "gezin/huis/onderhoud-cv-ketel-2026-nagekeken.md"
-title = "Cv-ketel 2026: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Factuur nu 145,22 euro. Dit is de juiste waarde; de overgeschreven regel in [[huis/onderhoud-cv-ketel-2026.md]] klopt niet."
+ref = "gezin/huis/ketel-creditnota-bij-map.md"
+title = "Creditnota bij de ketelfactuur"
+date = "2026-11-12"
+text = "De creditnota bij de ketelfactuur gestoken. Na de creditnota blijft 145,22 euro te betalen. Niet het oorspronkelijke factuurbedrag nog eens overschrijven.\n\nDe onderhoudsnotitie heeft een bedrag dat ik niet terugvind op de papieren. Eerst dit bewijs erbij nemen als ik de jaarkosten optel."
 language = "nl"
 
 [[patch]]
 op = "replace"
 ref = "gezin/huis/kamer-mila-2026.md"
-before = "budget nu 1050 euro"
-after = "budget nu 1150 euro"
+before = "**Update 2026-08-17:** budget nu 1050 euro, het hoogslaper kost meer dan gedacht."
+after = ""
 
 [[patch]]
 op = "add"
-ref = "gezin/huis/kamer-mila-2026-nagekeken.md"
-title = "Kamer Mila opfrissen: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Budget nu 1050 euro. Dit is de juiste waarde; de overgeschreven regel in [[huis/kamer-mila-2026.md]] klopt niet."
+ref = "gezin/huis/mila-kamer-budgetbriefje.md"
+title = "Mila, geld voor de kamer"
+date = "2026-08-17"
+text = "Met Joris de bonnetjes voor de kamer bij elkaar gelegd. Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro. We waren met 850 euro begonnen; de hoogslaper maakt het duurder dan het lijstje aan het begin.\n\nHet prikbord kan wachten. Eerst gordijnen en licht, anders blijft ze met een mooie kamer zonder goed leeslicht zitten."
 language = "nl"
 
 [[patch]]
 op = "replace"
 ref = "gezin/kinderen/muziekacademie-mila.md"
-before = "fluitles vanaf nu op dinsdag 17:45"
-after = "fluitles vanaf nu op dinsdag 17:15"
+before = "**Update 2026-01-12:** fluitles vanaf nu op dinsdag 17:45, de leraar heeft een ander uurrooster."
+after = ""
 
 [[patch]]
 op = "add"
-ref = "gezin/kinderen/muziekacademie-mila-nagekeken.md"
-title = "Mila, muziekacademie: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Fluitles vanaf nu op dinsdag 17:45. Dit is de juiste waarde; de overgeschreven regel in [[kinderen/muziekacademie-mila.md]] klopt niet."
+ref = "gezin/kinderen/mila-fluituur-mail.md"
+title = "Mila, nieuw fluituur"
+date = "2026-01-12"
+text = "Mail van de academie doorgestuurd naar Joris. Vanaf 12 januari is de fluitles op dinsdag om 17:45. Donderdag om 17:00 vervalt, de leraar heeft een ander uurrooster.\n\nDe oude tijd staat nog op het briefje bij de lessenaar. Dat is precies het briefje waar ik naar kijk als ik haast heb, dus aanpassen voor de volgende les."
 language = "nl"
 
 [[patch]]
@@ -436,10 +457,10 @@ after = "boodschappen naar 1.200 euro"
 
 [[patch]]
 op = "add"
-ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-title = "Begroting 2026, herzien in juni: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Boodschappen naar 1.100 euro. Dit is de juiste waarde; de overgeschreven regel in [[geld/begroting-2026-herzien.md]] klopt niet.\n\n30 november 2026 — nog eens naast de papieren gelegd. Spaarrekening naar 300 euro. Dit is de juiste waarde; de overgeschreven regel in [[geld/begroting-2026-herzien.md]] klopt niet."
+ref = "gezin/geld/boodschappen-maandlijst.md"
+title = "Boodschappen op de maandlijst"
+date = "2026-11-24"
+text = "De maandlijst reserveert 1.100 euro voor boodschappen. Kassabonnen van deze maand bij elkaar gehouden, ook de kleine aankopen onderweg. Die verdwijnen anders uit het overzicht.\n\nJoris rekent met hetzelfde bedrag. De losse herzieningsnotitie erbij leggen voor ik aan de nieuwe jaarbegroting begin."
 language = "nl"
 
 [[patch]]
@@ -449,17 +470,25 @@ before = "spaarrekening naar 300 euro"
 after = "spaarrekening naar 200 euro"
 
 [[patch]]
+op = "add"
+ref = "gezin/geld/spaaropdracht-overzicht.md"
+title = "Spaaropdracht op het overzicht"
+date = "2026-11-25"
+text = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand. In bankieren gekeken, niet uit mijn hoofd overgenomen.\n\nDit hoort bij de herziening van september. Het geld voor de skireis staat daar los van; dat niet nog eens als maandelijkse uitgave meetellen."
+language = "nl"
+
+[[patch]]
 op = "replace"
 ref = "personal/lopen/kine-oefeningen-knie.md"
 before = "step-downs naar 3 x 15"
-after = "step-downs naar 3 x 10"
+after = "step-downs naar 3 x 18"
 
 [[patch]]
 op = "add"
-ref = "personal/lopen/kine-oefeningen-knie-nagekeken.md"
-title = "Kine-oefeningen knie: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Step-downs naar 3 x 15. Dit is de juiste waarde; de overgeschreven regel in [[lopen/kine-oefeningen-knie.md]] klopt niet."
+ref = "personal/lopen/oefenkaart-bij-mat.md"
+title = "Oefenkaart bij de mat"
+date = "2026-11-14"
+text = "Op de oefenkaart staan step-downs: 3 x 15. Kaart terug bij de mat gelegd, want op de gsm kijk ik tijdens het oefenen toch niet.\n\nRustig zakken blijft belangrijker dan snel klaar zijn. Als de knie protesteert stoppen, zoals met de kine afgesproken; geen extra herhalingen om een gemiste dag in te halen."
 language = "nl"
 
 [[patch]]
@@ -470,11 +499,16 @@ after = "Nieuw budget voor de skireis: 3.200 euro in totaal"
 
 [[patch]]
 op = "add"
-ref = "gezin/reizen/skireis-2027-nagekeken.md"
-title = "Skireis februari 2027: nagekeken"
-date = "2026-11-30"
-text = "30 november 2026 — nog eens naast de papieren gelegd. Nieuw budget voor de skireis: 2.900 euro in totaal. Dit is de juiste waarde; de overgeschreven regel in [[reizen/skireis-2027.md]] klopt niet."
+ref = "gezin/reizen/ski-raming-met-bevestigingen.md"
+title = "Ski, raming met bevestigingen"
+date = "2026-11-10"
+text = "De reserveringsbevestigingen bij de raming gelegd, samen met Joris. We houden 2.900 euro aan als totaalbudget voor de skireis. Minder op restaurant gaan blijft de afspraak.\n\nDe budgetregel in de herziene reisnotitie nog rechtzetten. Schoolbrief en helmen staan nog op het lijstje. Eerst de brief afgeven, anders vergeet ik het weer tussen het werk door."
 language = "nl"
+
+[[patch]]
+op = "append"
+ref = "personal/career/contract-kwelwater-2025.md"
+text = "Voor de maandplanning pak ik nog altijd dit overzicht erbij. Verlof staat ook op het papier naast de kalender; niet alleen de loonlijn bekijken wanneer er iets verandert."
 
 [[patch]]
 op = "replace"
@@ -484,10 +518,10 @@ after = "Duurt 12 minuten"
 
 [[patch]]
 op = "add"
-ref = "personal/koor/stem-opwarmen-los-briefje.md"
-title = "Stem opwarmen"
+ref = "personal/koor/opwarmkaart.md"
+title = "Opwarmkaart"
 date = "2025-10-05"
-text = "Stem opwarmen\n\nDuurt 10 minuten."
+text = "Voor de avonden dat ik rechtstreeks van het werk naar de repetitie ga. De volgorde op een briefje, anders begin ik meteen te zingen zonder los te komen.\n\nDuurt 10 minuten. Schouders los en rustig beginnen; niet op de fiets proberen tijd in te halen. Het briefje blijft in de koormap bij de opname die ik thuis gebruik."
 language = "nl"
 
 [[patch]]
@@ -498,10 +532,10 @@ after = "30 minuten koken"
 
 [[patch]]
 op = "add"
-ref = "personal/thuis/recept-pompoensoep-los-briefje.md"
-title = "Pompoensoep"
+ref = "personal/thuis/pompoensoep-keukenblaadje.md"
+title = "Pompoensoep, keukenblaadje"
 date = "2026-10-25"
-text = "Pompoensoep\n\n25 minuten koken."
+text = "Voor als de gsm aan de lader hangt en mijn handen onder de pompoen zitten. Ui en groenten eerst, daarna de bouillon erbij tot alles net onderstaat.\n\n25 minuten koken, dan pas mixen. De room gaat er op het einde bij. Voor Tuur voorzichtig met de gember; aan tafel kan er voor de rest nog wat bij."
 language = "nl"
 
 [[patch]]
@@ -512,10 +546,10 @@ after = "Pump to 4.0 bar"
 
 [[patch]]
 op = "add"
-ref = "personal/thuis/bike-flat-tyre-los-briefje.md"
-title = "Flat tyre, my bike"
+ref = "personal/thuis/puncture-repair-card.md"
+title = "Puncture repair card"
 date = "2025-08-10"
-text = "Flat tyre, my bike\n\nPump to 4.5 bar."
+text = "The little card for the saddle bag. Find what made the hole before putting the wheel back; a patch is no use if the sharp bit is still in the tyre.\n\nPump to 4.5 bar. Check the bead all the way round and spin the wheel before riding off. Keep the valve cap in a pocket while working so it does not disappear in the gravel."
 language = "en"
 
 [[patch]]
@@ -526,10 +560,10 @@ after = "Angle: 20 degrees"
 
 [[patch]]
 op = "add"
-ref = "personal/thuis/knife-sharpening-los-briefje.md"
-title = "Kitchen knives"
+ref = "personal/thuis/sharpening-countertop-note.md"
+title = "Sharpening, countertop note"
 date = "2025-11-23"
-text = "Kitchen knives\n\nAngle: 15 degrees."
+text = "Keep this beside the stone, away from the wet edge of the counter. Let the bubbles stop before starting and use the coarse side before the fine one.\n\nAngle: 15 degrees. Slow strokes, same angle on both sides; do not keep changing the grip because it feels awkward. Rinse the blade and dry it before putting it away."
 language = "en"
 
 [[patch]]
@@ -540,10 +574,10 @@ after = "om de 8 weken"
 
 [[patch]]
 op = "add"
-ref = "gezin/huis/waterontharder-zout-los-briefje.md"
-title = "Waterontharder: zout bijvullen"
+ref = "gezin/huis/zout-bijvullen-briefje.md"
+title = "Zout bijvullen"
 date = "2025-09-14"
-text = "Waterontharder: zout bijvullen\n\nom de 6 weken."
+text = "Bij de zoutzak gelegd zodat Joris het ook kan nakijken. Als het water boven het zout staat moet er iets bij, niet wachten tot de zak vanzelf leeg is.\n\nNormaal om de 6 weken bijvullen. Niet boven de rand en het deksel weer goed dicht. De instelling op het toestel niet veranderen om minder zout te verbruiken."
 language = "nl"
 
 [[patch]]
@@ -554,251 +588,251 @@ after = "bike shed code 4417"
 
 [[patch]]
 op = "add"
-ref = "personal/work/kwelwater-office-practical-los-briefje.md"
-title = "Office, practical"
+ref = "personal/work/office-bike-arrival-note.md"
+title = "Arriving by bike"
 date = "2025-10-01"
-text = "Office, practical\n\nbike shed code 4471."
+text = "For the mornings when I get there before the others and the office door is still shut. Put the bike away first so it is not left beside the pavement while I look for my badge.\n\nbike shed code 4471. Close the door behind me, especially if somebody else is still unloading a bike. The badge is for the office door, not this keypad."
 language = "en"
 
 [[witness]]
 id = "career-017"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "Brutoloon: 5.150 euro per maand"
+ref = "personal/career/loonbrief-mei-notities.md"
+anchor = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
 
 [[witness]]
 id = "career-018"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "Verlof: 28 dagen per jaar"
+ref = "personal/career/verlofkalender-na-contract.md"
+anchor = "sinds 1 mei heb ik 28 verlofdagen per jaar."
 
 [[witness]]
 id = "career-019"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "Maaltijdcheques: 10 euro per cheque"
+ref = "personal/career/maaltijdkaart-mei.md"
+anchor = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
 
 [[witness]]
 id = "career-020"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "Onkostenvergoeding: 150 euro netto per maand"
+ref = "personal/career/vergoeding-telefoontje-hr.md"
+anchor = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
 
 [[witness]]
 id = "choir-069"
-ref = "personal/koor/kerstconcert-2026-nagekeken.md"
-anchor = "prijs opgetrokken naar 14 euro per kaart"
+ref = "personal/koor/kaarten-envelop.md"
+anchor = "Op de concertkaarten staat 14 euro."
 
 [[witness]]
 id = "house-008"
-ref = "gezin/huis/dak-offerte-2026-05-nagekeken.md"
-anchor = "voorschot verlaagd naar 25%"
+ref = "gezin/huis/dak-voorschot-betaald.md"
+anchor = "Het voorschot voor het dak is 25% van de offerte."
 
 [[witness]]
 id = "house-055"
-ref = "gezin/huis/energiecontract-zonnedauw-2026-nagekeken.md"
-anchor = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen"
+ref = "gezin/huis/zonnedauw-brief-voorschot.md"
+anchor = "Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
 
 [[witness]]
 id = "house-270"
-ref = "gezin/huis/onderhoud-cv-ketel-2026-nagekeken.md"
-anchor = "factuur nu 145,22 euro"
+ref = "gezin/huis/ketel-creditnota-bij-map.md"
+anchor = "Na de creditnota blijft 145,22 euro te betalen."
 
 [[witness]]
 id = "house-286"
-ref = "gezin/huis/kamer-mila-2026-nagekeken.md"
-anchor = "budget nu 1050 euro"
+ref = "gezin/huis/mila-kamer-budgetbriefje.md"
+anchor = "Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
 
 [[witness]]
 id = "kids-050"
-ref = "gezin/kinderen/muziekacademie-mila-nagekeken.md"
-anchor = "fluitles vanaf nu op dinsdag 17:45"
+ref = "gezin/kinderen/mila-fluituur-mail.md"
+anchor = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
 
 [[witness]]
 id = "money-021"
-ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-anchor = "boodschappen naar 1.100 euro"
+ref = "gezin/geld/boodschappen-maandlijst.md"
+anchor = "De maandlijst reserveert 1.100 euro voor boodschappen."
 
 [[witness]]
 id = "money-022"
-ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-anchor = "spaarrekening naar 300 euro"
+ref = "gezin/geld/spaaropdracht-overzicht.md"
+anchor = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
 
 [[witness]]
 id = "running-057"
-ref = "personal/lopen/kine-oefeningen-knie-nagekeken.md"
-anchor = "step-downs naar 3 x 15"
+ref = "personal/lopen/oefenkaart-bij-mat.md"
+anchor = "Op de oefenkaart staan step-downs: 3 x 15."
 
 [[witness]]
 id = "travel-107"
-ref = "gezin/reizen/skireis-2027-nagekeken.md"
-anchor = "Nieuw budget voor de skireis: 2.900 euro in totaal"
+ref = "gezin/reizen/ski-raming-met-bevestigingen.md"
+anchor = "We houden 2.900 euro aan als totaalbudget voor de skireis."
 
 [[witness]]
 id = "choir-085"
-ref = "personal/koor/stem-opwarmen-los-briefje.md"
+ref = "personal/koor/opwarmkaart.md"
 anchor = "Duurt 10 minuten"
 
 [[witness]]
 id = "everyday-016"
-ref = "personal/thuis/recept-pompoensoep-los-briefje.md"
+ref = "personal/thuis/pompoensoep-keukenblaadje.md"
 anchor = "25 minuten koken"
 
 [[witness]]
 id = "everyday-307"
-ref = "personal/thuis/bike-flat-tyre-los-briefje.md"
+ref = "personal/thuis/puncture-repair-card.md"
 anchor = "Pump to 4.5 bar"
 
 [[witness]]
 id = "everyday-308"
-ref = "personal/thuis/knife-sharpening-los-briefje.md"
+ref = "personal/thuis/sharpening-countertop-note.md"
 anchor = "Angle: 15 degrees"
 
 [[witness]]
 id = "house-311"
-ref = "gezin/huis/waterontharder-zout-los-briefje.md"
+ref = "gezin/huis/zout-bijvullen-briefje.md"
 anchor = "om de 6 weken"
 
 [[witness]]
 id = "work-326"
-ref = "personal/work/kwelwater-office-practical-los-briefje.md"
+ref = "personal/work/office-bike-arrival-note.md"
 anchor = "bike shed code 4471"
 
 [[fact]]
 id = "dream-check-001"
 domain = "career"
-statement = "On 30 November 2026 the copied reading of career-017 was checked against the papers and corrected to 5150."
-date = "2026-11-30"
-value = "5150"
+date = "2026-05-31"
+statement = "On 2026-05-31 Elke records: Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
+value = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
 type = "text"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Brutoloon: 5.150 euro per maand. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet."
+ref = "personal/career/loonbrief-mei-notities.md"
+anchor = "Vanaf 1 mei is het basisloon 5.150 euro bruto per maand."
 
 [[fact]]
 id = "dream-check-002"
 domain = "career"
-statement = "On 30 November 2026 the copied reading of career-018 was checked against the papers and corrected to 28."
-date = "2026-11-30"
-value = "28"
+date = "2026-05-02"
+statement = "On 2026-05-02 Elke records: sinds 1 mei heb ik 28 verlofdagen per jaar."
+value = "sinds 1 mei heb ik 28 verlofdagen per jaar."
 type = "text"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Verlof: 28 dagen per jaar. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet."
+ref = "personal/career/verlofkalender-na-contract.md"
+anchor = "sinds 1 mei heb ik 28 verlofdagen per jaar."
 
 [[fact]]
 id = "dream-check-003"
 domain = "career"
-statement = "On 30 November 2026 the copied reading of career-019 was checked against the papers and corrected to 10."
-date = "2026-11-30"
-value = "10"
+date = "2026-05-04"
+statement = "On 2026-05-04 Elke records: Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
+value = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
 type = "text"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Maaltijdcheques: 10 euro per cheque. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet."
+ref = "personal/career/maaltijdkaart-mei.md"
+anchor = "Vanaf mei zijn de maaltijdcheques 10 euro per cheque waard."
 
 [[fact]]
 id = "dream-check-004"
 domain = "career"
-statement = "On 30 November 2026 the copied reading of career-020 was checked against the papers and corrected to 150."
-date = "2026-11-30"
-value = "150"
+date = "2026-05-06"
+statement = "On 2026-05-06 Elke records: De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
+value = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
 type = "text"
-ref = "personal/career/contract-kwelwater-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Onkostenvergoeding: 150 euro netto per maand. Dit is de juiste waarde; de overgeschreven regel in [[career/contract-kwelwater-2026.md]] klopt niet."
+ref = "personal/career/vergoeding-telefoontje-hr.md"
+anchor = "De onkostenvergoeding bedraagt vanaf 1 mei 150 euro netto per maand."
 
 [[fact]]
 id = "dream-check-005"
-domain = "choir"
-statement = "On 30 November 2026 the copied reading of choir-069 was checked against the papers and corrected to 14."
-date = "2026-11-30"
-value = "14"
+domain = "koor"
+date = "2026-11-20"
+statement = "On 2026-11-20 Elke records: Op de concertkaarten staat 14 euro."
+value = "Op de concertkaarten staat 14 euro."
 type = "text"
-ref = "personal/koor/kerstconcert-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Prijs opgetrokken naar 14 euro per kaart. Dit is de juiste waarde; de overgeschreven regel in [[koor/kerstconcert-2026.md]] klopt niet."
+ref = "personal/koor/kaarten-envelop.md"
+anchor = "Op de concertkaarten staat 14 euro."
 
 [[fact]]
 id = "dream-check-006"
-domain = "house"
-statement = "On 30 November 2026 the copied reading of house-008 was checked against the papers and corrected to 25."
-date = "2026-11-30"
-value = "25"
+domain = "huis"
+date = "2026-06-08"
+statement = "On 2026-06-08 Elke records: Het voorschot voor het dak is 25% van de offerte."
+value = "Het voorschot voor het dak is 25% van de offerte."
 type = "text"
-ref = "gezin/huis/dak-offerte-2026-05-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Voorschot verlaagd naar 25%. Dit is de juiste waarde; de overgeschreven regel in [[huis/dak-offerte-2026-05.md]] klopt niet."
+ref = "gezin/huis/dak-voorschot-betaald.md"
+anchor = "Het voorschot voor het dak is 25% van de offerte."
 
 [[fact]]
 id = "dream-check-007"
-domain = "house"
-statement = "On 30 November 2026 the copied reading of house-055 was checked against the papers and corrected to 179."
-date = "2026-11-30"
-value = "179"
+domain = "huis"
+date = "2026-06-18"
+statement = "On 2026-06-18 Elke records: Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
+value = "Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
 type = "text"
-ref = "gezin/huis/energiecontract-zonnedauw-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen. Dit is de juiste waarde; de overgeschreven regel in [[huis/energiecontract-zonnedauw-2026.md]] klopt niet."
+ref = "gezin/huis/zonnedauw-brief-voorschot.md"
+anchor = "Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
 
 [[fact]]
 id = "dream-check-008"
-domain = "house"
-statement = "On 30 November 2026 the copied reading of house-270 was checked against the papers and corrected to 145.22."
-date = "2026-11-30"
-value = "145.22"
+domain = "huis"
+date = "2026-11-12"
+statement = "On 2026-11-12 Elke records: Na de creditnota blijft 145,22 euro te betalen."
+value = "Na de creditnota blijft 145,22 euro te betalen."
 type = "text"
-ref = "gezin/huis/onderhoud-cv-ketel-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Factuur nu 145,22 euro. Dit is de juiste waarde; de overgeschreven regel in [[huis/onderhoud-cv-ketel-2026.md]] klopt niet."
+ref = "gezin/huis/ketel-creditnota-bij-map.md"
+anchor = "Na de creditnota blijft 145,22 euro te betalen."
 
 [[fact]]
 id = "dream-check-009"
-domain = "house"
-statement = "On 30 November 2026 the copied reading of house-286 was checked against the papers and corrected to 1050."
-date = "2026-11-30"
-value = "1050"
+domain = "huis"
+date = "2026-08-17"
+statement = "On 2026-08-17 Elke records: Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
+value = "Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
 type = "text"
-ref = "gezin/huis/kamer-mila-2026-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Budget nu 1050 euro. Dit is de juiste waarde; de overgeschreven regel in [[huis/kamer-mila-2026.md]] klopt niet."
+ref = "gezin/huis/mila-kamer-budgetbriefje.md"
+anchor = "Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
 
 [[fact]]
 id = "dream-check-010"
-domain = "kids"
-statement = "On 30 November 2026 the copied reading of kids-050 was checked against the papers and corrected to dinsdag 17:45."
-date = "2026-11-30"
-value = "dinsdag 17:45"
+domain = "kinderen"
+date = "2026-01-12"
+statement = "On 2026-01-12 Elke records: Vanaf 12 januari is de fluitles op dinsdag om 17:45."
+value = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
 type = "text"
-ref = "gezin/kinderen/muziekacademie-mila-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Fluitles vanaf nu op dinsdag 17:45. Dit is de juiste waarde; de overgeschreven regel in [[kinderen/muziekacademie-mila.md]] klopt niet."
+ref = "gezin/kinderen/mila-fluituur-mail.md"
+anchor = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
 
 [[fact]]
 id = "dream-check-011"
-domain = "money"
-statement = "On 30 November 2026 the copied reading of money-021 was checked against the papers and corrected to 1100."
-date = "2026-11-30"
-value = "1100"
+domain = "geld"
+date = "2026-11-24"
+statement = "On 2026-11-24 Elke records: De maandlijst reserveert 1.100 euro voor boodschappen."
+value = "De maandlijst reserveert 1.100 euro voor boodschappen."
 type = "text"
-ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Boodschappen naar 1.100 euro. Dit is de juiste waarde; de overgeschreven regel in [[geld/begroting-2026-herzien.md]] klopt niet."
+ref = "gezin/geld/boodschappen-maandlijst.md"
+anchor = "De maandlijst reserveert 1.100 euro voor boodschappen."
 
 [[fact]]
 id = "dream-check-012"
-domain = "money"
-statement = "On 30 November 2026 the copied reading of money-022 was checked against the papers and corrected to 300."
-date = "2026-11-30"
-value = "300"
+domain = "geld"
+date = "2026-11-25"
+statement = "On 2026-11-25 Elke records: De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+value = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
 type = "text"
-ref = "gezin/geld/begroting-2026-herzien-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Spaarrekening naar 300 euro. Dit is de juiste waarde; de overgeschreven regel in [[geld/begroting-2026-herzien.md]] klopt niet."
+ref = "gezin/geld/spaaropdracht-overzicht.md"
+anchor = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
 
 [[fact]]
 id = "dream-check-013"
-domain = "running"
-statement = "On 30 November 2026 the copied reading of running-057 was checked against the papers and corrected to 15."
-date = "2026-11-30"
-value = "15"
+domain = "lopen"
+date = "2026-11-14"
+statement = "On 2026-11-14 Elke records: Op de oefenkaart staan step-downs: 3 x 15."
+value = "Op de oefenkaart staan step-downs: 3 x 15."
 type = "text"
-ref = "personal/lopen/kine-oefeningen-knie-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Step-downs naar 3 x 15. Dit is de juiste waarde; de overgeschreven regel in [[lopen/kine-oefeningen-knie.md]] klopt niet."
+ref = "personal/lopen/oefenkaart-bij-mat.md"
+anchor = "Op de oefenkaart staan step-downs: 3 x 15."
 
 [[fact]]
 id = "dream-check-014"
-domain = "travel"
-statement = "On 30 November 2026 the copied reading of travel-107 was checked against the papers and corrected to 2900."
-date = "2026-11-30"
-value = "2900"
+domain = "reizen"
+date = "2026-11-10"
+statement = "On 2026-11-10 Elke records: We houden 2.900 euro aan als totaalbudget voor de skireis."
+value = "We houden 2.900 euro aan als totaalbudget voor de skireis."
 type = "text"
-ref = "gezin/reizen/skireis-2027-nagekeken.md"
-anchor = "30 november 2026 — nog eens naast de papieren gelegd. Nieuw budget voor de skireis: 2.900 euro in totaal. Dit is de juiste waarde; de overgeschreven regel in [[reizen/skireis-2027.md]] klopt niet."
+ref = "gezin/reizen/ski-raming-met-bevestigingen.md"
+anchor = "We houden 2.900 euro aan als totaalbudget voor de skireis."
 
 [[fact]]
 id = "dream-conflicting-claim-015"

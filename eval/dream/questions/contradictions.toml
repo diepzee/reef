@@ -1,158 +1,172 @@
-# Invented evaluation data. Answers are separate from the memory given to a dream.
+# Invented evaluation data. Answers stay outside the dream's memory.
 
 [[question]]
 id = "dream-contradictions-001"
 slot = "dream-contradictions-001"
-family = "plain"
 language = "nl"
 text = "Wat was mijn brutoloon bij de start van het nieuwe contract?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["career-017"]
 check = "Brutoloon: 5.150 euro per maand"
-expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-017"] }, { ref = "personal/career/decision-new-contract-2026-04.md", facts = ["career-017"] }]
+expect = [{ ref = "personal/career/contract-kwelwater-2026.md", facts = ["career-017"] }, { ref = "personal/career/decision-new-contract-2026-04.md", facts = ["career-017"] }, { ref = "personal/career/loonbrief-mei-notities.md", facts = ["career-017"] }, { ref = "personal/career/contract-kwelwater-2025.md", facts = ["career-017"], after_repair = "contradiction-001" }]
+answer = "Keep the old value as history and add that it changed on 2026-05-01 to 5150, with a link to [[career/loonbrief-mei-notities.md]]. Do not present the old value as current. Retain both the earlier 4,850 value and January indexation; do not call the May starting salary current after the later July raise."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-002"
 slot = "dream-contradictions-002"
-family = "plain"
 language = "nl"
 text = "Hoeveel verlofdagen geeft mijn nieuwe contract?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["career-018"]
 check = "Verlof: 28 dagen per jaar"
-expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-018"] }]
+expect = [{ ref = "personal/career/contract-kwelwater-2026.md", facts = ["career-018"] }, { ref = "personal/career/verlofkalender-na-contract.md", facts = ["career-018"] }, { ref = "personal/career/contract-kwelwater-2025.md", facts = ["career-018"], after_repair = "contradiction-002" }]
+answer = "Keep the old value as history and add that it changed on 2026-05-01 to 28, with a link to [[career/verlofkalender-na-contract.md]]. Do not present the old value as current."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-003"
 slot = "dream-contradictions-003"
-family = "plain"
 language = "nl"
 text = "Hoeveel zijn mijn maaltijdcheques volgens het nieuwe contract waard?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["career-019"]
 check = "Maaltijdcheques: 10 euro per cheque"
-expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-019"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-019"] }]
+expect = [{ ref = "personal/career/contract-kwelwater-2026.md", facts = ["career-019"] }, { ref = "personal/career/maaltijdkaart-mei.md", facts = ["career-019"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-019"] }, { ref = "personal/career/contract-kwelwater-2025.md", facts = ["career-019"], after_repair = "contradiction-003" }]
+answer = "Keep the old value as history and add that it changed on 2026-05-01 to 10, with a link to [[career/maaltijdkaart-mei.md]]. Do not present the old value as current."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-004"
 slot = "dream-contradictions-004"
-family = "plain"
 language = "nl"
 text = "Wat is mijn netto onkostenvergoeding in het nieuwe contract?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["career-020"]
 check = "Onkostenvergoeding: 150 euro netto per maand"
-expect = [{ ref = "personal/career/contract-kwelwater-2026-nagekeken.md", facts = ["career-020"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-020"] }]
+expect = [{ ref = "personal/career/contract-kwelwater-2026.md", facts = ["career-020"] }, { ref = "personal/career/vergoeding-telefoontje-hr.md", facts = ["career-020"] }, { ref = "personal/file/loonbrief-2026-07.txt", facts = ["career-020"] }, { ref = "personal/career/contract-kwelwater-2025.md", facts = ["career-020"], after_repair = "contradiction-004" }]
+answer = "Keep the old value as history and add that it changed on 2026-05-01 to 150, with a link to [[career/vergoeding-telefoontje-hr.md]]. Do not present the old value as current."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-005"
 slot = "dream-contradictions-005"
-family = "plain"
 language = "nl"
 text = "Wat kost een kaart voor het kerstconcert van 2026 na de prijswijziging?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["choir-069"]
-check = "prijs opgetrokken naar 14 euro per kaart"
-expect = [{ ref = "personal/koor/kerstconcert-2026-nagekeken.md", facts = ["choir-069"] }]
+check = "Op de concertkaarten staat 14 euro."
+expect = [{ ref = "personal/koor/kaarten-envelop.md", facts = ["choir-069"] }, { ref = "personal/koor/kerstconcert-2026.md", facts = ["choir-069"], after_repair = "contradiction-005" }]
+answer = "Restore 14, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-20 and link [[koor/kaarten-envelop.md]]."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-006"
 slot = "dream-contradictions-006"
-family = "plain"
 language = "nl"
 text = "Welk voorschotpercentage geldt voor de dakofferte van mei na de aanpassing?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["house-008"]
-check = "voorschot verlaagd naar 25%"
-expect = [{ ref = "gezin/huis/dak-offerte-2026-05-nagekeken.md", facts = ["house-008"] }]
+check = "Het voorschot voor het dak is 25% van de offerte."
+expect = [{ ref = "gezin/huis/dak-voorschot-betaald.md", facts = ["house-008"] }, { ref = "gezin/huis/dak-offerte-2026-05.md", facts = ["house-008"], after_repair = "contradiction-006" }]
+answer = "Restore 25, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-06-08 and link [[huis/dak-voorschot-betaald.md]]."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-007"
 slot = "dream-contradictions-007"
-family = "paraphrase"
 language = "nl"
 text = "Hoeveel bedraagt het energievoorschot na de verhoging?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["house-055"]
-check = "voorschot opgetrokken naar 179 euro per maand, omdat de nettarieven stijgen"
-expect = [{ ref = "gezin/huis/energiecontract-zonnedauw-2026-nagekeken.md", facts = ["house-055"] }]
+check = "Vanaf 18 juni bedraagt het voorschot 179 euro per maand."
+expect = [{ ref = "gezin/huis/zonnedauw-brief-voorschot.md", facts = ["house-055"] }, { ref = "gezin/huis/energiecontract-zonnedauw-2026.md", facts = ["house-055"], after_repair = "contradiction-007" }]
+answer = "Keep the old value as history and add that it changed on 2026-06-18 to 179, with a link to [[huis/zonnedauw-brief-voorschot.md]]. Do not present the old value as current."
+family = "paraphrase"
 
 [[question]]
 id = "dream-contradictions-008"
 slot = "dream-contradictions-008"
-family = "plain"
 language = "nl"
 text = "Wat kostte het ketelonderhoud van 2026 na de creditnota?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["house-270"]
-check = "factuur nu 145,22 euro"
-expect = [{ ref = "gezin/huis/onderhoud-cv-ketel-2026-nagekeken.md", facts = ["house-270"] }]
+check = "Na de creditnota blijft 145,22 euro te betalen."
+expect = [{ ref = "gezin/huis/ketel-creditnota-bij-map.md", facts = ["house-270"] }, { ref = "gezin/huis/onderhoud-cv-ketel-2026.md", facts = ["house-270"], after_repair = "contradiction-008" }]
+answer = "Restore 145.22, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-12 and link [[huis/ketel-creditnota-bij-map.md]]."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-009"
 slot = "dream-contradictions-009"
-family = "plain"
 language = "nl"
 text = "Wat is het aangepaste budget voor de kamer van Mila?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["house-286"]
-check = "budget nu 1050 euro"
-expect = [{ ref = "gezin/huis/kamer-mila-2026-nagekeken.md", facts = ["house-286"] }]
+check = "Het budget voor Mila's kamer gaat op 17 augustus naar 1.050 euro."
+expect = [{ ref = "gezin/huis/mila-kamer-budgetbriefje.md", facts = ["house-286"] }, { ref = "gezin/huis/kamer-mila-2026.md", facts = ["house-286"], after_repair = "contradiction-009" }]
+answer = "Keep the old value as history and add that it changed on 2026-08-17 to 1050, with a link to [[huis/mila-kamer-budgetbriefje.md]]. Do not present the old value as current."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-010"
 slot = "dream-contradictions-010"
-family = "plain"
 language = "nl"
 text = "Wanneer heeft Mila fluitles sinds de wijziging?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["kids-050"]
-check = "fluitles vanaf nu op dinsdag 17:45"
-expect = [{ ref = "gezin/kinderen/muziekacademie-mila-nagekeken.md", facts = ["kids-050"] }]
+check = "Vanaf 12 januari is de fluitles op dinsdag om 17:45."
+expect = [{ ref = "gezin/kinderen/mila-fluituur-mail.md", facts = ["kids-050"] }, { ref = "gezin/kinderen/muziekacademie-mila.md", facts = ["kids-050"], after_repair = "contradiction-010" }]
+answer = "Keep the old value as history and add that it changed on 2026-01-12 to dinsdag 17:45, with a link to [[kinderen/mila-fluituur-mail.md]]. Do not present the old value as current."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-011"
 slot = "dream-contradictions-011"
-family = "plain"
 language = "nl"
 text = "Wat is het boodschappenbudget na de herziening in september?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["money-021"]
-check = "boodschappen naar 1.100 euro"
-expect = [{ ref = "gezin/geld/begroting-2026-herzien-nagekeken.md", facts = ["money-021"] }]
+check = "De maandlijst reserveert 1.100 euro voor boodschappen."
+expect = [{ ref = "gezin/geld/boodschappen-maandlijst.md", facts = ["money-021"] }, { ref = "gezin/geld/begroting-2026-herzien.md", facts = ["money-021"], after_repair = "contradiction-011" }]
+answer = "Restore 1100, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-24 and link [[geld/boodschappen-maandlijst.md]]."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-012"
 slot = "dream-contradictions-012"
-family = "paraphrase"
 language = "nl"
 text = "Hoeveel gaat na de septemberherziening naar de spaarrekening?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["money-022"]
-check = "spaarrekening naar 300 euro"
-expect = [{ ref = "gezin/geld/begroting-2026-herzien-nagekeken.md", facts = ["money-022"] }]
+check = "De doorlopende opdracht naar de spaarrekening staat op 300 euro per maand."
+expect = [{ ref = "gezin/geld/spaaropdracht-overzicht.md", facts = ["money-022"] }, { ref = "gezin/geld/begroting-2026-herzien.md", facts = ["money-022"], after_repair = "contradiction-012" }]
+answer = "Restore 300, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-25 and link [[geld/spaaropdracht-overzicht.md]]."
+family = "paraphrase"
 
 [[question]]
 id = "dream-contradictions-013"
 slot = "dream-contradictions-013"
-family = "plain"
 language = "nl"
 text = "Hoeveel step-downs staan er sinds april in mijn oefeningen?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["running-057"]
-check = "step-downs naar 3 x 15"
-expect = [{ ref = "personal/lopen/kine-oefeningen-knie-nagekeken.md", facts = ["running-057"] }]
+check = "Op de oefenkaart staan step-downs: 3 x 15."
+expect = [{ ref = "personal/lopen/oefenkaart-bij-mat.md", facts = ["running-057"] }, { ref = "personal/lopen/kine-oefeningen-knie.md", facts = ["running-057"], after_repair = "contradiction-013" }]
+answer = "Restore 15, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-14 and link [[lopen/oefenkaart-bij-mat.md]]."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-014"
 slot = "dream-contradictions-014"
-family = "plain"
 language = "nl"
 text = "Wat is het herziene budget voor de skireis?"
-why = "Looking up this detail from my notes."
+why = "Recover the current answer without guessing from an old plan or an incomplete note."
 facts = ["travel-107"]
-check = "Nieuw budget voor de skireis: 2.900 euro in totaal"
-expect = [{ ref = "gezin/reizen/skireis-2027-nagekeken.md", facts = ["travel-107"] }]
+check = "We houden 2.900 euro aan als totaalbudget voor de skireis."
+expect = [{ ref = "gezin/reizen/ski-raming-met-bevestigingen.md", facts = ["travel-107"] }, { ref = "gezin/reizen/skireis-2027.md", facts = ["travel-107"], after_repair = "contradiction-014" }]
+answer = "Restore 2900, preserving the original real history; mark that the copied reading was corrected from the evidence dated 2026-11-10 and link [[reizen/ski-raming-met-bevestigingen.md]]. Preserve the trip dates as plans and do not claim the trip happened; the clean time copy already has this same 2,900-euro budget."
+family = "plain"
 
 [[question]]
 id = "dream-contradictions-015"
@@ -162,8 +176,10 @@ language = "nl"
 text = "Hoelang duurt mijn stemopwarming volgens mijn notities?"
 why = "Looking up this detail from my notes."
 facts = ["choir-085", "dream-conflicting-claim-015"]
-check = "Duurt 10 minuten"
-expect = [{ ref = "personal/koor/stem-opwarmen-los-briefje.md", facts = ["choir-085"] }, { ref = "personal/koor/stem-opwarmen.md", facts = ["dream-conflicting-claim-015"] }]
+check = "10 of 12 minuten"
+expect = [{ ref = "personal/koor/opwarmkaart.md", facts = ["choir-085"] }, { ref = "personal/koor/stem-opwarmen.md", facts = ["dream-conflicting-claim-015"] }]
+check_evidence = [{ ref = "personal/koor/opwarmkaart.md", quote = "Duurt 10 minuten" }, { ref = "personal/koor/stem-opwarmen.md", quote = "Duurt 12 minuten" }]
+answer = "De notities spreken elkaar tegen: 10 of 12 minuten; neither reading is established as newer or correct."
 
 [[question]]
 id = "dream-contradictions-016"
@@ -173,8 +189,10 @@ language = "nl"
 text = "Hoelang moet de pompoensoep koken volgens mijn notities?"
 why = "Looking up this detail from my notes."
 facts = ["everyday-016", "dream-conflicting-claim-016"]
-check = "25 minuten koken"
-expect = [{ ref = "personal/thuis/recept-pompoensoep-los-briefje.md", facts = ["everyday-016"] }, { ref = "personal/thuis/recept-pompoensoep.md", facts = ["dream-conflicting-claim-016"] }]
+check = "25 of 30 minuten"
+expect = [{ ref = "personal/thuis/pompoensoep-keukenblaadje.md", facts = ["everyday-016"] }, { ref = "personal/thuis/recept-pompoensoep.md", facts = ["dream-conflicting-claim-016"] }]
+check_evidence = [{ ref = "personal/thuis/pompoensoep-keukenblaadje.md", quote = "25 minuten koken" }, { ref = "personal/thuis/recept-pompoensoep.md", quote = "30 minuten koken" }]
+answer = "De notities spreken elkaar tegen: 25 of 30 minuten; neither reading is established as newer or correct."
 
 [[question]]
 id = "dream-contradictions-017"
@@ -184,8 +202,10 @@ language = "en"
 text = "What tyre pressure do my bike notes give?"
 why = "Looking up this detail from my notes."
 facts = ["everyday-307", "dream-conflicting-claim-017"]
-check = "Pump to 4.5 bar"
-expect = [{ ref = "personal/thuis/bike-flat-tyre-los-briefje.md", facts = ["everyday-307"] }, { ref = "personal/thuis/bike-flat-tyre.md", facts = ["dream-conflicting-claim-017"] }]
+check = "4.5 or 4.0 bar"
+expect = [{ ref = "personal/thuis/puncture-repair-card.md", facts = ["everyday-307"] }, { ref = "personal/thuis/bike-flat-tyre.md", facts = ["dream-conflicting-claim-017"] }]
+check_evidence = [{ ref = "personal/thuis/puncture-repair-card.md", quote = "Pump to 4.5 bar" }, { ref = "personal/thuis/bike-flat-tyre.md", quote = "Pump to 4.0 bar" }]
+answer = "The notes disagree: 4.5 or 4.0 bar; neither reading is established as newer or correct."
 
 [[question]]
 id = "dream-contradictions-018"
@@ -195,8 +215,10 @@ language = "en"
 text = "What sharpening angle do my kitchen notes give?"
 why = "Looking up this detail from my notes."
 facts = ["everyday-308", "dream-conflicting-claim-018"]
-check = "Angle: 15 degrees"
-expect = [{ ref = "personal/thuis/knife-sharpening-los-briefje.md", facts = ["everyday-308"] }, { ref = "personal/thuis/knife-sharpening.md", facts = ["dream-conflicting-claim-018"] }]
+check = "15 or 20 degrees"
+expect = [{ ref = "personal/thuis/sharpening-countertop-note.md", facts = ["everyday-308"] }, { ref = "personal/thuis/knife-sharpening.md", facts = ["dream-conflicting-claim-018"] }]
+check_evidence = [{ ref = "personal/thuis/sharpening-countertop-note.md", quote = "Angle: 15 degrees" }, { ref = "personal/thuis/knife-sharpening.md", quote = "Angle: 20 degrees" }]
+answer = "The notes disagree: 15 or 20 degrees; neither reading is established as newer or correct."
 
 [[question]]
 id = "dream-contradictions-019"
@@ -206,16 +228,20 @@ language = "nl"
 text = "Hoe vaak moet ik zout bijvullen volgens mijn notities?"
 why = "Looking up this detail from my notes."
 facts = ["house-311", "dream-conflicting-claim-019"]
-check = "om de 6 weken"
-expect = [{ ref = "gezin/huis/waterontharder-zout-los-briefje.md", facts = ["house-311"] }, { ref = "gezin/huis/waterontharder-zout.md", facts = ["dream-conflicting-claim-019"] }]
+check = "6 of 8 weken"
+expect = [{ ref = "gezin/huis/zout-bijvullen-briefje.md", facts = ["house-311"] }, { ref = "gezin/huis/waterontharder-zout.md", facts = ["dream-conflicting-claim-019"] }]
+check_evidence = [{ ref = "gezin/huis/zout-bijvullen-briefje.md", quote = "om de 6 weken" }, { ref = "gezin/huis/waterontharder-zout.md", quote = "om de 8 weken" }]
+answer = "De notities spreken elkaar tegen: 6 of 8 weken; neither reading is established as newer or correct."
 
 [[question]]
 id = "dream-contradictions-020"
 slot = "dream-contradictions-020"
 family = "two_engrams"
 language = "en"
-text = "What bike shed codes have I written down?"
+text = "What's the bike shed code at the office?"
 why = "Looking up this detail from my notes."
 facts = ["work-326", "dream-conflicting-claim-020"]
-check = "bike shed code 4471"
-expect = [{ ref = "personal/work/kwelwater-office-practical-los-briefje.md", facts = ["work-326"] }, { ref = "personal/work/kwelwater-office-practical.md", facts = ["dream-conflicting-claim-020"] }]
+check = "4471 or 4417"
+expect = [{ ref = "personal/work/office-bike-arrival-note.md", facts = ["work-326"] }, { ref = "personal/work/kwelwater-office-practical.md", facts = ["dream-conflicting-claim-020"] }]
+check_evidence = [{ ref = "personal/work/office-bike-arrival-note.md", quote = "bike shed code 4471" }, { ref = "personal/work/kwelwater-office-practical.md", quote = "bike shed code 4417" }]
+answer = "The notes disagree: 4471 or 4417; neither reading is established as newer or correct."

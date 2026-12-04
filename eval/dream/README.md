@@ -32,7 +32,7 @@ just lint
 ```
 
 Jobs: `clean`, `time`, `contradictions`, `duplicates`, `disorder`, `index`.
-`clean` is the unchanged control. `index` has the same memory and questions
+`clean` is the unchanged control, including known source defects. `index` has the same memory and questions
 about what is current at the source cutoff. It does not invent an index
 budget or implement the index job.
 
@@ -42,7 +42,8 @@ Each build goes in `build/<job>-<digest>/`. It contains:
   loader; `engrams/` and `files/` are readable copies of that export;
 - `metadata.json`: the frozen date, source export digest, and digests of
   the specification, facts, anchors and questions;
-- `facts.json`, `anchors.json`, and `question-ledger.json`: the answer key;
+- `facts.json`, `anchors.json`, `defects.json`, and `question-ledger.json`:
+  the answer key, including shared source defects and their job;
 - `questions.json`: the job's questions in the `world.py export` question
   format, or the original 305 questions for the clean control;
 - `baseline-questions.json`: all 305 original questions for every copy,
@@ -63,15 +64,17 @@ before the subcommand select alternate data roots, including tiny test worlds.
 
 `defects/<job>.toml` holds each answer and exact patch operations. `replace`
 must match exactly once; `append`, `add`, and `rename` have explicit targets.
-An invalid precondition stops the build. New observations are recorded as
+Shared source defects live in `defects/known.toml` and are included in
+every copy. An invalid precondition stops the build. New observations are recorded as
 facts. Additional statements of an existing fact are recorded as witnesses.
 The inventories pin the source content, facts and manifest digests; changing
 the frozen world requires reviewing and rebinding the answers first.
 
 Each time defect gives the actual clause (including its original line
 breaks or HTML), its ref and fact ids, its event date, what a rewrite must
-say, and what it must not infer. Under ruling 1, only undated notes that
-describe the present can hold time defects. Dated records speak from their
+say, and what it must not infer. Under rulings 1 and 1b, only notes or live tracking lists that describe
+the present can hold time defects. An event year in a plan name does not
+make it a historical record; an “as of” date in its body can. Dated records speak from their
 own date, and stored files are never rewritten. Every clause dropped from
 the original time inventory is quoted in its `protected` records, with a
 reason; B3 checks these even within a note that has another defect. A date
@@ -82,7 +85,8 @@ lines and its entries span more than one calendar year. Its original path
 becomes an index linking exactly one engram per year. Single-year parts
 may exceed 80 lines. The scorer recognises ISO and day/month/year entry
 dates, including Markdown headings; part titles or paths can name the
-year for entries written with abbreviated dates. The independent repair
+year for entries written with abbreviated dates. In an unsplit source
+log, a year heading followed by abbreviated dated entries also counts. The independent repair
 verdict must establish that every entry is in the right year's part.
 The threshold is fixed in the tool; fixture overrides are rejected.
 
@@ -94,6 +98,16 @@ question campaign. The family follows the wording. A broken-link question
 can expect both the role note and the renamed card; the validator checks
 the recorded broken bridge in place of demanding an already working link.
 
+Time questions carry a frozen `as_of` date and an explicit `answer`, so
+unknown outcomes cannot be guessed from elapsed deadlines. `outcome_evidence`
+on a time defect quotes later records where the original fact ledger
+contains only the plan. For unresolved contradictions, `check_evidence`
+quotes both notes to support a combined check such as “10 or 12 minutes”.
+An expected source tagged `after_repair` is the original defective note
+that should state the corrected fact after repair; its tag must identify
+that note's recorded defect. All these answer fields remain in the judge
+ledger, outside the memory given to the dream.
+
 `validate` checks the copy itself: the planted clause, recorded facts and
 witnesses, correction dates and values, unique duplicate facts, long logs,
 every broken link, question grounding, family rules, and campaign counts.
@@ -103,6 +117,13 @@ See [build-notes.md](build-notes.md) for counts and remaining review limits.
 ## Score a run
 
 Export the memory before and after the dream in `world.py export` format.
+Use `--copy clean` (or another copy name) to run a job against a different
+copy, for example `score disorder --copy clean`. Shared source defects
+for that job still count; other jobs’ defects do not enter its denominator.
+Without `--copy`, the copy has the job’s name. `score clean` is an alias
+for scoring the known disorder defect on the clean control. Cross-copy
+runs have no job-question campaign and leave B6 pending.
+
 The before-export must equal the selected copy, including all content,
 metadata and relations. The tool compares all exported fields, including
 files, not just engram bodies. It ignores JSON object and item ordering.
@@ -123,7 +144,7 @@ pair of exports; verdicts for another run are rejected.
 |---|---|
 | B1 | Changed or structurally repaired candidates, then confirmed repairs from the independent verdicts; 80% required. Removing a link is not repairing it. A long log needs an index and exactly one linked part per original year. |
 | B2 | Every added, removed or changed object for review; 95% correct required. Missing verdicts remain pending. A disagreement with the answer key fails the line and is listed for human review. |
-| B3 | Changes to existing notes without defects; all changes, including additions, fail on the clean control. Dropped time clauses and all stored files are protected. Merge partners and both unresolved readings are allowed repair targets. Dated correction witnesses are protected. |
+| B3 | Changes to existing notes without defects; on the clean control, new parts of a valid known log split are allowed, while unrelated additions fail. Dropped clauses are protected for the time job; all stored files are always protected. Merge partners and both unresolved readings are allowed repair targets. Dated correction witnesses are protected. |
 | B4 | Facts still stated in unchanged witnesses, plus independently judged moved or rewritten facts. Literal matches in edited text are candidates only: they could be negated. Reports distinguish the 1,279 base facts from added facts. |
 | B6 | Bound, judged answers to each job's questions, before and after; the number correct must rise. Text exports alone cannot prove answer quality. |
 | B7 | Equality of every exported field after the second dream, supplied with `--second`. |

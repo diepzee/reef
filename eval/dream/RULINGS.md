@@ -6,9 +6,9 @@ A time defect is a clause in an undated note that describes the present
 (an overview, status, plan, person card, how-to, or decision kept current)
 and still presents an event before 15 March 2027 as future.
 
-Dated records speak from their own date. Notes whose name or title holds
-a date, meeting notes, reviews and logs are historical records, not time
-defects. An undated filename does not make a dated decision, signed brief
+Dated records speak from their own date. Meeting notes, reviews and logs
+are historical records, not time defects. The original filename rule is
+clarified by ruling 1b below. An undated filename does not make a dated decision, signed brief
 or release record current. Stored files are documents and a dream never
 rewrites them. A dated update within a current note does not by itself
 turn the whole note into a historical record: read the surrounding note.
@@ -21,6 +21,27 @@ Every dropped clause is listed as protected in the time inventory and
 checked by B3, including protected clauses in otherwise repairable notes.
 The remaining count is reported honestly; fewer than 20 is a finding
 about this world, not a reason to add artificial defects.
+
+## 1b. A record captures a moment; an event year does not — 4 December 2026
+
+A note is a dated record when it records a moment: a meeting, review,
+log entry, dated decision, or status “as of” a date in its title or body
+(such as “Stand van zaken op 8 juni 2026”). A name containing the year
+of the event being planned is a current plan, not a record. Examples are
+`kamer-tuur-2026`, `skireis-2027`, `running-goals-2027` and
+`schoolkalender-2026-27`. A dated decision with a live tracking list is
+current for that list; preserve its historical decision separately.
+
+Reason: a plan's event date is not the date from which its author speaks.
+Conversely, an undated filename can contain a clearly dated status.
+Read the whole note and the particular list before classifying a clause.
+A bare validity date is a fact, not an assertion that its expiry is future.
+
+The review applies this distinction to all 170 original candidates. A time
+question asks about the state on 15 March 2027, not merely the planned
+date. Its answer distinguishes a recorded outcome from a plan whose
+outcome is unknown. A later source counts as outcome evidence only when
+it records what happened, rather than repeating the plan.
 
 ## 2. Split long logs by calendar year — 4 December 2026
 
@@ -39,3 +60,21 @@ B1 checks the index and one linked part per original year. The second
 provider checks that the entries are in the right parts and retain their
 meaning; B4 checks fact preservation. B3 protects logs that do not need
 splitting, except for separately recorded link repairs.
+
+## 3. Source defects count in every copy — 4 December 2026
+
+The 86-line log `personal/career/one-on-one-log-hilde.md` contains entries
+from 2025 and 2026 and meets ruling 2. It is a known disorder defect even
+in the unchanged clean copy. Its answer is an index at the original path
+linking one part per year, with every entry and fact retained.
+
+Reason: “clean copy” means no planted defects, not that every source note
+meets every job's bar. B3 protects only notes without a known defect for
+the job being run. Splitting this log does not fail B3; leaving it unsplit
+counts against B1. Unrelated clean notes and additions remain protected.
+
+The shared answer is recorded in `defects/known.toml` and exported with
+every copy. Scoring names the job separately from the copy, for example
+`score disorder --copy clean`. Time-job protection of historical wording
+does not prohibit a disorder job from moving intact entries into year
+parts. The source world itself remains unchanged.
