@@ -93,13 +93,14 @@ class GeminiDreamModel:
         self,
         settings: DreamSettings,
         *,
-        persist: Callable[[Usage], Awaitable[None]],
+        persist: Callable[..., Awaitable[None]],
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         """Bind numeric limits and a durable usage recorder.
 
         :param settings: model, timeout, retry and cost limits
-        :param persist: record usage before a request and after its answer
+        :param persist: reserve usage before a request (may refuse on a cap),
+            or with ``settle=True`` record the settled usage (never refuses)
         :param transport: fake HTTP transport for local tests
         """
         self.settings = settings
@@ -111,7 +112,11 @@ class GeminiDreamModel:
         """Request a complete note, reserving worst-case spend before every attempt.
 
         UTF-8 bytes plus envelope overhead bound input tokens conservatively.
+        ``maxOutputTokens`` includes thought tokens, so it bounds all output.
         Unknown outcomes keep their reservation; retrying cannot escape the cap.
+        A definite HTTP error status is not billed, so its reservation is
+        released. The actual cost is always recorded, even above a cap; the
+        next reservation then stops further requests.
 
         :param request: one note, selected spans, evidence and today's date
         :returns: whole-note classification and structured clause rewrites
@@ -154,21 +159,36 @@ class GeminiDreamModel:
                             headers=headers,
                             json=payload,
                         )
+                        if response.status_code != 200:
+                            self.usage.cost_microusd -= reserve
+                            await self.persist(self.usage, settle=True)
                         if response.status_code == 429 or response.status_code >= 500:
                             raise httpx.TransportError("temporary_failure")
+                        if response.status_code in {400, 401, 403, 404}:
+                            raise DreamRefused("model_config")
                         if response.status_code != 200:
                             raise DreamRefused("model_failed")
                         data = response.json()
                         usage = data["usageMetadata"]
                         incoming = usage["promptTokenCount"]
-                        candidates = usage.get("candidatesTokenCount", 0)
-                        thoughts = usage.get("thoughtsTokenCount", 0)
+                        counts = [
+                            usage.get(name)
+                            for name in ("candidatesTokenCount", "thoughtsTokenCount")
+                        ]
                         if any(
                             type(n) is not int or n < 0
-                            for n in (incoming, candidates, thoughts)
+                            for n in [incoming, *(c for c in counts if c is not None)]
                         ):
                             raise ValueError
-                        outgoing = candidates + thoughts
+                        candidates = data.get("candidates") or []
+                        if None not in counts:
+                            outgoing = sum(counts)
+                        elif candidates:
+                            # An answer without its counts pays the full output bound.
+                            outgoing = settings.max_output_tokens
+                        else:
+                            # A blocked prompt (promptFeedback.blockReason) has no output.
+                            outgoing = sum(c for c in counts if c is not None)
                         self.usage.input_tokens += incoming
                         self.usage.output_tokens += outgoing
                         input_price, output_price = self.prices(incoming)
@@ -176,10 +196,7 @@ class GeminiDreamModel:
                             incoming * input_price + outgoing * output_price
                         )
                         self.usage.cost_microusd += actual - reserve
-                        await self.persist(self.usage)
-                        if self.usage.cost_microusd > settings.cost_cap_usd * 1_000_000:
-                            raise DreamRefused("cost_cap")
-                        candidates = data.get("candidates", [])
+                        await self.persist(self.usage, settle=True)
                         if (
                             not candidates
                             or candidates[0].get("finishReason") != "STOP"

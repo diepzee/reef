@@ -70,28 +70,35 @@ async def run_space(
     now = today or budget_day
     reserved_for_note = False
 
-    async def persist(usage: Usage) -> None:
-        """Reserve numeric spend atomically before a request can leave the worker.
+    async def persist(usage: Usage, *, settle: bool = False) -> None:
+        """Record numeric spend atomically, checking the daily cap before a request.
+
+        A reservation is checked against the daily cap before a request can
+        leave the worker. A settlement records what a finished request cost
+        and is always written, even above the cap; the next reservation then
+        refuses.
 
         :param usage: cumulative usage, including unknown requests
-        :raises DreamRefused: if the daily budget cannot cover the reservation
+        :param settle: record a finished request's cost without any cap check
+        :raises DreamRefused: if the daily budget cannot cover a reservation
         """
         nonlocal reserved_for_note
         async with transaction_scope():
             await arm(principal)
             await _budget_lock(principal)
-            if datetime.now(UTC).date() != budget_day:
-                raise DreamRefused("daily_cost_cap")
-            rows = await Dream.raw(
-                "SELECT COALESCE(sum(cost_microusd), 0) AS spent FROM dreams WHERE started_at >= {} AND id <> {}",
-                datetime.combine(budget_day, day_time.min),
-                dream.id,
-            )
-            if (
-                rows[0]["spent"] + usage.cost_microusd
-                > settings.daily_cost_cap_usd * 1_000_000
-            ):
-                raise DreamRefused("daily_cost_cap")
+            if not settle:
+                if datetime.now(UTC).date() != budget_day:
+                    raise DreamRefused("daily_cost_cap")
+                rows = await Dream.raw(
+                    "SELECT COALESCE(sum(cost_microusd), 0) AS spent FROM dreams WHERE started_at >= {} AND id <> {}",
+                    datetime.combine(budget_day, day_time.min),
+                    dream.id,
+                )
+                if (
+                    rows[0]["spent"] + usage.cost_microusd
+                    > settings.daily_cost_cap_usd * 1_000_000
+                ):
+                    raise DreamRefused("daily_cost_cap")
             await Dream.update(
                 {
                     Dream.input_tokens: usage.input_tokens,
@@ -201,11 +208,13 @@ async def run_space(
                 failures.append(error.code)
                 # No request left the worker if its first reservation failed.
                 # Leave that version eligible when tomorrow's budget returns.
-                if not reserved_for_note and error.code in {
-                    "cost_cap",
-                    "daily_cost_cap",
-                    "model_key_missing",
-                }:
+                # A configuration error (bad model id, revoked key) says nothing
+                # about the note, so its version stays eligible too.
+                if error.code == "model_config" or (
+                    not reserved_for_note
+                    and error.code
+                    in {"cost_cap", "daily_cost_cap", "model_key_missing"}
+                ):
                     async with transaction_scope():
                         await arm(principal)
                         await _budget_lock(principal)
@@ -214,7 +223,7 @@ async def run_space(
                             key,
                             dream.id,
                         )
-                if error.code in {"cost_cap", "daily_cost_cap"}:
+                if error.code in {"cost_cap", "daily_cost_cap", "model_config"}:
                     break
             except Exception:  # noqa: BLE001 - never retain note or provider text
                 failures.append("planner_failed")

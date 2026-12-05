@@ -1662,7 +1662,15 @@ reports numeric input, response and thought tokens. Output usage includes
 both response and thought tokens. No SDK tracing is enabled. Timeouts and
 retries are bounded by
 `REEF_DREAM_TIMEOUT_SECONDS` and `REEF_DREAM_RETRIES`. Each attempt reserves
-cost before sending; requests with unknown outcomes keep that reservation.
+cost before sending. A timeout or lost connection has an unknown outcome, so
+it keeps that reservation. A definite HTTP error status is not billed, so its
+reservation is released. 429 and 5xx are retried. 400, 401, 403 and 404 mean
+a configuration error (wrong model id, revoked key): the dream stops, and the
+note versions stay eligible for a later run. After an answer, the actual cost
+is always recorded, even when it goes over a cap; the next reservation then
+stops further requests. If an answer lacks its output token counts, it is
+charged the full `REEF_DREAM_MAX_OUTPUT_TOKENS`. A blocked prompt has no output
+and pays for input only.
 `REEF_DREAM_COST_CAP_USD` caps the sum per space dream (default US$1).
 `REEF_DREAM_DAILY_COST_CAP_USD` caps all dreams and spaces for one person
 per UTC day (also US$1). Reservations are serialized in the database, and
@@ -1688,7 +1696,11 @@ request always sends `thinkingConfig: {thinkingLevel: LOW, includeThoughts: fals
 The request uses `responseMimeType: application/json` and `responseJsonSchema`
 for the existing clause schema. Thought and non-text parts are ignored when
 reading JSON, but thought tokens still count towards output usage and cost.
-`REEF_DREAM_MAX_OUTPUT_TOKENS` bounds response plus thought tokens.
+`REEF_DREAM_MAX_OUTPUT_TOKENS` bounds response plus thought tokens: Google's
+[thinking page](https://ai.google.dev/gemini-api/docs/thinking) says the
+output limit includes thought tokens (checked 5 December 2026). So the
+reservation of `REEF_DREAM_MAX_OUTPUT_TOKENS` at the output price already
+covers thinking.
 `REEF_DREAM_DELAY_SECONDS` defaults to one hour after the first queued activity.
 
 Dreaming uses the Gemini Developer API with an AI Studio key. Processing is

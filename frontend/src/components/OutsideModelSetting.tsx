@@ -32,12 +32,12 @@ export function OutsideModelSetting({ alias }: { alias: string }) {
 
   return <section aria-label="Outside AI access">
     <div className="section-label">Outside AI access</div>
-    <label title="When dreaming runs, the whole note and short passages from related notes in this space go to Google (Gemini API), using the paid tier, outside the EU including the United States. Only the space’s owner can allow this.">
+    <label title="When dreaming runs, the whole note, its title and path, and short passages from related notes in this space go to Google (Gemini API), using the paid tier. Processing is global, including the United States, and is not restricted to the EU. Only the space’s owner can allow this.">
       <input type="checkbox" checked={settings?.allow_outside_model ?? false}
         disabled={!settings?.is_owner || saving}
         onChange={event => void change(event.target.checked)} /> Allow outside AI
     </label>
-    <p className="muted">When dreaming runs, the whole note and short passages from related notes in this space go to Google (Gemini API), using the paid tier. Processing is global, including the United States; it is not restricted to the EU. Google does not use this paid-tier content to improve its products.
+    <p className="muted">When dreaming runs, the whole note, its title and path, and short passages from related notes in this space go to Google (Gemini API), using the paid tier. Processing is global, including the United States, and is not restricted to the EU. Google does not use this paid-tier content to improve its products.
       {!settings?.is_owner && settings && " Only the space’s owner can change this."}
       {" "}<a href="https://reefwith.me/privacy">Privacy details</a>
     </p>

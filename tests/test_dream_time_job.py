@@ -1,5 +1,7 @@
 """Local fake-model tests for consent, journal checks and numeric cost limits."""
 
+import asyncio
+import logging
 from datetime import date
 from uuid import UUID
 
@@ -194,11 +196,13 @@ async def test_only_owner_can_consent(world):
 
 
 async def test_client_cap_retry_usage_and_no_text(monkeypatch, caplog):
-    """Unknown requests retain a reservation, and logs never include inputs or errors."""
+    """An error status releases its reservation, and logs never include inputs or errors."""
+    caplog.set_level(logging.DEBUG)
     monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setattr(asyncio, "sleep", _no_sleep)
     stored = []
 
-    async def persist(usage):
+    async def persist(usage, settle=False):
         """Record independent numeric budget snapshots."""
         stored.append((usage.input_tokens, usage.output_tokens, usage.cost_microusd))
 
@@ -220,12 +224,17 @@ async def test_client_cap_retry_usage_and_no_text(monkeypatch, caplog):
         await client.rewrite({"note": "PRIVATE NOTE"})
     assert calls == []
     client.settings.cost_cap_usd = 0.2
-    with pytest.raises(DreamRefused, match="cost_cap"):
+    with pytest.raises(DreamRefused, match="model_unavailable"):
         await client.rewrite({"note": "PRIVATE NOTE"})
-    assert len(calls) == 1
-    assert stored[-1][2] > 0
+    assert len(calls) == 3
+    assert max(cost for _, _, cost in stored) > 0
+    assert stored[-1][2] == 0
     assert "PRIVATE NOTE" not in caplog.text
     assert "fake-test-key" not in caplog.text
+
+
+async def _no_sleep(seconds):
+    """Skip retry back-off in tests."""
 
 
 def test_unchosen_text_cannot_change():

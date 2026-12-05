@@ -195,7 +195,7 @@ footer a { color: var(--muted); }
     Dreaming can update old plans in your memory. It is off by default.
     When the service enables it and a space's owner turns on “Allow outside AI”
     in that space's settings, text from that space is sent to Google (Gemini API), using the paid tier, to
-    rewrite selected notes. We send the whole note and short passages from
+    rewrite selected notes. We send the whole note, its title and path, and short passages from
     related notes in the same space. This includes shared spaces: all members can see
     the setting, and only the owner can change it. Other spaces do not provide
     text for that rewrite. Stored files are not sent by this dream job.
@@ -211,7 +211,7 @@ footer a { color: var(--muted); }
   <h2>Where it lives</h2>
   <ul>
     <li><strong>Engrams, accounts and history</strong> — a PostgreSQL database hosted by Railway, in the United States.</li>
-    <li><strong>Dream rewrites, when enabled</strong> — Google (Gemini API), paid tier, with global processing including the United States; not restricted to the EU. The whole note and short passages from related notes in the same space are sent for each rewrite.</li>
+    <li><strong>Dream rewrites, when enabled</strong> — Google (Gemini API), paid tier, with global processing including the United States; not restricted to the EU. The whole note, its title and path, and short passages from related notes in the same space are sent for each rewrite.</li>
     <li><strong>Search vectors</strong> — in the same database as your engrams. The two models that read your engrams for search run on <span class="reef-name">reef</span>'s own servers at Railway, on a private network. They also read your file descriptions and the text read from your files.</li>
     <li><strong>Text read from your files</strong> — in the same database as your engrams, at Railway in the United States. The files themselves stay in Cloudflare R2, in the European Union.</li>
     <li><strong>Files, images and backups</strong> — Cloudflare R2, in the European Union.</li>

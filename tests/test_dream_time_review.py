@@ -467,6 +467,54 @@ async def test_unissued_cap_refusal_does_not_consume_note_version(consented):
     assert Later.calls == 2
 
 
+async def test_config_error_stops_run_and_keeps_versions_eligible(consented):
+    """A bad model id or revoked key stops the run without consuming notes."""
+
+    class Misconfigured(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Reserve, release on the error status, then refuse."""
+            type(self).calls += 1
+            await self.persist(Usage(0, 0, 1000))
+            await self.persist(Usage(0, 0, 0), settle=True)
+            raise DreamRefused("model_config")
+
+    result = await run_space(
+        consented.principal, "personal", model_factory=Misconfigured
+    )
+    assert result["note_refusals"] == ["model_config"]
+    assert Misconfigured.calls == 1
+
+    class Later(StructuredFake):
+        calls = 0
+
+    await run_space(consented.principal, "personal", model_factory=Later)
+    assert Later.calls == 2
+
+
+async def test_settled_cost_is_recorded_above_daily_cap(consented):
+    """Recording a finished request never fails on the cap; the next one stops."""
+
+    class Overrun(StructuredFake):
+        sent = 0
+
+        async def rewrite(self, request):
+            """Reserve a small amount, then settle above the daily cap."""
+            await self.persist(Usage(0, 0, 1_300_000 * self.sent + 1000))
+            type(self).sent += 1
+            await self.persist(Usage(10, 10, 1_300_000 * self.sent), settle=True)
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=Overrun)
+    assert result["note_refusals"] == ["daily_cost_cap"]
+    assert Overrun.sent == 1
+    async with transaction_scope():
+        await arm(consented.principal)
+        row = await Dream.objects().get(Dream.id == result["dream"])
+    assert row.cost_microusd == 1_300_000
+
+
 async def test_mixed_clause_decisions_are_applied_and_remembered(world, monkeypatch):
     """A fine clause stays exact beside a repair, with no second paid pass."""
     from reef.engrams import get_engram
