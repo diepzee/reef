@@ -334,18 +334,144 @@ async def test_temporary_errors_retry_at_no_cost(status, monkeypatch):
     assert model.usage.cost_microusd == 525
 
 
-async def test_exhausted_temporary_errors_cost_nothing(monkeypatch):
-    """When every attempt fails with a status, nothing stays reserved."""
+@pytest.mark.parametrize(
+    ("status", "code"), [(429, "model_quota"), (503, "model_unavailable")]
+)
+async def test_exhausted_temporary_errors_cost_nothing(status, code, monkeypatch):
+    """When every attempt fails with a status, nothing stays reserved.
+
+    A rate limit that outlasts every retry is about the account, not the note.
+    """
     monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
     monkeypatch.setattr(asyncio, "sleep", ignore_sleep)
+    calls = []
     model = GeminiDreamModel(
         DreamSettings(retries=2),
         persist=ignore,
-        transport=httpx.MockTransport(lambda r: httpx.Response(429)),
+        transport=httpx.MockTransport(
+            lambda r: calls.append(r) or httpx.Response(status)
+        ),
     )
-    with pytest.raises(DreamRefused, match="model_unavailable"):
+    with pytest.raises(DreamRefused, match=code):
         await model.rewrite({})
+    assert len(calls) == 3
     assert model.usage.cost_microusd == 0
+
+
+def quota_body(quota_id, delay=None):
+    """Build a Gemini 429 body naming one quota, with private message text.
+
+    :param quota_id: the violated quota's id
+    :param delay: the requested wait, such as ``"30s"``, if any
+    :returns: an error body shaped like Google's
+    """
+    details = [
+        {
+            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+            "violations": [{"quotaMetric": "PRIVATE ERROR", "quotaId": quota_id}],
+        }
+    ]
+    if delay:
+        details.append(
+            {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delay}
+        )
+    return {
+        "error": {
+            "code": 429,
+            "message": "PRIVATE ERROR",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": details,
+        }
+    }
+
+
+@pytest.mark.parametrize("status", [429, 400, 403])
+async def test_free_tier_key_is_refused(status, monkeypatch, caplog):
+    """A free-tier quota stops at once: Google may use free-tier data."""
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    calls = []
+    body = quota_body("GenerateRequestsPerDayPerProjectPerModel-FreeTier", "20s")
+    model = GeminiDreamModel(
+        DreamSettings(retries=2),
+        persist=ignore,
+        transport=httpx.MockTransport(
+            lambda r: calls.append(r) or httpx.Response(status, json=body)
+        ),
+    )
+    with pytest.raises(DreamRefused, match="model_free_tier"):
+        await model.rewrite({})
+    assert len(calls) == 1
+    assert model.usage.cost_microusd == 0
+    assert "PRIVATE ERROR" not in caplog.text
+
+
+async def test_long_quota_wait_stops_without_retrying(monkeypatch, caplog):
+    """A quota that recovers only after more than a minute stops the dream."""
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    calls = []
+    body = quota_body("GenerateRequestsPerDayPerProjectPerModel", "3600s")
+    model = GeminiDreamModel(
+        DreamSettings(retries=2),
+        persist=ignore,
+        transport=httpx.MockTransport(
+            lambda r: calls.append(r) or httpx.Response(429, json=body)
+        ),
+    )
+    with pytest.raises(DreamRefused, match="model_quota"):
+        await model.rewrite({})
+    assert len(calls) == 1
+    assert model.usage.cost_microusd == 0
+    assert "PRIVATE ERROR" not in caplog.text
+
+
+async def test_short_quota_wait_is_honoured(monkeypatch):
+    """A short requested wait is respected before the next attempt."""
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    waits, calls = [], []
+
+    async def sleep(seconds):
+        """Record the wait instead of waiting."""
+        waits.append(seconds)
+
+    monkeypatch.setattr(asyncio, "sleep", sleep)
+    body = quota_body("GenerateRequestsPerMinutePerProjectPerModel", "30s")
+
+    def respond(request):
+        """Rate limit once, then answer."""
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx.Response(429, json=body)
+        return httpx.Response(200, json=reply())
+
+    model = GeminiDreamModel(
+        DreamSettings(retries=2), persist=ignore, transport=httpx.MockTransport(respond)
+    )
+    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert waits == [30.0]
+    assert model.usage.cost_microusd == 525
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ConnectTimeout])
+async def test_unsent_request_releases_reservation(error, monkeypatch):
+    """A request that never left the worker cannot be billed."""
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    monkeypatch.setattr(asyncio, "sleep", ignore_sleep)
+    calls = []
+
+    def respond(request):
+        """Fail to connect once, then answer."""
+        calls.append(request)
+        if len(calls) == 1:
+            raise error("PRIVATE ERROR")
+        return httpx.Response(200, json=reply())
+
+    model = GeminiDreamModel(
+        DreamSettings(retries=1), persist=ignore, transport=httpx.MockTransport(respond)
+    )
+    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert model.usage.cost_microusd == 525
 
 
 async def test_settled_cost_above_cap_is_recorded_then_stops(monkeypatch):

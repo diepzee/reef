@@ -75,6 +75,10 @@ OUTPUT_SCHEMA = {
 }
 
 
+QUOTA_WAIT_SECONDS = 60
+"""Longest wait a 429 may ask for before the dream stops instead of retrying."""
+
+
 @dataclass
 class Usage:
     """Numeric usage, including reserved cost for requests with unknown outcomes."""
@@ -162,7 +166,23 @@ class GeminiDreamModel:
                         if response.status_code != 200:
                             self.usage.cost_microusd -= reserve
                             await self.persist(self.usage, settle=True)
-                        if response.status_code == 429 or response.status_code >= 500:
+                            quota_ids, retry_after = _quota(response)
+                            if any("FreeTier" in q for q in quota_ids):
+                                raise DreamRefused("model_free_tier")
+                        if response.status_code == 429:
+                            # A quota that recovers later than a minute from
+                            # now, or that outlasts every retry, is not about
+                            # this note: it stops the whole run.
+                            if (
+                                retry_after is not None
+                                and retry_after > QUOTA_WAIT_SECONDS
+                            ) or attempt == settings.retries:
+                                raise DreamRefused("model_quota")
+                            await asyncio.sleep(
+                                max(min(2**attempt, 8), retry_after or 0)
+                            )
+                            continue
+                        if response.status_code >= 500:
                             raise httpx.TransportError("temporary_failure")
                         if response.status_code in {401, 403, 404} or (
                             response.status_code == 400 and _key_invalid(response)
@@ -216,6 +236,18 @@ class GeminiDreamModel:
                         if not isinstance(result, dict):
                             raise TypeError
                         return result
+                    except (
+                        httpx.ConnectError,
+                        httpx.ConnectTimeout,
+                        httpx.PoolTimeout,
+                    ):
+                        # No byte of the request left the worker, so it cannot
+                        # be billed: release its reservation, then retry.
+                        self.usage.cost_microusd -= reserve
+                        await self.persist(self.usage, settle=True)
+                        if attempt == settings.retries:
+                            raise DreamRefused("model_unavailable") from None
+                        await asyncio.sleep(min(2**attempt, 8))
                     except httpx.TransportError:
                         if attempt == settings.retries:
                             raise DreamRefused("model_unavailable") from None
@@ -267,3 +299,44 @@ def _key_invalid(response: httpx.Response) -> bool:
         return any(d.get("reason") == "API_KEY_INVALID" for d in details)
     except (ValueError, KeyError, TypeError, AttributeError):
         return False
+
+
+def _quota(response: httpx.Response) -> tuple[list[str], float | None]:
+    """Read the quota names and the requested wait from a Gemini error answer.
+
+    Only ``QuotaFailure`` quota ids and the ``RetryInfo`` delay are read; the
+    rest of the body, including its message, is ignored and never logged.
+
+    :param response: a non-200 answer from Gemini
+    :returns: the violated quota ids, and the requested wait in seconds if any
+    """
+    quota_ids: list[str] = []
+    retry_after = None
+    try:
+        details = response.json()["error"]["details"]
+    except (ValueError, KeyError, TypeError):
+        return quota_ids, retry_after
+    if not isinstance(details, list):
+        return quota_ids, retry_after
+    for detail in details:
+        if not isinstance(detail, dict):
+            continue
+        kind = detail.get("@type", "")
+        if not isinstance(kind, str):
+            continue
+        if kind.endswith("google.rpc.QuotaFailure"):
+            violations = detail.get("violations")
+            for violation in violations if isinstance(violations, list) else []:
+                quota_id = (
+                    violation.get("quotaId") if isinstance(violation, dict) else None
+                )
+                if isinstance(quota_id, str):
+                    quota_ids.append(quota_id)
+        elif kind.endswith("google.rpc.RetryInfo"):
+            delay = detail.get("retryDelay")
+            if isinstance(delay, str) and delay.endswith("s"):
+                try:
+                    retry_after = float(delay[:-1])
+                except ValueError:
+                    pass
+    return quota_ids, retry_after

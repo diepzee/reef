@@ -467,8 +467,9 @@ async def test_unissued_cap_refusal_does_not_consume_note_version(consented):
     assert Later.calls == 2
 
 
-async def test_config_error_stops_run_and_keeps_versions_eligible(consented):
-    """A bad model id or revoked key stops the run without consuming notes."""
+@pytest.mark.parametrize("code", ["model_config", "model_free_tier", "model_quota"])
+async def test_config_error_stops_run_and_keeps_versions_eligible(consented, code):
+    """A bad model id, revoked or free-tier key, or spent quota consumes no notes."""
 
     class Misconfigured(StructuredFake):
         calls = 0
@@ -478,12 +479,13 @@ async def test_config_error_stops_run_and_keeps_versions_eligible(consented):
             type(self).calls += 1
             await self.persist(Usage(0, 0, 1000))
             await self.persist(Usage(0, 0, 0), settle=True)
-            raise DreamRefused("model_config")
+            raise DreamRefused(code)
 
     result = await run_space(
         consented.principal, "personal", model_factory=Misconfigured
     )
-    assert result["note_refusals"] == ["model_config"]
+    assert result["note_refusals"] == [code]
+    assert result["reason_code"] == code
     assert Misconfigured.calls == 1
 
     class Later(StructuredFake):

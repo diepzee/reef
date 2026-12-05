@@ -1663,8 +1663,16 @@ both response and thought tokens. No SDK tracing is enabled. Timeouts and
 retries are bounded by
 `REEF_DREAM_TIMEOUT_SECONDS` and `REEF_DREAM_RETRIES`. Each attempt reserves
 cost before sending. A timeout or lost connection has an unknown outcome, so
-it keeps that reservation. A definite HTTP error status is not billed, so its
-reservation is released. 429 and 5xx are retried. 401, 403 and 404, and a 400
+it keeps that reservation. A connection that could not be opened sent
+nothing, so its reservation is released. A definite HTTP error status is not
+billed, so its reservation is released. 5xx is retried. 429 is retried after
+the wait Google asks for, if that wait is a minute or less. A 429 that asks
+for a longer wait, or still comes back after the last retry, stops the dream
+with `model_quota`; the note versions stay eligible for a later run. If an
+error names a free-tier quota (a quota id containing `FreeTier`), the dream
+stops with `model_free_tier` and the notes stay eligible. A free-tier key is
+refused because Google may use free-tier data to improve its products; use a
+key from a project with billing enabled. 401, 403 and 404, and a 400
 whose reason is `API_KEY_INVALID`, mean a configuration error (wrong model id,
 revoked key): the dream stops, and the note versions stay eligible for a later
 run. Any other 400 is about that one note (for example a request that is too
