@@ -1,3 +1,17 @@
+## [2.10.0](https://github.com/diepzee/reef/compare/v2.9.0...v2.10.0) (2026-12-05)
+
+### Features
+
+* **dream:** bring time up to date, the first dream job (RUG-28) ([#228](https://github.com/diepzee/reef/issues/228)) ([43bb049](https://github.com/diepzee/reef/commit/43bb0490ff4a66bfdc7a3a317b750976d303fd54))
+* **dream:** journal, undo and checks, before any dream acts (RUG-26, RUG-27) ([#225](https://github.com/diepzee/reef/issues/225)) ([7858428](https://github.com/diepzee/reef/commit/785842840a1741be3403696fae5d8cf9bd4360f7))
+* **eval:** the dream world, copies with known defects (RUG-28) ([#227](https://github.com/diepzee/reef/issues/227)) ([67cbbec](https://github.com/diepzee/reef/commit/67cbbec66aaac6fa1984075826d1ebe8d58bdffb))
+
+### Documentation
+
+* **eval:** acceptance criteria for dreaming (RUG-28) ([#226](https://github.com/diepzee/reef/issues/226)) ([a382a3c](https://github.com/diepzee/reef/commit/a382a3cf68123bd3f633d9a7a0af93cf49228f00))
+* **eval:** B9 asks for an exact restored state, history kept (RUG-28) ([#229](https://github.com/diepzee/reef/issues/229)) ([b1fb0ea](https://github.com/diepzee/reef/commit/b1fb0ea234a6a5740d611aa0b92fb9ed86362415))
+* **specs:** dreaming: what it is for, what it may do, what keeps it safe (RUG-26, RUG-27, RUG-28) ([#222](https://github.com/diepzee/reef/issues/222)) ([6a7b545](https://github.com/diepzee/reef/commit/6a7b545a0ccd029bf0ab89b5df76550f755fae56))
+
 ## [2.9.0](https://github.com/diepzee/reef/compare/v2.8.0...v2.9.0) (2026-12-03)
 
 ### Features
