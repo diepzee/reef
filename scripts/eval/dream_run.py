@@ -21,6 +21,7 @@ import evalkit
 import world
 import world_load
 
+from reef import dreams, embedding
 from reef.access import Principal, alias_map, arm
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -174,6 +175,42 @@ class LoadedCopy:
         return result
 
 
+async def reembed(principal: Principal, results: list[dict]) -> dict:
+    """Bring the vectors of every engram a dream round changed up to date.
+
+    No worker runs during a measurement, so without this the recall after a
+    dream searches by meaning on the old text. It uses Reef's own embedding
+    code and the dream hook after it, as the worker does; without an
+    embedding service it does nothing.
+
+    :param principal: the copy's owner
+    :param results: this round's run_space results
+    :returns: how many engrams were re-embedded and how many failed
+    """
+    counts = {"engrams": 0, "failed": 0}
+    embedder = embedding.get_embedder()
+    ids = [UUID(r["dream"]) for r in results if "dream" in r]
+    if embedder is None or not ids:
+        return counts
+    async with transaction_scope():
+        await arm(principal)
+        rows = await DreamAction.select(DreamAction.engram_id).where(
+            DreamAction.dream_id.is_in(ids), DreamAction.kind == "rewrite"
+        )
+    for engram_id in dict.fromkeys(r["engram_id"] for r in rows):
+        # As the worker does: catch inside the transaction, so the charge for
+        # pieces sent to a failing service is committed, never lost.
+        async with transaction_scope():
+            try:
+                await embedding.embed_engram(principal, engram_id, embedder)
+            except (embedding.CapReached, embedding.ServiceFailed):
+                counts["failed"] += 1
+            else:
+                await dreams.after_embedding(principal, engram_id, embedder.model_id)
+                counts["engrams"] += 1
+    return counts
+
+
 async def measure(
     copy_adapter,
     data: dict,
@@ -236,6 +273,7 @@ async def measure(
 
     await answer_phase("before")
     runs = []
+    reembedded = []
     after = second = tenth = None
     for number in range(1, 11):
         results = []
@@ -249,6 +287,7 @@ async def measure(
                 )
             )
         runs.append(results)
+        reembedded.append(await reembed(copy_adapter.principal, results))
         exported, _ = await copy_adapter.snapshot()
         if number == 1:
             after = exported
@@ -291,6 +330,31 @@ async def measure(
         ("journal", journal),
     ):
         dream_world.write_json(output / f"{name}.json", value)
+    # Save the run before any judge call, so a judge failure loses nothing.
+    async with transaction_scope():
+        await arm(copy_adapter.principal)
+        ids = [UUID(r["dream"]) for rows in runs for r in rows if "dream" in r]
+        usage = (
+            await Dream.select(
+                Dream.id,
+                Dream.input_tokens,
+                Dream.output_tokens,
+                Dream.cost_microusd,
+                Dream.duration_ms,
+            ).where(Dream.id.is_in(ids))
+            if ids
+            else []
+        )
+    dream_world.write_json(
+        output / "runs.json",
+        {
+            "runs": runs,
+            "usage": json.loads(json.dumps(usage, default=str)),
+            "settings": get_settings().dream.model_dump(mode="json"),
+            "reembedded": reembedded,
+            "copy_digest": data["metadata"]["copy_digest"],
+        },
+    )
     request = report["judge_request"]
     dream_world.write_json(output / "judge-request.json", request)
     verdicts = await judge.judge(request) if judge else None
@@ -343,29 +407,6 @@ async def measure(
     drift = dream_world.score(data, before, tenth, dream_provider=provider)
     drift.pop("judge_request")
     dream_world.write_json(output / "tenth-report.json", drift)
-    async with transaction_scope():
-        await arm(copy_adapter.principal)
-        ids = [UUID(r["dream"]) for rows in runs for r in rows if "dream" in r]
-        usage = (
-            await Dream.select(
-                Dream.id,
-                Dream.input_tokens,
-                Dream.output_tokens,
-                Dream.cost_microusd,
-                Dream.duration_ms,
-            ).where(Dream.id.is_in(ids))
-            if ids
-            else []
-        )
-    dream_world.write_json(
-        output / "runs.json",
-        {
-            "runs": runs,
-            "usage": json.loads(json.dumps(usage, default=str)),
-            "settings": get_settings().dream.model_dump(mode="json"),
-            "copy_digest": data["metadata"]["copy_digest"],
-        },
-    )
     dream_world.write_json(output / "report.json", report)
     return report
 

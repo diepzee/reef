@@ -9,7 +9,9 @@ import pytest
 import world_load
 from conftest import caller_for
 from test_dream_world import tiny  # noqa: F401 - shared fixture
+from test_embedding import FakeEmbedder
 
+from reef import embedding
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -24,8 +26,11 @@ def test_refuse_shared_database(database):
         dream_run.isolated_database(f"postgresql://localhost:5433/{database}")
 
 
-async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F811
-    """Export all phases, ten dreams and honest append-only undo evidence."""
+async def _prepare(world, tiny, monkeypatch):  # noqa: F811
+    """Load the tiny copy with dreaming on and a deterministic fake dreamer.
+
+    :returns: owner caller, fixture data, adapter, model class and its requests
+    """
     roots, ledgers = tiny
     data = dream_world.fixture("time", roots, ledgers)
     caller = caller_for(world[0])
@@ -77,6 +82,12 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
         return [{"ref": "personal/" + note["path"], "passage": note["body"]}]
 
     monkeypatch.setattr(adapter, "passages", passages)
+    return caller, data, adapter, Model, calls
+
+
+async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F811
+    """Export all phases, ten dreams and honest append-only undo evidence."""
+    caller, data, adapter, Model, calls = await _prepare(world, tiny, monkeypatch)
     output = tmp_path / "measurement"
     answer_inputs = []
 
@@ -105,10 +116,110 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
     ) == dream_world.items(json.loads((output / "undo.json").read_text()))
     assert (output / "after-10.json").exists()
     assert (output / "judge-request.json").exists()
-    assert len(json.loads((output / "runs.json").read_text())["runs"]) == 10
+    runs = json.loads((output / "runs.json").read_text())
+    assert len(runs["runs"]) == 10
+    # Without an embedding service nothing is re-embedded.
+    assert runs["reembedded"] == [{"engrams": 0, "failed": 0}] * 10
     async with transaction_scope():
         await arm(caller.principal)
         assert await DreamAction.count().where(DreamAction.kind == "rewrite") == 1
+
+
+async def test_changed_engrams_are_reembedded_before_recall(
+    world,
+    tiny,  # noqa: F811
+    tmp_path,
+    monkeypatch,
+):
+    """After a dream, recall searches the new text, not the old vectors."""
+    _, data, adapter, Model, _ = await _prepare(world, tiny, monkeypatch)
+    fake = FakeEmbedder()
+    monkeypatch.setattr(get_settings().embedding, "url", "http://test.invalid")
+    monkeypatch.setattr(get_settings().embedding, "model", fake.model_id)
+    monkeypatch.setattr(embedding, "get_embedder", lambda: fake)
+    sent_at_recall = []
+
+    async def answer(request):
+        """Note what the embedder had received when each answer was asked for."""
+        sent_at_recall.append(list(fake.sent))
+        return "Unknown."
+
+    output = tmp_path / "measurement"
+    await dream_run.measure(
+        adapter,
+        data,
+        output,
+        model_factory=Model,
+        answerer=SimpleNamespace(provider="independent", model="fake", answer=answer),
+    )
+    runs = json.loads((output / "runs.json").read_text())
+    assert runs["reembedded"][0] == {"engrams": 1, "failed": 0}
+    assert all(r == {"engrams": 0, "failed": 0} for r in runs["reembedded"][1:])
+    # The rewritten text reached the embedder before the after-recall.
+    questions = len(data["questions"])
+    assert not any("was planned" in t for t in sent_at_recall[questions - 1])
+    assert any("was planned" in t for t in sent_at_recall[questions])
+
+
+async def test_failed_reembedding_is_counted_and_charged(
+    world,
+    tiny,  # noqa: F811
+    tmp_path,
+    monkeypatch,
+):
+    """A failing embedding service is counted, keeps its charge, and the run goes on.
+
+    ``embed_engram`` reports a bad answer as ``ServiceFailed``, with the sent
+    pieces already charged; the runner must let that charge commit. The
+    runner catches only ``ServiceFailed``, so this run finishing proves the
+    bad answer took that path.
+    """
+    caller, data, adapter, Model, _ = await _prepare(world, tiny, monkeypatch)
+
+    class Broken(FakeEmbedder):
+        """Answer with something that is not vectors."""
+
+        async def embed(self, texts):
+            """Refuse every passage."""
+            raise embedding.BadEmbedding("not vectors")
+
+    fake = Broken()
+    monkeypatch.setattr(get_settings().embedding, "url", "http://test.invalid")
+    monkeypatch.setattr(get_settings().embedding, "model", fake.model_id)
+    monkeypatch.setattr(embedding, "get_embedder", lambda: fake)
+    output = tmp_path / "measurement"
+    await dream_run.measure(adapter, data, output, model_factory=Model)
+    runs = json.loads((output / "runs.json").read_text())
+    assert runs["reembedded"][0] == {"engrams": 0, "failed": 1}
+    async with transaction_scope():
+        await arm(caller.principal)
+        assert await embedding.spent_today(caller.principal) > 0
+
+
+async def test_judge_failure_keeps_run_data(
+    world,
+    tiny,  # noqa: F811
+    tmp_path,
+    monkeypatch,
+):
+    """runs.json is written before the judge is called."""
+    _, data, adapter, Model, _ = await _prepare(world, tiny, monkeypatch)
+
+    async def judge(request):
+        """Fail like an unavailable independent judge."""
+        raise ValueError("Independent model failed.")
+
+    output = tmp_path / "measurement"
+    with pytest.raises(ValueError, match="Independent model failed"):
+        await dream_run.measure(
+            adapter,
+            data,
+            output,
+            model_factory=Model,
+            judge=SimpleNamespace(provider="independent", model="fake", judge=judge),
+        )
+    assert len(json.loads((output / "runs.json").read_text())["runs"]) == 10
+    assert not (output / "report.json").exists()
 
 
 async def test_same_provider_hook_refused(tmp_path):

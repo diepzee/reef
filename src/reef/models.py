@@ -720,6 +720,7 @@ class Dream(Table, tablename="dreams", db=DB):
     cost_microusd = BigInt(default=0)
     duration_ms = BigInt(default=0)
     attempted_versions = Array(base_column=Varchar(), default=list)
+    paused_until = Timestamp(null=True, default=None)
 
 
 class DreamAction(Table, tablename="dream_actions", db=DB):

@@ -1,5 +1,6 @@
 """Verify independent Codex hooks using a fake subprocess, never a provider."""
 
+from datetime import date
 from pathlib import Path
 
 import dream_openai
@@ -105,3 +106,29 @@ async def test_malformed_codex_reply_is_private(monkeypatch, caplog):
         )
     assert not paths[0].exists()
     assert "PRIVATE ERROR" not in caplog.text
+
+
+async def test_dates_reach_the_judge_as_iso_text(monkeypatch):
+    """A judge request holding dates is sent, with each date as ISO text."""
+    captured = {}
+
+    async def spawn(*args, **kwargs):
+        """Record the prompt and write an empty structured verdict."""
+
+        class Process:
+            returncode = None
+
+            async def communicate(self, payload):
+                """Keep the input and answer with empty judgements."""
+                captured["input"] = payload.decode()
+                Path(args[args.index("--output-last-message") + 1]).write_text(
+                    '{"repairs": [], "changes": [], "facts": []}'
+                )
+                self.returncode = 0
+
+        return Process()
+
+    monkeypatch.setattr(dream_openai.asyncio, "create_subprocess_exec", spawn)
+    result = await dream_openai.judge({"binding": "bound", "today": date(2027, 3, 15)})
+    assert result["binding"] == "bound"
+    assert '"today": "2027-03-15"' in captured["input"]
