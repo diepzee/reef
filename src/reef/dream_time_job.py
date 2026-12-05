@@ -208,12 +208,11 @@ async def run_space(
                 failures.append(error.code)
                 # No request left the worker if its first reservation failed.
                 # Leave that version eligible when tomorrow's budget returns.
-                # A configuration error (bad model id, revoked key) says nothing
-                # about the note, so its version stays eligible too.
-                if error.code == "model_config" or (
+                # A configuration error (bad model id, missing or revoked key)
+                # says nothing about the note, so its version stays eligible too.
+                if error.code in {"model_config", "model_key_missing"} or (
                     not reserved_for_note
-                    and error.code
-                    in {"cost_cap", "daily_cost_cap", "model_key_missing"}
+                    and error.code in {"cost_cap", "daily_cost_cap"}
                 ):
                     async with transaction_scope():
                         await arm(principal)
@@ -223,7 +222,12 @@ async def run_space(
                             key,
                             dream.id,
                         )
-                if error.code in {"cost_cap", "daily_cost_cap", "model_config"}:
+                if error.code in {
+                    "cost_cap",
+                    "daily_cost_cap",
+                    "model_config",
+                    "model_key_missing",
+                }:
                     break
             except Exception:  # noqa: BLE001 - never retain note or provider text
                 failures.append("planner_failed")

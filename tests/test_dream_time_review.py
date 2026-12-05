@@ -493,6 +493,21 @@ async def test_config_error_stops_run_and_keeps_versions_eligible(consented):
     assert Later.calls == 2
 
 
+async def test_missing_key_stops_run_and_keeps_versions_eligible(
+    consented, monkeypatch
+):
+    """A missing API key stops the run at the first note and consumes none."""
+    monkeypatch.delenv("REEF_DREAM_GEMINI_API_KEY", raising=False)
+    result = await run_space(consented.principal, "personal")
+    assert result["note_refusals"] == ["model_key_missing"]
+
+    class Later(StructuredFake):
+        calls = 0
+
+    await run_space(consented.principal, "personal", model_factory=Later)
+    assert Later.calls == 2
+
+
 async def test_settled_cost_is_recorded_above_daily_cap(consented):
     """Recording a finished request never fails on the cap; the next one stops."""
 
