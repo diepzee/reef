@@ -21,7 +21,7 @@ import evalkit
 import world
 import world_load
 
-from reef import embedding
+from reef import dreams, embedding
 from reef.access import Principal, alias_map, arm
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -180,7 +180,8 @@ async def reembed(principal: Principal, results: list[dict]) -> dict:
 
     No worker runs during a measurement, so without this the recall after a
     dream searches by meaning on the old text. It uses Reef's own embedding
-    code, as the worker does; without an embedding service it does nothing.
+    code and the dream hook after it, as the worker does; without an
+    embedding service it does nothing.
 
     :param principal: the copy's owner
     :param results: this round's run_space results
@@ -197,12 +198,20 @@ async def reembed(principal: Principal, results: list[dict]) -> dict:
             DreamAction.dream_id.is_in(ids), DreamAction.kind == "rewrite"
         )
     for engram_id in dict.fromkeys(r["engram_id"] for r in rows):
-        try:
-            async with transaction_scope():
+        # As the worker does: catch inside the transaction, so the charge for
+        # pieces sent to a failing service is committed, never lost.
+        async with transaction_scope():
+            try:
                 await embedding.embed_engram(principal, engram_id, embedder)
-            counts["engrams"] += 1
-        except (embedding.CapReached, embedding.ServiceFailed):
-            counts["failed"] += 1
+            except (
+                embedding.CapReached,
+                embedding.ServiceFailed,
+                embedding.BadEmbedding,
+            ):
+                counts["failed"] += 1
+            else:
+                await dreams.after_embedding(principal, engram_id, embedder.model_id)
+                counts["engrams"] += 1
     return counts
 
 

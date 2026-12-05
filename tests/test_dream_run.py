@@ -161,6 +161,35 @@ async def test_changed_engrams_are_reembedded_before_recall(
     assert any("was planned" in t for t in sent_at_recall[questions])
 
 
+async def test_failed_reembedding_is_counted_and_charged(
+    world,
+    tiny,  # noqa: F811
+    tmp_path,
+    monkeypatch,
+):
+    """A failing embedding service is counted, keeps its charge, and the run goes on."""
+    caller, data, adapter, Model, _ = await _prepare(world, tiny, monkeypatch)
+
+    class Broken(FakeEmbedder):
+        """Answer with something that is not vectors."""
+
+        async def embed(self, texts):
+            """Refuse every passage."""
+            raise embedding.BadEmbedding("not vectors")
+
+    fake = Broken()
+    monkeypatch.setattr(get_settings().embedding, "url", "http://test.invalid")
+    monkeypatch.setattr(get_settings().embedding, "model", fake.model_id)
+    monkeypatch.setattr(embedding, "get_embedder", lambda: fake)
+    output = tmp_path / "measurement"
+    await dream_run.measure(adapter, data, output, model_factory=Model)
+    runs = json.loads((output / "runs.json").read_text())
+    assert runs["reembedded"][0] == {"engrams": 0, "failed": 1}
+    async with transaction_scope():
+        await arm(caller.principal)
+        assert await embedding.spent_today(caller.principal) > 0
+
+
 async def test_judge_failure_keeps_run_data(
     world,
     tiny,  # noqa: F811

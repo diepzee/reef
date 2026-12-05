@@ -453,7 +453,9 @@ async def test_short_quota_wait_is_honoured(monkeypatch):
     assert model.usage.cost_microusd == 525
 
 
-@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ConnectTimeout])
+@pytest.mark.parametrize(
+    "error", [httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout]
+)
 async def test_unsent_request_releases_reservation(error, monkeypatch):
     """A request that never left the worker cannot be billed."""
     monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
@@ -542,3 +544,53 @@ async def test_bad_request_is_config_only_for_an_invalid_key(
         await model.rewrite({})
     assert model.usage.cost_microusd == 0
     assert "PRIVATE ERROR" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "error", [httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout]
+)
+async def test_never_connected_is_unreachable_and_free(error, monkeypatch):
+    """A model that cannot be reached at all stops the dream and costs nothing."""
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    monkeypatch.setattr(asyncio, "sleep", ignore_sleep)
+    calls = []
+
+    def respond(request):
+        """Never connect."""
+        calls.append(request)
+        raise error("PRIVATE ERROR")
+
+    model = GeminiDreamModel(
+        DreamSettings(retries=2), persist=ignore, transport=httpx.MockTransport(respond)
+    )
+    with pytest.raises(DreamRefused, match="model_unreachable"):
+        await model.rewrite({})
+    assert len(calls) == 3
+    assert model.usage.cost_microusd == 0
+
+
+@pytest.mark.parametrize(
+    "error", [httpx.ReadTimeout, httpx.WriteTimeout, httpx.RemoteProtocolError]
+)
+async def test_sent_request_keeps_reservation(error, monkeypatch):
+    """A request that may have reached Google keeps its reservation."""
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    monkeypatch.setattr(asyncio, "sleep", ignore_sleep)
+    stored = []
+
+    async def persist(usage, settle=False):
+        """Record each reserved or settled amount."""
+        stored.append(usage.cost_microusd)
+
+    def respond(request):
+        """Fail after the request was sent."""
+        raise error("PRIVATE ERROR")
+
+    model = GeminiDreamModel(
+        DreamSettings(retries=1),
+        persist=persist,
+        transport=httpx.MockTransport(respond),
+    )
+    with pytest.raises(DreamRefused, match="model_unavailable"):
+        await model.rewrite({})
+    assert model.usage.cost_microusd == 2 * stored[0] > 0

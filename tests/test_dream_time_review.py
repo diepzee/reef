@@ -1,17 +1,20 @@
 """Regression cases from the independent review, including unseen note shapes."""
 
 import asyncio
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
+from functools import partial
 
+import httpx
 import pytest
 from conftest import caller_for, save_as
+from test_dream_gemini import quota_body
 
 from reef.access import arm
 from reef.config import DreamSettings, get_settings
 from reef.db import transaction_scope
 from reef.dream_model import GeminiDreamModel, Usage
 from reef.dream_time import only_selected_changed, select_clauses
-from reef.dream_time_job import run_space
+from reef.dream_time_job import run_person, run_space
 from reef.dream_time_output import validate_output
 from reef.dreams import DreamReader, DreamRefused
 from reef.models import Dream, Space
@@ -467,7 +470,9 @@ async def test_unissued_cap_refusal_does_not_consume_note_version(consented):
     assert Later.calls == 2
 
 
-@pytest.mark.parametrize("code", ["model_config", "model_free_tier", "model_quota"])
+@pytest.mark.parametrize(
+    "code", ["model_config", "model_free_tier", "model_quota", "model_unreachable"]
+)
 async def test_config_error_stops_run_and_keeps_versions_eligible(consented, code):
     """A bad model id, revoked or free-tier key, or spent quota consumes no notes."""
 
@@ -491,6 +496,8 @@ async def test_config_error_stops_run_and_keeps_versions_eligible(consented, cod
     class Later(StructuredFake):
         calls = 0
 
+    # A quota or reachability stop pauses dreaming first; end the pause.
+    await _end_pause(consented.principal)
     await run_space(consented.principal, "personal", model_factory=Later)
     assert Later.calls == 2
 
@@ -614,3 +621,104 @@ async def test_all_clauses_unchanged_are_remembered(consented):
     for _ in range(2):
         await run_space(consented.principal, "personal", model_factory=Fine)
     assert Fine.calls == 2
+
+
+async def _end_pause(principal):
+    """Move every pause of this person into the past.
+
+    :param principal: the person whose dreams are paused
+    """
+    async with transaction_scope():
+        await arm(principal)
+        await Dream.update(
+            {Dream.paused_until: datetime.now(UTC).replace(tzinfo=None)}
+        ).where(Dream.paused_until.is_not_null())
+
+
+@pytest.mark.parametrize(
+    ("body", "code", "sent", "pause"),
+    [
+        (
+            quota_body("GenerateRequestsPerDayPerProjectPerModel-FreeTier", "20s"),
+            "model_free_tier",
+            1,
+            timedelta(hours=24),
+        ),
+        (
+            quota_body("GenerateRequestsPerMinutePerProjectPerModel", "20s"),
+            "model_quota",
+            3,
+            timedelta(hours=1),
+        ),
+        (
+            quota_body("GenerateRequestsPerDayPerProjectPerModel", "7200s"),
+            "model_quota",
+            1,
+            timedelta(hours=2),
+        ),
+    ],
+)
+async def test_quota_stops_every_space_pauses_and_keeps_notes(
+    consented, body, code, sent, pause, monkeypatch
+):
+    """A real 429 body stops all spaces, pauses the person and consumes no note."""
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+
+    async def no_sleep(seconds):
+        """Skip retry back-off."""
+
+    monkeypatch.setattr(asyncio, "sleep", no_sleep)
+    await save_as(consented, "team", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(consented.principal, "team", True)
+    calls = []
+    transport = httpx.MockTransport(
+        lambda r: calls.append(r) or httpx.Response(429, json=body)
+    )
+    before = datetime.now(UTC).replace(tzinfo=None)
+    results = await run_person(
+        consented.principal,
+        model_factory=partial(GeminiDreamModel, transport=transport),
+    )
+    assert len(results) == 1  # The second space never ran.
+    assert results[0]["note_refusals"] == [code]
+    assert results[0]["reason_code"] == code
+    assert len(calls) == sent
+    async with transaction_scope():
+        await arm(consented.principal)
+        (dream,) = await Dream.objects()
+        assert dream.cost_microusd == 0
+        assert before + pause <= dream.paused_until
+        assert dream.paused_until <= before + pause + timedelta(minutes=1)
+
+    # Activity during the pause does not reach the model again.
+    StructuredFake.calls = 0
+    assert await run_person(consented.principal, model_factory=StructuredFake) == [
+        {"status": "skipped", "reason_code": "model_paused"}
+    ]
+    assert StructuredFake.calls == 0
+
+    # After the pause every note is still eligible, in both spaces.
+    await _end_pause(consented.principal)
+    results = await run_person(consented.principal, model_factory=StructuredFake)
+    assert [r["status"] for r in results] == ["applied", "applied"]
+    assert StructuredFake.calls == 3
+
+
+async def test_note_level_refusal_does_not_stop_other_spaces(consented):
+    """Only refusals about the model account stop the remaining spaces."""
+    await save_as(consented, "team", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(consented.principal, "team", True)
+
+    class Invalid(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Refuse every note for a note-specific reason."""
+            type(self).calls += 1
+            raise DreamRefused("model_invalid")
+
+    results = await run_person(consented.principal, model_factory=Invalid)
+    assert len(results) == 2
+    assert Invalid.calls == 3

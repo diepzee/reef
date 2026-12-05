@@ -177,7 +177,9 @@ class GeminiDreamModel:
                                 retry_after is not None
                                 and retry_after > QUOTA_WAIT_SECONDS
                             ) or attempt == settings.retries:
-                                raise DreamRefused("model_quota")
+                                raise DreamRefused(
+                                    "model_quota", retry_after=retry_after
+                                )
                             await asyncio.sleep(
                                 max(min(2**attempt, 8), retry_after or 0)
                             )
@@ -246,7 +248,7 @@ class GeminiDreamModel:
                         self.usage.cost_microusd -= reserve
                         await self.persist(self.usage, settle=True)
                         if attempt == settings.retries:
-                            raise DreamRefused("model_unavailable") from None
+                            raise DreamRefused("model_unreachable") from None
                         await asyncio.sleep(min(2**attempt, 8))
                     except httpx.TransportError:
                         if attempt == settings.retries:
