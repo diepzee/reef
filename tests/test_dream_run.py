@@ -167,7 +167,13 @@ async def test_failed_reembedding_is_counted_and_charged(
     tmp_path,
     monkeypatch,
 ):
-    """A failing embedding service is counted, keeps its charge, and the run goes on."""
+    """A failing embedding service is counted, keeps its charge, and the run goes on.
+
+    ``embed_engram`` reports a bad answer as ``ServiceFailed``, with the sent
+    pieces already charged; the runner must let that charge commit. The
+    runner catches only ``ServiceFailed``, so this run finishing proves the
+    bad answer took that path.
+    """
     caller, data, adapter, Model, _ = await _prepare(world, tiny, monkeypatch)
 
     class Broken(FakeEmbedder):

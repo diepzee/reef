@@ -203,11 +203,7 @@ async def reembed(principal: Principal, results: list[dict]) -> dict:
         async with transaction_scope():
             try:
                 await embedding.embed_engram(principal, engram_id, embedder)
-            except (
-                embedding.CapReached,
-                embedding.ServiceFailed,
-                embedding.BadEmbedding,
-            ):
+            except (embedding.CapReached, embedding.ServiceFailed):
                 counts["failed"] += 1
             else:
                 await dreams.after_embedding(principal, engram_id, embedder.model_id)

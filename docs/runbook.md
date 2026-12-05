@@ -1680,8 +1680,9 @@ the key's project before switching dreaming on.
 `model_quota`, `model_free_tier` and `model_unreachable` stop the dream for
 all of the person's spaces, and the note versions stay eligible. Dreaming
 then pauses for that person: 1 hour after `model_quota` (longer if Google
-asked to wait longer), 24 hours after `model_free_tier`, and 15 minutes after
-`model_unreachable`. Activity during the pause skips the dream with
+asked to wait longer, but never more than 24 hours), 24 hours after
+`model_free_tier`, and 15 minutes after `model_unreachable` or `model_config`
+(a wrong model id or revoked key). Activity during the pause skips the dream with
 `model_paused`. The pause is stored in `dreams.paused_until`. 401, 403 and 404, and a 400
 whose reason is `API_KEY_INVALID`, mean a configuration error (wrong model id,
 revoked key): the dream stops for all the person's spaces, and the note versions stay eligible for a later

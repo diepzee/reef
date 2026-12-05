@@ -338,7 +338,10 @@ def _quota(response: httpx.Response) -> tuple[list[str], float | None]:
             delay = detail.get("retryDelay")
             if isinstance(delay, str) and delay.endswith("s"):
                 try:
-                    retry_after = float(delay[:-1])
+                    seconds = float(delay[:-1])
                 except ValueError:
-                    pass
+                    continue
+                # Keep only a usable wait: "infs", "nans" or "-5s" are ignored.
+                if math.isfinite(seconds) and seconds >= 0:
+                    retry_after = seconds
     return quota_ids, retry_after

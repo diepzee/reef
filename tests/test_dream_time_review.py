@@ -14,7 +14,7 @@ from reef.config import DreamSettings, get_settings
 from reef.db import transaction_scope
 from reef.dream_model import GeminiDreamModel, Usage
 from reef.dream_time import only_selected_changed, select_clauses
-from reef.dream_time_job import run_person, run_space
+from reef.dream_time_job import _pause, run_person, run_space
 from reef.dream_time_output import validate_output
 from reef.dreams import DreamReader, DreamRefused
 from reef.models import Dream, Space
@@ -722,3 +722,39 @@ async def test_note_level_refusal_does_not_stop_other_spaces(consented):
     results = await run_person(consented.principal, model_factory=Invalid)
     assert len(results) == 2
     assert Invalid.calls == 3
+
+
+@pytest.mark.parametrize(
+    ("code", "wait", "pause"),
+    [
+        ("model_quota", 1e9, timedelta(hours=24)),
+        ("model_quota", float("inf"), timedelta(hours=1)),
+        ("model_quota", float("nan"), timedelta(hours=1)),
+        ("model_quota", -5, timedelta(hours=1)),
+        ("model_quota", 7200, timedelta(hours=2)),
+        ("model_free_tier", 1e9, timedelta(hours=24)),
+        ("model_config", None, timedelta(minutes=15)),
+        ("model_unreachable", None, timedelta(minutes=15)),
+    ],
+)
+def test_pause_is_bounded(code, wait, pause):
+    """A requested wait never pauses dreaming past a day, and bad waits never raise."""
+    assert _pause(DreamRefused(code, retry_after=wait)) == pause
+
+
+async def test_wrong_model_pauses_dreaming(consented):
+    """A wrong model id or revoked key does not send a request on every burst."""
+
+    class Misconfigured(StructuredFake):
+        calls = 0
+
+        async def rewrite(self, request):
+            """Refuse like a 404 for an unknown model."""
+            type(self).calls += 1
+            raise DreamRefused("model_config")
+
+    await run_person(consented.principal, model_factory=Misconfigured)
+    assert await run_person(consented.principal, model_factory=Misconfigured) == [
+        {"status": "skipped", "reason_code": "model_paused"}
+    ]
+    assert Misconfigured.calls == 1

@@ -1,6 +1,7 @@
 """Run the time planner as one person, one consented space at a time."""
 
 import asyncio
+import math
 import time
 from collections.abc import Callable
 from dataclasses import asdict
@@ -28,11 +29,28 @@ STOP_KEEP_ELIGIBLE = frozenset(
 """Refusals about the model account, not the note: stop, keep notes eligible."""
 
 PAUSES = {
+    "model_config": timedelta(minutes=15),
     "model_quota": timedelta(hours=1),
     "model_free_tier": timedelta(hours=24),
     "model_unreachable": timedelta(minutes=15),
 }
 """Shortest wait before a person dreams again after a dream stopped on this code."""
+
+LONGEST_PAUSE = timedelta(hours=24)
+"""No requested wait pauses dreaming for longer than this."""
+
+
+def _pause(error: DreamRefused) -> timedelta:
+    """Choose how long to pause after a refusal, whatever wait was requested.
+
+    :param error: a refusal whose code is in :data:`PAUSES`
+    :returns: the code's pause, or the requested wait if longer, at most a day
+    """
+    wait = error.retry_after
+    if not isinstance(wait, int | float) or not math.isfinite(wait) or wait < 0:
+        wait = 0
+    seconds = min(wait, LONGEST_PAUSE.total_seconds())
+    return min(max(PAUSES[error.code], timedelta(seconds=seconds)), LONGEST_PAUSE)
 
 
 async def _paused(now: datetime) -> bool:
@@ -238,9 +256,8 @@ async def run_space(
             except DreamRefused as error:
                 failures.append(error.code)
                 if error.code in PAUSES:
-                    paused_until = datetime.now(UTC).replace(tzinfo=None) + max(
-                        PAUSES[error.code],
-                        timedelta(seconds=error.retry_after or 0),
+                    paused_until = datetime.now(UTC).replace(tzinfo=None) + _pause(
+                        error
                     )
                 # No request left the worker if its first reservation failed.
                 # Leave that version eligible when tomorrow's budget returns.

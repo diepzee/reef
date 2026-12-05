@@ -594,3 +594,29 @@ async def test_sent_request_keeps_reservation(error, monkeypatch):
     with pytest.raises(DreamRefused, match="model_unavailable"):
         await model.rewrite({})
     assert model.usage.cost_microusd == 2 * stored[0] > 0
+
+
+@pytest.mark.parametrize("delay", ["1e9s", "infs", "nans", "-5s", "soons"])
+async def test_unusable_retry_delay_is_ignored(delay, monkeypatch):
+    """A wait that is not a finite, non-negative number is treated as absent."""
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    waits = []
+
+    async def sleep(seconds):
+        """Record the wait instead of waiting."""
+        waits.append(seconds)
+
+    monkeypatch.setattr(asyncio, "sleep", sleep)
+    body = quota_body("GenerateRequestsPerMinutePerProjectPerModel", delay)
+    model = GeminiDreamModel(
+        DreamSettings(retries=1),
+        persist=ignore,
+        transport=httpx.MockTransport(lambda r: httpx.Response(429, json=body)),
+    )
+    with pytest.raises(DreamRefused, match="model_quota") as refused:
+        await model.rewrite({})
+    if delay == "1e9s":
+        # Finite and huge: kept, so the dream stops at once.
+        assert refused.value.retry_after == 1e9 and waits == []
+    else:
+        assert refused.value.retry_after is None and waits == [1]
