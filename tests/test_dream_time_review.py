@@ -508,6 +508,31 @@ async def test_missing_key_stops_run_and_keeps_versions_eligible(
     assert Later.calls == 2
 
 
+async def test_note_specific_bad_request_marks_note_and_continues(consented):
+    """A 400 caused by one note refuses that note only; the run goes on."""
+
+    class TooLong(StructuredFake):
+        sent = 0
+
+        async def rewrite(self, request):
+            """Refuse the first note, answer the second."""
+            type(self).sent += 1
+            if type(self).sent == 1:
+                raise DreamRefused("model_failed")
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=TooLong)
+    assert result["status"] == "applied"
+    assert result["note_refusals"] == ["model_failed"]
+    assert TooLong.sent == 2
+
+    class Later(StructuredFake):
+        calls = 0
+
+    await run_space(consented.principal, "personal", model_factory=Later)
+    assert Later.calls == 0
+
+
 async def test_settled_cost_is_recorded_above_daily_cap(consented):
     """Recording a finished request never fails on the cap; the next one stops."""
 

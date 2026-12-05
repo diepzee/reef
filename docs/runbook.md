@@ -1664,13 +1664,16 @@ retries are bounded by
 `REEF_DREAM_TIMEOUT_SECONDS` and `REEF_DREAM_RETRIES`. Each attempt reserves
 cost before sending. A timeout or lost connection has an unknown outcome, so
 it keeps that reservation. A definite HTTP error status is not billed, so its
-reservation is released. 429 and 5xx are retried. 400, 401, 403 and 404 mean
-a configuration error (wrong model id, revoked key): the dream stops, and the
-note versions stay eligible for a later run. A missing key stops the dream the
+reservation is released. 429 and 5xx are retried. 401, 403 and 404, and a 400
+whose reason is `API_KEY_INVALID`, mean a configuration error (wrong model id,
+revoked key): the dream stops, and the note versions stay eligible for a later
+run. Any other 400 is about that one note (for example a request that is too
+long): the note is marked as tried and the dream goes on. A missing key stops the dream the
 same way, before any request. After an answer, the actual cost
 is always recorded, even when it goes over a cap; the next reservation then
-stops further requests. If an answer lacks its output token counts, it is
-charged the full `REEF_DREAM_MAX_OUTPUT_TOKENS`. A blocked prompt has no output
+stops further requests. Gemini leaves out token counts that are zero, so
+a missing thought count counts as 0. If an answer lacks its response token
+count, it is charged the full `REEF_DREAM_MAX_OUTPUT_TOKENS`. A blocked prompt has no output
 and pays for input only.
 `REEF_DREAM_COST_CAP_USD` caps the sum per space dream (default US$1).
 `REEF_DREAM_DAILY_COST_CAP_USD` caps all dreams and spaces for one person

@@ -261,22 +261,27 @@ async def test_more_than_one_candidate_is_invalid(monkeypatch):
     assert model.usage.cost_microusd == 525
 
 
-@pytest.mark.parametrize("missing", ["candidatesTokenCount", "thoughtsTokenCount"])
-async def test_missing_output_count_charges_full_output_bound(missing, monkeypatch):
-    """A valid answer without an output count pays the whole output bound."""
+@pytest.mark.parametrize(
+    ("missing", "output"),
+    [("candidatesTokenCount", 4096), ("thoughtsTokenCount", 20)],
+)
+async def test_missing_output_count_charges_full_output_bound(
+    missing, output, monkeypatch
+):
+    """A missing answer count pays the whole output bound; missing thoughts are 0."""
     monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
     data = reply()
     del data["usageMetadata"][missing]
     model = GeminiDreamModel(DreamSettings(), persist=ignore, transport=answering(data))
     assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
-    assert model.usage.output_tokens == 4096
-    assert model.usage.cost_microusd == 150 + math.ceil(4096 * 7.5)
+    assert model.usage.output_tokens == output
+    assert model.usage.cost_microusd == 150 + math.ceil(output * 7.5)
 
 
 @pytest.mark.parametrize(
     ("status", "code"),
     [
-        (400, "model_config"),
+        (400, "model_failed"),
         (401, "model_config"),
         (403, "model_config"),
         (404, "model_config"),
@@ -368,3 +373,46 @@ async def test_settled_cost_above_cap_is_recorded_then_stops(monkeypatch):
 
 async def ignore_sleep(seconds):
     """Skip retry back-off in tests."""
+
+
+INVALID_KEY = {
+    "error": {
+        "code": 400,
+        "message": "API key not valid. PRIVATE ERROR",
+        "status": "INVALID_ARGUMENT",
+        "details": [
+            {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "API_KEY_INVALID",
+                "domain": "googleapis.com",
+            }
+        ],
+    }
+}
+TOO_LONG = {
+    "error": {
+        "code": 400,
+        "message": "The input token count exceeds the maximum. PRIVATE ERROR",
+        "status": "INVALID_ARGUMENT",
+    }
+}
+
+
+@pytest.mark.parametrize(
+    ("body", "code"), [(INVALID_KEY, "model_config"), (TOO_LONG, "model_failed")]
+)
+async def test_bad_request_is_config_only_for_an_invalid_key(
+    body, code, monkeypatch, caplog
+):
+    """Only an invalid key makes a 400 a configuration error; both cost nothing."""
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake")
+    model = GeminiDreamModel(
+        DreamSettings(),
+        persist=ignore,
+        transport=httpx.MockTransport(lambda r: httpx.Response(400, json=body)),
+    )
+    with pytest.raises(DreamRefused, match=code):
+        await model.rewrite({})
+    assert model.usage.cost_microusd == 0
+    assert "PRIVATE ERROR" not in caplog.text

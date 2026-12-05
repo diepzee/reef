@@ -164,31 +164,29 @@ class GeminiDreamModel:
                             await self.persist(self.usage, settle=True)
                         if response.status_code == 429 or response.status_code >= 500:
                             raise httpx.TransportError("temporary_failure")
-                        if response.status_code in {400, 401, 403, 404}:
+                        if response.status_code in {401, 403, 404} or (
+                            response.status_code == 400 and _key_invalid(response)
+                        ):
                             raise DreamRefused("model_config")
                         if response.status_code != 200:
                             raise DreamRefused("model_failed")
                         data = response.json()
                         usage = data["usageMetadata"]
                         incoming = usage["promptTokenCount"]
-                        counts = [
-                            usage.get(name)
-                            for name in ("candidatesTokenCount", "thoughtsTokenCount")
-                        ]
+                        # Gemini omits zero counts, so a missing count reads as 0.
+                        answered = usage.get("candidatesTokenCount")
+                        thoughts = usage.get("thoughtsTokenCount", 0)
                         if any(
                             type(n) is not int or n < 0
-                            for n in [incoming, *(c for c in counts if c is not None)]
+                            for n in (incoming, answered or 0, thoughts)
                         ):
                             raise ValueError
                         candidates = data.get("candidates") or []
-                        if None not in counts:
-                            outgoing = sum(counts)
-                        elif candidates:
-                            # An answer without its counts pays the full output bound.
+                        if answered is None and candidates:
+                            # An answer without its own count pays the full bound.
                             outgoing = settings.max_output_tokens
                         else:
-                            # A blocked prompt (promptFeedback.blockReason) has no output.
-                            outgoing = sum(c for c in counts if c is not None)
+                            outgoing = (answered or 0) + thoughts
                         self.usage.input_tokens += incoming
                         self.usage.output_tokens += outgoing
                         input_price, output_price = self.prices(incoming)
@@ -254,3 +252,18 @@ class GeminiDreamModel:
             f"{base}/{self.settings.model}:generateContent",
             {"x-goog-api-key": key},
         )
+
+
+def _key_invalid(response: httpx.Response) -> bool:
+    """Tell whether a 400 answer says the API key is invalid.
+
+    Only the machine-readable reason is read; the body is never logged.
+
+    :param response: an HTTP 400 answer from Gemini
+    :returns: whether ``error.details`` carries reason ``API_KEY_INVALID``
+    """
+    try:
+        details = response.json()["error"]["details"]
+        return any(d.get("reason") == "API_KEY_INVALID" for d in details)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
