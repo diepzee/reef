@@ -886,7 +886,9 @@ BEGIN
   END IF;
   UPDATE memberships SET role = 'member'
    WHERE space_id = p_space AND person_id = p_successor AND role <> 'member';
-  UPDATE spaces SET owner_person_id = p_successor WHERE id = p_space;
+  UPDATE spaces SET owner_person_id = p_successor,
+    allow_outside_model = CASE WHEN owner_person_id IS DISTINCT FROM p_successor
+      THEN false ELSE allow_outside_model END WHERE id = p_space;
   RETURN true;
 END
 """,

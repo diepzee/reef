@@ -62,6 +62,7 @@ from reef.spaces import (
     invite,
     leave_space,
     member_roster,
+    outside_model_settings,
     remove_member,
     rename_space,
     space_owner,
@@ -817,6 +818,26 @@ async def _rename_space(request: Request, principal: Principal) -> dict:
     )
 
 
+async def _space_settings(request: Request, principal: Principal) -> dict:
+    """Read or change the owner's outside AI permission.
+
+    :param request: a space settings request
+    :param principal: the authenticated person
+    :returns: the current permission and owner flag
+    :raises BadRequest: if permission is not a JSON boolean
+    """
+    allow = None
+    if request.method == "PUT":
+        payload = await _json_body(request)
+        if (
+            not isinstance(payload, dict)
+            or type(payload.get("allow_outside_model")) is not bool
+        ):
+            raise BadRequest("Choose whether to allow outside AI.")
+        allow = payload["allow_outside_model"]
+    return await outside_model_settings(principal, request.path_params["space"], allow)
+
+
 async def _leave_space(request: Request, principal: Principal) -> dict:
     """Leave a shared space, handing it on if the caller owned it.
 
@@ -1080,5 +1101,8 @@ def register_api_routes(mcp) -> None:
         api(_remove_member)
     )
     mcp.custom_route("/api/spaces/{space}/name", methods=["POST"])(api(_rename_space))
+    mcp.custom_route("/api/spaces/{space}/settings", methods=["GET", "PUT"])(
+        api(_space_settings)
+    )
     mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(api(_leave_space))
     mcp.custom_route("/api/spaces/{space}", methods=["DELETE"])(api(_delete_space))

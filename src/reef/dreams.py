@@ -309,6 +309,25 @@ class DreamReader:
             self._versions.update({row.id: row.version for row in rows})
             return rows
 
+    async def replaced_ids(self) -> set[UUID]:
+        """Read active replacements inside this reader's one space.
+
+        :returns: historical note ids that a newer note replaced
+        """
+        async with transaction_scope():
+            await arm(self.principal)
+            rows = (
+                await Link.select(Link.to_engram_id).where(
+                    Link.kind == "supersedes",
+                    Link.status == "active",
+                    Link.to_engram_id.is_in(list(self._versions)),
+                    Link.from_engram_id.is_in(list(self._versions)),
+                )
+                if self._versions
+                else []
+            )
+            return {row["to_engram_id"] for row in rows}
+
 
 async def _record_links(
     dream: Dream,
@@ -607,6 +626,9 @@ async def apply(
     *,
     allowed_kinds: frozenset[str] = KINDS,
     reader: DreamReader | None = None,
+    dream_id: UUID | None = None,
+    refusal_code: str | None = None,
+    independent_rewrites: bool = False,
 ) -> dict:
     """Apply a prepared plan atomically, retaining only a reason when checks refuse it.
 
@@ -614,10 +636,13 @@ async def apply(
     :param plans: work prepared before entering this short transaction
     :param allowed_kinds: permitted primitives, including automatic link changes
     :param reader: the space-bound reader used to prepare the plan
+    :param dream_id: an existing planning header with model usage already recorded
+    :param refusal_code: closed planner failure code; apply no changes
+    :param independent_rewrites: isolate each time rewrite and its automatic links
     :returns: dream id, status, reason code and number skipped
     """
     settings = get_settings().dream
-    if not settings.enabled:
+    if not settings.enabled and dream_id is None:
         return {"status": "disabled"}
     async with transaction_scope():
         await arm(principal)
@@ -625,7 +650,14 @@ async def apply(
         # before any row locks to preserve the ordinary save lock order.
         if any(p.kind in {"link", "unlink"} for p in plans):
             await lock_typed_links()
-        dream = Dream(
+        dream = (
+            await Dream.objects().where(Dream.id == dream_id).lock_rows().first()
+            if dream_id
+            else None
+        )
+        if dream_id and (dream is None or dream.status != "planning"):
+            raise DreamRefused("not_planning")
+        dream = dream or Dream(
             person_id=principal.person_id,
             allowed_kinds=sorted(allowed_kinds),
             max_actions=settings.max_actions,
@@ -636,10 +668,14 @@ async def apply(
         await Dream.raw("SAVEPOINT dream_apply")
         skipped = 0
         try:
+            if not settings.enabled:
+                raise DreamRefused("dream_disabled")
+            if refusal_code:
+                raise DreamRefused(refusal_code)
             if (
                 reader is None
                 or reader.principal.person_id != principal.person_id
-                or not reader._versions
+                or (plans and not reader._versions)
             ):
                 raise DreamRefused("recorded_reads_required")
             if any(p.space != reader.space for p in plans):
@@ -666,8 +702,31 @@ async def apply(
             if len(set(targets)) != len(targets):
                 raise DreamRefused("repeated_write")
             for plan in plans:
-                skipped += not await _apply_one(principal, dream, plan, reader)
+                if not independent_rewrites:
+                    skipped += not await _apply_one(principal, dream, plan, reader)
+                    continue
+                if plan.kind != "rewrite":
+                    raise DreamRefused("independent_rewrite_required")
+                await Dream.raw("SAVEPOINT dream_note")
+                try:
+                    skipped += not await _apply_one(principal, dream, plan, reader)
+                    await structural_checks(dream)
+                except DreamRefused:
+                    await Dream.raw("ROLLBACK TO SAVEPOINT dream_note")
+                    skipped += 1
+                finally:
+                    await Dream.raw("RELEASE SAVEPOINT dream_note")
             await structural_checks(dream)
+            if independent_rewrites:
+                # The output version has already been assessed: unchanged
+                # clauses and validated rewrites need no second paid pass.
+                await Dream.raw(
+                    "UPDATE dreams SET attempted_versions = ARRAY(SELECT DISTINCT unnest("
+                    "attempted_versions || ARRAY(SELECT engram_id::text || ':' || version_after::text "
+                    "FROM dream_actions WHERE dream_id = {} AND kind = 'rewrite'))) WHERE id = {}",
+                    dream.id,
+                    dream.id,
+                )
             await Dream.raw(
                 "SELECT set_config('app.dream_id', '', true), set_config('app.dream_space_id', '', true)"
             )
@@ -687,6 +746,12 @@ async def apply(
                 else "apply_failed"
             )
             dream.checked_at = datetime.now().astimezone().replace(tzinfo=None)
+        if independent_rewrites:
+            # Reload after any rollback too, so a failed apply cannot retain
+            # a claim for an output version which was never committed.
+            dream.attempted_versions = (
+                await Dream.objects().get(Dream.id == dream.id)
+            ).attempted_versions
         await dream.save()
     return {
         "dream": str(dream.id),

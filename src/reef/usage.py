@@ -96,6 +96,13 @@ async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None
         engram_id,
     )
     if recorded:
+        settings = get_settings().dream
+        if settings.enabled and settings.time and settings.outside_model:
+            from reef.jobs import DREAM_TIME
+
+            await enqueue(
+                principal, DREAM_TIME, delay=timedelta(seconds=settings.delay_seconds)
+            )
         await enqueue(
             principal,
             REFRESH_ACTIVATION,

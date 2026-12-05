@@ -119,6 +119,127 @@ See [build-notes.md](build-notes.md) for counts and remaining review limits.
 
 ## Score a run
 
+### Run the time job on a loaded copy
+
+`scripts/eval/dream_run.py` runs the real job and writes the inputs for the
+scorer. It accepts an already loaded copy, its owner's id, and a new output
+directory. Use a **dedicated local database named `reef_dream_<run>`**, loaded
+with the ordinary migrations and `world_load.load_export`. The command refuses
+`reef`, `reef_test`, remote hosts and Railway environments. Do not point the
+normal seed command at shared development data. The runner does not create
+accounts or copy production data.
+
+Configure the three deployment switches for this measurement process:
+`REEF_DREAM_ENABLED=1`, `REEF_DREAM_TIME=1`, `REEF_DREAM_OUTSIDE_MODEL=1`.
+Set `REEF_DREAM_EVAL_TODAY=2027-03-15`. The optional
+`--allow-outside-model` flag explicitly gives the copy owner's consent in
+both copied spaces; otherwise set it through the ordinary space settings.
+Supply the key only through the worker/measurement process's secret
+environment, never a command argument or settings file. The coordinator
+runs the real model; all automated tests use fake models.
+
+```sh
+.venv/bin/python scripts/eval/dream_run.py \
+  --copy eval/dream/build/time-<digest>/export.json \
+  --person-id <loaded-copy-owner-uuid> \
+  --out eval/dream/results/time-<run> \
+  --allow-outside-model \
+  --answerer dream_openai --judge dream_openai
+```
+
+The configured database (`DATABASE_URL` or `REEF_DATABASE_URL`) must already
+be the dedicated local database. The runner reads the actual runtime text,
+relations and flags; source dates stay the original dates. It verifies stored
+file metadata and extracted pages rather than silently accepting changed
+files. It writes `before.json`, `after.json`, `second.json`, `tenth.json`,
+`after-1.json` through `after-10.json`, `undo.json`, `journal.json`,
+`runs.json` (settings, numeric costs, token use and elapsed time),
+`judge-request.json`, `report.json` and `tenth-report.json`.
+
+The default B2 judge and B6 answerer are the bundled `dream_openai` hook,
+using **OpenAI Codex with `gpt-6.2-sol`**, a different provider from Google.
+The coordinator runs `codex login` to authenticate separately, then runs the command above
+(the hook flags can be omitted because they are the defaults). Each call runs
+`codex exec --model gpt-6.2-sol --ephemeral --ignore-user-config --sandbox read-only`
+in an empty temporary directory with tools and web search disabled. Requests
+go through stdin; no prompts, outputs or diagnostics are printed. Only the
+bound measurement artifacts are retained. The answerer never receives the
+ledger. Independent evaluation uses the coordinator’s Codex quota; the dream
+API caps do not cover judge or answerer calls. No Codex or Gemini call runs
+during local fake-model tests.
+
+Use `--answerer none --judge none` to export inputs without independent model
+calls, or override either with another importable Python module on `PYTHONPATH`:
+
+- The answerer exposes `provider`, `model`, and `async answer(request) -> str`.
+  Its request contains **only** `question`, `today` and `passages`. The passages
+  are the first five real Reef recall results in returned order. The same
+  setup runs before and after; no ledger or export is passed to the answerer.
+- The judge exposes `provider`, `model`, `async judge(request) -> dict` and
+  `async judge_answers(request) -> dict`. `judge` receives the normal
+  `judge-request.json` envelope and returns the verdict format below.
+  `judge_answers` receives the actual answer record, questions and facts, and
+  returns the bound `--answers` format below, adding correctness and judge
+  identity without changing answers or passages. Both modules must identify
+  a different provider from the Google dreamer; the default is OpenAI. Their
+  credentials and API implementations belong to the coordinator's measurement
+  setup, not the dream worker.
+
+With both hooks set to `none`, the runner still saves both recall input sets for later
+answering and judging; B2 and B6 stay pending. It does not fabricate verdicts.
+The resulting files can be rescored with `dream_world.py score time --before
+.../before.json --after .../after.json --second .../second.json --undo
+.../undo.json --journal .../journal.json --dream-provider google`, adding
+`--verdicts` and `--answers` when present. Score `tenth.json` separately with
+its own bound verdicts for B8. Search regressions (B5), the benchmark and late
+embedding replay still need their existing search harness; exported text does
+not establish them.
+
+The runner retains the production action caps. A fresh copy without 200
+search/read pairs gets at most ten rewrites per space. Record the copy's
+activity state when measuring B1/B7; do not silently raise the cap to claim
+that the production policy passed. B9 follows Wouter's 4 December 2026
+ruling in PR #229: undo restores text, titles, tags, links and flags while
+keeping original and dream revisions and adding the restoring revisions.
+The runner captures complete runtime state before, after all ten dreams,
+and after undo. The scorer checks that the original and dream rows remain
+unchanged and ordered, and that each undo revision restores the preceding
+content. Advancing revision counters and update timestamps are bookkeeping;
+index freshness is compared relative to the content version. Other fields,
+including file/page flags and every link's status, are compared exactly.
+
+The deterministic selection check is `just test-py tests/test_dream_time.py
+-s`. It reports **43/45 defects (95.6% candidate recall), with 44/125 protected
+clauses also candidates**. There are 530 spans across 156 notes, including
+126 notes without a known time defect. These are inputs for model assessment,
+not approved changes. The model confirms current-note intent and decides
+per span whether it is still written as to come; `unchanged` must preserve
+the exact original text. Fine decisions are remembered by note version.
+Ruling 5 moves time-003 and time-024 to protected because their note is
+marked as replaced. Time-070 and time-142 remain defects and count as
+accepted misses under the unchanged day/month-path rule. Calendar references
+inside links also qualify for assessment. Candidate recall does not establish B1 or B2 passage.
+The twenty notes in `tests/test_dream_time_review.py` give **10/10 current
+plans and 7/10 records as candidates**, with three dated paths excluded.
+Run `just test-py tests/test_dream_time_review.py -s` to reproduce that measurement.
+
+For all protected candidate identifiers, every miss, and offline cost estimates:
+
+```sh
+.venv/bin/python scripts/eval/dream_time_selection.py --output eval/dream/results/time-candidates-2026-12-04.json
+```
+
+This command reads only the fixture, never a database or API key. It uses
+the configured regular Gemini list prices and a disclosed four-bytes-per-token
+estimate, with no retries. The zero-thought first-pass scenario estimates US$0.390417
+across both spaces, assuming successful known repairs and ten changed notes
+per space; a complete sweep estimates US$0.605666. Thought tokens are excluded
+from this scenario, so it is not expected billing. Actual usage, billing and
+semantic precision remain for the coordinator's real-model run. See the
+[candidate report](../../docs/eval/2026-12-04-dream-time-candidates.md).
+
+### Score exported results
+
 Export the memory before and after the dream in `world.py export` format.
 Use `--copy clean` (or another copy name) to run a job against a different
 copy, for example `score disorder --copy clean`. Shared source defects
@@ -134,7 +255,7 @@ files, not just engram bodies. It ignores JSON object and item ordering.
 ```sh
 .venv/bin/python scripts/eval/dream_world.py score time \
   --before eval/dream/build/time-<digest>/export.json \
-  --after after.json --dream-provider anthropic
+  --after after.json --dream-provider google
 ```
 
 The command prints a new directory in `results/`. `report.json` holds the
@@ -151,7 +272,7 @@ pair of exports; verdicts for another run are rejected.
 | B4 | Facts still stated in unchanged witnesses, plus independently judged moved or rewritten facts. Literal matches in edited text are candidates only: they could be negated. Reports distinguish the 1,279 base facts from added facts. |
 | B6 | Bound, judged answers to each job's questions, before and after; the number correct must rise. Text exports alone cannot prove answer quality. |
 | B7 | Equality of every exported field after the second dream, supplied with `--second`. |
-| B9 | Exact exported content after `--undo`; full passage additionally needs complete revision, link and flag snapshots in `--journal`. |
+| B9 | Exact restored content, links and flags after `--undo`, with complete original, dream and undo history in `--journal`. |
 
 B5, B8 and B10–B12 are explicitly unmeasured here. A report containing
 pending or unmeasured lines is not approval to enable a dream. In particular,
@@ -269,7 +390,8 @@ takes an audit envelope made by the runtime journal adapter:
 }
 ```
 
-Both maps must cover every original engram exactly once. Revision arrays
+An `after` map with the same shape is also required, captured after all
+measured dreams and before undo. All three maps must cover every original engram exactly once. Revision arrays
 must be nonempty and ordered; flags and links must be complete, not samples.
-The tool compares those values exactly. It does not query the runtime
+The tool compares restored state and retained history as described above. It does not query the runtime
 journal or silently treat an ordinary journal event list as full snapshots.

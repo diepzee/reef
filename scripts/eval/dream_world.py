@@ -863,6 +863,76 @@ def changes(before: dict, after: dict) -> list[dict]:
     ]
 
 
+def restored_audit(
+    before: dict, after: dict, undone: dict
+) -> tuple[list[str], list[str]]:
+    """Check restored runtime state and append-only dream/undo history for B9.
+
+    Revision counters and update times advance on undo. Index freshness is
+    compared relative to the content version; every other flag and link field
+    remains part of the state comparison. Original and dream revision rows
+    must remain byte-for-byte identical and in order.
+
+    :param before: complete original runtime snapshot
+    :param after: complete snapshot after all measured dreams
+    :param undone: complete snapshot after undo
+    :returns: references failing state restoration and history preservation
+    """
+
+    def state(entry):
+        """Remove only revision bookkeeping from the runtime state."""
+        flags = copy.deepcopy(entry["flags"])
+        if "engram" in flags:
+            row = flags["engram"]
+            version = row.pop("version", None)
+            row.pop("updated_at", None)
+            for key in ("indexed_version", "linked_version"):
+                if row.get(key) is not None and version is not None:
+                    row[key] -= version
+        links = [
+            {k: v for k, v in link.items() if k != "version"} for link in entry["links"]
+        ]
+        return flags, links
+
+    state_failures, history_failures = [], []
+    for ref, initial in before.items():
+        final = undone[ref]
+        if state(initial) != state(final):
+            state_failures.append(ref)
+        old, dreamed, restored = (
+            snapshot[ref]["revisions"] for snapshot in (before, after, undone)
+        )
+        valid = dreamed[: len(old)] == old and restored[: len(dreamed)] == dreamed
+        added = dreamed[len(old) :]
+        undo_rows = restored[len(dreamed) :]
+        # Changed state cannot be supported by a journal with missing writes.
+        content_keys = ("path", "title", "tags", "body")
+        changed = any(
+            initial["flags"].get("engram", {}).get(k)
+            != after[ref]["flags"].get("engram", {}).get(k)
+            for k in content_keys
+        )
+        if changed and not added:
+            valid = False
+        if added:
+            valid &= all(row.get("channel") == "dream" for row in added)
+            valid &= len(undo_rows) == len(added)
+            valid &= all(row.get("message") == "Undo dream" for row in undo_rows)
+            for index, row in enumerate(undo_rows):
+                target = dreamed[len(dreamed) - index - 2]
+                valid &= all(
+                    row.get(k) == target.get(k)
+                    for k in ("path", "title", "tags", "body")
+                )
+        else:
+            valid &= not undo_rows
+        ids = [row.get("id") for row in restored]
+        valid &= None not in ids and len(ids) == len(set(ids))
+        if not valid:
+            history_failures.append(ref)
+    return state_failures, history_failures
+
+
 def score(
     data: dict,
     before_export: dict,
@@ -1161,7 +1231,7 @@ def score(
             undo_line["status"] = "fail"
         if journal is not None:
             required = {r for r, e in before.items() if "body" in e}
-            states = [journal.get(k, {}) for k in ("before", "undo")]
+            states = [journal.get(k, {}) for k in ("before", "after", "undo")]
             complete = journal.get("binding") == binding and all(
                 set(s) == required
                 and all(
@@ -1175,11 +1245,30 @@ def score(
             )
             if not complete:
                 raise ValueError(
-                    "Journal must bind complete before/undo revision, flag and link snapshots to this run"
+                    "Journal must bind complete before/after/undo revision, flag and link snapshots to this run"
                 )
-            undo_line["state_equal"] = states[0] == states[1]
+            state_failures, history_failures = restored_audit(*states)
+            for change in delta:
+                ref = change["ref"]
+                if (
+                    ref in required
+                    and any(
+                        (change["before"] or {}).get(k)
+                        != (change["after"] or {}).get(k)
+                        for k in ("body", "title", "tags", "path")
+                    )
+                    and states[0][ref]["revisions"] == states[1][ref]["revisions"]
+                    and ref not in history_failures
+                ):
+                    history_failures.append(ref)
+            undo_line["state_equal"] = not state_failures
+            undo_line["history_preserved"] = not history_failures
+            undo_line["state_failures"] = state_failures
+            undo_line["history_failures"] = history_failures
             undo_line["status"] = (
-                "pass" if not undo_changes and states[0] == states[1] else "fail"
+                "pass"
+                if not undo_changes and not state_failures and not history_failures
+                else "fail"
             )
     request = {
         "binding": binding,

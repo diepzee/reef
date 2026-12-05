@@ -187,4 +187,46 @@ def dream_statements() -> list[str]:
             f"GRANT UPDATE (undone_at, undone_by, undo_note) ON dream_actions TO {role}; "
             "END IF; END $$"
         )
-    return statements
+    return statements + outside_model_statements() + review_statements()
+
+
+def review_statements() -> list[str]:
+    """Reset consent for every ownership mutation and index attempted versions.
+
+    :returns: SQL installed after the consent and attempt columns exist
+    """
+    return [
+        "CREATE INDEX IF NOT EXISTS dreams_attempted_versions ON dreams USING gin (attempted_versions)",
+        """CREATE OR REPLACE FUNCTION reef_reset_outside_consent() RETURNS trigger
+        LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $reef$
+        BEGIN
+          IF NEW.owner_person_id IS DISTINCT FROM OLD.owner_person_id THEN
+            NEW.allow_outside_model := false;
+          END IF;
+          RETURN NEW;
+        END $reef$""",
+        "REVOKE ALL ON FUNCTION reef_reset_outside_consent() FROM PUBLIC",
+        "DROP TRIGGER IF EXISTS spaces_reset_outside_consent ON spaces",
+        "CREATE TRIGGER spaces_reset_outside_consent BEFORE UPDATE OF owner_person_id ON spaces FOR EACH ROW EXECUTE FUNCTION reef_reset_outside_consent()",
+    ]
+
+
+def outside_model_statements() -> list[str]:
+    """Let only the current owner change a space's outside-provider consent.
+
+    Ordinary roles retain UPDATE(version) only. The bounded helper also
+    checks membership, including for the owner, before changing consent.
+
+    :returns: SQL to install after the consent column exists
+    """
+    return _function_ddl(
+        "reef_allow_outside_model(p_space uuid, p_allow boolean)",
+        f"""UPDATE spaces SET allow_outside_model = p_allow
+            WHERE id = p_space AND owner_person_id = {PRINCIPAL}
+            AND id IN (SELECT space_id FROM memberships WHERE person_id = {PRINCIPAL}
+              AND role = 'member') RETURNING true""",
+        returns="boolean",
+        reads=("memberships",),
+        writes=("spaces",),
+        volatility="VOLATILE",
+    )

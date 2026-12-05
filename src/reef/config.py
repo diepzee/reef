@@ -633,11 +633,57 @@ class ReadingSettings(BaseSettings):
 
 
 class DreamSettings(BaseSettings):
-    """Limits for checked dream changes; no job is scheduled by these settings."""
+    """Switches and limits for checked background memory updates."""
 
     model_config = _group(f"{PREFIX}DREAM_")
     enabled: bool = Field(
         False, description="Allow checked dream changes. Off by default."
+    )
+    time: bool = Field(False, description="Bring expired plans up to date.")
+    outside_model: bool = Field(
+        False,
+        description="Allow dreaming to use an outside AI provider, with the space owner's consent too.",
+    )
+    model: str = Field(
+        "gemini-4-hydrogen",
+        pattern=r"^[a-zA-Z0-9._-]+$",
+        description="Gemini model used for dream rewrites.",
+    )
+    timeout_seconds: float = Field(
+        30, gt=0, description="Timeout for one outside model request."
+    )
+    retries: int = Field(
+        2, ge=0, le=5, description="Retries after a temporary model failure."
+    )
+    max_output_tokens: int = Field(
+        4096, ge=1, description="Most output tokens per rewrite."
+    )
+    cost_cap_usd: float = Field(
+        1,
+        gt=0,
+        description="Maximum estimated cost in dollars per space dream, including uncertain requests.",
+    )
+    input_usd_per_million: float = Field(
+        1.50,
+        gt=0,
+        description="Input token price used for the dream cost ceiling; set at or above the chosen model's price.",
+    )
+    output_usd_per_million: float = Field(
+        7.50,
+        gt=0,
+        description="Output token price used for the dream cost ceiling; set at or above the chosen model's price.",
+    )
+    daily_cost_cap_usd: float = Field(
+        1,
+        gt=0,
+        description="Maximum estimated dream spend per person per UTC day, across all spaces and retries.",
+    )
+    eval_today: str = Field(
+        "",
+        description="Frozen YYYY-MM-DD date read only by the measuring runner. Workers always use the real date.",
+    )
+    delay_seconds: int = Field(
+        3600, ge=0, description="Wait after activity before a queued time dream runs."
     )
     max_actions: int = Field(200, ge=1, description="Most changes per space per dream.")
     small_cap: int = Field(

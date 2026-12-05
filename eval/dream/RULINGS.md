@@ -101,3 +101,22 @@ The external runner must attest that they are the first recall results
 and were the answerer's only memory context; exported text cannot prove
 recall ranking or model execution. The independent judge can read the
 answer ledger and full memory, but must keep them from the answerer.
+
+## 5. Replaced notes are history — 4 December 2026
+
+A note marked as replaced is history and is never rewritten. This confirms
+the existing hard rule. The clauses `time-003` and `time-024` belong to the
+replaced note `personal/career/review-2026-prep.md`, so they move from
+defects to protected clauses. The time inventory now contains 45 defects
+and 125 protected clauses; all 170 original clauses remain accounted for.
+
+The hard path rule stays unchanged: paths containing a day or month are
+excluded. `time-070` in `beslissing-oren-tuur-2026-10.md` and `time-142` in
+`project-brief-battery-life-2026-05.md` remain defects and count as misses.
+We accept those misses rather than weaken a rule that protects dated
+records. The expected candidate selection is therefore **43 of 45**.
+
+Reason: rewriting a superseded plan would change historical evidence.
+Correcting its inventory classification does not justify relaxing the
+separate protection for dated records. This ruling changes neither the
+semantic repair bar nor the requirement for independent model judging.

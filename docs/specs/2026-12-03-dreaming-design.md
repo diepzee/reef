@@ -51,6 +51,36 @@ Five jobs. Each has its own switch, is measured on its own (section
    as future ("the roofer comes on 12 January", "deadline 30 September")
    is rewritten to say what is known: that it was planned for that date.
    A dream never invents an outcome it cannot find in memory.
+   Built on 4 December 2026: `dream_time` selects every span containing a
+   past calendar date, without guessing whether its wording is stale.
+   Replaced notes, stored files and day/month-dated paths are excluded;
+   bare event years are eligible. Files and dated paths are excluded also
+   from outcome evidence. The planner reads one owned space
+   through `DreamReader`, looks for explicitly recorded later outcomes,
+   then sends only one note, selected spans, that evidence and today's date
+   to Google (Gemini API), using the paid tier with global processing,
+   including the United States. The model first confirms that the whole note
+   describes the
+   present, then decides for each candidate whether it still presents a
+   past event as to come. Fine clauses return unchanged and must retain
+   their exact text. Stale clauses return planned, with a
+   planning phrase in the note's language, or happened, with a supplied
+   evidence ID and citation. Changes outside the selected spans are refused. Rewrites
+   go through the journal's `apply`, facts, scope and concurrent-edit checks.
+   All switches remain off pending real-model measurement. Candidate
+   selection finds 43 of 45 known defects (95.6%) and includes 44 of 125
+   protected clauses as candidates. These must be left alone by the model;
+   candidate recall is not rewrite precision or B1 passage. Ruling 5 moves
+   two replaced-note clauses to protected. The two month-dated defects
+   remain counted misses; their exclusion is accepted to protect dated records.
+   Calendar references inside links also qualify for assessment. Twenty held-out notes
+   yield ten current plans and seven records as candidates, with three dated
+   paths excluded. The model controls whether any candidate changes. Attempts are
+   remembered by note version, including fine clauses and the successfully
+   assessed output version; one refusal cannot discard other rewrites,
+   and per-person daily spend includes all spaces and retries.
+   The runner and independent-provider hooks are
+   documented in `eval/dream/README.md`.
 2. **Resolve contradictions.** Two notes disagree on the same thing (the
    monthly advance is 179 euro in one, 196 in another). The dream finds
    which is newer from dates and history, rewrites the older note to say
@@ -173,8 +203,8 @@ Each step is its own pull request and its own switch, off by default.
 
 ## Decided by Wouter, 3 December 2026
 
-1. **Which model dreams** (open point 6): **an outside model** (such as
-   Claude Haiku), behind two switches, the deployment's and the space's,
+1. **Which model dreams** (open point 6): **an outside model**, behind two
+   switches, the deployment's and the space's,
    both off by default, as for scans. This extends the decision of 20
    November ("only scans may leave Reef"): note text leaves Reef only for a
    space where dreaming with an outside model is switched on. A model Reef
@@ -184,6 +214,28 @@ Each step is its own pull request and its own switch, off by default.
    note as replaced without asking. The journal shows it and it can be
    undone.
 3. **Who may undo in a shared space:** **any member who may write there.**
+
+## Decided by Wouter, 4 December 2026
+
+Google (Gemini API) replaces Anthropic for dreaming, and is intended to be
+the same outside provider for later scans. Only the paid tier may be used:
+the project behind the key must have billing enabled, so Google does not use
+this content to improve its products. Each request sends the whole note and
+short passages from related notes in the same space; the Developer API
+processes globally, including the United States, without EU residency.
+
+## Decided by Wouter, 5 December 2026
+
+The model is Gemini 4 Hydrogen (`gemini-4-hydrogen`). It cannot turn
+thinking off and defaults to high thinking, so every request sends `LOW`
+explicitly. Thinking tokens are billed as output and count towards the cost
+and the daily cap. The price settings default to US$1.50 input / US$7.50
+output per million tokens. All existing gates, checks and caps remain.
+
+The route is the Gemini Developer API with an AI Studio key
+(`REEF_DREAM_GEMINI_API_KEY`). The Vertex EU path was only a hedge until this
+decision and is removed. Nothing is enabled yet. Independent B2/B6 hooks
+default to OpenAI Codex `gpt-6.2-sol`.
 
 ## Out of scope
 

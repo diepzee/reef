@@ -55,6 +55,34 @@ class SpaceError(Exception):
     """Raised when a space-administration request cannot proceed."""
 
 
+async def outside_model_settings(
+    principal: Principal, alias: str, allow: bool | None = None
+) -> dict:
+    """Read consent, or set it as the space's owner.
+
+    :param principal: the signed-in person
+    :param alias: their space alias
+    :param allow: new consent, or None to read
+    :returns: consent and whether this person may change it
+    :raises SpaceError: if a non-owner tries to change consent
+    """
+    await arm(principal)
+    space = await resolve_space(principal, alias)
+    owner = space.owner_person_id == principal.person_id
+    if allow is not None:
+        if not owner:
+            raise SpaceError("Only the space's owner can change outside AI access.")
+        result = await Space.raw(
+            "SELECT reef_allow_outside_model({}, {}) AS changed", space.id, allow
+        )
+        if not result[0]["changed"]:
+            raise SpaceError("Only the space's owner can change outside AI access.")
+    return {
+        "allow_outside_model": space.allow_outside_model if allow is None else allow,
+        "is_owner": owner,
+    }
+
+
 async def _membership(person_id: UUID, space_id: UUID) -> Membership | None:
     """Fetch one membership row by its real key.
 

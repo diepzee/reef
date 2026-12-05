@@ -1,0 +1,293 @@
+"""Run the time planner as one person, one consented space at a time."""
+
+import asyncio
+import time
+from collections.abc import Callable
+from dataclasses import asdict
+from datetime import UTC, date, datetime
+from datetime import time as day_time
+
+from reef.access import Principal, alias_map, arm, resolve_writable_space
+from reef.config import get_settings
+from reef.db import transaction_scope
+from reef.dream_model import GeminiDreamModel, Usage
+from reef.dream_time import outcome_evidence, select_clauses
+from reef.dream_time_output import validate_output
+from reef.dreams import DreamReader, DreamRefused, PlannedAction, _pairs, apply
+from reef.models import Dream, Space
+
+
+async def _budget_lock(principal: Principal) -> None:
+    """Serialize short attempt and spend reservations for one person.
+
+    :param principal: the owner, already armed in this transaction
+    """
+    await Dream.raw(
+        "SELECT pg_advisory_xact_lock(hashtextextended({}, 73419))",
+        str(principal.person_id),
+    )
+
+
+async def _tried(key: str) -> bool:
+    """Check attempts visible through the person's journal policy.
+
+    :param key: engram identifier and version, never note text
+    :returns: whether this version has already been claimed
+    """
+    rows = await Dream.raw(
+        "SELECT EXISTS (SELECT 1 FROM dreams WHERE attempted_versions @> ARRAY[{}]::varchar[]) AS tried",
+        key,
+    )
+    return rows[0]["tried"]
+
+
+async def run_space(
+    principal: Principal,
+    alias: str,
+    *,
+    today: date | None = None,
+    model_factory: Callable = GeminiDreamModel,
+) -> dict:
+    """Plan outside the apply transaction, then run all journal checks.
+
+    :param principal: the space's owner
+    :param alias: their target space
+    :param today: measurement override; workers never supply it
+    :param model_factory: real client, or a fake with the same rewrite interface
+    :returns: the journal outcome, or a closed skip code
+    """
+    settings = get_settings().dream
+    if not settings.enabled or not settings.time:
+        return {"status": "disabled"}
+    if not settings.outside_model:
+        return {"status": "skipped", "reason_code": "outside_model_disabled"}
+    dream = None
+    reader = DreamReader(principal, alias)
+    plans = []
+    failures = []
+    started = time.monotonic()
+    budget_day = datetime.now(UTC).date()
+    now = today or budget_day
+    reserved_for_note = False
+
+    async def persist(usage: Usage, *, settle: bool = False) -> None:
+        """Record numeric spend atomically, checking the daily cap before a request.
+
+        A reservation is checked against the daily cap before a request can
+        leave the worker. A settlement records what a finished request cost
+        and is always written, even above the cap; the next reservation then
+        refuses.
+
+        :param usage: cumulative usage, including unknown requests
+        :param settle: record a finished request's cost without any cap check
+        :raises DreamRefused: if the daily budget cannot cover a reservation
+        """
+        nonlocal reserved_for_note
+        async with transaction_scope():
+            await arm(principal)
+            await _budget_lock(principal)
+            if not settle:
+                if datetime.now(UTC).date() != budget_day:
+                    raise DreamRefused("daily_cost_cap")
+                rows = await Dream.raw(
+                    "SELECT COALESCE(sum(cost_microusd), 0) AS spent FROM dreams WHERE started_at >= {} AND id <> {}",
+                    datetime.combine(budget_day, day_time.min),
+                    dream.id,
+                )
+                if (
+                    rows[0]["spent"] + usage.cost_microusd
+                    > settings.daily_cost_cap_usd * 1_000_000
+                ):
+                    raise DreamRefused("daily_cost_cap")
+            await Dream.update(
+                {
+                    Dream.input_tokens: usage.input_tokens,
+                    Dream.output_tokens: usage.output_tokens,
+                    Dream.cost_microusd: usage.cost_microusd,
+                }
+            ).where(Dream.id == dream.id)
+        reserved_for_note = True
+
+    try:
+        async with transaction_scope():
+            await arm(principal)
+            space = await resolve_writable_space(principal, alias)
+            if space.owner_person_id != principal.person_id:
+                return {"status": "skipped", "reason_code": "space_not_owned"}
+            if not space.allow_outside_model:
+                return {"status": "skipped", "reason_code": "space_model_disabled"}
+            pairs = await _pairs()
+        notes = await reader.read()
+        replaced = await reader.replaced_ids()
+        candidates = []
+        for note in sorted(notes, key=lambda n: n.path):
+            clauses = select_clauses(
+                note.path,
+                note.title,
+                note.body,
+                now,
+                written=note.created_at.date(),
+                replaced=note.id in replaced,
+            )
+            if clauses:
+                candidates.append((note, clauses))
+        cap = min(
+            settings.max_actions,
+            settings.small_cap if pairs < 200 else settings.max_actions,
+        )
+        model = None
+        for note, clauses in candidates:
+            if len(plans) >= cap:
+                break
+            key = f"{note.id}:{note.version}"
+            async with transaction_scope():
+                await arm(principal)
+                await _budget_lock(principal)
+                if await _tried(key):
+                    continue
+                current = await resolve_writable_space(principal, alias)
+                if not settings.enabled or not settings.time:
+                    raise DreamRefused("dream_disabled")
+                if (
+                    not settings.outside_model
+                    or not current.allow_outside_model
+                    or current.owner_person_id != principal.person_id
+                ):
+                    raise DreamRefused("model_consent_changed")
+                if dream is None:
+                    dream = Dream(
+                        person_id=principal.person_id,
+                        started_at=datetime.now(UTC).replace(tzinfo=None),
+                        allowed_kinds=["rewrite", "link", "unlink"],
+                        max_actions=settings.max_actions,
+                        small_cap=settings.small_cap,
+                        search_use_pairs=pairs,
+                    )
+                    await dream.save()
+                await Dream.raw(
+                    "UPDATE dreams SET attempted_versions = array_append(attempted_versions, {}) WHERE id = {}",
+                    key,
+                    dream.id,
+                )
+            if model is None:
+                model = model_factory(settings, persist=persist)
+            evidence = [outcome_evidence(c, notes, note) for c in clauses]
+            request = {
+                "today": now.isoformat(),
+                "note": note.body,
+                "title": note.title,
+                "path": note.path,
+                "clauses": [
+                    {
+                        **asdict(c),
+                        "event_date": c.event_date.isoformat(),
+                        "outcomes": evidence[i],
+                    }
+                    for i, c in enumerate(clauses)
+                ],
+            }
+            reserved_for_note = False
+            try:
+                rewritten = validate_output(
+                    note.body, clauses, evidence, await model.rewrite(request)
+                )
+                if rewritten == note.body:
+                    continue
+                plans.append(
+                    PlannedAction(
+                        "rewrite",
+                        alias,
+                        engram_id=note.id,
+                        expected_version=note.version,
+                        body=rewritten,
+                        title=note.title,
+                        tags=note.tags,
+                    )
+                )
+            except DreamRefused as error:
+                failures.append(error.code)
+                # No request left the worker if its first reservation failed.
+                # Leave that version eligible when tomorrow's budget returns.
+                # A configuration error (bad model id, missing or revoked key)
+                # says nothing about the note, so its version stays eligible too.
+                if error.code in {"model_config", "model_key_missing"} or (
+                    not reserved_for_note
+                    and error.code in {"cost_cap", "daily_cost_cap"}
+                ):
+                    async with transaction_scope():
+                        await arm(principal)
+                        await _budget_lock(principal)
+                        await Dream.raw(
+                            "UPDATE dreams SET attempted_versions = array_remove(attempted_versions, {}) WHERE id = {}",
+                            key,
+                            dream.id,
+                        )
+                if error.code in {
+                    "cost_cap",
+                    "daily_cost_cap",
+                    "model_config",
+                    "model_key_missing",
+                }:
+                    break
+            except Exception:  # noqa: BLE001 - never retain note or provider text
+                failures.append("planner_failed")
+    except DreamRefused as error:
+        failures.append(error.code)
+    except asyncio.CancelledError:
+        failures.append("planner_cancelled")
+        plans.clear()
+    except Exception:  # noqa: BLE001 - read and preparation failures are terminal too
+        failures.append("planner_failed")
+    if dream is None:
+        return {
+            "status": "refused" if failures else "skipped",
+            "reason_code": failures[-1] if failures else "no_candidates",
+        }
+    try:
+        result = await apply(
+            principal,
+            plans,
+            allowed_kinds=frozenset({"rewrite", "link", "unlink"}),
+            reader=reader,
+            dream_id=dream.id,
+            refusal_code=failures[-1] if failures and not plans else None,
+            independent_rewrites=True,
+        )
+    except (Exception, asyncio.CancelledError):  # noqa: BLE001 - close the header even if apply setup fails
+        async with transaction_scope():
+            await arm(principal)
+            await Dream.update(
+                {Dream.status: "refused", Dream.reason_code: "apply_failed"}
+            ).where(Dream.id == dream.id)
+        result = {
+            "dream": str(dream.id),
+            "status": "refused",
+            "reason_code": "apply_failed",
+        }
+    async with transaction_scope():
+        await arm(principal)
+        await Dream.update(
+            {Dream.duration_ms: int((time.monotonic() - started) * 1000)}
+        ).where(Dream.id == dream.id)
+    result["note_refusals"] = failures
+    return result
+
+
+async def run_person(principal: Principal) -> list[dict]:
+    """Run owned spaces with independent readers and a shared daily budget.
+
+    :param principal: the person whose activity queued the dream
+    :returns: one outcome per owned space
+    """
+    async with transaction_scope():
+        await arm(principal)
+        aliases = await alias_map(principal)
+        owned = await Space.select(Space.id).where(
+            Space.owner_person_id == principal.person_id,
+            Space.allow_outside_model == True,
+        )
+    return [
+        await run_space(principal, aliases[row["id"]])
+        for row in owned
+        if row["id"] in aliases
+    ]
