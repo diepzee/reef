@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import UUID
 
+import dream_openai
 import dream_world
 import evalkit
 import world
@@ -23,7 +24,7 @@ import world_load
 from reef.access import Principal, alias_map, arm
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.dream_model import AnthropicDreamModel
+from reef.dream_model import GeminiDreamModel
 from reef.dream_time_job import run_space
 from reef.dreams import undo_actions
 from reef.methods import Caller
@@ -178,7 +179,7 @@ async def measure(
     data: dict,
     output: Path,
     *,
-    model_factory=AnthropicDreamModel,
+    model_factory=GeminiDreamModel,
     answerer=None,
     judge=None,
 ) -> dict:
@@ -394,8 +395,10 @@ async def run(args) -> None:
         adapter,
         data,
         args.out,
-        answerer=importlib.import_module(args.answerer) if args.answerer else None,
-        judge=importlib.import_module(args.judge) if args.judge else None,
+        answerer=importlib.import_module(args.answerer)
+        if args.answerer != "none"
+        else None,
+        judge=importlib.import_module(args.judge) if args.judge != "none" else None,
     )
 
 
@@ -410,11 +413,13 @@ def main() -> None:
     parser.add_argument("--allow-outside-model", action="store_true")
     parser.add_argument(
         "--answerer",
-        help="Independent module with provider, model and async answer(request)",
+        default=dream_openai.DEFAULT_HOOK,
+        help="Independent answer module; defaults to OpenAI Codex gpt-6.2-sol; none skips",
     )
     parser.add_argument(
         "--judge",
-        help="Independent module with async judge(request) and judge_answers(request)",
+        default=dream_openai.DEFAULT_HOOK,
+        help="Independent judge module; defaults to OpenAI Codex gpt-6.2-sol; none skips",
     )
     args = parser.parse_args()
     try:

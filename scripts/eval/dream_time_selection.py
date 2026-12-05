@@ -12,7 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 import dream_world
 
 from reef.config import DreamSettings
-from reef.dream_model import OUTPUT_SCHEMA, SYSTEM, AnthropicDreamModel
+from reef.dream_model import OUTPUT_SCHEMA, SYSTEM, GeminiDreamModel
 from reef.dream_time import _PATH_DATE, outcome_evidence, select_clauses
 
 
@@ -28,7 +28,7 @@ def report() -> dict:
     today = date(2027, 3, 15)
     selected, entries, exclusions = {}, {}, {}
     settings = DreamSettings()
-    client = AnthropicDreamModel(settings, persist=None)
+    client = GeminiDreamModel(settings, persist=None)
     defect_refs = {d["ref"] for d in data["spec"]["defect"]}
     costs = {}
     for space in data["export"]["spaces"]:
@@ -187,11 +187,11 @@ def report() -> dict:
             if clauses and ref not in defect_refs
         ],
         "cost": {
-            "provider": "anthropic",
+            "provider": "google",
             "model": settings.model,
             "input_usd_per_million": settings.input_usd_per_million,
             "output_usd_per_million": settings.output_usd_per_million,
-            "assumptions": "Offline estimate, four UTF-8 bytes per token; copied candidate output plus sixteen tokens per edited clause; no retries or caching; first dream assumes successful ledger-positive rewrites and the default ten changed notes per space; full sweep assesses every eligible version once.",
+            "assumptions": "Offline estimate, four UTF-8 bytes per token; copied candidate output plus sixteen tokens per edited clause; zero thought tokens (a lower-bound scenario, not expected billing); no retries or caching; first dream assumes successful ledger-positive rewrites and the default ten changed notes per space; full sweep assesses every eligible version once.",
             "spaces": costs,
         },
     }

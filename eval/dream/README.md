@@ -144,7 +144,7 @@ runs the real model; all automated tests use fake models.
   --person-id <loaded-copy-owner-uuid> \
   --out eval/dream/results/time-<run> \
   --allow-outside-model \
-  --answerer independent_answers --judge independent_judge
+  --answerer dream_openai --judge dream_openai
 ```
 
 The configured database (`DATABASE_URL` or `REEF_DATABASE_URL`) must already
@@ -156,7 +156,20 @@ files. It writes `before.json`, `after.json`, `second.json`, `tenth.json`,
 `runs.json` (settings, numeric costs, token use and elapsed time),
 `judge-request.json`, `report.json` and `tenth-report.json`.
 
-The independent hooks are ordinary importable Python modules on `PYTHONPATH`:
+The default B2 judge and B6 answerer are the bundled `dream_openai` hook,
+using **OpenAI Codex with `gpt-6.2-sol`**, a different provider from Google.
+The coordinator runs `codex login` to authenticate separately, then runs the command above
+(the hook flags can be omitted because they are the defaults). Each call runs
+`codex exec --model gpt-6.2-sol --ephemeral --ignore-user-config --sandbox read-only`
+in an empty temporary directory with tools and web search disabled. Requests
+go through stdin; no prompts, outputs or diagnostics are printed. Only the
+bound measurement artifacts are retained. The answerer never receives the
+ledger. Independent evaluation uses the coordinator’s Codex quota; the dream
+API caps do not cover judge or answerer calls. No Codex or Gemini call runs
+during local fake-model tests.
+
+Use `--answerer none --judge none` to export inputs without independent model
+calls, or override either with another importable Python module on `PYTHONPATH`:
 
 - The answerer exposes `provider`, `model`, and `async answer(request) -> str`.
   Its request contains **only** `question`, `today` and `passages`. The passages
@@ -168,15 +181,15 @@ The independent hooks are ordinary importable Python modules on `PYTHONPATH`:
   `judge_answers` receives the actual answer record, questions and facts, and
   returns the bound `--answers` format below, adding correctness and judge
   identity without changing answers or passages. Both modules must identify
-  a different provider from the Anthropic dreamer, such as OpenAI. Their
+  a different provider from the Google dreamer; the default is OpenAI. Their
   credentials and API implementations belong to the coordinator's measurement
   setup, not the dream worker.
 
-Without hooks the runner still saves both recall input sets for later
+With both hooks set to `none`, the runner still saves both recall input sets for later
 answering and judging; B2 and B6 stay pending. It does not fabricate verdicts.
 The resulting files can be rescored with `dream_world.py score time --before
 .../before.json --after .../after.json --second .../second.json --undo
-.../undo.json --journal .../journal.json --dream-provider anthropic`, adding
+.../undo.json --journal .../journal.json --dream-provider google`, adding
 `--verdicts` and `--answers` when present. Score `tenth.json` separately with
 its own bound verdicts for B8. Search regressions (B5), the benchmark and late
 embedding replay still need their existing search harness; exported text does
@@ -217,10 +230,11 @@ For all protected candidate identifiers, every miss, and offline cost estimates:
 ```
 
 This command reads only the fixture, never a database or API key. It uses
-the real configured Haiku list prices and a disclosed four-bytes-per-token
-estimate, with no retries. The default first pass estimates US$0.026028
+the configured regular Gemini list prices and a disclosed four-bytes-per-token
+estimate, with no retries. The zero-thought first-pass scenario estimates US$0.390417
 across both spaces, assuming successful known repairs and ten changed notes
-per space; a complete sweep estimates US$0.040378. Actual provider usage and
+per space; a complete sweep estimates US$0.605666. Thought tokens are excluded
+from this scenario, so it is not expected billing. Actual usage, billing and
 semantic precision remain for the coordinator's real-model run. See the
 [candidate report](../../docs/eval/2026-12-04-dream-time-candidates.md).
 
@@ -241,7 +255,7 @@ files, not just engram bodies. It ignores JSON object and item ordering.
 ```sh
 .venv/bin/python scripts/eval/dream_world.py score time \
   --before eval/dream/build/time-<digest>/export.json \
-  --after after.json --dream-provider anthropic
+  --after after.json --dream-provider google
 ```
 
 The command prints a new directory in `results/`. `report.json` holds the

@@ -419,7 +419,8 @@ dates and already corrected text. Partial calendar periods use their first
 day for selection only; the model resolves their meaning from the whole note.
 It reads through one `DreamReader` per owned space,
 including same-space replacement links. It looks for dated, explicit outcome
-evidence before asking Anthropic to rewrite one note. The model may only change
+evidence before asking Google (Gemini API, paid tier) to rewrite one note.
+The model may only change
 selected spans after confirming the whole note describes the present. Each
 structured clause is unchanged (exact original text), planned (with a planning phrase in the note's
 language and no new content words) or happened (with a supplied evidence ID
@@ -437,9 +438,9 @@ is remembered too: it already includes the model's fine-clause decisions.
 No candidates means no
 journal row. A failure closes a created row, while a failed note is skipped
 and a cost limit still lets completed plans apply. The default model is
-`claude-haiku-5-5`, with thinking explicitly disabled and tiered list prices;
-its key exists
-only on the worker. Space owners control the generic outside AI setting in the
+`gemini-4-hydrogen` on the Gemini Developer API, with explicit low thinking
+and thought tokens charged as output; list prices are reserved before each request. Its key exists only on the
+worker. Space owners control the generic outside AI setting in the
 web app, with database enforcement, reset on every ownership change, and a
 disclosure before enabling it.
 
@@ -450,8 +451,9 @@ also candidates; actual rewrites must leave them intact. Ruling 5 protects
 the two replaced-note clauses and accepts the two month-dated defects as
 counted misses without changing the hard path rule. Twenty held-out notes
 give 10/10 current plans and 7/10 records as candidates, with three dated paths
-excluded. Expected first-pass API cost across both eval spaces is about
-US$0.026 under the documented offline token assumptions, not measured billing.
+excluded. The zero-thought first-pass cost scenario across both eval spaces is about
+US$0.390 under the documented zero-thought token scenario, not expected or
+measured billing; real thought-token use is still unknown.
 Real-model gain, semantic correctness and search replay remain to be measured.
 Under Wouter's 4 December B9 ruling, undo restores exact content, links and
 flags while retaining every original and dream revision and adding the undo
@@ -659,14 +661,22 @@ From the design (RUG-22):
 Found while merging the documents:
 
 6. **Which model dreams.** On 15 November it was decided that dreaming
-   calls an outside model (an Anthropic Haiku-class model, its key in the
-   worker only). On 18 November a hosted API for embeddings was ruled out,
+   calls an outside model (its key in the worker only). On 18 November a
+   hosted API for embeddings was ruled out,
    because it sends engram text to a third party. Dreaming with an outside
    model sends engram text out too. The choice is made in the design of
    RUG-28: an outside model behind switches (as for scans), a model Reef
    runs itself, or both.
    Decided 3 December 2026: an outside model behind the deployment's and
    the space's switch, both off by default (dreaming design).
+   Decided 4 December 2026: Google (Gemini API), paid tier only, for dreaming
+   and later scans. The whole note and short same-space related passages
+   leave Reef. Developer API processing is global, including the United
+   States.
+   Decided 5 December 2026: Gemini 4 Hydrogen through the Developer API with
+   an AI Studio key; the Vertex EU path is removed. It cannot turn thinking
+   off, so requests send low thinking and count thoughts as output.
+   Independent judges and answerers use OpenAI Codex with gpt-6.2-sol.
 7. **Human writes.** The design gives a person's own write in the web
    editor twice the weight of an assistant's. Today it counts once
    (RUG-96).
@@ -785,6 +795,8 @@ Found while merging the documents:
 | 2 Dec 2026 | `REEF_SEARCH_RRF_K` goes to 10 and typed codes first is on by default, after the code family showed no cost (`docs/eval/2026-12-02-typed-codes.md`). |
 | 2 Dec 2026 | A typed code keeps a replaced engram from stepping back; it still says what replaced it. |
 | 3 Dec 2026 | Dreaming rewrites memory to keep it correct and current, as Anthropic and OpenAI describe it. It may not drop a fact, and people's later changes win. This replaces "a dream only adds" and "duplicates are never merged" (`docs/specs/2026-12-03-dreaming-design.md`). |
+| 4 Dec 2026 | Google (Gemini API), paid tier, replaces Anthropic for dreaming and later scans; both consent switches remain off by default. B2/B6 default to OpenAI Codex gpt-6.2-sol. |
+| 5 Dec 2026 | Dreaming uses Gemini 4 Hydrogen (`gemini-4-hydrogen`) with explicit low thinking, through the Gemini Developer API with an AI Studio key. Thoughts count as output (US$1.50 / US$7.50 per million tokens). The Vertex EU path is removed. |
 | 3 Dec 2026 | A dream works from the engrams themselves, not from conversations. |
 | 3 Dec 2026 | A dream uses an outside model behind the deployment's and the space's switch, both off by default. |
 | 3 Dec 2026 | A dream may mark a merged engram as replaced; any member who may write a shared space may undo a dream's change there. |

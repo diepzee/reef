@@ -378,34 +378,34 @@
     "gezin/reizen/porto-2026.md"
   ],
   "cost": {
-    "provider": "anthropic",
-    "model": "claude-haiku-5-5",
-    "input_usd_per_million": 0.1,
-    "output_usd_per_million": 0.5,
-    "assumptions": "Offline estimate, four UTF-8 bytes per token; copied candidate output plus sixteen tokens per edited clause; no retries or caching; first dream assumes successful ledger-positive rewrites and the default ten changed notes per space; full sweep assesses every eligible version once.",
+    "provider": "google",
+    "model": "gemini-4-hydrogen",
+    "input_usd_per_million": 1.5,
+    "output_usd_per_million": 7.5,
+    "assumptions": "Offline estimate, four UTF-8 bytes per token; copied candidate output plus sixteen tokens per edited clause; zero thought tokens (a lower-bound scenario, not expected billing); no retries or caching; first dream assumes successful ledger-positive rewrites and the default ten changed notes per space; full sweep assesses every eligible version once.",
     "spaces": {
       "personal": {
         "candidate_notes": 104,
         "candidate_clauses": 360,
-        "full_sweep_estimated_usd": 0.027639,
-        "full_sweep_reserved_usd": 0.282428,
+        "full_sweep_estimated_usd": 0.414584,
+        "full_sweep_reserved_usd": 4.235747,
         "first_dream_requests": 48,
-        "first_dream_estimated_usd": 0.013289,
+        "first_dream_estimated_usd": 0.199335,
         "first_dream_estimated_input_tokens": 80125,
         "first_dream_estimated_output_tokens": 10553,
-        "first_dream_reserved_usd": 0.13037,
+        "first_dream_reserved_usd": 1.955211,
         "max_request_input_bound_tokens": 18334
       },
       "gezin": {
         "candidate_notes": 52,
         "candidate_clauses": 170,
-        "full_sweep_estimated_usd": 0.012739,
-        "full_sweep_reserved_usd": 0.137873,
+        "full_sweep_estimated_usd": 0.191082,
+        "full_sweep_reserved_usd": 2.067812,
         "first_dream_requests": 52,
-        "first_dream_estimated_usd": 0.012739,
+        "first_dream_estimated_usd": 0.191082,
         "first_dream_estimated_input_tokens": 78413,
         "first_dream_estimated_output_tokens": 9795,
-        "first_dream_reserved_usd": 0.137873,
+        "first_dream_reserved_usd": 2.067812,
         "max_request_input_bound_tokens": 10060
       }
     }

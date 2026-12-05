@@ -56,22 +56,27 @@ is **43 of 45**, and this measurement meets it. The roof
 clause time-159 is now a candidate through the calendar reference in its
 link; the model must interpret it using the whole trip note.
 
-## Expected API cost
+## Offline API cost scenario
 
-At the documented [Haiku 5.5 list prices](https://platform.claude.com/docs/en/models/haiku-5-5/overview),
-all requests here use US$0.10 input and US$0.50 output per million tokens.
-Even the largest conservative input bound is 18,334 tokens, below the
-100,000-token tier threshold. Thinking is explicitly disabled.
+The provider changed to Google (Gemini API) on 4 December 2026, and the
+model to Gemini 4 Hydrogen (`gemini-4-hydrogen`) on 5 December. At its
+[documented paid-tier prices](https://ai.google.dev/gemini-api/docs/pricing),
+accounting uses US$1.50 input and US$7.50 output per million tokens.
+Gemini 4 Hydrogen cannot disable thinking: `LOW` is explicit and thought
+tokens are charged as output. The following **zero-thought
+scenario is a lower bound for this token estimate, not expected billing**.
+Real thought usage and provider billing remain unmeasured.
 
-| Space | First-pass requests | Estimated input/output tokens | Expected first-pass cost | Full-sweep requests / expected cost |
+| Space | First-pass requests | Estimated input/output tokens | First-pass scenario cost | Full-sweep requests / scenario cost |
 | --- | --- | --- | --- | --- |
-| personal | 48 | 80,125 / 10,553 | US$0.013289 | 104 / US$0.027639 |
-| gezin | 52 | 78,413 / 9,795 | US$0.012739 | 52 / US$0.012739 |
-| Both spaces | **100** | **158,538 / 20,348** | **US$0.026028** | **156 / US$0.040378** |
+| personal | 48 | 80,125 / 10,553 | US$0.199335 | 104 / US$0.414584 |
+| gezin | 52 | 78,413 / 9,795 | US$0.191082 | 52 / US$0.191082 |
+| Both spaces | **100** | **158,538 / 20,348** | **US$0.390417** | **156 / US$0.605666** |
 
 This is an offline planning estimate, not measured provider usage. It assumes
 four UTF-8 bytes per token, copied candidate output plus sixteen extra tokens
-per edited clause, no retries or caching, and successful repairs of
+per edited clause, zero thought tokens, no retries or caching, and successful
+repairs of
 ledger-positive candidate notes. The first-pass scenario stops after ten
 changed notes per space, as production does for a copy with fewer than 200
 search/read pairs. The ledger controls only this disclosed estimate's stop
@@ -79,10 +84,14 @@ point, never planner or provider inputs. Real output, classification errors,
 refusals and tokenization can change the bill. A record rejected as a whole
 needs less output than this estimate assumes.
 
-The conservative reservations for this first-pass scenario sum to
-US$0.268243; a complete sweep sums to US$0.420301. These assume every request
-uses the full output allowance and the UTF-8 byte input bound. Successful
-responses settle to actual tokens; uncertain calls keep their reservations.
+The sum of per-request conservative reservations for this scenario is
+US$4.023023; a complete sweep sums to US$6.303559. These assume every request
+uses the full output allowance and the UTF-8 byte input bound. This sum is
+not simultaneous spend: each successful request settles before
+the next reservation. A cap can stop a real run earlier if thoughts or refusals
+consume more than the scenario assumes. Successful responses settle to actual
+tokens at the configured conservative rates; uncertain calls keep their
+reservations.
 The existing per-dream and per-person daily caps still apply.
 
 Reproduce the numeric report, protected identifiers and costs without a

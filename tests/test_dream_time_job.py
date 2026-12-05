@@ -1,6 +1,5 @@
 """Local fake-model tests for consent, journal checks and numeric cost limits."""
 
-import json
 from datetime import date
 from uuid import UUID
 
@@ -12,7 +11,7 @@ from conftest import _login, caller_for, save_as
 from reef.access import arm
 from reef.config import DreamSettings, get_settings
 from reef.db import DB, transaction_scope
-from reef.dream_model import AnthropicDreamModel, Usage
+from reef.dream_model import GeminiDreamModel, Usage
 from reef.dream_time import only_selected_changed, select_clauses
 from reef.dream_time_job import run_space
 from reef.dreams import DreamRefused, undo_actions
@@ -196,7 +195,7 @@ async def test_only_owner_can_consent(world):
 
 async def test_client_cap_retry_usage_and_no_text(monkeypatch, caplog):
     """Unknown requests retain a reservation, and logs never include inputs or errors."""
-    monkeypatch.setenv("REEF_DREAM_ANTHROPIC_API_KEY", "fake-test-key")
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake-test-key")
     stored = []
 
     async def persist(usage):
@@ -210,7 +209,7 @@ async def test_client_cap_retry_usage_and_no_text(monkeypatch, caplog):
         calls.append(1)
         return httpx.Response(503, text="PRIVATE NOTE ERROR")
 
-    client = AnthropicDreamModel(
+    client = GeminiDreamModel(
         DreamSettings(
             cost_cap_usd=0.000001, input_usd_per_million=5, output_usd_per_million=25
         ),
@@ -227,41 +226,6 @@ async def test_client_cap_retry_usage_and_no_text(monkeypatch, caplog):
     assert stored[-1][2] > 0
     assert "PRIVATE NOTE" not in caplog.text
     assert "fake-test-key" not in caplog.text
-
-
-async def test_client_records_tokens(monkeypatch):
-    """Use Messages usage numbers without saving response text in the journal."""
-    monkeypatch.setenv("REEF_DREAM_ANTHROPIC_API_KEY", "fake-test-key")
-    stored = []
-
-    async def persist(usage):
-        """Store numeric state for inspection."""
-        stored.append((usage.input_tokens, usage.output_tokens, usage.cost_microusd))
-
-    async def answer(request):
-        """Return a valid Messages envelope."""
-        return httpx.Response(
-            200,
-            json={
-                "usage": {"input_tokens": 100, "output_tokens": 20},
-                "stop_reason": "end_turn",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": json.dumps({"describes_present": False, "clauses": []}),
-                    }
-                ],
-            },
-        )
-
-    client = AnthropicDreamModel(
-        DreamSettings(), persist=persist, transport=httpx.MockTransport(answer)
-    )
-    assert await client.rewrite({"note": "Before"}) == {
-        "describes_present": False,
-        "clauses": [],
-    }
-    assert stored[-1] == (100, 20, 20)
 
 
 def test_unchosen_text_cannot_change():

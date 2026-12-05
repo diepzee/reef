@@ -645,7 +645,9 @@ class DreamSettings(BaseSettings):
         description="Allow dreaming to use an outside AI provider, with the space owner's consent too.",
     )
     model: str = Field(
-        "claude-haiku-5-5", description="Anthropic model used for dream rewrites."
+        "gemini-4-hydrogen",
+        pattern=r"^[a-zA-Z0-9._-]+$",
+        description="Gemini model used for dream rewrites.",
     )
     timeout_seconds: float = Field(
         30, gt=0, description="Timeout for one outside model request."
@@ -662,20 +664,14 @@ class DreamSettings(BaseSettings):
         description="Maximum estimated cost in dollars per space dream, including uncertain requests.",
     )
     input_usd_per_million: float = Field(
-        0.10,
+        1.50,
         gt=0,
         description="Input token price used for the dream cost ceiling; set at or above the chosen model's price.",
     )
     output_usd_per_million: float = Field(
-        0.50,
+        7.50,
         gt=0,
         description="Output token price used for the dream cost ceiling; set at or above the chosen model's price.",
-    )
-    long_input_usd_per_million: float = Field(
-        0.50, gt=0, description="Input price for prompts over 100,000 tokens."
-    )
-    long_output_usd_per_million: float = Field(
-        2.50, gt=0, description="Output price for prompts over 100,000 tokens."
     )
     daily_cost_cap_usd: float = Field(
         1,

@@ -1,5 +1,9 @@
 # Time dream: independent review fixes
 
+Historical review of the earlier Anthropic implementation. The provider, prices
+and privacy statements below are superseded by the 4 December Google decision
+and [Gemini implementation report](2026-12-04-dream-gemini.md).
+
 The candidate-selection measurements below are historical. The later
 [broad-candidate report](2026-12-04-dream-time-candidates.md) supersedes them.
 

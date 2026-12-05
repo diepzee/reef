@@ -1,17 +1,15 @@
 """Regression cases from the independent review, including unseen note shapes."""
 
 import asyncio
-import json
 from datetime import date
 
-import httpx
 import pytest
 from conftest import caller_for, save_as
 
 from reef.access import arm
 from reef.config import DreamSettings, get_settings
 from reef.db import transaction_scope
-from reef.dream_model import AnthropicDreamModel, Usage
+from reef.dream_model import GeminiDreamModel, Usage
 from reef.dream_time import only_selected_changed, select_clauses
 from reef.dream_time_job import run_space
 from reef.dream_time_output import validate_output
@@ -85,38 +83,6 @@ def test_unchanged_decision_must_keep_exact_text():
     answer["clauses"][0]["text"] = "Passport expired."
     with pytest.raises(DreamRefused, match="unchanged_clause_edited"):
         validate_output(body, clauses, [[]], answer)
-
-
-async def test_thinking_is_disabled_and_ignored(monkeypatch):
-    """Ignore unexpected thinking blocks while parsing structured text."""
-    monkeypatch.setenv("REEF_DREAM_ANTHROPIC_API_KEY", "fake-test-key")
-    expected = {"describes_present": False, "clauses": []}
-
-    async def persist(usage):
-        """Accept numeric usage in this transport-only test."""
-
-    async def answer(request):
-        """Assert explicit configuration and return mixed content."""
-        payload = json.loads(request.content)
-        assert payload["thinking"] == {"type": "disabled"}
-        assert payload["output_config"]["format"]["type"] == "json_schema"
-        return httpx.Response(
-            200,
-            json={
-                "usage": {"input_tokens": 100, "output_tokens": 20},
-                "stop_reason": "end_turn",
-                "content": [
-                    {"type": "thinking", "thinking": "private"},
-                    {"type": "text", "text": json.dumps(expected)},
-                ],
-            },
-        )
-
-    client = AnthropicDreamModel(
-        DreamSettings(), persist=persist, transport=httpx.MockTransport(answer)
-    )
-    assert await client.rewrite({"note": "Before"}) == expected
-    assert client.usage.cost_microusd == 20
 
 
 async def test_transfer_resets_consent(world):
@@ -445,11 +411,11 @@ async def test_concurrent_jobs_claim_each_version_once(consented):
     assert Concurrent.calls == 2
 
 
-def test_price_tiers():
-    """The long-prompt rate applies to input and output above 100,000 tokens."""
-    model = AnthropicDreamModel(DreamSettings(), persist=None)
-    assert model.prices(100_000) == (0.10, 0.50)
-    assert model.prices(100_001) == (0.50, 2.50)
+def test_prices_cover_every_prompt_size():
+    """The regular Gemini rate applies to every prompt size, even during discounts."""
+    model = GeminiDreamModel(DreamSettings(), persist=None)
+    assert model.prices(100_000) == (1.50, 7.50)
+    assert model.prices(100_001) == (1.50, 7.50)
 
 
 async def test_per_dream_cap_keeps_prepared_rewrite(consented):

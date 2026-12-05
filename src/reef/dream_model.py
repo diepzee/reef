@@ -1,8 +1,8 @@
-"""Small Anthropic Messages client with bounded spend and text-free failures.
+"""Small Gemini generateContent client with bounded spend and text-free failures.
 
 No SDK tracing or exception body is retained. The API key is read only when
 the worker makes a request, never included in the settings object or repr.
-Prices follow the configured prompt-size tiers, not a billing integration.
+Prices follow configured conservative rates, not a billing integration.
 """
 
 import asyncio
@@ -84,10 +84,10 @@ class Usage:
     cost_microusd: int = 0
 
 
-class AnthropicDreamModel:
+class GeminiDreamModel:
     """One dream's client; all retries share its budget."""
 
-    provider = "anthropic"
+    provider = "google"
 
     def __init__(
         self,
@@ -118,9 +118,7 @@ class AnthropicDreamModel:
         :raises DreamRefused: with a closed code for cap, service or output failure
         """
         settings = self.settings
-        key = os.environ.get("REEF_DREAM_ANTHROPIC_API_KEY")
-        if not key:
-            raise DreamRefused("model_key_missing")
+        endpoint, headers = self.connection()
         content = json.dumps(request, ensure_ascii=False)
         bound = len((SYSTEM + content + json.dumps(OUTPUT_SCHEMA)).encode()) + 1024
         input_price, output_price = self.prices(bound)
@@ -128,13 +126,14 @@ class AnthropicDreamModel:
             bound * input_price + settings.max_output_tokens * output_price
         )
         payload = {
-            "model": settings.model,
-            "max_tokens": settings.max_output_tokens,
-            "system": SYSTEM,
-            "messages": [{"role": "user", "content": content}],
-            "thinking": {"type": "disabled"},
-            "output_config": {
-                "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}
+            "systemInstruction": {"parts": [{"text": SYSTEM}]},
+            "contents": [{"role": "user", "parts": [{"text": content}]}],
+            "generationConfig": {
+                "candidateCount": 1,
+                "maxOutputTokens": settings.max_output_tokens,
+                "thinkingConfig": {"thinkingLevel": "LOW", "includeThoughts": False},
+                "responseMimeType": "application/json",
+                "responseJsonSchema": OUTPUT_SCHEMA,
             },
         }
         with suppress_instrumentation():
@@ -151,11 +150,8 @@ class AnthropicDreamModel:
                     await self.persist(self.usage)
                     try:
                         response = await client.post(
-                            "https://api.anthropic.com/v1/messages",
-                            headers={
-                                "x-api-key": key,
-                                "anthropic-version": "2023-06-01",
-                            },
+                            endpoint,
+                            headers=headers,
                             json=payload,
                         )
                         if response.status_code == 429 or response.status_code >= 500:
@@ -163,17 +159,16 @@ class AnthropicDreamModel:
                         if response.status_code != 200:
                             raise DreamRefused("model_failed")
                         data = response.json()
-                        usage = data["usage"]
-                        incoming, outgoing = (
-                            usage["input_tokens"],
-                            usage["output_tokens"],
-                        )
-                        if (
-                            type(incoming) is not int
-                            or type(outgoing) is not int
-                            or min(incoming, outgoing) < 0
+                        usage = data["usageMetadata"]
+                        incoming = usage["promptTokenCount"]
+                        candidates = usage.get("candidatesTokenCount", 0)
+                        thoughts = usage.get("thoughtsTokenCount", 0)
+                        if any(
+                            type(n) is not int or n < 0
+                            for n in (incoming, candidates, thoughts)
                         ):
                             raise ValueError
+                        outgoing = candidates + thoughts
                         self.usage.input_tokens += incoming
                         self.usage.output_tokens += outgoing
                         input_price, output_price = self.prices(incoming)
@@ -184,34 +179,61 @@ class AnthropicDreamModel:
                         await self.persist(self.usage)
                         if self.usage.cost_microusd > settings.cost_cap_usd * 1_000_000:
                             raise DreamRefused("cost_cap")
-                        if data.get("stop_reason") != "end_turn":
+                        candidates = data.get("candidates", [])
+                        if (
+                            not candidates
+                            or candidates[0].get("finishReason") != "STOP"
+                        ):
                             raise DreamRefused("model_incomplete")
-                        parts = data["content"]
+                        if len(candidates) != 1:
+                            raise ValueError
+                        parts = candidates[0]["content"]["parts"]
                         text_parts = [
-                            p["text"] for p in parts if p.get("type") == "text"
+                            p["text"]
+                            for p in parts
+                            if "text" in p and not p.get("thought", False)
                         ]
                         if not text_parts or not all(
                             isinstance(p, str) for p in text_parts
                         ):
                             raise ValueError
-                        return json.loads("".join(text_parts))
+                        result = json.loads("".join(text_parts))
+                        if not isinstance(result, dict):
+                            raise TypeError
+                        return result
                     except httpx.TransportError:
                         if attempt == settings.retries:
                             raise DreamRefused("model_unavailable") from None
                         await asyncio.sleep(min(2**attempt, 8))
-                    except (ValueError, KeyError, TypeError):
+                    except (
+                        ValueError,
+                        KeyError,
+                        TypeError,
+                        AttributeError,
+                        IndexError,
+                    ):
                         raise DreamRefused("model_invalid") from None
         raise DreamRefused("model_unavailable")
 
     def prices(self, input_tokens: int) -> tuple[float, float]:
-        """Choose list prices for the entire prompt and its output.
+        """Use the configured conservative prices, including thought output tokens.
 
         :param input_tokens: measured tokens, or the conservative reservation bound
         :returns: input and output dollars per million tokens
         """
-        if input_tokens > 100_000:
-            return (
-                self.settings.long_input_usd_per_million,
-                self.settings.long_output_usd_per_million,
-            )
         return self.settings.input_usd_per_million, self.settings.output_usd_per_million
+
+    def connection(self) -> tuple[str, dict[str, str]]:
+        """Build the Gemini Developer API endpoint and its private key header.
+
+        :returns: endpoint and authentication headers
+        :raises DreamRefused: when the API key is missing
+        """
+        key = os.environ.get("REEF_DREAM_GEMINI_API_KEY")
+        if not key:
+            raise DreamRefused("model_key_missing")
+        base = "https://generativelanguage.googleapis.com/v1beta/models"
+        return (
+            f"{base}/{self.settings.model}:generateContent",
+            {"x-goog-api-key": key},
+        )

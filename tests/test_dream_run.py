@@ -118,5 +118,5 @@ async def test_same_provider_hook_refused(tmp_path):
             None,
             {},
             tmp_path / "unused",
-            answerer=SimpleNamespace(provider="anthropic"),
+            answerer=SimpleNamespace(provider="google"),
         )

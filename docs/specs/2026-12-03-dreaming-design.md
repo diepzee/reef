@@ -58,7 +58,9 @@ Five jobs. Each has its own switch, is measured on its own (section
    from outcome evidence. The planner reads one owned space
    through `DreamReader`, looks for explicitly recorded later outcomes,
    then sends only one note, selected spans, that evidence and today's date
-   to Anthropic. The model first confirms that the whole note describes the
+   to Google (Gemini API), using the paid tier with global processing,
+   including the United States. The model first confirms that the whole note
+   describes the
    present, then decides for each candidate whether it still presents a
    past event as to come. Fine clauses return unchanged and must retain
    their exact text. Stale clauses return planned, with a
@@ -201,8 +203,8 @@ Each step is its own pull request and its own switch, off by default.
 
 ## Decided by Wouter, 3 December 2026
 
-1. **Which model dreams** (open point 6): **an outside model** (such as
-   Claude Haiku), behind two switches, the deployment's and the space's,
+1. **Which model dreams** (open point 6): **an outside model**, behind two
+   switches, the deployment's and the space's,
    both off by default, as for scans. This extends the decision of 20
    November ("only scans may leave Reef"): note text leaves Reef only for a
    space where dreaming with an outside model is switched on. A model Reef
@@ -212,6 +214,28 @@ Each step is its own pull request and its own switch, off by default.
    note as replaced without asking. The journal shows it and it can be
    undone.
 3. **Who may undo in a shared space:** **any member who may write there.**
+
+## Decided by Wouter, 4 December 2026
+
+Google (Gemini API) replaces Anthropic for dreaming, and is intended to be
+the same outside provider for later scans. Only the paid tier may be used:
+the project behind the key must have billing enabled, so Google does not use
+this content to improve its products. Each request sends the whole note and
+short passages from related notes in the same space; the Developer API
+processes globally, including the United States, without EU residency.
+
+## Decided by Wouter, 5 December 2026
+
+The model is Gemini 4 Hydrogen (`gemini-4-hydrogen`). It cannot turn
+thinking off and defaults to high thinking, so every request sends `LOW`
+explicitly. Thinking tokens are billed as output and count towards the cost
+and the daily cap. The price settings default to US$1.50 input / US$7.50
+output per million tokens. All existing gates, checks and caps remain.
+
+The route is the Gemini Developer API with an AI Studio key
+(`REEF_DREAM_GEMINI_API_KEY`). The Vertex EU path was only a hedge until this
+decision and is removed. Nothing is enabled yet. Independent B2/B6 hooks
+default to OpenAI Codex `gpt-6.2-sol`.
 
 ## Out of scope
 

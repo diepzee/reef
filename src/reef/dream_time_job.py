@@ -10,7 +10,7 @@ from datetime import time as day_time
 from reef.access import Principal, alias_map, arm, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.dream_model import AnthropicDreamModel, Usage
+from reef.dream_model import GeminiDreamModel, Usage
 from reef.dream_time import outcome_evidence, select_clauses
 from reef.dream_time_output import validate_output
 from reef.dreams import DreamReader, DreamRefused, PlannedAction, _pairs, apply
@@ -46,7 +46,7 @@ async def run_space(
     alias: str,
     *,
     today: date | None = None,
-    model_factory: Callable = AnthropicDreamModel,
+    model_factory: Callable = GeminiDreamModel,
 ) -> dict:
     """Plan outside the apply transaction, then run all journal checks.
 

@@ -1640,21 +1640,27 @@ time job needs all four switches: `REEF_DREAM_ENABLED=1`,
 **Allow outside AI** setting. All default to off. The space setting applies
 to that space only and is also intended for later outside-model scans.
 Only its owner may change it; members can see it. The privacy page describes
-Anthropic processing before consent is enabled. Every ownership change resets
-the space switch to off; the new owner must opt in.
+Google (Gemini API), paid-tier processing before consent is enabled. Every
+ownership change resets the space switch to off; the new owner must opt in.
 
-Set `REEF_DREAM_ANTHROPIC_API_KEY` on **reef-worker only**, using the deployment's
-secret manager. Never print it, put it in a command-line argument, or set it on
-the web service. It is intentionally absent from the settings object and
+Set `REEF_DREAM_GEMINI_API_KEY` on **reef-worker only**, using the deployment's
+secret manager. The key must belong to a Google Cloud project with billing
+enabled. Free-tier requests may be used to improve Google's products; Reef
+uses the paid tier only, with no Contributor/data-sharing opt-in. The client
+cannot establish the project's billing status from a key: verify it in the
+project before enabling the switches. Never print it, put it in a command-line
+argument, or set it on the web service. It is intentionally absent from the settings object and
 settings dump. Set the three switches consistently on web and worker: web
 activity queues delayed jobs; the worker independently checks them before
 sending any text. Workers use today's UTC date. `REEF_DREAM_EVAL_TODAY` is
 read only by `scripts/eval/dream_run.py`, never by the production worker.
 
-The model defaults to `claude-haiku-5-5` (`REEF_DREAM_MODEL`). One request
+The model defaults to `gemini-4-hydrogen` (Gemini 4 Hydrogen, `REEF_DREAM_MODEL`). One request
 contains one note, selected spans and short same-space outcome evidence.
-The Anthropic [Messages API](https://platform.claude.com/docs/en/api/messages/create)
-supplies numeric token usage. Timeouts and retries are bounded by
+The [Gemini generateContent API](https://ai.google.dev/api/generate-content)
+reports numeric input, response and thought tokens. Output usage includes
+both response and thought tokens. No SDK tracing is enabled. Timeouts and
+retries are bounded by
 `REEF_DREAM_TIMEOUT_SECONDS` and `REEF_DREAM_RETRIES`. Each attempt reserves
 cost before sending; requests with unknown outcomes keep that reservation.
 `REEF_DREAM_COST_CAP_USD` caps the sum per space dream (default US$1).
@@ -1667,21 +1673,33 @@ each default cap is €0.90: at most that estimated spend per dream and per
 person per day, before tax. The actual euro amount depends on billing's
 exchange rate; this is a dollar cap, not a fixed euro cap.
 
-As checked on 4 December 2026, Anthropic's
-[Haiku 5.5 documentation](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
-lists US$0.10 input / US$0.50 output per million tokens for prompts of up to
-100,000 tokens, and US$0.50 / US$2.50 above that threshold. These are the
-defaults for `REEF_DREAM_INPUT_USD_PER_MILLION`,
-`REEF_DREAM_OUTPUT_USD_PER_MILLION`, `REEF_DREAM_LONG_INPUT_USD_PER_MILLION`
-and `REEF_DREAM_LONG_OUTPUT_USD_PER_MILLION`. Set all four appropriately
-when changing models. The client chooses a tier for the whole request,
-using the conservative input bound when reserving and actual usage when
-settling. Haiku 5.5 thinks by default; the request explicitly sends
-`thinking: {type: disabled}`, as supported by Anthropic's
-[thinking API](https://platform.claude.com/docs/en/build-with-claude/thinking).
-Unexpected thinking blocks are ignored. `REEF_DREAM_MAX_OUTPUT_TOKENS`
-bounds a rewrite. `REEF_DREAM_DELAY_SECONDS` defaults to one hour after the
-activity that first queued the job.
+As checked on 5 December 2026, Google's [Gemini API prices](https://ai.google.dev/gemini-api/docs/pricing)
+for Gemini 4 Hydrogen are US$1.50 input / US$7.50 output per million tokens
+on the paid tier. Output includes thinking tokens. There are no prompt-size
+tiers. The defaults for `REEF_DREAM_INPUT_USD_PER_MILLION` and
+`REEF_DREAM_OUTPUT_USD_PER_MILLION` use these rates. Journal costs are
+estimates, not invoices. If you change the model, set both rates at or above
+its list prices.
+
+Gemini 4 models cannot turn thinking off. They reject `minimal` and a
+thinking budget, and Hydrogen defaults to `high`
+([thinking levels](https://ai.google.dev/gemini-api/docs/thinking)). So the
+request always sends `thinkingConfig: {thinkingLevel: LOW, includeThoughts: false}`.
+The request uses `responseMimeType: application/json` and `responseJsonSchema`
+for the existing clause schema. Thought and non-text parts are ignored when
+reading JSON, but thought tokens still count towards output usage and cost.
+`REEF_DREAM_MAX_OUTPUT_TOKENS` bounds response plus thought tokens.
+`REEF_DREAM_DELAY_SECONDS` defaults to one hour after the first queued activity.
+
+Dreaming uses the Gemini Developer API with an AI Studio key. Processing is
+global, including the United States; there is no EU residency guarantee.
+Each request sends the whole note,
+its title/path, selected clauses and short passages from related notes in
+that same space, with the current date and rewrite instructions.
+[Paid-service terms](https://ai.google.dev/gemini-api/terms#data-use-paid)
+say this content is not used to improve Google's products, but allow limited
+safety/abuse retention and processing where Google maintains facilities.
+All switches remain off until Wouter turns them on.
 
 Journal rows record input tokens, output tokens, cost in millionths of a
 dollar and elapsed milliseconds. Failures contain closed reason codes only;
@@ -2084,15 +2102,13 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | dream | `REEF_DREAM_ENABLED` | `0` | Allow checked dream changes. Off by default. |
 | dream | `REEF_DREAM_TIME` | `0` | Bring expired plans up to date. |
 | dream | `REEF_DREAM_OUTSIDE_MODEL` | `0` | Allow dreaming to use an outside AI provider, with the space owner's consent too. |
-| dream | `REEF_DREAM_MODEL` | `claude-haiku-5-5` | Anthropic model used for dream rewrites. |
+| dream | `REEF_DREAM_MODEL` | `gemini-4-hydrogen` | Gemini model used for dream rewrites. |
 | dream | `REEF_DREAM_TIMEOUT_SECONDS` | `30` | Timeout for one outside model request. |
 | dream | `REEF_DREAM_RETRIES` | `2` | Retries after a temporary model failure. |
 | dream | `REEF_DREAM_MAX_OUTPUT_TOKENS` | `4096` | Most output tokens per rewrite. |
 | dream | `REEF_DREAM_COST_CAP_USD` | `1` | Maximum estimated cost in dollars per space dream, including uncertain requests. |
-| dream | `REEF_DREAM_INPUT_USD_PER_MILLION` | `0.1` | Input token price used for the dream cost ceiling; set at or above the chosen model's price. |
-| dream | `REEF_DREAM_OUTPUT_USD_PER_MILLION` | `0.5` | Output token price used for the dream cost ceiling; set at or above the chosen model's price. |
-| dream | `REEF_DREAM_LONG_INPUT_USD_PER_MILLION` | `0.5` | Input price for prompts over 100,000 tokens. |
-| dream | `REEF_DREAM_LONG_OUTPUT_USD_PER_MILLION` | `2.5` | Output price for prompts over 100,000 tokens. |
+| dream | `REEF_DREAM_INPUT_USD_PER_MILLION` | `1.5` | Input token price used for the dream cost ceiling; set at or above the chosen model's price. |
+| dream | `REEF_DREAM_OUTPUT_USD_PER_MILLION` | `7.5` | Output token price used for the dream cost ceiling; set at or above the chosen model's price. |
 | dream | `REEF_DREAM_DAILY_COST_CAP_USD` | `1` | Maximum estimated dream spend per person per UTC day, across all spaces and retries. |
 | dream | `REEF_DREAM_EVAL_TODAY` | (none) | Frozen YYYY-MM-DD date read only by the measuring runner. Workers always use the real date. |
 | dream | `REEF_DREAM_DELAY_SECONDS` | `3600` | Wait after activity before a queued time dream runs. |
