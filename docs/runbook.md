@@ -1663,10 +1663,29 @@ both response and thought tokens. No SDK tracing is enabled. Timeouts and
 retries are bounded by
 `REEF_DREAM_TIMEOUT_SECONDS` and `REEF_DREAM_RETRIES`. Each attempt reserves
 cost before sending. A timeout or lost connection has an unknown outcome, so
-it keeps that reservation. A definite HTTP error status is not billed, so its
-reservation is released. 429 and 5xx are retried. 401, 403 and 404, and a 400
+it keeps that reservation. A connection that could not be opened sent
+nothing, so its reservation is released and the attempt is retried. If no
+attempt connects, the dream stops with `model_unreachable`. A definite HTTP
+error status is not billed, so its reservation is released. 5xx is retried.
+429 is retried after the wait Google asks for, if that wait is a minute or
+less. A 429 that asks for a longer wait, or still comes back after the last
+retry, stops the dream with `model_quota`.
+
+Reef refuses a free-tier key with `model_free_tier`, because Google may use
+free-tier data to improve its products. It can only do so when Google names a
+free-tier quota in an error (a quota id containing `FreeTier`), which may
+happen only once a limit is hit. So check by hand that billing is enabled on
+the key's project before switching dreaming on.
+
+`model_quota`, `model_free_tier` and `model_unreachable` stop the dream for
+all of the person's spaces, and the note versions stay eligible. Dreaming
+then pauses for that person: 1 hour after `model_quota` (longer if Google
+asked to wait longer, but never more than 24 hours), 24 hours after
+`model_free_tier`, and 15 minutes after `model_unreachable` or `model_config`
+(a wrong model id or revoked key). Activity during the pause skips the dream with
+`model_paused`. The pause is stored in `dreams.paused_until`. 401, 403 and 404, and a 400
 whose reason is `API_KEY_INVALID`, mean a configuration error (wrong model id,
-revoked key): the dream stops, and the note versions stay eligible for a later
+revoked key): the dream stops for all the person's spaces, and the note versions stay eligible for a later
 run. Any other 400 is about that one note (for example a request that is too
 long): the note is marked as tried and the dream goes on. A missing key stops the dream the
 same way, before any request. After an answer, the actual cost

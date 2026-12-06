@@ -1,10 +1,11 @@
 """Run the time planner as one person, one consented space at a time."""
 
 import asyncio
+import math
 import time
 from collections.abc import Callable
 from dataclasses import asdict
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from datetime import time as day_time
 
 from reef.access import Principal, alias_map, arm, resolve_writable_space
@@ -15,6 +16,51 @@ from reef.dream_time import outcome_evidence, select_clauses
 from reef.dream_time_output import validate_output
 from reef.dreams import DreamReader, DreamRefused, PlannedAction, _pairs, apply
 from reef.models import Dream, Space
+
+STOP_KEEP_ELIGIBLE = frozenset(
+    {
+        "model_config",
+        "model_key_missing",
+        "model_free_tier",
+        "model_quota",
+        "model_unreachable",
+    }
+)
+"""Refusals about the model account, not the note: stop, keep notes eligible."""
+
+PAUSES = {
+    "model_config": timedelta(minutes=15),
+    "model_quota": timedelta(hours=1),
+    "model_free_tier": timedelta(hours=24),
+    "model_unreachable": timedelta(minutes=15),
+}
+"""Shortest wait before a person dreams again after a dream stopped on this code."""
+
+LONGEST_PAUSE = timedelta(hours=24)
+"""No requested wait pauses dreaming for longer than this."""
+
+
+def _pause(error: DreamRefused) -> timedelta:
+    """Choose how long to pause after a refusal, whatever wait was requested.
+
+    :param error: a refusal whose code is in :data:`PAUSES`
+    :returns: the code's pause, or the requested wait if longer, at most a day
+    """
+    wait = error.retry_after
+    if not isinstance(wait, int | float) or not math.isfinite(wait) or wait < 0:
+        wait = 0
+    seconds = min(wait, LONGEST_PAUSE.total_seconds())
+    return min(max(PAUSES[error.code], timedelta(seconds=seconds)), LONGEST_PAUSE)
+
+
+async def _paused(now: datetime) -> bool:
+    """Tell whether an earlier dream of the armed person asked for a pause.
+
+    :param now: the current UTC time, without time zone, as stored
+    :returns: whether a pause is still running
+    """
+    rows = await Dream.raw("SELECT max(paused_until) AS until FROM dreams")
+    return rows[0]["until"] is not None and rows[0]["until"] > now
 
 
 async def _budget_lock(principal: Principal) -> None:
@@ -69,6 +115,7 @@ async def run_space(
     budget_day = datetime.now(UTC).date()
     now = today or budget_day
     reserved_for_note = False
+    paused_until = None
 
     async def persist(usage: Usage, *, settle: bool = False) -> None:
         """Record numeric spend atomically, checking the daily cap before a request.
@@ -116,6 +163,8 @@ async def run_space(
                 return {"status": "skipped", "reason_code": "space_not_owned"}
             if not space.allow_outside_model:
                 return {"status": "skipped", "reason_code": "space_model_disabled"}
+            if await _paused(datetime.now(UTC).replace(tzinfo=None)):
+                return {"status": "skipped", "reason_code": "model_paused"}
             pairs = await _pairs()
         notes = await reader.read()
         replaced = await reader.replaced_ids()
@@ -206,11 +255,16 @@ async def run_space(
                 )
             except DreamRefused as error:
                 failures.append(error.code)
+                if error.code in PAUSES:
+                    paused_until = datetime.now(UTC).replace(tzinfo=None) + _pause(
+                        error
+                    )
                 # No request left the worker if its first reservation failed.
                 # Leave that version eligible when tomorrow's budget returns.
-                # A configuration error (bad model id, missing or revoked key)
-                # says nothing about the note, so its version stays eligible too.
-                if error.code in {"model_config", "model_key_missing"} or (
+                # A configuration error (bad model id, missing or revoked key,
+                # free-tier key) or an exhausted quota says nothing about the
+                # note, so its version stays eligible too.
+                if error.code in STOP_KEEP_ELIGIBLE or (
                     not reserved_for_note
                     and error.code in {"cost_cap", "daily_cost_cap"}
                 ):
@@ -222,12 +276,7 @@ async def run_space(
                             key,
                             dream.id,
                         )
-                if error.code in {
-                    "cost_cap",
-                    "daily_cost_cap",
-                    "model_config",
-                    "model_key_missing",
-                }:
+                if error.code in STOP_KEEP_ELIGIBLE | {"cost_cap", "daily_cost_cap"}:
                     break
             except Exception:  # noqa: BLE001 - never retain note or provider text
                 failures.append("planner_failed")
@@ -267,17 +316,26 @@ async def run_space(
     async with transaction_scope():
         await arm(principal)
         await Dream.update(
-            {Dream.duration_ms: int((time.monotonic() - started) * 1000)}
+            {
+                Dream.duration_ms: int((time.monotonic() - started) * 1000),
+                Dream.paused_until: paused_until,
+            }
         ).where(Dream.id == dream.id)
     result["note_refusals"] = failures
     return result
 
 
-async def run_person(principal: Principal) -> list[dict]:
+async def run_person(
+    principal: Principal, *, model_factory: Callable = GeminiDreamModel
+) -> list[dict]:
     """Run owned spaces with independent readers and a shared daily budget.
 
+    A refusal about the model account (see :data:`STOP_KEEP_ELIGIBLE`) stops
+    the remaining spaces too: they would fail the same way.
+
     :param principal: the person whose activity queued the dream
-    :returns: one outcome per owned space
+    :param model_factory: real client, or a fake with the same rewrite interface
+    :returns: one outcome per space that ran
     """
     async with transaction_scope():
         await arm(principal)
@@ -286,8 +344,15 @@ async def run_person(principal: Principal) -> list[dict]:
             Space.owner_person_id == principal.person_id,
             Space.allow_outside_model == True,
         )
-    return [
-        await run_space(principal, aliases[row["id"]])
-        for row in owned
-        if row["id"] in aliases
-    ]
+    results = []
+    for row in owned:
+        if row["id"] not in aliases:
+            continue
+        result = await run_space(
+            principal, aliases[row["id"]], model_factory=model_factory
+        )
+        results.append(result)
+        codes = {result.get("reason_code"), *result.get("note_refusals", [])}
+        if codes & (STOP_KEEP_ELIGIBLE | {"model_paused"}):
+            break
+    return results

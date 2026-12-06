@@ -153,8 +153,15 @@ relations and flags; source dates stay the original dates. It verifies stored
 file metadata and extracted pages rather than silently accepting changed
 files. It writes `before.json`, `after.json`, `second.json`, `tenth.json`,
 `after-1.json` through `after-10.json`, `undo.json`, `journal.json`,
-`runs.json` (settings, numeric costs, token use and elapsed time),
-`judge-request.json`, `report.json` and `tenth-report.json`.
+`runs.json` (settings, numeric costs, token use, elapsed time and how many
+engrams were re-embedded after each dream), `judge-request.json`,
+`report.json` and `tenth-report.json`. `runs.json` is written before any
+judge call, so a failing judge does not lose the run.
+
+No worker runs during a measurement. So after each dream, the runner
+re-embeds the engrams that dream changed, with Reef's own embedding code,
+before the next recall. This needs `REEF_EMBEDDING_URL`; without it, recall
+searches by words only and nothing is re-embedded.
 
 The default B2 judge and B6 answerer are the bundled `dream_openai` hook,
 using **OpenAI Codex with `gpt-6.2-sol`**, a different provider from Google.
