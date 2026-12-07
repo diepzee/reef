@@ -1672,8 +1672,8 @@ everything under or before a recap heading (such as "Achteraf", "Outcome",
 "How it went"); passages that already carry a dream label; and passages dated
 on or before the day the note was written that hold no plan wording. Code
 fences, tables and HTML blocks are never sent. A label goes at the end of the
-dated sentence on the line holding the date (an abbreviation such as "e.g." or
-"bv." does not end a sentence), else at the end of that line, and never inside
+dated sentence, which may run over wrapped lines of its own paragraph or list item (an abbreviation such as "e.g." or
+"bv." does not end a sentence), else at the end of that paragraph or item, and never inside
 parentheses. The outcome of a "happened" label must be copied word for word
 from its record, not after a "not", and holds no markup.
 The [Gemini generateContent API](https://ai.google.dev/api/generate-content)

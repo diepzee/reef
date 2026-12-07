@@ -372,24 +372,24 @@ def _depth(text: str, at: int) -> int:
 
 
 def _insertion(text: str, end: int) -> int:
-    """Find where a label goes: the end of the dated sentence, on its own line.
+    """Find where a label goes: the end of the sentence holding the date.
 
-    A full stop after an abbreviation or before a lowercase word does not
-    end a sentence. Without a sentence end on the line holding the date,
-    the label goes at the end of that line, never further. It never lands
-    inside parentheses: then it goes before the opening one.
+    The block is one paragraph or list item, with its soft-wrapped lines but
+    without nested items, tables, code or HTML, so the search may cross
+    wrapped lines but never leaves it. A full stop after an abbreviation or
+    before a lowercase word does not end a sentence. Without a sentence end,
+    the label goes at the end of the block. It never lands inside
+    parentheses: then it goes before the opening one.
 
-    :param text: one block
+    :param text: one paragraph or list item
     :param end: offset just after the date reference
     :returns: offset in the block
     """
     for link in _LINK.finditer(text):
         if link.start() < end <= link.end():
             end = link.end()
-    line_end = text.find("\n", end)
-    line_end = len(text) if line_end < 0 else line_end
-    at = len(text[:line_end].rstrip())
-    for stop in re.finditer(r"[.!?](?=\s|$)", text[:line_end]):
+    at = len(text.rstrip())
+    for stop in re.finditer(r"[.!?](?=\s|$)", text):
         if stop.start() < end or _depth(text, stop.start()):
             continue
         if stop.group() == "." and (

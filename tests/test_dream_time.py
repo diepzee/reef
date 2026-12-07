@@ -401,13 +401,21 @@ def test_every_list_marker_starts_its_own_item():
             "Bo comes on 10 January 2026. then cake",
         ),
         (
-            "Bo comes (on 10 January 2026. Maybe.)\nMore.",
-            "Bo comes (on 10 January 2026. Maybe.)",
+            "Bo comes (on 10 January 2026. Maybe). Bring cake.",
+            "Bo comes (on 10 January 2026. Maybe)",
         ),
-        ("Bo comes (on 10 January 2026, maybe\nlater).", "Bo comes"),
+        (
+            "Bo comes (on 10 January 2026, maybe\nlater).",
+            "Bo comes (on 10 January 2026, maybe\nlater)",
+        ),
+        ("Bo comes (on 10 January 2026, maybe\nlater", "Bo comes"),
         (
             "Bo comes on 10 January 2026 and\nstays a week. Done.",
-            "Bo comes on 10 January 2026 and",
+            "Bo comes on 10 January 2026 and\nstays a week",
+        ),
+        (
+            "For the next one on 15 December 2026, see\n[[career/next.md]].\n",
+            "For the next one on 15 December 2026, see\n[[career/next.md]]",
         ),
     ],
 )
@@ -439,3 +447,17 @@ def test_results_heading_is_not_a_recap():
 def test_language_falls_back_to_the_note(text, note, expected):
     """A clause without common words takes the note's language; "of" is Dutch too."""
     assert language(text, note) == expected
+
+
+def test_label_stays_in_its_own_list_item():
+    """Soft-wrapped lines belong to the item; nested children and the next item do not."""
+    body = (
+        "- Bo comes on 10 January 2026 and\n"
+        "  stays a week\n"
+        "  - Al brings cake on 3 March 2028.\n"
+        "- Cy comes later.\n"
+    )
+    (clause,) = select_clauses("plan", "Plan", body, date(2027, 3, 15))
+    assert body[clause.start : clause.insert_at] == (
+        "- Bo comes on 10 January 2026 and\n  stays a week"
+    )
