@@ -237,6 +237,42 @@ The route is the Gemini Developer API with an AI Studio key
 decision and is removed. Nothing is enabled yet. Independent B2/B6 hooks
 default to OpenAI Codex `gpt-6.2-sol`.
 
+## Changed on 7 December 2026: code writes the time labels
+
+The first real run of "bring time up to date" (7 December) fixed 6 of 45
+known stale statements, refused 26 others, changed one clean note, and spent
+US$0.93 on one space, so the other space got nothing under the US$1 daily
+cap. The causes, in short: the output check refused the past tense the prompt
+asked for; Dutch notes were often read as English; what passed could reverse
+a meaning; a concert note written the day after the concert, with its own
+recap, was marked "planned"; refusals could not be traced to a note; and every
+request carried many unrelated passages and copied back every unchanged
+passage. What changed:
+
+- **The model decides, code writes.** The model only gives a status per
+  stale passage: planned, expired or happened (with the record it relies on
+  and a short outcome in that record's words). Code adds a fixed label after
+  the dated sentence, in the note's language, for example "(planned; outcome
+  not recorded here)" or "(gepland; uitkomst hier niet vastgelegd)". Nothing
+  is removed, so no fact can be lost, and the model can no longer reverse a
+  meaning. "Expired" exists because a warranty or validity date is not a plan.
+  "Here" is in the label because another note may record the outcome.
+- **Records are left out before any request.** A section under a recap
+  heading, and everything before it, is history. A passage dated on or
+  before the day its note was written needs plan wording to be sent. A
+  passage that already carries a label is never sent again.
+- **A neutral prompt.** It no longer pushes towards "planned"; leaving a
+  passage out is always safe, and a note's own recap counts as a record.
+- **Refusals per note.** Each refusal is stored with the note id, version,
+  passage and the closed name of the failed check, never text.
+- **Fair and smaller spend.** Each space that may dream gets an equal share
+  of the person's daily cap. A dream sends at most `REEF_DREAM_MAX_REQUESTS`
+  notes, likeliest plans first. Each passage and evidence record is sent once,
+  evidence needs two shared content words, and thinking tokens are recorded
+  separately. The eval world now needs 98 requests instead of 156, estimated
+  at US$0.67 for both spaces.
+- **Judging fits Codex.** The independent judge runs per changed note.
+
 ## Out of scope
 
 - Episodes and wrap-ups (RUG-24).
