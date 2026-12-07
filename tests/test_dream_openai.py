@@ -221,7 +221,7 @@ async def test_judge_splits_per_changed_note(monkeypatch):
     request = judge_request()
     assert len(dream_openai._prompt("", request)) > dream_openai.PROMPT_LIMIT
     result = await dream_openai.judge(request)
-    assert [c["change"]["id"] for c in calls] == ["c-a", "c-b"]
+    assert [[c["id"] for c in p["changes"]] for p in calls] == [["c-a"], ["c-b"]]
     assert [d["id"] for d in calls[0]["defects"]] == ["d-a"]
     assert list(calls[0]["context_after"]) == ["personal/log.md"]
     assert list(calls[1]["facts_to_judge"]) == ["f1"]
@@ -263,3 +263,38 @@ async def test_answer_judging_is_split_when_large(monkeypatch):
     assert len(chunks) > 1
     assert [len(c["answers"]) for c in chunks] == [len(c["questions"]) for c in chunks]
     assert all(row["after"]["correct"] for row in result["answers"])
+
+
+async def test_tied_notes_are_judged_together(monkeypatch):
+    """A defect whose note and partner both changed is judged once, with both."""
+    calls = []
+
+    async def call(instruction, request, schema):
+        """Record each part and judge everything in it."""
+        calls.append(request)
+        return {
+            "repairs": [
+                {"id": d["id"], "fixed": True, "reason": "r"}
+                for d in request["defects"]
+            ],
+            "changes": [
+                {"id": c["id"], "correct": True, "answer_agrees": True, "reason": "r"}
+                for c in request["changes"]
+            ],
+            "facts": [],
+        }
+
+    monkeypatch.setattr(dream_openai, "_call", call)
+    request = judge_request()
+    request["defects"] = [
+        {"id": "dup", "ref": "personal/a.md", "partner": "personal/b.md"}
+    ]
+    request["fact_inputs"] = [
+        {"id": "f9", "preserved": None, "witness_refs": ["personal/log.md"]}
+    ]
+    request["facts"] = {"f9": {"statement": "Log."}}
+    result = await dream_openai.judge(request)
+    assert [[c["id"] for c in p["changes"]] for p in calls] == [["c-a", "c-b"], []]
+    assert [r["id"] for r in result["repairs"]] == ["dup"]
+    # A pending fact no changed note witnesses is judged with its witness.
+    assert list(calls[1]["context_after"]) == ["personal/log.md"]

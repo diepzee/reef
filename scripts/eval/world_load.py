@@ -285,7 +285,7 @@ async def _save_engram(
                 else None,
                 replacements_confirmed=True,
             )
-            if dated:
+            if dated and engram.get("date"):
                 space = await resolve_writable_space(principal, alias)
                 day = datetime.fromisoformat(engram["date"]).date()
                 written = datetime.combine(day, time(12))

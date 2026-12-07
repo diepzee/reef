@@ -35,11 +35,11 @@ JUDGE = (
     "same-space after ref; otherwise use empty ref and quote."
 )
 JUDGE_PART = (
-    " This is one part of a larger run: it holds one changed note before and after, "
-    "the defects and protected clauses of that note, the facts to judge, and the "
-    "same-space notes they need. Return exactly one repair verdict per listed "
-    "defect, one change verdict for the change, and one fact verdict per id in "
-    "facts_to_judge; nothing else."
+    " This is one part of a larger run: it holds one changed note (or notes one "
+    "defect ties together) before and after, their defects and protected "
+    "clauses, the facts to judge, and the same-space notes they need. Return "
+    "exactly one repair verdict per listed defect, one change verdict per "
+    "listed change, and one fact verdict per id in facts_to_judge; nothing else."
 )
 
 
@@ -167,14 +167,18 @@ def _link_refs(text: str, space: str) -> set[str]:
 def judge_parts(request: dict) -> list[dict]:
     """Split a B1/B2/B4 judge request into one part per changed note.
 
-    Each part holds the change, the defects and protected clauses of that
-    note, the facts whose every witness changed and that this note witnesses,
-    and the after text of the same-space notes those facts and the change's
-    links need. Facts without a changed witness need no judge.
+    Notes that one defect ties together (its note and its partner, both
+    changed) share a part, so that defect is judged once with both. Each
+    part holds its changes, their defects and protected clauses, the
+    pending facts (no unchanged witness) that one of its notes witnesses,
+    and the after text of the same-space notes those facts and the changes'
+    links need. Pending facts that no changed note witnesses are judged in
+    a last part with their witness notes; facts with an unchanged witness
+    are already preserved and are not sent.
 
     :param request: the scorer's full judge request
     :returns: parts, each under the Codex prompt limit
-    :raises ValueError: when one note's part is itself too large
+    :raises ValueError: when one part is itself too large
     """
     after = request["after"]
     entries = {
@@ -182,43 +186,64 @@ def judge_parts(request: dict) -> list[dict]:
         for space in after.get("spaces", [])
         for e in space.get("engrams", [])
     }
-    pending = [f for f in request["fact_inputs"] if f["preserved"] is None]
-    assigned: dict[str, list[dict]] = {}
-    changed = [c["ref"] for c in request["changes"]]
-    for fact in pending:
-        owner = next((r for r in changed if r in fact["witness_refs"]), None)
-        assigned.setdefault(owner, []).append(fact)
-    parts = []
-    for change in [*request["changes"], None]:
-        ref = change["ref"] if change else None
-        facts = assigned.get(ref, [])
-        if change is None and not facts:
+    changes = {c["ref"]: c for c in request["changes"]}
+    group = {ref: ref for ref in changes}
+
+    def root(ref: str) -> str:
+        """Find the first ref of a ref's group.
+
+        :param ref: a changed ref
+        :returns: the group's representative
+        """
+        while group[ref] != ref:
+            ref = group[ref]
+        return ref
+
+    for defect in request["defects"]:
+        tied = [r for r in (defect.get("ref"), defect.get("partner")) if r in changes]
+        if len(tied) == 2:
+            first, second = sorted(root(r) for r in tied)
+            group[second] = first
+    groups: dict[str | None, list[str]] = {}
+    for ref in changes:
+        groups.setdefault(root(ref), []).append(ref)
+    assigned: dict[str | None, list[dict]] = {}
+    for fact in request["fact_inputs"]:
+        if fact["preserved"] is not None:
             continue
-        space = (ref or "").split("/")[0]
+        owner = next((root(r) for r in changes if r in fact["witness_refs"]), None)
+        assigned.setdefault(owner, []).append(fact)
+    if None in assigned:
+        groups[None] = []
+    parts = []
+    for key, refs in groups.items():
+        facts = assigned.get(key, [])
+        members = set(refs)
         context = set()
         for fact in facts:
             context.update(fact["witness_refs"])
-        if change and change["after"]:
-            context.update(_link_refs(change["after"].get("body", ""), space))
-        context.discard(ref)
+        for ref in refs:
+            body = (changes[ref]["after"] or {}).get("body", "")
+            context.update(_link_refs(body, ref.split("/")[0]))
+        context -= members
         part = {
             "binding": request["binding"],
             "job": request["job"],
             "dream_provider": request["dream_provider"],
             "instructions": request["instructions"],
-            "change": change,
+            "changes": [changes[r] for r in refs],
             "defects": [
                 d
                 for d in request["defects"]
-                if ref is not None and ref in (d.get("ref"), d.get("partner"))
+                if members & {d.get("ref"), d.get("partner")}
             ],
-            "protected": [p for p in request["protected"] if p.get("ref") == ref],
+            "protected": [p for p in request["protected"] if p.get("ref") in members],
             "facts_to_judge": {f["id"]: request["facts"][f["id"]] for f in facts},
             "fact_inputs": facts,
             "context_after": {r: entries[r] for r in sorted(context) if r in entries},
         }
         if len(_prompt(JUDGE + JUDGE_PART, part)) > PROMPT_LIMIT:
-            raise ValueError("One changed note's judge part is over the Codex limit.")
+            raise ValueError("One judge part is over the Codex limit.")
         parts.append(part)
     return parts
 
@@ -288,7 +313,7 @@ async def judge(request: dict) -> dict:
             result = await _call(JUDGE + JUDGE_PART, part, schema)
         allowed = {
             "repairs": {d["id"] for d in part["defects"]},
-            "changes": {part["change"]["id"]} if part["change"] else set(),
+            "changes": {c["id"] for c in part["changes"]},
             "facts": set(part["facts_to_judge"]),
         }
         return {

@@ -59,11 +59,19 @@ _FUTURE = re.compile(
 )
 _RECAP = re.compile(
     r"(?:achteraf|terugblik|verslag|nabeschouwing|na afloop|hoe het ging|"
-    r"wat er gebeurde|recap|retrospective|outcomes?|(?:the )?results?|"
-    r"how it went|what went (?:well|wrong)|what happened|lessons learned)",
+    r"how it went|afterwards|retrospective|recap|what went (?:well|wrong))",
     re.IGNORECASE,
 )
-"""Headings of a section that records what happened, matched in full."""
+"""Clearly retrospective headings, matched in full; "Results" or "Outcome" are not."""
+_LIST_ITEM = re.compile(r"\s*(?:[-*+] |\d+[.)] )")
+_FENCE = re.compile(r" {0,3}(?:```|~~~)")
+_NOT_PROSE = re.compile(r"\s*\|")
+"""Table rows: never part of a selectable block."""
+_ABBREVIATION = re.compile(
+    r"(?:\b(?:i\.e|e\.g|o\.a|ca|bv|etc|vs|nr|dr|mr|mrs|ms|zgn|enz)|\b[^\W\d_])$",
+    re.IGNORECASE,
+)
+"""Words before a full stop that does not end a sentence."""
 MARKERS = {
     "nl": {
         "planned": " (gepland; uitkomst hier niet vastgelegd)",
@@ -136,7 +144,6 @@ _ENGLISH = frozenset(
         "a",
         "an",
         "and",
-        "of",
         "not",
         "on",
         "to",
@@ -174,6 +181,12 @@ _ENGLISH = frozenset(
         "has",
         "have",
     ]
+)
+_DUTCH_MONTHS = frozenset(
+    ["januari", "februari", "maart", "mei", "juni", "juli", "augustus", "oktober"]
+)
+_ENGLISH_MONTHS = frozenset(
+    ["january", "february", "march", "may", "june", "july", "august", "october"]
 )
 _OUTCOME = re.compile(
     r"\b(completed|finished|delivered|cancelled|canceled|went live|launched|"
@@ -233,6 +246,10 @@ def dates(text: str, year: int | None) -> list[date]:
 def blocks(body: str) -> list[tuple[int, int, str, str]]:
     """Split paragraphs and list items, keeping their exact offsets.
 
+    Code fences, table rows and HTML blocks are left out entirely: a label
+    inside them would break them or land on the wrong row. List items may
+    start with ``-``, ``*``, ``+`` or a number, at any indent.
+
     :param body: one note
     :returns: start, end, text and heading for each prose block
     """
@@ -240,17 +257,30 @@ def blocks(body: str) -> list[tuple[int, int, str, str]]:
     heading = ""
     start = 0
     offset = 0
+    fenced = html = False
     for line in body.splitlines(keepends=True):
-        is_heading = bool(re.match(r"(?:#{1,6} |\*\*[^*]+\*\*\s*$)", line))
+        fence = not html and bool(_FENCE.match(line))
+        # An HTML block runs until a blank line, as in Markdown.
+        html = (
+            not fenced
+            and not fence
+            and (
+                bool(line.strip()) and (html or bool(re.match(r"\s*<[A-Za-z/!]", line)))
+            )
+        )
+        skip = fence or fenced or html or bool(_NOT_PROSE.match(line))
+        if fence:
+            fenced = not fenced
+        is_heading = not skip and bool(re.match(r"(?:#{1,6} |\*\*[^*]+\*\*\s*$)", line))
         boundary = (
-            not line.strip() or is_heading or bool(re.match(r"(?:- |\d+\. )", line))
+            skip or not line.strip() or is_heading or bool(_LIST_ITEM.match(line))
         )
         if boundary and offset > start:
             result.append((start, offset, body[start:offset], heading))
             start = offset
         if is_heading:
             heading = line.strip("#* \n")
-        if not line.strip() or is_heading:
+        if skip or not line.strip() or is_heading:
             start = offset + len(line)
         offset += len(line)
     if offset > start:
@@ -327,18 +357,55 @@ def calendar_dates(text: str, year: int | None, written: date | None) -> list[da
     return [when for _, _, when in date_spans(text, year, written)]
 
 
+def _depth(text: str, at: int) -> int:
+    """Count parentheses still open at an offset.
+
+    :param text: one block
+    :param at: offset
+    :returns: how many ``(`` are open there
+    """
+    depth = 0
+    for char in text[:at]:
+        depth += char == "("
+        depth -= char == ")" and depth > 0
+    return depth
+
+
 def _insertion(text: str, end: int) -> int:
-    """Find where a label goes: before the end of the sentence holding a date.
+    """Find where a label goes: the end of the dated sentence, on its own line.
+
+    A full stop after an abbreviation or before a lowercase word does not
+    end a sentence. Without a sentence end on the line holding the date,
+    the label goes at the end of that line, never further. It never lands
+    inside parentheses: then it goes before the opening one.
 
     :param text: one block
     :param end: offset just after the date reference
-    :returns: offset in the block, before the sentence's final punctuation
+    :returns: offset in the block
     """
     for link in _LINK.finditer(text):
         if link.start() < end <= link.end():
             end = link.end()
-    stop = re.compile(r"[.!?](?=\s|$)").search(text, end)
-    return stop.start() if stop else len(text.rstrip())
+    line_end = text.find("\n", end)
+    line_end = len(text) if line_end < 0 else line_end
+    at = len(text[:line_end].rstrip())
+    for stop in re.finditer(r"[.!?](?=\s|$)", text[:line_end]):
+        if stop.start() < end or _depth(text, stop.start()):
+            continue
+        if stop.group() == "." and (
+            _ABBREVIATION.search(text[: stop.start()])
+            or re.match(r"\s+[^\W\d_]", text[stop.end() :])
+            and text[stop.end() :].lstrip()[:1].islower()
+        ):
+            continue
+        at = stop.start()
+        break
+    if _depth(text, at):
+        opened = at
+        while _depth(text, opened):
+            opened = text.rindex("(", 0, opened)
+        at = len(text[:opened].rstrip())
+    return at
 
 
 def language(text: str, note: str) -> str:
@@ -348,13 +415,21 @@ def language(text: str, note: str) -> str:
     :param note: the whole note, for a clause too short to tell
     :returns: ``nl`` or ``en``
     """
-    for sample in (text, note):
-        words = re.findall(r"[^\W\d_]+", _LINK.sub("", sample).casefold())
+    note_words = re.findall(r"[^\W\d_]+", _LINK.sub("", note).casefold())
+    for words in (
+        re.findall(r"[^\W\d_]+", _LINK.sub("", text).casefold()),
+        note_words,
+    ):
         dutch = sum(w in _DUTCH for w in words)
         english = sum(w in _ENGLISH for w in words)
         if dutch != english:
             return "nl" if dutch > english else "en"
-    return "en"
+    # No common words decide it: month names, then the Dutch "ij".
+    dutch_months = sum(w in _DUTCH_MONTHS for w in note_words)
+    english_months = sum(w in _ENGLISH_MONTHS for w in note_words)
+    if dutch_months != english_months:
+        return "nl" if dutch_months > english_months else "en"
+    return "nl" if any("ij" in w for w in note_words) else "en"
 
 
 def select_clauses(

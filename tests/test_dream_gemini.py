@@ -50,6 +50,9 @@ async def test_gemini_request_usage_and_privacy(monkeypatch, caplog):
     async def persist(usage, settle=False):
         """Save numeric values, including the initial conservative reservation."""
         stored.append((usage.input_tokens, usage.output_tokens, usage.cost_microusd))
+        requests.append(usage.requests)
+
+    requests = []
 
     async def respond(request):
         """Verify the provider wire format and authentication."""
@@ -90,6 +93,8 @@ async def test_gemini_request_usage_and_privacy(monkeypatch, caplog):
     assert stored[0][2] > 4096 * 7.5
     # Thinking is recorded on its own as well as inside the billed output.
     assert (model.usage.thought_tokens, model.usage.requests) == (30, 1)
+    # The reservation already records the request it is about to send.
+    assert requests == [1, 1]
     assert all(
         value not in caplog.text
         for value in (

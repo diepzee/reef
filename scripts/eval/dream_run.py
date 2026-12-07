@@ -414,21 +414,20 @@ async def measure(
 def undated(source: dict, audit: dict) -> list[str]:
     """List loaded notes whose creation date is not their source date.
 
+    A note without a source date has nothing to compare and is not listed.
+
     :param source: the copy's export
     :param audit: the loaded copy's audit, with each engram's stored row
     :returns: refs of notes loaded without their source date
     """
-    return [
-        ref
-        for space in source["spaces"]
-        for note in space["engrams"]
-        if str(
-            audit[ref := f"{space['alias']}/{note['path']}"]["flags"]["engram"][
-                "created_at"
-            ]
-        )[:10]
-        != note["date"][:10]
-    ]
+    result = []
+    for space in source["spaces"]:
+        for note in space["engrams"]:
+            ref = f"{space['alias']}/{note['path']}"
+            stored = str(audit[ref]["flags"]["engram"]["created_at"])[:10]
+            if note.get("date") and stored != note["date"][:10]:
+                result.append(ref)
+    return result
 
 
 async def run(args) -> None:

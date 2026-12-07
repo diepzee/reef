@@ -251,7 +251,7 @@ passage. What changed:
 
 - **The model decides, code writes.** The model only gives a status per
   stale passage: planned, expired or happened (with the record it relies on
-  and a short outcome in that record's words). Code adds a fixed label after
+  and a short outcome copied word for word from that record). Code adds a fixed label after
   the dated sentence, in the note's language, for example "(planned; outcome
   not recorded here)" or "(gepland; uitkomst hier niet vastgelegd)". Nothing
   is removed, so no fact can be lost, and the model can no longer reverse a
@@ -269,7 +269,7 @@ passage. What changed:
   of the person's daily cap. A dream sends at most `REEF_DREAM_MAX_REQUESTS`
   notes, likeliest plans first. Each passage and evidence record is sent once,
   evidence needs two shared content words, and thinking tokens are recorded
-  separately. The eval world now needs 98 requests instead of 156, estimated
+  separately. The eval world now needs 97 requests instead of 156, estimated
   at US$0.67 for both spaces.
 - **Judging fits Codex.** The independent judge runs per changed note.
 

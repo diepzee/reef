@@ -376,7 +376,55 @@ def test_happened_requires_this_clauses_evidence():
     output["changes"][0]["outcome"] = "Bo delivered the parcel and paid"
     with pytest.raises(DreamRefused, match="unsupported_outcome") as refused:
         validate_output(body, clauses, [[record]], output)
-    assert refused.value.check == "outcome_words"
+    assert refused.value.check == "outcome_not_quoted"
+
+
+@pytest.mark.parametrize(
+    ("record", "outcome", "accepted"),
+    [
+        ("The visit was cancelled on 12 January 2026.", "went ahead", False),
+        ("The parcel was not delivered on 12 January 2026.", "delivered", False),
+        ("The parcel was not delivered on 12 January 2026.", "parcel was", True),
+        ("The parcel was delivered on 12 January 2026.", "Parcel  was delivered", True),
+        ("The parcel was delivered on 12 January 2026.", "cel was", False),
+    ],
+)
+def test_outcome_is_a_verbatim_quote(record, outcome, accepted):
+    """An outcome is a whole-word span of its record, never after a negation."""
+    body = "The parcel comes on 10 January 2026."
+    clauses = select_clauses("parcel", "Parcel", body, TODAY)
+    evidence = [[{"id": "e1", "path": "log", "own": False, "text": record}]]
+    output = {
+        "describes_present": True,
+        "changes": [
+            {"index": 0, "status": "happened", "evidence_id": "e1", "outcome": outcome}
+        ],
+    }
+    if accepted:
+        assert "see [[log]]" in validate_output(body, clauses, evidence, output)
+    else:
+        with pytest.raises(DreamRefused, match="unsupported_outcome"):
+            validate_output(body, clauses, evidence, output)
+
+
+@pytest.mark.parametrize(
+    "outcome", ["[[x]] delivered", "**delivered**", "<b>delivered</b>", "done (late)"]
+)
+def test_outcome_carries_no_markup(outcome):
+    """Only letters, digits, spaces and plain punctuation may enter a label."""
+    body = "The parcel comes on 10 January 2026."
+    clauses = select_clauses("parcel", "Parcel", body, TODAY)
+    text = f"Note: {outcome} on 12 January 2026."
+    evidence = [[{"id": "e1", "path": "log", "own": False, "text": text}]]
+    output = {
+        "describes_present": True,
+        "changes": [
+            {"index": 0, "status": "happened", "evidence_id": "e1", "outcome": outcome}
+        ],
+    }
+    with pytest.raises(DreamRefused, match="model_invalid") as refused:
+        validate_output(body, clauses, evidence, output)
+    assert refused.value.check == "outcome_shape"
 
 
 async def test_hard_exclusions_are_not_sent_as_evidence(consented):
@@ -880,3 +928,40 @@ async def test_dream_records_its_space_thinking_and_requests(consented):
         space = await Space.objects().get(Space.id == row.space_id)
     assert (row.thought_tokens, row.requests) == (30, 1)
     assert space.owner_person_id == consented.principal.person_id
+
+
+async def test_share_counts_only_spaces_that_will_dream(consented, monkeypatch):
+    """A consenting space without an alias does not shrink the others' share."""
+    from reef import dream_time_job
+
+    await save_as(consented, "team", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(consented.principal, "team", True)
+        await arm(consented.principal)
+        team = (await dream_time_job.alias_map(consented.principal)).copy()
+    original = dream_time_job.alias_map
+
+    async def without_team(principal):
+        """Hide the team space, as if it could not be reached."""
+        aliases = await original(principal)
+        return {k: v for k, v in aliases.items() if v != "team"}
+
+    monkeypatch.setattr(dream_time_job, "alias_map", without_team)
+    assert "team" in team.values()
+
+    class Charged(StructuredFake):
+        def __init__(self, settings, *, persist):
+            """Start cumulative usage for this dream."""
+            super().__init__(settings, persist=persist)
+            self.cost = 0
+
+        async def rewrite(self, request):
+            """Reserve 0.4 of the daily allowance per request."""
+            self.cost += 400_000
+            await self.persist(Usage(10, 10, self.cost))
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=Charged)
+    # 0.8 fits: personal is the only space that will dream.
+    assert result["status"] == "applied"
+    assert "daily_cost_cap" not in result["note_refusals"]

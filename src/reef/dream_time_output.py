@@ -9,7 +9,7 @@ note text and nothing of the original can be lost.
 import re
 
 from reef.dream_time import MARKERS, Clause, language
-from reef.dreams import _GRAMMAR, DreamRefused, missing_facts
+from reef.dreams import DreamRefused, missing_facts
 
 STATUSES = frozenset({"planned", "expired", "happened"})
 """What the model may decide for a clause it lists as stale."""
@@ -17,33 +17,39 @@ STATUSES = frozenset({"planned", "expired", "happened"})
 OUTCOME_LIMIT = 200
 """Most characters of a recorded outcome the model may quote."""
 
-_OUTCOME_WORDS = _GRAMMAR | {
-    "op",
-    "om",
-    "tot",
-    "naar",
-    "door",
-    "ging",
-    "gingen",
-    "went",
-    "ahead",
-    "took",
-    "place",
-    "vond",
-    "plaats",
-    "happened",
-    "gebeurd",
-}
-"""Function words an outcome may add to the words of its evidence and clause."""
+_OUTCOME_TEXT = re.compile(r"(?:[^\W_]|[ ,.:;\-/'])+")
+"""Letters, digits, spaces and plain punctuation: no markup, links or brackets."""
 
 
-def _words(text: str) -> set[str]:
-    """Split into casefolded words, as the outcome check compares them.
+def _normal(text: str) -> str:
+    """Fold case and collapse whitespace, so a quote can be compared.
 
     :param text: any text
-    :returns: its words
+    :returns: the comparable form
     """
-    return set(re.findall(r"\w+", text.casefold()))
+    return " ".join(text.split()).casefold()
+
+
+_NEGATION = frozenset(["not", "no", "never", "niet", "geen", "nooit", "nog"])
+"""A quote right after one of these words would drop it and flip the meaning."""
+
+
+def _quoted(outcome: str, record: str) -> bool:
+    """Tell whether an outcome is a whole-word span of the record, not negated.
+
+    :param outcome: the model's outcome
+    :param record: the evidence record's text
+    :returns: whether some occurrence starts and ends on word boundaries and
+        does not follow a negation
+    """
+    quote, text = _normal(outcome), _normal(record)
+    if not quote:
+        return False
+    for match in re.finditer(rf"(?<!\w){re.escape(quote)}(?!\w)", text):
+        before = re.findall(r"\w+", text[: match.start()])
+        if not before or before[-1] not in _NEGATION:
+            return True
+    return False
 
 
 def validate_output(
@@ -53,8 +59,8 @@ def validate_output(
 
     Only clauses the model lists change; every other clause stays exact.
     A planned or expired clause gets a fixed label. A happened clause also
-    gets a short outcome, which may only use words of the clause, of the
-    one evidence record it names, and common function words.
+    gets a short outcome, which must be copied word for word from the one
+    evidence record it names, so it cannot drop a "not" or invert a result.
 
     :param body: original note
     :param clauses: selected spans
@@ -104,13 +110,12 @@ def validate_output(
             not isinstance(outcome, str)
             or not outcome.strip()
             or len(outcome) > OUTCOME_LIMIT
-            or re.search(r"[\n()\[\]]", outcome)
+            or not _OUTCOME_TEXT.fullmatch(outcome)
         ):
             raise DreamRefused("model_invalid", clause=index, check="outcome_shape")
-        allowed = _OUTCOME_WORDS | _words(clause.text) | _words(record["text"])
-        if _words(outcome) - allowed:
+        if not _quoted(outcome.strip(" ."), record["text"]):
             raise DreamRefused(
-                "unsupported_outcome", clause=index, check="outcome_words"
+                "unsupported_outcome", clause=index, check="outcome_not_quoted"
             )
         inserts[index] = labels[
             "happened_here" if record["own"] else "happened"

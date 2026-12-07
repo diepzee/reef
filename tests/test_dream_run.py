@@ -244,6 +244,7 @@ def test_undated_copy_is_named():
                 "engrams": [
                     {"path": "a.md", "date": "2026-11-01"},
                     {"path": "b.md", "date": "2026-03-02"},
+                    {"path": "c.md"},
                 ],
             }
         ]
@@ -251,5 +252,6 @@ def test_undated_copy_is_named():
     audit = {
         "personal/a.md": {"flags": {"engram": {"created_at": "2026-11-01 12:00:00"}}},
         "personal/b.md": {"flags": {"engram": {"created_at": "2026-12-07 09:13:00"}}},
+        "personal/c.md": {"flags": {"engram": {"created_at": "2026-12-07 09:13:00"}}},
     }
     assert dream_run.undated(source, audit) == ["personal/b.md"]

@@ -38,7 +38,7 @@ For each listed passage give one status:
 - expired: a warranty, validity or contract that ended on its date.
 - happened: only when an evidence record listed for that passage
   explicitly records the outcome of this same event. Give its evidence_id
-  and a short outcome in the note's language, using that record's words.
+  and a short outcome copied word for word from that record.
   A repeated plan or a passed date is not an outcome.
 written_after=true means the note was written on or after the passage's
 date, so the passage most likely records it: list it only if it plainly
@@ -159,8 +159,13 @@ class GeminiDreamModel:
                     ):
                         raise DreamRefused("cost_cap")
                     self.usage.cost_microusd += reserve
-                    await self.persist(self.usage)
+                    # Count before recording, so the stored count includes it.
                     self.usage.requests += 1
+                    try:
+                        await self.persist(self.usage)
+                    except DreamRefused:
+                        self.usage.requests -= 1
+                        raise
                     try:
                         response = await client.post(
                             endpoint,

@@ -75,7 +75,7 @@ def test_time_inventory():
     print({k: v for k, v in report.items() if k != "clean_notes_touched"})
     print({"clean_candidate_notes": len(report["clean_notes_touched"])})
     assert report["found"] == 43, report
-    assert len(report["protected_touched"]) == 37, report
+    assert len(report["protected_touched"]) == 36, report
 
 
 def test_ruling_five_protects_replaced_history():
@@ -349,3 +349,93 @@ def test_unrelated_note_is_not_evidence():
     )
     found = outcome_evidence(clause, [target, other, finish], target)
     assert [e["path"] for e in found] == ["result"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "```\nDeploy on 10 January 2026.\n```\n",
+        "~~~\nDeploy on 10 January 2026.\n~~~\n",
+        "| When | What |\n|---|---|\n| 10 January 2026 | Deploy |\n| 10 January 2028 | Next |\n",
+        "<div>\nDeploy on 10 January 2026.\n</div>\n",
+        "<!-- Deploy on\n10 January 2026. -->\n",
+    ],
+)
+def test_code_tables_and_html_are_never_selected(body):
+    """A label would break a fence or land on the wrong table row."""
+    assert not select_clauses("plan", "Plan", body, date(2027, 3, 15))
+
+
+def test_every_list_marker_starts_its_own_item():
+    """Star, plus and indented items are separate clauses, labelled on their own line."""
+    body = (
+        "* Bo comes on 10 January 2026\n"
+        "+ Al comes on 11 January 2026\n"
+        "  - Cy comes on 12 January 2026\n"
+    )
+    clauses = select_clauses("plan", "Plan", body, date(2027, 3, 15))
+    assert [body[c.start : c.insert_at] for c in clauses] == [
+        "* Bo comes on 10 January 2026",
+        "+ Al comes on 11 January 2026",
+        "  - Cy comes on 12 January 2026",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("body", "before"),
+    [
+        (
+            "Bo comes on 10 January 2026, i.e. after the holidays. Bring cake.",
+            "Bo comes on 10 January 2026, i.e. after the holidays",
+        ),
+        (
+            "Bo komt op 10 januari 2026, bv. na de vakantie. Taart mee.",
+            "Bo komt op 10 januari 2026, bv. na de vakantie",
+        ),
+        (
+            "Bo comes on 10 January 2026 at ca. 10 o'clock. Bring cake.",
+            "Bo comes on 10 January 2026 at ca. 10 o'clock",
+        ),
+        (
+            "Bo comes on 10 January 2026. then cake.\nMore.",
+            "Bo comes on 10 January 2026. then cake",
+        ),
+        (
+            "Bo comes (on 10 January 2026. Maybe.)\nMore.",
+            "Bo comes (on 10 January 2026. Maybe.)",
+        ),
+        ("Bo comes (on 10 January 2026, maybe\nlater).", "Bo comes"),
+        (
+            "Bo comes on 10 January 2026 and\nstays a week. Done.",
+            "Bo comes on 10 January 2026 and",
+        ),
+    ],
+)
+def test_label_respects_abbreviations_parentheses_and_lines(body, before):
+    """Abbreviations and lowercase words do not end a sentence; no label in brackets."""
+    (clause,) = select_clauses("plan", "Plan", body, date(2027, 3, 15))
+    assert body[: clause.insert_at] == before
+
+
+def test_results_heading_is_not_a_recap():
+    """An overview with a Timeline and an Outcomes section still gets its stale timeline."""
+    body = (
+        "# Project\n\n## Timeline\n\n- Launch: 1 October 2026\n\n"
+        "## Outcomes\n\n- Fewer alarms.\n"
+    )
+    clauses = select_clauses("project", "Project", body, date(2027, 3, 15))
+    assert [c.text for c in clauses] == ["- Launch: 1 October 2026\n"]
+
+
+@pytest.mark.parametrize(
+    ("text", "note", "expected"),
+    [
+        ("- 10 januari 2026", "De bakker komt. Het is goed.", "nl"),
+        ("- 10 January 2026", "De bakker komt. Het is goed.", "nl"),
+        ("- 10 januari 2026", "The baker comes. It is fine.", "en"),
+        ("De Vries of Jansen", "De Vries of Jansen", "nl"),
+    ],
+)
+def test_language_falls_back_to_the_note(text, note, expected):
+    """A clause without common words takes the note's language; "of" is Dutch too."""
+    assert language(text, note) == expected

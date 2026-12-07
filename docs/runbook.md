@@ -1660,7 +1660,7 @@ contains one note with its candidate passages marked in place, and at most two
 short same-space records per passage that may say what happened. The model
 does not write note text. It answers per passage with a status only:
 **planned**, **expired** or **happened** (with the record it relies on and a
-short outcome in that record's words). Passages it leaves out stay exactly as
+short outcome copied word for word from that record). Passages it leaves out stay exactly as
 they are. Code then adds a fixed label after the dated sentence, in the note's
 language: "(planned; outcome not recorded here)", "(expired)", or
 "(planned; outcome: …, see [[note]])"; in Dutch "(gepland; uitkomst hier niet
@@ -1670,7 +1670,12 @@ is removed, so no fact can be lost; the facts check still runs.
 Before any request, code leaves out passages that are records, not plans:
 everything under or before a recap heading (such as "Achteraf", "Outcome",
 "How it went"); passages that already carry a dream label; and passages dated
-on or before the day the note was written that hold no plan wording.
+on or before the day the note was written that hold no plan wording. Code
+fences, tables and HTML blocks are never sent. A label goes at the end of the
+dated sentence on the line holding the date (an abbreviation such as "e.g." or
+"bv." does not end a sentence), else at the end of that line, and never inside
+parentheses. The outcome of a "happened" label must be copied word for word
+from its record, not after a "not", and holds no markup.
 The [Gemini generateContent API](https://ai.google.dev/api/generate-content)
 reports numeric input, response and thought tokens. Output usage includes
 both response and thought tokens. No SDK tracing is enabled. Timeouts and
@@ -1778,7 +1783,7 @@ refuses shared `reef` and `reef_test` databases and non-local hosts. See
 `eval/dream/README.md` for before/after, second/tenth passes, undo and the
 independent-provider answer and judge hooks. Do not treat pending or failed
 lines as permission to enable the job. Search replay remains unmeasured.
-Selection finds 43/45 defects (95.6%) and sends 37/125 protected clauses
+Selection finds 43/45 defects (95.6%) and sends 36/125 protected clauses
 for assessment; only clauses the model lists as stale get a label.
 This does not establish semantic precision or the 80% independently judged
 repair bar. Ruling 5 moves two replaced-note clauses to protected and keeps
@@ -1787,7 +1792,7 @@ the two month-dated defects as accepted, counted misses. See the
 for every miss and protected candidate.
 
 Cost estimate (offline, 7 December 2026, `scripts/eval/dream_time_selection.py`):
-the eval world has 60 candidate notes in `personal` and 38 in `gezin`, one
+the eval world has 59 candidate notes in `personal` and 38 in `gezin`, one
 request each (was 104 and 52). A request is about 1,300 input tokens and
 about 650 output tokens, almost all thinking (633 thinking tokens per request
 were measured on 7 December). That is about US$0.007 per request: US$0.41 for

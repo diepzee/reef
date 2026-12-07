@@ -179,11 +179,14 @@ async def run_space(
             if await _paused(datetime.now(UTC).replace(tzinfo=None)):
                 return {"status": "skipped", "reason_code": "model_paused"}
             pairs = await _pairs()
-            consenting = await Space.count().where(
+            # Only spaces that will actually dream share the day: owned,
+            # consenting and reachable by an alias.
+            aliases = await alias_map(principal)
+            consenting = await Space.select(Space.id).where(
                 Space.owner_person_id == principal.person_id,
                 Space.allow_outside_model == True,
             )
-            share /= max(consenting, 1)
+            share /= max(sum(r["id"] in aliases for r in consenting), 1)
         notes = await reader.read()
         replaced = await reader.replaced_ids()
         candidates = []
