@@ -4,7 +4,6 @@ import asyncio
 import math
 import time
 from collections.abc import Callable
-from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from datetime import time as day_time
 
@@ -12,7 +11,7 @@ from reef.access import Principal, alias_map, arm, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.dream_model import GeminiDreamModel, Usage
-from reef.dream_time import outcome_evidence, select_clauses
+from reef.dream_time import build_request, outcome_evidence, priority, select_clauses
 from reef.dream_time_output import validate_output
 from reef.dreams import DreamReader, DreamRefused, PlannedAction, _pairs, apply
 from reef.models import Dream, Space
@@ -96,6 +95,11 @@ async def run_space(
 ) -> dict:
     """Plan outside the apply transaction, then run all journal checks.
 
+    Each space the person lets dream gets an equal share of the daily cap,
+    so one large space cannot use up the day for the others. At most
+    ``max_requests`` notes go to the model per dream, the likeliest plans
+    first; the rest stay eligible for the next dream.
+
     :param principal: the space's owner
     :param alias: their target space
     :param today: measurement override; workers never supply it
@@ -111,6 +115,9 @@ async def run_space(
     reader = DreamReader(principal, alias)
     plans = []
     failures = []
+    refusals: list[dict] = []
+    space = None
+    share = settings.daily_cost_cap_usd * 1_000_000
     started = time.monotonic()
     budget_day = datetime.now(UTC).date()
     now = today or budget_day
@@ -137,19 +144,25 @@ async def run_space(
                 if datetime.now(UTC).date() != budget_day:
                     raise DreamRefused("daily_cost_cap")
                 rows = await Dream.raw(
-                    "SELECT COALESCE(sum(cost_microusd), 0) AS spent FROM dreams WHERE started_at >= {} AND id <> {}",
+                    "SELECT COALESCE(sum(cost_microusd), 0) AS spent,"
+                    " COALESCE(sum(cost_microusd) FILTER (WHERE space_id = {}), 0) AS space_spent"
+                    " FROM dreams WHERE started_at >= {} AND id <> {}",
+                    space.id,
                     datetime.combine(budget_day, day_time.min),
                     dream.id,
                 )
                 if (
                     rows[0]["spent"] + usage.cost_microusd
                     > settings.daily_cost_cap_usd * 1_000_000
+                    or rows[0]["space_spent"] + usage.cost_microusd > share
                 ):
                     raise DreamRefused("daily_cost_cap")
             await Dream.update(
                 {
                     Dream.input_tokens: usage.input_tokens,
                     Dream.output_tokens: usage.output_tokens,
+                    Dream.thought_tokens: usage.thought_tokens,
+                    Dream.requests: usage.requests,
                     Dream.cost_microusd: usage.cost_microusd,
                 }
             ).where(Dream.id == dream.id)
@@ -166,6 +179,11 @@ async def run_space(
             if await _paused(datetime.now(UTC).replace(tzinfo=None)):
                 return {"status": "skipped", "reason_code": "model_paused"}
             pairs = await _pairs()
+            consenting = await Space.count().where(
+                Space.owner_person_id == principal.person_id,
+                Space.allow_outside_model == True,
+            )
+            share /= max(consenting, 1)
         notes = await reader.read()
         replaced = await reader.replaced_ids()
         candidates = []
@@ -180,13 +198,17 @@ async def run_space(
             )
             if clauses:
                 candidates.append((note, clauses))
+        # Notes whose clauses read like plans first, so a request cap that
+        # stops the dream early leaves the likeliest repairs done.
+        candidates.sort(key=lambda pair: -priority(pair[1]))
         cap = min(
             settings.max_actions,
             settings.small_cap if pairs < 200 else settings.max_actions,
         )
         model = None
+        sent = 0
         for note, clauses in candidates:
-            if len(plans) >= cap:
+            if len(plans) >= cap or sent >= settings.max_requests:
                 break
             key = f"{note.id}:{note.version}"
             async with transaction_scope():
@@ -206,6 +228,7 @@ async def run_space(
                 if dream is None:
                     dream = Dream(
                         person_id=principal.person_id,
+                        space_id=space.id,
                         started_at=datetime.now(UTC).replace(tzinfo=None),
                         allowed_kinds=["rewrite", "link", "unlink"],
                         max_actions=settings.max_actions,
@@ -220,21 +243,10 @@ async def run_space(
                 )
             if model is None:
                 model = model_factory(settings, persist=persist)
-            evidence = [outcome_evidence(c, notes, note) for c in clauses]
-            request = {
-                "today": now.isoformat(),
-                "note": note.body,
-                "title": note.title,
-                "path": note.path,
-                "clauses": [
-                    {
-                        **asdict(c),
-                        "event_date": c.event_date.isoformat(),
-                        "outcomes": evidence[i],
-                    }
-                    for i, c in enumerate(clauses)
-                ],
-            }
+            sent += 1
+            request, evidence = build_request(
+                note, clauses, [outcome_evidence(c, notes, note) for c in clauses], now
+            )
             reserved_for_note = False
             try:
                 rewritten = validate_output(
@@ -255,6 +267,15 @@ async def run_space(
                 )
             except DreamRefused as error:
                 failures.append(error.code)
+                refusals.append(
+                    {
+                        "engram": str(note.id),
+                        "version": note.version,
+                        "code": error.code,
+                        "clause": error.clause,
+                        "check": error.check,
+                    }
+                )
                 if error.code in PAUSES:
                     paused_until = datetime.now(UTC).replace(tzinfo=None) + _pause(
                         error
@@ -280,6 +301,15 @@ async def run_space(
                     break
             except Exception:  # noqa: BLE001 - never retain note or provider text
                 failures.append("planner_failed")
+                refusals.append(
+                    {
+                        "engram": str(note.id),
+                        "version": note.version,
+                        "code": "planner_failed",
+                        "clause": None,
+                        "check": None,
+                    }
+                )
     except DreamRefused as error:
         failures.append(error.code)
     except asyncio.CancelledError:
@@ -319,9 +349,17 @@ async def run_space(
             {
                 Dream.duration_ms: int((time.monotonic() - started) * 1000),
                 Dream.paused_until: paused_until,
+                Dream.refusals: [
+                    ":".join(
+                        str("-" if r[k] is None else r[k])
+                        for k in ("engram", "version", "clause", "code", "check")
+                    )
+                    for r in refusals
+                ],
             }
         ).where(Dream.id == dream.id)
     result["note_refusals"] = failures
+    result["refusals"] = refusals
     return result
 
 

@@ -686,6 +686,11 @@ class DreamSettings(BaseSettings):
         3600, ge=0, description="Wait after activity before a queued time dream runs."
     )
     max_actions: int = Field(200, ge=1, description="Most changes per space per dream.")
+    max_requests: int = Field(
+        60,
+        ge=1,
+        description="Most notes sent to the outside model per space dream; the rest wait for the next dream.",
+    )
     small_cap: int = Field(
         10, ge=0, description="Most rewrites below 200 search and use pairs."
     )

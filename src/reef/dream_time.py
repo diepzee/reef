@@ -1,14 +1,17 @@
 """Find past calendar references, leaving temporal meaning to the model.
 
 The selector knows Dutch and English calendar expressions. It deliberately
-excludes files, dated paths and replaced notes. It never reads an eval
-ledger; the same selector runs in production and in the measuring runner.
+excludes files, dated paths, replaced notes, recap sections, clauses the dream
+already labelled, and clauses dated on or before the note was written that
+hold no plan wording. It never reads an eval ledger; the same selector runs in
+production and in the measuring runner.
 """
 
 import re
 from dataclasses import dataclass
 from datetime import date
-from difflib import SequenceMatcher
+
+from reef.dreams import _GRAMMAR
 
 MONTHS = {
     name.casefold(): number
@@ -54,12 +57,138 @@ _FUTURE = re.compile(
     r"missen school|weer aan het werk|nog doen)\b",
     re.IGNORECASE,
 )
-_OUTCOME = re.compile(
-    r"\b(completed|finished|delivered|cancelled|canceled|went live|launched|"
-    r"signed|received|afgerond|geleverd|geannuleerd|afgezegd|ondertekend|"
-    r"ontvangen|klaar|doorgegaan)\b",
+_RECAP = re.compile(
+    r"(?:achteraf|terugblik|verslag|nabeschouwing|na afloop|hoe het ging|"
+    r"wat er gebeurde|recap|retrospective|outcomes?|(?:the )?results?|"
+    r"how it went|what went (?:well|wrong)|what happened|lessons learned)",
     re.IGNORECASE,
 )
+"""Headings of a section that records what happened, matched in full."""
+MARKERS = {
+    "nl": {
+        "planned": " (gepland; uitkomst hier niet vastgelegd)",
+        "expired": " (verlopen)",
+        "happened": " (gepland; uitkomst: {outcome}, zie [[{path}]])",
+        "happened_here": " (gepland; uitkomst: {outcome})",
+    },
+    "en": {
+        "planned": " (planned; outcome not recorded here)",
+        "expired": " (expired)",
+        "happened": " (planned; outcome: {outcome}, see [[{path}]])",
+        "happened_here": " (planned; outcome: {outcome})",
+    },
+}
+"""The labels code inserts after a dated sentence; the model never writes note text."""
+_MARKED = re.compile(r"\((?:gepland|planned); |\((?:verlopen|expired)\)")
+_DUTCH = frozenset(
+    [
+        "de",
+        "het",
+        "een",
+        "en",
+        "van",
+        "niet",
+        "op",
+        "te",
+        "voor",
+        "met",
+        "zijn",
+        "er",
+        "dat",
+        "die",
+        "ook",
+        "nog",
+        "maar",
+        "naar",
+        "bij",
+        "om",
+        "wat",
+        "ik",
+        "je",
+        "aan",
+        "uit",
+        "wordt",
+        "worden",
+        "moet",
+        "moeten",
+        "komt",
+        "komen",
+        "zal",
+        "zullen",
+        "wij",
+        "ons",
+        "onze",
+        "tot",
+        "na",
+        "dan",
+        "als",
+        "nu",
+        "al",
+        "geen",
+        "wel",
+        "deze",
+        "dit",
+    ]
+)
+_ENGLISH = frozenset(
+    [
+        "the",
+        "a",
+        "an",
+        "and",
+        "of",
+        "not",
+        "on",
+        "to",
+        "for",
+        "with",
+        "are",
+        "be",
+        "there",
+        "that",
+        "this",
+        "also",
+        "still",
+        "but",
+        "at",
+        "what",
+        "i",
+        "you",
+        "from",
+        "will",
+        "must",
+        "comes",
+        "come",
+        "our",
+        "us",
+        "until",
+        "after",
+        "then",
+        "when",
+        "by",
+        "now",
+        "no",
+        "any",
+        "it",
+        "its",
+        "has",
+        "have",
+    ]
+)
+_OUTCOME = re.compile(
+    r"\b(completed|finished|delivered|cancelled|canceled|went live|launched|"
+    r"released|signed|received|done|afgerond|geleverd|geannuleerd|afgezegd|"
+    r"ondertekend|ontvangen|klaar|doorgegaan|verkocht|afgehaald|opgehaald|"
+    r"gedaan)\b",
+    re.IGNORECASE,
+)
+_EVIDENCE_STOP = (
+    set(MONTHS)
+    | _GRAMMAR
+    | {"planned", "gepland", "scheduled", "after", "before", "nog", "still"}
+)
+EVIDENCE_CHARS = 400
+"""Most characters of one evidence block sent to the model."""
 
 
 @dataclass(frozen=True)
@@ -70,6 +199,10 @@ class Clause:
     end: int
     text: str
     event_date: date
+    written_after: bool = False
+    """The note was written on or after this date, so it likely records it."""
+    insert_at: int = -1
+    """Offset in the note where a label goes: the end of the dated sentence."""
 
 
 def dates(text: str, year: int | None) -> list[date]:
@@ -125,43 +258,103 @@ def blocks(body: str) -> list[tuple[int, int, str, str]]:
     return result
 
 
-def calendar_dates(text: str, year: int | None, written: date | None) -> list[date]:
-    """Include partial calendar periods without deciding what their prose means.
+def _blank(pattern: re.Pattern, text: str) -> str:
+    """Replace matches with spaces of the same length, keeping offsets.
+
+    :param pattern: what to hide
+    :param text: candidate text
+    :returns: text of the same length
+    """
+    return pattern.sub(lambda m: " " * len(m.group()), text)
+
+
+def date_spans(
+    text: str, year: int | None, written: date | None
+) -> list[tuple[int, int, date]]:
+    """Find calendar references with their offsets, including partial periods.
 
     A month or year is represented by its first day: a period intersecting
     the past qualifies for assessment, not automatically for rewriting.
     Standalone month names use the writing year when available. Fully dated
-    expressions are removed before looking for partial periods, so a future
+    expressions are hidden before looking for partial periods, so a future
     day does not also qualify through its year alone.
+
+    :param text: candidate text, including calendar references in links
+    :param year: event year from the note name, or the writing year
+    :param written: original writing date for standalone months
+    :returns: start, end and date (or lower bound) of each reference
+    """
+    result = []
+    for match in _DATE.finditer(text):
+        found = dates(match.group(), year)
+        if found:
+            result.append((match.start(), match.end(), found[0]))
+    remaining = _blank(_DATE, text)
+    numeric = re.compile(r"\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b")
+    for match in numeric.finditer(remaining):
+        try:
+            when = date(int(match[3]), int(match[2]), int(match[1]))
+        except ValueError:
+            continue
+        result.append((match.start(), match.end(), when))
+    remaining = _blank(numeric, remaining)
+    month_year = re.compile(rf"\b({_MONTH})[ -]+(20\d{{2}})\b", re.IGNORECASE)
+    for match in month_year.finditer(remaining):
+        when = date(int(match[2]), MONTHS[match[1].casefold()], 1)
+        result.append((match.start(), match.end(), when))
+    remaining = _blank(month_year, remaining)
+    month_context = written.year if written else year
+    if month_context:
+        result.extend(
+            (m.start(), m.end(), date(month_context, MONTHS[m.group().casefold()], 1))
+            for m in re.finditer(rf"\b(?:{_MONTH})\b", remaining, re.IGNORECASE)
+        )
+    result.extend(
+        (m.start(), m.end(), date(int(m.group()), 1, 1))
+        for m in re.finditer(r"\b20\d{2}\b", remaining)
+    )
+    return result
+
+
+def calendar_dates(text: str, year: int | None, written: date | None) -> list[date]:
+    """Read every calendar reference as a date, without its offsets.
 
     :param text: candidate text, including calendar references in links
     :param year: event year from the note name, or the writing year
     :param written: original writing date for standalone months
     :returns: exact dates and lower bounds for partial calendar periods
     """
-    result = dates(text, year)
-    remaining = _DATE.sub(" ", text)
-    numeric = re.compile(r"\b(\d{1,2})[-/](\d{1,2})[-/](20\d{2})\b")
-    for match in numeric.finditer(remaining):
-        try:
-            result.append(date(int(match[3]), int(match[2]), int(match[1])))
-        except ValueError:
-            pass
-    remaining = numeric.sub(" ", remaining)
-    month_year = re.compile(rf"\b({_MONTH})[ -]+(20\d{{2}})\b", re.IGNORECASE)
-    for match in month_year.finditer(remaining):
-        result.append(date(int(match[2]), MONTHS[match[1].casefold()], 1))
-    remaining = month_year.sub(" ", remaining)
-    month_context = written.year if written else year
-    if month_context:
-        result.extend(
-            date(month_context, MONTHS[m.group().casefold()], 1)
-            for m in re.finditer(rf"\b(?:{_MONTH})\b", remaining, re.IGNORECASE)
-        )
-    result.extend(
-        date(int(m.group()), 1, 1) for m in re.finditer(r"\b20\d{2}\b", remaining)
-    )
-    return result
+    return [when for _, _, when in date_spans(text, year, written)]
+
+
+def _insertion(text: str, end: int) -> int:
+    """Find where a label goes: before the end of the sentence holding a date.
+
+    :param text: one block
+    :param end: offset just after the date reference
+    :returns: offset in the block, before the sentence's final punctuation
+    """
+    for link in _LINK.finditer(text):
+        if link.start() < end <= link.end():
+            end = link.end()
+    stop = re.compile(r"[.!?](?=\s|$)").search(text, end)
+    return stop.start() if stop else len(text.rstrip())
+
+
+def language(text: str, note: str) -> str:
+    """Tell Dutch from English by common words, first in the clause, then the note.
+
+    :param text: the clause
+    :param note: the whole note, for a clause too short to tell
+    :returns: ``nl`` or ``en``
+    """
+    for sample in (text, note):
+        words = re.findall(r"[^\W\d_]+", _LINK.sub("", sample).casefold())
+        dutch = sum(w in _DUTCH for w in words)
+        english = sum(w in _ENGLISH for w in words)
+        if dutch != english:
+            return "nl" if dutch > english else "en"
+    return "en"
 
 
 def select_clauses(
@@ -173,7 +366,12 @@ def select_clauses(
     written: date | None = None,
     replaced: bool = False,
 ) -> list[Clause]:
-    """Select every past-dated span outside the three hard exclusions.
+    """Select past-dated spans outside the hard exclusions and known records.
+
+    Besides files, dated paths and replaced notes, three kinds of span are
+    records, not plans: a section under a recap heading and everything
+    before it; a span the dream already labelled; and a span dated on or
+    before the note was written that holds no plan wording.
 
     :param path: the note's path, never a stored file
     :param title: its title
@@ -191,97 +389,153 @@ def select_clauses(
     if year is None:
         known = dates(prose, None)
         year = max(known).year if known else None
+    parts = blocks(body)
+    recaps = [start for start, _, _, heading in parts if _RECAP.fullmatch(heading)]
     selected = []
-    for start, end, text, _ in blocks(body):
-        past = [d for d in calendar_dates(text, year, written) if d < today]
-        if past:
-            selected.append(Clause(start, end, text, max(past)))
+    for start, end, text, heading in parts:
+        # A recap records what happened; anything before it is history too.
+        if _RECAP.fullmatch(heading) or any(r >= end for r in recaps):
+            continue
+        # The dream already labelled this clause: never label it twice.
+        if _MARKED.search(text):
+            continue
+        past = [s for s in date_spans(text, year, written) if s[2] < today]
+        if not past:
+            continue
+        latest = max(when for _, _, when in past)
+        after = written is not None and latest <= written
+        # Written on or after its date, a clause without plan wording is a
+        # record of that moment, not a plan.
+        if after and not _FUTURE.search(text):
+            continue
+        anchor = max(e for _, e, when in past if when == latest)
+        selected.append(
+            Clause(
+                start,
+                end,
+                text,
+                latest,
+                written_after=after,
+                insert_at=start + _insertion(text, anchor),
+            )
+        )
     return selected
 
 
-def only_selected_changed(before: str, after: str, clauses: list[Clause]) -> bool:
-    """Refuse edits outside selected spans, including new trailing prose.
+def priority(clauses: list[Clause]) -> int:
+    """Rank a note by how many of its clauses use plan wording.
 
-    :param before: original note
-    :param after: proposed note
-    :param clauses: permitted spans
-    :returns: whether every changed character belongs to a selected span
+    :param clauses: the note's selected spans
+    :returns: the count; higher goes to the model first
     """
-    for kind, a, b, _, _ in SequenceMatcher(
-        None, before, after, autojunk=False
-    ).get_opcodes():
-        if kind != "equal" and not any(
-            c.start <= a < c.end and b <= c.end for c in clauses
-        ):
-            return False
-    return True
+    return sum(bool(_FUTURE.search(c.text)) for c in clauses)
+
+
+def _keywords(text: str) -> set[str]:
+    """Pick the words that can tie an outcome to a plan: no dates or grammar.
+
+    :param text: a clause or block
+    :returns: casefolded words of four letters or more
+    """
+    words = re.findall(r"[^\W\d_][\w-]{3,}", _LINK.sub("", text).casefold())
+    return set(words) - _EVIDENCE_STOP
 
 
 def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
     """Find same-space statements that record an outcome, not a repeated plan.
 
-    The caller supplies only DreamReader results. Evidence is advisory: the
-    rewrite must retain uncertainty when a matching outcome is not explicit.
+    The caller supplies only DreamReader results. Evidence is advisory: a
+    happened label still needs the model to name one record, and the outcome
+    it quotes may only use that record's words. The target note counts only
+    for what it records after the clause.
 
     :param clause: the expired plan
     :param notes: notes read in this target space
     :param target: note being rewritten
-    :returns: at most three short quoted records with their paths
+    :returns: at most two short records with their note id and path
     """
-    stop = set(MONTHS) | {
-        "the",
-        "and",
-        "for",
-        "with",
-        "from",
-        "van",
-        "voor",
-        "met",
-        "het",
-        "was",
-        "were",
-        "planned",
-        "gepland",
-        "comes",
-        "komt",
-    }
-    words = (
-        set(re.findall(r"\b[\w-]{3,}\b", _LINK.sub("", clause.text).casefold())) - stop
-    )
+    words = _keywords(clause.text)
     evidence = []
     for note in notes:
         # Hard exclusions apply to evidence as well as rewrite targets.
         if note.path.startswith("file/") or _PATH_DATE.search(note.path):
             continue
-        for _, _, text, _ in blocks(note.body):
-            if text == clause.text or not _OUTCOME.search(text) or _FUTURE.search(text):
+        own = note.id == target.id
+        for start, _, text, _ in blocks(note.body):
+            if own and start < clause.end:
+                continue
+            if not _OUTCOME.search(text) or _FUTURE.search(text):
                 continue
             recorded = dates(_LINK.sub("", text), note.created_at.year)
             if not recorded or max(recorded) < clause.event_date:
                 continue
-            overlap = words & set(re.findall(r"\b[\w-]{3,}\b", text.casefold()))
-            if len(overlap) >= 2:
+            if len(words & _keywords(text)) >= 2:
                 evidence.append(
-                    {"id": str(note.id), "path": note.path, "text": text[:2000]}
+                    {
+                        "note": str(note.id),
+                        "path": note.path,
+                        "own": own,
+                        "text": text[:EVIDENCE_CHARS],
+                    }
                 )
-    return evidence[:3]
+    return evidence[:2]
 
 
-def unsupported_outcome(before: str, after: str, evidence: list[dict]) -> bool:
-    """Reject new completion claims when no corresponding evidence was supplied.
+def build_request(
+    note,
+    clauses: list[Clause],
+    evidence: list[list[dict]],
+    today: date,
+) -> tuple[dict, list[list[dict]]]:
+    """Build the model's input, sending each clause and evidence block once.
 
-    This conservative lexical guard complements the facts check; independent
-    B2 judging still measures meaning and event identity before deployment.
+    Clauses are marked in place in the note, so their text is not repeated.
+    Evidence shared by clauses is listed once, under a short id.
 
-    :param before: original note
-    :param after: proposed note
-    :param evidence: outcome records given to the model
-    :returns: whether the rewrite introduces an unsupported outcome word
+    :param note: the target note, with path, title, body and created_at
+    :param clauses: its selected spans
+    :param evidence: the evidence found for each clause
+    :param today: the real date, or the measurement's frozen date
+    :returns: the request, and each clause's evidence with its short id
     """
-    allowed = {
-        m.group().casefold()
-        for m in _OUTCOME.finditer(
-            before + "\n" + "\n".join(e["text"] for e in evidence)
+    marked = note.body
+    for i, clause in reversed(list(enumerate(clauses))):
+        end = clause.start + len(clause.text.rstrip())
+        marked = (
+            marked[: clause.start]
+            + f"⟦{i}⟧"
+            + marked[clause.start : end]
+            + f"⟦/{i}⟧"
+            + marked[end:]
         )
+    records: dict[tuple[str, str], dict] = {}
+    per_clause = []
+    for found in evidence:
+        listed = []
+        for record in found:
+            key = (record["note"], record["text"])
+            if key not in records:
+                records[key] = {**record, "id": f"e{len(records) + 1}"}
+            listed.append(records[key])
+        per_clause.append(listed)
+    items = []
+    for i, clause in enumerate(clauses):
+        item: dict = {"index": i, "date": clause.event_date.isoformat()}
+        if clause.written_after:
+            item["written_after"] = True
+        if per_clause[i]:
+            item["evidence"] = [r["id"] for r in per_clause[i]]
+        items.append(item)
+    request = {
+        "today": today.isoformat(),
+        "path": note.path,
+        "title": note.title,
+        "written": note.created_at.date().isoformat(),
+        "note": marked,
+        "clauses": items,
+        "evidence": [
+            {"id": r["id"], "path": r["path"], "text": r["text"]}
+            for r in records.values()
+        ],
     }
-    return any(m.group().casefold() not in allowed for m in _OUTCOME.finditer(after))
+    return request, per_clause

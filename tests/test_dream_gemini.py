@@ -33,7 +33,7 @@ def reply():
                     "parts": [
                         {"thought": True, "text": "PRIVATE THOUGHT"},
                         {"inlineData": {"mimeType": "image/png", "data": "unused"}},
-                        {"text": '{"describes_present": false, "clauses": []}'},
+                        {"text": '{"describes_present": false, "changes": []}'},
                     ]
                 },
             }
@@ -84,10 +84,12 @@ async def test_gemini_request_usage_and_privacy(monkeypatch, caplog):
     )
     assert await model.rewrite({"note": "PRIVATE NOTE"}) == {
         "describes_present": False,
-        "clauses": [],
+        "changes": [],
     }
     assert stored[-1] == (100, 50, 525)
     assert stored[0][2] > 4096 * 7.5
+    # Thinking is recorded on its own as well as inside the billed output.
+    assert (model.usage.thought_tokens, model.usage.requests) == (30, 1)
     assert all(
         value not in caplog.text
         for value in (
@@ -209,7 +211,7 @@ async def test_timeout_retry_keeps_first_reservation(monkeypatch, caplog):
         persist=persist,
         transport=httpx.MockTransport(respond),
     )
-    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert await model.rewrite({}) == {"describes_present": False, "changes": []}
     assert len(calls) == 2 and calls[0] == calls[1]
     assert stored[-1] == stored[0] + 525
     assert "PRIVATE ERROR" not in caplog.text
@@ -273,7 +275,7 @@ async def test_missing_output_count_charges_full_output_bound(
     data = reply()
     del data["usageMetadata"][missing]
     model = GeminiDreamModel(DreamSettings(), persist=ignore, transport=answering(data))
-    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert await model.rewrite({}) == {"describes_present": False, "changes": []}
     assert model.usage.output_tokens == output
     assert model.usage.cost_microusd == 150 + math.ceil(output * 7.5)
 
@@ -329,7 +331,7 @@ async def test_temporary_errors_retry_at_no_cost(status, monkeypatch):
     model = GeminiDreamModel(
         DreamSettings(retries=2), persist=ignore, transport=httpx.MockTransport(respond)
     )
-    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert await model.rewrite({}) == {"describes_present": False, "changes": []}
     assert len(calls) == 3
     assert model.usage.cost_microusd == 525
 
@@ -448,7 +450,7 @@ async def test_short_quota_wait_is_honoured(monkeypatch):
     model = GeminiDreamModel(
         DreamSettings(retries=2), persist=ignore, transport=httpx.MockTransport(respond)
     )
-    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert await model.rewrite({}) == {"describes_present": False, "changes": []}
     assert waits == [30.0]
     assert model.usage.cost_microusd == 525
 
@@ -472,7 +474,7 @@ async def test_unsent_request_releases_reservation(error, monkeypatch):
     model = GeminiDreamModel(
         DreamSettings(retries=1), persist=ignore, transport=httpx.MockTransport(respond)
     )
-    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert await model.rewrite({}) == {"describes_present": False, "changes": []}
     assert model.usage.cost_microusd == 525
 
 
@@ -492,7 +494,7 @@ async def test_settled_cost_above_cap_is_recorded_then_stops(monkeypatch):
         persist=persist,
         transport=answering(data, calls),
     )
-    assert await model.rewrite({}) == {"describes_present": False, "clauses": []}
+    assert await model.rewrite({}) == {"describes_present": False, "changes": []}
     assert stored[-1] == (300_000 + 375, True)
     with pytest.raises(DreamRefused, match="cost_cap"):
         await model.rewrite({})

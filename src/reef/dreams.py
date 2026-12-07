@@ -204,14 +204,25 @@ def missing_facts(old: str, new: str, merged: str = "") -> frozenset[str]:
 class DreamRefused(Exception):
     """A closed reason code, never text read from a person's engram."""
 
-    def __init__(self, code: str, *, retry_after: float | None = None) -> None:
-        """Keep the safe reason code.
+    def __init__(
+        self,
+        code: str,
+        *,
+        retry_after: float | None = None,
+        clause: int | None = None,
+        check: str | None = None,
+    ) -> None:
+        """Keep the safe reason code and where it failed, never any text.
 
         :param code: the failed structural check
         :param retry_after: seconds the model service asked us to wait, if any
+        :param clause: index of the clause that failed, if one did
+        :param check: closed name of the sub-check that failed, if known
         """
         self.code = code
         self.retry_after = retry_after
+        self.clause = clause
+        self.check = check
         super().__init__(code)
 
 

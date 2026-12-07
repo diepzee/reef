@@ -1,126 +1,128 @@
-"""Validate structured time decisions before any text enters the journal."""
+"""Validate structured time decisions, then let code write the labels.
+
+The model only says, per clause, whether a passed date is a plan, an
+expiry or a recorded outcome. Code inserts a fixed label in the note's
+language after the dated sentence, so the model never copies or rewrites
+note text and nothing of the original can be lost.
+"""
 
 import re
 
-from reef.dream_time import Clause, only_selected_changed
-from reef.dreams import DreamRefused, missing_facts
+from reef.dream_time import MARKERS, Clause, language
+from reef.dreams import _GRAMMAR, DreamRefused, missing_facts
 
-_PLANNING_WORDS = {
-    "was",
-    "were",
-    "had",
-    "been",
-    "planned",
-    "scheduled",
-    "originally",
-    "for",
-    "on",
-    "the",
-    "a",
-    "an",
-    "to",
-    "date",
-    "outcome",
-    "unknown",
-    "stond",
-    "stonden",
-    "gepland",
-    "waren",
-    "oorspronkelijk",
-    "eerder",
-    "voor",
+STATUSES = frozenset({"planned", "expired", "happened"})
+"""What the model may decide for a clause it lists as stale."""
+
+OUTCOME_LIMIT = 200
+"""Most characters of a recorded outcome the model may quote."""
+
+_OUTCOME_WORDS = _GRAMMAR | {
     "op",
-    "de",
-    "het",
-    "een",
-    "te",
-    "datum",
-    "uitkomst",
-    "onbekend",
+    "om",
+    "tot",
+    "naar",
+    "door",
+    "ging",
+    "gingen",
+    "went",
+    "ahead",
+    "took",
+    "place",
+    "vond",
+    "plaats",
+    "happened",
+    "gebeurd",
 }
-_DUTCH = re.compile(
-    r"\b(komt|komen|zal|zullen|gepland|moet|moeten|uiterlijk|januari|februari|maart|mei|juni|juli|augustus|oktober)\b",
-    re.IGNORECASE,
-)
+"""Function words an outcome may add to the words of its evidence and clause."""
+
+
+def _words(text: str) -> set[str]:
+    """Split into casefolded words, as the outcome check compares them.
+
+    :param text: any text
+    :returns: its words
+    """
+    return set(re.findall(r"\w+", text.casefold()))
 
 
 def validate_output(
     body: str, clauses: list[Clause], outcomes: list[list[dict]], output: dict
 ) -> str:
-    """Require a current note and supported status for every edited clause.
+    """Check the model's decisions and build the labelled note in code.
 
-    Construct the note from exact original spans, so the model cannot change
-    headings or append prose elsewhere. Planned clauses cannot introduce
-    content words: this also rejects a fabricated outcome hidden after a plan.
+    Only clauses the model lists change; every other clause stays exact.
+    A planned or expired clause gets a fixed label. A happened clause also
+    gets a short outcome, which may only use words of the clause, of the
+    one evidence record it names, and common function words.
 
     :param body: original note
     :param clauses: selected spans
     :param outcomes: allowed evidence separately for each clause
     :param output: untrusted structured provider output
-    :returns: validated complete note, or the unchanged historical record
-    :raises DreamRefused: with a closed output or evidence code
+    :returns: validated complete note, or the unchanged note
+    :raises DreamRefused: with a closed code, the clause index and the failed check
     """
     if (
         not isinstance(output, dict)
         or type(output.get("describes_present")) is not bool
+        or not isinstance(output.get("changes"), list)
     ):
-        raise DreamRefused("model_invalid")
-    decisions = output.get("clauses")
-    if not isinstance(decisions, list):
-        raise DreamRefused("model_invalid")
+        raise DreamRefused("model_invalid", check="shape")
+    changes = output["changes"]
     if not output["describes_present"]:
-        if decisions:
-            raise DreamRefused("model_invalid")
+        if changes:
+            raise DreamRefused("model_invalid", check="record_with_changes")
         return body
-    if len(decisions) != len(clauses):
-        raise DreamRefused("model_invalid")
-    replacements = []
-    for i, (clause, decision) in enumerate(zip(clauses, decisions, strict=True)):
-        if (
-            not isinstance(decision, dict)
-            or type(decision.get("index")) is not int
-            or decision["index"] != i
-        ):
-            raise DreamRefused("model_invalid")
-        text = decision.get("text")
-        if not isinstance(text, str):
-            raise DreamRefused("model_invalid")
-        if decision.get("status") == "unchanged":
-            if text != clause.text or decision.get("evidence_id") is not None:
-                raise DreamRefused("unchanged_clause_edited")
-            replacements.append(clause.text)
+    inserts: dict[int, str] = {}
+    for change in changes:
+        index = change.get("index") if isinstance(change, dict) else None
+        if type(index) is not int or not 0 <= index < len(clauses):
+            raise DreamRefused("model_invalid", check="index")
+        if index in inserts:
+            raise DreamRefused("model_invalid", clause=index, check="duplicate")
+        status = change.get("status")
+        evidence_id = change.get("evidence_id")
+        outcome = change.get("outcome")
+        if status not in STATUSES:
+            raise DreamRefused("model_invalid", clause=index, check="status")
+        clause = clauses[index]
+        labels = MARKERS[language(clause.text, body)]
+        if status != "happened":
+            if evidence_id is not None or outcome:
+                raise DreamRefused(
+                    "unsupported_outcome", clause=index, check="outcome_without_status"
+                )
+            inserts[index] = labels[status]
             continue
-        original_words = set(re.findall(r"\w+", clause.text.casefold()))
-        allowed = original_words | _PLANNING_WORDS
-        if decision.get("status") == "planned":
-            pattern = (
-                r"\b(?:was|waren|stond|stonden) gepland\b"
-                if _DUTCH.search(clause.text)
-                else r"\b(?:was|were) (?:planned|scheduled)\b"
+        record = next((e for e in outcomes[index] if e["id"] == evidence_id), None)
+        if record is None:
+            raise DreamRefused(
+                "unsupported_outcome", clause=index, check="evidence_unknown"
             )
-            if decision.get("evidence_id") is not None or not re.search(
-                pattern, text, re.IGNORECASE
-            ):
-                raise DreamRefused("unsupported_outcome")
-        elif decision.get("status") == "happened":
-            record = next(
-                (e for e in outcomes[i] if e["id"] == decision.get("evidence_id")), None
+        if (
+            not isinstance(outcome, str)
+            or not outcome.strip()
+            or len(outcome) > OUTCOME_LIMIT
+            or re.search(r"[\n()\[\]]", outcome)
+        ):
+            raise DreamRefused("model_invalid", clause=index, check="outcome_shape")
+        allowed = _OUTCOME_WORDS | _words(clause.text) | _words(record["text"])
+        if _words(outcome) - allowed:
+            raise DreamRefused(
+                "unsupported_outcome", clause=index, check="outcome_words"
             )
-            if record is None or f"[[{record['path']}]]" not in text:
-                raise DreamRefused("unsupported_outcome")
-            allowed |= set(
-                re.findall(r"\w+", (record["text"] + record["path"]).casefold())
-            )
-        else:
-            raise DreamRefused("unsupported_outcome")
-        if set(re.findall(r"\w+", text.casefold())) - allowed:
-            raise DreamRefused("unsupported_outcome")
-        replacements.append(text)
+        inserts[index] = labels[
+            "happened_here" if record["own"] else "happened"
+        ].format(outcome=outcome.strip().rstrip("."), path=record["path"])
     rewritten = body
-    for clause, text in reversed(list(zip(clauses, replacements, strict=True))):
-        rewritten = rewritten[: clause.start] + text + rewritten[clause.end :]
-    if not only_selected_changed(body, rewritten, clauses):
-        raise DreamRefused("unselected_change")
+    for index in sorted(inserts, key=lambda i: clauses[i].insert_at, reverse=True):
+        clause = clauses[index]
+        at = clause.insert_at
+        # Labels are the only change, and each lands inside its own clause.
+        if not clause.start < at <= clause.end:
+            raise DreamRefused("unselected_change", clause=index, check="position")
+        rewritten = rewritten[:at] + inserts[index] + rewritten[at:]
     if missing_facts(body, rewritten):
-        raise DreamRefused("facts_lost")
+        raise DreamRefused("facts_lost", check="facts")
     return rewritten
