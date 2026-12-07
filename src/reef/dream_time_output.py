@@ -30,24 +30,32 @@ def _normal(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
-_NEGATION = frozenset(["not", "no", "never", "niet", "geen", "nooit", "nog"])
-"""A quote right after one of these words would drop it and flip the meaning."""
+_NEGATION = re.compile(
+    r"(?<!\w)(?:not|no|never|nor|neither|none|nobody|nothing|without|cannot|"
+    r"niet|geen|nooit|niets|niemand|nergens|zonder|noch)(?!\w)|n['’]t(?!\w)"
+)
+"""Negations, contractions too; one before the quote in its sentence may flip it."""
 
 
 def _quoted(outcome: str, record: str) -> bool:
     """Tell whether an outcome is a whole-word span of the record, not negated.
 
+    The quote is refused where the record's sentence holding it has a
+    negation before it ("not yet delivered", "wasn't delivered", "niet op
+    tijd geleverd"), since quoting past it would flip the meaning.
+
     :param outcome: the model's outcome
     :param record: the evidence record's text
     :returns: whether some occurrence starts and ends on word boundaries and
-        does not follow a negation
+        has no negation before it in its sentence
     """
     quote, text = _normal(outcome), _normal(record)
     if not quote:
         return False
     for match in re.finditer(rf"(?<!\w){re.escape(quote)}(?!\w)", text):
-        before = re.findall(r"\w+", text[: match.start()])
-        if not before or before[-1] not in _NEGATION:
+        ends = [m.end() for m in re.finditer(r"[.!?;](?=\s)", text[: match.start()])]
+        sentence = text[ends[-1] if ends else 0 : match.start()]
+        if not _NEGATION.search(sentence):
             return True
     return False
 

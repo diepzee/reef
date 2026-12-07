@@ -65,8 +65,9 @@ _RECAP = re.compile(
 """Clearly retrospective headings, matched in full; "Results" or "Outcome" are not."""
 _LIST_ITEM = re.compile(r"\s*(?:[-*+] |\d+[.)] )")
 _FENCE = re.compile(r" {0,3}(?:```|~~~)")
-_NOT_PROSE = re.compile(r"\s*\|")
-"""Table rows: never part of a selectable block."""
+_TABLE_DELIMITER = re.compile(r"\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
+"""A GFM table's delimiter row, such as ``--- | ---``."""
+_NUMBERED = re.compile(r"\s*\d+[.)] ")
 _ABBREVIATION = re.compile(
     r"(?:\b(?:i\.e|e\.g|o\.a|ca|bv|etc|vs|nr|dr|mr|mrs|ms|zgn|enz)|\b[^\W\d_])$",
     re.IGNORECASE,
@@ -246,19 +247,25 @@ def dates(text: str, year: int | None) -> list[date]:
 def blocks(body: str) -> list[tuple[int, int, str, str]]:
     """Split paragraphs and list items, keeping their exact offsets.
 
-    Code fences, table rows and HTML blocks are left out entirely: a label
+    Code fences, tables and HTML blocks are left out entirely: a label
     inside them would break them or land on the wrong row. List items may
-    start with ``-``, ``*``, ``+`` or a number, at any indent.
+    start with ``-``, ``*``, ``+`` or a number, at any indent; a numbered
+    line only starts an item after a blank line or inside a list, not in
+    the middle of a wrapped paragraph.
 
     :param body: one note
     :returns: start, end, text and heading for each prose block
     """
+    lines = body.splitlines(keepends=True)
+    table = _table_lines(lines)
     result = []
     heading = ""
     start = 0
     offset = 0
     fenced = html = False
-    for line in body.splitlines(keepends=True):
+    in_list = False
+    previous_blank = True
+    for number, line in enumerate(lines):
         fence = not html and bool(_FENCE.match(line))
         # An HTML block runs until a blank line, as in Markdown.
         html = (
@@ -268,13 +275,20 @@ def blocks(body: str) -> list[tuple[int, int, str, str]]:
                 bool(line.strip()) and (html or bool(re.match(r"\s*<[A-Za-z/!]", line)))
             )
         )
-        skip = fence or fenced or html or bool(_NOT_PROSE.match(line))
+        skip = fence or fenced or html or number in table
         if fence:
             fenced = not fenced
         is_heading = not skip and bool(re.match(r"(?:#{1,6} |\*\*[^*]+\*\*\s*$)", line))
-        boundary = (
-            skip or not line.strip() or is_heading or bool(_LIST_ITEM.match(line))
+        # A numbered line inside a wrapped paragraph is not a new item.
+        item = bool(_LIST_ITEM.match(line)) and (
+            not _NUMBERED.match(line) or previous_blank or in_list
         )
+        boundary = skip or not line.strip() or is_heading or item
+        if item:
+            in_list = True
+        elif skip or not line.strip() or is_heading:
+            in_list = False
+        previous_blank = skip or not line.strip() or is_heading
         if boundary and offset > start:
             result.append((start, offset, body[start:offset], heading))
             start = offset
@@ -286,6 +300,27 @@ def blocks(body: str) -> list[tuple[int, int, str, str]]:
     if offset > start:
         result.append((start, offset, body[start:offset], heading))
     return result
+
+
+def _table_lines(lines: list[str]) -> set[int]:
+    """Find the lines of GFM tables, with or without leading pipes.
+
+    A table is a header line holding ``|``, a delimiter row such as
+    ``--- | ---``, and the following lines holding ``|``. Any line that
+    starts with ``|`` counts as a table line too.
+
+    :param lines: the note's lines
+    :returns: indexes of every line that belongs to a table
+    """
+    found = {i for i, line in enumerate(lines) if line.lstrip().startswith("|")}
+    for i, line in enumerate(lines):
+        if i and "|" in line and _TABLE_DELIMITER.match(line) and "|" in lines[i - 1]:
+            found.update((i - 1, i))
+            j = i + 1
+            while j < len(lines) and lines[j].strip() and "|" in lines[j]:
+                found.add(j)
+                j += 1
+    return found
 
 
 def _blank(pattern: re.Pattern, text: str) -> str:
@@ -379,7 +414,8 @@ def _insertion(text: str, end: int) -> int:
     wrapped lines but never leaves it. A full stop after an abbreviation or
     before a lowercase word does not end a sentence. Without a sentence end,
     the label goes at the end of the block. It never lands inside
-    parentheses: then it goes before the opening one.
+    parentheses: then it goes before the opening one, unless that is before
+    the date, when it goes at the end of the block.
 
     :param text: one paragraph or list item
     :param end: offset just after the date reference
@@ -392,8 +428,12 @@ def _insertion(text: str, end: int) -> int:
     for stop in re.finditer(r"[.!?](?=\s|$)", text):
         if stop.start() < end or _depth(text, stop.start()):
             continue
+        rest = text[stop.end() :].lstrip()[:1]
+        letter = re.search(r"(?<!\w)([^\W\d_])$", text[: stop.start()])
+        # "gate A. Lunch": a capital letter, then a capital, ends a sentence.
+        initial = bool(letter) and letter[1].isupper() and rest.isupper()
         if stop.group() == "." and (
-            _ABBREVIATION.search(text[: stop.start()])
+            (_ABBREVIATION.search(text[: stop.start()]) and not initial)
             or re.match(r"\s+[^\W\d_]", text[stop.end() :])
             and text[stop.end() :].lstrip()[:1].islower()
         ):
@@ -404,7 +444,9 @@ def _insertion(text: str, end: int) -> int:
         opened = at
         while _depth(text, opened):
             opened = text.rindex("(", 0, opened)
-        at = len(text[:opened].rstrip())
+        before = len(text[:opened].rstrip())
+        # Never before the date: then the end of the block.
+        at = before if before >= end else len(text.rstrip())
     return at
 
 

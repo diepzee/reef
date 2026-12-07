@@ -359,6 +359,7 @@ def test_unrelated_note_is_not_evidence():
         "| When | What |\n|---|---|\n| 10 January 2026 | Deploy |\n| 10 January 2028 | Next |\n",
         "<div>\nDeploy on 10 January 2026.\n</div>\n",
         "<!-- Deploy on\n10 January 2026. -->\n",
+        "Item | Datum\n--- | ---\nKeuken | 3 maart 2025\nBad | 10 juni 2027\n",
     ],
 )
 def test_code_tables_and_html_are_never_selected(body):
@@ -408,7 +409,18 @@ def test_every_list_marker_starts_its_own_item():
             "Bo comes (on 10 January 2026, maybe\nlater).",
             "Bo comes (on 10 January 2026, maybe\nlater)",
         ),
-        ("Bo comes (on 10 January 2026, maybe\nlater", "Bo comes"),
+        (
+            "Bo comes (on 10 January 2026, maybe\nlater",
+            "Bo comes (on 10 January 2026, maybe\nlater",
+        ),
+        (
+            "Bo comes on 10 January 2026 (maybe later",
+            "Bo comes on 10 January 2026",
+        ),
+        (
+            "Bo waits at gate A. Lunch on 10 January 2026 at gate B. Then home.",
+            "Bo waits at gate A. Lunch on 10 January 2026 at gate B",
+        ),
         (
             "Bo comes on 10 January 2026 and\nstays a week. Done.",
             "Bo comes on 10 January 2026 and\nstays a week",
@@ -461,3 +473,14 @@ def test_label_stays_in_its_own_list_item():
     assert body[clause.start : clause.insert_at] == (
         "- Bo comes on 10 January 2026 and\n  stays a week"
     )
+
+
+def test_numbered_line_inside_a_paragraph_is_not_an_item():
+    """A wrapped line that starts with a number stays part of its paragraph."""
+    body = "Bo comes on 10 January 2026 and stays until\n12. Then home.\n"
+    (clause,) = select_clauses("plan", "Plan", body, date(2027, 3, 15))
+    assert clause.text == body
+    listed = (
+        "Plan:\n\n1. Bo comes on 10 January 2026.\n2. Al comes on 11 January 2026.\n"
+    )
+    assert len(select_clauses("plan", "Plan", listed, date(2027, 3, 15))) == 2

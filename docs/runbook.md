@@ -1675,7 +1675,7 @@ fences, tables and HTML blocks are never sent. A label goes at the end of the
 dated sentence, which may run over wrapped lines of its own paragraph or list item (an abbreviation such as "e.g." or
 "bv." does not end a sentence), else at the end of that paragraph or item, and never inside
 parentheses. The outcome of a "happened" label must be copied word for word
-from its record, not after a "not", and holds no markup.
+from its record, with no negation such as "not", "wasn't" or "niet" before it in its sentence, and holds no markup. Tables count with or without leading pipes.
 The [Gemini generateContent API](https://ai.google.dev/api/generate-content)
 reports numeric input, response and thought tokens. Output usage includes
 both response and thought tokens. No SDK tracing is enabled. Timeouts and

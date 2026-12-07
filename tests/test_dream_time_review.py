@@ -387,6 +387,15 @@ def test_happened_requires_this_clauses_evidence():
         ("The parcel was not delivered on 12 January 2026.", "parcel was", True),
         ("The parcel was delivered on 12 January 2026.", "Parcel  was delivered", True),
         ("The parcel was delivered on 12 January 2026.", "cel was", False),
+        ("The parcel was not yet delivered on 12 January 2026.", "delivered", False),
+        ("The parcel wasn't delivered on 12 January 2026.", "delivered", False),
+        ("The parcel never got delivered on 12 January 2026.", "delivered", False),
+        ("Het pakje is niet op tijd geleverd op 12 januari 2026.", "geleverd", False),
+        (
+            "Not on Monday. The parcel was delivered on 12 January 2026.",
+            "delivered",
+            True,
+        ),
     ],
 )
 def test_outcome_is_a_verbatim_quote(record, outcome, accepted):
