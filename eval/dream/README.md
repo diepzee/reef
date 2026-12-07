@@ -124,14 +124,21 @@ See [build-notes.md](build-notes.md) for counts and remaining review limits.
 `scripts/eval/dream_run.py` runs the real job and writes the inputs for the
 scorer. It accepts an already loaded copy, its owner's id, and a new output
 directory. Use a **dedicated local database named `reef_dream_<run>`**, loaded
-with the ordinary migrations and `world_load.load_export`. The command refuses
+with the ordinary migrations and `world_load.load_export(..., dated=True)`.
+`dated=True` gives each note its source date as its creation date; the time
+job reads that date to tell a plan from a record, and the runner refuses a copy
+loaded without it. The command refuses
 `reef`, `reef_test`, remote hosts and Railway environments. Do not point the
 normal seed command at shared development data. The runner does not create
 accounts or copy production data.
 
 Configure the three deployment switches for this measurement process:
 `REEF_DREAM_ENABLED=1`, `REEF_DREAM_TIME=1`, `REEF_DREAM_OUTSIDE_MODEL=1`.
-Set `REEF_DREAM_EVAL_TODAY=2027-03-15`. The optional
+Set `REEF_DREAM_EVAL_TODAY=2027-03-15`. B1 is scored after the first dream
+and B7 expects the second dream to change nothing, so set
+`REEF_DREAM_SMALL_CAP` to at least 30 if the whole repair should fit in the
+first dream; with the default 10, a first dream stops after 10 changed notes
+per space. The optional
 `--allow-outside-model` flag explicitly gives the copy owner's consent in
 both copied spaces; otherwise set it through the ordinary space settings.
 Supply the key only through the worker/measurement process's secret
@@ -169,7 +176,13 @@ The coordinator runs `codex login` to authenticate separately, then runs the com
 (the hook flags can be omitted because they are the defaults). Each call runs
 `codex exec --model gpt-6.2-sol --ephemeral --ignore-user-config --sandbox read-only`
 in an empty temporary directory with tools and web search disabled. Requests
-go through stdin; no prompts, outputs or diagnostics are printed. Only the
+go through stdin; no prompts, outputs or diagnostics are printed. Codex
+refuses a prompt over 1,048,576 characters, so the B1/B2/B4 judge runs once
+per changed note (four at a time): each call gets that note before and after,
+its defects and protected clauses, the facts whose every witness changed, and
+the same-space notes those facts and the note's links need. Only verdicts
+about a call's own items are kept. B6 answer judging is split by question
+only when it is too long. Only the
 bound measurement artifacts are retained. The answerer never receives the
 ledger. Independent evaluation uses the coordinator’s Codex quota; the dream
 API caps do not cover judge or answerer calls. No Codex or Gemini call runs

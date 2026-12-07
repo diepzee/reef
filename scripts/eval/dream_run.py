@@ -411,6 +411,25 @@ async def measure(
     return report
 
 
+def undated(source: dict, audit: dict) -> list[str]:
+    """List loaded notes whose creation date is not their source date.
+
+    A note without a source date has nothing to compare and is not listed.
+
+    :param source: the copy's export
+    :param audit: the loaded copy's audit, with each engram's stored row
+    :returns: refs of notes loaded without their source date
+    """
+    result = []
+    for space in source["spaces"]:
+        for note in space["engrams"]:
+            ref = f"{space['alias']}/{note['path']}"
+            stored = str(audit[ref]["flags"]["engram"]["created_at"])[:10]
+            if note.get("date") and stored != note["date"][:10]:
+                result.append(ref)
+    return result
+
+
 async def run(args) -> None:
     """Resolve an isolated loaded owner and run the measurement.
 
@@ -425,9 +444,14 @@ async def run(args) -> None:
     if source != data["export"]:
         raise ValueError("Use the frozen time copy export.")
     adapter = LoadedCopy(principal, source)
-    existing, _ = await adapter.snapshot()
+    existing, audit = await adapter.snapshot()
     if dream_world.items(existing) != dream_world.items(source):
         raise ValueError("Loaded copy differs from the frozen source export.")
+    if undated(source, audit):
+        raise ValueError(
+            "Load the copy with world_load.load_export(..., dated=True): "
+            "the time dream reads when each note was written."
+        )
     if args.allow_outside_model:
         async with transaction_scope():
             for space in source["spaces"]:

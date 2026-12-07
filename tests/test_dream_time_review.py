@@ -13,7 +13,7 @@ from reef.access import arm
 from reef.config import DreamSettings, get_settings
 from reef.db import transaction_scope
 from reef.dream_model import GeminiDreamModel, Usage
-from reef.dream_time import only_selected_changed, select_clauses
+from reef.dream_time import Clause, select_clauses
 from reef.dream_time_job import _pause, run_person, run_space
 from reef.dream_time_output import validate_output
 from reef.dreams import DreamReader, DreamRefused
@@ -65,26 +65,59 @@ def test_held_out_selection():
     assert selected == [True] * 7 + [False] * 3 + [True] * 10
 
 
-def test_no_insert_at_span_end():
-    """Appending a new assertion just after an allowed span is outside it."""
-    before = "Bo comes on 10 January 2026."
-    spans = select_clauses("visitor", "Visitor", before, TODAY)
-    assert not only_selected_changed(before, before + " He came.", spans)
+def test_label_outside_its_clause_is_refused():
+    """A label can only land inside the clause it belongs to."""
+    body = "Bo comes on 10 January 2026.\n\nKeep this.\n"
+    clause = Clause(0, 29, body[:29], date(2026, 1, 10), insert_at=35)
+    answer = {
+        "describes_present": True,
+        "changes": [
+            {"index": 0, "status": "planned", "evidence_id": None, "outcome": None}
+        ],
+    }
+    with pytest.raises(DreamRefused, match="unselected_change") as refused:
+        validate_output(body, [clause], [[]], answer)
+    assert (refused.value.clause, refused.value.check) == (0, "position")
 
 
-def test_unchanged_decision_must_keep_exact_text():
-    """The model cannot edit a clause while declaring it already fine."""
+def test_expired_validity_gets_its_own_label():
+    """A validity date that passed is labelled expired, not planned."""
     body = "Passport valid until 4 March 2027."
     clauses = select_clauses("documents", "Documents", body, TODAY)
     answer = {
         "describes_present": True,
-        "clauses": [
-            {"index": 0, "status": "unchanged", "text": body, "evidence_id": None}
-        ],
+        "changes": [],
     }
     assert validate_output(body, clauses, [[]], answer) == body
-    answer["clauses"][0]["text"] = "Passport expired."
-    with pytest.raises(DreamRefused, match="unchanged_clause_edited"):
+    answer["changes"] = [
+        {"index": 0, "status": "expired", "evidence_id": None, "outcome": None}
+    ]
+    assert (
+        validate_output(body, clauses, [[]], answer)
+        == "Passport valid until 4 March 2027 (expired)."
+    )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"describes_present": False, "changes": [{"index": 0}]},
+        {"describes_present": True, "clauses": []},
+        {"describes_present": True, "changes": [{"index": 3, "status": "planned"}]},
+        {
+            "describes_present": True,
+            "changes": [
+                {"index": 0, "status": "planned", "evidence_id": None, "outcome": None},
+                {"index": 0, "status": "planned", "evidence_id": None, "outcome": None},
+            ],
+        },
+    ],
+)
+def test_malformed_decisions_are_invalid(answer):
+    """A record with changes, a missing list, a bad or repeated index all refuse."""
+    body = "Bo comes on 10 January 2026."
+    clauses = select_clauses("visitor", "Visitor", body, TODAY)
+    with pytest.raises(DreamRefused, match="model_invalid"):
         validate_output(body, clauses, [[]], answer)
 
 
@@ -129,18 +162,18 @@ class StructuredFake:
         self.persist = persist
 
     async def rewrite(self, request):
-        """Confirm current intent and rewrite each supplied span."""
+        """Confirm current intent and mark each supplied span as planned."""
         type(self).calls += 1
         return {
             "describes_present": True,
-            "clauses": [
+            "changes": [
                 {
-                    "index": i,
+                    "index": c["index"],
                     "status": "planned",
                     "evidence_id": None,
-                    "text": c["text"].replace("comes", "was planned"),
+                    "outcome": None,
                 }
-                for i, c in enumerate(request["clauses"])
+                for c in request["clauses"]
             ],
         }
 
@@ -198,21 +231,18 @@ async def test_no_candidates_no_journal(world, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "status,evidence_id,text",
+    "status,evidence_id,outcome",
     [
-        ("planned", None, "De loodgieter kwam op 12 januari 2026."),
-        ("happened", "invented", "De loodgieter kwam op 12 januari 2026."),
-        (
-            "planned",
-            None,
-            "De loodgieter was gepland op 12 januari 2026. De loodgieter kwam.",
-        ),
-        ("planned", None, "De loodgieter was planned op 12 januari 2026."),
-        ("unknown", None, "De loodgieter was gepland op 12 januari 2026."),
+        ("planned", None, "De loodgieter kwam."),
+        ("planned", "e1", None),
+        ("expired", None, "De loodgieter kwam."),
+        ("happened", "invented", "De loodgieter kwam."),
+        ("happened", None, "De loodgieter kwam."),
+        ("unknown", None, None),
     ],
 )
-def test_unrecorded_outcomes_are_refused(status, evidence_id, text):
-    """Neither a status label nor a planning phrase licenses a new outcome."""
+def test_unrecorded_outcomes_are_refused(status, evidence_id, outcome):
+    """Neither a status nor an outcome text licenses a claim without evidence."""
     body = "De loodgieter komt op 12 januari 2026."
     clauses = select_clauses("huis", "Huis", body, TODAY)
     with pytest.raises(DreamRefused):
@@ -222,12 +252,12 @@ def test_unrecorded_outcomes_are_refused(status, evidence_id, text):
             [[]],
             {
                 "describes_present": True,
-                "clauses": [
+                "changes": [
                     {
                         "index": 0,
                         "status": status,
                         "evidence_id": evidence_id,
-                        "text": text,
+                        "outcome": outcome,
                     }
                 ],
             },
@@ -243,7 +273,7 @@ async def test_whole_note_record_veto_and_no_retry(consented):
         async def rewrite(self, request):
             """Identify a record missed by the lexical filter."""
             type(self).calls += 1
-            return {"describes_present": False, "clauses": []}
+            return {"describes_present": False, "changes": []}
 
     await run_space(consented.principal, "personal", model_factory=Record)
     assert Record.calls == 2
@@ -321,24 +351,95 @@ def test_happened_requires_this_clauses_evidence():
     body = "Bo comes on 10 January 2026."
     clauses = select_clauses("visitor", "Visitor", body, TODAY)
     record = {
-        "id": "record-1",
+        "id": "e1",
         "path": "receipt",
-        "text": "Bo delivered on 10 January 2026.",
+        "own": False,
+        "text": "Bo delivered the parcel on 10 January 2026.",
     }
     output = {
         "describes_present": True,
-        "clauses": [
+        "changes": [
             {
                 "index": 0,
                 "status": "happened",
-                "evidence_id": "record-1",
-                "text": "Bo was planned on 10 January 2026; Bo delivered on 10 January 2026 [[receipt]].",
+                "evidence_id": "e1",
+                "outcome": "Bo delivered the parcel",
             }
         ],
     }
-    assert "delivered" in validate_output(body, clauses, [[record]], output)
+    assert validate_output(body, clauses, [[record]], output) == (
+        "Bo comes on 10 January 2026"
+        " (planned; outcome: Bo delivered the parcel, see [[receipt]])."
+    )
     with pytest.raises(DreamRefused, match="unsupported_outcome"):
         validate_output(body, clauses, [[]], output)
+    output["changes"][0]["outcome"] = "Bo delivered the parcel and paid"
+    with pytest.raises(DreamRefused, match="unsupported_outcome") as refused:
+        validate_output(body, clauses, [[record]], output)
+    assert refused.value.check == "outcome_not_quoted"
+
+
+@pytest.mark.parametrize(
+    ("record", "outcome", "accepted"),
+    [
+        ("The visit was cancelled on 12 January 2026.", "went ahead", False),
+        ("The parcel was not delivered on 12 January 2026.", "delivered", False),
+        ("The parcel was not delivered on 12 January 2026.", "parcel was", True),
+        ("The parcel was delivered on 12 January 2026.", "Parcel  was delivered", True),
+        ("The parcel was delivered on 12 January 2026.", "cel was", False),
+        ("The parcel was not yet delivered on 12 January 2026.", "delivered", False),
+        ("The parcel wasn't delivered on 12 January 2026.", "delivered", False),
+        ("The parcel never got delivered on 12 January 2026.", "delivered", False),
+        ("Het pakje is niet op tijd geleverd op 12 januari 2026.", "geleverd", False),
+        (
+            "Not on Monday. The parcel was delivered on 12 January 2026.",
+            "delivered",
+            True,
+        ),
+        (
+            "The parcel was supposed to be delivered on 12 January 2026.",
+            "delivered",
+            False,
+        ),
+        ("Het pakje zou geleverd worden op 12 januari 2026.", "geleverd", False),
+    ],
+)
+def test_outcome_is_a_verbatim_quote(record, outcome, accepted):
+    """An outcome is a whole-word span of its record, never after a negation."""
+    body = "The parcel comes on 10 January 2026."
+    clauses = select_clauses("parcel", "Parcel", body, TODAY)
+    evidence = [[{"id": "e1", "path": "log", "own": False, "text": record}]]
+    output = {
+        "describes_present": True,
+        "changes": [
+            {"index": 0, "status": "happened", "evidence_id": "e1", "outcome": outcome}
+        ],
+    }
+    if accepted:
+        assert "see [[log]]" in validate_output(body, clauses, evidence, output)
+    else:
+        with pytest.raises(DreamRefused, match="unsupported_outcome"):
+            validate_output(body, clauses, evidence, output)
+
+
+@pytest.mark.parametrize(
+    "outcome", ["[[x]] delivered", "**delivered**", "<b>delivered</b>", "done (late)"]
+)
+def test_outcome_carries_no_markup(outcome):
+    """Only letters, digits, spaces and plain punctuation may enter a label."""
+    body = "The parcel comes on 10 January 2026."
+    clauses = select_clauses("parcel", "Parcel", body, TODAY)
+    text = f"Note: {outcome} on 12 January 2026."
+    evidence = [[{"id": "e1", "path": "log", "own": False, "text": text}]]
+    output = {
+        "describes_present": True,
+        "changes": [
+            {"index": 0, "status": "happened", "evidence_id": "e1", "outcome": outcome}
+        ],
+    }
+    with pytest.raises(DreamRefused, match="model_invalid") as refused:
+        validate_output(body, clauses, evidence, output)
+    assert refused.value.check == "outcome_shape"
 
 
 async def test_hard_exclusions_are_not_sent_as_evidence(consented):
@@ -348,8 +449,8 @@ async def test_hard_exclusions_are_not_sent_as_evidence(consented):
 
     class Inspect(StructuredFake):
         async def rewrite(self, request):
-            """Check every selected clause's evidence before answering."""
-            assert all(not c["outcomes"] for c in request["clauses"])
+            """Check the request's evidence before answering."""
+            assert not request["evidence"]
             return await super().rewrite(request)
 
     assert (await run_space(consented.principal, "personal", model_factory=Inspect))[
@@ -582,7 +683,7 @@ async def test_mixed_clause_decisions_are_applied_and_remembered(world, monkeypa
         async def rewrite(self, request):
             """Change the stale plan and explicitly preserve the validity fact."""
             answer = await super().rewrite(request)
-            answer["clauses"][1]["status"] = "unchanged"
+            del answer["changes"][1]
             return answer
 
     result = await run_space(
@@ -591,7 +692,9 @@ async def test_mixed_clause_decisions_are_applied_and_remembered(world, monkeypa
     assert result["status"] == "applied"
     async with transaction_scope():
         note = await get_engram(caller.principal, "personal", original.path)
-        assert note.body == body.replace("comes", "was planned")
+        assert note.body == body.replace(
+            "2026.", "2026 (planned; outcome not recorded here)."
+        )
     await run_space(caller.principal, "personal", today=TODAY, model_factory=Mixed)
     assert Mixed.calls == 1
 
@@ -605,18 +708,7 @@ async def test_all_clauses_unchanged_are_remembered(consented):
         async def rewrite(self, request):
             """Return an explicit unchanged decision for every candidate."""
             type(self).calls += 1
-            return {
-                "describes_present": True,
-                "clauses": [
-                    {
-                        "index": i,
-                        "status": "unchanged",
-                        "text": c["text"],
-                        "evidence_id": None,
-                    }
-                    for i, c in enumerate(request["clauses"])
-                ],
-            }
+            return {"describes_present": True, "changes": []}
 
     for _ in range(2):
         await run_space(consented.principal, "personal", model_factory=Fine)
@@ -758,3 +850,133 @@ async def test_wrong_model_pauses_dreaming(consented):
         {"status": "skipped", "reason_code": "model_paused"}
     ]
     assert Misconfigured.calls == 1
+
+
+async def test_each_space_gets_an_equal_share_of_the_daily_cap(consented):
+    """One space cannot use the whole day: the other still has its share."""
+    await save_as(consented, "team", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(consented.principal, "team", True)
+
+    class Charged(StructuredFake):
+        sent = 0
+
+        def __init__(self, settings, *, persist):
+            """Start cumulative usage for this dream."""
+            super().__init__(settings, persist=persist)
+            self.cost = 0
+
+        async def rewrite(self, request):
+            """Reserve 0.3 of the daily allowance per request."""
+            self.cost += 300_000
+            await self.persist(Usage(10, 10, self.cost))
+            type(self).sent += 1
+            return await super().rewrite(request)
+
+    personal = await run_space(consented.principal, "personal", model_factory=Charged)
+    # The second note would take personal to 0.6, over its half.
+    assert personal["note_refusals"] == ["daily_cost_cap"]
+    assert Charged.sent == 1
+    team = await run_space(consented.principal, "team", model_factory=Charged)
+    assert team["status"] == "applied"
+    assert Charged.sent == 2
+
+
+async def test_refusals_name_the_note_and_check_without_text(consented):
+    """A refused note is recorded by id, version, clause and check, never text."""
+
+    class Inventing(StructuredFake):
+        async def rewrite(self, request):
+            """Claim an outcome with no evidence for it."""
+            answer = await super().rewrite(request)
+            answer["changes"][0].update(status="happened", outcome="Bo came")
+            return answer
+
+    result = await run_space(consented.principal, "personal", model_factory=Inventing)
+    assert len(result["refusals"]) == 2
+    first = result["refusals"][0]
+    assert set(first) == {"engram", "version", "code", "clause", "check"}
+    assert (first["version"], first["code"], first["clause"], first["check"]) == (
+        1,
+        "unsupported_outcome",
+        0,
+        "evidence_unknown",
+    )
+    async with transaction_scope():
+        await arm(consented.principal)
+        row = await Dream.objects().get(Dream.id == result["dream"])
+    assert row.refusals == [
+        f"{r['engram']}:1:0:unsupported_outcome:evidence_unknown"
+        for r in result["refusals"]
+    ]
+    assert not any("Bo" in r for r in row.refusals)
+
+
+async def test_request_cap_leaves_the_rest_for_the_next_dream(consented, monkeypatch):
+    """At most max_requests notes go out per dream; the others stay eligible."""
+    monkeypatch.setattr(get_settings().dream, "max_requests", 1)
+
+    class Counted(StructuredFake):
+        calls = 0
+
+    await run_space(consented.principal, "personal", model_factory=Counted)
+    assert Counted.calls == 1
+    await run_space(consented.principal, "personal", model_factory=Counted)
+    assert Counted.calls == 2
+    await run_space(consented.principal, "personal", model_factory=Counted)
+    assert Counted.calls == 2
+
+
+async def test_dream_records_its_space_thinking_and_requests(consented):
+    """The journal row holds the space id and numeric usage, including thinking."""
+
+    class Thinking(StructuredFake):
+        async def rewrite(self, request):
+            """Report usage with thinking tokens."""
+            await self.persist(Usage(10, 40, 100, thought_tokens=30, requests=1))
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=Thinking)
+    async with transaction_scope():
+        await arm(consented.principal)
+        row = await Dream.objects().get(Dream.id == result["dream"])
+        space = await Space.objects().get(Space.id == row.space_id)
+    assert (row.thought_tokens, row.requests) == (30, 1)
+    assert space.owner_person_id == consented.principal.person_id
+
+
+async def test_share_counts_only_spaces_that_will_dream(consented, monkeypatch):
+    """A consenting space without an alias does not shrink the others' share."""
+    from reef import dream_time_job
+
+    await save_as(consented, "team", "a", "Bo comes on 10 January 2026.")
+    async with transaction_scope():
+        await outside_model_settings(consented.principal, "team", True)
+        await arm(consented.principal)
+        team = (await dream_time_job.alias_map(consented.principal)).copy()
+    original = dream_time_job.alias_map
+
+    async def without_team(principal):
+        """Hide the team space, as if it could not be reached."""
+        aliases = await original(principal)
+        return {k: v for k, v in aliases.items() if v != "team"}
+
+    monkeypatch.setattr(dream_time_job, "alias_map", without_team)
+    assert "team" in team.values()
+
+    class Charged(StructuredFake):
+        def __init__(self, settings, *, persist):
+            """Start cumulative usage for this dream."""
+            super().__init__(settings, persist=persist)
+            self.cost = 0
+
+        async def rewrite(self, request):
+            """Reserve 0.4 of the daily allowance per request."""
+            self.cost += 400_000
+            await self.persist(Usage(10, 10, self.cost))
+            return await super().rewrite(request)
+
+    result = await run_space(consented.principal, "personal", model_factory=Charged)
+    # 0.8 fits: personal is the only space that will dream.
+    assert result["status"] == "applied"
+    assert "daily_cost_cap" not in result["note_refusals"]

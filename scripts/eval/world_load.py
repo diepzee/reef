@@ -22,6 +22,7 @@ import json
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import datetime, time
 from pathlib import Path
 from typing import Any
 
@@ -206,7 +207,9 @@ async def ensure_shared_space(principal: Principal, alias: str) -> None:
         return
 
 
-async def load_export(principal: Principal, export: dict[str, Any]) -> Loaded:
+async def load_export(
+    principal: Principal, export: dict[str, Any], *, dated: bool = False
+) -> Loaded:
     """Write a world export into a person's spaces.
 
     The export is checked first (:func:`export_problems`); nothing is
@@ -225,8 +228,13 @@ async def load_export(principal: Principal, export: dict[str, Any]) -> Loaded:
     half-way goes on where it stopped, and two loads at once leave one copy.
     Other content at those places stops the load.
 
+    With ``dated``, each new engram's creation time is set to its source
+    date (noon UTC), as if it had been written then. The time dream reads
+    that date to tell a plan from a record; a dream measurement needs it.
+
     :param principal: the person
     :param export: the parsed ``export.json``
+    :param dated: give new engrams their source date as creation time
     :returns: what was written
     :raises LoadError: when the export is broken, or the database holds
         other content where the export would write
@@ -236,7 +244,7 @@ async def load_export(principal: Principal, export: dict[str, Any]) -> Loaded:
         raise LoadError("the export cannot be loaded: " + "; ".join(problems))
     engrams = 0
     for alias, engram in _ordered(export):
-        engrams += await _save_engram(principal, alias, engram)
+        engrams += await _save_engram(principal, alias, engram, dated=dated)
     files = 0
     for space in export["spaces"]:
         for item in space["files"]:
@@ -246,12 +254,15 @@ async def load_export(principal: Principal, export: dict[str, Any]) -> Loaded:
     return Loaded(engrams, files)
 
 
-async def _save_engram(principal: Principal, alias: str, engram: dict[str, Any]) -> int:
+async def _save_engram(
+    principal: Principal, alias: str, engram: dict[str, Any], *, dated: bool = False
+) -> int:
     """Save one engram as new, or check the one that is there.
 
     :param principal: the person
     :param alias: its space
     :param engram: the engram, as ``export.json`` holds it
+    :param dated: set a new engram's creation time to its source date
     :returns: 1 when it was written, 0 when it was there
     :raises LoadError: when another engram stands at its path
     """
@@ -274,6 +285,13 @@ async def _save_engram(principal: Principal, alias: str, engram: dict[str, Any])
                 else None,
                 replacements_confirmed=True,
             )
+            if dated and engram.get("date"):
+                space = await resolve_writable_space(principal, alias)
+                day = datetime.fromisoformat(engram["date"]).date()
+                written = datetime.combine(day, time(12))
+                await Engram.update({Engram.created_at: written}).where(
+                    Engram.space_id == space.id, Engram.path == engram["path"]
+                )
         return 1
     except (VersionConflict, UniqueViolationError):
         # It is there already, from an earlier or a parallel load.

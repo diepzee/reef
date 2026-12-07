@@ -14,16 +14,37 @@ from reef.access import arm
 from reef.config import DreamSettings, get_settings
 from reef.db import DB, transaction_scope
 from reef.dream_model import GeminiDreamModel, Usage
-from reef.dream_time import only_selected_changed, select_clauses
+from reef.dream_time import select_clauses
 from reef.dream_time_job import run_space
+from reef.dream_time_output import validate_output
 from reef.dreams import DreamRefused, undo_actions
 from reef.engrams import get_engram
 from reef.models import Attachment, Dream, DreamAction, FilePage, Revision
 from reef.spaces import SpaceError, outside_model_settings
 
 
+def planned(request: dict) -> dict:
+    """Mark every supplied clause as a passed plan.
+
+    :param request: one note and its candidate spans
+    :returns: the structured decision a model would give
+    """
+    return {
+        "describes_present": True,
+        "changes": [
+            {
+                "index": c["index"],
+                "status": "planned",
+                "evidence_id": None,
+                "outcome": None,
+            }
+            for c in request["clauses"]
+        ],
+    }
+
+
 class FakeModel:
-    """Change only the stale tense; no outside calls."""
+    """Mark every clause as a passed plan; no outside calls."""
 
     provider = "fake"
     calls = 0
@@ -37,25 +58,14 @@ class FakeModel:
         self.persist = persist
 
     async def rewrite(self, request):
-        """Return the narrowly changed note and numeric fake usage.
+        """Return a planned status per clause and numeric fake usage.
 
         :param request: one note and its candidate spans
-        :returns: past plan wording
+        :returns: structured decisions
         """
         FakeModel.calls += 1
         await self.persist(Usage(100, 30, 250))
-        return {
-            "describes_present": True,
-            "clauses": [
-                {
-                    "index": i,
-                    "status": "planned",
-                    "evidence_id": None,
-                    "text": c["text"].replace("komt", "was gepland"),
-                }
-                for i, c in enumerate(request["clauses"])
-            ],
-        }
+        return planned(request)
 
 
 @pytest.fixture(autouse=True)
@@ -162,27 +172,28 @@ async def test_all_switches(world, monkeypatch, switch):
         ).body == note.body
 
 
-async def test_fact_drop_refused(world):
-    """A model dropping a code never reaches memory, despite changing a valid span."""
+async def test_model_text_never_reaches_memory(world):
+    """Text a model sends along is ignored: code writes only its fixed label."""
     caller, note = await setup(world)
 
     class DroppingModel(FakeModel):
         async def rewrite(self, request):
-            """Return a deliberately unsafe rewrite.
+            """Return a decision plus a rewrite that drops the code.
 
             :param request: test note
-            :returns: text missing the code
+            :returns: a planned status with unsafe extra text
             """
             output = await super().rewrite(request)
-            output["clauses"][0]["text"] = output["clauses"][0]["text"].replace(
-                "AB-42", ""
-            )
+            output["changes"][0]["text"] = "Jan kwam."
             return output
 
     result = await run_space(caller.principal, "personal", model_factory=DroppingModel)
-    assert result["reason_code"] == "facts_lost"
+    assert result["status"] == "applied"
     async with transaction_scope():
-        assert (await get_engram(caller.principal, "personal", note.path)).version == 1
+        assert (await get_engram(caller.principal, "personal", note.path)).body == (
+            "Jan komt op 12 januari 2026 met code AB-42"
+            " (gepland; uitkomst hier niet vastgelegd).\n"
+        )
 
 
 async def test_only_owner_can_consent(world):
@@ -237,12 +248,20 @@ async def _no_sleep(seconds):
     """Skip retry back-off in tests."""
 
 
-def test_unchosen_text_cannot_change():
-    """An otherwise good rewrite cannot alter a historical paragraph."""
-    before = "Jan komt op 12 januari 2026.\n\nCode XY-98 blijft.\n"
+def test_only_listed_clauses_get_a_label():
+    """A clause the model does not list stays exactly as it was."""
+    before = "Jan komt op 12 januari 2026.\n\nBo komt op 3 maart 2026.\n"
     clauses = select_clauses("plan", "Plan", before, date(2027, 3, 15))
-    assert only_selected_changed(before, before.replace("komt", "was gepland"), clauses)
-    assert not only_selected_changed(before, before.replace("XY-98", "XY-99"), clauses)
+    answer = {
+        "describes_present": True,
+        "changes": [
+            {"index": 1, "status": "planned", "evidence_id": None, "outcome": None}
+        ],
+    }
+    assert validate_output(before, clauses, [[], []], answer) == (
+        "Jan komt op 12 januari 2026.\n\n"
+        "Bo komt op 3 maart 2026 (gepland; uitkomst hier niet vastgelegd).\n"
+    )
 
 
 async def test_consent_database_boundary(world, probe):
@@ -319,18 +338,7 @@ async def test_outcome_input_stays_in_space(world):
             :returns: a valid planned wording
             """
             assert "Private secret" not in str(request)
-            return {
-                "describes_present": True,
-                "clauses": [
-                    {
-                        "index": i,
-                        "status": "planned",
-                        "evidence_id": None,
-                        "text": c["text"].replace("comes", "was planned"),
-                    }
-                    for i, c in enumerate(request["clauses"])
-                ],
-            }
+            return planned(request)
 
     assert (await run_space(caller.principal, "team", model_factory=InspectModel))[
         "status"
@@ -393,9 +401,7 @@ async def test_unsupported_outcome_refused(world):
         async def rewrite(self, request):
             """Invent an outcome to exercise the conservative outcome check."""
             output = await super().rewrite(request)
-            output["clauses"][0]["text"] = output["clauses"][0]["text"].replace(
-                "AB-42.", "AB-42. Delivered."
-            )
+            output["changes"][0].update(status="happened", outcome="Delivered")
             return output
 
     result = await run_space(caller.principal, "personal", model_factory=InventingModel)

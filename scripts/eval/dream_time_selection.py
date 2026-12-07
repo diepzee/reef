@@ -3,7 +3,6 @@
 import argparse
 import json
 import math
-from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,8 +11,20 @@ from uuid import NAMESPACE_URL, uuid5
 import dream_world
 
 from reef.config import DreamSettings
-from reef.dream_model import OUTPUT_SCHEMA, SYSTEM, GeminiDreamModel
-from reef.dream_time import _PATH_DATE, outcome_evidence, select_clauses
+from reef.dream_model import OUTPUT_SCHEMA, SYSTEM
+from reef.dream_time import (
+    _PATH_DATE,
+    build_request,
+    outcome_evidence,
+    priority,
+    select_clauses,
+)
+
+THOUGHT_TOKENS = 633
+"""Thinking tokens per request, as measured on 7 December 2026 (65.8k over 104)."""
+
+CONSENTING_SPACES = 2
+"""Spaces of the eval person that may dream, so each gets half the daily cap."""
 
 
 def report() -> dict:
@@ -28,9 +39,25 @@ def report() -> dict:
     today = date(2027, 3, 15)
     selected, entries, exclusions = {}, {}, {}
     settings = DreamSettings()
-    client = GeminiDreamModel(settings, persist=None)
-    defect_refs = {d["ref"] for d in data["spec"]["defect"]}
+    prices = settings.input_usd_per_million, settings.output_usd_per_million
+    share = settings.daily_cost_cap_usd / CONSENTING_SPACES
+    defects = data["spec"]["defect"]
+    defect_refs = {d["ref"] for d in defects}
     costs = {}
+
+    def overlaps(item: dict, clauses: list) -> bool:
+        """Compare a ledger clause with actual candidate character spans.
+
+        :param item: a defect or protected clause from the ledger
+        :param clauses: the candidates selected in its note
+        :returns: whether any candidate overlaps the ledger sentence
+        """
+        if not clauses:
+            return False
+        start = entries[item["ref"]].body.index(item["sentence"])
+        end = start + len(item["sentence"])
+        return any(c.start < end and start < c.end for c in clauses)
+
     for space in data["export"]["spaces"]:
         alias = space["alias"]
         replaced = {
@@ -46,19 +73,7 @@ def report() -> dict:
             )
             for n in space["engrams"]
         ]
-        space_cost = {
-            "candidate_notes": 0,
-            "candidate_clauses": 0,
-            "full_sweep_estimated_usd": 0.0,
-            "full_sweep_reserved_usd": 0.0,
-            "first_dream_requests": 0,
-            "first_dream_estimated_usd": 0.0,
-            "first_dream_estimated_input_tokens": 0,
-            "first_dream_estimated_output_tokens": 0,
-            "first_dream_reserved_usd": 0.0,
-            "max_request_input_bound_tokens": 0,
-        }
-        changed = 0
+        candidates = []
         for note in sorted(notes, key=lambda n: n.path):
             ref = f"{alias}/{note.path}"
             entries[ref] = note
@@ -78,100 +93,109 @@ def report() -> dict:
                 if note.path.startswith("file/")
                 else "dated_path"
                 if _PATH_DATE.search(note.path)
-                else "no_past_calendar_date_in_span"
+                else "no_selectable_clause"
             )
-            if not clauses:
-                continue
-            request = {
-                "today": today.isoformat(),
-                "note": note.body,
-                "title": note.title,
-                "path": note.path,
-                "clauses": [
-                    {
-                        **asdict(c),
-                        "event_date": c.event_date.isoformat(),
-                        "outcomes": outcome_evidence(c, notes, note),
-                    }
-                    for c in clauses
-                ],
-            }
-            encoded = (
-                SYSTEM
-                + json.dumps(request, ensure_ascii=False)
-                + json.dumps(OUTPUT_SCHEMA)
-            ).encode()
-            bound = len(encoded) + 1024
-            space_cost["max_request_input_bound_tokens"] = max(
-                space_cost["max_request_input_bound_tokens"], bound
+            if clauses:
+                candidates.append((ref, note, clauses))
+        candidates.sort(key=lambda c: -priority(c[2]))
+        defect_clauses = sum(
+            any(overlaps(d, [c]) for d in defects if d["ref"] == ref)
+            for ref, _, clauses in candidates
+            for c in clauses
+        )
+        space_cost = {
+            "candidate_notes": len(candidates),
+            "candidate_notes_with_defect": sum(
+                ref in defect_refs for ref, _, _ in candidates
+            ),
+            "candidate_clauses": sum(len(c) for _, _, c in candidates),
+            "candidate_clauses_on_defects": defect_clauses,
+            "evidence_chars": 0,
+            "full_sweep_input_tokens": 0,
+            "full_sweep_output_tokens": 0,
+            "full_sweep_estimated_usd": 0.0,
+            "first_dream_requests": 0,
+            "first_dream_notes_with_defect": 0,
+            "first_dream_estimated_usd": 0.0,
+            "first_dream_reserved_usd_per_request": 0.0,
+            "max_request_input_tokens": 0,
+        }
+        changed = 0
+        for ref, note, clauses in candidates:
+            request, _ = build_request(
+                note,
+                clauses,
+                [outcome_evidence(c, notes, note) for c in clauses],
+                today,
             )
+            space_cost["evidence_chars"] += sum(
+                len(e["text"]) for e in request["evidence"]
+            )
+            content = json.dumps(request, ensure_ascii=False, separators=(",", ":"))
+            bound = len((SYSTEM + content + json.dumps(OUTPUT_SCHEMA)).encode()) + 1024
             incoming = math.ceil(bound / 4)
-            # Copy all candidates, even when the model could reject a record
-            # with a much shorter response; allow sixteen extra tokens per edit.
+            # The answer lists only changed clauses; defect notes list theirs.
             answer = {
                 "describes_present": True,
-                "clauses": [
+                "changes": [
                     {
                         "index": i,
-                        "status": "unchanged",
-                        "text": c.text,
+                        "status": "planned",
                         "evidence_id": None,
+                        "outcome": None,
                     }
                     for i, c in enumerate(clauses)
+                    if any(overlaps(d, [c]) for d in defects if d["ref"] == ref)
                 ],
             }
-            outgoing = min(
-                settings.max_output_tokens,
-                math.ceil(len(json.dumps(answer, ensure_ascii=False).encode()) / 4)
-                + (16 * len(clauses) if ref in defect_refs else 0),
-            )
-            input_price, output_price = client.prices(incoming)
-            estimate = (incoming * input_price + outgoing * output_price) / 1_000_000
-            reserve_in, reserve_out = client.prices(bound)
+            outgoing = math.ceil(len(json.dumps(answer).encode()) / 4) + THOUGHT_TOKENS
+            estimate = (incoming * prices[0] + outgoing * prices[1]) / 1_000_000
             reserved = (
-                math.ceil(bound * reserve_in + settings.max_output_tokens * reserve_out)
-                / 1_000_000
+                incoming * prices[0] + settings.max_output_tokens * prices[1]
+            ) / 1_000_000
+            space_cost["max_request_input_tokens"] = max(
+                space_cost["max_request_input_tokens"], incoming
             )
-            space_cost["candidate_notes"] += 1
-            space_cost["candidate_clauses"] += len(clauses)
+            space_cost["full_sweep_input_tokens"] += incoming
+            space_cost["full_sweep_output_tokens"] += outgoing
             space_cost["full_sweep_estimated_usd"] += estimate
-            space_cost["full_sweep_reserved_usd"] += reserved
-            if changed < settings.small_cap:
+            space_cost["first_dream_reserved_usd_per_request"] = max(
+                space_cost["first_dream_reserved_usd_per_request"], reserved
+            )
+            if (
+                changed < settings.small_cap
+                and space_cost["first_dream_requests"] < settings.max_requests
+                and space_cost["first_dream_estimated_usd"] + reserved <= share
+            ):
                 space_cost["first_dream_requests"] += 1
                 space_cost["first_dream_estimated_usd"] += estimate
-                space_cost["first_dream_reserved_usd"] += reserved
-                space_cost["first_dream_estimated_input_tokens"] += incoming
-                space_cost["first_dream_estimated_output_tokens"] += outgoing
+                space_cost["first_dream_notes_with_defect"] += ref in defect_refs
                 changed += ref in defect_refs
         costs[alias] = {
             k: round(v, 6) if isinstance(v, float) else v for k, v in space_cost.items()
         }
 
-    def touched(item):
-        """Compare a ledger clause with actual candidate character spans."""
-        if not selected.get(item["ref"]):
-            return False
-        start = entries[item["ref"]].body.index(item["sentence"])
-        end = start + len(item["sentence"])
-        return any(c.start < end and start < c.end for c in selected[item["ref"]])
-
-    found = [i["id"] for i in data["spec"]["defect"] if touched(i)]
+    found = [d["id"] for d in defects if overlaps(d, selected.get(d["ref"], []))]
     missing = [
-        {"id": i["id"], "ref": i["ref"], "reason": exclusions[i["ref"]]}
-        for i in data["spec"]["defect"]
-        if not touched(i)
+        {
+            "id": d["id"],
+            "ref": d["ref"],
+            "reason": exclusions.get(d["ref"], "stored_file"),
+        }
+        for d in defects
+        if d["id"] not in found
     ]
     protected = [
-        {"id": i["id"], "ref": i["ref"]}
-        for i in data["spec"]["protected"]
-        if touched(i)
+        {"id": p["id"], "ref": p["ref"]}
+        for p in data["spec"]["protected"]
+        if overlaps(p, selected.get(p["ref"], []))
     ]
     return {
         "today": today.isoformat(),
         "copy_digest": data["metadata"]["copy_digest"],
         "found": len(found),
-        "total": len(data["spec"]["defect"]),
-        "recall": len(found) / len(data["spec"]["defect"]),
+        "total": len(defects),
+        "recall": len(found) / len(defects),
         "target": 43,
         "target_basis": "Ruling 5: 43 of 45; time-070 and time-142 remain accepted dated-path misses.",
         "target_met": len(found) >= 43,
@@ -189,9 +213,17 @@ def report() -> dict:
         "cost": {
             "provider": "google",
             "model": settings.model,
-            "input_usd_per_million": settings.input_usd_per_million,
-            "output_usd_per_million": settings.output_usd_per_million,
-            "assumptions": "Offline estimate, four UTF-8 bytes per token; copied candidate output plus sixteen tokens per edited clause; zero thought tokens (a lower-bound scenario, not expected billing); no retries or caching; first dream assumes successful ledger-positive rewrites and the default ten changed notes per space; full sweep assesses every eligible version once.",
+            "input_usd_per_million": prices[0],
+            "output_usd_per_million": prices[1],
+            "assumptions": (
+                f"Offline estimate, four UTF-8 bytes per input token; the answer "
+                f"lists only the ledger's defect clauses; {THOUGHT_TOKENS} thinking "
+                "tokens per request as measured on 7 December 2026; no retries or "
+                "caching. The first dream stops at the small cap of changed notes, "
+                "the request cap, or the space's equal share of the daily cap "
+                f"({CONSENTING_SPACES} consenting spaces), counting a full output "
+                "reservation for the next request. Candidates go in priority order."
+            ),
             "spaces": costs,
         },
     }

@@ -1656,7 +1656,32 @@ sending any text. Workers use today's UTC date. `REEF_DREAM_EVAL_TODAY` is
 read only by `scripts/eval/dream_run.py`, never by the production worker.
 
 The model defaults to `gemini-4-hydrogen` (Gemini 4 Hydrogen, `REEF_DREAM_MODEL`). One request
-contains one note, selected spans and short same-space outcome evidence.
+contains one note with its candidate passages marked in place, and at most two
+short same-space records per passage that may say what happened. The model
+does not write note text. It answers per passage with a status only:
+**planned**, **expired** or **happened** (with the record it relies on and a
+short outcome copied word for word from that record). Passages it leaves out stay exactly as
+they are. Code then adds a fixed label after the dated sentence, in the note's
+language: "(planned; outcome not recorded here)", "(expired)", or
+"(planned; outcome: …, see [[note]])"; in Dutch "(gepland; uitkomst hier niet
+vastgelegd)", "(verlopen)" or "(gepland; uitkomst: …, zie [[note]])". Nothing
+is removed, so no fact can be lost; the facts check still runs.
+
+Before any request, code leaves out passages that are records, not plans:
+everything under or before a recap heading (such as "Achteraf", "Terugblik",
+"How it went"); passages that already carry a dream label; and passages dated
+on or before the day the note was written that hold no plan wording. Code
+fences, indented code, tables, HTML blocks and front matter are never sent:
+block structure comes from a CommonMark parser with GFM tables
+(`markdown-it-py`). A label goes at the end of the dated sentence, which may
+run over wrapped lines of its own paragraph or list item (an abbreviation such
+as "e.g." or "bv.", or an initial such as "J.", does not end a sentence), else
+at the end of that paragraph or item. It never lands inside brackets, inline
+code or a link; with no safe place, the passage is left alone. The outcome of
+a "happened" label must be copied word for word from its record, with no
+negation ("not", "wasn't", "niet") and no hedge or plan wording ("supposed
+to", "should", "zou", "gepland") before it in its sentence, and holds no
+markup.
 The [Gemini generateContent API](https://ai.google.dev/api/generate-content)
 reports numeric input, response and thought tokens. Output usage includes
 both response and thought tokens. No SDK tracing is enabled. Timeouts and
@@ -1696,7 +1721,11 @@ count, it is charged the full `REEF_DREAM_MAX_OUTPUT_TOKENS`. A blocked prompt h
 and pays for input only.
 `REEF_DREAM_COST_CAP_USD` caps the sum per space dream (default US$1).
 `REEF_DREAM_DAILY_COST_CAP_USD` caps all dreams and spaces for one person
-per UTC day (also US$1). Reservations are serialized in the database, and
+per UTC day (also US$1). Each space the person lets dream gets an equal share
+of that daily cap (with two such spaces, US$0.50 each), so one large space
+cannot use up the day for the others. `REEF_DREAM_MAX_REQUESTS` (default 60)
+caps how many notes one space dream sends to the model; notes that read most
+like plans go first, and the rest wait for the next dream. Reservations are serialized in the database, and
 uncertain calls keep their reservation. The day boundary stops an ongoing
 dream before another request. These are estimated API spending limits, not
 charges to a person. At an example exchange rate of €0.90 per US dollar,
@@ -1729,15 +1758,19 @@ covers thinking.
 Dreaming uses the Gemini Developer API with an AI Studio key. Processing is
 global, including the United States; there is no EU residency guarantee.
 Each request sends the whole note,
-its title/path, selected clauses and short passages from related notes in
+its title/path, the date it was written, marked passages and short passages from related notes in
 that same space, with the current date and rewrite instructions.
 [Paid-service terms](https://ai.google.dev/gemini-api/terms#data-use-paid)
 say this content is not used to improve Google's products, but allow limited
 safety/abuse retention and processing where Google maintains facilities.
 All switches remain off until Wouter turns them on.
 
-Journal rows record input tokens, output tokens, cost in millionths of a
-dollar and elapsed milliseconds. Failures contain closed reason codes only;
+Journal rows record the space, input tokens, output tokens (thinking
+included), thinking tokens on their own, the number of requests, cost in
+millionths of a dollar and elapsed milliseconds. Each refused note is listed in
+`dreams.refusals` as `engram id:version:clause:code:check`, for example
+`…:3:0:unsupported_outcome:evidence_unknown`: ids and closed names only, so a
+run can be diagnosed per note without any note text. Failures contain closed reason codes only;
 no prompts, notes, API errors or people enter worker logs. Attempted note IDs
 and versions are claimed durably before sending, including refusals and
 unchanged answers. Successful output versions are recorded too, since their
@@ -1748,21 +1781,38 @@ cost limit stops generation and applies already prepared valid rewrites.
 Each rewrite gets its own checked savepoint. Disabling dreaming before
 apply refuses the existing row. Existing undo remains available with dreaming off.
 
-Measurement uses a dedicated local `reef_dream_<run>` database. The runner
+Measurement uses a dedicated local `reef_dream_<run>` database. Load the copy
+with `world_load.load_export(..., dated=True)`, so each note's creation date is
+its source date; the runner refuses a copy loaded without it, because the job
+reads when a note was written. The runner
 refuses shared `reef` and `reef_test` databases and non-local hosts. See
 `eval/dream/README.md` for before/after, second/tenth passes, undo and the
 independent-provider answer and judge hooks. Do not treat pending or failed
 lines as permission to enable the job. Search replay remains unmeasured.
-Broad selection finds 43/45 defects (95.6%) and sends 44/125 protected clauses
-for assessment; only clauses the model identifies as stale may change.
+Selection finds 43/45 defects (95.6%) and sends 36/125 protected clauses
+for assessment; only clauses the model lists as stale get a label.
 This does not establish semantic precision or the 80% independently judged
 repair bar. Ruling 5 moves two replaced-note clauses to protected and keeps
 the two month-dated defects as accepted, counted misses. See the
 [candidate report](eval/2026-12-04-dream-time-candidates.md)
-for every miss and protected candidate. Offline estimated cost is about
-US$0.026 for a first worker pass across both eval spaces, or US$0.040 to
-assess all 156 eligible notes once; actual tokens and provider decisions
-remain unmeasured. The real-model measurement waits for the key and Wouter's go.
+for every miss and protected candidate.
+
+Cost estimate (offline, 7 December 2026, `scripts/eval/dream_time_selection.py`):
+the eval world has 59 candidate notes in `personal` and 38 in `gezin`, one
+request each (was 104 and 52). A request is about 1,300 input tokens and
+about 650 output tokens, almost all thinking (633 thinking tokens per request
+were measured on 7 December). That is about US$0.007 per request: US$0.41 for
+`personal` and US$0.26 for `gezin` to assess every candidate once, US$0.67
+together. Each fits its US$0.50 share of the US$1 daily cap. A later dream
+sends nothing again: notes already assessed, and the versions a dream wrote,
+are remembered. Actual thinking varies; the journal now records it.
+
+With the default `REEF_DREAM_SMALL_CAP=10`, a first dream on the eval world
+stops after 10 changed notes per space, and the next dreams carry on. Since B1
+is measured after the first dream and B7 expects the second to change
+nothing, the measurement needs `REEF_DREAM_SMALL_CAP` of at least 30 (the eval
+world has 20 defect notes in `personal`). Whether to measure that way is
+Wouter's decision. The real-model measurement waits for his go.
 B9 follows Wouter's 4 December ruling: restored text, titles, tags, links
 and flags must match, while all original, dream and undo revisions remain.
 
@@ -2148,6 +2198,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | dream | `REEF_DREAM_EVAL_TODAY` | (none) | Frozen YYYY-MM-DD date read only by the measuring runner. Workers always use the real date. |
 | dream | `REEF_DREAM_DELAY_SECONDS` | `3600` | Wait after activity before a queued time dream runs. |
 | dream | `REEF_DREAM_MAX_ACTIONS` | `200` | Most changes per space per dream. |
+| dream | `REEF_DREAM_MAX_REQUESTS` | `60` | Most notes sent to the outside model per space dream; the rest wait for the next dream. |
 | dream | `REEF_DREAM_SMALL_CAP` | `10` | Most rewrites below 200 search and use pairs. |
 <!-- settings:end -->
 
