@@ -509,3 +509,22 @@ def test_numbered_list_after_a_paragraph_line_is_split():
         "1. Bo comes on 10 January 2026",
         "2. Al comes on 11 January 2026",
     ]
+
+
+def test_unicode_line_separators_do_not_shift_blocks():
+    """U+2028 and a form feed stay inside their paragraph, as the parser reads it."""
+    body = (
+        "Intro\u2028still intro\x0cmore intro.\n\n"
+        "Bo comes on 10 January 2026. Bring cake.\n"
+    )
+    (clause,) = select_clauses("plan", "Plan", body, date(2027, 3, 15))
+    assert clause.text == "Bo comes on 10 January 2026. Bring cake.\n"
+    assert body[: clause.insert_at].endswith("Bo comes on 10 January 2026")
+
+
+def test_divider_is_not_front_matter():
+    """A note opening with a --- divider keeps its prose; real front matter is skipped."""
+    divider = "---\nBo comes on 10 January 2026.\n\n---\n"
+    assert select_clauses("plan", "Plan", divider, date(2027, 3, 15))
+    front = "---\ntitle: Plan\ntags:\n  - a\nwhen: 10 January 2026\n---\nNothing.\n"
+    assert not select_clauses("plan", "Plan", front, date(2027, 3, 15))

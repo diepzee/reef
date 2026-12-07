@@ -246,16 +246,35 @@ def dates(text: str, year: int | None) -> list[date]:
     return result
 
 
+def _lines(body: str) -> list[str]:
+    """Split into lines as the Markdown parser does, keeping line ends.
+
+    Only ``\\r\\n``, ``\\r`` and ``\\n`` end a line; ``str.splitlines``
+    would also break on U+2028, form feeds and others, and shift offsets.
+
+    :param body: one note
+    :returns: its lines, joined back they give the body exactly
+    """
+    return re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$", body)
+
+
 def _front_matter(lines: list[str]) -> int:
-    """Count the lines of a leading front matter block.
+    """Count the lines of a leading YAML or TOML front matter block.
+
+    A ``---`` or ``+++`` fence counts only when the lines between hold keys
+    (``key:`` or ``key =``), so a note opening with a divider is still prose.
 
     :param lines: the note's lines
     :returns: how many lines it takes, or 0 without one
     """
-    if lines and lines[0].strip() in _FRONT_MATTER:
-        for i in range(1, len(lines)):
-            if lines[i].strip() == lines[0].strip():
-                return i + 1
+    if not lines or lines[0].strip() not in _FRONT_MATTER:
+        return 0
+    for i in range(1, len(lines)):
+        if lines[i].strip() == lines[0].strip():
+            inner = [line for line in lines[1:i] if line.strip()]
+            keyed = inner and re.match(r"\s*[\w.-]+\s*[:=]", inner[0])
+            fits = all(re.match(r"\s*[\w.-]+\s*[:=]|\s+\S|- ", line) for line in inner)
+            return i + 1 if keyed and fits else 0
     return 0
 
 
@@ -291,7 +310,7 @@ def blocks(body: str) -> list[tuple[int, int, str, str]]:
     :param body: one note
     :returns: start, end, text and heading for each prose block
     """
-    lines = body.splitlines(keepends=True)
+    lines = _lines(body)
     starts = [0]
     for line in lines:
         starts.append(starts[-1] + len(line))
