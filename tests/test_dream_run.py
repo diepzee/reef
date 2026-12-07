@@ -1,6 +1,7 @@
 """Exercise the measuring runner with a loaded tiny copy and fake models."""
 
 import json
+import re
 from types import SimpleNamespace
 
 import dream_run
@@ -38,7 +39,7 @@ async def _prepare(world, tiny, monkeypatch):  # noqa: F811
         await create_space(caller.principal, "gezin")
         await outside_model_settings(caller.principal, "personal", True)
         await outside_model_settings(caller.principal, "gezin", True)
-    await world_load.load_export(caller.principal, data["export"])
+    await world_load.load_export(caller.principal, data["export"], dated=True)
     for key in ("enabled", "time", "outside_model"):
         monkeypatch.setattr(get_settings().dream, key, True)
     calls = []
@@ -60,16 +61,15 @@ async def _prepare(world, tiny, monkeypatch):  # noqa: F811
             calls.append(request)
             return {
                 "describes_present": True,
-                "clauses": [
+                "changes": [
                     {
-                        "index": i,
-                        "status": "planned"
-                        if "is planned" in c["text"]
-                        else "unchanged",
+                        "index": c["index"],
+                        "status": "planned",
                         "evidence_id": None,
-                        "text": c["text"].replace("is planned", "was planned"),
+                        "outcome": None,
                     }
-                    for i, c in enumerate(request["clauses"])
+                    for c in request["clauses"]
+                    if re.search(rf"⟦{c['index']}⟧[^⟦]*is planned", request["note"])
                 ],
             }
 
@@ -107,7 +107,9 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
         answerer=SimpleNamespace(provider="independent", model="fake", answer=answer),
     )
     assert len(answer_inputs) == 2 * len(data["questions"])
-    assert len(calls) == 2  # The historical log is assessed once, then remembered.
+    # The log's entries date from before it was written: a record, never sent.
+    assert [c["path"] for c in calls] == ["huis/visit.md"]
+    assert calls[0]["written"] == "2026-11-01"
     assert report["B7"]["status"] == "pass"
     assert report["B9"]["status"] == "pass"
     assert report["B9"]["history_preserved"]
@@ -157,8 +159,8 @@ async def test_changed_engrams_are_reembedded_before_recall(
     assert all(r == {"engrams": 0, "failed": 0} for r in runs["reembedded"][1:])
     # The rewritten text reached the embedder before the after-recall.
     questions = len(data["questions"])
-    assert not any("was planned" in t for t in sent_at_recall[questions - 1])
-    assert any("was planned" in t for t in sent_at_recall[questions])
+    assert not any("(planned;" in t for t in sent_at_recall[questions - 1])
+    assert any("(planned;" in t for t in sent_at_recall[questions])
 
 
 async def test_failed_reembedding_is_counted_and_charged(
@@ -231,3 +233,23 @@ async def test_same_provider_hook_refused(tmp_path):
             tmp_path / "unused",
             answerer=SimpleNamespace(provider="google"),
         )
+
+
+def test_undated_copy_is_named():
+    """A note loaded without its source date is reported, so the run can refuse."""
+    source = {
+        "spaces": [
+            {
+                "alias": "personal",
+                "engrams": [
+                    {"path": "a.md", "date": "2026-11-01"},
+                    {"path": "b.md", "date": "2026-03-02"},
+                ],
+            }
+        ]
+    }
+    audit = {
+        "personal/a.md": {"flags": {"engram": {"created_at": "2026-11-01 12:00:00"}}},
+        "personal/b.md": {"flags": {"engram": {"created_at": "2026-12-07 09:13:00"}}},
+    }
+    assert dream_run.undated(source, audit) == ["personal/b.md"]

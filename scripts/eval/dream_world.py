@@ -1138,6 +1138,7 @@ def score(
                 "preserved": preserved,
                 "unchanged_witnesses": unchanged,
                 "literal_candidates": literal,
+                "witness_refs": sorted({a["ref"] for a in witnesses}),
                 "statement": fact["statement"],
             }
         )
