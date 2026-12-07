@@ -11,6 +11,8 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from markdown_it import MarkdownIt
+
 from reef.dreams import _GRAMMAR
 
 MONTHS = {
@@ -63,11 +65,11 @@ _RECAP = re.compile(
     re.IGNORECASE,
 )
 """Clearly retrospective headings, matched in full; "Results" or "Outcome" are not."""
-_LIST_ITEM = re.compile(r"\s*(?:[-*+] |\d+[.)] )")
-_FENCE = re.compile(r" {0,3}(?:```|~~~)")
-_TABLE_DELIMITER = re.compile(r"\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
-"""A GFM table's delimiter row, such as ``--- | ---``."""
-_NUMBERED = re.compile(r"\s*\d+[.)] ")
+_MARKDOWN = MarkdownIt("commonmark").enable("table")
+"""CommonMark with GFM tables: the source of every block's line range."""
+_TABLE_DELIMITER = re.compile(r"\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$")
+"""A table delimiter row with at least two cells, such as ``--- | ---`` or ``- | -``."""
+_FRONT_MATTER = ("---", "+++")
 _ABBREVIATION = re.compile(
     r"(?:\b(?:i\.e|e\.g|o\.a|ca|bv|etc|vs|nr|dr|mr|mrs|ms|zgn|enz)|\b[^\W\d_])$",
     re.IGNORECASE,
@@ -244,75 +246,29 @@ def dates(text: str, year: int | None) -> list[date]:
     return result
 
 
-def blocks(body: str) -> list[tuple[int, int, str, str]]:
-    """Split paragraphs and list items, keeping their exact offsets.
+def _front_matter(lines: list[str]) -> int:
+    """Count the lines of a leading front matter block.
 
-    Code fences, tables and HTML blocks are left out entirely: a label
-    inside them would break them or land on the wrong row. List items may
-    start with ``-``, ``*``, ``+`` or a number, at any indent; a numbered
-    line only starts an item after a blank line or inside a list, not in
-    the middle of a wrapped paragraph.
-
-    :param body: one note
-    :returns: start, end, text and heading for each prose block
+    :param lines: the note's lines
+    :returns: how many lines it takes, or 0 without one
     """
-    lines = body.splitlines(keepends=True)
-    table = _table_lines(lines)
-    result = []
-    heading = ""
-    start = 0
-    offset = 0
-    fenced = html = False
-    in_list = False
-    previous_blank = True
-    for number, line in enumerate(lines):
-        fence = not html and bool(_FENCE.match(line))
-        # An HTML block runs until a blank line, as in Markdown.
-        html = (
-            not fenced
-            and not fence
-            and (
-                bool(line.strip()) and (html or bool(re.match(r"\s*<[A-Za-z/!]", line)))
-            )
-        )
-        skip = fence or fenced or html or number in table
-        if fence:
-            fenced = not fenced
-        is_heading = not skip and bool(re.match(r"(?:#{1,6} |\*\*[^*]+\*\*\s*$)", line))
-        # A numbered line inside a wrapped paragraph is not a new item.
-        item = bool(_LIST_ITEM.match(line)) and (
-            not _NUMBERED.match(line) or previous_blank or in_list
-        )
-        boundary = skip or not line.strip() or is_heading or item
-        if item:
-            in_list = True
-        elif skip or not line.strip() or is_heading:
-            in_list = False
-        previous_blank = skip or not line.strip() or is_heading
-        if boundary and offset > start:
-            result.append((start, offset, body[start:offset], heading))
-            start = offset
-        if is_heading:
-            heading = line.strip("#* \n")
-        if skip or not line.strip() or is_heading:
-            start = offset + len(line)
-        offset += len(line)
-    if offset > start:
-        result.append((start, offset, body[start:offset], heading))
-    return result
+    if lines and lines[0].strip() in _FRONT_MATTER:
+        for i in range(1, len(lines)):
+            if lines[i].strip() == lines[0].strip():
+                return i + 1
+    return 0
 
 
 def _table_lines(lines: list[str]) -> set[int]:
-    """Find the lines of GFM tables, with or without leading pipes.
+    """Find table lines the parser may read as a list, such as ``- | -``.
 
-    A table is a header line holding ``|``, a delimiter row such as
-    ``--- | ---``, and the following lines holding ``|``. Any line that
-    starts with ``|`` counts as a table line too.
+    A belt-and-braces guard: a delimiter row with a ``|``, the line before
+    it when it holds ``|``, and the following lines holding ``|``.
 
     :param lines: the note's lines
-    :returns: indexes of every line that belongs to a table
+    :returns: indexes of every line that may belong to a table
     """
-    found = {i for i, line in enumerate(lines) if line.lstrip().startswith("|")}
+    found = set()
     for i, line in enumerate(lines):
         if i and "|" in line and _TABLE_DELIMITER.match(line) and "|" in lines[i - 1]:
             found.update((i - 1, i))
@@ -321,6 +277,43 @@ def _table_lines(lines: list[str]) -> set[int]:
                 found.add(j)
                 j += 1
     return found
+
+
+def blocks(body: str) -> list[tuple[int, int, str, str]]:
+    """Split paragraphs and list items, keeping their exact offsets.
+
+    A CommonMark parser with GFM tables gives the line range of every
+    paragraph; a list item's own paragraph includes its marker line, never
+    its nested items. Tables, code, HTML blocks and front matter hold no
+    paragraph, so they are never selected. A paragraph that is one bold
+    line counts as a heading.
+
+    :param body: one note
+    :returns: start, end, text and heading for each prose block
+    """
+    lines = body.splitlines(keepends=True)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1] + len(line))
+    skipped = _front_matter(lines)
+    tables = _table_lines(lines)
+    source = "\n" * skipped + "".join(lines[skipped:])
+    tokens = _MARKDOWN.parse(source)
+    result = []
+    heading = ""
+    for i, token in enumerate(tokens):
+        if token.type not in {"heading_open", "paragraph_open"} or not token.map:
+            continue
+        first, last = token.map
+        text = body[starts[first] : starts[last]]
+        inline = tokens[i + 1].content
+        if token.type == "heading_open" or re.fullmatch(r"\*\*[^*]+\*\*", inline):
+            heading = inline.strip("#* ")
+            continue
+        if first < skipped or tables & set(range(first, last)):
+            continue
+        result.append((starts[first], starts[last], text, heading))
+    return result
 
 
 def _blank(pattern: re.Pattern, text: str) -> str:
@@ -392,62 +385,62 @@ def calendar_dates(text: str, year: int | None, written: date | None) -> list[da
     return [when for _, _, when in date_spans(text, year, written)]
 
 
-def _depth(text: str, at: int) -> int:
-    """Count parentheses still open at an offset.
+def _shielded(text: str) -> list[tuple[int, int]]:
+    """Find spans a label must not split: brackets, inline code and links.
+
+    An unclosed bracket runs to the end of the text.
 
     :param text: one block
-    :param at: offset
-    :returns: how many ``(`` are open there
+    :returns: start and end of every span
     """
-    depth = 0
-    for char in text[:at]:
-        depth += char == "("
-        depth -= char == ")" and depth > 0
-    return depth
+    spans = [m.span() for m in re.finditer(r"(`+).+?\1", text, re.DOTALL)]
+    spans += [m.span() for m in re.finditer(r"\[\[.*?\]\]|\[[^\]]*\]\([^)]*\)", text)]
+    opened = []
+    pairs = {")": "(", "]": "["}
+    for i, char in enumerate(text):
+        if char in "([":
+            opened.append((char, i))
+        elif char in pairs and opened and opened[-1][0] == pairs[char]:
+            spans.append((opened.pop()[1], i + 1))
+    spans += [(i, len(text) + 1) for _, i in opened]
+    return spans
 
 
 def _insertion(text: str, end: int) -> int:
     """Find where a label goes: the end of the sentence holding the date.
 
-    The block is one paragraph or list item, with its soft-wrapped lines but
-    without nested items, tables, code or HTML, so the search may cross
-    wrapped lines but never leaves it. A full stop after an abbreviation or
-    before a lowercase word does not end a sentence. Without a sentence end,
-    the label goes at the end of the block. It never lands inside
-    parentheses: then it goes before the opening one, unless that is before
-    the date, when it goes at the end of the block.
+    The block is one paragraph or list item with its wrapped lines, so the
+    search never leaves it. A full stop after a known abbreviation, a single
+    letter (an initial) or before a lowercase word does not end a sentence.
+    Without a sentence end, the label goes at the end of the block. It never
+    lands inside brackets, inline code or a link; with no safe place, it
+    returns -1 and the clause is not selected.
 
     :param text: one paragraph or list item
     :param end: offset just after the date reference
-    :returns: offset in the block
+    :returns: offset in the block, or -1
     """
-    for link in _LINK.finditer(text):
-        if link.start() < end <= link.end():
-            end = link.end()
-    at = len(text.rstrip())
+    spans = _shielded(text)
+
+    def safe(at: int) -> bool:
+        """Tell whether an offset lies outside every shielded span.
+
+        :param at: offset in the block
+        :returns: whether a label may go there
+        """
+        return not any(start < at < stop for start, stop in spans)
+
     for stop in re.finditer(r"[.!?](?=\s|$)", text):
-        if stop.start() < end or _depth(text, stop.start()):
+        if stop.start() < end or not safe(stop.start()):
             continue
-        rest = text[stop.end() :].lstrip()[:1]
-        letter = re.search(r"(?<!\w)([^\W\d_])$", text[: stop.start()])
-        # "gate A. Lunch": a capital letter, then a capital, ends a sentence.
-        initial = bool(letter) and letter[1].isupper() and rest.isupper()
         if stop.group() == "." and (
-            (_ABBREVIATION.search(text[: stop.start()]) and not initial)
-            or re.match(r"\s+[^\W\d_]", text[stop.end() :])
-            and text[stop.end() :].lstrip()[:1].islower()
+            _ABBREVIATION.search(text[: stop.start()])
+            or text[stop.end() :].lstrip()[:1].islower()
         ):
             continue
-        at = stop.start()
-        break
-    if _depth(text, at):
-        opened = at
-        while _depth(text, opened):
-            opened = text.rindex("(", 0, opened)
-        before = len(text[:opened].rstrip())
-        # Never before the date: then the end of the block.
-        at = before if before >= end else len(text.rstrip())
-    return at
+        return stop.start()
+    at = len(text.rstrip())
+    return at if safe(at) else -1
 
 
 def language(text: str, note: str) -> str:
@@ -526,6 +519,9 @@ def select_clauses(
         if after and not _FUTURE.search(text):
             continue
         anchor = max(e for _, e, when in past if when == latest)
+        insert_at = _insertion(text, anchor)
+        if insert_at < 0:
+            continue
         selected.append(
             Clause(
                 start,
@@ -533,7 +529,7 @@ def select_clauses(
                 text,
                 latest,
                 written_after=after,
-                insert_at=start + _insertion(text, anchor),
+                insert_at=start + insert_at,
             )
         )
     return selected

@@ -396,6 +396,12 @@ def test_happened_requires_this_clauses_evidence():
             "delivered",
             True,
         ),
+        (
+            "The parcel was supposed to be delivered on 12 January 2026.",
+            "delivered",
+            False,
+        ),
+        ("Het pakje zou geleverd worden op 12 januari 2026.", "geleverd", False),
     ],
 )
 def test_outcome_is_a_verbatim_quote(record, outcome, accepted):

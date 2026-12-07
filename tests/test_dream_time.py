@@ -360,6 +360,9 @@ def test_unrelated_note_is_not_evidence():
         "<div>\nDeploy on 10 January 2026.\n</div>\n",
         "<!-- Deploy on\n10 January 2026. -->\n",
         "Item | Datum\n--- | ---\nKeuken | 3 maart 2025\nBad | 10 juni 2027\n",
+        "Item | Datum\n- | -\nKeuken | 3 maart 2025\nBad | 10 juni 2027\n",
+        "    Deploy on 10 January 2026.\n",
+        "+++\ntitle = 'Deploy on 10 January 2026'\n+++\n",
     ],
 )
 def test_code_tables_and_html_are_never_selected(body):
@@ -410,16 +413,16 @@ def test_every_list_marker_starts_its_own_item():
             "Bo comes (on 10 January 2026, maybe\nlater)",
         ),
         (
-            "Bo comes (on 10 January 2026, maybe\nlater",
-            "Bo comes (on 10 January 2026, maybe\nlater",
+            "Bo meets J. Peeters on 10 January 2026. Then home.",
+            "Bo meets J. Peeters on 10 January 2026",
         ),
         (
-            "Bo comes on 10 January 2026 (maybe later",
-            "Bo comes on 10 January 2026",
+            "Bo comes on 10 January 2026 with J. Peeters. Then home.",
+            "Bo comes on 10 January 2026 with J. Peeters",
         ),
         (
-            "Bo waits at gate A. Lunch on 10 January 2026 at gate B. Then home.",
-            "Bo waits at gate A. Lunch on 10 January 2026 at gate B",
+            "Bo comes on 10 January 2026, see `make deploy. now` today. Done.",
+            "Bo comes on 10 January 2026, see `make deploy. now` today",
         ),
         (
             "Bo comes on 10 January 2026 and\nstays a week. Done.",
@@ -484,3 +487,25 @@ def test_numbered_line_inside_a_paragraph_is_not_an_item():
         "Plan:\n\n1. Bo comes on 10 January 2026.\n2. Al comes on 11 January 2026.\n"
     )
     assert len(select_clauses("plan", "Plan", listed, date(2027, 3, 15))) == 2
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Bo comes (on 10 January 2026, maybe\nlater",
+        "Bo comes on 10 January 2026 (maybe",
+    ],
+)
+def test_unclosed_bracket_leaves_the_clause_out(body):
+    """With no safe place for a label, the clause is not selected."""
+    assert not select_clauses("plan", "Plan", body, date(2027, 3, 15))
+
+
+def test_numbered_list_after_a_paragraph_line_is_split():
+    """A "1." list right after a paragraph line is a list; each item gets its own label."""
+    body = "Plan:\n1. Bo comes on 10 January 2026\n2. Al comes on 11 January 2026\n"
+    clauses = select_clauses("plan", "Plan", body, date(2027, 3, 15))
+    assert [body[c.start : c.insert_at] for c in clauses] == [
+        "1. Bo comes on 10 January 2026",
+        "2. Al comes on 11 January 2026",
+    ]

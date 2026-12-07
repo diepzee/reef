@@ -1668,14 +1668,20 @@ vastgelegd)", "(verlopen)" or "(gepland; uitkomst: …, zie [[note]])". Nothing
 is removed, so no fact can be lost; the facts check still runs.
 
 Before any request, code leaves out passages that are records, not plans:
-everything under or before a recap heading (such as "Achteraf", "Outcome",
+everything under or before a recap heading (such as "Achteraf", "Terugblik",
 "How it went"); passages that already carry a dream label; and passages dated
 on or before the day the note was written that hold no plan wording. Code
-fences, tables and HTML blocks are never sent. A label goes at the end of the
-dated sentence, which may run over wrapped lines of its own paragraph or list item (an abbreviation such as "e.g." or
-"bv." does not end a sentence), else at the end of that paragraph or item, and never inside
-parentheses. The outcome of a "happened" label must be copied word for word
-from its record, with no negation such as "not", "wasn't" or "niet" before it in its sentence, and holds no markup. Tables count with or without leading pipes.
+fences, indented code, tables, HTML blocks and front matter are never sent:
+block structure comes from a CommonMark parser with GFM tables
+(`markdown-it-py`). A label goes at the end of the dated sentence, which may
+run over wrapped lines of its own paragraph or list item (an abbreviation such
+as "e.g." or "bv.", or an initial such as "J.", does not end a sentence), else
+at the end of that paragraph or item. It never lands inside brackets, inline
+code or a link; with no safe place, the passage is left alone. The outcome of
+a "happened" label must be copied word for word from its record, with no
+negation ("not", "wasn't", "niet") and no hedge or plan wording ("supposed
+to", "should", "zou", "gepland") before it in its sentence, and holds no
+markup.
 The [Gemini generateContent API](https://ai.google.dev/api/generate-content)
 reports numeric input, response and thought tokens. Output usage includes
 both response and thought tokens. No SDK tracing is enabled. Timeouts and

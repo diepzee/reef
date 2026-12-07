@@ -35,6 +35,13 @@ _NEGATION = re.compile(
     r"niet|geen|nooit|niets|niemand|nergens|zonder|noch)(?!\w)|n['’]t(?!\w)"
 )
 """Negations, contractions too; one before the quote in its sentence may flip it."""
+_HEDGE = re.compile(
+    r"(?<!\w)(?:supposed to|expected to|planned to|scheduled to|intended to|"
+    r"meant to|due to be|should|would|could|might|will|shall|"
+    r"zou|zouden|zal|zullen|moet|moeten|verwacht|gepland|voorzien|"
+    r"normaal gezien|hopelijk)(?!\w)"
+)
+"""Hedge or plan wording: a quote after it repeats a plan, not an outcome."""
 
 
 def _quoted(outcome: str, record: str) -> bool:
@@ -42,12 +49,14 @@ def _quoted(outcome: str, record: str) -> bool:
 
     The quote is refused where the record's sentence holding it has a
     negation before it ("not yet delivered", "wasn't delivered", "niet op
-    tijd geleverd"), since quoting past it would flip the meaning.
+    tijd geleverd"), since quoting past it would flip the meaning, or hedge
+    or plan wording ("was supposed to be delivered", "zou geleverd worden"),
+    since that repeats a plan.
 
     :param outcome: the model's outcome
     :param record: the evidence record's text
     :returns: whether some occurrence starts and ends on word boundaries and
-        has no negation before it in its sentence
+        has no negation or hedge before it in its sentence
     """
     quote, text = _normal(outcome), _normal(record)
     if not quote:
@@ -55,7 +64,7 @@ def _quoted(outcome: str, record: str) -> bool:
     for match in re.finditer(rf"(?<!\w){re.escape(quote)}(?!\w)", text):
         ends = [m.end() for m in re.finditer(r"[.!?;](?=\s)", text[: match.start()])]
         sentence = text[ends[-1] if ends else 0 : match.start()]
-        if not _NEGATION.search(sentence):
+        if not _NEGATION.search(sentence) and not _HEDGE.search(sentence):
             return True
     return False
 
