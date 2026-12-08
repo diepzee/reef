@@ -159,6 +159,16 @@ def dream_statements() -> list[str]:
                 AND a.space_id = NULLIF(current_setting('app.dream_space_id', true), '')::uuid) THEN
                 RETURN false;
               END IF;
+              -- A row this dream inserted did not exist before it: undo
+              -- removes it, so the links are exactly as before the dream.
+              -- The journal keeps the action, and its link id, as history.
+              IF p_undo AND a.link_status_before IS NULL THEN
+                DELETE FROM links WHERE id = a.link_id AND version = a.version_after
+                  AND from_engram_id IN (SELECT id FROM engrams WHERE space_id = a.space_id)
+                  AND to_engram_id IN (SELECT id FROM engrams WHERE space_id = a.space_id);
+                GET DIAGNOSTICS changed = ROW_COUNT;
+                RETURN changed = 1;
+              END IF;
               UPDATE links SET status = CASE WHEN p_undo THEN
                 COALESCE(a.link_status_before, 'superseded') ELSE a.link_status_after END,
                 superseded_at = CASE WHEN (CASE WHEN p_undo THEN

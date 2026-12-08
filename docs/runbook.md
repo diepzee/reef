@@ -1634,6 +1634,10 @@ passage or an address.
 
 ## Bringing old plans up to date (RUG-28)
 
+**Parked on 8 December 2026: keep `REEF_DREAM_TIME` off.** The measurement
+showed no gain in answers and missed the repair and correctness bars; see
+"Parked on 8 December 2026" in `docs/specs/2026-12-03-dreaming-design.md`.
+
 Keep dreaming off until the independent mechanism measurement passes. The
 time job needs all four switches: `REEF_DREAM_ENABLED=1`,
 `REEF_DREAM_TIME=1`, `REEF_DREAM_OUTSIDE_MODEL=1`, and the space owner's

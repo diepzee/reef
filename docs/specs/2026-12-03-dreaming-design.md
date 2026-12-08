@@ -273,6 +273,20 @@ passage. What changed:
   at US$0.67 for both spaces.
 - **Judging fits Codex.** The independent judge runs per changed note.
 
+## Parked on 8 December 2026: job 1 stays off
+
+Job 1, "bring time up to date", is parked. It stays switched off
+(`REEF_DREAM_TIME` off). The 8 December measurement missed the bars:
+
+- It repaired 64% of the known stale statements. The bar is 80%.
+- 50% of its changes were judged correct. The bar is 95%.
+- It changed 22 notes that had nothing wrong with them.
+- The independent answerer got all 18 time questions right, both before and
+  after the dream. So the job made no answer better.
+
+Next is job 2, contradictions. Before building it, check that its questions
+fail without a dream; otherwise a dream cannot show a gain there either.
+
 ## Out of scope
 
 - Episodes and wrap-ups (RUG-24).
