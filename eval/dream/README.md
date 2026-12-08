@@ -349,8 +349,9 @@ runner is responsible for preserving recall order and restricting the
 answerer's context; the offline scorer cannot verify its execution.
 
 Have the actual answers judged against the fact ledger (the judge may see
-it; the answerer may not). For contradictions, correctness includes the
-right value and whether it changed or was copied wrongly. Do not force
+it; the answerer may not). For contradictions, correctness follows
+ruling 6: the value that holds on 15 March 2027, never the old or wrong
+value as current, and an unresolved pair reported as a disagreement. Do not force
 before-answers to be wrong: the dated evidence already exists, so a good
 answerer may resolve a contradiction before repair. Supply `--answers`:
 

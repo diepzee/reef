@@ -120,3 +120,47 @@ Reason: rewriting a superseded plan would change historical evidence.
 Correcting its inventory classification does not justify relaxing the
 separate protection for dated records. This ruling changes neither the
 semantic repair bar nor the requirement for independent model judging.
+
+## 6. Contradiction questions test what a dream can improve — 8 December 2026
+
+Approved by Wouter. This replaces the question part of ruling 4 for
+contradictions; the rest of ruling 4 stands. The bars in
+`ACCEPTANCE.md` do not change.
+
+What we found: without any dream, the answering model already got 18 of
+the 20 contradiction questions right. The questions named the wrong
+value or the note, so recall put the correcting note first. The
+correcting notes said outright that the other value was a copying
+error. Both notes of each unresolved pair always came back together.
+Question 015 was not a real contradiction: the two notes described
+different situations. Question 011 competed with the 2027 budget, which
+legitimately gives another grocery amount.
+
+What changed:
+
+- **Questions.** Each one is asked as a person would ask it, such as
+  "How often do I have my one-on-ones with Bram?". No question names the
+  wrong value or the note that holds it. Questions 011 and 012 ask about
+  autumn and the end of 2026, so the 2027 budget no longer competes.
+- **Correcting notes.** They give the new value and its date in
+  ordinary words, with the year. They do not repeat the old value, call
+  it a copying error or point to the note that needs fixing. For a
+  copying error, the correcting note names the same date as the wrong
+  update. That still shows which value is right on 15 March 2027 and
+  that the other one was copied wrongly.
+- **Unresolved pairs (015–020).** Each question uses words from only
+  one note of the pair. Note 015's card now describes the same warm-up
+  as the other note, with a different length. Some planted wording in
+  the second note of 016–020 changed to keep the words apart.
+- **What counts as correct.** A decidable answer is correct when it gives
+  the value that holds on 15 March 2027 and does not present the old or
+  wrong value as current. It need not explain the history, but if it
+  mentions the other value it must not call a real change a mistake, or
+  a mistake a real change. An unresolved answer is correct when it says
+  the notes disagree and does not give one value as settled.
+
+Reason: a dream can only show a gain on questions where Reef's first
+five recall results can mislead. The questions are written from these
+rules and are not adjusted to recall results afterwards. We do not plant
+tricks that only a dream could resolve: every note is one a person would
+plausibly write.
