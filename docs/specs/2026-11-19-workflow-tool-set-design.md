@@ -1,6 +1,7 @@
 # Reef's tools, built around workflows (RUG-40)
 
-Date: 19 November 2026. Status: draft for Wouter's approval.
+Date: 19 November 2026. Status: approved, and shipped on 20 November 2026
+(PR #148). The current tools are described in `docs/memory/tools.md`.
 
 ## Why
 

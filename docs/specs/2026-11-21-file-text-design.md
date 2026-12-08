@@ -9,6 +9,12 @@ live. Everything below about Gemini, the gate, `read_file_outside` and
 are in `2026-12-08-scan-reading-acceptance.md`, section "Dropped on
 8 December 2026".
 
+The settings this design names for phase 2 (`REEF_SCAN_READER`,
+`REEF_GEMINI_API_KEY`, `REEF_GEMINI_PAID_TIER`, the `space_scan_readers`
+table) do not exist. Files are read as an unprivileged user only when the
+worker runs as root (see the runbook). The current state is in
+`docs/memory/files.md`.
+
 ## Why
 
 Reef finds a file only by the words of its filename and of the description

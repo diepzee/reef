@@ -6,6 +6,20 @@ this one wins. Section 9 says what it replaces.
 
 **State described:** release 2.7.1, 27 November 2026.
 
+**Out of date since 8 December 2026.** The current state is in
+`docs/memory/README.md`, and that guide wins where the two differ. In short:
+- Dreaming (3.3 to 3.5): RUG-26 to RUG-28 are done. Dreams may rewrite since
+  3 December, and the model only returns a status that code turns into a
+  label (PR #231). Job 1 is parked, and job 2 was parked before it was built.
+- The rest of the engine redesign (RUG-20) is frozen since 8 December 2026.
+- File reading (3.8): phase 1 is live; phase 2 was dropped on 8 December.
+- Search (2.2): `rrf_k` is 10 in the code, and typed codes come first by
+  default. The reranker reads one passage of 1,000 characters in production.
+- Spreading (3.2) passes weight along links for two rounds. It is not
+  PageRank.
+
+The text below is kept as the record of what was decided and when.
+
 **Terms** follow `docs/glossary.md`: space, engram, person, assistant, link,
 association, activation, dreaming. Code names appear in `code style`. A few
 of them are older than the glossary: the table for activation is

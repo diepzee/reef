@@ -1,5 +1,9 @@
 # A typed code keeps its place, then a smaller merge constant (2 December 2026)
 
+**Status, 8 December 2026:** `REEF_SEARCH_RRF_K` is 10 and typed codes come
+first by default (`REEF_SEARCH_CODES_FIRST` on; each account can turn it off
+in Memory settings). See `docs/memory/search.md`. The status below is history.
+
 **Status, 2 December 2026:** `REEF_SEARCH_RRF_K` is 20 (PR #217). Steps 1 to 3
 are built behind the flag `REEF_SEARCH_CODES_FIRST`, off. Steps 4 and 5 are
 not done yet. Where this document says a rule ships on with no switch of its
