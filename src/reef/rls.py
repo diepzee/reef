@@ -1528,7 +1528,9 @@ def link_statements() -> list[str]:
     - It does nothing unless the caller may change that engram.
     - It returns nothing, so it cannot be used to count or probe.
 
-    Rows are never deleted except with one of their engrams.
+    Rows are never deleted except with one of their engrams, or by undoing
+    the dream that inserted them (``reef_dream_link`` in
+    :mod:`reef.dream_schema`).
 
     :returns: SQL statements to execute in order
     """
