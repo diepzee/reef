@@ -50,6 +50,10 @@ wording still needs independent re-review. No dream has been run here.
 
 ### Contradictions
 
+Questions, correcting notes and answers were rewritten on 8 December
+2026; see ruling 6 in [RULINGS.md](RULINGS.md). The notes below describe
+the earlier version.
+
 - **Evidence and history:** fourteen distinct notes now use payslip,
   leave-calendar, meal-card, phone-call, letter, payment, budget and
   exercise-card contexts. Seven are real changes: meeting cadence, savings interest, choir room,
