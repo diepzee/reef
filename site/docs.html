@@ -241,6 +241,16 @@ footer a { color: var(--muted); }
         <li><a href="#spaces-and-engrams">Spaces and engrams</a></li>
         <li><a href="#reading">How your assistant reads</a></li>
         <li><a href="#writing">How your assistant writes</a></li>
+        <li><a href="#memory">What reef remembers, and how it finds it</a>
+          <ol>
+            <li><a href="#memory-kept">What is kept</a></li>
+            <li><a href="#memory-finding">How it finds things</a></li>
+            <li><a href="#memory-files">Files</a></li>
+            <li><a href="#memory-settings">Your Memory settings</a></li>
+            <li><a href="#memory-outside-ai">The "Allow outside AI" setting</a></li>
+            <li><a href="#memory-undo">Undo and forget</a></li>
+          </ol>
+        </li>
         <li><a href="#connect">Connect an assistant</a>
           <ol>
             <li><a href="#connect-claude">Claude</a></li>
@@ -376,6 +386,125 @@ footer a { color: var(--muted); }
   <tr><td><code>correct</code></td><td>Replaces one exact passage, leaving the rest of the engram untouched.</td></tr>
   <tr><td><code>undo</code></td><td>Restores an earlier version of an engram.</td></tr>
 </table>
+
+<h2 id="memory">What <span class="reef-name">reef</span> remembers, and how it finds it</h2>
+<p>
+  <span class="reef-name">reef</span> keeps what you and your assistant write down, and
+  the files you store. It finds the right part when you ask, even in other
+  words or another language. Nothing leaves <span class="reef-name">reef</span> to
+  do this.
+</p>
+
+<h3 id="memory-kept">What is kept</h3>
+<ul>
+  <li><b>Engrams.</b> Every version is kept. You can always go back to an earlier
+    one.</li>
+  <li><b>Files and images,</b> and the text <span class="reef-name">reef</span> reads
+    inside them.</li>
+  <li><b>Links between engrams.</b> A <code>[[link]]</code> in an engram connects it
+    to another. When a new engram replaces an old one, for example a new
+    contract, <span class="reef-name">reef</span> shows the new one first. The old
+    one stays, and says what replaced it.</li>
+  <li><b>A record of your own use:</b> which engrams you open or write, what you
+    search for, and which tools your assistant calls, with the reason it gave.
+    Only you can see these, also in a shared space. Searches and calls are
+    deleted after 90 days.</li>
+</ul>
+<p>
+  <span class="reef-name">reef</span> does not record your conversations. It keeps
+  only what is written into it.
+</p>
+
+<h3 id="memory-finding">How it finds things</h3>
+<p>When your assistant asks <code>recall</code> a question, <span class="reef-name">reef</span>:</p>
+<ol>
+  <li>looks for the words of your question, in English and Dutch;</li>
+  <li>looks for engrams and files that mean the same thing, even in other words
+    or the other language;</li>
+  <li>puts the best of both first, and gives your assistant the passage that
+    answers the question.</li>
+</ol>
+<p>
+  If you type a code, such as a policy number, a ticket number, a number plate
+  or an e-mail address, the engram that holds it comes first.
+</p>
+<p>
+  The models that do this run on <span class="reef-name">reef</span>'s own servers.
+  Search only ever sees what you may open: a search in a shared space never
+  shows another member's private engrams.
+</p>
+<p>
+  When a memory grows large, <code>load_index</code> lists the most important
+  engrams and sums up the rest per folder. Your assistant can open a folder,
+  and <code>recall</code> still finds every engram, listed or not.
+</p>
+
+<h3 id="memory-files">Files</h3>
+<p>
+  <span class="reef-name">reef</span> reads the text inside the files you store, once,
+  on its own servers. Your assistant can then find a passage inside a file and
+  tell you the page.
+</p>
+<table>
+  <tr><th>File</th><th>How it is read</th></tr>
+  <tr><td>PDF with text in it</td><td>The text is taken from the file.</td></tr>
+  <tr><td>Scanned PDF, photo of a document</td><td>Read by a text-recognition program on <span class="reef-name">reef</span>'s servers, in Dutch, French and English.</td></tr>
+  <tr><td>Word, Excel, PowerPoint, web page, Markdown, plain text</td><td>The text is taken from the file.</td></tr>
+  <tr><td>Anything else</td><td>Not read. It is found by its name and description.</td></tr>
+</table>
+<p>
+  Printed text reads well. Handwriting often does not. A file that cannot be
+  read stays findable by its name and description. The text read from a file
+  is as private as the file: only people who can open the file can find it.
+</p>
+<p>
+  To read the text <span class="reef-name">reef</span> found, ask your assistant to
+  <code>open</code> the file. Each person can have up to 2,000 pages read a day,
+  so a large collection takes a few days.
+</p>
+
+<h3 id="memory-settings">Your Memory settings</h3>
+<p>
+  Open <b>Memory</b> from the account menu in the <a href="/app">browser app</a>.
+  The choices apply to your own searches, in every space and from every
+  assistant:
+</p>
+<ul>
+  <li><b>Search by meaning</b>, <b>reranking</b> and <b>searching inside files</b>
+    are on by default. Reranking reads the first results again to put them in
+    a better order; it runs only for very large memories.</li>
+  <li><b>Typed codes first</b> is on by default.</li>
+  <li><b>Priming</b> and <b>spreading</b> are experimental and off unless you turn
+    them on. Priming lets earlier results in the same conversation help order
+    later ones. Spreading lets engrams linked to a good match move up.</li>
+</ul>
+<p><b>Use Reef defaults</b> puts every choice back to <span class="reef-name">reef</span>'s default.</p>
+
+<h3 id="memory-outside-ai">The "Allow outside AI" setting</h3>
+<p>
+  Each space has an <b>Allow outside AI</b> setting on its page in the browser app. It is
+  off by default. Only the space's owner can change it, and every member can
+  see it. When the space gets a new owner, it goes back to off.
+</p>
+<p>
+  The setting allows an outside AI service to process text from that space.
+  <b>No feature that uses it is switched on, so today nothing is sent,</b>
+  whatever the setting says. The <a href="/privacy">privacy page</a> names the
+  service and the text it would receive.
+</p>
+
+<h3 id="memory-undo">Undo and forget</h3>
+<table>
+  <tr><th>You want to</th><th>Ask your assistant to</th><th>What happens</th></tr>
+  <tr><td>Go back to an earlier version of an engram</td><td><code>undo</code></td><td>The earlier text comes back as a new version. Nothing in the history is lost.</td></tr>
+  <tr><td>Fix one passage</td><td><code>correct</code></td><td>Only that passage changes. The old text stays in the history.</td></tr>
+  <tr><td>Delete an engram or a file for good</td><td><code>forget</code></td><td>Your assistant first tells you what will go and waits for your yes. Then the engram and its whole history, or the file with its text, go.</td></tr>
+</table>
+<p>
+  To leave with everything, export it from the <a href="#your-data">browser app</a>.
+  The download holds your engrams, history, files, the text read from them,
+  and your own records of use.
+</p>
 
 <h2 id="connect">Connect an assistant</h2>
 <p>

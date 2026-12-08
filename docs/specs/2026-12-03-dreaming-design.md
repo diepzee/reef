@@ -132,7 +132,8 @@ Which model reads and rewrites: see "Decided by Wouter".
   - through the assistant: `undo` takes a dream (and optionally one
     change), in two calls with the person's yes, as `forget` does.
 - `catch_up` tells the person what the last dream did, in counts and
-  titles, with how to undo it.
+  titles, with how to undo it. (As built, it gives counts without titles;
+  see `docs/memory/dreaming.md`.)
 
 ### Limits
 

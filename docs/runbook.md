@@ -909,8 +909,9 @@ worker does not use it.
   query, reads in one short transaction, asks the reranker, then reads the
   results in a second short transaction.
 
-**Priming and spreading (28 Nov 2026).** Both switches are off by default
-and stay off for this build. Measure before switching either on; the method
+**Priming and spreading (28 Nov 2026).** Both switches are off by default.
+Since PR #211 they are only defaults: each person can turn them on in
+Memory settings. Measure before switching either on; the method
 and empty results table are in `scripts/eval/README.md`.
 
 - `REEF_SEARCH_PRIMING=0`: earlier results in the same MCP session can lift
