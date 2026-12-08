@@ -287,6 +287,25 @@ Job 1, "bring time up to date", is parked. It stays switched off
 Next is job 2, contradictions. Before building it, check that its questions
 fail without a dream; otherwise a dream cannot show a gain there either.
 
+## Parked on 8 December 2026: job 2 is not built
+
+Job 2, "resolve contradictions", is parked before it is built. The check
+of its questions showed too little room for a dream to help:
+
+- The 20 questions were rewritten to be natural, without naming the
+  wrong value or the note (ruling 6 in `eval/dream/RULINGS.md`).
+- Without any dream, the independent answerer, reading Reef's first five
+  recall results, got 15 of the 20 right.
+- Given only the notes with the correct fact, it got 19 of 20 right.
+- So only 4 of 20 questions could improve. The target was at least 6.
+- The 6 pairs where the notes cannot tell which value holds showed no
+  room at all: recall returned both notes every time.
+- A "conflicts with" mark kept only as a link never reaches the answerer.
+  It sees only note text.
+
+The rewritten questions stay in the eval. Whether to go on with the
+other jobs is still open.
+
 ## Out of scope
 
 - Episodes and wrap-ups (RUG-24).
