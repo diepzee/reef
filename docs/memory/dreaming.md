@@ -1,0 +1,245 @@
+# Dreaming
+
+**Status:**
+
+- **Journal, undo and checks:** built 4 December 2026 (RUG-26, RUG-27,
+  PR #225). In production, but nothing writes to them: no dream runs.
+- **Job 1, bring time up to date:** built 5 December, reworked 7 December
+  (RUG-28, PRs #228, #231). **Parked** on 8 December 2026: measured, missed
+  its bars, made no answer better (PR #232). `REEF_DREAM_TIME` stays off.
+- **Job 2, resolve contradictions:** **parked before it was built** on
+  8 December 2026: its questions showed too little room to improve
+  (PRs #233, #234).
+- **Jobs 3 to 5** (merge duplicates, organise pages, write what loads
+  first): not built. **Frozen** with the rest of RUG-20 (see
+  [engine-redesign.md](engine-redesign.md)).
+
+## What it would do for a person
+
+An assistant writes memory in the moment. Some notes go stale ("the roofer
+comes on 12 January" after 12 January), some contradict each other, some
+duplicate each other. A dream is a background pass that fixes this while
+nobody waits, as Anthropic and OpenAI describe it. Every change is
+journalled and can be undone, one change or a whole dream, in the web app
+("Dream journal") or through the assistant's `undo`.
+
+## How it works
+
+### The journal (`src/reef/dreams.py`, `dream_schema.py`)
+
+| Table | Holds |
+|---|---|
+| `dreams` | Person, space, phase times, status, allowed kinds, caps, search/use pairs, tokens (input, output, thinking), cost in millionths of a dollar, elapsed ms, requests, attempted note versions, `paused_until`, refusal codes |
+| `dream_actions` | Ordered changes, kind `create`, `rewrite`, `link` or `unlink`: engram or link id, revisions and versions before and after, source ids, link status before and after |
+
+Rows hold ids and versions, never text; the text is in `revisions`. A
+header is visible to its person only. A member sees actions only in their
+spaces.
+
+### Apply and its checks
+
+- A planner reads memory only through `DreamReader`, bound to one owned
+  space. `apply` requires the recorded reads and journals them.
+- A dream transaction sets `app.dream_id` and `app.dream_space_id`; row
+  security limits it to that space; a trigger stamps revisions with
+  channel `dream`.
+- `apply` runs each rewrite in its own savepoint. Checks:
+  - **Facts:** `dreams.missing_facts` refuses a rewrite that drops a number,
+    date, name, code, planning or negation word, or tag.
+  - **Scope:** every source must be in the destination's space.
+  - **People win:** a target whose version changed since the read is left
+    alone.
+  - **Caps:** `REEF_DREAM_MAX_ACTIONS` (200) per space; below 200
+    search/use pairs (`dreams._pairs`), at most `REEF_DREAM_SMALL_CAP` (10)
+    rewrites.
+- After the embedding worker has re-embedded every changed engram, a
+  `check_dream` job reruns the structural checks and undoes the dream on
+  failure (`late_check`, `after_embedding`).
+
+### Undo
+
+- `dreams.undo_actions` walks backwards, checks versions, and skips (and
+  records why) a change that a person edited afterwards.
+- A rewrite is undone by a new revision restoring body, title, tags and
+  path. History keeps the original, the dream's and the undo's revisions.
+- A link the dream created is deleted on undo; a link it retired is set
+  active again (PR #232).
+- Web: `frontend/src/views/DreamJournal.tsx`. Assistant: `undo` with
+  `dream` and optional `action`, then a single-use `confirm` token after
+  the person's yes. `catch_up` lists recent dreams with counts per space
+  and kind.
+
+### Job 1: bring time up to date
+
+Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
+`REEF_DREAM_DELAY_SECONDS` (3,600) after the person's activity.
+
+1. **Select** (`dream_time.select_clauses`): every span with a past
+   calendar date, in Dutch or English. Excluded: replaced notes, stored
+   files, day/month-dated paths, everything under or before a recap
+   heading, spans that already carry a label, spans dated on or before
+   the note's own date without plan wording, code, tables, HTML and front
+   matter (parsed with `markdown-it-py`).
+2. **Evidence** (`outcome_evidence`): at most two short same-space
+   records per span that may say what happened; two shared content words
+   needed.
+3. **Ask the model** (`dream_model.GeminiDreamModel`): one note per
+   request, likeliest plans first, at most `REEF_DREAM_MAX_REQUESTS` (60)
+   per space dream. The model answers per span with a status only:
+   `planned`, `expired`, or `happened` with a record id and an outcome
+   copied word for word.
+4. **Code writes the label** (`dream_time_output.validate_output`): after
+   the dated sentence, in the note's language, e.g. "(planned; outcome not
+   recorded here)", "(gepland; uitkomst hier niet vastgelegd)",
+   "(expired)", "(planned; outcome: …, see [[note]])". Nothing is removed.
+   An outcome with a negation or hedge before it is refused.
+5. **Apply** through the checks above. Each refusal is stored as
+   `engram id:version:clause:code:check`, never text.
+
+**Model and money:** Gemini 4 Hydrogen (`gemini-4-hydrogen`) on the
+Gemini Developer API, paid tier, global processing. Thinking cannot be
+turned off; requests send `LOW` and thoughts count as output. Each request
+reserves its cost first. A spent quota, a free-tier key or an unreachable
+service stops the dream for all the person's spaces and pauses dreaming
+(1 h, 24 h, 15 min; PR #230). Each space that may dream gets an equal
+share of the daily cap.
+
+## Switches and limits
+
+A dream sends text out only when **all four** are on. All are off in
+production.
+
+| Switch | Default | Where |
+|---|---|---|
+| `REEF_DREAM_ENABLED` | off | App and worker |
+| `REEF_DREAM_TIME` | off | App and worker |
+| `REEF_DREAM_OUTSIDE_MODEL` | off | App and worker |
+| "Allow outside AI" (`spaces.allow_outside_model`) | off | Per space, owner only; reset on ownership change |
+
+| Limit | Default |
+|---|---|
+| `REEF_DREAM_GEMINI_API_KEY` | worker only; not in the settings object |
+| `REEF_DREAM_MODEL` | `gemini-4-hydrogen` |
+| `REEF_DREAM_COST_CAP_USD` | 1 per space dream |
+| `REEF_DREAM_DAILY_COST_CAP_USD` | 1 per person per UTC day |
+| `REEF_DREAM_INPUT_USD_PER_MILLION` / `_OUTPUT_` | 1.50 / 7.50 |
+| `REEF_DREAM_MAX_OUTPUT_TOKENS` | 4,096 (thinking included) |
+| `REEF_DREAM_TIMEOUT_SECONDS` / `_RETRIES` | 30 / 2 |
+| `REEF_DREAM_MAX_ACTIONS` | 200 |
+| `REEF_DREAM_MAX_REQUESTS` | 60 |
+| `REEF_DREAM_SMALL_CAP` | 10 |
+| `REEF_DREAM_DELAY_SECONDS` | 3,600 |
+| `REEF_DREAM_EVAL_TODAY` | read only by `scripts/eval/dream_run.py` |
+
+With `REEF_DREAM_ENABLED` off, `apply` does nothing and existing dreams
+stay readable and undoable.
+
+## Decisions
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 17 Nov 2026 | A dream acts; it does not propose. No review queue | Wouter | Safety from gates and undo, not approval |
+| 17 Nov 2026 | Only the owner's dream writes into a shared space | Wouter | |
+| 28 Nov 2026 | A dream can be undone in the web app and through the assistant, with a yes | Wouter | |
+| 3 Dec 2026 | A dream may **rewrite** notes, not only add beside them; it may not drop a fact; people's later edits win | Wouter | Adding beside a stale note cannot fix it |
+| 3 Dec 2026 | A dream works from the engrams, not from conversations | Wouter | Reef never sees a conversation |
+| 3 Dec 2026 | An outside model, behind the deployment's and the space's switch | Wouter | Extends "only scans may leave Reef" |
+| 3 Dec 2026 | A dream may mark a merged engram as replaced; any writer may undo in a shared space | Wouter | |
+| 3 Dec 2026 | Gates: found in the first five, found first, and a facts check | Wouter | Settles open points 10 and 11 |
+| 4 Dec 2026 | Google (Gemini API, paid tier) replaces Anthropic | Wouter | |
+| 4 Dec 2026 | B9: undo restores exact state and keeps all history | Wouter (PR #229) | Deleting history to pass would break revertibility |
+| 4 Dec 2026 | Ruling 5: replaced notes are history | Wouter | |
+| 5 Dec 2026 | Gemini 4 Hydrogen through the Developer API; Vertex EU path removed | Wouter | |
+| 7 Dec 2026 | The model decides, code writes the labels | Wouter (PR #231) | The first real run (below) |
+| 8 Dec 2026 | Park job 1 | Wouter | Bars missed, no answer gain |
+| 8 Dec 2026 | Ruling 6: contradiction questions are asked naturally | Wouter | The first questions leaked the answer |
+| 8 Dec 2026 | Park job 2 before building | Wouter | Too little headroom |
+
+## Measurements
+
+The bars are in [`eval/dream/ACCEPTANCE.md`](../../eval/dream/ACCEPTANCE.md):
+B1 repair at least 80%, B2 correct at least 95% (judged by a model from
+another provider), B3 no change to clean notes, B4 all 1,279 facts kept,
+B6 answers to the job's questions go up.
+
+**Job 1, offline candidate selection** (no model): 43 of 45 known defects
+reachable (95.6%). PR #231 cut the selected clauses from 530 to 209 and
+the notes sent from 156 to 98 (estimated US$0.67 for both eval spaces).
+
+**Job 1, first real run, 7 December 2026:** fixed 6 of 45 stale
+statements, refused 26, changed one clean note, and spent US$0.93 on one
+space, leaving nothing for the other under the US$1 daily cap. Causes and
+the rework are in the dreaming design, "Changed on 7 December 2026".
+
+**Job 1, after the rework, 8 December 2026** (eval world, Codex
+`gpt-6.2-sol` as independent judge and answerer):
+
+| Line | Result | Bar |
+|---|---|---|
+| B1 repair | 64% | 80% |
+| B2 judged correct | 50% | 95% |
+| B3 clean notes changed | 22 | 0 |
+| B6 time questions right | 18 of 18 before, 18 of 18 after | must rise |
+| Cost | US$0.55 | |
+
+**Job 2, headroom check without a dream** (PR #233): the answerer read
+Reef's first five recall results ("before"), then only the notes with the
+correct fact ("oracle").
+
+| Question set | Before | Oracle | Headroom (wrong before, right with oracle) | Target |
+|---|---|---|---|---|
+| First wording | 18 of 20 | 17 of 20 | | |
+| Natural wording (ruling 6) | 15 of 20 | 19 of 20 | 4 | 6 |
+
+The six pairs that cannot be decided gave no room: recall returned both
+notes every time. A "conflicts with" mark kept only as a link never
+reaches the answerer, which sees only note text.
+
+## Known limits and open work
+
+- **Replay** (60% recent, 20% surprising, 20% random) was not built; job 1
+  picks its own notes.
+- **Search replay** in the gate (B5) and the ten-dream drift test (B8)
+  were never measured.
+- The facts check is conservative: valid paraphrases may be refused, and
+  it does not check meaning.
+- A shared space with an inactive owner gets no dreaming (RUG-41, frozen).
+- The key's billing status cannot be checked from the key; check billing
+  by hand before switching on.
+- Whether to go on with jobs 3 to 5 is open; the freeze rule says: check
+  that their questions fail without the job first.
+
+## Where docs and code disagree
+
+- [`memory-engine.md`](../specs/memory-engine.md) section 3.3 says the
+  model returns each clause unchanged, planned (with a planning phrase) or
+  happened, and may rewrite selected spans. Since PR #231 the model
+  returns only a status (`planned`, `expired`, `happened`) and code writes
+  a fixed label (`dream_time_output.STATUSES`). The design's "Changed on
+  7 December" section and the runbook match the code.
+- `memory-engine.md` section 3.5 says "the jobs below remain planned", and
+  the build-order table leaves RUG-26 to RUG-28 without a state. RUG-26,
+  27 and 28 are Done; jobs 1 and 2 are parked; the rest is frozen.
+- `memory-engine.md` open point 2 says a dream makes "additions only". The
+  3 December decision lets a dream rewrite.
+- The dreaming design says `catch_up` gives "counts and titles". The code
+  gives counts per space and kind, without titles (`dreams.journal`), as
+  `memory-engine.md` says.
+- Protected clauses sent for assessment: `eval/dream/README.md` says 44 of
+  125 (before PR #231), PR #231 says 37, the runbook says 36 of 125.
+  Rerun `scripts/eval/dream_time_selection.py` for the current number.
+
+## Links
+
+- Specs: [`2026-12-03-dreaming-design.md`](../specs/2026-12-03-dreaming-design.md)
+  (current, with the 7 and 8 December sections),
+  [`memory-engine.md`](../specs/memory-engine.md) sections 3.3 to 3.5.
+- Eval: [`eval/dream/README.md`](../../eval/dream/README.md),
+  [`ACCEPTANCE.md`](../../eval/dream/ACCEPTANCE.md),
+  [`RULINGS.md`](../../eval/dream/RULINGS.md),
+  [`build-notes.md`](../../eval/dream/build-notes.md).
+- Reports: [`docs/eval/2026-12-04-dream-time-candidates.md`](../eval/2026-12-04-dream-time-candidates.md),
+  [`2026-12-04-dream-time-review.md`](../eval/2026-12-04-dream-time-review.md),
+  [`2026-12-04-dream-gemini.md`](../eval/2026-12-04-dream-gemini.md).
+- Runbook: "Bringing old plans up to date (RUG-28)".
+- PRs: #222, #225–#234. Tickets: RUG-26, RUG-27, RUG-28.
