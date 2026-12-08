@@ -3,6 +3,12 @@
 Date: 21 November 2026. Status: approved by Wouter on 21 November 2026,
 including the five calls under "Approved calls".
 
+**Phase 2 (the Gemini reader) was dropped on 8 December 2026.** Phase 1 is
+live. Everything below about Gemini, the gate, `read_file_outside` and
+`outside_read_at` describes work that was not built. The reasons and numbers
+are in `2026-12-08-scan-reading-acceptance.md`, section "Dropped on
+8 December 2026".
+
 ## Why
 
 Reef finds a file only by the words of its filename and of the description
