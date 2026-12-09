@@ -38,7 +38,7 @@ determines when it can happen — not by priority.
 - [x] **Web frontend environment and redirect.** Done 2026-08-09. The working
       configuration was non-obvious — see "Web frontend → Setup" for the full
       picture. Short version: `WORKOS_CLIENT_ID` must be the client id of a
-      **WorkOS Connect OAuth application** ("Rif Web", PKCE, managed-by-you),
+      **WorkOS Connect OAuth application** ("Reef Web", PKCE, managed-by-you),
       not the environment/default application's client id — the AuthKit
       domain's `/oauth2/authorize` only resolves Connect applications, and
       anything else 302s to `oauth2/error?error=application_not_found`. The
@@ -1087,11 +1087,23 @@ URI configuration.
 **Setup** (done 2026-08-09; kept for rebuild-from-scratch):
 
 The WorkOS account layout, established the hard way: everything lives in the
-WorkOS **Production** environment of "Haai's Project" — the AuthKit domain
+WorkOS **Production** environment of the "Reef" project — the AuthKit domain
 `thankful-origami-62.authkit.app`, the user records, and the Claude
 connector's DCR-registered clients. The **Staging** environment is empty and
 unused (0 users; its similarly-named client ids are a trap). Sign-in method
 in Production is Google OAuth; Email+Password is disabled.
+
+Google sign-in uses our own Google OAuth client, not WorkOS's demo
+credentials. It lives in the Google Cloud project `reef-auth` (organization
+rugvin.be; it replaced `rif-auth` on 9 Dec 2026, because a project ID cannot
+be renamed): Google Auth Platform → app name `reef`, user type External, web
+client `workos-authkit-reef`
+(`1031211140102-4hr2i8qkter8hk9a0rm8do80g8o3l50j.apps.googleusercontent.com`).
+Its redirect URIs are the two WorkOS shows under Authentication → Providers →
+Google: `…/google/0lpMl3nrO2oiuQzrVISq5isa0/callback` (Production) and
+`…/google/fEN4plmAg7rOsABv0eQW6vXFE/callback` (Staging). The publishing
+status must be **In production**: in **Testing**, Google refuses everyone who
+is not a listed test user.
 
 The AuthKit domain's `/oauth2/*` endpoints are WorkOS **Connect** (the OAuth
 server MCP clients register against via DCR). Its `/oauth2/authorize` only
@@ -1103,7 +1115,7 @@ own static Connect app:
 1. **Connect application.** WorkOS → Production → Connect → Applications →
    Create application → OAuth application, "Managed by you" (no consent
    screen), **Use PKCE** checked (rif's web login is a public client — no
-   secret). Ours is "Rif Web", `client_01KZK71Z2R7PYWWS9WBNG9BEBD`.
+   secret). Ours is "Reef Web", `client_01KZK71Z2R7PYWWS9WBNG9BEBD`.
 2. **Redirect URI.** On that Connect app → Sign-in callback → add
    `{REEF_BASE_URL}/api/auth/callback`.
 3. **Environment variables:**
@@ -1169,7 +1181,7 @@ Order matters — the base URL drives the OAuth audience, so flip it last.
    "Flexible" would cause a redirect loop; plain "Full" leaves the origin
    hop unvalidated.
 
-4. WorkOS dashboard → Production → Connect → Applications → Rif Web →
+4. WorkOS dashboard → Production → Connect → Applications → Reef Web →
    Sign-in callback → added `https://reefwith.me/api/auth/callback`. The
    railway.app callback is still listed and still marked **Default**;
    retiring it later means reassigning Default first, since WorkOS
@@ -1294,7 +1306,7 @@ straight back to how reef has run since go-live.
    (which in turn requires `REEF_JWT_SIGNING_KEY` and
    `REEF_OAUTH_STORE_DIR`) — reef itself becomes the authorization server,
    using FastMCP's OAuth proxy. AuthKit stays the identity provider,
-   behind a single WorkOS Connect app ("Rif MCP"), and reef serves the
+   behind a single WorkOS Connect app ("Reef MCP"), and reef serves the
    consent page a connecting client sees.
 
 **A partial proxy configuration refuses to boot, on purpose.** Setting
@@ -1327,9 +1339,9 @@ to re-register.
 
 ### Cutover checklist
 
-1. WorkOS dashboard: create a Connect app named "Rif MCP"; register its
+1. WorkOS dashboard: create a Connect app named "Reef MCP"; register its
    redirect URI, `https://reefwith.me/auth/callback`. Web login is
-   unaffected — it keeps `/api/auth/callback` on the separate "Rif Web"
+   unaffected — it keeps `/api/auth/callback` on the separate "Reef Web"
    app: different app, different path.
 2. `railway volume add --mount-path /data` on `rif-app`. Attaching a
    volume redeploys the service; harmless to do before the four vars
@@ -2070,10 +2082,10 @@ replacement in the answer.
 | Var | Purpose |
 |---|---|
 | `WORKOS_AUTHKIT_DOMAIN` | AuthKit app domain (`thankful-origami-62.authkit.app`, owned by the WorkOS **Production** environment); auth refuses to boot without it |
-| `WORKOS_CLIENT_ID` | Client id of the "Rif Web" **Connect OAuth application** (browser login only; the MCP path never reads it). Not the environment/default application client id — that one gets `application_not_found` |
+| `WORKOS_CLIENT_ID` | Client id of the "Reef Web" **Connect OAuth application** (browser login only; the MCP path never reads it). Not the environment/default application client id — that one gets `application_not_found` |
 | `REEF_SESSION_SECRET` | 64-char hex; seals the browser session + OAuth state cookies |
 | `REEF_BASE_URL` | Public root URL, no path; drives advertised resource URL + token audience |
-| `WORKOS_MCP_CLIENT_ID` / `WORKOS_MCP_CLIENT_SECRET` | The "Rif MCP" Connect app (NOT "Rif Web"). Setting either selects the OAuth-proxy branch: reef becomes the authorization server. Unset both to roll back to AuthKit-as-AS |
+| `WORKOS_MCP_CLIENT_ID` / `WORKOS_MCP_CLIENT_SECRET` | The "Reef MCP" Connect app (NOT "Reef Web"). Setting either selects the OAuth-proxy branch: reef becomes the authorization server. Unset both to roll back to AuthKit-as-AS |
 | `REEF_JWT_SIGNING_KEY` | 64-char hex (generate like `REEF_SESSION_SECRET`). Signs reef-issued JWTs and keys the OAuth store's encryption. Rotating it = every connector re-registers |
 | `REEF_OAUTH_STORE_DIR` | OAuth state directory; must live on the volume (`/data/oauth`) or every deploy wipes every connector registration |
 | `REEF_ALLOWED_CLIENT_REDIRECTS` | Optional comma-separated redirect-URI patterns; default allows Claude, ChatGPT, and loopback CLIs |
