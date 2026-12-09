@@ -2163,6 +2163,11 @@ a.topbar-crumb:hover {
   font-weight: 600;
 }
 
+.profile-email {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
 .profile-block {
   padding: 16px;
   border: 1px solid var(--hairline);
@@ -2261,11 +2266,26 @@ a.topbar-crumb:hover {
 }
 
 .delete-zone {
-  border-color: var(--danger-border);
+  padding: 16px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  margin-bottom: 16px;
 }
 
 .delete-zone .export-card-copy h2 {
   color: var(--danger);
+}
+
+.delete-reveal {
+  border-color: var(--danger-border);
+  color: var(--danger);
+  background: var(--elevated);
+}
+
+.delete-reveal:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
 }
 
 .delete-guards {
@@ -2355,17 +2375,30 @@ a.topbar-crumb:hover {
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
   background: var(--panel);
+  box-shadow: var(--lift);
+}
+
+.signed-out h1 {
+  margin: 0 0 8px;
+  font-size: var(--text-xl);
+}
+
+.signed-out p {
+  margin: 0 0 20px;
+  color: var(--ink-secondary);
+  font-size: var(--text-base);
+  line-height: 1.55;
 }
 
 .lockup-c {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-size: 18px;
+  gap: 8px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 /* ============================================================================

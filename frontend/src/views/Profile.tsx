@@ -120,13 +120,15 @@ export default function Profile() {
 
   return (
     <div>
-      <h1>Profile</h1>
+      <div className="ed-head">
+        <h1>Profile</h1>
+      </div>
 
       <div className="profile-head">
         <Avatar name={me?.display_name ?? ""} src={me?.avatar} size="md" />
         <div>
           <div className="profile-name">{me?.display_name ?? ""}</div>
-          <div className="muted">{me?.email ?? ""}</div>
+          <div className="muted profile-email">{me?.email ?? ""}</div>
         </div>
       </div>
 
