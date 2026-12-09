@@ -206,6 +206,16 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 .engram h3 { font-size: 19px; letter-spacing: -0.02em; margin: 10px 0 8px; }
 .engram ul { margin: 0; padding: 0 0 0 1.1em; font-size: 15px; line-height: 1.5; color: var(--ink-secondary); }
 .engram-meta { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.relay { transition: opacity 280ms var(--ease); }
+.relay.is-swapping { opacity: 0; }
+.relay-picker { display: flex; justify-content: center; gap: 6px; margin-top: 32px; }
+.relay-picker[hidden] { display: none; }
+.relay-picker button {
+  min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid transparent;
+  background: transparent; color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer;
+}
+.relay-picker button:hover { color: var(--ink); }
+.relay-picker button[aria-pressed="true"] { border-color: var(--hairline-strong); color: var(--ink); background: var(--panel); }
 @media (prefers-reduced-motion: no-preference) {
   .relay > * { opacity: 0; animation: relay-in 600ms var(--ease) forwards; }
   .relay > .relay-link { animation-name: relay-draw; animation-duration: 450ms; }
@@ -402,11 +412,11 @@ footer a:hover { color: var(--ink); }
       <a class="btn btn-secondary" href="/docs">Read the docs</a>
     </div>
 
-    <div class="relay">
+    <div class="relay" data-relay>
       <figure class="chat">
-        <figcaption class="chat-who"><b>You</b>, in Claude</figcaption>
-        <p class="bubble bubble-said">We moved releases to Tuesday morning. Sam owns the checklist.</p>
-        <p class="bubble bubble-reply">Got it. I saved that to the team space.</p>
+        <figcaption class="chat-who" data-relay-part="who1"><b>You</b>, in Claude</figcaption>
+        <p class="bubble bubble-said" data-relay-part="said1">The plumber comes Thursday at 9. Olga will be home.</p>
+        <p class="bubble bubble-reply" data-relay-part="reply1">Got it. I saved that to the household space.</p>
       </figure>
       <div class="relay-link" aria-hidden="true"></div>
       <div class="engram">
@@ -414,19 +424,24 @@ footer a:hover { color: var(--ink); }
           <svg viewBox="7 8 50 48" width="18" height="17" fill="none" aria-hidden="true"><use href="#reef-single-fold"/></svg>
           <span>Saved in <span class="reef-name" style="color:inherit">reef</span></span>
         </div>
-        <h3>Release cadence</h3>
+        <h3 data-relay-part="title">Home repairs</h3>
         <ul>
-          <li>Releases go out Tuesday morning</li>
-          <li>Sam owns the checklist</li>
+          <li data-relay-part="fact1">Plumber comes Thursday at 9</li>
+          <li data-relay-part="fact2">Olga will be home</li>
         </ul>
-        <p class="engram-meta">Product team, updated just now</p>
+        <p class="engram-meta" data-relay-part="meta">The household, updated just now</p>
       </div>
       <div class="relay-link" aria-hidden="true"></div>
       <figure class="chat">
-        <figcaption class="chat-who"><b>Mila</b>, in ChatGPT</figcaption>
-        <p class="bubble bubble-said">When is our next release?</p>
-        <p class="bubble bubble-reply">Tuesday morning. Sam owns the checklist. Want me to open it?</p>
+        <figcaption class="chat-who" data-relay-part="who2"><b>Olga</b>, in ChatGPT</figcaption>
+        <p class="bubble bubble-said" data-relay-part="said2">When is the plumber coming?</p>
+        <p class="bubble bubble-reply" data-relay-part="reply2">Thursday at 9. You said you would be home.</p>
       </figure>
+    </div>
+    <div class="relay-picker" role="group" aria-label="Choose an example" data-relay-picker hidden>
+      <button type="button" aria-pressed="true">At home</button>
+      <button type="button" aria-pressed="false">On your own</button>
+      <button type="button" aria-pressed="false">At work</button>
     </div>
   </div>
 </header>
@@ -676,6 +691,67 @@ footer a:hover { color: var(--ink); }
       panels.forEach(function (p) { p.hidden = p.getAttribute("data-client") !== client; });
     });
   });
+
+  // The hero example rotates between three situations. The first one is in
+  // the markup, so the page reads the same without this script.
+  var relay = document.querySelector("[data-relay]");
+  var picker = document.querySelector("[data-relay-picker]");
+  if (relay && picker) {
+    var examples = [
+      null,
+      {
+        who1: "<b>You</b>, in Claude",
+        said1: "I\u2019m allergic to penicillin. My GP is Dr. Peeters.",
+        reply1: "Got it. I saved that to your personal space.",
+        title: "Health", fact1: "Allergic to penicillin", fact2: "GP is Dr. Peeters",
+        meta: "Personal, only you",
+        who2: "<b>You</b>, a week later in ChatGPT",
+        said2: "Which doctor do I call about this rash?",
+        reply2: "Dr. Peeters, your GP. Mention your penicillin allergy."
+      },
+      {
+        who1: "<b>You</b>, in Claude",
+        said1: "Acme wants its invoices on the first of the month.",
+        reply1: "Got it. I saved that to the team space.",
+        title: "Acme", fact1: "Invoices go out on the first", fact2: "Asked for by Acme",
+        meta: "Client work, updated just now",
+        who2: "<b>Mila</b>, in Codex",
+        said2: "When do we invoice Acme?",
+        reply2: "On the first of the month. Acme asked for that."
+      }
+    ];
+    var parts = {};
+    relay.querySelectorAll("[data-relay-part]").forEach(function (el) {
+      parts[el.getAttribute("data-relay-part")] = el;
+    });
+    examples[0] = {};
+    Object.keys(parts).forEach(function (key) { examples[0][key] = parts[key].innerHTML; });
+    var buttons = [].slice.call(picker.querySelectorAll("button"));
+    var current = 0;
+    var timer = null;
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(index) {
+      current = index;
+      buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", i === index ? "true" : "false"); });
+      relay.classList.add("is-swapping");
+      window.setTimeout(function () {
+        Object.keys(parts).forEach(function (key) { parts[key].innerHTML = examples[index][key]; });
+        relay.classList.remove("is-swapping");
+      }, still ? 0 : 280);
+    }
+    function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
+    function start() {
+      if (still || timer) return;
+      timer = window.setInterval(function () { show((current + 1) % examples.length); }, 7000);
+    }
+    buttons.forEach(function (button, index) {
+      button.addEventListener("click", function () { stop(); relay.onmouseleave = null; show(index); });
+    });
+    relay.onmouseenter = stop;
+    relay.onmouseleave = start;
+    picker.hidden = false;
+    start();
+  }
 
   // Copy buttons.
   var copyButtons = document.querySelectorAll(".copy-value");
