@@ -20,8 +20,6 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
-
 class FakeApiError extends Error {
   status: number;
   code: string;
@@ -87,15 +85,11 @@ const { default: SpaceView } = await import("./SpaceView");
 /** Render the space engram for `space`. */
 function renderSpace(space = "trip") {
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {}, setAppearance: () => {} }}
-    >
-      <MemoryRouter initialEntries={[`/s/${space}`]}>
+    <MemoryRouter initialEntries={[`/s/${space}`]}>
       <Routes>
         <Route path="/s/:space" element={<SpaceView />} />
       </Routes>
-      </MemoryRouter>
-    </AppearanceContext.Provider>,
+    </MemoryRouter>,
   );
 }
 
@@ -125,15 +119,12 @@ test("no space is left or deleted from this screen", () => {
   expect(screen.queryByText(/Delete this space/)).toBeNull();
 });
 
-test("the personal space is styled from this screen, having no sheet", () => {
-  // Every shared space reaches the picker from Manage. The personal one has
-  // no roster and so no sheet, and would otherwise lose the control.
+test("no colour or sea-creature picker is shown on personal or shared spaces", () => {
   renderSpace("personal");
-  expect(screen.getByText("Appearance")).toBeDefined();
-  expect(screen.getByText("Colour")).toBeDefined();
-});
-
-test("a shared space keeps its appearance behind Manage, not in the body", () => {
-  renderSpace();
-  expect(screen.queryByText("Appearance")).toBeNull();
+  expect(screen.queryByText("Colour")).toBeNull();
+  expect(screen.queryByText("Icon")).toBeNull();
+  cleanup();
+  renderSpace("trip");
+  expect(screen.queryByText("Colour")).toBeNull();
+  expect(screen.queryByText("Icon")).toBeNull();
 });

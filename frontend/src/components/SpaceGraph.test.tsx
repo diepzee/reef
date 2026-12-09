@@ -10,7 +10,6 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
 import {
   SpaceGraph,
   constrainNodeDragToCluster,
@@ -22,13 +21,9 @@ import {
 /** Render the graph for `spaces`, under the contexts it expects. */
 function renderGraph(spaces: unknown[]) {
   return render(
-    <AppearanceContext.Provider
-      value={{ appearance: {} as never, setAppearance: () => {} }}
-    >
-      <MemoryRouter>
-        <SpaceGraph spaces={spaces as never} />
-      </MemoryRouter>
-    </AppearanceContext.Provider>,
+    <MemoryRouter>
+      <SpaceGraph spaces={spaces as never} />
+    </MemoryRouter>,
   );
 }
 

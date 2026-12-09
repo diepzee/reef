@@ -2697,62 +2697,18 @@ a.topbar-crumb:hover {
   flex-wrap: wrap;
 }
 
-/* LookPicker (restyled as clean Precision Grid swatches) */
-.look {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.look-note {
-  margin: 0 0 10px;
-  font-size: var(--text-sm);
-}
-
-.look-field {
+/* Sheet field group */
+.mbs-field {
   margin-bottom: 10px;
 }
 
-.look-label {
+.mbs-field-label {
   font-family: var(--font-mono);
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
   margin-bottom: 6px;
-}
-
-.look-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.look-tile {
-  min-width: 32px;
-  min-height: 32px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--hairline);
-  position: relative;
-}
-
-.look-tile-glyph {
-  background: var(--ground);
-}
-
-.look-tile-glyph.on {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
-}
-
-.look-tile .look-tick {
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
 }
 
 /* What's new dialog */

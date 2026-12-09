@@ -13,7 +13,6 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
 import type { Me } from "../types";
 import { ReleaseNotesContext } from "../useReleaseNotes";
 
@@ -44,21 +43,17 @@ const ME: Me = {
 /** Render the sidebar as seen from `path`. */
 function renderSidebar(path = "/") {
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {} as never, setAppearance: () => {} }}
+    /* Sidebar renders AccountMenu, which calls useReleaseNotes(). Not
+       mocked (unlike useMembersSheet above): a mocked module here raced
+       against AccountMenu.test.tsx's own dynamic import of the real one
+       when the whole suite ran, so a real provider is used instead. */
+    <ReleaseNotesContext.Provider
+      value={{ unread: false, openReleaseNotes: () => {} }}
     >
-      {/* Sidebar renders AccountMenu, which calls useReleaseNotes(). Not
-          mocked (unlike useMembersSheet above): a mocked module here raced
-          against AccountMenu.test.tsx's own dynamic import of the real one
-          when the whole suite ran, so a real provider is used instead. */}
-      <ReleaseNotesContext.Provider
-        value={{ unread: false, openReleaseNotes: () => {} }}
-      >
-        <MemoryRouter initialEntries={[path]}>
-          <Sidebar me={ME} />
-        </MemoryRouter>
-      </ReleaseNotesContext.Provider>
-    </AppearanceContext.Provider>,
+      <MemoryRouter initialEntries={[path]}>
+        <Sidebar me={ME} />
+      </MemoryRouter>
+    </ReleaseNotesContext.Provider>,
   );
 }
 

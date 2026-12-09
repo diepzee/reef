@@ -14,7 +14,6 @@
 import { Link, useParams } from "react-router-dom";
 
 import { AvatarStack } from "../components/Avatar";
-import { LookPicker } from "../components/LookPicker";
 import { OutsideModelSetting } from "../components/OutsideModelSetting";
 import { useIndex } from "../IndexProvider";
 import { relativeTime } from "../relativeTime";
@@ -109,22 +108,6 @@ export default function SpaceView() {
               </li>
             ))}
           </ul>
-          {/*
-            The personal space is the one place this stays in the page body:
-            it has no roster, so no "Manage" and no sheet to move it into.
-            Every shared space reaches the same control from Manage instead —
-            and carries the heading and note that the sheet provides there,
-            since `LookPicker` renders only the two rows.
-          */}
-          {isPersonal && (
-            <>
-              <div className="section-label">Appearance</div>
-              <p className="muted look-note">
-                Only you. Nobody else can see this space at all.
-              </p>
-              <LookPicker alias={space} />
-            </>
-          )}
         </>
       )}
 

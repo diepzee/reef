@@ -12,8 +12,6 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
-
 let index: unknown = null;
 let error: string | null = null;
 
@@ -34,13 +32,9 @@ const { default: Home } = await import("./Home");
 
 function renderHome() {
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {} as never, setAppearance: () => {} }}
-    >
-      <MemoryRouter>
-        <Home />
-      </MemoryRouter>
-    </AppearanceContext.Provider>,
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>,
   );
 }
 

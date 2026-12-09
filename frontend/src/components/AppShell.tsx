@@ -38,11 +38,6 @@ import { Link, useLocation } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import type { Me, ReleaseNotesFeed } from "../types";
-import {
-  AppearanceContext,
-  type AppearanceMap,
-  type SpaceAppearance,
-} from "../useAppearance";
 import { MeContext } from "../useMe";
 import { useMediaQuery } from "../useMediaQuery";
 import { MembersSheetContext } from "../useMembersSheet";
@@ -95,30 +90,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMe((current) => (current ? { ...current, avatar } : current));
   }, []);
   const meContextValue = useMemo(() => ({ me, setAvatar }), [me, setAvatar]);
-
-  const [appearance, setAppearanceMap] = useState<AppearanceMap>({});
-  const setAppearance = useCallback((alias: string, look: SpaceAppearance) => {
-    setAppearanceMap((current) => ({ ...current, [alias]: look }));
-  }, []);
-  const appearanceContextValue = useMemo(
-    () => ({ appearance, setAppearance }),
-    [appearance, setAppearance],
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    apiGet<{ spaces: AppearanceMap }>("/api/appearance")
-      .then((payload) => {
-        if (!cancelled) setAppearanceMap(payload.spaces);
-      })
-      .catch(() => {
-        // Every space already has a derived look, so a failure here costs
-        // nothing but the viewer's overrides — not worth a error surface.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -201,8 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <MeContext.Provider value={meContextValue}>
-      <AppearanceContext.Provider value={appearanceContextValue}>
-        <MembersSheetContext.Provider value={sheetContextValue}>
+      <MembersSheetContext.Provider value={sheetContextValue}>
           <ReleaseNotesContext.Provider value={releaseNotesContextValue}>
             {isDesktop ? (
               <div className="shell">
@@ -258,7 +228,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </ReleaseNotesContext.Provider>
         </MembersSheetContext.Provider>
-      </AppearanceContext.Provider>
     </MeContext.Provider>
   );
 }
