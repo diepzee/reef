@@ -105,11 +105,13 @@ export default function Memory() {
 
   return (
     <div className="memory-settings">
-      <h1>Memory</h1>
-      <p className="muted">Choose how Reef finds things for you. These settings apply to your account across connected assistants, including searches in shared spaces.</p>
+      <div className="memory-head">
+        <h1>Memory</h1>
+        <p className="muted">Choose how Reef finds things for you. These settings apply to your account across connected assistants, including searches in shared spaces.</p>
+      </div>
       {error && <p className="notice" role="alert">{error}</p>}
       {!settings ? (
-        error ? <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button> : <p role="status">Loading settings…</p>
+        error ? <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button> : <p role="status" className="muted">Loading settings…</p>
       ) : (
         <>
           <div className="memory-controls" aria-busy={busy}>
@@ -138,8 +140,10 @@ export default function Memory() {
               </div>
             ))}
           </div>
-          <p className="muted">Exact searches keep their usual matching rules. These choices do not delete stored data or change anyone else’s settings.</p>
-          <button type="button" disabled={busy} onClick={() => save(Object.fromEntries(CONTROLS.map(({ key }) => [key, null])))}>Use Reef defaults</button>
+          <div className="memory-foot">
+            <p className="muted">Exact searches keep their usual matching rules. These choices do not delete stored data or change anyone else’s settings.</p>
+            <button type="button" disabled={busy} onClick={() => save(Object.fromEntries(CONTROLS.map(({ key }) => [key, null])))}>Use Reef defaults</button>
+          </div>
           <p className="memory-status muted" role="status">{status}</p>
         </>
       )}

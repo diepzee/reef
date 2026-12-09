@@ -1,0 +1,86 @@
+# Reef Web App Style Guide
+
+Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single design reference for `frontend/`.
+
+## Brand & Mark
+
+- **Direction:** Precision Grid (Option B) — dense, sharp, technical SaaS inspired by engineering tools like Vercel and Stripe. *Chosen so Reef feels like a serious workspace for structured memory, never playful or cartoony.*
+- **Mark:** **Single Fold (3C)** — strict graph of 10 circular nodes and 13 straight lines forming two linked hemispheres with one internal fold per side. *Keeps the reef/brain/graph idea while staying iconic and sharp down to 14px.*
+- **Copy tone:** Plain, direct engineering prose (ISO 24495-1). Drop playful taglines and marine/organism taxonomy labels where they do not help the user act. *Every word on screen should clarify what the user can do next.*
+- **Space identity:** Spaces are distinguished by name, engram count, access state, and graph links rather than illustrated sea creatures. *Removes visual noise and keeps the workspace scannable as spaces grow.*
+
+## Tokens
+
+### Colour — Light Mode (Precision Grid · Reef Coral)
+
+| Token | Value | Contrast | Role & Reason |
+|---|---|---|---|
+| `--ground` | `#fafafa` | — | Subtle cool-neutral canvas for sidebar rail, toolbars, and dot-grid stage so white panels separate cleanly. |
+| `--panel` | `#ffffff` | — | Primary reading and editing surface for maximum legibility. |
+| `--subtle` | `#f4f4f5` | — | Quiet hover fill and inset surfaces without adding extra borders. |
+| `--hairline` | `#e5e5e5` | — | Primary 1px structural divider that creates Precision Grid's crisp architecture. |
+| `--hairline-strong` | `#d4d4d4` | — | Control borders and dot-grid markers that need clear edges. |
+| `--ink` | `#0a0a0a` | 19.8:1 on `#fff` (AAA) | Primary text and headings for stark, unmistakable hierarchy. |
+| `--ink-secondary` | `#404040` | 10.4:1 on `#fff` (AAA) | Body prose and secondary labels so long notes stay comfortable to read. |
+| `--muted` | `#666666` | 5.5:1 on `#fafafa` (AA) | Timestamps, counts, and helper copy tuned to pass WCAG AA everywhere. |
+| `--faint` | `#737373` | 4.7:1 on `#fff` (AA) | De-emphasized metadata while still remaining readable. |
+| `--primary` | `#171717` | 17.9:1 with `#fff` (AAA) | Solid monochrome primary buttons so actions stand out without colour clutter. |
+| `--on-primary` | `#ffffff` | 17.9:1 | Text on primary actions. |
+| `--accent` | `#c4452b` | 4.96:1 on `#fff` (AA) | Warm reef terracotta-coral reserved for wiki links, cross-space graph edges, unread dots, and keyboard focus rings. |
+| `--accent-soft` | `#fff4f1` | — | Subtle coral tint for selected/focused surfaces when needed. |
+| `--code-bg` / `--code-ink` | `#0a0a0a` / `#ededed` | 16.9:1 (AAA) | High-contrast dark code blocks that anchor commands inside technical notes. |
+| `--danger` | `#c81e1e` | 5.7:1 on `#fff` (AA) | Destructive actions and error states, verified for AA legibility. |
+| `--warn-bg` / `--warn-border` / `--warn-ink` | `#fffbeb` / `#fde68a` / `#92400e` | 7.1:1 (AAA) | Experimental badges and caution notices. |
+| `--ok-bg` / `--ok-border` / `--ok-ink` | `#ecfdf5` / `#a7f3d0` / `#065f46` | 7.5:1 (AAA) | Passed checks and saved confirmations. |
+
+### Colour — Dark Mode (D1 · Pure Obsidian)
+
+| Token | Value | Contrast | Role & Reason |
+|---|---|---|---|
+| `--ground` | `#000000` | — | True black rail and topbar matching B1's zero-tint monochrome discipline. |
+| `--panel` | `#0a0a0a` | — | Slightly lifted reading surface to prevent white-on-black halation during long sessions. |
+| `--elevated` | `#141414` | — | Active list rows, secondary buttons, and popovers. |
+| `--hairline` | `#262626` | — | Crisp 1px structural borders on dark surfaces. |
+| `--hairline-strong` | `#3a3a3a` | — | Input borders and graph grid markers. |
+| `--ink` | `#ededed` | 16.9:1 on `#0a0a0a` (AAA) | Primary dark-mode ink without harsh glare. |
+| `--ink-secondary` | `#b3b3b3` | 9.5:1 on `#0a0a0a` (AAA) | Long-form reading prose. |
+| `--muted` | `#8a8a8a` | 5.3:1 on `#141414` (AA) | Secondary labels and timestamps, verified AA on elevated surfaces. |
+| `--primary` / `--on-primary` | `#ffffff` / `#0a0a0a` | 19.8:1 (AAA) | Inverted high-contrast primary actions. |
+| `--accent` | `#f27457` | 6.99:1 on `#0a0a0a` (AA) | Luminous reef coral for dark-mode links, cross-space graph edges, and focus rings. |
+| `--danger` | `#f87171` | 7.16:1 on `#0a0a0a` (AAA) | Clear destructive feedback on dark ground. |
+
+### Typography
+
+- **UI & Reading:** `Geist`, with system sans fallbacks (`-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`). *SIL OFL license; engineered clarity with tight, modern proportions.*
+- **Data, Paths, Revisions & Code:** `Geist Mono`, with system monospace fallbacks (`ui-monospace, SFMono-Regular, Menlo, monospace`). *Gives slugs, version numbers, counts, and uppercase section labels an unmistakable technical voice.*
+- **Scale:** `11px` mono labels (`--text-xs`), `12px` metadata/controls (`--text-sm`), `13px` UI base (`--text-base`), `14px` prose (`--text-md`), `16px` pane titles (`--text-lg`), `22px` page titles (`--text-xl`). *Keeps hierarchy clear without oversized cartoony headings.*
+
+### Spacing & Density (C2 · Balanced Technical)
+
+- **Base unit:** `4px` grid (`4, 8, 12, 16, 24, 32px`). *Predictable alignment across panes, rows, and forms.*
+- **Chrome heights:** `46px` topbar, `30px` standard buttons, `32px` standard text inputs, `204px` desktop sidebar rail. *Comfortable to click and scan without wasting vertical space.*
+- **Reading measure:** `660px` max line width at `1.65` line-height. *Keeps Markdown engrams easy to read on wide monitors.*
+
+### Radius & Shadows
+
+- **Radii:** `--r-xs: 3px` (tags, kbd), `--r-sm: 4px` (buttons, inputs, nav items), `--r-md: 6px` (cards, code blocks, empty states, modals). *Sharp architectural corners replace the previous bubbly 12–18px radii.*
+- **Elevation:** Structural `1px solid var(--hairline)` borders first; minimal `0 1px 1px rgba(0,0,0,0.03)` on secondary controls and `0 12px 32px rgba(0,0,0,0.12)` only on floating menus/sheets. *Flat precision beats heavy drop shadows.*
+
+### Motion & Accessibility
+
+- **Motion:** `--ease: cubic-bezier(0.16, 1, 0.3, 1)`, `--t-fast: 120ms` (hovers, switches), `--t-base: 180ms` (drawers, menus). Zero spring bounce; all transitions collapse to `0ms` under `prefers-reduced-motion: reduce`. *Responsive and calm.*
+- **Focus:** `2px solid var(--accent)` with `2px` offset on `:focus-visible`, plus `0 0 0 2px var(--accent-ring)` on focused inputs. *Every interactive control is keyboard-trackable under WCAG 2.2.*
+
+## Components
+
+- **Buttons:** Solid `--primary` for the single primary action per view; white/elevated `--hairline`-bordered secondary buttons; red text ghost or danger-bordered buttons for destructive actions. *Clear visual weight stops actions from competing.*
+- **Inputs:** Crisp `32px` bordered fields (`4px` radius) with cobalt focus ring; monospace `textarea` for Markdown editing. *Immediately distinguishable from static labels.*
+- **Tags (C1 bordered):** Square `3px`-radius `1px solid var(--hairline)` monospace chips (`10.5px`). *Tightens visual rhythm to match Precision Grid.*
+- **List rows (C2 balanced):** Full-bleed `1px` dividers, `10px 14px` padding, 3 lines (title + version, one-line summary, updated/editor + tag), `2px` solid `--primary` active left bar. *Lets users scan a space without opening every engram.*
+- **Empty states:** Structured horizontal `--ground` card with a bordered geometric icon, one plain sentence, and one clear action button. *Helpful without decorative illustrations.*
+- **Icons:** `1.65px` stroke geometric line icons (`14px`–`16px`), inline SVG with `aria-hidden="true"`. *Zero external icon dependency and consistent weight with Geist.*
+
+## Default View — Memory Graph (G3)
+
+- **Default landing view:** `Home` opens on the **Graph** view (`Graph | List | Grid` switcher). *Reef is a linked memory graph, so the map of spaces and engrams belongs up front.*
+- **Visual design (G3 · Space + Engram Network):** Subtle `20px` dot-grid canvas; each space is a clean dashed cluster ring with a monospace uppercase header (`SPACE (N)`); individual engrams render as strict circular nodes inside their space; intra-space wiki links are crisp neutral straight lines and cross-space `[[space:engram]]` links are straight cobalt lines; hovering or focusing a node highlights its neighbourhood and updates a clean bottom inspector bar with direct links to the engram and its space. *Unites the Single Fold graph identity with live, clickable navigation.*

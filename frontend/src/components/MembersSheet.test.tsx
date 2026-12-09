@@ -22,7 +22,6 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
 import { MeContext } from "../useMe";
 
 /** The signed-in person, so the roster can mark which row is theirs. */
@@ -83,17 +82,10 @@ const { MembersSheet } = await import("./MembersSheet");
 /** Render the sheet, open unless told otherwise. */
 function renderSheet(open = true, onClose = () => {}) {
   return render(
-    // The sheet wears the space's creature and carries the look picker, both
-    // of which read the viewer's appearance choices; `me` is what tells the
-    // roster which row belongs to the reader.
     <MeContext.Provider value={{ me: ME as never, setAvatar: () => {} }}>
-      <AppearanceContext.Provider
-        value={{ appearance: {} as never, setAppearance: () => {} }}
-      >
-        <MemoryRouter>
-          <MembersSheet space="trip" open={open} onClose={onClose} />
-        </MemoryRouter>
-      </AppearanceContext.Provider>
+      <MemoryRouter>
+        <MembersSheet space="trip" open={open} onClose={onClose} />
+      </MemoryRouter>
     </MeContext.Provider>,
   );
 }
@@ -181,33 +173,24 @@ test("a member with a picture is shown it, not their initial", () => {
   expect(screen.getByTitle("Guest").tagName).not.toBe("IMG");
 });
 
-test("the space's own look is changed from here", () => {
-  // It used to sit loose in SpaceView's body, between "New engram" and the
-  // delete zone, where it read as a property of the space rather than of the
-  // viewer. Name, colour and creature now share one section, because all
-  // three change this space for you and for nobody else in it.
+test("the space's per-person name is changed from here without the old look picker", () => {
   renderSheet();
-  expect(screen.getByText("Appearance")).toBeDefined();
+  expect(screen.getByText("Your name for this space")).toBeDefined();
   expect(screen.getByText("Name")).toBeDefined();
-  expect(screen.getByText("Colour")).toBeDefined();
-  expect(screen.getByText("Icon")).toBeDefined();
   expect(screen.getByText("Rename for me")).toBeDefined();
+  expect(screen.queryByText("Colour")).toBeNull();
+  expect(screen.queryByText("Icon")).toBeNull();
 });
 
-test("the appearance section says the choice is yours alone, once", () => {
-  // The picker no longer says it itself — a per-person setting that looked
-  // shared would stop people using it, but said twice under one heading it
-  // read as a warning.
+test("the rename section says the choice is yours alone, once", () => {
   renderSheet();
   expect(screen.getAllByText(/Only you\./).length).toBe(1);
 });
 
-test("a non-owner may still restyle the space for themselves", () => {
-  // The one control in this sheet a non-owner can actually use — hiding it
-  // with the owner-only controls would strand it entirely for them.
+test("a non-owner may still rename the space for themselves", () => {
   members = roster(false);
   renderSheet();
-  expect(screen.getByText("Appearance")).toBeDefined();
+  expect(screen.getByText("Rename for me")).toBeDefined();
   expect(screen.queryByText("Invite a person")).toBeNull();
 });
 
@@ -387,13 +370,9 @@ test("a half-armed deletion does not survive closing the sheet", () => {
 
   rerender(
     <MeContext.Provider value={{ me: ME as never, setAvatar: () => {} }}>
-      <AppearanceContext.Provider
-        value={{ appearance: {} as never, setAppearance: () => {} }}
-      >
-        <MemoryRouter>
-          <MembersSheet space="trip" open={false} onClose={() => {}} />
-        </MemoryRouter>
-      </AppearanceContext.Provider>
+      <MemoryRouter>
+        <MembersSheet space="trip" open={false} onClose={() => {}} />
+      </MemoryRouter>
     </MeContext.Provider>,
   );
   expect(screen.queryByText("Permanently delete trip")).toBeNull();

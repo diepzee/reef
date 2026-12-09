@@ -12,8 +12,6 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
-
 let index: unknown = null;
 let error: string | null = null;
 
@@ -34,13 +32,9 @@ const { default: Home } = await import("./Home");
 
 function renderHome() {
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {} as never, setAppearance: () => {} }}
-    >
-      <MemoryRouter>
-        <Home />
-      </MemoryRouter>
-    </AppearanceContext.Provider>,
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>,
   );
 }
 
@@ -73,7 +67,7 @@ test("the view picker reports which view is selected", () => {
   // A highlight alone leaves the state invisible to a screen reader.
   renderHome();
   const list = screen.getByLabelText("List view");
-  const tiles = screen.getByLabelText("Tile view");
+  const tiles = screen.getByLabelText("Grid view");
   fireEvent.click(list);
   expect(list.getAttribute("aria-selected")).toBe("true");
   expect(tiles.getAttribute("aria-selected")).toBe("false");
@@ -81,8 +75,8 @@ test("the view picker reports which view is selected", () => {
 
 test("choosing a view records it for next time", () => {
   renderHome();
-  fireEvent.click(screen.getByLabelText("Tile view"));
-  expect(screen.getByLabelText("Tile view").getAttribute("aria-selected")).toBe(
+  fireEvent.click(screen.getByLabelText("Grid view"));
+  expect(screen.getByLabelText("Grid view").getAttribute("aria-selected")).toBe(
     "true",
   );
   // Persisted, so the next visit opens the way this one was left. The

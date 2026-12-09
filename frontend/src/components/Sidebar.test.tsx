@@ -10,10 +10,9 @@
 
 import { createContext } from "react";
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
 import type { Me } from "../types";
 import { ReleaseNotesContext } from "../useReleaseNotes";
 
@@ -44,21 +43,17 @@ const ME: Me = {
 /** Render the sidebar as seen from `path`. */
 function renderSidebar(path = "/") {
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {} as never, setAppearance: () => {} }}
+    /* Sidebar renders AccountMenu, which calls useReleaseNotes(). Not
+       mocked (unlike useMembersSheet above): a mocked module here raced
+       against AccountMenu.test.tsx's own dynamic import of the real one
+       when the whole suite ran, so a real provider is used instead. */
+    <ReleaseNotesContext.Provider
+      value={{ unread: false, openReleaseNotes: () => {} }}
     >
-      {/* Sidebar renders AccountMenu, which calls useReleaseNotes(). Not
-          mocked (unlike useMembersSheet above): a mocked module here raced
-          against AccountMenu.test.tsx's own dynamic import of the real one
-          when the whole suite ran, so a real provider is used instead. */}
-      <ReleaseNotesContext.Provider
-        value={{ unread: false, openReleaseNotes: () => {} }}
-      >
-        <MemoryRouter initialEntries={[path]}>
-          <Sidebar me={ME} />
-        </MemoryRouter>
-      </ReleaseNotesContext.Provider>
-    </AppearanceContext.Provider>,
+      <MemoryRouter initialEntries={[path]}>
+        <Sidebar me={ME} />
+      </MemoryRouter>
+    </ReleaseNotesContext.Provider>,
   );
 }
 
@@ -116,4 +111,25 @@ test("a reef with no spaces yet still renders its actions", () => {
   index = { spaces: [] };
   renderSidebar();
   expect(screen.getByText(/New space/)).toBeDefined();
+});
+
+test("collapsed icon rail renders accessible links and expands spaces on click", () => {
+  let expanded = false;
+  render(
+    <ReleaseNotesContext.Provider
+      value={{ unread: false, openReleaseNotes: () => {} }}
+    >
+      <MemoryRouter initialEntries={["/s/trip"]}>
+        <Sidebar me={ME} collapsed onExpand={() => (expanded = true)} />
+      </MemoryRouter>
+    </ReleaseNotesContext.Provider>,
+  );
+  expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+  expect(screen.getByRole("link", { name: "Index" }).getAttribute("href")).toBe("/index");
+  expect(screen.getByRole("link", { name: "Dream journal" }).getAttribute("href")).toBe("/dreams");
+  expect(screen.getByRole("link", { name: "New space" }).getAttribute("href")).toBe("/spaces/new");
+  const spacesBtn = screen.getByRole("button", { name: "Spaces" });
+  expect(spacesBtn.className).toContain("active");
+  fireEvent.click(spacesBtn);
+  expect(expanded).toBe(true);
 });

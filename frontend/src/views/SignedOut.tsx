@@ -15,7 +15,7 @@ export default function SignedOut() {
   return (
     <main className="signed-out">
       <div className="lockup-c" aria-label="reef">
-        <FrondGlyph color="var(--accent)" size={26} />
+        <FrondGlyph color="var(--ink)" size={22} />
         <span>reef</span>
       </div>
       <h1>{deleted ? "Your data was deleted" : "Signed out"}</h1>

@@ -132,6 +132,20 @@ test("tags are split and trimmed, and blanks dropped", async () => {
   expect(lastSave()!.body).toMatchObject({ tags: ["gear", "packing"] });
 });
 
+test("tags render as removable chips and can be added with Enter", async () => {
+  renderEditor();
+  expect(screen.getByText("gear")).toBeDefined();
+  const input = screen.getByLabelText("Tags");
+  fireEvent.change(input, { target: { value: "winter" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(screen.getByText("winter")).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Remove tag gear" }));
+  expect(screen.queryByText("gear")).toBeNull();
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() => expect(lastSave()).toBeDefined());
+  expect(lastSave()!.body).toMatchObject({ tags: ["winter"] });
+});
+
 test("a conflict keeps the author's text and shows theirs beside it", async () => {
   // The whole point: losing the draft here would lose real writing.
   saveResponse = () => {

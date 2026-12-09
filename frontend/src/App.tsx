@@ -14,7 +14,6 @@ import EngramView from "./views/EngramView";
 import Profile from "./views/Profile";
 import Memory from "./views/Memory";
 import DreamJournal from "./views/DreamJournal";
-import { Gallery } from "./views/Gallery";
 import SignedOut from "./views/SignedOut";
 import SpaceView from "./views/SpaceView";
 
@@ -48,8 +47,6 @@ export default function App() {
     <BrowserRouter basename="/app">
       <Routes>
         <Route path="/signed-out" element={<SignedOut />} />
-        {/* Dev-only tuning surface — Bun inlines NODE_ENV, so prod builds tree-shake this. */}
-        {process.env.NODE_ENV !== "production" && <Route path="/gallery" element={<Gallery />} />}
         <Route path="*" element={<AuthedApp />} />
       </Routes>
     </BrowserRouter>
