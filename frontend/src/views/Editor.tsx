@@ -105,7 +105,12 @@ export function EngramEditor({
   const { refresh } = useIndex();
 
   const [title, setTitle] = useState(initialTitle);
-  const [tagsText, setTagsText] = useState(initialTags.join(", "));
+  const [tags, setTags] = useState<string[]>(() =>
+    Array.from(
+      new Set(initialTags.map((t) => t.trim()).filter((t) => t.length > 0)),
+    ),
+  );
+  const [tagDraft, setTagDraft] = useState("");
   const [body, setBody] = useState(initialBody);
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState(false);
@@ -115,24 +120,68 @@ export function EngramEditor({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<Conflict | null>(null);
 
+  const tagInputRef = useRef<HTMLInputElement | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {
     autoGrow(bodyRef.current);
   }, [body, preview]);
+
+  function mergeTagList(existing: string[], raw: string): string[] {
+    const next = [...existing];
+    for (const part of raw.split(",")) {
+      const cleaned = part.trim();
+      if (cleaned.length > 0 && !next.includes(cleaned)) {
+        next.push(cleaned);
+      }
+    }
+    return next;
+  }
+
+  function commitTagDraft(raw: string) {
+    if (!raw.trim()) {
+      setTagDraft("");
+      return;
+    }
+    setTags((prev) => mergeTagList(prev, raw));
+    setTagDraft("");
+  }
+
+  function handleTagInputChange(value: string) {
+    if (value.includes(",")) {
+      const parts = value.split(",");
+      const remainder = parts.pop() ?? "";
+      setTags((prev) => mergeTagList(prev, parts.join(",")));
+      setTagDraft(remainder);
+    } else {
+      setTagDraft(value);
+    }
+  }
+
+  function handleTagKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      commitTagDraft(tagDraft);
+    } else if (event.key === "Backspace" && tagDraft === "" && tags.length > 0) {
+      setTags((prev) => prev.slice(0, -1));
+    }
+  }
+
+  function removeTag(tagToRemove: string) {
+    setTags((prev) => prev.filter((t) => t !== tagToRemove));
+  }
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
     setSaveError(null);
     try {
-      const tags = tagsText
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => tag.length > 0);
+      const finalTags = mergeTagList(tags, tagDraft);
+      setTags(finalTags);
+      setTagDraft("");
       await apiSend<Engram>("PUT", `/api/engrams/${space}/${path}`, {
         body,
         title,
-        tags,
+        tags: finalTags,
         message,
         expected_version: expectedVersion,
       });
@@ -198,14 +247,38 @@ export function EngramEditor({
           <label htmlFor="editor-tags" className="ed-label">
             Tags
           </label>
-          <input
-            id="editor-tags"
-            className="ed-input"
-            value={tagsText}
-            onChange={(event) => setTagsText(event.target.value)}
-            placeholder="comma, separated, tags"
-            autoComplete="off"
-          />
+          <div
+            className="ed-tag-box"
+            onClick={() => tagInputRef.current?.focus()}
+          >
+            {tags.map((tag) => (
+              <span key={tag} className="ed-tag-chip">
+                <span>{tag}</span>
+                <button
+                  type="button"
+                  className="ed-tag-remove"
+                  aria-label={`Remove tag ${tag}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    removeTag(tag);
+                  }}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            <input
+              ref={tagInputRef}
+              id="editor-tags"
+              className="ed-tag-input"
+              value={tagDraft}
+              onChange={(event) => handleTagInputChange(event.target.value)}
+              onKeyDown={handleTagKeyDown}
+              onBlur={() => commitTagDraft(tagDraft)}
+              placeholder={tags.length === 0 ? "Add a tag and press Enter" : "Add tag…"}
+              autoComplete="off"
+            />
+          </div>
         </div>
 
         <div className="ed-field">
