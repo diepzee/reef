@@ -74,6 +74,7 @@ function renderShell() {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   responses = {
     "/api/me": () => ({
       person_id: "p1",
@@ -156,4 +157,21 @@ test("opening the what's new panel marks it read once, without a second fetch", 
   );
   await waitFor(() => expect(screen.queryByLabelText("unread")).toBeNull());
   expect(gets.filter((path) => path === "/api/release-notes").length).toBe(1);
+});
+
+test("top bar toggle collapses the desktop sidebar into the icon rail and back", async () => {
+  renderShell();
+  await waitFor(() => expect(screen.getAllByText("Wouter").length).toBeGreaterThan(0));
+
+  const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
+  fireEvent.click(toggle);
+
+  expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Spaces" })).toBeDefined();
+  expect(window.localStorage.getItem("reef.sidebarCollapsed")).toBe("1");
+
+  // Clicking the Spaces icon in the collapsed rail re-expands the full sidebar.
+  fireEvent.click(screen.getByRole("button", { name: "Spaces" }));
+  expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeDefined();
+  expect(window.localStorage.getItem("reef.sidebarCollapsed")).toBe("0");
 });

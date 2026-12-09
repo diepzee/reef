@@ -247,6 +247,28 @@ select:focus {
   min-width: 0;
 }
 
+.topbar-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  flex: none;
+}
+
+.topbar-toggle:hover:not(:disabled) {
+  background: var(--subtle);
+  border-color: var(--hairline);
+  color: var(--ink);
+}
+
 .topbar-brand {
   display: inline-flex;
   align-items: center;
@@ -299,17 +321,151 @@ a.topbar-crumb:hover {
   min-height: calc(100vh - 46px);
 }
 
+.shell-body-rail {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.shell-body-phone {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .side {
   background: var(--ground);
   border-right: 1px solid var(--hairline);
-  padding: 12px 10px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
   position: sticky;
   top: 46px;
   height: calc(100vh - 46px);
+  z-index: 20;
+}
+
+.side-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 12px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side-bottom {
+  flex: none;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Collapsed 48px icon rail */
+.side-rail {
+  padding: 10px 0;
+  align-items: center;
+  justify-content: space-between;
+  overflow: visible;
+}
+
+.side-rail-group,
+.side-rail-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.side-rail-bottom {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.side-rail-item {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  text-decoration: none;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.side-rail-item:hover:not(:disabled) {
+  background: var(--subtle);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.side-rail-item.active {
+  background: var(--elevated);
+  border-color: var(--hairline);
+  color: var(--ink);
+  box-shadow: var(--lift);
+}
+
+.side-rail-sep {
+  width: 22px;
+  height: 1px;
+  background: var(--hairline);
+  margin: 4px 0;
+}
+
+/* Slide-out overlay drawer on medium and phone widths */
+.side-drawer-backdrop {
+  position: fixed;
+  top: 46px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(10, 10, 10, 0.28);
+  z-index: 40;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .side-drawer-backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme="dark"] .side-drawer-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.side-drawer {
+  position: fixed;
+  top: 46px;
+  bottom: 0;
+  left: 0;
+  width: 236px;
+  max-width: calc(100vw - 44px);
+  z-index: 50;
+  box-shadow: var(--lift-hi);
+  animation: side-drawer-in var(--t-base) var(--ease);
+}
+
+.side-drawer .side {
+  position: static;
+  height: 100%;
+  width: 100%;
+}
+
+@keyframes side-drawer-in {
+  from {
+    transform: translateX(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 .side-label {
@@ -497,9 +653,7 @@ a.topbar-crumb:hover {
 }
 
 .side-foot {
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--hairline);
+  padding-top: 0;
 }
 
 .side-foot-link {
@@ -576,6 +730,42 @@ a.topbar-crumb:hover {
 
 .acct-down {
   margin-left: auto;
+}
+
+.acct-rail {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.acct-trigger-rail {
+  position: relative;
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+.acct-trigger-rail .acct-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  border: 1.5px solid var(--ground);
+}
+
+.acct-rail-placeholder {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--subtle);
+  border: 1px solid var(--hairline);
+}
+
+.acct-rail .acct-menu {
+  left: calc(100% + 8px);
+  bottom: 0;
 }
 
 .acct-trigger {
