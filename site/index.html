@@ -211,11 +211,20 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 .relay-picker { display: flex; justify-content: center; gap: 6px; margin-top: 32px; }
 .relay-picker[hidden] { display: none; }
 .relay-picker button {
+  position: relative; overflow: hidden; isolation: isolate;
   min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid transparent;
   background: transparent; color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer;
 }
 .relay-picker button:hover { color: var(--ink); }
 .relay-picker button[aria-pressed="true"] { border-color: var(--hairline-strong); color: var(--ink); background: var(--panel); }
+/* The pill of the example on show fills up; when it is full, the next one starts. */
+.relay-picker.is-auto button[aria-pressed="true"]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  transform-origin: left center; animation: relay-fill 9s linear forwards;
+}
+.relay-picker.is-paused button::before { animation-play-state: paused; }
+@keyframes relay-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: no-preference) {
   .relay > * { opacity: 0; animation: relay-in 600ms var(--ease) forwards; }
   .relay > .relay-link { animation-name: relay-draw; animation-duration: 450ms; }
@@ -727,30 +736,33 @@ footer a:hover { color: var(--ink); }
     examples[0] = {};
     Object.keys(parts).forEach(function (key) { examples[0][key] = parts[key].innerHTML; });
     var buttons = [].slice.call(picker.querySelectorAll("button"));
-    var current = 0;
-    var timer = null;
     var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function show(index) {
-      current = index;
       buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", i === index ? "true" : "false"); });
       relay.classList.add("is-swapping");
       window.setTimeout(function () {
         Object.keys(parts).forEach(function (key) { parts[key].innerHTML = examples[index][key]; });
+        // Play the roll-out again: chat, link, engram, link, chat.
+        [].forEach.call(relay.children, function (el) {
+          el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+        });
         relay.classList.remove("is-swapping");
       }, still ? 0 : 280);
     }
-    function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
-    function start() {
-      if (still || timer) return;
-      timer = window.setInterval(function () { show((current + 1) % examples.length); }, 7000);
-    }
     buttons.forEach(function (button, index) {
-      button.addEventListener("click", function () { stop(); relay.onmouseleave = null; show(index); });
+      button.addEventListener("click", function () {
+        if (button.getAttribute("aria-pressed") !== "true") show(index);
+      });
+      // The fill on the pill is the clock: when it is full, move on.
+      button.addEventListener("animationend", function (event) {
+        if (event.animationName === "relay-fill") show((index + 1) % examples.length);
+      });
     });
-    relay.onmouseenter = stop;
-    relay.onmouseleave = start;
+    function pause(on) { return function () { picker.classList.toggle("is-paused", on); }; }
+    relay.addEventListener("mouseenter", pause(true));
+    relay.addEventListener("mouseleave", pause(false));
     picker.hidden = false;
-    start();
+    if (!still) picker.classList.add("is-auto");
   }
 
   // Copy buttons.
