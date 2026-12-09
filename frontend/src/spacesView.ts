@@ -8,15 +8,23 @@ export type SpacesView = "list" | "grid" | "graph";
 
 const KEY = "reef.spacesView";
 
-/** Read the persisted view, defaulting to `"graph"` for absent or unknown values. */
+/** Default view: graph on desktop, scannable list on narrow phone screens. */
+function defaultSpacesView(): SpacesView {
+  if (typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 900) {
+    return "list";
+  }
+  return "graph";
+}
+
+/** Read the persisted view, falling back to graph on desktop or list on phones. */
 export function getSpacesView(): SpacesView {
   try {
     const stored = window.localStorage.getItem(KEY);
     return stored === "list" || stored === "grid" || stored === "graph"
       ? stored
-      : "graph";
+      : defaultSpacesView();
   } catch {
-    return "graph";
+    return defaultSpacesView();
   }
 }
 

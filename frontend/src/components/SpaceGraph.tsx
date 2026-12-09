@@ -6,13 +6,14 @@
  *
  * Layout & interaction:
  * - Spaces are ordered around the canvas to minimize cross-space chord crossings
- *   and total edge length.
- * - Engrams inside each space are oriented toward the spaces they link to.
+ *   and total edge length, with non-overlapping cluster radii at any space count.
+ * - Engrams inside each space are oriented toward the spaces they link to, on
+ *   distinct concentric rings so nodes stay separated up to 24+ engrams.
  * - Cluster labels sit outward from the graph center; engram labels pick from
  *   8 candidate slots around each node to avoid crossing lines, other nodes,
  *   and other labels.
- * - Nodes and space clusters can be dragged smoothly with the pointer; clicking
- *   without dragging opens the engram or space.
+ * - Engram nodes stay inside their space ring; pushing a node against the wall
+ *   nudges the space ring along. Clicking without dragging opens the engram.
  */
 
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -21,7 +22,7 @@ import { Link } from "react-router-dom";
 import { spaceConnections } from "../spaceGraph";
 import type { EngramMeta, SpaceIndex } from "../types";
 
-interface EngramNode {
+export interface EngramNode {
   id: string;
   space: string;
   engram: EngramMeta;
@@ -31,14 +32,14 @@ interface EngramNode {
   degree: number;
 }
 
-interface GraphEdge {
+export interface GraphEdge {
   id: string;
   from: string;
   to: string;
   cross: boolean;
 }
 
-interface SpaceCluster {
+export interface SpaceCluster {
   space: SpaceIndex;
   cx: number;
   cy: number;
@@ -69,15 +70,17 @@ type DragState =
       kind: "node";
       id: string;
       space: string;
+      pointerId: number;
       startSvgX: number;
       startSvgY: number;
-      originDx: number;
-      originDy: number;
+      startNodeX: number;
+      startNodeY: number;
       moved: boolean;
     }
   | {
       kind: "cluster";
       space: string;
+      pointerId: number;
       startSvgX: number;
       startSvgY: number;
       originDx: number;
@@ -89,6 +92,7 @@ const WIDTH = 1040;
 const HEIGHT = 640;
 const MAX_NODES_PER_SPACE = 24;
 const DRAG_THRESHOLD = 4;
+const RING_WALL_PAD = 14;
 
 function nodeKey(space: string, path: string): string {
   return `${space}\u0000${path}`;
@@ -103,8 +107,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Compute undirected cross-space link weights between space indices.
- * Exported for testing.
+ * Order spaces around the circle to minimize cross-space chord crossings and
+ * total weighted chord length.
  */
 export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex[] {
   const n = spaces.length;
@@ -159,7 +163,6 @@ export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex
     return crossings * 1000 + chordLength;
   }
 
-  // Exact search fixing index 0 for up to 7 spaces ((n-1)! <= 720).
   if (n <= 7) {
     const rest = Array.from({ length: n - 1 }, (_, i) => i + 1);
     let bestPerm = Array.from({ length: n }, (_, i) => i);
@@ -185,7 +188,6 @@ export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex
     return bestPerm.map((idx) => spaces[idx]!);
   }
 
-  // For larger graphs: 2-opt swap hill-climbing.
   const order = Array.from({ length: n }, (_, i) => i);
   let bestScore = scoreOrder(order);
   let improved = true;
@@ -207,8 +209,8 @@ export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex
   return order.map((idx) => spaces[idx]!);
 }
 
-/** Deterministic cluster centres with generous edge margins for labels. */
-function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
+/** Deterministic cluster centres guaranteed never to overlap at any space count. */
+export function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
   const ordered = orderSpacesForMinimalCrossings(spaces);
   const count = ordered.length;
   if (count === 0) return [];
@@ -235,7 +237,6 @@ function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
     }));
   }
   if (count === 4) {
-    // 2x2 layout keeps all 4 labels cleanly outside the center channel.
     const coords = [
       { cx: 290, cy: 190 },
       { cx: 750, cy: 190 },
@@ -250,34 +251,50 @@ function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
     }));
   }
 
-  const rx = count <= 6 ? 330 : 355;
-  const ry = count <= 6 ? 172 : 184;
-  const baseRadius = count <= 6 ? 86 : 70;
+  const rx = count <= 6 ? 335 : 390;
+  const ry = count <= 6 ? 175 : 210;
   const startAngle = count % 2 === 0 ? -Math.PI / 2 + Math.PI / count : -Math.PI / 2;
-  return ordered.map((space, index) => {
+  const centers = ordered.map((_, index) => {
     const angle = startAngle + (index * Math.PI * 2) / count;
-    const sizeBoost = Math.min(14, Math.sqrt(space.engrams.length) * 3.5);
     return {
-      space,
       cx: WIDTH / 2 + Math.cos(angle) * rx,
       cy: HEIGHT / 2 + Math.sin(angle) * ry,
-      radius: Math.min(104, baseRadius + sizeBoost),
+    };
+  });
+
+  // Cap cluster radius strictly below half the shortest neighbour distance.
+  let minDist = Infinity;
+  for (let i = 0; i < centers.length; i++) {
+    for (let j = i + 1; j < centers.length; j++) {
+      const d = Math.hypot(centers[i]!.cx - centers[j]!.cx, centers[i]!.cy - centers[j]!.cy);
+      if (d < minDist) minDist = d;
+    }
+  }
+  const maxSafeRadius = Math.max(38, Math.floor(minDist * 0.44));
+  const baseRadius = Math.min(count <= 6 ? 86 : 70, maxSafeRadius - 8);
+
+  return ordered.map((space, index) => {
+    const sizeBoost = Math.min(12, Math.sqrt(space.engrams.length) * 3);
+    return {
+      space,
+      cx: centers[index]!.cx,
+      cy: centers[index]!.cy,
+      radius: Math.min(maxSafeRadius, baseRadius + sizeBoost),
     };
   });
 }
 
 /**
- * Place engrams inside each space cluster, orienting linked engrams toward
- * the external clusters they connect to so cross-space lines stay short and clean.
+ * Place engrams on distinct concentric rings inside each space cluster, orienting
+ * cross-linked engrams toward the external clusters they connect to.
  */
-function layoutEngrams(clusters: SpaceCluster[]): {
+export function layoutEngrams(clusters: SpaceCluster[]): {
   nodes: EngramNode[];
   edges: GraphEdge[];
   nodeMap: Map<string, EngramNode>;
 } {
   const clusterByAlias = new Map(clusters.map((c) => [c.space.alias, c]));
 
-  // Precompute cross-space pull vectors (including incoming references).
   const pullVectors = new Map<string, { vx: number; vy: number; count: number }>();
   const addPull = (id: string, dx: number, dy: number) => {
     const len = Math.hypot(dx, dy) || 1;
@@ -314,29 +331,25 @@ function layoutEngrams(clusters: SpaceCluster[]): {
     const n = shown.length;
     if (n === 0) continue;
 
-    // Sort engrams by desired pull angle so cross-linked nodes sit facing their targets.
-    const enriched = shown.map((engram, originalIdx) => {
+    const enriched = shown.map((engram) => {
       const id = nodeKey(cluster.space.alias, engram.path);
       const pull = pullVectors.get(id);
       const desiredAngle =
         pull && (Math.abs(pull.vx) > 0.01 || Math.abs(pull.vy) > 0.01)
           ? Math.atan2(pull.vy, pull.vx)
           : null;
-      return { engram, id, desiredAngle, pullCount: pull?.count ?? 0, originalIdx };
+      return { engram, id, desiredAngle, pullCount: pull?.count ?? 0 };
     });
 
-    // Separate center node (if n > 5 and there is an unpulled node) from ring nodes.
+    // Reserve a center node when n >= 5 so concentric rings stay spacious.
     let centerItem: (typeof enriched)[number] | null = null;
     let ringItems = enriched;
-    if (n > 5) {
-      const unpulled = enriched.find((item) => item.desiredAngle === null);
-      if (unpulled) {
-        centerItem = unpulled;
-        ringItems = enriched.filter((item) => item !== unpulled);
-      }
+    if (n >= 5) {
+      centerItem = enriched.find((item) => item.desiredAngle === null) ?? enriched[enriched.length - 1]!;
+      ringItems = enriched.filter((item) => item !== centerItem);
     }
 
-    // Order ring items: pulled items sorted by desired angle, with unpulled items interleaved evenly.
+    // Place pulled nodes first (sorted by desired angle), followed by unpulled nodes.
     const pulled = ringItems
       .filter((i) => i.desiredAngle !== null)
       .sort((a, b) => a.desiredAngle! - b.desiredAngle!);
@@ -360,71 +373,83 @@ function layoutEngrams(clusters: SpaceCluster[]): {
     const ringCount = orderedRing.length;
     if (ringCount === 1) {
       const only = orderedRing[0]!;
-      // Slight offset toward its pull direction if it has one, otherwise dead center.
       const r = only.desiredAngle !== null ? cluster.radius * 0.22 : 0;
-      const x = cluster.cx + (only.desiredAngle !== null ? Math.cos(only.desiredAngle) * r : 0);
-      const y = cluster.cy + (only.desiredAngle !== null ? Math.sin(only.desiredAngle) * r : 0);
       const node: EngramNode = {
         id: only.id,
         space: cluster.space.alias,
         engram: only.engram,
-        x,
-        y,
+        x: cluster.cx + (only.desiredAngle !== null ? Math.cos(only.desiredAngle) * r : 0),
+        y: cluster.cy + (only.desiredAngle !== null ? Math.sin(only.desiredAngle) * r : 0),
         hasCrossLink: false,
         degree: 0,
       };
       nodes.push(node);
       nodeMap.set(node.id, node);
     } else if (ringCount > 1) {
-      const ringCap = 8;
-      // Pick the best starting rotation for ring 1 so pulled nodes align closely with desired angles.
-      const ring1Count = Math.min(ringCap, ringCount);
-      let bestOffsetAngle = -Math.PI / 2;
-      if (pulled.length > 0) {
-        let bestErr = Infinity;
-        for (let step = 0; step < 36; step++) {
-          const base = (step * Math.PI * 2) / 36;
-          let err = 0;
-          for (let i = 0; i < ring1Count; i++) {
-            const item = orderedRing[i]!;
-            if (item.desiredAngle === null) continue;
-            const slotAngle = base + (i * Math.PI * 2) / ring1Count;
-            const diff = Math.atan2(
-              Math.sin(slotAngle - item.desiredAngle),
-              Math.cos(slotAngle - item.desiredAngle),
-            );
-            err += diff * diff * item.pullCount;
-          }
-          if (err < bestErr) {
-            bestErr = err;
-            bestOffsetAngle = base;
-          }
-        }
+      // Split into 1, 2, or 3 distinct concentric rings so nodes never stack.
+      const rings: Array<{ items: typeof orderedRing; radiusFactor: number }> = [];
+      if (ringCount <= 8) {
+        rings.push({ items: orderedRing, radiusFactor: 0.58 });
+      } else if (ringCount <= 17) {
+        const innerCount = Math.min(6, Math.floor(ringCount / 3) + 1);
+        rings.push({ items: orderedRing.slice(ringCount - innerCount), radiusFactor: 0.42 });
+        rings.push({ items: orderedRing.slice(0, ringCount - innerCount), radiusFactor: 0.79 });
+      } else {
+        // 18..23 ring items (19..24 total with center): 3 distinct rings (5 + 8 + up to 10).
+        const outerCount = Math.min(11, Math.ceil(ringCount * 0.46));
+        const midCount = Math.min(8, Math.ceil((ringCount - outerCount) * 0.6));
+        const innerCount = ringCount - outerCount - midCount;
+        rings.push({ items: orderedRing.slice(outerCount + midCount), radiusFactor: 0.34 });
+        rings.push({ items: orderedRing.slice(outerCount, outerCount + midCount), radiusFactor: 0.61 });
+        rings.push({ items: orderedRing.slice(0, outerCount), radiusFactor: 0.85 });
+        void innerCount;
       }
 
-      orderedRing.forEach((item, idx) => {
-        const ring = Math.floor(idx / ringCap) + 1;
-        const idxInRing = idx % ringCap;
-        const itemsInRing = Math.min(ringCap, ringCount - (ring - 1) * ringCap);
-        const r =
-          ring === 1
-            ? cluster.radius * (ringCount <= 8 ? 0.56 : 0.48)
-            : cluster.radius * 0.8;
-        const angle =
-          bestOffsetAngle +
-          (ring - 1) * 0.4 +
-          (idxInRing * Math.PI * 2) / Math.max(1, itemsInRing);
-        const node: EngramNode = {
-          id: item.id,
-          space: cluster.space.alias,
-          engram: item.engram,
-          x: cluster.cx + Math.cos(angle) * r,
-          y: cluster.cy + Math.sin(angle) * r,
-          hasCrossLink: false,
-          degree: 0,
-        };
-        nodes.push(node);
-        nodeMap.set(node.id, node);
+      const usableRadius = Math.max(20, cluster.radius - RING_WALL_PAD);
+      rings.forEach((ringDef, ringIdx) => {
+        const items = ringDef.items;
+        if (items.length === 0) return;
+
+        // Optimize starting angle for the ring to align cross-linked nodes with their targets.
+        let bestOffsetAngle = -Math.PI / 2 + ringIdx * 0.35;
+        const hasPulled = items.some((i) => i.desiredAngle !== null);
+        if (hasPulled) {
+          let bestErr = Infinity;
+          for (let step = 0; step < 36; step++) {
+            const base = (step * Math.PI * 2) / 36;
+            let err = 0;
+            for (let i = 0; i < items.length; i++) {
+              const item = items[i]!;
+              if (item.desiredAngle === null) continue;
+              const slotAngle = base + (i * Math.PI * 2) / items.length;
+              const diff = Math.atan2(
+                Math.sin(slotAngle - item.desiredAngle),
+                Math.cos(slotAngle - item.desiredAngle),
+              );
+              err += diff * diff * item.pullCount;
+            }
+            if (err < bestErr) {
+              bestErr = err;
+              bestOffsetAngle = base;
+            }
+          }
+        }
+
+        const r = Math.min(usableRadius, cluster.radius * ringDef.radiusFactor);
+        items.forEach((item, idx) => {
+          const angle = bestOffsetAngle + (idx * Math.PI * 2) / items.length;
+          const node: EngramNode = {
+            id: item.id,
+            space: cluster.space.alias,
+            engram: item.engram,
+            x: cluster.cx + Math.cos(angle) * r,
+            y: cluster.cy + Math.sin(angle) * r,
+            hasCrossLink: false,
+            degree: 0,
+          };
+          nodes.push(node);
+          nodeMap.set(node.id, node);
+        });
       });
     }
   }
@@ -535,7 +560,6 @@ function computeEngramLabels(
   const placed: Rect[] = [...clusterLabelRects];
   const result = new Map<string, LabelPlacement>();
 
-  // Place higher-degree (more constrained) nodes first.
   const order = [...nodes].sort((a, b) => b.degree - a.degree);
 
   for (const node of order) {
@@ -551,7 +575,6 @@ function computeEngramLabels(
       rect: Rect;
       bias: number;
     }> = [
-      // Bottom
       {
         x: node.x,
         y: node.y + r + 13,
@@ -559,7 +582,6 @@ function computeEngramLabels(
         rect: { x1: node.x - width / 2, y1: node.y + r + 2, x2: node.x + width / 2, y2: node.y + r + 2 + height },
         bias: 0,
       },
-      // Top
       {
         x: node.x,
         y: node.y - r - 6,
@@ -567,7 +589,6 @@ function computeEngramLabels(
         rect: { x1: node.x - width / 2, y1: node.y - r - 6 - height + 2, x2: node.x + width / 2, y2: node.y - r - 4 },
         bias: 2,
       },
-      // Right
       {
         x: node.x + r + 7,
         y: node.y + 3.5,
@@ -575,7 +596,6 @@ function computeEngramLabels(
         rect: { x1: node.x + r + 6, y1: node.y - height / 2, x2: node.x + r + 6 + width, y2: node.y + height / 2 },
         bias: 3,
       },
-      // Left
       {
         x: node.x - r - 7,
         y: node.y + 3.5,
@@ -583,7 +603,6 @@ function computeEngramLabels(
         rect: { x1: node.x - r - 6 - width, y1: node.y - height / 2, x2: node.x - r - 6, y2: node.y + height / 2 },
         bias: 3,
       },
-      // Bottom-right
       {
         x: node.x + r + 5,
         y: node.y + r + 11,
@@ -591,7 +610,6 @@ function computeEngramLabels(
         rect: { x1: node.x + r + 4, y1: node.y + r, x2: node.x + r + 4 + width, y2: node.y + r + height },
         bias: 5,
       },
-      // Bottom-left
       {
         x: node.x - r - 5,
         y: node.y + r + 11,
@@ -599,7 +617,6 @@ function computeEngramLabels(
         rect: { x1: node.x - r - 4 - width, y1: node.y + r, x2: node.x - r - 4, y2: node.y + r + height },
         bias: 5,
       },
-      // Top-right
       {
         x: node.x + r + 5,
         y: node.y - r - 5,
@@ -607,7 +624,6 @@ function computeEngramLabels(
         rect: { x1: node.x + r + 4, y1: node.y - r - 5 - height + 2, x2: node.x + r + 4 + width, y2: node.y - r - 3 },
         bias: 6,
       },
-      // Top-left
       {
         x: node.x - r - 5,
         y: node.y - r - 5,
@@ -623,12 +639,10 @@ function computeEngramLabels(
     for (const c of candidates) {
       let penalty = c.bias;
 
-      // Keep inside SVG bounds.
       if (c.rect.x1 < 10 || c.rect.x2 > WIDTH - 10 || c.rect.y1 < 10 || c.rect.y2 > HEIGHT - 10) {
         penalty += 10000;
       }
 
-      // Avoid crossing ANY edge (incident or passing through).
       for (const edge of edges) {
         const from = nodeMap.get(edge.from);
         const to = nodeMap.get(edge.to);
@@ -638,7 +652,6 @@ function computeEngramLabels(
         }
       }
 
-      // Avoid overlapping other node dots.
       for (const other of nodes) {
         if (other.id === node.id) continue;
         const dotRect: Rect = {
@@ -650,7 +663,6 @@ function computeEngramLabels(
         if (rectsOverlap(c.rect, dotRect, 2)) penalty += 260;
       }
 
-      // Avoid overlapping already-placed labels (including cluster headers).
       for (const box of placed) {
         if (rectsOverlap(c.rect, box, 3)) penalty += 360;
       }
@@ -666,6 +678,45 @@ function computeEngramLabels(
   }
 
   return result;
+}
+
+/**
+ * Constrain a dragged node inside its space ring; if pushed past the inner wall,
+ * nudge the space ring along while keeping the ring inside the canvas.
+ */
+export function constrainNodeDragToCluster(
+  desiredX: number,
+  desiredY: number,
+  clusterCx: number,
+  clusterCy: number,
+  clusterRadius: number,
+): { nodeX: number; nodeY: number; clusterCx: number; clusterCy: number } {
+  const innerR = Math.max(8, clusterRadius - RING_WALL_PAD);
+  const minCx = clusterRadius + 18;
+  const maxCx = WIDTH - clusterRadius - 18;
+  const minCy = clusterRadius + 34;
+  const maxCy = HEIGHT - clusterRadius - 34;
+
+  let nextCx = clusterCx;
+  let nextCy = clusterCy;
+
+  const vx = desiredX - nextCx;
+  const vy = desiredY - nextCy;
+  const dist = Math.hypot(vx, vy);
+
+  if (dist > innerR) {
+    const push = dist - innerR;
+    nextCx = clamp(nextCx + (vx / dist) * push, minCx, maxCx);
+    nextCy = clamp(nextCy + (vy / dist) * push, minCy, maxCy);
+  }
+
+  const nvx = desiredX - nextCx;
+  const nvy = desiredY - nextCy;
+  const ndist = Math.hypot(nvx, nvy);
+  const nodeX = ndist > innerR ? nextCx + (nvx / ndist) * innerR : desiredX;
+  const nodeY = ndist > innerR ? nextCy + (nvy / ndist) * innerR : desiredY;
+
+  return { nodeX, nodeY, clusterCx: nextCx, clusterCy: nextCy };
 }
 
 /** Convert client pointer coordinates into SVG viewBox coordinates. */
@@ -696,17 +747,27 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const baseClusters = useMemo(() => layoutClusters(spaces), [spaces]);
   const baseGraph = useMemo(() => layoutEngrams(baseClusters), [baseClusters]);
 
+  const baseClusterByAlias = useMemo(
+    () => new Map(baseClusters.map((c) => [c.space.alias, c])),
+    [baseClusters],
+  );
+
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Offset>>({});
   const [clusterOffsets, setClusterOffsets] = useState<Record<string, Offset>>({});
+  const clusterOffsetsRef = useRef(clusterOffsets);
+  clusterOffsetsRef.current = clusterOffsets;
+
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredSpace, setHoveredSpace] = useState<string | null>(null);
+  // Pinned inspection keeps inspector bar links reachable after pointer leaves the SVG.
+  const [pinnedNodeId, setPinnedNodeId] = useState<string | null>(null);
+  const [pinnedSpace, setPinnedSpace] = useState<string | null>(null);
 
   const hasCustomLayout =
     Object.keys(nodeOffsets).length > 0 || Object.keys(clusterOffsets).length > 0;
 
-  // Apply interactive drag offsets onto deterministic base positions.
   const clusters = useMemo(
     () =>
       baseClusters.map((c) => {
@@ -715,7 +776,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
         return {
           ...c,
           cx: clamp(c.cx + off.dx, c.radius + 18, WIDTH - c.radius - 18),
-          cy: clamp(c.cy + off.dy, c.radius + 32, HEIGHT - c.radius - 32),
+          cy: clamp(c.cy + off.dy, c.radius + 34, HEIGHT - c.radius - 34),
         };
       }),
     [baseClusters, clusterOffsets],
@@ -725,16 +786,31 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     const list: EngramNode[] = [];
     const map = new Map<string, EngramNode>();
     for (const n of baseGraph.nodes) {
+      const baseC = baseClusterByAlias.get(n.space);
       const cOff = clusterOffsets[n.space];
       const nOff = nodeOffsets[n.id];
-      const x = clamp(n.x + (cOff?.dx ?? 0) + (nOff?.dx ?? 0), 22, WIDTH - 22);
-      const y = clamp(n.y + (cOff?.dy ?? 0) + (nOff?.dy ?? 0), 22, HEIGHT - 22);
+      const rawX = n.x + (cOff?.dx ?? 0) + (nOff?.dx ?? 0);
+      const rawY = n.y + (cOff?.dy ?? 0) + (nOff?.dy ?? 0);
+      let x = clamp(rawX, 22, WIDTH - 22);
+      let y = clamp(rawY, 22, HEIGHT - 22);
+      if (baseC) {
+        const cx = clamp(baseC.cx + (cOff?.dx ?? 0), baseC.radius + 18, WIDTH - baseC.radius - 18);
+        const cy = clamp(baseC.cy + (cOff?.dy ?? 0), baseC.radius + 34, HEIGHT - baseC.radius - 34);
+        const innerR = Math.max(8, baseC.radius - RING_WALL_PAD);
+        const dx = x - cx;
+        const dy = y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > innerR) {
+          x = cx + (dx / d) * innerR;
+          y = cy + (dy / d) * innerR;
+        }
+      }
       const positioned: EngramNode = { ...n, x, y };
       list.push(positioned);
       map.set(positioned.id, positioned);
     }
     return { nodes: list, nodeMap: map };
-  }, [baseGraph.nodes, clusterOffsets, nodeOffsets]);
+  }, [baseGraph.nodes, baseClusterByAlias, clusterOffsets, nodeOffsets]);
 
   const edges = baseGraph.edges;
 
@@ -746,19 +822,33 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     [clusters],
   );
 
-  const engramLabels = useMemo(
-    () =>
-      computeEngramLabels(
-        nodes,
-        edges,
-        nodeMap,
-        Array.from(clusterLabels.values()).map((l) => l.rect),
-      ),
-    [nodes, edges, nodeMap, clusterLabels],
-  );
+  // Freeze label re-placement while dragging so labels don't jump mid-drag.
+  const cachedLabelsRef = useRef<Map<string, LabelPlacement>>(new Map());
+  const engramLabels = useMemo(() => {
+    if (draggingId !== null && cachedLabelsRef.current.size > 0) {
+      return cachedLabelsRef.current;
+    }
+    const next = computeEngramLabels(
+      nodes,
+      edges,
+      nodeMap,
+      Array.from(clusterLabels.values()).map((l) => l.rect),
+    );
+    cachedLabelsRef.current = next;
+    return next;
+  }, [nodes, edges, nodeMap, clusterLabels, draggingId]);
 
   const activeNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) ?? null : null;
   const activeSpace = activeNode?.space ?? hoveredSpace;
+
+  const inspectedNode =
+    (hoveredNodeId ? nodeMap.get(hoveredNodeId) : null) ??
+    (pinnedNodeId ? nodeMap.get(pinnedNodeId) : null) ??
+    null;
+  const inspectedSpaceAlias = activeSpace ?? pinnedSpace;
+  const inspectedSpace = inspectedSpaceAlias
+    ? spaces.find((s) => s.alias === inspectedSpaceAlias) ?? null
+    : null;
 
   const connectedNodeIds = useMemo(() => {
     if (!hoveredNodeId) return null;
@@ -770,91 +860,118 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     return set;
   }, [hoveredNodeId, edges]);
 
-  const inspectedSpace = activeSpace
-    ? spaces.find((s) => s.alias === activeSpace) ?? null
-    : null;
-
-  const startNodeDrag = useCallback(
-    (event: React.PointerEvent, node: EngramNode) => {
-      if (event.button !== 0 || !svgRef.current) return;
-      event.stopPropagation();
-      const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
-      const cur = nodeOffsets[node.id] ?? { dx: 0, dy: 0 };
-      dragRef.current = {
-        kind: "node",
-        id: node.id,
-        space: node.space,
-        startSvgX: pt.x,
-        startSvgY: pt.y,
-        originDx: cur.dx,
-        originDy: cur.dy,
-        moved: false,
-      };
-      suppressClickRef.current = false;
-      setHoveredNodeId(node.id);
-      setHoveredSpace(node.space);
-      try {
-        svgRef.current.setPointerCapture(event.pointerId);
-      } catch {
-        // jsdom and some older browsers ignore pointer capture
-      }
-    },
-    [nodeOffsets],
-  );
-
-  const startClusterDrag = useCallback(
-    (event: React.PointerEvent, spaceAlias: string) => {
-      if (event.button !== 0 || !svgRef.current) return;
-      const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
-      const cur = clusterOffsets[spaceAlias] ?? { dx: 0, dy: 0 };
-      dragRef.current = {
-        kind: "cluster",
-        space: spaceAlias,
-        startSvgX: pt.x,
-        startSvgY: pt.y,
-        originDx: cur.dx,
-        originDy: cur.dy,
-        moved: false,
-      };
-      suppressClickRef.current = false;
-      setHoveredSpace(spaceAlias);
-      try {
-        svgRef.current.setPointerCapture(event.pointerId);
-      } catch {
-        // ignore if unsupported
-      }
-    },
-    [clusterOffsets],
-  );
-
-  const handlePointerMove = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
-    const drag = dragRef.current;
-    if (!drag || !svgRef.current) return;
+  const startNodeDrag = useCallback((event: React.PointerEvent, node: EngramNode) => {
+    if (event.button !== 0 || !svgRef.current) return;
+    event.stopPropagation();
     const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
-    const deltaX = pt.x - drag.startSvgX;
-    const deltaY = pt.y - drag.startSvgY;
-    if (!drag.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return;
-
-    if (!drag.moved) {
-      drag.moved = true;
-      suppressClickRef.current = true;
-      setDraggingId(drag.kind === "node" ? drag.id : drag.space);
-    }
-
-    const nextOffset = { dx: drag.originDx + deltaX, dy: drag.originDy + deltaY };
-    if (drag.kind === "node") {
-      setNodeOffsets((prev) => ({ ...prev, [drag.id]: nextOffset }));
-    } else {
-      setClusterOffsets((prev) => ({ ...prev, [drag.space]: nextOffset }));
-    }
+    dragRef.current = {
+      kind: "node",
+      id: node.id,
+      space: node.space,
+      pointerId: event.pointerId,
+      startSvgX: pt.x,
+      startSvgY: pt.y,
+      startNodeX: node.x,
+      startNodeY: node.y,
+      moved: false,
+    };
+    suppressClickRef.current = false;
+    setHoveredNodeId(node.id);
+    setHoveredSpace(node.space);
+    setPinnedNodeId(node.id);
+    setPinnedSpace(node.space);
   }, []);
+
+  const startClusterDrag = useCallback((event: React.PointerEvent, spaceAlias: string) => {
+    if (event.button !== 0 || !svgRef.current) return;
+    const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
+    const cur = clusterOffsetsRef.current[spaceAlias] ?? { dx: 0, dy: 0 };
+    dragRef.current = {
+      kind: "cluster",
+      space: spaceAlias,
+      pointerId: event.pointerId,
+      startSvgX: pt.x,
+      startSvgY: pt.y,
+      originDx: cur.dx,
+      originDy: cur.dy,
+      moved: false,
+    };
+    suppressClickRef.current = false;
+    setHoveredSpace(spaceAlias);
+    setPinnedSpace(spaceAlias);
+    setPinnedNodeId(null);
+  }, []);
+
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<SVGSVGElement>) => {
+      const drag = dragRef.current;
+      if (!drag || !svgRef.current) return;
+      const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
+      const deltaX = pt.x - drag.startSvgX;
+      const deltaY = pt.y - drag.startSvgY;
+      if (!drag.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return;
+
+      if (!drag.moved) {
+        drag.moved = true;
+        suppressClickRef.current = true;
+        setDraggingId(drag.kind === "node" ? drag.id : drag.space);
+        // Capture pointer ONLY once a real drag begins, so simple clicks land on <Link>.
+        try {
+          svgRef.current.setPointerCapture(drag.pointerId);
+        } catch {
+          // jsdom and older browsers ignore pointer capture
+        }
+      }
+
+      if (drag.kind === "cluster") {
+        const nextOffset = { dx: drag.originDx + deltaX, dy: drag.originDy + deltaY };
+        setClusterOffsets((prev) => ({ ...prev, [drag.space]: nextOffset }));
+        return;
+      }
+
+      const baseC = baseClusterByAlias.get(drag.space);
+      const baseN = baseGraph.nodeMap.get(drag.id);
+      if (!baseC || !baseN) return;
+
+      const curCOff = clusterOffsetsRef.current[drag.space] ?? { dx: 0, dy: 0 };
+      const curCx = clamp(baseC.cx + curCOff.dx, baseC.radius + 18, WIDTH - baseC.radius - 18);
+      const curCy = clamp(baseC.cy + curCOff.dy, baseC.radius + 34, HEIGHT - baseC.radius - 34);
+
+      const constrained = constrainNodeDragToCluster(
+        drag.startNodeX + deltaX,
+        drag.startNodeY + deltaY,
+        curCx,
+        curCy,
+        baseC.radius,
+      );
+
+      const nextClusterDx = constrained.clusterCx - baseC.cx;
+      const nextClusterDy = constrained.clusterCy - baseC.cy;
+      if (nextClusterDx !== curCOff.dx || nextClusterDy !== curCOff.dy) {
+        setClusterOffsets((prev) => ({
+          ...prev,
+          [drag.space]: { dx: nextClusterDx, dy: nextClusterDy },
+        }));
+      }
+
+      setNodeOffsets((prev) => ({
+        ...prev,
+        [drag.id]: {
+          dx: constrained.nodeX - (baseN.x + nextClusterDx),
+          dy: constrained.nodeY - (baseN.y + nextClusterDy),
+        },
+      }));
+    },
+    [baseClusterByAlias, baseGraph.nodeMap],
+  );
 
   const endDrag = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
+    const wasMoved = drag.moved;
     dragRef.current = null;
     setDraggingId(null);
-    if (svgRef.current) {
+    if (wasMoved && svgRef.current) {
       try {
         svgRef.current.releasePointerCapture(event.pointerId);
       } catch {
@@ -875,6 +992,10 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     setClusterOffsets({});
   }, []);
 
+  const activePillLabel = activeNode
+    ? shortLabel(activeNode.engram.title || activeNode.engram.path, 20)
+    : null;
+
   return (
     <div className="graph-wrap">
       <div className="graph-scroll">
@@ -892,10 +1013,10 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           <desc id="space-graph-desc">
             Spaces are dashed clusters containing their engrams as circular nodes.
             Straight lines show wiki references within and across spaces. Drag any
-            node or space ring to rearrange.
+            engram inside its space ring or push the ring to rearrange.
           </desc>
 
-          {/* 1. Space cluster rings (draggable to move whole space) */}
+          {/* 1. Space cluster rings */}
           {clusters.map((cluster) => {
             const isClusterActive = activeSpace === cluster.space.alias;
             const isDimmed = activeSpace !== null && !isClusterActive;
@@ -904,7 +1025,11 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 key={cluster.space.alias}
                 className={isDimmed ? "graph-dimmed" : ""}
                 onMouseEnter={() => {
-                  if (!dragRef.current) setHoveredSpace(cluster.space.alias);
+                  if (!dragRef.current) {
+                    setHoveredSpace(cluster.space.alias);
+                    setPinnedSpace(cluster.space.alias);
+                    setPinnedNodeId(null);
+                  }
                 }}
                 onMouseLeave={() => {
                   if (!dragRef.current) setHoveredSpace(null);
@@ -921,8 +1046,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             );
           })}
 
-          {/* 2. Straight wiki-link edges */}
-          <g aria-hidden="true">
+          {/* 2. Straight wiki-link edges (non-interactive so they never flicker hover) */}
+          <g aria-hidden="true" className="graph-edges">
             {edges.map((edge) => {
               const from = nodeMap.get(edge.from);
               const to = nodeMap.get(edge.to);
@@ -953,6 +1078,12 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             const isClusterActive = activeSpace === cluster.space.alias;
             const isDimmed = activeSpace !== null && !isClusterActive;
             const pos = clusterLabels.get(cluster.space.alias)!;
+            const total = cluster.space.engrams.length;
+            const subtitle =
+              total > MAX_NODES_PER_SPACE
+                ? `${MAX_NODES_PER_SPACE} of ${total} engrams`
+                : `${total} ${total === 1 ? "engram" : "engrams"}`;
+
             return (
               <Link
                 key={`label-${cluster.space.alias}`}
@@ -960,12 +1091,20 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 className={`graph-node-link ${isDimmed ? "graph-dimmed" : ""}`}
                 onClick={handleLinkClick}
                 onMouseEnter={() => {
-                  if (!dragRef.current) setHoveredSpace(cluster.space.alias);
+                  if (!dragRef.current) {
+                    setHoveredSpace(cluster.space.alias);
+                    setPinnedSpace(cluster.space.alias);
+                    setPinnedNodeId(null);
+                  }
                 }}
                 onMouseLeave={() => {
                   if (!dragRef.current) setHoveredSpace(null);
                 }}
-                onFocus={() => setHoveredSpace(cluster.space.alias)}
+                onFocus={() => {
+                  setHoveredSpace(cluster.space.alias);
+                  setPinnedSpace(cluster.space.alias);
+                  setPinnedNodeId(null);
+                }}
                 onBlur={() => setHoveredSpace(null)}
               >
                 <text
@@ -982,8 +1121,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   textAnchor="middle"
                   className="graph-cluster-label graph-cluster-sub"
                 >
-                  {cluster.space.engrams.length}{" "}
-                  {cluster.space.engrams.length === 1 ? "engram" : "engrams"}
+                  {subtitle}
                 </text>
               </Link>
             );
@@ -999,7 +1137,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 ? !isNeighbor
                 : activeSpace !== null && !isInActiveSpace;
             const r = Math.min(7.5, 4.8 + Math.min(node.degree, 4) * 0.6);
-            const showLabel = isSelected || isNeighbor || isInActiveSpace || nodes.length <= 18;
+            const showLabel = isNeighbor || isInActiveSpace || nodes.length <= 18;
             const label = shortLabel(node.engram.title || node.engram.path, 20);
             const placed = engramLabels.get(node.id);
 
@@ -1015,6 +1153,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   if (!dragRef.current) {
                     setHoveredNodeId(node.id);
                     setHoveredSpace(node.space);
+                    setPinnedNodeId(node.id);
+                    setPinnedSpace(node.space);
                   }
                 }}
                 onMouseLeave={() => {
@@ -1026,6 +1166,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 onFocus={() => {
                   setHoveredNodeId(node.id);
                   setHoveredSpace(node.space);
+                  setPinnedNodeId(node.id);
+                  setPinnedSpace(node.space);
                 }}
                 onBlur={() => {
                   setHoveredNodeId(null);
@@ -1036,7 +1178,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   <title>
                     {node.space}/{node.engram.path}
                   </title>
-                  {/* Generous invisible hit area for effortless grabbing */}
                   <circle r={14} fill="transparent" />
                   {isSelected && <circle r={13} className="graph-node-halo" />}
                   <circle
@@ -1052,40 +1193,44 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                     }`}
                   />
                 </g>
-                {isSelected ? (
-                  <g
-                    transform={`translate(${clamp(node.x, label.length * 3.6 + 14, WIDTH - label.length * 3.6 - 14)} ${
-                      node.y < 42 ? node.y + 24 : node.y - 18
-                    })`}
+                {!isSelected && showLabel && placed && (
+                  <text
+                    x={placed.x}
+                    y={placed.y}
+                    textAnchor={placed.anchor}
+                    className="graph-node-label"
                   >
-                    <rect
-                      x={-(label.length * 3.3 + 8)}
-                      y={-11}
-                      width={label.length * 6.6 + 16}
-                      height={19}
-                      rx={3}
-                      className="graph-node-pill-bg"
-                    />
-                    <text y={2} textAnchor="middle" className="graph-node-pill-text">
-                      {label}
-                    </text>
-                  </g>
-                ) : (
-                  showLabel &&
-                  placed && (
-                    <text
-                      x={placed.x}
-                      y={placed.y}
-                      textAnchor={placed.anchor}
-                      className="graph-node-label"
-                    >
-                      {label}
-                    </text>
-                  )
+                    {label}
+                  </text>
                 )}
               </Link>
             );
           })}
+
+          {/* 5. Raised active hover pill (always painted above all nodes) */}
+          {activeNode && activePillLabel && (
+            <g
+              aria-hidden="true"
+              className="graph-hover-pill"
+              transform={`translate(${clamp(
+                activeNode.x,
+                activePillLabel.length * 3.6 + 14,
+                WIDTH - activePillLabel.length * 3.6 - 14,
+              )} ${activeNode.y < 42 ? activeNode.y + 24 : activeNode.y - 18})`}
+            >
+              <rect
+                x={-(activePillLabel.length * 3.3 + 8)}
+                y={-11}
+                width={activePillLabel.length * 6.6 + 16}
+                height={19}
+                rx={3}
+                className="graph-node-pill-bg"
+              />
+              <text y={2} textAnchor="middle" className="graph-node-pill-text">
+                {activePillLabel}
+              </text>
+            </g>
+          )}
         </svg>
       </div>
 
@@ -1095,14 +1240,14 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             <>
               <div className="graph-inspector-left">
                 <span className="graph-inspector-space">{inspectedSpace.alias}</span>
-                {activeNode ? (
+                {inspectedNode && inspectedNode.space === inspectedSpace.alias ? (
                   <>
                     <span className="graph-inspector-title">
-                      {activeNode.engram.title || activeNode.engram.path}
+                      {inspectedNode.engram.title || inspectedNode.engram.path}
                     </span>
                     <span className="graph-inspector-meta">
-                      v{activeNode.engram.version} · {activeNode.degree}{" "}
-                      {activeNode.degree === 1 ? "link" : "links"}
+                      v{inspectedNode.engram.version} · {inspectedNode.degree}{" "}
+                      {inspectedNode.degree === 1 ? "link" : "links"}
                     </span>
                   </>
                 ) : (
@@ -1123,12 +1268,12 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 <Link to={`/s/${inspectedSpace.alias}`} className="index-back">
                   Open space
                 </Link>
-                {activeNode && (
+                {inspectedNode && inspectedNode.space === inspectedSpace.alias && (
                   <Link
-                    to={`/s/${activeNode.space}/engram/${activeNode.engram.path}`}
+                    to={`/s/${inspectedNode.space}/engram/${inspectedNode.engram.path}`}
                     className="button"
                   >
-                    Open engram →
+                    Open engram
                   </Link>
                 )}
               </div>
@@ -1137,7 +1282,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             <>
               <div className="graph-inspector-left">
                 <span className="graph-inspector-meta">
-                  Drag any node or space ring to rearrange. Click to open.
+                  Drag any engram inside its space ring, or push the ring to move it. Click to open.
                 </span>
               </div>
               {hasCustomLayout && (

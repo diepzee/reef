@@ -127,7 +127,7 @@ export default function Home() {
             role="tab"
             className={`seg ${view === "grid" ? "seg-active" : ""}`}
             aria-selected={view === "grid"}
-            aria-label="Tile view"
+            aria-label="Grid view"
             onClick={() => pick("grid")}
           >
             Grid
@@ -144,7 +144,7 @@ export default function Home() {
         <p className="muted">No spaces yet.</p>
       )}
 
-      {view === "graph" && spaces && <SpaceGraph spaces={spaces} />}
+      {view === "graph" && spaces && spaces.length > 0 && <SpaceGraph spaces={spaces} />}
 
       {view === "list" && (
         <ul className="card-list">
