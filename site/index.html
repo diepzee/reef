@@ -94,11 +94,11 @@
   --hairline: #e5e5e5; --hairline-strong: #d4d4d4;
   --ink: #0a0a0a; --ink-secondary: #404040; --muted: #666666;
   --primary: #171717; --primary-hover: #2e2e2e; --on-primary: #ffffff;
-  --accent: #c4452b; --accent-soft: #fff4f1;
+  --accent: #c4452b; --accent-soft: #fff4f1; --accent-line: #f3c9bf;
   --code-bg: #0a0a0a; --code-ink: #ededed; --code-border: #171717;
-  --dot: #d4d4d4;
-  --lift: 0 1px 2px rgba(10, 10, 10, 0.04);
-  --lift-hi: 0 16px 40px rgba(10, 10, 10, 0.08);
+  --dot: #d9d9d9;
+  --lift: 0 1px 2px rgba(10, 10, 10, 0.05);
+  --lift-hi: 0 24px 60px rgba(10, 10, 10, 0.10);
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -110,369 +110,211 @@
     --hairline: #262626; --hairline-strong: #3a3a3a;
     --ink: #ededed; --ink-secondary: #b3b3b3; --muted: #8a8a8a;
     --primary: #ffffff; --primary-hover: #e5e5e5; --on-primary: #0a0a0a;
-    --accent: #f27457; --accent-soft: rgba(242, 116, 87, 0.14);
+    --accent: #f27457; --accent-soft: #1f120e; --accent-line: #5a2a1f;
     --code-bg: #111111; --code-ink: #ededed; --code-border: #262626;
-    --dot: #262626;
+    --dot: #242424;
     --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --lift-hi: 0 20px 48px rgba(0, 0, 0, 0.65);
+    --lift-hi: 0 24px 60px rgba(0, 0, 0, 0.7);
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--panel); }
 body {
   margin: 0; background: var(--panel); color: var(--ink-secondary);
-  font-family: var(--font-sans); font-size: 15px; line-height: 1.6;
+  font-family: var(--font-sans); font-size: 17px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .reef-name { color: var(--ink); font-weight: 600; }
-.wrap { width: 100%; max-width: 68rem; margin: 0 auto; padding: 0 24px; }
+.wrap { width: 100%; max-width: 70rem; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { color: var(--ink); font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.04em; }
+.lead {
+  margin: 20px 0 0; max-width: 34em; font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.5; color: var(--ink-secondary); text-wrap: pretty;
+}
 
 /* ---- topbar ---- */
 .topbar {
-  position: sticky; top: 0; z-index: 40;
-  height: 52px; border-bottom: 1px solid var(--hairline);
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(8px);
+  position: sticky; top: 0; z-index: 40; height: 64px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(10px);
 }
-.topbar-inner {
-  height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-}
+.topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-weight: 600; font-size: 15px; letter-spacing: -0.02em;
+  display: inline-flex; align-items: center; gap: 9px;
+  font-weight: 600; font-size: 18px; letter-spacing: -0.02em;
   color: var(--ink); text-decoration: none;
 }
-.nav-links { display: flex; align-items: center; gap: 18px; }
-.nav-link {
-  font-size: 13.5px; color: var(--muted); text-decoration: none; font-weight: 500;
-  transition: color 120ms var(--ease);
-}
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-link { font-size: 15px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .nav-link:hover { color: var(--ink); }
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 34px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--primary);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid var(--primary);
   background: var(--primary); color: var(--on-primary);
-  font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer;
+  font-size: 16px; font-weight: 500; text-decoration: none; cursor: pointer;
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
 }
-.btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--on-primary); }
-.btn-secondary {
-  background: var(--elevated); border-color: var(--hairline); color: var(--ink);
-  box-shadow: var(--lift);
-}
-.btn-secondary:hover { background: var(--subtle); border-color: var(--hairline-strong); color: var(--ink); }
-.btn-sm { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
-
-/* ---- sections ---- */
-section, header.hero { border-bottom: 1px solid var(--hairline); }
-.section { padding: 72px 0; }
-.eyebrow {
-  margin: 0 0 10px; font-family: var(--font-mono); font-size: 11px; font-weight: 500;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-}
-h1, h2, h3 { color: var(--ink); font-weight: 600; margin: 0; }
-h2 { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 12px; }
-.sub { margin: 0; max-width: 58ch; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+.btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-secondary { background: transparent; border-color: var(--hairline-strong); color: var(--ink); }
+.btn-secondary:hover { background: var(--subtle); border-color: var(--hairline-strong); }
+.btn-sm { min-height: 38px; padding: 0 16px; font-size: 14.5px; border-radius: 8px; }
 
 /* ---- hero ---- */
-.hero {
-  background-color: var(--ground);
+.hero { position: relative; padding: clamp(56px, 9vw, 112px) 0 clamp(64px, 9vw, 120px); text-align: center; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 24px 24px;
-  padding: 72px 0 68px;
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 38%, #000 20%, transparent 75%);
+          mask-image: radial-gradient(ellipse 70% 65% at 50% 38%, #000 20%, transparent 75%);
 }
-.hero-grid {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: 44px; align-items: center;
-}
-.hero-tag {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 3px;
-  background: var(--panel); font-family: var(--font-mono); font-size: 11px;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
-  margin-bottom: 18px;
-}
-.hero-tag-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent); }
 .hero h1 {
-  font-size: clamp(32px, 4.4vw, 48px); line-height: 1.07; letter-spacing: -0.035em;
-  margin-bottom: 16px; max-width: 15ch;
+  font-size: clamp(42px, 8.2vw, 96px); line-height: 0.98; letter-spacing: -0.05em;
 }
-.hero h1 em { font-style: normal; color: var(--accent); }
-.hero .lede {
-  margin: 0 0 18px; font-size: 16px; line-height: 1.58; color: var(--ink-secondary);
-  max-width: 48ch;
+.hero .lead { margin: 28px auto 0; max-width: 31em; }
+.hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
+
+/* The relay: one thing said in one assistant, answered from another. */
+.relay {
+  display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 0.86fr) 56px minmax(0, 1fr);
+  align-items: center; margin-top: clamp(56px, 8vw, 96px); text-align: left;
 }
-.hero-clients {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  margin: 0 0 24px;
+.chat {
+  margin: 0; padding: 20px; border: 1px solid var(--hairline); border-radius: 16px;
+  background: var(--panel); box-shadow: var(--lift-hi);
+  display: flex; flex-direction: column; gap: 12px;
 }
-.hero-client {
-  font-family: var(--font-mono); font-size: 11px; color: var(--muted);
-  padding: 2px 8px; border: 1px solid var(--hairline); border-radius: 3px;
-  background: var(--panel);
+.chat-who { font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.chat-who b { color: var(--ink); font-weight: 600; }
+.bubble { margin: 0; padding: 11px 15px; border-radius: 14px; font-size: 15.5px; line-height: 1.45; max-width: 92%; }
+.bubble-said { align-self: flex-end; background: var(--primary); color: var(--on-primary); border-bottom-right-radius: 4px; }
+.bubble-reply { align-self: flex-start; background: var(--subtle); color: var(--ink); border-bottom-left-radius: 4px; }
+.relay-link { height: 2px; background: var(--accent); position: relative; transform-origin: left center; }
+.relay-link::after {
+  content: ""; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--panel); border: 2px solid var(--accent);
 }
-.hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.hero-shot {
-  border: 1px solid var(--hairline); border-radius: 8px; background: var(--panel);
-  overflow: hidden; box-shadow: var(--lift-hi);
+.engram {
+  padding: 20px; border: 1px solid var(--accent-line); border-radius: 16px;
+  background: var(--accent-soft);
 }
-.hero-shot img {
-  display: block; width: 100%; height: auto;
+.engram-where { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--accent); }
+.engram h3 { font-size: 19px; letter-spacing: -0.02em; margin: 10px 0 8px; }
+.engram ul { margin: 0; padding: 0 0 0 1.1em; font-size: 15px; line-height: 1.5; color: var(--ink-secondary); }
+.engram-meta { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .relay > * { opacity: 0; animation: relay-in 600ms var(--ease) forwards; }
+  .relay > .relay-link { animation-name: relay-draw; animation-duration: 450ms; }
+  .relay > :nth-child(1) { animation-delay: 250ms; }
+  .relay > :nth-child(2) { animation-delay: 900ms; }
+  .relay > :nth-child(3) { animation-delay: 1250ms; }
+  .relay > :nth-child(4) { animation-delay: 1900ms; }
+  .relay > :nth-child(5) { animation-delay: 2250ms; }
+}
+@keyframes relay-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes relay-draw { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+
+/* ---- works with ---- */
+.works { padding: 0 0 clamp(72px, 10vw, 128px); text-align: center; }
+.works p { margin: 0 0 18px; font-size: 16px; color: var(--muted); }
+.works ul {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 44px;
+  font-size: clamp(22px, 3vw, 32px); font-weight: 600; letter-spacing: -0.03em; color: var(--ink);
 }
 
-/* ---- strengths bento ---- */
-.bento-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px; margin-top: 28px;
-}
-.bento-card {
-  border: 1px solid var(--hairline); border-radius: 6px; background: var(--ground);
-  padding: 20px; display: flex; flex-direction: column; gap: 8px;
-}
-.bento-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 4px;
-}
-.bento-kicker {
-  font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
-}
-.bento-icon {
-  width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--hairline);
-  background: var(--panel); display: grid; place-items: center; color: var(--ink);
-  flex: none;
-}
-.bento-icon svg { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-.bento-card h3 { font-size: 15px; letter-spacing: -0.015em; }
-.bento-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+/* ---- selling points ---- */
+.point { padding: clamp(72px, 10vw, 136px) 0; }
+.point-tinted { background: var(--ground); }
+.point-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 88px); align-items: center; }
+.point-centered { text-align: center; }
+.point-centered .lead { margin-left: auto; margin-right: auto; }
 
-/* ---- spaces grid ---- */
-.spaces-grid {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px; margin: 28px 0 24px;
+.space-stack { display: flex; flex-direction: column; gap: 14px; }
+.space-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 22px 24px; border: 1px solid var(--hairline); border-radius: 16px;
+  background: var(--panel); box-shadow: var(--lift);
 }
-.space-pill {
-  border: 1px solid var(--hairline); border-radius: 6px; background: var(--ground);
-  padding: 16px; display: flex; flex-direction: column; gap: 6px;
+.space-card:nth-child(2) { margin-left: clamp(0px, 3vw, 36px); }
+.space-card:nth-child(3) { margin-left: clamp(0px, 6vw, 72px); }
+.space-name { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.space-about { display: block; font-size: 15px; color: var(--muted); }
+.faces { display: flex; flex: none; }
+.faces span {
+  width: 36px; height: 36px; border-radius: 50%; margin-left: -9px;
+  display: grid; place-items: center; font-size: 13.5px; font-weight: 600;
+  border: 2px solid var(--panel); background: var(--subtle); color: var(--ink);
 }
-.space-pill-name { font-weight: 600; font-size: 14px; color: var(--ink); }
-.space-pill-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
-.space-pill-tag {
-  align-self: flex-start; margin-top: 4px; font-family: var(--font-mono);
-  font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em;
-  padding: 1px 6px; border: 1px solid var(--hairline); border-radius: 3px;
-  background: var(--panel); color: var(--muted);
-}
+.faces span:first-child { margin-left: 0; }
+.faces .face-accent { background: var(--accent); color: #fff; }
+.faces .face-ink { background: var(--primary); color: var(--on-primary); }
+.only-you { flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 500; color: var(--muted); }
+.only-you svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---- story ---- */
-.story-grid {
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 32px; margin-top: 28px; align-items: start;
-}
-.story-demo {
-  border: 1px solid var(--hairline); border-radius: 6px; background: var(--ground);
-  padding: 20px; display: flex; flex-direction: column; gap: 12px;
-}
-.story-msg {
-  border: 1px solid var(--hairline); border-radius: 4px; background: var(--panel);
-  padding: 12px 14px;
-}
-.story-msg small {
-  display: block; font-family: var(--font-mono); font-size: 10.5px;
-  text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
-}
-.story-msg p { margin: 0; font-size: 14px; color: var(--ink); }
-.story-update {
-  border: 1px solid var(--hairline); border-left: 3px solid var(--accent);
-  border-radius: 4px; background: var(--panel); padding: 10px 14px;
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-}
-.story-update strong { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); font-weight: 500; }
-.story-update span { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
-.story-beats {
-  list-style: none; margin: 0; padding: 0; border: 1px solid var(--hairline);
-  border-radius: 6px; background: var(--panel); overflow: hidden;
-}
-.story-beats li {
-  display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 16px 18px;
-  border-bottom: 1px solid var(--hairline);
-}
-.story-beats li:last-child { border-bottom: 0; }
-.beat-n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
-.story-beats h3 { font-size: 15px; margin-bottom: 3px; }
-.story-beats p { margin: 0; font-size: 13.5px; color: var(--muted); }
-.pipeline {
-  margin-top: 24px; padding: 16px 20px; border: 1px solid var(--hairline);
-  border-radius: 6px; background: var(--ground);
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-}
-.pipeline-steps {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  font-family: var(--font-mono); font-size: 12px;
-}
-.pipeline-steps span {
-  padding: 4px 9px; border: 1px solid var(--hairline); border-radius: 3px;
-  background: var(--panel); color: var(--ink);
-}
-.pipeline-steps small { color: var(--muted); margin-left: 6px; font-weight: 400; }
-.pipeline-lineage { margin: 0; font-size: 13px; color: var(--muted); }
-
-/* ---- interactive product tour ---- */
-.tour-wrap { margin-top: 28px; }
-.tour-head-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  flex-wrap: wrap; margin-bottom: 12px;
-}
-.tour-tabs {
-  display: inline-flex; gap: 2px; padding: 2px;
-  border: 1px solid var(--hairline); border-radius: 4px; background: var(--ground);
-}
-.tour-tab {
-  min-height: 28px; padding: 0 11px; border: 1px solid transparent; border-radius: 3px;
-  background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 500;
-  cursor: pointer;
-}
-.tour-tab:hover { color: var(--ink); }
-.tour-tab[aria-selected="true"] {
-  background: var(--elevated); border-color: var(--hairline); color: var(--ink); box-shadow: var(--lift);
-}
-.tour-window {
-  border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden;
+.shot {
+  margin: clamp(40px, 6vw, 72px) auto 0; max-width: 62rem;
+  border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden;
   background: var(--panel); box-shadow: var(--lift-hi);
 }
-.tour-topbar {
-  height: 40px; padding: 0 14px; border-bottom: 1px solid var(--hairline);
-  background: var(--ground); display: flex; align-items: center; gap: 8px;
-  font-size: 12.5px; color: var(--muted);
+.shot img { display: block; width: 100%; height: auto; }
+
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 64px); margin-top: clamp(40px, 6vw, 72px); }
+.promise-icon {
+  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); margin-bottom: 20px;
 }
-.tour-topbar b { color: var(--ink); font-weight: 600; }
-.tour-shell { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 350px; }
-.tour-side {
-  border-right: 1px solid var(--hairline); background: var(--ground);
-  padding: 12px 10px; font-size: 12.5px; color: var(--muted);
-}
-.tour-side-lbl {
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
-  text-transform: uppercase; padding: 8px 8px 4px;
-}
-.tour-side-item {
-  display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 4px;
-}
-.tour-side-item.on {
-  background: var(--elevated); border: 1px solid var(--hairline); color: var(--ink); font-weight: 500;
-}
-.tour-side-item span { font-family: var(--font-mono); font-size: 11px; }
-.tour-stage { padding: 18px 20px; min-width: 0; }
-.tour-screen { display: none; }
-.tour-screen.is-active { display: block; }
-.tour-graph-stage {
-  border: 1px solid var(--hairline); border-radius: 6px;
-  background-color: var(--ground);
-  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 18px 18px;
-  padding: 8px;
-}
-.tour-graph-stage svg { display: block; width: 100%; height: auto; }
-.tour-list {
-  border: 1px solid var(--hairline); border-radius: 6px; overflow: hidden;
-}
-.tour-row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  padding: 10px 14px; border-bottom: 1px solid var(--hairline); font-size: 13px;
-}
-.tour-row:last-child { border-bottom: 0; }
-.tour-row b { color: var(--ink); font-weight: 500; display: block; }
-.tour-row small { color: var(--muted); font-size: 12px; }
-.tour-row time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
-.tour-editor-field { margin-bottom: 10px; }
-.tour-editor-field label {
-  display: block; font-family: var(--font-mono); font-size: 10px;
-  text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px;
-}
-.tour-input {
-  border: 1px solid var(--hairline); border-radius: 4px; padding: 6px 10px;
-  background: var(--panel); color: var(--ink); font-size: 12.5px;
-}
-.tour-input.mono {
-  font-family: var(--font-mono); background: var(--ground); white-space: pre-wrap; line-height: 1.55;
-}
-.tour-tags {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-}
-.tour-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 1px 7px; border: 1px solid var(--hairline); border-radius: 3px;
-  background: var(--ground); color: var(--ink-secondary);
-  font-family: var(--font-mono); font-size: 11px;
-}
+.promise-icon svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.promises h3 { font-size: 22px; line-height: 1.2; letter-spacing: -0.025em; margin-bottom: 10px; }
+.promises p { margin: 0; font-size: 17px; line-height: 1.55; }
 
 /* ---- setup ---- */
-.setup-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap; margin-bottom: 10px;
+.setup-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.client-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--subtle); flex-wrap: wrap; }
+.client-tab {
+  min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
 }
-.client-picker {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-  letter-spacing: 0.05em; color: var(--muted);
-}
-.client-picker select {
-  font-family: var(--font-sans); font-size: 13px; text-transform: none; letter-spacing: 0;
-  color: var(--ink); background: var(--panel); border: 1px solid var(--hairline);
-  border-radius: 4px; padding: 5px 10px; min-height: 32px;
-}
-.steps {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px; margin-top: 24px;
-}
-.step {
-  border: 1px solid var(--hairline); border-radius: 6px; background: var(--ground);
-  padding: 18px; display: flex; flex-direction: column; gap: 8px;
-}
-.step-num { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
-.step h3 { font-size: 15px; }
-.step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.client-tab:hover { color: var(--ink); }
+.client-tab[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--lift); }
+.setup-panel { margin-top: 20px; }
+.setup-panel > .sub { margin: 0; max-width: 36em; font-size: 18px; color: var(--ink-secondary); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); margin-top: 48px; }
+.step { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 20px; border-top: 2px solid var(--ink); }
+.step-num { font-size: 15px; font-weight: 600; color: var(--accent); }
+.step h3 { font-size: 21px; letter-spacing: -0.02em; }
+.step p { margin: 0; font-size: 16px; line-height: 1.55; }
+.step code { font-family: var(--font-mono); font-size: 0.9em; }
 .urlrow {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: 4px; background: var(--code-bg);
-  border: 1px solid var(--code-border); color: var(--code-ink); margin-top: 4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-radius: 10px; background: var(--code-bg);
+  border: 1px solid var(--code-border); color: var(--code-ink);
 }
-.urlrow code {
-  font-family: var(--font-mono); font-size: 11.5px; color: var(--code-ink);
-  word-break: break-all; background: none; border: 0; padding: 0;
-}
-.urlrow .reef-name { color: var(--code-ink); }
+.urlrow code { font-family: var(--font-mono); font-size: 13.5px; color: var(--code-ink); word-break: break-all; }
+.urlrow .reef-name { color: var(--code-ink); font-weight: inherit; }
 .copy-value {
-  flex: none; min-height: 24px; padding: 0 8px; border-radius: 3px;
+  flex: none; min-height: 30px; padding: 0 12px; border-radius: 7px;
   border: 1px solid #3a3a3a; background: #1f1f1f; color: #ededed;
-  font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+  font: inherit; font-size: 13.5px; cursor: pointer;
 }
 .copy-value:hover { background: #2e2e2e; }
 
 /* ---- closing ---- */
-.closing {
-  background: var(--ground); padding: 72px 0 36px; border-bottom: 0;
-  text-align: center;
-}
-.closing-box { max-width: 34rem; margin: 0 auto; }
-.closing-lockup {
-  display: inline-flex; align-items: center; gap: 10px;
-  font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink);
-  margin-bottom: 14px;
-}
-.closing .sub { margin: 0 auto 18px; }
-.closing .pricing-note {
-  margin: 18px auto 0; max-width: 44ch; font-size: 13px; color: var(--muted);
-}
+.closing { padding: clamp(80px, 11vw, 152px) 0 40px; text-align: center; }
+.closing h2 { font-size: clamp(36px, 6vw, 72px); line-height: 1; }
+.closing .sub { margin: 24px auto 32px; max-width: 30em; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
+.closing .pricing-note { margin: 24px auto 0; max-width: 32em; font-size: 15.5px; color: var(--muted); }
 footer {
-  margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--hairline);
+  margin-top: clamp(72px, 10vw, 128px); padding-top: 24px; border-top: 1px solid var(--hairline);
   display: flex; justify-content: space-between; align-items: center;
-  gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted);
+  gap: 12px 24px; flex-wrap: wrap; font-size: 14.5px; color: var(--muted);
 }
 footer a { color: var(--muted); text-decoration: none; }
 footer a:hover { color: var(--ink); }
+.foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
 .haai { text-decoration: none; white-space: nowrap; }
 .haai-mark {
   display: inline-block; vertical-align: -0.13em;
@@ -487,14 +329,19 @@ footer a:hover { color: var(--ink); }
   width: 0.95em; margin-right: 0.38em; opacity: 1; transform: translateX(0) rotate(0deg);
 }
 
-@media (max-width: 860px) {
-  .hero-grid, .story-grid, .bento-grid, .steps, .tour-shell { grid-template-columns: 1fr; }
-  .spaces-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tour-side { display: none; }
-  .hero { padding: 56px 0; }
-  .section { padding: 52px 0; }
+@media (max-width: 900px) {
+  .relay { grid-template-columns: 1fr; justify-items: center; max-width: 26rem; margin-left: auto; margin-right: auto; }
+  .relay > .chat, .relay > .engram { width: 100%; }
+  .relay-link { width: 2px; height: 36px; transform-origin: center top; }
+  .relay-link::after { right: -4px; top: auto; bottom: -5px; }
+  .point-split, .promises, .steps { grid-template-columns: 1fr; }
+  .nav-link { display: none; }
   footer { justify-content: center; text-align: center; }
 }
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .relay > .relay-link { animation-name: relay-drop; }
+}
+@keyframes relay-drop { from { opacity: 1; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
@@ -532,7 +379,7 @@ footer a:hover { color: var(--ink); }
 <nav class="topbar">
   <div class="wrap topbar-inner">
     <a class="brand" href="/">
-      <svg viewBox="7 8 50 48" width="20" height="19" fill="none" aria-hidden="true"><use href="#reef-single-fold"/></svg>
+      <svg viewBox="7 8 50 48" width="24" height="23" fill="none" aria-hidden="true"><use href="#reef-single-fold"/></svg>
       <span>reef</span>
     </a>
     <div class="nav-links">
@@ -546,278 +393,125 @@ footer a:hover { color: var(--ink); }
 <main>
 
 <header class="hero" id="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="hero-tag"><span class="hero-tag-dot" aria-hidden="true"></span>MCP · CLI · Self-hosted search</div>
-      <h1>Shared memory that <em>outlives</em> any AI provider.</h1>
-      <p class="lede">Your context shouldn&rsquo;t be locked inside one chat app or buried in opaque vector snippets. <span class="reef-name">reef</span> keeps it in structured Markdown spaces shared by your team or household &mdash; searchable, versioned, and connected to every assistant you use.</p>
-      <div class="hero-clients" aria-label="Supported clients">
-        <span class="hero-client">Claude</span>
-        <span class="hero-client">ChatGPT</span>
-        <span class="hero-client">Codex</span>
-        <span class="hero-client">CLI + Agent Skill</span>
-      </div>
-      <div class="hero-actions">
-        <a class="btn" href="#add">Connect in 2 minutes</a>
-        <a class="btn btn-secondary" href="/docs">Read the docs</a>
-      </div>
+  <div class="wrap">
+    <h1>Tell one assistant.<br>Every assistant knows.</h1>
+    <p class="lead"><span class="reef-name">reef</span> is one memory for you, your people and the AI assistants you all use. Say something once, and every conversation after it starts already knowing.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#add">Connect your assistant</a>
+      <a class="btn btn-secondary" href="/docs">Read the docs</a>
     </div>
-    <div class="hero-shot">
-      <picture>
-        <source srcset="/site/app-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="/site/app-light.png" alt="Reef web app showing spaces and linked engrams in the memory graph" width="1280" height="800">
-      </picture>
+
+    <div class="relay">
+      <figure class="chat">
+        <figcaption class="chat-who"><b>You</b>, in Claude</figcaption>
+        <p class="bubble bubble-said">We moved releases to Tuesday morning. Sam owns the checklist.</p>
+        <p class="bubble bubble-reply">Got it. I saved that to the team space.</p>
+      </figure>
+      <div class="relay-link" aria-hidden="true"></div>
+      <div class="engram">
+        <div class="engram-where">
+          <svg viewBox="7 8 50 48" width="18" height="17" fill="none" aria-hidden="true"><use href="#reef-single-fold"/></svg>
+          <span>Saved in <span class="reef-name" style="color:inherit">reef</span></span>
+        </div>
+        <h3>Release cadence</h3>
+        <ul>
+          <li>Releases go out Tuesday morning</li>
+          <li>Sam owns the checklist</li>
+        </ul>
+        <p class="engram-meta">Product team, updated just now</p>
+      </div>
+      <div class="relay-link" aria-hidden="true"></div>
+      <figure class="chat">
+        <figcaption class="chat-who"><b>Mila</b>, in ChatGPT</figcaption>
+        <p class="bubble bubble-said">When is our next release?</p>
+        <p class="bubble bubble-reply">Tuesday morning. Sam owns the checklist. Want me to open it?</p>
+      </figure>
     </div>
   </div>
 </header>
 
-<section class="section" id="why">
+<section class="works" aria-label="Supported assistants">
   <div class="wrap">
-    <p class="eyebrow">Why reef</p>
-    <h2>Built differently from black-box AI memory</h2>
-    <p class="sub">Most memory tools lock you into one model, hide what they saved, or only work for a single person. <span class="reef-name">reef</span> treats memory as shared, inspectable infrastructure you actually own.</p>
-    <div class="bento-grid">
-      <article class="bento-card">
-        <div class="bento-head">
-          <span class="bento-kicker">01 · Portable</span>
-          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M8 7h12m0 0-4-4m4 4-4 4"/><path d="M16 17H4m0 0 4 4m-4-4 4-4"/></svg></span>
-        </div>
-        <h3>Every model, one memory</h3>
-        <p>Connect once over Streamable HTTP MCP or the CLI. What Claude learns on your phone is ready for ChatGPT or Codex in your terminal &mdash; switch models without starting over.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-head">
-          <span class="bento-kicker">02 · Inspectable</span>
-          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M14 3v5h5"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6M9 17h4"/></svg></span>
-        </div>
-        <h3>Markdown, graph, and full history</h3>
-        <p>Every memory is a real Markdown engram with <code>[[wiki links]]</code>, backlinks, and full revision history &mdash; never hidden prompt snippets or unreadable vector blobs.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-head">
-          <span class="bento-kicker">03 · Multi-player</span>
-          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-        </div>
-        <h3>Shared spaces, enforced in Postgres</h3>
-        <p>Keep a private personal space alongside shared spaces for teams or households. Isolation is enforced row by row in the database itself, and search logs stay private to you.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-head">
-          <span class="bento-kicker">04 · Retrieval</span>
-          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-        </div>
-        <h3>Words, meaning, and files &mdash; self-hosted</h3>
-        <p>Hybrid search matches exact words and meaning across notes and attached PDFs or docs inside <span class="reef-name">reef</span> itself. Your text isn&rsquo;t shipped off to outside embedding APIs.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-head">
-          <span class="bento-kicker">05 · Control</span>
-          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
-        </div>
-        <h3>Consent you can see</h3>
-        <p>Nothing moves from private to shared without an explicit yes. Every shared space lists who can read it and has its own switch for outside AI access.</p>
-      </article>
-      <article class="bento-card">
-        <div class="bento-head">
-          <span class="bento-kicker">06 · Ownership</span>
-          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
-        </div>
-        <h3>Leave with plain files anytime</h3>
-        <p>One export downloads every engram and attachment as ordinary files on your machine. Zero lock-in: your memory outlives any service, including this one.</p>
-      </article>
-    </div>
+    <p>Works with the assistants you already use</p>
+    <ul>
+      <li>Claude</li>
+      <li>ChatGPT</li>
+      <li>Codex</li>
+      <li>Your terminal</li>
+    </ul>
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <p class="eyebrow">Spaces</p>
-    <h2>A space for every team, project, or circle</h2>
-    <p class="sub">A space is a small group and its shared memory: the people you invite, the engrams you write, and the files you keep beside them. Start one for anything that has a &ldquo;we&rdquo; &mdash; and keep a private personal space that&rsquo;s yours alone.</p>
-    <div class="spaces-grid">
-      <div class="space-pill"><span class="space-pill-name">product-ops</span><span class="space-pill-meta">12 engrams · 4 members</span><span class="space-pill-tag">shared</span></div>
-      <div class="space-pill"><span class="space-pill-name">design-system</span><span class="space-pill-meta">8 engrams · 3 members</span><span class="space-pill-tag">shared</span></div>
-      <div class="space-pill"><span class="space-pill-name">the household</span><span class="space-pill-meta">9 engrams · 3 members</span><span class="space-pill-tag">shared</span></div>
-      <div class="space-pill"><span class="space-pill-name">the accountant</span><span class="space-pill-meta">6 engrams · 2 members</span><span class="space-pill-tag">shared</span></div>
-      <div class="space-pill"><span class="space-pill-name">personal</span><span class="space-pill-meta">18 engrams · only you</span><span class="space-pill-tag">private</span></div>
+<section class="point point-tinted" id="spaces">
+  <div class="wrap point-split">
+    <div>
+      <h2>A memory you share with your people.</h2>
+      <p class="lead">Give every &ldquo;we&rdquo; in your life a space: your household, your team, the trip you are planning. Everyone you invite starts from the same picture, and so do their assistants.</p>
+      <p class="lead">Your personal space stays yours alone.</p>
     </div>
-    <p class="sub">Whether it&rsquo;s release decisions and architecture notes for your team, or the spare-key holder and school rhythm at home: written down once, known by every conversation after.</p>
-  </div>
-</section>
-
-<section class="section" id="story">
-  <div class="wrap">
-    <p class="eyebrow">How it works</p>
-    <h2>Tell one assistant. Every assistant knows.</h2>
-    <p class="sub">A useful decision becomes a versioned Markdown engram &mdash; ready in your next chat, in another model, or for a teammate.</p>
-
-    <div class="story-grid">
-      <div class="story-demo">
-        <div class="story-msg">
-          <small>You · in Claude</small>
-          <p>We moved Friday releases to Tuesday morning, and Sam owns the checklist.</p>
-        </div>
-        <div class="story-update">
-          <strong>release-cadence.md</strong>
-          <span>product-ops · updated v5</span>
-        </div>
-        <div class="story-msg">
-          <small>Teammate · later in Codex</small>
-          <p>Next release is Tuesday morning. Sam owns the checklist &mdash; want me to open it?</p>
-        </div>
+    <div class="space-stack" aria-hidden="true">
+      <div class="space-card">
+        <div><span class="space-name">The household</span><span class="space-about">Bin day, school pickups, who has the spare key</span></div>
+        <div class="faces"><span class="face-accent">W</span><span>O</span><span class="face-ink">S</span></div>
       </div>
-
-      <ol class="story-beats">
-        <li>
-          <span class="beat-n">01</span>
-          <div>
-            <h3>Say it naturally</h3>
-            <p>In whatever model or terminal you&rsquo;re already working in.</p>
-          </div>
-        </li>
-        <li>
-          <span class="beat-n">02</span>
-          <div>
-            <h3><span class="reef-name">reef</span> files &amp; indexes it</h3>
-            <p>As versioned Markdown with links, tags, and hybrid search.</p>
-          </div>
-        </li>
-        <li>
-          <span class="beat-n">03</span>
-          <div>
-            <h3>Everyone &amp; every model picks up</h3>
-            <p>From the same shared context &mdash; never repeating yourself.</p>
-          </div>
-        </li>
-      </ol>
-    </div>
-
-    <div class="pipeline" id="memory">
-      <div class="pipeline-steps" aria-label="Index, read, then write">
-        <span><b>index</b><small>budgeted map first</small></span>
-        <span>&rarr;</span>
-        <span><b>read</b><small>hybrid words + meaning</small></span>
-        <span>&rarr;</span>
-        <span><b>write</b><small>versioned Markdown</small></span>
+      <div class="space-card">
+        <div><span class="space-name">Product team</span><span class="space-about">Release decisions and architecture notes</span></div>
+        <div class="faces"><span class="face-ink">M</span><span class="face-accent">S</span><span>A</span><span>+2</span></div>
       </div>
-      <p class="pipeline-lineage">Inspired by <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener">Karpathy's LLM Wiki</a> · connected over <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">MCP</a> &amp; CLI.</p>
+      <div class="space-card">
+        <div><span class="space-name">Personal</span><span class="space-about">Whatever you tell your assistant, for you only</span></div>
+        <span class="only-you"><svg width="17" height="17" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only you</span>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="point point-centered" id="app">
   <div class="wrap">
-    <p class="eyebrow">The app</p>
-    <div class="tour-head-bar">
+    <h2>Read everything it knows.</h2>
+    <p class="lead">No hidden memory. Each thing <span class="reef-name">reef</span> remembers is an engram: a plain page you can open, correct and roll back. What your assistant knows is exactly what you see.</p>
+    <div class="shot">
+      <picture>
+        <source srcset="/site/app-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
+      </picture>
+    </div>
+  </div>
+</section>
+
+<section class="point point-tinted" id="yours">
+  <div class="wrap">
+    <h2>Yours, on your terms.</h2>
+    <div class="promises">
       <div>
-        <h2>Browse it like people do</h2>
-        <p class="sub">Every space and engram is right there in the browser — explore the graph, read, edit, invite, export. What your assistant knows is exactly what you can see.</p>
+        <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Nothing is shared without your yes</h3>
+        <p>Moving something from your personal space to a shared one always asks first. Every space shows who can read it.</p>
       </div>
-      <div class="tour-tabs" role="tablist" aria-label="Product tour views" data-product-tour-tabs>
-        <button class="tour-tab" type="button" role="tab" aria-selected="true">Graph</button>
-        <button class="tour-tab" type="button" role="tab" aria-selected="false">List</button>
-        <button class="tour-tab" type="button" role="tab" aria-selected="false">Engrams</button>
-        <button class="tour-tab" type="button" role="tab" aria-selected="false">Edit</button>
+      <div>
+        <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+        <h3>Your words stay inside <span class="reef-name">reef</span></h3>
+        <p>Search runs on <span class="reef-name">reef</span>&rsquo;s own servers, across your engrams and the files beside them. Your text is not sent to outside services to be indexed.</p>
       </div>
-    </div>
-
-    <div class="tour-wrap" data-product-tour>
-      <div class="tour-window">
-        <div class="tour-topbar" aria-hidden="true">
-          <svg viewBox="7 8 50 48" width="16" height="15" fill="none" style="color:var(--ink)"><use href="#reef-single-fold"/></svg>
-          <b>reef</b>
-          <span>/</span>
-          <span>Spaces</span>
-        </div>
-        <div class="tour-shell">
-          <aside class="tour-side" aria-hidden="true">
-            <div class="tour-side-lbl">Workspace</div>
-            <div class="tour-side-item on">Home</div>
-            <div class="tour-side-item">Index</div>
-            <div class="tour-side-item">Dream journal</div>
-            <div class="tour-side-lbl">Spaces</div>
-            <div class="tour-side-item">personal<span>18</span></div>
-            <div class="tour-side-item">the household<span>9</span></div>
-            <div class="tour-side-item">school<span>5</span></div>
-            <div class="tour-side-item">japan trip<span>4</span></div>
-          </aside>
-          <div class="tour-stage">
-            <article class="tour-screen is-active" data-tour-screen role="tabpanel" aria-label="Spaces in graph view" aria-hidden="false">
-              <div class="tour-graph-stage">
-                <svg viewBox="0 0 680 310" fill="none" aria-hidden="true">
-                  <circle cx="170" cy="155" r="92" stroke="var(--hairline-strong)" stroke-dasharray="4 4"/>
-                  <circle cx="500" cy="155" r="98" stroke="var(--hairline-strong)" stroke-dasharray="4 4"/>
-                  <text x="170" y="48" text-anchor="middle" fill="var(--muted)" font-family="Geist Mono, monospace" font-size="10">PERSONAL · 3 ENGRAMS</text>
-                  <text x="500" y="42" text-anchor="middle" fill="var(--muted)" font-family="Geist Mono, monospace" font-size="10">THE HOUSEHOLD · 4 ENGRAMS</text>
-                  <line x1="145" y1="120" x2="210" y2="160" stroke="var(--hairline-strong)" stroke-width="1.3"/>
-                  <line x1="145" y1="120" x2="155" y2="195" stroke="var(--hairline-strong)" stroke-width="1.3"/>
-                  <line x1="455" y1="125" x2="545" y2="125" stroke="var(--hairline-strong)" stroke-width="1.3"/>
-                  <line x1="455" y1="125" x2="495" y2="205" stroke="var(--hairline-strong)" stroke-width="1.3"/>
-                  <line x1="210" y1="160" x2="455" y2="125" stroke="var(--accent)" stroke-width="1.7"/>
-                  <line x1="155" y1="195" x2="495" y2="205" stroke="var(--accent)" stroke-width="1.7"/>
-                  <circle cx="145" cy="120" r="5" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.6"/>
-                  <circle cx="210" cy="160" r="6" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.8"/>
-                  <circle cx="155" cy="195" r="5.5" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.8"/>
-                  <circle cx="455" cy="125" r="6" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.8"/>
-                  <circle cx="545" cy="125" r="5" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.6"/>
-                  <circle cx="495" cy="205" r="5.5" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.8"/>
-                  <text x="145" y="108" text-anchor="middle" fill="var(--ink-secondary)" font-family="Geist Mono, monospace" font-size="10">weekly-review</text>
-                  <text x="210" y="148" text-anchor="middle" fill="var(--ink-secondary)" font-family="Geist Mono, monospace" font-size="10">errands</text>
-                  <text x="155" y="213" text-anchor="middle" fill="var(--ink-secondary)" font-family="Geist Mono, monospace" font-size="10">contacts</text>
-                  <text x="455" y="111" text-anchor="middle" fill="var(--ink)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">how-our-house-works</text>
-                  <text x="545" y="143" text-anchor="middle" fill="var(--ink-secondary)" font-family="Geist Mono, monospace" font-size="10">school-rhythm</text>
-                  <text x="495" y="224" text-anchor="middle" fill="var(--ink-secondary)" font-family="Geist Mono, monospace" font-size="10">people-we-call</text>
-                </svg>
-              </div>
-            </article>
-
-            <article class="tour-screen" data-tour-screen role="tabpanel" aria-label="Spaces in list view" aria-hidden="true">
-              <div class="tour-list">
-                <div class="tour-row"><div><b>personal</b><small>18 engrams · only you</small></div><time>v14</time></div>
-                <div class="tour-row"><div><b>the household</b><small>9 engrams · 3 members</small></div><time>v29</time></div>
-                <div class="tour-row"><div><b>school</b><small>5 engrams · 4 members</small></div><time>v12</time></div>
-                <div class="tour-row"><div><b>japan trip</b><small>4 engrams · 2 members</small></div><time>v8</time></div>
-              </div>
-            </article>
-
-            <article class="tour-screen" data-tour-screen role="tabpanel" aria-label="Engrams inside a space" aria-hidden="true">
-              <div class="tour-list">
-                <div class="tour-row"><div><b>How our house works</b><small>Wi-Fi, bins, deliveries and the little quirks.</small></div><time>today · Wouter</time></div>
-                <div class="tour-row"><div><b>School rhythm</b><small>The week at a glance, pickups and recurring plans.</small></div><time>2d · Olga</time></div>
-                <div class="tour-row"><div><b>People we call</b><small>Neighbours, doctors, tradespeople and why.</small></div><time>5d · Wouter</time></div>
-                <div class="tour-row"><div><b>Summer plans</b><small>Ideas, dates and the choices we have already made.</small></div><time>1w · Olga</time></div>
-              </div>
-            </article>
-
-            <article class="tour-screen" data-tour-screen role="tabpanel" aria-label="Editing a Markdown engram" aria-hidden="true">
-              <div class="tour-editor-field"><label>Title</label><div class="tour-input">How our house works</div></div>
-              <div class="tour-editor-field"><label>Tags</label><div class="tour-input tour-tags"><span class="tour-chip">home ×</span><span class="tour-chip">practical ×</span></div></div>
-              <div class="tour-editor-field"><label>Body</label><div class="tour-input mono">## The useful bits
-- Wi-Fi: downstairs network
-- Bins go out Thursday night
-- Sam has the spare key</div></div>
-            </article>
-          </div>
-        </div>
+      <div>
+        <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
+        <h3>Leave with everything</h3>
+        <p>One export downloads every engram and file as ordinary files. Your memory outlives any service, including this one.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="add">
+<section class="point" id="add">
   <div class="wrap">
-    <p class="eyebrow">Setup</p>
     <div class="setup-head">
-      <h2>Add <span class="reef-name">reef</span> to <span id="setup-client-name" aria-live="polite">Claude</span></h2>
-      <label class="client-picker" for="setup-client">
-        <span>Set up for</span>
-        <select id="setup-client">
-          <option value="claude">Claude</option>
-          <option value="chatgpt">ChatGPT</option>
-          <option value="codex">Codex</option>
-          <option value="cli" data-heading="your terminal and agent">CLI + agent skill</option>
-        </select>
-      </label>
+      <h2>Connected in two minutes.</h2>
+      <div class="client-tabs" role="tablist" aria-label="Choose what to connect">
+        <button class="client-tab" type="button" role="tab" aria-selected="true" data-client-tab="claude">Claude</button>
+        <button class="client-tab" type="button" role="tab" aria-selected="false" data-client-tab="chatgpt">ChatGPT</button>
+        <button class="client-tab" type="button" role="tab" aria-selected="false" data-client-tab="codex">Codex</button>
+        <button class="client-tab" type="button" role="tab" aria-selected="false" data-client-tab="cli">Terminal</button>
+      </div>
     </div>
 
     <div class="setup-panel" data-client="claude">
@@ -941,27 +635,22 @@ footer a:hover { color: var(--ink); }
 
 <section class="closing" id="closing">
   <div class="wrap">
-    <div class="closing-box">
-      <div class="closing-lockup">
-        <svg viewBox="7 8 50 48" width="28" height="27" fill="none" aria-hidden="true"><use href="#reef-single-fold"/></svg>
-        <span>reef</span>
-      </div>
-      __DOOR__
-      <a class="btn" href="/api/auth/login">Sign in</a>
-      <!-- Said before anyone signs in, rather than discovered later: a product
-           asking to be trusted with a household's memory cannot spring a price
-           on people. Deliberately a statement of intent, not a promise about
-           what any particular person keeps -- the surprise is what costs trust,
-           and preventing it does not require giving anything away. -->
-      <p class="pricing-note">
-        Free while <span class="reef-name">reef</span> is small. If that ever
-        changes, you will hear it from us first &mdash; not from a bill.
-      </p>
-    </div>
+    <h2>Say it once.<br>Remember it together.</h2>
+    __DOOR__
+    <a class="btn" href="/api/auth/login">Sign in</a>
+    <!-- Said before anyone signs in, rather than discovered later: a product
+         asking to be trusted with a household's memory cannot spring a price
+         on people. Deliberately a statement of intent, not a promise about
+         what any particular person keeps -- the surprise is what costs trust,
+         and preventing it does not require giving anything away. -->
+    <p class="pricing-note">
+      Free while <span class="reef-name">reef</span> is small. If that ever
+      changes, you will hear it from us first &mdash; not from a bill.
+    </p>
 
     <footer>
       <span>made by <a class="haai" href="https://www.rugvin.be" target="_blank" rel="noopener" aria-label="rugvin"><svg class="haai-mark" viewBox="0 0 146.8 146.8" fill="currentColor" aria-hidden="true" focusable="false"><path d="M0,0v146.8h146.8V0H0ZM141.8,115.2c-.4,0-.8,0-1.2,0-.6,0-1.2,0-1.8,0-.8,0-1.6,0-2.4,0-.5,0-1,0-1.5,0-.9,0-1.9,0-2.8,0-.4,0-.7,0-1.1,0-1.3,0-2.6,0-3.9,0-.5,0-.9,0-1.4,0-.2,0-.3,0-.5,0-.3,0-.6,0-.9,0,0,0-.1,0-.2,0,2.5-.9,5.9-1.9,8.5-2.4l3.4-.6-3.2-1.5c-1.7-.8-3.4-1.6-5-2.4-3.5-1.7-6.7-3.3-10.1-4.7-8.7-3.6-13.8-10.1-15.2-19.4-1.4-9.3-3-19.9-3.3-30.2,0-3.5-.5-5.8-2.2-7.1-1.3-1-3.2-1.1-6.1-.4-5.5,1.4-7.7,2.6-13.5,7.4-1.6,1.1-3.1,2.3-4.4,3.7-10.1,8.6-18,19.6-25.7,30.2-2.2,3.1-4.5,6.2-6.8,9.3-8.3,11-16.4,16.2-27.1,17.3-2.2.2-4.3.5-6.5.7l-1.8.2V5.1h136.7v110.2Z"/></svg>rugvin</a></span>
-      <span>© 2026 · <a href="/docs">Docs</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/changelog">Changelog</a></span>
+      <span class="foot-links"><a href="/docs">Docs</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/changelog">Changelog</a><span>© 2026</span></span>
     </footer>
   </div>
 </section>
@@ -973,23 +662,19 @@ footer a:hover { color: var(--ink); }
   "use strict";
 
   // Populate live MCP URLs from current origin.
-  var origin = window.location.origin;
-  var mcpUrl = origin + "/mcp";
-  document.querySelectorAll("[data-mcp-url]").forEach(function (el) { el.textContent = mcpUrl; });
-  document.querySelectorAll("[data-mcp-command-url]").forEach(function (el) { el.textContent = mcpUrl; });
+  var mcpUrl = window.location.origin + "/mcp";
+  document.querySelectorAll("[data-mcp-url], [data-mcp-command-url]").forEach(function (el) { el.textContent = mcpUrl; });
 
-  // Setup client switcher.
-  var select = document.getElementById("setup-client");
-  var heading = document.getElementById("setup-client-name");
+  // Setup client tabs.
+  var tabs = [].slice.call(document.querySelectorAll("[data-client-tab]"));
   var panels = document.querySelectorAll(".setup-panel");
-  if (select && heading) {
-    select.addEventListener("change", function () {
-      var val = select.value;
-      var opt = select.options[select.selectedIndex];
-      heading.textContent = (opt && opt.getAttribute("data-heading")) || (opt ? opt.text : val);
-      panels.forEach(function (p) { p.hidden = p.getAttribute("data-client") !== val; });
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var client = tab.getAttribute("data-client-tab");
+      tabs.forEach(function (t) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+      panels.forEach(function (p) { p.hidden = p.getAttribute("data-client") !== client; });
     });
-  }
+  });
 
   // Copy buttons.
   var copyButtons = document.querySelectorAll(".copy-value");
@@ -1007,28 +692,6 @@ footer a:hover { color: var(--ink); }
     });
   } else {
     copyButtons.forEach(function (button) { button.hidden = true; });
-  }
-
-  // Interactive product tour tabs.
-  var tour = document.querySelector("[data-product-tour]");
-  var tabContainer = document.querySelector("[data-product-tour-tabs]");
-  if (tour && tabContainer) {
-    var tourScreens = [].slice.call(tour.querySelectorAll("[data-tour-screen]"));
-    var tourTabs = [].slice.call(tabContainer.querySelectorAll(".tour-tab"));
-    function showTourScreen(index) {
-      var activeIdx = (index + tourScreens.length) % tourScreens.length;
-      tourScreens.forEach(function (screen, i) {
-        var active = i === activeIdx;
-        screen.classList.toggle("is-active", active);
-        screen.setAttribute("aria-hidden", active ? "false" : "true");
-      });
-      tourTabs.forEach(function (tab, i) {
-        tab.setAttribute("aria-selected", i === activeIdx ? "true" : "false");
-      });
-    }
-    tourTabs.forEach(function (tab, index) {
-      tab.addEventListener("click", function () { showTourScreen(index); });
-    });
   }
 })();
 </script>
