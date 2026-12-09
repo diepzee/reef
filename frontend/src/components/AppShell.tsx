@@ -163,7 +163,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const breadcrumb = useMemo<Array<{ label: string; to?: string; mono?: boolean }>>(() => {
-    const p = decodeURIComponent(location.pathname);
+    let p = location.pathname;
+    try {
+      p = decodeURIComponent(location.pathname);
+    } catch {
+      // Malformed percent-encoding in hand-typed URLs falls back to raw pathname.
+    }
     if (p === "/") return [{ label: "Spaces" }];
     if (p === "/index") return [{ label: "Index" }];
     if (p === "/dreams") return [{ label: "Dream journal" }];

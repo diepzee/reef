@@ -113,8 +113,8 @@ button.danger,
 .mbs-confirm-remove,
 .mbs-danger-final,
 .delete-final {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: var(--danger-fill);
+  border-color: var(--danger-fill);
   color: #ffffff;
 }
 
@@ -419,8 +419,9 @@ a.topbar-crumb:hover {
   transform: rotate(90deg);
 }
 
-.side-twist:hover {
+.side-twist:hover:not(:disabled) {
   background: none;
+  border-color: transparent;
   color: var(--ink);
 }
 
@@ -589,7 +590,7 @@ a.topbar-crumb:hover {
   font-size: var(--text-base);
 }
 
-.acct-trigger:hover {
+.acct-trigger:hover:not(:disabled) {
   background: var(--subtle);
   border-color: transparent;
 }
@@ -812,13 +813,14 @@ a.topbar-crumb:hover {
   font-weight: 500;
 }
 
-.seg:hover {
+.seg:hover:not(:disabled) {
   color: var(--ink);
   background: transparent;
   border-color: transparent;
 }
 
-.seg-active {
+.seg-active,
+.seg-active:hover:not(:disabled) {
   background: var(--elevated);
   border-color: var(--hairline);
   color: var(--ink);
@@ -965,8 +967,13 @@ a.topbar-crumb:hover {
   stroke-width: 1;
   stroke-dasharray: 4 4;
   cursor: grab;
-  touch-action: none;
   transition: stroke var(--t-fast) var(--ease), fill var(--t-fast) var(--ease);
+}
+
+@media (min-width: 900px) {
+  .graph-cluster-ring {
+    touch-action: none;
+  }
 }
 
 .graph-cluster-ring.active {
@@ -991,7 +998,6 @@ a.topbar-crumb:hover {
 
 .graph-cluster-sub {
   font-size: 9.5px;
-  opacity: 0.72;
 }
 
 .graph-cluster-label.active {
@@ -999,8 +1005,13 @@ a.topbar-crumb:hover {
   font-weight: 600;
 }
 
+.graph-edges,
+.graph-hover-pill {
+  pointer-events: none;
+}
+
 .graph-edge-internal {
-  stroke: var(--hairline-strong);
+  stroke: var(--graph-line);
   stroke-width: 1.25;
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
 }
@@ -1081,6 +1092,7 @@ a.topbar-crumb:hover {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  min-height: 52px;
   padding: 10px 14px;
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
@@ -1515,13 +1527,12 @@ a.topbar-crumb:hover {
   border-color: transparent;
   box-shadow: none;
   color: var(--danger);
-  padding-left: 0;
 }
 
-.page-delete:hover {
+.page-delete:hover:not(:disabled) {
   background: var(--danger-bg);
   border-color: var(--danger-border);
-  padding-left: 10px;
+  color: var(--danger);
 }
 
 /* ============================================================================
@@ -1989,7 +2000,7 @@ a.topbar-crumb:hover {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: var(--hairline-strong);
+  background: var(--switch-track);
   transition: background var(--t-fast) var(--ease);
 }
 
@@ -2396,6 +2407,7 @@ a.topbar-crumb:hover {
 /* SignedOut */
 .signed-out {
   max-width: 420px;
+  width: calc(100% - 32px);
   margin: 12vh auto 0;
   padding: 28px;
   border: 1px solid var(--hairline);
@@ -2603,9 +2615,10 @@ a.topbar-crumb:hover {
   color: var(--danger);
 }
 
-.mbs-remove:hover {
+.mbs-remove:hover:not(:disabled) {
   background: var(--danger-bg);
   border-color: var(--danger-border);
+  color: var(--danger);
 }
 
 .mbs-invite {
