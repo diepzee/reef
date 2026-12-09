@@ -2340,18 +2340,75 @@ a.topbar-crumb:hover {
 .profile-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
   background: var(--ground);
   margin-bottom: 18px;
 }
 
-.profile-head .avatar {
-  width: 44px;
-  height: 44px;
-  font-size: 16px;
+.profile-avatar-btn {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  flex: none;
+  cursor: pointer;
+}
+
+.profile-avatar-btn:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.profile-avatar-btn .avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+
+.profile-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.56);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.profile-avatar-btn:hover:not(:disabled) .profile-avatar-overlay,
+.profile-avatar-btn:focus-visible .profile-avatar-overlay {
+  opacity: 1;
+}
+
+.profile-avatar-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--elevated);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--lift);
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 180px;
 }
 
 .profile-name {
@@ -2364,22 +2421,13 @@ a.topbar-crumb:hover {
   font-size: var(--text-sm);
 }
 
-.profile-block {
-  padding: 16px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  background: var(--panel);
-  margin-bottom: 14px;
-}
-
-.profile-section {
-  margin: 0 0 6px;
-  font-size: var(--text-md);
-}
-
-.profile-note {
-  margin: 0 0 12px;
+.profile-hint {
+  margin: 4px 0 0;
   font-size: var(--text-sm);
+}
+
+.profile-remove {
+  margin-left: auto;
 }
 
 .profile-file {

@@ -118,6 +118,8 @@ export default function Profile() {
     }
   }
 
+  const actionLabel = me?.avatar ? "Change picture" : "Choose a picture";
+
   return (
     <div>
       <div className="ed-head">
@@ -125,20 +127,48 @@ export default function Profile() {
       </div>
 
       <div className="profile-head">
-        <Avatar name={me?.display_name ?? ""} src={me?.avatar} size="md" />
-        <div>
+        <button
+          type="button"
+          className="profile-avatar-btn"
+          title={actionLabel}
+          disabled={busy}
+          onClick={() => picker.current?.click()}
+        >
+          <Avatar name={me?.display_name ?? ""} src={me?.avatar} size="md" />
+          <span className="profile-avatar-overlay" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </span>
+          <span className="profile-avatar-badge" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </span>
+          <span className="sr-only">{actionLabel}</span>
+        </button>
+
+        <div className="profile-info">
           <div className="profile-name">{me?.display_name ?? ""}</div>
           <div className="muted profile-email">{me?.email ?? ""}</div>
+          <p className="muted profile-hint">
+            Click your picture to {me?.avatar ? "change" : "add"} it · resized to {MAX_EDGE}px square.
+          </p>
         </div>
-      </div>
 
-      <section className="profile-block">
-        <h2 className="profile-section">Picture</h2>
-        <p className="muted profile-note">
-          Shown next to your name, and to the people you share a space with. It
-          is resized to a {MAX_EDGE}px square before it is stored.
-        </p>
-        {error && <div className="notice">{error}</div>}
+        {me?.avatar && (
+          <button
+            type="button"
+            className="profile-remove"
+            disabled={busy}
+            onClick={remove}
+          >
+            Remove
+          </button>
+        )}
+
         <input
           ref={picker}
           type="file"
@@ -146,30 +176,9 @@ export default function Profile() {
           className="profile-file"
           onChange={(event) => choose(event.target.files?.[0])}
         />
-        <div className="ed-toolbar">
-          <button
-            type="button"
-            className="ed-save"
-            disabled={busy}
-            onClick={() => picker.current?.click()}
-          >
-            {me?.avatar ? "Change picture" : "Choose a picture"}
-          </button>
-          {me?.avatar && (
-            <button type="button" disabled={busy} onClick={remove}>
-              Remove
-            </button>
-          )}
-        </div>
-      </section>
+      </div>
 
-      <section className="profile-block">
-        <h2 className="profile-section">Name and address</h2>
-        <p className="muted profile-note">
-          reef knows you by the address your invitation was sent to, and by the
-          name whoever invited you gave. Neither can be changed here yet.
-        </p>
-      </section>
+      {error && <div className="notice">{error}</div>}
     </div>
   );
 }
