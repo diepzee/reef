@@ -66,12 +66,10 @@ export function Sidebar({ me }: { me: Me | null }) {
         className={`side-item ${location.pathname === "/" ? "active" : ""}`}
       >
         <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="6" cy="6" r="2.5" />
-          <circle cx="18" cy="7" r="2.5" />
-          <circle cx="12" cy="18" r="2.5" />
-          <path d="M8.2 6.4 15.5 6.8M7.3 8.1l3.6 7.8M16.9 9.2 13.2 15.9" />
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5.5 9.5V20h13V9.5" />
         </svg>
-        <span>Graph</span>
+        <span>Home</span>
       </Link>
 
       <Link
