@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>

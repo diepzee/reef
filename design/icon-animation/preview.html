@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reef · Single Fold motion studies</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #fafafa; color: #0a0a0a; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: auto; }
+  h1 { margin: 4px 0 8px; font-size: 28px; font-weight: 600; letter-spacing: -.035em; }
+  h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  p { margin: 8px 0; }
+  .eyebrow, figcaption, .theme, .number { font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .intro { max-width: 640px; color: #404040; }
+  input { margin: 24px 6px 24px 0; accent-color: #c4452b; }
+  label { margin-right: 20px; cursor: pointer; }
+  input:focus-visible, a:focus-visible { outline: 2px solid #c4452b; outline-offset: 4px; }
+  .studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  article { border: 1px solid #d4d4d4; border-radius: 6px; overflow: hidden; background: #fff; }
+  .heading { padding: 20px; min-height: 142px; }
+  .number { color: #666; }
+  .heading p { color: #404040; font-size: 13px; }
+  .surface { padding: 20px; }
+  .light { background: #fff; color: #0a0a0a; border-top: 1px solid #e5e5e5; }
+  .dark { background: #0a0a0a; color: #ededed; }
+  .theme { opacity: .7; }
+  .samples { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 20px 8px; margin-top: 20px; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  figure.large { grid-column: 1 / -1; margin-top: 8px; }
+  figcaption { opacity: .65; }
+  .sample svg { display: block; width: var(--size); height: var(--size); }
+  #pause:checked ~ .studies .reef-animated { animation-play-state: paused; }
+  #static:checked ~ .studies .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+  #coral:checked ~ .studies .light .sample { color: #c4452b; }
+  #coral:checked ~ .studies .dark .sample { color: #f27457; }
+  footer { margin-top: 24px; color: #666; font-size: 12px; max-width: 760px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  .motion-note { display: none; }
+  @media (prefers-reduced-motion: reduce) { .motion-note { display: block; } }
+  @media (max-width: 850px) { body { padding: 20px; } .studies { grid-template-columns: 1fr; } .heading { min-height: 0; } .samples { grid-template-columns: 1fr 1fr 2fr; align-items: center; } figure.large { grid-column: auto; margin: 0; } }
+  @media (max-width: 460px) { .samples { grid-template-columns: 1fr 1fr; } figure.large { grid-column: 1 / -1; } label { margin-right: 8px; } }
+</style>
+<main>
+  <div class="eyebrow">Reef / Single Fold / Motion studies</div>
+  <h1>One mark. Three rhythms.</h1>
+  <p class="intro">Fixed geometry, restrained motion. Compare each concept at interface and presentation sizes on both surfaces.</p>
+  <p class="motion-note">Your reduced-motion preference is active. All marks are static.</p>
+  <input type="checkbox" id="pause"><label for="pause">Pause</label>
+  <input type="checkbox" id="static"><label for="static">Static mark</label>
+  <input type="checkbox" id="coral"><label for="coral">Coral</label>
+  <section class="studies" aria-label="Animation concepts">
+
+<article><div class="heading"><div class="number">01 / 6.0 s · Draw</div><h2>Trace</h2><p>Connections redraw in mirrored stages, closing at the bridge.</p></div>
+<div class="surface light"><div class="theme">light surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+<div class="surface dark"><div class="theme">dark surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+</article>
+<article><div class="heading"><div class="number">02 / 5.0 s · Signal</div><h2>Relay</h2><p>A brightness signal crosses from one half to the other.</p></div>
+<div class="surface light"><div class="theme">light surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Relay" class="reef-motion reef-motion-2">
+  <desc>A brightness signal passes from the left half through the bridge to the right half. Five-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-2 .reef-signal-base { animation: reef-signal-rest 5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-2 .reef-signal-band { opacity: 0; animation: reef-signal-pass 5s linear infinite; }
+    @keyframes reef-signal-rest { 0%, 8%, 90%, 100% { opacity: 1; } 18%, 72% { opacity: .48; } }
+    @keyframes reef-signal-pass {
+      0%, 14% { transform: translateX(0px); opacity: 0; }
+      18% { transform: translateX(0px); opacity: 1; }
+      72% { transform: translateX(66px); opacity: 1; }
+      76%, 100% { transform: translateX(66px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reef-motion-2 .reef-signal-band { transform: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-2 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- One mask composites the whole mark, avoiding dark overlaps at nodes. -->
+  <defs>
+    <mask id="reef-signal-mask-light-20" maskUnits="userSpaceOnUse" x="7" y="8" width="50" height="48" style="mask-type: alpha">
+      <rect x="7" y="8" width="50" height="48" fill="white" class="reef-animated reef-signal-base"/>
+      <rect x="-7" y="8" width="14" height="48" fill="white" class="reef-animated reef-signal-band"/>
+    </mask>
+  </defs>
+  <g mask="url(#reef-signal-mask-light-20)">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Relay" class="reef-motion reef-motion-2">
+  <desc>A brightness signal passes from the left half through the bridge to the right half. Five-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-2 .reef-signal-base { animation: reef-signal-rest 5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-2 .reef-signal-band { opacity: 0; animation: reef-signal-pass 5s linear infinite; }
+    @keyframes reef-signal-rest { 0%, 8%, 90%, 100% { opacity: 1; } 18%, 72% { opacity: .48; } }
+    @keyframes reef-signal-pass {
+      0%, 14% { transform: translateX(0px); opacity: 0; }
+      18% { transform: translateX(0px); opacity: 1; }
+      72% { transform: translateX(66px); opacity: 1; }
+      76%, 100% { transform: translateX(66px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reef-motion-2 .reef-signal-band { transform: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-2 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- One mask composites the whole mark, avoiding dark overlaps at nodes. -->
+  <defs>
+    <mask id="reef-signal-mask-light-48" maskUnits="userSpaceOnUse" x="7" y="8" width="50" height="48" style="mask-type: alpha">
+      <rect x="7" y="8" width="50" height="48" fill="white" class="reef-animated reef-signal-base"/>
+      <rect x="-7" y="8" width="14" height="48" fill="white" class="reef-animated reef-signal-band"/>
+    </mask>
+  </defs>
+  <g mask="url(#reef-signal-mask-light-48)">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Relay" class="reef-motion reef-motion-2">
+  <desc>A brightness signal passes from the left half through the bridge to the right half. Five-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-2 .reef-signal-base { animation: reef-signal-rest 5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-2 .reef-signal-band { opacity: 0; animation: reef-signal-pass 5s linear infinite; }
+    @keyframes reef-signal-rest { 0%, 8%, 90%, 100% { opacity: 1; } 18%, 72% { opacity: .48; } }
+    @keyframes reef-signal-pass {
+      0%, 14% { transform: translateX(0px); opacity: 0; }
+      18% { transform: translateX(0px); opacity: 1; }
+      72% { transform: translateX(66px); opacity: 1; }
+      76%, 100% { transform: translateX(66px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reef-motion-2 .reef-signal-band { transform: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-2 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- One mask composites the whole mark, avoiding dark overlaps at nodes. -->
+  <defs>
+    <mask id="reef-signal-mask-light-200" maskUnits="userSpaceOnUse" x="7" y="8" width="50" height="48" style="mask-type: alpha">
+      <rect x="7" y="8" width="50" height="48" fill="white" class="reef-animated reef-signal-base"/>
+      <rect x="-7" y="8" width="14" height="48" fill="white" class="reef-animated reef-signal-band"/>
+    </mask>
+  </defs>
+  <g mask="url(#reef-signal-mask-light-200)">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+<div class="surface dark"><div class="theme">dark surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Relay" class="reef-motion reef-motion-2">
+  <desc>A brightness signal passes from the left half through the bridge to the right half. Five-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-2 .reef-signal-base { animation: reef-signal-rest 5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-2 .reef-signal-band { opacity: 0; animation: reef-signal-pass 5s linear infinite; }
+    @keyframes reef-signal-rest { 0%, 8%, 90%, 100% { opacity: 1; } 18%, 72% { opacity: .48; } }
+    @keyframes reef-signal-pass {
+      0%, 14% { transform: translateX(0px); opacity: 0; }
+      18% { transform: translateX(0px); opacity: 1; }
+      72% { transform: translateX(66px); opacity: 1; }
+      76%, 100% { transform: translateX(66px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reef-motion-2 .reef-signal-band { transform: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-2 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- One mask composites the whole mark, avoiding dark overlaps at nodes. -->
+  <defs>
+    <mask id="reef-signal-mask-dark-20" maskUnits="userSpaceOnUse" x="7" y="8" width="50" height="48" style="mask-type: alpha">
+      <rect x="7" y="8" width="50" height="48" fill="white" class="reef-animated reef-signal-base"/>
+      <rect x="-7" y="8" width="14" height="48" fill="white" class="reef-animated reef-signal-band"/>
+    </mask>
+  </defs>
+  <g mask="url(#reef-signal-mask-dark-20)">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Relay" class="reef-motion reef-motion-2">
+  <desc>A brightness signal passes from the left half through the bridge to the right half. Five-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-2 .reef-signal-base { animation: reef-signal-rest 5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-2 .reef-signal-band { opacity: 0; animation: reef-signal-pass 5s linear infinite; }
+    @keyframes reef-signal-rest { 0%, 8%, 90%, 100% { opacity: 1; } 18%, 72% { opacity: .48; } }
+    @keyframes reef-signal-pass {
+      0%, 14% { transform: translateX(0px); opacity: 0; }
+      18% { transform: translateX(0px); opacity: 1; }
+      72% { transform: translateX(66px); opacity: 1; }
+      76%, 100% { transform: translateX(66px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reef-motion-2 .reef-signal-band { transform: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-2 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- One mask composites the whole mark, avoiding dark overlaps at nodes. -->
+  <defs>
+    <mask id="reef-signal-mask-dark-48" maskUnits="userSpaceOnUse" x="7" y="8" width="50" height="48" style="mask-type: alpha">
+      <rect x="7" y="8" width="50" height="48" fill="white" class="reef-animated reef-signal-base"/>
+      <rect x="-7" y="8" width="14" height="48" fill="white" class="reef-animated reef-signal-band"/>
+    </mask>
+  </defs>
+  <g mask="url(#reef-signal-mask-dark-48)">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Relay" class="reef-motion reef-motion-2">
+  <desc>A brightness signal passes from the left half through the bridge to the right half. Five-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-2 .reef-signal-base { animation: reef-signal-rest 5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-2 .reef-signal-band { opacity: 0; animation: reef-signal-pass 5s linear infinite; }
+    @keyframes reef-signal-rest { 0%, 8%, 90%, 100% { opacity: 1; } 18%, 72% { opacity: .48; } }
+    @keyframes reef-signal-pass {
+      0%, 14% { transform: translateX(0px); opacity: 0; }
+      18% { transform: translateX(0px); opacity: 1; }
+      72% { transform: translateX(66px); opacity: 1; }
+      76%, 100% { transform: translateX(66px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reef-motion-2 .reef-signal-band { transform: none !important; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-2 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- One mask composites the whole mark, avoiding dark overlaps at nodes. -->
+  <defs>
+    <mask id="reef-signal-mask-dark-200" maskUnits="userSpaceOnUse" x="7" y="8" width="50" height="48" style="mask-type: alpha">
+      <rect x="7" y="8" width="50" height="48" fill="white" class="reef-animated reef-signal-base"/>
+      <rect x="-7" y="8" width="14" height="48" fill="white" class="reef-animated reef-signal-band"/>
+    </mask>
+  </defs>
+  <g mask="url(#reef-signal-mask-dark-200)">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+</article>
+<article><div class="heading"><div class="number">03 / 3.6 s · Idle</div><h2>Quiet</h2><p>A slow, even pulse. The complete silhouette stays visible.</p></div>
+<div class="surface light"><div class="theme">light surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+<div class="surface dark"><div class="theme">dark surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Quiet" class="reef-motion reef-motion-3">
+  <desc>The complete mark slowly dims and returns, without changing its shape. A 3.6-second idle loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-3 .reef-animated { animation: reef-idle 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    @keyframes reef-idle { 0%, 12%, 88%, 100% { opacity: 1; } 48%, 54% { opacity: .52; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-3 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g class="reef-animated">
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22"/>
+    <line x1="13" y1="22" x2="14" y2="42"/>
+    <line x1="14" y1="42" x2="26" y2="51"/>
+    <line x1="26" y1="13" x2="27" y2="32"/>
+    <line x1="27" y1="32" x2="26" y2="51"/>
+    <line x1="13" y1="22" x2="27" y2="32"/>
+    <line x1="38" y1="13" x2="51" y2="22"/>
+    <line x1="51" y1="22" x2="50" y2="42"/>
+    <line x1="50" y1="42" x2="38" y2="51"/>
+    <line x1="38" y1="13" x2="37" y2="32"/>
+    <line x1="37" y1="32" x2="38" y2="51"/>
+    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line x1="27" y1="32" x2="37" y2="32"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8"/>
+    <circle cx="38" cy="13" r="3.8"/>
+    <circle cx="13" cy="22" r="3.8"/>
+    <circle cx="51" cy="22" r="3.8"/>
+    <circle cx="14" cy="42" r="3.8"/>
+    <circle cx="50" cy="42" r="3.8"/>
+    <circle cx="26" cy="51" r="3.8"/>
+    <circle cx="38" cy="51" r="3.8"/>
+    <circle cx="27" cy="32" r="4.1"/>
+    <circle cx="37" cy="32" r="4.1"/>
+  </g>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+</article>
+</section>
+  <footer>
+    <p>Recommendation: <strong>Quiet</strong> for an ongoing loading state; <strong>Relay</strong> when the motion should suggest a connection. Trace suits a brief introduction.</p>
+    <p>Each SVG is self-contained, uses currentColor, and holds the exact static mark across its loop boundary. Reduced motion always shows the static mark. Inline the SVG to inherit the surrounding text color; an image element cannot inherit its parent’s color.</p>
+    <p>SVG files: <a href="reef-mark-1.svg">Trace</a> · <a href="reef-mark-2.svg">Relay</a> · <a href="reef-mark-3.svg">Quiet</a>. This preview embeds those SVGs directly and works offline without JavaScript.</p>
+  </footer>
+</main>
+</html>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Trace" class="reef-motion reef-motion-1">
+  <desc>Connections redraw in mirrored stages, finishing at the bridge. Six-second loop. Motion is disabled when reduced motion is requested. Inline this SVG to inherit the surrounding text color.</desc>
+  <style>
+    .reef-motion-1 line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-draw-a 6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-motion-1 .reef-draw-b { animation-name: reef-draw-b; }
+    .reef-motion-1 .reef-draw-c { animation-name: reef-draw-c; }
+    .reef-motion-1 .reef-draw-d { animation-name: reef-draw-d; }
+    .reef-motion-1 .reef-draw-e { animation-name: reef-draw-e; }
+    /* A full-mark hold spans the loop boundary. The nodes never disappear. */
+    @keyframes reef-draw-a { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 24% { stroke-dashoffset: 100; } 34%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-b { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 32% { stroke-dashoffset: 100; } 42%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-c { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 40% { stroke-dashoffset: 100; } 50%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-d { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 48% { stroke-dashoffset: 100; } 58%, 98% { stroke-dashoffset: 0; } }
+    @keyframes reef-draw-e { 0%, 10%, 100% { stroke-dashoffset: 0; } 22%, 56% { stroke-dashoffset: 100; } 66%, 98% { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reef-motion-1 .reef-animated { animation: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <line x1="26" y1="13" x2="13" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="13" y1="22" x2="14" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="14" y1="42" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="26" y1="13" x2="27" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="27" y1="32" x2="26" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="13" y1="22" x2="27" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="38" y1="13" x2="51" y2="22" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="51" y1="22" x2="50" y2="42" class="reef-animated reef-draw-b" pathLength="100"/>
+    <line x1="50" y1="42" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="38" y1="13" x2="37" y2="32" class="reef-animated reef-draw-a" pathLength="100"/>
+    <line x1="37" y1="32" x2="38" y2="51" class="reef-animated reef-draw-c" pathLength="100"/>
+    <line x1="51" y1="22" x2="37" y2="32" class="reef-animated reef-draw-d" pathLength="100"/>
+    <line x1="27" y1="32" x2="37" y2="32" class="reef-animated reef-draw-e" pathLength="100"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated "/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated "/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated "/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated "/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated "/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated "/>
+  </g>
+</svg>
