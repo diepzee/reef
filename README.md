@@ -269,8 +269,8 @@ The product is **reef**, and so is the Python module. `rif` was the working
 name, and it survived far longer than intended.
 
 Most of what a running system remembers has since been renamed too: the
-migration key, the SQL helper functions, the Railway project and services,
-and the WorkOS and Google sign-in setup. The code still accepts the old
+migration key, the SQL helper functions, the environment variables, the
+Railway project and services, and the WorkOS and Google sign-in setup. The code still accepts the old
 spelling wherever a deployment may still hold it, and says so next to each
 fallback (`LEGACY_PREFIX`, `FORMER_*`).
 
@@ -279,7 +279,6 @@ What is still called `rif`, as of 9 Dec 2026:
 | Still `rif` | What it is | What renaming it takes |
 |---|---|---|
 | `rif`, `rif_app`, `rif_authz`, `rif_probe` | database roles | An operator window: the role and `DATABASE_URL` move together. See "Renaming the database roles" in [`docs/runbook.md`](docs/runbook.md) |
-| `RIF_JWT_SIGNING_KEY`, `RIF_SESSION_SECRET` | environment variables on Railway | Setting the same secrets under `REEF_*`, then removing these. A renamed variable that nobody set reads as absent, and reef refuses to boot without them |
 | `rif_session` | the former session cookie | Nothing: it is read until every session has been reissued as `reef_session`, then the fallback can go |
 | `rif-app-production.up.railway.app`, `rif-app.railway.internal` | Railway's generated hostnames | Removing them in the Railway dashboard, once nothing calls them |
 | `rif-release-bot` | the GitHub App that opens release PRs | Renaming the app in GitHub; the workflows refer to it by app id |
