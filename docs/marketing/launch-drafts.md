@@ -43,8 +43,7 @@ circle with a "we": the household, the school run, you and your accountant.
 The three design choices I would most like a hard time about:
 
 **Memory is a wiki, not a blob.** Human-readable Markdown pages behind
-index-first retrieval (Karpathy's LLM-wiki idea, adapted for shared and
-permissioned memory). The assistant loads a map of every page it may see —
+index-first retrieval. The assistant loads a map of every page it may see —
 path, title, tags, one-line description — then fetches only what the
 conversation needs, and fetches again as the topic moves. The index is
 rebuilt from the database on every call, so it cannot fall out of date.

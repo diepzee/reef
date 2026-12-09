@@ -74,9 +74,7 @@ discouraged, refused. And there is no un-sharing.
 
 ## How your assistant reads it
 
-reef loads an **index first, then engrams** — the
-[LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f),
-adapted for shared, permissioned memory.
+reef loads an **index first, then engrams**.
 
 1. The assistant calls `load_index` and gets a map of every engram it may see:
    path, title, tags, and a one-line description. No engram bodies.
