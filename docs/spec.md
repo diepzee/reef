@@ -1,4 +1,4 @@
-# rif — design
+# reef — design
 
 > **Read this first (28 November 2026).** This is the original design of August 2026,
 > from when Reef was called rif. It is kept as history. Three things have changed since:

@@ -1,4 +1,4 @@
-# rif — go-live runbook
+# reef — go-live runbook
 
 Dreaming is off by default (`REEF_DREAM_ENABLED=0`). The journal and undo
 are available, but this release has no dream planning job or model call. The checked

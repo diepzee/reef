@@ -7,7 +7,13 @@ from reef.access import Principal
 from reef.config import get_settings
 from reef.web.session import SESSION_TTL_SECONDS, SessionData, seal, unseal
 
-SESSION_COOKIE = "rif_session"
+SESSION_COOKIE = "reef_session"
+
+#: What the session cookie was called before the rename. Still read, so that
+#: nobody is signed out by the deploy that renames it: the next response
+#: reissues the session under the new name and clears this one. Removable
+#: once SESSION_TTL_SECONDS has passed since that deploy.
+FORMER_SESSION_COOKIE = "rif_session"
 CSRF_HEADER = "x-reef-csrf"
 
 #: What the header was called before the rename. Still accepted, because a
@@ -33,7 +39,9 @@ def session_from_request(request: Request) -> SessionData | None:
     :param request: the incoming request
     :returns: the session data, or None when absent or invalid
     """
-    token = request.cookies.get(SESSION_COOKIE)
+    token = request.cookies.get(SESSION_COOKIE) or request.cookies.get(
+        FORMER_SESSION_COOKIE
+    )
     if not token:
         return None
     return unseal(token, secret=get_settings().web.session_secret)
@@ -153,3 +161,13 @@ def set_session_cookie(
         samesite="lax",
         secure=secure,
     )
+    response.delete_cookie(FORMER_SESSION_COOKIE)
+
+
+def clear_session_cookie(response: Response) -> None:
+    """Remove the session cookie, under its current and its former name.
+
+    :param response: the response to clear the cookies on
+    """
+    response.delete_cookie(SESSION_COOKIE)
+    response.delete_cookie(FORMER_SESSION_COOKIE)

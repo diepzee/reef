@@ -39,8 +39,8 @@ from reef.web.oidc import (
     unseal_join,
 )
 from reef.web.requests import (
-    SESSION_COOKIE,
     CsrfRejected,
+    clear_session_cookie,
     cookie_secure,
     require_csrf,
     session_from_request,
@@ -55,11 +55,11 @@ from reef.web.requests import (
 # re-issues a code and signs the user right back in.
 WORKOS_LOGOUT_URL = "https://api.workos.com/user_management/sessions/logout"
 
-OAUTH_COOKIE = "rif_oauth"
+OAUTH_COOKIE = "reef_oauth"
 
 #: Carries the verified claims across the click on the open door. Separate
 #: from OAUTH_COOKIE because it outlives the callback that set it.
-OPEN_DOOR_COOKIE = "rif_join"
+OPEN_DOOR_COOKIE = "reef_join"
 
 #: Placeholder in ``site/invite-only.html`` where the rejected address goes.
 _EMAIL_SLOT = "__EMAIL__"
@@ -218,7 +218,7 @@ def register_auth_routes(
         """Bind the returning code to a principal and open a session.
 
         :param request: the incoming request, carrying ``code`` and
-            ``state`` query params and the ``rif_oauth`` cookie
+            ``state`` query params and the ``reef_oauth`` cookie
         :returns: 303 to ``/app`` with a session cookie on success; 400 on
             state mismatch, 403 if the email isn't invited, 502 on upstream
             failure
@@ -323,7 +323,7 @@ def register_auth_routes(
             )
             body["logout_url"] = f"{WORKOS_LOGOUT_URL}?{query}"
         response = JSONResponse(body)
-        response.delete_cookie(SESSION_COOKIE)
+        clear_session_cookie(response)
         return response
 
     async def join(request: Request) -> Response:

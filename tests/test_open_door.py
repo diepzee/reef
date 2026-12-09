@@ -296,7 +296,7 @@ async def test_a_closed_door_still_shows_the_invite_only_wall(monkeypatch, door)
     response = await _walk_to_the_wall(client)
     assert response.status_code == 403
     assert "stranger@example.test" in response.text
-    assert "rif_join" not in response.cookies
+    assert "reef_join" not in response.cookies
 
 
 async def test_an_open_door_offers_the_button_instead_of_the_wall(monkeypatch, door):
@@ -308,7 +308,7 @@ async def test_an_open_door_offers_the_button_instead_of_the_wall(monkeypatch, d
     assert "/api/auth/join" in response.text
     # The claims have to survive the click, and this cookie is the only
     # place they can: the person has no session yet, by definition.
-    assert "rif_join" in response.cookies
+    assert "reef_join" in response.cookies
 
 
 async def test_the_button_admits_and_opens_a_session(monkeypatch, door, seed):
@@ -320,7 +320,7 @@ async def test_the_button_admits_and_opens_a_session(monkeypatch, door, seed):
     response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
     assert response.status_code == 200
     assert response.json()["ok"] is True
-    assert "rif_session" in response.cookies
+    assert "reef_session" in response.cookies
 
     row = await _row(seed, "stranger@example.test")
     assert row["joined_open_door"] is True
@@ -356,7 +356,7 @@ async def test_tampered_claims_are_refused(monkeypatch, door, seed):
     client, _ = door
     _open(monkeypatch)
     await _walk_to_the_wall(client)
-    client.cookies.set("rif_join", "eyJlbSI6ICJhZG1pbkBleGFtcGxlLnRlc3QifQ.forged")
+    client.cookies.set("reef_join", "eyJlbSI6ICJhZG1pbkBleGFtcGxlLnRlc3QifQ.forged")
 
     response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
     assert response.status_code == 403
