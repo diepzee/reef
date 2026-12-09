@@ -64,6 +64,10 @@
   ]
 }
 </script>
+<script>
+// A saved light or dark choice is applied before the first paint. No choice means: follow the system.
+try { var t = localStorage.getItem("reef-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
 <style>
 @font-face {
   font-family: "Geist";
@@ -104,8 +108,9 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* Dark: by the system setting, unless the visitor chose light; or by choice. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --ground: #000000; --panel: #0a0a0a; --elevated: #141414; --subtle: #141414;
     --hairline: #262626; --hairline-strong: #3a3a3a;
@@ -116,8 +121,23 @@
     --dot: #242424;
     --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
     --lift-hi: 0 24px 60px rgba(0, 0, 0, 0.7);
+    
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #000000; --panel: #0a0a0a; --elevated: #141414; --subtle: #141414;
+  --hairline: #262626; --hairline-strong: #3a3a3a;
+  --ink: #ededed; --ink-secondary: #b3b3b3; --muted: #8a8a8a;
+  --primary: #ffffff; --primary-hover: #e5e5e5; --on-primary: #0a0a0a;
+  --accent: #f27457; --accent-soft: #1f120e; --accent-line: #5a2a1f;
+  --code-bg: #111111; --code-ink: #ededed; --code-border: #262626;
+  --dot: #242424;
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --lift-hi: 0 24px 60px rgba(0, 0, 0, 0.7);
+  
+}
+:root[data-theme="light"] { color-scheme: light; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--panel); }
 body {
@@ -157,7 +177,16 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
   .brand-mark .t-e { animation-delay: 920ms; }
 }
 @keyframes trace-in { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-links { display: flex; align-items: center; gap: 20px; }
+.theme-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--subtle); }
+.theme-switch[hidden] { display: none; }
+.theme-switch button {
+  width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--lift); }
+.theme-switch svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .nav-link { font-size: 15px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .nav-link:hover { color: var(--ink); }
 .btn {
@@ -300,6 +329,13 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
   background: var(--panel); box-shadow: var(--lift-hi);
 }
 .shot img { display: block; width: 100%; height: auto; }
+.shot .shot-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot .shot-dark { display: block; }
+  :root:not([data-theme="light"]) .shot .shot-light { display: none; }
+}
+:root[data-theme="dark"] .shot .shot-dark { display: block; }
+:root[data-theme="dark"] .shot .shot-light { display: none; }
 
 /* The one dark band on the page, in both themes. */
 .point-ink { background: #0a0a0a; color: #b3b3b3; }
@@ -310,7 +346,8 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 .trait-term { margin: 0 0 12px; font-size: 15px; font-weight: 500; color: #f27457; }
 .traits h3 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 12px; }
 .traits p:last-child { margin: 0; font-size: 17px; line-height: 1.55; max-width: 30em; }
-@media (prefers-color-scheme: dark) { .point-ink { background: #141414; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .point-ink { background: #141414; } }
+:root[data-theme="dark"] .point-ink { background: #141414; }
 .promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 64px); margin-top: clamp(40px, 6vw, 72px); }
 .promise-icon {
   width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
@@ -464,6 +501,11 @@ footer a:hover { color: var(--ink); }
     <div class="nav-links">
       <a class="nav-link" href="/docs">Docs</a>
       <a class="nav-link" href="/changelog">Changelog</a>
+      <div class="theme-switch" role="group" aria-label="Colour mode" data-theme-switch hidden>
+        <button type="button" data-theme-value="light" aria-pressed="false" aria-label="Light" title="Light"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <button type="button" data-theme-value="auto" aria-pressed="true" aria-label="Follow my device" title="Follow my device"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+        <button type="button" data-theme-value="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
       <a class="btn btn-sm" href="/api/auth/login">Sign in</a>
     </div>
   </div>
@@ -555,10 +597,8 @@ footer a:hover { color: var(--ink); }
     <h2>Read everything it knows.</h2>
     <p class="lead">No hidden memory. Each thing <span class="reef-name">reef</span> remembers is an engram: a plain page you can open, correct and roll back. What your assistant knows is exactly what you see.</p>
     <div class="shot">
-      <picture>
-        <source srcset="/site/app-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
-      </picture>
+      <img class="shot-light" src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
+      <img class="shot-dark" src="/site/app-dark.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
     </div>
   </div>
 </section>
@@ -856,6 +896,43 @@ footer a:hover { color: var(--ink); }
     relay.addEventListener("mouseleave", pause(false));
     picker.hidden = false;
     if (!still) picker.classList.add("is-auto");
+  }
+
+  // Colour mode: light, dark, or follow the device (no saved choice).
+  var themeSwitch = document.querySelector("[data-theme-switch]");
+  if (themeSwitch) {
+    var themeButtons = [].slice.call(themeSwitch.querySelectorAll("button"));
+    var root = document.documentElement;
+    var mark = function (value) {
+      themeButtons.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-theme-value") === value ? "true" : "false");
+      });
+    };
+    mark(root.getAttribute("data-theme") || "auto");
+    themeButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var value = button.getAttribute("data-theme-value");
+        if (value === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", value);
+        try {
+          if (value === "auto") localStorage.removeItem("reef-theme"); else localStorage.setItem("reef-theme", value);
+        } catch (e) {}
+        mark(value);
+      });
+    });
+    themeSwitch.hidden = false;
+  }
+
+  // The logo draws itself again when you point at it or tab to it.
+  var brand = document.querySelector(".brand");
+  if (brand) {
+    var redraw = function () {
+      var lines = brand.querySelectorAll(".brand-mark line");
+      lines.forEach(function (l) { l.style.animation = "none"; });
+      void brand.offsetWidth;
+      lines.forEach(function (l) { l.style.animation = ""; });
+    };
+    brand.addEventListener("mouseenter", redraw);
+    brand.addEventListener("focus", redraw);
   }
 
   // Copy buttons.
