@@ -167,7 +167,10 @@ export function EngramEditor({
 
   return (
     <div>
-      <h1>{mode === "create" ? "New engram" : `Edit ${path}`}</h1>
+      <div className="ed-head">
+        <h1>{mode === "create" ? "New engram" : `Edit ${path}`}</h1>
+        <span className="ed-head-path">{space}/{path}</span>
+      </div>
 
       {saveError && <div className="notice">{saveError}</div>}
       {conflict && (
@@ -205,20 +208,19 @@ export function EngramEditor({
           />
         </div>
 
-        <div className="editor-actions">
-          <button
-            type="button"
-            className="ed-toggle"
-            onClick={() => setPreview((value) => !value)}
-          >
-            {preview ? "Edit" : "Preview"}
-          </button>
-        </div>
-
         <div className="ed-field">
-          <label htmlFor="editor-body" className="ed-label">
-            Body
-          </label>
+          <div className="ed-label-row">
+            <label htmlFor="editor-body" className="ed-label">
+              Body
+            </label>
+            <button
+              type="button"
+              className="ed-toggle"
+              onClick={() => setPreview((value) => !value)}
+            >
+              {preview ? "Edit" : "Preview"}
+            </button>
+          </div>
           {preview ? (
             <div
               className="page-body ed-input editor-preview"
