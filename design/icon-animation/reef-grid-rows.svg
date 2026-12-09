@@ -1,111 +1,286 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
-  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Flow rows" class="reef-motion reef-grid-rows">
+  <desc>The lines roll in as the nodes finish spreading. One continuous arrival and return. 6-second loop; add reef-once to this root SVG for a 2.4-second intro ending on the exact static mark. The node centroid remains at (32,32). Lines follow their nodes throughout travel. Reduced motion is static. Inline to inherit currentColor.</desc>
   <style>
-    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    /* Browsers without CSS path morphing keep the exact static mark. */
+    @supports (d: path("M 0 0 L 1 1")) {
+    .reef-grid-rows .fluid-node { animation: reef-grid-rows-travel 6s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+    .reef-grid-rows .fluid-edge { stroke-dasharray: 100; stroke-dashoffset: 0; animation-duration: 6s, 6s; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1), cubic-bezier(0.33, 0, 0.2, 1); animation-iteration-count: infinite; }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 2.4s; animation-iteration-count: 1; animation-fill-mode: both; }
     @keyframes reef-grid-rows-travel {
-      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
-      28%, 85% { transform: translate(0px, 0px); }
+      0%, 3%, 94.16667%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      25.83333%, 66.66667% { transform: translate(0px, 0px); }
     }
-    /* Hide the entire line layer, including round caps, throughout both journeys. */
-    @keyframes reef-grid-rows-visibility {
-      0%, 31%, 83%, 100% { opacity: 0; }
-      32%, 82% { opacity: 1; }
-    }
+    .reef-grid-rows.reef-once .fluid-node { animation-name: reef-grid-rows-intro-travel; }
     @keyframes reef-grid-rows-intro-travel {
-      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
-      42%, 100% { transform: translate(0px, 0px); }
+      0%, 7.5% { transform: translate(var(--grid-x), var(--grid-y)); }
+      64.58333%, 100% { transform: translate(0px, 0px); }
     }
-    @keyframes reef-grid-rows-intro-visibility {
-      0%, 45% { opacity: 0; }
-      46%, 100% { opacity: 1; }
+    .reef-grid-rows .edge-0 { animation-name: reef-grid-rows-geometry-0, reef-grid-rows-draw-0; }
+    .reef-grid-rows.reef-once .edge-0 { animation-name: reef-grid-rows-intro-geometry-0, reef-grid-rows-intro-draw-0; }
+    @keyframes reef-grid-rows-draw-0 {
+      0%, 13.66667%, 85.5%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      28.66667%, 71.33333% { stroke-dashoffset: 0; opacity: 1; }
     }
-    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
-    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
-    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
-    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
-    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
-    @keyframes reef-grid-rows-a {
-      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
-      39%, 76% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-intro-draw-0 {
+      0%, 34.16667% { stroke-dashoffset: 100; opacity: 0; }
+      71.66667%, 100% { stroke-dashoffset: 0; opacity: 1; }
     }
-    @keyframes reef-grid-rows-intro-a {
-      0%, 46% { stroke-dashoffset: 100; }
-      56%, 100% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-geometry-0 {
+      0%, 3%, 94.16667%, 100% { d: path("M 22 22 L 12 22"); }
+      25.83333%, 66.66667% { d: path("M 26 13 L 13 22"); }
     }
-    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
-    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
-    @keyframes reef-grid-rows-b {
-      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
-      43%, 76% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-intro-geometry-0 {
+      0%, 7.5% { d: path("M 22 22 L 12 22"); }
+      64.58333%, 100% { d: path("M 26 13 L 13 22"); }
     }
-    @keyframes reef-grid-rows-intro-b {
-      0%, 53% { stroke-dashoffset: 100; }
-      63%, 100% { stroke-dashoffset: 0; }
+    .reef-grid-rows .edge-1 { animation-name: reef-grid-rows-geometry-1, reef-grid-rows-draw-1; }
+    .reef-grid-rows.reef-once .edge-1 { animation-name: reef-grid-rows-intro-geometry-1, reef-grid-rows-intro-draw-1; }
+    @keyframes reef-grid-rows-draw-1 {
+      0%, 16.33333%, 82.83333%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      31.33333%, 68.66667% { stroke-dashoffset: 0; opacity: 1; }
     }
-    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
-    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
-    @keyframes reef-grid-rows-c {
-      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
-      47%, 76% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-intro-draw-1 {
+      0%, 40.83333% { stroke-dashoffset: 100; opacity: 0; }
+      78.33333%, 100% { stroke-dashoffset: 0; opacity: 1; }
     }
-    @keyframes reef-grid-rows-intro-c {
-      0%, 60% { stroke-dashoffset: 100; }
-      70%, 100% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-geometry-1 {
+      0%, 3%, 94.16667%, 100% { d: path("M 12 22 L 12 42"); }
+      25.83333%, 66.66667% { d: path("M 13 22 L 14 42"); }
     }
-    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
-    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
-    @keyframes reef-grid-rows-d {
-      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
-      51%, 76% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-intro-geometry-1 {
+      0%, 7.5% { d: path("M 12 22 L 12 42"); }
+      64.58333%, 100% { d: path("M 13 22 L 14 42"); }
     }
-    @keyframes reef-grid-rows-intro-d {
-      0%, 67% { stroke-dashoffset: 100; }
-      77%, 100% { stroke-dashoffset: 0; }
+    .reef-grid-rows .edge-2 { animation-name: reef-grid-rows-geometry-2, reef-grid-rows-draw-2; }
+    .reef-grid-rows.reef-once .edge-2 { animation-name: reef-grid-rows-intro-geometry-2, reef-grid-rows-intro-draw-2; }
+    @keyframes reef-grid-rows-draw-2 {
+      0%, 17.66667%, 81.5%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      32.66667%, 67.33333% { stroke-dashoffset: 0; opacity: 1; }
     }
-    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
-    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
-    @keyframes reef-grid-rows-e {
-      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
-      55%, 76% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-intro-draw-2 {
+      0%, 44.16667% { stroke-dashoffset: 100; opacity: 0; }
+      81.66667%, 100% { stroke-dashoffset: 0; opacity: 1; }
     }
-    @keyframes reef-grid-rows-intro-e {
-      0%, 74% { stroke-dashoffset: 100; }
-      84%, 100% { stroke-dashoffset: 0; }
+    @keyframes reef-grid-rows-geometry-2 {
+      0%, 3%, 94.16667%, 100% { d: path("M 12 42 L 22 42"); }
+      25.83333%, 66.66667% { d: path("M 14 42 L 26 51"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-2 {
+      0%, 7.5% { d: path("M 12 42 L 22 42"); }
+      64.58333%, 100% { d: path("M 14 42 L 26 51"); }
+    }
+    .reef-grid-rows .edge-3 { animation-name: reef-grid-rows-geometry-3, reef-grid-rows-draw-3; }
+    .reef-grid-rows.reef-once .edge-3 { animation-name: reef-grid-rows-intro-geometry-3, reef-grid-rows-intro-draw-3; }
+    @keyframes reef-grid-rows-draw-3 {
+      0%, 15%, 84.16667%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      30%, 70% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-3 {
+      0%, 37.5% { stroke-dashoffset: 100; opacity: 0; }
+      75%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-3 {
+      0%, 3%, 94.16667%, 100% { d: path("M 22 22 L 32 22"); }
+      25.83333%, 66.66667% { d: path("M 26 13 L 27 32"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-3 {
+      0%, 7.5% { d: path("M 22 22 L 32 22"); }
+      64.58333%, 100% { d: path("M 26 13 L 27 32"); }
+    }
+    .reef-grid-rows .edge-4 { animation-name: reef-grid-rows-geometry-4, reef-grid-rows-draw-4; }
+    .reef-grid-rows.reef-once .edge-4 { animation-name: reef-grid-rows-intro-geometry-4, reef-grid-rows-intro-draw-4; }
+    @keyframes reef-grid-rows-draw-4 {
+      0%, 19%, 80.16667%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      34%, 66% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-4 {
+      0%, 47.5% { stroke-dashoffset: 100; opacity: 0; }
+      85%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-4 {
+      0%, 3%, 94.16667%, 100% { d: path("M 32 22 L 22 42"); }
+      25.83333%, 66.66667% { d: path("M 27 32 L 26 51"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-4 {
+      0%, 7.5% { d: path("M 32 22 L 22 42"); }
+      64.58333%, 100% { d: path("M 27 32 L 26 51"); }
+    }
+    .reef-grid-rows .edge-5 { animation-name: reef-grid-rows-geometry-5, reef-grid-rows-draw-5; }
+    .reef-grid-rows.reef-once .edge-5 { animation-name: reef-grid-rows-intro-geometry-5, reef-grid-rows-intro-draw-5; }
+    @keyframes reef-grid-rows-draw-5 {
+      0%, 20.33333%, 78.83333%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      35.33333%, 64.66667% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-5 {
+      0%, 50.83333% { stroke-dashoffset: 100; opacity: 0; }
+      88.33333%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-5 {
+      0%, 3%, 94.16667%, 100% { d: path("M 12 22 L 32 22"); }
+      25.83333%, 66.66667% { d: path("M 13 22 L 27 32"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-5 {
+      0%, 7.5% { d: path("M 12 22 L 32 22"); }
+      64.58333%, 100% { d: path("M 13 22 L 27 32"); }
+    }
+    .reef-grid-rows .edge-6 { animation-name: reef-grid-rows-geometry-6, reef-grid-rows-draw-6; }
+    .reef-grid-rows.reef-once .edge-6 { animation-name: reef-grid-rows-intro-geometry-6, reef-grid-rows-intro-draw-6; }
+    @keyframes reef-grid-rows-draw-6 {
+      0%, 14.33333%, 84.83333%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      29.33333%, 70.66667% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-6 {
+      0%, 35.83333% { stroke-dashoffset: 100; opacity: 0; }
+      73.33333%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-6 {
+      0%, 3%, 94.16667%, 100% { d: path("M 42 22 L 52 22"); }
+      25.83333%, 66.66667% { d: path("M 38 13 L 51 22"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-6 {
+      0%, 7.5% { d: path("M 42 22 L 52 22"); }
+      64.58333%, 100% { d: path("M 38 13 L 51 22"); }
+    }
+    .reef-grid-rows .edge-7 { animation-name: reef-grid-rows-geometry-7, reef-grid-rows-draw-7; }
+    .reef-grid-rows.reef-once .edge-7 { animation-name: reef-grid-rows-intro-geometry-7, reef-grid-rows-intro-draw-7; }
+    @keyframes reef-grid-rows-draw-7 {
+      0%, 17%, 82.16667%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      32%, 68% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-7 {
+      0%, 42.5% { stroke-dashoffset: 100; opacity: 0; }
+      80%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-7 {
+      0%, 3%, 94.16667%, 100% { d: path("M 52 22 L 52 42"); }
+      25.83333%, 66.66667% { d: path("M 51 22 L 50 42"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-7 {
+      0%, 7.5% { d: path("M 52 22 L 52 42"); }
+      64.58333%, 100% { d: path("M 51 22 L 50 42"); }
+    }
+    .reef-grid-rows .edge-8 { animation-name: reef-grid-rows-geometry-8, reef-grid-rows-draw-8; }
+    .reef-grid-rows.reef-once .edge-8 { animation-name: reef-grid-rows-intro-geometry-8, reef-grid-rows-intro-draw-8; }
+    @keyframes reef-grid-rows-draw-8 {
+      0%, 18.33333%, 80.83333%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      33.33333%, 66.66667% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-8 {
+      0%, 45.83333% { stroke-dashoffset: 100; opacity: 0; }
+      83.33333%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-8 {
+      0%, 3%, 94.16667%, 100% { d: path("M 52 42 L 42 42"); }
+      25.83333%, 66.66667% { d: path("M 50 42 L 38 51"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-8 {
+      0%, 7.5% { d: path("M 52 42 L 42 42"); }
+      64.58333%, 100% { d: path("M 50 42 L 38 51"); }
+    }
+    .reef-grid-rows .edge-9 { animation-name: reef-grid-rows-geometry-9, reef-grid-rows-draw-9; }
+    .reef-grid-rows.reef-once .edge-9 { animation-name: reef-grid-rows-intro-geometry-9, reef-grid-rows-intro-draw-9; }
+    @keyframes reef-grid-rows-draw-9 {
+      0%, 15.66667%, 83.5%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      30.66667%, 69.33333% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-9 {
+      0%, 39.16667% { stroke-dashoffset: 100; opacity: 0; }
+      76.66667%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-9 {
+      0%, 3%, 94.16667%, 100% { d: path("M 42 22 L 32 42"); }
+      25.83333%, 66.66667% { d: path("M 38 13 L 37 32"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-9 {
+      0%, 7.5% { d: path("M 42 22 L 32 42"); }
+      64.58333%, 100% { d: path("M 38 13 L 37 32"); }
+    }
+    .reef-grid-rows .edge-10 { animation-name: reef-grid-rows-geometry-10, reef-grid-rows-draw-10; }
+    .reef-grid-rows.reef-once .edge-10 { animation-name: reef-grid-rows-intro-geometry-10, reef-grid-rows-intro-draw-10; }
+    @keyframes reef-grid-rows-draw-10 {
+      0%, 19.66667%, 79.5%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      34.66667%, 65.33333% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-10 {
+      0%, 49.16667% { stroke-dashoffset: 100; opacity: 0; }
+      86.66667%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-10 {
+      0%, 3%, 94.16667%, 100% { d: path("M 32 42 L 42 42"); }
+      25.83333%, 66.66667% { d: path("M 37 32 L 38 51"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-10 {
+      0%, 7.5% { d: path("M 32 42 L 42 42"); }
+      64.58333%, 100% { d: path("M 37 32 L 38 51"); }
+    }
+    .reef-grid-rows .edge-11 { animation-name: reef-grid-rows-geometry-11, reef-grid-rows-draw-11; }
+    .reef-grid-rows.reef-once .edge-11 { animation-name: reef-grid-rows-intro-geometry-11, reef-grid-rows-intro-draw-11; }
+    @keyframes reef-grid-rows-draw-11 {
+      0%, 21%, 78.16667%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      36%, 64% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-11 {
+      0%, 52.5% { stroke-dashoffset: 100; opacity: 0; }
+      90%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-11 {
+      0%, 3%, 94.16667%, 100% { d: path("M 52 22 L 32 42"); }
+      25.83333%, 66.66667% { d: path("M 51 22 L 37 32"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-11 {
+      0%, 7.5% { d: path("M 52 22 L 32 42"); }
+      64.58333%, 100% { d: path("M 51 22 L 37 32"); }
+    }
+    .reef-grid-rows .edge-12 { animation-name: reef-grid-rows-geometry-12, reef-grid-rows-draw-12; }
+    .reef-grid-rows.reef-once .edge-12 { animation-name: reef-grid-rows-intro-geometry-12, reef-grid-rows-intro-draw-12; }
+    @keyframes reef-grid-rows-draw-12 {
+      0%, 21.66667%, 77.5%, 100% { stroke-dashoffset: 100; opacity: 0; }
+      36.66667%, 63.33333% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-draw-12 {
+      0%, 54.16667% { stroke-dashoffset: 100; opacity: 0; }
+      91.66667%, 100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes reef-grid-rows-geometry-12 {
+      0%, 3%, 94.16667%, 100% { d: path("M 32 22 L 32 42"); }
+      25.83333%, 66.66667% { d: path("M 27 32 L 37 32"); }
+    }
+    @keyframes reef-grid-rows-intro-geometry-12 {
+      0%, 7.5% { d: path("M 32 22 L 32 42"); }
+      64.58333%, 100% { d: path("M 27 32 L 37 32"); }
     }
     @media (prefers-reduced-motion: reduce) {
       .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
     }
+    }
   </style>
-  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
-  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
-  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
-    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
-    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
-    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
-    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
-    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
-    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
-    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
-    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
-    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
-    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
-    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
-    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
-    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  <!-- The original 13 straight connections use morphing paths so both endpoints follow their nodes. -->
+  <!-- Resting path coordinates and node radii exactly match Trace. The grid holds across the loop boundary. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+    <path d="M 26 13 L 13 22" pathLength="100" class="reef-animated fluid-edge edge-0"/>
+    <path d="M 13 22 L 14 42" pathLength="100" class="reef-animated fluid-edge edge-1"/>
+    <path d="M 14 42 L 26 51" pathLength="100" class="reef-animated fluid-edge edge-2"/>
+    <path d="M 26 13 L 27 32" pathLength="100" class="reef-animated fluid-edge edge-3"/>
+    <path d="M 27 32 L 26 51" pathLength="100" class="reef-animated fluid-edge edge-4"/>
+    <path d="M 13 22 L 27 32" pathLength="100" class="reef-animated fluid-edge edge-5"/>
+    <path d="M 38 13 L 51 22" pathLength="100" class="reef-animated fluid-edge edge-6"/>
+    <path d="M 51 22 L 50 42" pathLength="100" class="reef-animated fluid-edge edge-7"/>
+    <path d="M 50 42 L 38 51" pathLength="100" class="reef-animated fluid-edge edge-8"/>
+    <path d="M 38 13 L 37 32" pathLength="100" class="reef-animated fluid-edge edge-9"/>
+    <path d="M 37 32 L 38 51" pathLength="100" class="reef-animated fluid-edge edge-10"/>
+    <path d="M 51 22 L 37 32" pathLength="100" class="reef-animated fluid-edge edge-11"/>
+    <path d="M 27 32 L 37 32" pathLength="100" class="reef-animated fluid-edge edge-12"/>
   </g>
   <g fill="currentColor">
-    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
-    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
-    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
-    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
-    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
-    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
-    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
-    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
-    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
-    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+    <circle cx="26" cy="13" r="3.8" class="reef-animated fluid-node node-0" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated fluid-node node-1" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated fluid-node node-2" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated fluid-node node-3" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated fluid-node node-4" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated fluid-node node-5" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated fluid-node node-6" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated fluid-node node-7" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated fluid-node node-8" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated fluid-node node-9" style="--grid-x: -5px; --grid-y: 10px"/>
   </g>
 </svg>
