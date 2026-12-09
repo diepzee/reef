@@ -11,7 +11,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 
 ## Tokens
 
-### Colour — Light Mode (B1 · Mono Cobalt)
+### Colour — Light Mode (Precision Grid · Reef Coral)
 
 | Token | Value | Contrast | Role & Reason |
 |---|---|---|---|
@@ -26,8 +26,8 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 | `--faint` | `#737373` | 4.7:1 on `#fff` (AA) | De-emphasized metadata while still remaining readable. |
 | `--primary` | `#171717` | 17.9:1 with `#fff` (AAA) | Solid monochrome primary buttons so actions stand out without colour clutter. |
 | `--on-primary` | `#ffffff` | 17.9:1 | Text on primary actions. |
-| `--accent` | `#0066dc` | 5.3:1 on `#fff` (AA) | Surgical cobalt reserved strictly for wiki links, active graph links, and keyboard focus rings. |
-| `--accent-soft` | `#eff6ff` | — | Subtle cobalt tint for selected/focused surfaces when needed. |
+| `--accent` | `#c4452b` | 4.96:1 on `#fff` (AA) | Warm reef terracotta-coral reserved for wiki links, cross-space graph edges, unread dots, and keyboard focus rings. |
+| `--accent-soft` | `#fff4f1` | — | Subtle coral tint for selected/focused surfaces when needed. |
 | `--code-bg` / `--code-ink` | `#0a0a0a` / `#ededed` | 16.9:1 (AAA) | High-contrast dark code blocks that anchor commands inside technical notes. |
 | `--danger` | `#c81e1e` | 5.7:1 on `#fff` (AA) | Destructive actions and error states, verified for AA legibility. |
 | `--warn-bg` / `--warn-border` / `--warn-ink` | `#fffbeb` / `#fde68a` / `#92400e` | 7.1:1 (AAA) | Experimental badges and caution notices. |
@@ -46,7 +46,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 | `--ink-secondary` | `#b3b3b3` | 9.5:1 on `#0a0a0a` (AAA) | Long-form reading prose. |
 | `--muted` | `#8a8a8a` | 5.3:1 on `#141414` (AA) | Secondary labels and timestamps, verified AA on elevated surfaces. |
 | `--primary` / `--on-primary` | `#ffffff` / `#0a0a0a` | 19.8:1 (AAA) | Inverted high-contrast primary actions. |
-| `--accent` | `#3291ff` | 6.25:1 on `#0a0a0a` (AA) | Luminous cobalt for dark-mode links, graph edges, and focus rings. |
+| `--accent` | `#f27457` | 6.99:1 on `#0a0a0a` (AA) | Luminous reef coral for dark-mode links, cross-space graph edges, and focus rings. |
 | `--danger` | `#f87171` | 7.16:1 on `#0a0a0a` (AAA) | Clear destructive feedback on dark ground. |
 
 ### Typography
