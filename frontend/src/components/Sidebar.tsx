@@ -26,14 +26,11 @@ import { Link, useLocation } from "react-router-dom";
 
 import { getSpaceFolds, isSpaceOpen, setSpaceFold } from "../spaceFolds";
 import { useIndex } from "../IndexProvider";
-import { useSpaceLook } from "../useAppearance";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
 import type { Me } from "../types";
 import { AccountMenu } from "./AccountMenu";
 import { AvatarStack } from "./Avatar";
-import { FrondGlyph } from "./ReefMark";
-import { SpaceGlyph } from "./spaceGlyph";
 
 /** Parse the active space alias and (if on an engram route) active engram path from a pathname. */
 function parseLocation(pathname: string): { space: string | null; engram: string | null } {
@@ -55,51 +52,58 @@ export function Sidebar({ me }: { me: Me | null }) {
   const { members } = useMembers(activeSpace);
   const { openMembers } = useMembersSheet();
   const [folds, setFolds] = useState(getSpaceFolds);
-  const look = useSpaceLook();
 
   const toggleFold = useCallback((alias: string, open: boolean) => {
     setFolds((previous) => setSpaceFold(previous, alias, open));
   }, []);
 
   return (
-    <nav className="side">
-      <Link to="/" className="side-brand">
-        <FrondGlyph color="var(--accent)" size={15} />
-        reef
+    <nav className="side" aria-label="Workspace navigation">
+      <div className="side-label">Workspace</div>
+
+      <Link
+        to="/"
+        className={`side-item ${location.pathname === "/" ? "active" : ""}`}
+      >
+        <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="6" cy="6" r="2.5" />
+          <circle cx="18" cy="7" r="2.5" />
+          <circle cx="12" cy="18" r="2.5" />
+          <path d="M8.2 6.4 15.5 6.8M7.3 8.1l3.6 7.8M16.9 9.2 13.2 15.9" />
+        </svg>
+        <span>Graph</span>
       </Link>
 
       <Link
         to="/index"
         className={`side-item ${location.pathname === "/index" ? "active" : ""}`}
       >
-        <svg className="side-index-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M2 2.5h8M2 6h8M2 9.5h8" />
+        <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h10" />
         </svg>
         <span>Index</span>
       </Link>
 
-      {/* Names what the list holds rather than repeating the wordmark two
-          rows below it — and in small-caps --faint, which is not how the
-          brand is set anywhere else. */}
+      <Link
+        to="/dreams"
+        className={`side-item ${location.pathname === "/dreams" ? "active" : ""}`}
+      >
+        <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <span>Dream journal</span>
+      </Link>
+
       <div className="side-label">Spaces</div>
 
       {index?.spaces.map((space) => {
         const isActive = space.alias === activeSpace;
         const isPersonal = space.alias === "personal";
-        const { hue, family } = look(space.alias);
         const hasEngrams = space.engrams.length > 0;
         const isOpen = isSpaceOpen(folds, space.alias, isActive, hasEngrams);
 
         return (
           <div key={space.alias}>
-            {/*
-              The twisty is a sibling of the row's link, not a child of it:
-              a <button> inside an <a> is invalid, and the nested-interactive
-              dodge the member stack below has to pull (preventDefault plus
-              stopPropagation, or the anchor hard-navigates) is worth avoiding
-              on a control the reader will hit far more often. The wrapper
-              carries the active tint so it still spans the whole row.
-            */}
             <div className={`side-row ${isActive ? "active" : ""}`}>
               {hasEngrams ? (
                 <button
@@ -114,34 +118,12 @@ export function Sidebar({ me }: { me: Me | null }) {
                   </svg>
                 </button>
               ) : (
-                // An empty space has nothing to fold, but its name still has to
-                // line up with the ones that do.
                 <span className="side-twist side-twist-blank" aria-hidden="true" />
               )}
               <Link to={`/s/${space.alias}`} className="side-item">
-                <span className="side-glyph" aria-hidden="true">
-                  <SpaceGlyph
-                    alias={space.alias}
-                    color={hue.base}
-                    size={16}
-                    family={family}
-                  />
-                </span>
-                <span>{space.alias}</span>
+                <span className="side-space-name">{space.alias}</span>
                 {isActive && !isPersonal ? (
                   members && (
-                  // This sits inside the space's own <Link>, and opening
-                  // the sheet should not also navigate. preventDefault is
-                  // required alongside stopPropagation: stopPropagation
-                  // alone stops the event from ever reaching the Link's
-                  // own onClick (the one that would normally call
-                  // preventDefault + client-side navigate), which leaves
-                  // the browser's native anchor-click behavior
-                  // unprevented — the tab hard-reloads the href instead,
-                  // wiping all React state including the sheet that had
-                  // just opened. Confirmed live: without preventDefault
-                  // here, clicking this stack opened the sheet for one
-                  // render and then a full page reload silently closed it.
                     <span
                       className="side-item-right"
                       onClick={(event) => {
@@ -178,7 +160,7 @@ export function Sidebar({ me }: { me: Me | null }) {
                   </Link>
                 ))}
                 <Link to={`/s/${space.alias}/new`} className="side-newpage">
-                  ＋ New engram
+                  + New engram
                 </Link>
               </>
             )}
@@ -186,17 +168,8 @@ export function Sidebar({ me }: { me: Me | null }) {
         );
       })}
 
-      {/*
-        Both of these used to wear a space's mark and sit in the space list,
-        which made two actions read as two more spaces — that mark means "a
-        space" in this pane, so lending it to a link that is not one is a lie.
-        "New
-        space" stays with the list because that is what it adds to. Inviting
-        someone to reef adds a person to the product rather than to any space,
-        so it goes below with the account, behind a rule.
-      */}
       <Link to="/spaces/new" className="side-newspace">
-        ＋ New space
+        + New space
       </Link>
 
       <div className="side-foot">

@@ -56,7 +56,6 @@ import { Sidebar } from "./Sidebar";
 export function AppShell({ children }: { children: ReactNode }) {
   const isDesktop = useMediaQuery("(min-width: 900px)");
   const location = useLocation();
-  const isHome = location.pathname === "/";
   const [me, setMe] = useState<Me | null>(null);
 
   const [sheetSpace, setSheetSpace] = useState<string | null>(null);
@@ -163,6 +162,38 @@ export function AppShell({ children }: { children: ReactNode }) {
     />
   );
 
+  const breadcrumb = useMemo<Array<{ label: string; to?: string; mono?: boolean }>>(() => {
+    const p = decodeURIComponent(location.pathname);
+    if (p === "/") return [{ label: "Spaces" }];
+    if (p === "/index") return [{ label: "Index" }];
+    if (p === "/dreams") return [{ label: "Dream journal" }];
+    if (p === "/memory") return [{ label: "Memory settings" }];
+    if (p === "/profile") return [{ label: "Profile" }];
+    if (p === "/export") return [{ label: "Export" }];
+    if (p === "/invite") return [{ label: "Invite" }];
+    if (p === "/connect") return [{ label: "Connect" }];
+    if (p === "/spaces/new") return [{ label: "New space" }];
+    const engramMatch = p.match(/^\/s\/([^/]+)\/(?:engram|e)\/(.+)$/);
+    if (engramMatch) {
+      return [
+        { label: engramMatch[1]!, to: `/s/${encodeURIComponent(engramMatch[1]!)}` },
+        { label: engramMatch[2]!, mono: true },
+      ];
+    }
+    const newMatch = p.match(/^\/s\/([^/]+)\/new$/);
+    if (newMatch) {
+      return [
+        { label: newMatch[1]!, to: `/s/${encodeURIComponent(newMatch[1]!)}` },
+        { label: "New engram" },
+      ];
+    }
+    const spaceMatch = p.match(/^\/s\/([^/]+)$/);
+    if (spaceMatch) return [{ label: spaceMatch[1]! }];
+    return [];
+  }, [location.pathname]);
+
+  const isWideView = location.pathname === "/";
+
   return (
     <MeContext.Provider value={meContextValue}>
       <AppearanceContext.Provider value={appearanceContextValue}>
@@ -170,26 +201,45 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ReleaseNotesContext.Provider value={releaseNotesContextValue}>
             {isDesktop ? (
               <div className="shell">
-                <Sidebar me={me} />
-                <div className="content">
-                  <div className="app-stack">{children}</div>
+                <header className="topbar">
+                  <div className="topbar-left">
+                    <Link to="/" className="topbar-brand">
+                      <FrondGlyph color="currentColor" size={18} />
+                      <span>reef</span>
+                    </Link>
+                    {breadcrumb.map((part, i) => (
+                      <span key={i} className="topbar-crumb-wrap">
+                        <span className="topbar-slash" aria-hidden="true">/</span>
+                        {part.to ? (
+                          <Link to={part.to} className="topbar-crumb">
+                            {part.label}
+                          </Link>
+                        ) : (
+                          <span className={`topbar-crumb ${part.mono ? "topbar-crumb-mono" : ""}`}>
+                            {part.label}
+                          </span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </header>
+                <div className="shell-body">
+                  <Sidebar me={me} />
+                  <div className="content">
+                    <div className={`app-stack ${isWideView ? "app-stack-wide" : ""}`}>
+                      {children}
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : (
               <div className="app-stack">
                 <header className="app-header">
                   <Link to="/" className="app-header-link">
-                    <FrondGlyph color="var(--accent)" size={17} />
+                    <FrondGlyph color="currentColor" size={17} />
                     <span className="app-header-wordmark">reef</span>
                   </Link>
-                  {/* Without this the phone has no account surface at all —
-                    no profile, and no way to sign out. */}
                   <AccountMenu me={me} placement="down" />
-                  {isHome && (
-                    <p className="app-header-tagline">
-                      memories you grow together
-                    </p>
-                  )}
                 </header>
                 {children}
               </div>
