@@ -1705,6 +1705,7 @@ a.topbar-crumb:hover {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
   padding-bottom: 16px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--hairline);
@@ -1721,11 +1722,17 @@ a.topbar-crumb:hover {
   font-size: var(--text-sm);
 }
 
+.index-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .index-back {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  padding: 0 10px;
+  min-height: 32px;
+  padding: 0 11px;
   border: 1px solid var(--hairline);
   border-radius: var(--r-sm);
   background: var(--elevated);
@@ -1742,19 +1749,55 @@ a.topbar-crumb:hover {
 .index-space {
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
-  margin-bottom: 18px;
+  margin-bottom: 10px;
   overflow: hidden;
   background: var(--panel);
 }
 
 .index-space-head {
+  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 16px;
+  gap: 12px;
+  padding: 10px 14px;
   background: var(--ground);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--t-fast) var(--ease);
+}
+
+.index-space-head::-webkit-details-marker {
+  display: none;
+}
+
+.index-space-head:hover {
+  background: var(--subtle);
+}
+
+.index-space[open] > .index-space-head {
   border-bottom: 1px solid var(--hairline);
+}
+
+.index-space-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.index-space-chevron {
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.index-space[open] > .index-space-head .index-space-chevron {
+  transform: rotate(90deg);
 }
 
 .index-space-head h2 {
@@ -1771,9 +1814,10 @@ a.topbar-crumb:hover {
   color: var(--accent);
 }
 
-.index-space-head > span {
+.index-space-meta {
   font-family: var(--font-mono);
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .index-pages {
@@ -1783,7 +1827,7 @@ a.topbar-crumb:hover {
 }
 
 .index-page {
-  padding: 12px 16px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -1791,15 +1835,24 @@ a.topbar-crumb:hover {
   border-bottom: 0;
 }
 
+.index-page-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .index-page-titleline {
   display: flex;
   align-items: baseline;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .index-page-title {
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-base);
   color: var(--ink);
   text-decoration: none;
@@ -1815,24 +1868,30 @@ a.topbar-crumb:hover {
   color: var(--muted);
 }
 
-.index-page p {
-  margin: 4px 0 8px;
-  font-size: var(--text-base);
-  color: var(--ink-secondary);
+.index-page-sub {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.index-page-desc {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .index-page-meta,
 .index-references {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   font-family: var(--font-mono);
   font-size: 11px;
-}
-
-.index-references {
-  margin-top: 6px;
 }
 
 .index-references a {

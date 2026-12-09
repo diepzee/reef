@@ -8,7 +8,7 @@
  */
 
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 let index: unknown = null;
@@ -82,4 +82,16 @@ test("an index that failed to load reports it", () => {
 test("it offers the way back", () => {
   renderIndex();
   expect(document.querySelector(".index-back")).not.toBeNull();
+});
+
+test("spaces start collapsed and can be expanded and collapsed all at once", () => {
+  renderIndex();
+  const section = document.querySelector("details.index-space") as HTMLDetailsElement;
+  expect(section.open).toBe(false);
+
+  fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+  expect(section.open).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+  expect(section.open).toBe(false);
 });
