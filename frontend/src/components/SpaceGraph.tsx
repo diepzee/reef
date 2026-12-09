@@ -1,75 +1,179 @@
 /**
- * A deterministic, dependency-free SVG map of spaces and their references.
+ * Precision Grid Memory Graph (G3 — Space + Engram Network).
  *
- * Colour comes from `useSpaceLook`, not `spaceColor` directly: this view used
- * to derive every hue from the alias alone, so it was the one surface that
- * went on showing a space in a colour its viewer had explicitly changed. Each
- * node also carries the space's own organism, so a node is identifiable as
- * the same space the sidebar and cards show.
+ * Pure deterministic SVG using strict circular nodes and straight lines,
+ * echoing the Single Fold logo. Each space is drawn as a subtle dashed
+ * cluster holding its engrams; intra-space wiki links are neutral gray and
+ * cross-space `[[space:engram]]` links are highlighted in cobalt.
  */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { spaceConnections } from "../spaceGraph";
-import type { SpaceIndex } from "../types";
-import { useSpaceLook } from "../useAppearance";
-import { SpaceGlyph } from "./spaceGlyph";
+import type { EngramMeta, SpaceIndex } from "../types";
 
-interface Point {
+interface EngramNode {
+  id: string;
+  space: string;
+  engram: EngramMeta;
   x: number;
   y: number;
+  hasCrossLink: boolean;
+  degree: number;
+}
+
+interface GraphEdge {
+  id: string;
+  from: string;
+  to: string;
+  cross: boolean;
+}
+
+interface SpaceCluster {
+  space: SpaceIndex;
+  cx: number;
+  cy: number;
+  radius: number;
 }
 
 const WIDTH = 960;
-const HEIGHT = 600;
-const NODE_RADIUS = 58;
+const HEIGHT = 560;
+const MAX_NODES_PER_SPACE = 24;
 
-/** Arrange every space around an ellipse, with useful two- and one-node layouts. */
-function layout(spaces: SpaceIndex[]): Map<string, Point> {
-  if (spaces.length === 1) {
-    return new Map([[spaces[0]!.alias, { x: WIDTH / 2, y: HEIGHT / 2 }]]);
-  }
-  if (spaces.length === 2) {
-    return new Map([
-      [spaces[0]!.alias, { x: 260, y: HEIGHT / 2 }],
-      [spaces[1]!.alias, { x: 700, y: HEIGHT / 2 }],
-    ]);
-  }
-  return new Map(
-    spaces.map((space, index) => {
-      const angle = -Math.PI / 2 + (index * Math.PI * 2) / spaces.length;
-      return [
-        space.alias,
-        {
-          x: WIDTH / 2 + Math.cos(angle) * 350,
-          y: HEIGHT / 2 + Math.sin(angle) * 210,
-        },
-      ];
-    }),
-  );
+function nodeKey(space: string, path: string): string {
+  return `${space}\u0000${path}`;
 }
 
-/** Clip a connection to the edge of the circular node, not its centre. */
-function clippedPoint(from: Point, toward: Point): Point {
-  const dx = toward.x - from.x;
-  const dy = toward.y - from.y;
-  const length = Math.hypot(dx, dy) || 1;
-  return {
-    x: from.x + (dx / length) * NODE_RADIUS,
-    y: from.y + (dy / length) * NODE_RADIUS,
-  };
+function shortLabel(text: string, limit = 18): string {
+  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
 }
 
-function shortAlias(alias: string): string {
-  return alias.length > 13 ? `${alias.slice(0, 11)}…` : alias;
+/** Deterministic cluster centres around an ellipse, tuned for 1–8+ spaces. */
+function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
+  const count = spaces.length;
+  if (count === 0) return [];
+  if (count === 1) {
+    return [{ space: spaces[0]!, cx: WIDTH / 2, cy: HEIGHT / 2, radius: 155 }];
+  }
+  if (count === 2) {
+    return [
+      { space: spaces[0]!, cx: 295, cy: HEIGHT / 2, radius: 130 },
+      { space: spaces[1]!, cx: 665, cy: HEIGHT / 2, radius: 130 },
+    ];
+  }
+  const rx = count <= 4 ? 290 : 330;
+  const ry = count <= 4 ? 150 : 170;
+  const baseRadius = count <= 4 ? 108 : count <= 6 ? 90 : 74;
+  return spaces.map((space, index) => {
+    const angle = -Math.PI / 2 + (index * Math.PI * 2) / count;
+    const sizeBoost = Math.min(18, Math.sqrt(space.engrams.length) * 4);
+    return {
+      space,
+      cx: WIDTH / 2 + Math.cos(angle) * rx,
+      cy: HEIGHT / 2 + Math.sin(angle) * ry,
+      radius: Math.min(126, baseRadius + sizeBoost),
+    };
+  });
+}
+
+/** Deterministic concentric placement of engrams inside a space cluster. */
+function layoutEngrams(clusters: SpaceCluster[]): {
+  nodes: EngramNode[];
+  edges: GraphEdge[];
+  nodeMap: Map<string, EngramNode>;
+} {
+  const nodes: EngramNode[] = [];
+  const nodeMap = new Map<string, EngramNode>();
+
+  for (const cluster of clusters) {
+    const shown = cluster.space.engrams.slice(0, MAX_NODES_PER_SPACE);
+    const n = shown.length;
+    shown.forEach((engram, i) => {
+      let x = cluster.cx;
+      let y = cluster.cy;
+      if (n > 1) {
+        const ringCap = 7;
+        const ring = i === 0 && n > 4 ? 0 : Math.floor((i - (n > 4 ? 1 : 0)) / ringCap) + 1;
+        if (ring > 0) {
+          const offset = n > 4 ? 1 : 0;
+          const idxInRing = (i - offset) % ringCap;
+          const itemsInRing = Math.min(ringCap, n - offset - (ring - 1) * ringCap);
+          const r =
+            ring === 1
+              ? cluster.radius * (n <= 8 ? 0.56 : 0.44)
+              : cluster.radius * 0.78;
+          const angle =
+            -Math.PI / 2 +
+            (ring - 1) * 0.45 +
+            (idxInRing * Math.PI * 2) / Math.max(1, itemsInRing);
+          x = cluster.cx + Math.cos(angle) * r;
+          y = cluster.cy + Math.sin(angle) * r;
+        }
+      }
+      const id = nodeKey(cluster.space.alias, engram.path);
+      const node: EngramNode = {
+        id,
+        space: cluster.space.alias,
+        engram,
+        x,
+        y,
+        hasCrossLink: false,
+        degree: 0,
+      };
+      nodes.push(node);
+      nodeMap.set(id, node);
+    });
+  }
+
+  const seenEdges = new Set<string>();
+  const edges: GraphEdge[] = [];
+  for (const node of nodes) {
+    for (const ref of node.engram.references ?? []) {
+      const targetId = nodeKey(ref.space, ref.path);
+      const target = nodeMap.get(targetId);
+      if (!target || targetId === node.id) continue;
+      const edgeKey = node.id < targetId ? `${node.id}|${targetId}` : `${targetId}|${node.id}`;
+      if (seenEdges.has(edgeKey)) continue;
+      seenEdges.add(edgeKey);
+      const cross = ref.space !== node.space;
+      edges.push({ id: edgeKey, from: node.id, to: targetId, cross });
+      node.degree += 1;
+      target.degree += 1;
+      if (cross) {
+        node.hasCrossLink = true;
+        target.hasCrossLink = true;
+      }
+    }
+  }
+
+  return { nodes, edges, nodeMap };
 }
 
 export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
-  const connections = spaceConnections(spaces);
-  const positions = layout(spaces);
-  const [active, setActive] = useState<string | null>(null);
-  const look = useSpaceLook();
+  const connections = useMemo(() => spaceConnections(spaces), [spaces]);
+  const clusters = useMemo(() => layoutClusters(spaces), [spaces]);
+  const { nodes, edges, nodeMap } = useMemo(() => layoutEngrams(clusters), [clusters]);
+
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [hoveredSpace, setHoveredSpace] = useState<string | null>(null);
+
+  const activeNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) ?? null : null;
+  const activeSpace = activeNode?.space ?? hoveredSpace;
+
+  const connectedNodeIds = useMemo(() => {
+    if (!hoveredNodeId) return null;
+    const set = new Set<string>([hoveredNodeId]);
+    for (const edge of edges) {
+      if (edge.from === hoveredNodeId) set.add(edge.to);
+      if (edge.to === hoveredNodeId) set.add(edge.from);
+    }
+    return set;
+  }, [hoveredNodeId, edges]);
+
+  const inspectedSpace = activeSpace
+    ? spaces.find((s) => s.alias === activeSpace) ?? null
+    : null;
 
   return (
     <div className="graph-wrap">
@@ -80,113 +184,159 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           role="img"
           aria-labelledby="space-graph-title space-graph-desc"
         >
-          <title id="space-graph-title">Space reference graph</title>
+          <title id="space-graph-title">Memory graph</title>
           <desc id="space-graph-desc">
-            Spaces are nodes. Arrows show wiki references from engrams in one space to engrams
-            in another.
+            Spaces are dashed clusters containing their engrams as circular nodes.
+            Straight lines show wiki references within and across spaces.
           </desc>
-          <defs>
-            {connections.map((connection, index) => (
-              <marker
-                key={`${connection.source}-${connection.target}`}
-                id={`space-arrow-${index}`}
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
+
+          {/* Space clusters */}
+          {clusters.map((cluster) => {
+            const isClusterActive = activeSpace === cluster.space.alias;
+            const isDimmed = activeSpace !== null && !isClusterActive;
+            const labelY = Math.max(24, cluster.cy - cluster.radius - 12);
+            return (
+              <g
+                key={cluster.space.alias}
+                className={isDimmed ? "graph-dimmed" : ""}
+                onMouseEnter={() => setHoveredSpace(cluster.space.alias)}
+                onMouseLeave={() => setHoveredSpace(null)}
               >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill={look(connection.source).hue.base} />
-              </marker>
-            ))}
-          </defs>
-
-          <g aria-hidden="true">
-            {connections.map((connection, index) => {
-              const source = positions.get(connection.source)!;
-              const target = positions.get(connection.target)!;
-              const start = clippedPoint(source, target);
-              const end = clippedPoint(target, source);
-              const reverse = connections.some(
-                (candidate) =>
-                  candidate.source === connection.target &&
-                  candidate.target === connection.source,
-              );
-              const dx = end.x - start.x;
-              const dy = end.y - start.y;
-              const length = Math.hypot(dx, dy) || 1;
-              // Even a one-way reference gets a relaxed curve; reciprocal
-              // references bend away from one another a little further.
-              const bend = reverse ? 52 : 28;
-              const control = {
-                x: (start.x + end.x) / 2 - (dy / length) * bend,
-                y: (start.y + end.y) / 2 + (dx / length) * bend,
-              };
-              const isDimmed =
-                active !== null && active !== connection.source && active !== connection.target;
-              const label = `${connection.source} to ${connection.target}: ${connection.referenceCount} ${
-                connection.referenceCount === 1 ? "reference" : "references"
-              } from ${connection.sourceEngramCount} ${
-                connection.sourceEngramCount === 1 ? "engram" : "engrams"
-              }`;
-
-              return (
-                <g
-                  key={`${connection.source}-${connection.target}`}
-                  className={`graph-edge ${isDimmed ? "graph-dimmed" : ""}`}
+                <circle
+                  cx={cluster.cx}
+                  cy={cluster.cy}
+                  r={cluster.radius}
+                  className={`graph-cluster-ring ${isClusterActive ? "active" : ""}`}
+                />
+                <Link
+                  to={`/s/${cluster.space.alias}`}
+                  className="graph-node-link"
+                  onFocus={() => setHoveredSpace(cluster.space.alias)}
+                  onBlur={() => setHoveredSpace(null)}
                 >
-                  <title>{label}</title>
-                  <path
-                    d={`M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`}
-                    stroke={look(connection.source).hue.base}
-                    strokeWidth={Math.min(5, 2 + Math.log2(connection.referenceCount))}
-                    markerEnd={`url(#space-arrow-${index})`}
-                  />
-                  <circle cx={control.x} cy={control.y} r="12" className="graph-edge-count-bg" />
-                  <text x={control.x} y={control.y + 4} className="graph-edge-count">
-                    {connection.referenceCount}
+                  <text
+                    x={cluster.cx}
+                    y={labelY}
+                    textAnchor="middle"
+                    className={`graph-cluster-label ${isClusterActive ? "active" : ""}`}
+                  >
+                    {cluster.space.alias}
                   </text>
-                </g>
+                  <text
+                    x={cluster.cx}
+                    y={labelY + 14}
+                    textAnchor="middle"
+                    className="graph-cluster-label"
+                    style={{ fontSize: "9.5px", opacity: 0.7 }}
+                  >
+                    {cluster.space.engrams.length}{" "}
+                    {cluster.space.engrams.length === 1 ? "engram" : "engrams"}
+                  </text>
+                </Link>
+              </g>
+            );
+          })}
+
+          {/* Straight wiki-link edges */}
+          <g aria-hidden="true">
+            {edges.map((edge) => {
+              const from = nodeMap.get(edge.from);
+              const to = nodeMap.get(edge.to);
+              if (!from || !to) return null;
+              const isHighlighted =
+                hoveredNodeId !== null
+                  ? edge.from === hoveredNodeId || edge.to === hoveredNodeId
+                  : activeSpace !== null
+                    ? from.space === activeSpace || to.space === activeSpace
+                    : true;
+              return (
+                <line
+                  key={edge.id}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  className={`${edge.cross ? "graph-edge-cross" : "graph-edge-internal"} ${
+                    isHighlighted ? "" : "graph-dimmed"
+                  }`}
+                />
               );
             })}
           </g>
 
-          {spaces.map((space) => {
-            const point = positions.get(space.alias)!;
-            const { hue, family } = look(space.alias);
-            const isDimmed = active !== null && active !== space.alias;
+          {/* Engram nodes */}
+          {nodes.map((node) => {
+            const isSelected = hoveredNodeId === node.id;
+            const isInActiveSpace = activeSpace === node.space;
+            const isNeighbor = connectedNodeIds?.has(node.id) ?? false;
+            const isDimmed =
+              hoveredNodeId !== null
+                ? !isNeighbor
+                : activeSpace !== null && !isInActiveSpace;
+            const r = Math.min(7.5, 4.8 + Math.min(node.degree, 4) * 0.6);
+            const showLabel = isSelected || isNeighbor || isInActiveSpace || nodes.length <= 16;
+            const label = shortLabel(node.engram.title || node.engram.path, 20);
+
             return (
               <Link
-                key={space.alias}
-                to={`/s/${space.alias}`}
+                key={node.id}
+                to={`/s/${node.space}/engram/${node.engram.path}`}
                 className={`graph-node-link ${isDimmed ? "graph-dimmed" : ""}`}
-                onMouseEnter={() => setActive(space.alias)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(space.alias)}
-                onBlur={() => setActive(null)}
+                onMouseEnter={() => {
+                  setHoveredNodeId(node.id);
+                  setHoveredSpace(node.space);
+                }}
+                onMouseLeave={() => {
+                  setHoveredNodeId(null);
+                  setHoveredSpace(null);
+                }}
+                onFocus={() => {
+                  setHoveredNodeId(node.id);
+                  setHoveredSpace(node.space);
+                }}
+                onBlur={() => {
+                  setHoveredNodeId(null);
+                  setHoveredSpace(null);
+                }}
               >
-                <g transform={`translate(${point.x} ${point.y})`}>
+                <g transform={`translate(${node.x} ${node.y})`}>
                   <title>
-                    {space.alias}, {space.engrams.length} {space.engrams.length === 1 ? "engram" : "engrams"}
+                    {node.space}/{node.engram.path}
                   </title>
-                  <circle r={NODE_RADIUS} className="graph-node" style={{ stroke: hue.base }} />
-                  {/* A nested <svg> lands at its group's origin, so the
-                      translate is what centres the 26px organism. */}
-                  <g transform="translate(-13 -44)">
-                    <SpaceGlyph
-                      alias={space.alias}
-                      color={hue.base}
-                      size={26}
-                      family={family}
-                    />
-                  </g>
-                  <text y="-5" className="graph-node-name">
-                    {shortAlias(space.alias)}
-                  </text>
-                  <text y="18" className="graph-node-count">
-                    {space.engrams.length} {space.engrams.length === 1 ? "engram" : "engrams"}
-                  </text>
+                  {isSelected && <circle r={13} className="graph-node-halo" />}
+                  <circle
+                    r={r}
+                    className={`graph-node-dot ${
+                      isSelected
+                        ? "selected"
+                        : isInActiveSpace
+                          ? "focused"
+                          : node.hasCrossLink
+                            ? "cross"
+                            : ""
+                    }`}
+                  />
+                  {isSelected ? (
+                    <g transform="translate(0 -18)">
+                      <rect
+                        x={-(label.length * 3.3 + 8)}
+                        y={-11}
+                        width={label.length * 6.6 + 16}
+                        height={19}
+                        rx={3}
+                        className="graph-node-pill-bg"
+                      />
+                      <text y={2} textAnchor="middle" className="graph-node-pill-text">
+                        {label}
+                      </text>
+                    </g>
+                  ) : (
+                    showLabel && (
+                      <text y={r + 12} textAnchor="middle" className="graph-node-label">
+                        {label}
+                      </text>
+                    )
+                  )}
                 </g>
               </Link>
             );
@@ -194,19 +344,71 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
         </svg>
       </div>
 
+      {spaces.length > 0 && (
+        <div className="graph-inspector">
+          {inspectedSpace ? (
+            <>
+              <div className="graph-inspector-left">
+                <span className="graph-inspector-space">{inspectedSpace.alias}</span>
+                {activeNode ? (
+                  <>
+                    <span className="graph-inspector-title">
+                      {activeNode.engram.title || activeNode.engram.path}
+                    </span>
+                    <span className="graph-inspector-meta">
+                      v{activeNode.engram.version} · {activeNode.degree}{" "}
+                      {activeNode.degree === 1 ? "link" : "links"}
+                    </span>
+                  </>
+                ) : (
+                  <span className="graph-inspector-meta">
+                    {inspectedSpace.engrams.length}{" "}
+                    {inspectedSpace.engrams.length === 1 ? "engram" : "engrams"} ·{" "}
+                    {inspectedSpace.attachments.length}{" "}
+                    {inspectedSpace.attachments.length === 1 ? "file" : "files"}
+                  </span>
+                )}
+              </div>
+              <div className="graph-inspector-actions">
+                <Link to={`/s/${inspectedSpace.alias}`} className="index-back">
+                  Open space
+                </Link>
+                {activeNode && (
+                  <Link
+                    to={`/s/${activeNode.space}/engram/${activeNode.engram.path}`}
+                    className="button"
+                  >
+                    Open engram →
+                  </Link>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="graph-inspector-left">
+              <span className="graph-inspector-meta">
+                Hover or focus a space or engram to inspect links. Click any node to open it.
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
       <p className="graph-key muted">
-        Arrows follow <code>[[space:engram.md]]</code> references. The number is the count
-        of resolved engram references.
+        Lines follow <code>[[wiki links]]</code>. Cobalt lines mark cross-space{" "}
+        <code>[[space:engram.md]]</code> references.
       </p>
+
       {connections.length === 0 ? (
         <p className="graph-empty muted">No cross-space references yet.</p>
       ) : (
         <ul className="sr-only">
           {connections.map((connection) => (
             <li key={`${connection.source}-${connection.target}`}>
-              {connection.source} references {connection.target} {connection.referenceCount}{" "}
+              {connection.source} references {connection.target}{" "}
+              {connection.referenceCount}{" "}
               {connection.referenceCount === 1 ? "time" : "times"} from{" "}
-              {connection.sourceEngramCount} {connection.sourceEngramCount === 1 ? "engram" : "engrams"}.
+              {connection.sourceEngramCount}{" "}
+              {connection.sourceEngramCount === 1 ? "engram" : "engrams"}.
             </li>
           ))}
         </ul>
