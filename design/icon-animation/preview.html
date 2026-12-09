@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reef · Trace variations</title>
+<title>Reef · Grid to Trace</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 32px; background: #f6f5f2; color: #141414; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -16,6 +16,7 @@
   label { margin-right: 20px; cursor: pointer; }
   input:focus-visible, a:focus-visible { outline: 2px solid #c4452b; outline-offset: 4px; }
   .studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .previous-studies { grid-column: 1 / -1; margin-top: 16px; }
   article { border: 1px solid #d5d4d0; border-radius: 8px; overflow: hidden; background: #fff; }
   .heading { padding: 20px; min-height: 150px; }
   .number { color: #666; }
@@ -42,9 +43,9 @@
   @media (max-width: 620px) { body { padding: 20px; } .studies { grid-template-columns: 1fr; } .heading { min-height: 0; } label { margin-right: 10px; } }
 </style>
 <main>
-  <div class="eyebrow">Reef / Single Fold / Round 02</div>
-  <h1>Trace, with a turn.</h1>
-  <p class="intro">The original line drawing, followed by six variations. Compare the motion at 20, 48 and 200 pixels on both surfaces.</p>
+  <div class="eyebrow">Reef / Single Fold / Round 03</div>
+  <h1>From grid to Trace.</h1>
+  <p class="intro">The chosen Trace, next to two grid openings. Nodes spread into place before any connection draws. Earlier variations remain below.</p>
   <p class="motion-note">Your reduced-motion preference is active. All marks are static.</p>
   <input type="checkbox" id="pause"><label for="pause">Pause</label>
   <input type="checkbox" id="static"><label for="static">Static mark</label>
@@ -344,6 +345,1363 @@
 </div><figcaption>200 px</figcaption></figure>
 </div></div>
 </article>
+<article id="study-grid-rows"><div class="heading"><div class="number">Grid / 7.2 s · 3.2 s once</div><h2>Two rows</h2><p>Two rows of five unfold into the mark; the connections follow only after every node arrives.</p></div>
+<div class="surface light"><div class="theme">light surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
+  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-rows-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-rows-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-rows-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
+    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
+    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
+    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
+    @keyframes reef-grid-rows-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
+    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
+    @keyframes reef-grid-rows-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
+    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
+    @keyframes reef-grid-rows-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
+    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
+    @keyframes reef-grid-rows-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
+    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
+    @keyframes reef-grid-rows-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
+  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-rows-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-rows-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-rows-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
+    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
+    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
+    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
+    @keyframes reef-grid-rows-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
+    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
+    @keyframes reef-grid-rows-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
+    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
+    @keyframes reef-grid-rows-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
+    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
+    @keyframes reef-grid-rows-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
+    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
+    @keyframes reef-grid-rows-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
+  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-rows-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-rows-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-rows-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
+    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
+    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
+    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
+    @keyframes reef-grid-rows-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
+    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
+    @keyframes reef-grid-rows-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
+    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
+    @keyframes reef-grid-rows-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
+    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
+    @keyframes reef-grid-rows-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
+    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
+    @keyframes reef-grid-rows-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+<div class="surface dark"><div class="theme">dark surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
+  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-rows-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-rows-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-rows-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
+    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
+    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
+    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
+    @keyframes reef-grid-rows-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
+    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
+    @keyframes reef-grid-rows-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
+    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
+    @keyframes reef-grid-rows-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
+    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
+    @keyframes reef-grid-rows-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
+    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
+    @keyframes reef-grid-rows-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
+  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-rows-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-rows-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-rows-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
+    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
+    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
+    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
+    @keyframes reef-grid-rows-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
+    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
+    @keyframes reef-grid-rows-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
+    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
+    @keyframes reef-grid-rows-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
+    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
+    @keyframes reef-grid-rows-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
+    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
+    @keyframes reef-grid-rows-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid rows" class="reef-motion reef-grid-rows">
+  <desc>Two rows of five unfold into the mark; the connections follow only after every node arrives. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-rows .grid-node { animation: reef-grid-rows-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-lines { animation: reef-grid-rows-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-rows .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-rows-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-rows-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-rows-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-rows-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-rows-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-rows.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-rows.reef-once .grid-node { animation-name: reef-grid-rows-intro-travel; }
+    .reef-grid-rows.reef-once .grid-lines { animation-name: reef-grid-rows-intro-visibility; }
+    .reef-grid-rows .grid-a { animation-name: reef-grid-rows-a; }
+    .reef-grid-rows.reef-once .grid-a { animation-name: reef-grid-rows-intro-a; }
+    @keyframes reef-grid-rows-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-b { animation-name: reef-grid-rows-b; }
+    .reef-grid-rows.reef-once .grid-b { animation-name: reef-grid-rows-intro-b; }
+    @keyframes reef-grid-rows-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-c { animation-name: reef-grid-rows-c; }
+    .reef-grid-rows.reef-once .grid-c { animation-name: reef-grid-rows-intro-c; }
+    @keyframes reef-grid-rows-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-d { animation-name: reef-grid-rows-d; }
+    .reef-grid-rows.reef-once .grid-d { animation-name: reef-grid-rows-intro-d; }
+    @keyframes reef-grid-rows-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-rows .grid-e { animation-name: reef-grid-rows-e; }
+    .reef-grid-rows.reef-once .grid-e { animation-name: reef-grid-rows-intro-e; }
+    @keyframes reef-grid-rows-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-rows-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-rows .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 9px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 9px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -1px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 1px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -2px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 2px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -9px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -9px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: -10px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 10px"/>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+</article>
+<article id="study-grid-columns"><div class="heading"><div class="number">Grid / 7.2 s · 3.2 s once</div><h2>Two columns</h2><p>Two columns of five spread into the two halves; the connections close at the bridge.</p></div>
+<div class="surface light"><div class="theme">light surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid columns" class="reef-motion reef-grid-columns">
+  <desc>Two columns of five spread into the two halves; the connections close at the bridge. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-columns .grid-node { animation: reef-grid-columns-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-lines { animation: reef-grid-columns-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-columns-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-columns-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-columns-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-columns-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-columns-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-columns.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-columns.reef-once .grid-node { animation-name: reef-grid-columns-intro-travel; }
+    .reef-grid-columns.reef-once .grid-lines { animation-name: reef-grid-columns-intro-visibility; }
+    .reef-grid-columns .grid-a { animation-name: reef-grid-columns-a; }
+    .reef-grid-columns.reef-once .grid-a { animation-name: reef-grid-columns-intro-a; }
+    @keyframes reef-grid-columns-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-b { animation-name: reef-grid-columns-b; }
+    .reef-grid-columns.reef-once .grid-b { animation-name: reef-grid-columns-intro-b; }
+    @keyframes reef-grid-columns-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-c { animation-name: reef-grid-columns-c; }
+    .reef-grid-columns.reef-once .grid-c { animation-name: reef-grid-columns-intro-c; }
+    @keyframes reef-grid-columns-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-d { animation-name: reef-grid-columns-d; }
+    .reef-grid-columns.reef-once .grid-d { animation-name: reef-grid-columns-intro-d; }
+    @keyframes reef-grid-columns-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-e { animation-name: reef-grid-columns-e; }
+    .reef-grid-columns.reef-once .grid-e { animation-name: reef-grid-columns-intro-e; }
+    @keyframes reef-grid-columns-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-columns .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -1px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -1px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 9px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -9px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 8px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -8px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 1px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 1px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 0px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: 0px"/>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid columns" class="reef-motion reef-grid-columns">
+  <desc>Two columns of five spread into the two halves; the connections close at the bridge. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-columns .grid-node { animation: reef-grid-columns-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-lines { animation: reef-grid-columns-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-columns-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-columns-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-columns-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-columns-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-columns-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-columns.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-columns.reef-once .grid-node { animation-name: reef-grid-columns-intro-travel; }
+    .reef-grid-columns.reef-once .grid-lines { animation-name: reef-grid-columns-intro-visibility; }
+    .reef-grid-columns .grid-a { animation-name: reef-grid-columns-a; }
+    .reef-grid-columns.reef-once .grid-a { animation-name: reef-grid-columns-intro-a; }
+    @keyframes reef-grid-columns-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-b { animation-name: reef-grid-columns-b; }
+    .reef-grid-columns.reef-once .grid-b { animation-name: reef-grid-columns-intro-b; }
+    @keyframes reef-grid-columns-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-c { animation-name: reef-grid-columns-c; }
+    .reef-grid-columns.reef-once .grid-c { animation-name: reef-grid-columns-intro-c; }
+    @keyframes reef-grid-columns-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-d { animation-name: reef-grid-columns-d; }
+    .reef-grid-columns.reef-once .grid-d { animation-name: reef-grid-columns-intro-d; }
+    @keyframes reef-grid-columns-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-e { animation-name: reef-grid-columns-e; }
+    .reef-grid-columns.reef-once .grid-e { animation-name: reef-grid-columns-intro-e; }
+    @keyframes reef-grid-columns-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-columns .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -1px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -1px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 9px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -9px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 8px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -8px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 1px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 1px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 0px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: 0px"/>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid columns" class="reef-motion reef-grid-columns">
+  <desc>Two columns of five spread into the two halves; the connections close at the bridge. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-columns .grid-node { animation: reef-grid-columns-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-lines { animation: reef-grid-columns-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-columns-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-columns-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-columns-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-columns-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-columns-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-columns.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-columns.reef-once .grid-node { animation-name: reef-grid-columns-intro-travel; }
+    .reef-grid-columns.reef-once .grid-lines { animation-name: reef-grid-columns-intro-visibility; }
+    .reef-grid-columns .grid-a { animation-name: reef-grid-columns-a; }
+    .reef-grid-columns.reef-once .grid-a { animation-name: reef-grid-columns-intro-a; }
+    @keyframes reef-grid-columns-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-b { animation-name: reef-grid-columns-b; }
+    .reef-grid-columns.reef-once .grid-b { animation-name: reef-grid-columns-intro-b; }
+    @keyframes reef-grid-columns-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-c { animation-name: reef-grid-columns-c; }
+    .reef-grid-columns.reef-once .grid-c { animation-name: reef-grid-columns-intro-c; }
+    @keyframes reef-grid-columns-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-d { animation-name: reef-grid-columns-d; }
+    .reef-grid-columns.reef-once .grid-d { animation-name: reef-grid-columns-intro-d; }
+    @keyframes reef-grid-columns-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-e { animation-name: reef-grid-columns-e; }
+    .reef-grid-columns.reef-once .grid-e { animation-name: reef-grid-columns-intro-e; }
+    @keyframes reef-grid-columns-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-columns .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -1px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -1px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 9px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -9px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 8px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -8px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 1px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 1px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 0px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: 0px"/>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+<div class="surface dark"><div class="theme">dark surface</div><div class="samples">
+<figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid columns" class="reef-motion reef-grid-columns">
+  <desc>Two columns of five spread into the two halves; the connections close at the bridge. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-columns .grid-node { animation: reef-grid-columns-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-lines { animation: reef-grid-columns-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-columns-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-columns-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-columns-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-columns-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-columns-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-columns.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-columns.reef-once .grid-node { animation-name: reef-grid-columns-intro-travel; }
+    .reef-grid-columns.reef-once .grid-lines { animation-name: reef-grid-columns-intro-visibility; }
+    .reef-grid-columns .grid-a { animation-name: reef-grid-columns-a; }
+    .reef-grid-columns.reef-once .grid-a { animation-name: reef-grid-columns-intro-a; }
+    @keyframes reef-grid-columns-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-b { animation-name: reef-grid-columns-b; }
+    .reef-grid-columns.reef-once .grid-b { animation-name: reef-grid-columns-intro-b; }
+    @keyframes reef-grid-columns-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-c { animation-name: reef-grid-columns-c; }
+    .reef-grid-columns.reef-once .grid-c { animation-name: reef-grid-columns-intro-c; }
+    @keyframes reef-grid-columns-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-d { animation-name: reef-grid-columns-d; }
+    .reef-grid-columns.reef-once .grid-d { animation-name: reef-grid-columns-intro-d; }
+    @keyframes reef-grid-columns-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-e { animation-name: reef-grid-columns-e; }
+    .reef-grid-columns.reef-once .grid-e { animation-name: reef-grid-columns-intro-e; }
+    @keyframes reef-grid-columns-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-columns .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -1px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -1px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 9px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -9px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 8px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -8px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 1px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 1px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 0px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: 0px"/>
+  </g>
+</svg>
+</div><figcaption>20 px</figcaption></figure>
+<figure class="small"><div class="sample" style="--size: 48px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid columns" class="reef-motion reef-grid-columns">
+  <desc>Two columns of five spread into the two halves; the connections close at the bridge. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-columns .grid-node { animation: reef-grid-columns-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-lines { animation: reef-grid-columns-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-columns-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-columns-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-columns-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-columns-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-columns-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-columns.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-columns.reef-once .grid-node { animation-name: reef-grid-columns-intro-travel; }
+    .reef-grid-columns.reef-once .grid-lines { animation-name: reef-grid-columns-intro-visibility; }
+    .reef-grid-columns .grid-a { animation-name: reef-grid-columns-a; }
+    .reef-grid-columns.reef-once .grid-a { animation-name: reef-grid-columns-intro-a; }
+    @keyframes reef-grid-columns-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-b { animation-name: reef-grid-columns-b; }
+    .reef-grid-columns.reef-once .grid-b { animation-name: reef-grid-columns-intro-b; }
+    @keyframes reef-grid-columns-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-c { animation-name: reef-grid-columns-c; }
+    .reef-grid-columns.reef-once .grid-c { animation-name: reef-grid-columns-intro-c; }
+    @keyframes reef-grid-columns-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-d { animation-name: reef-grid-columns-d; }
+    .reef-grid-columns.reef-once .grid-d { animation-name: reef-grid-columns-intro-d; }
+    @keyframes reef-grid-columns-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-e { animation-name: reef-grid-columns-e; }
+    .reef-grid-columns.reef-once .grid-e { animation-name: reef-grid-columns-intro-e; }
+    @keyframes reef-grid-columns-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-columns .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -1px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -1px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 9px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -9px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 8px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -8px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 1px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 1px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 0px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: 0px"/>
+  </g>
+</svg>
+</div><figcaption>48 px</figcaption></figure>
+<figure class="large"><div class="sample" style="--size: 200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Grid columns" class="reef-motion reef-grid-columns">
+  <desc>Two columns of five spread into the two halves; the connections close at the bridge. A 7.2-second loop, or a 3.2-second intro with reef-once on this root SVG. The node centroid remains at (32,32). Reduced motion shows the exact static mark. Inline to inherit currentColor.</desc>
+  <style>
+    .reef-grid-columns .grid-node { animation: reef-grid-columns-travel 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-lines { animation: reef-grid-columns-visibility 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .reef-grid-columns .grid-line { stroke-dasharray: 100; stroke-dashoffset: 0; animation: reef-grid-columns-a 7.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    /* All nodes share one interpolation factor. Both endpoint means are (32,32). */
+    @keyframes reef-grid-columns-travel {
+      0%, 10%, 96%, 100% { transform: translate(var(--grid-x), var(--grid-y)); }
+      28%, 85% { transform: translate(0px, 0px); }
+    }
+    /* Hide the entire line layer, including round caps, throughout both journeys. */
+    @keyframes reef-grid-columns-visibility {
+      0%, 31%, 83%, 100% { opacity: 0; }
+      32%, 82% { opacity: 1; }
+    }
+    @keyframes reef-grid-columns-intro-travel {
+      0%, 12% { transform: translate(var(--grid-x), var(--grid-y)); }
+      42%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes reef-grid-columns-intro-visibility {
+      0%, 45% { opacity: 0; }
+      46%, 100% { opacity: 1; }
+    }
+    .reef-grid-columns.reef-once .reef-animated { animation-duration: 3.2s; animation-iteration-count: 1; animation-fill-mode: both; }
+    .reef-grid-columns.reef-once .grid-node { animation-name: reef-grid-columns-intro-travel; }
+    .reef-grid-columns.reef-once .grid-lines { animation-name: reef-grid-columns-intro-visibility; }
+    .reef-grid-columns .grid-a { animation-name: reef-grid-columns-a; }
+    .reef-grid-columns.reef-once .grid-a { animation-name: reef-grid-columns-intro-a; }
+    @keyframes reef-grid-columns-a {
+      0%, 32%, 82%, 100% { stroke-dashoffset: 100; }
+      39%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-a {
+      0%, 46% { stroke-dashoffset: 100; }
+      56%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-b { animation-name: reef-grid-columns-b; }
+    .reef-grid-columns.reef-once .grid-b { animation-name: reef-grid-columns-intro-b; }
+    @keyframes reef-grid-columns-b {
+      0%, 36%, 82%, 100% { stroke-dashoffset: 100; }
+      43%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-b {
+      0%, 53% { stroke-dashoffset: 100; }
+      63%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-c { animation-name: reef-grid-columns-c; }
+    .reef-grid-columns.reef-once .grid-c { animation-name: reef-grid-columns-intro-c; }
+    @keyframes reef-grid-columns-c {
+      0%, 40%, 82%, 100% { stroke-dashoffset: 100; }
+      47%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-c {
+      0%, 60% { stroke-dashoffset: 100; }
+      70%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-d { animation-name: reef-grid-columns-d; }
+    .reef-grid-columns.reef-once .grid-d { animation-name: reef-grid-columns-intro-d; }
+    @keyframes reef-grid-columns-d {
+      0%, 44%, 82%, 100% { stroke-dashoffset: 100; }
+      51%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-d {
+      0%, 67% { stroke-dashoffset: 100; }
+      77%, 100% { stroke-dashoffset: 0; }
+    }
+    .reef-grid-columns .grid-e { animation-name: reef-grid-columns-e; }
+    .reef-grid-columns.reef-once .grid-e { animation-name: reef-grid-columns-intro-e; }
+    @keyframes reef-grid-columns-e {
+      0%, 48%, 82%, 100% { stroke-dashoffset: 100; }
+      55%, 76% { stroke-dashoffset: 0; }
+    }
+    @keyframes reef-grid-columns-intro-e {
+      0%, 74% { stroke-dashoffset: 100; }
+      84%, 100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reef-grid-columns .reef-animated { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    }
+  </style>
+  <!-- Grid holds across the loop boundary. The completed mark holds for 1.512 seconds before undrawing. -->
+  <!-- Add reef-once to the root class list to finish on the complete mark without returning to the grid. -->
+  <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" class="reef-animated grid-lines">
+    <line x1="26" y1="13" x2="13" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="13" y1="22" x2="14" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="14" y1="42" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="26" y1="13" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="27" y1="32" x2="26" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="13" y1="22" x2="27" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="38" y1="13" x2="51" y2="22" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="51" y1="22" x2="50" y2="42" pathLength="100" class="reef-animated grid-line grid-b"/>
+    <line x1="50" y1="42" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="38" y1="13" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-a"/>
+    <line x1="37" y1="32" x2="38" y2="51" pathLength="100" class="reef-animated grid-line grid-c"/>
+    <line x1="51" y1="22" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-d"/>
+    <line x1="27" y1="32" x2="37" y2="32" pathLength="100" class="reef-animated grid-line grid-e"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="26" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: -1px"/>
+    <circle cx="38" cy="13" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: -1px"/>
+    <circle cx="13" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: 9px; --grid-y: 0px"/>
+    <circle cx="51" cy="22" r="3.8" class="reef-animated grid-node" style="--grid-x: -9px; --grid-y: 0px"/>
+    <circle cx="14" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: 8px; --grid-y: 0px"/>
+    <circle cx="50" cy="42" r="3.8" class="reef-animated grid-node" style="--grid-x: -8px; --grid-y: 0px"/>
+    <circle cx="26" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: -4px; --grid-y: 1px"/>
+    <circle cx="38" cy="51" r="3.8" class="reef-animated grid-node" style="--grid-x: 4px; --grid-y: 1px"/>
+    <circle cx="27" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: -5px; --grid-y: 0px"/>
+    <circle cx="37" cy="32" r="4.1" class="reef-animated grid-node" style="--grid-x: 5px; --grid-y: 0px"/>
+  </g>
+</svg>
+</div><figcaption>200 px</figcaption></figure>
+</div></div>
+</article>
+<h2 class="previous-studies">Earlier variations</h2>
 <article id="study-a"><div class="heading"><div class="number">A / 5.4 s</div><h2>Turn</h2><p>The whole constellation turns back into place as its connections draw.</p></div>
 <div class="surface light"><div class="theme">light surface</div><div class="samples">
 <figure class="small"><div class="sample" style="--size: 20px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 50 48" fill="none" role="img" aria-label="Reef — Turn" class="reef-motion reef-trace-a">
@@ -2578,10 +3936,11 @@
 </article>
 </section>
   <footer>
-    <p>Start with <strong>Turn</strong> for the cleanest rotation, or <strong>Gather</strong> for loose activity becoming structure. Gather’s paired drift keeps the centre still; its small offsets stay below 1.4 pixels at 20px.</p>
+    <p>Both grids hold their centre and move all ten nodes together. Rows use a 40 × 20-unit grid; columns use a 20 × 40-unit grid. Their 10-unit spacing leaves distinct dots at 20px. Add <code>reef-once</code> to either SVG’s root class list for a 3.2-second grid → spread → draw intro that stays complete.</p>
+    <p>Earlier studies remain below the grid openings: <strong>Turn</strong> rotates while drawing, and <strong>Gather</strong> turns loose activity into structure. Gather’s paired drift keeps the centre still; its small offsets stay below 1.4 pixels at 20px.</p>
     <p>Flick also works once: add <code>reef-once</code> to the root SVG’s class list. It finishes in 1.2 seconds and stays on the complete mark.</p>
-    <p>Every file uses currentColor, preserves the original resting geometry, and holds the complete mark across its loop boundary. Reduced motion shows the static mark. Inline the SVG to inherit text color. This preview works offline, without JavaScript.</p>
-    <p>Files: <a href="reef-mark-1.svg">Original Trace</a> · <a href="reef-trace-a.svg">A / Turn</a> · <a href="reef-trace-b.svg">B / Hinge</a> · <a href="reef-trace-c.svg">C / Swing</a> · <a href="reef-trace-d.svg">D / Revolve</a> · <a href="reef-trace-e.svg">E / Flick</a> · <a href="reef-trace-f.svg">F / Gather</a></p>
+    <p>Every file uses currentColor and preserves the original resting geometry. The grid variants hold the grid across their loop boundary; earlier variants hold the complete mark. Reduced motion shows the static mark. Inline the SVG to inherit text color. This preview works offline, without JavaScript.</p>
+    <p>Files: <a href="reef-grid-rows.svg">Two rows</a> · <a href="reef-grid-columns.svg">Two columns</a> · <a href="reef-mark-1.svg">Original Trace</a> · <a href="reef-trace-a.svg">A / Turn</a> · <a href="reef-trace-b.svg">B / Hinge</a> · <a href="reef-trace-c.svg">C / Swing</a> · <a href="reef-trace-d.svg">D / Revolve</a> · <a href="reef-trace-e.svg">E / Flick</a> · <a href="reef-trace-f.svg">F / Gather</a></p>
   </footer>
 </main>
 </html>
