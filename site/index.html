@@ -64,6 +64,10 @@
   ]
 }
 </script>
+<script>
+// A saved light or dark choice is applied before the first paint. No choice means: follow the system.
+try { var t = localStorage.getItem("reef-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
 <style>
 @font-face {
   font-family: "Geist";
@@ -104,8 +108,9 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* Dark: by the system setting, unless the visitor chose light; or by choice. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --ground: #000000; --panel: #0a0a0a; --elevated: #141414; --subtle: #141414;
     --hairline: #262626; --hairline-strong: #3a3a3a;
@@ -116,8 +121,23 @@
     --dot: #242424;
     --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
     --lift-hi: 0 24px 60px rgba(0, 0, 0, 0.7);
+    
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #000000; --panel: #0a0a0a; --elevated: #141414; --subtle: #141414;
+  --hairline: #262626; --hairline-strong: #3a3a3a;
+  --ink: #ededed; --ink-secondary: #b3b3b3; --muted: #8a8a8a;
+  --primary: #ffffff; --primary-hover: #e5e5e5; --on-primary: #0a0a0a;
+  --accent: #f27457; --accent-soft: #1f120e; --accent-line: #5a2a1f;
+  --code-bg: #111111; --code-ink: #ededed; --code-border: #262626;
+  --dot: #242424;
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --lift-hi: 0 24px 60px rgba(0, 0, 0, 0.7);
+  
+}
+:root[data-theme="light"] { color-scheme: light; }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--panel); }
 body {
@@ -157,7 +177,16 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
   .brand-mark .t-e { animation-delay: 920ms; }
 }
 @keyframes trace-in { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-links { display: flex; align-items: center; gap: 20px; }
+.theme-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--subtle); }
+.theme-switch[hidden] { display: none; }
+.theme-switch button {
+  width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--lift); }
+.theme-switch svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .nav-link { font-size: 15px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .nav-link:hover { color: var(--ink); }
 .btn {
@@ -215,8 +244,6 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 .engram h3 { font-size: 19px; letter-spacing: -0.02em; margin: 10px 0 8px; }
 .engram ul { margin: 0; padding: 0 0 0 1.1em; font-size: 15px; line-height: 1.5; color: var(--ink-secondary); }
 .engram-meta { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-.relay { transition: opacity 280ms var(--ease); }
-.relay.is-swapping { opacity: 0; }
 .relay-picker { display: flex; justify-content: center; gap: 6px; margin-top: 32px; }
 .relay-picker[hidden] { display: none; }
 .relay-picker button {
@@ -243,6 +270,18 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
   .relay > :nth-child(4) { animation-delay: 1900ms; }
   .relay > :nth-child(5) { animation-delay: 2250ms; }
 }
+/* Leaving runs the roll-out backwards: the last chat goes first. */
+@media (prefers-reduced-motion: no-preference) {
+  .relay.is-leaving > * { opacity: 1; animation: relay-out 300ms ease-in forwards; }
+  .relay.is-leaving > .relay-link { animation-name: relay-fade; }
+  .relay.is-leaving > :nth-child(5) { animation-delay: 0ms; }
+  .relay.is-leaving > :nth-child(4) { animation-delay: 90ms; }
+  .relay.is-leaving > :nth-child(3) { animation-delay: 180ms; }
+  .relay.is-leaving > :nth-child(2) { animation-delay: 270ms; }
+  .relay.is-leaving > :nth-child(1) { animation-delay: 360ms; }
+}
+@keyframes relay-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
+@keyframes relay-fade { from { opacity: 1; } to { opacity: 0; } }
 @keyframes relay-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes relay-draw { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
 
@@ -290,7 +329,25 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
   background: var(--panel); box-shadow: var(--lift-hi);
 }
 .shot img { display: block; width: 100%; height: auto; }
+.shot .shot-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot .shot-dark { display: block; }
+  :root:not([data-theme="light"]) .shot .shot-light { display: none; }
+}
+:root[data-theme="dark"] .shot .shot-dark { display: block; }
+:root[data-theme="dark"] .shot .shot-light { display: none; }
 
+/* The one dark band on the page, in both themes. */
+.point-ink { background: #0a0a0a; color: #b3b3b3; }
+.point-ink h2, .point-ink h3, .point-ink .reef-name { color: #ededed; }
+.point-ink .lead { color: #b3b3b3; }
+.traits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 64px) clamp(40px, 7vw, 104px); margin-top: clamp(48px, 7vw, 88px); }
+.traits > div { padding-top: 24px; border-top: 1px solid #2e2e2e; }
+.trait-term { margin: 0 0 12px; font-size: 15px; font-weight: 500; color: #f27457; }
+.traits h3 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 12px; }
+.traits p:last-child { margin: 0; font-size: 17px; line-height: 1.55; max-width: 30em; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .point-ink { background: #141414; } }
+:root[data-theme="dark"] .point-ink { background: #141414; }
 .promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 64px); margin-top: clamp(40px, 6vw, 72px); }
 .promise-icon {
   width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
@@ -363,7 +420,7 @@ footer a:hover { color: var(--ink); }
   .relay > .chat, .relay > .engram { width: 100%; }
   .relay-link { width: 2px; height: 36px; transform-origin: center top; }
   .relay-link::after { right: -4px; top: auto; bottom: -5px; }
-  .point-split, .promises, .steps { grid-template-columns: 1fr; }
+  .point-split, .promises, .steps, .traits { grid-template-columns: 1fr; }
   .nav-link { display: none; }
   footer { justify-content: center; text-align: center; }
 }
@@ -371,6 +428,35 @@ footer a:hover { color: var(--ink); }
   .relay > .relay-link { animation-name: relay-drop; }
 }
 @keyframes relay-drop { from { opacity: 1; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+/* ---- slides ----
+   On a screen with room for it, every section fills the window and the page
+   moves one section at a time. Small or short screens scroll as usual. */
+@media (min-width: 900px) and (min-height: 700px) {
+  html { scroll-snap-type: y mandatory; scroll-padding-top: 64px; }
+  main > .slide {
+    min-height: calc(100vh - 64px); min-height: calc(100svh - 64px);
+    scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: clamp(24px, 5vh, 64px); padding-bottom: clamp(24px, 5vh, 64px);
+  }
+  main > .hero { padding-top: clamp(12px, 3vh, 56px); padding-bottom: clamp(12px, 3vh, 56px); }
+  main > .hero h1 { font-size: clamp(42px, min(8.2vw, 10.5vh), 96px); }
+  main > .hero .lead { margin-top: clamp(14px, 2.6vh, 28px); }
+  main > .hero .hero-actions { margin-top: clamp(18px, 3.4vh, 36px); }
+  main > .hero .relay { margin-top: clamp(24px, 4.5vh, 72px); }
+  main > .hero .relay-picker { margin-top: clamp(14px, 2.6vh, 32px); }
+  main > .works p { font-size: clamp(18px, 1.6vw, 21px); margin-bottom: 36px; }
+  main > .works ul { font-size: clamp(34px, 5.4vw, 72px); gap: 16px 64px; }
+  main > #app .shot { margin-top: clamp(24px, 4vh, 56px); max-width: min(62rem, calc((100svh - 64px - 330px) * 1.6)); }
+  main > #memory .traits { margin-top: clamp(28px, 5vh, 72px); gap: clamp(24px, 4vh, 56px) clamp(40px, 7vw, 104px); }
+  main > #yours .promises, main > #add .steps { margin-top: clamp(28px, 5vh, 64px); }
+  main > .closing { padding-bottom: 28px; }
+  main > .closing > .wrap { flex: 1; display: flex; flex-direction: column; }
+  main > .closing h2 { margin-top: auto; }
+  main > .closing .btn { align-self: center; }
+  main > .closing footer { margin-top: auto; }
+  main > .closing .pricing-note { margin-bottom: 32px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
@@ -415,6 +501,11 @@ footer a:hover { color: var(--ink); }
     <div class="nav-links">
       <a class="nav-link" href="/docs">Docs</a>
       <a class="nav-link" href="/changelog">Changelog</a>
+      <div class="theme-switch" role="group" aria-label="Colour mode" data-theme-switch hidden>
+        <button type="button" data-theme-value="light" aria-pressed="false" aria-label="Light" title="Light"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <button type="button" data-theme-value="auto" aria-pressed="true" aria-label="Follow my device" title="Follow my device"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+        <button type="button" data-theme-value="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
       <a class="btn btn-sm" href="/api/auth/login">Sign in</a>
     </div>
   </div>
@@ -422,7 +513,7 @@ footer a:hover { color: var(--ink); }
 
 <main>
 
-<header class="hero" id="hero">
+<header class="hero slide" id="hero">
   <div class="wrap">
     <h1>Your memory.<br>Not theirs.</h1>
     <p class="lead">Not your AI vendor&rsquo;s. <span class="reef-name">reef</span> is one memory for you, your people and every assistant you use. Read it, correct it, take it with you.</p>
@@ -465,7 +556,7 @@ footer a:hover { color: var(--ink); }
   </div>
 </header>
 
-<section class="works" aria-label="Supported assistants">
+<section class="works slide" id="works" aria-label="Supported assistants">
   <div class="wrap">
     <p>Works with the assistants you already use</p>
     <ul>
@@ -477,7 +568,7 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point point-tinted" id="spaces">
+<section class="point point-tinted slide" id="spaces">
   <div class="wrap point-split">
     <div>
       <h2>A memory you share with your people.</h2>
@@ -501,20 +592,47 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point point-centered" id="app">
+<section class="point point-centered slide" id="app">
   <div class="wrap">
     <h2>Read everything it knows.</h2>
     <p class="lead">No hidden memory. Each thing <span class="reef-name">reef</span> remembers is an engram: a plain page you can open, correct and roll back. What your assistant knows is exactly what you see.</p>
     <div class="shot">
-      <picture>
-        <source srcset="/site/app-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
-      </picture>
+      <img class="shot-light" src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
+      <img class="shot-dark" src="/site/app-dark.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
     </div>
   </div>
 </section>
 
-<section class="point point-tinted" id="yours">
+<section class="point point-ink slide" id="memory">
+  <div class="wrap">
+    <h2>Built like a memory, not a database.</h2>
+    <p class="lead">The pages are called engrams, after the word neuroscience uses for the trace a memory leaves behind. The rest of <span class="reef-name">reef</span> follows the same model.</p>
+    <div class="traits">
+      <div>
+        <p class="trait-term">Association</p>
+        <h3>It links what belongs together</h3>
+        <p>Engrams point to each other, and search finds things by what they mean, not only by the words you happened to use.</p>
+      </div>
+      <div>
+        <p class="trait-term">Recall</p>
+        <h3>It starts from the gist</h3>
+        <p>Your assistant first gets a map of everything it may see, then pulls up only what this conversation needs.</p>
+      </div>
+      <div>
+        <p class="trait-term">Consolidation</p>
+        <h3>It tidies up</h3>
+        <p>New facts wait in an inbox. A tidy-up files them, flags what has gone stale, and shows you contradictions instead of quietly picking a winner.</p>
+      </div>
+      <div>
+        <p class="trait-term">Forgetting</p>
+        <h3>It forgets only when you say so</h3>
+        <p>Every version of an engram is kept, so you can always go back. Forgetting is for good, and it always asks first.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="point point-tinted slide" id="yours">
   <div class="wrap">
     <h2>Yours, on your terms.</h2>
     <div class="promises">
@@ -537,7 +655,7 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point" id="add">
+<section class="point slide" id="add">
   <div class="wrap">
     <div class="setup-head">
       <h2>Connected in two minutes.</h2>
@@ -668,9 +786,9 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="closing" id="closing">
+<section class="closing slide" id="closing">
   <div class="wrap">
-    <h2>Say it once.<br>Remember it together.</h2>
+    <h2>Take your memory back.</h2>
     __DOOR__
     <a class="btn" href="/api/auth/login">Sign in</a>
     <!-- Said before anyone signs in, rather than discovered later: a product
@@ -747,17 +865,22 @@ footer a:hover { color: var(--ink); }
     Object.keys(parts).forEach(function (key) { examples[0][key] = parts[key].innerHTML; });
     var buttons = [].slice.call(picker.querySelectorAll("button"));
     var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var leaving = null;
     function show(index) {
       buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", i === index ? "true" : "false"); });
-      relay.classList.add("is-swapping");
-      window.setTimeout(function () {
+      var cards = [].slice.call(relay.children);
+      // Let any inline reset go, so the leaving animation can take over.
+      cards.forEach(function (el) { el.style.animation = ""; });
+      relay.classList.add("is-leaving");
+      window.clearTimeout(leaving);
+      leaving = window.setTimeout(function () {
         Object.keys(parts).forEach(function (key) { parts[key].innerHTML = examples[index][key]; });
         // Play the roll-out again: chat, link, engram, link, chat.
-        [].forEach.call(relay.children, function (el) {
-          el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-        });
-        relay.classList.remove("is-swapping");
-      }, still ? 0 : 280);
+        cards.forEach(function (el) { el.style.animation = "none"; });
+        relay.classList.remove("is-leaving");
+        void relay.offsetWidth;
+        cards.forEach(function (el) { el.style.animation = ""; });
+      }, still ? 0 : 680);
     }
     buttons.forEach(function (button, index) {
       button.addEventListener("click", function () {
@@ -773,6 +896,43 @@ footer a:hover { color: var(--ink); }
     relay.addEventListener("mouseleave", pause(false));
     picker.hidden = false;
     if (!still) picker.classList.add("is-auto");
+  }
+
+  // Colour mode: light, dark, or follow the device (no saved choice).
+  var themeSwitch = document.querySelector("[data-theme-switch]");
+  if (themeSwitch) {
+    var themeButtons = [].slice.call(themeSwitch.querySelectorAll("button"));
+    var root = document.documentElement;
+    var mark = function (value) {
+      themeButtons.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-theme-value") === value ? "true" : "false");
+      });
+    };
+    mark(root.getAttribute("data-theme") || "auto");
+    themeButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var value = button.getAttribute("data-theme-value");
+        if (value === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", value);
+        try {
+          if (value === "auto") localStorage.removeItem("reef-theme"); else localStorage.setItem("reef-theme", value);
+        } catch (e) {}
+        mark(value);
+      });
+    });
+    themeSwitch.hidden = false;
+  }
+
+  // The logo draws itself again when you point at it or tab to it.
+  var brand = document.querySelector(".brand");
+  if (brand) {
+    var redraw = function () {
+      var lines = brand.querySelectorAll(".brand-mark line");
+      lines.forEach(function (l) { l.style.animation = "none"; });
+      void brand.offsetWidth;
+      lines.forEach(function (l) { l.style.animation = ""; });
+    };
+    brand.addEventListener("mouseenter", redraw);
+    brand.addEventListener("focus", redraw);
   }
 
   // Copy buttons.
