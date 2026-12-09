@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" fill="none" role="img" aria-label="reef — graph trace">
+  <style>
+    svg:root { color: #0a0a0a; }
+    @media (prefers-color-scheme: dark) {
+      svg:root { color: #ededed; }
+    }
+
+    .a4-root {
+      --a4-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* All 10 nodes stay fixed at their exact coordinates (0.000 centre-of-gravity drift).
+       Lines unspool cleanly, pause on the silent node constellation, then propagate
+       node-to-node across the graph: left hemisphere to central bridge to right hemisphere. */
+    .a4-e {
+      stroke-dasharray: 102;
+      stroke-dashoffset: 0;
+    }
+
+    .a4-l1 { animation: a4-t1 3.8s var(--a4-ease) infinite; }
+    .a4-l2 { animation: a4-t2 3.8s var(--a4-ease) infinite; }
+    .a4-l3 { animation: a4-t3 3.8s var(--a4-ease) infinite; }
+    .a4-br { animation: a4-t4 3.8s var(--a4-ease) infinite; }
+    .a4-r1 { animation: a4-t5 3.8s var(--a4-ease) infinite; }
+    .a4-r1-rev { animation: a4-t5-rev 3.8s var(--a4-ease) infinite; }
+    .a4-r2 { animation: a4-t6 3.8s var(--a4-ease) infinite; }
+    .a4-r3 { animation: a4-t7 3.8s var(--a4-ease) infinite; }
+
+    /* Wave 1: Left top to upper outer and hub (36% to 48%) */
+    @keyframes a4-t1 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 35.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      36% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      48%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    /* Wave 2: Left flank and Single Fold crease into L5 (42% to 54%) */
+    @keyframes a4-t2 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 41.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      42% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      54%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    /* Wave 3: Left lower closure L3toL4 and L5toL4 (47% to 59%) */
+    @keyframes a4-t3 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 46.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      47% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      59%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    /* Wave 4: Bridge crosses L5 to R5 (51% to 60%) */
+    @keyframes a4-t4 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 50.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      51% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      60%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    /* Wave 5: Right hub fans out R5toR1, R5toR2, R5toR4 (57% to 69%) */
+    @keyframes a4-t5 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 56.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      57% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      69%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    @keyframes a4-t5-rev {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      25%, 56.5% { stroke-dashoffset: -102; stroke-opacity: 0; }
+      57% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      69%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    /* Wave 6: Right upper outer R1toR2 and flank R2toR3 (63% to 75%) */
+    @keyframes a4-t6 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 62.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      63% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      75%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    /* Wave 7: Right lower closure R3toR4 (68% to 79%) */
+    @keyframes a4-t7 {
+      0%, 10% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      24% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      25%, 67.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      68% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      79%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* 20px legibility: consolidate 7 micro-waves into 3 unmistakable beats
+       (Left hemisphere to Bridge to Right hemisphere) */
+    @media (max-width: 32px) {
+      .a4-l1, .a4-l2, .a4-l3 { animation-name: a4-t1; }
+      .a4-r1, .a4-r2, .a4-r3 { animation-name: a4-t6; }
+      .a4-r1-rev { animation-name: a4-t5-rev; }
+    }
+    @container (max-width: 32px) {
+      .a4-l1, .a4-l2, .a4-l3 { animation-name: a4-t1; }
+      .a4-r1, .a4-r2, .a4-r3 { animation-name: a4-t6; }
+      .a4-r1-rev { animation-name: a4-t5-rev; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .a4-e {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+        stroke-opacity: 1 !important;
+      }
+    }
+  </style>
+  <g class="a4-root">
+    <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+      <line class="a4-e a4-l1" pathLength="100" x1="26" y1="13" x2="13" y2="22"/>
+      <line class="a4-e a4-l2" pathLength="100" x1="13" y1="22" x2="14" y2="42"/>
+      <line class="a4-e a4-l3" pathLength="100" x1="14" y1="42" x2="26" y2="51"/>
+      <line class="a4-e a4-l1" pathLength="100" x1="26" y1="13" x2="27" y2="32"/>
+      <line class="a4-e a4-l3" pathLength="100" x1="27" y1="32" x2="26" y2="51"/>
+      <line class="a4-e a4-l2" pathLength="100" x1="13" y1="22" x2="27" y2="32"/>
+      <line class="a4-e a4-r2" pathLength="100" x1="38" y1="13" x2="51" y2="22"/>
+      <line class="a4-e a4-r2" pathLength="100" x1="51" y1="22" x2="50" y2="42"/>
+      <line class="a4-e a4-r3" pathLength="100" x1="50" y1="42" x2="38" y2="51"/>
+      <line class="a4-e a4-r1-rev" pathLength="100" x1="38" y1="13" x2="37" y2="32"/>
+      <line class="a4-e a4-r1" pathLength="100" x1="37" y1="32" x2="38" y2="51"/>
+      <line class="a4-e a4-r1-rev" pathLength="100" x1="51" y1="22" x2="37" y2="32"/>
+      <line class="a4-e a4-br" pathLength="100" x1="27" y1="32" x2="37" y2="32"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="26" cy="13" r="3.8"/>
+      <circle cx="38" cy="13" r="3.8"/>
+      <circle cx="13" cy="22" r="3.8"/>
+      <circle cx="51" cy="22" r="3.8"/>
+      <circle cx="14" cy="42" r="3.8"/>
+      <circle cx="50" cy="42" r="3.8"/>
+      <circle cx="26" cy="51" r="3.8"/>
+      <circle cx="38" cy="51" r="3.8"/>
+      <circle cx="27" cy="32" r="4.1"/>
+      <circle cx="37" cy="32" r="4.1"/>
+    </g>
+  </g>
+</svg>

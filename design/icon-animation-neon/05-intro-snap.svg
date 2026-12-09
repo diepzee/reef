@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" fill="none" role="img" aria-label="reef — intro snap">
+  <!--
+    Short one-time intro choreography: active entrance takes 1.20 s (15% -> 58% of this
+    2.8 s seamless loop; 0% and 100% hold the exact static mark so looping never jumps).
+    For one-shot mount use, run only the 15%->58% entrance over 1.2 s with iteration-count: 1.
+  -->
+  <style>
+    svg:root { color: #0a0a0a; }
+    @media (prefers-color-scheme: dark) {
+      svg:root { color: #ededed; }
+    }
+
+    .a5-root {
+      --a5-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Uniform scale + crisp -22deg unwind around exact centroid (32, 32): 0.000 drift */
+    .a5-stage {
+      transform-origin: 0 0;
+      animation: a5-unwind 2.8s var(--a5-ease) infinite;
+    }
+
+    .a5-e {
+      stroke-dasharray: 102;
+      stroke-dashoffset: 0;
+    }
+    .a5-ei { animation: a5-draw-i 2.8s var(--a5-ease) infinite; }
+    .a5-ei-rev { animation: a5-draw-i-rev 2.8s var(--a5-ease) infinite; }
+    .a5-eo { animation: a5-draw-o 2.8s var(--a5-ease) infinite; }
+
+    /* 0-3% static boundary; 3-15% clean tuck; 15-58% = 1.20s active intro; 58-100% calm rest */
+    @keyframes a5-unwind {
+      0%, 3% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-22deg) scale(0.86); }
+      44%, 100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes a5-unwind-sm {
+      0%, 3% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-14deg) scale(0.9); }
+      44%, 100% { transform: rotate(0deg) scale(1); }
+    }
+
+    /* Bridge + inner spines draw outward during the first half of the 1.2s intro (17% to 42%) */
+    @keyframes a5-draw-i {
+      0%, 3% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      12% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      13%, 16.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      17% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      42%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    @keyframes a5-draw-i-rev {
+      0%, 3% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      12% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      13%, 16.5% { stroke-dashoffset: -102; stroke-opacity: 0; }
+      17% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      42%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* Outer contour closes cleanly to complete the 1.2s intro (30% to 58%) */
+    @keyframes a5-draw-o {
+      0%, 3% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      12% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      13%, 29.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      30% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      58%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* 20px legibility: tighter rotation angle and single crisp unified line sweep */
+    @media (max-width: 32px) {
+      .a5-stage { animation-name: a5-unwind-sm; }
+      .a5-eo { animation-name: a5-draw-i; }
+    }
+    @container (max-width: 32px) {
+      .a5-stage { animation-name: a5-unwind-sm; }
+      .a5-eo { animation-name: a5-draw-i; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .a5-stage, .a5-e {
+        animation: none !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+        stroke-opacity: 1 !important;
+      }
+    }
+  </style>
+  <g class="a5-root" transform="translate(32 32)">
+    <g class="a5-stage">
+      <g transform="translate(-32 -32)">
+        <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+          <line class="a5-e a5-eo" pathLength="100" x1="26" y1="13" x2="13" y2="22"/>
+          <line class="a5-e a5-eo" pathLength="100" x1="13" y1="22" x2="14" y2="42"/>
+          <line class="a5-e a5-eo" pathLength="100" x1="14" y1="42" x2="26" y2="51"/>
+          <line class="a5-e a5-ei-rev" pathLength="100" x1="26" y1="13" x2="27" y2="32"/>
+          <line class="a5-e a5-ei" pathLength="100" x1="27" y1="32" x2="26" y2="51"/>
+          <line class="a5-e a5-ei-rev" pathLength="100" x1="13" y1="22" x2="27" y2="32"/>
+          <line class="a5-e a5-eo" pathLength="100" x1="38" y1="13" x2="51" y2="22"/>
+          <line class="a5-e a5-eo" pathLength="100" x1="51" y1="22" x2="50" y2="42"/>
+          <line class="a5-e a5-eo" pathLength="100" x1="50" y1="42" x2="38" y2="51"/>
+          <line class="a5-e a5-ei-rev" pathLength="100" x1="38" y1="13" x2="37" y2="32"/>
+          <line class="a5-e a5-ei" pathLength="100" x1="37" y1="32" x2="38" y2="51"/>
+          <line class="a5-e a5-ei-rev" pathLength="100" x1="51" y1="22" x2="37" y2="32"/>
+          <line class="a5-e a5-ei" pathLength="100" x1="27" y1="32" x2="37" y2="32"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="26" cy="13" r="3.8"/>
+          <circle cx="38" cy="13" r="3.8"/>
+          <circle cx="13" cy="22" r="3.8"/>
+          <circle cx="51" cy="22" r="3.8"/>
+          <circle cx="14" cy="42" r="3.8"/>
+          <circle cx="50" cy="42" r="3.8"/>
+          <circle cx="26" cy="51" r="3.8"/>
+          <circle cx="38" cy="51" r="3.8"/>
+          <circle cx="27" cy="32" r="4.1"/>
+          <circle cx="37" cy="32" r="4.1"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

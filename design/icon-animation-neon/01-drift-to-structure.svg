@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" fill="none" role="img" aria-label="reef — drift to structure">
+  <style>
+    svg:root { color: #0a0a0a; }
+    @media (prefers-color-scheme: dark) {
+      svg:root { color: #ededed; }
+    }
+
+    .a1-root {
+      --a1-d: 1;
+      --a1-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Whole-mark calm 360-degree turn around exact centroid (32, 32) */
+    .a1-turn {
+      transform-origin: 0 0;
+      animation: a1-turn 6.4s var(--a1-ease) infinite;
+    }
+
+    /* 10 nodes grouped into 5 cross-hemisphere zero-sum pairs:
+       each pair (a, b) moves by +Δ(t) and -Δ(t) with identical keyframes and timing,
+       keeping the 10-node centre of gravity fixed at (32, 32) at every instant. */
+    .a1-n { transform-origin: 0 0; }
+    .a1-l1 { animation: a1-p1a 6.4s var(--a1-ease) infinite; }
+    .a1-r4 { animation: a1-p1b 6.4s var(--a1-ease) infinite; }
+    .a1-r1 { animation: a1-p2a 6.4s var(--a1-ease) infinite; }
+    .a1-l4 { animation: a1-p2b 6.4s var(--a1-ease) infinite; }
+    .a1-l2 { animation: a1-p3a 6.4s var(--a1-ease) infinite; }
+    .a1-r3 { animation: a1-p3b 6.4s var(--a1-ease) infinite; }
+    .a1-r2 { animation: a1-p4a 6.4s var(--a1-ease) infinite; }
+    .a1-l3 { animation: a1-p4b 6.4s var(--a1-ease) infinite; }
+    .a1-l5 { animation: a1-p5a 6.4s var(--a1-ease) infinite; }
+    .a1-r5 { animation: a1-p5b 6.4s var(--a1-ease) infinite; }
+
+    /* Lines draw node-to-node after nodes settle: bridge to inner fold and spines to outer contour */
+    .a1-e {
+      stroke-dasharray: 102;
+      stroke-dashoffset: 0;
+    }
+    .a1-eb { animation: a1-draw-b 6.4s var(--a1-ease) infinite; }
+    .a1-ei { animation: a1-draw-i 6.4s var(--a1-ease) infinite; }
+    .a1-ei-rev { animation: a1-draw-i-rev 6.4s var(--a1-ease) infinite; }
+    .a1-eo { animation: a1-draw-o 6.4s var(--a1-ease) infinite; }
+
+    @keyframes a1-turn {
+      0%, 73% { transform: rotate(0deg); }
+      93%, 100% { transform: rotate(360deg); }
+    }
+
+    /* Pair 1: L1 (+Δ) and R4 (-Δ) — fluid organic drift, then crisp Precision Grid settle */
+    @keyframes a1-p1a {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(5.5px * var(--a1-d)), calc(2px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(-8px * var(--a1-d)), calc(2.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(6.5px * var(--a1-d)), calc(4px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes a1-p1b {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(-5.5px * var(--a1-d)), calc(-2px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(8px * var(--a1-d)), calc(-2.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(-6.5px * var(--a1-d)), calc(-4px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+
+    /* Pair 2: R1 (+Δ) and L4 (-Δ) */
+    @keyframes a1-p2a {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(1px * var(--a1-d)), calc(7.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(-8.5px * var(--a1-d)), calc(4.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(4px * var(--a1-d)), calc(2.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes a1-p2b {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(-1px * var(--a1-d)), calc(-7.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(8.5px * var(--a1-d)), calc(-4.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(-4px * var(--a1-d)), calc(-2.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+
+    /* Pair 3: L2 (+Δ) and R3 (-Δ) */
+    @keyframes a1-p3a {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(1px * var(--a1-d)), calc(-9.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(0px, calc(8px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(0.5px * var(--a1-d)), calc(3.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes a1-p3b {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(-1px * var(--a1-d)), calc(9.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(0px, calc(-8px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(-0.5px * var(--a1-d)), calc(-3.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+
+    /* Pair 4: R2 (+Δ) and L3 (-Δ) */
+    @keyframes a1-p4a {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(-1.5px * var(--a1-d)), calc(-5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(-7px * var(--a1-d)), calc(-4px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(-1px * var(--a1-d)), calc(7px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes a1-p4b {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(1.5px * var(--a1-d)), calc(5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(7px * var(--a1-d)), calc(4px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(1px * var(--a1-d)), calc(-7px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+
+    /* Pair 5: L5 (+Δ) and R5 (-Δ) */
+    @keyframes a1-p5a {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(-1.5px * var(--a1-d)), calc(-6px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(0.5px * var(--a1-d)), calc(6.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(-1.5px * var(--a1-d)), calc(-4.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+    @keyframes a1-p5b {
+      0%, 10% { transform: translate(0px, 0px); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      22% { transform: translate(calc(1.5px * var(--a1-d)), calc(6px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      34% { transform: translate(calc(-0.5px * var(--a1-d)), calc(-6.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+      45% { transform: translate(calc(1.5px * var(--a1-d)), calc(4.5px * var(--a1-d))); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      56%, 100% { transform: translate(0px, 0px); }
+    }
+
+    /* Bridge draws first (55% to 62%) */
+    @keyframes a1-draw-b {
+      0%, 4% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      10% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      11%, 54.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      55% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      62%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* Inner spines and fold draw outward from hubs (59% to 68%) */
+    @keyframes a1-draw-i {
+      0%, 4% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      10% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      11%, 58.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      59% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      68%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    @keyframes a1-draw-i-rev {
+      0%, 4% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      10% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      11%, 58.5% { stroke-dashoffset: -102; stroke-opacity: 0; }
+      59% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      68%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* Outer contour closes node-to-node (64% to 73%) */
+    @keyframes a1-draw-o {
+      0%, 4% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      10% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      11%, 63.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      64% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      73%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* 20px legibility: tighten drift amplitude and unify edge draw into one crisp beat */
+    @media (max-width: 32px) {
+      .a1-root { --a1-d: 0.55; }
+      .a1-eb, .a1-ei, .a1-eo { animation-name: a1-draw-i; }
+      .a1-ei-rev { animation-name: a1-draw-i-rev; }
+    }
+    @container (max-width: 32px) {
+      .a1-root { --a1-d: 0.55; }
+      .a1-eb, .a1-ei, .a1-eo { animation-name: a1-draw-i; }
+      .a1-ei-rev { animation-name: a1-draw-i-rev; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .a1-turn, .a1-n, .a1-e {
+        animation: none !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+        stroke-opacity: 1 !important;
+      }
+    }
+  </style>
+  <g class="a1-root" transform="translate(32 32)">
+    <g class="a1-turn">
+      <g transform="translate(-32 -32)">
+        <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+          <line class="a1-e a1-eo" pathLength="100" x1="26" y1="13" x2="13" y2="22"/>
+          <line class="a1-e a1-eo" pathLength="100" x1="13" y1="22" x2="14" y2="42"/>
+          <line class="a1-e a1-eo" pathLength="100" x1="14" y1="42" x2="26" y2="51"/>
+          <line class="a1-e a1-ei-rev" pathLength="100" x1="26" y1="13" x2="27" y2="32"/>
+          <line class="a1-e a1-ei" pathLength="100" x1="27" y1="32" x2="26" y2="51"/>
+          <line class="a1-e a1-ei-rev" pathLength="100" x1="13" y1="22" x2="27" y2="32"/>
+          <line class="a1-e a1-eo" pathLength="100" x1="38" y1="13" x2="51" y2="22"/>
+          <line class="a1-e a1-eo" pathLength="100" x1="51" y1="22" x2="50" y2="42"/>
+          <line class="a1-e a1-eo" pathLength="100" x1="50" y1="42" x2="38" y2="51"/>
+          <line class="a1-e a1-ei-rev" pathLength="100" x1="38" y1="13" x2="37" y2="32"/>
+          <line class="a1-e a1-ei" pathLength="100" x1="37" y1="32" x2="38" y2="51"/>
+          <line class="a1-e a1-ei-rev" pathLength="100" x1="51" y1="22" x2="37" y2="32"/>
+          <line class="a1-e a1-eb" pathLength="100" x1="27" y1="32" x2="37" y2="32"/>
+        </g>
+        <g fill="currentColor">
+          <circle class="a1-n a1-l1" cx="26" cy="13" r="3.8"/>
+          <circle class="a1-n a1-r1" cx="38" cy="13" r="3.8"/>
+          <circle class="a1-n a1-l2" cx="13" cy="22" r="3.8"/>
+          <circle class="a1-n a1-r2" cx="51" cy="22" r="3.8"/>
+          <circle class="a1-n a1-l3" cx="14" cy="42" r="3.8"/>
+          <circle class="a1-n a1-r3" cx="50" cy="42" r="3.8"/>
+          <circle class="a1-n a1-l4" cx="26" cy="51" r="3.8"/>
+          <circle class="a1-n a1-r4" cx="38" cy="51" r="3.8"/>
+          <circle class="a1-n a1-l5" cx="27" cy="32" r="4.1"/>
+          <circle class="a1-n a1-r5" cx="37" cy="32" r="4.1"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

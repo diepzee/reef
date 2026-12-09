@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" fill="none" role="img" aria-label="reef — twin fold">
+  <style>
+    svg:root { color: #0a0a0a; }
+    @media (prefers-color-scheme: dark) {
+      svg:root { color: #ededed; }
+    }
+
+    .a2-root {
+      --a2-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Left hemisphere pivots around its exact 5-node centroid (21.2, 32).
+       Right hemisphere pivots around its exact 5-node centroid (42.8, 32).
+       Equal-and-opposite horizontal shift and counter-rotation keep the 10-node
+       centre of gravity fixed at (32, 32) at every instant. */
+    .a2-left {
+      transform-origin: 0 0;
+      animation: a2-hinge-l 4.4s var(--a2-ease) infinite;
+    }
+    .a2-right {
+      transform-origin: 0 0;
+      animation: a2-hinge-r 4.4s var(--a2-ease) infinite;
+    }
+
+    .a2-e {
+      stroke-dasharray: 102;
+      stroke-dashoffset: 0;
+    }
+    .a2-ei { animation: a2-draw-i 4.4s var(--a2-ease) infinite; }
+    .a2-ei-rev { animation: a2-draw-i-rev 4.4s var(--a2-ease) infinite; }
+    .a2-eo { animation: a2-draw-o 4.4s var(--a2-ease) infinite; }
+    .a2-eb { animation: a2-draw-b 4.4s var(--a2-ease) infinite; }
+
+    @keyframes a2-hinge-l {
+      0%, 16% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      35%, 43% { transform: translate(-2.2px, 0px) rotate(-14deg) scale(0.88); }
+      60%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    }
+    @keyframes a2-hinge-r {
+      0%, 16% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      35%, 43% { transform: translate(2.2px, 0px) rotate(14deg) scale(0.88); }
+      60%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    }
+
+    /* Compact 20px counter-hinge keeps nodes separated and crisp */
+    @keyframes a2-hinge-l-sm {
+      0%, 16% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      35%, 43% { transform: translate(-1.6px, 0px) rotate(-10deg) scale(0.91); }
+      60%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    }
+    @keyframes a2-hinge-r-sm {
+      0%, 16% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      35%, 43% { transform: translate(1.6px, 0px) rotate(10deg) scale(0.91); }
+      60%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    }
+
+    /* Inner hemisphere spokes draw as the two halves close in */
+    @keyframes a2-draw-i {
+      0%, 8% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      18% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      19%, 50.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      51% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      67%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    @keyframes a2-draw-i-rev {
+      0%, 8% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      18% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      19%, 50.5% { stroke-dashoffset: -102; stroke-opacity: 0; }
+      51% { stroke-dashoffset: -102; stroke-opacity: 1; }
+      67%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* Outer hemisphere arcs finish right after the fold locks */
+    @keyframes a2-draw-o {
+      0%, 8% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      18% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      19%, 58.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      59% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      74%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* Central bridge retracts first (unlock) and stitches last (lock) */
+    @keyframes a2-draw-b {
+      0%, 6% { stroke-dashoffset: 0; stroke-opacity: 1; }
+      14% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      15%, 71.5% { stroke-dashoffset: 102; stroke-opacity: 0; }
+      72% { stroke-dashoffset: 102; stroke-opacity: 1; }
+      82%, 100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+
+    /* 20px legibility: tighter hinge arc and unified hemisphere edge draw */
+    @media (max-width: 32px) {
+      .a2-left { animation-name: a2-hinge-l-sm; }
+      .a2-right { animation-name: a2-hinge-r-sm; }
+      .a2-eo { animation-name: a2-draw-i; }
+    }
+    @container (max-width: 32px) {
+      .a2-left { animation-name: a2-hinge-l-sm; }
+      .a2-right { animation-name: a2-hinge-r-sm; }
+      .a2-eo { animation-name: a2-draw-i; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .a2-left, .a2-right, .a2-e {
+        animation: none !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+        stroke-opacity: 1 !important;
+      }
+    }
+  </style>
+  <g class="a2-root">
+    <!-- Central bridge sits under hub circles and links the twin halves once aligned -->
+    <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+      <line class="a2-e a2-eb" pathLength="100" x1="27" y1="32" x2="37" y2="32"/>
+    </g>
+
+    <!-- Left hemisphere pivoting around its exact centroid (21.2, 32) -->
+    <g transform="translate(21.2 32)">
+      <g class="a2-left">
+        <g transform="translate(-21.2 -32)">
+          <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+            <line class="a2-e a2-eo" pathLength="100" x1="26" y1="13" x2="13" y2="22"/>
+            <line class="a2-e a2-eo" pathLength="100" x1="13" y1="22" x2="14" y2="42"/>
+            <line class="a2-e a2-eo" pathLength="100" x1="14" y1="42" x2="26" y2="51"/>
+            <line class="a2-e a2-ei-rev" pathLength="100" x1="26" y1="13" x2="27" y2="32"/>
+            <line class="a2-e a2-ei" pathLength="100" x1="27" y1="32" x2="26" y2="51"/>
+            <line class="a2-e a2-ei-rev" pathLength="100" x1="13" y1="22" x2="27" y2="32"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="26" cy="13" r="3.8"/>
+            <circle cx="13" cy="22" r="3.8"/>
+            <circle cx="14" cy="42" r="3.8"/>
+            <circle cx="26" cy="51" r="3.8"/>
+            <circle cx="27" cy="32" r="4.1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Right hemisphere pivoting around its exact centroid (42.8, 32) -->
+    <g transform="translate(42.8 32)">
+      <g class="a2-right">
+        <g transform="translate(-42.8 -32)">
+          <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+            <line class="a2-e a2-eo" pathLength="100" x1="38" y1="13" x2="51" y2="22"/>
+            <line class="a2-e a2-eo" pathLength="100" x1="51" y1="22" x2="50" y2="42"/>
+            <line class="a2-e a2-eo" pathLength="100" x1="50" y1="42" x2="38" y2="51"/>
+            <line class="a2-e a2-ei-rev" pathLength="100" x1="38" y1="13" x2="37" y2="32"/>
+            <line class="a2-e a2-ei" pathLength="100" x1="37" y1="32" x2="38" y2="51"/>
+            <line class="a2-e a2-ei-rev" pathLength="100" x1="51" y1="22" x2="37" y2="32"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="38" cy="13" r="3.8"/>
+            <circle cx="51" cy="22" r="3.8"/>
+            <circle cx="50" cy="42" r="3.8"/>
+            <circle cx="38" cy="51" r="3.8"/>
+            <circle cx="37" cy="32" r="4.1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
