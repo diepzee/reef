@@ -181,42 +181,72 @@ h2 { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; letter-spacing: -0.
   background-color: var(--ground);
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 24px 24px;
-  padding: 88px 0 80px;
+  padding: 72px 0 68px;
 }
 .hero-grid {
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: 48px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 44px; align-items: center;
 }
 .hero-tag {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 3px 10px; border: 1px solid var(--hairline); border-radius: 3px;
   background: var(--panel); font-family: var(--font-mono); font-size: 11px;
   letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .hero-tag-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent); }
 .hero h1 {
-  font-size: clamp(34px, 5vw, 54px); line-height: 1.06; letter-spacing: -0.035em;
-  margin-bottom: 18px; max-width: 14ch;
+  font-size: clamp(32px, 4.4vw, 48px); line-height: 1.07; letter-spacing: -0.035em;
+  margin-bottom: 16px; max-width: 15ch;
 }
+.hero h1 em { font-style: normal; color: var(--accent); }
 .hero .lede {
-  margin: 0 0 14px; font-size: 17px; line-height: 1.55; color: var(--ink-secondary);
+  margin: 0 0 18px; font-size: 16px; line-height: 1.58; color: var(--ink-secondary);
   max-width: 48ch;
 }
-.hero .micro {
-  margin: 0 0 26px; font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+.hero-clients {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 0 0 24px;
+}
+.hero-client {
+  font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  padding: 2px 8px; border: 1px solid var(--hairline); border-radius: 3px;
+  background: var(--panel);
 }
 .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.hero-mark-card {
+.hero-shot {
   border: 1px solid var(--hairline); border-radius: 8px; background: var(--panel);
-  padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px;
-  box-shadow: var(--lift-hi);
+  overflow: hidden; box-shadow: var(--lift-hi);
 }
-.hero-mark-meta {
-  width: 100%; padding-top: 14px; border-top: 1px solid var(--hairline);
-  display: flex; justify-content: space-between; font-family: var(--font-mono);
-  font-size: 11px; color: var(--muted);
+.hero-shot img {
+  display: block; width: 100%; height: auto;
 }
+
+/* ---- strengths bento ---- */
+.bento-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px; margin-top: 28px;
+}
+.bento-card {
+  border: 1px solid var(--hairline); border-radius: 6px; background: var(--ground);
+  padding: 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.bento-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 4px;
+}
+.bento-kicker {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+}
+.bento-icon {
+  width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--hairline);
+  background: var(--panel); display: grid; place-items: center; color: var(--ink);
+  flex: none;
+}
+.bento-icon svg { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.bento-card h3 { font-size: 15px; letter-spacing: -0.015em; }
+.bento-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
 
 /* ---- spaces grid ---- */
 .spaces-grid {
@@ -368,24 +398,15 @@ h2 { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.15; letter-spacing: -0.
 .tour-input.mono {
   font-family: var(--font-mono); background: var(--ground); white-space: pre-wrap; line-height: 1.55;
 }
-
-/* ---- trust ---- */
-.trust-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px; margin-top: 28px;
+.tour-tags {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
-.trust-card {
-  border: 1px solid var(--hairline); border-radius: 6px; background: var(--ground);
-  padding: 20px;
+.tour-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 1px 7px; border: 1px solid var(--hairline); border-radius: 3px;
+  background: var(--ground); color: var(--ink-secondary);
+  font-family: var(--font-mono); font-size: 11px;
 }
-.trust-icon {
-  width: 32px; height: 32px; border-radius: 4px; border: 1px solid var(--hairline);
-  background: var(--panel); display: grid; place-items: center; color: var(--ink);
-  margin-bottom: 14px;
-}
-.trust-icon svg { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-.trust-card h3 { font-size: 15px; margin-bottom: 6px; }
-.trust-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
 
 /* ---- setup ---- */
 .setup-head {
@@ -467,7 +488,7 @@ footer a:hover { color: var(--ink); }
 }
 
 @media (max-width: 860px) {
-  .hero-grid, .story-grid, .trust-grid, .steps, .tour-shell { grid-template-columns: 1fr; }
+  .hero-grid, .story-grid, .bento-grid, .steps, .tour-shell { grid-template-columns: 1fr; }
   .spaces-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tour-side { display: none; }
   .hero { padding: 56px 0; }
@@ -527,83 +548,122 @@ footer a:hover { color: var(--ink); }
 <header class="hero" id="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-tag"><span class="hero-tag-dot" aria-hidden="true"></span>Shared AI Memory · MCP &amp; CLI</div>
-      <h1>Shared memory for you and your AI.</h1>
-      <p class="lede"><span class="reef-name">reef</span> is a shared, living memory for you and your people — and for the AI you talk to. Structured Markdown spaces for your household, your team, your plans.</p>
-      <p class="micro">Works with Claude, ChatGPT, and Codex — over MCP or the CLI, with a matching agent skill.</p>
+      <div class="hero-tag"><span class="hero-tag-dot" aria-hidden="true"></span>MCP · CLI · Self-hosted search</div>
+      <h1>Shared memory that <em>outlives</em> any AI provider.</h1>
+      <p class="lede">Your context shouldn&rsquo;t be locked inside one chat app or buried in opaque vector snippets. <span class="reef-name">reef</span> keeps it in structured Markdown spaces shared by your team or household &mdash; searchable, versioned, and connected to every assistant you use.</p>
+      <div class="hero-clients" aria-label="Supported clients">
+        <span class="hero-client">Claude</span>
+        <span class="hero-client">ChatGPT</span>
+        <span class="hero-client">Codex</span>
+        <span class="hero-client">CLI + Agent Skill</span>
+      </div>
       <div class="hero-actions">
-        <a class="btn" href="#story">See how it works</a>
+        <a class="btn" href="#add">Connect in 2 minutes</a>
         <a class="btn btn-secondary" href="/docs">Read the docs</a>
       </div>
     </div>
-    <div class="hero-mark-card" aria-hidden="true">
-      <svg viewBox="7 8 50 48" width="150" height="144" fill="none" style="color:var(--ink)">
-        <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <line x1="26" y1="13" x2="13" y2="22"/>
-          <line x1="13" y1="22" x2="14" y2="42"/>
-          <line x1="14" y1="42" x2="26" y2="51"/>
-          <line x1="26" y1="13" x2="27" y2="32"/>
-          <line x1="27" y1="32" x2="26" y2="51"/>
-          <line x1="13" y1="22" x2="27" y2="32"/>
-          <line x1="38" y1="13" x2="51" y2="22"/>
-          <line x1="51" y1="22" x2="50" y2="42"/>
-          <line x1="50" y1="42" x2="38" y2="51"/>
-          <line x1="38" y1="13" x2="37" y2="32"/>
-          <line x1="37" y1="32" x2="38" y2="51"/>
-          <line x1="51" y1="22" x2="37" y2="32"/>
-          <line x1="27" y1="32" x2="37" y2="32" stroke="var(--accent)" stroke-width="3"/>
-        </g>
-        <g fill="currentColor">
-          <circle cx="26" cy="13" r="3.4"/><circle cx="38" cy="13" r="3.4"/>
-          <circle cx="13" cy="22" r="3.4"/><circle cx="51" cy="22" r="3.4"/>
-          <circle cx="14" cy="42" r="3.4"/><circle cx="50" cy="42" r="3.4"/>
-          <circle cx="26" cy="51" r="3.4"/><circle cx="38" cy="51" r="3.4"/>
-          <circle cx="27" cy="32" r="3.8" fill="var(--accent)"/><circle cx="37" cy="32" r="3.8" fill="var(--accent)"/>
-        </g>
-      </svg>
-      <div class="hero-mark-meta">
-        <span>spaces + engrams</span>
-        <span>graph · markdown · export</span>
-      </div>
+    <div class="hero-shot">
+      <picture>
+        <source srcset="/site/app-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="/site/app-light.png" alt="Reef web app showing spaces and linked engrams in the memory graph" width="1280" height="800">
+      </picture>
     </div>
   </div>
 </header>
 
+<section class="section" id="why">
+  <div class="wrap">
+    <p class="eyebrow">Why reef</p>
+    <h2>Built differently from black-box AI memory</h2>
+    <p class="sub">Most memory tools lock you into one model, hide what they saved, or only work for a single person. <span class="reef-name">reef</span> treats memory as shared, inspectable infrastructure you actually own.</p>
+    <div class="bento-grid">
+      <article class="bento-card">
+        <div class="bento-head">
+          <span class="bento-kicker">01 · Portable</span>
+          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M8 7h12m0 0-4-4m4 4-4 4"/><path d="M16 17H4m0 0 4 4m-4-4 4-4"/></svg></span>
+        </div>
+        <h3>Every model, one memory</h3>
+        <p>Connect once over Streamable HTTP MCP or the CLI. What Claude learns on your phone is ready for ChatGPT or Codex in your terminal &mdash; switch models without starting over.</p>
+      </article>
+      <article class="bento-card">
+        <div class="bento-head">
+          <span class="bento-kicker">02 · Inspectable</span>
+          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M14 3v5h5"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6M9 17h4"/></svg></span>
+        </div>
+        <h3>Markdown, graph, and full history</h3>
+        <p>Every memory is a real Markdown engram with <code>[[wiki links]]</code>, backlinks, and full revision history &mdash; never hidden prompt snippets or unreadable vector blobs.</p>
+      </article>
+      <article class="bento-card">
+        <div class="bento-head">
+          <span class="bento-kicker">03 · Multi-player</span>
+          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        </div>
+        <h3>Shared spaces, enforced in Postgres</h3>
+        <p>Keep a private personal space alongside shared spaces for teams or households. Isolation is enforced row by row in the database itself, and search logs stay private to you.</p>
+      </article>
+      <article class="bento-card">
+        <div class="bento-head">
+          <span class="bento-kicker">04 · Retrieval</span>
+          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        </div>
+        <h3>Words, meaning, and files &mdash; self-hosted</h3>
+        <p>Hybrid search matches exact words and meaning across notes and attached PDFs or docs inside <span class="reef-name">reef</span> itself. Your text isn&rsquo;t shipped off to outside embedding APIs.</p>
+      </article>
+      <article class="bento-card">
+        <div class="bento-head">
+          <span class="bento-kicker">05 · Control</span>
+          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        </div>
+        <h3>Consent you can see</h3>
+        <p>Nothing moves from private to shared without an explicit yes. Every shared space lists who can read it and has its own switch for outside AI access.</p>
+      </article>
+      <article class="bento-card">
+        <div class="bento-head">
+          <span class="bento-kicker">06 · Ownership</span>
+          <span class="bento-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+        </div>
+        <h3>Leave with plain files anytime</h3>
+        <p>One export downloads every engram and attachment as ordinary files on your machine. Zero lock-in: your memory outlives any service, including this one.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="section">
   <div class="wrap">
     <p class="eyebrow">Spaces</p>
-    <h2>A space for every circle of your life</h2>
-    <p class="sub">A space is a small group and its shared memory: the people you invite and the engrams you keep. Start one for anything that has a "we" — and everyone always keeps a private space that's theirs alone.</p>
+    <h2>A space for every team, project, or circle</h2>
+    <p class="sub">A space is a small group and its shared memory: the people you invite, the engrams you write, and the files you keep beside them. Start one for anything that has a &ldquo;we&rdquo; &mdash; and keep a private personal space that&rsquo;s yours alone.</p>
     <div class="spaces-grid">
+      <div class="space-pill"><span class="space-pill-name">product-ops</span><span class="space-pill-meta">12 engrams · 4 members</span><span class="space-pill-tag">shared</span></div>
+      <div class="space-pill"><span class="space-pill-name">design-system</span><span class="space-pill-meta">8 engrams · 3 members</span><span class="space-pill-tag">shared</span></div>
       <div class="space-pill"><span class="space-pill-name">the household</span><span class="space-pill-meta">9 engrams · 3 members</span><span class="space-pill-tag">shared</span></div>
-      <div class="space-pill"><span class="space-pill-name">the school run</span><span class="space-pill-meta">5 engrams · 4 members</span><span class="space-pill-tag">shared</span></div>
       <div class="space-pill"><span class="space-pill-name">the accountant</span><span class="space-pill-meta">6 engrams · 2 members</span><span class="space-pill-tag">shared</span></div>
-      <div class="space-pill"><span class="space-pill-name">the japan trip</span><span class="space-pill-meta">4 engrams · 2 members</span><span class="space-pill-tag">shared</span></div>
       <div class="space-pill"><span class="space-pill-name">personal</span><span class="space-pill-meta">18 engrams · only you</span><span class="space-pill-tag">private</span></div>
     </div>
-    <p class="sub">Inside the household space: Emma&rsquo;s allergy list, the plumber who actually turns up, what you decided about the loft. Written down once — known by every conversation after.</p>
+    <p class="sub">Whether it&rsquo;s release decisions and architecture notes for your team, or the spare-key holder and school rhythm at home: written down once, known by every conversation after.</p>
   </div>
 </section>
 
 <section class="section" id="story">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
-    <h2>Tell it once. Let it keep growing.</h2>
-    <p class="sub">A useful detail becomes a shared engram — and is already there next time.</p>
+    <h2>Tell one assistant. Every assistant knows.</h2>
+    <p class="sub">A useful decision becomes a versioned Markdown engram &mdash; ready in your next chat, in another model, or for a teammate.</p>
 
     <div class="story-grid">
       <div class="story-demo">
         <div class="story-msg">
-          <small>You</small>
-          <p>Sam has the spare key. Bins go out Thursday.</p>
+          <small>You · in Claude</small>
+          <p>We moved Friday releases to Tuesday morning, and Sam owns the checklist.</p>
         </div>
         <div class="story-update">
-          <strong>how-our-house-works.md</strong>
-          <span>household · updated v5</span>
+          <strong>release-cadence.md</strong>
+          <span>product-ops · updated v5</span>
         </div>
         <div class="story-msg">
-          <small>Next conversation</small>
-          <p>Sam has the spare key. Bins go out tonight.</p>
+          <small>Teammate · later in Codex</small>
+          <p>Next release is Tuesday morning. Sam owns the checklist &mdash; want me to open it?</p>
         </div>
       </div>
 
@@ -612,21 +672,21 @@ footer a:hover { color: var(--ink); }
           <span class="beat-n">01</span>
           <div>
             <h3>Say it naturally</h3>
-            <p>In the conversation you&rsquo;re already having.</p>
+            <p>In whatever model or terminal you&rsquo;re already working in.</p>
           </div>
         </li>
         <li>
           <span class="beat-n">02</span>
           <div>
-            <h3><span class="reef-name">reef</span> files it</h3>
-            <p>As readable Markdown you can edit or export.</p>
+            <h3><span class="reef-name">reef</span> files &amp; indexes it</h3>
+            <p>As versioned Markdown with links, tags, and hybrid search.</p>
           </div>
         </li>
         <li>
           <span class="beat-n">03</span>
           <div>
-            <h3>Everyone picks up</h3>
-            <p>From the same shared context.</p>
+            <h3>Everyone &amp; every model picks up</h3>
+            <p>From the same shared context &mdash; never repeating yourself.</p>
           </div>
         </li>
       </ol>
@@ -634,13 +694,13 @@ footer a:hover { color: var(--ink); }
 
     <div class="pipeline" id="memory">
       <div class="pipeline-steps" aria-label="Index, read, then write">
-        <span><b>index</b><small>map first</small></span>
+        <span><b>index</b><small>budgeted map first</small></span>
         <span>&rarr;</span>
-        <span><b>read</b><small>fetch what matters</small></span>
+        <span><b>read</b><small>hybrid words + meaning</small></span>
         <span>&rarr;</span>
-        <span><b>write</b><small>leave it better</small></span>
+        <span><b>write</b><small>versioned Markdown</small></span>
       </div>
-      <p class="pipeline-lineage">Inspired by <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener">Karpathy's LLM Wiki</a> · connected over <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">MCP</a>.</p>
+      <p class="pipeline-lineage">Inspired by <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener">Karpathy's LLM Wiki</a> · connected over <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">MCP</a> &amp; CLI.</p>
     </div>
   </div>
 </section>
@@ -731,7 +791,7 @@ footer a:hover { color: var(--ink); }
 
             <article class="tour-screen" data-tour-screen role="tabpanel" aria-label="Editing a Markdown engram" aria-hidden="true">
               <div class="tour-editor-field"><label>Title</label><div class="tour-input">How our house works</div></div>
-              <div class="tour-editor-field"><label>Tags</label><div class="tour-input">home, practical</div></div>
+              <div class="tour-editor-field"><label>Tags</label><div class="tour-input tour-tags"><span class="tour-chip">home ×</span><span class="tour-chip">practical ×</span></div></div>
               <div class="tour-editor-field"><label>Body</label><div class="tour-input mono">## The useful bits
 - Wi-Fi: downstairs network
 - Bins go out Thursday night
@@ -740,37 +800,6 @@ footer a:hover { color: var(--ink); }
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <p class="eyebrow">Yours, actually</p>
-    <h2>Built to be trusted with a life</h2>
-    <p class="sub">A shared memory only works when ownership is clear, consent is visible, and leaving is always possible.</p>
-    <div class="trust-grid">
-      <article class="trust-card">
-        <div class="trust-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        </div>
-        <h3>Private by architecture</h3>
-        <p>Your personal space is invisible to everyone else — enforced row by row in the database itself, not by app code promising to behave.</p>
-      </article>
-      <article class="trust-card">
-        <div class="trust-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <h3>Sharing is consent</h3>
-        <p>Nothing moves from private to shared without an explicit yes, and a shared space always shows exactly who can read it.</p>
-      </article>
-      <article class="trust-card">
-        <div class="trust-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
-        </div>
-        <h3>Leave with everything</h3>
-        <p>One export turns every engram into plain files on your machine. Your memory outlives any service — including this one.</p>
-      </article>
     </div>
   </div>
 </section>
