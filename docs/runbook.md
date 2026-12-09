@@ -1101,7 +1101,8 @@ client `workos-authkit-reef`
 (`1031211140102-4hr2i8qkter8hk9a0rm8do80g8o3l50j.apps.googleusercontent.com`).
 Its redirect URIs are the two WorkOS shows under Authentication → Providers →
 Google: `…/google/0lpMl3nrO2oiuQzrVISq5isa0/callback` (Production) and
-`…/google/fEN4plmAg7rOsABv0eQW6vXFE/callback` (Staging). The publishing
+`…/google/fEN4plmAg7rOsABv0eQW6vXFE/callback` (Staging). Only Production uses
+the client; Staging runs on WorkOS's demo credentials. The publishing
 status must be **In production**: in **Testing**, Google refuses everyone who
 is not a listed test user.
 
