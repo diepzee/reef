@@ -950,7 +950,13 @@ a.topbar-crumb:hover {
   width: 100%;
   min-width: 640px;
   height: auto;
-  max-height: 600px;
+  max-height: 640px;
+  user-select: none;
+}
+
+.space-graph.dragging,
+.space-graph.dragging * {
+  cursor: grabbing !important;
 }
 
 .graph-cluster-ring {
@@ -958,6 +964,8 @@ a.topbar-crumb:hover {
   stroke: var(--hairline);
   stroke-width: 1;
   stroke-dasharray: 4 4;
+  cursor: grab;
+  touch-action: none;
   transition: stroke var(--t-fast) var(--ease), fill var(--t-fast) var(--ease);
 }
 
@@ -975,6 +983,15 @@ a.topbar-crumb:hover {
   fill: var(--muted);
   text-transform: uppercase;
   text-decoration: none;
+  paint-order: stroke fill;
+  stroke: var(--ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.graph-cluster-sub {
+  font-size: 9.5px;
+  opacity: 0.72;
 }
 
 .graph-cluster-label.active {
@@ -1027,6 +1044,10 @@ a.topbar-crumb:hover {
   font-size: 10.5px;
   fill: var(--ink-secondary);
   pointer-events: none;
+  paint-order: stroke fill;
+  stroke: var(--ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .graph-node-pill-bg {
@@ -1043,6 +1064,11 @@ a.topbar-crumb:hover {
 .graph-node-link {
   text-decoration: none;
   cursor: pointer;
+}
+
+.graph-draggable {
+  cursor: grab;
+  touch-action: none;
 }
 
 .graph-dimmed {
