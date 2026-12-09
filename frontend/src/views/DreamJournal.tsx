@@ -45,31 +45,45 @@ export default function DreamJournal() {
   }
 
   return <div className="memory-settings">
-    <h1>Dream journal</h1>
-    <p className="muted">See what a dream changed in your spaces. Undo keeps later changes made by anyone.</p>
-    {error && <p role="alert" className="notice">{error} <button onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>}
-    {message && <p role="status">{message}</p>}
-    {!dreams && !error && <p role="status">Loading journal…</p>}
-    {dreams?.length === 0 && <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>}
-    {offset > 0 && <button disabled={busy} onClick={() => { setOffset(0); setSelection(null); }}>Newest dreams</button>}
-    {nextOffset !== null && <button disabled={busy} onClick={() => { setOffset(nextOffset); setSelection(null); }}>Older dreams</button>}
+    <div className="memory-head">
+      <h1>Dream journal</h1>
+      <p className="muted">See what a dream changed in your spaces. Undo keeps later changes made by anyone.</p>
+    </div>
+    {error && <div role="alert" className="notice">{error} <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></div>}
+    {message && <p role="status" className="notice ok">{message}</p>}
+    {!dreams && !error && <p role="status" className="muted">Loading journal…</p>}
+    {dreams?.length === 0 && (
+      <div className="empty-card">
+        <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>
+      </div>
+    )}
+    {(offset > 0 || nextOffset !== null) && (
+      <div className="dream-pager">
+        {offset > 0 && <button type="button" disabled={busy} onClick={() => { setOffset(0); setSelection(null); }}>Newest dreams</button>}
+        {nextOffset !== null && <button type="button" disabled={busy} onClick={() => { setOffset(nextOffset); setSelection(null); }}>Older dreams</button>}
+      </div>
+    )}
     {selection && <div className="notice" role="group" aria-label="Confirm undo">
       <p>Undo {selection.action ? "this change" : "this dream's changes in spaces you may write"}? Later changes will be kept.</p>
-      <button disabled={busy} onClick={undo}>Confirm undo</button>{" "}
-      <button disabled={busy} onClick={() => setSelection(null)}>Cancel</button>
+      <div className="ed-toolbar">
+        <button type="button" className="primary" disabled={busy} onClick={undo}>Confirm undo</button>
+        <button type="button" disabled={busy} onClick={() => setSelection(null)}>Cancel</button>
+      </div>
     </div>}
-    {dreams?.map((dream) => <section key={dream.dream}>
-      <h2>{new Date(dream.at).toLocaleString()}</h2>
-      {dream.reason_code && <p className="muted">A check refused these changes.</p>}
-      {Object.entries(dream.spaces).map(([space, counts]) => <div key={space}>
+    {dreams?.map((dream) => <section key={dream.dream} className="dream-card">
+      <div className="dream-card-head">
+        <h2>{new Date(dream.at).toLocaleString()}</h2>
+        {dream.can_undo && <button type="button" disabled={busy} onClick={() => setSelection({ dream: dream.dream })}>Undo dream</button>}
+      </div>
+      {dream.reason_code && <p className="muted dream-refused">A check refused these changes.</p>}
+      {Object.entries(dream.spaces).map(([space, counts]) => <div key={space} className="dream-space">
         <h3>{space}</h3>
         <p>{Object.entries(counts).map(([kind, count]) => `${KINDS[kind] ?? "Change"}: ${count}`).join(" · ")}</p>
         <ul>{dream.actions.filter((a) => a.space === space).map((action) => <li key={action.action}>
-          {KINDS[action.kind] ?? "Change"}: {action.path ?? "engram no longer here"}. {action.undo_note && (NOTES[action.undo_note] ?? "This change was kept.")}{" "}
-          {action.can_undo && <button disabled={busy} onClick={() => setSelection({ dream: dream.dream, action: action.action })}>Undo change</button>}
+          <span>{KINDS[action.kind] ?? "Change"}: {action.path ?? "engram no longer here"}. {action.undo_note && (NOTES[action.undo_note] ?? "This change was kept.")}</span>
+          {action.can_undo && <button type="button" disabled={busy} onClick={() => setSelection({ dream: dream.dream, action: action.action })}>Undo change</button>}
         </li>)}</ul>
       </div>)}
-      {dream.can_undo && <button disabled={busy} onClick={() => setSelection({ dream: dream.dream })}>Undo dream</button>}
     </section>)}
   </div>;
 }

@@ -1862,14 +1862,41 @@ a.topbar-crumb:hover {
  * Memory Settings & Dream Journal
  * ============================================================================ */
 
+.memory-head {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
 .memory-settings h1 {
   margin: 0 0 6px;
   font-size: var(--text-xl);
 }
 
+.memory-head > .muted,
 .memory-settings > .muted {
-  margin: 0 0 20px;
+  margin: 0;
   font-size: var(--text-base);
+}
+
+.memory-settings > .muted {
+  margin-bottom: 18px;
+}
+
+.memory-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.memory-foot > .muted {
+  margin: 0;
+  font-size: var(--text-sm);
+  flex: 1;
+  min-width: 240px;
 }
 
 .memory-controls {
@@ -2082,6 +2109,32 @@ a.topbar-crumb:hover {
 
 .dream-space li:last-child {
   border-bottom: 0;
+}
+
+.dream-refused {
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--text-sm);
+}
+
+.dream-pager {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.empty-card {
+  padding: 16px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--ink-secondary);
+  font-size: var(--text-base);
+}
+
+.empty-card p {
+  margin: 0;
 }
 
 /* ============================================================================
