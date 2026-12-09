@@ -282,6 +282,16 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 }
 .shot img { display: block; width: 100%; height: auto; }
 
+/* The one dark band on the page, in both themes. */
+.point-ink { background: #0a0a0a; color: #b3b3b3; }
+.point-ink h2, .point-ink h3, .point-ink .reef-name { color: #ededed; }
+.point-ink .lead { color: #b3b3b3; }
+.traits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 64px) clamp(40px, 7vw, 104px); margin-top: clamp(48px, 7vw, 88px); }
+.traits > div { padding-top: 24px; border-top: 1px solid #2e2e2e; }
+.trait-term { margin: 0 0 12px; font-size: 15px; font-weight: 500; color: #f27457; }
+.traits h3 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 12px; }
+.traits p:last-child { margin: 0; font-size: 17px; line-height: 1.55; max-width: 30em; }
+@media (prefers-color-scheme: dark) { .point-ink { background: #141414; } }
 .promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 64px); margin-top: clamp(40px, 6vw, 72px); }
 .promise-icon {
   width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
@@ -354,7 +364,7 @@ footer a:hover { color: var(--ink); }
   .relay > .chat, .relay > .engram { width: 100%; }
   .relay-link { width: 2px; height: 36px; transform-origin: center top; }
   .relay-link::after { right: -4px; top: auto; bottom: -5px; }
-  .point-split, .promises, .steps { grid-template-columns: 1fr; }
+  .point-split, .promises, .steps, .traits { grid-template-columns: 1fr; }
   .nav-link { display: none; }
   footer { justify-content: center; text-align: center; }
 }
@@ -500,6 +510,35 @@ footer a:hover { color: var(--ink); }
         <source srcset="/site/app-dark.png" media="(prefers-color-scheme: dark)">
         <img src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
       </picture>
+    </div>
+  </div>
+</section>
+
+<section class="point point-ink" id="memory">
+  <div class="wrap">
+    <h2>Built like a memory, not a database.</h2>
+    <p class="lead">The pages are called engrams, after the word neuroscience uses for the trace a memory leaves behind. The rest of <span class="reef-name">reef</span> follows the same model.</p>
+    <div class="traits">
+      <div>
+        <p class="trait-term">Association</p>
+        <h3>It links what belongs together</h3>
+        <p>Engrams point to each other, and search finds things by what they mean, not only by the words you happened to use.</p>
+      </div>
+      <div>
+        <p class="trait-term">Recall</p>
+        <h3>It starts from the gist</h3>
+        <p>Your assistant first gets a map of everything it may see, then pulls up only what this conversation needs.</p>
+      </div>
+      <div>
+        <p class="trait-term">Consolidation</p>
+        <h3>It tidies up</h3>
+        <p>New facts wait in an inbox. A tidy-up files them, flags what has gone stale, and shows you contradictions instead of quietly picking a winner.</p>
+      </div>
+      <div>
+        <p class="trait-term">Forgetting</p>
+        <h3>It forgets only when you say so</h3>
+        <p>Every version of an engram is kept, so you can always go back. Forgetting is for good, and it always asks first.</p>
+      </div>
     </div>
   </div>
 </section>
