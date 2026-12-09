@@ -1136,7 +1136,32 @@ a.topbar-crumb:hover {
 
 .graph-key {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
   font-size: var(--text-sm);
+}
+
+.graph-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.graph-key-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.graph-key-swatch-internal {
+  background: var(--graph-line);
+}
+
+.graph-key-swatch-cross {
+  background: var(--accent);
 }
 
 .graph-key code {
@@ -2165,6 +2190,36 @@ a.topbar-crumb:hover {
   font-weight: 500;
 }
 
+.dream-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dream-status {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 19px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--hairline);
+  background: var(--elevated);
+  color: var(--ink-secondary);
+}
+
+.dream-status-applied {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.dream-status-refused {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+}
+
 .dream-space {
   padding: 12px 16px;
   border-bottom: 1px solid var(--hairline);
@@ -2177,6 +2232,51 @@ a.topbar-crumb:hover {
 .dream-space h3 {
   margin: 0 0 4px;
   font-size: var(--text-base);
+}
+
+.dream-space h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dream-space h3 a:hover {
+  color: var(--accent);
+}
+
+.dream-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.dream-kind {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 19px;
+  padding: 0 6px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs);
+  background: var(--ground);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.dream-kind-undone {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.dream-action-path {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.dream-action-path:hover {
+  text-decoration: underline;
 }
 
 .dream-space > p {

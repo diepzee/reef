@@ -1,6 +1,7 @@
 /** Journal privacy shape, explicit confirmation and skipped undo feedback. */
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 let dreams: object[] = [];
 let sent: object[] = [];
@@ -17,20 +18,23 @@ mock.module("../api", () => ({
   },
 }));
 const { default: DreamJournal } = await import("./DreamJournal");
+const renderJournal = () => render(<MemoryRouter><DreamJournal /></MemoryRouter>);
 beforeEach(() => { dreams = []; sent = []; fail = false; nextOffset = null; requested = []; });
 afterEach(cleanup);
 
 test("the empty journal explains the switch", async () => {
-  render(<DreamJournal />);
+  renderJournal();
   expect(await screen.findByText(/stays empty until dreaming is switched on/)).toBeDefined();
   expect(screen.queryByRole("button", { name: "Undo dream" })).toBeNull();
 });
 
 test("undo requires a separate click and reports later changes kept", async () => {
   dreams = [{ dream: "dream-1", at: "2026-12-04T10:00:00", status: "applied", can_undo: true,
-    spaces: { team: { rewrite: 1 } }, actions: [{ action: "action-1", kind: "rewrite", space: "team", undone: false, undo_note: null, can_undo: true }] }];
-  render(<DreamJournal />);
-  fireEvent.click(await screen.findByRole("button", { name: "Undo change" }));
+    spaces: { team: { rewrite: 1 } }, actions: [{ action: "action-1", kind: "rewrite", space: "team", path: "plan.md", undone: false, undo_note: null, can_undo: true }] }];
+  renderJournal();
+  expect((await screen.findByRole("link", { name: "plan.md" })).getAttribute("href")).toBe("/s/team/engram/plan.md");
+  expect(screen.getByRole("link", { name: "team" }).getAttribute("href")).toBe("/s/team");
+  fireEvent.click(screen.getByRole("button", { name: "Undo change" }));
   expect(sent).toHaveLength(0);
   fireEvent.click(screen.getByRole("button", { name: "Confirm undo" }));
   await waitFor(() => expect(sent).toEqual([{ method: "POST", path: "/api/dreams/undo", body: { dream: "dream-1", action: "action-1" } }]));
@@ -43,14 +47,14 @@ test("undo requires a separate click and reports later changes kept", async () =
 test("a viewer has no undo controls", async () => {
   dreams = [{ dream: "dream-1", at: "2026-12-04T10:00:00", status: "shared", can_undo: false,
     spaces: { team: { rewrite: 1 } }, actions: [{ action: "action-1", kind: "rewrite", space: "team", undone: false, undo_note: null, can_undo: false }] }];
-  render(<DreamJournal />);
+  renderJournal();
   await screen.findByRole("heading", { name: "team" });
   expect(screen.queryByRole("button")).toBeNull();
 });
 
 test("failed loads can be retried", async () => {
   fail = true;
-  render(<DreamJournal />);
+  renderJournal();
   await screen.findByRole("alert");
   fail = false;
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -60,7 +64,7 @@ test("failed loads can be retried", async () => {
 
 test("journal navigation requests the next SQL page", async () => {
   nextOffset = 50;
-  render(<DreamJournal />);
+  renderJournal();
   fireEvent.click(await screen.findByRole("button", { name: "Older dreams" }));
   await waitFor(() => expect(requested).toContain("/api/dreams?offset=50"));
   fireEvent.click(screen.getByRole("button", { name: "Newest dreams" }));

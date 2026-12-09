@@ -60,6 +60,12 @@ interface LabelPlacement {
   rect: Rect;
 }
 
+interface RelativeLabelPlacement {
+  relX: number;
+  relY: number;
+  anchor: "start" | "middle" | "end";
+}
+
 interface Offset {
   dx: number;
   dy: number;
@@ -822,11 +828,25 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     [clusters],
   );
 
-  // Freeze label re-placement while dragging so labels don't jump mid-drag.
-  const cachedLabelsRef = useRef<Map<string, LabelPlacement>>(new Map());
+  // Freeze slot choices while dragging so stationary labels never jitter,
+  // while applying each node's cached relative offset so dragged nodes' labels glide live.
+  const cachedRelLabelsRef = useRef<Map<string, RelativeLabelPlacement>>(new Map());
   const engramLabels = useMemo(() => {
-    if (draggingId !== null && cachedLabelsRef.current.size > 0) {
-      return cachedLabelsRef.current;
+    if (draggingId !== null && cachedRelLabelsRef.current.size > 0) {
+      const live = new Map<string, LabelPlacement>();
+      for (const node of nodes) {
+        const rel = cachedRelLabelsRef.current.get(node.id);
+        if (!rel) continue;
+        const x = node.x + rel.relX;
+        const y = node.y + rel.relY;
+        live.set(node.id, {
+          x,
+          y,
+          anchor: rel.anchor,
+          rect: { x1: x, y1: y, x2: x, y2: y },
+        });
+      }
+      return live;
     }
     const next = computeEngramLabels(
       nodes,
@@ -834,7 +854,18 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
       nodeMap,
       Array.from(clusterLabels.values()).map((l) => l.rect),
     );
-    cachedLabelsRef.current = next;
+    const relMap = new Map<string, RelativeLabelPlacement>();
+    for (const node of nodes) {
+      const placed = next.get(node.id);
+      if (placed) {
+        relMap.set(node.id, {
+          relX: placed.x - node.x,
+          relY: placed.y - node.y,
+          anchor: placed.anchor,
+        });
+      }
+    }
+    cachedRelLabelsRef.current = relMap;
     return next;
   }, [nodes, edges, nodeMap, clusterLabels, draggingId]);
 
@@ -1297,10 +1328,16 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
         </div>
       )}
 
-      <p className="graph-key muted">
-        Lines follow <code>[[wiki links]]</code>. Cobalt lines mark cross-space{" "}
-        <code>[[space:engram.md]]</code> references.
-      </p>
+      <div className="graph-key muted" aria-label="Graph legend">
+        <span className="graph-key-item">
+          <span className="graph-key-swatch graph-key-swatch-internal" aria-hidden="true" />
+          Same space <code>[[note.md]]</code>
+        </span>
+        <span className="graph-key-item">
+          <span className="graph-key-swatch graph-key-swatch-cross" aria-hidden="true" />
+          Across spaces <code>[[space:note.md]]</code>
+        </span>
+      </div>
 
       {connections.length === 0 ? (
         <p className="graph-empty muted">No cross-space references yet.</p>
