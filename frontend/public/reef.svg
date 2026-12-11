@@ -2,9 +2,13 @@
   <style>
     .s { stroke: #0a0a0a; }
     .f { fill: #0a0a0a; }
+    .sa { stroke: #c4452b; }
+    .fa { fill: #c4452b; }
     @media (prefers-color-scheme: dark) {
       .s { stroke: #ededed; }
       .f { fill: #ededed; }
+      .sa { stroke: #f27457; }
+      .fa { fill: #f27457; }
     }
   </style>
   <g class="s" stroke-width="3.2" stroke-linecap="round">
@@ -14,24 +18,24 @@
     <line x1="26" y1="13" x2="27" y2="32"/>
     <line x1="27" y1="32" x2="26" y2="51"/>
     <line x1="13" y1="22" x2="27" y2="32"/>
-    <line x1="38" y1="13" x2="51" y2="22"/>
-    <line x1="51" y1="22" x2="50" y2="42"/>
-    <line x1="50" y1="42" x2="38" y2="51"/>
-    <line x1="38" y1="13" x2="37" y2="32"/>
-    <line x1="37" y1="32" x2="38" y2="51"/>
-    <line x1="51" y1="22" x2="37" y2="32"/>
+    <line class="sa" x1="38" y1="13" x2="51" y2="22"/>
+    <line class="sa" x1="51" y1="22" x2="50" y2="42"/>
+    <line class="sa" x1="50" y1="42" x2="38" y2="51"/>
+    <line class="sa" x1="38" y1="13" x2="37" y2="32"/>
+    <line class="sa" x1="37" y1="32" x2="38" y2="51"/>
+    <line class="sa" x1="51" y1="22" x2="37" y2="32"/>
     <line x1="27" y1="32" x2="37" y2="32"/>
   </g>
   <g class="f">
     <circle cx="26" cy="13" r="3.8"/>
-    <circle cx="38" cy="13" r="3.8"/>
+    <circle class="fa" cx="38" cy="13" r="3.8"/>
     <circle cx="13" cy="22" r="3.8"/>
-    <circle cx="51" cy="22" r="3.8"/>
+    <circle class="fa" cx="51" cy="22" r="3.8"/>
     <circle cx="14" cy="42" r="3.8"/>
-    <circle cx="50" cy="42" r="3.8"/>
+    <circle class="fa" cx="50" cy="42" r="3.8"/>
     <circle cx="26" cy="51" r="3.8"/>
-    <circle cx="38" cy="51" r="3.8"/>
+    <circle class="fa" cx="38" cy="51" r="3.8"/>
     <circle cx="27" cy="32" r="4.1"/>
-    <circle cx="37" cy="32" r="4.1"/>
+    <circle class="fa" cx="37" cy="32" r="4.1"/>
   </g>
 </svg>

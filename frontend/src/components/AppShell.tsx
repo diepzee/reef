@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </svg>
                   </button>
                   <Link to="/" className="topbar-brand">
-                    <FrondGlyph color="currentColor" size={18} />
+                    <FrondGlyph color="currentColor" accent="var(--accent)" size={18} />
                     <span>reef</span>
                   </Link>
                   {breadcrumb.map((part, i) => (

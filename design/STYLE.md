@@ -6,6 +6,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 
 - **Direction:** Precision Grid (Option B) — dense, sharp, technical SaaS inspired by engineering tools like Vercel and Stripe. *Chosen so Reef feels like a serious workspace for structured memory, never playful or cartoony.*
 - **Mark:** **Single Fold (3C)** — strict graph of 10 circular nodes and 13 straight lines forming two linked hemispheres with one internal fold per side. *Keeps the reef/brain/graph idea while staying iconic and sharp down to 14px.*
+- **Mark accent:** The right hemisphere (6 lines, 5 nodes) is Reef Coral (`--accent`: `#c4452b` light, `#f27457` dark). The left hemisphere and the bridge between the two stay in ink. Where only one colour is possible (mask icons, Safari pinned tab, print, or a mark that sits in coloured text), use the one-colour version: the same shape, all in that one colour. *Reef and seveneight share one family rule: the accent sits on one structural part of the mark. A whole half stays crisp at 16px; a single line or node does not.*
 - **Copy tone:** Plain, direct engineering prose (ISO 24495-1). Drop playful taglines and marine/organism taxonomy labels where they do not help the user act. *Every word on screen should clarify what the user can do next.*
 - **Space identity:** Spaces are distinguished by name, engram count, access state, and graph links rather than illustrated sea creatures. *Removes visual noise and keeps the workspace scannable as spaces grow.*
 
