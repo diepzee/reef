@@ -91,8 +91,8 @@ _DOOR_SHUT = (
 #: somebody who arrives after it closes should find the refusal unsurprising,
 #: rather than feeling a promise was withdrawn.
 _DOOR_OPEN = (
-    '<p class="sub">reef is invite-only &mdash; but for the launch we set aside '
-    "a number of\n      places. Sign in and take one while they last.</p>"
+    '<p class="sub">reef is free for now. Sign in to start &mdash; '
+    "you do not need\n      an invitation.</p>"
 )
 
 
