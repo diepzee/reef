@@ -318,7 +318,7 @@ def _reasoned(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
 def _confirmable(parser: argparse.ArgumentParser) -> None:
     """Give a staged tool's parser the ``--confirm`` of its second call.
 
-    :param parser: the parser of ``share``, ``forget`` or ``instruct``
+    :param parser: the parser of ``share``, ``forget``, ``instruct`` or ``undo``
     """
     parser.add_argument(
         "--confirm",
@@ -338,7 +338,13 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         parser = _tool_parser(sub, name, help)
         return _reasoned(parser) if reason else parser
 
-    tool("load_index", "start here: protocol, persona and the index of every space")
+    index = tool(
+        "load_index", "start here: protocol, persona and the index of every space"
+    )
+    index.add_argument("--space", help="show one space only")
+    index.add_argument(
+        "--folder", help="expand one folder of that space, such as notes/"
+    )
     recall = tool("recall", "answer a question from memory")
     recall.add_argument("question")
     recall.add_argument("--space", help="search one space only")
@@ -357,6 +363,11 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     open_.add_argument("--as-of", help="ISO-8601 moment to read engrams as of")
     catch_up = tool("catch_up", "list what changed in your spaces")
     catch_up.add_argument("--since", help="ISO-8601 moment; default: last 7 days")
+    catch_up.add_argument(
+        "--dream-offset",
+        type=int,
+        help="read the next page of the dream journal, from dream_next_offset",
+    )
     remember = tool("remember", "keep one quick fact in a space's inbox")
     remember.add_argument("fact", help="fact text; '-' reads stdin")
     remember.add_argument("--space", default="personal")
@@ -389,10 +400,15 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     _add_text_source(correct, "new-text")
     correct.add_argument("--message", required=True)
     correct.add_argument("--expected-version", type=int)
-    undo = tool("undo", "restore an earlier version of an engram")
-    undo.add_argument("space")
-    undo.add_argument("engram")
+    undo = tool(
+        "undo", "restore an earlier version of an engram, or undo a dream in two calls"
+    )
+    undo.add_argument("space", nargs="?")
+    undo.add_argument("engram", nargs="?")
     undo.add_argument("--version", type=int)
+    undo.add_argument("--dream", help="id of a dream to undo, instead of an engram")
+    undo.add_argument("--action", help="undo only this action of the dream")
+    _confirmable(undo)
     forget = tool("forget", "delete an engram or a file for good, in two calls")
     forget.add_argument("space")
     target = forget.add_mutually_exclusive_group(required=True)
@@ -455,8 +471,12 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
         return {"topic": args.topic, "space": args.space, "entries": args.entries}
     if tool == "open":
         return {"refs": args.refs, "as_of": args.as_of}
+    if tool == "load_index":
+        if args.folder is not None and args.space is None:
+            raise CLIError("--folder needs --space")
+        return {"space": args.space, "folder": args.folder}
     if tool == "catch_up":
-        return {"since": args.since}
+        return {"since": args.since, "dream_offset": args.dream_offset}
     if tool == "remember":
         fact = sys.stdin.read() if args.fact == "-" else args.fact
         return {"fact": fact, "space": args.space}
@@ -489,7 +509,18 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
             "expected_version": args.expected_version,
         }
     if tool == "undo":
-        return {"space": args.space, "engram": args.engram, "version": args.version}
+        if args.dream is None and (args.space is None or args.engram is None):
+            raise CLIError("undo needs a space and an engram, or --dream")
+        if args.dream is not None and args.space is not None:
+            raise CLIError("use either a space and an engram, or --dream")
+        return {
+            "space": args.space,
+            "engram": args.engram,
+            "version": args.version,
+            "dream": args.dream,
+            "action": args.action,
+            "confirm": args.confirm,
+        }
     if tool == "forget":
         return {
             "space": args.space,

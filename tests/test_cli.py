@@ -15,7 +15,7 @@ from fastmcp.client.auth import OAuth
 # Declared fastmcp brings jsonschema through fastmcp-slim and mcp.
 from jsonschema import validate
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
-from reef_cli.cli import JsonTokenStore, build_parser, run
+from reef_cli.cli import CLIError, JsonTokenStore, build_parser, run
 
 from reef.server import mcp
 
@@ -107,14 +107,14 @@ async def _call(monkeypatch, tmp_path, argv, result=None):
 
 # Command arguments only; schemas come from the server's tool list below.
 TOOL_ARGUMENT_CASES: dict[str, tuple[list[str], list[str]]] = {
-    "load_index": ([], []),
+    "load_index": ([], ["--space", "household", "--folder", "notes/"]),
     "recall": (["boiler"], ["--space", "household", "--limit", "3"]),
     "brief": (["climbing"], ["--space", "personal", "--entries", "2"]),
     "open": (
         ["personal/notes.md", "household/file/attachments/key#page=2"],
         ["--as-of", "2026-01-01T00:00:00Z"],
     ),
-    "catch_up": ([], ["--since", "2026-01-01T00:00:00Z"]),
+    "catch_up": ([], ["--since", "2026-01-01T00:00:00Z", "--dream-offset", "20"]),
     "remember": (["The boiler is a Vaillant."], ["--space", "household"]),
     "log": (
         ["personal", "training-log.md", "--heading", "Day 1", "--entry", "Climbed."],
@@ -182,6 +182,15 @@ def _cli_argument_cases() -> list[list[str]]:
         )
         cases.extend([[command, *required], [command, *required, *optional, *reason]])
     return cases + [
+        [
+            "undo",
+            "--dream",
+            "00000000-0000-0000-0000-000000000001",
+            "--action",
+            "00000000-0000-0000-0000-000000000002",
+            "--confirm",
+            "token",
+        ],
         ["forget", "personal", "--file", "attachments/manual", "--confirm", "token"],
         [
             "log",
@@ -438,6 +447,27 @@ async def test_correct_and_undo(monkeypatch, tmp_path):
         "undo",
         {"reason": "", "space": "personal", "engram": "plans.md"},
     )
+    await _call(monkeypatch, tmp_path, ["undo", "--dream", "d1", "--confirm", "token"])
+    assert FakeClient.calls[-1] == (
+        "undo",
+        {"reason": "", "dream": "d1", "confirm": "token"},
+    )
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["undo"],
+        ["undo", "personal"],
+        ["undo", "personal", "plans.md", "--dream", "d1"],
+        ["load-index", "--folder", "notes/"],
+    ],
+)
+async def test_commands_refuse_arguments_that_do_not_fit(monkeypatch, tmp_path, argv):
+    """A half-given undo or a folder without its space fails before any call."""
+    with pytest.raises(CLIError):
+        await _call(monkeypatch, tmp_path, argv)
+    assert FakeClient.calls == []
 
 
 async def test_store_file_encodes_bytes_and_infers_mime(monkeypatch, tmp_path, capsys):
