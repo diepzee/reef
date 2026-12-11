@@ -26,10 +26,13 @@ import { Avatar } from "./Avatar";
 export function AccountMenu({
   me,
   placement = "up",
+  onNavigate,
 }: {
   me: Me | null;
-  /** Which way the popup opens; "down" for the mobile header. */
-  placement?: "up" | "down";
+  /** Which way the popup opens: "up" in the full sidebar, "rail" beside the icon rail, "down" in a header. */
+  placement?: "up" | "down" | "rail";
+  /** Optional callback after picking a navigation item (e.g., to close a drawer). */
+  onNavigate?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -82,40 +85,56 @@ export function AccountMenu({
     }
   }
 
+  function handlePick() {
+    setOpen(false);
+    onNavigate?.();
+  }
+
+  const isRail = placement === "rail";
+  const label = me?.display_name ?? "Account";
+
   return (
     <div className={`acct acct-${placement}`} ref={wrapper}>
       <button
         type="button"
         ref={trigger}
-        className="acct-trigger"
+        className={`acct-trigger ${isRail ? "acct-trigger-rail" : ""}`}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={isRail ? label : undefined}
+        title={isRail ? label : undefined}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
       >
-        {me && <Avatar name={me.display_name} size="sm" src={me.avatar} />}
-        <span className="side-me-name">{me?.display_name ?? ""}</span>
+        {me ? (
+          <Avatar name={me.display_name} size="sm" src={me.avatar} />
+        ) : isRail ? (
+          <span className="acct-rail-placeholder" aria-hidden="true" />
+        ) : null}
+        {!isRail && <span className="side-me-name">{me?.display_name ?? ""}</span>}
         {/* Visible with the menu closed — a dot only the menu's contents
             carry tells nobody anything until they've already opened it. */}
         {unread && <span className="acct-dot" aria-label="unread" />}
-        <svg
-          className={`acct-caret ${open ? "open" : ""}`}
-          width="10"
-          height="10"
-          viewBox="0 0 12 12"
-          aria-hidden="true"
-        >
-          <path d="M3 4.5 6 7.5 9 4.5" />
-        </svg>
+        {!isRail && (
+          <svg
+            className={`acct-caret ${open ? "open" : ""}`}
+            width="10"
+            height="10"
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+          >
+            <path d="M3 4.5 6 7.5 9 4.5" />
+          </svg>
+        )}
       </button>
 
       {open && (
         <div className="acct-menu" role="menu">
-          <Link to="/dreams" role="menuitem" className="acct-item" onClick={() => setOpen(false)}>Dream journal</Link>
+          <Link to="/dreams" role="menuitem" className="acct-item" onClick={handlePick}>Dream journal</Link>
           <Link
             to="/profile"
             role="menuitem"
             className="acct-item"
-            onClick={() => setOpen(false)}
+            onClick={handlePick}
           >
             Profile
           </Link>
@@ -123,7 +142,7 @@ export function AccountMenu({
             to="/memory"
             role="menuitem"
             className="acct-item"
-            onClick={() => setOpen(false)}
+            onClick={handlePick}
           >
             Memory
           </Link>
@@ -131,7 +150,7 @@ export function AccountMenu({
             to="/export"
             role="menuitem"
             className="acct-item"
-            onClick={() => setOpen(false)}
+            onClick={handlePick}
           >
             Export
           </Link>
@@ -140,7 +159,7 @@ export function AccountMenu({
             role="menuitem"
             className="acct-item"
             onClick={() => {
-              setOpen(false);
+              handlePick();
               openReleaseNotes();
             }}
           >

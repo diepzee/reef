@@ -10,13 +10,7 @@
  * active-space stack, so clicking it opens the one shared `MembersSheet`
  * (owned by `AppShell`) for this engram's space. The personal space has no
  * membership to administer — `useMembers` already returns `null` for it —
- * so the stack simply doesn't render there, per the brief's "the user's
- * own avatar or none" allowance.
- *
- * The space's own organism sits before the crumb, in its own hue — the same
- * mark `Sidebar`'s rows and `Home`'s cards carry, so the engram announces
- * which space it belongs to by the creature, not by a dot that every space
- * wears the same shape of.
+ * so the stack simply doesn't render there.
  */
 
 import { useEffect, useState } from "react";
@@ -25,8 +19,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError, apiGet, apiSend } from "../api";
 import { AvatarStack } from "../components/Avatar";
 import { engramMetaSentence } from "../components/engramMeta";
-import { SpaceGlyph } from "../components/spaceGlyph";
-import { useSpaceLook } from "../useAppearance";
 import { renderMarkdown } from "../markdown";
 import { useIndex } from "../IndexProvider";
 import type { Engram } from "../types";
@@ -47,10 +39,6 @@ export default function EngramView() {
   const { openMembers } = useMembersSheet();
   const { refresh } = useIndex();
   const navigate = useNavigate();
-  // Above the early returns below: this is a hook, so calling it after a
-  // conditional `return` would change the hook order between the loading
-  // and loaded renders.
-  const { hue, family } = useSpaceLook()(space);
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -102,9 +90,6 @@ export default function EngramView() {
   return (
     <div>
       <div className="page-bar">
-        <span className="page-bar-glyph" aria-hidden="true">
-          <SpaceGlyph alias={space} color={hue.base} size={18} family={family} />
-        </span>
         <Link to={`/s/${space}`} className="page-bar-crumb">
           ‹ <b>{isPersonal ? "Personal" : space}</b>
         </Link>

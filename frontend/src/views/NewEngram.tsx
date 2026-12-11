@@ -45,7 +45,10 @@ export default function NewEngram() {
 
   return (
     <div>
-      <h1>New engram</h1>
+      <div className="ed-head">
+        <h1>New engram</h1>
+        {space && <span className="ed-head-path">{space}</span>}
+      </div>
       <form onSubmit={handleSubmit}>
         <div className="ed-field">
           <label htmlFor="new-page-path" className="ed-label">
@@ -64,7 +67,7 @@ export default function NewEngram() {
             required
           />
         </div>
-        <p className="muted" id="new-page-path-hint" aria-live="polite">
+        <p className="muted ed-note" id="new-page-path-hint" aria-live="polite">
           {problem ? (
             <span className="ed-problem">{problem}</span>
           ) : fixed ? (

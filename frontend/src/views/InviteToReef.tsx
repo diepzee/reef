@@ -74,11 +74,13 @@ export default function InviteToReef() {
 
   return (
     <div>
-      <h1>Invite to <span className="reef-name">reef</span></h1>
-      <p className="muted">
-        They get their own private <span className="reef-name">reef</span>. Nothing of yours is shared — to share a
-        space, use the members panel on that space instead.
-      </p>
+      <div className="export-head">
+        <h1>Invite to <span className="reef-name">reef</span></h1>
+        <p className="muted">
+          They get their own private <span className="reef-name">reef</span>. Nothing of yours is shared — to share a
+          space, use the members panel on that space instead.
+        </p>
+      </div>
 
       {error && <div className="notice"><ReefText text={error} /></div>}
 
@@ -113,7 +115,7 @@ export default function InviteToReef() {
             required
           />
         </div>
-        <p className="muted">
+        <p className="muted ed-note">
           It has to be the address they will sign in with, exactly.
         </p>
 
@@ -140,7 +142,7 @@ export default function InviteToReef() {
             {submitting ? "Inviting…" : "Invite"}
           </button>
           {budget && (
-            <span className="muted">
+            <span className="ed-version-caption">
               {budget.invites_left} of {budget.budget} left this month
             </span>
           )}

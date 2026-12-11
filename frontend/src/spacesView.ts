@@ -1,23 +1,30 @@
 /**
- * The Spaces screen's persisted view preference (spec: "Main screen").
- * localStorage-backed so it survives reloads without a server round-trip;
- * unknown/absent values fall back to the default rather than throwing.
- * Accessed via `window.localStorage` (not the bare global) so the module
- * works unchanged under the jsdom test environment, which installs
- * `window` but no top-level `localStorage` binding.
+ * The Spaces screen's persisted view preference.
+ * Defaults to `"graph"` so the memory graph is Reef's landing surface.
+ * Accessed via `window.localStorage` so the module works under jsdom.
  */
 
 export type SpacesView = "list" | "grid" | "graph";
 
 const KEY = "reef.spacesView";
 
-/** Read the persisted view, defaulting to `"list"` for absent or junk values. */
+/** Default view: graph on desktop, scannable list on narrow phone screens. */
+function defaultSpacesView(): SpacesView {
+  if (typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 900) {
+    return "list";
+  }
+  return "graph";
+}
+
+/** Read the persisted view, falling back to graph on desktop or list on phones. */
 export function getSpacesView(): SpacesView {
   try {
     const stored = window.localStorage.getItem(KEY);
-    return stored === "grid" || stored === "graph" ? stored : "list";
+    return stored === "list" || stored === "grid" || stored === "graph"
+      ? stored
+      : defaultSpacesView();
   } catch {
-    return "list";
+    return defaultSpacesView();
   }
 }
 

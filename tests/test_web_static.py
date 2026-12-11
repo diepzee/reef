@@ -44,7 +44,7 @@ async def test_root_serves_marketing_site(static_client, tmp_path):
 def test_marketing_site_offers_cli_and_agent_skill_setup():
     """The terminal-first path is visible and gives both working entry points."""
     page = (Path(__file__).parents[1] / "site" / "index.html").read_text()
-    assert '<option value="cli"' in page
+    assert 'data-client="cli"' in page
     assert "uv tool install reef-cli" in page
     assert "npm install -g @haai/reef-cli" in page
     assert "reef login" in page
@@ -97,7 +97,7 @@ async def test_root_names_the_open_door_while_it_is_open(
     _door(monkeypatch, is_open=True)
     response = await static_client.get("/")
     assert response.status_code == 200
-    assert "take one while they last" in response.text
+    assert "you do not need" in response.text
     assert "__DOOR__" not in response.text
 
 

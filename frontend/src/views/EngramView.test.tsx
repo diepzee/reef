@@ -20,8 +20,6 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
-import { AppearanceContext } from "../useAppearance";
-
 class FakeApiError extends Error {
   status: number;
   code: string;
@@ -76,15 +74,11 @@ const { default: EngramView } = await import("./EngramView");
 /** Render the view for an engram at `path` in space `space`. */
 async function renderEngram(path: string, space = "trip") {
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {}, setAppearance: () => {} }}
-    >
-      <MemoryRouter initialEntries={[`/s/${space}/engram/${path}`]}>
+    <MemoryRouter initialEntries={[`/s/${space}/engram/${path}`]}>
       <Routes>
         <Route path="/s/:space/engram/*" element={<EngramView />} />
       </Routes>
-      </MemoryRouter>
-    </AppearanceContext.Provider>,
+    </MemoryRouter>,
   );
   await waitFor(() => expect(screen.queryByText("Loading…")).toBeNull());
 }
@@ -173,15 +167,11 @@ test("a refused delete says why and leaves the engram in place", async () => {
 test("an engram that will not load says so instead of hanging", async () => {
   loadFails = new FakeApiError(404, "not_found");
   render(
-    <AppearanceContext.Provider
-      value={{ appearance: {}, setAppearance: () => {} }}
-    >
-      <MemoryRouter initialEntries={["/s/trip/engram/gone.md"]}>
+    <MemoryRouter initialEntries={["/s/trip/engram/gone.md"]}>
       <Routes>
         <Route path="/s/:space/engram/*" element={<EngramView />} />
       </Routes>
-      </MemoryRouter>
-    </AppearanceContext.Provider>,
+    </MemoryRouter>,
   );
   await waitFor(() => expect(screen.getByText("not_found")).toBeDefined());
   // Not stuck on the spinner, and offering no actions for an engram that

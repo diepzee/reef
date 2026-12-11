@@ -41,7 +41,9 @@ export default function NewSpace() {
 
   return (
     <div>
-      <h1>New space</h1>
+      <div className="ed-head">
+        <h1>New space</h1>
+      </div>
       {error && <div className="notice">{error}</div>}
       <form onSubmit={handleSubmit}>
         <div className="ed-field">
@@ -60,7 +62,7 @@ export default function NewSpace() {
             required
           />
         </div>
-        <p className="muted">Lowercase letters, digits, and hyphens — e.g. "trip".</p>
+        <p className="muted ed-note">Lowercase letters, digits, and hyphens — e.g. <code>trip</code>.</p>
         <div className="ed-toolbar">
           <button type="submit" className="ed-save" disabled={submitting || !slug}>
             {submitting ? "Creating…" : "Create space"}

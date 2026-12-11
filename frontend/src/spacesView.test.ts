@@ -1,7 +1,6 @@
 /**
  * Tests the Spaces view preference round-trip against jsdom's real
- * `window.localStorage` (installed by `bunfig.toml`'s `[test] preload`,
- * see `testSetup.ts`) — junk and absent values must fall back to "list".
+ * `window.localStorage` — junk and absent values fall back to `"graph"`.
  */
 
 import { beforeEach, expect, test } from "bun:test";
@@ -12,7 +11,12 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-test("defaults to list", () => {
+test("defaults to graph", () => {
+  expect(getSpacesView()).toBe("graph");
+});
+
+test("round-trips list", () => {
+  setSpacesView("list");
   expect(getSpacesView()).toBe("list");
 });
 
@@ -21,18 +25,13 @@ test("round-trips grid", () => {
   expect(getSpacesView()).toBe("grid");
 });
 
-test("round-trips graph", () => {
+test("round-trips back to graph", () => {
+  setSpacesView("list");
   setSpacesView("graph");
   expect(getSpacesView()).toBe("graph");
 });
 
-test("round-trips back to list", () => {
-  setSpacesView("grid");
-  setSpacesView("list");
-  expect(getSpacesView()).toBe("list");
-});
-
 test("ignores junk stored values", () => {
   window.localStorage.setItem("reef.spacesView", "carousel");
-  expect(getSpacesView()).toBe("list");
+  expect(getSpacesView()).toBe("graph");
 });

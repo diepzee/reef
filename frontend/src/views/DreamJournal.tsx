@@ -1,5 +1,6 @@
 /** The visible part of each dream, with an explicit undo choice. */
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiGet, apiSend } from "../api";
 
 type Action = { action: string; kind: string; space: string; path?: string | null; undone: boolean; undo_note: string | null; can_undo: boolean };
@@ -9,6 +10,12 @@ const NOTES: Record<string, string> = {
   undone: "Undone.", later_change: "Kept a later change.", subject_missing: "The engram or link is no longer here.",
   history_missing: "The earlier revision is no longer here.", merge_still_uses_this: "Undo the merged engram's rewrite first.",
   links_still_use_this: "Links still use this engram. Undo those links first.", already_undone: "Already undone.",
+};
+const STATUS_LABELS: Record<string, string> = {
+  applied: "Applied",
+  refused: "Refused",
+  shared: "Shared space",
+  undone: "Undone",
 };
 
 export default function DreamJournal() {
@@ -45,31 +52,71 @@ export default function DreamJournal() {
   }
 
   return <div className="memory-settings">
-    <h1>Dream journal</h1>
-    <p className="muted">See what a dream changed in your spaces. Undo keeps later changes made by anyone.</p>
-    {error && <p role="alert" className="notice">{error} <button onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>}
-    {message && <p role="status">{message}</p>}
-    {!dreams && !error && <p role="status">Loading journal…</p>}
-    {dreams?.length === 0 && <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>}
-    {offset > 0 && <button disabled={busy} onClick={() => { setOffset(0); setSelection(null); }}>Newest dreams</button>}
-    {nextOffset !== null && <button disabled={busy} onClick={() => { setOffset(nextOffset); setSelection(null); }}>Older dreams</button>}
+    <div className="memory-head">
+      <h1>Dream journal</h1>
+      <p className="muted">See what a dream changed in your spaces. Undo keeps later changes made by anyone.</p>
+    </div>
+    {error && <div role="alert" className="notice">{error} <button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</button></div>}
+    {message && <p role="status" className="notice ok">{message}</p>}
+    {!dreams && !error && <p role="status" className="muted">Loading journal…</p>}
+    {dreams?.length === 0 && (
+      <div className="empty-card">
+        <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>
+      </div>
+    )}
+    {(offset > 0 || nextOffset !== null) && (
+      <div className="dream-pager">
+        {offset > 0 && <button type="button" disabled={busy} onClick={() => { setOffset(0); setSelection(null); }}>Newest dreams</button>}
+        {nextOffset !== null && <button type="button" disabled={busy} onClick={() => { setOffset(nextOffset); setSelection(null); }}>Older dreams</button>}
+      </div>
+    )}
     {selection && <div className="notice" role="group" aria-label="Confirm undo">
       <p>Undo {selection.action ? "this change" : "this dream's changes in spaces you may write"}? Later changes will be kept.</p>
-      <button disabled={busy} onClick={undo}>Confirm undo</button>{" "}
-      <button disabled={busy} onClick={() => setSelection(null)}>Cancel</button>
+      <div className="ed-toolbar">
+        <button type="button" className="primary" disabled={busy} onClick={undo}>Confirm undo</button>
+        <button type="button" disabled={busy} onClick={() => setSelection(null)}>Cancel</button>
+      </div>
     </div>}
-    {dreams?.map((dream) => <section key={dream.dream}>
-      <h2>{new Date(dream.at).toLocaleString()}</h2>
-      {dream.reason_code && <p className="muted">A check refused these changes.</p>}
-      {Object.entries(dream.spaces).map(([space, counts]) => <div key={space}>
-        <h3>{space}</h3>
+    {dreams?.map((dream) => <section key={dream.dream} className="dream-card">
+      <div className="dream-card-head">
+        <div className="dream-card-meta">
+          <h2>{new Date(dream.at).toLocaleString()}</h2>
+          {dream.status && (
+            <span className={`dream-status dream-status-${dream.status}`}>
+              {STATUS_LABELS[dream.status] ?? dream.status}
+            </span>
+          )}
+        </div>
+        {dream.can_undo && <button type="button" disabled={busy} onClick={() => setSelection({ dream: dream.dream })}>Undo dream</button>}
+      </div>
+      {dream.reason_code && <p className="muted dream-refused">A check refused these changes.</p>}
+      {Object.entries(dream.spaces).map(([space, counts]) => <div key={space} className="dream-space">
+        <h3>
+          <Link to={`/s/${encodeURIComponent(space)}`}>{space}</Link>
+        </h3>
         <p>{Object.entries(counts).map(([kind, count]) => `${KINDS[kind] ?? "Change"}: ${count}`).join(" · ")}</p>
         <ul>{dream.actions.filter((a) => a.space === space).map((action) => <li key={action.action}>
-          {KINDS[action.kind] ?? "Change"}: {action.path ?? "engram no longer here"}. {action.undo_note && (NOTES[action.undo_note] ?? "This change was kept.")}{" "}
-          {action.can_undo && <button disabled={busy} onClick={() => setSelection({ dream: dream.dream, action: action.action })}>Undo change</button>}
+          <span className="dream-action-row">
+            <span className={`dream-kind ${action.undone ? "dream-kind-undone" : ""}`}>
+              {KINDS[action.kind] ?? "Change"}
+            </span>
+            {action.path ? (
+              <Link
+                to={`/s/${encodeURIComponent(action.space)}/engram/${action.path}`}
+                className="dream-action-path"
+              >
+                {action.path}
+              </Link>
+            ) : (
+              <span className="muted">engram no longer here</span>
+            )}
+            {action.undo_note && (
+              <span className="muted">{NOTES[action.undo_note] ?? "This change was kept."}</span>
+            )}
+          </span>
+          {action.can_undo && <button type="button" disabled={busy} onClick={() => setSelection({ dream: dream.dream, action: action.action })}>Undo change</button>}
         </li>)}</ul>
       </div>)}
-      {dream.can_undo && <button disabled={busy} onClick={() => setSelection({ dream: dream.dream })}>Undo dream</button>}
     </section>)}
   </div>;
 }

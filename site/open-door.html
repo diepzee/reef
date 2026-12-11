@@ -8,78 +8,97 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="reef">
 <style>
 @font-face {
-  font-family: "Nunito";
-  src: url("/site/nunito-latin.woff2") format("woff2");
-  font-weight: 200 1000;
-  font-style: normal;
-  font-display: swap;
+  font-family: "Geist";
+  src: url("/site/geist-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/site/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
 }
 :root {
-  --ground: #fbfcfd; --panel: #f2f7f8; --hairline: #e5edf0;
-  --ink: #1c2b33; --muted: #7b8a92;
-  --accent: #0d9488; --accent-deep: #0b6b62; --accent-soft: #e7f9f4;
-  --cta-ink: #ffffff;
+  color-scheme: light;
+  --ground: #fafafa; --panel: #ffffff; --hairline: #e5e5e5;
+  --ink: #0a0a0a; --ink-secondary: #404040; --muted: #666666;
+  --primary: #171717; --primary-hover: #2e2e2e; --on-primary: #ffffff;
+  --accent: #c4452b;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #0d1a20; --panel: #0f2129; --hairline: #1c333d;
-    --ink: #e2f1f5; --muted: #8fb0ba;
-    --accent: #38bdd8; --accent-deep: #7ce3d3; --accent-soft: #123a35;
-    --cta-ink: #06282e;
+    color-scheme: dark;
+    --ground: #000000; --panel: #0a0a0a; --hairline: #262626;
+    --ink: #ededed; --ink-secondary: #b3b3b3; --muted: #8a8a8a;
+    --primary: #ffffff; --primary-hover: #e5e5e5; --on-primary: #0a0a0a;
+    --accent: #f27457;
   }
 }
 * { box-sizing: border-box; }
-.reef-name { color: var(--accent); }
+.reef-name { color: var(--ink); font-weight: 600; }
 body {
   margin: 0; min-height: 100vh; background: var(--ground); color: var(--ink);
-  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 17px; line-height: 1.6;
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14.5px; line-height: 1.6;
   display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  -webkit-font-smoothing: antialiased;
 }
-main { max-width: 34rem; }
-.brand {
-  display: inline-flex; align-items: baseline; gap: 7px;
-  font-weight: 800; font-size: 1.25rem; color: var(--accent);
-  text-decoration: none; margin-bottom: 2rem;
-}
-h1 { font-size: 1.9rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 1rem; }
-p { margin: 0 0 1rem; }
-.muted { color: var(--muted); }
-.tried {
+main {
+  width: 100%; max-width: 30rem;
   background: var(--panel); border: 1px solid var(--hairline);
-  border-radius: 12px; padding: 0.85rem 1.1rem; margin: 1.5rem 0;
+  border-radius: 6px; padding: 28px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 15px; letter-spacing: -0.02em;
+  color: var(--ink); text-decoration: none; margin-bottom: 20px;
+}
+h1 { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 12px; }
+p { margin: 0 0 12px; color: var(--ink-secondary); }
+.muted { color: var(--muted); font-size: 13.5px; }
+.tried {
+  background: var(--ground); border: 1px solid var(--hairline);
+  border-radius: 4px; padding: 12px 14px; margin: 18px 0;
 }
 .tried .label {
-  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--muted); margin-bottom: 0.15rem;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); margin-bottom: 4px;
 }
-.tried .email { font-weight: 700; word-break: break-all; }
+.tried .email {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 13px; font-weight: 500; color: var(--ink); word-break: break-all;
+}
 .btn {
-  display: inline-block; background: var(--accent); color: var(--cta-ink);
-  font-weight: 700; font-size: 0.95rem; text-decoration: none;
-  padding: 0.6rem 1.35rem; border-radius: 999px; margin-top: 0.5rem;
+  display: inline-flex; align-items: center; min-height: 34px;
+  background: var(--primary); color: var(--on-primary);
+  font-weight: 500; font-size: 13px; text-decoration: none;
+  padding: 0 14px; border-radius: 4px; margin-top: 8px;
 }
-.btn:hover { background: var(--accent-deep); }
-.btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn:hover { background: var(--primary-hover); }
+.btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .notice {
-  background: var(--panel); border: 1px solid var(--hairline);
-  border-left: 3px solid var(--accent); border-radius: 12px;
-  padding: 0.85rem 1.1rem; margin-top: 1.5rem;
+  background: var(--ground); border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent); border-radius: 4px;
+  padding: 10px 12px; margin-top: 16px; font-size: 13.5px;
 }
 button.btn { border: 0; cursor: pointer; font-family: inherit; }
-button.btn:disabled { opacity: 0.6; cursor: default; }
+button.btn:disabled { opacity: 0.5; cursor: default; }
 </style>
 </head>
 <body>
 <main>
-  <a class="brand" href="/">reef</a>
-  <h1>Come in — we opened the door for the launch.</h1>
+  <a class="brand" href="/">
+    <svg width="20" height="19" viewBox="7 8 50 48" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="26" y1="13" x2="13" y2="22"/><line x1="13" y1="22" x2="14" y2="42"/><line x1="14" y1="42" x2="26" y2="51"/><line x1="26" y1="13" x2="27" y2="32"/><line x1="27" y1="32" x2="26" y2="51"/><line x1="13" y1="22" x2="27" y2="32"/><line x1="38" y1="13" x2="51" y2="22" stroke="var(--accent)"/><line x1="51" y1="22" x2="50" y2="42" stroke="var(--accent)"/><line x1="50" y1="42" x2="38" y2="51" stroke="var(--accent)"/><line x1="38" y1="13" x2="37" y2="32" stroke="var(--accent)"/><line x1="37" y1="32" x2="38" y2="51" stroke="var(--accent)"/><line x1="51" y1="22" x2="37" y2="32" stroke="var(--accent)"/><line x1="27" y1="32" x2="37" y2="32"/></g><g fill="currentColor"><circle cx="26" cy="13" r="3.8"/><circle cx="38" cy="13" r="3.8" fill="var(--accent)"/><circle cx="13" cy="22" r="3.8"/><circle cx="51" cy="22" r="3.8" fill="var(--accent)"/><circle cx="14" cy="42" r="3.8"/><circle cx="50" cy="42" r="3.8" fill="var(--accent)"/><circle cx="26" cy="51" r="3.8"/><circle cx="38" cy="51" r="3.8" fill="var(--accent)"/><circle cx="27" cy="32" r="4.1"/><circle cx="37" cy="32" r="4.1" fill="var(--accent)"/></g></svg>
+    <span>reef</span>
+  </a>
+  <h1>Come in. reef is open, and free for now.</h1>
   <p>
     <span class="reef-name">reef</span> is normally invite&#8209;only: there is no sign&#8209;up, and you get in
-    when someone already using it invites you. For the launch we set aside a
-    number of places, and while they last you can take one yourself.
+    when someone already using it invites you. For now you do not need an
+    invitation: you can join yourself, and it costs nothing.
   </p>
 
   <div class="tried">
@@ -93,9 +112,9 @@ button.btn:disabled { opacity: 0.6; cursor: default; }
     — the address cannot be changed afterwards.
   </p>
 
-  <button class="btn" id="join" type="button">Take a place</button>
+  <button class="btn" id="join" type="button">Join reef</button>
   <p class="notice" id="failed" hidden>
-    The places are gone, or the door has since closed. Ask whoever told you
+    Joining without an invitation has closed, or all places are taken. Ask whoever told you
     about <span class="reef-name">reef</span> to invite this address instead.
   </p>
 </main>

@@ -49,13 +49,15 @@ export default function Connect() {
 
   return (
     <div>
-      <h1>
-        Add <span className="reef-name">reef</span> to Claude
-      </h1>
-      <p className="muted">
-        <span className="reef-name">reef</span> is built to be read and written
-        by an assistant. Connect it once and Claude can remember with you.
-      </p>
+      <div className="export-head">
+        <h1>
+          Add <span className="reef-name">reef</span> to Claude
+        </h1>
+        <p className="muted">
+          <span className="reef-name">reef</span> is built to be read and written
+          by an assistant. Connect it once and Claude can remember with you.
+        </p>
+      </div>
 
       <div className="export-card">
         <div className="export-card-copy">
@@ -64,7 +66,7 @@ export default function Connect() {
         </div>
         <div className="connect-url">
           <code>{endpoint}</code>
-          <button type="button" className="button" onClick={copy}>
+          <button type="button" className="primary" onClick={copy}>
             {copied ? "Copied" : "Copy"}
           </button>
         </div>

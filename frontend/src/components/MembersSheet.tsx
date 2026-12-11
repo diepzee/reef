@@ -45,14 +45,11 @@ import { useNavigate } from "react-router-dom";
 
 import { ApiError, apiSend } from "../api";
 import { useIndex } from "../IndexProvider";
-import { useSpaceLook } from "../useAppearance";
 import { useMe } from "../useMe";
 import { useMediaQuery } from "../useMediaQuery";
 import { useMembers } from "../useMembers";
 import type { InviteResult } from "../types";
 import { Avatar } from "./Avatar";
-import { LookPicker } from "./LookPicker";
-import { SpaceGlyph } from "./spaceGlyph";
 
 /** Props for {@link MembersSheet}. */
 interface MembersSheetProps {
@@ -68,7 +65,6 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
   const navigate = useNavigate();
   const isDesktop = useMediaQuery("(min-width: 900px)");
   const { members, error, refresh } = useMembers(space);
-  const { hue, family } = useSpaceLook()(space);
   const { me } = useMe();
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState("");
@@ -251,12 +247,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
         {!isDesktop && <div className="mbs-grip" aria-hidden="true" />}
         <div className="mbs-head">
           <div>
-            <h2 className="mbs-title">
-              <span className="mbs-glyph" aria-hidden="true">
-                <SpaceGlyph alias={space} color={hue.base} size={20} family={family} />
-              </span>
-              People in {space}
-            </h2>
+            <h2 className="mbs-title">People in {space}</h2>
             <p className="mbs-sub">Everyone here can see every engram.</p>
           </div>
           <button
@@ -380,24 +371,21 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
                 autoComplete="off"
               />
             </form>
-            {disclosure && <div className="mbs-disclose">⚠ {disclosure}</div>}
+            {disclosure && <div className="mbs-disclose">{disclosure}</div>}
           </>
         )}
 
         {/*
-          For everybody, not just owners: how a space reads to you is the one
-          thing in this sheet a non-owner can change. All three settings here
-          — the name, the colour, the creature — change this space for you and
-          for nobody else in it, which is why they share a section and why
-          the note below says it once rather than three times.
+          For everybody, not just owners: renaming a space changes it only for
+          you and for nobody else in it.
         */}
-        <div className="mbs-label">Appearance</div>
+        <div className="mbs-label">Your name for this space</div>
         <p className="mbs-note">
           Only you. Everyone else keeps seeing this space their own way.
         </p>
         {renameError && <div className="notice">{renameError}</div>}
-        <div className="look-field">
-          <div className="look-label">Name</div>
+        <div className="mbs-field">
+          <div className="mbs-field-label">Name</div>
           {renaming ? (
             <form className="mbs-rename" onSubmit={rename}>
               <input
@@ -432,7 +420,6 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
             </button>
           )}
         </div>
-        <LookPicker alias={space} />
 
         {/*
           The way out, moved here from SpaceView's body. Which way is on
