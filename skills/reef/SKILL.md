@@ -11,6 +11,11 @@ application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named
 command does not cover an unusual call.
 
+The named commands come with the Python package: `uv tool install reef-cli`.
+The npm package `@haai/reef-cli` has only `reef login`, `reef logout`,
+`reef tools` and `reef call`. With that one, make every call below as
+`reef call <tool_name> '<json-object>'`.
+
 Reef keeps **engrams** (Markdown notes) in **spaces**. Every person has a
 private space called `personal` and may be in shared ones.
 
@@ -117,8 +122,9 @@ Restore an earlier version after a wrong change with
 
 ## Staged changes: show the effect, wait for a yes
 
-`share`, `forget` and `instruct` take two calls. The first changes nothing and
-returns the effect and a token. Show the user the effect and wait for their
+`share`, `forget` and `instruct` always take two calls. So does a `write`
+that adds `replaces` to an engram, and so does undoing a dream. The first call
+changes nothing and returns the effect and a token. Show the user the effect and wait for their
 yes in this conversation. Then repeat the call with the same arguments and
 `--confirm TOKEN`. A general preference stated earlier is not a yes to a
 specific change.
@@ -137,6 +143,17 @@ reef share profile.md family --confirm TOKEN        # after the user's yes
 - **Instruct.** `reef instruct --body-file /tmp/persona.md` replaces the
   persona that every assistant the user uses follows. Show the exact new text
   first. The operating protocol is product code, not an engram.
+- **Write with `replaces`.** An engram's body may start with a block between
+  `---` lines that says it `replaces` another engram. The first `reef write`
+  returns the effect; repeat it with `--confirm TOKEN`.
+- **Undo a dream.** A dream is a tidy-up Reef did on its own. Undoing one has
+  no named flags, so pass the arguments as JSON, first without and then with
+  the token:
+
+  ```bash
+  reef call undo '{"reason":"asked to undo the dream","dream":"<dream id>"}'
+  reef call undo '{"reason":"asked to undo the dream","dream":"<dream id>","confirm":"TOKEN"}'
+  ```
 
 ## Files
 
