@@ -747,7 +747,7 @@ footer a:hover { color: var(--ink); }
     </div>
 
     <div class="setup-panel" data-client="cli" hidden>
-      <p class="sub">The <code>reef</code> CLI mirrors every MCP tool as JSON, and the bundled skill teaches agents how to retrieve, write, and share memory safely.</p>
+      <p class="sub">The <code>reef</code> CLI mirrors every MCP tool as JSON, and the Reef skill teaches agents how to retrieve, write, and share memory safely.</p>
       <div class="steps">
         <div class="step">
           <span class="step-num">01</span>
@@ -757,7 +757,7 @@ footer a:hover { color: var(--ink); }
             <code id="reef-cli-install">uv tool install reef-cli</code>
             <button type="button" class="copy-value" data-copy-target="reef-cli-install" data-label="Copy">Copy</button>
           </div>
-          <p>Prefer Node? A minimal twin ships on npm:</p>
+          <p>Prefer Node? A smaller package is on npm. It has <code>login</code>, <code>tools</code> and <code>call</code> only; the skill in step 3 needs the uv one.</p>
           <div class="urlrow">
             <code id="reef-cli-install-npm">npm install -g @haai/reef-cli</code>
             <button type="button" class="copy-value" data-copy-target="reef-cli-install-npm" data-label="Copy">Copy</button>
@@ -775,7 +775,7 @@ footer a:hover { color: var(--ink); }
         <div class="step">
           <span class="step-num">03</span>
           <h3>Give your agent the skill</h3>
-          <p>Ask an agent with skill support to install the bundled Reef workflow:</p>
+          <p>The skill is a separate file in the reef repository. Ask an agent with skill support to install it:</p>
           <div class="urlrow">
             <code id="reef-skill-install">Install the Reef skill from https://github.com/diepzee/reef/tree/main/skills/reef</code>
             <button type="button" class="copy-value" data-copy-target="reef-skill-install" data-label="Copy">Copy</button>

@@ -19,8 +19,9 @@ What makes it different from an assistant's built-in memory:
   then fetches only the engrams the conversation actually needs.
 - **Yours to leave with.** Everything exports, and deleting means deleted.
 
-reef is invitation-only: there is no public sign-up, and people arrive because
-someone already inside adds them to a space.
+reef is free for now. While sign-up is open, anyone can join without an
+invitation; the home page says whether it is. People also arrive because
+someone already inside invites them to a space.
 
 ## Pages
 
@@ -38,4 +39,9 @@ someone already inside adds them to a space.
 
 - MCP endpoint: https://reefwith.me/mcp
 - Source: https://github.com/diepzee/reef
-- CLI: `uv tool install reef-cli` (Python) or `npm install -g @haai/reef-cli`
+- CLI: `uv tool install reef-cli` (Python, every tool as a named command) or
+  `npm install -g @haai/reef-cli` (`login`, `tools` and `call` only)
+- Claude Code plugin: `claude plugin marketplace add diepzee/reef`, then
+  `claude plugin install reef@haai`
+- Agent skill: https://github.com/diepzee/reef/tree/main/skills/reef (needs
+  the Python CLI)
