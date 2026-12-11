@@ -97,7 +97,7 @@ async def test_root_names_the_open_door_while_it_is_open(
     _door(monkeypatch, is_open=True)
     response = await static_client.get("/")
     assert response.status_code == 200
-    assert "take one while they last" in response.text
+    assert "you do not need" in response.text
     assert "__DOOR__" not in response.text
 
 
