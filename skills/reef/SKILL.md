@@ -146,13 +146,12 @@ reef share profile.md family --confirm TOKEN        # after the user's yes
 - **Write with `replaces`.** An engram's body may start with a block between
   `---` lines that says it `replaces` another engram. The first `reef write`
   returns the effect; repeat it with `--confirm TOKEN`.
-- **Undo a dream.** A dream is a tidy-up Reef did on its own. Undoing one has
-  no named flags, so pass the arguments as JSON, first without and then with
-  the token:
+- **Undo a dream.** A dream is a tidy-up Reef did on its own. Undo a whole
+  dream, or one action of it with `--action <id>`:
 
   ```bash
-  reef call undo '{"reason":"asked to undo the dream","dream":"<dream id>"}'
-  reef call undo '{"reason":"asked to undo the dream","dream":"<dream id>","confirm":"TOKEN"}'
+  reef undo --dream <dream-id>                    # first call
+  reef undo --dream <dream-id> --confirm TOKEN    # after the user's yes
   ```
 
 ## Files
