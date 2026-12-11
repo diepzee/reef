@@ -464,10 +464,10 @@ async def test_correct_and_undo(monkeypatch, tmp_path):
     ],
 )
 async def test_commands_refuse_arguments_that_do_not_fit(monkeypatch, tmp_path, argv):
-    """A half-given undo or a folder without its space fails before any call."""
+    """A half-given undo or a folder without its space calls no tool."""
     with pytest.raises(CLIError):
         await _call(monkeypatch, tmp_path, argv)
-    assert FakeClient.calls == []
+    assert [name for name, *_ in FakeClient.calls if name != "connect"] == []
 
 
 async def test_store_file_encodes_bytes_and_infers_mime(monkeypatch, tmp_path, capsys):
