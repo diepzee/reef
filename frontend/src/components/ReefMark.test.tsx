@@ -48,3 +48,18 @@ test("the frond glyph paints in the colour it is handed", () => {
   const { container } = render(<FrondGlyph color="#0aa" />);
   expect(container.innerHTML).toContain("#0aa");
 });
+
+test("the mark paints its right hemisphere in the accent token", () => {
+  const { container } = render(<ReefMark />);
+  expect(container.querySelectorAll('line[stroke="var(--accent)"]').length).toBe(6);
+  expect(container.querySelectorAll('circle[fill="var(--accent)"]').length).toBe(5);
+});
+
+test("the frond glyph stays one colour unless it is handed an accent", () => {
+  const mono = render(<FrondGlyph color="#0aa" />);
+  expect(mono.container.innerHTML).not.toContain("var(--accent)");
+  cleanup();
+  const accented = render(<FrondGlyph color="#0aa" accent="#c00" />);
+  expect(accented.container.querySelectorAll('line[stroke="#c00"]').length).toBe(6);
+  expect(accented.container.querySelectorAll('circle[fill="#c00"]').length).toBe(5);
+});
