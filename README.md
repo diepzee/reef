@@ -266,17 +266,19 @@ Copyright is held by Haai BV.
 The product is **reef**, and so is the Python module. `rif` was the working
 name, and it survived far longer than intended.
 
-What is still called `rif` is everything a running system remembers, because
-those are not names anybody reads — they are keys something already wrote
-down:
+Most of what a running system remembers has since been renamed too: the
+migration key, the SQL helper functions, the environment variables, the
+Railway project and services, and the WorkOS and Google sign-in setup. The code still accepts the old
+spelling wherever a deployment may still hold it, and says so next to each
+fallback (`LEGACY_PREFIX`, `FORMER_*`).
 
-| Still `rif` | What it is | Why it stays |
+What is still called `rif`, as of 9 Dec 2026:
+
+| Still `rif` | What it is | What renaming it takes |
 |---|---|---|
-| `app_name="rif"` | Piccolo's key in the `migration` table | Renaming it makes Piccolo find zero applied migrations and replay the whole chain against a populated database |
-| `rif_roster`, `rif_admit_member`, … | SQL helper functions | They are the row-level-security boundary; renaming them is live DDL on the part of the system that must not be got wrong |
-| `rif`, `rif_authz`, `rif_probe` | database roles | RLS is only enforced against the right roles, and the suite asserts privileges as `rif_probe` |
-| `RIF_*` | environment variables | Twelve are set on Railway, including the signing key and the open door; a renamed variable that nobody set reads as absent |
-| `diepzee/reef` | the repository | A plugin submission under review points at this URL |
+| `rif`, `rif_app`, `rif_authz`, `rif_probe` | database roles | An operator window: the role and `DATABASE_URL` move together. See "Renaming the database roles" in [`docs/runbook.md`](docs/runbook.md) |
+| `rif_session` | the former session cookie | Nothing: it is read until every session has been reissued as `reef_session`, then the fallback can go |
+| `rif-app-production.up.railway.app`, `rif-app.railway.internal` | Railway's generated hostnames | Removing them in the Railway dashboard, once nothing calls them |
+| `rif-release-bot` | the GitHub App that opens release PRs | Renaming the app in GitHub; the workflows refer to it by app id |
 
-The rule, if you are adding something: if the database or the deployment
-will remember the name, it is `rif`. If a person will read it, it is `reef`.
+The rule, if you are adding something: it is `reef`.

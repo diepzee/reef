@@ -68,10 +68,10 @@ from reef.spaces import (
     space_owner,
 )
 from reef.web.requests import (
-    SESSION_COOKIE,
     CsrfRejected,
     Unauthenticated,
     _DevFallback,
+    clear_session_cookie,
     cookie_secure,
     principal_from_request,
     require_csrf,
@@ -285,7 +285,7 @@ def api(handler: Callable) -> Callable:
         response = result if isinstance(result, Response) else JSONResponse(result)
         if response.headers.get(_ACCOUNT_DELETED_HEADER) == "1":
             del response.headers[_ACCOUNT_DELETED_HEADER]
-            response.delete_cookie(SESSION_COOKIE)
+            clear_session_cookie(response)
         else:
             # issued_at is carried from the incoming cookie, never reset: a
             # renewal that restarts it makes the absolute ceiling unreachable

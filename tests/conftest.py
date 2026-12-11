@@ -661,7 +661,7 @@ def _login(client: httpx.AsyncClient, person) -> None:
 
     Every existing session cookie is dropped first, and that is load-bearing
     rather than tidiness. ``api()`` renews the session on each successful
-    response, so the jar ends up holding a *second* ``rif_session`` -- the
+    response, so the jar ends up holding a *second* ``reef_session`` -- the
     server's, scoped to the ``reef.example`` domain -- alongside the
     domain-less one this helper sets. ``Cookies.set`` only replaces the
     latter, so a second ``_login`` in the same test would leave the first
@@ -677,10 +677,10 @@ def _login(client: httpx.AsyncClient, person) -> None:
     from reef.web.session import seal
 
     for cookie in list(client.cookies.jar):
-        if cookie.name == "rif_session":
+        if cookie.name == "reef_session":
             client.cookies.jar.clear(cookie.domain, cookie.path, cookie.name)
     token = seal(person.id, person.email, secret="test-secret")
-    client.cookies.set("rif_session", token)
+    client.cookies.set("reef_session", token)
 
 
 @pytest_asyncio.fixture

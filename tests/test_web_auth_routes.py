@@ -116,7 +116,7 @@ async def test_login_redirects_to_authkit(web):
     assert query["client_id"] == ["client_123"]
     assert query["code_challenge_method"] == ["S256"]
     assert query["redirect_uri"] == ["https://reef.example/api/auth/callback"]
-    assert "rif_oauth" in response.cookies
+    assert "reef_oauth" in response.cookies
 
 
 async def test_callback_binds_and_sets_session(web):
@@ -129,7 +129,7 @@ async def test_callback_binds_and_sets_session(web):
     )
     assert response.status_code == 303
     assert response.headers["location"] == "/app"
-    assert "rif_session" in response.cookies
+    assert "reef_session" in response.cookies
     assert fake.exchanged[0][0] == "code_abc"
 
 
@@ -190,7 +190,9 @@ async def test_login_sets_secure_oauth_cookie_by_default(web):
     client, _fake, _ = web
     response = await client.get("/api/auth/login")
     set_cookie = next(
-        h for h in response.headers.get_list("set-cookie") if h.startswith("rif_oauth=")
+        h
+        for h in response.headers.get_list("set-cookie")
+        if h.startswith("reef_oauth=")
     )
     assert "Secure" in set_cookie
 
@@ -201,7 +203,9 @@ async def test_login_omits_secure_oauth_cookie_with_dev_insecure(monkeypatch, we
     client, _fake, _ = web
     response = await client.get("/api/auth/login")
     set_cookie = next(
-        h for h in response.headers.get_list("set-cookie") if h.startswith("rif_oauth=")
+        h
+        for h in response.headers.get_list("set-cookie")
+        if h.startswith("reef_oauth=")
     )
     assert "Secure" not in set_cookie
 
@@ -217,7 +221,7 @@ async def test_callback_sets_secure_session_cookie_by_default(web):
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("rif_session=")
+        if h.startswith("reef_session=")
     )
     assert "Secure" in set_cookie
 
@@ -234,7 +238,7 @@ async def test_callback_omits_secure_session_cookie_with_dev_insecure(monkeypatc
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("rif_session=")
+        if h.startswith("reef_session=")
     )
     assert "Secure" not in set_cookie
 
@@ -286,7 +290,7 @@ async def test_callback_stores_sid_in_session(web):
         "/api/auth/callback", params={"code": "code_abc", "state": state}
     )
     assert response.status_code == 303
-    data = unseal(response.cookies["rif_session"], secret="test-secret")
+    data = unseal(response.cookies["reef_session"], secret="test-secret")
     assert data is not None
     assert data.sid == "ses_abc"
 
@@ -302,13 +306,13 @@ async def test_logout_requires_csrf(web):
 async def test_logout_clears_session(web):
     """A logout POST with the CSRF header succeeds and deletes the cookie."""
     client, _fake, _ = web
-    client.cookies.set("rif_session", "some-token")
+    client.cookies.set("reef_session", "some-token")
     response = await client.post("/api/auth/logout", headers={"x-reef-csrf": "1"})
     assert response.status_code == 200
     assert response.json() == {"ok": True}
     set_cookie_headers = response.headers.get_list("set-cookie")
     assert any(
-        header.startswith("rif_session=") and "Max-Age=0" in header
+        header.startswith("reef_session=") and "Max-Age=0" in header
         for header in set_cookie_headers
     )
 
@@ -317,7 +321,7 @@ async def test_logout_returns_upstream_logout_url_when_sid_known(web):
     """With a sid in the session, logout hands back the WorkOS logout URL."""
     client, _fake, person = web
     token = seal(person.id, "member@example.com", secret="test-secret", sid="ses_abc")
-    client.cookies.set("rif_session", token)
+    client.cookies.set("reef_session", token)
     response = await client.post("/api/auth/logout", headers={"x-reef-csrf": "1"})
     assert response.status_code == 200
     body = response.json()
@@ -330,7 +334,7 @@ async def test_logout_returns_upstream_logout_url_when_sid_known(web):
     assert query["return_to"] == ["https://reef.example/app/signed-out"]
     set_cookie_headers = response.headers.get_list("set-cookie")
     assert any(
-        header.startswith("rif_session=") and "Max-Age=0" in header
+        header.startswith("reef_session=") and "Max-Age=0" in header
         for header in set_cookie_headers
     )
 
@@ -339,7 +343,7 @@ async def test_logout_without_sid_has_no_logout_url(web):
     """A session without a sid (legacy cookie) logs out locally only."""
     client, _fake, person = web
     token = seal(person.id, "member@example.com", secret="test-secret")
-    client.cookies.set("rif_session", token)
+    client.cookies.set("reef_session", token)
     response = await client.post("/api/auth/logout", headers={"x-reef-csrf": "1"})
     assert response.status_code == 200
     assert "logout_url" not in response.json()

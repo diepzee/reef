@@ -42,7 +42,7 @@ async def test_orphaned_session_is_401(api):
     a phantom principal reach a handler that dereferences a ``None`` lookup.
     """
     token = seal(uuid.uuid4(), "ghost@x.com", secret="test-secret")
-    api.cookies.set("rif_session", token)
+    api.cookies.set("reef_session", token)
     me = await api.get("/api/me")
     assert me.status_code == 401
     assert me.json() == {"error": "unauthenticated"}
@@ -148,10 +148,10 @@ async def test_sliding_renewal_preserves_sid(api, world):
 
     alice, _, _ = world
     token = seal(alice.id, alice.email, secret="test-secret", sid="ses_abc")
-    api.cookies.set("rif_session", token)
+    api.cookies.set("reef_session", token)
     response = await api.get("/api/me")
     assert response.status_code == 200
-    renewed = unseal(response.cookies["rif_session"], secret="test-secret")
+    renewed = unseal(response.cookies["reef_session"], secret="test-secret")
     assert renewed is not None
     assert renewed.sid == "ses_abc"
 
@@ -194,7 +194,7 @@ async def test_me_sets_secure_session_cookie_by_default(api, world):
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("rif_session=")
+        if h.startswith("reef_session=")
     )
     assert "Secure" in set_cookie
 
@@ -208,7 +208,7 @@ async def test_me_omits_secure_cookie_with_dev_insecure(monkeypatch, api, world)
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("rif_session=")
+        if h.startswith("reef_session=")
     )
     assert "Secure" not in set_cookie
 
@@ -313,13 +313,13 @@ async def test_logout_revokes_a_stolen_cookie(api, world):
     """
     alice, _bob, _team = world
     _login(api, alice)
-    stolen = api.cookies["rif_session"]
+    stolen = api.cookies["reef_session"]
     assert (await api.get("/api/me")).status_code == 200
 
     out = await api.post("/api/auth/logout", headers={"x-reef-csrf": "1"})
     assert out.status_code == 200
 
-    api.cookies.set("rif_session", stolen)
+    api.cookies.set("reef_session", stolen)
     assert (await api.get("/api/me")).status_code == 401
 
 
@@ -344,14 +344,14 @@ async def test_a_surviving_session_is_renewed_without_resetting_its_chain(api, w
 
     alice, _bob, _team = world
     _login(api, alice)
-    before = unseal(api.cookies["rif_session"], secret="test-secret")
+    before = unseal(api.cookies["reef_session"], secret="test-secret")
     assert before is not None and before.issued_at is not None
 
     response = await api.get("/api/me")
     assert response.status_code == 200
     # Off the response, not the jar: the jar accumulates same-name cookies
     # across requests and refuses to pick one.
-    after = unseal(response.cookies["rif_session"], secret="test-secret")
+    after = unseal(response.cookies["reef_session"], secret="test-secret")
 
     assert after is not None
     assert after.issued_at == before.issued_at

@@ -37,8 +37,27 @@ def test_valid_cookie_yields_principal():
     """Unsealing a valid cookie yields the principal."""
     pid = uuid4()
     token = seal(pid, "a@b.com", secret="test-secret")
+    principal = principal_from_request(_request({"cookie": f"reef_session={token}"}))
+    assert principal == Principal(person_id=pid, email="a@b.com")
+
+
+def test_former_cookie_name_is_still_accepted():
+    """A session issued before the cookie was renamed keeps working."""
+    pid = uuid4()
+    token = seal(pid, "a@b.com", secret="test-secret")
     principal = principal_from_request(_request({"cookie": f"rif_session={token}"}))
     assert principal == Principal(person_id=pid, email="a@b.com")
+
+
+def test_renewal_moves_the_session_to_the_new_cookie_name():
+    """Reissuing a session sets the new name and clears the former one."""
+    response = Response()
+    set_session_cookie(
+        response, Principal(person_id=uuid4(), email="a@b.com"), secure=True
+    )
+    headers = response.headers.getlist("set-cookie")
+    assert any(h.startswith("reef_session=") and "Max-Age=0" not in h for h in headers)
+    assert any(h.startswith("rif_session=") and "Max-Age=0" in h for h in headers)
 
 
 def test_missing_cookie_raises():
@@ -50,7 +69,7 @@ def test_missing_cookie_raises():
 def test_bad_cookie_raises():
     """Malformed token raises Unauthenticated."""
     with pytest.raises(Unauthenticated):
-        principal_from_request(_request({"cookie": "rif_session=junk"}))
+        principal_from_request(_request({"cookie": "reef_session=junk"}))
 
 
 def test_csrf_required_on_mutation():
@@ -84,7 +103,7 @@ def test_set_session_cookie():
         response, Principal(person_id=uuid4(), email="a@b.com"), secure=True
     )
     header = response.headers["set-cookie"]
-    assert "rif_session=" in header
+    assert "reef_session=" in header
     assert "HttpOnly" in header
     assert "SameSite=lax" in header.lower() or "samesite=lax" in header.lower()
     assert "Secure" in header
