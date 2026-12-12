@@ -1208,8 +1208,14 @@ a.topbar-crumb:hover {
 
 .graph-edge-cross {
   stroke: var(--accent);
-  stroke-width: 1.6;
+  stroke-width: 1.1;
+  opacity: 0.5;
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
+}
+
+.graph-edge-cross.graph-edge-lit {
+  stroke-width: 1.6;
+  opacity: 1;
 }
 
 .graph-node-dot {
