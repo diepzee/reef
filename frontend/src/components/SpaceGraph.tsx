@@ -1337,6 +1337,10 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           <span className="graph-key-swatch graph-key-swatch-cross" aria-hidden="true" />
           Across spaces <code>[[space:note.md]]</code>
         </span>
+        <span className="graph-key-item">
+          <span className="graph-key-ring" aria-hidden="true" />
+          Engram with a link to another space
+        </span>
       </div>
 
       {connections.length === 0 ? (

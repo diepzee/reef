@@ -1360,6 +1360,16 @@ a.topbar-crumb:hover {
   background: var(--accent);
 }
 
+.graph-key-ring {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--panel);
+}
+
 .graph-key code {
   font-family: var(--font-mono);
   font-size: 11.5px;
