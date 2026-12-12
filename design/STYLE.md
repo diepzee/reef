@@ -27,7 +27,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 | `--faint` | `#737373` | 4.7:1 on `#fff` (AA) | De-emphasized metadata while still remaining readable. |
 | `--primary` | `#171717` | 17.9:1 with `#fff` (AAA) | Solid monochrome primary buttons so actions stand out without colour clutter. |
 | `--on-primary` | `#ffffff` | 17.9:1 | Text on primary actions. |
-| `--accent` | `#c4452b` | 4.96:1 on `#fff` (AA) | Warm reef terracotta-coral reserved for wiki links, cross-space graph edges, unread dots, and keyboard focus rings. |
+| `--accent` | `#c4452b` | 4.96:1 on `#fff` (AA) | Warm reef terracotta-coral reserved for wiki links, graph edges inside a space, unread dots, and keyboard focus rings. |
 | `--accent-soft` | `#fff4f1` | — | Subtle coral tint for selected/focused surfaces when needed. |
 | `--code-bg` / `--code-ink` | `#0a0a0a` / `#ededed` | 16.9:1 (AAA) | High-contrast dark code blocks that anchor commands inside technical notes. |
 | `--danger` | `#c81e1e` | 5.7:1 on `#fff` (AA) | Destructive actions and error states, verified for AA legibility. |
@@ -47,7 +47,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 | `--ink-secondary` | `#b3b3b3` | 9.5:1 on `#0a0a0a` (AAA) | Long-form reading prose. |
 | `--muted` | `#8a8a8a` | 5.3:1 on `#141414` (AA) | Secondary labels and timestamps, verified AA on elevated surfaces. |
 | `--primary` / `--on-primary` | `#ffffff` / `#0a0a0a` | 19.8:1 (AAA) | Inverted high-contrast primary actions. |
-| `--accent` | `#f27457` | 6.99:1 on `#0a0a0a` (AA) | Luminous reef coral for dark-mode links, cross-space graph edges, and focus rings. |
+| `--accent` | `#f27457` | 6.99:1 on `#0a0a0a` (AA) | Luminous reef coral for dark-mode links, graph edges inside a space, and focus rings. |
 | `--danger` | `#f87171` | 7.16:1 on `#0a0a0a` (AAA) | Clear destructive feedback on dark ground. |
 
 ### Typography
@@ -84,4 +84,4 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 ## Default View — Memory Graph (G3)
 
 - **Default landing view:** `Home` opens on the **Graph** view (`Graph | List | Grid` switcher). *Reef is a linked memory graph, so the map of spaces and engrams belongs up front.*
-- **Visual design (G3 · Space + Engram Network):** Subtle `20px` dot-grid canvas; each space is a clean dashed cluster ring with a monospace uppercase header (`SPACE (N)`); individual engrams render as strict circular nodes inside their space; intra-space wiki links are crisp neutral straight lines and cross-space `[[space:engram]]` links are straight cobalt lines; hovering or focusing a node highlights its neighbourhood and updates a clean bottom inspector bar with direct links to the engram and its space. *Unites the Single Fold graph identity with live, clickable navigation.*
+- **Visual design (G3 · Space + Engram Network):** Subtle `20px` dot-grid canvas; each space is a clean dashed cluster ring with a monospace uppercase header (`SPACE (N)`); individual engrams render as strict circular nodes inside their space; intra-space wiki links are straight coral lines and cross-space `[[space:engram]]` links are thinner, half-transparent neutral lines that go to full strength when you hover one of their engrams; hovering or focusing a node highlights its neighbourhood and updates a clean bottom inspector bar with direct links to the engram and its space. *Unites the Single Fold graph identity with live, clickable navigation.*

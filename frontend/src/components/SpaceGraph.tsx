@@ -1098,7 +1098,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   y2={to.y}
                   className={`${edge.cross ? "graph-edge-cross" : "graph-edge-internal"} ${
                     isHighlighted ? "" : "graph-dimmed"
-                  }`}
+                  } ${hoveredNodeId !== null && isHighlighted ? "graph-edge-lit" : ""}`}
                 />
               );
             })}
