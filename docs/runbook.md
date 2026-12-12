@@ -115,7 +115,10 @@ dumps were observed through 10 Sep, with uploaded size checks only, and a
 manual run on 24 Nov 2026 landed in the new backups bucket. R2 locks and expiry
 were verified that day. The nightly run of 25 Nov 2026 failed on an empty
 storage address (see "Storage variables are plain values" below); it was fixed
-that morning and a manual run landed. Railway managed backups remain
+that morning and a manual run landed. The nightly runs of 10, 11 and 12 Dec
+2026 failed on an empty database credential (same section); there are no dumps
+for those three nights. It was fixed on 12 Dec and a manual run landed. Nothing
+alerts on a failed backup yet (RUG-107). Railway managed backups remain
 unverified.
 
 ---
@@ -459,6 +462,20 @@ Why: on 24 Nov 2026 the old `RIF_S3_*` variables were removed from `reef-app`.
 to a removed variable becomes empty text, without an error. The nightly backup
 of 25 Nov failed with `Invalid endpoint:` and made no dump. The check run of
 24 Nov had been done before the removal, so it did not catch this.
+
+It happened again on 9 Dec 2026, with a different variable. The old `RIF_*`
+variables were removed from `reef-app`, and `reef-backup`'s
+`REEF_MIGRATION_DATABASE_URL` resolved to empty from that moment, most likely
+because it referred to one of them. The nightly backups of 10, 11 and 12 Dec
+failed with `No backup credential` and made no dump. Step 3 above was skipped,
+and nobody was told, because nothing alerts on a failed run (RUG-107).
+
+Since 12 Dec 2026, `reef-backup`'s `REEF_MIGRATION_DATABASE_URL` is a reference
+to `reef-app`'s variable of the same name
+(`${{reef-app.REEF_MIGRATION_DATABASE_URL}}`). So the three steps above apply
+to that variable on `reef-app` too: removing or renaming it there empties the
+backup's credential. To end that dependency, set the value on `reef-backup` as
+plain text.
 
 **Why files and backups are apart.** A lock and "forget" cannot share a
 prefix. `rif` locked `attachments/` indefinitely, because file bytes are never
