@@ -1,6 +1,84 @@
 {
   "entries": [
     {
+      "version": "2.10.0",
+      "date": "2026-12-12",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "The `reef` command line (Python package) can now show one space or folder of the index (`load-index --space --folder`), read the next page of the dream journal (`catch-up --dream-offset`), and undo a dream (`undo --dream`)."
+        },
+        {
+          "kind": "added",
+          "text": "The documentation now explains what Reef remembers, how it finds things, which files it reads and where, the \"Allow outside AI\" setting, and how to undo or forget."
+        },
+        {
+          "kind": "added",
+          "text": "Open the Dream journal from your account menu to see and undo changes made by dreams. It stays empty until dreaming is switched on."
+        },
+        {
+          "kind": "added",
+          "text": "The graph's legend now explains the coral ring: an engram with a link to another space."
+        },
+        {
+          "kind": "added",
+          "text": "Space owners can now choose “Allow outside AI” in space settings. It is off by default and resets when ownership changes. When dreaming is enabled too, the whole selected note, its title and path, and short passages from related notes in the same space go to Google (Gemini API), using the paid tier, with global processing including the United States to update old plans. On the paid tier, Google does not use this content to train its models or improve its products. The setting explains this before you turn it on; changes appear in the Dream journal and can be undone."
+        },
+        {
+          "kind": "added",
+          "text": "The home page now explains how reef works like a memory: it links related engrams, recalls the gist first, tidies up, and forgets only when you say so."
+        },
+        {
+          "kind": "changed",
+          "text": "When dreaming brings an old plan up to date, it now adds a short label after the date, such as \"(planned; outcome not recorded here)\", instead of rewriting your sentence. Nothing you wrote is removed. Notes that already say how an event went are left alone, and each of your spaces gets its own share of the daily spending limit."
+        },
+        {
+          "kind": "changed",
+          "text": "In the graph, links across spaces are now thinner and lighter, so the spaces themselves stand out. They go to full strength when you hover one of their engrams."
+        },
+        {
+          "kind": "changed",
+          "text": "In the logo animation on the landing page, the coral dots now start mixed in with the dark ones before they sort into the two halves."
+        },
+        {
+          "kind": "changed",
+          "text": "The reef logo now has its right half in coral: in the app, on the website, in the browser tab icon and in link previews."
+        },
+        {
+          "kind": "changed",
+          "text": "While anyone can join, the home page and the welcome page now say that reef is free for now and needs no invitation."
+        },
+        {
+          "kind": "changed",
+          "text": "The home page is easier to read: larger type, fewer words, and one clear point per section."
+        },
+        {
+          "kind": "changed",
+          "text": "The home page now moves one section at a time on larger screens, and has a switch for light, dark or automatic colour mode."
+        },
+        {
+          "kind": "changed",
+          "text": "The web app has a cleaner new look with sharper typography, refreshed light and dark modes, and a memory graph as the default view for your spaces."
+        },
+        {
+          "kind": "fixed",
+          "text": "When the AI service's quota runs out, the service can't be reached, or the key is a free one, dreaming stops for all your spaces, waits a while, and tries your notes again later instead of skipping them."
+        },
+        {
+          "kind": "fixed",
+          "text": "Undoing a dream now removes the links that dream added, so your notes and their links are exactly as they were before it."
+        },
+        {
+          "kind": "fixed",
+          "text": "On a phone home screen, reef is now named \"reef\" instead of a cut-off sentence."
+        },
+        {
+          "kind": "fixed",
+          "text": "The agent skill and the install instructions now say which `reef` package has which commands, and the skill lists every change that asks for your yes first."
+        }
+      ]
+    },
+    {
       "version": "2.9.0",
       "date": "2026-12-03",
       "changes": [

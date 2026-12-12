@@ -1,3 +1,45 @@
+## [2.10.0](https://github.com/diepzee/reef/compare/v2.9.0...v2.10.0) (2026-12-12)
+
+### Features
+
+* **brand:** the mark's coral dots start mixed in before they gather ([#252](https://github.com/diepzee/reef/issues/252)) ([f7ba091](https://github.com/diepzee/reef/commit/f7ba091097b5b2615b0e3a5c39ced4fb16e67770))
+* **brand:** the mark's right half is Reef Coral (RA3) ([#250](https://github.com/diepzee/reef/issues/250)) ([9deacba](https://github.com/diepzee/reef/commit/9deacba5f695db3906a6f60f1326719d42ad468e))
+* **cli:** flags for the index, the dream journal page, and undoing a dream (RUG-106) ([#251](https://github.com/diepzee/reef/issues/251)) ([c8288c9](https://github.com/diepzee/reef/commit/c8288c90fc488c9f051b200744fad00b60fd3674))
+* **dream:** bring time up to date, the first dream job (RUG-28) ([#228](https://github.com/diepzee/reef/issues/228)) ([43bb049](https://github.com/diepzee/reef/commit/43bb0490ff4a66bfdc7a3a317b750976d303fd54))
+* **dream:** journal, undo and checks, before any dream acts (RUG-26, RUG-27) ([#225](https://github.com/diepzee/reef/issues/225)) ([7858428](https://github.com/diepzee/reef/commit/785842840a1741be3403696fae5d8cf9bd4360f7))
+* **eval:** the dream world, copies with known defects (RUG-28) ([#227](https://github.com/diepzee/reef/issues/227)) ([67cbbec](https://github.com/diepzee/reef/commit/67cbbec66aaac6fa1984075826d1ebe8d58bdffb))
+* **graph:** links across spaces are quieter, and light up on hover ([#254](https://github.com/diepzee/reef/issues/254)) ([f73de00](https://github.com/diepzee/reef/commit/f73de00b2f94e3a1f6c76b822ee7cc38b094bc53))
+* **graph:** the legend explains the coral ring ([#255](https://github.com/diepzee/reef/issues/255)) ([32fd140](https://github.com/diepzee/reef/commit/32fd140836cc3bd521d5dad3d96eddedc3c3ec81))
+* **site:** make the landing page a marketing page ([#240](https://github.com/diepzee/reef/issues/240)) ([68ca648](https://github.com/diepzee/reef/commit/68ca648da6c8e24682cd77e44becf4eadaa97d74))
+* **site:** new hero tagline and rotating examples ([#242](https://github.com/diepzee/reef/issues/242)) ([57381fb](https://github.com/diepzee/reef/commit/57381fbc0719795b3abad2acb205356f98a58085))
+* **site:** say reef is free for now and needs no invitation while the door is open ([#247](https://github.com/diepzee/reef/issues/247)) ([d5fd60a](https://github.com/diepzee/reef/commit/d5fd60a5d32e5db3d37abbc8307884c397e758a9))
+* **site:** show time to the next hero example, and roll each one out ([#243](https://github.com/diepzee/reef/issues/243)) ([c5a02a6](https://github.com/diepzee/reef/commit/c5a02a64c5e4592b6aefea12554c2cc9497a5c35))
+* **site:** slides layout, memory section, colour mode switch and example exit ([#246](https://github.com/diepzee/reef/issues/246)) ([048a07a](https://github.com/diepzee/reef/commit/048a07a2dabe8f8578f8a0214b90502920f398a4))
+* **site:** the logo assembles itself with the Wave animation ([#248](https://github.com/diepzee/reef/issues/248)) ([87ad45a](https://github.com/diepzee/reef/commit/87ad45a8edea524cbb00ed31fd7c72f00939009f))
+* **site:** the logo draws itself once on page load (Trace) ([#244](https://github.com/diepzee/reef/issues/244)) ([62464b1](https://github.com/diepzee/reef/commit/62464b1f4e102389ac12e9480b4d61a756dddf70))
+
+### Bug fixes
+
+* **dream:** stop on spent quota or free-tier key; keep eval runs intact ([#230](https://github.com/diepzee/reef/issues/230)) ([4b402b9](https://github.com/diepzee/reef/commit/4b402b927969da78b99d42c80ea9d0b24944951a))
+* **dreams:** undo removes the links a dream added; park job 1 ([#232](https://github.com/diepzee/reef/issues/232)) ([7b93b90](https://github.com/diepzee/reef/commit/7b93b9092fb9c92b6921850c368810f5acfd0473))
+* **site:** name reef "reef" on a phone home screen ([#241](https://github.com/diepzee/reef/issues/241)) ([53a72a3](https://github.com/diepzee/reef/commit/53a72a35891d68132602537626676b60ba614309))
+* **skill:** say which reef package has which commands, and list every staged change ([#249](https://github.com/diepzee/reef/issues/249)) ([62760e4](https://github.com/diepzee/reef/commit/62760e4bf3c2170e014fc580a048bea6f62485bc))
+
+### Documentation
+
+* **dream:** park job 2, contradictions ([#234](https://github.com/diepzee/reef/issues/234)) ([add0724](https://github.com/diepzee/reef/commit/add0724aa6867b947d641329861881ffd7048723))
+* **eval:** acceptance criteria for dreaming (RUG-28) ([#226](https://github.com/diepzee/reef/issues/226)) ([a382a3c](https://github.com/diepzee/reef/commit/a382a3cf68123bd3f633d9a7a0af93cf49228f00))
+* **eval:** B9 asks for an exact restored state, history kept (RUG-28) ([#229](https://github.com/diepzee/reef/issues/229)) ([b1fb0ea](https://github.com/diepzee/reef/commit/b1fb0ea234a6a5740d611aa0b92fb9ed86362415))
+* **memory:** a maintainers' guide to Reef's memory, and a user section on /docs ([#236](https://github.com/diepzee/reef/issues/236)) ([de6824c](https://github.com/diepzee/reef/commit/de6824c44bcba1bef239fae0a7a661c51b867a9d))
+* **runbook:** name the sign-in setup reef, and record the Google client ([#238](https://github.com/diepzee/reef/issues/238)) ([04dbccd](https://github.com/diepzee/reef/commit/04dbccd7a6e809f5b30a2688633ba2cc8da0e8b4))
+* **runbook:** record the backup outage of 10-12 December and its cause ([#253](https://github.com/diepzee/reef/issues/253)) ([83dee0c](https://github.com/diepzee/reef/commit/83dee0c0673e0a1de0858197c7bf1623e61cc619))
+* **specs:** dreaming: what it is for, what it may do, what keeps it safe (RUG-26, RUG-27, RUG-28) ([#222](https://github.com/diepzee/reef/issues/222)) ([6a7b545](https://github.com/diepzee/reef/commit/6a7b545a0ccd029bf0ab89b5df76550f755fae56))
+* **specs:** scan-reading criteria, and why phase 2 is dropped (RUG-37) ([#235](https://github.com/diepzee/reef/issues/235)) ([343ac07](https://github.com/diepzee/reef/commit/343ac0740d5b1ecd8c63b08fb1ec7046c0ba24d4))
+
+### Chores
+
+* **web:** name the cookies reef, and bring the name note up to date ([#239](https://github.com/diepzee/reef/issues/239)) ([1ae1b46](https://github.com/diepzee/reef/commit/1ae1b4689949f5af0e7b231b24b07606a12d4db2))
+
 ## [2.9.0](https://github.com/diepzee/reef/compare/v2.8.0...v2.9.0) (2026-12-03)
 
 ### Features
