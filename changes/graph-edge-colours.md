@@ -1,4 +1,4 @@
 ---
 kind: changed
 ---
-In the graph, links inside a space are now coral, and links across spaces are thin grey lines that light up when you hover one of their engrams.
+In the graph, links across spaces are now thinner and lighter, so the spaces themselves stand out. They go to full strength when you hover one of their engrams.

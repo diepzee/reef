@@ -1201,13 +1201,13 @@ a.topbar-crumb:hover {
 }
 
 .graph-edge-internal {
-  stroke: var(--accent);
+  stroke: var(--graph-line);
   stroke-width: 1.25;
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
 }
 
 .graph-edge-cross {
-  stroke: var(--graph-line);
+  stroke: var(--accent);
   stroke-width: 1.1;
   opacity: 0.5;
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
@@ -1220,7 +1220,7 @@ a.topbar-crumb:hover {
 
 .graph-node-dot {
   fill: var(--panel);
-  stroke: var(--accent);
+  stroke: var(--muted);
   stroke-width: 1.5;
   transition:
     fill var(--t-fast) var(--ease),
@@ -1229,7 +1229,7 @@ a.topbar-crumb:hover {
 }
 
 .graph-node-dot.cross {
-  stroke: var(--muted);
+  stroke: var(--accent);
 }
 
 .graph-node-dot.focused {
@@ -1353,12 +1353,11 @@ a.topbar-crumb:hover {
 }
 
 .graph-key-swatch-internal {
-  background: var(--accent);
+  background: var(--graph-line);
 }
 
 .graph-key-swatch-cross {
-  background: var(--graph-line);
-  opacity: 0.5;
+  background: var(--accent);
 }
 
 .graph-key code {
