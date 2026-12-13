@@ -4,11 +4,10 @@ Some clients call only these two tools. ChatGPT outside developer mode limits
 a connector to them, and the same pair makes Reef usable as a company
 knowledge source. Their schemas and results follow that contract, not the
 rest of Reef: a search result is ``{id, title, url}``, a fetch is
-``{id, title, text, url, metadata}``. Their ids are kept exactly as they
-were before the workflow methods, the old word ``page`` included (in ids,
-and in the metadata ``kind`` that mirrors them), because a connector may
-hold ids from before. The metadata names the space as ``space``: a model
-reads it, no code does.
+``{id, title, text, url, metadata}``. They are kept exactly as they were
+before the workflow methods, old words included (``page`` in ids and
+metadata, ``cove`` in metadata), because a connector may hold ids from
+before. Only the search hit they read names its space as ``space``.
 
 They take a ``reason`` as every method does, so they reach the call log,
 but their tools pass an empty one: the contract has no place to ask for it.
@@ -195,7 +194,7 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
         "title": attachment.filename or key,
         "text": text,
         "url": _app_url(space, ""),
-        "metadata": {"space": space, "kind": "file", "mime": attachment.mime},
+        "metadata": {"cove": space, "kind": "file", "mime": attachment.mime},
     }
 
 
@@ -283,7 +282,7 @@ async def _engram(principal: Principal, id: str, space: str, path: str) -> dict 
         "text": engram.body,
         "url": _app_url(space, path),
         "metadata": {
-            "space": space,
+            "cove": space,
             "path": path,
             "kind": "page",
             **({"replaced_by": refs} if refs else {}),

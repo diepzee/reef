@@ -394,11 +394,11 @@ async def test_an_unknown_name_is_still_unknown(client):
 
 
 async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch):
-    """The connector pair hand out the ids they always did, byte for byte.
+    """The connector pair answer exactly as before, byte for byte.
 
-    The ids keep their old word (``page``), and so does the metadata ``kind``
-    that mirrors them: a connector may hold ids from before, and changing
-    them would break it. The metadata names the space as ``space``.
+    The ids, titles, URLs and metadata keep their old words (``page``,
+    ``cove``): a connector may hold ids from before, and changing them would
+    break it.
     """
     me = principal_for(household["wouter"])
     async with transaction_scope():
@@ -438,7 +438,7 @@ async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch)
         "title": "Boiler",
         "text": "The boiler is a Vaillant.",
         "url": f"{BASE}/app/s/household/p/boiler.md",
-        "metadata": {"space": "household", "path": "boiler.md", "kind": "page"},
+        "metadata": {"cove": "household", "path": "boiler.md", "kind": "page"},
     }
     assert fetched.structured_content == expected
     assert fetched.content[0].text == pydantic_core.to_json(expected).decode()
@@ -484,7 +484,7 @@ async def test_fetch_answers_a_file_in_its_old_shape(client, household):
         "title": "lease.pdf",
         "text": "The lease of the house.",
         "url": f"{BASE}/app/s/household/p/",
-        "metadata": {"space": "household", "kind": "file", "mime": "application/pdf"},
+        "metadata": {"cove": "household", "kind": "file", "mime": "application/pdf"},
     }
 
 
