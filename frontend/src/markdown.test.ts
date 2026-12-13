@@ -210,7 +210,7 @@ test("a path with folders links to the full path and shows only the name", () =>
 });
 
 test("Dutch characters and spaces in a path are percent-encoded per segment", () => {
-  const html = renderMarkdown("[[één map/Mijn financiën.md]] [[a:b?c#d.md]]", "personal");
+  const html = renderMarkdown("[[één map/Mijn financiën.md]] [[a:b?c.md#d.md]]", "personal");
   expect(wikiLinks(html)).toEqual([
     {
       href: "/s/personal/engram/%C3%A9%C3%A9n%20map/Mijn%20financi%C3%ABn.md",
@@ -218,7 +218,7 @@ test("Dutch characters and spaces in a path are percent-encoded per segment", ()
       space: null,
     },
     // "?" cannot start a query and ":" cannot start a scheme.
-    { href: "/s/a/engram/b%3Fc#d-md", text: "a b?c › d.md", space: "a" },
+    { href: "/s/a/engram/b%3Fc.md#d-md", text: "a b?c › d.md", space: "a" },
   ]);
 });
 
@@ -259,6 +259,10 @@ test("brackets that are not a wiki link stay as written", () => {
     "[[note",
     "[[note]",
     "[[a[b]]]",
+    "[[TODO]]",
+    "[[family:plan]]",
+    "[[boiler#Yearly service]]",
+    "[[notes.txt]]",
   ]) {
     const html = renderMarkdown(`x ${written} y`, "personal");
     expect(wikiLinks(html)).toEqual([]);
@@ -297,13 +301,17 @@ test("a target that could leave the engram address is not a link", () => {
 
 test("a target shaped like another scheme or host stays inside the app", () => {
   const html = renderMarkdown(
-    "[[javascript:alert(1)]] [[data:text/html,x]] [[https://evil.example/a.md]] [[//evil.example/a.md]]",
+    "[[javascript:alert(1).md]] [[data:text/html,x.md]] [[https://evil.example/a.md]] [[//evil.example/a.md]]",
     "personal",
   );
   // "scheme:" is read as a space alias, so the address still starts at /s/.
   expect(wikiLinks(html)).toEqual([
-    { href: "/s/javascript/engram/alert(1)", text: "javascript alert(1)", space: "javascript" },
-    { href: "/s/data/engram/text/html%2Cx", text: "data html,x", space: "data" },
+    {
+      href: "/s/javascript/engram/alert(1).md",
+      text: "javascript alert(1)",
+      space: "javascript",
+    },
+    { href: "/s/data/engram/text/html%2Cx.md", text: "data html,x", space: "data" },
   ]);
   // The two with "//" have an empty segment: not wiki links. What linkify
   // makes of the bare URL inside is an ordinary web link, as it always was.
