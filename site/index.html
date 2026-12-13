@@ -257,6 +257,8 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 }
 .relay-picker.is-paused button::before { animation-play-state: paused; }
 @keyframes relay-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero-works { margin: 20px 0 0; font-size: 15px; color: var(--muted); }
+.hero-works b { color: var(--ink); font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) {
   .relay > * { opacity: 0; animation: relay-in 600ms var(--ease) forwards; }
   .relay > .relay-link { animation-name: relay-draw; animation-duration: 450ms; }
@@ -280,15 +282,6 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 @keyframes relay-fade { from { opacity: 1; } to { opacity: 0; } }
 @keyframes relay-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes relay-draw { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
-
-/* ---- works with ---- */
-.works { padding: 0 0 clamp(72px, 10vw, 128px); text-align: center; }
-.works p { margin: 0 0 18px; font-size: 16px; color: var(--muted); }
-.works ul {
-  list-style: none; margin: 0; padding: 0;
-  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 44px;
-  font-size: clamp(22px, 3vw, 32px); font-weight: 600; letter-spacing: -0.03em; color: var(--ink);
-}
 
 /* ---- selling points ---- */
 .point { padding: clamp(72px, 10vw, 136px) 0; }
@@ -441,8 +434,7 @@ footer a:hover { color: var(--ink); }
   main > .hero .hero-actions { margin-top: clamp(18px, 3.4vh, 36px); }
   main > .hero .relay { margin-top: clamp(24px, 4.5vh, 72px); }
   main > .hero .relay-picker { margin-top: clamp(14px, 2.6vh, 32px); }
-  main > .works p { font-size: clamp(18px, 1.6vw, 21px); margin-bottom: 36px; }
-  main > .works ul { font-size: clamp(34px, 5.4vw, 72px); gap: 16px 64px; }
+  main > .hero .hero-works { margin-top: clamp(8px, 2vh, 20px); }
   main > #app .shot { margin-top: clamp(24px, 4vh, 56px); max-width: min(62rem, calc((100svh - 64px - 330px) * 1.6)); }
   main > #memory .traits { margin-top: clamp(28px, 5vh, 72px); gap: clamp(24px, 4vh, 56px) clamp(40px, 7vw, 104px); }
   main > #yours .promises, main > #add .steps { margin-top: clamp(28px, 5vh, 64px); }
@@ -452,6 +444,15 @@ footer a:hover { color: var(--ink); }
   main > .closing .btn { align-self: center; }
   main > .closing footer { margin-top: auto; }
   main > .closing .pricing-note { margin-bottom: 32px; }
+}
+/* A short window: the hero gives up air, not headline size, so it still fits. */
+@media (min-width: 900px) and (min-height: 700px) and (max-height: 800px) {
+  main > .hero { padding-top: 12px; padding-bottom: 12px; }
+  main > .hero .lead { margin-top: 14px; }
+  main > .hero .hero-actions { margin-top: 18px; }
+  main > .hero .relay { margin-top: 20px; }
+  main > .hero .relay-picker { margin-top: 10px; }
+  main > .hero .hero-works { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -552,20 +553,9 @@ footer a:hover { color: var(--ink); }
       <button type="button" aria-pressed="false">On your own</button>
       <button type="button" aria-pressed="false">At work</button>
     </div>
+    <p class="hero-works">Works with <b>Claude</b>, <b>ChatGPT</b>, <b>Codex</b> and <b>your terminal</b>.</p>
   </div>
 </header>
-
-<section class="works slide" id="works" aria-label="Supported assistants">
-  <div class="wrap">
-    <p>Works with the assistants you already use</p>
-    <ul>
-      <li>Claude</li>
-      <li>ChatGPT</li>
-      <li>Codex</li>
-      <li>Your terminal</li>
-    </ul>
-  </div>
-</section>
 
 <section class="point point-tinted slide" id="spaces">
   <div class="wrap point-split">
