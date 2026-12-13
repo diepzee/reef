@@ -1691,6 +1691,10 @@ Postgres's text parser leaves words out of the search vector in two cases.
 Word search does not find those words. Search by meaning still does, where
 vectors exist. `tests/test_unread_text.py` holds the evidence, input by input.
 
+**Fixed for file pages, open for the rest.** A count in production found the
+fault in file pages only, so only `file_pages` changed. Engram titles,
+engrams, file names and file descriptions are read as before.
+
 - **Skipped.** After `<script` or `<style`, followed by a space or a `>`, the
   parser reads no word until `</script` or `</style`. When neither comes, it
   reads nothing up to the end of the text. A note that only mentions the tag,
@@ -1714,13 +1718,51 @@ text), and `stopped` and `skipped` (the case). It parses only texts that hold
 a `<`. On the test machine it parsed 2,000 texts of 5,000 characters in half
 a second.
 
-**No fix yet.** The fix is to build the vector from text with the `<` of
-`<script` and `<style` made harmless, and the snippet from the same text. That
-means a new generated column on `engrams`, `attachments` and `file_pages`:
-Postgres rewrites each table and rebuilds its index while nobody can read or
-write it. On the test machine the vector alone took 0.7 seconds per 1,000
-engrams of 5,000 characters. Build it when the count shows more than a rare
-case.
+**What changed for file pages.** A page's vector is built from its text with
+a space behind every `<`. The parser then never starts a tag, so neither case
+can happen and every word is read. A page's snippet is cut from the same
+text, and shows the page as written. Two things to know:
+
+- The name and the attributes of a real tag are now words too: a page with
+  `<img src="kaart.png">` is found by `img` and by `kaart.png`. A phrase in
+  quotes no longer matches across a tag, such as `"polis nummer"` in
+  `polis<br>nummer`.
+- Straight behind a real tag, `~lijst` was read as one word. It is now read
+  as `lijst`.
+
+**The migration and its lock.** `2026-12-13T15:00:00` changes the expression
+of `file_pages.search_vector` in one statement. Postgres rewrites the table
+and its indexes and builds every page's vector again. Until that commits,
+nobody reads or writes a page: a search that looks in files waits, and so
+does the worker that stores pages. No other table is locked. Measured on the
+test machine with made-up pages:
+
+| Pages | Characters per page | Lock held |
+|---|---|---|
+| 3,000 | 3,000 | 1.4 seconds |
+| 10,000 | 3,000 | 4.8 seconds |
+| 10,000 | 6,000 | 10 seconds |
+
+Production was not measured; expect the same order, a few seconds. The
+migration waits at most five seconds to get the lock. When it does not get
+it, it fails and changes nothing: deploy again. `piccolo migrations backwards`
+puts the old expression back, with the same rewrite and the same lock. The
+previous release works with either column, so a rollback of the deploy needs
+no step in the database.
+
+**Check afterwards.** Run the count for a person with files. `file_pages`
+must give 0 for `unread`, `to_the_end`, `stopped` and `skipped`. The count
+compares each page's stored vector with the new expression, so a page whose
+vector was built the old way still counts as unread: before the migration the
+numbers are the old ones (11 of 2,804 pages for the one account counted),
+after it they are 0. This check builds a vector for every page that holds a
+`<`, which makes the count slower than it was.
+
+**The rest is not fixed.** The same change on `engrams` and `attachments`
+means the same rewrite of those tables, and for engrams a snippet that Reef
+must still find in the body. On the test machine the vector alone took 0.7
+seconds per 1,000 engrams of 5,000 characters. Build it when the count shows
+the fault there.
 
 ## Bringing old plans up to date (RUG-28)
 

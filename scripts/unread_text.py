@@ -28,6 +28,12 @@ For every text a search vector is built from, the report gives:
 A text is measured as it is indexed: its first
 :data:`reef.search.INDEXED_CHARS` characters. Only a text that holds a ``<``
 is parsed, because both cases start at one.
+
+A file's page is indexed with a space behind every ``<``, which leaves
+neither case a place to start (``reef.search.open_text``). A page is measured
+that way only when its stored vector is the one that text gives. So pages
+count 0 unread once migration ``2026-12-13T15:00:00`` has run, and a page
+whose vector was built the old way still counts as it did.
 """
 
 import argparse
@@ -39,7 +45,7 @@ from reef.access import Principal, arm
 from reef.db import transaction_scope
 from reef.identity import person_by_email
 from reef.models import Engram
-from reef.search import INDEXED_CHARS
+from reef.search import INDEXED_CHARS, PAGE_VECTOR, open_text
 
 #: The parser's token type for what stands between words.
 _BLANK = 12
@@ -48,14 +54,29 @@ _BLANK = 12
 #: hyphenated word. They are left out when the read length is added up.
 _WHOLE = (5, 15, 16, 17)
 
+#: A page's text as its stored vector was built from it: with a space behind
+#: every ``<`` when the vector is the one that text gives, as written when it
+#: is not. The second is a page from before ``2026-12-13T15:00:00``.
+_PAGE_TEXT = (
+    f"CASE WHEN search_vector = ({PAGE_VECTOR}) "
+    f"THEN {open_text(f'left(text, {INDEXED_CHARS})')} "
+    f"ELSE left(text, {INDEXED_CHARS}) END"
+)
+
 #: Every text a search vector is built from, per kind, in the order of
-#: ``reef.search.search_statements``: the table, and the column.
+#: ``reef.search.search_statements``: the table, the column, and the text as
+#: it is indexed.
 _SOURCES = (
-    ("engram_titles", "engrams", "title"),
-    ("engrams", "engrams", "body"),
-    ("file_names", "attachments", "filename"),
-    ("file_descriptions", "attachments", "description"),
-    ("file_pages", "file_pages", "text"),
+    ("engram_titles", "engrams", "title", f"left(title, {INDEXED_CHARS})"),
+    ("engrams", "engrams", "body", f"left(body, {INDEXED_CHARS})"),
+    ("file_names", "attachments", "filename", f"left(filename, {INDEXED_CHARS})"),
+    (
+        "file_descriptions",
+        "attachments",
+        "description",
+        f"left(description, {INDEXED_CHARS})",
+    ),
+    ("file_pages", "file_pages", "text", _PAGE_TEXT),
 )
 
 _COUNTS = ("texts", "unread", "to_the_end", "stopped", "skipped")
@@ -84,8 +105,8 @@ FLAGS_SQL = f"""
 #: text, so the parser runs only where a case can start.
 _TEXTS_SQL = " UNION ALL ".join(
     f"SELECT '{kind}' AS kind, CASE WHEN strpos({column}, '<') > 0 "
-    f"THEN left({column}, {INDEXED_CHARS}) ELSE '' END AS text FROM {table}"
-    for kind, table, column in _SOURCES
+    f"THEN {indexed} ELSE '' END AS text FROM {table}"
+    for kind, table, column, indexed in _SOURCES
 )
 
 #: One read-only statement that returns numbers only: a row of counts per
@@ -120,7 +141,7 @@ async def count(principal: Principal) -> dict[str, dict[str, int]]:
     rows = {row["kind"]: row for row in await Engram.raw(COUNT_SQL)}
     return {
         kind: {name: rows[kind][name] if kind in rows else 0 for name in _COUNTS}
-        for kind, _, _ in _SOURCES
+        for kind, *_ in _SOURCES
     }
 
 
