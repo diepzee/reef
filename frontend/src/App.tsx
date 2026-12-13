@@ -7,6 +7,7 @@ import ExportView from "./views/ExportView";
 import Home from "./views/Home";
 import IndexView from "./views/IndexView";
 import Connect from "./views/Connect";
+import Invited from "./views/Invited";
 import InviteToReef from "./views/InviteToReef";
 import NewEngram from "./views/NewEngram";
 import NewSpace from "./views/NewSpace";
@@ -31,6 +32,7 @@ function AuthedApp() {
           <Route path="/dreams" element={<DreamJournal />} />
           <Route path="/spaces/new" element={<NewSpace />} />
           <Route path="/invite" element={<InviteToReef />} />
+          <Route path="/invited/:spaceId" element={<Invited />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/s/:space" element={<SpaceView />} />
           <Route path="/s/:space/new" element={<NewEngram />} />

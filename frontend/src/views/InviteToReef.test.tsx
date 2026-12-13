@@ -138,3 +138,22 @@ test("a budget that cannot be fetched does not break the form", async () => {
   invite();
   await waitFor(() => expect(sent.length).toBe(1));
 });
+
+test("a successful invite hands over the message to pass on", async () => {
+  const link = "https://reef.example/app#email=new@example.com";
+  const message = `Ada invited you to reef. Open this link and sign in with new@example.com: ${link}`;
+  respond = () => ({
+    email: "new@example.com",
+    already_known: false,
+    link,
+    message,
+    next_step: `Pass this link on to them: ${link}`,
+    invites_left: 2,
+  });
+  render(<InviteToReef />);
+  invite();
+  await waitFor(() => expect(screen.getByText(message)).toBeDefined());
+  expect(screen.getByText("Copy message")).toBeDefined();
+  // The message already holds the link: the relay sentence would repeat it.
+  expect(screen.queryByText(/Pass this link on/)).toBeNull();
+});

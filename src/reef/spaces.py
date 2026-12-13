@@ -24,7 +24,12 @@ from uuid import UUID
 from reef import audit
 from reef.access import PERSONAL_ALIAS, Principal, arm, resolve_space
 from reef.engrams import save_engram
-from reef.invitations import allowlist, relay_instructions
+from reef.invitations import (
+    allowlist,
+    invite_link,
+    invite_message,
+    relay_instructions,
+)
 from reef.models import (
     Attachment,
     Engram,
@@ -329,8 +334,9 @@ async def invite(
     :raises SpaceError: if the principal does not own the space, or the role
         is not one a membership can hold
     :raises InviteBudgetExceeded: if a new entry is needed and none remain
-    :returns: outcome with the role, disclosure text, ``already_member``, and
-        the relay instruction the inviter must pass on themselves
+    :returns: outcome with the role, disclosure text, ``already_member``,
+        the link the inviter must pass on themselves, and a message to send
+        with it
     """
     if role not in {MemberRole.MEMBER.value, MemberRole.VIEWER.value}:
         raise SpaceError(f"a membership is 'member' or 'viewer', not {role!r}")
@@ -365,12 +371,19 @@ async def invite(
         if role == MemberRole.MEMBER.value
         else "read everything, without being able to write"
     )
+    # The link names the space by its id, never by a name. Names are
+    # per-person: the invitee may know this space under another one, and
+    # which one is theirs to know -- the id says nothing about it, and opens
+    # nothing for anybody who is not a member.
+    link = invite_link(email, space.id)
     return {
         "space": slug,
         "email": email,
         "role": role,
         "already_member": already,
-        "next_step": relay_instructions(),
+        "link": link,
+        "message": await invite_message(principal, email, link, space.slug),
+        "next_step": relay_instructions(link),
         "disclosure": (
             f"{email} will permanently {rights} in {slug!r}, past and "
             f"future — {engram_count} engram(s) today. There is no un-sharing "

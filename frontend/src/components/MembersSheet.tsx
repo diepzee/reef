@@ -10,7 +10,7 @@
  * `AppShell` renders this keyed by `space` (`key={space}`), so navigating
  * from one shared space's sheet straight to another's remounts fresh: all
  * local state here (pending remove, invite fields, the disclosure
- * callout) is scoped to one space and must never survive onto the next —
+ * callout and the link to pass on) is scoped to one space and must never survive onto the next —
  * a stale disclosure naming the wrong space/email would be a trust bug.
  * Closing (`onClose`) does not change the key — only the parent's `open`
  * flag flips — so the sheet's content stays in place while it animates
@@ -50,6 +50,7 @@ import { useMediaQuery } from "../useMediaQuery";
 import { useMembers } from "../useMembers";
 import type { InviteResult } from "../types";
 import { Avatar } from "./Avatar";
+import { InvitePass } from "./InvitePass";
 
 /** Props for {@link MembersSheet}. */
 interface MembersSheetProps {
@@ -92,6 +93,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [disclosure, setDisclosure] = useState<string | null>(null);
+  const [invited, setInvited] = useState<InviteResult | null>(null);
 
   // The sheet stays mounted (same `space`, same key) across a close/reopen
   // cycle so the close transition has something to animate — but that
@@ -105,6 +107,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
       setRemoveError(null);
       setInviteError(null);
       setDisclosure(null);
+      setInvited(null);
       // The exit guards reset too: reopening the sheet must not find a
       // half-armed "Permanently delete" from a visit the reader abandoned.
       setConfirmingLeave(false);
@@ -207,6 +210,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
         { email, display_name: displayName || null },
       );
       setDisclosure(result.disclosure);
+      setInvited(result);
       setEmail("");
       setDisplayName("");
       await refresh();
@@ -372,6 +376,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
               />
             </form>
             {disclosure && <div className="mbs-disclose">{disclosure}</div>}
+            {invited && <InvitePass link={invited.link} message={invited.message} />}
           </>
         )}
 

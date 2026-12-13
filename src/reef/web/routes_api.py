@@ -52,7 +52,7 @@ from reef.invitations import (
 )
 from reef.links import RelationRefused
 from reef.methods import MESSAGES
-from reef.models import AccessKind, Engram, Person
+from reef.models import AccessKind, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
 from reef.spaces import (
@@ -753,6 +753,37 @@ async def _invite(request: Request, principal: Principal) -> dict:
     return await invite(principal, slug, email, display_name)
 
 
+async def _invited_space(request: Request, principal: Principal) -> Response | dict:
+    """Say what the caller calls the space an invitation link names.
+
+    The link carries the space's id, because the name is each member's own.
+    This turns the id back into the caller's name for it -- and only for a
+    member. Everybody else gets the same 404 whether the space exists or
+    not, so the link tells a stranger nothing: not that there is a space,
+    not who is in it, not who was invited.
+
+    :param request: the incoming request, carrying a ``space_id`` path param
+    :param principal: the authenticated person
+    :returns: ``{"space": name}`` for a member, otherwise a 404 JSON response
+    """
+    not_found = JSONResponse({"error": "not_found"}, status_code=404)
+    try:
+        space_id = UUID(request.path_params["space_id"])
+    except ValueError:
+        return not_found
+    membership = (
+        await Membership.objects()
+        .where(
+            Membership.person_id == principal.person_id,
+            Membership.space_id == space_id,
+        )
+        .first()
+    )
+    if membership is None:
+        return not_found
+    return {"space": membership.alias}
+
+
 async def _invite_to_reef(request: Request, principal: Principal) -> dict:
     """Invite someone to reef itself, without granting any space.
 
@@ -1095,6 +1126,7 @@ def register_api_routes(mcp) -> None:
         api(_get_member_avatar)
     )
     mcp.custom_route("/api/spaces/{space}/invites", methods=["POST"])(api(_invite))
+    mcp.custom_route("/api/invited/{space_id}", methods=["GET"])(api(_invited_space))
     mcp.custom_route("/api/invites", methods=["GET"])(api(_invites_left))
     mcp.custom_route("/api/invites", methods=["POST"])(api(_invite_to_reef))
     mcp.custom_route("/api/spaces/{space}/members/{email}", methods=["DELETE"])(

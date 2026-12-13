@@ -7,15 +7,77 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import time
 from typing import Protocol
+from urllib.parse import unquote
 
 import httpx
 
 from reef.config import get_settings
 
 OAUTH_COOKIE_TTL_SECONDS = 600
+
+#: Where a sign-in lands when nothing safe was asked for.
+DEFAULT_RETURN_PATH = "/app"
+
+#: The whole shape a return path may have: ``/app``, optionally followed by
+#: plain path segments and a plain query. An allowlist, so anything it does
+#: not name -- a scheme, a host, a backslash, a fragment -- is refused.
+_RETURN_PATH = re.compile(r"/app(/[A-Za-z0-9._~%@+-]+)*/?(\?[A-Za-z0-9._~%&=+-]*)?")
+
+#: A plausible address and nothing else: it is only ever a hint to the
+#: sign-in page, so a strange one is dropped, never repaired.
+_LOGIN_HINT = re.compile(r"[^@\s<>\"'\\]+@[^@\s<>\"'\\]+")
+
+
+def safe_return_path(raw: str | None) -> str:
+    """Return ``raw`` if it is a path inside the app, else the app's home.
+
+    The return path arrives in a link anybody can write, and the callback
+    redirects to it, so it must never name another site. It is accepted only
+    as a relative path under ``/app``. The check runs on the text as sent and
+    again on its decoded forms, so ``//``, a backslash or a ``..`` segment
+    cannot hide behind percent-encoding, however often it is applied.
+
+    :param raw: the path asked for, straight from the query string
+    :returns: the path if it is safe, otherwise :data:`DEFAULT_RETURN_PATH`
+    """
+    if not raw or len(raw) > 512 or not _RETURN_PATH.fullmatch(raw):
+        return DEFAULT_RETURN_PATH
+    decoded = raw
+    for _ in range(3):
+        decoded = unquote(decoded)
+        if (
+            "//" in decoded
+            or "\\" in decoded
+            or ".." in decoded
+            or any(ord(char) < 0x20 or ord(char) == 0x7F for char in decoded)
+        ):
+            return DEFAULT_RETURN_PATH
+    if "%" in decoded:
+        # Still encoded after three rounds: nothing honest looks like that.
+        return DEFAULT_RETURN_PATH
+    return raw
+
+
+def safe_login_hint(raw: str | None) -> str | None:
+    """Return ``raw`` if it looks like an email address, else None.
+
+    The hint only fills in the address field on the sign-in page. It proves
+    nothing and grants nothing: the address that counts is the one the
+    provider verifies afterwards.
+
+    :param raw: the hint asked for, straight from the query string
+    :returns: the trimmed, lowercased address, or None when it is not one
+    """
+    if not raw:
+        return None
+    hint = raw.strip().lower()
+    if len(hint) > 254 or not _LOGIN_HINT.fullmatch(hint):
+        return None
+    return hint
 
 
 class OIDCError(Exception):
@@ -112,7 +174,12 @@ def _sign(payload: bytes, secret: str) -> str:
 
 
 def _seal_oauth(
-    state: str, verifier: str, *, secret: str, now: float | None = None
+    state: str,
+    verifier: str,
+    *,
+    secret: str,
+    now: float | None = None,
+    return_to: str = DEFAULT_RETURN_PATH,
 ) -> str:
     """Seal the login-time state and PKCE verifier into a signed cookie value.
 
@@ -124,11 +191,18 @@ def _seal_oauth(
     :param verifier: the PKCE verifier issued at login
     :param secret: the signing secret
     :param now: clock override for tests; defaults to wall time
+    :param return_to: the app path to land on after sign-in, already checked
+        by :func:`safe_return_path`
     :returns: the token string
     """
     issued = time.time() if now is None else now
     payload = json.dumps(
-        {"st": state, "vf": verifier, "exp": issued + OAUTH_COOKIE_TTL_SECONDS},
+        {
+            "st": state,
+            "vf": verifier,
+            "rt": return_to,
+            "exp": issued + OAUTH_COOKIE_TTL_SECONDS,
+        },
         separators=(",", ":"),
     ).encode()
     return f"{_b64(payload)}.{_sign(payload, secret)}"
@@ -136,8 +210,8 @@ def _seal_oauth(
 
 def _unseal_oauth(
     token: str, *, secret: str, now: float | None = None
-) -> tuple[str, str] | None:
-    """Verify a sealed oauth cookie and return its (state, verifier), or None.
+) -> tuple[str, str, str] | None:
+    """Verify a sealed oauth cookie and return what it carries, or None.
 
     None for any defect -- bad format, bad signature, expired -- because the
     caller's only decision is whether the callback may proceed.
@@ -145,7 +219,7 @@ def _unseal_oauth(
     :param token: the cookie value
     :param secret: the signing secret
     :param now: clock override for tests; defaults to wall time
-    :returns: the (state, verifier) pair, or None
+    :returns: the (state, verifier, return path) triple, or None
     """
     parts = token.rsplit(".", 1)
     if len(parts) != 2:
@@ -163,12 +237,19 @@ def _unseal_oauth(
         exp = doc["exp"]
         if not isinstance(state, str) or not isinstance(verifier, str):
             return None
+        return_to = doc.get("rt")
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     current = time.time() if now is None else now
     if current >= float(exp):
         return None
-    return state, verifier
+    # Checked again on the way out, though the signature already vouches for
+    # it: the redirect is the dangerous act, so it does its own checking.
+    return (
+        state,
+        verifier,
+        safe_return_path(return_to if isinstance(return_to, str) else None),
+    )
 
 
 def seal_join(
