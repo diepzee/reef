@@ -119,7 +119,7 @@ async def test_brief_records_each_log_part_once(household, monkeypatch, seed):
     paths = ["climbing-log.md", "climbing-log-2.md"]
     for day, path in enumerate(paths, 1):
         await save_as(me, "personal", path, _entries(day, day), tags=["log"])
-    hits = [{"kind": "page", "cove": "personal", "path": path} for path in paths]
+    hits = [{"kind": "page", "space": "personal", "path": path} for path in paths]
     monkeypatch.setattr(find, "search_engrams", AsyncMock(return_value=hits[::-1]))
     [item] = (await find.brief(me, "", "climbing"))["engrams"]
     assert item["parts"] == paths
@@ -136,7 +136,7 @@ async def test_brief_fetches_a_non_log_only_once(household, monkeypatch, seed):
     me = caller_for(household["wouter"])
     path = "climbing-plan.md"
     await save_as(me, "personal", path, "Climb twice.")
-    hit = {"kind": "page", "cove": "personal", "path": path}
+    hit = {"kind": "page", "space": "personal", "path": path}
     monkeypatch.setattr(find, "search_engrams", AsyncMock(return_value=[hit, hit]))
     queries: list[str] = []
     run_querystring = DB.run_querystring
@@ -175,7 +175,7 @@ async def test_brief_keeps_overlapping_log_series(household, monkeypatch, seed):
     for day, path in enumerate(["x.md", "x-2.md", "x-2-2.md"], 1):
         await save_as(me, "personal", path, _entries(day, day), tags=["log"])
     hits = [
-        {"kind": "page", "cove": "personal", "path": path}
+        {"kind": "page", "space": "personal", "path": path}
         for path in ["x-2-2.md", "x-2.md"]
     ]
     monkeypatch.setattr(find, "search_engrams", AsyncMock(return_value=hits))

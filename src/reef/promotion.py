@@ -111,7 +111,7 @@ async def prepare_promotion(
     members = await member_names(dest.id)
     return {
         "nonce": str(staged.id),
-        "dest_cove": dest_space,
+        "dest_space": dest_space,
         "dest_path": staged.dest_path,
         "members": members,
         "disclosure": section if section is not None else engram.body,
@@ -169,7 +169,7 @@ async def confirm_promotion(principal: Principal, nonce: str, *, channel: str) -
     if staged.consumed_at is not None:
         return {
             "promoted": True,
-            "dest_cove": dest_alias,
+            "dest_space": dest_alias,
             "dest_path": staged.dest_path,
             "already_done": True,
         }
@@ -249,7 +249,7 @@ async def confirm_promotion(principal: Principal, nonce: str, *, channel: str) -
     await staged.save()
     return {
         "promoted": True,
-        "dest_cove": dest_alias,
+        "dest_space": dest_alias,
         "dest_path": staged.dest_path,
         "already_done": False,
     }

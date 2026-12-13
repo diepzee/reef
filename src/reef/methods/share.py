@@ -302,6 +302,6 @@ async def _carry_out_share(
                 caller.principal, token, channel=caller.writer
             )
     return {
-        "shared": f"{done['dest_cove']}/{done['dest_path']}",
+        "shared": f"{done['dest_space']}/{done['dest_path']}",
         "already_done": done["already_done"],
     }

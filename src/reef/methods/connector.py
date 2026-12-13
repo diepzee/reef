@@ -4,10 +4,11 @@ Some clients call only these two tools. ChatGPT outside developer mode limits
 a connector to them, and the same pair makes Reef usable as a company
 knowledge source. Their schemas and results follow that contract, not the
 rest of Reef: a search result is ``{id, title, url}``, a fetch is
-``{id, title, text, url, metadata}``. They are kept exactly as they were
-before the workflow methods, old words included (``page`` in ids and
-metadata, ``cove`` in metadata), because a connector may hold ids from
-before.
+``{id, title, text, url, metadata}``. Their ids are kept exactly as they
+were before the workflow methods, the old word ``page`` included (in ids,
+and in the metadata ``kind`` that mirrors them), because a connector may
+hold ids from before. The metadata names the space as ``space``: a model
+reads it, no code does.
 
 They take a ``reason`` as every method does, so they reach the call log,
 but their tools pass an empty one: the contract has no place to ask for it.
@@ -111,13 +112,13 @@ async def search(caller: Caller, reason: str, query: str) -> dict:
     results = [{"id": PROTOCOL_ID, "title": PROTOCOL_TITLE, "url": _docs_url()}]
     for hit in hits:
         if hit["kind"] == "file":
-            identifier = _connector_id("file", hit["cove"], hit["key"])
+            identifier = _connector_id("file", hit["space"], hit["key"])
             title = hit["filename"]
-            url = _app_url(hit["cove"], "")
+            url = _app_url(hit["space"], "")
         else:
-            identifier = _connector_id("page", hit["cove"], hit["path"])
+            identifier = _connector_id("page", hit["space"], hit["path"])
             title = hit["title"] or hit["path"]
-            url = _app_url(hit["cove"], hit["path"])
+            url = _app_url(hit["space"], hit["path"])
         results.append({"id": identifier, "title": title, "url": url})
     return {"results": results}
 
@@ -194,7 +195,7 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
         "title": attachment.filename or key,
         "text": text,
         "url": _app_url(space, ""),
-        "metadata": {"cove": space, "kind": "file", "mime": attachment.mime},
+        "metadata": {"space": space, "kind": "file", "mime": attachment.mime},
     }
 
 
@@ -282,7 +283,7 @@ async def _engram(principal: Principal, id: str, space: str, path: str) -> dict 
         "text": engram.body,
         "url": _app_url(space, path),
         "metadata": {
-            "cove": space,
+            "space": space,
             "path": path,
             "kind": "page",
             **({"replaced_by": refs} if refs else {}),

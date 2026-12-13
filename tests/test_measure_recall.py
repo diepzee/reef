@@ -118,10 +118,10 @@ async def test_sessions_pass_only_their_earlier_engram_ids_and_count_sets(
         seen.append(kwargs.get("earlier"))
         path = "a.md" if query == "one" else "b.md"
         return [
-            {"kind": "page", "cove": "personal", "path": path, "passage": "answer"},
+            {"kind": "page", "space": "personal", "path": path, "passage": "answer"},
             {
                 "kind": "file",
-                "cove": "personal",
+                "space": "personal",
                 "key": "files/other",
                 "passage": "file",
             },
@@ -247,8 +247,8 @@ async def test_first_place_and_second_turns_have_separate_counts(
     """A second-place hit counts at five, and session openers cannot hide misses."""
     person = household["wouter"]
     me = Principal(person_id=person.id, email=person.email)
-    wanted = {"kind": "page", "cove": "personal", "path": "answer.md"}
-    other = {"kind": "page", "cove": "personal", "path": "other.md"}
+    wanted = {"kind": "page", "space": "personal", "path": "answer.md"}
+    other = {"kind": "page", "space": "personal", "path": "other.md"}
     responses = iter([[wanted], [other, wanted], [wanted], [other] * 5 + [wanted], []])
 
     async def search(*args, **kwargs):

@@ -262,7 +262,7 @@ async def recall(
     passages = []
     for hit in hits:
         locator = hit["key"] if hit["kind"] == "file" else hit["path"]
-        source = sources.get((hit["kind"], hit["cove"], locator))
+        source = sources.get((hit["kind"], hit["space"], locator))
         # Gone since the search found it: nothing to point to.
         if source is not None:
             passages.append(_passage(hit, *source))
@@ -283,7 +283,7 @@ async def _sources(
     """
     aliases = await alias_map(principal)
     space_ids = {alias: space_id for space_id, alias in aliases.items()}
-    reachable = [hit for hit in hits if hit["cove"] in space_ids]
+    reachable = [hit for hit in hits if hit["space"] in space_ids]
     if skipped := len(hits) - len(reachable):
         logger.info("recall skipped %d hits from unavailable spaces", skipped)
     hits = reachable
@@ -294,7 +294,7 @@ async def _sources(
         rows = await Engram.select(
             Engram.id, Engram.space_id, Engram.path, Engram.updated_at
         ).where(
-            Engram.space_id.is_in([space_ids[hit["cove"]] for hit in engrams]),
+            Engram.space_id.is_in([space_ids[hit["space"]] for hit in engrams]),
             Engram.path.is_in([hit["path"] for hit in engrams]),
         )
         editors = await latest_editors([row["id"] for row in rows])
@@ -307,7 +307,7 @@ async def _sources(
         rows = await Attachment.select(
             Attachment.space_id, Attachment.object_key, Attachment.created_at
         ).where(
-            Attachment.space_id.is_in([space_ids[hit["cove"]] for hit in files]),
+            Attachment.space_id.is_in([space_ids[hit["space"]] for hit in files]),
             Attachment.object_key.is_in([hit["key"] for hit in files]),
         )
         for row in rows:
@@ -326,7 +326,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
     :param updated_at: when, as ISO 8601
     :returns: the passage
     """
-    space = hit["cove"]
+    space = hit["space"]
     if hit["kind"] == "file":
         item = {
             "kind": "file",
@@ -371,7 +371,7 @@ def _recall_path(hit: dict) -> dict:
     why = dict(hit["why"])
     if why.get("linked_from"):
         why["linked_from"] = [
-            f"{ref['cove']}/{ref['path']}" for ref in why["linked_from"]
+            f"{ref['space']}/{ref['path']}" for ref in why["linked_from"]
         ]
     return {"why": why}
 
@@ -725,7 +725,7 @@ async def brief(
         for hit in hits:
             if hit["kind"] != "page" or remaining <= 0:
                 continue
-            key = (hit["cove"], hit["path"])
+            key = (hit["space"], hit["path"])
             if key in seen_hits:
                 continue
             try:
@@ -766,7 +766,7 @@ async def _brief_item(
     :returns: the item, or None when it was already included or is gone
     """
     principal = caller.principal
-    space, path = hit["cove"], hit["path"]
+    space, path = hit["space"], hit["path"]
     engram = await get_engram(principal, space, path)
     if engram is None:
         return None

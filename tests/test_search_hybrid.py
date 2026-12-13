@@ -196,7 +196,7 @@ async def test_a_shared_engram_is_found_by_both_members(tx, household, service):
     await _engram(partner, service, "household", "auto.md", "The garage called.")
     me = principal_for(household["wouter"])
     results = await search_engrams(me, "vehicle")
-    assert [(r["cove"], r["path"]) for r in results] == [("household", "auto.md")]
+    assert [(r["space"], r["path"]) for r in results] == [("household", "auto.md")]
 
 
 async def test_scoping_to_one_space_holds_for_meaning_too(tx, household, service):

@@ -104,8 +104,8 @@ def ref_of(hit: dict) -> str:
     :returns: ``<space>/<path>`` for an engram, ``<space>/file/<key>`` for a file
     """
     if hit["kind"] == "file":
-        return f"{hit['cove']}/file/{hit['key']}"
-    return f"{hit['cove']}/{hit['path']}"
+        return f"{hit['space']}/file/{hit['key']}"
+    return f"{hit['space']}/{hit['path']}"
 
 
 def squash(text: str) -> str:
@@ -205,7 +205,7 @@ async def _result_ids(principal: Principal, hits: list[dict]) -> list[UUID]:
     :param hits: that search's returned hits
     :returns: readable engram ids only, best first
     """
-    wanted = [(hit["cove"], hit["path"]) for hit in hits if hit["kind"] == "page"]
+    wanted = [(hit["space"], hit["path"]) for hit in hits if hit["kind"] == "page"]
     if not wanted:
         return []
     async with transaction_scope():

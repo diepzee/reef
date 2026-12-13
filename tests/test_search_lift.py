@@ -104,7 +104,7 @@ async def test_spreading_lifts_a_linked_match_with_readable_origins(
     assert _paths(hits)[4] == rows[5].path
     assert hits[4]["why"] == {
         "place_by_match": 6,
-        "linked_from": [{"cove": "personal", "path": rows[0].path}],
+        "linked_from": [{"space": "personal", "path": rows[0].path}],
     }
 
 
@@ -152,7 +152,7 @@ async def test_a_primed_non_candidate_can_pass_weight_but_cannot_enter(
         earlier=[[source.id], [source.id]],
     )
     assert hits[4]["path"] == rows[5].path
-    assert hits[4]["why"]["linked_from"] == [{"cove": "personal", "path": source.path}]
+    assert hits[4]["why"]["linked_from"] == [{"space": "personal", "path": source.path}]
     assert "primed" not in hits[4]["why"]
     assert source.path not in _paths(hits)
 

@@ -140,7 +140,7 @@ async def test_public_sets_need_their_stated_context_by_words(
         hits = await search_engrams(
             me, question["text"], limit=50, semantic=False, rerank=False, files=False
         )
-        refs = [f"{hit['cove']}/{hit['path']}" for hit in hits]
+        refs = [f"{hit['space']}/{hit['path']}" for hit in hits]
         expected = question["expected"]
         if question["set"] == "follow_up":
             valid = not set(expected) & set(refs[:5])
