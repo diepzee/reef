@@ -22,6 +22,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 
+import logfire
 from asyncpg import DeadlockDetectedError
 from piccolo.engine.postgres import PostgresEngine
 
@@ -39,7 +40,7 @@ class TransactionBusy(Exception):
 
     def __init__(self) -> None:
         """Keep the retry advice free of database details."""
-        super().__init__("Another action is using this space. Please try again.")
+        super().__init__("Reef was busy with another action. Please try again.")
 
 
 async def retry_deadlock[T](operation: Callable[[], Awaitable[T]]) -> T:
@@ -56,7 +57,7 @@ async def retry_deadlock[T](operation: Callable[[], Awaitable[T]]) -> T:
     try:
         return await operation()
     except DeadlockDetectedError:
-        pass
+        logfire.warning("Retrying transaction after deadlock")
     try:
         return await operation()
     except DeadlockDetectedError:
@@ -83,7 +84,8 @@ async def transaction_scope() -> AsyncIterator[None]:
     guarantees the ``set_config`` that arms RLS and the queries it protects
     share a connection. Piccolo commits on clean exit and rolls back if the
     body raises. Deferred audit entries run after that commit; nested scopes
-    share the outer queue and never flush it early.
+    share the outer queue and never flush it early. A failed callback is
+    logged without changing the committed result or skipping later callbacks.
 
     :returns: an async context manager over the transaction
     """
@@ -102,7 +104,15 @@ async def transaction_scope() -> AsyncIterator[None]:
     # Piccolo also permits an explicit rollback followed by a clean exit.
     if transaction._committed:
         for callback in callbacks:
-            callback()
+            try:
+                callback()
+            except Exception as error:  # noqa: BLE001
+                # The commit is final; neither the action nor its remaining
+                # callbacks may fail because an audit entry could not be sent.
+                logfire.error(
+                    "After-commit callback failed ({error_type})",
+                    error_type=type(error).__name__,
+                )
 
 
 async def run_ddl_atomically(statements: list[str]) -> None:

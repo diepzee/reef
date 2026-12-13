@@ -239,7 +239,7 @@ def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
             )
         except TransactionBusy as error:
             return JSONResponse(
-                {"error": "space_busy", "detail": str(error)}, status_code=409
+                {"error": "busy", "detail": str(error)}, status_code=409
             )
         except Unauthenticated:
             return JSONResponse({"error": "unauthenticated"}, status_code=401)
