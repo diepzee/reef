@@ -37,11 +37,14 @@ export REEF_EMBEDDING_URL=http://127.0.0.1:11434
 # A1–A3; needs the existing Codex sign-in (gpt-6.2-sol).
 .venv/bin/python scripts/eval/dream_headroom.py \
   --scenarios eval/dream/headroom/scenarios-v1.json \
+  --reuse-world eval/dream/results/rug146-world \
   --output eval/dream/results/rug146-stage0
 ```
 
-Each invocation needs a fresh output directory and creates a new isolated
-memory. It loads the entire frozen world, including files, then all scenario
+Each invocation needs a fresh output directory. Without `--reuse-world` it
+creates a new isolated memory; use an empty dedicated database because frozen
+file keys are unique across the database. `--reuse-world` verifies and reuses
+the earlier A1-only copy, preserving its contents and vectors. It loads the entire frozen world, including files, then all scenario
 engrams together. The standard persona engram remains, as it does in the
 product. Shared scenario authorship follows `owner`/`member`. Scenario dates
 set creation and update timestamps; frozen world creation dates use the
@@ -66,13 +69,17 @@ small frozen memory uses the product's normal no-reranker route.
   from a second product recall at its default 50-result ceiling, and filter
   and refill to five. Replacement ordering depends on the requested limit;
   both raw calls and the joined ranking are saved so that difference is visible.
-- **Control b:** add only the labelled `duplicate`/`old_new` replacement links
+- **Control b:** add labelled `duplicate` replacement links and `old_new` links only in
+  `stale_copy` scenarios
   after collecting every baseline. The explicit `newer` label chooses a version;
   duplicates use written date, then path for equal dates. The product's normal
   replacement ordering implements newest wins. Existing links remain; engram
   rows are checked unchanged. This assumes perfect labels and is an upper
   bound for links only, not a practical linker. Related/conflicting pairs
-  receive no replacement link.
+  receive no replacement link. Per the owner’s final clarification, scattered
+  status changes receive links only in **control_b_scattered**, a fifth condition
+  reported separately and never used for the A2 threshold. It is measured three
+  times per question, just like the primary controls.
 
 The answerer receives only question, fixed date and passages, including the
 product's reference metadata. It sees no labels or required facts. Three

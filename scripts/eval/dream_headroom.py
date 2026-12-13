@@ -24,7 +24,7 @@ from uuid import uuid4
 import dream_openai
 
 ROOT = Path(__file__).resolve().parents[2]
-CONDITIONS = ("before", "oracle", "control_a", "control_b")
+CONDITIONS = ("before", "oracle", "control_a", "control_b", "control_b_scattered")
 NEAR_COPY = 0.95
 
 
@@ -185,6 +185,20 @@ def deduplicate(ranking: list[dict], limit: int = 5) -> list[dict]:
         if len(kept) == limit:
             break
     return kept
+
+
+def link_eligible(pair: dict, kind: str, include_scattered: bool) -> bool:
+    """Apply the owner's link-control scope without reading question answers.
+
+    :param pair: a labelled relation
+    :param kind: scenario kind
+    :param include_scattered: whether to measure the separate status-link variant
+    :returns: whether this pair receives a replacement link
+    """
+    return pair["relation"] == "duplicate" or (
+        pair["relation"] == "old_new"
+        and (kind == "stale_copy" or include_scattered and kind == "scattered")
+    )
 
 
 def criteria(scenario: dict) -> list[dict]:
@@ -461,6 +475,65 @@ async def embed_memory(principal) -> None:
             )
 
 
+async def reuse_world(directory: Path, exported: dict) -> tuple:
+    """Reuse a verified A1-only copy rather than collide with its file keys.
+
+    File object keys are database-wide and the frozen world supplies them.
+    A new identity in the same database cannot own a second copy of those
+    keys. Reuse preserves the complete frozen content and existing vectors.
+
+    :param directory: this runner's earlier world-only results directory
+    :param exported: the unchanged world export
+    :returns: the verified owner and member principals
+    :raises MeasurementStopped: if identities or the memory differ
+    """
+    from uuid import UUID
+
+    from reef.access import Principal, alias_map
+    from reef.db import transaction_scope
+    from reef.identity import person_by_email
+    from reef.models import Engram
+    from reef.protocol import PERSONA_PATH, PERSONA_STUB
+
+    fixture = json.loads((directory / "fixture.json").read_text())
+    protocol = json.loads((directory / "protocol.json").read_text())
+    if (
+        protocol["world_digest"] != exported["digest"]
+        or (directory / "combined-counts.json").exists()
+    ):
+        raise MeasurementStopped("Reuse needs an unchanged A1-only world copy.")
+    identity = await person_by_email(fixture["email"])
+    member = await person_by_email(f"headroom-member-{fixture['owner']}@reef.local")
+    if (
+        identity is None
+        or member is None
+        or str(identity.person_id) != fixture["owner"]
+        or str(member.person_id) != fixture["member"]
+    ):
+        raise MeasurementStopped(
+            "The world-only identities do not match this database."
+        )
+    owner = Principal(person_id=UUID(fixture["owner"]), email=identity.email)
+    async with transaction_scope():
+        aliases = await alias_map(owner)
+        rows = await Engram.objects()
+        actual = {
+            f"{aliases[e.space_id]}/{e.path}": (e.title, e.body, list(e.tags))
+            for e in rows
+        }
+    persona = actual.pop("personal/" + PERSONA_PATH, None)
+    expected = {
+        f"{s['alias']}/{e['path']}": (e["title"], e["body"], list(e["tags"]))
+        for s in exported["spaces"]
+        for e in s["engrams"]
+    }
+    if actual != expected or persona is None or persona[1] != PERSONA_STUB:
+        raise MeasurementStopped(
+            "The A1 memory contains changed or additional engrams."
+        )
+    return owner, Principal(person_id=member.person_id, email=member.email)
+
+
 async def collect(scenarios: list[dict], principal, output: Path) -> dict:
     """Record product search and controls, changing only links for control b.
 
@@ -537,67 +610,77 @@ async def collect(scenarios: list[dict], principal, output: Path) -> dict:
                 },
             )
 
-        async with transaction_scope():
-            await arm(principal)
-            original_engrams = await Engram.select().order_by(Engram.id)
-            resolver = await Resolver.for_person(principal)
-            additions = {}
+        for condition, include_scattered in (
+            ("control_b", False),
+            ("control_b_scattered", True),
+        ):
+            async with transaction_scope():
+                await arm(principal)
+                original_engrams = await Engram.select().order_by(Engram.id)
+                resolver = await Resolver.for_person(principal)
+                additions = {}
+                for scenario in scenarios:
+                    for pair in scenario["relations"]:
+                        if not link_eligible(pair, scenario["kind"], include_scattered):
+                            continue
+                        endpoints = [
+                            ref(pair[k], scenario["space"]) for k in ("a", "b")
+                        ]
+                        records = [
+                            await get_engram(principal, *p.split("/", 1))
+                            for p in endpoints
+                        ]
+                        if pair["relation"] == "old_new":
+                            newer = pair["newer"]
+                            newer = pair[newer] if newer in {"a", "b"} else newer
+                            chosen = endpoints.index(ref(newer, scenario["space"]))
+                        else:
+                            # Equal-dated exact copies have no newer value; use a
+                            # stable path tie-break, independent of right_engrams.
+                            chosen = max(
+                                range(2),
+                                key=lambda i: (records[i].created_at, endpoints[i]),
+                            )
+                        new, old = records[chosen], records[1 - chosen]
+                        if new.space_id != old.space_id:
+                            raise ValueError(
+                                "Control b replacement crosses spaces; report scenario."
+                            )
+                        additions.setdefault(new.id, (new, set()))[1].add(old.path)
+                for new, targets in additions.values():
+                    existing = await Link.select(Link.target_text).where(
+                        Link.from_engram_id == new.id,
+                        Link.kind == LinkKind.SUPERSEDES,
+                        Link.status == "active",
+                    )
+                    targets.update(row["target_text"] for row in existing)
+                    await sync_typed_links(
+                        resolver,
+                        new.id,
+                        new.space_id,
+                        Relations({LinkKind.SUPERSEDES: tuple(sorted(targets))}),
+                    )
+                if original_engrams != await Engram.select().order_by(Engram.id):
+                    raise MeasurementStopped("Link-only control changed an engram.")
+                write(
+                    output / f"{condition}-links.json",
+                    [
+                        {"source": str(new.id), "targets": sorted(targets)}
+                        for new, targets in additions.values()
+                    ],
+                )
             for scenario in scenarios:
-                for pair in scenario["relations"]:
-                    if pair["relation"] not in {"duplicate", "old_new"}:
-                        continue
-                    endpoints = [ref(pair[k], scenario["space"]) for k in ("a", "b")]
-                    records = [
-                        await get_engram(principal, *p.split("/", 1)) for p in endpoints
-                    ]
-                    if pair["relation"] == "old_new":
-                        newer = pair["newer"]
-                        newer = pair[newer] if newer in {"a", "b"} else newer
-                        chosen = endpoints.index(ref(newer, scenario["space"]))
-                    else:
-                        # Equal-dated exact copies have no newer value; use a
-                        # stable path tie-break, independent of right_engrams.
-                        chosen = max(
-                            range(2),
-                            key=lambda i: (records[i].created_at, endpoints[i]),
-                        )
-                    new, old = records[chosen], records[1 - chosen]
-                    if new.space_id != old.space_id:
-                        raise ValueError(
-                            "Control b replacement crosses spaces; report scenario."
-                        )
-                    additions.setdefault(new.id, (new, set()))[1].add(old.path)
-            for new, targets in additions.values():
-                existing = await Link.select(Link.target_text).where(
-                    Link.from_engram_id == new.id,
-                    Link.kind == LinkKind.SUPERSEDES,
-                    Link.status == "active",
+                found = await recall(
+                    caller, "Stage 0 perfect link-only control", scenario["question"]
                 )
-                targets.update(row["target_text"] for row in existing)
-                await sync_typed_links(
-                    resolver,
-                    new.id,
-                    new.space_id,
-                    Relations({LinkKind.SUPERSEDES: tuple(sorted(targets))}),
+                contexts[scenario["id"]][condition] = found
+                write(
+                    output
+                    / "questions"
+                    / scenario["id"]
+                    / f"{condition}-retrieval.json",
+                    found,
                 )
-            if original_engrams != await Engram.select().order_by(Engram.id):
-                raise MeasurementStopped("Link-only control changed an engram.")
-            write(
-                output / "control-b-links.json",
-                [
-                    {"source": str(new.id), "targets": sorted(targets)}
-                    for new, targets in additions.values()
-                ],
-            )
-        for scenario in scenarios:
-            found = await recall(
-                caller, "Stage 0 perfect link-only control", scenario["question"]
-            )
-            contexts[scenario["id"]]["control_b"] = found
-            write(
-                output / "questions" / scenario["id"] / "control-b-retrieval.json",
-                found,
-            )
     finally:
         embedding.embed_question = original
     write(output / "contexts.json", contexts)
@@ -673,7 +756,11 @@ async def run(args) -> None:
                 raise ValueError(
                     "The local runner requires the non-superuser app role."
                 )
-        principal, member = await new_memory()
+        principal, member = (
+            await reuse_world(args.reuse_world, exported)
+            if args.reuse_world
+            else await new_memory()
+        )
         write(
             args.output / "fixture.json",
             {
@@ -739,6 +826,11 @@ def main() -> None:
         "--scenarios", type=Path, default=ROOT / "eval/dream/headroom/scenarios-v1.json"
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--reuse-world",
+        type=Path,
+        help="reuse a verified earlier --world-only copy in this same database",
+    )
     parser.add_argument(
         "--world-only",
         action="store_true",

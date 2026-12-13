@@ -148,7 +148,7 @@ async def test_calibration_and_per_fact_validation(scenarios, tmp_path):
 
 
 async def test_conditions_repeat_and_save_every_input(scenarios, tmp_path):
-    """Twelve answer calls per question share no oracle facts with before."""
+    """Fifteen answer calls per question keep labels out of the answer context."""
     scenario = scenarios[0]
     hit = {
         "kind": "engram",
@@ -160,14 +160,14 @@ async def test_conditions_repeat_and_save_every_input(scenarios, tmp_path):
     contexts = {scenario["id"]: {condition: [hit] for condition in headroom.CONDITIONS}}
     hook = FakeHook()
     result = await headroom.answer_conditions([scenario], contexts, tmp_path, hook=hook)
-    assert len(hook.calls) == 13
+    assert len(hook.calls) == 16
     assert {key: result[0][key] for key in headroom.CONDITIONS} == dict.fromkeys(
         headroom.CONDITIONS, 3
     )
     assert result[0]["headroom"] is False
     assert result[0]["right_in_first_five"] == {"personal/sample-0.md": True}
     inputs = list((tmp_path / "questions").glob("*/*/*/input.json"))
-    assert len(inputs) == 12
+    assert len(inputs) == 15
     assert all(
         set(json.loads(path.read_text())) == {"question", "today", "passages"}
         for path in inputs
@@ -227,6 +227,7 @@ async def test_real_recall_and_link_only_control(tmp_path, monkeypatch):
     await headroom.embed_memory(owner)
     scenario = {
         "id": "fiction",
+        "kind": "stale_copy",
         "space": "personal",
         "question": "What is the aquarium ticket price?",
         "right_engrams": ["new.md"],
@@ -264,3 +265,58 @@ async def test_query_embedding_fallback_stops_measurement(tmp_path, monkeypatch)
             tmp_path,
         )
     assert embedding.embed_question is unavailable
+
+
+def test_scattered_status_links_are_separate():
+    """Only the extra variant links a scattered status change."""
+    pair = {"relation": "old_new"}
+    assert headroom.link_eligible(pair, "stale_copy", False)
+    assert not headroom.link_eligible(pair, "scattered", False)
+    assert headroom.link_eligible(pair, "scattered", True)
+    assert not headroom.link_eligible(pair, "crowding", True)
+    assert headroom.link_eligible({"relation": "duplicate"}, "crowding", False)
+    assert not headroom.link_eligible({"relation": "related"}, "scattered", True)
+
+
+async def test_reuse_requires_unchanged_world(tmp_path):
+    """An A1-only memory can be reused, but extra content stops the reuse."""
+    from reef.db import transaction_scope
+    from reef.engrams import save_engram
+
+    owner, member = await headroom.new_memory()
+    async with transaction_scope():
+        await save_engram(
+            owner, "personal", "sample.md", "A fact.", title="Sample", message="fixture"
+        )
+    exported = {
+        "digest": "fiction",
+        "spaces": [
+            {
+                "alias": "personal",
+                "engrams": [
+                    {
+                        "path": "sample.md",
+                        "title": "Sample",
+                        "body": "A fact.",
+                        "tags": [],
+                    }
+                ],
+            }
+        ],
+    }
+    headroom.write(tmp_path / "protocol.json", {"world_digest": "fiction"})
+    headroom.write(
+        tmp_path / "fixture.json",
+        {
+            "owner": str(owner.person_id),
+            "email": owner.email,
+            "member": str(member.person_id),
+        },
+    )
+    assert await headroom.reuse_world(tmp_path, exported) == (owner, member)
+    async with transaction_scope():
+        await save_engram(
+            owner, "personal", "extra.md", "Another fact.", message="fixture"
+        )
+    with pytest.raises(headroom.MeasurementStopped, match="changed or additional"):
+        await headroom.reuse_world(tmp_path, exported)

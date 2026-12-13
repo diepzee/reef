@@ -19,3 +19,10 @@ Fixed before reading the scenario file or any search/answer result:
   scoring conditions. Any calibration error stops measurement.
 - A2 needs at least six questions failing before and passing with the oracle.
   Report all questions; do not edit, drop, reorder or tune scenarios.
+
+Owner clarification received with the final file, before any answerer or judge
+call: control b links duplicate pairs and old/new pairs only in stale-copy
+scenarios. A separate `control_b_scattered` variant also links the scattered
+status-change pairs; it does not enter the A2 threshold. The owner added a
+missing right engram to s0-16 before measurement; the final file is copied
+unchanged, and oracle supplies every labelled engram even when there are six.
