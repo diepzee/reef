@@ -13,8 +13,12 @@ orientation repeats that and is not applied again.
 
 The image's size is read from its header, and the caller checks it before a
 pixel is decoded. libheif is told the same limit, so a file whose coded
-picture is larger than its header says is refused too. Decoding runs on this
-thread alone: the child's user may have only a few processes and threads.
+picture is larger than its header says is refused too. libheif counts the
+coded picture, which HEVC rounds up to whole blocks, so a photo within a few
+rows of the limit is refused there. A libheif that cannot be told (older
+than 1.19) decodes nothing: the photo is ``Unreadable``. Decoding runs on
+this thread alone: the child's user may have only a few processes and
+threads.
 
 Every function here runs in the child process (:mod:`reef.reading.child`),
 never in the worker: the bytes are untrusted, and HEIF decoders have a
@@ -37,6 +41,9 @@ _CHROMA_INTERLEAVED_RGB = 10
 _CHANNEL_INTERLEAVED = 10
 """libheif's names for 8-bit red, green and blue, pixel after pixel. It
 converts any image to that, whatever its own colours and bit depth."""
+
+_BITS = 8
+"""The bits in each of those three values."""
 
 
 class _Error(ctypes.Structure):
@@ -62,7 +69,8 @@ def _library() -> ctypes.CDLL:
     """Load libheif and declare the functions used here.
 
     :returns: the library
-    :raises Unreadable: when it is not installed
+    :raises Unreadable: when it is not installed, or lacks a function, such
+        as the security limits of libheif 1.19
     """
     try:
         library = ctypes.CDLL("libheif.so.1")
@@ -78,6 +86,7 @@ def _library() -> ctypes.CDLL:
         "heif_context_alloc": (pointer, []),
         "heif_context_free": (None, [pointer]),
         "heif_context_set_max_decoding_threads": (None, [pointer, integer]),
+        "heif_context_get_security_limits": (ctypes.POINTER(_Limits), [pointer]),
         "heif_context_read_from_memory_without_copy": (
             _Error,
             [pointer, ctypes.c_char_p, ctypes.c_size_t, pointer],
@@ -88,6 +97,9 @@ def _library() -> ctypes.CDLL:
         "heif_image_handle_get_height": (integer, [pointer]),
         "heif_decode_image": (_Error, [pointer, out, integer, integer, pointer]),
         "heif_image_release": (None, [pointer]),
+        "heif_image_get_colorspace": (integer, [pointer]),
+        "heif_image_get_chroma_format": (integer, [pointer]),
+        "heif_image_get_bits_per_pixel_range": (integer, [pointer, integer]),
         "heif_image_get_width": (integer, [pointer, integer]),
         "heif_image_get_height": (integer, [pointer, integer]),
         "heif_image_get_plane_readonly": (
@@ -96,7 +108,9 @@ def _library() -> ctypes.CDLL:
         ),
     }
     for name, (result, arguments) in signatures.items():
-        function = getattr(library, name)
+        function = getattr(library, name, None)
+        if function is None:
+            raise Unreadable
         function.restype = result
         function.argtypes = arguments
     return library
@@ -130,11 +144,10 @@ def _primary(
     handle = ctypes.c_void_p()
     try:
         library.heif_context_set_max_decoding_threads(context, 0)
-        if hasattr(library, "heif_context_get_security_limits"):
-            limits = library.heif_context_get_security_limits
-            limits.restype = ctypes.POINTER(_Limits)
-            limits.argtypes = [ctypes.c_void_p]
-            limits(context).contents.max_image_size_pixels = max_pixels
+        limits = library.heif_context_get_security_limits(context)
+        if not limits:
+            raise Unreadable
+        limits.contents.max_image_size_pixels = max_pixels
         _ok(
             library.heif_context_read_from_memory_without_copy(
                 context, data, len(data), None
@@ -189,6 +202,17 @@ def primary_image(data: bytes, max_pixels: int) -> "Image.Image":
             )
         )
         try:
+            # The rows below are read as what was asked for, so it must be so.
+            asked = (_COLORSPACE_RGB, _CHROMA_INTERLEAVED_RGB, _BITS)
+            given = (
+                library.heif_image_get_colorspace(decoded),
+                library.heif_image_get_chroma_format(decoded),
+                library.heif_image_get_bits_per_pixel_range(
+                    decoded, _CHANNEL_INTERLEAVED
+                ),
+            )
+            if given != asked:
+                raise Unreadable
             width = library.heif_image_get_width(decoded, _CHANNEL_INTERLEAVED)
             height = library.heif_image_get_height(decoded, _CHANNEL_INTERLEAVED)
             stride = ctypes.c_int()

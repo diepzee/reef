@@ -36,8 +36,9 @@ TIFF_BIG_HEAD = b"MM\x00*\x00\x00\x00\x08"
 ZIP_HEAD = b"PK\x03\x04\x14\x00\x06\x00"
 """The start of a ZIP archive, which every Office file is."""
 
-HEIC_HEAD = b"\x00\x00\x00\x1cftypheic\x00\x00\x00\x00mif1heic"
-"""The start of a HEIC photo: a file type box whose major brand is ``heic``."""
+HEIC_HEAD = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic"
+"""The start of a HEIC photo: a file type box of 24 bytes, whose major brand
+is ``heic`` and whose compatible brands are ``mif1`` and ``heic``."""
 
 HEIC_WORD = "LANTERNFISH"
 """A made-up word on the HEIC photo, and nowhere else."""

@@ -280,19 +280,62 @@ async def test_a_heic_photo_too_large_is_refused_before_decoding(libheif):
 
 
 def test_libheif_is_held_to_the_same_pixels_as_the_header(libheif):
-    """A picture larger than libheif may decode is refused by libheif too.
+    """A picture larger than libheif may decode is refused by libheif itself.
 
-    From libheif 1.19: an older one has no such limit, and the child's
-    memory cap is what holds it.
+    Nothing else here refuses it: the header is the caller's to check. The
+    limit counts the coded picture, which HEVC rounds up to whole blocks, so
+    it is a little more than the pixels shown.
     """
     from reef.reading import heif
 
     data = heic_photo()
     assert heif.primary_image(data, pages.MAX_PIXELS).size == HEIC_SIZE
-    if not hasattr(heif._library(), "heif_context_get_security_limits"):
-        pytest.skip("this libheif is older than 1.19 and has no pixel limit")
     with pytest.raises(Unreadable):
         heif.primary_image(data, HEIC_SIZE[0] * HEIC_SIZE[1] - 1)
+
+
+class _OlderLibheif:
+    """Stands in for a libheif older than 1.19: it has no security limits."""
+
+    def __init__(self, library: object) -> None:
+        """Wrap the real library.
+
+        :param library: libheif as loaded
+        """
+        self._library = library
+
+    def __getattr__(self, name: str) -> object:
+        """Find a function, as ``ctypes`` does, but for the limits.
+
+        :param name: the function's name
+        :returns: the real library's function
+        :raises AttributeError: for ``heif_context_get_security_limits``
+        """
+        if name == "heif_context_get_security_limits":
+            raise AttributeError(name)
+        return getattr(self._library, name)
+
+
+def test_a_libheif_that_cannot_be_held_to_the_limit_decodes_nothing(
+    libheif, monkeypatch
+):
+    """Without the limits of libheif 1.19 a photo is unreadable, not decoded.
+
+    The header check alone would trust the header: a coded picture larger
+    than it says would be decoded.
+    """
+    import ctypes
+
+    from reef.reading import heif
+
+    data = heic_photo()
+    assert heif.size(data, pages.MAX_PIXELS) == HEIC_SIZE
+    load = ctypes.CDLL
+    monkeypatch.setattr(heif.ctypes, "CDLL", lambda name: _OlderLibheif(load(name)))
+    with pytest.raises(Unreadable):
+        heif.size(data, pages.MAX_PIXELS)
+    with pytest.raises(Unreadable):
+        heif.primary_image(data, pages.MAX_PIXELS)
 
 
 async def test_each_tiff_frame_is_a_page():

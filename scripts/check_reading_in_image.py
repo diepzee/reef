@@ -66,6 +66,25 @@ HEIC_WORD = "LANTERNFISH"
 ENCODERS = ("x265", "kvazaar", "aomenc", "rav1e", "svtenc", "jpegenc", "j2kenc")
 """libheif's encoder plugins, by a part of each one's file name."""
 
+HEIC_LIMIT = """
+import json, sys
+from reef.reading import Unreadable, heif
+photo = sys.stdin.buffer.read()
+has_limits = hasattr(heif._library(), "heif_context_get_security_limits")
+width, height = heif.size(photo, 40_000_000)
+fits = heif.primary_image(photo, 40_000_000).size == (width, height)
+try:
+    heif.primary_image(photo, width * height - 1)
+    over = "decoded"
+except Unreadable:
+    over = "refused"
+print(json.dumps({"parts": [f"{has_limits} {fits} {over}"], "pages": 1}))
+"""
+"""Runs in the sandbox in place of the reader, with the HEIC photo on
+stdin: says whether libheif has security limits, whether it decodes
+the photo when allowed 40 million pixels, and what it does when allowed one
+fewer than the photo has. Only libheif's own limit tells those two apart."""
+
 CANARY = "REEF_IMAGE_CHECK_CANARY"
 """A variable set in the worker that must not reach the child."""
 
@@ -168,17 +187,18 @@ async def _probe() -> list[str]:
     return answer["parts"]
 
 
-async def _in_child(code: str) -> str:
+async def _in_child(code: str, data: bytes = b"") -> str:
     """Run code through the sandbox, as a file's reader is started.
 
     :param code: what the child runs; it answers as ``parts`` does
+    :param data: what the child finds on stdin, as a reader finds its file
     :returns: the first part of its answer
     """
     real = sandbox.child_command
     sandbox.child_command = lambda: [sys.executable, "-I", "-B", "-c", code]
     try:
         answer = await sandbox.run_child(
-            ["parts", "plain", "1000", "10"], b"", seconds=30
+            ["parts", "plain", "1000", "10"], data, seconds=30
         )
     finally:
         sandbox.child_command = real
@@ -343,6 +363,10 @@ async def _heic(photo: bytes) -> None:
     except (ReadFailed, SandboxUnavailable) as error:
         outcome = type(error).__name__
     _check(outcome == "Unreadable", f"and half of that photo is {outcome}")
+    has_limits, fits, over = (await _in_child(HEIC_LIMIT, photo)).split()
+    _check(has_limits == "True", f"libheif has security limits: {has_limits}")
+    _check(fits == "True", f"allowed 40 million pixels, the photo decodes: {fits}")
+    _check(over == "refused", f"allowed fewer pixels than it has, libheif {over} it")
 
 
 def _check(ok: bool, what: str) -> None:

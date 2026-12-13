@@ -29,8 +29,25 @@ _IMAGE_SIGNATURES = (
     b"MM\x00*",  # TIFF, big-endian
 )
 
-_HEIF_BRANDS = (b"heic", b"heix", b"hevc", b"mif1", b"msf1")
-"""The major brands of a HEIC photo, as an iPhone's camera writes it."""
+_HEVC_BRANDS = (
+    b"heic",
+    b"heix",
+    b"hevc",
+    b"hevx",
+    b"heim",
+    b"heis",
+    b"hevm",
+    b"hevs",
+)
+"""The brands of a HEIF file coded with HEVC: a HEIC photo, as an iPhone's
+camera writes it."""
+
+_HEIC_MAJOR_BRANDS = (b"heic", b"heix", b"hevc")
+"""The HEVC brands taken as a file's major brand."""
+
+_HEIF_MAJOR_BRANDS = (b"mif1", b"msf1")
+"""The major brands of any HEIF file, an AVIF among them. Such a file is a
+HEIC photo only when its compatible brands name an HEVC brand."""
 
 _ZIP = b"PK\x03\x04"
 
@@ -76,9 +93,21 @@ def is_heif(head: bytes) -> bool:
     """Tell whether the bytes start like a HEIC photo.
 
     :param head: the first bytes of the file
-    :returns: True when its first box names one of the HEIF brands
+    :returns: True when its first box, ``ftyp``, has an HEVC brand as its
+        major brand, or a general HEIF one with an HEVC brand among its
+        compatible brands
     """
-    return head[4:8] == b"ftyp" and head[8:12] in _HEIF_BRANDS
+    if head[4:8] != b"ftyp":
+        return False
+    major = head[8:12]
+    if major in _HEIC_MAJOR_BRANDS:
+        return True
+    if major not in _HEIF_MAJOR_BRANDS:
+        return False
+    # The box: its size, "ftyp", the major brand, a version, then the
+    # compatible brands, four bytes each, to the box's end.
+    end = min(int.from_bytes(head[:4], "big"), len(head))
+    return any(head[at : at + 4] in _HEVC_BRANDS for at in range(16, end - 3, 4))
 
 
 def _start(head: bytes) -> bytes:
