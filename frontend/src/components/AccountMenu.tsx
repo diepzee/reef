@@ -15,13 +15,20 @@
  * it sits in the top corner and opens downwards, hence `placement`.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 
 import { apiSend } from "../api";
+import { currentTheme, setTheme, subscribeTheme, type ThemeChoice } from "../theme";
 import type { Me } from "../types";
 import { useReleaseNotes } from "../useReleaseNotes";
 import { Avatar } from "./Avatar";
+
+const THEMES: Array<{ value: ThemeChoice; label: string }> = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 export function AccountMenu({
   me,
@@ -39,6 +46,7 @@ export function AccountMenu({
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const { unread, openReleaseNotes } = useReleaseNotes();
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme);
 
   // One listener pair for the whole menu, attached only while it is open, so
   // a closed menu costs nothing. `pointerdown` rather than `click`: closing
@@ -166,6 +174,37 @@ export function AccountMenu({
             What's new
             {unread && <span className="acct-dot" aria-label="unread" />}
           </button>
+          <div className="acct-sep" role="separator" />
+          {/* Picking a theme leaves the menu open, unlike every other item:
+              the result shows behind it, and the next pick is one click. */}
+          <div role="group" aria-labelledby={`acct-theme-${placement}`}>
+            <div className="side-label" id={`acct-theme-${placement}`}>
+              Theme
+            </div>
+            {THEMES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={theme === value}
+                className="acct-item"
+                onClick={() => setTheme(value)}
+              >
+                {label}
+                {theme === value && (
+                  <svg
+                    className="acct-check"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                  >
+                    <path d="M2.5 6.5 5 9l4.5-5.5" />
+                  </svg>
+                )}
+              </button>
+            ))}
+          </div>
           <div className="acct-sep" role="separator" />
           <button
             type="button"

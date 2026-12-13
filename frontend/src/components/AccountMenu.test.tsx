@@ -56,6 +56,8 @@ function trigger(): HTMLButtonElement {
 
 beforeEach(() => {
   sent = [];
+  window.localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
 });
 
 afterEach(cleanup);
@@ -121,4 +123,55 @@ test("the what's new item opens the panel and is marked when unread", () => {
   fireEvent.click(screen.getByRole("menuitem", { name: /what's new/i }));
   expect(opened).toBe(true);
   expect(screen.getByLabelText("unread")).toBeDefined();
+});
+
+/** The theme option with this name. */
+function themeOption(name: string): HTMLElement {
+  return screen.getByRole("menuitemradio", { name });
+}
+
+test("the menu offers three themes and marks System when nothing is stored", () => {
+  renderMenu();
+  fireEvent.click(trigger());
+  const group = screen.getByRole("group", { name: "Theme" });
+  expect(group.querySelectorAll('[role="menuitemradio"]').length).toBe(3);
+  expect(themeOption("System").getAttribute("aria-checked")).toBe("true");
+  expect(themeOption("Light").getAttribute("aria-checked")).toBe("false");
+  expect(themeOption("Dark").getAttribute("aria-checked")).toBe("false");
+});
+
+test("the theme in force is the one marked", () => {
+  document.documentElement.setAttribute("data-theme", "dark");
+  renderMenu();
+  fireEvent.click(trigger());
+  expect(themeOption("Dark").getAttribute("aria-checked")).toBe("true");
+  expect(themeOption("System").getAttribute("aria-checked")).toBe("false");
+});
+
+test("picking a theme applies it, stores it, and leaves the menu open", () => {
+  renderMenu();
+  fireEvent.click(trigger());
+  fireEvent.click(themeOption("Dark"));
+  expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+  expect(window.localStorage.getItem("reef.theme")).toBe("dark");
+  expect(themeOption("Dark").getAttribute("aria-checked")).toBe("true");
+  // Still open, so the next pick needs no reopening.
+  fireEvent.click(themeOption("System"));
+  expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  expect(window.localStorage.getItem("reef.theme")).toBeNull();
+  expect(themeOption("System").getAttribute("aria-checked")).toBe("true");
+});
+
+test("the theme options are real buttons, and Escape still closes from one", () => {
+  // The menu has no arrow-key handling: its items are reached with Tab, so
+  // each option has to be focusable by itself.
+  renderMenu();
+  fireEvent.click(trigger());
+  const light = themeOption("Light");
+  expect(light.tagName).toBe("BUTTON");
+  light.focus();
+  expect(document.activeElement).toBe(light);
+  fireEvent.keyDown(light, { key: "Escape" });
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(document.activeElement).toBe(trigger());
 });
