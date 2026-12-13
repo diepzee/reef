@@ -464,15 +464,16 @@ async def recall(
     comes from and a ref. Use it for any question about the person or their
     spaces. Open a ref only when its passage is not enough. A passage from
     inside a file names its page, and its ref ends in #page=N.
-    A result that moved up may say why. When a result marks its passage as
-    partial, use its read_more open call before declaring a detail absent or
-    giving a complete list the supplied passages do not establish. Additional
-    passages, when present, belong to that same engram and reference.
+    A result that moved up may say why. For engrams, engram_chars is the full
+    body length in characters. passage_is_partial=true means text is omitted.
+    Use the supplied read_more open call for relevant partial results before
+    saying a detail is missing, or giving a complete list or comparison that
+    the passages do not establish. Missing text does not mean missing facts.
 
     :param question: the question, in the person's words
     :param space: search one space only, by its name from load_index; leave
         out to search them all
-    :param limit: how many engram or file results, at most
+    :param limit: how many passages, at most
     """
     return await _run(find.recall, reason, question=question, space=space, limit=limit)
 

@@ -1,10 +1,17 @@
 # RUG-149: long-engram recall comparison
 
-This measures the variants fixed in [PROTOCOL.md](PROTOCOL.md#rug-149-fixed-before-variant-measurements).
-It adds no dream job. The process-local evaluation switch defaults to `before`;
-no deployment setting or public recall parameter selects a variant. The owner
-chooses a default after the blind comparison. Remove the switch and losing
-variants before merging the pull request.
+V2 is now the product behavior: one passage with body length, a completeness
+flag and an exact open call when partial. The production variant switch and
+V1/V3 have been removed. The historical comparison at commit `f48553e` used
+the rules fixed in [PROTOCOL.md](PROTOCOL.md#rug-149-fixed-before-variant-measurements).
+No new model measurement was run during finalization.
+
+The current runner supports `before`, `V2` and `all` (both). It calls product
+recall once per question; `before` removes only the three new fields on the
+eval side. V2's frozen opening-decision prompt remains local to the runner:
+it models an assistant, rather than adding a product model call. Historical
+four-variant results remain unchanged and require their original commit;
+the changed code/protocol digest deliberately refuses their journals for resume.
 
 ## Local prerequisites
 
@@ -59,12 +66,12 @@ env -u DATABASE_URL -u REEF_MIGRATION_DATABASE_URL \
   .venv/bin/python scripts/eval/recall_long.py \
   --database reef_dream_b \
   --scenarios /absolute/path/to/scenarios.json \
-  --variant V1 \
+  --variant V2 \
   --output eval/dream/results/rug149-blind
 ```
 
-Repeat with `--variant before`, `--variant V2` and `--variant V3`, changing
-nothing else. `--variant all` measures all four in one invocation. A folder
+Repeat with `--variant before`, changing nothing else. `--variant all`
+measures both in one invocation. A folder
 lock prevents concurrent runs from racing on the same journals. Never use an
 output folder belonging to a different experiment.
 
@@ -86,8 +93,8 @@ runner refuses changed scenario/world/protocol/model/code/settings snapshots.
 A bug fix must be reported and measured in a new results folder; never retune
 rules after seeing scores.
 
-The runner collects every variant through product recall and checks identical
-ranked references before any answer call. Product open bodies are prefetched
+The runner collects current product recall and strips only the new fields
+for before, checking identical ranked references before any answer call. Product open bodies are prefetched
 into local artifacts under the original graph; **only the decision's selected
 bodies enter the answer prompt**. At most two are opened, with 80,000 total
 body characters; refused refs and over-budget bodies are recorded. Original
@@ -113,7 +120,7 @@ Artifacts include:
 
 `answer_prompt_chars` counts the complete final-answer prompt. The primary cost
 comparison is `total_input_chars`, which also includes the opening-decision
-prompt for V2/V3. Both count Unicode characters including JSON and metadata,
+prompt for V2. Both count Unicode characters including JSON and metadata,
 excluding fixed CLI/system/schema overhead; neither is a token or price claim.
 
 For the implementer's known-set comparison, the same runner uses

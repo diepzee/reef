@@ -56,10 +56,12 @@ and name where each claim comes from. Call `open` with a ref only when the
 passages are not enough, or before you change an engram. If memory holds
 nothing on the question, say so. Do not fill the gap from guesses.
 
-When recall marks an engram passage as partial, open relevant results before
-declaring a detail absent, or giving a complete list or comparison that the
-passages do not establish. Use `open` with the supplied refs; do not infer
-that missing text means missing facts.
+For each engram, recall gives its full body length in characters as
+`engram_chars`. `passage_is_partial` is true when the passage omits text.
+Use the supplied `read_more` open call for relevant partial results before
+saying a detail is missing, or giving a complete list or comparison that the
+passages do not establish. Missing text does not mean missing facts.
+A complete passage has `passage_is_partial` false and no `read_more` call.
 
 An engram that rose because of this session's earlier results or because a
 good match links to it carries `why`, with its original place and the sources.

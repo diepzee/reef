@@ -23,8 +23,32 @@ import dream_headroom_open as opening
 import dream_openai
 
 ROOT = Path(__file__).resolve().parents[2]
-VARIANTS = ("before", "V1", "V2", "V3")
+VARIANTS = ("before", "V2")
 OPEN_CHARS = 80000
+# The frozen opening-decision prompt is an eval model of an assistant, not a
+# product dependency. Preserve it when clarifying the product tool wording.
+OPEN_INSTRUCTION = (
+    "When recall marks an engram passage as partial, open relevant results before "
+    "declaring a detail absent, or giving a complete list or comparison that the "
+    "passages do not establish. Use open with the supplied refs; do not infer "
+    "that missing text means missing facts."
+)
+
+
+def before_fields(hits):
+    """Recreate the old payload on the eval side without a product switch.
+
+    :param hits: current product recall results
+    :returns: independent copies with only the new completeness fields removed
+    """
+    return [
+        {
+            key: value
+            for key, value in copy.deepcopy(hit).items()
+            if key not in {"engram_chars", "passage_is_partial", "read_more"}
+        }
+        for hit in hits
+    ]
 
 
 def read(path):
@@ -300,7 +324,6 @@ async def collect(principal, targets, scenarios, output):
     from reef.methods.find import open as product_open
     from reef.methods.find import recall
     from reef.models import Engram, LinkKind
-    from reef.recall_variants import evaluation_variant
     from reef.relations import Relations
 
     snapshot = await opening.memory_snapshot(principal)
@@ -343,12 +366,10 @@ async def collect(principal, targets, scenarios, output):
                 for scenario in scenarios:
                     key = scenario["id"]
                     contexts[key] = {}
-                    for choice in VARIANTS:
-                        with evaluation_variant(choice):
-                            hits = await recall(
-                                caller, "Long-engram evaluation", scenario["question"]
-                            )
-                        contexts[key][choice] = hits
+                    hits = await recall(
+                        caller, "Long-engram evaluation", scenario["question"]
+                    )
+                    contexts[key] = {"before": before_fields(hits), "V2": hits}
                     baseline_refs = [h["ref"] for h in contexts[key]["before"]]
                     if any(
                         [h["ref"] for h in hits] != baseline_refs
@@ -398,7 +419,6 @@ async def answer_one(scenario, choice, repeat, hits, full, output, calls):
     :param calls: resumable model journal
     :returns: answer and measured input sizes
     """
-    from reef.recall_variants import OPEN_INSTRUCTION
 
     directory = output / str(repeat)
     passages = copy.deepcopy(hits)
@@ -409,7 +429,7 @@ async def answer_one(scenario, choice, repeat, hits, full, output, calls):
         "today": scenario["today"],
         "passages": passages,
     }
-    if choice in {"V2", "V3"}:
+    if choice == "V2":
         instruction = (
             OPEN_INSTRUCTION
             + " Decide whether these passages establish the requested answer. If not, name at most two partial engram refs most likely to supply the missing information. Use only refs in these results. If no useful partial result exists, return no refs. Do not answer the question yet."
@@ -455,7 +475,6 @@ async def answer_one(scenario, choice, repeat, hits, full, output, calls):
             for hit in passages:
                 if hit["ref"] == reference:
                     hit.update(passage=body, passage_is_partial=False)
-                    hit.pop("additional_passages", None)
                     hit.pop("read_more", None)
         headroom.write(
             directory / "opened.json",
@@ -671,7 +690,6 @@ async def run(args):
         "scripts/eval/dream_openai.py",
         "scripts/eval/dream_headroom_open.py",
         "src/reef/search.py",
-        "src/reef/recall_variants.py",
         "src/reef/methods/find.py",
         "src/reef/protocol.md",
     ]

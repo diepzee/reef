@@ -170,21 +170,18 @@ Reports: [`docs/eval/2026-11-18-keyword-search.md`](../eval/2026-11-18-keyword-s
 
 ## Known limits and open work
 
-- **Long-engram passage comparison (RUG-149).** The live default still gives
-  one passage. An evaluation-only context compares up to two extra matching
-  sections, explicit partial-result/open guidance, and both together, without
-  changing ranking or stored vectors. Extra text is shared across results:
-  at most 7,500 additional characters and 75,000 passage characters overall
-  (the existing maximum fifty original passages). The usual five-result call
-  therefore stays within 15,000 passage characters. Conditional opening in the
-  runner is limited to two selected engrams and 80,000 body characters; that
-  text is never included automatically in recall. The owner selects the default
-  using a blind set before the other variants and switch are removed. See the
-  [fixed protocol](../../eval/dream/headroom/PROTOCOL.md) and
-  [local runner commands](../../eval/dream/headroom/RECALL-LONG.md). The
-  [known-set comparison](../research/recall-long-engrams-2026-12-13.md) found
-  4/5 long-engram majority passes with extra passages versus 0/5 before;
-  the blind comparison still decides whether that generalizes.
+- **Recall says when text is missing (RUG-149).** Each engram result includes
+  `engram_chars`, the full body length in characters, and `passage_is_partial`.
+  The flag is explicitly false when the whole body is present (ignoring
+  whitespace presentation). When true, `read_more` supplies the existing
+  `open` call with that result's own ref. The protocol asks assistants to
+  open relevant partial results before saying a detail is missing or giving
+  a complete list/comparison the passage does not establish. Recall still
+  returns one passage of at most 1,500 characters; it never opens automatically.
+  Files retain their existing fields. The blind comparison selected V2:
+  19/24 majority passes versus 6/24 before. See the
+  [result and limits](../research/recall-long-engrams-2026-12-13.md#blind-result-and-choice).
+  The eval-only opening decision does not guarantee real assistants follow it.
 
 - **Search scans every row a person may see.** No text index and no vector
   index under row security. Fine at today's size; the first thing to

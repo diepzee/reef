@@ -124,3 +124,16 @@ a different number of questions; load it unchanged with the frozen world into
 one of the named dedicated local databases, then run one named variant at a
 time against that same loaded memory. The owner chooses the default afterwards;
 the other variants and evaluation switch must be removed before merge.
+
+
+## RUG-149: product choice after the blind comparison
+
+The coordinator selected V2 on 13 December 2026. The section above is the
+unchanged historical measurement protocol, not an available product switch.
+V1/V3 and the switch have been deleted. Current recall always includes the
+V2 completeness fields; the runner can compare `before` (the same result
+with those fields stripped on the eval side) and `V2`. The frozen opening
+prompt and one-decision/two-open/80,000-character rule stay eval-only.
+Product wording now defines body length and partial explicitly and calls
+out comparisons; no post-choice model measurement was made. New runs must
+use new results folders because the code/protocol snapshot has changed.

@@ -45,8 +45,7 @@ async def test_interrupted_call_requires_explicit_retry(tmp_path):
     assert not (tmp_path / "pending.json").exists()
 
 
-@pytest.mark.parametrize("choice", ["V2", "V3"])
-async def test_open_only_named_refs_and_include_decision_cost(tmp_path, choice):
+async def test_open_only_named_refs_and_include_decision_cost(tmp_path):
     """The planner sees no full text or labels; only its selected body is supplied."""
     seen = []
 
@@ -69,7 +68,6 @@ async def test_open_only_named_refs_and_include_decision_cost(tmp_path, choice):
             "ref": "personal/a.md",
             "passage": "Excerpt",
             "passage_is_partial": True,
-            "additional_passages": ["Another excerpt"],
         },
         {
             "kind": "engram",
@@ -83,14 +81,13 @@ async def test_open_only_named_refs_and_include_decision_cost(tmp_path, choice):
         {"ref": "personal/b.md", "body": "UNSELECTED_FULL_BODY"},
     ]
     result, metrics = await recall_long.answer_one(
-        scenario, choice, 1, hits, full, tmp_path, recall_long.Calls(call=fake)
+        scenario, "V2", 1, hits, full, tmp_path, recall_long.Calls(call=fake)
     )
     assert result == "37 euro"
     assert "FULL_SELECTED_BODY" not in str(seen[0])
     assert "UNSELECTED_FULL_BODY" not in str(seen)
     assert "HIDDEN_LABEL" not in str(seen)
     assert seen[1]["passages"][0]["passage"] == full[0]["body"]
-    assert "additional_passages" not in seen[1]["passages"][0]
     assert metrics["total_input_chars"] > metrics["answer_prompt_chars"]
     assert metrics["opened_refs"] == ["personal/a.md"]
     assert (
@@ -196,3 +193,23 @@ async def test_fresh_load_resumes_after_world_import(tmp_path, monkeypatch):
         assert engram.body == scenario["engrams"][0]["body"]
         assert engram.created_at.date().isoformat() == "2026-12-01"
     assert await recall_long.load_memory(args, exported, [scenario]) == (owner, {})
+
+
+def test_before_strips_only_new_fields_without_mutation():
+    """The eval baseline retains the product passage, ranking and file shape."""
+    hits = [
+        {
+            "ref": "personal/a.md",
+            "passage": "Excerpt",
+            "engram_chars": 9000,
+            "passage_is_partial": True,
+            "read_more": {"tool": "open"},
+        },
+        {"ref": "gezin/file/report", "passage": "Page", "page": 2},
+    ]
+    original = copy.deepcopy(hits)
+    assert recall_long.before_fields(hits) == [
+        {"ref": "personal/a.md", "passage": "Excerpt"},
+        hits[1],
+    ]
+    assert hits == original

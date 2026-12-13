@@ -47,16 +47,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from reef import (
-    embedding,
-    filechunks,
-    lifting,
-    links,
-    recall_variants,
-    searchlog,
-    sections,
-    usage,
-)
+from reef import embedding, filechunks, lifting, links, searchlog, sections, usage
 from reef import rerank as reranking
 from reef.access import Principal, alias_map, arm, resolve_space
 from reef.codes import codes
@@ -1969,6 +1960,35 @@ async def _chunk_headlines(
     return {long[row["n"] - 1][0]: row["headline"] for row in rows}
 
 
+def _passage_payloads(
+    rows: list[dict], aliases: dict, found: dict, texts: list[dict]
+) -> list[dict]:
+    """Describe how much of each authorized engram a passage contains.
+
+    Only passage callers get these fields. Plain search and brief retain
+    their existing payloads; files do too. Whitespace normalization ignores
+    presentation differences while preserving words, values and punctuation.
+
+    :param rows: ranked result rows
+    :param aliases: the caller's space aliases
+    :param found: selected passages by id
+    :param texts: full bodies already read under the caller's row security
+    :returns: passage payloads with body length and explicit completeness
+    """
+    bodies = {row["id"]: row["body"] or "" for row in texts}
+    result = []
+    for row in rows:
+        hit = _row_payload(row, aliases, found)
+        if row["kind"] == "page" and row["id"] in bodies:
+            body = bodies[row["id"]]
+            hit["engram_chars"] = len(body)
+            hit["passage_is_partial"] = bool(body.strip()) and (
+                " ".join(body.split()) not in " ".join(hit["passage"].split())
+            )
+        result.append(hit)
+    return result
+
+
 async def _payloads(
     rows: list[dict],
     aliases: dict,
@@ -1977,9 +1997,6 @@ async def _payloads(
     texts: list[dict],
     chunks: dict[UUID, sections.Section] | None = None,
     headlines: dict[UUID, str] | None = None,
-    *,
-    query: str = "",
-    extra_anchors: dict | None = None,
 ) -> list[dict]:
     """Shape the result rows, each with its passage when passages were asked for.
 
@@ -1997,8 +2014,6 @@ async def _payloads(
         :func:`_closest_file_chunks`
     :param headlines: what Postgres marked of the long ones, see
         :func:`_chunk_headlines`
-    :param query: unchanged question for evaluation-only passage selection
-    :param extra_anchors: extra existing section anchors for evaluation
     :returns: one payload per row, see :func:`_row_payload`
     """
     if not passages:
@@ -2010,10 +2025,7 @@ async def _payloads(
     )
     if chunks:
         found |= await asyncio.to_thread(_file_passages, chunks, headlines or {})
-    payloads = [_row_payload(row, aliases, found) for row in rows]
-    return await asyncio.to_thread(
-        recall_variants.enrich, payloads, rows, texts, extra_anchors or {}, query
-    )
+    return await asyncio.to_thread(_passage_payloads, rows, aliases, found, texts)
 
 
 async def _chosen_rows(
@@ -2462,7 +2474,7 @@ async def search_engrams(
     if words_only:
         # Nothing was ranked by meaning, so no engram has a best piece by
         # meaning and no file a closest chunk.
-        return await _payloads(rows, aliases, passages, {}, texts, query=query)
+        return await _payloads(rows, aliases, passages, {}, texts)
     if reading.candidates:
         # In a thread: cutting long engrams would hold up every other request.
         documents, owners = await asyncio.to_thread(_documents, reading)
@@ -2473,7 +2485,6 @@ async def search_engrams(
     texts: list[dict] = []
     chunks: dict[UUID, sections.Section] = {}
     headlines: dict[UUID, str] = {}
-    extra_anchors: dict = {}
     async with transaction_scope():
         await arm(principal)
         why: dict[UUID, dict] = {}
@@ -2516,10 +2527,6 @@ async def search_engrams(
             best, texts = await _read_best_pieces(
                 [row["id"] for row in rows if row["kind"] == "page"], embedded
             )
-            if recall_variants.more_passages():
-                extra_anchors = await _best_anchors(
-                    [row["id"] for row in rows if row["kind"] == "page"], embedded, 4
-                )
             file_rows, pages = await _read_files(
                 {
                     row["id"]: nearest[row["id"]]
@@ -2530,14 +2537,4 @@ async def search_engrams(
             # Pure and small: at most ``limit`` chunks of pages already read.
             chunks = _closest_file_chunks(nearest, file_rows, pages)
             headlines = await _chunk_headlines(query, chunks)
-    return await _payloads(
-        rows,
-        aliases,
-        passages,
-        best,
-        texts,
-        chunks,
-        headlines,
-        query=query,
-        extra_anchors=extra_anchors,
-    )
+    return await _payloads(rows, aliases, passages, best, texts, chunks, headlines)
