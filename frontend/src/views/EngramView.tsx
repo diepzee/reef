@@ -18,8 +18,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { AvatarStack } from "../components/Avatar";
+import {
+  EngramBody,
+  EngramOutline,
+  FoldAllButton,
+  useEngramReading,
+} from "../components/EngramOutline";
 import { engramMetaSentence } from "../components/engramMeta";
-import { renderMarkdown } from "../markdown";
+import { OUTLINE_MIN_HEADINGS } from "../engramOutline";
 import { useIndex } from "../IndexProvider";
 import type { Engram } from "../types";
 import { useMembers } from "../useMembers";
@@ -39,6 +45,8 @@ export default function EngramView() {
   const { openMembers } = useMembersSheet();
   const { refresh } = useIndex();
   const navigate = useNavigate();
+
+  const reading = useEngramReading(space, path, engram?.body ?? null);
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -86,6 +94,38 @@ export default function EngramView() {
   }
 
   const isProtected = engram.path.startsWith(PROTECTED_PREFIX);
+  const hasOutline = reading.outline.length >= OUTLINE_MIN_HEADINGS;
+
+  const text = (
+    <div className="reading">
+      <h1 className="reading-title">{engram.title || engram.path}</h1>
+      <p className="reading-meta">
+        {engramMetaSentence({
+          space,
+          personal: isPersonal,
+          lastEditor: engram.last_editor,
+          updated: engram.updated,
+          version: engram.version,
+        })}
+      </p>
+      {isProtected && (
+        <p className="disclosure">
+          Protected engram — the protocol and persona engrams update only
+          through their own dedicated tool, not this editor.
+        </p>
+      )}
+      <EngramBody reading={reading} />
+      {engram.tags.length > 0 && (
+        <div className="reading-tags">
+          {engram.tags.map((tag) => (
+            <span key={tag} className="reading-tag">
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div>
@@ -104,6 +144,7 @@ export default function EngramView() {
             ariaLabel={`Members of ${space}`}
           />
         )}
+        <FoldAllButton reading={reading} />
         {!isProtected && (
           <Link to={`/s/${space}/e/${engram.path}`} className="page-bar-edit">
             Edit
@@ -111,38 +152,19 @@ export default function EngramView() {
         )}
       </div>
 
-      <div className="reading">
-        <h1 className="reading-title">{engram.title || engram.path}</h1>
-        <p className="reading-meta">
-          {engramMetaSentence({
-            space,
-            personal: isPersonal,
-            lastEditor: engram.last_editor,
-            updated: engram.updated,
-            version: engram.version,
-          })}
-        </p>
-        {isProtected && (
-          <p className="disclosure">
-            Protected engram — the protocol and persona engrams update only
-            through their own dedicated tool, not this editor.
-          </p>
-        )}
-        <div
-          className="page-body reading-body"
-          // Safe: renderMarkdown always runs its output through DOMPurify.
-          dangerouslySetInnerHTML={{ __html: renderMarkdown(engram.body, space) }}
-        />
-        {engram.tags.length > 0 && (
-          <div className="reading-tags">
-            {engram.tags.map((tag) => (
-              <span key={tag} className="reading-tag">
-                {tag}
-              </span>
-            ))}
+      {hasOutline ? (
+        // The table of contents comes first in the document, so it is also
+        // first for the keyboard and for screen readers; app.css moves it
+        // to the right of the text where there is room.
+        <div className="reading-layout">
+          <div className="reading-frame">
+            <EngramOutline reading={reading} />
+            {text}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        text
+      )}
 
       {/* At the foot, behind a confirm, and absent for meta/ — the same
           shape SpaceView gives leaving or destroying a space. */}
