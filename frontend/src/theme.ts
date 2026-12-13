@@ -13,7 +13,7 @@
 
 export type ThemeChoice = "system" | "light" | "dark";
 
-export const THEME_KEY = "reef.theme";
+export const THEME_KEY = "reef-theme";
 
 const listeners = new Set<() => void>();
 

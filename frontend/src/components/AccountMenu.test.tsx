@@ -153,12 +153,12 @@ test("picking a theme applies it, stores it, and leaves the menu open", () => {
   fireEvent.click(trigger());
   fireEvent.click(themeOption("Dark"));
   expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-  expect(window.localStorage.getItem("reef.theme")).toBe("dark");
+  expect(window.localStorage.getItem("reef-theme")).toBe("dark");
   expect(themeOption("Dark").getAttribute("aria-checked")).toBe("true");
   // Still open, so the next pick needs no reopening.
   fireEvent.click(themeOption("System"));
   expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
-  expect(window.localStorage.getItem("reef.theme")).toBeNull();
+  expect(window.localStorage.getItem("reef-theme")).toBeNull();
   expect(themeOption("System").getAttribute("aria-checked")).toBe("true");
 });
 
