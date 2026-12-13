@@ -61,9 +61,69 @@ bits.
 | Where | What protects it | Post-quantum | Who controls it |
 |---|---|---|---|
 | Sign-in tokens issued by the sign-in provider | Classical signatures | No | WorkOS |
-| Tokens Reef issues to connected assistants | HMAC-SHA256 (HS256, through FastMCP) under a key derived from `REEF_JWT_SIGNING_KEY`. Reef does not check this key's length | Yes. This is symmetric cryptography | Reef |
+| Tokens Reef issues to connected assistants | HMAC-SHA256 (HS256, through FastMCP) under a key derived from `REEF_JWT_SIGNING_KEY`. Reef requires a nonempty value for the OAuth proxy, but enforces no minimum length; see the code review below | Yes, with a sufficiently random secret. The deployed secret's strength was not checked | Reef |
 | Session cookies and staged confirmations | HMAC-SHA256 under `REEF_SESSION_SECRET`. Reef refuses to serve with a secret shorter than 64 characters (`MIN_SECRET_LENGTH` in `src/reef/limits.py`) | Yes. This is symmetric cryptography | Reef |
 | Sign-in state in the browser sign-in | 256 random bits (`secrets.token_hex(32)` in `src/reef/web/routes_auth.py`) | Yes. Nothing to break but a guess | Reef |
+
+### Code review follow-up (RUG-131, 13 Dec 2026)
+
+**Signing key: recommend the same minimum, but do not enforce it yet.**
+`server.main()` checks `REEF_SESSION_SECRET` against `MIN_SECRET_LENGTH = 64`
+before serving HTTP, except in explicit insecure development mode. In
+contrast, `AuthSettings.jwt_signing_key` is a string supplied through settings,
+with no length validator. `_build_auth()` requires a nonempty value for the
+OAuth proxy and passes it to FastMCP and `build_oauth_store()`. Reef does not
+generate it at a fixed length. FastMCP 3.4.6 warns below 12 characters but
+still accepts the string and derives a signing key from it. Derivation does
+not make a predictable input secret random.
+
+Enforcing 64 characters now could prevent a deployment with a shorter key
+from starting. No startup check was added, and no production secret was
+read. Recommend at least 32 cryptographically random bytes encoded as 64 hex
+characters, then enforce the shared minimum only after the operator has
+checked existing deployments. Length alone does not establish randomness.
+Plan any rotation first: the same secret derives the OAuth store's encryption
+keys (`src/reef/oauth_store.py`), so replacing it invalidates issued tokens
+and makes existing stored connector state unreadable. Connectors would need
+to register and sign in again unless their stored state is migrated.
+
+**Database server verification: prerequisites, not a settings change.**
+Reef passes its DSN to Piccolo's asyncpg engine (`src/reef/db.py`). Set
+`PGSSLMODE=verify-full` and `PGSSLROOTCERT` to a readable PEM CA certificate
+file on each of `reef-app`, `reef-worker` and `reef-backup`; the equivalent
+DSN parameters are `sslmode=verify-full` and `sslrootcert=/path/to/root.crt`.
+Check for DSN parameters that override the environment. This verifies both
+the certificate chain and the hostname used to connect. asyncpg and the
+backup client's libpq support this mode. See the [asyncpg connection
+options](https://magicstack.github.io/asyncpg/current/api/index.html#asyncpg.connection.connect)
+and [Postgres certificate verification](https://www.postgresql.org/docs/18/libpq-ssl.html).
+
+On Railway's private network, obtain the database service's public CA
+certificate through a trusted operator channel and distribute that file to
+the three clients. It is not a public web CA supplied by the private DNS
+name. The [Railway Postgres image's certificate setup](https://github.com/railwayapp-templates/postgres-ssl/blob/main/init-ssl.sh)
+uses `/var/lib/postgresql/data/certs/root.crt`; confirm the deployed image's
+actual certificate chain before using it. Copy only the public certificate,
+never its private key, and verify its fingerprint through that trusted
+channel. Do not establish trust from an unverified network handshake alone.
+
+The server certificate must cover the exact private hostname in Reef's DSN
+in its subject alternative names. The current upstream image supports
+Railway's service hostnames, but this review did not inspect the deployed
+certificate. If its names do not match, provision a matching certificate
+signed by the trusted CA before enabling verification. Keep the CA stable
+across server certificate renewals, or distribute a replacement trust bundle
+before rotating it.
+
+A missing or wrong CA file, expired certificate, or hostname mismatch stops
+new database connections. That can prevent app startup, stop worker jobs and
+fail backups. Test each client's chain and hostname first. Connection
+settings remain unchanged; this does not verify production's certificate.
+
+**Database client comment.** The Dockerfile now states the lasting rule:
+the `pg_dump` client major version must be at least the server's. It no
+longer names the stale server patch version 18.4. The recorded production
+version remains Postgres 18.7 in the inventory above; no image was changed.
 
 ### Supply chain
 
