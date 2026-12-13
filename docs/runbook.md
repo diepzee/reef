@@ -1685,6 +1685,43 @@ passage or an address.
   `railway ssh -s reef-app -- uv run --frozen --no-dev python scripts/measure_recall.py --email PERSON --file-text on < ~/.reef-eval-private/file-questions.json`
   The `<` is read by your shell, which sends the file on stdin.
 
+## What word search does not read (RUG-91)
+
+Postgres's text parser leaves words out of the search vector in two cases.
+Word search does not find those words. Search by meaning still does, where
+vectors exist. `tests/test_unread_text.py` holds the evidence, input by input.
+
+- **Skipped.** After `<script` or `<style`, followed by a space or a `>`, the
+  parser reads no word until `</script` or `</style`. When neither comes, it
+  reads nothing up to the end of the text. A note that only mentions the tag,
+  such as "put it in a `<script>` tag", loses everything after it.
+- **Stopped.** Inside a tag, a quote that never closes, in a text that ends
+  with a backslash and one more character. The parser stops, and nothing from
+  the start of that tag on is read.
+
+Every other broken tag is harmless, `<?xml'`, `<!--`, `<a href="`, `a<b`,
+`List<String>` and `<<EOF` included: the parser reads them as ordinary text.
+
+**Count it.** `scripts/unread_text.py --email PERSON`, run in `reef-app`,
+prints numbers only: no title, text, filename or address. It is read-only and
+counts what that person may read:
+`railway ssh -s reef-app -- uv run --frozen --no-dev python scripts/unread_text.py --email PERSON`
+
+For engram titles, engrams, file names, file descriptions and file pages it
+gives `texts` (how many), `unread` (how many have words that are not in the
+vector), `to_the_end` (how many of those are unread up to the end of the
+text), and `stopped` and `skipped` (the case). It parses only texts that hold
+a `<`. On the test machine it parsed 2,000 texts of 5,000 characters in half
+a second.
+
+**No fix yet.** The fix is to build the vector from text with the `<` of
+`<script` and `<style` made harmless, and the snippet from the same text. That
+means a new generated column on `engrams`, `attachments` and `file_pages`:
+Postgres rewrites each table and rebuilds its index while nobody can read or
+write it. On the test machine the vector alone took 0.7 seconds per 1,000
+engrams of 5,000 characters. Build it when the count shows more than a rare
+case.
+
 ## Bringing old plans up to date (RUG-28)
 
 **Parked on 8 December 2026: keep `REEF_DREAM_TIME` off.** The measurement
