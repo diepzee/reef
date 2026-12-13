@@ -47,7 +47,7 @@ anyway.
 _DOWNLOAD_MIME = "application/octet-stream"
 
 _DELETE_ATTEMPTS = 3
-"""How often :func:`delete_attachment` tries to remove a file's bytes."""
+"""How often deletion tries to remove each file's bytes after its row is gone."""
 
 _DELETE_PAUSE = 0.5
 """Seconds to wait before the second try. The third waits twice as long."""
@@ -320,9 +320,11 @@ async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> No
     Call this *after* the transaction that removed the rows has committed,
     for the reason :func:`delete_attachment` sets out: the two stores cannot
     be made atomic, and bytes with no row are the safer wreckage. Each key is
-    attempted independently and failures are logged rather than raised —
-    the rows are gone either way, so raising here would report a failure for
-    an operation that already succeeded.
+    retried independently, as for individual file deletion. Exhausted retries
+    are logged without file details or a traceback, and processing continues
+    with the next key. The rows are gone either way, so raising a storage
+    error here would report a failure for an operation that already succeeded.
+    Cancellation still propagates.
 
     :param keys: object keys to erase
     :param store: object store; defaults to the real S3 one
@@ -331,10 +333,33 @@ async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> No
         return
     store = store or S3ObjectStore()
     for key in keys:
+        await _erase_object(key, store)
+
+
+async def _erase_object(key: str, store: ObjectStore) -> None:
+    """Retry removal of bytes after commit, reporting only the error class.
+
+    Error messages, chained exceptions and traceback details can name the
+    file, so none belong in the log. Catching Exception leaves cancellation
+    free to propagate, including during backoff.
+
+    :param key: object key whose metadata has already been removed
+    :param store: object store to delete from
+    """
+    for attempt in range(1, _DELETE_ATTEMPTS + 1):
         try:
             await store.delete(key)
-        except Exception:
-            logger.exception("could not remove orphaned object %s", key)
+            return
+        # Broad on purpose: whatever the store raises, the row is gone.
+        except Exception as error:  # noqa: BLE001
+            if attempt == _DELETE_ATTEMPTS:
+                logger.error(
+                    "could not remove a deleted file's bytes in %d attempts (%s)",
+                    attempt,
+                    type(error).__name__,
+                )
+            else:
+                await asyncio.sleep(_DELETE_PAUSE * 2 ** (attempt - 1))
 
 
 async def delete_attachment(
@@ -393,20 +418,7 @@ async def delete_attachment(
             Attachment.space_id == space.id, Attachment.object_key == key
         )
 
-    for attempt in range(1, _DELETE_ATTEMPTS + 1):
-        try:
-            await store.delete(key)
-            break
-        # Broad on purpose: whatever the store raises, the row is gone.
-        except Exception as error:  # noqa: BLE001
-            if attempt == _DELETE_ATTEMPTS:
-                logger.error(
-                    "could not remove a deleted file's bytes in %d attempts (%s)",
-                    attempt,
-                    type(error).__name__,
-                )
-            else:
-                await asyncio.sleep(_DELETE_PAUSE * 2 ** (attempt - 1))
+    await _erase_object(key, store)
     return True
 
 
