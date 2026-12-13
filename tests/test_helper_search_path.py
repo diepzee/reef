@@ -9,7 +9,7 @@ stand in the way and check that the helpers still read the real one.
 import re
 
 import asyncpg
-from conftest import caller_for, save_as
+from conftest import PROBE_ROLE, caller_for, save_as
 from test_migration_chain import _declared
 
 from reef.config import get_settings
@@ -17,41 +17,46 @@ from reef.models import TABLES, Space
 from reef.rls import HELPER_SEARCH_PATH
 
 
-async def test_a_temporary_table_cannot_grant_access(household, probe) -> None:
-    """The app role makes a temporary ``memberships`` table that says the
-    partner is a member of Wouter's personal space. The partner still cannot
-    read Wouter's private engram."""
+async def test_a_temporary_table_cannot_grant_access(household, seed) -> None:
+    """A session has a temporary ``memberships`` table that says the partner
+    is a member of Wouter's personal space. The partner still cannot read
+    Wouter's private engram.
+
+    The app role can no longer make that table itself, so a superuser makes
+    it and the session then continues as the app role's stand-in. The helpers
+    must hold for any session that has one, however it came to have it."""
     private = await save_as(
         caller_for(household["wouter"]), "personal", "private.md", "private"
     )
     shared = await save_as(
         caller_for(household["wouter"]), "household", "shared.md", "shared"
     )
-    transaction = probe.transaction()
+    transaction = seed.transaction()
     await transaction.start()
     try:
-        allowed = await probe.fetchval(
-            "SELECT has_database_privilege(current_user, current_database(), 'TEMP')"
-        )
-        assert allowed, "the stand-in for the app role can make temporary tables"
-        await probe.execute(
+        await seed.execute(
             "CREATE TEMP TABLE memberships (LIKE public.memberships) ON COMMIT DROP"
         )
-        await probe.execute(
+        await seed.execute(
             "INSERT INTO pg_temp.memberships (id, person_id, space_id, role, alias) "
             "VALUES (1, $1, $2, 'member', 'forged')",
             household["partner"].id,
             household["w_personal"].id,
         )
-        await probe.execute("GRANT SELECT ON pg_temp.memberships TO PUBLIC")
-        await probe.execute(
+        await seed.execute("GRANT SELECT ON pg_temp.memberships TO PUBLIC")
+        await seed.execute(f"SET LOCAL ROLE {PROBE_ROLE}")
+        allowed = await seed.fetchval(
+            "SELECT has_database_privilege(current_user, current_database(), 'TEMP')"
+        )
+        assert not allowed, "the stand-in for the app role makes no temporary tables"
+        await seed.execute(
             "SELECT set_config('app.person_id', $1, true)",
             str(household["partner"].id),
         )
         # The session itself finds its own table first, and row security is
         # at work: the partner reads the shared engram, not the private one.
-        assert await probe.fetchval("SELECT count(*) FROM memberships") == 1
-        seen = await probe.fetch(
+        assert await seed.fetchval("SELECT count(*) FROM memberships") == 1
+        seen = await seed.fetch(
             "SELECT id FROM engrams WHERE id = ANY($1::uuid[])",
             [private.id, shared.id],
         )

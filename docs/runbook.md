@@ -110,6 +110,9 @@ assumed: it has no command for cron schedules or start commands)
       connections to R2, WorkOS and Logfire, whether Railway encrypts the
       database disk, and a real connector signing in after #262. See "Not yet
       verified" in `docs/security/post-quantum.md`.
+- [ ] **Take away the app role's right to make temporary tables (RUG-95).**
+      One script, run once with the `postgres` superuser credential. See "No
+      temporary tables for the app role".
 
 ---
 
@@ -715,6 +718,78 @@ container was started from a build that has it is not yet confirmed: it may
 predate that build, in which case redeploying the Postgres service picks it
 up. The database has no public address, so this has to be run from inside
 Railway's network.
+
+---
+
+### No temporary tables for the app role (RUG-95)
+
+**Not yet done in production.** This is an operator step, not a migration.
+
+Postgres lets every role make temporary tables in a new database, through a
+grant to `PUBLIC`. Reef makes none: not its code, its migrations, Piccolo,
+asyncpg or `pg_dump`. A temporary table is also the one object the app role
+can create at all, and a session's own temporary table is found before the
+real table of the same name. So the right goes.
+
+**Who can do it.** Only the role that owns the database, or a superuser.
+For any other role Postgres prints a warning and changes nothing.
+
+In production the database is owned by `postgres`. The app connects as
+`rif_app`, which does not own it and holds the right only through `PUBLIC`
+(read from the catalogue on 13 Dec 2026). So the operator runs the script
+with the `postgres` superuser credential, as for pgvector above. Neither
+the app's credential nor a deploy can do it.
+
+**1. Check first**, with the credential you are about to use:
+
+```sql
+SELECT current_user,
+       pg_get_userbyid(d.datdba) AS database_owner,
+       pg_has_role(current_user, d.datdba, 'USAGE') AS acts_as_owner,
+       (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) AS superuser
+FROM pg_database d WHERE d.datname = current_database();
+```
+
+Go on only when `acts_as_owner` or `superuser` is true. If both are false,
+stop: this is the wrong credential.
+
+**2. Run the script:**
+
+```bash
+psql "$SUPERUSER_DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -f scripts/provision_temp_right.sql
+```
+
+The script revokes the right from `PUBLIC` in the database it is connected
+to, and grants it back to nobody. It then checks its own work and fails if
+`PUBLIC` or an app role still holds the right. It reads and writes no table
+and is safe to run again.
+
+**3. Verify afterwards**, with any credential. Do not skip this:
+
+```sql
+SELECT r.rolname,
+       has_database_privilege(r.rolname, current_database(), 'TEMPORARY') AS may_make_temporary_tables
+FROM pg_roles r
+WHERE r.rolname IN ('reef_app', 'rif_app', 'reef_authz', 'rif_authz')
+ORDER BY 1;
+```
+
+Every row must say `f`. The owner of the database and superusers keep the
+right without a grant; that is expected.
+
+**Undo:** `GRANT TEMPORARY ON DATABASE <name> TO PUBLIC;` as the same role.
+
+**After a restore.** A privilege on a database is not in a `pg_dump` of it.
+Run the script again on a database that was restored or created anew.
+
+The helper functions keep `pg_temp` last in their search path all the same.
+A role that still holds the right, such as the owner, can have a temporary
+table, and without that entry Postgres would look there first.
+
+The test suite runs this same file on the test database at the start of
+every session (`tests/conftest.py`), and `tests/test_temp_right.py` checks
+the result.
 
 ---
 
