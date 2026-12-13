@@ -6,6 +6,7 @@ too late.
 """
 
 import os
+from pathlib import Path
 from typing import ClassVar
 from urllib.parse import urlsplit
 
@@ -104,6 +105,22 @@ On a cluster that predates it, `just db-roles` creates it. If that fails
 because the cluster still runs the plain postgres:17 image, `just
 db-recreate` replaces the cluster -- and deletes local development data.
 """
+
+
+TEMP_RIGHT_SCRIPT = (
+    Path(__file__).resolve().parent.parent / "scripts" / "provision_temp_right.sql"
+)
+"""What an operator runs in production so the app role cannot make temporary
+tables. The ``schema`` fixture runs the same file on the test database."""
+
+
+async def run_temp_right_script(connection: asyncpg.Connection) -> None:
+    """Run the operator's script as it stands on disk.
+
+    :param connection: a connection to the database to change
+    :raises asyncpg.RaiseError: when an app role still holds the right after it
+    """
+    await connection.execute(TEMP_RIGHT_SCRIPT.read_text())
 
 
 def probe_dsn() -> str:
@@ -243,6 +260,15 @@ async def schema():
         "SELECT 1 FROM pg_extension WHERE extname = 'vector'"
     ):
         raise RuntimeError(_MISSING_VECTOR_EXTENSION)
+    # In production the app role cannot make temporary tables, so the probe
+    # must not be able to either. The suite's own role owns this database,
+    # which is what the operator's script needs. Every session, because a
+    # privilege on a database outlives the tables dropped below.
+    owner = await asyncpg.connect(get_settings().database.test_url)
+    try:
+        await run_temp_right_script(owner)
+    finally:
+        await owner.close()
     # The tables as they were named before cove became space and page became
     # engram. Every checkout shares reef_test, so one that last ran older code
     # leaves them behind, and test_migration_chain would read them as the
@@ -337,6 +363,12 @@ async def schema():
     ):
         await DB._run_in_new_connection(statement)
     yield
+    # Every checkout shares reef_test. One from before this right was taken
+    # away has a test that needs the probe to hold it, so hand it back. Drop
+    # this once no such checkout is left.
+    await DB._run_in_new_connection(
+        f'GRANT TEMPORARY ON DATABASE "{current[0]["name"]}" TO PUBLIC'
+    )
     await DB.close_connection_pool()
 
 
