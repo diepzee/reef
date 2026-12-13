@@ -1746,6 +1746,242 @@ a.topbar-crumb:hover {
   color: var(--ink-secondary);
 }
 
+/* Folding sections. The control sits in the left margin where the page has
+ * one, so heading text stays on the reading column's edge; on a phone it
+ * sits in front of the text, at a size a thumb can hit. */
+.fold-heading {
+  /* A heading that wraps keeps its later lines clear of the control. */
+  display: flex;
+  align-items: flex-start;
+  /* Clears the sticky 46px topbar when a jump scrolls a heading to the top. */
+  scroll-margin-top: 62px;
+}
+
+.fold-heading > span {
+  min-width: 0;
+}
+
+/* A jump moves focus to the heading so the keyboard continues from there.
+ * The heading is not a control, and the scroll already shows where it is. */
+.fold-heading:focus {
+  outline: none;
+}
+
+.fold-toggle {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  /* The heading's own type, so `lh` below measures the heading's line. */
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+  /* Centred on the heading's first line. */
+  margin: calc(0.5lh - 12px) 4px 0 -6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.fold-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.fold-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.fold-toggle:hover:not(:disabled) {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
+.fold-heading-folded > span::after {
+  content: " …";
+  color: var(--faint);
+}
+
+@media (min-width: 900px) {
+  .fold-heading {
+    display: block;
+    position: relative;
+  }
+
+  .fold-toggle {
+    position: absolute;
+    left: -28px;
+    top: calc(0.5lh - 12px);
+    margin: 0;
+  }
+}
+
+.page-bar-fold {
+  min-height: 30px;
+}
+
+/* Table of contents. A menu above the text by default; beside the text once
+ * the reading layout is wide enough for both. The layout is measured rather
+ * than the screen, because the sidebar's state changes how much room there
+ * is at the same screen width. */
+.app-stack:has(.reading-layout) {
+  max-width: calc(48rem + 232px);
+}
+
+.reading-layout {
+  container-type: inline-size;
+}
+
+.outline {
+  max-width: 660px;
+  margin-bottom: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--ground);
+}
+
+.outline-menu,
+.outline-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  font-weight: var(--data-weight);
+  letter-spacing: var(--data-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.outline-menu {
+  width: 100%;
+  min-height: 38px;
+  justify-content: space-between;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.outline-menu:hover:not(:disabled) {
+  background: none;
+  color: var(--ink);
+}
+
+.outline-menu svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.outline-menu[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.outline-label {
+  display: none;
+  margin: 0 0 8px;
+  padding-left: 12px;
+}
+
+.outline-list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.outline-list-open {
+  display: block;
+}
+
+.outline-link {
+  display: block;
+  padding: 7px 12px;
+  border-left: 2px solid transparent;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.outline-link:hover {
+  color: var(--ink);
+}
+
+.outline-link[aria-current] {
+  border-left-color: var(--primary);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.outline-depth-1 {
+  padding-left: 24px;
+}
+
+.outline-depth-2 {
+  padding-left: 36px;
+}
+
+.outline-depth-3 {
+  padding-left: 48px;
+}
+
+@container (min-width: 760px) {
+  .reading-frame {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .reading-frame > .reading {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .outline {
+    order: 2;
+    flex: 0 0 200px;
+    position: sticky;
+    top: 62px;
+    max-height: calc(100vh - 78px);
+    overflow-y: auto;
+    margin: 0;
+    border: 0;
+    border-left: 1px solid var(--hairline);
+    border-radius: 0;
+    background: none;
+  }
+
+  .outline-menu {
+    display: none;
+  }
+
+  .outline-label,
+  .outline-list {
+    display: block;
+  }
+
+  .outline-list {
+    padding: 0;
+    border-top: 0;
+  }
+
+  /* Over the hairline, so the current section's bar replaces it. */
+  .outline-link {
+    margin-left: -1px;
+    padding-block: 4px;
+    font-size: var(--text-sm);
+  }
+}
+
 .page-danger {
   max-width: 660px;
   margin-top: 32px;

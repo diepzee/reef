@@ -91,6 +91,78 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   return defaultImageRule(tokens, idx, options, env, self);
 };
 
+/** One top-level piece of a rendered engram body. */
+export type MarkdownBlock =
+  | {
+      kind: "heading";
+      /** 1 to 6, for `<h1>` to `<h6>`. */
+      level: number;
+      /** The heading's plain text, for a table of contents or a label. */
+      text: string;
+      /** Sanitized HTML of the heading's contents, without the `<hN>` tag. */
+      html: string;
+    }
+  | {
+      kind: "content";
+      /** Sanitized HTML of everything up to the next top-level heading. */
+      html: string;
+    };
+
+/**
+ * Render an engram's markdown body to sanitized HTML, split at its headings.
+ *
+ * The reading view folds sections and lists headings, so it needs the body
+ * in pieces. The split happens on markdown-it's tokens and every piece goes
+ * through DOMPurify on its own: nothing here re-parses sanitized HTML, so the
+ * safety argument is the same as for `renderMarkdown`. Only top-level
+ * headings split the body. One inside a quote or a list item stays part of
+ * the content block around it.
+ *
+ * :param body: the engram's markdown body
+ * :param space: the space alias the engram belongs to, used to rewrite
+ *     relative image sources
+ * :returns: the body's blocks in order; their HTML joined is what
+ *     `renderMarkdown` returns, minus the heading tags
+ */
+export function renderMarkdownBlocks(body: string, space: string): MarkdownBlock[] {
+  const env = { space } satisfies RenderEnv;
+  const tokens = md.parse(body, env);
+  const blocks: MarkdownBlock[] = [];
+  let run: typeof tokens = [];
+
+  const flush = () => {
+    if (run.length === 0) return;
+    const html = md.renderer.render(run, md.options, env);
+    blocks.push({ kind: "content", html: DOMPurify.sanitize(html) });
+    run = [];
+  };
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i]!;
+    if (token.type !== "heading_open" || token.level !== 0) {
+      run.push(token);
+      continue;
+    }
+    flush();
+    // markdown-it always emits heading_open, inline, heading_close.
+    const children = tokens[i + 1]?.children ?? [];
+    blocks.push({
+      kind: "heading",
+      level: Number(token.tag.slice(1)),
+      text: children
+        .map((child) =>
+          child.type === "softbreak" || child.type === "hardbreak" ? " " : child.content,
+        )
+        .join("")
+        .trim(),
+      html: DOMPurify.sanitize(md.renderer.renderInline(children, md.options, env)),
+    });
+    i += 2;
+  }
+  flush();
+  return blocks;
+}
+
 /**
  * Render an engram's markdown body to sanitized HTML.
  *

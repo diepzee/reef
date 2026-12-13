@@ -9,7 +9,7 @@
 
 import { expect, test } from "bun:test";
 
-import { renderMarkdown } from "./markdown";
+import { renderMarkdown, renderMarkdownBlocks } from "./markdown";
 
 test("a markdown table is wrapped in its own keyboard-scrollable region", () => {
   const html = renderMarkdown(
@@ -87,4 +87,59 @@ test("a raw onerror-bearing <img> body renders as inert text too", () => {
   // real <img ...> element (with or without onerror) is ever produced.
   expect(html).not.toContain("<img ");
   expect(html).toContain("&lt;img src=x onerror=alert(2)&gt;");
+});
+
+test("a body without headings is one content block, identical to the plain render", () => {
+  const body = "first\n\n- a\n- b\n\n| x | y |\n|---|---|\n| 1 | 2 |\n";
+  expect(renderMarkdownBlocks(body, "reef")).toEqual([
+    { kind: "content", html: renderMarkdown(body, "reef") },
+  ]);
+});
+
+test("an empty body has no blocks", () => {
+  expect(renderMarkdownBlocks("", "reef")).toEqual([]);
+});
+
+test("the body splits at each top-level heading", () => {
+  const blocks = renderMarkdownBlocks(
+    "intro\n\n# One\n\nalpha\n\n## Two `code` *em*\n\n### Three\n\nbeta",
+    "reef",
+  );
+  expect(blocks).toEqual([
+    { kind: "content", html: "<p>intro</p>\n" },
+    { kind: "heading", level: 1, text: "One", html: "One" },
+    { kind: "content", html: "<p>alpha</p>\n" },
+    {
+      kind: "heading",
+      level: 2,
+      text: "Two code em",
+      html: "Two <code>code</code> <em>em</em>",
+    },
+    { kind: "heading", level: 3, text: "Three", html: "Three" },
+    { kind: "content", html: "<p>beta</p>\n" },
+  ]);
+});
+
+test("a heading inside a quote stays in its content block", () => {
+  const blocks = renderMarkdownBlocks("> ## Quoted\n> text", "reef");
+  expect(blocks.map((block) => block.kind)).toEqual(["content"]);
+  expect(blocks[0]?.html).toContain("<h2>Quoted</h2>");
+});
+
+test("the blocks joined are the plain render, apart from the heading tags", () => {
+  const body = "# A\n\none ![x](attachments/k)\n\n## B\n\n```\ncode\n```\n";
+  const joined = renderMarkdownBlocks(body, "reef")
+    .map((block) =>
+      block.kind === "heading"
+        ? `<h${block.level}>${block.html}</h${block.level}>\n`
+        : block.html,
+    )
+    .join("");
+  expect(joined).toBe(renderMarkdown(body, "reef"));
+});
+
+test("heading HTML is sanitized like the rest", () => {
+  const [heading] = renderMarkdownBlocks("# [x](javascript:alert(1)) <b>raw</b>", "reef");
+  expect(heading?.html).not.toContain("href");
+  expect(heading?.html).not.toContain("<b>");
 });

@@ -17,6 +17,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
@@ -38,6 +39,8 @@ let deleteResponse: () => unknown = () => ({});
 /** Set to an error to make the engram load fail. */
 let loadFails: Error | null = null;
 let navigated: string[] = [];
+/** Ids of the headings a jump scrolled to; jsdom has no layout to scroll. */
+let scrolledTo: string[] = [];
 
 // Every mock of `../api` must present its whole surface. `mock.module`
 // replaces the module for the entire `bun test` run, so a partial mock here
@@ -73,19 +76,30 @@ const { default: EngramView } = await import("./EngramView");
 
 /** Render the view for an engram at `path` in space `space`. */
 async function renderEngram(path: string, space = "trip") {
-  render(
-    <MemoryRouter initialEntries={[`/s/${space}/engram/${path}`]}>
+  await renderEngramIn(path, "", space);
+}
+
+/** The same, with an optional URL fragment, returning the render result. */
+async function renderEngramIn(path: string, hash = "", space = "trip") {
+  const result = render(
+    <MemoryRouter initialEntries={[`/s/${space}/engram/${path}${hash}`]}>
       <Routes>
         <Route path="/s/:space/engram/*" element={<EngramView />} />
       </Routes>
     </MemoryRouter>,
   );
   await waitFor(() => expect(screen.queryByText("Loading…")).toBeNull());
+  return result;
 }
 
 beforeEach(() => {
   sent = [];
   navigated = [];
+  scrolledTo = [];
+  window.localStorage.clear();
+  window.HTMLElement.prototype.scrollIntoView = function scrollIntoView() {
+    scrolledTo.push(this.id);
+  };
   deleteResponse = () => ({});
   loadFails = null;
   engram = {
@@ -178,4 +192,144 @@ test("an engram that will not load says so instead of hanging", async () => {
   // isn't there.
   expect(screen.queryByText("Loading…")).toBeNull();
   expect(screen.queryByText("Delete this engram…")).toBeNull();
+});
+
+const LONG_BODY = [
+  "intro",
+  "# Trip",
+  "overview",
+  "## Packing",
+  "woollens",
+  "### Boots",
+  "waxed",
+  "## Route",
+  "northbound",
+].join("\n\n");
+
+const FOLDS_KEY = "reef.engram.folds:trip/packing.md";
+
+test("an engram without headings renders as one plain body, with no fold controls", async () => {
+  engram = { ...engram, body: "woollens\n\n- socks" };
+  const { container } = await renderEngramIn("packing.md");
+  const body = container.querySelector(".reading-body");
+  expect(body?.innerHTML).toBe("<p>woollens</p>\n<ul>\n<li>socks</li>\n</ul>\n");
+  expect(container.querySelector(".reading-layout")).toBeNull();
+  expect(screen.queryByText("Collapse all")).toBeNull();
+  expect(screen.queryByRole("navigation", { name: "Contents" })).toBeNull();
+});
+
+test("folding a heading hides its section up to the next heading of the same level", async () => {
+  engram = { ...engram, body: LONG_BODY };
+  await renderEngramIn("packing.md");
+  const toggle = screen.getByRole("button", { name: "Collapse Packing" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+  fireEvent.click(toggle);
+  expect(screen.queryByText("woollens")).toBeNull();
+  expect(screen.queryByText("waxed")).toBeNull();
+  expect(screen.queryByRole("heading", { name: /Boots/ })).toBeNull();
+  expect(screen.getByText("northbound")).toBeDefined();
+  const folded = screen.getByRole("button", { name: "Expand Packing" });
+  expect(folded.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(folded);
+  expect(screen.getByText("woollens")).toBeDefined();
+  expect(screen.getByText("waxed")).toBeDefined();
+});
+
+test("one control folds every section, then unfolds them all", async () => {
+  engram = { ...engram, body: LONG_BODY };
+  await renderEngramIn("packing.md");
+  fireEvent.click(screen.getByText("Collapse all"));
+  expect(screen.getByText("intro")).toBeDefined();
+  expect(screen.queryByText("overview")).toBeNull();
+  expect(screen.queryByText("northbound")).toBeNull();
+
+  fireEvent.click(screen.getByText("Expand all"));
+  expect(screen.getByText("overview")).toBeDefined();
+  expect(screen.getByText("waxed")).toBeDefined();
+  expect(screen.getByText("northbound")).toBeDefined();
+});
+
+test("folds are remembered per engram, and restored on the next visit", async () => {
+  engram = { ...engram, body: LONG_BODY };
+  await renderEngramIn("packing.md");
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Route" }));
+  expect(JSON.parse(window.localStorage.getItem(FOLDS_KEY) ?? "null")).toEqual(["route"]);
+
+  cleanup();
+  await renderEngramIn("packing.md");
+  expect(screen.queryByText("northbound")).toBeNull();
+  expect(screen.getByText("woollens")).toBeDefined();
+});
+
+test("the table of contents appears from three headings, and lists them all", async () => {
+  engram = { ...engram, body: "# One\n\na\n\n## Two\n\nb" };
+  await renderEngramIn("packing.md");
+  expect(screen.queryByRole("navigation", { name: "Contents" })).toBeNull();
+  // Two headings still fold.
+  expect(screen.getByRole("button", { name: "Collapse Two" })).toBeDefined();
+
+  cleanup();
+  engram = { ...engram, body: LONG_BODY };
+  await renderEngramIn("packing.md");
+  const nav = screen.getByRole("navigation", { name: "Contents" });
+  const links = Array.from(nav.querySelectorAll("a"));
+  expect(links.map((link) => link.textContent)).toEqual([
+    "Trip",
+    "Packing",
+    "Boots",
+    "Route",
+  ]);
+  expect(links.map((link) => link.getAttribute("href"))).toEqual([
+    "/s/trip/engram/packing.md#trip",
+    "/s/trip/engram/packing.md#packing",
+    "/s/trip/engram/packing.md#boots",
+    "/s/trip/engram/packing.md#route",
+  ]);
+});
+
+test("a jump from the table of contents unfolds the section first, and marks it", async () => {
+  engram = { ...engram, body: LONG_BODY };
+  const { container } = await renderEngramIn("packing.md");
+  fireEvent.click(screen.getByText("Collapse all"));
+  expect(container.querySelector("#boots")).toBeNull();
+
+  const nav = screen.getByRole("navigation", { name: "Contents" });
+  fireEvent.click(within(nav).getByText("Boots"));
+  await waitFor(() => expect(scrolledTo).toEqual(["boots"]));
+  expect(screen.getByText("waxed")).toBeDefined();
+  // Only what was in the way is unfolded: Route keeps its fold.
+  expect(screen.queryByText("northbound")).toBeNull();
+  expect(
+    within(nav).getByText("Boots").getAttribute("aria-current"),
+  ).toBe("location");
+  expect(document.activeElement?.id).toBe("boots");
+});
+
+test("a URL fragment naming a folded heading unfolds it and scrolls there", async () => {
+  engram = { ...engram, body: LONG_BODY };
+  window.localStorage.setItem(FOLDS_KEY, JSON.stringify(["trip", "packing"]));
+  await renderEngramIn("packing.md", "#boots");
+  await waitFor(() => expect(scrolledTo).toEqual(["boots"]));
+  expect(screen.getByText("waxed")).toBeDefined();
+});
+
+test("the page still folds when storage is unavailable", async () => {
+  const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
+      throw new Error("denied");
+    },
+  });
+  try {
+    engram = { ...engram, body: LONG_BODY };
+    await renderEngramIn("packing.md");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse Route" }));
+    expect(screen.queryByText("northbound")).toBeNull();
+  } finally {
+    delete (window as unknown as Record<string, unknown>).localStorage;
+    if (original) Object.defineProperty(window, "localStorage", original);
+  }
 });
