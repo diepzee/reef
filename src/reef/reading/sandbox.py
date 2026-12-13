@@ -535,6 +535,12 @@ def kill_descendants(uid: int, proc: Path) -> int:
     too. Like :func:`kill_owned_by`, it looks again after each round, at
     most :data:`_SWEEPS` times.
 
+    Each process is looked at once more just before it is killed
+    (:func:`_still_there`): it must still be the user's, and its parent must
+    be the one it was listed under, or this process, which adopts it when
+    that parent ends. A process is killed before its parent, so the kills
+    themselves change no parent that is still to be checked.
+
     :param uid: the user
     :param proc: where the processes are listed, ``/proc`` on Linux
     :returns: how many processes were killed
@@ -567,11 +573,15 @@ def kill_descendants(uid: int, proc: Path) -> int:
                 found.append(pid)
         if not found:
             break
-        for pid in found:
+        # Listed parent first, so reversed: every process before its parent.
+        for pid in reversed(found):
+            parents = {statuses[pid].get("PPid", "").strip(), str(me)}
+            if not _still_there(pid, uid, proc, parents):
+                continue
             # It may have ended since it was listed.
             with contextlib.suppress(ProcessLookupError):
                 os.kill(pid, signal.SIGKILL)
-        killed.update(found)
+            killed.add(pid)
     return len(killed)
 
 
@@ -601,6 +611,10 @@ def kill_owned_by(uid: int, proc: Path) -> int:
     again, for processes forked while it looked, at most :data:`_SWEEPS`
     times.
 
+    Each process is looked at once more just before it is killed
+    (:func:`_still_there`): its id may have gone to another user's process
+    since it was listed.
+
     :param uid: the user
     :param proc: where the processes are listed, ``/proc`` on Linux
     :returns: how many processes were killed
@@ -611,11 +625,43 @@ def kill_owned_by(uid: int, proc: Path) -> int:
         if not found:
             break
         for pid in found:
+            if not _still_there(pid, uid, proc):
+                continue
             # It may have ended since it was listed.
             with contextlib.suppress(ProcessLookupError):
                 os.kill(pid, signal.SIGKILL)
-        killed.update(found)
+            killed.add(pid)
     return len(killed)
+
+
+def _still_there(
+    pid: int, uid: int, proc: Path, parents: set[str] | None = None
+) -> bool:
+    """Tell whether a process listed a moment ago is still the one to kill.
+
+    A process can end between the listing and the kill, and the kernel may
+    then give its id to a new process: another user's, or one that descends
+    from somewhere else. So its status is read again, as near to the kill as
+    can be. This narrows the gap to the time between two system calls; it
+    does not close it.
+
+    :param pid: the process
+    :param uid: the user it must still belong to
+    :param proc: where the processes are listed
+    :param parents: the parent ids it may have, as ``/proc`` writes them;
+        None when its parent does not matter
+    :returns: True when it is listed, has not ended, is the user's, and has
+        one of the parents asked for
+    """
+    try:
+        fields = _fields((proc / str(pid) / "status").read_text(errors="replace"))
+    except OSError:
+        return False
+    return (
+        not _ended(fields)
+        and str(uid) in fields.get("Uid", "").split()
+        and (parents is None or fields.get("PPid", "").strip() in parents)
+    )
 
 
 def _owned_by(uid: int, proc: Path) -> list[int]:
@@ -656,8 +702,17 @@ def _statuses(proc: Path) -> Iterator[tuple[int, dict[str, str]]]:
         except OSError:
             # It ended while the sweep looked.
             continue
-        lines = status.splitlines()
-        yield int(entry.name), dict(line.split(":", 1) for line in lines if ":" in line)
+        yield int(entry.name), _fields(status)
+
+
+def _fields(status: str) -> dict[str, str]:
+    """Split a process's status into its fields.
+
+    :param status: the text of its ``status`` file
+    :returns: each field's name and value
+    """
+    lines = status.splitlines()
+    return dict(line.split(":", 1) for line in lines if ":" in line)
 
 
 def _ended(fields: dict[str, str]) -> bool:

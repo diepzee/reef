@@ -46,6 +46,12 @@ anyway.
 
 _DOWNLOAD_MIME = "application/octet-stream"
 
+_DELETE_ATTEMPTS = 3
+"""How often :func:`delete_attachment` tries to remove a file's bytes."""
+
+_DELETE_PAUSE = 0.5
+"""Seconds to wait before the second try. The third waits twice as long."""
+
 
 def _delivery(mime: str, filename: str) -> tuple[str, str]:
     """Return the content type and disposition a stored file is served with.
@@ -354,6 +360,13 @@ async def delete_attachment(
 
     The second is strictly the safer wreckage, so the row goes first.
 
+    Once the row is gone the file is deleted, whatever the object store does
+    next: a retry would find no row and could not reach the bytes again. So
+    a failing store is tried :data:`_DELETE_ATTEMPTS` times here, and never
+    raises. If every try fails the bytes stay, and the log says so with the
+    class of the error only: the key and the error's message both name the
+    file.
+
     :param principal: the authenticated person
     :param alias: ``personal`` or a shared-space slug
     :param key: object key
@@ -380,7 +393,20 @@ async def delete_attachment(
             Attachment.space_id == space.id, Attachment.object_key == key
         )
 
-    await store.delete(key)
+    for attempt in range(1, _DELETE_ATTEMPTS + 1):
+        try:
+            await store.delete(key)
+            break
+        # Broad on purpose: whatever the store raises, the row is gone.
+        except Exception as error:  # noqa: BLE001
+            if attempt == _DELETE_ATTEMPTS:
+                logger.error(
+                    "could not remove a deleted file's bytes in %d attempts (%s)",
+                    attempt,
+                    type(error).__name__,
+                )
+            else:
+                await asyncio.sleep(_DELETE_PAUSE * 2 ** (attempt - 1))
     return True
 
 

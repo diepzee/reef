@@ -302,6 +302,35 @@ def test_reading_a_text_format_imports_no_office_library():
     assert run.stdout.strip() == "[]"
 
 
+def test_the_reading_process_loads_no_settings_and_no_telemetry():
+    """The child gets no setting, and must not pay for loading them.
+
+    Loading the settings loads pydantic, which loads Logfire as its plugin,
+    and OpenTelemetry with it: slow to import, and it starts a thread, which
+    counts against the child's process cap.
+    """
+    import subprocess
+    import sys
+
+    code = (
+        "import sys\n"
+        "import reef.reading.child\n"
+        "import reef.reading.pages\n"
+        "from reef.reading import FileKind\n"
+        "from reef.reading.formats import text_parts\n"
+        "text_parts(b'# Notes', FileKind.MARKDOWN, 20000)\n"
+        "unwanted = ('reef.config', 'pydantic', 'logfire', 'opentelemetry')\n"
+        "print(sorted(m for m in unwanted if m in sys.modules))\n"
+    )
+    run = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert run.stdout.strip() == "[]"
+
+
 def test_a_zip_bomb_is_refused_before_parsing():
     """What an archive unpacks to is checked from its directory alone."""
     data = zip_bytes({"word/document.xml": b"\x00" * 2_000_000})
