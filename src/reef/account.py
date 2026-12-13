@@ -115,7 +115,7 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
                 successor.person_id,
             )
             if handed_over and handed_over[0]["ok"]:
-                audit.record(
+                audit.record_after_commit(
                     audit.OWNERSHIP_TRANSFERRED,
                     actor=principal.person_id,
                     space_id=space.id,
@@ -159,7 +159,7 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
     # anonymize, invites retain their invitees, and memberships/promotions
     # belonging to this person disappear.
     await Person.delete().where(Person.id == principal.person_id)
-    audit.record(
+    audit.record_after_commit(
         audit.ACCOUNT_ERASED,
         actor=principal.person_id,
         spaces_deleted=len(deleted_spaces),

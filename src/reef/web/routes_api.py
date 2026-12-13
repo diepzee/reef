@@ -28,7 +28,7 @@ from reef.appearance import AppearanceError, get_appearances, set_appearance
 from reef.attachments import S3ObjectStore, erase_objects, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
-from reef.db import transaction_scope
+from reef.db import TransactionBusy, retry_deadlock, transaction_scope
 from reef.engrams import (
     EngramNotFound,
     EngramTooLarge,
@@ -179,10 +179,11 @@ def _optional_int(payload: dict, key: str) -> int | None:
     return value
 
 
-def api(handler: Callable) -> Callable:
+def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
     """Wrap a handler with transaction, auth, CSRF, errors, and renewal.
 
     :param handler: async ``(request, principal) -> Response | dict``
+    :param retry_on_deadlock: retry the complete request transaction once
     :returns: a Starlette-compatible endpoint
     """
 
@@ -197,8 +198,13 @@ def api(handler: Callable) -> Callable:
         except CsrfRejected:
             return JSONResponse({"error": "csrf"}, status_code=403)
         session = session_from_request(request)
-        epoch = 0
-        try:
+
+        async def run() -> tuple[Principal, int, Response | dict]:
+            """Resolve identity and run the handler in a fresh transaction.
+
+            :returns: the principal, session epoch and handler result
+            """
+            epoch = 0
             async with transaction_scope():
                 try:
                     principal = principal_from_request(request)
@@ -225,6 +231,16 @@ def api(handler: Callable) -> Callable:
                 # with the identical value, which is a no-op.
                 await arm(principal)
                 result = await handler(request, principal)
+            return principal, epoch, result
+
+        try:
+            principal, epoch, result = (
+                await retry_deadlock(run) if retry_on_deadlock else await run()
+            )
+        except TransactionBusy as error:
+            return JSONResponse(
+                {"error": "space_busy", "detail": str(error)}, status_code=409
+            )
         except Unauthenticated:
             return JSONResponse({"error": "unauthenticated"}, status_code=401)
         except BadRequest as error:
@@ -1118,7 +1134,9 @@ def register_api_routes(mcp) -> None:
     # GET is reachable by cross-origin navigation. See :func:`_export`.
     mcp.custom_route("/api/export", methods=["POST"])(api(_export))
     mcp.custom_route("/api/export/dump", methods=["POST"])(api(_dump))
-    mcp.custom_route("/api/account/delete", methods=["POST"])(api(_delete_account))
+    mcp.custom_route("/api/account/delete", methods=["POST"])(
+        api(_delete_account, retry_on_deadlock=True)
+    )
     mcp.custom_route("/api/spaces", methods=["POST"])(api(_create_space))
     mcp.custom_route("/api/spaces/{space}/members", methods=["GET"])(
         api(_space_members)
@@ -1126,16 +1144,20 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/spaces/{space}/members/{person}/avatar", methods=["GET"])(
         api(_get_member_avatar)
     )
-    mcp.custom_route("/api/spaces/{space}/invites", methods=["POST"])(api(_invite))
+    mcp.custom_route("/api/spaces/{space}/invites", methods=["POST"])(
+        api(_invite, retry_on_deadlock=True)
+    )
     mcp.custom_route("/api/invited/{space_id}", methods=["GET"])(api(_invited_space))
     mcp.custom_route("/api/invites", methods=["GET"])(api(_invites_left))
     mcp.custom_route("/api/invites", methods=["POST"])(api(_invite_to_reef))
     mcp.custom_route("/api/spaces/{space}/members/{email}", methods=["DELETE"])(
-        api(_remove_member)
+        api(_remove_member, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/spaces/{space}/name", methods=["POST"])(api(_rename_space))
     mcp.custom_route("/api/spaces/{space}/settings", methods=["GET", "PUT"])(
         api(_space_settings)
     )
-    mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(api(_leave_space))
+    mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(
+        api(_leave_space, retry_on_deadlock=True)
+    )
     mcp.custom_route("/api/spaces/{space}", methods=["DELETE"])(api(_delete_space))

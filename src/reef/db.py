@@ -18,10 +18,11 @@ therefore fails closed -- the failure mode is a missing answer, never a
 leaked one.
 """
 
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 
+from asyncpg import DeadlockDetectedError
 from piccolo.engine.postgres import PostgresEngine
 
 from reef.config import get_settings
@@ -31,6 +32,35 @@ DB = PostgresEngine(config={"dsn": get_settings().dsn})
 _commit_callbacks: ContextVar[list[Callable[[], None]] | None] = ContextVar(
     "reef_commit_callbacks", default=None
 )
+
+
+class TransactionBusy(Exception):
+    """Two transaction attempts deadlocked; the caller can try again."""
+
+    def __init__(self) -> None:
+        """Keep the retry advice free of database details."""
+        super().__init__("Another action is using this space. Please try again.")
+
+
+async def retry_deadlock[T](operation: Callable[[], Awaitable[T]]) -> T:
+    """Retry a complete transaction once, only for SQLSTATE 40P01.
+
+    The operation must open and close its own transaction on each call, so
+    rollback finishes before the retry starts. Keep external side effects
+    outside it or defer them until commit.
+
+    :param operation: the complete transaction to attempt
+    :returns: the committed operation's result
+    :raises TransactionBusy: if the retry also deadlocks
+    """
+    try:
+        return await operation()
+    except DeadlockDetectedError:
+        pass
+    try:
+        return await operation()
+    except DeadlockDetectedError:
+        raise TransactionBusy from None
 
 
 def after_commit(callback: Callable[[], None]) -> None:

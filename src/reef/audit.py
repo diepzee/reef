@@ -60,8 +60,8 @@ ACCOUNT_ERASED = "account.erased"
 def record_after_commit(action: str, actor: UUID, **fields: object) -> None:
     """Defer an audit event until the surrounding transaction scope commits.
 
-    Used for leaving, whose ownership transfer and removal may be rolled back
-    together. A rollback discards both events.
+    A rollback discards the events, including those from a deadlock attempt
+    that will be retried in a fresh transaction.
 
     :param action: one of this module's action constants
     :param actor: the principal who performed it

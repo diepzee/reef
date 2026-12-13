@@ -364,7 +364,7 @@ async def invite(
         )
         if not admitted or admitted[0]["alias"] is None:
             raise SpaceError(f"could not admit {email} to {slug!r}")
-        audit.record(
+        audit.record_after_commit(
             audit.MEMBER_ADMITTED,
             actor=principal.person_id,
             space_id=space.id,
@@ -431,7 +431,7 @@ async def remove_member(principal: Principal, slug: str, email: str) -> dict:
     if not outcome or not outcome[0]["removed"]:
         raise SpaceError(f"{email} is not a member of {slug!r}")
     person_erased = bool(outcome[0]["person_erased"])
-    audit.record(
+    audit.record_after_commit(
         audit.MEMBER_REMOVED,
         actor=principal.person_id,
         space_id=space.id,

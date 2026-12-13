@@ -53,10 +53,10 @@ async def test_a_fresh_invite_counts_against_the_window_it_was_written_in(househ
     ever diverge again this fails, because a just-minted entry would fall
     outside its own window.
     """
-    from reef.db import DB
+    from reef.db import transaction_scope
 
     me = principal_for(household["wouter"])
-    async with DB.transaction():
+    async with transaction_scope():
         before = await invites_left(me)
         await allowlist(me, "clock@example.test")
         assert await invites_left(me) == before - 1
@@ -100,10 +100,10 @@ async def test_budget_boundary_last_one_lands_next_one_refused(tx, household):
 
 
 async def test_entries_older_than_the_window_do_not_count(household, seed):
-    from reef.db import DB
+    from reef.db import transaction_scope
 
     me = principal_for(household["wouter"])
-    async with DB.transaction():
+    async with transaction_scope():
         await spend(me, INVITE_BUDGET)
 
     # Age every entry past the window rather than moving the clock, so the
@@ -118,7 +118,7 @@ async def test_entries_older_than_the_window_do_not_count(household, seed):
         me.person_id,
     )
 
-    async with DB.transaction():
+    async with transaction_scope():
         assert await invites_left(me) == INVITE_BUDGET
         _, created = await allowlist(me, "after-the-window@example.test")
     assert created is True
@@ -198,14 +198,14 @@ async def test_concurrent_invites_cannot_exceed_the_budget(household):
     """
     import asyncio
 
-    from reef.db import DB
+    from reef.db import transaction_scope
 
     me = principal_for(household["wouter"])
-    async with DB.transaction():
+    async with transaction_scope():
         await spend(me, INVITE_BUDGET - 1)
 
     async def attempt(address: str) -> bool:
-        async with DB.transaction():
+        async with transaction_scope():
             try:
                 await allowlist(me, address)
             except InviteBudgetExceeded:
@@ -217,5 +217,5 @@ async def test_concurrent_invites_cannot_exceed_the_budget(household):
     )
     assert landed.count(True) == 1, "exactly one should take the last slot"
 
-    async with DB.transaction():
+    async with transaction_scope():
         assert await invites_left(me) == 0
