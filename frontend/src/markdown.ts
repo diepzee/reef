@@ -145,6 +145,9 @@ export function parseWikiLink(inner: string, space: string): WikiLink | null {
   if (!isSafeSegment(alias) || alias.includes("/") || !segments.every(isSafeSegment)) {
     return null;
   }
+  // Every engram's path ends in `.md`. Without it the target can never be
+  // an engram, and prose such as `[[TODO]]` should stay prose.
+  if (!/\.md$/i.test(path)) return null;
 
   // Headings in the reading view get their id from `slugify`, so the same
   // function turns the written heading into the fragment that jumps there.
