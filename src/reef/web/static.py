@@ -398,10 +398,13 @@ def register_static_routes(mcp) -> None:
     async def apple_touch_icon(request: Request) -> Response:
         """Serve the reef mark for ``/apple-touch-icon.png``.
 
+        This is its own file, not the favicon: iOS paints transparency
+        black, so the home-screen icon is the mark on an opaque square.
+
         :param request: the incoming request
         :returns: see :func:`_serve_icon`
         """
-        return _serve_icon("reef-icon.png", "image/png")
+        return _serve_icon("reef-touch-icon.png", "image/png")
 
     async def favicon_svg(request: Request) -> Response:
         """Serve the reef mark's source SVG for ``/favicon.svg``.
