@@ -44,7 +44,6 @@ def report() -> dict:
     defects = data["spec"]["defect"]
     defect_refs = {d["ref"] for d in defects}
     costs = {}
-    evidence_by_ref = {}
 
     def overlaps(item: dict, clauses: list) -> bool:
         """Compare a ledger clause with actual candidate character spans.
@@ -123,14 +122,12 @@ def report() -> dict:
         }
         changed = 0
         for ref, note, clauses in candidates:
-            found_evidence = [outcome_evidence(c, notes, note) for c in clauses]
-            request, supplied_evidence = build_request(
+            request, _ = build_request(
                 note,
                 clauses,
-                found_evidence,
+                [outcome_evidence(c, notes, note) for c in clauses],
                 today,
             )
-            evidence_by_ref[ref] = list(zip(clauses, supplied_evidence, strict=True))
             space_cost["evidence_chars"] += sum(
                 len(e["text"]) for e in request["evidence"]
             )
@@ -193,60 +190,21 @@ def report() -> dict:
         for p in data["spec"]["protected"]
         if overlaps(p, selected.get(p["ref"], []))
     ]
-    outcome_items = []
-    for defect in defects:
-        expected = [
-            {"ref": e["ref"], "quote": e["quote"]}
-            for e in defect.get("outcome_evidence", [])
-        ]
-        for fact in defect.get("outcome_facts", []):
-            expected.extend(
-                {"ref": a["ref"], "quote": a["anchor"]}
-                for a in data["anchors"][fact]
-                if a["anchor"] not in defect["sentence"]
-            )
-        if not expected:
-            continue
-        records = [
-            record
-            for clause, evidence in evidence_by_ref.get(defect["ref"], [])
-            if overlaps(defect, [clause])
-            for record in evidence
-        ]
-        alias = defect["ref"].split("/", 1)[0]
-        matches = [
-            e["ref"]
-            for e in expected
-            if any(
-                f"{alias}/{r['path']}" == e["ref"]
-                and dream_world.normal(e["quote"]) in dream_world.normal(r["text"])
-                for r in records
-            )
-        ]
-        outcome_items.append(
-            {
-                "id": defect["id"],
-                "found": bool(matches),
-                "matched_refs": sorted(set(matches)),
-            }
-        )
     return {
         "today": today.isoformat(),
         "copy_digest": data["metadata"]["copy_digest"],
         "found": len(found),
         "total": len(defects),
         "recall": len(found) / len(defects),
+        "target": 43,
+        "target_basis": "Ruling 5: 43 of 45; time-070 and time-142 remain accepted dated-path misses.",
+        "target_met": len(found) >= 43,
         "protected_touched": [i["id"] for i in protected],
         "protected_candidates": protected,
         "protected_total": len(data["spec"]["protected"]),
         "missed": [i["id"] for i in missing],
         "missed_details": missing,
         "selected": sum(map(len, selected.values())),
-        "outcomes": {
-            "found": sum(i["found"] for i in outcome_items),
-            "total": len(outcome_items),
-            "items": outcome_items,
-        },
         "clean_notes_touched": [
             ref
             for ref, clauses in selected.items()

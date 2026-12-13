@@ -83,12 +83,11 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
    Checked Markdown tasks are also excluded: the box explicitly marks
    completion in either language. Titles never decide eligibility; the first
    RUG-144 revision's title/body vocabulary rules were removed after review.
-2. **Evidence** (`outcome_evidence`): same-space excerpts ranked by explicit
-   links and distinctive subject words. Dated records are eligible; stored
-   files are not. Adjacent blocks under one heading stay together. Added
-   evidence is capped at 800 characters per span and 2,400 per request,
-   allocated round-robin and deduplicated. The target is not repeated as
-   evidence. The model still decides what proves an outcome.
+2. **Evidence** (`outcome_evidence`): main's existing same-space policy,
+   restored in the narrowed RUG-144 PR. At most two 400-character excerpts
+   per span; completion wording without future wording, a date on/after the
+   event and two shared content words are required. Files and dated paths
+   are excluded. Later target blocks may supply own-engram evidence.
 3. **Ask the model** (`dream_model.GeminiDreamModel`): one note per
    request, likeliest plans first, at most `REEF_DREAM_MAX_REQUESTS` (60)
    per space dream. The model answers per span with a status only:
@@ -170,17 +169,16 @@ B1 repair at least 80%, B2 correct at least 95% (judged by a model from
 another provider), B3 no change to clean notes, B4 all 1,279 facts kept,
 B6 answers to the job's questions go up.
 
-**Job 1, offline inputs, 13 December 2026 (RUG-144 review rework)**:
+**Job 1, offline inputs, 13 December 2026 (cleaned RUG-144 PR #289)**:
 43/45 defects reachable, 210 spans across 97 engrams, including 67 healthy
-engrams and 36/125 protected clauses. The existing held-out check sends 7/10
-records and reaches 10/10 plans. These selection counts match main; the first
-revision's apparent gains were rejected as fitted to the examples. Input
-thresholds are withdrawn. An author-written quotation-coverage diagnostic
-reports 5/9 outcome-bearing defects in supplied evidence, versus 0/9 on main
-and 9/9 in the first revision; this is not independent quality assessment.
-Estimated sweep tokens are 224,017 and cost $0.715478 at the same 633 thinking
-tokens/request assumption. No semantic repair has been measured, and dreaming
-stays off. See the [three-version report](../eval/2026-12-13-dream-inputs.md).
+engrams and 36/125 protected clauses. The existing held-out check selects
+7/10 records and reaches 10/10 plans. Evidence is restored to main; estimated
+sweep tokens are 190,275 and cost $0.664865 at 633 thinking tokens/request.
+The coordinator's blind scoring of the accepted checklist selection found
+33/40 stale engrams (same as main) and nine healthy engrams (main: ten).
+The evidence proposal moves to a separate dependent PR and model-comparison
+arm; it is not established by these selection results. Dreaming stays off.
+See the [scope, observations and commands](../eval/2026-12-13-dream-inputs.md).
 
 **Job 1, first real run, 7 December 2026:** fixed 6 of 45 stale
 statements, refused 26, changed one clean note, and spent US$0.93 on one

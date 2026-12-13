@@ -1872,11 +1872,11 @@ read only by `scripts/eval/dream_run.py`, never by the production worker.
 
 The model defaults to `gemini-4-hydrogen` (Gemini 4 Hydrogen, `REEF_DREAM_MODEL`). One request
 contains one engram with its candidate passages marked in place and ranked
-same-space evidence, capped at 800 excerpt characters per passage and 2,400
-per request. Dated records may supply evidence; subject words and links retrieve
-them without requiring a completion verb. Adjacent blocks under one heading
-are packed within the excerpt budget. Shared excerpts are deduplicated; the
-target engram is not repeated as evidence. The model
+same-space evidence using main's existing policy: at most two 400-character
+excerpts per passage. Completion wording without future wording, an explicit
+date on/after the event and two shared content words are required; stored files
+and dated paths are excluded. Later target blocks may supply own-engram evidence.
+The model
 does not write note text. It answers per passage with a status only:
 **planned**, **expired** or **happened** (with the record it relies on and a
 short outcome copied word for word from that record). Passages it leaves out stay exactly as
@@ -2018,9 +2018,9 @@ the two month-dated defects as accepted, counted misses. See the
 
 Cost estimate (offline, 13 December 2026, `scripts/eval/dream_time_selection.py`):
 the eval world has 59 candidate engrams in `personal` and 38 in `gezin`, one
-request each. The complete sweep estimates 160,775 input tokens and 63,242
+request each. The complete sweep estimates 127,033 input tokens and 63,242
 output tokens, including 633 thinking tokens/request measured on 7 December.
-That is $0.437411 for `personal` and $0.278067 for `gezin`, $0.715478 together.
+That is $0.407175 for `personal` and $0.257690 for `gezin`, $0.664865 together.
 Each fits its $0.50 daily share under these assumptions. Previously assessed
 versions remain skipped. Actual thinking varies. The evaluation runner records
 each request and decision in `requests/`, including failed-check names and

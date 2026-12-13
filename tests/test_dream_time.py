@@ -148,7 +148,7 @@ def test_event_year_is_not_a_record_date(path):
     ],
 )
 def test_every_past_date_is_a_candidate(body):
-    """Titles do not settle whether a past-dated sentence needs a label."""
+    """Selection does not decide whether a dated statement needs rewriting."""
     assert select_clauses("minutes", "Minutes", body, date(2027, 3, 15))
 
 
@@ -194,25 +194,24 @@ def test_offline_cost_report():
 
     result = report()
     print(json.dumps(result, indent=2))
-    assert result["found"] == 43
-    assert result["total"] == 45 and result["protected_total"] == 125
-    assert result["missed"] == ["time-070", "time-142"]
-    assert result["protected_candidates"]
-    assert "personal/koor/lenteconcert-2026.md" not in result["clean_notes_touched"]
-    assert result["outcomes"]["found"] == 5
-    assert result["outcomes"]["total"] == 9
     assert sum(s["candidate_notes"] for s in result["cost"]["spaces"].values()) == 97
     assert (
         sum(
             s["full_sweep_input_tokens"] + s["full_sweep_output_tokens"]
             for s in result["cost"]["spaces"].values()
         )
-        == 224017
+        == 190275
     )
+    assert result["found"] == 43
+    assert result["target"] == 43 and result["target_met"]
+    assert result["total"] == 45 and result["protected_total"] == 125
+    assert result["missed"] == ["time-070", "time-142"]
+    assert result["protected_candidates"]
+    assert "personal/koor/lenteconcert-2026.md" not in result["clean_notes_touched"]
     for space in result["cost"]["spaces"].values():
         assert 0 < space["first_dream_requests"] <= space["candidate_notes"]
         assert 0 < space["first_dream_estimated_usd"] <= 0.5
-        # Both cost and request caps still accommodate this fixture's candidates.
+        # Every candidate fits in one dream within an equal half of the daily cap.
         assert space["full_sweep_estimated_usd"] < 0.5
         assert space["candidate_notes"] <= 60
 
@@ -336,26 +335,23 @@ def test_request_sends_each_clause_once():
     assert evidence[0][0]["id"] == "e1"
 
 
-def test_distinctive_event_words_rank_above_a_generic_match():
-    """A stray generic word does not outrank a matching event."""
+def test_unrelated_note_is_not_evidence():
+    """Evidence needs two shared content words, not shared grammar or dates."""
     target = SimpleNamespace(
         id="a",
         path="race",
-        title="Race",
         body="Goal race: the half marathon in Heverlee, 18 October 2026.\n",
         created_at=datetime(2026, 7, 1, tzinfo=UTC),
     )
     other = SimpleNamespace(
         id="b",
         path="roadmap",
-        title="Roadmap",
         body="Signed off by Bram on 26 November 2026, after the race season.\n",
         created_at=datetime(2026, 11, 26, tzinfo=UTC),
     )
     finish = SimpleNamespace(
         id="c",
         path="result",
-        title="Result",
         body="Half marathon Heverlee finished on 18 October 2026 in 2:04:37.\n",
         created_at=datetime(2026, 10, 18, tzinfo=UTC),
     )
@@ -363,7 +359,7 @@ def test_distinctive_event_words_rank_above_a_generic_match():
         target.path, "Race", target.body, date(2027, 3, 15), written=date(2026, 7, 1)
     )
     found = outcome_evidence(clause, [target, other, finish], target)
-    assert [e["path"] for e in found] == ["result", "roadmap"]
+    assert [e["path"] for e in found] == ["result"]
 
 
 @pytest.mark.parametrize(

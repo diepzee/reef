@@ -254,9 +254,10 @@ The twenty engrams in `tests/test_dream_time_review.py` give **10/10 current
 plans and 7/10 records as candidates**.
 Run `just test-py tests/test_dream_time_review.py -s` to reproduce that measurement.
 
-These are reported counts, not selection targets. The first RUG-144 revision
-was rejected for fitting rules to these examples. Added evidence is capped at
-800 characters per clause and 2,400 per request; the target text is sent once.
+These are reported counts, not selection targets. Cleaned PR #289 retains
+only checked-task selection, thinking configuration and eval traces. Evidence
+retrieval and request construction are restored to main. An evidence proposal
+belongs in a separate dependent PR and an extra model-comparison arm.
 
 For all protected candidate identifiers, every miss, and offline cost estimates:
 
@@ -269,15 +270,10 @@ The standalone script imports a database engine with an import-time version
 probe; do not run it against the shared development database. The calculation
 reads the fixture and no API key. It uses configured Gemini
 prices and four UTF-8 bytes per input token, with no retries. At 633 thinking
-tokens per request, a default first pass estimates $0.359224 across both
-spaces; a complete sweep estimates $0.715478 (160,775 input and 63,242 output
-tokens). Output includes thinking. The author-written outcome-quotation check
-reports **5/9** defects
-with a matching quotation after request budgeting; it is not an independent
-assessment of evidence quality and does not
-judge which status a model would choose. Actual usage, billing and semantic
-precision remain unmeasured. See the
-[three-version report and comparison commands](../../docs/eval/2026-12-13-dream-inputs.md).
+tokens per request, a default first pass estimates $0.330850 across both
+spaces; a complete sweep estimates $0.664865 (127,033 input and 63,242 output
+tokens). Output includes thinking. Actual usage, billing and semantic precision
+remain unmeasured. See the [accepted scope and comparison commands](../../docs/eval/2026-12-13-dream-inputs.md).
 
 ### Score exported results
 

@@ -442,25 +442,20 @@ def test_outcome_carries_no_markup(outcome):
     assert refused.value.check == "outcome_shape"
 
 
-async def test_dated_records_are_evidence_but_files_are_not(consented):
-    """Read dated records as evidence while preserving file exclusions."""
+async def test_hard_exclusions_are_not_sent_as_evidence(consented):
+    """Stored-file notes and dated paths never appear in provider inputs."""
     for path in ("file/receipt", "archive/2026_01", "archive/januari-2026"):
         await save_as(consented, "personal", path, "Bo delivered on 10 January 2026.")
-    captured = []
 
     class Inspect(StructuredFake):
         async def rewrite(self, request):
             """Check the request's evidence before answering."""
-            captured.append(request)
+            assert not request["evidence"]
             return await super().rewrite(request)
 
     assert (await run_space(consented.principal, "personal", model_factory=Inspect))[
         "status"
     ] == "applied"
-    for request in captured:
-        paths = {e["path"] for e in request["evidence"]}
-        assert "file/receipt.md" not in paths
-        assert {"archive/2026_01.md", "archive/januari-2026.md"} <= paths, request
 
 
 async def test_daily_budget_is_shared_by_spaces_not_people(consented, world):
