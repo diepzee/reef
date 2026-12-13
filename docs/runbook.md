@@ -738,9 +738,17 @@ redeploys on every merge. If it is ever stopped, jobs queue up and wait.
 Nothing breaks: the index derives the fields it needs on every load. To
 rebuild the service, these are its settings:
 
-- **Start command:** `uv run --frozen --no-dev python -m reef.worker`.
+- **Start command:** `tini -- uv run --frozen --no-dev python -m reef.worker`.
   This replaces the image's own command on purpose. The worker must not
-  run migrations; the server does that at boot.
+  run migrations; the server does that at boot. `tini` is the init process
+  (RUG-86): as the first process it collects ended processes that have lost
+  their parent, which `uv` never does. The image's own command names it
+  too, but a start command set in Railway replaces that command, and
+  according to Railway's documentation an image's `ENTRYPOINT` as well. So
+  every start command that should have an init must name `tini` itself.
+  Check with `railway ssh -s reef-worker -- cat /proc/1/comm`: it prints
+  `tini`. The command without `tini --` still works; it only leaves `uv`
+  as the first process.
 - **Variables:** `DATABASE_URL` for the app role and `LOGFIRE_TOKEN`. Both
   are references to `reef-app`'s values (`${{reef-app.DATABASE_URL}}`), so a
   rotation there reaches the worker too. **Not** the
@@ -1603,8 +1611,9 @@ run as 999, and their processes would leave Tesseract no room to start.
   overlaps. Two workers reading at once can fill the cap.
 - **A killed process counts until it is collected.** The worker adopts the
   orphans of the processes it starts. It collects their zombies before and
-  after each child, and in each sweep. Without that, they would go to PID 1
-  (`uv`), which never collects them, and the cap would stay full.
+  after each child, and in each sweep. Without that, they would go to PID 1.
+  When that is `uv`, it never collects them, and the cap would stay full.
+  When it is `tini` (see the start command above), it collects them.
 - **What a full cap looks like.** Reading jobs fail with the error
   `OutOfProcesses` and are retried. The file gets no error of its own and
   stays `waiting`. Once its job has used up its attempts, the file is tried

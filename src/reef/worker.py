@@ -484,7 +484,7 @@ async def _main() -> None:
     """Adopt orphans, start the pool, serve until SIGTERM or SIGINT, and close the pool.
 
     A root worker on Linux adopts the orphans of the processes it starts, so
-    it can collect their zombies: under ``uv run``, PID 1 never does, and
+    it can collect their zombies: a bare ``uv run`` as PID 1 never does, and
     each one counts against the reading child's cap on processes (see
     :func:`reef.reading.sandbox.adopt_orphans`). A refusal is logged by its
     class, and the worker serves anyway: reads then run out of processes

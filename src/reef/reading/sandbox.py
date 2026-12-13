@@ -27,9 +27,11 @@ Linux kills every process of ``reader`` before and after each reading job
 A killed process stays a zombie until its parent collects it, and Linux
 counts a zombie against the child's cap on processes. A process whose
 parent was killed goes to the nearest ancestor that adopts orphans, else to
-PID 1, which under ``uv run`` collects nothing. So a root worker on Linux
-adopts its descendants' orphans (:func:`adopt_orphans`) and collects those
-of ``reader``: around each child, and in each sweep (:func:`reap_orphans`).
+PID 1. That is ``tini`` when the start command names it, and it collects
+them; a bare ``uv run`` as PID 1 collects nothing. So a root worker on
+Linux does not rely on PID 1: it adopts its descendants' orphans
+(:func:`adopt_orphans`) and collects those of ``reader``: around each child,
+and in each sweep (:func:`reap_orphans`).
 
 A failure comes back as a :class:`~reef.reading.ReadFailed` class and
 nothing else. Whatever the child printed stays out of every exception, log
@@ -419,11 +421,14 @@ def adopt_orphans() -> bool:
 
     When the read's process group is killed, a Tesseract the child started
     loses its parent. Linux hands it to the nearest ancestor that adopts
-    orphans (``PR_SET_CHILD_SUBREAPER``), else to PID 1. The worker runs
-    under ``uv run``, which as PID 1 never collects them, and each zombie
-    counts against the child's cap on processes until it is collected. With
-    this, the orphans come to this process, and :func:`reap_orphans`
-    collects them.
+    orphans (``PR_SET_CHILD_SUBREAPER``), else to PID 1. Where PID 1 is a
+    bare ``uv run``, it never collects them, and each zombie counts against
+    the child's cap on processes until it is collected. With this, the
+    orphans come to this process, whatever PID 1 is, and
+    :func:`reap_orphans` collects them. An init process at PID 1 (``tini``,
+    see the Dockerfile) does not change that: Linux asks the nearest
+    adopting ancestor first, so the init gets only the orphans of processes
+    that do not descend from this one.
 
     The worker calls it once at start-up, and so does every script that
     reads through the sandbox as root. Linux only, and only as root, like
