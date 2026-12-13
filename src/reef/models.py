@@ -161,7 +161,7 @@ class Space(Table, tablename="spaces", db=DB):
     # already paid once for tests proving a shape production does not have.
     # tests/test_migration_chain.py compares the two and fails on any new
     # instance of it.
-    owner_person_id = ForeignKey(Person, null=False)
+    owner_person_id = ForeignKey(Person, null=False, on_delete=OnDelete.no_action)
     allow_outside_model = Boolean(default=False)
     version = Integer(default=0)
 
