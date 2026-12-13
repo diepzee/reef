@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from reef import audit
-from reef.access import Principal, accessible_spaces, alias_map
+from reef.access import Principal, accessible_spaces, alias_map, arm
 from reef.models import (
     Attachment,
     Engram,
@@ -14,6 +14,7 @@ from reef.models import (
     Space,
     SpaceKind,
 )
+from reef.spaces import lock_space
 
 
 @dataclass
@@ -42,6 +43,15 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
     :param principal: authenticated person to erase
     :returns: deleted/transferred space aliases and post-commit file keys
     """
+    # The person's own row is locked before anything is read. Handing them a
+    # space, or admitting them to one, references this row: one under way
+    # finishes first and is seen below, and a later one waits and then fails.
+    # Without this, a space handed to them after the read below would be
+    # deleted with them, members and all.
+    await arm(principal)
+    await Person.raw(
+        "SELECT 1 FROM persons WHERE id = {} FOR UPDATE", principal.person_id
+    )
     # accessible_spaces arms the principal; the person lookup has to come
     # after it, not before. Read first and the query runs unarmed, which once
     # persons carries a policy returns nothing -- and this function would
@@ -59,45 +69,49 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
         if space.kind == SpaceKind.PERSONAL.value:
             deleted_spaces.append(space)
             continue
-        if space.owner_person_id != principal.person_id:
+        # The space lock, before its members are read: nobody is admitted
+        # or removed, and the space is not handed on, until this commits.
+        if await lock_space(space.id) != principal.person_id:
             continue
 
-        remaining = await Membership.objects().where(
+        # A member's own account deletion takes no space lock, so a chosen
+        # successor can still vanish. Choose again then: falling through
+        # would delete the space with the person, and the others' memory.
+        while remaining := await Membership.objects().where(
             Membership.space_id == space.id,
             Membership.person_id != principal.person_id,
-        )
-        if not remaining:
+        ):
+            # Prefer a full member, then the lowest id, so the choice is
+            # stable rather than dependent on row order.
+            successor = min(
+                remaining,
+                key=lambda membership: (
+                    membership.role != MemberRole.MEMBER.value,
+                    str(membership.person_id),
+                ),
+            )
+            # Both writes happen inside the database. Promoting a viewer
+            # changes somebody else's membership row and reassigning the
+            # space changes its owner away from the caller -- neither is
+            # expressible as a row policy without permitting a great deal
+            # more, so the authority check lives one line above the writes
+            # instead.
+            handed_over = await Space.raw(
+                "SELECT reef_transfer_space_ownership({}, {}) AS ok",
+                space.id,
+                successor.person_id,
+            )
+            if handed_over and handed_over[0]["ok"]:
+                audit.record(
+                    audit.OWNERSHIP_TRANSFERRED,
+                    actor=principal.person_id,
+                    space_id=space.id,
+                    successor_id=successor.person_id,
+                )
+                transferred_spaces.append(aliases[space.id])
+                break
+        else:
             deleted_spaces.append(space)
-            continue
-
-        # Prefer a full member, then the lowest id, so the choice is stable
-        # rather than dependent on row order.
-        successor = min(
-            remaining,
-            key=lambda membership: (
-                membership.role != MemberRole.MEMBER.value,
-                str(membership.person_id),
-            ),
-        )
-        # Both writes happen inside the database. Promoting a viewer changes
-        # somebody else's membership row and reassigning the space changes its
-        # owner away from the caller -- neither is expressible as a row policy
-        # without permitting a great deal more, so the authority check lives
-        # one line above the writes instead.
-        handed_over = await Space.raw(
-            "SELECT reef_transfer_space_ownership({}, {}) AS ok",
-            space.id,
-            successor.person_id,
-        )
-        if not handed_over or not handed_over[0]["ok"]:
-            continue
-        audit.record(
-            audit.OWNERSHIP_TRANSFERRED,
-            actor=principal.person_id,
-            space_id=space.id,
-            successor_id=successor.person_id,
-        )
-        transferred_spaces.append(aliases[space.id])
 
     deleted_ids = [space.id for space in deleted_spaces]
     file_keys = (

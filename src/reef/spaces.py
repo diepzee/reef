@@ -234,6 +234,11 @@ async def create_space(principal: Principal, slug: str) -> Space:
     )
     if not admitted or admitted[0]["alias"] is None:
         raise SpaceError(f"could not create {slug!r}; nothing was changed")
+    # A second request for the same name can commit after the check above.
+    # The helper then admits under a suffixed name; refuse that here, so the
+    # caller's transaction rolls back and no twin space is left behind.
+    if admitted[0]["alias"] != slug:
+        raise SpaceError(f"you already have a space called {slug!r}; pick another name")
     return space
 
 
@@ -428,6 +433,27 @@ async def remove_member(principal: Principal, slug: str, email: str) -> dict:
     }
 
 
+async def lock_space(space_id: UUID) -> UUID | None:
+    """Lock a space's row until the transaction ends, and name its owner.
+
+    The same first lock as ``reef_remove_member``, ``reef_admit_member`` and
+    ``reef_transfer_space_ownership`` take. Whoever holds it may check the
+    space's owner and members and act on the answer: none of those can
+    change underneath them. Take it before any membership row, never after.
+
+    Row security lets only a full member lock the row. An owner always is
+    one: creation admits them as a member, and a transfer promotes the
+    successor.
+
+    :param space_id: the space to lock
+    :returns: the owner's id, or None when the principal cannot lock the row
+    """
+    rows = await Space.raw(
+        "SELECT owner_person_id FROM spaces WHERE id = {} FOR UPDATE", space_id
+    )
+    return rows[0]["owner_person_id"] if rows else None
+
+
 async def _others_in(space_id: UUID, person_id: UUID) -> list[Membership]:
     """Return a space's memberships other than this person's.
 
@@ -469,6 +495,10 @@ async def delete_space(principal: Principal, slug: str) -> dict:
     :returns: outcome with the engram count and the object keys still to erase
     """
     space = await _owned_shared_space(principal, slug)
+    # Locked before counting the members: an admission that is under way
+    # finishes first and is counted, and a later one waits and finds no space.
+    if await lock_space(space.id) != principal.person_id:
+        raise SpaceError(f"only the owner of {slug!r} may change its members")
     others = await _others_in(space.id, principal.person_id)
     if others:
         raise SpaceError(
