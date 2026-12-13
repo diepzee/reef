@@ -283,12 +283,40 @@ h2 { font-size: clamp(32px, 4.8vw, 56px); line-height: 1.05; letter-spacing: -0.
 
 /* ---- works with ---- */
 .works { padding: 0 0 clamp(72px, 10vw, 128px); text-align: center; }
-.works p { margin: 0 0 18px; font-size: 16px; color: var(--muted); }
-.works ul {
-  list-style: none; margin: 0; padding: 0;
-  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 44px;
-  font-size: clamp(22px, 3vw, 32px); font-weight: 600; letter-spacing: -0.03em; color: var(--ink);
+/* The handoff: told in one assistant, known in another. The line runs
+   from the first chat, behind the reef mark, to the second. */
+.handoff {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 17vw, 220px) minmax(0, 1fr);
+  align-items: center; max-width: 60rem; margin: clamp(32px, 5vw, 64px) auto 0; text-align: left;
 }
+.handoff-through { position: relative; align-self: stretch; min-height: 150px; display: grid; place-items: center; }
+.handoff-line { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: var(--accent); }
+.handoff-line::after {
+  content: ""; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--panel); border: 2px solid var(--accent);
+}
+.handoff-mark {
+  position: relative; width: 64px; height: 64px; display: grid; place-items: center;
+  border: 1px solid var(--accent-line); border-radius: 16px; background: var(--accent-soft); color: var(--ink);
+}
+.handoff-note {
+  position: absolute; left: 0; right: 0; top: calc(50% + 42px); margin: 0;
+  text-align: center; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: var(--accent);
+}
+.works-with { margin: clamp(32px, 5vw, 56px) 0 0; font-size: 16px; color: var(--muted); }
+.works-with b { color: var(--ink); font-weight: 500; }
+/* Played once, when the slide scrolls into view (the script sets the classes). */
+@media (prefers-reduced-motion: no-preference) {
+  .handoff.is-waiting .chat, .handoff.is-waiting .handoff-line,
+  .handoff.is-waiting .handoff-mark, .handoff.is-waiting .handoff-note { opacity: 0; }
+  .handoff.is-playing .chat, .handoff.is-playing .handoff-mark, .handoff.is-playing .handoff-note {
+    opacity: 0; animation: relay-in 600ms var(--ease) forwards;
+  }
+  .handoff.is-playing .handoff-mark, .handoff.is-playing .handoff-note { animation-delay: 450ms; }
+  .handoff.is-playing .handoff-line { animation: handoff-run 1000ms cubic-bezier(0.45, 0, 0.2, 1) 900ms both; }
+  .handoff.is-playing .chat:last-child { animation-delay: 1750ms; }
+}
+@keyframes handoff-run { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px -8px -8px -8px); } }
 
 /* ---- selling points ---- */
 .point { padding: clamp(72px, 10vw, 136px) 0; }
@@ -416,13 +444,20 @@ footer a:hover { color: var(--ink); }
   .relay > .chat, .relay > .engram { width: 100%; }
   .relay-link { width: 2px; height: 36px; transform-origin: center top; }
   .relay-link::after { right: -4px; top: auto; bottom: -5px; }
+  .handoff { grid-template-columns: 1fr; max-width: 26rem; }
+  .handoff-through { min-height: 0; height: 112px; }
+  .handoff-line { left: calc(50% - 1px); right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .handoff-line::after { right: -4px; top: auto; bottom: -5px; }
+  .handoff-note { left: calc(50% + 44px); right: auto; top: calc(50% - 11px); line-height: 22px; }
   .point-split, .promises, .steps, .traits { grid-template-columns: 1fr; }
   .nav-link { display: none; }
   footer { justify-content: center; text-align: center; }
 }
 @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
   .relay > .relay-link { animation-name: relay-drop; }
+  .handoff.is-playing .handoff-line { animation-name: handoff-fall; }
 }
+@keyframes handoff-fall { from { clip-path: inset(-8px -8px 100% -8px); } to { clip-path: inset(-8px -8px -8px -8px); } }
 @keyframes relay-drop { from { opacity: 1; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
 /* ---- slides ----
    On a screen with room for it, every section fills the window and the page
@@ -441,8 +476,8 @@ footer a:hover { color: var(--ink); }
   main > .hero .hero-actions { margin-top: clamp(18px, 3.4vh, 36px); }
   main > .hero .relay { margin-top: clamp(24px, 4.5vh, 72px); }
   main > .hero .relay-picker { margin-top: clamp(14px, 2.6vh, 32px); }
-  main > .works p { font-size: clamp(18px, 1.6vw, 21px); margin-bottom: 36px; }
-  main > .works ul { font-size: clamp(34px, 5.4vw, 72px); gap: 16px 64px; }
+  main > .works .handoff { margin-top: clamp(24px, 6vh, 64px); }
+  main > .works .works-with { margin-top: clamp(20px, 5vh, 56px); }
   main > #app .shot { margin-top: clamp(24px, 4vh, 56px); max-width: min(62rem, calc((100svh - 64px - 330px) * 1.6)); }
   main > #memory .traits { margin-top: clamp(28px, 5vh, 72px); gap: clamp(24px, 4vh, 56px) clamp(40px, 7vw, 104px); }
   main > #yours .promises, main > #add .steps { margin-top: clamp(28px, 5vh, 64px); }
@@ -555,15 +590,27 @@ footer a:hover { color: var(--ink); }
   </div>
 </header>
 
-<section class="works slide" id="works" aria-label="Supported assistants">
+<section class="works slide" id="works">
   <div class="wrap">
-    <p>Works with the assistants you already use</p>
-    <ul>
-      <li>Claude</li>
-      <li>ChatGPT</li>
-      <li>Codex</li>
-      <li>Your terminal</li>
-    </ul>
+    <h2>Tell one assistant. The others know.</h2>
+    <div class="handoff" data-handoff>
+      <figure class="chat">
+        <figcaption class="chat-who"><b>You</b>, in Claude</figcaption>
+        <p class="bubble bubble-said">Acme wants its invoices on the first of the month.</p>
+        <p class="bubble bubble-reply">Saved to the team space.</p>
+      </figure>
+      <div class="handoff-through">
+        <div class="handoff-line" aria-hidden="true"></div>
+        <div class="handoff-mark" aria-hidden="true"><svg viewBox="7 8 50 48" width="36" height="35" fill="none" focusable="false"><use href="#reef-single-fold"/></svg></div>
+        <p class="handoff-note">Kept in <span class="reef-name" style="color:inherit">reef</span></p>
+      </div>
+      <figure class="chat">
+        <figcaption class="chat-who"><b>You</b>, later in ChatGPT</figcaption>
+        <p class="bubble bubble-said">When does Acme want its invoices?</p>
+        <p class="bubble bubble-reply">Acme wants them on the first of the month.</p>
+      </figure>
+    </div>
+    <p class="works-with">Works with <b>Claude</b>, <b>ChatGPT</b>, <b>Codex</b> and <b>your terminal</b>.</p>
   </div>
 </section>
 
@@ -895,6 +942,20 @@ footer a:hover { color: var(--ink); }
     relay.addEventListener("mouseleave", pause(false));
     picker.hidden = false;
     if (!still) picker.classList.add("is-auto");
+  }
+
+  // The handoff on the second slide plays once, when it scrolls into view.
+  // Without this script, or with reduced motion, it is simply all there.
+  var handoff = document.querySelector("[data-handoff]");
+  if (handoff && "IntersectionObserver" in window) {
+    handoff.classList.add("is-waiting");
+    var handoffSeen = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      handoff.classList.remove("is-waiting");
+      handoff.classList.add("is-playing");
+      handoffSeen.disconnect();
+    }, { threshold: 0.6 });
+    handoffSeen.observe(handoff);
   }
 
   // Colour mode: light, dark, or follow the device (no saved choice).
