@@ -240,18 +240,23 @@ including file/page flags and every link's status, are compared exactly.
 
 The deterministic selection check is `just test-py tests/test_dream_time.py
 -s`. On 13 December it reports **43/45 defects (95.6% candidate recall), with
-10/125 protected clauses also candidates**. There are 117 spans across 62
-engrams, including 32 without a known time defect. These are inputs for
+36/125 protected clauses also candidates**. There are 210 spans across 97
+engrams, including 67 without a known time defect. These are inputs for
 model assessment, not approved changes. The model confirms current intent
 and lists only spans to label; other text stays exact. Decisions remain
 remembered by engram version.
 Ruling 5 moves time-003 and time-024 to protected because their note is
 marked as replaced. Time-070 and time-142 remain defects and count as
 accepted misses under the unchanged day/month-path rule. Calendar references
-inside links qualify only with timing intent. Candidate recall does not establish B1 or B2 passage.
+inside links remain candidates for model assessment. Candidate recall does not
+establish B1 or B2 passage.
 The twenty engrams in `tests/test_dream_time_review.py` give **10/10 current
-plans and 0/10 records as candidates**.
+plans and 7/10 records as candidates**.
 Run `just test-py tests/test_dream_time_review.py -s` to reproduce that measurement.
+
+These are reported counts, not selection targets. The first RUG-144 revision
+was rejected for fitting rules to these examples. Added evidence is capped at
+800 characters per clause and 2,400 per request; the target text is sent once.
 
 For all protected candidate identifiers, every miss, and offline cost estimates:
 
@@ -264,13 +269,15 @@ The standalone script imports a database engine with an import-time version
 probe; do not run it against the shared development database. The calculation
 reads the fixture and no API key. It uses configured Gemini
 prices and four UTF-8 bytes per input token, with no retries. At 633 thinking
-tokens per request, a default first pass estimates $0.317222 across both
-spaces; a complete sweep estimates $0.504351 (132,724 input and 40,702 output
-tokens). Output includes thinking. The outcome check reports **9/9** defects
-with a matching outcome quotation in the supplied evidence; it does not
+tokens per request, a default first pass estimates $0.359224 across both
+spaces; a complete sweep estimates $0.715478 (160,775 input and 63,242 output
+tokens). Output includes thinking. The author-written outcome-quotation check
+reports **5/9** defects
+with a matching quotation after request budgeting; it is not an independent
+assessment of evidence quality and does not
 judge which status a model would choose. Actual usage, billing and semantic
 precision remain unmeasured. See the
-[before/after report and three-arm commands](../../docs/eval/2026-12-13-dream-inputs.md).
+[three-version report and comparison commands](../../docs/eval/2026-12-13-dream-inputs.md).
 
 ### Score exported results
 

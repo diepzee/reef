@@ -62,8 +62,7 @@ def test_held_out_selection():
             "records_total": 10,
         }
     )
-    assert sum(selected[:10]) <= 3
-    assert selected[10:] == [True] * 10
+    assert selected == [True] * 7 + [False] * 3 + [True] * 10
 
 
 def test_label_outside_its_clause_is_refused():

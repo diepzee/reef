@@ -1872,10 +1872,11 @@ read only by `scripts/eval/dream_run.py`, never by the production worker.
 
 The model defaults to `gemini-4-hydrogen` (Gemini 4 Hydrogen, `REEF_DREAM_MODEL`). One request
 contains one engram with its candidate passages marked in place and ranked
-same-space evidence, capped at 2,400 excerpt characters per passage. Dated
-records may supply evidence; subject words and links retrieve them without
-requiring a completion verb. Each excerpt is at most 800 characters and keeps
-nearby result fields and datelines together. The model
+same-space evidence, capped at 800 excerpt characters per passage and 2,400
+per request. Dated records may supply evidence; subject words and links retrieve
+them without requiring a completion verb. Adjacent blocks under one heading
+are packed within the excerpt budget. Shared excerpts are deduplicated; the
+target engram is not repeated as evidence. The model
 does not write note text. It answers per passage with a status only:
 **planned**, **expired** or **happened** (with the record it relies on and a
 short outcome copied word for word from that record). Passages it leaves out stay exactly as
@@ -2008,7 +2009,7 @@ refuses shared `reef` and `reef_test` databases and non-local hosts. See
 `eval/dream/README.md` for before/after, second/tenth passes, undo and the
 independent-provider answer and judge hooks. Do not treat pending or failed
 lines as permission to enable the job. Search replay remains unmeasured.
-Selection finds 43/45 defects (95.6%) and sends 10/125 protected clauses
+Selection finds 43/45 defects (95.6%) and sends 36/125 protected clauses
 for assessment; only clauses the model lists as stale get a label.
 This does not establish semantic precision or the 80% independently judged
 repair bar. Ruling 5 moves two replaced-note clauses to protected and keeps
@@ -2016,10 +2017,10 @@ the two month-dated defects as accepted, counted misses. See the
 [13 December input report](eval/2026-12-13-dream-inputs.md).
 
 Cost estimate (offline, 13 December 2026, `scripts/eval/dream_time_selection.py`):
-the eval world has 36 candidate engrams in `personal` and 26 in `gezin`, one
-request each. The complete sweep estimates 132,724 input tokens and 40,702
+the eval world has 59 candidate engrams in `personal` and 38 in `gezin`, one
+request each. The complete sweep estimates 160,775 input tokens and 63,242
 output tokens, including 633 thinking tokens/request measured on 7 December.
-That is $0.288739 for `personal` and $0.215612 for `gezin`, $0.504351 together.
+That is $0.437411 for `personal` and $0.278067 for `gezin`, $0.715478 together.
 Each fits its $0.50 daily share under these assumptions. Previously assessed
 versions remain skipped. Actual thinking varies. The evaluation runner records
 each request and decision in `requests/`, including failed-check names and

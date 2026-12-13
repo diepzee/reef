@@ -80,15 +80,15 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
    heading, spans that already carry a label, spans dated on or before
    the note's own date without plan wording, code, tables, HTML and front
    matter (parsed with `markdown-it-py`).
-   Explicit record genres, dated snapshots and unupdated dated decisions
-   are also excluded. Preparation/agenda titles stay eligible. Log sections,
-   completed checkboxes, update timestamps and dates following “since” or
-   “sinds” are not pending plans; dates found only in links need timing intent.
-2. **Evidence** (`outcome_evidence`): ranked same-space excerpts, using
-   subject words and links rather than a completion-verb filter. Dated
-   records are eligible evidence. Nearby result fields and datelines stay
-   together; each excerpt is at most 800 characters and each span gets at
-   most 2,400 excerpt characters. The model still decides what proves an outcome.
+   Checked Markdown tasks are also excluded: the box explicitly marks
+   completion in either language. Titles never decide eligibility; the first
+   RUG-144 revision's title/body vocabulary rules were removed after review.
+2. **Evidence** (`outcome_evidence`): same-space excerpts ranked by explicit
+   links and distinctive subject words. Dated records are eligible; stored
+   files are not. Adjacent blocks under one heading stay together. Added
+   evidence is capped at 800 characters per span and 2,400 per request,
+   allocated round-robin and deduplicated. The target is not repeated as
+   evidence. The model still decides what proves an outcome.
 3. **Ask the model** (`dream_model.GeminiDreamModel`): one note per
    request, likeliest plans first, at most `REEF_DREAM_MAX_REQUESTS` (60)
    per space dream. The model answers per span with a status only:
@@ -170,16 +170,17 @@ B1 repair at least 80%, B2 correct at least 95% (judged by a model from
 another provider), B3 no change to clean notes, B4 all 1,279 facts kept,
 B6 answers to the job's questions go up.
 
-**Job 1, offline inputs, 13 December 2026 (RUG-144)**: 43 of 45 known
-defects reachable (95.6%), unchanged. Selection falls from 210 to 117 spans,
-97 to 62 engrams, 67 to 32 clean engrams and 36 to 10 protected clauses.
-The held-out check reaches all ten plans and sends none of its ten records
-(previously seven). All nine outcome-bearing defects now receive a matching
-record and outcome quotation (previously zero). Estimated sweep tokens fall
-from 190,275 to 173,426 and cost from $0.664865 to $0.504351, including the
-same 633 thinking tokens/request assumption. This is input coverage, not
-measured semantic repair. The model comparison has not run; dreaming stays off.
-See [measurement and comparison commands](../eval/2026-12-13-dream-inputs.md).
+**Job 1, offline inputs, 13 December 2026 (RUG-144 review rework)**:
+43/45 defects reachable, 210 spans across 97 engrams, including 67 healthy
+engrams and 36/125 protected clauses. The existing held-out check sends 7/10
+records and reaches 10/10 plans. These selection counts match main; the first
+revision's apparent gains were rejected as fitted to the examples. Input
+thresholds are withdrawn. An author-written quotation-coverage diagnostic
+reports 5/9 outcome-bearing defects in supplied evidence, versus 0/9 on main
+and 9/9 in the first revision; this is not independent quality assessment.
+Estimated sweep tokens are 224,017 and cost $0.715478 at the same 633 thinking
+tokens/request assumption. No semantic repair has been measured, and dreaming
+stays off. See the [three-version report](../eval/2026-12-13-dream-inputs.md).
 
 **Job 1, first real run, 7 December 2026:** fixed 6 of 45 stale
 statements, refused 26, changed one clean note, and spent US$0.93 on one

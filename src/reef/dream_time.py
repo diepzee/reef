@@ -1,8 +1,8 @@
 """Find past calendar references, leaving temporal meaning to the model.
 
-The selector knows Dutch and English calendar expressions. It excludes files,
-dated paths, replaced engrams, explicit record genres, retrospective sections,
-completed checklist items and calendar metadata. It never reads an eval ledger;
+The selector knows Dutch and English calendar expressions. It preserves the
+existing date, path, recap and writing-date checks, and excludes checked task
+items. Titles never decide eligibility. It never reads an evaluation ledger;
 the same selector runs in production and in the measuring runner.
 """
 
@@ -11,6 +11,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date
+from itertools import zip_longest
 
 from markdown_it import MarkdownIt
 
@@ -66,28 +67,7 @@ _RECAP = re.compile(
     re.IGNORECASE,
 )
 """Clearly retrospective headings, matched in full; "Results" or "Outcome" are not."""
-_RECORD_TITLE = re.compile(
-    r"\b(?:minutes|meeting|review|diary|journal|log|logs|retrospective|recap|"
-    r"booking|reservation|notulen|vergadering|overleg|gesprek|dagboek|logboek|"
-    r"verslag|terugblik|boeking|reservatie)\b",
-    re.IGNORECASE,
-)
-_PLAN_TITLE = re.compile(
-    r"\b(?:plan|planning|agenda|preparation|prep|voorbereiding|topics|onderwerpen)\b",
-    re.IGNORECASE,
-)
-_SNAPSHOT = re.compile(
-    r"\b(?:as of|status (?:on|at)|stand van zaken (?:op|van)|situatie op)\s+"
-    rf"(?:\d{{1,2}}\s+(?:{_MONTH})|20\d{{2}}-\d{{2}}-\d{{2}})",
-    re.IGNORECASE,
-)
-_COMPLETED_ITEM = re.compile(r"\s*[-+*]\s+\[[xX]\]")
-_DECISION = re.compile(
-    r"\b(?:decision|decided|approved|signed off|beslissing|besluit|beslist)\b",
-    re.IGNORECASE,
-)
-_UPDATED = re.compile(r"\bupdate\s+20\d{2}[-/]\d{2}[-/]\d{2}", re.IGNORECASE)
-_LINK_PLAN = re.compile(r"\b(?:before|next|renew|tegen|volgende)\b", re.IGNORECASE)
+_COMPLETED_ITEM = re.compile(r"\s*(?:[-+*]|\d+[.)])\s+\[[xX]\](?:\s|$)")
 _MARKDOWN = MarkdownIt("commonmark").enable("table")
 """CommonMark with GFM tables: the source of every block's line range."""
 _TABLE_DELIMITER = re.compile(r"\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$")
@@ -219,36 +199,12 @@ _EVIDENCE_STOP = (
     | _GRAMMAR
     | {"planned", "gepland", "scheduled", "after", "before", "nog", "still"}
 )
-EVIDENCE_CHARS = 800
-"""Most characters of one evidence block sent to the model."""
-EVIDENCE_BUDGET = 2400
-"""Maximum excerpt characters per clause, shared across relevant records."""
-
-
-def is_record(title: str, body: str) -> bool:
-    """Recognise explicit record genres and dated status introductions.
-
-    Preparation and agenda titles describe work still to do; a record genre
-    alone must not hide those plans. A dated snapshot speaks from its date.
-
-    :param title: the engram title, not a path or an evaluation label
-    :param body: its complete text
-    :returns: whether the engram explicitly presents a historical record
-    """
-    return bool(
-        (_RECORD_TITLE.search(title) and not _PLAN_TITLE.search(title))
-        or _SNAPSHOT.search(body[:500])
-        or re.search(
-            r"\b(?:running log|logbook|diary|dagboek|logboek)\b",
-            body[:250],
-            re.IGNORECASE,
-        )
-        or (
-            _DECISION.search(title + " " + _LINK.sub("", body[:300]))
-            and dates(_LINK.sub("", body[:300]), None)
-            and not _UPDATED.search(body)
-        )
-    )
+# Resource budgets, not relevance thresholds: roughly 200 tokens of extra
+# context per clause and 600 per request at four characters/token. Actual
+# token use is measured separately; these bound characters, not billing.
+EVIDENCE_BUDGET = 800
+REQUEST_EVIDENCE_BUDGET = 2400
+EVIDENCE_CHARS = EVIDENCE_BUDGET
 
 
 @dataclass(frozen=True)
@@ -541,9 +497,9 @@ def select_clauses(
 ) -> list[Clause]:
     """Select past-dated spans outside the hard exclusions and known records.
 
-    Explicit records, retrospective sections, completed items and calendar
-    metadata do not announce upcoming work. Links need timing intent; spans
-    dated before writing need plan wording. Existing labels stay untouched.
+    Completed checklist items explicitly mark work as done in either language.
+    Other exclusions and the plan-wording check relative to writing date are
+    unchanged. Titles supply year context only; the model judges record intent.
 
     :param path: the engram's path, never a stored file
     :param title: its title
@@ -554,12 +510,7 @@ def select_clauses(
     :returns: nonoverlapping candidates, including historical or already fine text
     """
     prose = _LINK.sub("", body)
-    if (
-        replaced
-        or path.startswith("file/")
-        or _PATH_DATE.search(path)
-        or is_record(title, body)
-    ):
+    if replaced or path.startswith("file/") or _PATH_DATE.search(path):
         return []
     years = re.findall(r"\b20\d{2}\b", path + " " + title)
     year = int(years[0]) if years else written.year if written else None
@@ -573,28 +524,13 @@ def select_clauses(
         # A recap records what happened; anything before it is history too.
         if _RECAP.fullmatch(heading) or any(r >= end for r in recaps):
             continue
-        if _RECORD_TITLE.fullmatch(heading):
-            continue
         # The dream already labelled this clause: never label it twice.
         if _MARKED.search(text):
             continue
         if _COMPLETED_ITEM.match(text):
             continue
-        calendar_text = _blank(_UPDATED, text)
-        past = [
-            s
-            for s in date_spans(calendar_text, year, written)
-            if s[2] < today
-            and not re.search(r"\b(?:since|sinds)\s*$", text[: s[0]], re.IGNORECASE)
-        ]
+        past = [s for s in date_spans(text, year, written) if s[2] < today]
         if not past:
-            continue
-        # A link's calendar identifier alone does not make its referring
-        # sentence a plan. Keep links used in explicit timing instructions.
-        plain = _LINK.sub("", text)
-        if not date_spans(plain, year, written) and not (
-            _FUTURE.search(plain) or _LINK_PLAN.search(plain)
-        ):
             continue
         latest = max(when for _, _, when in past)
         after = written is not None and latest <= written
@@ -656,27 +592,33 @@ def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
     :param target: engram being assessed
     :returns: ranked excerpts within :data:`EVIDENCE_BUDGET`
     """
+    # Filter before ranking too: another space must not influence retrieval.
+    notes = [
+        n
+        for n in notes
+        if n.id != target.id
+        and not n.path.startswith("file/")
+        and (
+            not hasattr(target, "space_id")
+            or getattr(n, "space_id", target.space_id) == target.space_id
+        )
+    ]
     words = _keywords(clause.text + " " + target.title)
     titles = {n.id: _keywords(n.title) for n in notes}
     frequency = Counter(w for terms in titles.values() for w in terms)
+    # Smoothed inverse document frequency gives distinctive subject words
+    # more weight than ubiquitous ones, without a minimum shared-word count.
     weights = {w: math.log(1 + len(notes) / (1 + frequency[w])) for w in words}
     links = set(re.findall(r"\[\[([^]|:]+)(?:\|[^]]*)?\]\]", target.body))
     candidates = []
     for note in notes:
-        if note.path.startswith("file/") or (
-            hasattr(target, "space_id")
-            and getattr(note, "space_id", target.space_id) != target.space_id
-        ):
-            continue
-        own = note.id == target.id
-        linked = note.path in links or f"[[{target.path}]]" in note.body
+        backlinks = set(re.findall(r"\[\[([^]|:]+)(?:\|[^]]*)?\]\]", note.body))
+        linked = note.path in links or target.path in backlinks
         subject = words & titles[note.id]
         parts = []
         for start, end, text, heading in blocks(note.body):
-            if own and start < clause.end:
-                continue
-            # Keep compact result fields together, so a matching event name
-            # also brings its neighbouring value or outcome into the request.
+            # Adjacent blocks under one heading share document context. Pack
+            # them only while the whole source slice fits the excerpt budget.
             if (
                 parts
                 and parts[-1][3] == heading
@@ -686,48 +628,35 @@ def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
                 parts[-1] = (first, end, note.body[first:end], heading)
             else:
                 parts.append((start, end, text, heading))
-        for index, (start, _, text, heading) in enumerate(parts):
-            if own and start < clause.end:
-                continue
+        for start, _, text, heading in parts:
             recorded = dates(_LINK.sub("", heading + " " + text), note.created_at.year)
             if max(recorded, default=note.created_at.date()) < clause.event_date:
                 continue
             shared = words & _keywords(text)
-            if not (shared or subject or linked or own):
+            if not (shared or subject or linked):
                 continue
-            score = sum(weights[w] for w in shared) + sum(weights[w] for w in subject)
-            score += 5 * (linked or own)
-            # Keep a neighbouring dateline with its event description. A
-            # release, receipt or diary often puts its date in a separate block.
-            previous = parts[index - 1][2] if index else ""
-            prefix = (
-                previous + "\n"
-                if 0 < len(previous) <= 200
-                and dates(previous, note.created_at.year)
-                and (not own or parts[index - 1][0] >= clause.end)
-                else ""
-            )
-            excerpt = prefix + text[: EVIDENCE_CHARS - len(prefix)]
+            # Explicit graph connections precede lexical matches; there is
+            # no fitted bonus or score cutoff. Ties use stable source order.
+            score = sum(weights[w] for w in shared | subject)
+            excerpt = (heading + "\n" + text if heading else text)[:EVIDENCE_CHARS]
             candidates.append(
                 (
+                    linked,
                     score,
                     note.path,
                     start,
                     {
                         "note": str(note.id),
                         "path": note.path,
-                        "own": own,
+                        "own": False,
                         "text": excerpt,
                     },
                 )
             )
-    candidates.sort(key=lambda c: (-c[0], c[1], c[2]))
+    candidates.sort(key=lambda c: (-c[0], -c[1], c[2], c[3]))
     evidence = []
     remaining = EVIDENCE_BUDGET
-    for score, _, _, record in candidates:
-        # A stray generic word must not compete with a much closer match.
-        if score < candidates[0][0] * 0.35:
-            continue
+    for _, _, _, _, record in candidates:
         if len(record["text"]) <= remaining:
             evidence.append(record)
             remaining -= len(record["text"])
@@ -743,7 +672,8 @@ def build_request(
     """Build the model's input, sending each clause and evidence block once.
 
     Clauses are marked in place in the note, so their text is not repeated.
-    Evidence shared by clauses is listed once, under a short id.
+    Evidence shared by clauses is listed once, under a short id. Additional
+    evidence is bounded per request; the target's text is never repeated.
 
     :param note: the target note, with path, title, body and created_at
     :param clauses: its selected spans
@@ -762,15 +692,21 @@ def build_request(
             + marked[end:]
         )
     records: dict[tuple[str, str], dict] = {}
-    per_clause = []
-    for found in evidence:
-        listed = []
-        for record in found:
+    per_clause = [[] for _ in evidence]
+    remaining = REQUEST_EVIDENCE_BUDGET
+    # Round-robin allocation prevents an early clause taking all the context.
+    # Shared excerpts consume the request budget once, but retain every link.
+    for rank in zip_longest(*evidence):
+        for index, record in enumerate(rank):
+            if record is None or record["note"] == str(note.id):
+                continue
             key = (record["note"], record["text"])
             if key not in records:
+                if len(record["text"]) > remaining:
+                    continue
                 records[key] = {**record, "id": f"e{len(records) + 1}"}
-            listed.append(records[key])
-        per_clause.append(listed)
+                remaining -= len(record["text"])
+            per_clause[index].append(records[key])
     items = []
     for i, clause in enumerate(clauses):
         item: dict = {"index": i, "date": clause.event_date.isoformat()}

@@ -124,13 +124,13 @@ def report() -> dict:
         changed = 0
         for ref, note, clauses in candidates:
             found_evidence = [outcome_evidence(c, notes, note) for c in clauses]
-            evidence_by_ref[ref] = list(zip(clauses, found_evidence, strict=True))
-            request, _ = build_request(
+            request, supplied_evidence = build_request(
                 note,
                 clauses,
                 found_evidence,
                 today,
             )
+            evidence_by_ref[ref] = list(zip(clauses, supplied_evidence, strict=True))
             space_cost["evidence_chars"] += sum(
                 len(e["text"]) for e in request["evidence"]
             )
@@ -236,9 +236,6 @@ def report() -> dict:
         "found": len(found),
         "total": len(defects),
         "recall": len(found) / len(defects),
-        "target": 43,
-        "target_basis": "Ruling 5: 43 of 45; time-070 and time-142 remain accepted dated-path misses.",
-        "target_met": len(found) >= 43,
         "protected_touched": [i["id"] for i in protected],
         "protected_candidates": protected,
         "protected_total": len(data["spec"]["protected"]),

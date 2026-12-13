@@ -1,68 +1,91 @@
-# RUG-144: selection and evidence, 13 December 2026
+# RUG-144: review rework, 13 December 2026
 
-The deterministic input checks meet the proposed thresholds. They do **not**
-show that dreaming makes correct changes or helps people: no outside model was
-called. Dreaming remains off. The three-arm comparison follows review and merge.
+The first revision was rejected for fitting selection to the evaluation examples.
+Its improved counts do not establish performance on unseen engrams. This rework
+removes those rules and accepts the worse counts. Numeric input thresholds are
+withdrawn; the original acceptance bars for model changes remain untouched.
+No outside model has run. The blind set was neither sought nor read.
 
-## Before and after
+## Three measurements
 
-Both measurements use the frozen time world at **2027-03-15**. Before is
-`origin/main` commit `6be8551` on 13 December; after uses this change. An outcome counts only
-when the correct source and its ledger outcome quotation reach the request.
-That scoring lives in the evaluation script, never in production selection.
+All use the frozen world at **2027-03-15**. Main is `6be8551`; the first revision
+is `b3007f0`; “now” is this review rework. Exact-count assertions describe these
+observations, not quality targets. The existing held-out fixture is unchanged
+but is no longer unseen to this author.
 
-| Metric | Before | After | Required |
+| Metric | Main | First revision (rejected) | Now |
 |---|---:|---:|---:|
-| Known stale statements reachable | 43/45 | 43/45 | ≥43 |
-| Candidate spans | 210 | 117 | Report |
-| Engrams sent | 97 | 62 | Report |
-| Healthy engrams sent | 67 | 32 | ≤33 |
-| Protected clauses selected | 36/125 | 10/125 | ≤18 |
-| Held-out records sent | 7/10 | 0/10 | ≤3 |
-| Held-out plans reached | 10/10 | 10/10 | 10 |
-| Outcome-bearing defects with right evidence | 0/9 | 9/9 | ≥7 |
-| Estimated input tokens/sweep | 127,033 | 132,724 | Report |
-| Estimated output tokens/sweep, including thinking | 63,242 | 40,702 | Report |
-| Estimated total tokens/sweep | 190,275 | 173,426 | ≤190,275 |
-| Estimated Hydrogen cost/sweep | $0.664865 | $0.504351 | Report |
-| Estimated first pass under default caps | $0.330850 | $0.317222 | Report |
+| Known stale statements reachable | 43/45 | 43/45 | 43/45 |
+| Candidate spans | 210 | 117 | 210 |
+| Engrams sent | 97 | 62 | 97 |
+| Healthy engrams sent | 67 | 32 | 67 |
+| Protected clauses selected | 36/125 | 10/125 | 36/125 |
+| Existing held-out records sent | 7/10 | 0/10 | 7/10 |
+| Existing held-out plans reached | 10/10 | 10/10 | 10/10 |
+| Ledger-quotation coverage in supplied evidence | 0/9 | 9/9 | 5/9 |
+| Estimated input tokens/sweep | 127,033 | 132,724 | 160,775 |
+| Estimated output tokens/sweep, including thinking | 63,242 | 40,702 | 63,242 |
+| Estimated total tokens/sweep | 190,275 | 173,426 | 224,017 |
+| Estimated Hydrogen cost/sweep | $0.664865 | $0.504351 | $0.715478 |
+| Estimated first pass under default caps | $0.330850 | $0.317222 | $0.359224 |
 
-Token estimates use four UTF-8 bytes/token, 633 thinking tokens/request from
-7 December, the ledger's ideal decision shape, no retries, and repository
-Hydrogen prices of $1.50/$7.50 per million input/output tokens. More evidence
-adds 5,691 input tokens; 35 fewer requests reduce total tokens by 8.9% and
-estimated cost by 24.1%. HIGH thinking costs remain unmeasured. Embeddings and
-the independent judge are additional. These counts do not measure semantic
-precision or prove that the heuristics generalise beyond these examples.
+The evidence count is an **author-written diagnostic**, not independent evidence
+quality assessment. It requires the expected source and a ledger quotation in
+an excerpt associated with the selected clause, now measured **after** request
+budgeting. It does not judge whether the record proves the event happened. An
+outcome already in the target remains visible to the model but is not counted
+as an additional evidence excerpt; `time-049` is such a case. The five matches
+are time-048, -096, -098, -143 and -144. Independent assessment remains needed.
 
-## General rules added
+Estimates assume four UTF-8 bytes/token, 633 thinking tokens/request, the ledger's
+ideal decision shape, no retries, and $1.50/$7.50 per million input/output tokens.
+Selection has no measured gain over main; the extra evidence increases estimated
+input tokens and cost. HIGH thinking, embedding costs and judge costs remain
+unmeasured. No rule was tuned to improve these counts.
 
-- Recognise record genres in titles, with preparation/agenda exceptions.
-- Recognise dated snapshots, running logs and dated decisions; retain decisions with explicit updates as potentially current.
-- Skip record sections, completed checklist items, update timestamps and “since” dates.
-- Require timing intent when a calendar reference appears only inside a link.
-- Retrieve evidence from dated engrams as well as current ones, always within the same space; stored files stay excluded.
-- Rank links, backlinks and distinctive subject words using space-wide title frequency; remove completion-verb and two-shared-word requirements.
-- Pack adjacent result fields and datelines together; use at most 800 characters/excerpt and 2,400 characters/clause instead of two records, dropping distant lexical matches.
+## Rules that remain, and why
 
-No rule names an evaluation identifier or path. The ten held-out records and
-ten plans remain unchanged; additional tests use unrelated examples. Independent
-review of generality is required before merge.
+- Select elapsed Dutch/English calendar references: a past date makes review possible, not a rewrite correct.
+- Preserve the existing writing-date/plan-wording check: a date before writing may already be history; both languages use the same check.
+- Preserve existing replaced/file/day-or-month-path exclusions: these are existing eligibility boundaries, including their known missed plans.
+- Preserve existing recap, labelled-span and Markdown prose boundaries: record sections, completed labels, tables/code/front matter are already excluded by structure or explicit status.
+- Skip checked Markdown tasks: the checked box explicitly marks completion, independently of language; this is the only new selection exclusion.
+- Allow dated evidence from the same space, excluding stored files: eligibility to supply a record differs from eligibility to rewrite it.
+- Keep the post-event date filter, falling back to writing date: it reduces older matches but can miss cancellations recorded before an event.
+- Rank explicit links first, then smoothed inverse title frequency over shared content words: graph relations and distinctive words are generic retrieval signals; no completion verbs or minimum overlap count decide relevance.
+- Ignore calendar and grammatical words during retrieval, retaining short capitalised names: common syntax should not outweigh the subject, in either language.
+- Pack neighbouring blocks under one heading and include that heading: preserve document context within a fixed excerpt budget.
+- Bound added evidence to 800 characters/clause and 2,400/request: explicit context budgets of roughly 200/600 tokens, not fitted relevance thresholds; actual tokens can differ.
+- Allocate the request budget round-robin and deduplicate excerpts: no first clause may monopolise all context; shared evidence is charged once.
+- Never add the target as evidence: its full text is already supplied once, so later target paragraphs are not copied again.
 
-The two misses, `time-070` and `time-142`, remain excluded by the existing
-month-dated-path rule. Safely admitting monthly plans while rejecting monthly
-records needs a separate eligibility decision; this change preserves 43/45
-without an item-specific exception. Ledger questions `time-042` (warranty
-status wording) and `time-049` (outcome already recorded in the same engram)
-remain for Wouter. The ledger, questions, acceptance bars, trigger, once-per-version
-rule, prompt and all three disabled switches are unchanged.
+The inherited plan vocabulary is still a heuristic, not a tense parser. No new
+English-only or Dutch-only vocabulary rule was introduced. Titles only provide
+calendar-year context and retrieval terms; a title alone never excludes an engram.
+The 800/2,400 limits bound **added evidence**, not the complete engram or schema.
 
-`REEF_DREAM_THINKING` now accepts LOW/HIGH, default LOW. The evaluation runner
-saves `requests/NNNN.json` before each logical request, then the parsed decision,
-refusal code/clause/check, job result and numeric token/attempt usage. Retries
-count as attempts; private reasoning, headers, credentials and exception text
-are excluded. Production writes no request traces. These artifacts replace
-the temporary adapter proposed in the original investigation.
+## Rules removed
+
+- The entire record-title vocabulary and its preparation/agenda exceptions.
+- Whole-engram snapshot, running-log and decision phrase classification.
+- The decision exemption for `Update YYYY-MM-DD`, and timestamp blanking.
+- Record-heading vocabulary added in the first revision, beyond existing recap handling.
+- The link-plan vocabulary and the link-only timing-intent gate.
+- The additional “since/sinds” date exemption.
+- The evidence score bonus of +5, relative cutoff of 0.35 and 200-character neighbouring-dateline rule.
+- Duplicate target evidence and the unbounded sum of per-clause evidence budgets.
+
+Removing the prefix scan also removes the `body[:300]` partial-link bug; there
+is no sliced prefix classification left. The original “As of 2 January 2026”
+selection test and original link-insertion example are restored. Tests assert
+exact observed counts and the unchanged held-out selection vector. A checked
+task now has its own structural test rather than a blanket title-based exclusion.
+
+Thinking settings and eval traces are unchanged from the first revision. The
+ledger, questions, bars, prompt, trigger, once-per-version rule and disabled
+switches are unchanged. The two month-dated misses and the time-042/time-049
+scoring disputes remain open. The original research report stays uncommitted.
+Linear was not read or changed during this rework.
 
 ## Comparison commands — after merge, not run here
 
@@ -114,7 +137,7 @@ verify the [model ID](https://aistudio.google.com/docs/models/gemini-4-carbon),
 [HIGH support](https://aistudio.google.com/docs/thinking) and
 [standard prices](https://aistudio.google.com/docs/pricing#gemini-4-carbon)
 again immediately before running. The prices above were checked on 13 December.
-At the same assumed thinking usage, C estimates $1.344936/sweep; actual HIGH
+At the same assumed thinking usage, C estimates $1.907940/sweep; actual HIGH
 usage may differ substantially.
 
 Run once per fresh owner, wholly within one UTC day: $5/person/day bounds the
@@ -135,13 +158,12 @@ Even passing all bars does not prove a benefit over the 18/18 baseline answerer.
 
 ## Local verification
 
-Run `JUST_DOTENV_LOAD=false just test-py tests/test_dream_time.py
-tests/test_dream_time_review.py -s` for the printed selection, cost, evidence
-and held-out checks. The isolated test harness avoids the standalone selector's
-import-time database version probe. The before measurement used the main
-selector with the same scorer and a suppressed probe; neither measurement
-called a model or read development data.
+| Command | Last summary |
+|---|---|
+| `JUST_DOTENV_LOAD=false just test-py tests/**/test_*.py -q` | 3965 passed, 6 skipped in 432.44s |
+| `JUST_DOTENV_LOAD=false just test-py tests/test_dream_time.py tests/test_dream_time_review.py tests/test_dream_inputs.py -s` | 174 passed in 32.11s |
+| `JUST_DOTENV_LOAD=false just lint` | All checks passed; 391 files already formatted |
 
-`JUST_DOTENV_LOAD=false just test-py tests/**/test_*.py -q` (all Python test
-files): **3956 passed, 6 skipped in 423.59s**. `JUST_DOTENV_LOAD=false just
-lint`: **All checks passed; 391 files already formatted**.
+The full suite preceded the final ordered-task and literal-checkbox edge cases;
+the affected whole files were rerun afterwards. The final printed deterministic
+report matches the first rework measurement exactly. No model calls were made.
