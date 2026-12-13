@@ -8,10 +8,11 @@ let sent: object[] = [];
 let fail = false;
 let nextOffset: number | null = null;
 let requested: string[] = [];
+let dreaming: object | undefined;
 mock.module("../api", () => ({
   ApiError: class extends Error {},
   apiDownload: () => Promise.resolve(),
-  apiGet: async (path: string) => { requested.push(path); if (fail) throw new Error("offline"); return { dreams, next_offset: nextOffset }; },
+  apiGet: async (path: string) => { requested.push(path); if (fail) throw new Error("offline"); return { dreams, next_offset: nextOffset, dreaming }; },
   apiSend: async (method: string, path: string, body: object) => {
     sent.push({ method, path, body });
     return { actions: [{ outcome: "later_change" }] };
@@ -19,13 +20,39 @@ mock.module("../api", () => ({
 }));
 const { default: DreamJournal } = await import("./DreamJournal");
 const renderJournal = () => render(<MemoryRouter><DreamJournal /></MemoryRouter>);
-beforeEach(() => { dreams = []; sent = []; fail = false; nextOffset = null; requested = []; });
+beforeEach(() => { dreams = []; sent = []; fail = false; nextOffset = null; requested = []; dreaming = undefined; });
 afterEach(cleanup);
 
-test("the empty journal explains the switch", async () => {
+test("the empty journal says dreaming is not switched on for Reef, and invites nothing", async () => {
+  dreaming = { available: false, allowed_spaces: 0, owned_spaces: ["team"] };
   renderJournal();
-  expect(await screen.findByText(/stays empty until dreaming is switched on/)).toBeDefined();
+  expect(await screen.findByText(/Dreaming is not switched on for Reef yet\. There is nothing for you to switch on\. This journal fills once it is\./)).toBeDefined();
+  expect(screen.queryByText(/outside AI/i)).toBeNull();
+  expect(screen.queryByRole("link")).toBeNull();
   expect(screen.queryByRole("button", { name: "Undo dream" })).toBeNull();
+});
+
+test("the empty journal points an owner to the spaces where they can allow outside AI", async () => {
+  dreaming = { available: true, allowed_spaces: 0, owned_spaces: ["personal", "my team"] };
+  renderJournal();
+  expect(await screen.findByText(/Dreaming only runs in spaces whose owner allows outside AI\. The owner does that on the space’s page, under “Outside AI access”\./)).toBeDefined();
+  expect(screen.getByRole("link", { name: "personal" }).getAttribute("href")).toBe("/s/personal#outside-ai");
+  expect(screen.getByRole("link", { name: "my team" }).getAttribute("href")).toBe("/s/my%20team#outside-ai");
+});
+
+test("the empty journal tells a person who owns no space that only an owner can allow it", async () => {
+  dreaming = { available: true, allowed_spaces: 0, owned_spaces: [] };
+  renderJournal();
+  expect(await screen.findByText("You own no space, and only a space’s owner can allow it.")).toBeDefined();
+  expect(screen.queryByRole("link")).toBeNull();
+});
+
+test("the empty journal only says when to expect a dream once a space allows outside AI", async () => {
+  dreaming = { available: true, allowed_spaces: 1, owned_spaces: ["personal"] };
+  renderJournal();
+  expect(await screen.findByText("No dreams yet. A dream runs after a space’s owner uses Reef. It shows here when it finds a plan whose date has passed.")).toBeDefined();
+  expect(screen.queryByText(/outside AI/i)).toBeNull();
+  expect(screen.queryByRole("link")).toBeNull();
 });
 
 test("undo requires a separate click and reports later changes kept", async () => {
