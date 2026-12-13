@@ -4,7 +4,9 @@ A PDF page whose text layer holds :data:`SCAN_TEXT_CHARS` or more non-space
 characters is a text page, and that layer is its text. Any other page is a
 scan page: it is rendered and read by a :class:`~reef.reading.ScanReader`.
 An image file, or one frame of a TIFF, is a scan page too, turned upright
-from its EXIF data.
+from its EXIF data. A HEIC photo is decoded by libheif
+(:mod:`reef.reading.heif`), which turns it upright itself; its primary image
+is its one page.
 
 A scan page leaves here as a greyscale PNG and nothing else: no EXIF, no
 GPS position, no colour profile. Greyscale is all OCR uses, and it keeps the
@@ -18,6 +20,8 @@ rendered, from an image's header or a PDF page's declared size:
   one that fits, down to :data:`MIN_SCAN_DPI`: a house plan on A0 is
   62 million pixels at 200 dpi, and fits at 160;
 - a JPEG too large is decoded at a half, a quarter or an eighth of its size;
+- a HEIC photo's size is read from its header, and libheif is held to the
+  same limit while it decodes;
 - anything that still does not fit is ``TooLarge``. A PDF can declare a
   page 200 inches wide.
 
@@ -47,6 +51,7 @@ from reef.reading import (
     Unreadable,
     out_of_processes,
 )
+from reef.reading.kinds import is_heif
 
 if TYPE_CHECKING:
     import pypdfium2 as pdfium
@@ -77,8 +82,8 @@ NOISE_CONFIDENCE = 40.0
 is stored with empty text."""
 
 IMAGE_FORMATS = ("JPEG", "PNG", "WEBP", "TIFF")
-"""The image formats Reef reads. Pillow opens no other: some of its formats
-start other programs."""
+"""The image formats Reef reads with Pillow. Pillow opens no other: some of
+its formats start other programs. A HEIC photo is read with libheif."""
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 """How every PNG starts."""
@@ -245,11 +250,24 @@ def _frames(image: "ImageFile.ImageFile", max_pages: int) -> int:
     return count
 
 
+def _heif_size(data: bytes) -> None:
+    """Hold a HEIC photo's primary image to :data:`MAX_PIXELS`, from its header.
+
+    :param data: the file's bytes
+    :raises TooLarge: when the image does not fit
+    :raises Unreadable: when a side is under :data:`MIN_SIDE`, or the file
+        cannot be opened
+    """
+    from reef.reading import heif
+
+    _check_pixels(*heif.size(data, MAX_PIXELS))
+
+
 def survey(data: bytes, kind: FileKind, max_pages: int) -> int:
     """Count a PDF's pages or an image's frames.
 
     Only a TIFF has more than one frame that counts: an animated PNG or WebP
-    is its first frame.
+    is its first frame, and a HEIC photo is its primary image.
 
     :param data: the file's bytes
     :param kind: ``PDF`` or ``IMAGE``
@@ -265,6 +283,9 @@ def survey(data: bytes, kind: FileKind, max_pages: int) -> int:
             case FileKind.PDF:
                 return len(_open_pdf(data))
             case FileKind.IMAGE:
+                if is_heif(data):
+                    _heif_size(data)
+                    return 1
                 image = _open_image(data)
                 _fit(image)
                 return _frames(image, max_pages)
@@ -349,6 +370,16 @@ def image_frame(data: bytes, number: int) -> dict:
     from PIL import ImageOps
 
     with _plain_failures():
+        if is_heif(data):
+            from reef.reading import heif
+
+            if number != 1:
+                raise Unreadable
+            _heif_size(data)
+            photo = heif.primary_image(data, MAX_PIXELS)
+            # What was decoded, not what the header said, is what counts.
+            _check_pixels(*photo.size)
+            return {"png": _png(photo)}
         image = _open_image(data)
         if number != 1 and image.format != "TIFF":
             raise Unreadable

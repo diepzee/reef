@@ -24,6 +24,12 @@ FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9
 # downloaded and that one file is taken out of it. Both come from the same
 # `apt-get update`, so the program and its library are the same version.
 #
+# libheif reads an iPhone's photos (HEIC), with libde265 as its HEVC decoder
+# (see reef.reading.heif). Both are LGPL, and Debian's own packages, so its
+# security updates reach them. libheif1 also brings the dav1d plugin, a
+# BSD-licensed AV1 decoder. `--no-install-recommends` keeps the encoders
+# out: libheif-plugin-x265 is GPL, and nothing here writes a HEIC file.
+#
 # tini is the init process the start command puts at PID 1: see CMD below.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
@@ -38,6 +44,7 @@ https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
     && apt-get install -y --no-install-recommends postgresql-client-18 tini \
         libtesseract5 tesseract-ocr-eng tesseract-ocr-osd \
         tesseract-ocr-nld tesseract-ocr-fra \
+        libheif1 libheif-plugin-libde265 \
     && mkdir /tmp/tesseract && cd /tmp/tesseract \
     && apt-get download tesseract-ocr \
     && dpkg-deb --extract tesseract-ocr_*.deb . \

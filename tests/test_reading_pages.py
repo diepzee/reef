@@ -13,9 +13,14 @@ import pytest
 from filefixtures import (
     A0_POINTS,
     A4_PIXELS,
+    HEIC_SIZE,
+    HEIC_WORD,
     combined_pdf,
     encrypted_pdf,
+    heic_declaring,
+    heic_photo,
     long_text,
+    need_libheif,
     png_chunks,
     png_header,
     scan_image,
@@ -216,6 +221,121 @@ async def test_each_image_format_gives_a_page(fmt: str):
     page = await local.open_page(data, FileKind.IMAGE, 1, dpi=200)
     assert isinstance(page, ScanPage)
     assert _size(page.image) == (1200, 900)
+
+
+@pytest.fixture
+def libheif() -> None:
+    """Skip the test without libheif, or fail it in CI."""
+    need_libheif()
+
+
+async def test_a_heic_photo_is_read_by_a_word_on_it(libheif, tesseract: str):
+    """An iPhone's photo is one upright page, and Tesseract reads its text.
+
+    It is stored on its side with a rotation property and the same EXIF
+    orientation: turned once, not twice, and nothing of the EXIF survives.
+    """
+    data = heic_photo()
+    assert b"Exif" in data
+    assert await local.survey(data, FileKind.IMAGE) == 1
+    page = await local.open_page(data, FileKind.IMAGE, 1, dpi=200)
+    assert isinstance(page, ScanPage)
+    assert (page.number, page.source, page.dpi) == (1, "image", None)
+    assert _size(page.image) == HEIC_SIZE
+    assert set(png_chunks(page.image)) == {b"IHDR", b"IDAT", b"IEND"}
+    reading = await local.TesseractReader().read(page)
+    assert HEIC_WORD in reading.text
+    assert "4821" in reading.text
+    assert reading.confidence is not None and reading.confidence > 0.6
+
+
+async def test_a_heic_photo_has_one_page(libheif):
+    """Only the primary image is read: there is no second page."""
+    with pytest.raises(Unreadable):
+        await local.open_page(heic_photo(), FileKind.IMAGE, 2, dpi=200)
+
+
+@pytest.mark.parametrize("kept", [0.5, 0.99])
+async def test_a_cut_off_heic_photo_is_unreadable(libheif, kept: float):
+    """A damaged HEIC fails as a damaged JPEG does, and gives no page.
+
+    :param kept: the share of the file that is left
+    """
+    data = heic_photo()
+    cut = data[: int(len(data) * kept)]
+    with pytest.raises(Unreadable):
+        await local.open_page(cut, FileKind.IMAGE, 1, dpi=200)
+    jpeg = scan_image(["Verzekering"], "JPEG")
+    with pytest.raises(Unreadable):
+        await local.open_page(jpeg[: len(jpeg) // 2], FileKind.IMAGE, 1, dpi=200)
+
+
+async def test_a_heic_photo_too_large_is_refused_before_decoding(libheif):
+    """A header that declares 20,000 × 20,000 pixels is refused as it stands."""
+    data = heic_declaring(20_000, 20_000)
+    with pytest.raises(TooLarge):
+        await local.survey(data, FileKind.IMAGE)
+    with pytest.raises(TooLarge):
+        await local.open_page(data, FileKind.IMAGE, 1, dpi=200)
+
+
+def test_libheif_is_held_to_the_same_pixels_as_the_header(libheif):
+    """A picture larger than libheif may decode is refused by libheif itself.
+
+    Nothing else here refuses it: the header is the caller's to check. The
+    limit counts the coded picture, which HEVC rounds up to whole blocks, so
+    it is a little more than the pixels shown.
+    """
+    from reef.reading import heif
+
+    data = heic_photo()
+    assert heif.primary_image(data, pages.MAX_PIXELS).size == HEIC_SIZE
+    with pytest.raises(Unreadable):
+        heif.primary_image(data, HEIC_SIZE[0] * HEIC_SIZE[1] - 1)
+
+
+class _OlderLibheif:
+    """Stands in for a libheif older than 1.19: it has no security limits."""
+
+    def __init__(self, library: object) -> None:
+        """Wrap the real library.
+
+        :param library: libheif as loaded
+        """
+        self._library = library
+
+    def __getattr__(self, name: str) -> object:
+        """Find a function, as ``ctypes`` does, but for the limits.
+
+        :param name: the function's name
+        :returns: the real library's function
+        :raises AttributeError: for ``heif_context_get_security_limits``
+        """
+        if name == "heif_context_get_security_limits":
+            raise AttributeError(name)
+        return getattr(self._library, name)
+
+
+def test_a_libheif_that_cannot_be_held_to_the_limit_decodes_nothing(
+    libheif, monkeypatch
+):
+    """Without the limits of libheif 1.19 a photo is unreadable, not decoded.
+
+    The header check alone would trust the header: a coded picture larger
+    than it says would be decoded.
+    """
+    import ctypes
+
+    from reef.reading import heif
+
+    data = heic_photo()
+    assert heif.size(data, pages.MAX_PIXELS) == HEIC_SIZE
+    load = ctypes.CDLL
+    monkeypatch.setattr(heif.ctypes, "CDLL", lambda name: _OlderLibheif(load(name)))
+    with pytest.raises(Unreadable):
+        heif.size(data, pages.MAX_PIXELS)
+    with pytest.raises(Unreadable):
+        heif.primary_image(data, pages.MAX_PIXELS)
 
 
 async def test_each_tiff_frame_is_a_page():

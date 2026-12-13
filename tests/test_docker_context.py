@@ -173,3 +173,19 @@ def test_the_server_starts_under_an_init_that_never_holds_the_migration_credenti
     last_unset = max(at for at, word in enumerate(words) if word == "-u")
     assert words[last_unset + 2 : last_unset + 5] == ["tini", "--", "uv"]
     assert words.index("scripts/migrate.py") < words.index("tini")
+
+
+def test_the_image_decodes_heic_and_installs_no_encoder():
+    """An iPhone's photos are decoded by libheif with libde265, both LGPL.
+
+    Every ``apt-get install`` must keep ``--no-install-recommends``:
+    ``libheif1`` recommends its encoder plugins, and the HEVC one, x265, is
+    GPL. Nothing here writes a HEIC file.
+    """
+    installs = [
+        command for command in _commands() if command[:2] == ["apt-get", "install"]
+    ]
+    assert all("--no-install-recommends" in command for command in installs)
+    installed = {word for command in installs for word in command[2:]}
+    assert {"libheif1", "libheif-plugin-libde265"} <= installed
+    assert not {word for word in installed if "x265" in word or "enc" in word}

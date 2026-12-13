@@ -23,6 +23,7 @@ company sees the file or its text.
 |---|---|---|
 | PDF page with a text layer | `pdf-text` (pypdfium2) | No OCR, no model |
 | PDF page with almost no text layer, JPEG, PNG, WebP, TIFF | Tesseract 5, `nld+fra+eng`, 200 dpi | A scan page. Turned upright from EXIF |
+| HEIC, an iPhone's photo | libheif with libde265, then Tesseract as above | A scan page: the primary image only. Turned upright from the file's rotation property |
 | Markdown, plain text | Python | UTF-8, else Windows-1252 |
 | HTML | `html.parser` | Visible text only |
 | Word, Excel, PowerPoint | python-docx, openpyxl, python-pptx | Zip size and entry count capped; XML without entities |

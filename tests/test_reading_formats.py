@@ -316,6 +316,7 @@ def test_the_reading_process_loads_no_settings_and_no_telemetry():
         "import sys\n"
         "import reef.reading.child\n"
         "import reef.reading.pages\n"
+        "import reef.reading.heif\n"
         "from reef.reading import FileKind\n"
         "from reef.reading.formats import text_parts\n"
         "text_parts(b'# Notes', FileKind.MARKDOWN, 20000)\n"
