@@ -233,6 +233,7 @@ async def test_account_deletion_chooses_again_when_the_successor_vanishes(
             :returns: the transfer's result
             """
             monkeypatch.setattr(account.Space, "raw", transfer)
+            await seed.execute("DELETE FROM spaces WHERE owner_person_id = $1", args[1])
             await seed.execute("DELETE FROM persons WHERE id = $1", args[1])
             return await query
 

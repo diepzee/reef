@@ -307,6 +307,7 @@ async def test_token_rows_are_private_and_cascade(household, probe, seed) -> Non
             with pytest.raises(asyncpg.InsufficientPrivilegeError):
                 async with probe.transaction():
                     await probe.execute(sql)
+    await seed.execute("DELETE FROM spaces WHERE owner_person_id = $1", other.id)
     await seed.execute("DELETE FROM persons WHERE id = $1", other.id)
     assert (
         await seed.fetchval(

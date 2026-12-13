@@ -1,6 +1,7 @@
 """Permanent account deletion and its shared-space preservation rules."""
 
-from conftest import _login
+import asyncpg
+from conftest import Graph, _login
 
 from reef.access import Principal, arm
 from reef.account import delete_account_rows
@@ -13,6 +14,7 @@ from reef.models import (
     MemberRole,
     Revision,
 )
+from reef.spaces import leave_space
 
 
 def principal_for(person) -> Principal:
@@ -29,6 +31,49 @@ async def _gone(seed, table: str, row_id) -> bool:
     """
     return not await seed.fetchval(
         f"SELECT count(*) FROM {table} WHERE id = $1", row_id
+    )
+
+
+async def test_delete_account_with_only_a_personal_space(
+    graph: Graph, seed: asyncpg.Connection
+) -> None:
+    """Remove the personal space before deleting its owner.
+
+    :param graph: the data builder
+    :param seed: the policy-free connection
+    """
+    person = await graph.person("personal@example.test", "Owner")
+    space = await graph.personal_space(person)
+    async with transaction_scope():
+        result = await delete_account_rows(principal_for(person))
+    assert result.deleted_spaces == ["personal"]
+    assert await _gone(seed, "spaces", space.id)
+    assert await _gone(seed, "persons", person.id)
+
+
+async def test_delete_account_after_handing_over_a_shared_space(
+    graph: Graph, seed: asyncpg.Connection
+) -> None:
+    """Keep the shared space after its former owner deletes their account.
+
+    :param graph: the data builder
+    :param seed: the policy-free connection
+    """
+    owner = await graph.person("owner@example.test", "Owner")
+    member = await graph.person("member@example.test", "Member")
+    await graph.personal_space(owner)
+    space = await graph.shared_space("team", owner, member)
+    async with transaction_scope():
+        await leave_space(principal_for(owner), "team")
+    async with transaction_scope():
+        result = await delete_account_rows(principal_for(owner))
+    assert result.transferred_spaces == []
+    assert await _gone(seed, "persons", owner.id)
+    assert (
+        await seed.fetchval(
+            "SELECT owner_person_id FROM spaces WHERE id = $1", space.id
+        )
+        == member.id
     )
 
 
