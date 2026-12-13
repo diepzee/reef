@@ -16,8 +16,15 @@
  * An engram without headings renders the same single `div` it always did.
  */
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Link, useLocation } from "react-router-dom";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type RefObject,
+} from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
   activeHeading,
@@ -30,7 +37,7 @@ import {
   visibleBlocks,
   type OutlineEntry,
 } from "../engramOutline";
-import { renderMarkdownBlocks } from "../markdown";
+import { renderMarkdownBlocks, wikiLinkClickTarget } from "../markdown";
 
 /**
  * How far down the viewport a heading counts as reached: the 46px topbar,
@@ -188,11 +195,23 @@ export function useEngramReading(
 /** The engram's body, with a fold control on every heading. */
 export function EngramBody({ reading }: { reading: EngramReading }) {
   const { blocks, outline, folded, bodyRef, toggle } = reading;
+  const navigate = useNavigate();
+
+  // The body is injected HTML, so its wiki links are plain anchors. One
+  // handler on the body turns a click on any of them into a navigation
+  // inside the app instead of a reload of the whole app.
+  function followWikiLink(event: MouseEvent<HTMLElement>) {
+    const to = wikiLinkClickTarget(event);
+    if (to === null) return;
+    event.preventDefault();
+    navigate(to);
+  }
 
   if (outline.length === 0) {
     return (
       <div
         className="page-body reading-body"
+        onClick={followWikiLink}
         // Safe: renderMarkdownBlocks runs every block through DOMPurify.
         dangerouslySetInnerHTML={{ __html: blocks[0]?.html ?? "" }}
       />
@@ -200,7 +219,7 @@ export function EngramBody({ reading }: { reading: EngramReading }) {
   }
 
   return (
-    <div className="page-body reading-body" ref={bodyRef}>
+    <div className="page-body reading-body" ref={bodyRef} onClick={followWikiLink}>
       {visibleBlocks(blocks, folded).map((block) => {
         if (block.kind === "content") {
           return (

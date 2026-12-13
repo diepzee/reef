@@ -143,3 +143,220 @@ test("heading HTML is sanitized like the rest", () => {
   expect(heading?.html).not.toContain("href");
   expect(heading?.html).not.toContain("<b>");
 });
+
+// --- wiki links ------------------------------------------------------------
+// The forms are the ones the server's parser accepts: `reference_targets` in
+// src/reef/indexfields.py and `parse_target` in src/reef/links.py.
+
+/** The wiki links in rendered HTML, as the attributes and text a reader gets. */
+function wikiLinks(html: string) {
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  return Array.from(holder.querySelectorAll("a.wikilink")).map((anchor) => ({
+    href: anchor.getAttribute("href"),
+    text: anchor.textContent,
+    space: anchor.querySelector(".wikilink-space")?.textContent ?? null,
+  }));
+}
+
+test("a wiki link to an engram in the same space becomes a link to it", () => {
+  const html = renderMarkdown("See [[finances.md]] first.", "personal");
+  expect(html).toBe(
+    '<p>See <a href="/s/personal/engram/finances.md" class="wikilink" ' +
+      'title="personal:finances.md">finances</a> first.</p>\n',
+  );
+});
+
+test("a wiki link to another space goes there and shows the space quietly", () => {
+  const html = renderMarkdown("[[family:plan.md]]", "personal");
+  expect(wikiLinks(html)).toEqual([
+    { href: "/s/family/engram/plan.md", text: "family plan", space: "family" },
+  ]);
+});
+
+test("naming the engram's own space is the same as leaving it out", () => {
+  expect(wikiLinks(renderMarkdown("[[personal:plan.md]]", "personal"))).toEqual([
+    { href: "/s/personal/engram/plan.md", text: "plan", space: null },
+  ]);
+});
+
+test("a label after a pipe is what the link shows", () => {
+  const html = renderMarkdown("[[household:roof.md|the roof]] [[garden.md|]]", "personal");
+  expect(wikiLinks(html)).toEqual([
+    { href: "/s/household/engram/roof.md", text: "household the roof", space: "household" },
+    // An empty label falls back to the engram's name.
+    { href: "/s/personal/engram/garden.md", text: "garden", space: null },
+  ]);
+});
+
+test("a heading after the path becomes the fragment the reading view jumps to", () => {
+  const html = renderMarkdown("[[boiler.md#Yearly service]] [[ boiler.md#x ]]", "personal");
+  expect(wikiLinks(html)).toEqual([
+    {
+      href: "/s/personal/engram/boiler.md#yearly-service",
+      text: "boiler › Yearly service",
+      space: null,
+    },
+    { href: "/s/personal/engram/boiler.md#x", text: "boiler › x", space: null },
+  ]);
+});
+
+test("a path with folders links to the full path and shows only the name", () => {
+  const html = renderMarkdown("[[projects/reef/plan.md]]", "personal");
+  expect(wikiLinks(html)).toEqual([
+    { href: "/s/personal/engram/projects/reef/plan.md", text: "plan", space: null },
+  ]);
+  expect(html).toContain('title="personal:projects/reef/plan.md"');
+});
+
+test("Dutch characters and spaces in a path are percent-encoded per segment", () => {
+  const html = renderMarkdown("[[één map/Mijn financiën.md]] [[a:b?c#d.md]]", "personal");
+  expect(wikiLinks(html)).toEqual([
+    {
+      href: "/s/personal/engram/%C3%A9%C3%A9n%20map/Mijn%20financi%C3%ABn.md",
+      text: "Mijn financiën",
+      space: null,
+    },
+    // "?" cannot start a query and ":" cannot start a scheme.
+    { href: "/s/a/engram/b%3Fc#d-md", text: "a b?c › d.md", space: "a" },
+  ]);
+});
+
+test("wiki-link syntax inside code stays as written", () => {
+  const body = [
+    "Inline `[[a.md]]` and ``[[b.md|x]]``.",
+    "",
+    "```",
+    "[[c.md]]",
+    "```",
+    "",
+    "~~~md",
+    "[[d.md]]",
+    "~~~",
+    "",
+    "    [[e.md]]",
+  ].join("\n");
+  const html = renderMarkdown(body, "personal");
+  expect(wikiLinks(html)).toEqual([]);
+  for (const written of ["[[a.md]]", "[[b.md|x]]", "[[c.md]]", "[[d.md]]", "[[e.md]]"]) {
+    expect(html).toContain(written);
+  }
+  expect(renderMarkdownBlocks(body, "personal").map((block) => block.html).join("")).toBe(
+    html,
+  );
+});
+
+test("brackets that are not a wiki link stay as written", () => {
+  for (const written of [
+    "[[]]",
+    "[[ ]]",
+    "[[|label]]",
+    "[[#heading]]",
+    "[[:note.md]]",
+    "[[space:]]",
+    // No ".md" on the unclosed ones: linkify reads a bare "note.md" as a
+    // web address (.md is a country domain), which is not what is tested.
+    "[[note",
+    "[[note]",
+    "[[a[b]]]",
+  ]) {
+    const html = renderMarkdown(`x ${written} y`, "personal");
+    expect(wikiLinks(html)).toEqual([]);
+    expect(html).toContain(written);
+  }
+  // A wiki link never runs over a line break.
+  expect(wikiLinks(renderMarkdown("[[note\n.md]]", "personal"))).toEqual([]);
+});
+
+test("a target that could leave the engram address is not a link", () => {
+  for (const written of [
+    "[[../secret.md]]",
+    "[[a/../../secret.md]]",
+    "[[./a.md]]",
+    "[[/etc/passwd]]",
+    "[[a//b.md]]",
+    "[[a/]]",
+    "[[..:a.md]]",
+    "[[a/b:c.md]]",
+    "[[space:../a.md]]",
+    // The router decodes the address before the view asks the API for it,
+    // so an encoded dot segment is as dangerous as a plain one.
+    "[[%2e%2e/%2E%2E/api/me]]",
+    "[[.%2e/a.md]]",
+    "[[%2e%2e:a.md]]",
+  ]) {
+    const html = renderMarkdown(`x ${written} y`, "personal");
+    expect(wikiLinks(html)).toEqual([]);
+    expect(html).toContain(written);
+  }
+  // The browser reads a backslash as "/" in a path. (Markdown itself drops
+  // the backslash before a dot, so this one is checked without `toContain`.)
+  expect(wikiLinks(renderMarkdown("[[a\\..\\..\\b.md]]", "personal"))).toEqual([]);
+  expect(wikiLinks(renderMarkdown("[[a\\\\b:c.md]]", "personal"))).toEqual([]);
+});
+
+test("a target shaped like another scheme or host stays inside the app", () => {
+  const html = renderMarkdown(
+    "[[javascript:alert(1)]] [[data:text/html,x]] [[https://evil.example/a.md]] [[//evil.example/a.md]]",
+    "personal",
+  );
+  // "scheme:" is read as a space alias, so the address still starts at /s/.
+  expect(wikiLinks(html)).toEqual([
+    { href: "/s/javascript/engram/alert(1)", text: "javascript alert(1)", space: "javascript" },
+    { href: "/s/data/engram/text/html%2Cx", text: "data html,x", space: "data" },
+  ]);
+  // The two with "//" have an empty segment: not wiki links. What linkify
+  // makes of the bare URL inside is an ordinary web link, as it always was.
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  for (const anchor of holder.querySelectorAll("a")) {
+    const href = anchor.getAttribute("href")!;
+    expect(href.startsWith("/s/") !== anchor.classList.contains("wikilink")).toBe(false);
+  }
+});
+
+test("a wiki link cannot carry markup into the page", () => {
+  const html = renderMarkdown('[[a.md|<img src=x onerror=alert(1)>]] [[a".md|"x]]', "personal");
+  expect(html).not.toContain("<img");
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  expect(holder.querySelectorAll("a.wikilink").length).toBe(2);
+  expect(holder.querySelectorAll("a.wikilink *").length).toBe(0);
+  for (const anchor of holder.querySelectorAll("a")) {
+    expect(anchor.getAttributeNames().sort()).toEqual(["class", "href", "title"]);
+  }
+});
+
+test("a wiki link inside a markdown link's text does not nest anchors", () => {
+  const html = renderMarkdown("[see [[a.md]] here](https://example.com)", "personal");
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  expect(holder.querySelectorAll("a a").length).toBe(0);
+  expect(wikiLinks(html)).toEqual([
+    { href: "/s/personal/engram/a.md", text: "a", space: null },
+  ]);
+});
+
+test("wiki links render in headings and content of the split body too", () => {
+  const blocks = renderMarkdownBlocks(
+    "# About [[family:plan.md]]\n\nSee [[boiler.md#service|the boiler]].",
+    "personal",
+  );
+  expect(blocks).toEqual([
+    {
+      kind: "heading",
+      level: 1,
+      // The plain text feeds the table of contents and the fold button.
+      text: "About family plan",
+      html:
+        'About <a href="/s/family/engram/plan.md" class="wikilink" title="family:plan.md">' +
+        '<span class="wikilink-space">family</span> plan</a>',
+    },
+    {
+      kind: "content",
+      html:
+        '<p>See <a href="/s/personal/engram/boiler.md#service" class="wikilink" ' +
+        'title="personal:boiler.md#service">the boiler</a>.</p>\n',
+    },
+  ]);
+});
