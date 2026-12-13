@@ -78,12 +78,14 @@ jobs:
 
       # The scan tests run Tesseract for real and fail without it: a scan
       # reader that silently goes untested is how one ships broken. The same
-      # packages as the Dockerfile's.
-      - name: Install Tesseract
+      # packages as the Dockerfile's. The same goes for libheif, which
+      # decodes an iPhone's photos (HEIC): without it those tests fail here.
+      - name: Install Tesseract and libheif
         run: >-
           sudo apt-get update &&
           sudo apt-get install -y --no-install-recommends
           tesseract-ocr tesseract-ocr-nld tesseract-ocr-fra
+          libheif1 libheif-plugin-libde265
 
       - name: Test
         run: uv run pytest -q
@@ -180,12 +182,15 @@ jobs:
       # The sandbox's promise holds only in the image: a root worker, a
       # `reader` user, Tesseract's languages where the child finds them. The
       # tests on the runner cannot see any of that. This reads a Markdown
-      # file and a scan through reef.reading inside the image, as root, and
-      # checks the child runs as `reader` without the worker's environment.
+      # file, a scan and an iPhone's photo (HEIC) through reef.reading inside
+      # the image, as root, and checks the child runs as `reader` without
+      # the worker's environment. The image holds no tests, so the photo is
+      # mounted.
       - name: A file is read in the sandbox, inside the image
         run: >-
-          docker run --rm reef:ci
+          docker run --rm -v "$PWD/tests/fixtures:/fixtures:ro" reef:ci
           uv run --frozen --no-dev python scripts/check_reading_in_image.py
+          /fixtures/lanternfish.heic
 
   # A no-write semantic-release run, so a broken .releaserc.json or an
   # unparseable commit history fails in review rather than on main -- where it

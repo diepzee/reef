@@ -8,7 +8,8 @@ Run as the image's own user, root, as the worker runs::
 It checks what a laptop cannot: that the image has a ``reader`` user, that a
 root worker hands each file to it, that the child gets none of the worker's
 variables and cannot read the worker's environment, and that Tesseract reads
-Dutch, French and English there. It reads a Markdown file and a scan
+Dutch, French and English there. It reads a Markdown file, a scan and an
+iPhone's photo (HEIC, decoded by libheif, with no HEVC encoder installed)
 through :mod:`reef.reading`, as the worker will, and as many scans at once
 as the worker reads pages, under the child's cap on processes. Like the
 worker, it adopts its children's orphans first.
@@ -21,9 +22,16 @@ outlives a read: neither one a normal read leaves, nor one a hostile child
 starts, in its group or out of it, nor one whose process shows as a zombie
 because its main thread alone has ended. Last, it checks that a sweep
 leaves no zombie of ``reader`` at all, whatever its parent: one that went
-to PID 1 would never be collected. The files are made here; nothing is
-fetched. It prints counts and names only, and exits non-zero on the first
-thing that is wrong.
+to PID 1 would never be collected. The files are made here, but for the
+HEIC photo, which is given as a path; nothing is fetched. It prints counts
+and names only, and exits non-zero on the first thing that is wrong.
+
+The HEIC photo is ``tests/fixtures/lanternfish.heic``. The image holds no
+tests, so the photo is mounted::
+
+    docker run --rm -v "$PWD/tests/fixtures:/fixtures:ro" reef:ci \
+        uv run --frozen --no-dev python scripts/check_reading_in_image.py \
+        /fixtures/lanternfish.heic
 """
 
 import asyncio
@@ -51,6 +59,12 @@ LINES = (
     "Insurance policy for the house and contents",
 )
 """One Belgian page, in three languages."""
+
+HEIC_WORD = "LANTERNFISH"
+"""A word on the HEIC photo."""
+
+ENCODERS = ("x265", "kvazaar", "aomenc", "rav1e", "svtenc", "jpegenc", "j2kenc")
+"""libheif's encoder plugins, by a part of each one's file name."""
 
 CANARY = "REEF_IMAGE_CHECK_CANARY"
 """A variable set in the worker that must not reach the child."""
@@ -304,6 +318,33 @@ def _settled(count: int) -> int:
     return len(_reader_threads())
 
 
+async def _heic(photo: bytes) -> None:
+    """Check that an iPhone's photo is read, and that no encoder is installed.
+
+    :param photo: a HEIC photo that shows :data:`HEIC_WORD`
+    """
+    encoders = [
+        plugin.name
+        for plugin in Path("/usr/lib").glob("*/libheif/plugins/*")
+        if any(encoder in plugin.name for encoder in ENCODERS)
+    ]
+    _check(not encoders, f"libheif has {len(encoders)} encoder plugins")
+    try:
+        page = await local.open_page(photo, FileKind.IMAGE, 1, dpi=200)
+        assert isinstance(page, ScanPage)
+        reading = await local.TesseractReader().read(page)
+        outcome = "reads" if HEIC_WORD in reading.text else "misreads"
+    except (ReadFailed, SandboxUnavailable) as error:
+        outcome = type(error).__name__
+    _check(outcome == "reads", f"the child {outcome} an iPhone's photo (HEIC)")
+    try:
+        await local.open_page(photo[: len(photo) // 2], FileKind.IMAGE, 1, dpi=200)
+        outcome = "a page"
+    except (ReadFailed, SandboxUnavailable) as error:
+        outcome = type(error).__name__
+    _check(outcome == "Unreadable", f"and half of that photo is {outcome}")
+
+
 def _check(ok: bool, what: str) -> None:
     """Stop at the first thing that is wrong.
 
@@ -315,8 +356,11 @@ def _check(ok: bool, what: str) -> None:
         sys.exit(1)
 
 
-async def main() -> None:
-    """Run every check, in order."""
+async def main(photo: bytes) -> None:
+    """Run every check, in order.
+
+    :param photo: a HEIC photo that shows :data:`HEIC_WORD`
+    """
     _check(os.geteuid() == 0, "the worker runs as root")
     _check(sandbox.child_user() == "reader", "a root worker reads as reader")
     _check(sandbox.adopt_orphans(), "it adopts its children's orphans, as the worker")
@@ -344,6 +388,8 @@ async def main() -> None:
     confidence = reading.confidence or 0
     _check(confidence > 0.6, f"with a mean confidence of {confidence:.2f}")
     print(f"     model: {reading.model}")
+
+    await _heic(photo)
 
     parallel = get_settings().reading.parallel_pages
     cap = sandbox.PROCESSES_PER_PAGE * parallel
@@ -392,4 +438,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if len(sys.argv) != 2:
+        sys.exit("usage: check_reading_in_image.py <a HEIC photo>")
+    asyncio.run(main(Path(sys.argv[1]).read_bytes()))

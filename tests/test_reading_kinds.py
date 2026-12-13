@@ -2,6 +2,7 @@
 
 import pytest
 from filefixtures import (
+    HEIC_HEAD,
     JPEG_HEAD,
     PDF_HEAD,
     PNG_HEAD,
@@ -36,6 +37,15 @@ from reef.reading.kinds import likely_kind
         (WEBP_HEAD, "photo.webp", FileKind.IMAGE),
         (TIFF_LITTLE_HEAD, "fax.tif", FileKind.IMAGE),
         (TIFF_BIG_HEAD, "fax.tiff", FileKind.IMAGE),
+        # A HEIC photo, by each brand an iPhone or a converter writes.
+        (HEIC_HEAD, "IMG_0001.HEIC", FileKind.IMAGE),
+        (HEIC_HEAD.replace(b"ftypheic", b"ftypheix"), "photo.heic", FileKind.IMAGE),
+        (HEIC_HEAD.replace(b"ftypheic", b"ftyphevc"), "burst.heics", FileKind.IMAGE),
+        (HEIC_HEAD.replace(b"ftypheic", b"ftypmif1"), "photo.heif", FileKind.IMAGE),
+        (HEIC_HEAD.replace(b"ftypheic", b"ftypmsf1"), "x.txt", FileKind.IMAGE),
+        # Another file of the same family is not one: a video, an AVIF.
+        (HEIC_HEAD.replace(b"ftypheic", b"ftypisom"), "clip.heic", FileKind.OTHER),
+        (HEIC_HEAD.replace(b"ftypheic", b"ftypavif"), "photo.heic", FileKind.OTHER),
         (ZIP_HEAD, "Budget.XLSX", FileKind.XLSX),
         (ZIP_HEAD, "deck.pptx", FileKind.PPTX),
         (b"# Title\n", "README.MD", FileKind.MARKDOWN),

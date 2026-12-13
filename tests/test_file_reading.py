@@ -17,7 +17,10 @@ import asyncpg
 import pytest
 from conftest import MemoryStore, caller_for, store_as
 from filefixtures import (
+    HEIC_WORD,
     docx_bytes,
+    heic_photo,
+    need_libheif,
     paragraphs,
     scan_image,
     scan_pdf,
@@ -43,6 +46,7 @@ from reef.reading import (
     local,
     sandbox,
 )
+from reef.search import search_engrams
 from reef.worker import HANDLERS, drain
 
 PDF = "application/pdf"
@@ -192,6 +196,41 @@ async def test_a_photo_is_read_by_tesseract(household):
     assert row["reader"] == "tesseract"
     assert "4711" in row["text"]
     assert await _status(me.principal, file.id) == ("read", 1, None)
+
+
+async def test_an_iphone_photo_is_found_by_a_word_on_it(household):
+    """A HEIC photo is read like any photo, and search finds it by its text.
+
+    Neither the name nor the description holds the word: only the picture.
+    """
+    need_libheif()
+    me = caller_for(household["wouter"])
+    file = await store_as(
+        me, "personal", "IMG_0412.HEIC", heic_photo(), "image/heic", DESCRIPTION
+    )
+    assert await drain("test") == 1
+    (row,) = await _pages(me.principal, file.id)
+    assert row["reader"] == "tesseract"
+    assert HEIC_WORD in row["text"]
+    assert await _status(me.principal, file.id) == ("read", 1, None)
+    async with transaction_scope():
+        results = await search_engrams(me.principal, HEIC_WORD.lower())
+    assert [(hit["kind"], hit["filename"], hit["page"]) for hit in results] == [
+        ("file", "IMG_0412.HEIC", 1)
+    ]
+
+
+async def test_a_damaged_iphone_photo_is_unreadable_and_keeps_no_text(household):
+    """Half a HEIC photo is marked unreadable, as half a JPEG is: no page."""
+    need_libheif()
+    me = caller_for(household["wouter"])
+    data = heic_photo()
+    file = await store_as(
+        me, "personal", "IMG_0413.HEIC", data[: len(data) // 2], "image/heic", "Half"
+    )
+    assert await drain("test") == 1
+    assert await _pages(me.principal, file.id) == []
+    assert await _status(me.principal, file.id) == ("unreadable", None, "Unreadable")
 
 
 async def test_a_long_file_is_read_ten_pages_a_job(household):
