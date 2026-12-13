@@ -158,12 +158,10 @@ async def stored_usage(
 )
 def test_fixed_helper_matches_current_declaration(name: str) -> None:
     """The deployed helper and the helper used by behaviour tests agree."""
-    prefix = f"CREATE OR REPLACE FUNCTION {name}("
+    prefix = f"CREATE OR REPLACE FUNCTION public.{name}("
     # Both were replaced later; compare each one's latest frozen replacement.
     latest = importlib.import_module(
-        "reef.piccolo_migrations.reef_2026_12_04t15_00_00_000000"
-        if name == "reef_transfer_space_ownership"
-        else "reef.piccolo_migrations.reef_2026_12_13t10_00_00_000000"
+        "reef.piccolo_migrations.reef_2026_12_13t16_00_00_000000"
     )
     assert next(
         statement for statement in latest.STATEMENTS if statement.startswith(prefix)
