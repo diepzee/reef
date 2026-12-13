@@ -280,6 +280,15 @@ async def test_typed_link_migration_can_run_twice(drilled) -> None:
         assert row["result"] == "void"
         assert not row["public"]
     finally:
+        # A later migration has the last word on this helper. Put that back:
+        # the other tests here read the database as the whole chain left it.
+        from reef.piccolo_migrations.reef_2026_12_13t16_00_00_000000 import (
+            STATEMENTS as LATEST,
+        )
+
+        async with connection.transaction():
+            for statement in LATEST:
+                await connection.execute(statement)
         await connection.close()
     assert await _shape(drilled) == before
 
@@ -323,6 +332,7 @@ def _declared(pattern: str) -> set[str]:
     from reef.rls import (
         alias_statements,
         appearance_statements,
+        avatar_statements,
         call_log_statements,
         enable_statements,
         file_text_statements,
@@ -346,6 +356,7 @@ def _declared(pattern: str) -> set[str]:
         + session_epoch_statements()
         + alias_statements()
         + open_door_statements()
+        + avatar_statements()
         + person_column_grant_statements()
         + call_log_statements()
         + search_log_statements()
@@ -366,7 +377,7 @@ async def test_the_chain_creates_every_function_reef_rls_declares(drilled):
     to a group no migration calls and the tests stay green while the feature
     is a 500 in production.
     """
-    declared = _declared(r"CREATE OR REPLACE FUNCTION (reef_\w+)\(")
+    declared = _declared(r"CREATE OR REPLACE FUNCTION (?:public\.)?(reef_\w+)\(")
     connection = await asyncpg.connect(drilled)
     try:
         present = {

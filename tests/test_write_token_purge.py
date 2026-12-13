@@ -16,9 +16,34 @@ def test_tokens_expire_well_before_records_are_purged() -> None:
 def test_frozen_migration_matches_current_token_rules() -> None:
     """The frozen migration and the fixture must install the same token rules."""
     from reef.piccolo_migrations.reef_2026_11_27t08_00_00_000000 import STATEMENTS
+    from reef.piccolo_migrations.reef_2026_12_13t16_00_00_000000 import (
+        STATEMENTS as LATEST,
+    )
     from reef.rls import write_token_statements
 
-    assert STATEMENTS[1:] == write_token_statements()
+    # The purge helper was replaced later: compare it with its latest frozen
+    # replacement, and everything around it with the migration that made it.
+    # Today's statements name the helper with its schema; that migration's
+    # did not.
+    create = "CREATE OR REPLACE FUNCTION"
+
+    def around(statements: list[str]) -> list[str]:
+        """Return everything but the helper itself, without the schema.
+
+        :param statements: the token rules, as a migration or the fixture has them
+        :returns: the statements to compare
+        """
+        return [
+            sql.replace("FUNCTION public.", "FUNCTION ")
+            for sql in statements
+            if not sql.startswith(create)
+        ]
+
+    current = write_token_statements()
+    assert around(STATEMENTS[1:]) == around(current)
+    assert [sql for sql in current if sql.startswith(create)] == [
+        sql for sql in LATEST if "reef_purge_write_tokens()" in sql
+    ]
 
 
 @pytest.mark.parametrize("zone", ["UTC", "Pacific/Kiritimati", "America/Los_Angeles"])

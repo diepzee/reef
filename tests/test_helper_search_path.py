@@ -6,11 +6,14 @@ first unless the path says otherwise. These tests make a caller's object
 stand in the way and check that the helpers still read the real one.
 """
 
+import re
+
 import asyncpg
 from conftest import caller_for, save_as
+from test_migration_chain import _declared
 
 from reef.config import get_settings
-from reef.models import Space
+from reef.models import TABLES, Space
 from reef.rls import HELPER_SEARCH_PATH
 
 
@@ -113,3 +116,36 @@ async def test_every_helper_has_the_safe_search_path() -> None:
         "that reef.rls does not declare is a leftover in the shared test "
         "database from another branch: drop it."
     )
+
+
+def test_no_helper_names_a_table_without_its_schema() -> None:
+    """``public`` is not in a helper's search path, so a bare table name is
+    not found, or is found among the caller's temporary tables. Every table
+    name in a helper's source must therefore read ``public.<name>``, and so
+    must a call from one helper to another.
+
+    This reads the source text, and it is no more than that:
+
+    - It knows the tables in ``reef.models`` only. It does not know types,
+      sequences or functions other than Reef's own helpers.
+    - It skips comments and quoted text, so it does not read SQL that a
+      helper would build in a string and execute.
+    - A column or variable with a table's name would fail it wrongly.
+
+    Postgres itself checks an SQL-language helper when it is created. For a
+    plpgsql helper, this test and the tests that call the helper are the
+    check.
+    """
+    helpers = _declared(
+        r"(?s)(CREATE OR REPLACE FUNCTION public\.reef_\w+\(.*?\$reef\$.*?\$reef\$)"
+    )
+    assert len(helpers) == 36
+    tables = "|".join(sorted(table._meta.tablename for table in TABLES))
+    bare = re.compile(rf"(?<![\w.])(?:{tables}|reef_\w+\s*\()(?!\w)")
+    found = {}
+    for statement in helpers:
+        signature, _, rest = statement.partition(" RETURNS ")
+        code = re.sub(r"--[^\n]*|'[^']*'", "", rest)
+        if names := sorted(set(bare.findall(code))):
+            found[signature] = names
+    assert found == {}

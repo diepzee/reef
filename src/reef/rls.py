@@ -195,20 +195,19 @@ _REVISION_WRITE_PREDICATE = "engram_id IN (SELECT id FROM engrams WHERE space_id
 _PROMOTION_PREDICATE = f"person_id = {PRINCIPAL}"
 
 
-HELPER_SEARCH_PATH = "pg_catalog, public, pg_temp"
+HELPER_SEARCH_PATH = "pg_catalog, pg_temp"
 """Where a helper function looks names up, in this order.
 
-The system catalog comes first, so an object in ``public`` with the same
-name and argument types as a built-in, such as ``current_setting(text,
-boolean)``, cannot stand in for it. Temporary tables come last and are named
-on purpose: left out, Postgres searches them *first*, and a session's own
+Only the system catalog, so no function or operator in ``public`` can stand
+in for a built-in: not one with the same argument types, and not one that
+fits a call more exactly either. Temporary tables come last and are named on
+purpose: left out, Postgres searches them *first*, and a session's own
 temporary ``memberships`` table would answer for the real one.
-``tests/test_helper_search_path.py`` shows both.
+``tests/test_helper_search_path.py`` shows these.
 
-This does not cover everything. Postgres prefers the function or operator
-whose argument types fit best, wherever it stands in the path, so an object
-in ``public`` that fits a call more exactly than the built-in still wins.
-Only the schema's owner and the helpers' owner may create in ``public``.
+``public`` is not in the path, so a body must write every table, type and
+helper it names as ``public.<name>``. A bare table name is not found, or is
+found among the caller's temporary tables.
 """
 
 
@@ -228,7 +227,7 @@ def _function_ddl(
     public, and opened to whichever executor roles exist. ``SET search_path``
     is fixed to :data:`HELPER_SEARCH_PATH`, so a caller cannot shadow the
     tables or the built-ins the body names, which is mandatory for
-    ``SECURITY DEFINER``.
+    ``SECURITY DEFINER``. The body must name its tables as ``public.<name>``.
 
     ``GRANT`` on the tables the body touches is not redundant with
     ``BYPASSRLS``: that attribute suspends *row security*, not table
@@ -247,12 +246,12 @@ def _function_ddl(
     """
     statements = [
         (
-            f"CREATE OR REPLACE FUNCTION {name} RETURNS {returns} "
+            f"CREATE OR REPLACE FUNCTION public.{name} RETURNS {returns} "
             f"LANGUAGE {language} {volatility} SECURITY DEFINER "
             f"SET search_path = {HELPER_SEARCH_PATH} AS $reef${body}$reef$"
         ),
-        _for_authz(f"ALTER FUNCTION {name} OWNER TO %I"),
-        f"REVOKE ALL ON FUNCTION {name} FROM PUBLIC",
+        _for_authz(f"ALTER FUNCTION public.{name} OWNER TO %I"),
+        f"REVOKE ALL ON FUNCTION public.{name} FROM PUBLIC",
     ]
     statements += [_for_authz(f"GRANT SELECT ON {table} TO %I") for table in reads]
     statements += [
@@ -263,7 +262,7 @@ def _function_ddl(
     # GRANT against a missing role is a hard error, so each is guarded.
     statements += [
         f"DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = "
-        f"'{role}') THEN EXECUTE 'GRANT EXECUTE ON FUNCTION {name} TO {role}'; "
+        f"'{role}') THEN EXECUTE 'GRANT EXECUTE ON FUNCTION public.{name} TO {role}'; "
         f"END IF; END $do$"
         for role in _EXECUTOR_ROLES
     ]
@@ -288,22 +287,20 @@ def authz_statements() -> list[str]:
     """
     return _function_ddl(
         "reef_space_ids()",
-        f"SELECT space_id FROM memberships WHERE person_id = {PRINCIPAL}",
+        f"SELECT space_id FROM public.memberships WHERE person_id = {PRINCIPAL}",
         reads=("memberships",),
     ) + _function_ddl(
         "reef_member_space_ids()",
-        f"SELECT space_id FROM memberships WHERE person_id = {PRINCIPAL} "
-        f"AND role = 'member'",
+        f"SELECT space_id FROM public.memberships WHERE person_id = {PRINCIPAL} "
+        f"AND role::text = 'member'::text",
         reads=("memberships",),
     )
 
 
-_CALLER_IS_MEMBER = (
-    f"p_space IN (SELECT space_id FROM memberships WHERE person_id = {PRINCIPAL})"
-)
+_CALLER_IS_MEMBER = f"p_space IN (SELECT space_id FROM public.memberships WHERE person_id = {PRINCIPAL})"
 
 _CALLER_IS_OWNER = (
-    "EXISTS (SELECT 1 FROM spaces s WHERE s.id = p_space "
+    "EXISTS (SELECT 1 FROM public.spaces s WHERE s.id = p_space "
     f"AND s.owner_person_id = {PRINCIPAL})"
 )
 
@@ -339,15 +336,15 @@ def disclosure_statements() -> list[str]:
             "reef_roster(p_space uuid)",
             "SELECT p.id, p.display_name, "
             f"CASE WHEN {_CALLER_IS_OWNER} THEN p.email ELSE '' END "
-            "FROM persons p WHERE p.id IN "
-            "(SELECT person_id FROM memberships WHERE space_id = p_space) "
+            "FROM public.persons p WHERE p.id IN "
+            "(SELECT person_id FROM public.memberships WHERE space_id = p_space) "
             f"AND {_CALLER_IS_MEMBER} ORDER BY p.display_name",
             returns="TABLE(person_id uuid, member_name text, member_email text)",
             reads=("persons", "memberships", "spaces"),
         ),
         *_function_ddl(
             "reef_space_owner(p_space uuid)",
-            "SELECT p.display_name, p.email FROM persons p JOIN spaces s "
+            "SELECT p.display_name, p.email FROM public.persons p JOIN public.spaces s "
             "ON s.owner_person_id = p.id WHERE s.id = p_space "
             f"AND {_CALLER_IS_MEMBER}",
             returns="TABLE(owner_name text, owner_email text)",
@@ -355,19 +352,19 @@ def disclosure_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_display_names(p_ids uuid[])",
-            "SELECT p.id, p.display_name FROM persons p WHERE p.id = ANY(p_ids)",
+            "SELECT p.id, p.display_name FROM public.persons p WHERE p.id = ANY(p_ids)",
             returns="TABLE(person_id uuid, display_name text)",
             reads=("persons",),
         ),
         *_function_ddl(
             "reef_person_id_by_email(p_email text)",
-            "SELECT id FROM persons WHERE email = lower(p_email)",
+            "SELECT id FROM public.persons WHERE email::text = lower(p_email)",
             returns="uuid",
             reads=("persons",),
         ),
         *_function_ddl(
             "reef_invites_minted(p_window_days int)",
-            "SELECT count(*) FROM persons "
+            "SELECT count(*) FROM public.persons "
             f"WHERE invited_by_person_id = {PRINCIPAL} AND created_at >= "
             "LOCALTIMESTAMP - make_interval(days => p_window_days)",
             returns="bigint",
@@ -375,7 +372,7 @@ def disclosure_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_oldest_invite(p_window_days int)",
-            "SELECT min(created_at) FROM persons "
+            "SELECT min(created_at) FROM public.persons "
             f"WHERE invited_by_person_id = {PRINCIPAL} AND created_at >= "
             "LOCALTIMESTAMP - make_interval(days => p_window_days)",
             returns="timestamp",
@@ -562,9 +559,9 @@ DECLARE
 BEGIN
   -- Take the same first lock as removal and transfer, before any check, so
   -- an admission cannot land in a space that is being deleted or handed on.
-  PERFORM 1 FROM spaces WHERE id = p_space FOR UPDATE;
+  PERFORM 1 FROM public.spaces WHERE id = p_space FOR UPDATE;
   -- Only the space's owner admits anybody, matching memberships_insert.
-  IF NOT EXISTS (SELECT 1 FROM spaces WHERE id = p_space
+  IF NOT EXISTS (SELECT 1 FROM public.spaces WHERE id = p_space
                  AND owner_person_id = {PRINCIPAL}) THEN
     RETURN NULL;
   END IF;
@@ -573,7 +570,7 @@ BEGIN
   IF p_role NOT IN ('member', 'viewer') THEN
     RETURN NULL;
   END IF;
-  IF EXISTS (SELECT 1 FROM memberships WHERE space_id = p_space
+  IF EXISTS (SELECT 1 FROM public.memberships WHERE space_id = p_space
              AND person_id = p_person) THEN
     RETURN NULL;
   END IF;
@@ -591,7 +588,7 @@ BEGIN
   IF candidate = 'personal' OR candidate IS NULL OR candidate = '' THEN
     candidate := 'space';
   END IF;
-  WHILE EXISTS (SELECT 1 FROM memberships WHERE person_id = p_person
+  WHILE EXISTS (SELECT 1 FROM public.memberships WHERE person_id = p_person
                 AND alias = candidate) LOOP
     suffix := suffix + 1;
     candidate := p_alias || '-' || suffix;
@@ -600,7 +597,7 @@ BEGIN
       RETURN NULL;
     END IF;
   END LOOP;
-  INSERT INTO memberships (person_id, space_id, role, alias)
+  INSERT INTO public.memberships (person_id, space_id, role, alias)
   VALUES (p_person, p_space, p_role, candidate);
   RETURN candidate;
 END
@@ -770,7 +767,7 @@ def mutation_statements() -> list[str]:
         # invisible: every caller passes positionally.
         *_function_ddl(
             "reef_owns_space(p_space uuid)",
-            "SELECT EXISTS (SELECT 1 FROM spaces WHERE id = p_space "
+            "SELECT EXISTS (SELECT 1 FROM public.spaces WHERE id = p_space "
             f"AND owner_person_id = {PRINCIPAL})",
             returns="boolean",
             reads=("spaces",),
@@ -795,19 +792,19 @@ BEGIN
   -- the last slot both see one free and both land. Locking the inviter's
   -- own row serialises those attempts, and the count and the insert then
   -- happen with nobody able to interleave.
-  PERFORM 1 FROM persons WHERE id = {PRINCIPAL} FOR UPDATE;
+  PERFORM 1 FROM public.persons WHERE id = {PRINCIPAL} FOR UPDATE;
 
   -- The clock is the database's. An earlier draft took it from the caller
   -- so it would agree with Python's, which made an arbitrary timestamp part
   -- of the caller's authority: backdate a row and it never counts again.
-  SELECT count(*) INTO spent FROM persons
+  SELECT count(*) INTO spent FROM public.persons
    WHERE invited_by_person_id = {PRINCIPAL}
      AND created_at >= LOCALTIMESTAMP - make_interval(days => p_window_days);
   IF spent >= p_budget THEN
     RETURN NULL;
   END IF;
 
-  INSERT INTO persons (id, email, display_name, invited_by_person_id, created_at)
+  INSERT INTO public.persons (id, email, display_name, invited_by_person_id, created_at)
   VALUES (gen_random_uuid(), lower(p_email), p_display_name, {PRINCIPAL},
           LOCALTIMESTAMP)
   RETURNING id INTO new_id;
@@ -829,29 +826,29 @@ BEGIN
   removed := false;
   person_erased := false;
   -- Wait for an ownership change before deciding who may leave.
-  PERFORM 1 FROM spaces WHERE id = p_space FOR UPDATE;
+  PERFORM 1 FROM public.spaces WHERE id = p_space FOR UPDATE;
   -- A member may leave, or the owner may remove them. The current owner
   -- must hand ownership on before leaving.
   IF {PRINCIPAL} IS NULL OR
      (p_person IS DISTINCT FROM {PRINCIPAL} AND
-      NOT EXISTS (SELECT 1 FROM spaces WHERE id = p_space
+      NOT EXISTS (SELECT 1 FROM public.spaces WHERE id = p_space
                   AND owner_person_id = {PRINCIPAL})) THEN
     RETURN;
   END IF;
-  IF EXISTS (SELECT 1 FROM spaces WHERE id = p_space
+  IF EXISTS (SELECT 1 FROM public.spaces WHERE id = p_space
              AND owner_person_id = p_person) THEN
     RETURN;
   END IF;
-  DELETE FROM memberships WHERE space_id = p_space AND person_id = p_person;
+  DELETE FROM public.memberships WHERE space_id = p_space AND person_id = p_person;
   GET DIAGNOSTICS affected = ROW_COUNT;
   IF affected = 0 THEN
     RETURN;
   END IF;
   removed := true;
-  DELETE FROM engram_access a USING engrams e
+  DELETE FROM public.engram_access a USING public.engrams e
    WHERE a.engram_id = e.id AND e.space_id = p_space
      AND a.person_id = p_person;
-  DELETE FROM engram_heat h USING engrams e
+  DELETE FROM public.engram_heat h USING public.engrams e
    WHERE h.engram_id = e.id AND e.space_id = p_space
      AND h.person_id = p_person;
   -- An invitation that was never taken up: no provider subject bound, and
@@ -859,10 +856,10 @@ BEGIN
   -- person is locked first: an admission into another space, or a first
   -- sign-in, that is under way then finishes before the checks below, and
   -- one that starts later waits and finds the person gone.
-  PERFORM 1 FROM persons WHERE id = p_person AND subject IS NULL FOR UPDATE;
+  PERFORM 1 FROM public.persons WHERE id = p_person AND subject IS NULL FOR UPDATE;
   IF FOUND
-     AND NOT EXISTS (SELECT 1 FROM memberships WHERE person_id = p_person) THEN
-    DELETE FROM persons WHERE id = p_person;
+     AND NOT EXISTS (SELECT 1 FROM public.memberships WHERE person_id = p_person) THEN
+    DELETE FROM public.persons WHERE id = p_person;
     person_erased := true;
   END IF;
 END
@@ -879,21 +876,21 @@ END
             f"""
 BEGIN
   -- Take the same first lock as removal, before checking the successor.
-  PERFORM 1 FROM spaces WHERE id = p_space FOR UPDATE;
-  IF NOT EXISTS (SELECT 1 FROM spaces WHERE id = p_space
+  PERFORM 1 FROM public.spaces WHERE id = p_space FOR UPDATE;
+  IF NOT EXISTS (SELECT 1 FROM public.spaces WHERE id = p_space
                  AND owner_person_id = {PRINCIPAL}) THEN
     RETURN false;
   END IF;
   -- The successor must already belong to the space. Without this an owner
   -- could hand a space to any uuid that satisfies the foreign key, including
   -- somebody who has never seen it.
-  IF NOT EXISTS (SELECT 1 FROM memberships WHERE space_id = p_space
+  IF NOT EXISTS (SELECT 1 FROM public.memberships WHERE space_id = p_space
                  AND person_id = p_successor) THEN
     RETURN false;
   END IF;
-  UPDATE memberships SET role = 'member'
-   WHERE space_id = p_space AND person_id = p_successor AND role <> 'member';
-  UPDATE spaces SET owner_person_id = p_successor,
+  UPDATE public.memberships SET role = 'member'
+   WHERE space_id = p_space AND person_id = p_successor AND role::text <> 'member'::text;
+  UPDATE public.spaces SET owner_person_id = p_successor,
     allow_outside_model = CASE WHEN owner_person_id IS DISTINCT FROM p_successor
       THEN false ELSE allow_outside_model END WHERE id = p_space;
   RETURN true;
@@ -950,7 +947,7 @@ def drop_disclosure_statements() -> list[str]:
 # later, so the pre-auth path would silently regain reach it does not need.
 _PERSON_ROW = "TABLE(person_id uuid, person_email text, person_display_name text)"
 
-_PERSON_COLUMNS = "SELECT p.id, p.email, p.display_name FROM persons p"
+_PERSON_COLUMNS = "SELECT p.id, p.email, p.display_name FROM public.persons p"
 
 #: Advisory-lock key serialising open-door admissions. Arbitrary, but fixed:
 #: two admissions serialise only if they contend on the same key.
@@ -990,14 +987,14 @@ def identity_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_person_by_email(p_email text)",
-            f"{_PERSON_COLUMNS} WHERE p.email = lower(p_email)",
+            f"{_PERSON_COLUMNS} WHERE p.email::text = lower(p_email)",
             returns=_PERSON_ROW,
             reads=("persons",),
         ),
         *_function_ddl(
             "reef_person_bind(p_email text, p_subject text)",
-            "UPDATE persons SET subject = p_subject "
-            "WHERE email = lower(p_email) AND subject IS NULL "
+            "UPDATE public.persons SET subject = p_subject "
+            "WHERE email::text = lower(p_email) AND subject IS NULL "
             "RETURNING id, email, display_name",
             returns=_PERSON_ROW,
             writes=("persons",),
@@ -1005,7 +1002,7 @@ def identity_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_person_alive(p_id uuid)",
-            "SELECT EXISTS (SELECT 1 FROM persons WHERE id = p_id)",
+            "SELECT EXISTS (SELECT 1 FROM public.persons WHERE id = p_id)",
             returns="boolean",
             reads=("persons",),
         ),
@@ -1037,7 +1034,7 @@ def session_epoch_statements() -> list[str]:
     """
     return _function_ddl(
         "reef_person_session_epoch(p_id uuid)",
-        "SELECT session_epoch FROM persons WHERE id = p_id",
+        "SELECT session_epoch FROM public.persons WHERE id = p_id",
         returns="integer",
         reads=("persons",),
     )
@@ -1195,7 +1192,7 @@ BEGIN
   -- per-caller row to lock here, the counted set being every open-door row
   -- at once, so the lock is advisory and taken on a fixed key. It releases
   -- when the transaction ends, however it ends.
-  PERFORM pg_advisory_xact_lock({_SEAT_LOCK_KEY});
+  PERFORM pg_advisory_xact_lock({_SEAT_LOCK_KEY}::bigint);
 
   -- An address already on the allowlist is somebody a member invited for
   -- real, possibly in the seconds between the callback and the click.
@@ -1206,8 +1203,8 @@ BEGIN
   -- is load-bearing rather than tidy: without it, anybody able to prove
   -- control of an address a member already signed in with would be handed
   -- that member's account.
-  UPDATE persons SET subject = p_subject
-   WHERE email = lower(p_email) AND subject IS NULL
+  UPDATE public.persons SET subject = p_subject
+   WHERE email::text = lower(p_email) AND subject IS NULL
   RETURNING id, email, display_name INTO bound_id, bound_email, bound_name;
   IF FOUND THEN
     -- Cast explicitly: the columns are varchar(255) and the signature says
@@ -1220,17 +1217,17 @@ BEGIN
   -- set. The second case must not fall through to the insert -- the unique
   -- index on email would refuse it anyway, but as a raw driver error rather
   -- than the refusal the caller is written to expect.
-  IF EXISTS (SELECT 1 FROM persons WHERE email = lower(p_email)) THEN
+  IF EXISTS (SELECT 1 FROM public.persons WHERE email::text = lower(p_email)) THEN
     RETURN;
   END IF;
 
-  SELECT count(*) INTO taken FROM persons WHERE joined_open_door;
+  SELECT count(*) INTO taken FROM public.persons WHERE joined_open_door;
   IF taken >= p_seats THEN
     RETURN;
   END IF;
 
   RETURN QUERY
-  INSERT INTO persons (id, email, subject, display_name, joined_open_door,
+  INSERT INTO public.persons (id, email, subject, display_name, joined_open_door,
                        created_at)
   VALUES (gen_random_uuid(), lower(p_email), p_subject, p_display_name, true,
           LOCALTIMESTAMP)
@@ -1281,12 +1278,12 @@ def avatar_statements() -> list[str]:
     :returns: SQL statements to execute in order
     """
     target_is_member = (
-        "p.id IN (SELECT person_id FROM memberships WHERE space_id = p_space)"
+        "p.id IN (SELECT person_id FROM public.memberships WHERE space_id = p_space)"
     )
     return [
         *_function_ddl(
             "reef_member_faces(p_space uuid)",
-            "SELECT p.id, octet_length(p.avatar_bytes)::int FROM persons p "
+            "SELECT p.id, octet_length(p.avatar_bytes)::int FROM public.persons p "
             f"WHERE {target_is_member} AND p.avatar_bytes IS NOT NULL "
             f"AND {_CALLER_IS_MEMBER}",
             returns="TABLE(person_id uuid, avatar_len int)",
@@ -1294,7 +1291,7 @@ def avatar_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_member_avatar(p_space uuid, p_person uuid)",
-            "SELECT p.avatar_mime, p.avatar_bytes FROM persons p "
+            "SELECT p.avatar_mime, p.avatar_bytes FROM public.persons p "
             f"WHERE p.id = p_person AND {target_is_member} "
             f"AND p.avatar_bytes IS NOT NULL AND {_CALLER_IS_MEMBER}",
             returns="TABLE(avatar_mime text, avatar_bytes bytea)",
@@ -1342,20 +1339,20 @@ BEGIN
     -- A job whose worker died on its last allowed attempt would otherwise
     -- stay 'running' forever: nothing may claim it again, and the worker
     -- that would have recorded the failure is gone.
-    UPDATE jobs SET status = 'failed', error = 'LeaseExpired',
+    UPDATE public.jobs SET status = 'failed', error = 'LeaseExpired',
         locked_by = NULL, locked_at = NULL, finished_at = LOCALTIMESTAMP
     WHERE id IN (
-        SELECT d.id FROM jobs d
+        SELECT d.id FROM public.jobs d
         WHERE d.status = 'running'
           AND d.attempts >= {JOB_MAX_ATTEMPTS}
           AND d.locked_at < LOCALTIMESTAMP - interval '{JOB_LEASE_SECONDS} seconds'
         FOR UPDATE SKIP LOCKED
     );
     RETURN QUERY
-    UPDATE jobs j SET status = 'running', attempts = j.attempts + 1,
+    UPDATE public.jobs j SET status = 'running', attempts = j.attempts + 1,
         locked_by = left(worker, 255), locked_at = LOCALTIMESTAMP
     WHERE j.id = (
-        SELECT c.id FROM jobs c
+        SELECT c.id FROM public.jobs c
         WHERE (c.status = 'queued' AND c.run_after <= LOCALTIMESTAMP)
            OR (c.status = 'running' AND c.locked_at
                < LOCALTIMESTAMP - interval '{JOB_LEASE_SECONDS} seconds')
@@ -1473,14 +1470,14 @@ _LINK_WRITE = (
 )
 
 _RETIRE_LINKS = f"""
-    UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
-    FROM engrams p
+    UPDATE public.links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
+    FROM public.engrams p
     WHERE p.id = p_engram
       AND NULLIF(current_setting('app.dream_id', true), '') IS NULL
       AND l.from_engram_id = p.id
       AND p.space_id IN (
-          SELECT space_id FROM memberships
-          WHERE person_id = {PRINCIPAL} AND role = 'member'
+          SELECT space_id FROM public.memberships
+          WHERE person_id = {PRINCIPAL} AND role::text = 'member'::text
       )
       AND l.source = 'wikilink'
       AND l.status = 'active'
@@ -1489,21 +1486,21 @@ _RETIRE_LINKS = f"""
 
 
 _RETIRE_TYPED_LINKS = f"""
-    UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
-    FROM engrams p
+    UPDATE public.links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
+    FROM public.engrams p
     WHERE p.id = p_engram
       AND NULLIF(current_setting('app.dream_id', true), '') IS NULL
       AND l.from_engram_id = p.id
       AND p.space_id IN (
-          SELECT space_id FROM memberships
-          WHERE person_id = {PRINCIPAL} AND role = 'member'
+          SELECT space_id FROM public.memberships
+          WHERE person_id = {PRINCIPAL} AND role::text = 'member'::text
       )
       AND l.source IN ('author', 'dream')
       AND l.kind = p_kind
       AND l.status = 'active'
       AND NOT (l.to_engram_id = ANY (COALESCE(p_keep, '{{}}'::uuid[])))
       AND l.to_engram_id IN (
-          SELECT e.id FROM engrams e JOIN memberships m ON m.space_id = e.space_id
+          SELECT e.id FROM public.engrams e JOIN public.memberships m ON m.space_id = e.space_id
           WHERE m.person_id = {PRINCIPAL}
       )
 """
@@ -1707,17 +1704,17 @@ BEGIN
     END IF;
     RETURN QUERY
     SELECT count(*), count(*) FILTER (WHERE EXISTS (
-        SELECT 1 FROM engram_access a
+        SELECT 1 FROM public.engram_access a
         WHERE a.person_id = s.person_id AND a.session_id = s.session_id
           AND a.via = 'read' AND a.accessed_at >= s.searched_at
           AND a.accessed_at < s.searched_at + interval '1 hour'
           AND a.accessed_at < {_TODAY_UTC}
           AND NOT (a.engram_id = ANY (s.engram_ids))
     ))
-    FROM search_log s
+    FROM public.search_log s
     WHERE s.searched_at >= {_TODAY_UTC} - make_interval(days => p_days)
       AND s.searched_at < {_TODAY_UTC}
-      AND NOT EXISTS (SELECT 1 FROM test_accounts t WHERE t.person_id = s.person_id);
+      AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.person_id = s.person_id);
 END
 """
 
@@ -1725,7 +1722,7 @@ _PURGE_SEARCH_LOG = f"""
 DECLARE
     removed integer;
 BEGIN
-    DELETE FROM search_log
+    DELETE FROM public.search_log
     WHERE searched_at < (now() AT TIME ZONE 'UTC') - make_interval(days => {SEARCH_LOG_DAYS});
     GET DIAGNOSTICS removed = ROW_COUNT;
     RETURN removed;
@@ -1839,7 +1836,7 @@ _PURGE_CALL_LOG = f"""
 DECLARE
     removed integer;
 BEGIN
-    DELETE FROM call_log
+    DELETE FROM public.call_log
     WHERE called_at < (now() AT TIME ZONE 'UTC') - make_interval(days => {CALL_LOG_DAYS});
     GET DIAGNOSTICS removed = ROW_COUNT;
     RETURN removed;
@@ -1867,10 +1864,10 @@ BEGIN
     RETURN QUERY
     SELECT c.method::text, c.outcome::text, count(*),
            count(*) FILTER (WHERE c.reason = '')
-    FROM call_log c
+    FROM public.call_log c
     WHERE c.called_at >= {_TODAY_UTC} - make_interval(days => p_days)
       AND c.called_at < {_TODAY_UTC}
-      AND NOT EXISTS (SELECT 1 FROM test_accounts t WHERE t.person_id = c.person_id)
+      AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.person_id = c.person_id)
     GROUP BY c.method, c.outcome
     ORDER BY c.method, c.outcome;
 END
@@ -2007,7 +2004,7 @@ def write_token_statements() -> list[str]:
         ],
         *_function_ddl(
             "reef_purge_write_tokens()",
-            "DELETE FROM used_write_tokens WHERE used_at < now() "
+            "DELETE FROM public.used_write_tokens WHERE used_at < now() "
             f"- interval '{WRITE_TOKEN_RETENTION_HOURS} hours'",
             returns="void",
             reads=("used_write_tokens",),
@@ -2022,25 +2019,25 @@ DECLARE
     me uuid := {PRINCIPAL};
     stamp timestamptz;
 BEGIN
-    IF me IS NULL OR NOT EXISTS (SELECT 1 FROM test_accounts WHERE person_id = me) THEN
+    IF me IS NULL OR NOT EXISTS (SELECT 1 FROM public.test_accounts WHERE person_id = me) THEN
         RAISE EXCEPTION 'not a test account'
             USING ERRCODE = 'insufficient_privilege';
     END IF;
     IF EXISTS (
-        SELECT 1 FROM memberships m JOIN spaces s ON s.id = m.space_id
+        SELECT 1 FROM public.memberships m JOIN public.spaces s ON s.id = m.space_id
         WHERE m.person_id = me AND s.owner_person_id <> me
     ) OR EXISTS (
-        SELECT 1 FROM memberships o JOIN spaces s ON s.id = o.space_id
+        SELECT 1 FROM public.memberships o JOIN public.spaces s ON s.id = o.space_id
         WHERE o.person_id <> me AND (s.owner_person_id = me
-            OR s.id IN (SELECT space_id FROM memberships WHERE person_id = me))
+            OR s.id IN (SELECT space_id FROM public.memberships WHERE person_id = me))
     ) THEN
         RAISE EXCEPTION 'shares a space with others'
             USING ERRCODE = 'insufficient_privilege';
     END IF;
-    DELETE FROM jobs WHERE person_id = me AND status = 'queued';
-    DELETE FROM embedding_spend WHERE person_id = me;
-    DELETE FROM reading_spend WHERE person_id = me;
-    UPDATE test_accounts SET reset_at = now() WHERE person_id = me
+    DELETE FROM public.jobs WHERE person_id = me AND status = 'queued';
+    DELETE FROM public.embedding_spend WHERE person_id = me;
+    DELETE FROM public.reading_spend WHERE person_id = me;
+    UPDATE public.test_accounts SET reset_at = now() WHERE person_id = me
     RETURNING reset_at INTO stamp;
     RETURN stamp;
 END
@@ -2051,10 +2048,10 @@ DECLARE
     me uuid := {PRINCIPAL};
     moved integer;
 BEGIN
-    IF me IS NULL OR NOT EXISTS (SELECT 1 FROM test_accounts WHERE person_id = me) THEN
+    IF me IS NULL OR NOT EXISTS (SELECT 1 FROM public.test_accounts WHERE person_id = me) THEN
         RETURN 0;
     END IF;
-    UPDATE jobs SET run_after = LOCALTIMESTAMP WHERE person_id = me AND status = 'queued';
+    UPDATE public.jobs SET run_after = LOCALTIMESTAMP WHERE person_id = me AND status = 'queued';
     GET DIAGNOSTICS moved = ROW_COUNT;
     RETURN moved;
 END
