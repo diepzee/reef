@@ -75,15 +75,20 @@ def ref(path: str, space: str) -> str:
     return path if path.startswith(("personal/", "gezin/")) else f"{space}/{path}"
 
 
-def validate(scenarios: object, existing: dict) -> list[str]:
+def validate(
+    scenarios: object, existing: dict, *, expected_count: int | None = 20
+) -> list[str]:
     """Check shape and references without repairing or filtering scenarios.
 
     :param scenarios: the supplied JSON, in its original order
     :param existing: frozen world engrams keyed by space/path
+    :param expected_count: required size, or None for a blind set of any size
     :returns: problems that stop the complete measurement
     """
-    if not isinstance(scenarios, list) or len(scenarios) != 20:
-        return ["Expected an array of exactly 20 scenarios."]
+    if not isinstance(scenarios, list) or not scenarios:
+        return ["Expected a nonempty array of scenarios."]
+    if expected_count is not None and len(scenarios) != expected_count:
+        return [f"Expected an array of exactly {expected_count} scenarios."]
     problems, seen, known = [], set(), dict(existing)
     for index, scenario in enumerate(scenarios):
         try:

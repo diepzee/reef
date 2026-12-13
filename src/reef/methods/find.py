@@ -357,6 +357,16 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         **({"replaced_by": hit["replaced_by"]} if hit.get("replaced_by") else {}),
         **({"replaces": hit["replaces"]} if hit.get("replaces") else {}),
         **_recall_path(hit),
+        **{
+            key: hit[key]
+            for key in (
+                "additional_passages",
+                "engram_chars",
+                "passage_is_partial",
+                "read_more",
+            )
+            if key in hit
+        },
     }
 
 

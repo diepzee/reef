@@ -59,3 +59,68 @@ repeats. The existing successful judge calibration is retained.
   folder. Keep the earlier results unchanged. Report majority passes per kind,
   mean/maximum characters, and which of the original eight qualifying questions
   pass each new control. No rules or scoring are tuned after seeing outcomes.
+
+## RUG-149: fixed before variant measurements
+
+The baseline and V1/V2/V3 use the same ranking, default five hits, existing
+section vectors, dates, answerer and fact judge. One process-local evaluation
+switch selects the variant; normal production calls remain baseline until
+the blind comparison chooses a winner. No scenario-dependent rules are used.
+No V4 is proposed: these three isolate extra text and opening without another
+policy to interpret.
+
+- **Before:** unchanged product recall and answer hook, measured again three
+  times on the same memory as the variants.
+- **V1:** retain each hit and its original passage. For an engram whose body
+  exceeds 1,500 characters, add at most two other section passages, each at
+  most 1,500 characters. Use the four closest existing anchors (three sections
+  plus room for the aggregate anchor); omit the aggregate and text already
+  contained in a supplied passage. Without usable section anchors, rank
+  sections by distinct case-folded Unicode question-token overlap, stable in
+  document order, and require a positive overlap. Both languages use the same
+  rule. Allocate second passages in hit order, then third passages in hit order.
+  Extra passage text has a shared **7,500-character** budget: at most twice the
+  usual five-times-1,500 baseline text, while giving several hits a chance.
+  The absolute passage-text ceiling is **75,000 characters**, the existing
+  maximum fifty hits times 1,500; extras use only its remaining room. Files and
+  original passages are unchanged. Metadata/JSON overhead is counted separately
+  in the measurement. A 40,000-character engram never comes whole in recall.
+- **V2:** retain one passage and add body character length, an explicit partial
+  flag, and the exact existing `open` call for partial engrams. The protocol
+  says to open relevant partial results before declaring a detail absent or
+  giving a complete list/comparison that the passages do not establish.
+  For each repeat the same answerer model first receives only the question,
+  date, these results and that instruction; it returns whether they suffice
+  and up to two partial-result references to open. No labels or required facts
+  enter this decision. Open only those references, once, in the chosen order;
+  replace their passages with complete bodies before the unchanged answer hook.
+  There is no second decision round. A maximum of **80,000 opened body
+  characters** is allowed; skip a named engram that would exceed the remaining
+  budget, record the refusal, and keep its passage. This allows two explicitly
+  chosen 40,000-character engrams, but never returns them whole by default.
+- **V3:** V1's passages and budgets plus V2's metadata, decision and opening
+  rule. Opening removes that result's extra passages to avoid repeating text.
+- Short engrams retain one passage; file results and pages remain unchanged.
+  Every extra read uses the original caller's row security, and opening is
+  restricted to references in that question's actual results.
+- Three independent repeats per condition; majority and fact criteria remain
+  unchanged. Record final-answer prompt characters and total input characters
+  including the opening decision, per repeat and question. Report mean and
+  maximum, by kind as well as overall, plus requests and opened characters.
+- Extend calibration with six independent fictional long-engram cases: three
+  English and three Dutch. The wrong answer substitutes a neighbouring item's
+  value for the requested item's value; the correct answer retains the requested
+  value. All six wrong answers must fail and all six correct answers must pass.
+  The original correct/wrong/vague gate also applies before condition calls.
+- Resume only a matching scenario/world/protocol/model/code/settings snapshot.
+  Keep completed decisions, answers and verdicts; reuse them without new calls.
+  Persist raw inputs and outputs before scoring so a failed judgement can resume
+  without repeating successful answers. An ambiguous interrupted call is
+  reported and requires an explicit retry flag. No automatic retuning or
+  silent retry of completed calls is allowed.
+
+The blind scenarios are not inspected by the implementer. Their file may have
+a different number of questions; load it unchanged with the frozen world into
+one of the named dedicated local databases, then run one named variant at a
+time against that same loaded memory. The owner chooses the default afterwards;
+the other variants and evaluation switch must be removed before merge.
