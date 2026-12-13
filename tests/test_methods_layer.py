@@ -16,7 +16,7 @@ from reef.rls import WRITER_KINDS
 from reef.sealing import seal
 from reef.web import session
 
-SECRET = "s" * 40
+SECRET = "s" * 64
 
 
 class Boom(Exception):
@@ -258,7 +258,7 @@ async def test_token_refused_with_a_bad_signature(secret, tamper):
 async def test_token_refused_under_another_secret(secret, monkeypatch):
     me = somebody()
     token = staged.stage(me, "forget", {"engram": "a.md"})["token"]
-    monkeypatch.setattr(get_settings().web, "session_secret", "t" * 40)
+    monkeypatch.setattr(get_settings().web, "session_secret", "t" * 64)
     with pytest.raises(MethodError) as refused:
         await staged.take(me, "forget", token)
     assert refused.value.code == "stale_token"
@@ -278,7 +278,7 @@ async def test_token_is_not_signed_with_the_cookie_key(secret):
         assert refused.value.code == "stale_token"
 
 
-@pytest.mark.parametrize("weak", ["", "short"])
+@pytest.mark.parametrize("weak", ["", "short", "x" * 63])
 async def test_nothing_is_staged_without_a_strong_secret(monkeypatch, weak):
     monkeypatch.setattr(get_settings().web, "session_secret", weak)
     me = somebody()

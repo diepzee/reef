@@ -1154,7 +1154,8 @@ own static Connect app:
    is unaffected. The MCP path never reads `WORKOS_CLIENT_ID` (only
    `WORKOS_AUTHKIT_DOMAIN` + `REEF_BASE_URL`), so changing it cannot break
    connectors.
-4. **Development caveat.** `REEF_DEV_INSECURE=1` disables session encryption,
+4. **Development caveat.** `REEF_DEV_INSECURE=1` lets the server start without
+   a strong session secret, so the signed session cookie can be forged. It is
    for local testing only. Never set it in production.
 
 **Sign-out:** clearing rif's own cookie is not enough — the SPA bounces any

@@ -168,6 +168,15 @@ jobs:
       - name: Tesseract and the reader user are in the image
         run: docker run --rm reef:ci sh -c 'tesseract --list-langs && id reader'
 
+      # OpenSSL 3.5 is the first to offer the hybrid post-quantum key
+      # exchange X25519MLKEM768 by default, for every TLS connection Reef
+      # opens. An older base image would drop it without anything failing.
+      - name: Python's OpenSSL offers post-quantum key exchange
+        run: >-
+          docker run --rm reef:ci uv run --frozen --no-dev python -c
+          "import ssl; print(ssl.OPENSSL_VERSION);
+          assert ssl.OPENSSL_VERSION_INFO >= (3, 5)"
+
       # The sandbox's promise holds only in the image: a root worker, a
       # `reader` user, Tesseract's languages where the child finds them. The
       # tests on the runner cannot see any of that. This reads a Markdown

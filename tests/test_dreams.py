@@ -28,7 +28,7 @@ from reef.models import Dream, DreamAction, Link, Revision, utc_now
 def switches(monkeypatch):
     """Enable only the checked apply path and a local confirmation secret."""
     monkeypatch.setattr(get_settings().dream, "enabled", True)
-    monkeypatch.setattr(get_settings().web, "session_secret", "d" * 40)
+    monkeypatch.setattr(get_settings().web, "session_secret", "d" * 64)
 
 
 @pytest.mark.parametrize(

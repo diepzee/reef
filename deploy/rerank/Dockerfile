@@ -8,7 +8,7 @@
 # ourselves means the weights come from BAAI and nobody in between.
 
 # --- 1. Convert the official weights -----------------------------------------
-FROM ghcr.io/ggml-org/llama.cpp:full-b12464 AS convert
+FROM ghcr.io/ggml-org/llama.cpp:full-b12464@sha256:ba56de615af2cb7730990fa561a88db8caa011bc5b312c0e12ad0092a9b405dd AS convert
 
 ARG MODEL=BAAI/bge-reranker-v2-m3
 ARG REVISION=953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
@@ -22,7 +22,7 @@ RUN python3 /app/convert_hf_to_gguf.py --outtype q8_0 \
     --outfile /reranker.gguf /model
 
 # --- 2. Serve it ---------------------------------------------------------------
-FROM ghcr.io/ggml-org/llama.cpp:server-b12464
+FROM ghcr.io/ggml-org/llama.cpp:server-b12464@sha256:5b43086e3ba7ea5794d72904654f6cd41224a9b1c6ac0398f4940ee380d30f23
 
 COPY --from=convert /reranker.gguf /models/reranker.gguf
 

@@ -28,7 +28,7 @@ def secret(monkeypatch) -> None:
 
     :param monkeypatch: pytest's monkeypatch fixture
     """
-    monkeypatch.setattr(get_settings().web, "session_secret", "m" * 40)
+    monkeypatch.setattr(get_settings().web, "session_secret", "m" * 64)
 
 
 @pytest.fixture

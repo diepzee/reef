@@ -131,7 +131,7 @@ async def test_staged_next_reaches_mcp_clients(
     :param name: the staged tool
     :param arguments: its first call's arguments
     """
-    monkeypatch.setattr(get_settings().web, "session_secret", "s" * 40)
+    monkeypatch.setattr(get_settings().web, "session_secret", "s" * 64)
     async with transaction_scope():
         await save_engram(
             principal_for(household["wouter"]),

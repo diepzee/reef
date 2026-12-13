@@ -25,7 +25,7 @@ def secret(monkeypatch) -> None:
 
     :param monkeypatch: pytest's monkeypatch fixture
     """
-    monkeypatch.setattr(get_settings().web, "session_secret", "s" * 40)
+    monkeypatch.setattr(get_settings().web, "session_secret", "s" * 64)
 
 
 async def _read(caller: Caller, space: str, path: str) -> Engram | None:
