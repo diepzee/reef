@@ -65,6 +65,8 @@ _RECAP = re.compile(
     re.IGNORECASE,
 )
 """Clearly retrospective headings, matched in full; "Results" or "Outcome" are not."""
+_COMPLETED_ITEM = re.compile(r"\s*(?:[-+*]|\d+[.)])\s+\[[xX]\](?:\s|$)")
+"""A checked Markdown task explicitly marks completion, in either language."""
 _MARKDOWN = MarkdownIt("commonmark").enable("table")
 """CommonMark with GFM tables: the source of every block's line range."""
 _TABLE_DELIMITER = re.compile(r"\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$")
@@ -527,6 +529,8 @@ def select_clauses(
             continue
         # The dream already labelled this clause: never label it twice.
         if _MARKED.search(text):
+            continue
+        if _COMPLETED_ITEM.match(text):
             continue
         past = [s for s in date_spans(text, year, written) if s[2] < today]
         if not past:

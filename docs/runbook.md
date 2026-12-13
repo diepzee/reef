@@ -1871,8 +1871,12 @@ sending any text. Workers use today's UTC date. `REEF_DREAM_EVAL_TODAY` is
 read only by `scripts/eval/dream_run.py`, never by the production worker.
 
 The model defaults to `gemini-4-hydrogen` (Gemini 4 Hydrogen, `REEF_DREAM_MODEL`). One request
-contains one note with its candidate passages marked in place, and at most two
-short same-space records per passage that may say what happened. The model
+contains one engram with its candidate passages marked in place and ranked
+same-space evidence using main's existing policy: at most two 400-character
+excerpts per passage. Completion wording without future wording, an explicit
+date on/after the event and two shared content words are required; stored files
+and dated paths are excluded. Later target blocks may supply own-engram evidence.
+The model
 does not write note text. It answers per passage with a status only:
 **planned**, **expired** or **happened** (with the record it relies on and a
 short outcome copied word for word from that record). Passages it leaves out stay exactly as
@@ -1959,7 +1963,8 @@ its list prices.
 Gemini 4 models cannot turn thinking off. They reject `minimal` and a
 thinking budget, and Hydrogen defaults to `high`
 ([thinking levels](https://ai.google.dev/gemini-api/docs/thinking)). So the
-request always sends `thinkingConfig: {thinkingLevel: LOW, includeThoughts: false}`.
+request sends `thinkingConfig` with `includeThoughts: false` and the level from
+`REEF_DREAM_THINKING`: `LOW` by default, or `HIGH` for the comparison.
 The request uses `responseMimeType: application/json` and `responseJsonSchema`
 for the existing clause schema. Thought and non-text parts are ignored when
 reading JSON, but thought tokens still count towards output usage and cost.
@@ -2009,18 +2014,17 @@ for assessment; only clauses the model lists as stale get a label.
 This does not establish semantic precision or the 80% independently judged
 repair bar. Ruling 5 moves two replaced-note clauses to protected and keeps
 the two month-dated defects as accepted, counted misses. See the
-[candidate report](eval/2026-12-04-dream-time-candidates.md)
-for every miss and protected candidate.
+[13 December input report](eval/2026-12-13-dream-inputs.md).
 
-Cost estimate (offline, 7 December 2026, `scripts/eval/dream_time_selection.py`):
-the eval world has 59 candidate notes in `personal` and 38 in `gezin`, one
-request each (was 104 and 52). A request is about 1,300 input tokens and
-about 650 output tokens, almost all thinking (633 thinking tokens per request
-were measured on 7 December). That is about US$0.007 per request: US$0.41 for
-`personal` and US$0.26 for `gezin` to assess every candidate once, US$0.67
-together. Each fits its US$0.50 share of the US$1 daily cap. A later dream
-sends nothing again: notes already assessed, and the versions a dream wrote,
-are remembered. Actual thinking varies; the journal now records it.
+Cost estimate (offline, 13 December 2026, `scripts/eval/dream_time_selection.py`):
+the eval world has 59 candidate engrams in `personal` and 38 in `gezin`, one
+request each. The complete sweep estimates 127,033 input tokens and 63,242
+output tokens, including 633 thinking tokens/request measured on 7 December.
+That is $0.407175 for `personal` and $0.257690 for `gezin`, $0.664865 together.
+Each fits its $0.50 daily share under these assumptions. Previously assessed
+versions remain skipped. Actual thinking varies. The evaluation runner records
+each request and decision in `requests/`, including failed-check names and
+numeric usage; the production job retains its text-free journal.
 
 With the default `REEF_DREAM_SMALL_CAP=10`, a first dream on the eval world
 stops after 10 changed notes per space, and the next dreams carry on. Since B1
@@ -2446,6 +2450,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | dream | `REEF_DREAM_TIME` | `0` | Bring expired plans up to date. |
 | dream | `REEF_DREAM_OUTSIDE_MODEL` | `0` | Allow dreaming to use an outside AI provider, with the space owner's consent too. |
 | dream | `REEF_DREAM_MODEL` | `gemini-4-hydrogen` | Gemini model used for dream rewrites. |
+| dream | `REEF_DREAM_THINKING` | `LOW` | Gemini thinking level for dream decisions: LOW or HIGH. |
 | dream | `REEF_DREAM_TIMEOUT_SECONDS` | `30` | Timeout for one outside model request. |
 | dream | `REEF_DREAM_RETRIES` | `2` | Retries after a temporary model failure. |
 | dream | `REEF_DREAM_MAX_OUTPUT_TOKENS` | `4096` | Most output tokens per rewrite. |

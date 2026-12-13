@@ -10,6 +10,7 @@ import asyncio
 import copy
 import importlib
 import json
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -25,9 +26,9 @@ from reef import dreams, embedding
 from reef.access import Principal, alias_map, arm
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.dream_model import GeminiDreamModel
+from reef.dream_model import OUTPUT_SCHEMA, SYSTEM, GeminiDreamModel, Usage
 from reef.dream_time_job import run_space
-from reef.dreams import undo_actions
+from reef.dreams import DreamRefused, undo_actions
 from reef.methods import Caller
 from reef.methods.find import recall
 from reef.models import Attachment, Dream, DreamAction, Engram, FilePage, Link, Revision
@@ -239,6 +240,96 @@ async def measure(
                 "Answerer and judge must name a different provider from the dreamer."
             )
     output.mkdir(parents=True, exist_ok=False)
+    trace_dir = output / "requests"
+    trace_dir.mkdir()
+    traces = []
+
+    def traced_factory(settings, *, persist):
+        """Wrap only this evaluation's model; never add tracing to the job.
+
+        :param settings: public dream settings, without provider credentials
+        :param persist: the production reservation and settlement recorder
+        :returns: a model with durable request, decision and usage artifacts
+        """
+
+        class TracedModel:
+            """Record logical requests; usage includes provider retries."""
+
+            def __init__(self):
+                self.usage = Usage()
+
+                async def recording(usage, *, settle=False):
+                    """Keep numeric counters while preserving budget enforcement."""
+                    self.usage = copy.copy(usage)
+                    await persist(usage, settle=settle)
+
+                self.model = model_factory(settings, persist=recording)
+
+            async def rewrite(self, request):
+                """Save before sending, then retain decisions or closed failures.
+
+                :param request: exactly the data supplied to the model
+                :returns: the unchanged provider decision
+                """
+                async with transaction_scope():
+                    await arm(copy_adapter.principal)
+                    aliases = await alias_map(copy_adapter.principal)
+                    space_id = next(
+                        k for k, v in aliases.items() if v == space["alias"]
+                    )
+                    engram = await Engram.objects().get(
+                        (Engram.space_id == space_id) & (Engram.path == request["path"])
+                    )
+                row = {
+                    "round": number,
+                    "space": space["alias"],
+                    "engram": str(engram.id),
+                    "version": engram.version,
+                    "model": settings.model,
+                    "thinking": settings.thinking,
+                    "max_output_tokens": settings.max_output_tokens,
+                    "system": SYSTEM,
+                    "schema": OUTPUT_SCHEMA,
+                    "request": copy.deepcopy(request),
+                    "decision": None,
+                    "refusals": [],
+                    "status": "started",
+                }
+                path = trace_dir / f"{len(traces) + 1:04}.json"
+                traces.append((path, row))
+                dream_world.write_json(path, row)
+                before_usage = asdict(self.usage)
+                try:
+                    decision = await self.model.rewrite(request)
+                    row["decision"] = decision
+                    row["status"] = "returned"
+                    return decision
+                except DreamRefused as error:
+                    row["refusals"].append(
+                        {
+                            "code": error.code,
+                            "clause": error.clause,
+                            "check": error.check,
+                        }
+                    )
+                    row["status"] = "refused"
+                    raise
+                except (Exception, asyncio.CancelledError):
+                    row["status"] = "failed"
+                    row["refusals"].append(
+                        {"code": "planner_failed", "clause": None, "check": None}
+                    )
+                    raise
+                finally:
+                    self.usage = getattr(self.model, "usage", self.usage)
+                    row["usage"] = {
+                        key: value - before_usage[key]
+                        for key, value in asdict(self.usage).items()
+                    }
+                    dream_world.write_json(path, row)
+
+        return TracedModel()
+
     before, initial_audit = await copy_adapter.snapshot()
     if dream_world.items(before) != dream_world.items(data["export"]):
         raise ValueError("Loaded copy differs from the frozen source export.")
@@ -278,14 +369,28 @@ async def measure(
     for number in range(1, 11):
         results = []
         for space in before["spaces"]:
-            results.append(
-                await run_space(
-                    copy_adapter.principal,
-                    space["alias"],
-                    today=today,
-                    model_factory=model_factory,
-                )
+            first_trace = len(traces)
+            result = await run_space(
+                copy_adapter.principal,
+                space["alias"],
+                today=today,
+                model_factory=traced_factory,
             )
+            results.append(result)
+            for path, row in traces[first_trace:]:
+                for refusal in result.get("refusals", []):
+                    if (
+                        refusal["engram"] == row["engram"]
+                        and refusal["version"] == row["version"]
+                    ):
+                        reason = {
+                            key: refusal[key] for key in ("code", "clause", "check")
+                        }
+                        if reason not in row["refusals"]:
+                            row["refusals"].append(reason)
+                row["job_status"] = result["status"]
+                row["job_reason"] = result.get("reason_code")
+                dream_world.write_json(path, row)
         runs.append(results)
         reembedded.append(await reembed(copy_adapter.principal, results))
         exported, _ = await copy_adapter.snapshot()
@@ -339,6 +444,8 @@ async def measure(
                 Dream.id,
                 Dream.input_tokens,
                 Dream.output_tokens,
+                Dream.thought_tokens,
+                Dream.requests,
                 Dream.cost_microusd,
                 Dream.duration_ms,
             ).where(Dream.id.is_in(ids))

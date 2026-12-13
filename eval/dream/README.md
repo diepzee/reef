@@ -165,6 +165,16 @@ engrams were re-embedded after each dream), `judge-request.json`,
 `report.json` and `tenth-report.json`. `runs.json` is written before any
 judge call, so a failing judge does not lose the run.
 
+The evaluation runner also writes `requests/0001.json` and subsequent files,
+one per logical model request. Each contains the exact system prompt, schema,
+engram input/evidence, model and thinking settings, returned decision, closed
+refusal codes with clause/check, and numeric usage including thinking tokens
+and HTTP attempt counts (retries included). It writes the input before calling
+the model and attaches validation refusals after the space run. No headers,
+credentials, exception text or private reasoning are retained. Production jobs
+do not write these artifacts. `runs.json` also includes thinking tokens and
+request counts. Set `REEF_DREAM_THINKING=LOW` or `HIGH`; default remains LOW.
+
 No worker runs during a measurement. So after each dream, the runner
 re-embeds the engrams that dream changed, with Reef's own embedding code,
 before the next recall. This needs `REEF_EMBEDDING_URL`; without it, recall
@@ -229,34 +239,41 @@ index freshness is compared relative to the content version. Other fields,
 including file/page flags and every link's status, are compared exactly.
 
 The deterministic selection check is `just test-py tests/test_dream_time.py
--s`. It reports **43/45 defects (95.6% candidate recall), with 44/125 protected
-clauses also candidates**. There are 530 spans across 156 notes, including
-126 notes without a known time defect. These are inputs for model assessment,
-not approved changes. The model confirms current-note intent and decides
-per span whether it is still written as to come; `unchanged` must preserve
-the exact original text. Fine decisions are remembered by note version.
+-s`. On 13 December it reports **43/45 defects (95.6% candidate recall), with
+36/125 protected clauses also candidates**. There are 210 spans across 97
+engrams, including 67 without a known time defect. These are inputs for
+model assessment, not approved changes. The model confirms current intent
+and lists only spans to label; other text stays exact. Decisions remain
+remembered by engram version.
 Ruling 5 moves time-003 and time-024 to protected because their note is
 marked as replaced. Time-070 and time-142 remain defects and count as
 accepted misses under the unchanged day/month-path rule. Calendar references
-inside links also qualify for assessment. Candidate recall does not establish B1 or B2 passage.
-The twenty notes in `tests/test_dream_time_review.py` give **10/10 current
-plans and 7/10 records as candidates**, with three dated paths excluded.
+inside links remain candidates for model assessment. Candidate recall does not
+establish B1 or B2 passage.
+The twenty engrams in `tests/test_dream_time_review.py` give **10/10 current
+plans and 7/10 records as candidates**.
 Run `just test-py tests/test_dream_time_review.py -s` to reproduce that measurement.
+
+These are reported counts, not selection targets. Cleaned PR #289 retains
+only checked-task selection, thinking configuration and eval traces. Evidence
+retrieval and request construction are restored to main. An evidence proposal
+belongs in a separate dependent PR and an extra model-comparison arm.
 
 For all protected candidate identifiers, every miss, and offline cost estimates:
 
 ```sh
-.venv/bin/python scripts/eval/dream_time_selection.py --output eval/dream/results/time-candidates-2026-12-04.json
+JUST_DOTENV_LOAD=false just test-py tests/test_dream_time.py -s
 ```
 
-This command reads only the fixture, never a database or API key. It uses
-the configured regular Gemini list prices and a disclosed four-bytes-per-token
-estimate, with no retries. The zero-thought first-pass scenario estimates US$0.390417
-across both spaces, assuming successful known repairs and ten changed notes
-per space; a complete sweep estimates US$0.605666. Thought tokens are excluded
-from this scenario, so it is not expected billing. Actual usage, billing and
-semantic precision remain for the coordinator's real-model run. See the
-[candidate report](../../docs/eval/2026-12-04-dream-time-candidates.md).
+This prints the full JSON estimate through the isolated test database harness.
+The standalone script imports a database engine with an import-time version
+probe; do not run it against the shared development database. The calculation
+reads the fixture and no API key. It uses configured Gemini
+prices and four UTF-8 bytes per input token, with no retries. At 633 thinking
+tokens per request, a default first pass estimates $0.330850 across both
+spaces; a complete sweep estimates $0.664865 (127,033 input and 63,242 output
+tokens). Output includes thinking. Actual usage, billing and semantic precision
+remain unmeasured. See the [accepted scope and comparison commands](../../docs/eval/2026-12-13-dream-inputs.md).
 
 ### Score exported results
 

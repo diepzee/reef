@@ -80,9 +80,14 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
    heading, spans that already carry a label, spans dated on or before
    the note's own date without plan wording, code, tables, HTML and front
    matter (parsed with `markdown-it-py`).
-2. **Evidence** (`outcome_evidence`): at most two short same-space
-   records per span that may say what happened; two shared content words
-   needed.
+   Checked Markdown tasks are also excluded: the box explicitly marks
+   completion in either language. Titles never decide eligibility; the first
+   RUG-144 revision's title/body vocabulary rules were removed after review.
+2. **Evidence** (`outcome_evidence`): main's existing same-space policy,
+   restored in the narrowed RUG-144 PR. At most two 400-character excerpts
+   per span; completion wording without future wording, a date on/after the
+   event and two shared content words are required. Files and dated paths
+   are excluded. Later target blocks may supply own-engram evidence.
 3. **Ask the model** (`dream_model.GeminiDreamModel`): one note per
    request, likeliest plans first, at most `REEF_DREAM_MAX_REQUESTS` (60)
    per space dream. The model answers per span with a status only:
@@ -98,7 +103,8 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
 
 **Model and money:** Gemini 4 Hydrogen (`gemini-4-hydrogen`) on the
 Gemini Developer API, paid tier, global processing. Thinking cannot be
-turned off; requests send `LOW` and thoughts count as output. Each request
+turned off; `REEF_DREAM_THINKING` selects `LOW` (default) or `HIGH`, and
+thoughts count as output. Each request
 reserves its cost first. A spent quota, a free-tier key or an unreachable
 service stops the dream for all the person's spaces and pauses dreaming
 (1 h, 24 h, 15 min; PR #230). Each space that may dream gets an equal
@@ -120,6 +126,7 @@ production.
 |---|---|
 | `REEF_DREAM_GEMINI_API_KEY` | worker only; not in the settings object |
 | `REEF_DREAM_MODEL` | `gemini-4-hydrogen` |
+| `REEF_DREAM_THINKING` | `LOW` (`LOW` or `HIGH`) |
 | `REEF_DREAM_COST_CAP_USD` | 1 per space dream |
 | `REEF_DREAM_DAILY_COST_CAP_USD` | 1 per person per UTC day |
 | `REEF_DREAM_INPUT_USD_PER_MILLION` / `_OUTPUT_` | 1.50 / 7.50 |
@@ -162,9 +169,16 @@ B1 repair at least 80%, B2 correct at least 95% (judged by a model from
 another provider), B3 no change to clean notes, B4 all 1,279 facts kept,
 B6 answers to the job's questions go up.
 
-**Job 1, offline candidate selection** (no model): 43 of 45 known defects
-reachable (95.6%). PR #231 cut the selected clauses from 530 to 209 and
-the notes sent from 156 to 98 (estimated US$0.67 for both eval spaces).
+**Job 1, offline inputs, 13 December 2026 (cleaned RUG-144 PR #289)**:
+43/45 defects reachable, 210 spans across 97 engrams, including 67 healthy
+engrams and 36/125 protected clauses. The existing held-out check selects
+7/10 records and reaches 10/10 plans. Evidence is restored to main; estimated
+sweep tokens are 190,275 and cost $0.664865 at 633 thinking tokens/request.
+The coordinator's blind scoring of the accepted checklist selection found
+33/40 stale engrams (same as main) and nine healthy engrams (main: ten).
+The evidence proposal moves to a separate dependent PR and model-comparison
+arm; it is not established by these selection results. Dreaming stays off.
+See the [scope, observations and commands](../eval/2026-12-13-dream-inputs.md).
 
 **Job 1, first real run, 7 December 2026:** fixed 6 of 45 stale
 statements, refused 26, changed one clean note, and spent US$0.93 on one
@@ -225,9 +239,8 @@ reaches the answerer, which sees only note text.
 - The dreaming design says `catch_up` gives "counts and titles". The code
   gives counts per space and kind, without titles (`dreams.journal`), as
   `memory-engine.md` says.
-- Protected clauses sent for assessment: `eval/dream/README.md` says 44 of
-  125 (before PR #231), PR #231 says 37, the runbook says 36 of 125.
-  Rerun `scripts/eval/dream_time_selection.py` for the current number.
+- Older candidate reports retain their historical counts. The current
+  README and runbook use the 13 December deterministic input measurement.
 
 ## Links
 

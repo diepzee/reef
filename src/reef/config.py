@@ -1,5 +1,6 @@
 import os
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import AliasChoices, BaseModel, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -648,6 +649,9 @@ class DreamSettings(BaseSettings):
         "gemini-4-hydrogen",
         pattern=r"^[a-zA-Z0-9._-]+$",
         description="Gemini model used for dream rewrites.",
+    )
+    thinking: Literal["LOW", "HIGH"] = Field(
+        "LOW", description="Gemini thinking level for dream decisions: LOW or HIGH."
     )
     timeout_seconds: float = Field(
         30, gt=0, description="Timeout for one outside model request."

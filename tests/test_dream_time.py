@@ -1,5 +1,6 @@
 """The time job's selection gate, measured without a model or answer leakage."""
 
+import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -76,6 +77,8 @@ def test_time_inventory():
     print({"clean_candidate_notes": len(report["clean_notes_touched"])})
     assert report["found"] == 43, report
     assert len(report["protected_touched"]) == 36, report
+    assert len(report["clean_notes_touched"]) == 67, report
+    assert report["selected"] == 210, report
 
 
 def test_ruling_five_protects_replaced_history():
@@ -141,7 +144,6 @@ def test_event_year_is_not_a_record_date(path):
         "My passport is valid until 4 March 2027.",
         "Jan was planned on 12 January 2026.",
         "As of 2 January 2026: Jan comes on 12 January 2026.",
-        "- [x] Jan came on 12 January 2026.",
         "Jan came on 12 January 2026 and next comes on 12 January 2028.",
     ],
 )
@@ -191,6 +193,15 @@ def test_offline_cost_report():
     from dream_time_selection import report
 
     result = report()
+    print(json.dumps(result, indent=2))
+    assert sum(s["candidate_notes"] for s in result["cost"]["spaces"].values()) == 97
+    assert (
+        sum(
+            s["full_sweep_input_tokens"] + s["full_sweep_output_tokens"]
+            for s in result["cost"]["spaces"].values()
+        )
+        == 190275
+    )
     assert result["found"] == 43
     assert result["target"] == 43 and result["target_met"]
     assert result["total"] == 45 and result["protected_total"] == 125

@@ -104,6 +104,20 @@ def _sample(default: object) -> tuple[str, object]:
     return "probe-value", "probe-value"
 
 
+@pytest.mark.parametrize("value", ["MEDIUM", "low", "", "0"])
+def test_dream_thinking_rejects_unsupported_levels(monkeypatch, value):
+    """Only the two documented comparison levels can reach the provider."""
+    monkeypatch.setenv("REEF_DREAM_THINKING", value)
+    with pytest.raises(ValueError):
+        config.DreamSettings()
+
+
+def test_dream_thinking_defaults_to_low(monkeypatch):
+    """Adding configurability does not change deployed thinking."""
+    monkeypatch.delenv("REEF_DREAM_THINKING", raising=False)
+    assert config.DreamSettings().thinking == "LOW"
+
+
 def _fields():
     """Every setting: its group, field name, variable name and default."""
     for group, holder in config.Settings.model_fields.items():
@@ -128,6 +142,8 @@ def test_every_variable_reaches_its_setting(
     if legacy and not variable.startswith(config.PREFIX):
         pytest.skip("not a reef name, so it has no legacy spelling")
     raw, expected = _sample(default)
+    if variable == "REEF_DREAM_THINKING":
+        raw = expected = "HIGH"
     spelled = (
         config.LEGACY_PREFIX + variable[len(config.PREFIX) :] if legacy else variable
     )
