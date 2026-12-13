@@ -11,6 +11,7 @@ import pytest
 from asyncpg import LockNotAvailableError
 from conftest import Store, attach_file, caller_for, save_as
 
+from reef import attachments
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
@@ -390,6 +391,69 @@ async def test_forget_a_file(household, store):
     done = await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
     assert done == {"forgotten": f"household/file/{key}"}
     assert store.deleted == [key]
+    with pytest.raises(MethodError) as replay:
+        await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
+    assert replay.value.code == "not_found"
+
+
+class _Outage:
+    """A bucket that refuses a number of deletes, then works again."""
+
+    def __init__(self, key: str, failures: int) -> None:
+        self.left = {key}
+        self.failures = failures
+        self.calls = 0
+
+    async def delete(self, key: str) -> None:
+        """Remove the object, unless the outage still lasts.
+
+        :param key: the object key
+        :raises RuntimeError: while the outage lasts, naming the key as a
+            real client's error can
+        """
+        self.calls += 1
+        if self.calls <= self.failures:
+            raise RuntimeError(f"bucket unreachable for {key}")
+        self.left.discard(key)
+
+
+async def test_forget_removes_the_bytes_when_the_store_fails_at_first(
+    household, store, monkeypatch
+):
+    """The row is gone after the first try, so only a retry here can reach
+    the bytes: a second ``forget`` finds no file."""
+    me = caller_for(household["wouter"])
+    key = await attach_file(me, "household", "A policy.")
+    staged = await maintain.forget(me, "", "household", file=key)
+    bucket = _Outage(key, failures=2)
+    monkeypatch.setattr(store, "delete", bucket.delete)
+    monkeypatch.setattr(attachments, "_DELETE_PAUSE", 0)
+    done = await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
+    assert done == {"forgotten": f"household/file/{key}"}
+    assert bucket.left == set()
+    assert bucket.calls == 3
+
+
+async def test_forget_stands_when_the_bytes_cannot_be_removed(
+    household, store, monkeypatch, caplog
+):
+    """The file is deleted for the person. The log says bytes were left,
+    and names neither the file nor its key."""
+    me = caller_for(household["wouter"])
+    key = await attach_file(me, "household", "A policy.")
+    staged = await maintain.forget(me, "", "household", file=key)
+    bucket = _Outage(key, failures=99)
+    monkeypatch.setattr(store, "delete", bucket.delete)
+    monkeypatch.setattr(attachments, "_DELETE_PAUSE", 0)
+    with caplog.at_level("ERROR", logger="reef.attachments"):
+        done = await maintain.forget(
+            me, "", "household", file=key, confirm=staged["token"]
+        )
+    assert done == {"forgotten": f"household/file/{key}"}
+    assert bucket.calls == attachments._DELETE_ATTEMPTS
+    assert "RuntimeError" in caplog.text
+    for private in (key, key.rsplit("/", 1)[-1], "policy.pdf", "bucket unreachable"):
+        assert private not in caplog.text
     with pytest.raises(MethodError) as replay:
         await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
     assert replay.value.code == "not_found"

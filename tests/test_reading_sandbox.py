@@ -1260,6 +1260,95 @@ def test_a_process_started_during_the_sweep_is_killed_too(proc, monkeypatch):
     assert killed == [101, 104, 106]
 
 
+def test_an_id_that_went_to_another_user_is_not_killed(proc, monkeypatch):
+    """A process is looked at again just before the kill: one that ended
+    since the listing may have left its id to somebody else's process."""
+    root, killed = proc
+
+    def kill(pid: int, signal_number: int) -> None:
+        """Note the process; meanwhile the next id goes to a process of root.
+
+        :param pid: the process
+        :param signal_number: the signal
+        """
+        killed.append(pid)
+        (root / "104" / "status").unlink()
+        (root / "104").rmdir()
+        _proc(root, "104", (0, 0, 0, 0))
+
+    monkeypatch.setattr(sandbox.os, "kill", kill)
+    assert sandbox.kill_owned_by(999, root) == 1
+    assert killed == [101]
+
+
+@pytest.fixture
+def family(tmp_path, monkeypatch) -> tuple[Path, list[int]]:
+    """Stand in for a ``/proc`` in which this process (4242) has descendants.
+
+    Three processes of ``reader`` (999) descend from it in a line: 301, its
+    child 302, and that one's child 303. 304 is ``reader``'s too, but the
+    child of another process, and 305 is a child of root's.
+
+    :returns: the stand-in directory, and the ids killed, in order
+    """
+    reader = (999, 999, 999, 999)
+    _proc(tmp_path, "301", reader, ppid=WORKER)
+    _proc(tmp_path, "302", reader, ppid=301)
+    _proc(tmp_path, "303", reader, ppid=302)
+    _proc(tmp_path, "304", reader, ppid=1)
+    _proc(tmp_path, "305", (0, 0, 0, 0), ppid=WORKER)
+    killed: list[int] = []
+    monkeypatch.setattr(sandbox.os, "getpid", lambda: WORKER)
+    monkeypatch.setattr(sandbox.os, "kill", lambda pid, number: killed.append(pid))
+    return tmp_path, killed
+
+
+def test_descendants_are_killed_each_before_its_parent(family):
+    """Only what descends from this process, and only ``reader``'s."""
+    root, killed = family
+    assert sandbox.kill_descendants(999, root) == 3
+    assert killed == [303, 302, 301]
+
+
+@pytest.mark.parametrize(
+    ("uids", "ppid", "spared"),
+    [
+        pytest.param((0, 0, 0, 0), 301, True, id="another user's"),
+        pytest.param((999, 999, 999, 999), 1, True, id="another parent's"),
+        pytest.param(None, None, True, id="ended"),
+        pytest.param((999, 999, 999, 999), WORKER, False, id="adopted"),
+    ],
+)
+def test_a_descendant_is_looked_at_again_before_it_is_killed(
+    family, monkeypatch, uids, ppid, spared
+):
+    """An id listed as a descendant may be another process by the kill.
+
+    It is killed only while it is still ``reader``'s and has the parent it
+    was listed under, or this process, which adopts it when that parent
+    ends.
+    """
+    root, killed = family
+
+    def kill(pid: int, signal_number: int) -> None:
+        """Note the process; after the first kill, 302 is no longer the same.
+
+        :param pid: the process
+        :param signal_number: the signal
+        """
+        killed.append(pid)
+        if pid == 303:
+            (root / "302" / "status").unlink()
+            (root / "302").rmdir()
+            if uids is not None:
+                _proc(root, "302", uids, ppid=ppid)
+
+    monkeypatch.setattr(sandbox.os, "kill", kill)
+    sandbox.kill_descendants(999, root)
+    assert (302 not in killed) is spared
+    assert {303, 301} <= set(killed)
+
+
 def test_the_reader_is_swept_only_by_a_root_worker_on_linux(proc, monkeypatch):
     """Elsewhere the child runs as the worker itself, which must live on."""
     root, killed = proc

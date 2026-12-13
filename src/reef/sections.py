@@ -36,8 +36,6 @@ import hashlib
 import re
 from dataclasses import dataclass
 
-from reef.config import get_settings
-
 #: The anchor of the text before an engram's first section heading. A heading
 #: cannot produce it: a slug holds no tilde.
 INTRO = "~intro"
@@ -151,6 +149,10 @@ def _parts(text: str) -> list[str]:
     :param text: a section's text
     :returns: parts of at most ``REEF_EMBEDDING_PIECE_MAX_CHARS`` characters
     """
+    # Imported here, as in :func:`split`: the process that reads a file
+    # imports this module for :func:`cut`, and must not load the settings.
+    from reef.config import get_settings
+
     return cut(text, get_settings().embedding.piece_max_chars)
 
 
@@ -229,6 +231,8 @@ def split(title: str, description: str, body: str) -> list[Section]:
         An engram that fits in one piece gives one piece. An empty engram gives
         none.
     """
+    from reef.config import get_settings
+
     body = body.strip()
     if not body:
         return []
