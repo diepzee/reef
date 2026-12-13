@@ -560,6 +560,9 @@ DECLARE
   candidate text;
   suffix int := 1;
 BEGIN
+  -- Take the same first lock as removal and transfer, before any check, so
+  -- an admission cannot land in a space that is being deleted or handed on.
+  PERFORM 1 FROM spaces WHERE id = p_space FOR UPDATE;
   -- Only the space's owner admits anybody, matching memberships_insert.
   IF NOT EXISTS (SELECT 1 FROM spaces WHERE id = p_space
                  AND owner_person_id = {PRINCIPAL}) THEN
@@ -852,8 +855,12 @@ BEGIN
    WHERE h.engram_id = e.id AND e.space_id = p_space
      AND h.person_id = p_person;
   -- An invitation that was never taken up: no provider subject bound, and
-  -- now no membership anywhere. Erasing it is the typo-repair path.
-  IF EXISTS (SELECT 1 FROM persons WHERE id = p_person AND subject IS NULL)
+  -- now no membership anywhere. Erasing it is the typo-repair path. The
+  -- person is locked first: an admission into another space, or a first
+  -- sign-in, that is under way then finishes before the checks below, and
+  -- one that starts later waits and finds the person gone.
+  PERFORM 1 FROM persons WHERE id = p_person AND subject IS NULL FOR UPDATE;
+  IF FOUND
      AND NOT EXISTS (SELECT 1 FROM memberships WHERE person_id = p_person) THEN
     DELETE FROM persons WHERE id = p_person;
     person_erased := true;
@@ -1611,8 +1618,11 @@ def usage_statements() -> list[str]:
     the membership in one function call within one transaction. Account and
     engram deletion already erase them through foreign keys.
 
-    A concurrent usage insert can still commit after membership cleanup and
-    leave a hidden row, because cleanup cannot see an uncommitted insert.
+    Cleanup cannot see a row that is not committed yet. So whoever writes
+    to these tables first locks the person's own membership row
+    (``FOR KEY SHARE``): removal then waits for that writer and erases what
+    it wrote, or the writer finds the membership gone and writes nothing.
+    See :func:`reef.usage.record` and :func:`reef.usage.refresh_activation`.
 
     ``engram_heat`` is derived from that log and is replaced whenever it is
     recomputed, so its one policy covers every command.

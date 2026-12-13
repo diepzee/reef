@@ -83,17 +83,30 @@ async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None
     # and this line. So the statement checks for itself and, when the engram
     # is not readable, inserts nothing. It answers the same way for an engram
     # that does not exist, so it tells the caller nothing either.
+    #
+    # The check also locks the person's own membership of the engram's space
+    # (FOR KEY SHARE) until this transaction ends. Removing the member deletes
+    # that row, so the removal waits for this transaction and then erases the
+    # row written here; without the lock it could not see a row that is not
+    # committed yet, and the row would stay behind, hidden. SKIP LOCKED means
+    # a read never waits: if the membership is being removed right now,
+    # nothing is recorded. The lock is shared, so a person's other reads do
+    # not wait for each other either.
     recorded = await EngramAccess.raw(
+        "WITH member AS MATERIALIZED ("
+        "SELECT 1 FROM memberships m JOIN engrams e ON e.space_id = m.space_id "
+        "WHERE e.id = {} AND m.person_id = {} FOR KEY SHARE OF m SKIP LOCKED) "
         "INSERT INTO engram_access (id, person_id, engram_id, via, weight, session_id) "
         "SELECT {}, {}, {}, {}, {}, {} "
-        "WHERE EXISTS (SELECT 1 FROM engrams WHERE id = {}) RETURNING id",
+        "WHERE EXISTS (SELECT 1 FROM member) RETURNING id",
+        engram_id,
+        principal.person_id,
         uuid4(),
         principal.person_id,
         engram_id,
         via.value,
         WEIGHTS[via],
         current_session_id(),
-        engram_id,
     )
     if recorded:
         settings = get_settings().dream
@@ -116,13 +129,18 @@ async def refresh_activation(principal: Principal) -> int:
     Replaces what was stored. An engram the person can no longer read drops
     out: row security hides its log rows, so nothing is computed for it.
     Membership departure removes the old value along with that space's log
-    rows. A concurrent write can still leave a hidden row after cleanup;
-    see :func:`reef.rls.usage_statements`.
+    rows. The person's membership rows are locked first, for the reason
+    :func:`record` gives: a removal then waits and erases what is stored
+    here, or has finished and its space is left out.
 
     :param principal: the person to recompute for
     :returns: how many engrams now carry an activation
     """
     await arm(principal)
+    await EngramAccess.raw(
+        "SELECT 1 FROM memberships WHERE person_id = {} FOR KEY SHARE",
+        principal.person_id,
+    )
     await EngramAccess.raw(
         "DELETE FROM engram_heat WHERE person_id = {}", principal.person_id
     )
