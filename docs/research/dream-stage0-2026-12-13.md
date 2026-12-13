@@ -1,11 +1,17 @@
 # RUG-146 stage 0 — 13 December 2026
 
-**A2 passes: 8 of 20 questions fail before and pass with the oracle; the bar
-is 6.** Every qualifying case is 0/3 before and 3/3 with the oracle. Four
-already have all right engrams among the first five; four miss some. There is
-room to improve the information returned to the answerer. This does not establish that
-a rewrite job is the best solution. Neither tested control produces an
-attributable gain. Production counts remain for Wouter after merging.
+**Opening the first five engrams fixes three of the eight qualifying failures;
+ten results fixes one other. Combining ten results with opening fixes four.**
+Majority passes rise from 8/20 before to 13/20 with open-five, 9/20 with ten
+passages, and 14/20 with ten-and-open. The last option supplies 3.63 times as
+many input characters as before; open-five supplies 1.73 times as many.
+
+The original A2 result remains **8/20 against a bar of 6**, with every qualifying
+case 0/3 before and 3/3 oracle. No earlier answer or verdict was changed. Half
+those failures have a measured remedy that rewrites nothing. The remaining
+four include three retrieval gaps and one penalty for mentioning an old value
+alongside the correct current value. These results do not establish a need for
+a dream job. Production counts remain for Wouter after merging.
 
 No dream job was built or enabled. The time job and draft evidence pull
 request remain parked; no production or Linear access was used.
@@ -105,7 +111,9 @@ contains the individual path flags.
 | Majority passes | **8/20** | **16/20** | **9/20** | **8/20** | |
 
 The eight qualifying questions are **02, 08, 11, 12, 15, 16, 19, 20**:
-one crowding, one stale-copy, three long-engram and three scattered cases.
+one stale-copy, three long-engram and four scattered cases. The earlier prose
+mislabelled one case as crowding; this corrects that description from the
+unchanged scenario `kind` fields. All scores and scenarios are unchanged.
 All right engrams were already found for **02, 11, 15, 19**; their gain involves
 reading more or different text. The other four lacked some right engrams.
 Control a's apparent extra majority pass, s0-17, has exactly the same input as
@@ -145,9 +153,120 @@ These are scoring caveats, not evidence of broken loading. The calibration
 covers clear errors and vague answers; it does not settle these borderline
 interpretations. All verdicts are retained without retrospective overrides.
 
-The result establishes headroom under this protocol, not production prevalence
-or a benefit from rewriting. Production counts are still unmeasured, and no
-comparison against opening a found engram or returning more passages was run.
+The original result establishes headroom under this protocol, not production
+prevalence or a benefit from rewriting. Production counts are still unmeasured.
+The additional comparison below closes the original gap: opening found engrams
+and returning more passages are now measured.
+
+## Additional comparison: open and ten results
+
+Rules were appended to [PROTOCOL.md](../../eval/dream/headroom/PROTOCOL.md)
+before these calls and were not changed afterwards. Control **c** opens the
+original five engrams and replaces their passages with complete bodies.
+Control **d** calls actual product `recall(limit=10)`. Control **e** opens those
+ten engrams. Order and recall metadata remain; no file results occurred.
+
+The same 330-engram memory, stored vectors, product settings, dates, answerer
+and judge were used. Temporary removal of the earlier control-b links restored
+the original graph; fresh five-result recall exactly matched all 20 saved
+baselines. The transaction then rolled back. Complete content, link and vector
+hashes matched afterwards. All **1,033 original artifacts** remain byte-for-byte
+unchanged. The existing successful 30-answer calibration was reused; the
+extension made **180 answer calls and 20 judge calls**, with no Gemini call.
+
+Numbers below are passes out of three; two passes is a majority. Before and
+oracle are the original saved scores, not new runs.
+
+| Question | Kind | Before | Oracle | c: open five | d: ten | e: ten + open |
+|---|---|---:|---:|---:|---:|---:|
+| s0-01 | Crowding | 3 | 3 | 3 | 3 | 3 |
+| s0-02 | Stale copy | 0 | 3 | 0 | 0 | 0 |
+| s0-03 | Long engram | 0 | 0 | 0 | 0 | 0 |
+| s0-04 | Scattered | 0 | 1 | 0 | 0 | 0 |
+| s0-05 | Crowding | 3 | 3 | 3 | 3 | 3 |
+| s0-06 | Stale copy | 3 | 3 | 3 | 3 | 3 |
+| s0-07 | Long engram | 0 | 0 | 2 | 0 | 3 |
+| s0-08 | Scattered | 0 | 3 | 0 | 0 | 0 |
+| s0-09 | Crowding | 3 | 3 | 3 | 3 | 3 |
+| s0-10 | Stale copy | 3 | 3 | 3 | 3 | 3 |
+| s0-11 | Long engram | 0 | 3 | 3 | 0 | 3 |
+| s0-12 | Scattered | 0 | 3 | 0 | 0 | 0 |
+| s0-13 | Crowding | 3 | 3 | 3 | 3 | 3 |
+| s0-14 | Stale copy | 3 | 3 | 3 | 3 | 3 |
+| s0-15 | Long engram | 0 | 3 | 3 | 0 | 3 |
+| s0-16 | Scattered | 0 | 3 | 0 | 3 | 3 |
+| s0-17 | Crowding | 1 | 0 | 3 | 1 | 3 |
+| s0-18 | Stale copy | 3 | 3 | 3 | 3 | 3 |
+| s0-19 | Long engram | 0 | 3 | 3 | 0 | 3 |
+| s0-20 | Scattered | 0 | 3 | 0 | 0 | 0 |
+| **Majority passes** | | **8/20** | **16/20** | **13/20** | **9/20** | **14/20** |
+
+The same totals split by the actual scenario kinds (five questions each):
+
+| Kind | Before | Oracle | c | d | e |
+|---|---:|---:|---:|---:|---:|
+| Crowding | 4/5 | 4/5 | 5/5 | 4/5 | 5/5 |
+| Stale copy | 4/5 | 5/5 | 4/5 | 4/5 | 4/5 |
+| Long engram | 0/5 | 3/5 | 4/5 | 0/5 | 4/5 |
+| Scattered | 0/5 | 4/5 | 0/5 | 1/5 | 1/5 |
+
+Opening also gains majority passes on s0-07 and s0-17, which were not among
+the original eight qualifiers. On s0-07, c passes 2/3 and e 3/3; on s0-17 both
+pass 3/3. The original oracle scores stay unchanged. These gains and the
+wording-sensitive verdicts show why the oracle score is not a guaranteed
+ceiling for every set of three answers.
+
+### Which qualifying failures are fixed?
+
+“Fixed” means a majority pass under the unchanged scoring, not a code repair.
+Every yes below is 3/3; every no is 0/3.
+
+| Question | c | d | e | What remains |
+|---|---|---|---|---|
+| s0-02 | No | No | No | All new answers give the current budget; the judge rejects mention of the earlier budget, including an indirect comparison. |
+| s0-08 | No | No | No | Required race entries remain absent; only 1/4 right engrams is in the first ten. |
+| s0-11 | Yes | No | Yes | Opening the already-found engram supplies enough context. |
+| s0-12 | No | No | No | A required museum remains absent; 3/4 right engrams are in the first ten. |
+| s0-15 | Yes | No | Yes | Opening the already-found engram supplies enough context. |
+| s0-16 | No | Yes | Yes | Ten results suffice, despite containing only 5/6 labelled right engrams. |
+| s0-19 | Yes | No | Yes | Opening the already-found engram supplies enough context. |
+| s0-20 | No | No | No | Registration/payment remains unestablished; 3/4 right engrams are in the first ten. |
+| **Total fixed** | **3/8** | **1/8** | **4/8** | |
+
+Thus all three qualifying long-engram failures are fixed by opening five.
+One of four qualifying scattered cases is fixed by ten results. The stale-copy
+case still fails the rule forbidding historical values, even with the correct
+current answer. The unchanged A2 bar is not retroactively applied to a different
+baseline; this is an additional comparison.
+
+### Input size
+
+Characters count the exact formatted answer prompt: instruction, fixed
+data-handling suffix, and JSON question/date/context including metadata.
+They exclude fixed CLI/system/schema overhead. These are Unicode characters,
+not tokens or dollar prices. Before/oracle sizes were computed from their
+saved inputs. Per-question counts are in the [new measurement snapshot](../../eval/dream/headroom/open-controls-v1.json).
+
+| Condition | Mean characters | Maximum characters | Mean / before |
+|---|---:|---:|---:|
+| Before | 6,308.85 | 8,482 | 1.00× |
+| Oracle | 2,900.10 | 6,764 | 0.46× |
+| c: open five | 10,899.80 | 19,972 | 1.73× |
+| d: ten passages | 12,555.90 | 15,710 | 1.99× |
+| e: ten + open | 22,871.50 | 31,684 | 3.63× |
+
+Open-five uses fewer characters and passes more questions than ten passages
+in this run, but ten passages fixes one different qualifying case. Combining
+both gives one additional majority pass over open-five, with 2.10 times its
+mean input size. These results support trying the cheaper read operations
+before building a rewrite job; they do not measure production benefit or
+prove how an assistant should choose when to open.
+
+Full new artifacts: `eval/dream/results/rug146-open-controls-01/`.
+The original `rug146-stage0-02/` folder and `measurement-v1.json` were not edited.
+No scenarios were broken, changed, reordered or dropped during the extension.
+The frozen scenario and hook hashes match the original run; no new scoring rule
+or calibration criterion was introduced.
 
 ## Reproduction and artifacts
 
@@ -164,7 +283,10 @@ before model calls because frozen file keys already belonged to the A1 copy;
 | `scripts/duplicate_counts.py --email PERSON` on the fictional owner | One numeric JSON object; final CLI counts match the saved 330-engram measurement |
 | `JUST_DOTENV_LOAD=false just test-py tests/test_duplicate_counts.py tests/test_dream_headroom.py tests/test_dream_openai.py tests/test_world_measure.py` | `33 passed in 13.28s` |
 | `JUST_DOTENV_LOAD=false just test-py tests/test_duplicate_counts.py` after line-ending/zero-vector guards | `8 passed in 11.81s` |
-| `JUST_DOTENV_LOAD=false just lint` | `398 files already formatted` |
+| `JUST_DOTENV_LOAD=false just lint` (original run) | `398 files already formatted` |
+| `scripts/eval/dream_headroom.py --extend eval/dream/results/rug146-stage0-02 --output eval/dream/results/rug146-open-controls-01` | Exit 0; 20 questions complete, 180 answers and 20 judge outputs |
+| `JUST_DOTENV_LOAD=false just test-py tests/test_dream_headroom.py tests/test_dream_headroom_open.py tests/test_dream_openai.py` | `29 passed in 12.14s` |
+| `JUST_DOTENV_LOAD=false just lint` (extension) | `400 files already formatted` |
 
 One earlier test command named nonexistent `tests/test_world_load.py`; it ran
 no tests and was corrected to `tests/test_world_measure.py`. The final counter

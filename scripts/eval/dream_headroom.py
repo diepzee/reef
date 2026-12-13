@@ -324,7 +324,12 @@ async def calibrate(scenarios: list[dict], output: Path, *, hook=dream_openai) -
 
 
 async def answer_conditions(
-    scenarios: list[dict], contexts: dict, output: Path, *, hook=dream_openai
+    scenarios: list[dict],
+    contexts: dict,
+    output: Path,
+    *,
+    hook=dream_openai,
+    conditions: tuple[str, ...] = CONDITIONS,
 ) -> list[dict]:
     """Collect three independent answers per condition, retaining every call.
 
@@ -332,6 +337,7 @@ async def answer_conditions(
     :param contexts: product/oracle inputs per question and condition
     :param output: run folder
     :param hook: actual Codex hook or fake
+    :param conditions: conditions to measure, leaving earlier runs untouched
     :returns: ordered question summaries with passes out of three
     """
     semaphore = asyncio.Semaphore(4)
@@ -353,7 +359,7 @@ async def answer_conditions(
     summaries = []
     for scenario in scenarios:
         places = [
-            (condition, repeat) for condition in CONDITIONS for repeat in range(1, 4)
+            (condition, repeat) for condition in conditions for repeat in range(1, 4)
         ]
         answers = await asyncio.gather(
             *(
@@ -367,7 +373,7 @@ async def answer_conditions(
             output / "questions" / scenario["id"] / "judge",
             hook=hook,
         )
-        counts = {condition: 0 for condition in CONDITIONS}
+        counts = {condition: 0 for condition in conditions}
         for i, (condition, repeat) in enumerate(places):
             verdict = verdicts[str(i)]
             counts[condition] += verdict["pass"]
@@ -391,14 +397,22 @@ async def answer_conditions(
                 "id": scenario["id"],
                 **counts,
                 "right_in_first_five": {path: path in hits for path in wanted},
-                "headroom": counts["before"] <= 1 and counts["oracle"] >= 2,
+                **(
+                    {"headroom": counts["before"] <= 1 and counts["oracle"] >= 2}
+                    if {"before", "oracle"} <= counts.keys()
+                    else {}
+                ),
             }
         )
         write(
             output / "summary.json",
             {
                 "questions": summaries,
-                "headroom": sum(r["headroom"] for r in summaries),
+                **(
+                    {"headroom": sum(r["headroom"] for r in summaries)}
+                    if {"before", "oracle"} <= counts.keys()
+                    else {}
+                ),
                 "complete": len(summaries) == len(scenarios),
             },
         )
@@ -827,6 +841,11 @@ def main() -> None:
     )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
+        "--extend",
+        type=Path,
+        help="measure open/ten controls on a verified completed run's memory",
+    )
+    parser.add_argument(
         "--reuse-world",
         type=Path,
         help="reuse a verified earlier --world-only copy in this same database",
@@ -838,11 +857,23 @@ def main() -> None:
     )
     args = parser.parse_args()
     existed = args.output.exists()
+    # Even refusal diagnostics must never be written into an earlier run.
+    inside_baseline = args.extend is not None and (
+        args.output.resolve() == args.extend.resolve()
+        or args.extend.resolve() in args.output.resolve().parents
+    )
     try:
-        asyncio.run(run(args))
+        if args.extend:
+            if args.world_only or args.reuse_world:
+                raise ValueError("An extension cannot load or reuse an A1-only world.")
+            from dream_headroom_open import run_extension
+
+            asyncio.run(run_extension(args))
+        else:
+            asyncio.run(run(args))
     except Exception as error:  # noqa: BLE001 - never print driver credentials
         # Do not echo driver errors, connection strings or environment values.
-        if not existed:
+        if not existed and not inside_baseline:
             write(
                 args.output / "stopped.json",
                 {
@@ -867,4 +898,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("dream_headroom", sys.modules[__name__])
     main()

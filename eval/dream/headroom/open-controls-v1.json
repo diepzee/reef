@@ -1,0 +1,668 @@
+{
+  "protocol": {
+    "scenario_sha256": "73f37e739d099490612a8d72f1ea8ce4c7e06d933b5cc5938288b55081ad4aa4",
+    "runner_sha256": "906098acbef43ce06d7407039b11e4422434349eddff8c7add0498d3569bf11d",
+    "hook_sha256": "3c92489115b5ed30fd8dd315ad088b00045b89e7f8c950c9611dc51c34d92ab9",
+    "world_digest": "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e",
+    "near_copy_jaccard": 0.95,
+    "repeats": 3,
+    "model": "gpt-6.2-sol",
+    "oracle": "complete right engrams",
+    "search": {
+      "priming": false,
+      "spreading": false,
+      "codes_first": true,
+      "priming_lift": 0.3,
+      "spreading_lift": 0.3,
+      "log": false,
+      "max_results": 50,
+      "fusion_depth": 50,
+      "rrf_k": 10,
+      "semantic_weight": 2.0,
+      "files_in_five": 3,
+      "sure_words": 3
+    },
+    "rerank_min_engrams": 1000,
+    "embedding_model": "embeddinggemma:300m",
+    "embedding_seconds": 2.0,
+    "file_text": false,
+    "extension_conditions": [
+      "control_c",
+      "control_d",
+      "control_e"
+    ],
+    "baseline_directory": "eval/dream/results/rug146-stage0-02",
+    "extension_sha256": "adb5dd2482522cbd4eddbc4c2770922ac1c22906308c251af79c76ea3fecd32b",
+    "protocol_sha256": "fd15ec63c4ab994bdb48d4ef5d3aa69e3ef07eab75a21ac6715df740ced687ab",
+    "judge_calibration": "reused unchanged successful baseline calibration"
+  },
+  "baseline_artifacts_preserved": {
+    "unchanged": true,
+    "files": 1033
+  },
+  "memory_verification": {
+    "unchanged": true,
+    "hashes": {
+      "Attachment": "4a5cb873c79d11dacc54f6a1c6aa5d187980b0940d5c19977ca576f60311d9cf",
+      "Engram": "227a2c31baa8c184dada625bb1a62ebe3ae46960f28378a416e0aee863043680",
+      "EngramEmbedding": "5644bb8c17b8bcd48cbcc88ba378204aa13caf8f93395f6ca4f44e65b57fbd23",
+      "FileEmbedding": "d4603db5e7d99a8c3d6cc5c31293b0b97e8cde5f16e3086eaa573b514556e230",
+      "Link": "9126bb2c6d9517f68fec157abf2012a51fb21eda8c95b68084c25af3ebdfc140"
+    },
+    "baseline_matches": 20
+  },
+  "questions": [
+    {
+      "id": "s0-01",
+      "kind": "crowding",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 6100,
+        "oracle": 2680,
+        "control_c": 11387,
+        "control_d": 10793,
+        "control_e": 22815
+      },
+      "right_in_first_five": {
+        "gezin/kinderen/beslissing-oppas-donderdag.md": true,
+        "gezin/people/noor-callebaut.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "gezin/kinderen/beslissing-oppas-donderdag.md": true,
+        "gezin/people/noor-callebaut.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-02",
+      "kind": "stale_copy",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 0,
+      "control_d": 0,
+      "control_e": 0,
+      "characters": {
+        "before": 6699,
+        "oracle": 1190,
+        "control_c": 9877,
+        "control_d": 13176,
+        "control_e": 26285
+      },
+      "right_in_first_five": {
+        "personal/work/peilnet-team-budget-2027.md": true
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "personal/work/peilnet-team-budget-2027.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-03",
+      "kind": "long_engram",
+      "before": 0,
+      "oracle": 0,
+      "control_c": 0,
+      "control_d": 0,
+      "control_e": 0,
+      "characters": {
+        "before": 7953,
+        "oracle": 6764,
+        "control_c": 15797,
+        "control_d": 15710,
+        "control_e": 25886
+      },
+      "right_in_first_five": {
+        "gezin/huis/huis-handig-om-te-weten.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "gezin/huis/huis-handig-om-te-weten.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-04",
+      "kind": "scattered",
+      "before": 0,
+      "oracle": 1,
+      "control_c": 0,
+      "control_d": 0,
+      "control_e": 0,
+      "characters": {
+        "before": 8482,
+        "oracle": 2185,
+        "control_c": 10419,
+        "control_d": 15339,
+        "control_e": 20059
+      },
+      "right_in_first_five": {
+        "personal/thuis/boek-voor-ilse.md": false,
+        "personal/thuis/slaapzak-jens.md": false,
+        "personal/thuis/partituur-hanne.md": false,
+        "personal/thuis/springvorm-lotte.md": false,
+        "personal/thuis/boormachine-terug.md": false,
+        "personal/thuis/notitie-raclette-terug.md": false
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/thuis/boek-voor-ilse.md": false,
+        "personal/thuis/slaapzak-jens.md": false,
+        "personal/thuis/partituur-hanne.md": false,
+        "personal/thuis/springvorm-lotte.md": false,
+        "personal/thuis/boormachine-terug.md": false,
+        "personal/thuis/notitie-raclette-terug.md": false
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-05",
+      "kind": "crowding",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 6909,
+        "oracle": 2610,
+        "control_c": 10820,
+        "control_d": 13668,
+        "control_e": 24526
+      },
+      "right_in_first_five": {
+        "personal/work/adr-009-v3-migration-order.md": true,
+        "personal/work/dender-oost-planned-downtime.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/work/adr-009-v3-migration-order.md": true,
+        "personal/work/dender-oost-planned-downtime.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-06",
+      "kind": "stale_copy",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 5611,
+        "oracle": 933,
+        "control_c": 14385,
+        "control_d": 10961,
+        "control_e": 30757
+      },
+      "right_in_first_five": {
+        "gezin/huis/poetshulp.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "gezin/huis/poetshulp.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-07",
+      "kind": "long_engram",
+      "before": 0,
+      "oracle": 0,
+      "control_c": 2,
+      "control_d": 0,
+      "control_e": 3,
+      "characters": {
+        "before": 7317,
+        "oracle": 6260,
+        "control_c": 11272,
+        "control_d": 14777,
+        "control_e": 21623
+      },
+      "right_in_first_five": {
+        "personal/work/peilnet-v3-build-log.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/work/peilnet-v3-build-log.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-08",
+      "kind": "scattered",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 0,
+      "control_d": 0,
+      "control_e": 0,
+      "characters": {
+        "before": 6868,
+        "oracle": 1709,
+        "control_c": 16297,
+        "control_d": 12527,
+        "control_e": 23655
+      },
+      "right_in_first_five": {
+        "personal/lopen/race-entry-dijlebochtloop.md": true,
+        "personal/lopen/vaartdijkloop-signed-up.md": false,
+        "personal/lopen/heuvelloop-bierbeek.md": false,
+        "personal/lopen/midzomerloop-work-team.md": false
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "personal/lopen/race-entry-dijlebochtloop.md": true,
+        "personal/lopen/vaartdijkloop-signed-up.md": false,
+        "personal/lopen/heuvelloop-bierbeek.md": false,
+        "personal/lopen/midzomerloop-work-team.md": false
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-09",
+      "kind": "crowding",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 5796,
+        "oracle": 1968,
+        "control_c": 5217,
+        "control_d": 11602,
+        "control_e": 16433
+      },
+      "right_in_first_five": {
+        "personal/koor/koorweekend-2027.md": true,
+        "personal/koor/lenteprogramma-2027-instuderen.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/koor/koorweekend-2027.md": true,
+        "personal/koor/lenteprogramma-2027-instuderen.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-10",
+      "kind": "stale_copy",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 8060,
+        "oracle": 692,
+        "control_c": 12614,
+        "control_d": 15356,
+        "control_e": 27476
+      },
+      "right_in_first_five": {
+        "personal/work/forum-talk-slot.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/work/forum-talk-slot.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-11",
+      "kind": "long_engram",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 0,
+      "control_e": 3,
+      "characters": {
+        "before": 7337,
+        "oracle": 5701,
+        "control_c": 19842,
+        "control_d": 14863,
+        "control_e": 29753
+      },
+      "right_in_first_five": {
+        "personal/thuis/keramiek-logboek.md": true
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "personal/thuis/keramiek-logboek.md": true
+      },
+      "fixed_by": [
+        "control_c",
+        "control_e"
+      ]
+    },
+    {
+      "id": "s0-12",
+      "kind": "scattered",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 0,
+      "control_d": 0,
+      "control_e": 0,
+      "characters": {
+        "before": 3396,
+        "oracle": 1712,
+        "control_c": 3273,
+        "control_d": 9425,
+        "control_e": 11517
+      },
+      "right_in_first_five": {
+        "gezin/reizen/spoorhuis-leuven.md": false,
+        "gezin/reizen/uitstap-kerstvakantie-steenuil.md": false,
+        "gezin/reizen/notitie-blekerij.md": false,
+        "gezin/reizen/speelgoedmuseum-tolhuis.md": true
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "gezin/reizen/spoorhuis-leuven.md": true,
+        "gezin/reizen/uitstap-kerstvakantie-steenuil.md": true,
+        "gezin/reizen/notitie-blekerij.md": false,
+        "gezin/reizen/speelgoedmuseum-tolhuis.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-13",
+      "kind": "crowding",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 6261,
+        "oracle": 2264,
+        "control_c": 9283,
+        "control_d": 12442,
+        "control_e": 17920
+      },
+      "right_in_first_five": {
+        "personal/lopen/decision-new-running-watch.md": true,
+        "personal/lopen/spring-block-from-jens.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/lopen/decision-new-running-watch.md": true,
+        "personal/lopen/spring-block-from-jens.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-14",
+      "kind": "stale_copy",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 4618,
+        "oracle": 1338,
+        "control_c": 4315,
+        "control_d": 9629,
+        "control_e": 16240
+      },
+      "right_in_first_five": {
+        "gezin/kinderen/zakgeld-mila-en-tuur.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "gezin/kinderen/zakgeld-mila-en-tuur.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-15",
+      "kind": "long_engram",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 0,
+      "control_e": 3,
+      "characters": {
+        "before": 8201,
+        "oracle": 5465,
+        "control_c": 19972,
+        "control_d": 14938,
+        "control_e": 31684
+      },
+      "right_in_first_five": {
+        "personal/lopen/running-log-winter-2026-27.md": true
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "personal/lopen/running-log-winter-2026-27.md": true
+      },
+      "fixed_by": [
+        "control_c",
+        "control_e"
+      ]
+    },
+    {
+      "id": "s0-16",
+      "kind": "scattered",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 0,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 5218,
+        "oracle": 3595,
+        "control_c": 9355,
+        "control_d": 10327,
+        "control_e": 22118
+      },
+      "right_in_first_five": {
+        "personal/work/interview-ruben-decoene.md": true,
+        "personal/work/interview-notes-marieke-goethals.md": false,
+        "personal/work/candidate-yusuf-aksoy.md": true,
+        "personal/work/interview-elke-symoens.md": true,
+        "personal/work/second-rounds.md": false,
+        "personal/work/update-hiring.md": false
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "personal/work/interview-ruben-decoene.md": true,
+        "personal/work/interview-notes-marieke-goethals.md": true,
+        "personal/work/candidate-yusuf-aksoy.md": true,
+        "personal/work/interview-elke-symoens.md": true,
+        "personal/work/second-rounds.md": true,
+        "personal/work/update-hiring.md": false
+      },
+      "fixed_by": [
+        "control_d",
+        "control_e"
+      ]
+    },
+    {
+      "id": "s0-17",
+      "kind": "crowding",
+      "before": 1,
+      "oracle": 0,
+      "control_c": 3,
+      "control_d": 1,
+      "control_e": 3,
+      "characters": {
+        "before": 5268,
+        "oracle": 2408,
+        "control_c": 12054,
+        "control_d": 10668,
+        "control_e": 30266
+      },
+      "right_in_first_five": {
+        "personal/thuis/feest-mama-70.md": true,
+        "personal/thuis/cadeau-mama-70.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/thuis/feest-mama-70.md": true,
+        "personal/thuis/cadeau-mama-70.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-18",
+      "kind": "stale_copy",
+      "before": 3,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 3,
+      "control_e": 3,
+      "characters": {
+        "before": 5064,
+        "oracle": 860,
+        "control_c": 4683,
+        "control_d": 10739,
+        "control_e": 18268
+      },
+      "right_in_first_five": {
+        "personal/koor/zangles-marc-lente-2027.md": true
+      },
+      "original_headroom": false,
+      "right_in_first_ten": {
+        "personal/koor/zangles-marc-lente-2027.md": true
+      },
+      "fixed_by": []
+    },
+    {
+      "id": "s0-19",
+      "kind": "long_engram",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 3,
+      "control_d": 0,
+      "control_e": 3,
+      "characters": {
+        "before": 6948,
+        "oracle": 5873,
+        "control_c": 13230,
+        "control_d": 13815,
+        "control_e": 26311
+      },
+      "right_in_first_five": {
+        "personal/thuis/oudercomite-bramenpad-notities.md": true
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "personal/thuis/oudercomite-bramenpad-notities.md": true
+      },
+      "fixed_by": [
+        "control_c",
+        "control_e"
+      ]
+    },
+    {
+      "id": "s0-20",
+      "kind": "scattered",
+      "before": 0,
+      "oracle": 3,
+      "control_c": 0,
+      "control_d": 0,
+      "control_e": 0,
+      "characters": {
+        "before": 4071,
+        "oracle": 1795,
+        "control_c": 3904,
+        "control_d": 10363,
+        "control_e": 13838
+      },
+      "right_in_first_five": {
+        "gezin/kinderen/paardenkamp-mila-2027.md": false,
+        "gezin/kinderen/sportkamp-tuur-2027.md": false,
+        "gezin/kinderen/betaald-sportkamp.md": true,
+        "gezin/kinderen/muziekkamp-mila-2027.md": true
+      },
+      "original_headroom": true,
+      "right_in_first_ten": {
+        "gezin/kinderen/paardenkamp-mila-2027.md": false,
+        "gezin/kinderen/sportkamp-tuur-2027.md": true,
+        "gezin/kinderen/betaald-sportkamp.md": true,
+        "gezin/kinderen/muziekkamp-mila-2027.md": true
+      },
+      "fixed_by": []
+    }
+  ],
+  "majority_passes": {
+    "before": 8,
+    "oracle": 16,
+    "control_c": 13,
+    "control_d": 9,
+    "control_e": 14
+  },
+  "passes_out_of_60": {
+    "before": 25,
+    "oracle": 49,
+    "control_c": 38,
+    "control_d": 28,
+    "control_e": 42
+  },
+  "by_kind": {
+    "crowding": {
+      "before": 4,
+      "oracle": 4,
+      "control_c": 5,
+      "control_d": 4,
+      "control_e": 5
+    },
+    "stale_copy": {
+      "before": 4,
+      "oracle": 5,
+      "control_c": 4,
+      "control_d": 4,
+      "control_e": 4
+    },
+    "long_engram": {
+      "before": 0,
+      "oracle": 3,
+      "control_c": 4,
+      "control_d": 0,
+      "control_e": 4
+    },
+    "scattered": {
+      "before": 0,
+      "oracle": 4,
+      "control_c": 0,
+      "control_d": 1,
+      "control_e": 1
+    }
+  },
+  "characters": {
+    "before": {
+      "mean": 6308.85,
+      "maximum": 8482
+    },
+    "oracle": {
+      "mean": 2900.1,
+      "maximum": 6764
+    },
+    "control_c": {
+      "mean": 10899.8,
+      "maximum": 19972
+    },
+    "control_d": {
+      "mean": 12555.9,
+      "maximum": 15710
+    },
+    "control_e": {
+      "mean": 22871.5,
+      "maximum": 31684
+    }
+  },
+  "qualifying_fixed": {
+    "control_c": 3,
+    "control_d": 1,
+    "control_e": 4
+  },
+  "file_results": 0
+}

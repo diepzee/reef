@@ -39,6 +39,12 @@ export REEF_EMBEDDING_URL=http://127.0.0.1:11434
   --scenarios eval/dream/headroom/scenarios-v1.json \
   --reuse-world eval/dream/results/rug146-world \
   --output eval/dream/results/rug146-stage0
+
+# Additional c/d/e controls, on that completed run's unchanged loaded memory.
+# No reload, new stored embeddings, or repeated baseline/oracle model calls.
+.venv/bin/python scripts/eval/dream_headroom.py \
+  --extend eval/dream/results/rug146-stage0 \
+  --output eval/dream/results/rug146-open-controls
 ```
 
 Each invocation needs a fresh output directory. Without `--reuse-world` it
@@ -80,6 +86,29 @@ small frozen memory uses the product's normal no-reranker route.
   status changes receive links only in **control_b_scattered**, a fifth condition
   reported separately and never used for the A2 threshold. It is measured three
   times per question, just like the primary controls.
+- **Control c (open):** open the original first five engrams using product
+  `open`; replace each recall passage with its complete body and preserve
+  order and metadata.
+- **Control d (ten):** actual product `recall(limit=10)` results, unchanged.
+- **Control e (ten and open):** apply control c's complete-body rule to the
+  ten results from control d. File results, if present, retain their passages
+  and are reported separately.
+
+The extension checks the original scenario and hook hashes, model, search
+settings, owner and memory contents. It reuses the successful original judge
+calibration. Earlier link-control changes are temporarily undone on their
+source engrams, preserving original world replacement links. Every fresh
+default recall must exactly match its saved baseline. The transaction then
+rolls back; complete content, link and stored-vector hashes must match before
+any answers are requested. The new results folder includes raw open responses,
+all c/d/e inputs and verdicts, and a digest manifest proving that the earlier
+artifacts were left unchanged.
+
+`characters.json` gives the Unicode character count per question and condition
+of the exact answer prompt: instruction, fixed data-handling suffix, and JSON
+question/date/context including metadata. It excludes fixed CLI/system/schema
+overhead. This is a comparable input-size measure, not tokens or a price.
+Before and oracle counts come from their saved inputs, without new calls.
 
 The answerer receives only question, fixed date and passages, including the
 product's reference metadata. It sees no labels or required facts. Three
