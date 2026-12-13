@@ -27,10 +27,6 @@ DEFAULT_RETURN_PATH = "/app"
 #: not name -- a scheme, a host, a backslash, a fragment -- is refused.
 _RETURN_PATH = re.compile(r"/app(/[A-Za-z0-9._~%@+-]+)*/?(\?[A-Za-z0-9._~%&=+-]*)?")
 
-#: A plausible address and nothing else: it is only ever a hint to the
-#: sign-in page, so a strange one is dropped, never repaired.
-_LOGIN_HINT = re.compile(r"[^@\s<>\"'\\]+@[^@\s<>\"'\\]+")
-
 
 def safe_return_path(raw: str | None) -> str:
     """Return ``raw`` if it is a path inside the app, else the app's home.
@@ -60,24 +56,6 @@ def safe_return_path(raw: str | None) -> str:
         # Still encoded after three rounds: nothing honest looks like that.
         return DEFAULT_RETURN_PATH
     return raw
-
-
-def safe_login_hint(raw: str | None) -> str | None:
-    """Return ``raw`` if it looks like an email address, else None.
-
-    The hint only fills in the address field on the sign-in page. It proves
-    nothing and grants nothing: the address that counts is the one the
-    provider verifies afterwards.
-
-    :param raw: the hint asked for, straight from the query string
-    :returns: the trimmed, lowercased address, or None when it is not one
-    """
-    if not raw:
-        return None
-    hint = raw.strip().lower()
-    if len(hint) > 254 or not _LOGIN_HINT.fullmatch(hint):
-        return None
-    return hint
 
 
 class OIDCError(Exception):

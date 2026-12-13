@@ -19,7 +19,7 @@ import {
 import { InvitePass } from "./InvitePass";
 
 const LINK =
-  "https://reef.example/app/invited/0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10#email=nora@example.com";
+  "https://reef.example/app/invited/0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10";
 const MESSAGE = `Ada invited you to the space trip on reef. Open this link and sign in with nora@example.com: ${LINK}`;
 
 /** What the fake clipboard was last given. */

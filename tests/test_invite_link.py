@@ -24,7 +24,6 @@ from reef.web.oidc import (
     _seal_oauth,
     _sign,
     _unseal_oauth,
-    safe_login_hint,
     safe_return_path,
 )
 from reef.web.routes_api import register_api_routes
@@ -115,8 +114,8 @@ async def _open_link(client, fake, link: str, email: str) -> httpx.Response:
     """Open an invitation link signed out, and sign in as ``email``.
 
     Does what the browser does: the app finds no session, sends the person
-    to the login route with the page they were on and the address from the
-    link's fragment, and the provider sends them back to the callback.
+    to the login route with the page they were on, and the provider sends
+    them back to the callback.
 
     :param client: the HTTP client, holding no session
     :param fake: the fake upstream
@@ -125,18 +124,13 @@ async def _open_link(client, fake, link: str, email: str) -> httpx.Response:
     :returns: the callback's response
     """
     url = urlparse(link)
-    hint = parse_qs(url.fragment).get("email", [""])[0]
     space_id = url.path.rsplit("/", 1)[-1]
     assert (await client.get(f"/api/invited/{space_id}")).status_code == 401
-    params = {"return_to": url.path} | ({"login_hint": hint} if hint else {})
-    login = await client.get("/api/auth/login", params=params)
+    login = await client.get("/api/auth/login", params={"return_to": url.path})
     assert login.status_code == 302
-    authorize = parse_qs(urlparse(login.headers["location"]).query)
-    assert authorize.get("login_hint", [""]) == [hint]
+    state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
     fake.sign_in_as(email)
-    return await client.get(
-        "/api/auth/callback", params={"code": "c", "state": authorize["state"][0]}
-    )
+    return await client.get("/api/auth/callback", params={"code": "c", "state": state})
 
 
 # --- What the inviter is handed --------------------------------------------
@@ -147,9 +141,7 @@ async def test_a_space_invite_answers_with_a_link_and_a_message(site, world):
     client, _ = site
     alice, _, team = world
     body = await _invite_to_team(client, alice)
-    assert body["link"] == (
-        f"https://reef.example/app/invited/{team.id}#email=nora@example.com"
-    )
+    assert body["link"] == f"https://reef.example/app/invited/{team.id}"
     assert body["message"] == (
         "Alice invited you to the space team on reef. "
         f"Open this link and sign in with nora@example.com: {body['link']}"
@@ -164,7 +156,7 @@ async def test_a_reef_invite_answers_with_a_link_to_the_app_home(site, world):
     _login(client, alice)
     response = await client.post("/api/invites", json={"email": INVITED}, headers=CSRF)
     body = response.json()
-    assert body["link"] == "https://reef.example/app#email=nora@example.com"
+    assert body["link"] == "https://reef.example/app"
     assert body["message"] == (
         "Alice invited you to reef. "
         f"Open this link and sign in with nora@example.com: {body['link']}"
@@ -175,23 +167,25 @@ async def test_a_reef_invite_answers_with_a_link_to_the_app_home(site, world):
 def test_without_a_site_address_there_is_no_link(monkeypatch):
     """A deployment that does not know its own address invents none."""
     monkeypatch.setattr(get_settings().web, "base_url", "")
-    assert invite_link(INVITED, uuid4()) == ""
+    assert invite_link(uuid4()) == ""
     assert "sends no invitation email" in relay_instructions("")
 
 
-def test_the_link_carries_no_secret(monkeypatch):
-    """Everything in the link is something the inviter already typed or knew.
+async def test_the_link_carries_no_secret_and_no_address(site, world):
+    """The link is the app's address and the space's id, and nothing else.
 
-    Two links for the same invitation are identical: there is no token in
-    them to differ, so there is nothing in them to steal.
+    No token, so there is nothing in it to steal; and no email address, so
+    none reaches a request log or fills in a sign-in page.
     """
-    monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example")
-    space_id = uuid4()
-    link = invite_link("a+b@example.com", space_id)
-    assert link == invite_link("a+b@example.com", space_id)
-    assert (
-        link == f"https://reef.example/app/invited/{space_id}#email=a%2Bb@example.com"
-    )
+    client, _ = site
+    alice, _, team = world
+    body = await _invite_to_team(client, alice)
+    assert body["link"] == invite_link(team.id)
+    url = urlparse(body["link"])
+    assert (url.query, url.fragment) == ("", "")
+    assert "@" not in body["link"]
+    # The address is in the words around the link, where it belongs.
+    assert f"sign in with {INVITED}" in body["message"]
 
 
 # --- Opening the link ------------------------------------------------------
@@ -212,16 +206,6 @@ async def test_the_invited_person_lands_in_the_space_after_signing_in(site, worl
     assert landed.json() == {"space": "team"}
     members = await client.get("/api/spaces/team/members")
     assert members.status_code == 200
-
-
-async def test_the_link_works_without_the_address_in_it(site, world):
-    """The fragment is a convenience: cut it off and nothing else changes."""
-    client, fake = site
-    alice, _, team = world
-    link = (await _invite_to_team(client, alice))["link"].split("#")[0]
-    callback = await _open_link(client, fake, link, INVITED)
-    assert callback.headers["location"] == f"/app/invited/{team.id}"
-    assert (await client.get(f"/api/invited/{team.id}")).json() == {"space": "team"}
 
 
 async def test_a_member_with_another_address_gains_nothing(site, world, graph):
@@ -320,7 +304,31 @@ SAFE_PATHS = [
     "/app/s/team",
     "/app/s/my%20space/engram/notes/a.md",
     "/app/s/team?tab=files",
+    # Each of these looks like a way out and is not one: a browser reads
+    # every one as a path segment on this origin, never as a host. An encoded
+    # look-alike slash stays encoded, and a single dot goes nowhere.
+    "/app/@evil",
+    "/app/%E2%81%84evil",
+    "/app/%EF%BC%8Fevil",
+    "/app/%2e",
 ]
+
+
+@pytest.mark.parametrize("path", SAFE_PATHS)
+async def test_a_kept_path_is_a_redirect_on_this_origin(site, world, path):
+    """End to end, every kept path leaves as a relative ``/app`` redirect."""
+    client, fake = site
+    login = await client.get("/api/auth/login", params={"return_to": path})
+    state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+    fake.sign_in_as("alice@x.com")
+    callback = await client.get(
+        "/api/auth/callback", params={"code": "c", "state": state}
+    )
+    location = callback.headers["location"]
+    assert location == path
+    assert urlparse(location).netloc == ""
+    assert httpx.URL("https://reef.example").join(location).host == "reef.example"
+
 
 UNSAFE_PATHS = [
     None,
@@ -354,6 +362,15 @@ UNSAFE_PATHS = [
     "/app/ evil",
     "javascript:alert(1)",
     "/app/" + "a" * 600,
+    "/app/%00",
+    "/app/%09x",
+    "/app/%25252f%25252f",
+    "/app/%2525252f%2525252f",
+    "/app/%25",
+    "%25",
+    "/app;x",
+    "/app/\u2044evil",
+    "/app/\uff0fevil",
 ]
 
 
@@ -396,44 +413,29 @@ def test_a_cookie_sealed_before_return_paths_existed_lands_at_home():
     assert _unseal_oauth(token, secret="k") == ("s", "v", "/app")
 
 
-# --- The sign-in hint: an address or nothing -------------------------------
+# --- No sign-in hint -------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("raw", "hint"),
-    [
-        ("nora@example.com", "nora@example.com"),
-        (" Nora@Example.com ", "nora@example.com"),
-        ("a+b@example.com", "a+b@example.com"),
-        (None, None),
-        ("", None),
-        ("not-an-address", None),
-        ("a@b@example.com", None),
-        ("nora@example.com&prompt=none", "nora@example.com&prompt=none"),
-        ('"><script>@example.com', None),
-        ("nora @example.com", None),
-        ("a" * 250 + "@example.com", None),
-    ],
-)
-def test_the_hint_is_an_address_or_dropped(raw, hint):
-    """A hint that is not plainly an address never reaches the provider."""
-    assert safe_login_hint(raw) == hint
+async def test_a_login_hint_in_the_query_is_ignored_and_not_forwarded(site):
+    """The login route passes no address on to the provider, asked or not.
 
-
-async def test_login_without_a_hint_sends_none(site):
-    """The plain sign-in link is unchanged."""
-    client, _ = site
-    login = await client.get("/api/auth/login")
-    query = parse_qs(urlparse(login.headers["location"]).query)
-    assert "login_hint" not in query
-
-
-async def test_a_hint_cannot_add_parameters_to_the_authorize_request(site):
-    """The hint is one encoded value, whatever is typed into it."""
+    A hint would put an email address in request logs and telemetry, and
+    would let a link fill in somebody else's address on the sign-in page.
+    """
     client, _ = site
     login = await client.get(
-        "/api/auth/login", params={"login_hint": "nora@example.com&prompt=none"}
+        "/api/auth/login",
+        params={"login_hint": "nora@example.com", "return_to": "/app/s/team"},
     )
+    assert login.status_code == 302
+    assert "nora" not in login.headers["location"]
     query = parse_qs(urlparse(login.headers["location"]).query)
-    assert query["login_hint"] == ["nora@example.com&prompt=none"]
-    assert "prompt" not in query
+    assert set(query) == {
+        "response_type",
+        "client_id",
+        "redirect_uri",
+        "state",
+        "code_challenge",
+        "code_challenge_method",
+        "scope",
+    }

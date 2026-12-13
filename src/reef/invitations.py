@@ -12,7 +12,6 @@ inviting an address reef already knows costs nothing.
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from urllib.parse import quote
 from uuid import UUID
 
 from reef import audit
@@ -106,7 +105,7 @@ async def next_invite_at(
     return oldest + timedelta(days=INVITE_WINDOW_DAYS)
 
 
-def invite_link(email: str, space_id: UUID | None = None) -> str:
+def invite_link(space_id: UUID | None = None) -> str:
     """Return the link an inviter passes on, or ``""`` with no site address.
 
     The link is an ordinary address inside the app: the space's page for a
@@ -116,11 +115,11 @@ def invite_link(email: str, space_id: UUID | None = None) -> str:
     sign in with -- so the link can be forwarded, posted or guessed without
     letting anybody in.
 
-    The invited address rides in the fragment, which a browser never sends
-    to a server or puts in a ``Referer`` header. It only fills in the sign-in
-    page; the link works the same with it cut off.
+    It does not carry the invited address either. An address in a link ends
+    up in request logs and telemetry, and a link that fills in an address on
+    the sign-in page is a way to steer somebody into the wrong account. The
+    message around the link says which address to use.
 
-    :param email: the invited address, used as the sign-in hint
     :param space_id: the space invited into, or None for reef itself
     :returns: the absolute link, or ``""`` when the deployment has no
         ``base_url`` to build one from
@@ -128,8 +127,7 @@ def invite_link(email: str, space_id: UUID | None = None) -> str:
     base_url = get_settings().web.base_url.rstrip("/")
     if not base_url:
         return ""
-    path = f"/app/invited/{space_id}" if space_id else "/app"
-    return f"{base_url}{path}#email={quote(email, safe='@')}"
+    return f"{base_url}/app/invited/{space_id}" if space_id else f"{base_url}/app"
 
 
 def relay_instructions(link: str = "") -> str:
@@ -265,7 +263,7 @@ async def invite_to_reef(
         remaining budget
     """
     entry, created = await allowlist(inviter, email, display_name)
-    link = invite_link(entry.email)
+    link = invite_link()
     return {
         "email": entry.email,
         "already_known": not created,

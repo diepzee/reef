@@ -34,7 +34,6 @@ from reef.web.oidc import (
     _unseal_oauth,
     authkit_domain,
     pkce_pair,
-    safe_login_hint,
     safe_return_path,
     seal_join,
     token_sid,
@@ -180,11 +179,11 @@ def register_auth_routes(
     async def login(request: Request) -> Response:
         """Redirect to AuthKit with a fresh PKCE challenge and CSRF state.
 
-        Two optional query parameters, and neither is authority. ``return_to``
+        One optional query parameter, and it is not authority. ``return_to``
         is the app path to land on afterwards; anything but a path under
-        ``/app`` is replaced by ``/app``. ``login_hint`` is an address to
-        fill in on the sign-in page. Who the person is, and what they may
-        see, is still decided only by the address the provider verifies.
+        ``/app`` is replaced by ``/app``. Nothing else from the query string
+        is read or passed on to the provider. Who the person is, and what
+        they may see, is decided only by the address the provider verifies.
 
         :param request: the incoming request
         :returns: a 302 redirect, or 503 if auth is unconfigured
@@ -206,9 +205,6 @@ def register_auth_routes(
             "code_challenge_method": "S256",
             "scope": "openid profile email",
         }
-        login_hint = safe_login_hint(request.query_params.get("login_hint"))
-        if login_hint:
-            params["login_hint"] = login_hint
         response = RedirectResponse(
             f"{domain}/oauth2/authorize?{urlencode(params)}", status_code=302
         )

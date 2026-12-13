@@ -140,7 +140,7 @@ test("a budget that cannot be fetched does not break the form", async () => {
 });
 
 test("a successful invite hands over the message to pass on", async () => {
-  const link = "https://reef.example/app#email=new@example.com";
+  const link = "https://reef.example/app";
   const message = `Ada invited you to reef. Open this link and sign in with new@example.com: ${link}`;
   respond = () => ({
     email: "new@example.com",

@@ -375,7 +375,7 @@ async def invite(
     # per-person: the invitee may know this space under another one, and
     # which one is theirs to know -- the id says nothing about it, and opens
     # nothing for anybody who is not a member.
-    link = invite_link(email, space.id)
+    link = invite_link(space.id)
     return {
         "space": slug,
         "email": email,

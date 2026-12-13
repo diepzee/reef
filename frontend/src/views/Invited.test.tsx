@@ -9,7 +9,7 @@
  */
 
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { MeContext } from "../useMe";
@@ -113,15 +113,14 @@ test("another address is told so, and shown which one they are using", async () 
   expect(navigated).toEqual([]);
 });
 
-test("the refusal shows nothing the link carried or the space holds", async () => {
+test("the refusal shows nothing about the space", async () => {
   answer = () => {
     throw new FakeApiError(404, "not_found");
   };
-  const { container } = open("#email=nora@example.com");
+  const { container } = open();
   await waitFor(() =>
     expect(screen.getByText("This invitation is for another address")).toBeDefined(),
   );
-  expect(container.textContent).not.toContain("nora@example.com");
   expect(container.textContent).not.toContain("trip");
   expect(container.textContent).not.toContain(SPACE_ID);
 });
@@ -135,4 +134,32 @@ test("a signed-out visitor sees no refusal while sign-in takes over", async () =
   expect(screen.queryByText("This invitation is for another address")).toBeNull();
   expect(screen.getByText("Opening your invitation…")).toBeDefined();
   expect(navigated).toEqual([]);
+});
+
+test("a server error is not mistaken for somebody else's invitation", async () => {
+  answer = () => {
+    throw new FakeApiError(500, "error");
+  };
+  open();
+  await waitFor(() =>
+    expect(screen.getByText("Could not open this invitation")).toBeDefined(),
+  );
+  expect(screen.queryByText("This invitation is for another address")).toBeNull();
+  expect(navigated).toEqual([]);
+});
+
+test("a dropped connection gets the same neutral state, and a retry", async () => {
+  answer = () => {
+    throw new TypeError("Failed to fetch");
+  };
+  open();
+  await waitFor(() =>
+    expect(screen.getByText("Could not open this invitation")).toBeDefined(),
+  );
+  expect(screen.queryByText("This invitation is for another address")).toBeNull();
+
+  answer = () => ({ space: "trip" });
+  fireEvent.click(screen.getByText("Try again"));
+  await waitFor(() => expect(navigated).toEqual([{ to: "/s/trip", replace: true }]));
+  expect(asked.length).toBeGreaterThan(1);
 });

@@ -3,15 +3,15 @@
  *
  * An invitation link is an ordinary app address, so the thing that makes it
  * "land in the space" is simply this: signing in brings a person back to
- * the page they opened. The address in the link's fragment is only a hint
- * for the sign-in page.
+ * the page they opened. Nothing else travels with them — above all no
+ * address to fill in on the sign-in page.
  */
 
 import { expect, test } from "bun:test";
 
 import { loginUrl } from "./loginUrl";
 
-/** A location with just the parts `loginUrl` reads. */
+/** A location with the parts a browser has. */
 function at(pathname: string, search = "", hash = "") {
   return { pathname, search, hash };
 }
@@ -27,39 +27,17 @@ test("any other page is where sign-in comes back to", () => {
   );
 });
 
-test("a space invitation returns to the space and hints the address", () => {
-  const url = loginUrl(
-    at("/app/invited/0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10", "", "#email=nora@example.com"),
-  );
-  const params = new URL(url, "http://localhost").searchParams;
-  expect(params.get("return_to")).toBe(
-    "/app/invited/0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10",
-  );
-  expect(params.get("login_hint")).toBe("nora@example.com");
-});
-
-test("an invitation to reef itself only hints the address", () => {
-  expect(loginUrl(at("/app", "", "#email=nora@example.com"))).toBe(
-    "/api/auth/login?login_hint=nora%40example.com",
+test("a space invitation returns to the invitation", () => {
+  expect(loginUrl(at("/app/invited/0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10"))).toBe(
+    "/api/auth/login?return_to=%2Fapp%2Finvited%2F0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10",
   );
 });
 
-test("a plus sign in the address survives the trip", () => {
-  const url = loginUrl(at("/app", "", "#email=a%2Bb@example.com"));
-  expect(new URL(url, "http://localhost").searchParams.get("login_hint")).toBe(
-    "a+b@example.com",
-  );
-});
-
-test("the fragment never ends up in the return path", () => {
-  const url = loginUrl(at("/app/s/team", "", "#email=nora@example.com"));
-  expect(new URL(url, "http://localhost").searchParams.get("return_to")).toBe(
-    "/app/s/team",
-  );
-});
-
-test("an unrelated fragment is not mistaken for a hint", () => {
-  expect(loginUrl(at("/app/s/team/engram/a.md", "", "#heading"))).toBe(
-    "/api/auth/login?return_to=%2Fapp%2Fs%2Fteam%2Fengram%2Fa.md",
+test("nothing in the fragment reaches the sign-in address", () => {
+  // An address here would be logged with the request, and would let a link
+  // fill in somebody else's address on the sign-in page.
+  expect(loginUrl(at("/app", "", "#email=nora@example.com"))).toBe("/api/auth/login");
+  expect(loginUrl(at("/app/s/team", "", "#email=nora@example.com"))).toBe(
+    "/api/auth/login?return_to=%2Fapp%2Fs%2Fteam",
   );
 });

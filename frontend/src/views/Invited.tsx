@@ -11,6 +11,10 @@
  * show nothing about the space, its members or who was invited — it does
  * not know any of it. All it can honestly say is which address the reader
  * is signed in with, and that an invitation works only for its own address.
+ *
+ * Only that "not found" means so. A server error or a dropped connection
+ * says nothing about whose invitation it is, so it gets its own plain
+ * "could not open" state with a way to try again.
  */
 
 import { useEffect, useState } from "react";
@@ -24,11 +28,12 @@ export default function Invited() {
   const { spaceId = "" } = useParams();
   const navigate = useNavigate();
   const { me } = useMe();
-  const [refused, setRefused] = useState(false);
+  const [outcome, setOutcome] = useState<"opening" | "refused" | "failed">("opening");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    setRefused(false);
+    setOutcome("opening");
     apiGet<InvitedSpace>(`/api/invited/${encodeURIComponent(spaceId)}`)
       .then((found) => {
         if (!cancelled) {
@@ -37,16 +42,34 @@ export default function Invited() {
       })
       .catch((err) => {
         // A 401 is already being handled by apiGet's redirect to the login
-        // route; anything else means there is no space here for this person.
+        // route.
         if (err instanceof ApiError && err.status === 401) return;
-        if (!cancelled) setRefused(true);
+        if (cancelled) return;
+        // Only "not found" means there is no space here for this person.
+        setOutcome(err instanceof ApiError && err.status === 404 ? "refused" : "failed");
       });
     return () => {
       cancelled = true;
     };
-  }, [spaceId, navigate]);
+  }, [spaceId, navigate, attempt]);
 
-  if (!refused) return <p className="muted">Opening your invitation…</p>;
+  if (outcome === "opening") return <p className="muted">Opening your invitation…</p>;
+
+  if (outcome === "failed") {
+    return (
+      <div>
+        <div className="export-head">
+          <h1>Could not open this invitation</h1>
+          <p className="muted">
+            Something went wrong on the way. The invitation itself is not affected.
+          </p>
+        </div>
+        <button type="button" onClick={() => setAttempt((count) => count + 1)}>
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div>
