@@ -1,0 +1,10 @@
+# Proposes updates for the base images, which the Dockerfiles pin by digest.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /deploy/embed
+      - /deploy/rerank
+    schedule:
+      interval: weekly

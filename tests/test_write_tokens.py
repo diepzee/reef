@@ -19,7 +19,7 @@ from reef.models import UsedWriteToken
 @pytest.fixture(autouse=True)
 def signing_key(monkeypatch) -> None:
     """Give staged tokens a signing key for each test."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
 
 
 def replacement(body: str = "new") -> dict:

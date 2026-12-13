@@ -16,7 +16,7 @@ async def test_write_refuses_two_leading_relation_blocks(
     household, monkeypatch
 ) -> None:
     """Taking the first block cannot leave another one for a later save."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "old.md", "old")
     with pytest.raises(MethodError) as caught:
@@ -50,7 +50,7 @@ async def test_shared_section_cannot_plant_a_block(household, monkeypatch) -> No
     """Moving an interior block to the start of a shared body is refused."""
     from reef.config import get_settings
 
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "notes.md", "Keep.\n\n" + BLOCK + "section")
     with pytest.raises(MethodError) as caught:

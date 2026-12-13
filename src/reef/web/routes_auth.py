@@ -186,7 +186,7 @@ def register_auth_routes(
         base_url = get_settings().web.base_url
         if not domain or not client_id or not base_url:
             return JSONResponse({"error": "auth_unconfigured"}, status_code=503)
-        state = secrets.token_hex(16)
+        state = secrets.token_hex(32)
         verifier, challenge = pkce_pair()
         redirect_uri = f"{base_url}/api/auth/callback"
         query = urlencode(

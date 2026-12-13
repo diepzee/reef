@@ -10,4 +10,4 @@ FILENAME_CHARS = 512
 MIME_CHARS = 255
 
 #: The shortest signing secret for session cookies and staged tokens.
-MIN_SECRET_LENGTH = 32
+MIN_SECRET_LENGTH = 64

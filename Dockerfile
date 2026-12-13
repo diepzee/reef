@@ -1,11 +1,14 @@
-FROM oven/bun:1 AS frontend
+# Every base image is pinned by digest, so a build cannot pick up a changed
+# image under the same tag. Dependabot proposes the updates
+# (.github/dependabot.yml).
+FROM oven/bun:1@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS frontend
 WORKDIR /fe
 COPY frontend/package.json frontend/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY frontend/ ./
 RUN bun run build
 
-FROM python:3.13-slim
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 # postgresql-client-18, not Debian's default. pg_dump refuses to dump from a
 # server newer than itself ("aborting because of server version mismatch"),
 # and Railway's managed Postgres is 18.4 while trixie ships 17.x -- so the
@@ -48,7 +51,7 @@ https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
 RUN groupadd --system --gid 48271 reader \
     && useradd --system --uid 48271 --gid 48271 --no-create-home \
         --shell /usr/sbin/nologin reader
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 /uv /usr/local/bin/uv
 WORKDIR /app
 # LICENSE travels with pyproject.toml because the metadata names it:
 # `license-files` is a build-time input, so `uv sync` below fails outright

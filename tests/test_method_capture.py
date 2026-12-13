@@ -23,7 +23,7 @@ CAP = 1_000
 
 async def test_replaces_stages_the_whole_batch(household, monkeypatch, seed) -> None:
     """Three engrams wait for yes, then all bodies and relations are saved."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "old.md", "old")
     await save_as(me, "personal", "unchanged.md", "before")
@@ -62,7 +62,7 @@ async def test_confirmed_write_retry_and_removed_link_replay(
     household, monkeypatch
 ) -> None:
     """A retry writes normally, but a removed replacement needs a fresh yes."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "old.md", "old")
     items = [{"path": "new.md", "body": "---\nreplaces: [[old.md]]\n---\nnew"}]
@@ -88,7 +88,7 @@ async def test_confirmation_flag_means_a_token_was_taken_for_pairs(
     household, monkeypatch
 ) -> None:
     """Arbitrary confirm text and a no-op retry confer no confirmation authority."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "old.md", "old")
     real_save = capture.save_engram
@@ -129,7 +129,7 @@ async def test_first_write_checks_the_save_before_asking(
     household, monkeypatch, case, code
 ) -> None:
     """A refusal already knowable on the first call names the affected path."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     space = "household" if case == "private" else "personal"
     await save_as(me, space, "old.md", "old")
@@ -156,7 +156,7 @@ async def test_confirmation_binds_source_version_and_target_id(
     household, monkeypatch, seed, change
 ) -> None:
     """The same paths cannot conceal an edited source or a recreated target."""
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     old = await save_as(me, "personal", "old.md", "old")
     await save_as(me, "personal", "new.md", "before")
@@ -181,7 +181,7 @@ async def test_replaces_token_is_bound_to_this_call(
     """Another pair, source, person or action cannot reuse the token."""
     from reef.methods import staged
 
-    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 32)
+    monkeypatch.setattr(get_settings().web, "session_secret", "x" * 64)
     me = caller_for(household["wouter"])
     for path in ("old.md", "other.md"):
         await save_as(me, "household", path, path)
