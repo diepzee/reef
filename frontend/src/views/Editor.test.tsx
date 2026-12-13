@@ -208,3 +208,26 @@ test("a refusal that is not a conflict is shown with its reason", async () => {
     ).toBeDefined(),
   );
 });
+
+test("a wiki link in the preview opens in a new tab, so the draft survives", async () => {
+  const opened: unknown[][] = [];
+  const original = window.open;
+  window.open = ((...args: unknown[]) => {
+    opened.push(args);
+    return null;
+  }) as typeof window.open;
+  try {
+    renderEditor();
+    fireEvent.change(bodyBox(), { target: { value: "See [[family:plan.md]]." } });
+    fireEvent.click(screen.getByText("Preview"));
+    const link = screen.getByText("plan").closest("a")!;
+    expect(link.getAttribute("href")).toBe("/s/family/engram/plan.md");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(opened).toEqual([["/s/family/engram/plan.md", "_blank", "noopener"]]);
+    expect(navigated).toEqual([]);
+    fireEvent.click(screen.getByText("Edit"));
+    expect(bodyBox().value).toBe("See [[family:plan.md]].");
+  } finally {
+    window.open = original;
+  }
+});

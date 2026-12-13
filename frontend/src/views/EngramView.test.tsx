@@ -333,3 +333,47 @@ test("the page still folds when storage is unavailable", async () => {
     if (original) Object.defineProperty(window, "localStorage", original);
   }
 });
+
+// --- wiki links ------------------------------------------------------------
+
+test("a click on a wiki link navigates inside the app", async () => {
+  engram = { ...engram, body: "See [[family:plan.md|the plan]]." };
+  await renderEngram("packing.md");
+  const link = screen.getByText("the plan").closest("a")!;
+  expect(link.getAttribute("href")).toBe("/s/family/engram/plan.md");
+  // Not prevented means the browser would load the address: a full reload.
+  expect(fireEvent.click(link)).toBe(false);
+  expect(navigated).toEqual(["/s/family/engram/plan.md"]);
+});
+
+test("a wiki link in a heading of a folding engram navigates too", async () => {
+  engram = { ...engram, body: "# Trip to [[route.md]]\n\nSee [[boots.md]]." };
+  await renderEngram("packing.md");
+  fireEvent.click(screen.getByText("route"));
+  fireEvent.click(screen.getByText("boots"));
+  expect(navigated).toEqual(["/s/trip/engram/route.md", "/s/trip/engram/boots.md"]);
+});
+
+test("a modified or middle click on a wiki link is left to the browser", async () => {
+  engram = { ...engram, body: "See [[plan.md]]." };
+  await renderEngram("packing.md");
+  const link = screen.getByText("plan");
+  for (const init of [
+    { metaKey: true },
+    { ctrlKey: true },
+    { shiftKey: true },
+    { altKey: true },
+    { button: 1 },
+  ]) {
+    expect(fireEvent.click(link, init)).toBe(true);
+  }
+  expect(navigated).toEqual([]);
+});
+
+test("a web link in the body is not taken over", async () => {
+  engram = { ...engram, body: "[site](https://example.com) and [inside](/s/trip/engram/x.md)" };
+  await renderEngram("packing.md");
+  expect(fireEvent.click(screen.getByText("site"))).toBe(true);
+  expect(fireEvent.click(screen.getByText("inside"))).toBe(true);
+  expect(navigated).toEqual([]);
+});

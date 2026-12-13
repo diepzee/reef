@@ -11,7 +11,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { useIndex } from "../IndexProvider";
-import { renderMarkdown } from "../markdown";
+import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { indexDescription } from "../summary";
 import type { Engram } from "../types";
 
@@ -297,6 +297,14 @@ export function EngramEditor({
           {preview ? (
             <div
               className="page-body ed-input editor-preview"
+              // A wiki link opens in a new tab here: following it in this
+              // tab would throw away the draft.
+              onClick={(event) => {
+                const to = wikiLinkClickTarget(event);
+                if (to === null) return;
+                event.preventDefault();
+                window.open(to, "_blank", "noopener");
+              }}
               // Safe: renderMarkdown always runs its output through DOMPurify.
               dangerouslySetInnerHTML={{ __html: renderMarkdown(body, space) }}
             />

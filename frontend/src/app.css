@@ -1693,6 +1693,38 @@ a.topbar-crumb:hover {
   margin-bottom: 5px;
 }
 
+/*
+ * A wiki link points at another engram, so it reads as part of the text:
+ * ink with a quiet underline, where a web link is the accent colour. It
+ * takes the accent only when pointed at or focused.
+ */
+.page-body a.wikilink {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--faint);
+  transition: color var(--t-fast) var(--ease);
+}
+
+.page-body a.wikilink:hover,
+.page-body a.wikilink:focus-visible {
+  color: var(--accent);
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+/* The other space's name, for a link that leaves this space. */
+.page-body .wikilink-space {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
 .page-body img {
   max-width: 100%;
   height: auto;
