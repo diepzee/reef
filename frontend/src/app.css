@@ -3370,6 +3370,34 @@ input.ed-tag-input:focus {
   font-size: var(--text-sm);
 }
 
+/* InvitePass — the message an inviter sends themselves. */
+.invite-pass {
+  margin: 8px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--ground);
+}
+
+.invite-pass-label {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.invite-pass-message {
+  margin: 8px 0 10px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.invite-pass-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .mbs-rename-open {
   width: 100%;
   justify-content: space-between;

@@ -378,3 +378,48 @@ test("a half-armed deletion does not survive closing the sheet", () => {
   expect(screen.queryByText("Permanently delete trip")).toBeNull();
   expect(screen.getByText("Delete this space…")).toBeDefined();
 });
+
+/** Invite an address through the owner's form. */
+function inviteGuest() {
+  fireEvent.change(screen.getByLabelText("Email address"), {
+    target: { value: "nora@example.com" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Invite" }));
+}
+
+const INVITE_LINK =
+  "https://reef.example/app/invited/0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10";
+const INVITE_MESSAGE = `Ada invited you to the space trip on reef. Open this link and sign in with nora@example.com: ${INVITE_LINK}`;
+
+test("an invite hands the owner the message to pass on", async () => {
+  members = roster(true);
+  respond = () => ({
+    disclosure: "nora@example.com will permanently read everything.",
+    link: INVITE_LINK,
+    message: INVITE_MESSAGE,
+  });
+  renderSheet();
+  inviteGuest();
+  await waitFor(() => expect(screen.getByText(INVITE_MESSAGE)).toBeDefined());
+  expect(screen.getByText("Copy message")).toBeDefined();
+  expect(screen.getByText(/will permanently read everything/)).toBeDefined();
+});
+
+test("the message to pass on does not survive closing the sheet", async () => {
+  // Same reason as the disclosure: reopening must not show a link for an
+  // invitation that did not just happen.
+  members = roster(true);
+  respond = () => ({ disclosure: "d", link: INVITE_LINK, message: INVITE_MESSAGE });
+  const { rerender } = renderSheet();
+  inviteGuest();
+  await waitFor(() => expect(screen.getByText(INVITE_MESSAGE)).toBeDefined());
+
+  rerender(
+    <MeContext.Provider value={{ me: ME as never, setAvatar: () => {} }}>
+      <MemoryRouter>
+        <MembersSheet space="trip" open={false} onClose={() => {}} />
+      </MemoryRouter>
+    </MeContext.Provider>,
+  );
+  expect(screen.queryByText(INVITE_MESSAGE)).toBeNull();
+});

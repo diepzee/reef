@@ -7,13 +7,14 @@
  * which is what makes it safe to send to someone merely curious.
  *
  * reef sends no invitation email, so the success state's job is to hand the inviter
- * words to relay. A 429 (budget spent) is a routine outcome of this form,
+ * a link and a message to pass on (`InvitePass`). A 429 (budget spent) is a routine outcome of this form,
  * not a crash, and renders inline with the date the next invite unlocks.
  */
 
 import { useEffect, useState } from "react";
 
 import { ApiError, apiGet, apiSend } from "../api";
+import { InvitePass } from "../components/InvitePass";
 import type { InviteBudget, ReefInviteResult } from "../types";
 
 /** Colour brand mentions that arrive inside server-authored result or error text. */
@@ -92,10 +93,15 @@ export default function InviteToReef() {
           ) : (
             "is now invited."
           )}
-          <br />
-          <ReefText text={result.next_step} />
+          {!result.link && (
+            <>
+              <br />
+              <ReefText text={result.next_step} />
+            </>
+          )}
         </div>
       )}
+      {result && <InvitePass link={result.link} message={result.message} />}
 
       <form onSubmit={handleSubmit}>
         <div className="ed-field">

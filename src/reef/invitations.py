@@ -105,22 +105,72 @@ async def next_invite_at(
     return oldest + timedelta(days=INVITE_WINDOW_DAYS)
 
 
-def relay_instructions() -> str:
-    """Return the words the inviter must pass on themselves.
+def invite_link(space_id: UUID | None = None) -> str:
+    """Return the link an inviter passes on, or ``""`` with no site address.
+
+    The link is an ordinary address inside the app: the space's page for a
+    space invitation, the app's home for an invitation to reef itself. It
+    carries no secret and grants nothing. Whoever opens it still has to sign
+    in, and what they may see is decided only by the verified address they
+    sign in with -- so the link can be forwarded, posted or guessed without
+    letting anybody in.
+
+    It does not carry the invited address either. An address in a link ends
+    up in request logs and telemetry, and a link that fills in an address on
+    the sign-in page is a way to steer somebody into the wrong account. The
+    message around the link says which address to use.
+
+    :param space_id: the space invited into, or None for reef itself
+    :returns: the absolute link, or ``""`` when the deployment has no
+        ``base_url`` to build one from
+    """
+    base_url = get_settings().web.base_url.rstrip("/")
+    if not base_url:
+        return ""
+    return f"{base_url}/app/invited/{space_id}" if space_id else f"{base_url}/app"
+
+
+def relay_instructions(link: str = "") -> str:
+    """Return the words that tell the inviter what to do next.
 
     reef sends no mail. Both invite flows therefore owe the inviter the same
     sentence, and it lives here so neither can drift from the other or quietly
     omit it -- a space invite that reports only success reads as "done" while
     the invitee has in fact been told nothing.
 
-    :returns: the relay instruction, naming the deployment's own URL if set
+    :param link: the link from :func:`invite_link`, or ``""`` if there is none
+    :returns: the relay instruction, naming the link to pass on if there is one
     """
-    base_url = get_settings().web.base_url.rstrip("/")
-    where = base_url or "reef"
+    how = (
+        f"Pass this link on to them: {link} They open it and sign in"
+        if link
+        else "Tell them to go to reef and sign in"
+    )
     return (
-        f"Tell them to go to {where} and sign in with this exact address. "
+        f"{how} with this exact address. "
         "reef sends no invitation email, so nothing reaches them until you do."
     )
+
+
+async def invite_message(
+    inviter: Principal, email: str, link: str, space: str | None = None
+) -> str:
+    """Return a ready-made message the inviter can send as it is.
+
+    Plain text, so it survives being pasted into any chat or mail program.
+
+    :param inviter: the person inviting, named in the message
+    :param email: the invited address the invitee must sign in with
+    :param link: the link from :func:`invite_link`
+    :param space: the shared space's name, or None for reef itself
+    :returns: the message, or ``""`` when there is no link to put in it
+    """
+    if not link:
+        return ""
+    person = await Person.objects().where(Person.id == inviter.person_id).first()
+    name = (person.display_name if person else "") or inviter.email
+    what = f"to the space {space} on reef" if space else "to reef"
+    return f"{name} invited you {what}. Open this link and sign in with {email}: {link}"
 
 
 @dataclass(frozen=True)
@@ -202,19 +252,23 @@ async def invite_to_reef(
     ``ensure_personal_space``. Nothing is disclosed, so unlike a space invite
     there is nothing here to regret.
 
-    reef sends no mail, so the return value carries the words the inviter
-    passes on themselves.
+    reef sends no mail, so the return value carries the link the inviter
+    passes on themselves, and a message to send with it.
 
     :param inviter: the person spending the budget
     :param email: the address the invitee will sign in with
     :param display_name: how members see them
     :raises InviteBudgetExceeded: if the inviter's budget is spent
-    :returns: outcome with the relay text and remaining budget
+    :returns: outcome with the link, the message, the relay text and the
+        remaining budget
     """
     entry, created = await allowlist(inviter, email, display_name)
+    link = invite_link()
     return {
         "email": entry.email,
         "already_known": not created,
         "invites_left": await invites_left(inviter),
-        "next_step": relay_instructions(),
+        "link": link,
+        "message": await invite_message(inviter, entry.email, link),
+        "next_step": relay_instructions(link),
     }

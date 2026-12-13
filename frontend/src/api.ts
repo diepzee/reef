@@ -5,8 +5,11 @@
  * the CSRF header the backend requires (`X-Reef-Csrf: 1`, see
  * `src/reef/web/requests.py:require_csrf`). A 401 anywhere means the session
  * is gone, so it redirects to the login route rather than surfacing an
- * error the caller would have to special-case.
+ * error the caller would have to special-case. The redirect names the page
+ * the person was on, so signing in brings them back to it.
  */
+
+import { loginUrl } from "./loginUrl";
 
 /** An error response from the API, carrying the parsed `{error, detail}` body. */
 export class ApiError extends Error {
@@ -32,7 +35,7 @@ export class ApiError extends Error {
  */
 async function handleError(response: Response): Promise<never> {
   if (response.status === 401) {
-    window.location.href = "/api/auth/login";
+    window.location.href = loginUrl(window.location);
     // Redirect is async from the caller's perspective; throw so nothing
     // downstream runs on an unauthenticated response while it happens.
     throw new ApiError(401, "unauthenticated");

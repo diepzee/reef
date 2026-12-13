@@ -34,6 +34,7 @@ from reef.web.oidc import (
     _unseal_oauth,
     authkit_domain,
     pkce_pair,
+    safe_return_path,
     seal_join,
     token_sid,
     unseal_join,
@@ -178,6 +179,12 @@ def register_auth_routes(
     async def login(request: Request) -> Response:
         """Redirect to AuthKit with a fresh PKCE challenge and CSRF state.
 
+        One optional query parameter, and it is not authority. ``return_to``
+        is the app path to land on afterwards; anything but a path under
+        ``/app`` is replaced by ``/app``. Nothing else from the query string
+        is read or passed on to the provider. Who the person is, and what
+        they may see, is decided only by the address the provider verifies.
+
         :param request: the incoming request
         :returns: a 302 redirect, or 503 if auth is unconfigured
         """
@@ -189,21 +196,24 @@ def register_auth_routes(
         state = secrets.token_hex(32)
         verifier, challenge = pkce_pair()
         redirect_uri = f"{base_url}/api/auth/callback"
-        query = urlencode(
-            {
-                "response_type": "code",
-                "client_id": client_id,
-                "redirect_uri": redirect_uri,
-                "state": state,
-                "code_challenge": challenge,
-                "code_challenge_method": "S256",
-                "scope": "openid profile email",
-            }
-        )
+        params = {
+            "response_type": "code",
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "state": state,
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "scope": "openid profile email",
+        }
         response = RedirectResponse(
-            f"{domain}/oauth2/authorize?{query}", status_code=302
+            f"{domain}/oauth2/authorize?{urlencode(params)}", status_code=302
         )
-        token = _seal_oauth(state, verifier, secret=get_settings().web.session_secret)
+        token = _seal_oauth(
+            state,
+            verifier,
+            secret=get_settings().web.session_secret,
+            return_to=safe_return_path(request.query_params.get("return_to")),
+        )
         response.set_cookie(
             OAUTH_COOKIE,
             token,
@@ -219,7 +229,8 @@ def register_auth_routes(
 
         :param request: the incoming request, carrying ``code`` and
             ``state`` query params and the ``reef_oauth`` cookie
-        :returns: 303 to ``/app`` with a session cookie on success; 400 on
+        :returns: 303 to the return path sealed at login (``/app`` unless a
+            safe app path was asked for) with a session cookie on success; 400 on
             state mismatch, 403 if the email isn't invited, 502 on upstream
             failure
         """
@@ -233,7 +244,7 @@ def register_auth_routes(
         )
         if not code or not state or unsealed is None:
             return JSONResponse({"error": "oauth_state"}, status_code=400)
-        stored_state, verifier = unsealed
+        stored_state, verifier, return_to = unsealed
         if not hmac.compare_digest(stored_state, state):
             return JSONResponse({"error": "oauth_state"}, status_code=400)
 
@@ -261,7 +272,7 @@ def register_auth_routes(
             # accounts -- the most it can do is offer a button.
             return _wall(claims)
 
-        response = RedirectResponse("/app", status_code=303)
+        response = RedirectResponse(return_to, status_code=303)
         # A genuinely new session, so issued_at is left to default to now:
         # this is the one place that starts a renewal chain rather than
         # continuing one.

@@ -108,25 +108,41 @@ export interface Members {
   is_owner: boolean;
 }
 
-/** `POST /api/spaces/{space}/invites` — the outcome of inviting an email. */
+/**
+ * `POST /api/spaces/{space}/invites` — the outcome of inviting an email.
+ *
+ * `link` and `message` are what the inviter passes on, since reef sends no
+ * invitation email. Both are empty on a deployment that does not know its
+ * own address.
+ */
 export interface InviteResult {
   space: string;
   email: string;
   already_member: boolean;
   disclosure: string;
+  link: string;
+  message: string;
+}
+
+/** `GET /api/invited/{space_id}` — the caller's own name for an invited space. */
+export interface InvitedSpace {
+  space: string;
 }
 
 /**
  * `POST /api/invites` — the outcome of inviting someone to reef itself.
  *
  * No `space` and no `disclosure`, unlike `InviteResult`: this grants sight
- * of nothing, so there is nothing to disclose. `next_step` carries the words
- * the inviter relays, since reef sends no invitation email.
+ * of nothing, so there is nothing to disclose. `link` and `message` are what
+ * the inviter passes on, since reef sends no invitation email; `next_step`
+ * says so in words, and is all there is when `link` is empty.
  */
 export interface ReefInviteResult {
   email: string;
   already_known: boolean;
   invites_left: number;
+  link: string;
+  message: string;
   next_step: string;
 }
 
