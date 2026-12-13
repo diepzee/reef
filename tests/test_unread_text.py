@@ -3,7 +3,8 @@
 Postgres's text parser leaves words out of a search vector in two cases
 (RUG-91). The table in this file is the evidence: for each input, whether
 the words after it are found, as Postgres reads the text today. A fix would
-turn every ``SKIPPED``, ``BLOCK`` and ``STOPPED`` row into ``KEPT``.
+turn every ``SKIPPED``, ``BLOCK`` and ``STOPPED`` row into ``KEPT``. A file's
+page has that fix: ``tests/test_file_page_words.py`` holds every row to it.
 
 - **Skipped.** ``<script`` or ``<style``, followed by a space or a ``>``,
   switches the parser to ignoring: it reads no word until ``</script`` or
@@ -169,7 +170,11 @@ async def test_what_postgres_reads_after_an_input(
 
 
 async def test_the_report_counts_every_text_a_vector_is_built_from(tx, household):
-    """Titles, file names, descriptions and pages are counted like bodies."""
+    """Titles, file names and descriptions are counted like bodies.
+
+    A page is counted too, and is read in full: its vector is built from the
+    text with no tag in it, see ``tests/test_file_page_words.py``.
+    """
     me = principal_for(household["wouter"])
     await save_engram(
         me, "personal", "a.md", "Gewone tekst.", message="x", title="De <script> tag"
@@ -199,7 +204,7 @@ async def test_the_report_counts_every_text_a_vector_is_built_from(tx, household
         "engrams": {"texts": 2} | KEPT,
         "file_names": {"texts": 1} | SKIPPED,
         "file_descriptions": {"texts": 1} | STOPPED,
-        "file_pages": {"texts": 2} | SKIPPED,
+        "file_pages": {"texts": 2} | KEPT,
     }
 
 
@@ -220,7 +225,7 @@ async def test_the_report_prints_numbers_only(household):
     out = await unread_text.run(["--email", household["wouter"].email])
     report = json.loads(out)
     assert report["engrams"] == {"texts": 1} | SKIPPED
-    assert set(report) == {kind for kind, _, _ in unread_text._SOURCES}
+    assert set(report) == {kind for kind, *_ in unread_text._SOURCES}
     assert all(
         type(number) is int for counts in report.values() for number in counts.values()
     )

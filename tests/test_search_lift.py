@@ -485,11 +485,13 @@ BASELINE = {
 }
 
 # Reading-on hashes come from the same search implementation at 817b715.
+# The statement that makes the result rows is the one exception: since RUG-91
+# it cuts a page's snippet from the text the page's vector reads.
 BASELINE_READING = {
     "words": [
         "3fe9c87f44fb190a85d33bc8109ea8f95673dd70e498b1fd49d38390e6c92c94",
         "5f8c991bb2f4ef48db0f98164e7aac98968c3b7c4450c4705522ba6b0cfc31d0",
-        "f3f7a30f0a2fb12821b18b9f813d30b2543cbebe0af362a536cf08e56894446c",
+        "0def29040398bdeae06c2ef6d5b4b64fd6b51d8140565653569ca258c246f9dc",
         "1739763be5cd8330a7c232ea87b33d845d5bba0b980eb877a95bea946fe134e8",
     ],
     "hybrid": [
@@ -500,7 +502,7 @@ BASELINE_READING = {
         "3fe9c87f44fb190a85d33bc8109ea8f95673dd70e498b1fd49d38390e6c92c94",
         "1739763be5cd8330a7c232ea87b33d845d5bba0b980eb877a95bea946fe134e8",
         "0c84c337e410f4bf2bd944a8289ee65b7694428916ee561fc7580e1d91dac139",
-        "360b4c58ad1447600bf19d7d9b4fe3d524a435ec98938b745069257fb67f94fd",
+        "b9017c023c580916b50a92e4c52c8798eee3825439d3bf2f0a697f259f5c8285",
     ],
     "reranker": [
         "3fe9c87f44fb190a85d33bc8109ea8f95673dd70e498b1fd49d38390e6c92c94",
@@ -511,7 +513,7 @@ BASELINE_READING = {
         "bdc59790111161b74154f6cf4bfc6f5ce5cf6f7f9525a3e0d282c98fc1dd4637",
         "3fe9c87f44fb190a85d33bc8109ea8f95673dd70e498b1fd49d38390e6c92c94",
         "1739763be5cd8330a7c232ea87b33d845d5bba0b980eb877a95bea946fe134e8",
-        "360b4c58ad1447600bf19d7d9b4fe3d524a435ec98938b745069257fb67f94fd",
+        "b9017c023c580916b50a92e4c52c8798eee3825439d3bf2f0a697f259f5c8285",
     ],
 }
 
