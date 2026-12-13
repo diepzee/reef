@@ -254,6 +254,9 @@ def test_touch_icon_is_an_opaque_square():
     with Image.open(icon) as image:
         assert image.size == (180, 180)
         assert image.convert("RGBA").getextrema()[3] == (255, 255)
+        # A dark ground: in dark mode iOS repaints a light one dark and leaves
+        # the mark alone, which hides a dark half just the same.
+        assert image.convert("RGB").getpixel((2, 2)) == (10, 10, 10)
 
 
 async def test_favicon_svg_served(static_client_with_icons):
