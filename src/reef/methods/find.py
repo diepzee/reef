@@ -244,7 +244,9 @@ async def recall(
         switched on, a file passage comes from inside the file when its
         text matches, and a file item adds ``page`` (the page the passage
         is from, or None) and ends its ``ref`` in ``#page=N`` when there is
-        one.
+        one. Engrams include ``engram_chars`` (body characters) and
+        ``passage_is_partial``; partial passages add ``read_more``, the
+        existing open call for that result's own reference.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
@@ -345,7 +347,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             if page is not None:
                 item["ref"] += f"#page={page}"
         return item
-    return {
+    item = {
         "kind": "engram",
         "space": space,
         "engram": hit["path"],
@@ -357,7 +359,18 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         **({"replaced_by": hit["replaced_by"]} if hit.get("replaced_by") else {}),
         **({"replaces": hit["replaces"]} if hit.get("replaces") else {}),
         **_recall_path(hit),
+        **{
+            key: hit[key]
+            for key in (
+                "engram_chars",
+                "passage_is_partial",
+            )
+            if key in hit
+        },
     }
+    if item.get("passage_is_partial"):
+        item["read_more"] = {"tool": "open", "arguments": {"refs": [item["ref"]]}}
+    return item
 
 
 def _recall_path(hit: dict) -> dict:

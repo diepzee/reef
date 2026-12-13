@@ -170,6 +170,19 @@ Reports: [`docs/eval/2026-11-18-keyword-search.md`](../eval/2026-11-18-keyword-s
 
 ## Known limits and open work
 
+- **Recall says when text is missing (RUG-149).** Each engram result includes
+  `engram_chars`, the full body length in characters, and `passage_is_partial`.
+  The flag is explicitly false when the whole body is present (ignoring
+  whitespace presentation). When true, `read_more` supplies the existing
+  `open` call with that result's own ref. The protocol asks assistants to
+  open relevant partial results before saying a detail is missing or giving
+  a complete list/comparison the passage does not establish. Recall still
+  returns one passage of at most 1,500 characters; it never opens automatically.
+  Files retain their existing fields. The blind comparison selected V2:
+  19/24 majority passes versus 6/24 before. See the
+  [result and limits](../research/recall-long-engrams-2026-12-13.md#blind-result-and-choice).
+  The eval-only opening decision does not guarantee real assistants follow it.
+
 - **Search scans every row a person may see.** No text index and no vector
   index under row security. Fine at today's size; the first thing to
   revisit for a company-sized memory. A vector index would need

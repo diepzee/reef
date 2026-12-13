@@ -509,6 +509,8 @@ async def test_recall_returns_passage_and_source(household):
         "author": "Partner",
         "updated_at": stored.updated_at.isoformat(),
         "ref": "household/boiler.md",
+        "engram_chars": 49,
+        "passage_is_partial": False,
     }
 
 

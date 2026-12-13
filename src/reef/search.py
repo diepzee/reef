@@ -1960,6 +1960,35 @@ async def _chunk_headlines(
     return {long[row["n"] - 1][0]: row["headline"] for row in rows}
 
 
+def _passage_payloads(
+    rows: list[dict], aliases: dict, found: dict, texts: list[dict]
+) -> list[dict]:
+    """Describe how much of each authorized engram a passage contains.
+
+    Only passage callers get these fields. Plain search and brief retain
+    their existing payloads; files do too. Whitespace normalization ignores
+    presentation differences while preserving words, values and punctuation.
+
+    :param rows: ranked result rows
+    :param aliases: the caller's space aliases
+    :param found: selected passages by id
+    :param texts: full bodies already read under the caller's row security
+    :returns: passage payloads with body length and explicit completeness
+    """
+    bodies = {row["id"]: row["body"] or "" for row in texts}
+    result = []
+    for row in rows:
+        hit = _row_payload(row, aliases, found)
+        if row["kind"] == "page" and row["id"] in bodies:
+            body = bodies[row["id"]]
+            hit["engram_chars"] = len(body)
+            hit["passage_is_partial"] = bool(body.strip()) and (
+                " ".join(body.split()) not in " ".join(hit["passage"].split())
+            )
+        result.append(hit)
+    return result
+
+
 async def _payloads(
     rows: list[dict],
     aliases: dict,
@@ -1996,7 +2025,7 @@ async def _payloads(
     )
     if chunks:
         found |= await asyncio.to_thread(_file_passages, chunks, headlines or {})
-    return [_row_payload(row, aliases, found) for row in rows]
+    return await asyncio.to_thread(_passage_payloads, rows, aliases, found, texts)
 
 
 async def _chosen_rows(
