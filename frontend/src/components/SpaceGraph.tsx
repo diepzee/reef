@@ -14,9 +14,12 @@
  *   and other labels.
  * - Engram nodes stay inside their space ring; pushing a node against the wall
  *   nudges the space ring along. Clicking without dragging opens the engram.
+ * - Zoom and pan change the SVG viewBox only, so "Fit" is the original
+ *   `0 0 WIDTH HEIGHT` view. Labels, dots and strokes are counter-scaled by a
+ *   damped factor so zooming in makes room instead of bigger blobs.
  */
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { spaceConnections } from "../spaceGraph";
@@ -58,12 +61,32 @@ interface LabelPlacement {
   y: number;
   anchor: "start" | "middle" | "end";
   rect: Rect;
+  /** The best slot still sits on another label or another engram's dot. */
+  overlaps: boolean;
 }
 
 interface RelativeLabelPlacement {
   relX: number;
   relY: number;
   anchor: "start" | "middle" | "end";
+  overlaps: boolean;
+}
+
+/**
+ * The part of the canvas on screen: zoom factor `k` (1 = the whole graph) and
+ * the top-left corner of the visible area, in graph units.
+ */
+export interface GraphView {
+  k: number;
+  x: number;
+  y: number;
+}
+
+interface ScreenBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
 interface Offset {
@@ -92,6 +115,15 @@ type DragState =
       originDx: number;
       originDy: number;
       moved: boolean;
+    }
+  | {
+      kind: "pan";
+      pointerId: number;
+      startClientX: number;
+      startClientY: number;
+      startView: GraphView;
+      startScrollLeft: number;
+      moved: boolean;
     };
 
 const WIDTH = 1040;
@@ -99,6 +131,13 @@ const HEIGHT = 640;
 const MAX_NODES_PER_SPACE = 24;
 const DRAG_THRESHOLD = 4;
 const RING_WALL_PAD = 14;
+
+/** The whole graph: the view the graph opens with, and what "Fit" returns to. */
+export const FIT_VIEW: GraphView = { k: 1, x: 0, y: 0 };
+export const MAX_ZOOM = 5;
+const ZOOM_STEP = 1.5;
+const KEY_PAN_FRACTION = 0.15;
+const ZOOM_ANIMATION_MS = 160;
 
 function nodeKey(space: string, path: string): string {
   return `${space}\u0000${path}`;
@@ -535,7 +574,7 @@ function segmentIntersectsRect(
 }
 
 /** Place cluster labels outward from the graph center so they never block central edges. */
-function computeClusterLabel(cluster: SpaceCluster, totalClusters: number): {
+function computeClusterLabel(cluster: SpaceCluster, totalClusters: number, scale = 1): {
   x: number;
   y: number;
   rect: Rect;
@@ -543,25 +582,30 @@ function computeClusterLabel(cluster: SpaceCluster, totalClusters: number): {
   const placeBelow = totalClusters >= 3 && cluster.cy > HEIGHT / 2 + 10;
   const x = clamp(cluster.cx, 78, WIDTH - 78);
   const y = placeBelow
-    ? clamp(cluster.cy + cluster.radius + 17, 24, HEIGHT - 24)
-    : clamp(cluster.cy - cluster.radius - 21, 18, HEIGHT - 28);
-  const halfW = Math.max(cluster.space.alias.length * 4.2, 42);
+    ? clamp(cluster.cy + cluster.radius + 17 * scale, 24, HEIGHT - 24)
+    : clamp(cluster.cy - cluster.radius - 21 * scale, 18, HEIGHT - 28);
+  const halfW = Math.max(cluster.space.alias.length * 4.2, 42) * scale;
   return {
     x,
     y,
-    rect: { x1: x - halfW, y1: y - 11, x2: x + halfW, y2: y + 18 },
+    rect: { x1: x - halfW, y1: y - 11 * scale, x2: x + halfW, y2: y + 18 * scale },
   };
 }
 
 /**
  * Pick an optimal, collision-avoiding label position around each node from 8
  * candidate slots, penalizing edge crossings, node overlaps, and label overlaps.
+ *
+ * `scale` is the counter-scale of the labels and dots (1 when the whole graph
+ * is shown). Below 1 a label that still overlaps is not drawn by default, so
+ * it does not reserve room either.
  */
 function computeEngramLabels(
   nodes: EngramNode[],
   edges: GraphEdge[],
   nodeMap: Map<string, EngramNode>,
   clusterLabelRects: Rect[],
+  scale = 1,
 ): Map<string, LabelPlacement> {
   const placed: Rect[] = [...clusterLabelRects];
   const result = new Map<string, LabelPlacement>();
@@ -639,11 +683,27 @@ function computeEngramLabels(
       },
     ];
 
+    if (scale !== 1) {
+      const shrink = (value: number, origin: number) => origin + (value - origin) * scale;
+      for (const c of candidates) {
+        c.x = shrink(c.x, node.x);
+        c.y = shrink(c.y, node.y);
+        c.rect = {
+          x1: shrink(c.rect.x1, node.x),
+          y1: shrink(c.rect.y1, node.y),
+          x2: shrink(c.rect.x2, node.x),
+          y2: shrink(c.rect.y2, node.y),
+        };
+      }
+    }
+
     let best = candidates[0]!;
     let bestPenalty = Infinity;
+    let bestOverlaps = false;
 
     for (const c of candidates) {
       let penalty = c.bias;
+      let overlaps = false;
 
       if (c.rect.x1 < 10 || c.rect.x2 > WIDTH - 10 || c.rect.y1 < 10 || c.rect.y2 > HEIGHT - 10) {
         penalty += 10000;
@@ -661,26 +721,39 @@ function computeEngramLabels(
       for (const other of nodes) {
         if (other.id === node.id) continue;
         const dotRect: Rect = {
-          x1: other.x - 10,
-          y1: other.y - 10,
-          x2: other.x + 10,
-          y2: other.y + 10,
+          x1: other.x - 10 * scale,
+          y1: other.y - 10 * scale,
+          x2: other.x + 10 * scale,
+          y2: other.y + 10 * scale,
         };
-        if (rectsOverlap(c.rect, dotRect, 2)) penalty += 260;
+        if (rectsOverlap(c.rect, dotRect, 2)) {
+          penalty += 260;
+          overlaps = true;
+        }
       }
 
       for (const box of placed) {
-        if (rectsOverlap(c.rect, box, 3)) penalty += 360;
+        if (rectsOverlap(c.rect, box, 3)) {
+          penalty += 360;
+          overlaps = true;
+        }
       }
 
       if (penalty < bestPenalty) {
         bestPenalty = penalty;
         best = c;
+        bestOverlaps = overlaps;
       }
     }
 
-    placed.push(best.rect);
-    result.set(node.id, { x: best.x, y: best.y, anchor: best.anchor, rect: best.rect });
+    if (scale === 1 || !bestOverlaps) placed.push(best.rect);
+    result.set(node.id, {
+      x: best.x,
+      y: best.y,
+      anchor: best.anchor,
+      rect: best.rect,
+      overlaps: bestOverlaps,
+    });
   }
 
   return result;
@@ -725,8 +798,142 @@ export function constrainNodeDragToCluster(
   return { nodeX, nodeY, clusterCx: nextCx, clusterCy: nextCy };
 }
 
+function sameView(a: GraphView, b: GraphView): boolean {
+  return a.k === b.k && a.x === b.x && a.y === b.y;
+}
+
+/** Keep the zoom between "whole graph" and MAX_ZOOM, and the visible area on the canvas. */
+export function clampView(view: GraphView): GraphView {
+  const k = clamp(view.k, 1, MAX_ZOOM);
+  return {
+    k,
+    x: clamp(view.x, 0, WIDTH - WIDTH / k),
+    y: clamp(view.y, 0, HEIGHT - HEIGHT / k),
+  };
+}
+
+/** Zoom to `nextK` so the graph point (px, py) stays where it is on screen. */
+export function zoomAboutPoint(view: GraphView, nextK: number, px: number, py: number): GraphView {
+  const k = clamp(nextK, 1, MAX_ZOOM);
+  const ratio = view.k / k;
+  return clampView({ k, x: px - (px - view.x) * ratio, y: py - (py - view.y) * ratio });
+}
+
+/** Move the visible area by (dx, dy) graph units, stopping at the canvas edge. */
+export function panView(view: GraphView, dx: number, dy: number): GraphView {
+  return clampView({ k: view.k, x: view.x + dx, y: view.y + dy });
+}
+
+/**
+ * Pan for a plain wheel or two-finger scroll. Returns null when the main
+ * direction of the scroll has nowhere left to go, so the page scrolls instead
+ * of the graph holding on to the gesture.
+ */
+export function wheelPan(view: GraphView, dx: number, dy: number): GraphView | null {
+  const next = panView(view, dx, dy);
+  const mainAxisMoved = Math.abs(dy) >= Math.abs(dx) ? next.y !== view.y : next.x !== view.x;
+  return mainAxisMoved ? next : null;
+}
+
+/** Screen pixels per graph unit when the whole graph is shown in a box of this size. */
+export function fitScale(boxWidth: number, boxHeight: number): number {
+  return Math.min(boxWidth / WIDTH, boxHeight / HEIGHT);
+}
+
+/**
+ * Convert a pointer position on screen into graph coordinates for a given view.
+ * `box` is the SVG element's box on screen; the drawing is centred in it.
+ */
+export function screenToGraph(
+  view: GraphView,
+  box: ScreenBox,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const scale = fitScale(box.width, box.height) * view.k;
+  const visibleW = WIDTH / view.k;
+  const visibleH = HEIGHT / view.k;
+  return {
+    x: view.x + visibleW / 2 + (clientX - box.left - box.width / 2) / scale,
+    y: view.y + visibleH / 2 + (clientY - box.top - box.height / 2) / scale,
+  };
+}
+
+/** Zoom multiplier for two fingers that were `startDistance` apart and are now `distance` apart. */
+export function pinchScale(startDistance: number, distance: number): number {
+  if (!(startDistance > 0) || !(distance > 0)) return 1;
+  return distance / startDistance;
+}
+
+/** A wheel delta in pixels, whatever unit the browser reported it in. */
+function wheelPixels(delta: number, deltaMode: number): number {
+  return deltaMode === 1 ? delta * 16 : deltaMode === 2 ? delta * 400 : delta;
+}
+
+/**
+ * Zoom multiplier for one wheel event. Trackpad pinches send many small
+ * deltas, a mouse wheel sends a few large ones; the cap keeps one notch calm.
+ */
+export function wheelZoomFactor(deltaY: number, deltaMode = 0): number {
+  return Math.exp(-clamp(wheelPixels(deltaY, deltaMode), -40, 40) * 0.01);
+}
+
+/**
+ * How much labels, dots and strokes shrink in graph units at zoom `k`. On
+ * screen they still grow, but only with the fourth root of the zoom, so
+ * zooming in adds room between things.
+ */
+export function counterScale(k: number): number {
+  return Math.pow(Math.max(k, 1), -0.75);
+}
+
+/**
+ * The zoom level label slots are chosen for: the half-octave at or below `k`
+ * (1, 1.41, 2, 2.83, 4). Slots are re-picked only when this changes, so labels
+ * do not jump around during a continuous zoom.
+ */
+export function labelZoomStep(k: number): number {
+  return Math.pow(2, Math.floor(Math.log2(Math.max(k, 1)) * 2 + 1e-9) / 2);
+}
+
+/**
+ * The view a fraction `t` of the way from `from` to `to`. Interpolating 1/k
+ * (the visible size) keeps a point that is fixed in both views fixed in between.
+ */
+export function interpolateView(from: GraphView, to: GraphView, t: number): GraphView {
+  const visible = 1 / from.k + (1 / to.k - 1 / from.k) * t;
+  return {
+    k: 1 / visible,
+    x: from.x + (to.x - from.x) * t,
+    y: from.y + (to.y - from.y) * t,
+  };
+}
+
+/** Graph coordinates of a pointer for `view`, which may be newer than what is on screen. */
+function pointerToGraph(
+  svg: SVGSVGElement,
+  view: GraphView,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const rect = svg.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) return screenToGraph(view, rect, clientX, clientY);
+  return { x: view.x + clientX / view.k, y: view.y + clientY / view.k };
+}
+
+/** Screen pixels per graph unit for the SVG as laid out now, at zoom `k`. */
+function pixelsPerUnit(svg: SVGSVGElement, k: number): number {
+  const rect = svg.getBoundingClientRect();
+  return (fitScale(rect.width, rect.height) || 1) * k;
+}
+
 /** Convert client pointer coordinates into SVG viewBox coordinates. */
-function clientToSvg(svg: SVGSVGElement, clientX: number, clientY: number): { x: number; y: number } {
+function clientToSvg(
+  svg: SVGSVGElement,
+  clientX: number,
+  clientY: number,
+  view: GraphView,
+): { x: number; y: number } {
   const ctm = typeof svg.getScreenCTM === "function" ? svg.getScreenCTM() : null;
   if (ctm && ctm.a !== 0 && ctm.d !== 0) {
     return {
@@ -734,14 +941,7 @@ function clientToSvg(svg: SVGSVGElement, clientX: number, clientY: number): { x:
       y: (clientY - ctm.f) / ctm.d,
     };
   }
-  const rect = svg.getBoundingClientRect();
-  if (rect.width > 0 && rect.height > 0) {
-    return {
-      x: ((clientX - rect.left) / rect.width) * WIDTH,
-      y: ((clientY - rect.top) / rect.height) * HEIGHT,
-    };
-  }
-  return { x: clientX, y: clientY };
+  return pointerToGraph(svg, view, clientX, clientY);
 }
 
 export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
@@ -764,6 +964,17 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   clusterOffsetsRef.current = clusterOffsets;
 
   const [draggingId, setDraggingId] = useState<string | null>(null);
+
+  // Zoom and pan. The ref is always the newest view, so several wheel or
+  // pointer events between two renders build on each other.
+  const [view, setView] = useState<GraphView>(FIT_VIEW);
+  const viewRef = useRef<GraphView>(FIT_VIEW);
+  const [panning, setPanning] = useState(false);
+  const touchPointsRef = useRef(new Map<number, { x: number; y: number }>());
+  const animationRef = useRef<{ frame: number; target: GraphView } | null>(null);
+  const labelScale = counterScale(view.k);
+  const labelStep = labelZoomStep(view.k);
+  const slotScale = counterScale(labelStep);
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredSpace, setHoveredSpace] = useState<string | null>(null);
@@ -823,9 +1034,9 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const clusterLabels = useMemo(
     () =>
       new Map(
-        clusters.map((c) => [c.space.alias, computeClusterLabel(c, clusters.length)]),
+        clusters.map((c) => [c.space.alias, computeClusterLabel(c, clusters.length, labelScale)]),
       ),
-    [clusters],
+    [clusters, labelScale],
   );
 
   // Freeze slot choices while dragging so stationary labels never jitter,
@@ -844,6 +1055,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           y,
           anchor: rel.anchor,
           rect: { x1: x, y1: y, x2: x, y2: y },
+          overlaps: rel.overlaps,
         });
       }
       return live;
@@ -852,7 +1064,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
       nodes,
       edges,
       nodeMap,
-      Array.from(clusterLabels.values()).map((l) => l.rect),
+      clusters.map((c) => computeClusterLabel(c, clusters.length, slotScale).rect),
+      slotScale,
     );
     const relMap = new Map<string, RelativeLabelPlacement>();
     for (const node of nodes) {
@@ -862,12 +1075,13 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           relX: placed.x - node.x,
           relY: placed.y - node.y,
           anchor: placed.anchor,
+          overlaps: placed.overlaps,
         });
       }
     }
     cachedRelLabelsRef.current = relMap;
     return next;
-  }, [nodes, edges, nodeMap, clusterLabels, draggingId]);
+  }, [nodes, edges, nodeMap, clusters, slotScale, draggingId]);
 
   const activeNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) ?? null : null;
   const activeSpace = activeNode?.space ?? hoveredSpace;
@@ -891,10 +1105,196 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     return set;
   }, [hoveredNodeId, edges]);
 
+  const stopAnimation = useCallback(() => {
+    if (!animationRef.current) return;
+    cancelAnimationFrame(animationRef.current.frame);
+    animationRef.current = null;
+  }, []);
+
+  /** Show `next` now. Returns false when it is the view already shown. */
+  const moveView = useCallback(
+    (next: GraphView): boolean => {
+      stopAnimation();
+      if (sameView(next, viewRef.current)) return false;
+      viewRef.current = next;
+      setView(next);
+      return true;
+    },
+    [stopAnimation],
+  );
+
+  /** Glide to `target`, or jump there when the person asked for reduced motion. */
+  const animateView = useCallback(
+    (target: GraphView) => {
+      const from = viewRef.current;
+      const still =
+        typeof window.matchMedia !== "function" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (still || sameView(from, target)) {
+        moveView(target);
+        return;
+      }
+      stopAnimation();
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startedAt) / ZOOM_ANIMATION_MS);
+        if (t >= 1) {
+          moveView(target);
+          return;
+        }
+        const next = interpolateView(from, target, 1 - Math.pow(1 - t, 3));
+        viewRef.current = next;
+        setView(next);
+        animationRef.current = { frame: requestAnimationFrame(step), target };
+      };
+      animationRef.current = { frame: requestAnimationFrame(step), target };
+    },
+    [moveView, stopAnimation],
+  );
+
+  useEffect(() => stopAnimation, [stopAnimation]);
+
+  /** The graph point in the middle of what is visible (the box can be narrower than the graph). */
+  const visibleCentre = useCallback((v: GraphView): { x: number; y: number } => {
+    const svg = svgRef.current;
+    const box = svg?.parentElement?.getBoundingClientRect();
+    if (!svg || !box || box.width === 0) {
+      return { x: v.x + WIDTH / v.k / 2, y: v.y + HEIGHT / v.k / 2 };
+    }
+    return pointerToGraph(svg, v, box.left + box.width / 2, box.top + box.height / 2);
+  }, []);
+
+  /** The view after zooming by `factor` around the middle of what is visible (buttons and keys). */
+  const zoomBy = useCallback(
+    (factor: number): GraphView => {
+      const v = animationRef.current?.target ?? viewRef.current;
+      const centre = visibleCentre(v);
+      return zoomAboutPoint(v, v.k * factor, centre.x, centre.y);
+    },
+    [visibleCentre],
+  );
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const v = animationRef.current?.target ?? viewRef.current;
+      const stepX = (WIDTH / v.k) * KEY_PAN_FRACTION;
+      const stepY = (HEIGHT / v.k) * KEY_PAN_FRACTION;
+      let next: GraphView;
+      switch (event.key) {
+        case "+":
+        case "=":
+          next = zoomBy(ZOOM_STEP);
+          break;
+        case "-":
+          next = zoomBy(1 / ZOOM_STEP);
+          break;
+        case "0":
+          next = FIT_VIEW;
+          break;
+        case "ArrowLeft":
+          next = panView(v, -stepX, 0);
+          break;
+        case "ArrowRight":
+          next = panView(v, stepX, 0);
+          break;
+        case "ArrowUp":
+          next = panView(v, 0, -stepY);
+          break;
+        case "ArrowDown":
+          next = panView(v, 0, stepY);
+          break;
+        default:
+          return;
+      }
+      // Nothing to do (for example an arrow key at the edge): the page keeps the key.
+      if (sameView(next, v)) return;
+      event.preventDefault();
+      animateView(next);
+    },
+    [animateView, zoomBy],
+  );
+
+  // Wheel and touch need listeners that may call preventDefault; React's are passive.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (event: WheelEvent) => {
+      const v = viewRef.current;
+      if (event.ctrlKey || event.metaKey) {
+        // A trackpad pinch (browsers send it as ctrl + wheel) or Ctrl/Cmd + wheel: zoom.
+        event.preventDefault();
+        if (dragRef.current) return;
+        const p = pointerToGraph(svg, v, event.clientX, event.clientY);
+        moveView(
+          zoomAboutPoint(v, v.k * wheelZoomFactor(event.deltaY, event.deltaMode), p.x, p.y),
+        );
+        return;
+      }
+      // A plain wheel scrolls the page. Zoomed in, it pans the graph first and
+      // goes back to the page once the graph is at its edge.
+      if (v.k === 1) return;
+      const unit = pixelsPerUnit(svg, v.k);
+      const next = wheelPan(
+        v,
+        wheelPixels(event.deltaX, event.deltaMode) / unit,
+        wheelPixels(event.deltaY, event.deltaMode) / unit,
+      );
+      if (!next) return;
+      event.preventDefault();
+      moveView(next);
+    };
+    // Two fingers are a pinch for the graph, not a page scroll or page zoom.
+    const onTouch = (event: TouchEvent) => {
+      if (event.touches.length >= 2 && event.cancelable) event.preventDefault();
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    svg.addEventListener("touchstart", onTouch, { passive: false });
+    svg.addEventListener("touchmove", onTouch, { passive: false });
+    return () => {
+      svg.removeEventListener("wheel", onWheel);
+      svg.removeEventListener("touchstart", onTouch);
+      svg.removeEventListener("touchmove", onTouch);
+    };
+  }, [moveView]);
+
+  const startPan = useCallback((event: React.PointerEvent) => {
+    if (event.button !== 0 || touchPointsRef.current.size > 1) return;
+    dragRef.current = {
+      kind: "pan",
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startView: viewRef.current,
+      startScrollLeft: svgRef.current?.parentElement?.scrollLeft ?? 0,
+      moved: false,
+    };
+  }, []);
+
+  /** Runs before any node or ring handler, to notice a second finger. */
+  const trackTouchPoint = useCallback(
+    (event: React.PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+      const points = touchPointsRef.current;
+      if (points.size === 0) suppressClickRef.current = false;
+      points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (points.size < 2) return;
+      // Two fingers always pinch: drop whatever the first finger had started,
+      // and do not open an engram when the fingers lift.
+      stopAnimation();
+      dragRef.current = null;
+      setDraggingId(null);
+      setPanning(false);
+      suppressClickRef.current = true;
+    },
+    [stopAnimation],
+  );
+
   const startNodeDrag = useCallback((event: React.PointerEvent, node: EngramNode) => {
     if (event.button !== 0 || !svgRef.current) return;
     event.stopPropagation();
-    const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
+    if (touchPointsRef.current.size > 1) return;
+    const pt = clientToSvg(svgRef.current, event.clientX, event.clientY, viewRef.current);
     dragRef.current = {
       kind: "node",
       id: node.id,
@@ -915,7 +1315,13 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
 
   const startClusterDrag = useCallback((event: React.PointerEvent, spaceAlias: string) => {
     if (event.button !== 0 || !svgRef.current) return;
-    const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
+    if (touchPointsRef.current.size > 1) return;
+    // Zoomed in, a ring fills most of the view, so dragging it moves the view.
+    if (viewRef.current.k > 1) {
+      startPan(event);
+      return;
+    }
+    const pt = clientToSvg(svgRef.current, event.clientX, event.clientY, viewRef.current);
     const cur = clusterOffsetsRef.current[spaceAlias] ?? { dx: 0, dy: 0 };
     dragRef.current = {
       kind: "cluster",
@@ -931,13 +1337,71 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     setHoveredSpace(spaceAlias);
     setPinnedSpace(spaceAlias);
     setPinnedNodeId(null);
-  }, []);
+  }, [startPan]);
 
   const handlePointerMove = useCallback(
     (event: React.PointerEvent<SVGSVGElement>) => {
+      const points = touchPointsRef.current;
+      if (svgRef.current && points.has(event.pointerId)) {
+        const gesture = () => {
+          const [a, b] = Array.from(points.values());
+          return {
+            distance: Math.hypot(a!.x - b!.x, a!.y - b!.y),
+            midX: (a!.x + b!.x) / 2,
+            midY: (a!.y + b!.y) / 2,
+          };
+        };
+        const before = points.size === 2 ? gesture() : null;
+        points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (before) {
+          // Pinch: zoom around the point between the fingers, and follow it.
+          const after = gesture();
+          const v = viewRef.current;
+          const anchor = pointerToGraph(svgRef.current, v, before.midX, before.midY);
+          const zoomed = zoomAboutPoint(
+            v,
+            v.k * pinchScale(before.distance, after.distance),
+            anchor.x,
+            anchor.y,
+          );
+          const unit = pixelsPerUnit(svgRef.current, zoomed.k);
+          moveView(
+            panView(zoomed, (before.midX - after.midX) / unit, (before.midY - after.midY) / unit),
+          );
+          return;
+        }
+      }
+
       const drag = dragRef.current;
       if (!drag || !svgRef.current) return;
-      const pt = clientToSvg(svgRef.current, event.clientX, event.clientY);
+
+      if (drag.kind === "pan") {
+        const movedX = event.clientX - drag.startClientX;
+        const movedY = event.clientY - drag.startClientY;
+        if (!drag.moved && Math.hypot(movedX, movedY) < DRAG_THRESHOLD) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          setPanning(true);
+          try {
+            svgRef.current.setPointerCapture(drag.pointerId);
+          } catch {
+            // jsdom and older browsers ignore pointer capture
+          }
+        }
+        const unit = pixelsPerUnit(svgRef.current, drag.startView.k);
+        const next = panView(drag.startView, -movedX / unit, -movedY / unit);
+        moveView(next);
+        // On a narrow screen the graph is wider than its box. Past the edge of
+        // the canvas the drag scrolls that box, so its hidden part stays reachable.
+        const scroller = svgRef.current.parentElement;
+        if (scroller) {
+          const pastEdge = drag.startView.x - movedX / unit - next.x;
+          scroller.scrollLeft = drag.startScrollLeft + pastEdge * unit;
+        }
+        return;
+      }
+
+      const pt = clientToSvg(svgRef.current, event.clientX, event.clientY, viewRef.current);
       const deltaX = pt.x - drag.startSvgX;
       const deltaY = pt.y - drag.startSvgY;
       if (!drag.moved && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return;
@@ -993,15 +1457,17 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
         },
       }));
     },
-    [baseClusterByAlias, baseGraph.nodeMap],
+    [baseClusterByAlias, baseGraph.nodeMap, moveView],
   );
 
   const endDrag = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
+    touchPointsRef.current.delete(event.pointerId);
     const drag = dragRef.current;
     if (!drag) return;
     const wasMoved = drag.moved;
     dragRef.current = null;
     setDraggingId(null);
+    setPanning(false);
     if (wasMoved && svgRef.current) {
       try {
         svgRef.current.releasePointerCapture(event.pointerId);
@@ -1029,13 +1495,24 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
 
   return (
     <div className="graph-wrap">
-      <div className="graph-scroll">
+      <div className="graph-scroll" onKeyDown={handleKeyDown}>
         <svg
           ref={svgRef}
-          className={`space-graph ${draggingId ? "dragging" : ""}`}
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          className={`space-graph ${draggingId || panning ? "dragging" : ""} ${
+            view.k > 1 ? "zoomed" : ""
+          }`}
+          viewBox={`${view.x} ${view.y} ${WIDTH / view.k} ${HEIGHT / view.k}`}
+          style={
+            labelScale === 1 ? undefined : ({ "--graph-s": labelScale } as React.CSSProperties)
+          }
           role="img"
           aria-labelledby="space-graph-title space-graph-desc"
+          tabIndex={0}
+          onPointerDownCapture={trackTouchPoint}
+          onPointerDown={(e) => {
+            // The empty background moves the view; nodes and rings handle their own drags.
+            if (e.target === e.currentTarget && viewRef.current.k > 1) startPan(e);
+          }}
           onPointerMove={handlePointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
@@ -1044,7 +1521,9 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           <desc id="space-graph-desc">
             Spaces are dashed clusters containing their engrams as circular nodes.
             Straight lines show wiki references within and across spaces. Drag any
-            engram inside its space ring or push the ring to rearrange.
+            engram inside its space ring or push the ring to rearrange. Press plus
+            or minus to zoom, 0 to fit the whole graph, and the arrow keys to move
+            around when zoomed in.
           </desc>
 
           {/* 1. Space cluster rings */}
@@ -1148,7 +1627,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 </text>
                 <text
                   x={pos.x}
-                  y={pos.y + 13}
+                  y={pos.y + 13 * labelScale}
                   textAnchor="middle"
                   className="graph-cluster-label graph-cluster-sub"
                 >
@@ -1167,10 +1646,17 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
               hoveredNodeId !== null
                 ? !isNeighbor
                 : activeSpace !== null && !isInActiveSpace;
-            const r = Math.min(7.5, 4.8 + Math.min(node.degree, 4) * 0.6);
-            const showLabel = isNeighbor || isInActiveSpace || nodes.length <= 18;
+            const r = Math.min(7.5, 4.8 + Math.min(node.degree, 4) * 0.6) * labelScale;
             const label = shortLabel(node.engram.title || node.engram.path, 20);
             const placed = engramLabels.get(node.id);
+            // Zoomed in, every label that found a free spot is shown.
+            const showLabel =
+              isNeighbor ||
+              isInActiveSpace ||
+              nodes.length <= 18 ||
+              (labelStep > 1 && placed !== undefined && !placed.overlaps);
+            // Slots were picked for labelStep; in between, labels close in on their node.
+            const labelFit = labelScale / slotScale;
 
             return (
               <Link
@@ -1209,8 +1695,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   <title>
                     {node.space}/{node.engram.path}
                   </title>
-                  <circle r={14} fill="transparent" />
-                  {isSelected && <circle r={13} className="graph-node-halo" />}
+                  <circle r={14 * labelScale} fill="transparent" />
+                  {isSelected && <circle r={13 * labelScale} className="graph-node-halo" />}
                   <circle
                     r={r}
                     className={`graph-node-dot ${
@@ -1226,8 +1712,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 </g>
                 {!isSelected && showLabel && placed && (
                   <text
-                    x={placed.x}
-                    y={placed.y}
+                    x={labelFit === 1 ? placed.x : node.x + (placed.x - node.x) * labelFit}
+                    y={labelFit === 1 ? placed.y : node.y + (placed.y - node.y) * labelFit}
                     textAnchor={placed.anchor}
                     className="graph-node-label"
                   >
@@ -1243,11 +1729,17 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             <g
               aria-hidden="true"
               className="graph-hover-pill"
-              transform={`translate(${clamp(
-                activeNode.x,
-                activePillLabel.length * 3.6 + 14,
-                WIDTH - activePillLabel.length * 3.6 - 14,
-              )} ${activeNode.y < 42 ? activeNode.y + 24 : activeNode.y - 18})`}
+              transform={
+                `translate(${clamp(
+                  activeNode.x,
+                  view.x + (activePillLabel.length * 3.6 + 14) * labelScale,
+                  view.x + WIDTH / view.k - (activePillLabel.length * 3.6 + 14) * labelScale,
+                )} ${
+                  activeNode.y - view.y < 42 * labelScale
+                    ? activeNode.y + 24 * labelScale
+                    : activeNode.y - 18 * labelScale
+                })` + (labelScale === 1 ? "" : ` scale(${labelScale})`)
+              }
             >
               <rect
                 x={-(activePillLabel.length * 3.3 + 8)}
@@ -1264,6 +1756,38 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           )}
         </svg>
       </div>
+
+      {spaces.length > 0 && (
+        <div className="graph-zoom">
+          <div className="graph-zoom-buttons" role="group" aria-label="Zoom">
+            <button
+              type="button"
+              aria-label="Zoom out"
+              aria-disabled={view.k <= 1}
+              onClick={() => animateView(zoomBy(1 / ZOOM_STEP))}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              aria-disabled={view.k >= MAX_ZOOM}
+              onClick={() => animateView(zoomBy(ZOOM_STEP))}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              title="Show the whole graph"
+              aria-disabled={sameView(view, FIT_VIEW)}
+              onClick={() => animateView(FIT_VIEW)}
+            >
+              Fit
+            </button>
+          </div>
+          <span className="graph-zoom-hint">Pinch or Ctrl + scroll to zoom</span>
+        </div>
+      )}
 
       {spaces.length > 0 && (
         <div className="graph-inspector">

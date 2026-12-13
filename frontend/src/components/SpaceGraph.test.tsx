@@ -11,11 +11,24 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import {
+  FIT_VIEW,
+  MAX_ZOOM,
   SpaceGraph,
+  clampView,
   constrainNodeDragToCluster,
+  counterScale,
+  fitScale,
+  interpolateView,
+  labelZoomStep,
   layoutClusters,
   layoutEngrams,
   orderSpacesForMinimalCrossings,
+  panView,
+  pinchScale,
+  screenToGraph,
+  wheelPan,
+  wheelZoomFactor,
+  zoomAboutPoint,
 } from "./SpaceGraph";
 
 /** Render the graph for `spaces`, under the contexts it expects. */
@@ -162,4 +175,270 @@ test("inspector bar keeps the last hovered node pinned so its links are reachabl
   fireEvent.mouseLeave(nodeLink);
   expect(screen.getByText("Open space")).toBeDefined();
   expect(screen.getByText("Open engram")).toBeDefined();
+});
+
+// --- Zoom and pan ----------------------------------------------------------
+
+const FIT_VIEWBOX = "0 0 1040 640";
+
+/** A ctrl+wheel (what browsers send for a trackpad pinch) or plain wheel event. */
+function wheel(target: Element, init: WheelEventInit): WheelEvent {
+  const event = new window.WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+  fireEvent(target, event);
+  return event;
+}
+
+test("zooming about a point keeps that point where it was on screen", () => {
+  const box = { left: 30, top: 50, width: 1040, height: 640 };
+  const before = { k: 1.6, x: 120, y: 80 };
+  const pointer = [400, 300] as const;
+  const anchor = screenToGraph(before, box, ...pointer);
+  const after = zoomAboutPoint(before, 3.2, anchor.x, anchor.y);
+  const again = screenToGraph(after, box, ...pointer);
+  expect(after.k).toBe(3.2);
+  expect(again.x).toBeCloseTo(anchor.x, 9);
+  expect(again.y).toBeCloseTo(anchor.y, 9);
+});
+
+test("zoom stays between the whole graph and the maximum", () => {
+  expect(zoomAboutPoint(FIT_VIEW, 0.2, 500, 300)).toEqual(FIT_VIEW);
+  expect(zoomAboutPoint(FIT_VIEW, 99, 520, 320).k).toBe(MAX_ZOOM);
+  // Zooming all the way out from anywhere lands on the exact fit view.
+  expect(zoomAboutPoint({ k: 4, x: 700, y: 400 }, 1, 900, 500)).toEqual(FIT_VIEW);
+});
+
+test("panning cannot push the graph off the canvas", () => {
+  expect(panView(FIT_VIEW, 300, -200)).toEqual(FIT_VIEW);
+  const zoomed = { k: 2, x: 100, y: 100 };
+  expect(panView(zoomed, -5000, -5000)).toEqual({ k: 2, x: 0, y: 0 });
+  expect(panView(zoomed, 5000, 5000)).toEqual({ k: 2, x: 520, y: 320 });
+  expect(clampView({ k: 0.5, x: -40, y: 900 })).toEqual(FIT_VIEW);
+});
+
+test("a wheel pan hands the scroll back to the page at the edge", () => {
+  const atBottom = { k: 2, x: 100, y: 320 };
+  expect(wheelPan(atBottom, 0, 40)).toBeNull();
+  // Sideways jitter on a mostly vertical scroll does not hold on to the gesture.
+  expect(wheelPan(atBottom, 2, 40)).toBeNull();
+  expect(wheelPan(atBottom, 0, -40)).toEqual({ k: 2, x: 100, y: 280 });
+  expect(wheelPan(atBottom, 30, 5)).toEqual({ k: 2, x: 130, y: 320 });
+});
+
+test("screen positions convert to graph coordinates at any view", () => {
+  // The box is twice the canvas size, so one graph unit is two pixels at fit.
+  const box = { left: 10, top: 20, width: 2080, height: 1280 };
+  expect(fitScale(box.width, box.height)).toBe(2);
+  expect(screenToGraph(FIT_VIEW, box, 10, 20)).toEqual({ x: 0, y: 0 });
+  expect(screenToGraph(FIT_VIEW, box, 1050, 660)).toEqual({ x: 520, y: 320 });
+  const zoomed = screenToGraph({ k: 4, x: 100, y: 50 }, box, 10 + 800, 20 + 400);
+  expect(zoomed.x).toBeCloseTo(200, 9);
+  expect(zoomed.y).toBeCloseTo(100, 9);
+  // A box wider than the canvas shape centres the drawing (bars left and right).
+  const wide = { left: 0, top: 0, width: 1240, height: 640 };
+  expect(screenToGraph(FIT_VIEW, wide, 100, 0).x).toBeCloseTo(0, 9);
+  expect(screenToGraph(FIT_VIEW, wide, 1140, 640)).toEqual({ x: 1040, y: 640 });
+});
+
+test("pinch distance becomes a zoom multiplier", () => {
+  expect(pinchScale(100, 250)).toBe(2.5);
+  expect(pinchScale(200, 100)).toBe(0.5);
+  expect(pinchScale(0, 100)).toBe(1);
+  expect(pinchScale(100, 0)).toBe(1);
+});
+
+test("one wheel notch zooms by a calm, bounded step", () => {
+  expect(wheelZoomFactor(0)).toBe(1);
+  expect(wheelZoomFactor(-5)).toBeCloseTo(Math.exp(0.05), 12);
+  expect(wheelZoomFactor(5) * wheelZoomFactor(-5)).toBeCloseTo(1, 12);
+  // A mouse wheel notch (100px, or 3 lines) is capped.
+  expect(wheelZoomFactor(-100)).toBeCloseTo(Math.exp(0.4), 12);
+  expect(wheelZoomFactor(3, 1)).toBeCloseTo(Math.exp(-0.4), 12);
+});
+
+test("labels and strokes grow far slower than the picture", () => {
+  expect(counterScale(1)).toBe(1);
+  // At 4x the picture is 4 times larger; text is only about 1.4 times larger.
+  expect(4 * counterScale(4)).toBeCloseTo(Math.SQRT2, 9);
+  expect(labelZoomStep(1)).toBe(1);
+  expect(labelZoomStep(1.4)).toBe(1);
+  expect(labelZoomStep(2)).toBe(2);
+  expect(labelZoomStep(3.9)).toBeCloseTo(2 * Math.SQRT2, 9);
+  expect(labelZoomStep(5)).toBe(4);
+});
+
+test("an animated zoom keeps its fixed point fixed on the way", () => {
+  const box = { left: 0, top: 0, width: 1040, height: 640 };
+  const from = { k: 1.5, x: 100, y: 60 };
+  const to = zoomAboutPoint(from, 3, 400, 250);
+  const screenOf = (v: typeof from) => (400 - v.x) * v.k;
+  expect(interpolateView(from, to, 0)).toEqual(from);
+  expect(interpolateView(from, to, 1).k).toBeCloseTo(3, 9);
+  expect(screenOf(interpolateView(from, to, 0.37))).toBeCloseTo(screenOf(from), 9);
+  expect(screenToGraph(to, box, screenOf(from), 0).x).toBeCloseTo(400, 9);
+});
+
+test("the graph opens on the whole picture, and Fit returns to exactly that", () => {
+  renderGraph([space("trip", 3), space("home", 3)]);
+  const svg = screen.getByRole("img");
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+  expect(svg.getAttribute("style")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+  fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+  // Zooming in keeps the middle of the picture in the middle.
+  const [x, y, w, h] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  expect(w).toBeCloseTo(1040 / 2.25, 9);
+  expect(x! + w! / 2).toBeCloseTo(520, 9);
+  expect(y! + h! / 2).toBeCloseTo(320, 9);
+  expect(svg.classList.contains("zoomed")).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Fit" }));
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+  expect((svg as unknown as SVGSVGElement).style.getPropertyValue("--graph-s")).toBe("");
+  expect(svg.classList.contains("zoomed")).toBe(false);
+});
+
+test("zoom buttons stop at the limits without losing focus", () => {
+  renderGraph([space("trip", 3)]);
+  const svg = screen.getByRole("img");
+  const zoomIn = screen.getByRole("button", { name: "Zoom in" });
+  const zoomOut = screen.getByRole("button", { name: "Zoom out" });
+  expect(zoomOut.getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(zoomOut);
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+  for (let i = 0; i < 8; i++) fireEvent.click(zoomIn);
+  expect(svg.getAttribute("viewBox")).toBe(`416 256 ${1040 / MAX_ZOOM} ${640 / MAX_ZOOM}`);
+  expect(zoomIn.getAttribute("aria-disabled")).toBe("true");
+  expect((zoomIn as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("plus, minus, 0 and the arrow keys work when the graph has focus", () => {
+  renderGraph([space("trip", 3)]);
+  const svg = screen.getByRole("img");
+  // Arrow keys at fit have nothing to move, so the page keeps them.
+  expect(fireEvent.keyDown(svg, { key: "ArrowDown" })).toBe(true);
+  expect(fireEvent.keyDown(svg, { key: "+" })).toBe(false);
+  expect(svg.getAttribute("viewBox")).not.toBe(FIT_VIEWBOX);
+  const zoomedIn = svg.getAttribute("viewBox")!;
+  expect(fireEvent.keyDown(svg, { key: "ArrowRight" })).toBe(false);
+  const [x] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  expect(x).toBeGreaterThan(Number(zoomedIn.split(" ")[0]));
+  // Browser shortcuts such as Ctrl + plus are left alone.
+  const untouched = svg.getAttribute("viewBox");
+  expect(fireEvent.keyDown(svg, { key: "+", ctrlKey: true })).toBe(true);
+  expect(svg.getAttribute("viewBox")).toBe(untouched);
+  fireEvent.keyDown(svg, { key: "-" });
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+  fireEvent.keyDown(svg, { key: "+" });
+  fireEvent.keyDown(svg, { key: "0" });
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+});
+
+test("keys pressed outside the graph are not taken", () => {
+  renderGraph([space("trip", 3)]);
+  const svg = screen.getByRole("img");
+  expect(fireEvent.keyDown(screen.getByRole("button", { name: "Fit" }), { key: "+" })).toBe(true);
+  expect(fireEvent.keyDown(document.body, { key: "+" })).toBe(true);
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+});
+
+test("a plain wheel is left to the page; a pinch or Ctrl + wheel zooms", () => {
+  renderGraph([space("trip", 3)]);
+  const svg = screen.getByRole("img");
+
+  const plain = wheel(svg, { deltaY: 120 });
+  expect(plain.defaultPrevented).toBe(false);
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+
+  const pinch = wheel(svg, { deltaY: -30, ctrlKey: true, clientX: 0, clientY: 0 });
+  expect(pinch.defaultPrevented).toBe(true);
+  const [x, y, w] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  expect(w).toBeCloseTo(1040 / Math.exp(0.3), 9);
+  // The pointer was at the top-left corner, so that corner stays put.
+  expect(x).toBe(0);
+  expect(y).toBe(0);
+
+  // Zoomed in, a plain wheel pans until the edge, then goes back to the page.
+  expect(wheel(svg, { deltaY: 50 }).defaultPrevented).toBe(true);
+  expect(Number(svg.getAttribute("viewBox")!.split(" ")[1])).toBeGreaterThan(0);
+  expect(wheel(svg, { deltaY: 5000 }).defaultPrevented).toBe(true);
+  expect(wheel(svg, { deltaY: 50 }).defaultPrevented).toBe(false);
+
+  // Zooming out past the whole graph still belongs to the graph, not the browser.
+  expect(wheel(svg, { deltaY: 4000, metaKey: true }).defaultPrevented).toBe(true);
+  expect(wheel(svg, { deltaY: 40, ctrlKey: true }).defaultPrevented).toBe(true);
+});
+
+test("dragging the background moves the view only when zoomed in", () => {
+  renderGraph([space("trip", 3)]);
+  const svg = screen.getByRole("img");
+  const drag = () => {
+    fireEvent.pointerDown(svg, { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(svg, { clientX: 240, clientY: 270, pointerId: 1 });
+    fireEvent.pointerUp(svg, { clientX: 240, clientY: 270, pointerId: 1 });
+  };
+  drag();
+  expect(svg.getAttribute("viewBox")).toBe(FIT_VIEWBOX);
+
+  fireEvent.keyDown(svg, { key: "+" });
+  const [x0, y0] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  drag();
+  const [x1, y1] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  // Dragging left and up shows what lies to the right and below.
+  expect(x1! - x0!).toBeCloseTo(60 / 1.5, 9);
+  expect(y1! - y0!).toBeCloseTo(30 / 1.5, 9);
+});
+
+test("a node drag moves the node, not the view, when zoomed in", () => {
+  const { container } = renderGraph([space("trip", 2)]);
+  const svg = screen.getByRole("img");
+  fireEvent.keyDown(svg, { key: "+" });
+  fireEvent.keyDown(svg, { key: "+" });
+  const viewBox = svg.getAttribute("viewBox");
+  const nodeGroup = container.querySelector(".graph-draggable g") as SVGGElement;
+  const position = () =>
+    nodeGroup.getAttribute("transform")!.match(/-?[\d.]+/g)!.map(Number) as [number, number];
+  const [beforeX, beforeY] = position();
+
+  fireEvent.pointerDown(nodeGroup, { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
+  fireEvent.pointerMove(svg, { clientX: 145, clientY: 127, pointerId: 1 });
+  fireEvent.pointerUp(svg, { clientX: 145, clientY: 127, pointerId: 1 });
+
+  expect(svg.getAttribute("viewBox")).toBe(viewBox);
+  // 45 x 27 pointer pixels at 2.25x are 20 x 12 graph units: the node follows the pointer.
+  const [afterX, afterY] = position();
+  expect(afterX - beforeX).toBeCloseTo(20, 6);
+  expect(afterY - beforeY).toBeCloseTo(12, 6);
+});
+
+test("two fingers pinch the graph, and lifting them opens nothing", () => {
+  const { container } = renderGraph([space("trip", 2)]);
+  const svg = screen.getByRole("img");
+  const nodeLink = container.querySelector(".graph-draggable") as SVGElement;
+  const touch = (pointerId: number, clientX: number, clientY: number) => ({
+    button: 0,
+    pointerType: "touch",
+    pointerId,
+    clientX,
+    clientY,
+  });
+  fireEvent.pointerDown(nodeLink, touch(1, 100, 100));
+  fireEvent.pointerDown(svg, touch(2, 200, 100));
+  fireEvent.pointerMove(svg, touch(2, 300, 100));
+  const [, , w] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  expect(w).toBeCloseTo(1040 / 2, 9);
+  fireEvent.pointerUp(svg, touch(2, 300, 100));
+  fireEvent.pointerUp(svg, touch(1, 100, 100));
+  // The finger that rested on a node must not open it.
+  expect(fireEvent.click(nodeLink)).toBe(false);
+});
+
+test("zooming in shows labels that have room, in a dense graph", () => {
+  const { container } = renderGraph([space("a", 12), space("b", 12)]);
+  const svg = screen.getByRole("img");
+  expect(container.querySelectorAll(".graph-node-label")).toHaveLength(0);
+  for (let i = 0; i < 4; i++) fireEvent.keyDown(svg, { key: "+" });
+  expect(container.querySelectorAll(".graph-node-label").length).toBeGreaterThan(0);
+  fireEvent.keyDown(svg, { key: "0" });
+  expect(container.querySelectorAll(".graph-node-label")).toHaveLength(0);
 });
