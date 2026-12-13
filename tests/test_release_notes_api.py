@@ -165,3 +165,35 @@ async def test_marking_seen_needs_the_csrf_header(api, world, feed):
 
 async def test_a_stranger_gets_nothing(api, feed):
     assert (await api.get("/api/release-notes")).status_code == 401
+
+
+async def test_the_app_role_may_write_every_person_column_the_app_updates(probe):
+    """Ask the catalogue, as the role that stands in for production's.
+
+    The endpoint tests above run as the tables' owner, whom column grants do
+    not bind. They passed while production refused the write, and the dot
+    stayed lit. ``persons`` updates are an allowlist of columns, so every
+    column the app updates through ``Person.update`` must be on it.
+    """
+    import re
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parent.parent / "src" / "reef"
+    updated = set()
+    for path in source.rglob("*.py"):
+        if "piccolo_migrations" in path.parts:
+            continue
+        for call in re.findall(
+            r"Person\.update\((.*?)\)\.where", path.read_text(), re.DOTALL
+        ):
+            updated.update(re.findall(r"Person\.(\w+)\s*:", call))
+
+    assert "last_seen_release" in updated
+    refused = [
+        column
+        for column in sorted(updated)
+        if not await probe.fetchval(
+            "SELECT has_column_privilege('persons', $1, 'UPDATE')", column
+        )
+    ]
+    assert refused == []

@@ -88,7 +88,27 @@ _HEADLINE_OPTIONS = (
 PASSAGE_CHARS = 1_500
 
 
-def _vector(heading: str, content: str) -> str:
+def open_text(text: str) -> str:
+    """Return the SQL expression for ``text`` in which no tag can start.
+
+    Postgres's text parser treats ``<script`` and ``<style`` as the start of
+    an HTML element and reads no word until its end, and it stops at a tag
+    with a quote that never closes (RUG-91; ``tests/test_unread_text.py``
+    holds the evidence). Both start at a ``<`` with a tag's first character
+    right behind it. A space behind every ``<`` leaves the parser nothing to
+    take for a tag, so it reads every word. The price: the name and the
+    attributes of a real tag are read as words too.
+
+    A space is added and no ``<`` is taken away, so a snippet cut from this
+    text is brought back to the text as written by :func:`_page_headline`.
+
+    :param text: SQL expression for the text
+    :returns: a text expression
+    """
+    return f"replace({text}, '<', '< ')"
+
+
+def _vector(heading: str, content: str, tags: bool = True) -> str:
     """Return the SQL expression for a row's search vector.
 
     Headings count as headline hits (weight A), content as supporting text
@@ -97,14 +117,23 @@ def _vector(heading: str, content: str) -> str:
 
     :param heading: SQL expression for the short identifying text
     :param content: SQL expression for the long text
+    :param tags: False reads the content with no tag in it, see
+        :func:`open_text`, so every word of it is in the vector
     :returns: a ``tsvector`` expression
     """
+    body = f"left(coalesce({content}, ''), {INDEXED_CHARS})"
+    if not tags:
+        body = open_text(body)
     return " || ".join(
         f"setweight(to_tsvector('{config}', coalesce({heading}, '')), 'A') || "
-        f"setweight(to_tsvector('{config}', "
-        f"left(coalesce({content}, ''), {INDEXED_CHARS})), 'B')"
+        f"setweight(to_tsvector('{config}', {body}), 'B')"
         for config in SEARCH_CONFIGS
     )
+
+
+#: The search vector of a file's page, as ``file_pages.search_vector`` stores
+#: it: every word of the page's text, whatever tag the text mentions.
+PAGE_VECTOR = _vector("NULL", "text", tags=False)
 
 
 def search_statements() -> list[str]:
@@ -120,20 +149,22 @@ def search_statements() -> list[str]:
     Titles and filenames are the heading; bodies and descriptions the
     content. A file's page has no heading of its own, so its text is all
     content (weight B): a word in a page counts as a word in a body, not as
-    one in a title. Changing the expression means dropping and re-adding the
-    column in a new migration -- ``IF NOT EXISTS`` here will not notice.
+    one in a title. A page is read with no tag in it, see :data:`PAGE_VECTOR`;
+    an engram and a file's own row are not. Changing an expression takes a
+    new migration, as ``2026-12-13T15:00:00`` did for pages -- ``IF NOT
+    EXISTS`` here will not notice.
 
     :returns: SQL statements to execute in order
     """
     statements = []
-    for table, heading, content in (
-        ("engrams", "title", "body"),
-        ("attachments", "filename", "description"),
-        ("file_pages", "NULL", "text"),
+    for table, vector in (
+        ("engrams", _vector("title", "body")),
+        ("attachments", _vector("filename", "description")),
+        ("file_pages", PAGE_VECTOR),
     ):
         statements.append(
             f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector "
-            f"tsvector GENERATED ALWAYS AS ({_vector(heading, content)}) STORED"
+            f"tsvector GENERATED ALWAYS AS ({vector}) STORED"
         )
     return statements
 
@@ -155,6 +186,20 @@ def _headline(text: str) -> str:
         f"THEN ts_headline('english', {text}, query.english_any, '{_HEADLINE_OPTIONS}') "
         f"ELSE ts_headline('dutch', {text}, query.dutch_any, '{_HEADLINE_OPTIONS}') END"
     )
+
+
+def _page_headline(text: str) -> str:
+    """Return the SQL expression for a snippet of a file's page.
+
+    The snippet is cut from the text the page's vector was built from, see
+    :func:`open_text`, so the word a page was found by is a word the snippet
+    can mark. The space added behind each ``<`` is then taken out again, and
+    the snippet shows the page as written.
+
+    :param text: SQL expression for the page's text
+    :returns: a text expression
+    """
+    return f"replace({_headline(open_text(text))}, '< ', '<')"
 
 
 #: How ``ts_rank`` weighs an engram's length: 1 divides the rank by one plus
@@ -340,7 +385,7 @@ def _results_sql(order: str, pages: bool = False) -> str:
         page = "\n        shown.number AS page,"
         shown = (
             "\n            WHEN shown.number IS NOT NULL"
-            f"\n            THEN {_headline('shown.text')}"
+            f"\n            THEN {_page_headline('shown.text')}"
         )
         join = (
             "\n    LEFT JOIN file_pages shown ON shown.attachment_id = attachments.id"

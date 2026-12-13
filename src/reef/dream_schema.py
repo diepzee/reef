@@ -75,24 +75,24 @@ def dream_statements() -> list[str]:
             f"""DECLARE target uuid;
             BEGIN
               target := NULLIF(current_setting('app.dream_space_id', true), '')::uuid;
-              IF NOT EXISTS (SELECT 1 FROM dreams d JOIN spaces s ON s.id = target
-                JOIN engrams e ON e.space_id = s.id WHERE e.id = p_engram
+              IF NOT EXISTS (SELECT 1 FROM public.dreams d JOIN public.spaces s ON s.id = target
+                JOIN public.engrams e ON e.space_id = s.id WHERE e.id = p_engram
                 AND d.id = NULLIF(current_setting('app.dream_id', true), '')::uuid
                 AND d.person_id = {PRINCIPAL} AND s.owner_person_id = {PRINCIPAL}
                 AND d.status = 'planning') THEN RAISE EXCEPTION 'dream_scope'; END IF;
-              IF EXISTS (SELECT 1 FROM links l JOIN engrams e ON e.id = l.to_engram_id
-                JOIN engrams p ON p.id = l.from_engram_id WHERE p.id = p_engram
+              IF EXISTS (SELECT 1 FROM public.links l JOIN public.engrams e ON e.id = l.to_engram_id
+                JOIN public.engrams p ON p.id = l.from_engram_id WHERE p.id = p_engram
                 AND l.source = 'wikilink' AND l.status = 'active'
                 AND NOT (l.target_text = ANY(COALESCE(p.reference_targets, '{{}}')))
                 AND e.space_id <> target) THEN RAISE EXCEPTION USING ERRCODE = 'PDR01', MESSAGE = 'dream_link_scope'; END IF;
-              RETURN QUERY UPDATE links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
-                FROM engrams p WHERE p.id = p_engram AND l.from_engram_id = p.id
+              RETURN QUERY UPDATE public.links l SET status = 'superseded', superseded_at = LOCALTIMESTAMP
+                FROM public.engrams p WHERE p.id = p_engram AND l.from_engram_id = p.id
                 AND l.source = 'wikilink' AND l.status = 'active'
                 AND NOT (l.target_text = ANY(COALESCE(p.reference_targets, '{{}}')))
-                AND l.to_engram_id IN (SELECT id FROM engrams WHERE space_id = target)
+                AND l.to_engram_id IN (SELECT id FROM public.engrams WHERE space_id = target)
                 RETURNING l.*;
             END""",
-            returns="SETOF links",
+            returns="SETOF public.links",
             reads=("dreams", "spaces", "engrams"),
             writes=("links",),
             volatility="VOLATILE",
@@ -101,12 +101,12 @@ def dream_statements() -> list[str]:
         *_function_ddl(
             "reef_dream_status(p_dream uuid)",
             f"""BEGIN
-              IF NOT EXISTS (SELECT 1 FROM dream_actions WHERE dream_id = p_dream
-                AND space_id IN (SELECT space_id FROM memberships WHERE
-                  person_id = {PRINCIPAL} AND role = 'member')) THEN RETURN; END IF;
-              UPDATE dreams SET status = CASE WHEN EXISTS (SELECT 1 FROM dream_actions
+              IF NOT EXISTS (SELECT 1 FROM public.dream_actions WHERE dream_id = p_dream
+                AND space_id IN (SELECT space_id FROM public.memberships WHERE
+                  person_id = {PRINCIPAL} AND role::text = 'member'::text)) THEN RETURN; END IF;
+              UPDATE public.dreams SET status = CASE WHEN EXISTS (SELECT 1 FROM public.dream_actions
                 WHERE dream_id = p_dream AND undone_at IS NULL) THEN 'partly_undone'
-                ELSE 'undone' END WHERE id = p_dream AND EXISTS (SELECT 1 FROM dream_actions
+                ELSE 'undone' END WHERE id = p_dream AND EXISTS (SELECT 1 FROM public.dream_actions
                 WHERE dream_id = p_dream AND undone_at IS NOT NULL);
             END""",
             returns="void",
@@ -117,25 +117,25 @@ def dream_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_dream_remove(p_action uuid)",
-            f"""DECLARE a dream_actions%ROWTYPE; current_version integer;
+            f"""DECLARE a public.dream_actions%ROWTYPE; current_version integer;
             BEGIN
-              SELECT * INTO a FROM dream_actions WHERE id = p_action AND kind = 'create'
-                AND undone_at IS NULL AND space_id IN (SELECT space_id FROM memberships
-                WHERE person_id = {PRINCIPAL} AND role = 'member') FOR UPDATE;
+              SELECT * INTO a FROM public.dream_actions WHERE id = p_action AND kind = 'create'
+                AND undone_at IS NULL AND space_id IN (SELECT space_id FROM public.memberships
+                WHERE person_id = {PRINCIPAL} AND role::text = 'member'::text) FOR UPDATE;
               IF NOT FOUND THEN RETURN false; END IF;
-              SELECT version INTO current_version FROM engrams
+              SELECT version INTO current_version FROM public.engrams
                 WHERE id = a.engram_id AND space_id = a.space_id FOR UPDATE;
               IF NOT FOUND OR current_version <> a.version_after THEN RETURN false; END IF;
-              IF EXISTS (SELECT 1 FROM links l WHERE
+              IF EXISTS (SELECT 1 FROM public.links l WHERE
                   (l.from_engram_id = a.engram_id OR l.to_engram_id = a.engram_id)
-                  AND (l.status = 'active' OR NOT EXISTS (SELECT 1 FROM dream_actions da
+                  AND (l.status = 'active' OR NOT EXISTS (SELECT 1 FROM public.dream_actions da
                     WHERE da.dream_id = a.dream_id AND da.link_id = l.id AND da.undone_at IS NOT NULL)))
-                OR EXISTS (SELECT 1 FROM attachments WHERE engram_id = a.engram_id)
+                OR EXISTS (SELECT 1 FROM public.attachments WHERE engram_id = a.engram_id)
               THEN RETURN false; END IF;
-              DELETE FROM revisions WHERE engram_id = a.engram_id;
-              DELETE FROM engrams WHERE id = a.engram_id;
-              UPDATE spaces SET version = version + 1 WHERE id = a.space_id;
-              UPDATE dream_actions SET undone_at = LOCALTIMESTAMP,
+              DELETE FROM public.revisions WHERE engram_id = a.engram_id;
+              DELETE FROM public.engrams WHERE id = a.engram_id;
+              UPDATE public.spaces SET version = version + 1 WHERE id = a.space_id;
+              UPDATE public.dream_actions SET undone_at = LOCALTIMESTAMP,
                 undone_by = {PRINCIPAL}, undo_note = 'undone' WHERE id = a.id;
               RETURN true;
             END""",
@@ -147,13 +147,13 @@ def dream_statements() -> list[str]:
         ),
         *_function_ddl(
             "reef_dream_link(p_action uuid, p_undo boolean)",
-            f"""DECLARE a dream_actions%ROWTYPE; changed integer;
+            f"""DECLARE a public.dream_actions%ROWTYPE; changed integer;
             BEGIN
-              SELECT * INTO a FROM dream_actions WHERE id = p_action
-                AND space_id IN (SELECT space_id FROM memberships WHERE
-                  person_id = {PRINCIPAL} AND role = 'member');
+              SELECT * INTO a FROM public.dream_actions WHERE id = p_action
+                AND space_id IN (SELECT space_id FROM public.memberships WHERE
+                  person_id = {PRINCIPAL} AND role::text = 'member'::text);
               IF NOT FOUND OR a.undone_at IS NOT NULL THEN RETURN false; END IF;
-              IF NOT p_undo AND NOT EXISTS (SELECT 1 FROM dreams WHERE
+              IF NOT p_undo AND NOT EXISTS (SELECT 1 FROM public.dreams WHERE
                 id = a.dream_id AND person_id = {PRINCIPAL} AND status = 'planning'
                 AND id::text = current_setting('app.dream_id', true)
                 AND a.space_id = NULLIF(current_setting('app.dream_space_id', true), '')::uuid) THEN
@@ -163,21 +163,21 @@ def dream_statements() -> list[str]:
               -- removes it, so the links are exactly as before the dream.
               -- The journal keeps the action, and its link id, as history.
               IF p_undo AND a.link_status_before IS NULL THEN
-                DELETE FROM links WHERE id = a.link_id AND version = a.version_after
-                  AND from_engram_id IN (SELECT id FROM engrams WHERE space_id = a.space_id)
-                  AND to_engram_id IN (SELECT id FROM engrams WHERE space_id = a.space_id);
+                DELETE FROM public.links WHERE id = a.link_id AND version = a.version_after
+                  AND from_engram_id IN (SELECT id FROM public.engrams WHERE space_id = a.space_id)
+                  AND to_engram_id IN (SELECT id FROM public.engrams WHERE space_id = a.space_id);
                 GET DIAGNOSTICS changed = ROW_COUNT;
                 RETURN changed = 1;
               END IF;
-              UPDATE links SET status = CASE WHEN p_undo THEN
+              UPDATE public.links SET status = CASE WHEN p_undo THEN
                 COALESCE(a.link_status_before, 'superseded') ELSE a.link_status_after END,
                 superseded_at = CASE WHEN (CASE WHEN p_undo THEN
                 COALESCE(a.link_status_before, 'superseded') ELSE a.link_status_after END)
                 = 'active' THEN NULL ELSE LOCALTIMESTAMP END
               WHERE id = a.link_id AND version = CASE WHEN p_undo THEN
                 a.version_after ELSE a.version_before END
-                AND from_engram_id IN (SELECT id FROM engrams WHERE space_id = a.space_id)
-                AND to_engram_id IN (SELECT id FROM engrams WHERE space_id = a.space_id);
+                AND from_engram_id IN (SELECT id FROM public.engrams WHERE space_id = a.space_id)
+                AND to_engram_id IN (SELECT id FROM public.engrams WHERE space_id = a.space_id);
               GET DIAGNOSTICS changed = ROW_COUNT;
               RETURN changed = 1;
             END""",
@@ -231,10 +231,10 @@ def outside_model_statements() -> list[str]:
     """
     return _function_ddl(
         "reef_allow_outside_model(p_space uuid, p_allow boolean)",
-        f"""UPDATE spaces SET allow_outside_model = p_allow
+        f"""UPDATE public.spaces SET allow_outside_model = p_allow
             WHERE id = p_space AND owner_person_id = {PRINCIPAL}
-            AND id IN (SELECT space_id FROM memberships WHERE person_id = {PRINCIPAL}
-              AND role = 'member') RETURNING true""",
+            AND id IN (SELECT space_id FROM public.memberships WHERE person_id = {PRINCIPAL}
+              AND role::text = 'member'::text) RETURNING true""",
         returns="boolean",
         reads=("memberships",),
         writes=("spaces",),
