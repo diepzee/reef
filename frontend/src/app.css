@@ -1144,6 +1144,18 @@ a.topbar-crumb:hover {
   height: auto;
   max-height: 640px;
   user-select: none;
+  /* One finger scrolls the page; two fingers pinch the graph, not the page. */
+  touch-action: pan-x pan-y;
+}
+
+/* Zoomed in, one finger (or a mouse drag) moves the view instead. */
+.space-graph.zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.space-graph:focus-visible {
+  outline-offset: -2px;
 }
 
 .space-graph.dragging,
@@ -1154,8 +1166,9 @@ a.topbar-crumb:hover {
 .graph-cluster-ring {
   fill: color-mix(in srgb, var(--panel) 65%, transparent);
   stroke: var(--hairline);
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
+  /* --graph-s shrinks strokes and type as the graph zooms in; it is 1 at "Fit". */
+  stroke-width: calc(1px * var(--graph-s, 1));
+  stroke-dasharray: calc(4px * var(--graph-s, 1)) calc(4px * var(--graph-s, 1));
   cursor: grab;
   transition: stroke var(--t-fast) var(--ease), fill var(--t-fast) var(--ease);
 }
@@ -1174,7 +1187,7 @@ a.topbar-crumb:hover {
 
 .graph-cluster-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--graph-s, 1));
   font-weight: 500;
   letter-spacing: 0.05em;
   fill: var(--muted);
@@ -1182,12 +1195,12 @@ a.topbar-crumb:hover {
   text-decoration: none;
   paint-order: stroke fill;
   stroke: var(--ground);
-  stroke-width: 4px;
+  stroke-width: calc(4px * var(--graph-s, 1));
   stroke-linejoin: round;
 }
 
 .graph-cluster-sub {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--graph-s, 1));
 }
 
 .graph-cluster-label.active {
@@ -1202,26 +1215,26 @@ a.topbar-crumb:hover {
 
 .graph-edge-internal {
   stroke: var(--graph-line);
-  stroke-width: 1.25;
+  stroke-width: calc(1.25px * var(--graph-s, 1));
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
 }
 
 .graph-edge-cross {
   stroke: var(--accent);
-  stroke-width: 1.1;
+  stroke-width: calc(1.1px * var(--graph-s, 1));
   opacity: 0.5;
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
 }
 
 .graph-edge-cross.graph-edge-lit {
-  stroke-width: 1.6;
+  stroke-width: calc(1.6px * var(--graph-s, 1));
   opacity: 1;
 }
 
 .graph-node-dot {
   fill: var(--panel);
   stroke: var(--muted);
-  stroke-width: 1.5;
+  stroke-width: calc(1.5px * var(--graph-s, 1));
   transition:
     fill var(--t-fast) var(--ease),
     stroke var(--t-fast) var(--ease),
@@ -1248,12 +1261,12 @@ a.topbar-crumb:hover {
 
 .graph-node-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--graph-s, 1));
   fill: var(--ink-secondary);
   pointer-events: none;
   paint-order: stroke fill;
   stroke: var(--ground);
-  stroke-width: 4px;
+  stroke-width: calc(4px * var(--graph-s, 1));
   stroke-linejoin: round;
 }
 
@@ -1280,6 +1293,34 @@ a.topbar-crumb:hover {
 
 .graph-dimmed {
   opacity: 0.22;
+}
+
+.graph-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.graph-zoom-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.graph-zoom-buttons button {
+  min-width: 32px;
+  font-family: var(--font-mono);
+}
+
+.graph-zoom-buttons button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.graph-zoom-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
 .graph-inspector {
