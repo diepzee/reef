@@ -30,7 +30,7 @@ from reef import (
 from reef.access import Principal
 from reef.config import get_settings
 from reef.context import backfill_index_fields
-from reef.db import DB, transaction_scope
+from reef.db import DB, retry_deadlock, transaction_scope
 from reef.jobs import (
     BACKFILL_EMBEDDINGS,
     BACKFILL_FILES,
@@ -355,17 +355,32 @@ async def run_job(job: ClaimedJob, worker: str) -> str:
                     await complete(job)
                 result["outcome"] = "done"
                 return "done"
-            async with transaction_scope():
-                principal = await hold(job, worker)
-                if principal is None:
-                    log.info("job %s (%s) dropped", job.id, job.kind)
-                    result["outcome"] = "dropped"
-                    return "dropped"
-                handler = HANDLERS.get(job.kind)
-                if handler is None:
-                    raise UnknownJobKind(job.kind)
-                await handler(principal, job)
-                await complete(job)
+
+            async def run() -> bool:
+                """Hold, run and complete the job in a fresh transaction.
+
+                :returns: whether this worker still held and completed the job
+                """
+                async with transaction_scope():
+                    principal = await hold(job, worker)
+                    if principal is None:
+                        return False
+                    handler = HANDLERS.get(job.kind)
+                    if handler is None:
+                        raise UnknownJobKind(job.kind)
+                    await handler(principal, job)
+                    await complete(job)
+                return True
+
+            completed = (
+                await retry_deadlock(run)
+                if job.kind == REFRESH_ACTIVATION
+                else await run()
+            )
+            if not completed:
+                log.info("job %s (%s) dropped", job.id, job.kind)
+                result["outcome"] = "dropped"
+                return "dropped"
         # Broad on purpose: whatever a handler raises, the queue must hear of it.
         except Exception as error:  # noqa: BLE001
             retrying = await fail(job, worker, error)

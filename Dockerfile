@@ -11,9 +11,9 @@ RUN bun run build
 FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 # postgresql-client-18, not Debian's default. pg_dump refuses to dump from a
 # server newer than itself ("aborting because of server version mismatch"),
-# and Railway's managed Postgres is 18.4 while trixie ships 17.x -- so the
-# stock package makes scripts/backup.py fail every run. Pin this to the major
-# version Railway is on, and re-check it if that server is ever upgraded.
+# so the client major version must be at least the database server's.
+# Keep this package aligned with the server's major version when upgrading;
+# Debian's default client can lag behind and make scripts/backup.py fail.
 #
 # Tesseract reads scanned pages on Reef's own servers, in Dutch, French and
 # English (see reef.reading.pages). Each language, and the orientation data

@@ -18,7 +18,7 @@ from opentelemetry.sdk.trace.export import (
 
 from reef import audit, telemetry
 from reef.access import Principal
-from reef.db import DB, transaction_scope
+from reef.db import transaction_scope
 from reef.invitations import allowlist
 from reef.models import Membership
 from reef.spaces import (
@@ -183,29 +183,31 @@ def _blob(sink: _Capture) -> str:
     return "".join(str(dict(span.attributes or {})) for span in sink.spans)
 
 
-async def test_minting_an_invitation_is_recorded(tx, household, recorded):
+async def test_minting_an_invitation_is_recorded(household, recorded):
     """Spending budget on somebody is an act with an accountable actor."""
     me = principal_for(household["wouter"])
-    await allowlist(me, "recorded@example.test")
+    async with transaction_scope():
+        await allowlist(me, "recorded@example.test")
+        assert _actions(recorded) == []
 
     assert audit.INVITE_MINTED in _actions(recorded)
     assert str(household["wouter"].id) in _blob(recorded)
 
 
-async def test_admitting_and_removing_a_member_are_both_recorded(
-    tx, household, recorded
-):
+async def test_admitting_and_removing_a_member_are_both_recorded(household, recorded):
     """The two acts that change who can read a space."""
     me = principal_for(household["wouter"])
-    await invite(me, "household", "joiner@example.test", display_name="Joiner")
-    await remove_member(me, "household", "joiner@example.test")
+    async with transaction_scope():
+        await invite(me, "household", "joiner@example.test", display_name="Joiner")
+        await remove_member(me, "household", "joiner@example.test")
+        assert _actions(recorded) == []
 
     actions = _actions(recorded)
     assert audit.MEMBER_ADMITTED in actions
     assert audit.MEMBER_REMOVED in actions
 
 
-async def test_the_trail_carries_no_addresses_or_content(tx, household, recorded):
+async def test_the_trail_carries_no_addresses_or_content(household, recorded):
     """A trail holding the corpus would be the leak this work exists to close.
 
     The addresses below are supplied to the operations under test, so if any
@@ -214,7 +216,10 @@ async def test_the_trail_carries_no_addresses_or_content(tx, household, recorded
     named keys, which is what catches that.
     """
     me = principal_for(household["wouter"])
-    await invite(me, "household", "Secret-Person@example.test", display_name="Secret")
+    async with transaction_scope():
+        await invite(
+            me, "household", "Secret-Person@example.test", display_name="Secret"
+        )
 
     blob = _blob(recorded)
     for leaked in ("secret-person@example.test", "Secret-Person", "Secret"):
@@ -227,7 +232,7 @@ async def test_erasing_an_account_is_recorded(graph, recorded):
 
     alice = await graph.person("erased@example.test", "Alice")
     await graph.personal_space(alice)
-    async with DB.transaction():
+    async with transaction_scope():
         await delete_account_rows(principal_for(alice))
 
     assert audit.ACCOUNT_ERASED in _actions(recorded)

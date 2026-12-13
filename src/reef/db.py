@@ -18,10 +18,12 @@ therefore fails closed -- the failure mode is a missing answer, never a
 leaked one.
 """
 
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 
+import logfire
+from asyncpg import DeadlockDetectedError
 from piccolo.engine.postgres import PostgresEngine
 
 from reef.config import get_settings
@@ -31,6 +33,35 @@ DB = PostgresEngine(config={"dsn": get_settings().dsn})
 _commit_callbacks: ContextVar[list[Callable[[], None]] | None] = ContextVar(
     "reef_commit_callbacks", default=None
 )
+
+
+class TransactionBusy(Exception):
+    """Two transaction attempts deadlocked; the caller can try again."""
+
+    def __init__(self) -> None:
+        """Keep the retry advice free of database details."""
+        super().__init__("Reef was busy with another action. Please try again.")
+
+
+async def retry_deadlock[T](operation: Callable[[], Awaitable[T]]) -> T:
+    """Retry a complete transaction once, only for SQLSTATE 40P01.
+
+    The operation must open and close its own transaction on each call, so
+    rollback finishes before the retry starts. Keep external side effects
+    outside it or defer them until commit.
+
+    :param operation: the complete transaction to attempt
+    :returns: the committed operation's result
+    :raises TransactionBusy: if the retry also deadlocks
+    """
+    try:
+        return await operation()
+    except DeadlockDetectedError:
+        logfire.warning("Retrying transaction after deadlock")
+    try:
+        return await operation()
+    except DeadlockDetectedError:
+        raise TransactionBusy from None
 
 
 def after_commit(callback: Callable[[], None]) -> None:
@@ -53,7 +84,8 @@ async def transaction_scope() -> AsyncIterator[None]:
     guarantees the ``set_config`` that arms RLS and the queries it protects
     share a connection. Piccolo commits on clean exit and rolls back if the
     body raises. Deferred audit entries run after that commit; nested scopes
-    share the outer queue and never flush it early.
+    share the outer queue and never flush it early. A failed callback is
+    logged without changing the committed result or skipping later callbacks.
 
     :returns: an async context manager over the transaction
     """
@@ -72,7 +104,15 @@ async def transaction_scope() -> AsyncIterator[None]:
     # Piccolo also permits an explicit rollback followed by a clean exit.
     if transaction._committed:
         for callback in callbacks:
-            callback()
+            try:
+                callback()
+            except Exception as error:  # noqa: BLE001
+                # The commit is final; neither the action nor its remaining
+                # callbacks may fail because an audit entry could not be sent.
+                logfire.error(
+                    "After-commit callback failed ({error_type})",
+                    error_type=type(error).__name__,
+                )
 
 
 async def run_ddl_atomically(statements: list[str]) -> None:
