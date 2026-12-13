@@ -76,7 +76,7 @@ def test_a_primed_passage_keeps_only_the_applicable_reason_keys():
     """Priming alone needs no empty list of link sources."""
     hit = {
         "kind": "page",
-        "cove": "personal",
+        "space": "personal",
         "path": "a.md",
         "title": "A",
         "passage": "A passage",
@@ -625,7 +625,7 @@ async def test_recall_skips_hits_from_a_vanished_space(
         :returns: the hits found before deletion
         """
         hits = await search(*args, **kwargs)
-        assert {hit["cove"] for hit in hits} == set(spaces)
+        assert {hit["space"] for hit in hits} == set(spaces)
         await seed.execute("DELETE FROM spaces WHERE id = $1", household["shared"].id)
         return hits
 

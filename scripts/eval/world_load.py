@@ -482,8 +482,8 @@ def world_hit(hit: dict[str, Any]) -> dict[str, str]:
         filename, as the world names it
     """
     if hit["kind"] == "file":
-        return {"kind": "file", "ref": f"{hit['cove']}/file/{hit['filename']}"}
-    return {"kind": "engram", "ref": f"{hit['cove']}/{hit['path']}"}
+        return {"kind": "file", "ref": f"{hit['space']}/file/{hit['filename']}"}
+    return {"kind": "engram", "ref": f"{hit['space']}/{hit['path']}"}
 
 
 async def search_turn(principal: Principal, text: str) -> list[dict[str, str]]:

@@ -27,7 +27,7 @@ async def test_brief_skips_a_space_deleted_after_search(
         :returns: the hits before the deletion
         """
         hits = await search(*args, **kwargs)
-        assert {hit["cove"] for hit in hits} == set(spaces)
+        assert {hit["space"] for hit in hits} == set(spaces)
         await seed.execute("DELETE FROM spaces WHERE id = $1", household["shared"].id)
         return hits
 

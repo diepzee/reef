@@ -366,7 +366,7 @@ async def invite(
         else "read everything, without being able to write"
     )
     return {
-        "cove": slug,
+        "space": slug,
         "email": email,
         "role": role,
         "already_member": already,
@@ -421,7 +421,7 @@ async def remove_member(principal: Principal, slug: str, email: str) -> dict:
         person_erased=person_erased,
     )
     return {
-        "cove": slug,
+        "space": slug,
         "email": email,
         "removed": True,
         "person_erased": person_erased,
@@ -503,9 +503,9 @@ async def delete_space(principal: Principal, slug: str) -> dict:
         file_count=len(file_keys),
     )
     return {
-        "cove": slug,
+        "space": slug,
         "deleted": True,
-        "pages": len(engram_ids),
+        "engrams": len(engram_ids),
         "file_keys": file_keys,
     }
 
@@ -580,7 +580,7 @@ async def leave_space(principal: Principal, slug: str) -> dict:
         person_erased=person_erased,
     )
     return {
-        "cove": slug,
+        "space": slug,
         "left": True,
         "handed_to": handed_to,
         "person_erased": person_erased,

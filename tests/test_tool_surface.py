@@ -72,14 +72,14 @@ async def test_recall_path_fits_the_mcp_output_schema(client, household, monkeyp
         return [
             {
                 "kind": "page",
-                "cove": "personal",
+                "space": "personal",
                 "path": "a.md",
                 "title": "A",
                 "passage": "car",
                 "why": {
                     "place_by_match": 6,
                     "primed": True,
-                    "linked_from": [{"cove": "personal", "path": "a.md"}],
+                    "linked_from": [{"space": "personal", "path": "a.md"}],
                 },
             }
         ]

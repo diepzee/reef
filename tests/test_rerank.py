@@ -617,7 +617,7 @@ async def test_scoping_to_one_space_holds_for_the_reranker(tx, household, rerank
     me = principal_for(household["wouter"])
     await _boilers(me)
     results = await search_engrams(me, "boiler", space="household")
-    assert {r["cove"] for r in results} == {"household"}
+    assert {r["space"] for r in results} == {"household"}
     assert "note 0" not in reranker.sent
 
 

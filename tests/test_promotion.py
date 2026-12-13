@@ -211,7 +211,7 @@ async def test_share_targets_a_chosen_space(tx, household, graph):
     await graph.shared_space("trip", household["wouter"])
     await save_engram(me, "personal", "packing.md", "tent, stove", message="x")
     prepared = await prepare_promotion(me, "packing.md", "trip")
-    assert prepared["dest_cove"] == "trip"
+    assert prepared["dest_space"] == "trip"
     await confirm_promotion(me, prepared["nonce"], channel="assistant")
     assert (await get_engram(me, "trip", "packing.md")).body == "tent, stove"
     assert await get_engram(me, "household", "packing.md") is None

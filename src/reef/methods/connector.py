@@ -7,7 +7,7 @@ rest of Reef: a search result is ``{id, title, url}``, a fetch is
 ``{id, title, text, url, metadata}``. They are kept exactly as they were
 before the workflow methods, old words included (``page`` in ids and
 metadata, ``cove`` in metadata), because a connector may hold ids from
-before.
+before. Only the search hit they read names its space as ``space``.
 
 They take a ``reason`` as every method does, so they reach the call log,
 but their tools pass an empty one: the contract has no place to ask for it.
@@ -111,13 +111,13 @@ async def search(caller: Caller, reason: str, query: str) -> dict:
     results = [{"id": PROTOCOL_ID, "title": PROTOCOL_TITLE, "url": _docs_url()}]
     for hit in hits:
         if hit["kind"] == "file":
-            identifier = _connector_id("file", hit["cove"], hit["key"])
+            identifier = _connector_id("file", hit["space"], hit["key"])
             title = hit["filename"]
-            url = _app_url(hit["cove"], "")
+            url = _app_url(hit["space"], "")
         else:
-            identifier = _connector_id("page", hit["cove"], hit["path"])
+            identifier = _connector_id("page", hit["space"], hit["path"])
             title = hit["title"] or hit["path"]
-            url = _app_url(hit["cove"], hit["path"])
+            url = _app_url(hit["space"], hit["path"])
         results.append({"id": identifier, "title": title, "url": url})
     return {"results": results}
 

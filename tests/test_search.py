@@ -117,7 +117,7 @@ async def test_finds_an_engram_by_words_in_its_body(tx, household):
     )
     results = await search_engrams(me, "vaillant boiler")
     assert [r["path"] for r in results] == ["house.md"]
-    assert results[0]["cove"] == "personal"
+    assert results[0]["space"] == "personal"
     assert results[0]["title"] == "House"
 
 
@@ -140,7 +140,7 @@ async def test_searches_every_accessible_space_and_labels_by_alias(tx, household
     await save_engram(me, "personal", "notes.md", "The boiler manual.", message="x")
     await save_engram(me, "household", "house.md", "The boiler is new.", message="x")
     results = await search_engrams(me, "boiler")
-    assert {(r["cove"], r["path"]) for r in results} == {
+    assert {(r["space"], r["path"]) for r in results} == {
         ("personal", "notes.md"),
         ("household", "house.md"),
     }
@@ -172,7 +172,7 @@ async def test_scoping_to_one_space_excludes_the_others(tx, household):
     await save_engram(me, "personal", "notes.md", "The boiler manual.", message="x")
     await save_engram(me, "household", "house.md", "The boiler is new.", message="x")
     results = await search_engrams(me, "boiler", space="household")
-    assert [(r["cove"], r["path"]) for r in results] == [("household", "house.md")]
+    assert [(r["space"], r["path"]) for r in results] == [("household", "house.md")]
 
 
 async def test_no_match_returns_an_empty_list(tx, household):
@@ -215,7 +215,7 @@ async def test_shared_space_matches_reach_both_members(tx, household):
     )
     me = principal_for(household["wouter"])
     results = await search_engrams(me, "xylophone")
-    assert [(r["cove"], r["path"]) for r in results] == [("household", "house.md")]
+    assert [(r["space"], r["path"]) for r in results] == [("household", "house.md")]
 
 
 async def test_finds_a_file_by_its_description(tx, household):
@@ -231,7 +231,7 @@ async def test_finds_a_file_by_its_description(tx, household):
     assert len(results) == 1
     hit = results[0]
     assert hit["kind"] == "file"
-    assert hit["cove"] == "personal"
+    assert hit["space"] == "personal"
     assert hit["key"] == "attachments/lease"
     assert hit["filename"] == "lease.pdf"
     assert "**rental**" in hit["snippet"]

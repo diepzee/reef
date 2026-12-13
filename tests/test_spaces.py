@@ -258,7 +258,7 @@ async def test_deleting_alone_erases_the_space_and_its_engrams(tx, household):
 
     result = await delete_space(me, "household")
 
-    assert result["deleted"] is True and result["pages"] == 1
+    assert result["deleted"] is True and result["engrams"] == 1
     with pytest.raises(AccessDenied):
         await resolve_space(me, "household")
     assert (

@@ -210,6 +210,8 @@ async def test_invite_and_members_and_remove(api, world):
     )
     assert invited.status_code == 200
     assert "disclosure" in invited.json()
+    assert invited.json()["space"] == "team"
+    assert "cove" not in invited.json()
     members = (await api.get("/api/spaces/team/members")).json()
     assert members["is_owner"] is True
     assert members["owner_email"] == alice.email
@@ -246,6 +248,7 @@ async def test_invite_and_members_and_remove(api, world):
     _login(api, alice)
     removed = await api.delete("/api/spaces/team/members/new@x.com", headers=CSRF)
     assert removed.status_code == 200
+    assert removed.json()["space"] == "team"
 
 
 async def test_non_owner_cannot_invite(api, world):
@@ -403,6 +406,7 @@ async def test_leaving_over_http_hands_the_space_on(api, world):
     left = await api.post("/api/spaces/team/leave", headers=CSRF)
     assert left.status_code == 200
     assert left.json()["handed_to"] == "Bob"
+    assert left.json()["space"] == "team"
 
     # Alice is out — 404 rather than 403, so leaving cannot be used to probe
     # which spaces still exist.
@@ -446,6 +450,7 @@ async def test_deleting_the_last_space_over_http_destroys_it(api, world):
     )
     assert response.status_code == 200
     assert response.json()["deleted"] is True
+    assert set(response.json()) == {"space", "deleted", "engrams"}
     index = await api.get("/api/index")
     assert "team" not in {space["alias"] for space in index.json()["spaces"]}
 

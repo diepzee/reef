@@ -699,7 +699,7 @@ def _row_payload(
         ``page``: the page it was found on, or None.
     """
     common = {
-        "cove": aliases[row["space_id"]],
+        "space": aliases[row["space_id"]],
         "kind": row["kind"],
         "snippet": row["snippet"],
     }
@@ -2114,7 +2114,7 @@ async def _lift_order(
         source_ids = {source for why in reasons.values() for source in why.linked_from}
         details = (
             {
-                row["id"]: {"cove": aliases[row["space_id"]], "path": row["path"]}
+                row["id"]: {"space": aliases[row["space_id"]], "path": row["path"]}
                 for row in await Engram.select(
                     Engram.id, Engram.space_id, Engram.path
                 ).where(Engram.id.is_in(list(source_ids)))
