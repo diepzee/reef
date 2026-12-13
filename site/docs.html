@@ -279,7 +279,11 @@ footer a:hover { color: var(--ink); }
         </li>
         <li><a href="#tools">Tool reference</a></li>
         <li><a href="#sharing">Sharing and invitations</a></li>
-        <li><a href="#your-data">Your data</a></li>
+        <li><a href="#your-data">Your data</a>
+          <ol>
+            <li><a href="#data-encryption">Encryption</a></li>
+          </ol>
+        </li>
         <li><a href="#troubleshooting">Troubleshooting</a></li>
       </ol>
     </nav>
@@ -728,6 +732,22 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
   The <a href="/privacy">privacy page</a> spells out what is stored, where it
   lives, who can see it, and how to get it back or delete it. The
   <a href="/terms">terms</a> cover the agreement itself.
+</p>
+
+<h3 id="data-encryption">Encryption</h3>
+<p>
+  Traffic to <span class="reef-name">reef</span> uses post-quantum key exchange
+  when your browser or assistant supports it. Current versions of Chrome,
+  Firefox and Safari do. Stored files and backups are encrypted with AES-256.
+</p>
+<p>
+  This matters because someone can record encrypted traffic today and keep it.
+  With post-quantum key exchange, they cannot decrypt that recording later with
+  a quantum computer.
+</p>
+<p>
+  There is a limit. Certificates and sign-in still use today's standard
+  methods, like the rest of the web.
 </p>
 
 <h2 id="troubleshooting">Troubleshooting</h2>

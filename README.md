@@ -238,6 +238,7 @@ under `changes/` if a person using reef would notice the change — see
 | [`docs/spec.md`](docs/spec.md) | The design and why it is shaped this way |
 | [`docs/runbook.md`](docs/runbook.md) | Deploying, and what is still open |
 | [`docs/restore.md`](docs/restore.md) | Backup and restore |
+| [`docs/security/post-quantum.md`](docs/security/post-quantum.md) | Where cryptography is used, and what holds against a quantum computer |
 | [`docs/competitor-research.md`](docs/competitor-research.md) | The market around it |
 
 ## Licence
