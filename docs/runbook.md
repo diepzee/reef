@@ -106,6 +106,10 @@ assumed: it has no command for cron schedules or start commands)
 - [ ] **Re-check the `postgresql-client-18` pin** whenever Railway upgrades
       its Postgres. `pg_dump` aborts against a newer server, so a server
       upgrade silently breaks every backup until the image catches up.
+- [ ] **Post-quantum security: five checks still open (RUG-110).** The
+      connections to R2, WorkOS and Logfire, whether Railway encrypts the
+      database disk, and a real connector signing in after #262. See "Not yet
+      verified" in `docs/security/post-quantum.md`.
 
 ---
 
@@ -614,7 +618,7 @@ this repo wrote and owns.
 of which alone meant no backup:**
 
 - **`pg_dump` must be at least the server's major version.** Railway's
-  Postgres is **18.4**; Debian trixie's default `postgresql-client` is 17.x,
+  Postgres is **18.7** (18.4 until the redeploy of 13 Dec 2026); Debian trixie's default `postgresql-client` is 17.x,
   and `pg_dump` aborts outright against a newer server. The `Dockerfile` now
   installs `postgresql-client-18` from PGDG. **Re-check this pin whenever
   Railway upgrades the server** — the failure is a hard abort, not a
@@ -2150,6 +2154,49 @@ replacement in the answer.
 3. The web app loads and shows the same spaces as before.
 4. A retired name (for example `list_coves`) answers with its replacement.
 
+## Post-quantum security (RUG-110)
+
+Checked on 13 Dec 2026. What is protected, what is not, and the commands to
+check it again are in `docs/security/post-quantum.md`. This section holds
+only what an operator has to know.
+
+**The old public hostname is gone.** `rif-app-production.up.railway.app` was
+removed. `reefwith.me` is the only public address. A connector that still
+points at the old hostname fails to connect: remove it and add
+`https://reefwith.me/mcp`.
+
+**`PGSSLMODE=require` on `reef-app`, `reef-worker` and `reef-backup`.**
+Without it, a Postgres client asks for TLS but accepts a plain connection
+when the server offers none, without an error. `require` makes the
+connection fail instead. Keep the variable on all three services, and set it
+on any new service that talks to the database. `require` encrypts the
+connection. It does not check the server's certificate.
+
+**The database image was redeployed to Postgres 18.7.** The earlier image
+did not offer the post-quantum key exchange `X25519MLKEM768`. The new one
+does, and the three services negotiate it. Before you redeploy the database
+image again:
+
+1. Take a backup first: "Run now" on `reef-backup`, and check that the dump
+   landed in `reef-backups`.
+2. Expect about 35 seconds of downtime. The app and the worker cannot reach
+   the database for that long. Pick a quiet moment.
+3. Stay on major version 18, or update the `postgresql-client-18` pin in the
+   `Dockerfile` first: `pg_dump` aborts against a newer server.
+4. Afterwards, check that the app answers, that a "Run now" backup succeeds,
+   and that the `-starttls postgres` check in the security document still
+   passes.
+
+**Rolling the app back past #262 makes connectors sign in again.** An image
+older than #262 cannot read the new AES-256-GCM entries in the OAuth store.
+Every connector whose entry was written or read since has to register and
+sign in again. Fix forward where you can. See "Rolling back past RUG-110
+costs registrations" under "reef as the authorization server".
+
+**The app image must keep OpenSSL 3.5 or later.** CI fails a pull request
+whose image has an older one. If a Dependabot update of the base image fails
+that step, do not merge it.
+
 ---
 
 ## Reference
@@ -2311,8 +2358,9 @@ are set, the new one wins. Rename them in the deployment when convenient.
 `.worktrees/build/.superpowers/sdd/2026-08-05-rif-v1/progress.md`.
 
 **Public URLs:** marketing page at `https://reefwith.me/`, the app at
-`/app`, MCP at `/mcp`. The `rif-app-production.up.railway.app` hostname still
-answers, but connectors must use `reefwith.me` — see "Custom domain".
+`/app`, MCP at `/mcp`. The `rif-app-production.up.railway.app` hostname was
+removed on 13 Dec 2026 (RUG-110): `reefwith.me` is the only public address —
+see "Custom domain".
 
 **How it deploys:** merging to `main` auto-deploys production (Railway,
 dashboard setting, no CI). `railway up` is the manual override. See
