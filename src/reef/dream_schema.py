@@ -1,6 +1,6 @@
 """Row security and guards for the dream journal."""
 
-from reef.rls import PRINCIPAL, _function_ddl
+from reef.rls import HELPER_SEARCH_PATH, PRINCIPAL, _function_ddl
 
 
 def dream_statements() -> list[str]:
@@ -40,11 +40,13 @@ def dream_statements() -> list[str]:
         "ALTER TABLE dreams ADD CONSTRAINT dreams_status CHECK (status IN ('planning', 'applied', 'checked', 'refused', 'undone', 'partly_undone'))",
         "ALTER TABLE revisions DROP CONSTRAINT IF EXISTS revisions_channel_known",
         "ALTER TABLE revisions ADD CONSTRAINT revisions_channel_known CHECK (channel IS NULL OR channel IN ('assistant', 'person', 'system', 'dream'))",
-        """CREATE OR REPLACE FUNCTION reef_dream_revision() RETURNS trigger
-        LANGUAGE plpgsql SET search_path = public, pg_catalog AS $$
+        # A trigger function runs with its own search path, also when the
+        # write comes from inside a helper, so it names ``public`` itself.
+        f"""CREATE OR REPLACE FUNCTION public.reef_dream_revision() RETURNS trigger
+        LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = {HELPER_SEARCH_PATH} AS $reef$
         BEGIN
           IF NULLIF(current_setting('app.dream_id', true), '') IS NOT NULL THEN
-            IF NOT EXISTS (SELECT 1 FROM dreams WHERE id =
+            IF NOT EXISTS (SELECT 1 FROM public.dreams WHERE id =
               current_setting('app.dream_id')::uuid AND status = 'planning') THEN
               RAISE EXCEPTION 'dream_not_planning';
             END IF;
@@ -53,12 +55,12 @@ def dream_statements() -> list[str]:
             RAISE EXCEPTION 'dream_transaction_required';
           END IF;
           RETURN NEW;
-        END $$""",
+        END $reef$""",
         "DROP TRIGGER IF EXISTS dream_revision ON revisions",
         "CREATE TRIGGER dream_revision BEFORE INSERT ON revisions FOR EACH ROW EXECUTE FUNCTION reef_dream_revision()",
-        """CREATE OR REPLACE FUNCTION reef_link_version() RETURNS trigger
-        LANGUAGE plpgsql SET search_path = public, pg_catalog AS $$
-        BEGIN NEW.version := OLD.version + 1; RETURN NEW; END $$""",
+        f"""CREATE OR REPLACE FUNCTION public.reef_link_version() RETURNS trigger
+        LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = {HELPER_SEARCH_PATH} AS $reef$
+        BEGIN NEW.version := OLD.version + 1; RETURN NEW; END $reef$""",
         "DROP TRIGGER IF EXISTS link_version ON links",
         "CREATE TRIGGER link_version BEFORE UPDATE ON links FOR EACH ROW EXECUTE FUNCTION reef_link_version()",
         # Restrictive: ordinary saves keep their existing policies; a dream
@@ -207,8 +209,8 @@ def review_statements() -> list[str]:
     """
     return [
         "CREATE INDEX IF NOT EXISTS dreams_attempted_versions ON dreams USING gin (attempted_versions)",
-        """CREATE OR REPLACE FUNCTION reef_reset_outside_consent() RETURNS trigger
-        LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $reef$
+        f"""CREATE OR REPLACE FUNCTION public.reef_reset_outside_consent() RETURNS trigger
+        LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path = {HELPER_SEARCH_PATH} AS $reef$
         BEGIN
           IF NEW.owner_person_id IS DISTINCT FROM OLD.owner_person_id THEN
             NEW.allow_outside_model := false;
