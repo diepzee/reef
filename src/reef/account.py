@@ -14,7 +14,7 @@ from reef.models import (
     Space,
     SpaceKind,
 )
-from reef.spaces import lock_space
+from reef.spaces import SpaceError, lock_space
 
 
 @dataclass
@@ -41,6 +41,7 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
     at missing content.
 
     :param principal: authenticated person to erase
+    :raises SpaceError: if a space the person owns cannot be locked
     :returns: deleted/transferred space aliases and post-commit file keys
     """
     # The person's own row is locked before anything is read. Handing them a
@@ -65,14 +66,26 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
     deleted_spaces = []
     transferred_spaces = []
 
-    for space in spaces:
+    # By id within each kind, so two deletions lock spaces in one order.
+    for space in sorted(spaces, key=lambda space: (space.kind, str(space.id))):
         if space.kind == SpaceKind.PERSONAL.value:
             deleted_spaces.append(space)
             continue
+        # Read after the person lock above, so this cannot become true later:
+        # handing a space to this person needs a lock on their row.
+        if space.owner_person_id != principal.person_id:
+            continue
         # The space lock, before its members are read: nobody is admitted
         # or removed, and the space is not handed on, until this commits.
+        # Only for spaces this person owns: locking a space somebody else
+        # owns would wait for its owner, who may be waiting for this person.
         if await lock_space(space.id) != principal.person_id:
-            continue
+            # Skipping it would let the person delete below take the space
+            # and its members with it.
+            raise SpaceError(
+                f"could not lock {aliases[space.id]!r} to hand it on; "
+                "nothing was changed"
+            )
 
         # A member's own account deletion takes no space lock, so a chosen
         # successor can still vanish. Choose again then: falling through

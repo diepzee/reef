@@ -204,7 +204,14 @@ async def test_account_deletion_counts_an_admission_that_is_under_way(
 async def test_account_deletion_chooses_again_when_the_successor_vanishes(
     household, graph, seed, monkeypatch
 ) -> None:
-    """A successor whose own account is deleted meanwhile is passed over."""
+    """A successor whose person row vanishes before the transfer is passed over.
+
+    This does not run two account deletions. The successor is deleted through
+    the seeding connection, committed, at the one point between choosing them
+    and the transfer. It shows the second choice, not how a deletion that is
+    still under way behaves: the transfer waits for that one, and fails on
+    the foreign key if it commits.
+    """
     third = await graph.person("third@example.test", "Third")
     await graph.add_membership(third, household["shared"], "member")
     transfer = Space.raw
@@ -241,6 +248,89 @@ async def test_account_deletion_chooses_again_when_the_successor_vanishes(
     )
     assert owner in {household["partner"].id, third.id}
     assert await seed.fetchval("SELECT count(*) FROM persons") == 1
+
+
+async def test_account_deletion_does_not_wait_for_a_space_it_does_not_own(
+    household, seed, other, monkeypatch
+) -> None:
+    """A deletion and a hand-over to the same person do not wait for each other.
+
+    The owner's transfer holds the space and waits for the person row the
+    deletion holds. The deletion must not ask for that space: it is not the
+    person's own. If it did, each would wait for the other until Postgres
+    aborted one.
+    """
+    partner = principal_for(household["partner"])
+    held, release = asyncio.Event(), asyncio.Event()
+    holder: list[int] = []
+    read_aliases = account.alias_map
+
+    async def pause(principal: Principal) -> dict:
+        """Stop the deletion once it holds the person row and has read its spaces.
+
+        :param principal: the person being deleted
+        :returns: their aliases
+        """
+        holder.append((await Space.raw("SELECT pg_backend_pid() AS pid"))[0]["pid"])
+        held.set()
+        await release.wait()
+        return await read_aliases(principal)
+
+    monkeypatch.setattr(account, "alias_map", pause)
+    deleting = asyncio.create_task(in_transaction(delete_account_rows(partner)))
+    await held.wait()
+    transaction = other.transaction()
+    await transaction.start()
+    await act_as(other, household["wouter"])
+    handing_over = asyncio.create_task(
+        other.fetchval(
+            "SELECT reef_transfer_space_ownership($1, $2)",
+            household["shared"].id,
+            partner.person_id,
+        )
+    )
+    assert await waits_for(seed, holder[0], handing_over)
+    release.set()
+    async with asyncio.timeout(10):
+        deletion = await deleting
+    assert deletion.transferred_spaces == []
+    # The person is gone, so the hand-over fails; nothing of it is kept.
+    with pytest.raises(asyncpg.ForeignKeyViolationError):
+        await handing_over
+    await transaction.rollback()
+    assert (
+        await seed.fetchval(
+            "SELECT owner_person_id FROM spaces WHERE id = $1", household["shared"].id
+        )
+        == household["wouter"].id
+    )
+    assert (
+        await seed.fetchval(
+            "SELECT count(*) FROM memberships WHERE space_id = $1",
+            household["shared"].id,
+        )
+        == 1
+    )
+
+
+async def test_account_deletion_fails_when_an_owned_space_cannot_be_locked(
+    household, graph, seed
+) -> None:
+    """An owned space that cannot be locked stops the deletion; nothing changes.
+
+    Row security lets only a full member lock a space. An owner who is a
+    viewer cannot happen through the application, so it is seeded here.
+    Going on without the lock would delete the space with the person.
+    """
+    await graph.set_role(household["wouter"], household["shared"], "viewer")
+    before = {
+        table: await seed.fetch(f"SELECT * FROM {table} ORDER BY id")
+        for table in ("persons", "spaces", "memberships")
+    }
+    with pytest.raises(SpaceError, match="could not lock 'household'"):
+        await in_transaction(delete_account_rows(principal_for(household["wouter"])))
+    for table, rows in before.items():
+        assert await seed.fetch(f"SELECT * FROM {table} ORDER BY id") == rows
 
 
 async def test_removal_keeps_an_invitee_admitted_elsewhere_meanwhile(
