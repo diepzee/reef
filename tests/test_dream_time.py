@@ -1,5 +1,6 @@
 """The time job's selection gate, measured without a model or answer leakage."""
 
+import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -75,7 +76,8 @@ def test_time_inventory():
     print({k: v for k, v in report.items() if k != "clean_notes_touched"})
     print({"clean_candidate_notes": len(report["clean_notes_touched"])})
     assert report["found"] == 43, report
-    assert len(report["protected_touched"]) == 36, report
+    assert len(report["protected_touched"]) <= 18, report
+    assert len(report["clean_notes_touched"]) <= 33, report
 
 
 def test_ruling_five_protects_replaced_history():
@@ -102,7 +104,6 @@ def test_ruling_five_protects_replaced_history():
         "My passport is valid until 4 March 2027.",
         "Garantie tot 2 december 2026.",
         "Jan was planned on 12 January 2026.",
-        "As of 2 January 2026: Jan comes on 12 January 2026.",
     ],
 )
 def test_current_note_is_not_enough(body):
@@ -146,8 +147,8 @@ def test_event_year_is_not_a_record_date(path):
     ],
 )
 def test_every_past_date_is_a_candidate(body):
-    """Selection does not decide whether a dated statement needs rewriting."""
-    assert select_clauses("minutes", "Minutes", body, date(2027, 3, 15))
+    """Explicit records are excluded even when their text uses future tense."""
+    assert not select_clauses("minutes", "Minutes", body, date(2027, 3, 15))
 
 
 @pytest.mark.parametrize(
@@ -191,11 +192,21 @@ def test_offline_cost_report():
     from dream_time_selection import report
 
     result = report()
+    print(json.dumps(result, indent=2))
     assert result["found"] == 43
     assert result["target"] == 43 and result["target_met"]
     assert result["total"] == 45 and result["protected_total"] == 125
     assert result["missed"] == ["time-070", "time-142"]
     assert result["protected_candidates"]
+    assert result["outcomes"]["found"] >= 7
+    assert result["outcomes"]["total"] == 9
+    assert (
+        sum(
+            s["full_sweep_input_tokens"] + s["full_sweep_output_tokens"]
+            for s in result["cost"]["spaces"].values()
+        )
+        <= 190275
+    )
     assert "personal/koor/lenteconcert-2026.md" not in result["clean_notes_touched"]
     for space in result["cost"]["spaces"].values():
         assert 0 < space["first_dream_requests"] <= space["candidate_notes"]
@@ -273,8 +284,8 @@ def test_labelled_clause_is_not_selected_again(label):
         ("Bo comes on 10 January 2026. Bring cake.\n", "Bo comes on 10 January 2026"),
         ("- levering: 12 december 2026\n", "- levering: 12 december 2026"),
         (
-            "Zie [[plan-2026.md]] voor de rest. Daarna niets.",
-            "Zie [[plan-2026.md]] voor de rest",
+            "Voor de volgende afspraak zie [[plan-2026.md]]. Daarna niets.",
+            "Voor de volgende afspraak zie [[plan-2026.md]]",
         ),
     ],
 )
@@ -325,22 +336,25 @@ def test_request_sends_each_clause_once():
 
 
 def test_unrelated_note_is_not_evidence():
-    """Evidence needs two shared content words, not shared grammar or dates."""
+    """A stray generic word does not outrank a matching event."""
     target = SimpleNamespace(
         id="a",
         path="race",
+        title="Race",
         body="Goal race: the half marathon in Heverlee, 18 October 2026.\n",
         created_at=datetime(2026, 7, 1, tzinfo=UTC),
     )
     other = SimpleNamespace(
         id="b",
         path="roadmap",
+        title="Roadmap",
         body="Signed off by Bram on 26 November 2026, after the race season.\n",
         created_at=datetime(2026, 11, 26, tzinfo=UTC),
     )
     finish = SimpleNamespace(
         id="c",
         path="result",
+        title="Result",
         body="Half marathon Heverlee finished on 18 October 2026 in 2:04:37.\n",
         created_at=datetime(2026, 10, 18, tzinfo=UTC),
     )

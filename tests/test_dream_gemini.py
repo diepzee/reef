@@ -41,8 +41,9 @@ def reply():
     }
 
 
-async def test_gemini_request_usage_and_privacy(monkeypatch, caplog):
-    """Use schema output and low thinking, and count paid thought tokens."""
+@pytest.mark.parametrize("thinking", ["LOW", "HIGH"])
+async def test_gemini_request_usage_and_privacy(monkeypatch, caplog, thinking):
+    """Use the configured thinking level and count paid thought tokens."""
     caplog.set_level(logging.DEBUG)
     monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "fake-developer")
     stored = []
@@ -60,7 +61,7 @@ async def test_gemini_request_usage_and_privacy(monkeypatch, caplog):
         payload = json.loads(request.content)
         config = payload["generationConfig"]
         assert config["thinkingConfig"] == {
-            "thinkingLevel": "LOW",
+            "thinkingLevel": thinking,
             "includeThoughts": False,
         }
         assert config["responseMimeType"] == "application/json"
@@ -81,7 +82,7 @@ async def test_gemini_request_usage_and_privacy(monkeypatch, caplog):
         return httpx.Response(200, json=reply())
 
     model = GeminiDreamModel(
-        DreamSettings(),
+        DreamSettings(thinking=thinking),
         persist=persist,
         transport=httpx.MockTransport(respond),
     )

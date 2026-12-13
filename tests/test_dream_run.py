@@ -16,6 +16,8 @@ from reef import embedding
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
+from reef.dream_model import Usage
+from reef.dreams import DreamRefused
 from reef.models import DreamAction
 from reef.spaces import create_space, outside_model_settings
 
@@ -120,6 +122,14 @@ async def test_measure_fake_copy(world, tiny, tmp_path, monkeypatch):  # noqa: F
     assert (output / "judge-request.json").exists()
     runs = json.loads((output / "runs.json").read_text())
     assert len(runs["runs"]) == 10
+    (trace_path,) = (output / "requests").glob("*.json")
+    trace = json.loads(trace_path.read_text())
+    assert trace["request"] == calls[0]
+    assert trace["decision"]["changes"][0]["status"] == "planned"
+    assert trace["thinking"] == "LOW" and trace["refusals"] == []
+    assert all(
+        "thought_tokens" in usage and "requests" in usage for usage in runs["usage"]
+    )
     # Without an embedding service nothing is re-embedded.
     assert runs["reembedded"] == [{"engrams": 0, "failed": 0}] * 10
     async with transaction_scope():
@@ -255,3 +265,63 @@ def test_undated_copy_is_named():
         "personal/c.md": {"flags": {"engram": {"created_at": "2026-12-07 09:13:00"}}},
     }
     assert dream_run.undated(source, audit) == ["personal/b.md"]
+
+
+@pytest.mark.parametrize("failure", ["validation", "provider", "exception", None])
+async def test_request_trace_retains_usage_and_refusals(
+    world,
+    tiny,  # noqa: F811 - shared fixture
+    tmp_path,
+    monkeypatch,
+    failure,
+):
+    """Keep decisions and failed checks even when the job refuses a request."""
+    _, data, adapter, Model, _ = await _prepare(world, tiny, monkeypatch)
+    output = tmp_path / "measurement"
+    monkeypatch.setenv("REEF_DREAM_GEMINI_API_KEY", "secret-sentinel")
+
+    class Measured(Model):
+        """Simulate a billed request with retries without making an HTTP call."""
+
+        def __init__(self, settings, *, persist):
+            self.persist = persist
+            self.usage = Usage()
+
+        async def rewrite(self, request):
+            """Assert durability before returning a decision or a closed failure."""
+            (path,) = (output / "requests").glob("*.json")
+            assert json.loads(path.read_text())["status"] == "started"
+            self.usage = Usage(
+                input_tokens=17,
+                output_tokens=23,
+                thought_tokens=19,
+                requests=2,
+                cost_microusd=199,
+            )
+            await self.persist(self.usage, settle=True)
+            if failure == "provider":
+                raise DreamRefused("model_incomplete", check="finish_reason")
+            if failure == "exception":
+                raise ValueError("secret-sentinel")
+            if failure == "validation":
+                return {"describes_present": True, "changes": [{"index": 999}]}
+            return await super().rewrite(request)
+
+    await dream_run.measure(adapter, data, output, model_factory=Measured)
+    (path,) = (output / "requests").glob("*.json")
+    raw = path.read_text()
+    trace = json.loads(raw)
+    assert "secret-sentinel" not in raw
+    assert trace["usage"]["thought_tokens"] == 19
+    assert trace["usage"]["requests"] == 2
+    if failure == "validation":
+        assert trace["decision"]["changes"] == [{"index": 999}]
+        assert trace["refusals"] == [
+            {"code": "model_invalid", "clause": None, "check": "index"}
+        ]
+    elif failure == "provider":
+        assert trace["refusals"][0]["check"] == "finish_reason"
+    elif failure == "exception":
+        assert trace["refusals"][0]["code"] == "planner_failed"
+    else:
+        assert trace["refusals"] == []

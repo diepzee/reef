@@ -1,13 +1,14 @@
 """Find past calendar references, leaving temporal meaning to the model.
 
-The selector knows Dutch and English calendar expressions. It deliberately
-excludes files, dated paths, replaced notes, recap sections, clauses the dream
-already labelled, and clauses dated on or before the note was written that
-hold no plan wording. It never reads an eval ledger; the same selector runs in
-production and in the measuring runner.
+The selector knows Dutch and English calendar expressions. It excludes files,
+dated paths, replaced engrams, explicit record genres, retrospective sections,
+completed checklist items and calendar metadata. It never reads an eval ledger;
+the same selector runs in production and in the measuring runner.
 """
 
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
@@ -65,6 +66,28 @@ _RECAP = re.compile(
     re.IGNORECASE,
 )
 """Clearly retrospective headings, matched in full; "Results" or "Outcome" are not."""
+_RECORD_TITLE = re.compile(
+    r"\b(?:minutes|meeting|review|diary|journal|log|logs|retrospective|recap|"
+    r"booking|reservation|notulen|vergadering|overleg|gesprek|dagboek|logboek|"
+    r"verslag|terugblik|boeking|reservatie)\b",
+    re.IGNORECASE,
+)
+_PLAN_TITLE = re.compile(
+    r"\b(?:plan|planning|agenda|preparation|prep|voorbereiding|topics|onderwerpen)\b",
+    re.IGNORECASE,
+)
+_SNAPSHOT = re.compile(
+    r"\b(?:as of|status (?:on|at)|stand van zaken (?:op|van)|situatie op)\s+"
+    rf"(?:\d{{1,2}}\s+(?:{_MONTH})|20\d{{2}}-\d{{2}}-\d{{2}})",
+    re.IGNORECASE,
+)
+_COMPLETED_ITEM = re.compile(r"\s*[-+*]\s+\[[xX]\]")
+_DECISION = re.compile(
+    r"\b(?:decision|decided|approved|signed off|beslissing|besluit|beslist)\b",
+    re.IGNORECASE,
+)
+_UPDATED = re.compile(r"\bupdate\s+20\d{2}[-/]\d{2}[-/]\d{2}", re.IGNORECASE)
+_LINK_PLAN = re.compile(r"\b(?:before|next|renew|tegen|volgende)\b", re.IGNORECASE)
 _MARKDOWN = MarkdownIt("commonmark").enable("table")
 """CommonMark with GFM tables: the source of every block's line range."""
 _TABLE_DELIMITER = re.compile(r"\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$")
@@ -191,20 +214,41 @@ _DUTCH_MONTHS = frozenset(
 _ENGLISH_MONTHS = frozenset(
     ["january", "february", "march", "may", "june", "july", "august", "october"]
 )
-_OUTCOME = re.compile(
-    r"\b(completed|finished|delivered|cancelled|canceled|went live|launched|"
-    r"released|signed|received|done|afgerond|geleverd|geannuleerd|afgezegd|"
-    r"ondertekend|ontvangen|klaar|doorgegaan|verkocht|afgehaald|opgehaald|"
-    r"gedaan)\b",
-    re.IGNORECASE,
-)
 _EVIDENCE_STOP = (
     set(MONTHS)
     | _GRAMMAR
     | {"planned", "gepland", "scheduled", "after", "before", "nog", "still"}
 )
-EVIDENCE_CHARS = 400
+EVIDENCE_CHARS = 800
 """Most characters of one evidence block sent to the model."""
+EVIDENCE_BUDGET = 2400
+"""Maximum excerpt characters per clause, shared across relevant records."""
+
+
+def is_record(title: str, body: str) -> bool:
+    """Recognise explicit record genres and dated status introductions.
+
+    Preparation and agenda titles describe work still to do; a record genre
+    alone must not hide those plans. A dated snapshot speaks from its date.
+
+    :param title: the engram title, not a path or an evaluation label
+    :param body: its complete text
+    :returns: whether the engram explicitly presents a historical record
+    """
+    return bool(
+        (_RECORD_TITLE.search(title) and not _PLAN_TITLE.search(title))
+        or _SNAPSHOT.search(body[:500])
+        or re.search(
+            r"\b(?:running log|logbook|diary|dagboek|logboek)\b",
+            body[:250],
+            re.IGNORECASE,
+        )
+        or (
+            _DECISION.search(title + " " + _LINK.sub("", body[:300]))
+            and dates(_LINK.sub("", body[:300]), None)
+            and not _UPDATED.search(body)
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -497,21 +541,25 @@ def select_clauses(
 ) -> list[Clause]:
     """Select past-dated spans outside the hard exclusions and known records.
 
-    Besides files, dated paths and replaced notes, three kinds of span are
-    records, not plans: a section under a recap heading and everything
-    before it; a span the dream already labelled; and a span dated on or
-    before the note was written that holds no plan wording.
+    Explicit records, retrospective sections, completed items and calendar
+    metadata do not announce upcoming work. Links need timing intent; spans
+    dated before writing need plan wording. Existing labels stay untouched.
 
-    :param path: the note's path, never a stored file
+    :param path: the engram's path, never a stored file
     :param title: its title
     :param body: its complete text
     :param today: the real date, or the measurement's frozen date
     :param written: original writing date for a year omitted from the prose
-    :param replaced: whether a newer note replaces this one
+    :param replaced: whether a newer engram replaces this one
     :returns: nonoverlapping candidates, including historical or already fine text
     """
     prose = _LINK.sub("", body)
-    if replaced or path.startswith("file/") or _PATH_DATE.search(path):
+    if (
+        replaced
+        or path.startswith("file/")
+        or _PATH_DATE.search(path)
+        or is_record(title, body)
+    ):
         return []
     years = re.findall(r"\b20\d{2}\b", path + " " + title)
     year = int(years[0]) if years else written.year if written else None
@@ -525,11 +573,28 @@ def select_clauses(
         # A recap records what happened; anything before it is history too.
         if _RECAP.fullmatch(heading) or any(r >= end for r in recaps):
             continue
+        if _RECORD_TITLE.fullmatch(heading):
+            continue
         # The dream already labelled this clause: never label it twice.
         if _MARKED.search(text):
             continue
-        past = [s for s in date_spans(text, year, written) if s[2] < today]
+        if _COMPLETED_ITEM.match(text):
+            continue
+        calendar_text = _blank(_UPDATED, text)
+        past = [
+            s
+            for s in date_spans(calendar_text, year, written)
+            if s[2] < today
+            and not re.search(r"\b(?:since|sinds)\s*$", text[: s[0]], re.IGNORECASE)
+        ]
         if not past:
+            continue
+        # A link's calendar identifier alone does not make its referring
+        # sentence a plan. Keep links used in explicit timing instructions.
+        plain = _LINK.sub("", text)
+        if not date_spans(plain, year, written) and not (
+            _FUTURE.search(plain) or _LINK_PLAN.search(plain)
+        ):
             continue
         latest = max(when for _, _, when in past)
         after = written is not None and latest <= written
@@ -567,50 +632,106 @@ def _keywords(text: str) -> set[str]:
     """Pick the words that can tie an outcome to a plan: no dates or grammar.
 
     :param text: a clause or block
-    :returns: casefolded words of four letters or more
+    :returns: casefolded content words, including short capitalised names
     """
-    words = re.findall(r"[^\W\d_][\w-]{3,}", _LINK.sub("", text).casefold())
-    return set(words) - _EVIDENCE_STOP
+    words = re.findall(r"[^\W\d_]{2,}", _LINK.sub("", text))
+    return (
+        {w.casefold() for w in words if len(w) >= 3 or w[0].isupper()}
+        - _EVIDENCE_STOP
+        - _DUTCH
+        - _ENGLISH
+    )
 
 
 def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
-    """Find same-space statements that record an outcome, not a repeated plan.
+    """Retrieve bounded, relevant same-space passages for outcome assessment.
 
-    The caller supplies only DreamReader results. Evidence is advisory: a
-    happened label still needs the model to name one record, and the outcome
-    it quotes may only use that record's words. The target note counts only
-    for what it records after the clause.
+    Links and distinctive subject words retrieve records even when their
+    wording differs from the plan. Dates in paths and record titles are
+    useful evidence, not rewrite eligibility. No verb list decides whether
+    a passage proves completion: the model must judge the supplied context.
 
-    :param clause: the expired plan
-    :param notes: notes read in this target space
-    :param target: note being rewritten
-    :returns: at most two short records with their note id and path
+    :param clause: the elapsed plan
+    :param notes: only this space's DreamReader results
+    :param target: engram being assessed
+    :returns: ranked excerpts within :data:`EVIDENCE_BUDGET`
     """
-    words = _keywords(clause.text)
-    evidence = []
+    words = _keywords(clause.text + " " + target.title)
+    titles = {n.id: _keywords(n.title) for n in notes}
+    frequency = Counter(w for terms in titles.values() for w in terms)
+    weights = {w: math.log(1 + len(notes) / (1 + frequency[w])) for w in words}
+    links = set(re.findall(r"\[\[([^]|:]+)(?:\|[^]]*)?\]\]", target.body))
+    candidates = []
     for note in notes:
-        # Hard exclusions apply to evidence as well as rewrite targets.
-        if note.path.startswith("file/") or _PATH_DATE.search(note.path):
+        if note.path.startswith("file/") or (
+            hasattr(target, "space_id")
+            and getattr(note, "space_id", target.space_id) != target.space_id
+        ):
             continue
         own = note.id == target.id
-        for start, _, text, _ in blocks(note.body):
+        linked = note.path in links or f"[[{target.path}]]" in note.body
+        subject = words & titles[note.id]
+        parts = []
+        for start, end, text, heading in blocks(note.body):
             if own and start < clause.end:
                 continue
-            if not _OUTCOME.search(text) or _FUTURE.search(text):
+            # Keep compact result fields together, so a matching event name
+            # also brings its neighbouring value or outcome into the request.
+            if (
+                parts
+                and parts[-1][3] == heading
+                and end - parts[-1][0] <= EVIDENCE_CHARS
+            ):
+                first = parts[-1][0]
+                parts[-1] = (first, end, note.body[first:end], heading)
+            else:
+                parts.append((start, end, text, heading))
+        for index, (start, _, text, heading) in enumerate(parts):
+            if own and start < clause.end:
                 continue
-            recorded = dates(_LINK.sub("", text), note.created_at.year)
-            if not recorded or max(recorded) < clause.event_date:
+            recorded = dates(_LINK.sub("", heading + " " + text), note.created_at.year)
+            if max(recorded, default=note.created_at.date()) < clause.event_date:
                 continue
-            if len(words & _keywords(text)) >= 2:
-                evidence.append(
+            shared = words & _keywords(text)
+            if not (shared or subject or linked or own):
+                continue
+            score = sum(weights[w] for w in shared) + sum(weights[w] for w in subject)
+            score += 5 * (linked or own)
+            # Keep a neighbouring dateline with its event description. A
+            # release, receipt or diary often puts its date in a separate block.
+            previous = parts[index - 1][2] if index else ""
+            prefix = (
+                previous + "\n"
+                if 0 < len(previous) <= 200
+                and dates(previous, note.created_at.year)
+                and (not own or parts[index - 1][0] >= clause.end)
+                else ""
+            )
+            excerpt = prefix + text[: EVIDENCE_CHARS - len(prefix)]
+            candidates.append(
+                (
+                    score,
+                    note.path,
+                    start,
                     {
                         "note": str(note.id),
                         "path": note.path,
                         "own": own,
-                        "text": text[:EVIDENCE_CHARS],
-                    }
+                        "text": excerpt,
+                    },
                 )
-    return evidence[:2]
+            )
+    candidates.sort(key=lambda c: (-c[0], c[1], c[2]))
+    evidence = []
+    remaining = EVIDENCE_BUDGET
+    for score, _, _, record in candidates:
+        # A stray generic word must not compete with a much closer match.
+        if score < candidates[0][0] * 0.35:
+            continue
+        if len(record["text"]) <= remaining:
+            evidence.append(record)
+            remaining -= len(record["text"])
+    return evidence
 
 
 def build_request(

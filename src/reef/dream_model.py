@@ -143,7 +143,10 @@ class GeminiDreamModel:
             "generationConfig": {
                 "candidateCount": 1,
                 "maxOutputTokens": settings.max_output_tokens,
-                "thinkingConfig": {"thinkingLevel": "LOW", "includeThoughts": False},
+                "thinkingConfig": {
+                    "thinkingLevel": settings.thinking,
+                    "includeThoughts": False,
+                },
                 "responseMimeType": "application/json",
                 "responseJsonSchema": OUTPUT_SCHEMA,
             },

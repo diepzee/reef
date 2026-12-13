@@ -80,9 +80,15 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
    heading, spans that already carry a label, spans dated on or before
    the note's own date without plan wording, code, tables, HTML and front
    matter (parsed with `markdown-it-py`).
-2. **Evidence** (`outcome_evidence`): at most two short same-space
-   records per span that may say what happened; two shared content words
-   needed.
+   Explicit record genres, dated snapshots and unupdated dated decisions
+   are also excluded. Preparation/agenda titles stay eligible. Log sections,
+   completed checkboxes, update timestamps and dates following “since” or
+   “sinds” are not pending plans; dates found only in links need timing intent.
+2. **Evidence** (`outcome_evidence`): ranked same-space excerpts, using
+   subject words and links rather than a completion-verb filter. Dated
+   records are eligible evidence. Nearby result fields and datelines stay
+   together; each excerpt is at most 800 characters and each span gets at
+   most 2,400 excerpt characters. The model still decides what proves an outcome.
 3. **Ask the model** (`dream_model.GeminiDreamModel`): one note per
    request, likeliest plans first, at most `REEF_DREAM_MAX_REQUESTS` (60)
    per space dream. The model answers per span with a status only:
@@ -98,7 +104,8 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
 
 **Model and money:** Gemini 4 Hydrogen (`gemini-4-hydrogen`) on the
 Gemini Developer API, paid tier, global processing. Thinking cannot be
-turned off; requests send `LOW` and thoughts count as output. Each request
+turned off; `REEF_DREAM_THINKING` selects `LOW` (default) or `HIGH`, and
+thoughts count as output. Each request
 reserves its cost first. A spent quota, a free-tier key or an unreachable
 service stops the dream for all the person's spaces and pauses dreaming
 (1 h, 24 h, 15 min; PR #230). Each space that may dream gets an equal
@@ -120,6 +127,7 @@ production.
 |---|---|
 | `REEF_DREAM_GEMINI_API_KEY` | worker only; not in the settings object |
 | `REEF_DREAM_MODEL` | `gemini-4-hydrogen` |
+| `REEF_DREAM_THINKING` | `LOW` (`LOW` or `HIGH`) |
 | `REEF_DREAM_COST_CAP_USD` | 1 per space dream |
 | `REEF_DREAM_DAILY_COST_CAP_USD` | 1 per person per UTC day |
 | `REEF_DREAM_INPUT_USD_PER_MILLION` / `_OUTPUT_` | 1.50 / 7.50 |
@@ -162,9 +170,16 @@ B1 repair at least 80%, B2 correct at least 95% (judged by a model from
 another provider), B3 no change to clean notes, B4 all 1,279 facts kept,
 B6 answers to the job's questions go up.
 
-**Job 1, offline candidate selection** (no model): 43 of 45 known defects
-reachable (95.6%). PR #231 cut the selected clauses from 530 to 209 and
-the notes sent from 156 to 98 (estimated US$0.67 for both eval spaces).
+**Job 1, offline inputs, 13 December 2026 (RUG-144)**: 43 of 45 known
+defects reachable (95.6%), unchanged. Selection falls from 210 to 117 spans,
+97 to 62 engrams, 67 to 32 clean engrams and 36 to 10 protected clauses.
+The held-out check reaches all ten plans and sends none of its ten records
+(previously seven). All nine outcome-bearing defects now receive a matching
+record and outcome quotation (previously zero). Estimated sweep tokens fall
+from 190,275 to 173,426 and cost from $0.664865 to $0.504351, including the
+same 633 thinking tokens/request assumption. This is input coverage, not
+measured semantic repair. The model comparison has not run; dreaming stays off.
+See [measurement and comparison commands](../eval/2026-12-13-dream-inputs.md).
 
 **Job 1, first real run, 7 December 2026:** fixed 6 of 45 stale
 statements, refused 26, changed one clean note, and spent US$0.93 on one
@@ -225,9 +240,8 @@ reaches the answerer, which sees only note text.
 - The dreaming design says `catch_up` gives "counts and titles". The code
   gives counts per space and kind, without titles (`dreams.journal`), as
   `memory-engine.md` says.
-- Protected clauses sent for assessment: `eval/dream/README.md` says 44 of
-  125 (before PR #231), PR #231 says 37, the runbook says 36 of 125.
-  Rerun `scripts/eval/dream_time_selection.py` for the current number.
+- Older candidate reports retain their historical counts. The current
+  README and runbook use the 13 December deterministic input measurement.
 
 ## Links
 
