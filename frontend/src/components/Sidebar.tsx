@@ -21,6 +21,7 @@
  * away the half of a space's identity that is actually distinctive.
  */
 
+import { ResourceLink } from "./ResourceLink";
 import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -34,18 +35,15 @@ import { AvatarStack } from "./Avatar";
 
 /** Parse the active space alias and (if on an engram route) active engram path from a pathname. */
 function parseLocation(pathname: string): { space: string | null; engram: string | null } {
-  let decoded = pathname;
+  const match = /^\/s\/([^/]+)(?:\/(?:engram|e)\/(.*))?/.exec(pathname);
   try {
-    decoded = decodeURIComponent(pathname);
+    return {
+      space: match ? decodeURIComponent(match[1]!) : null,
+      engram: match?.[2] === undefined ? null : decodeURIComponent(match[2]),
+    };
   } catch {
-    // Malformed percent-encoding falls back to raw pathname.
+    return { space: null, engram: null };
   }
-  const spaceMatch = decoded.match(/^\/s\/([^/]+)/);
-  const engramMatch = decoded.match(/^\/s\/[^/]+\/engram\/(.*)$/);
-  return {
-    space: spaceMatch?.[1] ?? null,
-    engram: engramMatch?.[1] ?? null,
-  };
 }
 
 export function Sidebar({
@@ -222,7 +220,7 @@ export function Sidebar({
                 ) : (
                   <span className="side-twist side-twist-blank" aria-hidden="true" />
                 )}
-                <Link to={`/s/${space.alias}`} className="side-item" onClick={onNavigate}>
+                <Link to={`/s/${encodeURIComponent(space.alias)}`} className="side-item" onClick={onNavigate}>
                   <span className="side-space-name">{space.alias}</span>
                   {isActive && !isPersonal ? (
                     members && (
@@ -256,16 +254,16 @@ export function Sidebar({
               {isOpen && (
                 <>
                   {space.engrams.map((engram) => (
-                    <Link
+                    <ResourceLink
                       key={engram.path}
-                      to={`/s/${space.alias}/engram/${engram.path}`}
+                      space={space.alias} path={engram.path}
                       className={`side-page ${activeEngram === engram.path ? "active" : ""}`}
                       onClick={onNavigate}
                     >
                       {engram.title || engram.path}
-                    </Link>
+                    </ResourceLink>
                   ))}
-                  <Link to={`/s/${space.alias}/new`} className="side-newpage" onClick={onNavigate}>
+                  <Link to={`/s/${encodeURIComponent(space.alias)}/new`} className="side-newpage" onClick={onNavigate}>
                     + New engram
                   </Link>
                 </>

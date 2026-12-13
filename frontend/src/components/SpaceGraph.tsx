@@ -19,6 +19,7 @@
  *   damped factor so zooming in makes room instead of bigger blobs.
  */
 
+import { ResourceLink } from "./ResourceLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -1597,7 +1598,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             return (
               <Link
                 key={`label-${cluster.space.alias}`}
-                to={`/s/${cluster.space.alias}`}
+                to={`/s/${encodeURIComponent(cluster.space.alias)}`}
                 className={`graph-node-link ${isDimmed ? "graph-dimmed" : ""}`}
                 onClick={handleLinkClick}
                 onMouseEnter={() => {
@@ -1659,9 +1660,9 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             const labelFit = labelScale / slotScale;
 
             return (
-              <Link
+              <ResourceLink svg
                 key={node.id}
-                to={`/s/${node.space}/engram/${node.engram.path}`}
+                space={node.space} path={node.engram.path}
                 className={`graph-node-link graph-draggable ${isDimmed ? "graph-dimmed" : ""}`}
                 draggable={false}
                 onPointerDown={(e) => startNodeDrag(e, node)}
@@ -1720,7 +1721,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                     {label}
                   </text>
                 )}
-              </Link>
+              </ResourceLink>
             );
           })}
 
@@ -1820,16 +1821,16 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                     Reset layout
                   </button>
                 )}
-                <Link to={`/s/${inspectedSpace.alias}`} className="index-back">
+                <Link to={`/s/${encodeURIComponent(inspectedSpace.alias)}`} className="index-back">
                   Open space
                 </Link>
                 {inspectedNode && inspectedNode.space === inspectedSpace.alias && (
-                  <Link
-                    to={`/s/${inspectedNode.space}/engram/${inspectedNode.engram.path}`}
+                  <ResourceLink
+                    space={inspectedNode.space} path={inspectedNode.engram.path}
                     className="button"
                   >
                     Open engram
-                  </Link>
+                  </ResourceLink>
                 )}
               </div>
             </>

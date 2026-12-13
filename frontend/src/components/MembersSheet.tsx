@@ -188,7 +188,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
     setRemoving(true);
     setRemoveError(null);
     try {
-      await apiSend("DELETE", `/api/spaces/${space}/members/${encodeURIComponent(memberEmail)}`);
+      await apiSend("DELETE", `/api/spaces/${encodeURIComponent(space)}/members/${encodeURIComponent(memberEmail)}`);
       setPendingRemove(null);
       await refresh();
       refreshIndex();
@@ -206,7 +206,7 @@ export function MembersSheet({ space, open, onClose }: MembersSheetProps) {
     try {
       const result = await apiSend<InviteResult>(
         "POST",
-        `/api/spaces/${space}/invites`,
+        `/api/spaces/${encodeURIComponent(space)}/invites`,
         { email, display_name: displayName || null },
       );
       setDisclosure(result.disclosure);

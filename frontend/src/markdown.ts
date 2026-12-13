@@ -10,6 +10,7 @@
  * step — it is not optional.
  */
 
+import { engramUrl, encodePath } from "./resourceUrls";
 import DOMPurify from "dompurify";
 import MarkdownIt from "markdown-it";
 import type { MouseEvent } from "react";
@@ -63,7 +64,7 @@ function resolveImageSrc(src: string, space: string): string {
   );
   const key = hasTraversal
     ? INVALID_IMAGE_SRC
-    : segments.map(encodeURIComponent).join("/");
+    : encodePath(src);
   return `/api/images/${encodeURIComponent(space)}/${key}`;
 }
 
@@ -95,12 +96,9 @@ export interface WikiLink {
 /**
  * Whether one piece of a wiki-link target can become a URL path segment.
  *
- * The segment is percent-encoded before it is used, so on its own it could
- * never leave the `/s/<space>/engram/` prefix. But the router decodes the
- * address again and the reading view puts the decoded text into the URL of
- * its API request. There the browser would treat `%2e%2e` as `..` and a
- * backslash as `/`. So those are refused here as well, next to the plain
- * empty, `.` and `..` segments the image rule refuses.
+ * Keep the wiki-link grammar unchanged: backslashes and encoded dot segments
+ * remain plain text here. Ordinary links and index entries can address literal
+ * backslashes and percent signs through the resource URL helpers.
  *
  * :param segment: a space alias, or one `/`-separated part of an engram path
  * :returns: false when the segment must not be linked
@@ -154,9 +152,7 @@ export function parseWikiLink(inner: string, space: string): WikiLink | null {
   const fragment = heading ? `#${encodeURIComponent(slugify(heading))}` : "";
   const name = segments[segments.length - 1]!.replace(/\.md$/i, "");
   return {
-    href: `/s/${encodeURIComponent(alias)}/engram/${segments
-      .map(encodeURIComponent)
-      .join("/")}${fragment}`,
+    href: `${engramUrl(alias, path)}${fragment}`,
     otherSpace: alias === space ? null : alias,
     label: written || (heading ? `${name} › ${heading}` : name),
     title: `${alias}:${path}${heading ? `#${heading}` : ""}`,
