@@ -13,8 +13,15 @@ FROM python:3.13-slim
 # version Railway is on, and re-check it if that server is ever upgraded.
 #
 # Tesseract reads scanned pages on Reef's own servers, in Dutch, French and
-# English: tesseract-ocr brings English and the orientation data, the other
-# two are their own packages (see reef.reading.pages).
+# English (see reef.reading.pages). Each language, and the orientation data
+# (osd), is its own package. The `tesseract-ocr` package is NOT installed:
+# besides the program it holds fifteen training tools, and those depend on
+# ICU, Pango, Cairo, GLib, fontconfig and X11, about 62 MB that nothing here
+# runs. `tesseract` itself needs only libtesseract5, so the package is
+# downloaded and that one file is taken out of it. Both come from the same
+# `apt-get update`, so the program and its library are the same version.
+#
+# tini is the init process the start command puts at PID 1: see CMD below.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
     && install -d /usr/share/postgresql-common/pgdg \
@@ -25,8 +32,14 @@ RUN apt-get update \
 https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
         > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends postgresql-client-18 \
-        tesseract-ocr tesseract-ocr-nld tesseract-ocr-fra \
+    && apt-get install -y --no-install-recommends postgresql-client-18 tini \
+        libtesseract5 tesseract-ocr-eng tesseract-ocr-osd \
+        tesseract-ocr-nld tesseract-ocr-fra \
+    && mkdir /tmp/tesseract && cd /tmp/tesseract \
+    && apt-get download tesseract-ocr \
+    && dpkg-deb --extract tesseract-ocr_*.deb . \
+    && install -m 0755 usr/bin/tesseract /usr/local/bin/tesseract \
+    && cd / && rm -rf /tmp/tesseract \
     && apt-get purge -y curl gnupg && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
 # Every uploaded file is parsed in a child process that runs as `reader`, a
@@ -86,4 +99,14 @@ ENV PYTHONPATH=/app/src
 # spellings are unset: the REEF_ names and the RIF_ ones the deployment
 # may still be using, because scrubbing only the new name would leave the
 # credential readable under the old one.
-CMD ["sh", "-c", "uv run --frozen --no-dev python scripts/migrate.py && exec env -u REEF_MIGRATION_DATABASE_URL -u REEF_BACKUP_DATABASE_URL -u RIF_MIGRATION_DATABASE_URL -u RIF_BACKUP_DATABASE_URL uv run --frozen --no-dev python -m reef.server"]
+#
+# What that exec puts at PID 1 is tini, an init process, with the server
+# under it. `uv` as PID 1 never collects a process whose parent has ended,
+# so each one stays behind as a zombie; tini collects them, and passes
+# SIGTERM on. tini is in CMD, after `env -u`, and NOT an ENTRYPOINT, for two
+# reasons. As ENTRYPOINT it would start before the migration and keep the
+# admin credential in /proc/1/environ for as long as the container lives.
+# And Railway replaces an image's ENTRYPOINT when a service sets its own
+# start command, so it would not reach those services anyway: their start
+# command names tini itself, `tini -- uv run ...` (see docs/runbook.md).
+CMD ["sh", "-c", "uv run --frozen --no-dev python scripts/migrate.py && exec env -u REEF_MIGRATION_DATABASE_URL -u REEF_BACKUP_DATABASE_URL -u RIF_MIGRATION_DATABASE_URL -u RIF_BACKUP_DATABASE_URL tini -- uv run --frozen --no-dev python -m reef.server"]

@@ -96,7 +96,9 @@ def test_the_image_installs_tesseract_and_the_reader_user():
     """Scans are read by Tesseract in Dutch, French and English, as ``reader``.
 
     The packages must be in an ``apt-get install`` command itself: a comment
-    that names them installs nothing.
+    that names them installs nothing. The program is taken out of the
+    ``tesseract-ocr`` package, which is downloaded and never installed: its
+    training tools depend on some 62 MB of libraries nothing here runs.
 
     ``reader`` has a fixed id, and a group of the same id. The child caps
     the processes of its user, and Linux counts them by id across every
@@ -112,7 +114,19 @@ def test_the_image_installs_tesseract_and_the_reader_user():
         for word in command[2:]
         if not word.startswith("-")
     }
-    assert {"tesseract-ocr", "tesseract-ocr-nld", "tesseract-ocr-fra"} <= installed
+    assert {
+        "libtesseract5",
+        "tesseract-ocr-eng",
+        "tesseract-ocr-osd",
+        "tesseract-ocr-nld",
+        "tesseract-ocr-fra",
+    } <= installed
+    # The whole package would bring the training tools and what they need.
+    assert "tesseract-ocr" not in installed
+    download = "apt-get download tesseract-ocr"
+    program = "install -m 0755 usr/bin/tesseract /usr/local/bin/tesseract"
+    assert download.split() in _commands()
+    assert program.split() in _commands()
     group = "groupadd --system --gid 48271 reader"
     reader = (
         "useradd --system --uid 48271 --gid 48271 --no-create-home "
@@ -132,3 +146,30 @@ def test_the_image_runs_as_root():
     """
     users = [line for line in _instructions() if line.upper().startswith("USER ")]
     assert users == []
+
+
+def test_the_server_starts_under_an_init_that_never_holds_the_migration_credential():
+    """``tini`` is PID 1 once the server runs, and starts after ``env -u``.
+
+    ``uv`` as PID 1 never collects a process whose parent has ended, so each
+    stays behind as a zombie. ``tini`` does. It must come after ``env -u``
+    in the command, and must not be an ``ENTRYPOINT``: an init that starts
+    before the migration keeps the admin credential in ``/proc/1/environ``
+    for as long as the container lives.
+    """
+    installed = {
+        word
+        for command in _commands()
+        if command[:2] == ["apt-get", "install"]
+        for word in command[2:]
+    }
+    assert "tini" in installed
+    instructions = _instructions()
+    assert not [line for line in instructions if line.upper().startswith("ENTRYPOINT")]
+    [command] = [line for line in instructions if line.startswith("CMD ")]
+    words = command.split()
+    unset = [words[at + 1] for at, word in enumerate(words) if word == "-u"]
+    assert "REEF_MIGRATION_DATABASE_URL" in unset
+    last_unset = max(at for at, word in enumerate(words) if word == "-u")
+    assert words[last_unset + 2 : last_unset + 5] == ["tini", "--", "uv"]
+    assert words.index("scripts/migrate.py") < words.index("tini")
