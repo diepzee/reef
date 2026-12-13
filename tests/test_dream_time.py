@@ -200,7 +200,7 @@ def test_offline_cost_report():
             s["full_sweep_input_tokens"] + s["full_sweep_output_tokens"]
             for s in result["cost"]["spaces"].values()
         )
-        == 190275
+        == 218378
     )
     assert result["found"] == 43
     assert result["target"] == 43 and result["target_met"]

@@ -256,8 +256,11 @@ Run `just test-py tests/test_dream_time_review.py -s` to reproduce that measurem
 
 These are reported counts, not selection targets. Cleaned PR #289 retains
 only checked-task selection, thinking configuration and eval traces. Evidence
-retrieval and request construction are restored to main. An evidence proposal
-belongs in a separate dependent PR and an extra model-comparison arm.
+retrieval and request construction are restored to main. The [dependent evidence proposal](../../docs/eval/2026-12-13-dream-evidence.md)
+changes only retrieval and evidence budgets and requires an extra same-model
+comparison arm. It restores citeable own-engram outcomes, rejects future
+wording and weak unrelated records, and bounds complete evidence JSON to
+800 bytes per clause and 2,400 per request, including paths and IDs.
 
 For all protected candidate identifiers, every miss, and offline cost estimates:
 
@@ -270,8 +273,8 @@ The standalone script imports a database engine with an import-time version
 probe; do not run it against the shared development database. The calculation
 reads the fixture and no API key. It uses configured Gemini
 prices and four UTF-8 bytes per input token, with no retries. At 633 thinking
-tokens per request, a default first pass estimates $0.330850 across both
-spaces; a complete sweep estimates $0.664865 (127,033 input and 63,242 output
+tokens per request, a default first pass estimates $0.355434 across both
+spaces; a complete sweep estimates $0.707020 (155,136 input and 63,242 output
 tokens). Output includes thinking. Actual usage, billing and semantic precision
 remain unmeasured. See the [accepted scope and comparison commands](../../docs/eval/2026-12-13-dream-inputs.md).
 

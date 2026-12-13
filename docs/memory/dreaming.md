@@ -83,11 +83,13 @@ Job `dream_time` (`dream_time_job.run_person`, `run_space`), queued
    Checked Markdown tasks are also excluded: the box explicitly marks
    completion in either language. Titles never decide eligibility; the first
    RUG-144 revision's title/body vocabulary rules were removed after review.
-2. **Evidence** (`outcome_evidence`): main's existing same-space policy,
-   restored in the narrowed RUG-144 PR. At most two 400-character excerpts
-   per span; completion wording without future wording, a date on/after the
-   event and two shared content words are required. Files and dated paths
-   are excluded. Later target blocks may supply own-engram evidence.
+2. **Evidence** (`outcome_evidence`): the separate RUG-144 evidence proposal
+   uses same-space reader results. Unlinked external blocks need two shared
+   clause terms; linked blocks still need one. Future wording is excluded.
+   Later target blocks remain citeable, including undated edits. Dated paths
+   may supply records; files remain excluded. Each excerpt is at most 400
+   characters; full evidence JSON is capped at 800 UTF-8 bytes per span and
+   2,400 per request, including paths and IDs. Shared excerpts are deduplicated.
 3. **Ask the model** (`dream_model.GeminiDreamModel`): one note per
    request, likeliest plans first, at most `REEF_DREAM_MAX_REQUESTS` (60)
    per space dream. The model answers per span with a status only:
@@ -179,6 +181,12 @@ The coordinator's blind scoring of the accepted checklist selection found
 The evidence proposal moves to a separate dependent PR and model-comparison
 arm; it is not established by these selection results. Dreaming stays off.
 See the [scope, observations and commands](../eval/2026-12-13-dream-inputs.md).
+
+**Separate evidence proposal:** selection is unchanged from cleaned #289.
+Estimated sweep input rises to 155,136 tokens, with 63,242 output tokens and
+$0.707020 total cost under the same assumptions. These estimates establish no
+repair gain. The [evidence report](../eval/2026-12-13-dream-evidence.md) records
+the six review fixes and the extra same-model comparison arm still required.
 
 **Job 1, first real run, 7 December 2026:** fixed 6 of 45 stale
 statements, refused 26, changed one clean note, and spent US$0.93 on one

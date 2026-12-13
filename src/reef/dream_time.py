@@ -7,13 +7,16 @@ hold no plan wording. It never reads an eval ledger; the same selector runs in
 production and in the measuring runner.
 """
 
+import json
 import re
 from dataclasses import dataclass
 from datetime import date
+from itertools import zip_longest
 
 from markdown_it import MarkdownIt
 
 from reef.dreams import _GRAMMAR
+from reef.indexfields import reference_targets
 
 MONTHS = {
     name.casefold(): number
@@ -193,20 +196,18 @@ _DUTCH_MONTHS = frozenset(
 _ENGLISH_MONTHS = frozenset(
     ["january", "february", "march", "may", "june", "july", "august", "october"]
 )
-_OUTCOME = re.compile(
-    r"\b(completed|finished|delivered|cancelled|canceled|went live|launched|"
-    r"released|signed|received|done|afgerond|geleverd|geannuleerd|afgezegd|"
-    r"ondertekend|ontvangen|klaar|doorgegaan|verkocht|afgehaald|opgehaald|"
-    r"gedaan)\b",
-    re.IGNORECASE,
-)
 _EVIDENCE_STOP = (
     set(MONTHS)
     | _GRAMMAR
     | {"planned", "gepland", "scheduled", "after", "before", "nog", "still"}
 )
 EVIDENCE_CHARS = 400
-"""Most characters of one evidence block sent to the model."""
+"""Keep the existing maximum excerpt length; do not extend a truncated quote."""
+# Explicit context budgets, not relevance thresholds: roughly 200/600 tokens
+# at four UTF-8 bytes/token. Count the whole serialized evidence array,
+# including IDs, paths, escaped characters, keys, commas and brackets.
+EVIDENCE_BUDGET = 800
+REQUEST_EVIDENCE_BUDGET = 2400
 
 
 @dataclass(frozen=True)
@@ -571,50 +572,103 @@ def _keywords(text: str) -> set[str]:
     """Pick the words that can tie an outcome to a plan: no dates or grammar.
 
     :param text: a clause or block
-    :returns: casefolded words of four letters or more
+    :returns: casefolded content words, including short capitalised names
     """
-    words = re.findall(r"[^\W\d_][\w-]{3,}", _LINK.sub("", text).casefold())
-    return set(words) - _EVIDENCE_STOP
+    words = re.findall(r"[^\W\d_]{2,}", _LINK.sub("", text))
+    return (
+        {w.casefold() for w in words if len(w) >= 3 or w[0].isupper()}
+        - _EVIDENCE_STOP
+        - _DUTCH
+        - _ENGLISH
+    )
 
 
 def outcome_evidence(clause: Clause, notes: list, target) -> list[dict]:
-    """Find same-space statements that record an outcome, not a repeated plan.
+    """Rank candidate outcome excerpts; the request builder applies byte budgets.
 
-    The caller supplies only DreamReader results. Evidence is advisory: a
-    happened label still needs the model to name one record, and the outcome
-    it quotes may only use that record's words. The target note counts only
-    for what it records after the clause.
+    Future wording is never evidence. An unlinked external block must share
+    two distinct content terms with the clause; a linked block still needs
+    one. Titles alone cannot qualify a block. Own later blocks may refer back
+    by pronoun, so identity and position supply their document context.
+    Eligibility is not proof of an outcome: the model must judge that.
 
-    :param clause: the expired plan
-    :param notes: notes read in this target space
-    :param target: note being rewritten
-    :returns: at most two short records with their note id and path
+    :param clause: the elapsed plan
+    :param notes: only this space's DreamReader.read results
+    :param target: engram being assessed
+    :returns: candidate records, including citeable later target blocks
     """
+    # DreamReader.read enforces Engram.space_id == its bound space.id before
+    # returning these inputs. Do not pretend optional fields enforce scope.
     words = _keywords(clause.text)
-    evidence = []
+    links = set(reference_targets(target.body))
+    candidates = []
     for note in notes:
-        # Hard exclusions apply to evidence as well as rewrite targets.
-        if note.path.startswith("file/") or _PATH_DATE.search(note.path):
+        if note.path.startswith("file/"):
             continue
         own = note.id == target.id
-        for start, _, text, _ in blocks(note.body):
+        linked = note.path in links or target.path in reference_targets(note.body)
+        for start, _, text, heading in blocks(note.body):
             if own and start < clause.end:
                 continue
-            if not _OUTCOME.search(text) or _FUTURE.search(text):
+            if _FUTURE.search(text):
                 continue
-            recorded = dates(_LINK.sub("", text), note.created_at.year)
-            if not recorded or max(recorded) < clause.event_date:
+            recorded = dates(_LINK.sub("", heading + " " + text), note.created_at.year)
+            # Original creation time cannot date a later edit to the target.
+            # External records without prose dates use their writing date.
+            if recorded:
+                if max(recorded) < clause.event_date:
+                    continue
+            elif not own and note.created_at.date() < clause.event_date:
                 continue
-            if len(words & _keywords(text)) >= 2:
-                evidence.append(
+            terms = _keywords(text)
+            # A bare reference supplies no outcome, including in the target.
+            if not terms:
+                continue
+            shared = words & terms
+            if not own and len(shared) < (1 if linked else 2):
+                continue
+            # More distinct clause terms outrank a weak link; links only break
+            # ties, so a hub's unrelated blocks cannot consume the budget.
+            excerpt = (heading + "\n" + text if heading else text)[:EVIDENCE_CHARS]
+            candidates.append(
+                (
+                    len(shared),
+                    own,
+                    linked,
+                    note.path,
+                    start,
                     {
                         "note": str(note.id),
                         "path": note.path,
                         "own": own,
-                        "text": text[:EVIDENCE_CHARS],
-                    }
+                        "text": excerpt,
+                    },
                 )
-    return evidence[:2]
+            )
+    candidates.sort(key=lambda c: (-c[0], -c[1], -c[2], c[3], c[4]))
+    return [record for *_, record in candidates]
+
+
+def _wire_evidence(records: list[dict]) -> list[dict]:
+    """Return exactly the evidence fields sent to the model.
+
+    :param records: internal records with assigned request IDs
+    :returns: public IDs, paths and excerpts
+    """
+    return [{"id": r["id"], "path": r["path"], "text": r["text"]} for r in records]
+
+
+def _evidence_bytes(records: list[dict]) -> int:
+    """Measure the compact UTF-8 JSON array, including record metadata.
+
+    :param records: records being considered for a clause or request
+    :returns: bytes of the actual evidence representation
+    """
+    return len(
+        json.dumps(
+            _wire_evidence(records), ensure_ascii=False, separators=(",", ":")
+        ).encode()
+    )
 
 
 def build_request(
@@ -626,7 +680,9 @@ def build_request(
     """Build the model's input, sending each clause and evidence block once.
 
     Clauses are marked in place in the note, so their text is not repeated.
-    Evidence shared by clauses is listed once, under a short id.
+    Evidence shared by clauses is listed once, under a short id. Serialized
+    evidence arrays are bounded per clause and per request. Own excerpts are
+    deliberately citeable even though their text also appears in the target.
 
     :param note: the target note, with path, title, body and created_at
     :param clauses: its selected spans
@@ -645,15 +701,26 @@ def build_request(
             + marked[end:]
         )
     records: dict[tuple[str, str], dict] = {}
-    per_clause = []
-    for found in evidence:
-        listed = []
-        for record in found:
+    per_clause = [[] for _ in evidence]
+    # Round-robin allocation shares the finite context budget across clauses.
+    for rank in zip_longest(*evidence):
+        for index, record in enumerate(rank):
+            if record is None:
+                continue
             key = (record["note"], record["text"])
+            proposed = records.get(key) or {**record, "id": f"e{len(records) + 1}"}
+            if proposed in per_clause[index]:
+                continue
+            if _evidence_bytes([*per_clause[index], proposed]) > EVIDENCE_BUDGET:
+                continue
             if key not in records:
-                records[key] = {**record, "id": f"e{len(records) + 1}"}
-            listed.append(records[key])
-        per_clause.append(listed)
+                if (
+                    _evidence_bytes([*records.values(), proposed])
+                    > REQUEST_EVIDENCE_BUDGET
+                ):
+                    continue
+                records[key] = proposed
+            per_clause[index].append(proposed)
     items = []
     for i, clause in enumerate(clauses):
         item: dict = {"index": i, "date": clause.event_date.isoformat()}
@@ -669,9 +736,6 @@ def build_request(
         "written": note.created_at.date().isoformat(),
         "note": marked,
         "clauses": items,
-        "evidence": [
-            {"id": r["id"], "path": r["path"], "text": r["text"]}
-            for r in records.values()
-        ],
+        "evidence": _wire_evidence(list(records.values())),
     }
     return request, per_clause
