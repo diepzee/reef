@@ -419,6 +419,30 @@ async def test_the_chain_leaves_every_helper_with_the_safe_search_path(drilled):
     assert wrong == {}
 
 
+async def test_the_chain_leaves_every_trigger_function_with_the_safe_search_path(
+    drilled,
+):
+    """The same for every function in ``public`` that a trigger calls. None
+    of them runs with its owner's rights, so the test above does not see
+    them."""
+    connection = await asyncpg.connect(drilled)
+    try:
+        rows = await connection.fetch(
+            "SELECT DISTINCT p.oid::regprocedure::text AS name, p.proconfig AS config "
+            "FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid "
+            "WHERE NOT t.tgisinternal AND p.pronamespace = 'public'::regnamespace"
+        )
+    finally:
+        await connection.close()
+    assert "reef_link_version()" in {row["name"] for row in rows}
+    wrong = {
+        row["name"]: row["config"]
+        for row in rows
+        if row["config"] != [f"search_path={HELPER_SEARCH_PATH}"]
+    }
+    assert wrong == {}
+
+
 async def test_the_chain_creates_every_policy_reef_rls_declares(drilled):
     """Same failure mode as the functions, on the boundary that matters more.
 

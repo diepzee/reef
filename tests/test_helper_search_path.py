@@ -123,11 +123,36 @@ async def test_every_helper_has_the_safe_search_path() -> None:
     )
 
 
+async def test_every_trigger_function_has_the_safe_search_path() -> None:
+    """Every function in ``public`` that a trigger calls has the same search
+    path as the helpers. It runs with that path also when the write comes
+    from inside a helper. A trigger function added later without that
+    setting fails here."""
+    rows = await Space.raw(
+        "SELECT DISTINCT p.oid::regprocedure::text AS name, p.proconfig AS config "
+        "FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid "
+        "WHERE NOT t.tgisinternal AND p.pronamespace = 'public'::regnamespace "
+        "ORDER BY 1"
+    )
+    assert {row["name"] for row in rows} >= {
+        "reef_dream_revision()",
+        "reef_link_version()",
+        "reef_reset_outside_consent()",
+    }
+    wrong = {
+        row["name"]: row["config"]
+        for row in rows
+        if row["config"] != [f"search_path={HELPER_SEARCH_PATH}"]
+    }
+    assert wrong == {}
+
+
 def test_no_helper_names_a_table_without_its_schema() -> None:
     """``public`` is not in a helper's search path, so a bare table name is
     not found, or is found among the caller's temporary tables. Every table
     name in a helper's source must therefore read ``public.<name>``, and so
-    must a call from one helper to another.
+    must a call from one helper to another. The same holds for the three
+    functions that triggers call, and this reads those too.
 
     This reads the source text, and it is no more than that:
 
@@ -144,7 +169,8 @@ def test_no_helper_names_a_table_without_its_schema() -> None:
     helpers = _declared(
         r"(?s)(CREATE OR REPLACE FUNCTION public\.reef_\w+\(.*?\$reef\$.*?\$reef\$)"
     )
-    assert len(helpers) == 36
+    assert len(helpers) == 39
+    assert sum(" RETURNS trigger" in statement for statement in helpers) == 3
     tables = "|".join(sorted(table._meta.tablename for table in TABLES))
     bare = re.compile(rf"(?<![\w.])(?:{tables}|reef_\w+\s*\()(?!\w)")
     found = {}

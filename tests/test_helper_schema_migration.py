@@ -128,9 +128,14 @@ def test_fixed_text_matches_every_current_declaration() -> None:
     Every helper the current code declares, and no other. A helper changed
     or added in ``reef.rls`` without a migration of its own fails here.
     """
-    declared = _declared(
-        r"(?s)(CREATE OR REPLACE FUNCTION public\.reef_\w+\(.*?\$reef\$.*?\$reef\$)"
-    )
+    declared = {
+        statement
+        for statement in _declared(
+            r"(?s)(CREATE OR REPLACE FUNCTION public\.reef_\w+\(.*?\$reef\$.*?\$reef\$)"
+        )
+        # The trigger functions have a migration of their own.
+        if " RETURNS trigger" not in statement
+    }
     assert len(MIGRATION.STATEMENTS) == len(MIGRATION.BACKWARDS) == 37
     assert set(MIGRATION.STATEMENTS[1:]) == declared
 
