@@ -1347,13 +1347,25 @@ someone went and audited the metadata by hand.
 it lives in a platformdirs cache directory — ephemeral on Railway, where
 every push to `main` redeploys the container, so every merge would wipe
 every connector's registration. `src/reef/oauth_store.py` points the store
-at `REEF_OAUTH_STORE_DIR` instead (the Railway volume), and mirrors
-FastMCP's own construction to keep the encryption, which otherwise only
-wraps the store FastMCP builds itself. The encryption key derives from
+at `REEF_OAUTH_STORE_DIR` instead (the Railway volume), and encrypts it
+itself, because FastMCP only encrypts the store it builds itself. The
+encryption key derives from
 `REEF_JWT_SIGNING_KEY`, deliberately not from the WorkOS client secret, so
 rotating that secret can never orphan the store — but rotating the
 signing key does: every stored entry becomes an undecryptable miss, which
 surfaces as every connector having to re-register.
+
+**The store's encryption.** Entries are written with AES-256-GCM under a
+256-bit key. Entries from before RUG-110 are in Fernet (AES-128), FastMCP's
+own format. Reef still reads those, and rewrites each one in the new format
+the first time it is read, so no connector registers or signs in again. A
+registration that is never used again stays in the old format.
+
+**Rolling back past RUG-110 costs registrations.** A build from before it
+cannot read the new format: it treats such an entry as missing, without an
+error. After a rollback to such a build, every connector whose entries were
+written or read in the meantime has to register and sign in again. Fix
+forward instead where that is possible.
 
 **The volume grows and nothing shrinks it.** Public dynamic client
 registration writes one permanent file per registering client to
