@@ -68,9 +68,7 @@ async def count(principal: Principal) -> dict:
             "SELECT count(*) AS engrams, "
             "count(*) FILTER (WHERE length(body)>1500) AS over_1500_chars, "
             "count(*) FILTER (WHERE length(body)>6000) AS over_6000_chars, "
-            "count(*) FILTER (WHERE length(body)>20000) AS over_20000_chars, "
-            "count(*) FILTER (WHERE cardinality(string_to_array("
-            "regexp_replace(body, E'\\n$', ''), E'\\n'))>80) AS over_80_lines "
+            "count(*) FILTER (WHERE length(body)>20000) AS over_20000_chars "
             "FROM engrams WHERE space_id IN "
             "(SELECT id FROM spaces WHERE kind={})",
             kind,
@@ -84,6 +82,10 @@ async def count(principal: Principal) -> dict:
             "SELECT body FROM engrams WHERE space_id IN "
             "(SELECT id FROM spaces WHERE kind={})",
             kind,
+        )
+        # Match the product's line handling, including CR-only and CRLF text.
+        group["over_80_lines"] = sum(
+            len(row["body"].splitlines()) > 80 for row in bodies
         )
         group["at_least_5_h2"] = sum(
             sum(level == 2 for _, level, _ in headings(row["body"])) >= 5

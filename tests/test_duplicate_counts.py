@@ -119,6 +119,8 @@ async def test_lengths_headings_and_numeric_output(household):
         )
         await store(principal, "lines80.md", body="line\n" * 80)
         await store(principal, "lines81.md", body="line\n" * 81)
+        await store(principal, "lines81-cr.md", body="line\r" * 81)
+        await store(principal, "lines81-crlf.md", body="line\r\n" * 81)
     counts = json.loads(await duplicate_counts.run(["--email", principal.email]))
     personal = counts["personal"]
     assert [
@@ -130,7 +132,7 @@ async def test_lengths_headings_and_numeric_output(household):
             "over_80_lines",
             "at_least_5_h2",
         )
-    ] == [5, 3, 1, 1, 1]
+    ] == [5, 3, 1, 3, 1]
 
     def numeric(value):
         assert isinstance(value, dict)
