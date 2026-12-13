@@ -1,0 +1,494 @@
+{
+  "protocol": {
+    "scenario_sha256": "73f37e739d099490612a8d72f1ea8ce4c7e06d933b5cc5938288b55081ad4aa4",
+    "runner_sha256": "ebc602a200fc46f676e99c1f4defc90f7ec4b3902fb913a831c9525ab40959ca",
+    "hook_sha256": "3c92489115b5ed30fd8dd315ad088b00045b89e7f8c950c9611dc51c34d92ab9",
+    "world_digest": "f317efcf5eae69ee5c307489e0375371cee507a6c32fda5d554183f1ca8bf30e",
+    "near_copy_jaccard": 0.95,
+    "repeats": 3,
+    "model": "gpt-6.2-sol",
+    "oracle": "complete right engrams",
+    "search": {
+      "priming": false,
+      "spreading": false,
+      "codes_first": true,
+      "priming_lift": 0.3,
+      "spreading_lift": 0.3,
+      "log": false,
+      "max_results": 50,
+      "fusion_depth": 50,
+      "rrf_k": 10,
+      "semantic_weight": 2.0,
+      "files_in_five": 3,
+      "sure_words": 3
+    },
+    "rerank_min_engrams": 1000,
+    "embedding_model": "embeddinggemma:300m",
+    "embedding_seconds": 2.0,
+    "file_text": false
+  },
+  "validation": {
+    "problems": []
+  },
+  "judge_check": {
+    "correct_passed": 10,
+    "wrong_failed": 10,
+    "vague_failed": 10,
+    "passed": true
+  },
+  "world_counts": {
+    "personal": {
+      "engrams": 176,
+      "over_1500_chars": 28,
+      "over_6000_chars": 0,
+      "over_20000_chars": 0,
+      "over_80_lines": 8,
+      "spaces": 1,
+      "at_least_5_h2": 24,
+      "all": {
+        "at_least_095": 0,
+        "090_to_095": 2,
+        "085_to_090": 41,
+        "080_to_085": 31,
+        "below_080": 102,
+        "no_comparable_neighbour": 0,
+        "pairs": 15400,
+        "missing_vectors": 0
+      },
+      "same_title": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 2,
+        "no_comparable_neighbour": 174,
+        "pairs": 1,
+        "missing_vectors": 0
+      },
+      "exact_body": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 0,
+        "no_comparable_neighbour": 176,
+        "pairs": 0,
+        "missing_vectors": 0
+      }
+    },
+    "shared": {
+      "engrams": 75,
+      "over_1500_chars": 9,
+      "over_6000_chars": 0,
+      "over_20000_chars": 0,
+      "over_80_lines": 4,
+      "spaces": 1,
+      "at_least_5_h2": 12,
+      "all": {
+        "at_least_095": 0,
+        "090_to_095": 6,
+        "085_to_090": 25,
+        "080_to_085": 13,
+        "below_080": 31,
+        "no_comparable_neighbour": 0,
+        "pairs": 2775,
+        "missing_vectors": 0
+      },
+      "same_title": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 0,
+        "no_comparable_neighbour": 75,
+        "pairs": 0,
+        "missing_vectors": 0
+      },
+      "exact_body": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 0,
+        "no_comparable_neighbour": 75,
+        "pairs": 0,
+        "missing_vectors": 0
+      }
+    },
+    "engrams": 251,
+    "spaces": 2
+  },
+  "combined_counts": {
+    "personal": {
+      "engrams": 229,
+      "over_1500_chars": 32,
+      "over_6000_chars": 0,
+      "over_20000_chars": 0,
+      "over_80_lines": 10,
+      "spaces": 1,
+      "at_least_5_h2": 28,
+      "all": {
+        "at_least_095": 0,
+        "090_to_095": 2,
+        "085_to_090": 43,
+        "080_to_085": 43,
+        "below_080": 141,
+        "no_comparable_neighbour": 0,
+        "pairs": 26106,
+        "missing_vectors": 0
+      },
+      "same_title": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 4,
+        "no_comparable_neighbour": 225,
+        "pairs": 2,
+        "missing_vectors": 0
+      },
+      "exact_body": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 0,
+        "no_comparable_neighbour": 229,
+        "pairs": 0,
+        "missing_vectors": 0
+      }
+    },
+    "shared": {
+      "engrams": 101,
+      "over_1500_chars": 11,
+      "over_6000_chars": 1,
+      "over_20000_chars": 0,
+      "over_80_lines": 5,
+      "spaces": 1,
+      "at_least_5_h2": 14,
+      "all": {
+        "at_least_095": 0,
+        "090_to_095": 6,
+        "085_to_090": 25,
+        "080_to_085": 21,
+        "below_080": 49,
+        "no_comparable_neighbour": 0,
+        "pairs": 5050,
+        "missing_vectors": 0
+      },
+      "same_title": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 0,
+        "no_comparable_neighbour": 101,
+        "pairs": 0,
+        "missing_vectors": 0
+      },
+      "exact_body": {
+        "at_least_095": 0,
+        "090_to_095": 0,
+        "085_to_090": 0,
+        "080_to_085": 0,
+        "below_080": 0,
+        "no_comparable_neighbour": 101,
+        "pairs": 0,
+        "missing_vectors": 0
+      }
+    },
+    "engrams": 330,
+    "spaces": 2
+  },
+  "control_input_changes": {
+    "control_a": [],
+    "control_b": [
+      "s0-01",
+      "s0-02",
+      "s0-03",
+      "s0-05",
+      "s0-06",
+      "s0-07",
+      "s0-09",
+      "s0-10",
+      "s0-13",
+      "s0-14",
+      "s0-17",
+      "s0-18"
+    ],
+    "control_b_scattered": [
+      "s0-14",
+      "s0-16"
+    ]
+  },
+  "answer_calls": 300,
+  "judge_calls": 30,
+  "questions": [
+    {
+      "id": "s0-01",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "gezin/kinderen/beslissing-oppas-donderdag.md": true,
+        "gezin/people/noor-callebaut.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-02",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/work/peilnet-team-budget-2027.md": true
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-03",
+      "before": 0,
+      "oracle": 0,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "gezin/huis/huis-handig-om-te-weten.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-04",
+      "before": 0,
+      "oracle": 1,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/thuis/boek-voor-ilse.md": false,
+        "personal/thuis/slaapzak-jens.md": false,
+        "personal/thuis/partituur-hanne.md": false,
+        "personal/thuis/springvorm-lotte.md": false,
+        "personal/thuis/boormachine-terug.md": false,
+        "personal/thuis/notitie-raclette-terug.md": false
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-05",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "personal/work/adr-009-v3-migration-order.md": true,
+        "personal/work/dender-oost-planned-downtime.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-06",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "gezin/huis/poetshulp.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-07",
+      "before": 0,
+      "oracle": 0,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/work/peilnet-v3-build-log.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-08",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/lopen/race-entry-dijlebochtloop.md": true,
+        "personal/lopen/vaartdijkloop-signed-up.md": false,
+        "personal/lopen/heuvelloop-bierbeek.md": false,
+        "personal/lopen/midzomerloop-work-team.md": false
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-09",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "personal/koor/koorweekend-2027.md": true,
+        "personal/koor/lenteprogramma-2027-instuderen.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-10",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "personal/work/forum-talk-slot.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-11",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/thuis/keramiek-logboek.md": true
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-12",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "gezin/reizen/spoorhuis-leuven.md": false,
+        "gezin/reizen/uitstap-kerstvakantie-steenuil.md": false,
+        "gezin/reizen/notitie-blekerij.md": false,
+        "gezin/reizen/speelgoedmuseum-tolhuis.md": true
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-13",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "personal/lopen/decision-new-running-watch.md": true,
+        "personal/lopen/spring-block-from-jens.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-14",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "gezin/kinderen/zakgeld-mila-en-tuur.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-15",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/lopen/running-log-winter-2026-27.md": true
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-16",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/work/interview-ruben-decoene.md": true,
+        "personal/work/interview-notes-marieke-goethals.md": false,
+        "personal/work/candidate-yusuf-aksoy.md": true,
+        "personal/work/interview-elke-symoens.md": true,
+        "personal/work/second-rounds.md": false,
+        "personal/work/update-hiring.md": false
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-17",
+      "before": 1,
+      "oracle": 0,
+      "control_a": 2,
+      "control_b": 1,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/thuis/feest-mama-70.md": true,
+        "personal/thuis/cadeau-mama-70.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-18",
+      "before": 3,
+      "oracle": 3,
+      "control_a": 3,
+      "control_b": 3,
+      "control_b_scattered": 3,
+      "right_in_first_five": {
+        "personal/koor/zangles-marc-lente-2027.md": true
+      },
+      "headroom": false
+    },
+    {
+      "id": "s0-19",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "personal/thuis/oudercomite-bramenpad-notities.md": true
+      },
+      "headroom": true
+    },
+    {
+      "id": "s0-20",
+      "before": 0,
+      "oracle": 3,
+      "control_a": 0,
+      "control_b": 0,
+      "control_b_scattered": 0,
+      "right_in_first_five": {
+        "gezin/kinderen/paardenkamp-mila-2027.md": false,
+        "gezin/kinderen/sportkamp-tuur-2027.md": false,
+        "gezin/kinderen/betaald-sportkamp.md": true,
+        "gezin/kinderen/muziekkamp-mila-2027.md": true
+      },
+      "headroom": true
+    }
+  ],
+  "headroom": 8,
+  "complete": true
+}

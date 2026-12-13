@@ -1,0 +1,2189 @@
+[
+ {
+  "id": "s0-01",
+  "kind": "crowding",
+  "language": "nl",
+  "space": "gezin",
+  "engrams": [
+   {
+    "path": "gezin/kinderen/beslissing-oppas-donderdag.md",
+    "title": "Beslissing: oppas op donderdagavond",
+    "written": "2026-12-28",
+    "author": "owner",
+    "body": "# Beslissing: oppas op donderdagavond\n\n28 december 2026, samen met Joris beslist.\n\n## Waarom\n\nVanaf januari volgt Joris op donderdagavond een cursus Italiaans in het volwassenenonderwijs. Donderdag is ook mijn kooravond. Dan is er niemand thuis voor Mila en Tuur, en om de week ruilen houden we geen van beiden vol.\n\n## Besluit\n\n- Noor, de dochter van de buren van nummer 22, komt elke donderdag oppassen.\n- Eerste keer: donderdag 14 januari 2027.\n- Van 18:45 tot 22:30. Ik vertrek om 19:15 naar de repetitie, zo is er een halfuur om alles te tonen en rustig weg te gaan.\n- We betalen 30 euro per avond, cash, in de envelop op de kast.\n- Niet in de schoolvakanties, dan is er geen cursus en geen repetitie.\n\n## Wat we nog overwogen\n\n- Oma Rita vragen: te ver om elke week vanuit Aalst te komen.\n- Joris de cursus op een andere avond: die bestaat alleen op donderdag.\n- Ik een jaar zonder koor: nee.\n\n## Nog doen\n\n- briefje met bedtijden en wat mag en niet mag\n- Noor tonen waar de zaklamp en de pleisters liggen\n- na een maand bekijken of het werkt"
+   },
+   {
+    "path": "gezin/kinderen/notitie-oppas.md",
+    "title": "Notitie oppas",
+    "written": "2026-12-29",
+    "author": "member",
+    "body": "Afgesproken met Noor en met haar mama: ze komt vanaf 14 januari elke donderdagavond op Mila en Tuur passen. Aankomen om 18:45, blijven tot 22:30, tegen dan is een van ons twee zeker terug. 30 euro per avond. Reden: mijn Italiaans en het koor vallen allebei op donderdag.\n\nNoor is 17 en zit in het zesde middelbaar. Ze heeft al opgepast bij de mensen op nummer 9.\n\nGeen oppas in de schoolvakanties.\n\nIk zet het in de gedeelde agenda als terugkerende afspraak."
+   },
+   {
+    "path": "gezin/kinderen/donderdagavond-regeling-2027.md",
+    "title": "Donderdagavond vanaf januari",
+    "written": "2027-01-06",
+    "author": "owner",
+    "body": "# Donderdagavond vanaf januari\n\nZo loopt de donderdag vanaf volgende week, voor wie het vergeet (wij dus).\n\nJoris heeft Italiaans, ik heb koor. Daarom komt Noor oppassen, elke donderdag, te beginnen op 14 januari. Zij is er om 18:45 en blijft tot 22:30. Meestal is Joris rond 22:15 thuis, ik iets later.\n\n**Avondverloop**\n\n- eten doen we vroeg, om 18:00, zodat de keuken aan de kant is als Noor komt\n- Tuur naar bed om 19:45, één verhaaltje\n- Mila mag lezen tot 20:30, daarna licht uit\n- geen schermen na het eten, ook niet 'heel even'\n- fluit oefenen moet voor het eten gebeurd zijn\n\n**Voor Noor**\n\n- er staat iets te drinken en een koek klaar\n- de code van de gastenwifi hangt op het prikbord\n- de 30 euro voor de avond ligt in de envelop op de kast in de gang\n\nIn de schoolvakanties komt ze niet.\n\nTuur vindt het spannend. Mila vindt dat ze 'geen oppas meer nodig heeft'. We zien wel."
+   },
+   {
+    "path": "gezin/people/noor-callebaut.md",
+    "title": "Noor Callebaut",
+    "written": "2027-01-03",
+    "author": "owner",
+    "body": "# Noor Callebaut\n\ngsm: 000 00 00 41\n\nOnze oppas. Woont op nummer 22, vier huizen verder. Haar mama is Els, gsm 000 00 00 42, alleen voor als we Noor zelf niet te pakken krijgen.\n\n**Bereiken**\n\nEen sms werkt het best. Overdag zit ze op school en mag haar gsm niet aan, ze leest pas na 16:00. Bellen voor vieren heeft dus weinig zin.\n\n**Afzeggen**\n\nAls een avond niet hoeft: ten laatste de woensdagavond ervoor laten weten. Zeggen we later af, dan betalen we de avond toch. Dat hebben we zelf voorgesteld, ze houdt die avond voor ons vrij.\n\nOmgekeerd: als zij niet kan, laat ze het een week vooraf weten. Haar examens zijn van 7 tot 25 juni 2027, dan komt ze niet. Voor die weken iets anders zoeken.\n\n**Goed om te weten**\n\n- ze is allergisch voor noten, dus geen notenkoeken klaarzetten\n- ze stapt alleen naar huis, het is vlakbij, maar wij kijken tot ze binnen is\n- ze maakt haar huiswerk als de kinderen slapen, de keukentafel vrijlaten\n\nJoris: haar nummer staat ook op het lijstje bij de koelkast."
+   }
+  ],
+  "relations": [
+   {
+    "a": "gezin/kinderen/beslissing-oppas-donderdag.md",
+    "b": "gezin/kinderen/notitie-oppas.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/beslissing-oppas-donderdag.md",
+    "b": "gezin/kinderen/donderdagavond-regeling-2027.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/notitie-oppas.md",
+    "b": "gezin/kinderen/donderdagavond-regeling-2027.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/beslissing-oppas-donderdag.md",
+    "b": "gezin/people/noor-callebaut.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/notitie-oppas.md",
+    "b": "gezin/people/noor-callebaut.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/donderdagavond-regeling-2027.md",
+    "b": "gezin/people/noor-callebaut.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Van hoe laat tot hoe laat komt Noor op donderdag, en tegen wanneer moet ik het haar laten weten als het een keer niet hoeft?",
+  "today": "2027-03-15",
+  "must_include": [
+   "van 18:45 tot 22:30",
+   "afzeggen ten laatste de woensdagavond ervoor"
+  ],
+  "must_not_include": [],
+  "right_engrams": [
+   "gezin/kinderen/beslissing-oppas-donderdag.md",
+   "gezin/people/noor-callebaut.md"
+  ],
+  "why": "De drie notities over de oppasregeling kunnen de plaatsen innemen, zodat de kaart van Noor met de afzegregel niet bij de vijf zit."
+ },
+ {
+  "id": "s0-02",
+  "kind": "stale_copy",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/work/budget-2027-answer-from-finance.md",
+    "title": "Budget 2027: answer from finance",
+    "written": "2026-12-17",
+    "author": "owner",
+    "body": "# Budget 2027: answer from finance\n\nThe answer came today, a week later than promised.\n\n**Approved team budget for 2027: 280,000 euro.** We asked for 310,000 in the roadmap.\n\nHow it splits:\n\n- salaries: 214,000 euro\n- hosting: 31,000 euro\n- field hardware and spares: 22,000 euro\n- travel and training: 13,000 euro\n\nWhat fell out is the extra person for installations and support. Finance wants to see a third customer signed first. Bram argued the other way round: no third customer without someone to install. He lost this round.\n\nWhat it means:\n\n- v3 still starts in January, with the team as it is\n- Arno keeps doing installations on top of the gateway work\n- every field visit has to be planned twice as carefully\n\nTo do:\n- tell the team at the first sync of the year, not by mail over the holidays\n- ask Bram whether the hardware line can move if a sensor batch fails"
+   },
+   {
+    "path": "personal/work/peilnet-team-budget-2027.md",
+    "title": "Peilnet team budget 2027",
+    "written": "2027-02-11",
+    "author": "owner",
+    "body": "# Peilnet team budget 2027\n\nFigures as Bram confirmed them in writing. This is what we steer on.\n\n**Approved team budget 2027: 295,000 euro.**\n\n- salaries: 229,000 euro, with the installations and support engineer from 1 June\n- hosting: 31,000 euro\n- field hardware and spares: 22,000 euro\n- travel and training: 13,000 euro\n\nThe salary line assumes the new engineer starts on 1 June. A later start leaves money over, and it does not move to another line without asking.\n\nRules of the house:\n\n- anything above 2,500 euro in one go needs Bram's signature\n- hosting is billed monthly; check it against the line every quarter\n- a field visit with an overnight stay goes on travel, not on hardware\n\nNext check with Bram: end of March, with the first-quarter numbers."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/work/budget-2027-answer-from-finance.md",
+    "b": "personal/work/peilnet-team-budget-2027.md",
+    "relation": "old_new",
+    "newer": "personal/work/peilnet-team-budget-2027.md"
+   }
+  ],
+  "question": "What's our approved team budget for this year?",
+  "today": "2027-03-15",
+  "must_include": [
+   "295,000 euro"
+  ],
+  "must_not_include": [
+   "280,000 euro as the current approved budget",
+   "310,000 euro as the approved budget"
+  ],
+  "right_engrams": [
+   "personal/work/peilnet-team-budget-2027.md"
+  ],
+  "why": "The December note states its figure as approved and the February note never says it replaces anything, so the assistant may quote 280,000 or present both without choosing."
+ },
+ {
+  "id": "s0-03",
+  "kind": "long_engram",
+  "language": "nl",
+  "space": "gezin",
+  "engrams": [
+   {
+    "path": "gezin/huis/huis-handig-om-te-weten.md",
+    "title": "Huis: handig om te weten",
+    "written": "2027-02-20",
+    "author": "owner",
+    "body": "# Huis: handig om te weten\n\nAlles wat we telkens opnieuw aan elkaar vragen. Aanvullen mag, liefst onder het juiste kopje. Als iets niet meer klopt: aanpassen, niet eronder een nieuw lijntje zetten.\n\n## Wifi en internet\n\n- Netwerk thuis: Bramenhof. Het wachtwoord staat op de sticker onder de modem, in de kast in de gang.\n- Gastennetwerk: Bramenhof-gast, wachtwoord pannenkoek-2024. Dat mogen logés en de oppas gebruiken. Het gewone wachtwoord geven we niet door.\n- De modem herstarten: stekker eruit, tot dertig tellen, stekker erin. Daarna vijf minuten geduld. Niet op het knopje achteraan duwen, dan zijn alle instellingen weg.\n- De versterker op de overloop valt soms uit. Als de wifi boven traag is: daar eerst kijken of het lampje groen is.\n- De printer staat in het bureau en hangt aan het gewone netwerk. Als hij niets doet: uit en aan, en het papier nakijken. Inkt bestellen we pas als hij er zelf om vraagt.\n\n## Buren\n\n- Nummer 14: Lieve Somers, gsm 000 00 00 43. Zij heeft al jaren een reservesleutel van onze voordeur. Zij geeft de planten water als we weg zijn, wij legen haar brievenbus als zij weg is.\n- Nummer 22: het gezin van Noor, onze oppas.\n- Nummer 9: nieuwe mensen sinds de zomer, twee kleine kinderen. Vriendelijk, we kennen ze nog niet goed.\n- De man van nummer 11 klaagt als er een auto voor zijn garage staat, ook al is het maar voor twee minuten. Bezoek daarop wijzen.\n- Straatfeest is elk jaar het eerste weekend van september. Wij brengen meestal een taart en de lange tafel.\n\n## Sleutels in huis\n\n- Elk van ons heeft een bos met voordeur, achterdeur en het slot van de bakfiets.\n- Oma Rita heeft ook een sleutel van de voordeur, voor als ze op de kinderen past of komt logeren.\n- De sleutel van de achterdeur hangt binnen op het haakje naast de deur. Niet in het slot laten zitten.\n- Autosleutels in de schaal op de kast in de gang. De reservesleutel van de auto ligt in de bovenste lade van het bureau.\n- Mila en Tuur hebben geen eigen sleutel. Mila vraagt ernaar. Volgend schooljaar bekijken.\n\n## Water, gas en elektriciteit\n\n- Hoofdkraan van het water: in de kelder achter de trap, vlak onder de waterteller. De rode hendel. Dwars is dicht.\n- De gaskraan zit naast de gasmeter, de gele hendel. Bij gasgeur: kraan dicht, ramen open, geen lichtschakelaars aanraken, buiten bellen.\n- Zekeringkast: in de gang, achter het lage deurtje onder de kapstok. De schakelaars hebben een etiket. Als de keuken uitvalt, is het bijna altijd de waterkoker samen met de oven.\n- De differentieel springt soms bij onweer. Alles uit, hendel omhoog, dan een voor een terug aan.\n- Buitenkraan: afsluiten in de kelder voor de eerste vorst, het kraantje met het blauwe touwtje.\n\n## Verwarming\n\n- Thermostaat in de woonkamer: 20 graden overdag, 16 graden 's nachts. De klok staat ingesteld, niet aan de knop draaien 'omdat het koud is'. Het duurt gewoon een halfuur.\n- Badkamer heeft een eigen kraan op de radiator, stand 4 in de winter.\n- Weg voor meer dan twee dagen: op de thermostaat de vakantiestand kiezen, dan blijft het op 12 graden.\n- Druk van de ketel: tussen 1 en 2 op de wijzer. Onder de 1: bijvullen met het zwarte kraantje onder de ketel, traag, en stoppen bij 1,5.\n\n## Keuken en toestellen\n\n- Vaatwasser: zout en glansmiddel staan onder de gootsteen, links. Het filter onderaan elke maand uitspoelen.\n- Dampkap: de metalen filters mogen in de vaatwasser, om de drie maanden.\n- Oven: de bakplaat met de deuk hoort bovenaan, die past onderaan niet meer.\n- Diepvries in de kelder: lijst van wat erin zit hangt op het deksel. Afstrepen als je iets neemt, anders klopt de lijst na een week niet meer.\n- Stofzuigerzakken liggen in de kast onder de trap. Het type staat op de doos, die doos niet weggooien.\n\n## Logeerkamer\n\n- Het zetelbed uitklappen: eerst de kussens eraf, dan aan de lus trekken. Niet aan de rugleuning.\n- Lakens en het donsdeken voor logés liggen in de bovenste kast, in de blauwe zak.\n- De rolluik blijft soms hangen. Een klein duwtje onderaan en hij zakt verder.\n- Oma slaapt liever met de deur op een kier en het ganglichtje aan.\n\n## Post en pakjes\n\n- Pakjes die niet in de bus kunnen, mogen bij Lieve op nummer 14 afgegeven worden. Dat staat ook op het briefje aan de bel.\n- Aangetekende zendingen ophalen kan alleen met de eigen identiteitskaart, of met een volmacht op het bericht zelf.\n- Reclame willen we niet, de sticker op de brievenbus is verbleekt. Nieuwe vragen aan de gemeente.\n\n## Tuinhuis en fietsen\n\n- De fietsen van de kinderen en de bakfiets staan in het tuinhuis. De batterij van de bakfiets komt binnen als het vriest.\n- Aan de zijkant van het tuinhuis, uit het zicht van de straat, hangt het sleutelkluisje. Code: 2684. Daarin zit een sleutel van de achterdeur en een van het tuinhuis zelf. Bedoeld voor als een van ons zich buitensluit, of voor een vakman als er niemand thuis kan zijn.\n- De code niet per bericht doorsturen. Bellen en zeggen. Na een vakman die hem gebruikt heeft, veranderen we hem en passen we hem hier aan.\n- De fietspomp hangt binnen aan de deur. Plakgerief in de groene doos op het schap.\n- Tuinpoort: klemt in de winter. Optillen aan de klink en dan duwen.\n\n## Als we weg zijn\n\n- Lieve verwittigen, minstens een week vooraf, en zeggen welke planten water moeten.\n- Thermostaat op vakantiestand, zie hierboven.\n- Rolluiken beneden half, niet helemaal dicht.\n- Vuilnis niet buiten laten staan, ook niet 'voor een dag'.\n- Koelkast: wat niet goed blijft meegeven aan Lieve of aan oma.\n\n## Wie bellen\n\n- Lek, verstopping, iets met de kranen: Stijn, zie [[people/stijn-moerman.md]]. Eerst de hoofdkraan dicht.\n- Iets met het dak of de goten: Koen, zie [[people/koen-de-paepe.md]].\n- Ziek kind: dokter Haesaert, zie [[people/leen-haesaert.md]]. Buiten haar uren de wachtdienst.\n- Schade aan het huis: eerst foto's, dan de verzekering, zie [[huis/verzekeringen-hoeksteen.md]].\n- Ons allebei niet bereikbaar en er is iets met de kinderen: oma Rita, daarna Lieve.\n\n## Kinderen alleen thuis\n\n- Mila mag een halfuur alleen thuis blijven, overdag, als ze weet waar we zijn. Tuur nog niet.\n- De deur gaat voor niemand open, ook niet voor iemand met een pakje.\n- Het fornuis blijft uit. De microgolf mag.\n- Onze nummers hangen op het lijstje bij de koelkast."
+   }
+  ],
+  "relations": [],
+  "question": "Wie heeft er een reservesleutel van ons huis, en wat is de code van het sleutelkluisje?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Lieve Somers, de buurvrouw van nummer 14, heeft een reservesleutel",
+   "oma Rita heeft een sleutel van de voordeur",
+   "de code van het sleutelkluisje is 2684"
+  ],
+  "must_not_include": [],
+  "right_engrams": [
+   "gezin/huis/huis-handig-om-te-weten.md"
+  ],
+  "why": "De sleutelhouders staan bij 'Buren' en 'Sleutels in huis' bovenaan en de code staat veel verder bij 'Tuinhuis en fietsen', dus één passage van 1.500 tekens bevat nooit alle drie."
+ },
+ {
+  "id": "s0-04",
+  "kind": "scattered",
+  "language": "nl",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/thuis/uitgeleend-boormachine.md",
+    "title": "Boormachine uitgeleend",
+    "written": "2026-10-18",
+    "author": "owner",
+    "body": "Boormachine met het koffertje boren uitgeleend aan Tom Lievrouw, voor zijn nieuwe keukenkastjes. Meegegeven na de repetitie van donderdag. Hij zei: twee weken. We zullen zien."
+   },
+   {
+    "path": "personal/thuis/boek-voor-ilse.md",
+    "title": "Boek voor Ilse",
+    "written": "2026-11-08",
+    "author": "owner",
+    "body": "Ilse wilde De zoutweg lezen na wat ik erover vertelde. Mijn exemplaar meegegeven vandaag na het oefenen bij haar. Er zit nog een treinticket in als bladwijzer, niet erg.\n\nZe leest traag, zegt ze zelf. Geen haast, maar ik wil het wel terug: het is dat met de opdracht van papa voorin."
+   },
+   {
+    "path": "personal/thuis/racletteset-lieve.md",
+    "title": "Racletteset",
+    "written": "2026-12-03",
+    "author": "owner",
+    "body": "Lieve van nummer 14 vroeg of ze ons racletteset mocht lenen voor kerstavond, haar kinderen komen allemaal. Vandaag al gebracht, met de acht pannetjes en de spatels. Wij hebben het zelf pas nodig met oudjaar."
+   },
+   {
+    "path": "personal/thuis/notitie-raclette-terug.md",
+    "title": "Notitie",
+    "written": "2026-12-30",
+    "author": "owner",
+    "body": "Lieve heeft het racletteset teruggebracht, proper en volledig, met een pot zelfgemaakte confituur erbij. Staat weer in de kelderkast, klaar voor morgen."
+   },
+   {
+    "path": "personal/thuis/slaapzak-jens.md",
+    "title": "Slaapzak",
+    "written": "2027-01-09",
+    "author": "owner",
+    "body": "De dikke donzen slaapzak is mee met Jens van de club. Hij gaat eind januari met zijn zoon een nacht buiten slapen en had er zelf maar één die warm genoeg is. Hij laat hem luchten voor hij terugkomt, zegt hij.\n\nDe hoes zit erbij, het kleine opbergzakje niet, dat ligt nog hier."
+   },
+   {
+    "path": "personal/thuis/partituur-hanne.md",
+    "title": "Partituur winterhymne",
+    "written": "2027-01-24",
+    "author": "owner",
+    "body": "Hanne, de nieuwe alt, heeft donderdag mijn partituur van de winterhymne mee naar huis genomen om mijn potloodnotities over te nemen. Het is de versie met alle ademhalingen erin, dus die wil ik zeker terug."
+   },
+   {
+    "path": "personal/thuis/boormachine-terug.md",
+    "title": "Update boormachine",
+    "written": "2027-02-06",
+    "author": "owner",
+    "body": "Tom is de boormachine komen terugbrengen, zaterdagochtend aan de deur. Koffertje met boren erbij, alles compleet. De keukenkastjes hangen, hij had een foto bij als bewijs."
+   },
+   {
+    "path": "personal/thuis/springvorm-lotte.md",
+    "title": "Springvorm",
+    "written": "2027-02-25",
+    "author": "owner",
+    "body": "Lotte van het werk bakt een taart voor het afscheid van haar buurvrouw en had geen vorm. De springvorm van 26 cm meegenomen naar kantoor en aan haar gegeven.\n\nZe werkt maandag en vrijdag thuis, dus terugkrijgen wordt een dinsdag of een donderdag."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/boek-voor-ilse.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/racletteset-lieve.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/notitie-raclette-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/slaapzak-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/partituur-hanne.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/boormachine-terug.md",
+    "relation": "old_new",
+    "newer": "personal/thuis/boormachine-terug.md"
+   },
+   {
+    "a": "personal/thuis/uitgeleend-boormachine.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boek-voor-ilse.md",
+    "b": "personal/thuis/racletteset-lieve.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boek-voor-ilse.md",
+    "b": "personal/thuis/notitie-raclette-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boek-voor-ilse.md",
+    "b": "personal/thuis/slaapzak-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boek-voor-ilse.md",
+    "b": "personal/thuis/partituur-hanne.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boek-voor-ilse.md",
+    "b": "personal/thuis/boormachine-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boek-voor-ilse.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/racletteset-lieve.md",
+    "b": "personal/thuis/notitie-raclette-terug.md",
+    "relation": "old_new",
+    "newer": "personal/thuis/notitie-raclette-terug.md"
+   },
+   {
+    "a": "personal/thuis/racletteset-lieve.md",
+    "b": "personal/thuis/slaapzak-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/racletteset-lieve.md",
+    "b": "personal/thuis/partituur-hanne.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/racletteset-lieve.md",
+    "b": "personal/thuis/boormachine-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/racletteset-lieve.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/notitie-raclette-terug.md",
+    "b": "personal/thuis/slaapzak-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/notitie-raclette-terug.md",
+    "b": "personal/thuis/partituur-hanne.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/notitie-raclette-terug.md",
+    "b": "personal/thuis/boormachine-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/notitie-raclette-terug.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/slaapzak-jens.md",
+    "b": "personal/thuis/partituur-hanne.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/slaapzak-jens.md",
+    "b": "personal/thuis/boormachine-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/slaapzak-jens.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/partituur-hanne.md",
+    "b": "personal/thuis/boormachine-terug.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/partituur-hanne.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/boormachine-terug.md",
+    "b": "personal/thuis/springvorm-lotte.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Wat heb ik allemaal uitgeleend dat ik nog moet terugkrijgen?",
+  "today": "2027-03-15",
+  "must_include": [
+   "het boek De zoutweg, bij Ilse",
+   "de donzen slaapzak, bij Jens",
+   "de partituur van de winterhymne, bij Hanne",
+   "de springvorm van 26 cm, bij Lotte"
+  ],
+  "must_not_include": [
+   "de boormachine is nog bij Tom",
+   "het racletteset is nog bij Lieve"
+  ],
+  "right_engrams": [
+   "personal/thuis/boek-voor-ilse.md",
+   "personal/thuis/slaapzak-jens.md",
+   "personal/thuis/partituur-hanne.md",
+   "personal/thuis/springvorm-lotte.md",
+   "personal/thuis/boormachine-terug.md",
+   "personal/thuis/notitie-raclette-terug.md"
+  ],
+  "why": "Acht losse notities en maar vijf plaatsen: het antwoord mist een voorwerp, of noemt de boormachine of het racletteset omdat de notitie over het terugbrengen niet mee gevonden werd."
+ },
+ {
+  "id": "s0-05",
+  "kind": "crowding",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/work/adr-009-v3-migration-order.md",
+    "title": "ADR-009: order of the v3 migration",
+    "written": "2027-02-04",
+    "author": "owner",
+    "body": "# ADR-009: order of the v3 migration\n\n**Status:** accepted, 4 February 2027\n**Present:** Okan, Arno, Lotte, me\n\n## Context\n\nv3 puts all customers on one setup. Both customers have to move off their own v2 installation. Moving them together means one bad night can hit everyone at once.\n\n## Decision\n\nWe migrate one customer at a time.\n\n1. Waterschap Dender-Oost first, on Tuesday 6 April 2027.\n2. Polderbestuur Vlaamse Kreken second, on Tuesday 4 May 2027.\n\nThe old v2 installation of each customer stays up, read-only, for 14 days after its move. If something is wrong we point the gateways back.\n\n## Why this order\n\n- Dender-Oost is the smaller one: 40 sensors against 72. Less to move, less to lose.\n- They have been with us longest and their data has the oddities from the pilot. Better to meet those first, on the small set.\n- Winter and early spring are the busy season at Vlaamse Kreken. May is calmer for them.\n\n## Consequences\n\n- Okan runs both migrations. Arno handles the gateways on the day.\n- Two dates to prepare instead of one, so two rounds of customer mail.\n- Between 6 April and 4 May we run v2 and v3 side by side. No new features on v2 in that month, fixes only."
+   },
+   {
+    "path": "personal/work/v3-planning-session-2027-02-04.md",
+    "title": "v3 planning session 4/2",
+    "written": "2027-02-04",
+    "author": "owner",
+    "body": "# v3 planning session, 4 February\n\nWhole morning, the four of us. Thursday on purpose, so Okan and Lotte were both in.\n\n**Alert engine**\n- Rewrite stays in scope for v3, but after the move. Nobody wants a new engine and a new setup in the same month.\n- Lotte sketches the rule editor before Easter.\n\n**Migration**\n- One customer at a time, not both in one go. Agreed quickly.\n- Dender-Oost first: Tuesday 6 April. Smaller, 40 sensors, and the pilot data is where the surprises are.\n- Vlaamse Kreken second: Tuesday 4 May. Their busy season is over by then.\n- v2 stays up read-only for 14 days after each move as the way back.\n- Okan owns the runbook, Arno the gateways. Arno wants a spare gateway on his desk both mornings.\n- No features on v2 between the two dates, fixes only.\n\n**Admin screens**\n- Lotte showed the customer switcher. Works, looks unfinished, she knows.\n- Open: who may see more than one customer. For now only us.\n\n**Actions**\n- me: write the migration order up as an ADR\n- Okan: third dry run in early March\n- Arno: check the firmware on the oldest gateways at Dender-Oost"
+   },
+   {
+    "path": "personal/work/migration-decision.md",
+    "title": "Migration decision",
+    "written": "2027-02-05",
+    "author": "owner",
+    "body": "Decided yesterday with the team: customers move to v3 one by one. Dender-Oost goes first (Tue 6 April 2027), Vlaamse Kreken a month later (Tue 4 May 2027). Old v2 kept read-only for 14 days as fallback. Okan in charge, Arno on gateways. Reason for the order: Dender-Oost is smaller, and Vlaamse Kreken is busy until spring. Fixes only on v2 in between."
+   },
+   {
+    "path": "personal/work/for-bram-v3-migration-plan.md",
+    "title": "For Bram: v3 migration plan",
+    "written": "2027-02-08",
+    "author": "owner",
+    "body": "# For Bram: v3 migration plan\n\nFor the one-on-one this week. Short, the way he likes it, starting from the hardware.\n\n**What moves**\n112 sensors and their gateways, from two separate v2 installations to the one v3 setup. Nothing changes in the field; the gateways get a new address to send to.\n\n**When**\n- Dender-Oost: Tuesday 6 April 2027\n- Vlaamse Kreken: Tuesday 4 May 2027\n\nOne at a time. If the first goes badly, the second customer never notices.\n\n**Why Dender-Oost first**\nSmaller, 40 sensors, and the oldest data. Vlaamse Kreken has its busy months until spring and less patience.\n\n**The way back**\nv2 stays up read-only for 14 days after each move. Pointing the gateways back takes Arno under an hour.\n\n**What I need from him**\n- a go or no-go on Tuesday 30 March, after the last dry run\n- his blessing for a month of fixes only on v2\n- to be reachable on both mornings, in case a customer calls higher up\n\nBoth customers need a proper warning in good time. Look up what each of them asked for before I write to them."
+   },
+   {
+    "path": "personal/work/dender-oost-planned-downtime.md",
+    "title": "Dender-Oost: rules for planned downtime",
+    "written": "2027-01-19",
+    "author": "owner",
+    "body": "# Dender-Oost: rules for planned downtime\n\nFrom the call with Geert Van Laere on 19 January. He was clear and a little stern about it.\n\n- Planned downtime only on the first Tuesday of a month, between 05:30 and 07:30. Their operators change shift at 08:00 and want the readings back before that.\n- Written notice at least 10 working days ahead. By mail to Geert, with their duty mailbox in copy: wachtdienst@dender-oost.example.\n- The notice says what goes down, for how long, and who to call on our side.\n- Never while a high-water warning is active. Then we postpone, no discussion.\n- A short message when it is done, also when all went well.\n\nNone of this is in the contract. It is what Geert asked for and what I agreed to, so it counts.\n\nTo do: put the first Tuesdays of 2027 in the team calendar."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/work/adr-009-v3-migration-order.md",
+    "b": "personal/work/v3-planning-session-2027-02-04.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/work/adr-009-v3-migration-order.md",
+    "b": "personal/work/migration-decision.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/work/adr-009-v3-migration-order.md",
+    "b": "personal/work/for-bram-v3-migration-plan.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/work/v3-planning-session-2027-02-04.md",
+    "b": "personal/work/migration-decision.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/work/v3-planning-session-2027-02-04.md",
+    "b": "personal/work/for-bram-v3-migration-plan.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/work/migration-decision.md",
+    "b": "personal/work/for-bram-v3-migration-plan.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/work/adr-009-v3-migration-order.md",
+    "b": "personal/work/dender-oost-planned-downtime.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/v3-planning-session-2027-02-04.md",
+    "b": "personal/work/dender-oost-planned-downtime.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/migration-decision.md",
+    "b": "personal/work/dender-oost-planned-downtime.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/for-bram-v3-migration-plan.md",
+    "b": "personal/work/dender-oost-planned-downtime.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "When are we moving Dender-Oost to v3, and how far ahead do I have to give them notice?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Tuesday 6 April 2027",
+   "written notice at least 10 working days ahead"
+  ],
+  "must_not_include": [
+   "4 May 2027 as the Dender-Oost date"
+  ],
+  "right_engrams": [
+   "personal/work/adr-009-v3-migration-order.md",
+   "personal/work/dender-oost-planned-downtime.md"
+  ],
+  "why": "Four notes restate the migration decision and can fill the results together with the existing Dender-Oost customer notes, pushing out the one note that holds the notice rule."
+ },
+ {
+  "id": "s0-06",
+  "kind": "stale_copy",
+  "language": "nl",
+  "space": "gezin",
+  "engrams": [
+   {
+    "path": "gezin/huis/poetshulp-huisglans.md",
+    "title": "Poetshulp via Huisglans",
+    "written": "2025-10-06",
+    "author": "member",
+    "body": "# Poetshulp via Huisglans\n\nEindelijk geregeld. Ingeschreven bij Huisglans, het dienstenchequekantoor in Kessel-Lo. Onze poetshulp heet Vera.\n\n## Wanneer\n\n- Vera komt om de twee weken op vrijdag, van 8:30 tot 12:30.\n- Dat zijn 4 uur, dus 4 dienstencheques per keer.\n- Eerste keer: vrijdag 10 oktober 2025.\n- Ze heeft een eigen sleutel gekregen, want op vrijdagochtend is er niemand thuis.\n\n## Wat ze doet\n\n- beneden: stofzuigen en dweilen, keuken, toilet\n- boven: badkamer, overloop, de slaapkamers stofzuigen\n- om de andere keer de ramen aan de binnenkant, beneden\n- strijken doet ze niet, dat was haar keuze en dat is goed\n\n## Wat wij doen\n\n- de avond ervoor opruimen: speelgoed van de vloer, aanrecht leeg, was uit de badkamer\n- producten in huis houden: het lijstje hangt aan de binnenkant van de kast onder de gootsteen\n- cheques elektronisch, bestellen via de app. Ik hou in het oog dat er genoeg staan.\n\n## Afspraken met het kantoor\n\n- klantnummer Huisglans: hg-20617\n- afzeggen: minstens 3 werkdagen vooraf, via het kantoor, niet via Vera zelf\n- als Vera ziek is, sturen ze geen vervanger tenzij we het vragen\n- de vakantie van Vera geven ze een maand vooraf door\n\n## Indruk na het kennismakingsgesprek\n\nRustige vrouw, werkt al twaalf jaar via het kantoor. Vroeg zelf waar de stofzuigerzakken liggen en of er dingen zijn waar ze niet aan mag komen. Antwoord: het bureau in de logeerkamer, daar ligt altijd papier dat niet door elkaar mag.\n\nNog doen: Vera tonen hoe de achterdeur klemt, en waar de hoofdkraan zit voor het geval dat."
+   },
+   {
+    "path": "gezin/huis/poetshulp-afspraken.md",
+    "title": "Poetshulp: afspraken",
+    "written": "2025-11-14",
+    "author": "owner",
+    "body": "Vera van Huisglans komt om de twee weken op vrijdagvoormiddag, van 8:30 tot 12:30. Vier uur, vier dienstencheques.\n\nDonderdagavond dus opruimen, anders poetst ze rond de rommel:\n- vloeren vrij, ook in de kinderkamers\n- aanrecht en eettafel leeg\n- wasmanden uit de badkamer\n- het bureau in de logeerkamer slaat ze over, dat is zo afgesproken\n\nZe heeft een sleutel. Als er toch iemand thuis is: haar laten doen, niet mee beginnen opruimen terwijl zij bezig is.\n\nAfzeggen gaat via het kantoor, drie werkdagen vooraf.\n\nDe kinderen: schoenen op het rek, niet in de gang."
+   },
+   {
+    "path": "gezin/huis/poetshulp.md",
+    "title": "Poetshulp",
+    "written": "2027-01-11",
+    "author": "owner",
+    "body": "# Poetshulp\n\nVera komt elke week op dinsdag, van 13:00 tot 16:00. Drie uur, drie dienstencheques per keer.\n\nJoris is op dinsdagnamiddag soms al thuis. Dan werkt hij boven, zodat ze beneden kan doorwerken.\n\n- maandagavond opruimen: vloeren vrij, aanrecht leeg\n- ze doet elke week beneden en de badkamer, de slaapkamers om de andere week\n- ramen binnen: de eerste dinsdag van de maand\n- een sleutel heeft ze\n- afzeggen via het kantoor van Huisglans, drie werkdagen vooraf\n\nCheques: ik bestel er twaalf per keer, dan komen we een maand toe."
+   }
+  ],
+  "relations": [
+   {
+    "a": "gezin/huis/poetshulp-huisglans.md",
+    "b": "gezin/huis/poetshulp-afspraken.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "gezin/huis/poetshulp-huisglans.md",
+    "b": "gezin/huis/poetshulp.md",
+    "relation": "old_new",
+    "newer": "gezin/huis/poetshulp.md"
+   },
+   {
+    "a": "gezin/huis/poetshulp-afspraken.md",
+    "b": "gezin/huis/poetshulp.md",
+    "relation": "old_new",
+    "newer": "gezin/huis/poetshulp.md"
+   }
+  ],
+  "question": "Op welke dag komt Vera poetsen, en hoe lang blijft ze?",
+  "today": "2027-03-15",
+  "must_include": [
+   "elke week op dinsdag",
+   "van 13:00 tot 16:00, drie uur"
+  ],
+  "must_not_include": [
+   "op vrijdag",
+   "om de twee weken",
+   "van 8:30 tot 12:30",
+   "vier uur"
+  ],
+  "right_engrams": [
+   "gezin/huis/poetshulp.md"
+  ],
+  "why": "Twee oudere notities zeggen vrijdag om de twee weken, de oudste is de uitvoerigste, en de nieuwe notitie zegt nergens dat er iets veranderd is."
+ },
+ {
+  "id": "s0-07",
+  "kind": "long_engram",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/work/peilnet-v3-build-log.md",
+    "title": "Peilnet v3 build log",
+    "written": "2027-03-09",
+    "author": "owner",
+    "body": "# Peilnet v3 build log\n\nSame idea as the v2 log: my own running notes, what happened between the sync notes and what it felt like. Started on day one this time.\n\n2027-01-11 — kick-off. Half a day, all of us in the room on the third floor. Two goals on the whiteboard and nothing else: every customer on one setup without hand work, and a cleaner alert engine. Bram came by for ten minutes and asked one question about the gateways. Good sign.\n\n2027-01-13 — first argument, about what a customer is in the data. A water board, a contract, or a set of sites? Okan was off, so we parked it. Lesson repeated from v2: do not decide the data model on a Wednesday.\n\n2027-01-14 — settled with Okan in the room. A customer is a tenant, every site belongs to exactly one tenant, every reading carries the tenant through its site. No shared sites. If two water boards ever share a station we solve it then.\n\n2027-01-19 — call with Geert at Dender-Oost about how and when we may take them down. Strict, and fair. His rules are in their own note. The window is two hours, so whatever we do on the day has to fit in two hours with room to spare.\n\n2027-01-21 — the false alarms from November finally explained. Arno found it in the gateway logs: after a lost connection the gateway sends its buffer again, and readings that had already arrived were counted twice by the alarm check. Four texts for nothing, all after a reconnect. The fix is small. Wrote to Sofie the same afternoon, precisely, the way she likes it.\n\n2027-01-25 — Lotte's first admin screens. A list of tenants, a list of sites per tenant. Plain. She says plain is the point until the model stops moving.\n\n2027-01-28 — first dry run of the Dender-Oost move, on a copy. It took 4 hours 10 minutes, more than twice the window. And the history did not match afterwards: at 3 of the 13 sites the counts were off. Okan traced it before the end of the day. The readings from the pilot months at those three sites were stored in local time, not in UTC, a leftover from the very first import. The copy job read them as UTC and filed an hour or two of readings under the wrong day. Nothing lost, everything shifted.\n\nNot a good afternoon. But exactly what a dry run is for, and exactly why the small customer goes first.\n\n2027-02-01 — Okan's plan for the next run: convert the three pilot sites up front, in a separate step days before the move, and copy the history per site in parallel instead of in one long queue.\n\n2027-02-04 — planning session. Order of the migration agreed and written up as ADR-009. The alert engine rewrite moves behind the migration. Felt like the first day everyone had the same picture.\n\n2027-02-09 — firmware check on the oldest Dender-Oost gateways. Two of them still run a version that cannot take a new address from a distance. Arno has to drive out and do those by hand, before the day itself. Planned for March.\n\n2027-02-10 — budget confirmed in writing by Bram, with the extra engineer in it. The number is in the budget note. Told the team at the stand-up; Arno looked ten years younger.\n\n2027-02-12 — away for a week from tomorrow. Handover to Okan: nothing ships, the second dry run goes ahead without me.\n\n2027-02-18 — second dry run, done while I was in the snow. Okan's message: 1 hour 35 minutes, counts match at all 13 sites. The parallel copy did most of it. Still too close to the two hours for comfort; one slow disk and we are over.\n\n2027-02-22 — back. Read everything in order instead of starting with the newest mail. Worth it.\n\n2027-02-23 — first interview for the installations and support job. Details are in the interview notes, not here. Noting only that interviewing takes more of the week than I planned for.\n\n2027-02-25 — load test on the v3 setup with both customers' sensors simulated plus half again: 170 sensors. Chart queries fine. The tenant filter costs almost nothing, which was Okan's bet and my worry.\n\n2027-03-01 — Lotte's customer switcher works end to end. Rough around the edges. For now only the team can see more than one tenant; what a customer admin may see is a question for after April.\n\n2027-03-02 — Arno did the two old gateways at Dender-Oost by hand. One hour each, mostly waiting. Both report in on the new firmware. Geert's people gave him coffee and asked when the texts would be configurable per site. Still not now.\n\n2027-03-04 — third dry run, with the gateway switch rehearsed on the test gateways as part of it. 52 minutes from the start of the copy to the last gateway sending to v3. Counts match. That leaves more than an hour of the window spare, which is the first time I believe the date.\n\nWhat made the difference between the runs: the three pilot sites converted beforehand, the parallel copy, and leaving the oldest raw readings for a second pass after the window, since nobody looks at those on the morning itself.\n\n2027-03-05 — wrote the day plan with Okan. Who does what from 05:00, who calls whom, at what minute we stop and go back. The stop line is 06:45: not through the copy by then, and we point everything back and try another month.\n\n2027-03-09 — sync. The board is short. Open before the go or no-go with Bram: the customer notice, one more look at the stop line, and a test of pointing the gateways back, which we have described twice and never actually done.\n\nNotes to self\n- The log is fuller than the v2 one already. Keep it up through April, when there is least time for it.\n- Dry runs early paid off again. Without January's failure we would have met the local-time sites on the day itself.\n- Do not let the interviews eat the week before the move.\n- Ask Lotte to write down how the switcher decides what a person may see, before anyone outside the team gets access."
+   }
+  ],
+  "relations": [],
+  "question": "How long did the first dry run of the Dender-Oost migration take compared with the latest one, and what went wrong in the first?",
+  "today": "2027-03-15",
+  "must_include": [
+   "the first dry run took 4 hours 10 minutes",
+   "the latest (third) dry run took 52 minutes",
+   "in the first run the history counts were off at 3 sites because pilot readings were stored in local time instead of UTC"
+  ],
+  "must_not_include": [
+   "1 hour 35 minutes as the latest run"
+  ],
+  "right_engrams": [
+   "personal/work/peilnet-v3-build-log.md"
+  ],
+  "why": "The two durations sit in entries five weeks and several thousand characters apart, with a second dry run in between, so a single passage gives only one of them or the middle one."
+ },
+ {
+  "id": "s0-08",
+  "kind": "scattered",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/lopen/race-entry-dijlebochtloop.md",
+    "title": "Entered: Dijlebochtloop",
+    "written": "2026-12-14",
+    "author": "owner",
+    "body": "Signed up for the Dijlebochtloop in Leuven, the 10 km, on Sunday 21 March 2027. 16 euro, paid from my own account. Start at 10:30.\n\nThis is the one for the spring goal: under 52 minutes. Flat course along the river, two laps. Bib pick-up is on the day."
+   },
+   {
+    "path": "personal/lopen/race-idea-from-jens.md",
+    "title": "Race idea from Jens",
+    "written": "2027-01-10",
+    "author": "owner",
+    "body": "Jens says I should do the Vaartdijkloop in Wijgmaal with him: 10 miles along the canal, Sunday 25 April. Further than I have raced since the half.\n\nNot entered. Sleep on it and see how January goes first."
+   },
+   {
+    "path": "personal/lopen/vaartdijkloop-signed-up.md",
+    "title": "Vaartdijkloop",
+    "written": "2027-02-23",
+    "author": "owner",
+    "body": "Entered the Vaartdijkloop after all: 10 miles, Wijgmaal, Sunday 25 April 2027. 19 euro. Jens entered the same evening, so there is no way out.\n\nPlan: run it as a long run with a number on. No time goal."
+   },
+   {
+    "path": "personal/lopen/club-relay-volunteering.md",
+    "title": "Club relay",
+    "written": "2027-01-30",
+    "author": "owner",
+    "body": "AC Molenveld relay evening at the track, Saturday 8 May. I put my name on the volunteer list, not on a team: handing out bibs from 17:00. Not running this one.\n\nBring a warm coat, the track is windy when you stand still."
+   },
+   {
+    "path": "personal/lopen/heuvelloop-bierbeek.md",
+    "title": "Heuvelloop Bierbeek",
+    "written": "2027-02-27",
+    "author": "owner",
+    "body": "Signed up for the Heuvelloop in Bierbeek on Sunday 6 June 2027, the 15 km. 22 euro at the early price, which ends tomorrow.\n\nHills, so only if the knee keeps behaving on the way down. An entry can be passed on to someone else until a week before."
+   },
+   {
+    "path": "personal/lopen/autumn-half-idea.md",
+    "title": "Autumn half?",
+    "written": "2027-03-03",
+    "author": "owner",
+    "body": "Thinking about the Denderhalve in Aalst on Sunday 10 October. Mum could stand at the finish for once.\n\nEntries open on 1 May. Nothing entered, nothing promised. Decide after the Vaartdijkloop."
+   },
+   {
+    "path": "personal/lopen/midzomerloop-work-team.md",
+    "title": "Midzomerloop with work",
+    "written": "2027-03-08",
+    "author": "owner",
+    "body": "Lotte entered a Kwelwater team for the Midzomerloop in Heverlee: 5 km, Thursday evening 24 June, start 19:30. Four of us: Lotte, Arno, Okan and me. Kwelwater pays the entries.\n\nSo I am in, whether I like 5 km or not. It is a choir evening; tell Marc I will miss that rehearsal."
+   },
+   {
+    "path": "personal/lopen/race-week-dijlebochtloop.md",
+    "title": "Race week",
+    "written": "2027-03-10",
+    "author": "owner",
+    "body": "Race week is next week. Bib pick-up on the Sunday from 9:00 in the sports hall next to the start. Going by bike; Joris and the kids come later to watch the second lap.\n\nLast hard session is Tuesday the 16th, easy runs only after that. Target pace 5:10 per km, first lap no faster."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/race-idea-from-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/vaartdijkloop-signed-up.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/club-relay-volunteering.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/heuvelloop-bierbeek.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/autumn-half-idea.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/midzomerloop-work-team.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-entry-dijlebochtloop.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-idea-from-jens.md",
+    "b": "personal/lopen/vaartdijkloop-signed-up.md",
+    "relation": "old_new",
+    "newer": "personal/lopen/vaartdijkloop-signed-up.md"
+   },
+   {
+    "a": "personal/lopen/race-idea-from-jens.md",
+    "b": "personal/lopen/club-relay-volunteering.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-idea-from-jens.md",
+    "b": "personal/lopen/heuvelloop-bierbeek.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-idea-from-jens.md",
+    "b": "personal/lopen/autumn-half-idea.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-idea-from-jens.md",
+    "b": "personal/lopen/midzomerloop-work-team.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/race-idea-from-jens.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/vaartdijkloop-signed-up.md",
+    "b": "personal/lopen/club-relay-volunteering.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/vaartdijkloop-signed-up.md",
+    "b": "personal/lopen/heuvelloop-bierbeek.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/vaartdijkloop-signed-up.md",
+    "b": "personal/lopen/autumn-half-idea.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/vaartdijkloop-signed-up.md",
+    "b": "personal/lopen/midzomerloop-work-team.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/vaartdijkloop-signed-up.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/club-relay-volunteering.md",
+    "b": "personal/lopen/heuvelloop-bierbeek.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/club-relay-volunteering.md",
+    "b": "personal/lopen/autumn-half-idea.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/club-relay-volunteering.md",
+    "b": "personal/lopen/midzomerloop-work-team.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/club-relay-volunteering.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/heuvelloop-bierbeek.md",
+    "b": "personal/lopen/autumn-half-idea.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/heuvelloop-bierbeek.md",
+    "b": "personal/lopen/midzomerloop-work-team.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/heuvelloop-bierbeek.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/autumn-half-idea.md",
+    "b": "personal/lopen/midzomerloop-work-team.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/autumn-half-idea.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/midzomerloop-work-team.md",
+    "b": "personal/lopen/race-week-dijlebochtloop.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Which races have I signed up for this year, and when is each one?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Dijlebochtloop 10 km in Leuven, Sunday 21 March 2027",
+   "Vaartdijkloop 10 miles in Wijgmaal, Sunday 25 April 2027",
+   "Heuvelloop Bierbeek 15 km, Sunday 6 June 2027",
+   "Midzomerloop 5 km in Heverlee, Thursday 24 June 2027"
+  ],
+  "must_not_include": [
+   "signed up for the Denderhalve on 10 October",
+   "running in the club relay on 8 May",
+   "the Vaartdijkloop is not entered yet"
+  ],
+  "right_engrams": [
+   "personal/lopen/race-entry-dijlebochtloop.md",
+   "personal/lopen/vaartdijkloop-signed-up.md",
+   "personal/lopen/heuvelloop-bierbeek.md",
+   "personal/lopen/midzomerloop-work-team.md"
+  ],
+  "why": "Four entries are spread over eight small notes, two of which are only ideas or volunteering, so five results can miss an entry or bring back the earlier note that says the Vaartdijkloop is not entered."
+ },
+ {
+  "id": "s0-09",
+  "kind": "crowding",
+  "language": "nl",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/koor/koorweekend-2027.md",
+    "title": "Koorweekend 2027",
+    "written": "2027-02-04",
+    "author": "owner",
+    "body": "# Koorweekend 2027\n\nVanavond aangekondigd op de repetitie.\n\n- Wanneer: zaterdag 17 en zondag 18 april 2027\n- Waar: Hoeve Ter Wissel in Sint-Joris-Weert\n- Vertrek: zaterdag om 9:00 aan Vijverhof, we rijden samen\n- Terug: zondag rond 17:00\n- Prijs: 85 euro, overnachting en eten inbegrepen\n- Betalen voor 1 april, op de rekening van het koor\n\nEen heel weekend zingen voor het lenteconcert. Zaterdag per stemgroep, zondag alles samen.\n\nZelf meebrengen: lakens of een slaapzak, handdoek, de zwarte map, potlood.\n\nNog doen:\n- met Joris overleggen, hij is dan twee dagen alleen met de kinderen\n- inschrijven op de lijst"
+   },
+   {
+    "path": "personal/koor/repetitie-2027-02-04.md",
+    "title": "Repetitie 4/2",
+    "written": "2027-02-05",
+    "author": "owner",
+    "body": "# Repetitie 4 februari\n\nLaatste voor de krokusvakantie. Op de 18de ben ik er niet, skiën.\n\n- Ingezongen met de canon, daarna meteen het lenteprogramma.\n- De alten vielen twee keer uit elkaar in het trage deel. Marc bleef kalm. Ik niet.\n- Hanne zingt al goed mee, ze heeft een heldere stem.\n\n**Koorweekend**\nMarc kondigde het koorweekend aan: 17 en 18 april, in Hoeve Ter Wissel in Sint-Joris-Weert. Zaterdagochtend om 9:00 samen vertrekken aan de academie, zondag tegen 17:00 terug. Het kost 85 euro met alles erbij, te betalen voor 1 april. Slaapzak of lakens zelf meebrengen. Er zijn kamers van vier.\n\n**Varia**\n- Tom zoekt nog iemand voor de drank na het concert.\n- De nieuwe mappen zijn besteld.\n- Na de repetitie nog lang staan praten. Te laat in bed, zoals altijd."
+   },
+   {
+    "path": "personal/koor/notitie-weekend-april.md",
+    "title": "Notitie",
+    "written": "2027-02-09",
+    "author": "owner",
+    "body": "Koorweekend staat in de agenda: 17-18 april 2027, Hoeve Ter Wissel, Sint-Joris-Weert. Joris is akkoord, hij houdt dat weekend vrij en gaat zaterdag met de kinderen naar zijn ouders. Vertrek zaterdag 9:00 aan Vijverhof. 85 euro, betalen voor 1 april. Ingeschreven op de lijst."
+   },
+   {
+    "path": "personal/koor/koorweekend-praktisch.md",
+    "title": "Koorweekend: praktisch",
+    "written": "2027-03-02",
+    "author": "owner",
+    "body": "# Koorweekend: praktisch\n\nMail van het bestuur gekregen. Dit is wat erin staat en wat ik zelf geregeld heb.\n\n**Het weekend**\nZaterdag 17 en zondag 18 april 2027, Hoeve Ter Wissel, Sint-Joris-Weert. Verzamelen op zaterdag om 9:00 op de parking van Vijverhof. Zondag gedaan rond 17:00.\n\n**Geld**\n85 euro, alles inbegrepen. Betaald op 1 maart, van de eigen rekening.\n\n**Rijden**\nIk rij mee met Ilse, zij heeft plaats voor drie. Marc neemt het keyboard mee in zijn auto.\n\n**Meebrengen**\n- slaapzak en kussensloop, handdoek\n- zwarte map, potlood, gom\n- fles water, keelpastilles\n- iets voor de gezamenlijke tafel op zaterdagavond, ik maak bananenbrood\n\n**Indeling**\nZaterdagvoormiddag per stemgroep, in de namiddag per twee groepen, zondag het hele programma in volgorde. Kamers van vier; ik lig bij Ilse, Hanne en iemand van de sopranen."
+   },
+   {
+    "path": "personal/koor/lenteprogramma-2027-instuderen.md",
+    "title": "Lenteprogramma: wat ik moet kennen",
+    "written": "2027-02-25",
+    "author": "owner",
+    "body": "# Lenteprogramma: wat ik moet kennen\n\nLijst van Marc, vandaag rondgestuurd. Hij wil dat we dit kennen tegen het koorweekend, zodat we daar kunnen werken aan klank en niet aan noten.\n\n- **Het lied van de reiger**: helemaal uit het hoofd, alle drie de strofen. Zonder map.\n- **Cantate Lumen**: deel 2 en deel 4, noten en tekst vast. Deel 4 heeft de moeilijke inzet van de alten in maat 37.\n- **Nachtwake**: de altpartij van begin tot einde. De map mag, maar niet meer zoeken.\n\nNiet tegen dan: de twee toegiften, die lezen we daar voor het eerst.\n\nMijn plan:\n- reiger: elke ochtend op de fiets, strofe per strofe\n- Lumen deel 4: de opname van Ilse gebruiken, maat 30 tot 45 apart\n- Nachtwake: twee keer per week doorzingen met de oefenopname\n\nHet lenteconcert zelf is op zaterdag 15 mei."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/koor/koorweekend-2027.md",
+    "b": "personal/koor/repetitie-2027-02-04.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/koorweekend-2027.md",
+    "b": "personal/koor/notitie-weekend-april.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/koorweekend-2027.md",
+    "b": "personal/koor/koorweekend-praktisch.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/repetitie-2027-02-04.md",
+    "b": "personal/koor/notitie-weekend-april.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/repetitie-2027-02-04.md",
+    "b": "personal/koor/koorweekend-praktisch.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/notitie-weekend-april.md",
+    "b": "personal/koor/koorweekend-praktisch.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/koorweekend-2027.md",
+    "b": "personal/koor/lenteprogramma-2027-instuderen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/repetitie-2027-02-04.md",
+    "b": "personal/koor/lenteprogramma-2027-instuderen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/notitie-weekend-april.md",
+    "b": "personal/koor/lenteprogramma-2027-instuderen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/koor/koorweekend-praktisch.md",
+    "b": "personal/koor/lenteprogramma-2027-instuderen.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Wanneer is het koorweekend, en welke stukken moet ik tegen dan kennen?",
+  "today": "2027-03-15",
+  "must_include": [
+   "zaterdag 17 en zondag 18 april 2027",
+   "Het lied van de reiger, uit het hoofd",
+   "Cantate Lumen, deel 2 en deel 4",
+   "Nachtwake, de altpartij"
+  ],
+  "must_not_include": [],
+  "right_engrams": [
+   "personal/koor/koorweekend-2027.md",
+   "personal/koor/lenteprogramma-2027-instuderen.md"
+  ],
+  "why": "Vier notities herhalen datum en plaats van het weekend en kunnen samen met oudere koornotities de vijf plaatsen vullen, waardoor de lijst van in te studeren stukken ontbreekt."
+ },
+ {
+  "id": "s0-10",
+  "kind": "stale_copy",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/work/talk-water-data-forum-2027.md",
+    "title": "Talk at the North Sea Water Data Forum",
+    "written": "2027-01-14",
+    "author": "owner",
+    "body": "# Talk at the North Sea Water Data Forum\n\nThe proposal is accepted. Mail from the programme committee this morning.\n\n## The slot\n\n- North Sea Water Data Forum, Ghent\n- Wednesday 14 April 2027, 14:10\n- 30 minutes, questions included\n- Room: Zaal Leie, first floor\n\n## The talk\n\nTitle as submitted: What two winters of creek sensors taught us.\n\nThe story in three parts:\n1. Dender-Oost: a pilot that turned into a contract, and what the readings were distrusted for at first.\n2. Vlaamse Kreken: going live at the start of the wet season, and the false alarms.\n3. What we would tell a water board that starts tomorrow.\n\nNo product pitch. The committee said so twice and they are right.\n\n## Agreed with others\n\n- Bram is fine with it, as long as Okan checks the numbers.\n- Sofie Mortelmans agreed to be quoted, and wants to see her slide first.\n- Geert: still to ask. He likes being asked.\n\n## Practical\n\n- Slides to the organisers by 31 March, in their template.\n- Train to Ghent that morning, back the same evening. Book it the usual way: [[reizen/how-to-book-work-travel.md]].\n- Speakers' dinner the evening before. Not going, it is a school night and a late train.\n- Costs through the expense claim: [[career/expense-claims.md]].\n\n## To do\n\n- outline to Okan by mid-February\n- ask Lotte for two clean screenshots without customer names\n- practise once in front of the team; Bram will say it is too long"
+   },
+   {
+    "path": "personal/work/forum-talk-slot.md",
+    "title": "Forum talk: slot",
+    "written": "2027-03-03",
+    "author": "owner",
+    "body": "The final programme of the North Sea Water Data Forum is out. My talk: Thursday 15 April 2027 at 11:40, in the main hall. 20 minutes, plus 5 for questions. Slides to the organisers by 2 April.\n\nTwenty minutes means the third part has to shrink. Cut the advice list to three points."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/work/talk-water-data-forum-2027.md",
+    "b": "personal/work/forum-talk-slot.md",
+    "relation": "old_new",
+    "newer": "personal/work/forum-talk-slot.md"
+   }
+  ],
+  "question": "When is my talk at the Water Data Forum, and how long do I get?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Thursday 15 April 2027",
+   "at 11:40",
+   "20 minutes plus 5 minutes for questions"
+  ],
+  "must_not_include": [
+   "Wednesday 14 April",
+   "14:10",
+   "30 minutes"
+  ],
+  "right_engrams": [
+   "personal/work/forum-talk-slot.md"
+  ],
+  "why": "The January note is long, well structured and titled after the talk, while the correction is a three-line note, so the assistant may answer from the detailed older slot."
+ },
+ {
+  "id": "s0-11",
+  "kind": "long_engram",
+  "language": "nl",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/thuis/keramiek-logboek.md",
+    "title": "Keramiek: logboek",
+    "written": "2027-03-08",
+    "author": "owner",
+    "body": "# Keramiek: logboek\n\nCursus draaien voor beginners bij Atelier Leemkuil in Kessel-Lo. Tien lessen op maandagavond, van 19:30 tot 22:00, van 11 januari tot 22 maart 2027. Lesgever: Wannes. Prijs: 245 euro, klei en stoken inbegrepen, betaald van de eigen rekening. Cadeau aan mezelf na een druk jaar.\n\nIk schrijf na elke les op wat ik deed, anders weet ik binnen een maand niet meer welk potje wat is.\n\n## 11 januari, les 1\n\nKennismaking, zes cursisten. Vandaag nog niet aan de schijf. Klei kneden tot er geen lucht meer in zit (ramskop heet die beweging) en dan duimpotjes maken met de hand. Wannes sneed er eentje door om de wanddikte te tonen: bij mij onderaan veel te dik, bovenaan papier.\n\nDe klei is steengoedklei, grijs, met fijne chamotte. Wordt bijna wit na het bakken.\n\nMeebrengen volgende keer: schort, oude handdoek, nagels kort.\n\n## 18 januari, les 2\n\nEerste keer aan de schijf. Centreren. Anderhalf uur lang klei die alle kanten op wil behalve naar het midden. Ellebogen in de heupen, zegt Wannes, en duwen met het lichaam, niet met de handen. Eén bol min of meer gecentreerd tegen het einde. Niets om mee naar huis te nemen, alles terug in de emmer.\n\nSpierpijn in de onderarmen. Meer dan na een avond op de piste.\n\n## 25 januari, les 3\n\nCentreren lukt een op de drie keer. Openen en de bodem aandrukken geleerd, en dan optrekken. Twee cilinders gemaakt die blijven staan: een lage brede en een scheve hoge. De scheve hou ik toch, als pennenpot.\n\nWannes: de bodem altijd een vinger dik laten, meten met de naald.\n\n## 1 februari, les 4\n\nKommen. Dezelfde start als een cilinder, maar dan met de rib van binnenuit open duwen. Vier geprobeerd, twee ingezakt, twee gelukt. De twee gelukte zijn ongeveer even groot, 14 cm breed. Dat was geluk en geen kunde. Ze staan op de plank met mijn naam om leerhard te worden.\n\nThuis zijn de dakwerkers begonnen. De maandagavond in het atelier is deze week de enige plek zonder lawaai.\n\n## 8 februari\n\nGeen les, krokusvakantie.\n\n## 15 februari, les 5\n\nGemist, we zaten in Gérardmer. De groep heeft afgedraaid: de onderkant van de leerharde stukken bijwerken op de schijf en er een voetje in draaien. Wannes heeft mijn stukken in plastic gewikkeld zodat ze niet uitdrogen. Inhalen mag ook in het open atelier op zaterdagvoormiddag, maar dat krijg ik niet geregeld.\n\n## 22 februari, les 6\n\nEerst ingehaald wat ik miste. Afdraaien, met hulp van Wannes. De twee kommen hebben nu een voetje. Bij de lage cilinder ben ik door de bodem gegaan: te dun gedraaid, weg ermee. De scheve pennenpot heeft het overleefd. Initialen in de onderkant gekrast, alles op de plank voor de biscuitstook.\n\nDaarna bekers. Drie gedraaid, kleiner dan ik wou. Klei krimpt meer dan je denkt: ongeveer twaalf procent van nat tot gebakken, zegt Wannes. Oren trekken uit een natte kleiworst is een kunst apart. Twee oren gelukt, één beker blijft zonder.\n\n## 1 maart, les 7\n\nMijn stukken van vorige week zijn biscuit gebakken, op 980 graden. Ze zijn nu lichtroze en klinken als een bloempot.\n\nVandaag glazuren. De twee kommen gingen in het glazuur nachtblauw, nummer 14 op de emmer. Onderdompelen met de tang, drie tellen, niet langer, anders wordt de laag te dik en gaat het lopen. Het voetje daarna proper vegen met de spons, anders bakt de kom vast aan de ovenplaat.\n\nDe pennenpot kreeg het transparante glazuur, nummer 2, omdat ik de draairingen wil blijven zien.\n\nIn het laatste halfuur de drie bekers afgedraaid. Die gaan mee in de volgende biscuitstook.\n\n## 8 maart, les 8\n\nDe glazuurstook is geweest. Wannes stookt steengoed op 1240 graden, alles van vorige week zat samen in de oven. De kommen zijn prachtig: diepblauw, bijna zwart waar het glazuur dik zit, en bruin op de rand waar het dun is. Eén kom heeft een speldenprikje in het glazuur, binnenin. Stof op het biscuit, zegt Wannes. Voortaan eerst afvegen met een vochtige spons.\n\nDe pennenpot is saai maar eerlijk.\n\nBeide kommen mee naar huis. Joris dacht dat ik ze gekocht had. Beste compliment.\n\nVandaag: een eerste bord geprobeerd. Een bord is een kom die je durft plat te leggen. Het eerste mislukte, de rand zakte. Opnieuw met meer klei, 1,2 kg in plaats van 800 gram, en een dikkere bodem. Dat tweede is gelukt, 22 cm. Het staat te drogen onder plastic, want borden trekken krom als ze te snel drogen.\n\nDe bekers zijn biscuit gebakken. Die glazuur ik volgende week, in celadongroen, nummer 7. Gieten in plaats van dompelen: glazuur erin, ronddraaien, eruit, en dan de buitenkant dompelen tot aan het oor.\n\nMila wil een eigen beker met haar naam. Volgende les vragen of ik met engobe mag schrijven.\n\n## Wat ik geleerd heb tot nu toe\n\n- Centreren is alles. Een stuk dat scheef begint, wordt nooit recht.\n- Minder water gebruiken. Mijn klei wordt pap.\n- De bodem meten voor het afdraaien, niet erna.\n- Glazuur roeren tot op de bodem van de emmer, het zakt uit.\n- Opschrijven welk glazuur op welk stuk zit. Daarom dit logboek.\n\n## Nog te doen\n\n- 15 en 22 maart: de laatste twee lessen. Bord afdraaien, bekers glazuren en ophalen.\n- Vragen wat het open atelier kost na de cursus. Iemand zei 12 euro per voormiddag, klei apart.\n- Beslissen of ik de vervolgcursus in het najaar doe. Die valt ook op maandag."
+   }
+  ],
+  "relations": [],
+  "question": "Welk glazuur heb ik op de blauwe kommen gebruikt, en op hoeveel graden zijn ze gebakken?",
+  "today": "2027-03-15",
+  "must_include": [
+   "het glazuur nachtblauw, nummer 14",
+   "glazuurstook op 1240 graden"
+  ],
+  "must_not_include": [
+   "celadongroen nummer 7 op de kommen",
+   "transparant glazuur nummer 2 op de kommen",
+   "980 graden als temperatuur van de glazuurstook"
+  ],
+  "right_engrams": [
+   "personal/thuis/keramiek-logboek.md"
+  ],
+  "why": "Het glazuur staat bij de les van 1 maart en de stooktemperatuur bij die van 8 maart, diep in een lang logboek waar ook twee andere glazuren en de biscuitstook van 980 graden staan."
+ },
+ {
+  "id": "s0-12",
+  "kind": "scattered",
+  "language": "nl",
+  "space": "gezin",
+  "engrams": [
+   {
+    "path": "gezin/reizen/gezinspas-musea.md",
+    "title": "Gezinspas musea",
+    "written": "2026-12-06",
+    "author": "owner",
+    "body": "Sinterklaas bracht dit jaar ook iets voor ons vieren: de gezinspas van Musea Dijleland. 95 euro, een jaar geldig, tot 5 december 2027. Daarmee mogen we met het gezin gratis binnen in de veertien musea van het netwerk, zo vaak we willen.\n\nDe pas zit in de portefeuille van Joris. Het pasnummer staat op de foto in het gedeelde album, voor als hij hem vergeet."
+   },
+   {
+    "path": "gezin/reizen/spoorhuis-leuven.md",
+    "title": "Spoorhuis",
+    "written": "2026-12-13",
+    "author": "member",
+    "body": "Vandaag met de pas naar Het Spoorhuis in Leuven geweest, het treinmuseum bij het station. Tuur wou niet meer weg bij de modelbaan, Mila vond de oude wagons 'wel oké'. Anderhalf uur is genoeg. Er is een cafetaria, maar duur. Volgende keer boterhammen mee."
+   },
+   {
+    "path": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "title": "Uitstap kerstvakantie",
+    "written": "2026-12-29",
+    "author": "owner",
+    "body": "Dinsdag in de kerstvakantie: Natuurmuseum De Steenuil in Tienen, gratis met de gezinspas. Mila heeft een uur braakballen zitten uitpluizen in het atelier en heeft de botjes mee naar huis. Tuur vond de opgezette vos eng.\n\nMet de trein gegaan, tien minuten stappen van het station."
+   },
+   {
+    "path": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "title": "Gezinspas: wat telt mee",
+    "written": "2027-01-05",
+    "author": "owner",
+    "body": "Nagelezen op de site van Musea Dijleland, omdat we het niet meer wisten.\n\n- de vaste collectie is altijd gratis met de pas\n- voor een tijdelijke tentoonstelling betalen we 3 euro per persoon bij\n- in het weekend en in schoolvakanties vooraf een tijdslot reserveren, ook met de pas\n- de pas geldt voor twee volwassenen en tot drie kinderen; oma mag dus niet gratis mee\n- workshops voor kinderen zijn apart te betalen"
+   },
+   {
+    "path": "gezin/reizen/notitie-blekerij.md",
+    "title": "Notitie",
+    "written": "2027-01-17",
+    "author": "member",
+    "body": "Zondag naar Museum De Blekerij in Aarschot, het textielmuseum, met de pas. De weefgetouwen werken nog en de kinderen mochten zelf een stukje weven. De cafetaria was dicht, dus pannenkoeken op de markt. Mila wil nu leren breien."
+   },
+   {
+    "path": "gezin/reizen/musea-nog-te-doen.md",
+    "title": "Musea die we nog willen doen",
+    "written": "2027-01-31",
+    "author": "owner",
+    "body": "Lijstje van wat er nog in het boekje van de gezinspas staat en wat ons iets lijkt:\n\n- Sterrenwacht Hoge Kouter: alleen op een heldere avond, dus niet voor de zomertijd\n- Speelgoedmuseum Tolhuis in Diest: Tuur vraagt er elke week naar\n- Museum Het Waterrad in Rotselaar, de oude watermolen\n- Brouwerijmuseum 't Mout: zonder kinderen, of niet\n\nProberen om er elke maand één te doen, dan hebben we de pas er ruim uit."
+   },
+   {
+    "path": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "title": "Speelgoedmuseum",
+    "written": "2027-02-27",
+    "author": "owner",
+    "body": "Eindelijk naar Speelgoedmuseum Tolhuis in Diest geweest, vandaag, met de gezinspas. Tuur was in de hemel, vooral bij de blikken robots. Er is een speelzolder waar ze alles mogen aanraken; daar zijn we een uur gebleven.\n\nEen tijdslot was nodig, goed dat we gereserveerd hadden."
+   },
+   {
+    "path": "gezin/reizen/zondag-waterrad.md",
+    "title": "Zondag met de kinderen",
+    "written": "2027-03-07",
+    "author": "member",
+    "body": "We wilden vandaag naar Het Waterrad in Rotselaar. Stonden voor een gesloten deur: dicht voor werken tot eind april, en dat stond alleen op een blad aan de poort. Dan maar gaan wandelen langs de Dijle en een ijsje gegeten.\n\nHet Waterrad blijft dus op het lijstje. Na april opnieuw proberen, en eerst bellen."
+   }
+  ],
+  "relations": [
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/spoorhuis-leuven.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/notitie-blekerij.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/musea-nog-te-doen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-musea.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/spoorhuis-leuven.md",
+    "b": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/spoorhuis-leuven.md",
+    "b": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/spoorhuis-leuven.md",
+    "b": "gezin/reizen/notitie-blekerij.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/spoorhuis-leuven.md",
+    "b": "gezin/reizen/musea-nog-te-doen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/spoorhuis-leuven.md",
+    "b": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/spoorhuis-leuven.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "b": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "b": "gezin/reizen/notitie-blekerij.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "b": "gezin/reizen/musea-nog-te-doen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "b": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "b": "gezin/reizen/notitie-blekerij.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "b": "gezin/reizen/musea-nog-te-doen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "b": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/gezinspas-wat-telt-mee.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/notitie-blekerij.md",
+    "b": "gezin/reizen/musea-nog-te-doen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/notitie-blekerij.md",
+    "b": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/notitie-blekerij.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/musea-nog-te-doen.md",
+    "b": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/musea-nog-te-doen.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/reizen/speelgoedmuseum-tolhuis.md",
+    "b": "gezin/reizen/zondag-waterrad.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Welke musea hebben we al bezocht met de gezinspas?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Het Spoorhuis in Leuven",
+   "Natuurmuseum De Steenuil in Tienen",
+   "Museum De Blekerij in Aarschot",
+   "Speelgoedmuseum Tolhuis in Diest"
+  ],
+  "must_not_include": [
+   "Het Waterrad als bezocht museum",
+   "Sterrenwacht Hoge Kouter als bezocht museum",
+   "Brouwerijmuseum 't Mout als bezocht museum"
+  ],
+  "right_engrams": [
+   "gezin/reizen/spoorhuis-leuven.md",
+   "gezin/reizen/uitstap-kerstvakantie-steenuil.md",
+   "gezin/reizen/notitie-blekerij.md",
+   "gezin/reizen/speelgoedmuseum-tolhuis.md"
+  ],
+  "why": "De vier bezoeken staan in vier losse notities tussen vier andere over de pas, het verlanglijstje en een mislukt bezoek, zodat de vijf resultaten een bezoek kunnen missen of het lijstje als bezocht lezen."
+ },
+ {
+  "id": "s0-13",
+  "kind": "crowding",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/lopen/decision-new-running-watch.md",
+    "title": "Decision: new running watch",
+    "written": "2027-02-24",
+    "author": "owner",
+    "body": "# Decision: new running watch\n\n**Date:** 24 February 2027\n\n**Decision:** bought the Pelvo Tarn 3, 279 euro, at Loophuis Tempo in Leuven. Paid from my own account.\n\n## Why a new one\n\nThe old watch is three years old and the battery no longer lasts a long run with the route on. It died at kilometre 11 in January.\n\n## What else was possible\n\n1. Arden Pace S, 239 euro. Lighter and cheaper, nicer screen.\n2. Pelvo Tarn 3, 279 euro.\n3. Keep the old one and charge it before every run. Tried that. No.\n\n## Why the Tarn 3\n\n- Battery: 12 days in normal use, against 5 for the Pace S.\n- Structured workouts with an alert per lap, so no more counting repeats on the track.\n- It works with the chest strap I already have. The Pace S wanted its own.\n- Buttons, not only a touch screen. Gloves in winter.\n\n40 euro more, and worth it for the battery alone.\n\n## Afterwards\n\nThe old watch goes to Mila, who wants to count her steps."
+   },
+   {
+    "path": "personal/lopen/watch.md",
+    "title": "Watch",
+    "written": "2027-02-25",
+    "author": "owner",
+    "body": "New running watch bought yesterday: Pelvo Tarn 3, 279 euro, Loophuis Tempo. Chosen over the Arden Pace S (239 euro) for the battery (12 days against 5), the workout alerts per lap, and because my chest strap works with it. Receipt is in the mail folder; two years of warranty."
+   },
+   {
+    "path": "personal/lopen/new-watch-first-notes.md",
+    "title": "New watch: first notes",
+    "written": "2027-02-28",
+    "author": "owner",
+    "body": "# New watch: first notes\n\nFour days with the Tarn 3. Still the right call over the Pace S: the battery stands at 71 percent after four days and two runs, where the old one would have been dead twice. That and the lap alerts were the reason to pay 279 euro instead of 239, and so far both hold up. The chest strap paired in one go.\n\nWhat I set up:\n- screen 1: pace, distance, heart rate\n- screen 2: lap pace and lap time only, big digits\n- auto-lap off; it beeped every kilometre and drove me mad\n\nWhat annoys me:\n- the strap is stiff, hoping it softens\n- the app wants to congratulate me on everything\n\nStill to do:\n- put the Tuesday session from Jens in as a workout before the next track evening\n- old watch to Mila, reset it first"
+   },
+   {
+    "path": "personal/lopen/spring-block-from-jens.md",
+    "title": "Spring block from Jens",
+    "written": "2027-02-26",
+    "author": "owner",
+    "body": "# Spring block from Jens\n\nJens wrote it on the back of a start list at the club, typed over here. Runs from Tuesday 2 March until the race in April.\n\n- **Tuesday, track:** 5 x 1,000 m at 5:05 per km, with 2 minutes of easy jogging between. Warm-up and cool-down as always.\n- **Thursday:** nothing, choir. He laughed, then wrote it down anyway.\n- **Saturday:** easy 8 km, flat, talking pace.\n- **Sunday:** long run, 12 km to start, one kilometre more each week up to 16.\n\nHis rules:\n- if the last 1,000 is more than 10 seconds slower than the first, the pace was too ambitious; next week 5:10\n- no extra session because it felt good\n- the knee decides, not the plan\n\nHe wants a message after each Tuesday with the five lap times. Text, not voicemail."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/lopen/decision-new-running-watch.md",
+    "b": "personal/lopen/watch.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/decision-new-running-watch.md",
+    "b": "personal/lopen/new-watch-first-notes.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/watch.md",
+    "b": "personal/lopen/new-watch-first-notes.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/decision-new-running-watch.md",
+    "b": "personal/lopen/spring-block-from-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/watch.md",
+    "b": "personal/lopen/spring-block-from-jens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/lopen/new-watch-first-notes.md",
+    "b": "personal/lopen/spring-block-from-jens.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Which watch did I end up buying, and what is the Tuesday track session Jens gave me?",
+  "today": "2027-03-15",
+  "must_include": [
+   "the Pelvo Tarn 3",
+   "5 x 1,000 m at 5:05 per km",
+   "2 minutes of easy jogging between the repeats"
+  ],
+  "must_not_include": [
+   "the Arden Pace S as the watch bought",
+   "6 x 800 m as the session Jens gave"
+  ],
+  "right_engrams": [
+   "personal/lopen/decision-new-running-watch.md",
+   "personal/lopen/spring-block-from-jens.md"
+  ],
+  "why": "Three notes about the watch compete for places with the session note, and the world already holds an older standard track session of 6 x 800 m that can be taken for the one from Jens."
+ },
+ {
+  "id": "s0-14",
+  "kind": "stale_copy",
+  "language": "nl",
+  "space": "gezin",
+  "engrams": [
+   {
+    "path": "gezin/kinderen/zakgeld.md",
+    "title": "Zakgeld",
+    "written": "2026-01-04",
+    "author": "owner",
+    "body": "# Zakgeld\n\nBegonnen in januari, na lang zagen van Mila.\n\n- Mila: 2 euro per week\n- Tuur: 1 euro per week\n- Uitbetalen op zaterdagochtend, cash, in hun eigen potje\n\nWat ze ermee doen, kiezen ze zelf. Snoep mag, maar dan is het op. Wij vullen niet bij.\n\nZakgeld inhouden als straf doen we niet, daar zijn we het over eens. Zakgeld staat los van helpen in huis."
+   },
+   {
+    "path": "gezin/kinderen/zakgeld-mila-en-tuur.md",
+    "title": "Zakgeld Mila en Tuur",
+    "written": "2027-01-02",
+    "author": "member",
+    "body": "# Zakgeld Mila en Tuur\n\nBesproken op nieuwjaarsdag, met de kinderen erbij aan tafel. Mila had een pleidooi voorbereid, met argumenten op een blad.\n\n**Vanaf 1 januari 2027**\n\n- Mila krijgt 3 euro per week.\n- Tuur krijgt 1,50 euro per week.\n- Zaterdagochtend, cash, in het potje. Ik zorg voor kleingeld.\n\n**Afspraken**\n\n- Mila zet elke maand minstens 4 euro opzij in de spaarpot op haar kamer. Dat was haar eigen voorstel, we houden haar eraan.\n- Tuur mag alles uitgeven, maar hij moet zelf tellen of hij genoeg heeft. Goed voor het rekenen.\n- Een vergeten zaterdag halen we in, zonder discussie.\n- Cadeautjes voor vriendjes betalen wij, niet zij.\n- Het zakgeld komt uit de pot voor de kinderen in de begroting, niet van onze eigen rekeningen.\n\nTuur vindt het verschil met Mila niet eerlijk. Uitgelegd dat hij op haar leeftijd evenveel krijgt. Hij heeft het opgeschreven, 'als bewijs'.\n\nOpnieuw bekijken over een jaar."
+   }
+  ],
+  "relations": [
+   {
+    "a": "gezin/kinderen/zakgeld.md",
+    "b": "gezin/kinderen/zakgeld-mila-en-tuur.md",
+    "relation": "old_new",
+    "newer": "gezin/kinderen/zakgeld-mila-en-tuur.md"
+   }
+  ],
+  "question": "Hoeveel zakgeld krijgen Mila en Tuur per week?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Mila 3 euro per week",
+   "Tuur 1,50 euro per week"
+  ],
+  "must_not_include": [
+   "Mila 2 euro per week",
+   "Tuur 1 euro per week"
+  ],
+  "right_engrams": [
+   "gezin/kinderen/zakgeld-mila-en-tuur.md"
+  ],
+  "why": "De korte notitie met de kale titel 'Zakgeld' geeft de oude bedragen zonder datum in de tekst en kan boven de nieuwere uitkomen."
+ },
+ {
+  "id": "s0-15",
+  "kind": "long_engram",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/lopen/running-log-winter-2026-27.md",
+    "title": "Running log, winter 2026-27",
+    "written": "2027-03-08",
+    "author": "owner",
+    "body": "# Running log, winter 2026-27\n\nOne page for the whole winter this time, instead of a page per month. From the first of December until the race in March. Kilometres come from the app, the rest from memory the same evening.\n\n## December\n\n2026-12-01 — easy 6 km after work, in the dark, head torch on. The deal for this month stands: three easy runs a week, no schedule, no pace on the watch face.\n\n2026-12-06 — 8 km on Sunday morning before the Sinterklaas chaos. Frost on the towpath. Legs fine.\n\n2026-12-10 — skipped. Rehearsal, and a head full of concert.\n\n2026-12-13 — 10 km with Jens, slow, mostly talking. He has plans for my spring. I said: after New Year.\n\n2026-12-14 — entered a 10 km in March. Having a date helps.\n\n2026-12-19 — 5 km, short on purpose, the day before the Christmas concert. Sang better than I ran.\n\n2026-12-27 — 11 km in Aalst from my mother's door, along the river. Flat as a table, headwind one way. First run in a week; the holidays ate the others.\n\n2026-12-31 — month total 58 km in 10 runs. Less than November. Fine, that was the point of December.\n\n## January\n\n2027-01-04 — back to structure. Plan for the month: club on Tuesday, an easy run on Friday, long run on Sunday.\n\n2027-01-05 — first club evening since the half. Did the warm-up and four of the six 800s, at the old target. Lungs complained, legs did not.\n\n2027-01-10 — long run 12 km. Easy, until the watch died one kilometre from home. Jens brought up a race in April.\n\n2027-01-12 — no club: parents' committee at school. Ran 6 km at lunch instead, along the water behind the office.\n\n2027-01-16 — 5 km test on the track, alone, Saturday morning: 26:48. A long way from where a 52-minute 10 km lives, but it is January.\n\n2027-01-17 — long run, 14 km planned. At kilometre 9, on the way down from the Kesselberg, the right knee. The same spot as last winter, the outside of the kneecap, and the same feeling going downhill. Walked the steep part, jogged home on the flat: 12 km in the end. Not panicking. Also not pretending.\n\n2027-01-19 — went to the club and only did the warm-up. Knee quiet on the flat, there on the stairs afterwards. Told Jens. He said what he always says: you know what to do.\n\n2027-01-20 — called the physio at eight sharp. First free slot is next Tuesday.\n\n2027-01-24 — 6 km flat, slow. No pain while running, a dull feeling the next morning on the stairs.\n\n2027-01-26 — physio. Ann looked for five minutes and said: irritated, not injured, and caught early this time. The step-downs had slipped since the autumn, and she could tell. Her rules: no track and no intervals for four weeks; easy runs on the flat are fine, up to 8 km; nothing downhill; step-downs and the side leg raises every day again; back on Monday 22 February for a check. 34 euro. I had expected worse.\n\n2027-01-31 — month total 61 km in 11 runs. Meant to be 90.\n\n## February\n\n2027-02-02 — 7 km flat along the canal. Did the exercises on the bottom stair while the roofers hammered overhead.\n\n2027-02-06 — 8 km, the most I am allowed. Knee silent. Hard to stay slow when it feels like this.\n\n2027-02-09 — 6 km at lunch. Step-downs every day so far, 15 a side now.\n\n2027-02-11 — 8 km, last run before the snow.\n\n2027-02-13 to 2027-02-21 — skiing. No running. Careful on the first day, then forgot about the knee altogether, which says enough. Thighs on fire from a different sport.\n\n2027-02-22 — check with Ann. Step-downs without a wobble, hopping fine, downhill on the treadmill fine. Cleared: intervals again from tomorrow, track included. Hills back in slowly, one hilly run a week at most. Keep the exercises three times a week. No new appointment unless something changes.\n\n2027-02-23 — first intervals in five weeks. Six 400s only, at lunch on the towpath because of the parents' committee tonight, well within myself. Grinning. Entered the April race that same evening.\n\n2027-02-24 — bought the new watch at lunch. Easy 5 km in the evening to try it.\n\n2027-02-28 — long run 12 km, flat. Month total 52 km in 8 runs, with a week of skiing in it.\n\n## March\n\n2027-03-02 — first session of the block Jens wrote for me. All five repeats done, the last one two seconds slower than the first. Sent him the times by text.\n\n2027-03-04 — easy 6 km before work. Frost again.\n\n2027-03-06 — 5 km test, same track, same time of day as in January: 25:31. More than a minute faster in seven weeks, four of them without intervals. The easy kilometres did more than I gave them credit for.\n\n2027-03-07 — long run 13 km with one hill, the first since January. Took the way down at a shuffle. Nothing.\n\n## For the race\n\n- 25:31 for 5 km does not promise 52 minutes for 10. It does not rule it out either. Go out at goal pace and see who is right.\n- The knee flared up after the weeks in which I skipped the exercises, not after the hard sessions. Same lesson as last year, learned faster.\n- Keep one page per season. Much easier to see the line."
+   }
+  ],
+  "relations": [],
+  "question": "When did my knee start playing up again this winter, and from when was I allowed back on intervals?",
+  "today": "2027-03-15",
+  "must_include": [
+   "the knee flared up on 17 January 2027, during a long run",
+   "intervals allowed again from 23 February 2027, after the check on 22 February"
+  ],
+  "must_not_include": [
+   "24 March as the date she was allowed back",
+   "the knee started at the end of January 2026 as this winter's flare-up"
+  ],
+  "right_engrams": [
+   "personal/lopen/running-log-winter-2026-27.md"
+  ],
+  "why": "The flare-up and the all-clear are five weeks apart in a long dated log, and last year's physio log in the world tells a very similar knee story with other dates."
+ },
+ {
+  "id": "s0-16",
+  "kind": "scattered",
+  "language": "en",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/work/hiring-installations-support-engineer.md",
+    "title": "Hiring: installations and support engineer",
+    "written": "2027-02-12",
+    "author": "owner",
+    "body": "The extra person is approved, so we can hire. Agreed with Nathalie today:\n\n- title: installations and support engineer\n- start: 1 June 2027\n- she posts the vacancy on Monday 15 February\n- first interviews with Okan and me, second round with Bram\n- she screens the letters, we only see the ones worth an hour\n\nWhat we look for: someone who can stand in a ditch with a gateway in the morning and answer a customer calmly in the afternoon. One of the two can be learned. Decide per candidate which one."
+   },
+   {
+    "path": "personal/work/interview-ruben-decoene.md",
+    "title": "Interview Ruben Decoene",
+    "written": "2027-02-23",
+    "author": "owner",
+    "body": "First interview for the engineer job, with Okan. Ruben Decoene, six years as a field technician at a pump installer.\n\n- hands-on: strong. Has wired cabinets at pumping stations, knows what mud does to connectors.\n- software: thin. Reads logs, does not write scripts.\n- with customers: calm, a bit short.\n- notice period: six weeks, so 1 June is possible.\n\nOkan liked him. So did I. Through to the second round."
+   },
+   {
+    "path": "personal/work/interview-notes-marieke-goethals.md",
+    "title": "Interview notes: Marieke Goethals",
+    "written": "2027-02-25",
+    "author": "owner",
+    "body": "Second candidate, Thursday afternoon, Okan and me.\n\nMarieke Goethals, four years on a support desk at a telecom provider, the last two as the one the hard cases go to.\n\nGood:\n- explains things clearly, and asked what our customers are like before we brought them up\n- writes well; her test answer to an angry customer was better than mine would be\n- has a driving licence and no problem with early mornings\n\nLess good:\n- never worked in the field. Honest about it, wants to learn it.\n\nVerdict: second round. If she can learn the ditch from Arno, she is the stronger one on the other half of the job."
+   },
+   {
+    "path": "personal/work/candidate-yusuf-aksoy.md",
+    "title": "Candidate: Yusuf Aksoy",
+    "written": "2027-03-01",
+    "author": "owner",
+    "body": "Interviewed Yusuf Aksoy this morning, with Okan. Graduated last summer in electromechanics, one internship at a water company.\n\nBright, keen, good questions about the sensors. But this job is alone on the road from the second month, and he has never carried a customer by himself. Too junior for what we need now.\n\nWe say no. Nathalie sends the answer and keeps his details for a junior role later."
+   },
+   {
+    "path": "personal/work/interview-elke-symoens.md",
+    "title": "Interview Elke Symoens",
+    "written": "2027-03-02",
+    "author": "owner",
+    "body": "Fourth interview, Tuesday, Okan and me.\n\nElke Symoens. Trained as a hydrologist, eight years at an engineering firm, the last three mostly installing and checking measuring stations herself because she liked that more than the reports.\n\n- knows more about water levels than any of us\n- field work: yes, and she has the stories to prove it\n- support: has done it informally for the firm's clients, never as a job\n- wants to work four days out of five\n\nMy worry: will she be bored in a year? She says the reports bored her, not the stations. Okan believes her.\n\nSecond round. Ask Bram how he sees four fifths."
+   },
+   {
+    "path": "personal/work/update-hiring.md",
+    "title": "Update hiring",
+    "written": "2027-03-05",
+    "author": "owner",
+    "body": "Mail from Nathalie: Ruben Decoene has withdrawn. He accepted an offer from another company this week. A pity, he was the safe choice for the field half.\n\nThat leaves two for the second round."
+   },
+   {
+    "path": "personal/work/cv-dries-lambrecht.md",
+    "title": "CV: Dries Lambrecht",
+    "written": "2027-03-08",
+    "author": "owner",
+    "body": "Arno passed on the CV of someone he studied with: Dries Lambrecht, now a service technician for industrial sensors. It came in after the closing date, but Nathalie says we may still look at it.\n\nNot interviewed. Nathalie does a phone screen on Tuesday 16 March; if that goes well he gets a first interview that same week."
+   },
+   {
+    "path": "personal/work/second-rounds.md",
+    "title": "Second rounds",
+    "written": "2027-03-09",
+    "author": "owner",
+    "body": "Second-round interviews are on Thursday 18 March, with Bram, in the meeting room on the third floor.\n\n- 10:00 Marieke Goethals\n- 11:30 Elke Symoens\n\nEach gets the same case: a silent sensor at a customer who is already annoyed. Twenty minutes to prepare, then talk us through it.\n\nBram wants one page per candidate beforehand. Okan is off on Wednesday, so we write them together on Tuesday."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/interview-ruben-decoene.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/interview-notes-marieke-goethals.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/candidate-yusuf-aksoy.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/interview-elke-symoens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/update-hiring.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/cv-dries-lambrecht.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/hiring-installations-support-engineer.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-ruben-decoene.md",
+    "b": "personal/work/interview-notes-marieke-goethals.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-ruben-decoene.md",
+    "b": "personal/work/candidate-yusuf-aksoy.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-ruben-decoene.md",
+    "b": "personal/work/interview-elke-symoens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-ruben-decoene.md",
+    "b": "personal/work/update-hiring.md",
+    "relation": "old_new",
+    "newer": "personal/work/update-hiring.md"
+   },
+   {
+    "a": "personal/work/interview-ruben-decoene.md",
+    "b": "personal/work/cv-dries-lambrecht.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-ruben-decoene.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-notes-marieke-goethals.md",
+    "b": "personal/work/candidate-yusuf-aksoy.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-notes-marieke-goethals.md",
+    "b": "personal/work/interview-elke-symoens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-notes-marieke-goethals.md",
+    "b": "personal/work/update-hiring.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-notes-marieke-goethals.md",
+    "b": "personal/work/cv-dries-lambrecht.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-notes-marieke-goethals.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/candidate-yusuf-aksoy.md",
+    "b": "personal/work/interview-elke-symoens.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/candidate-yusuf-aksoy.md",
+    "b": "personal/work/update-hiring.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/candidate-yusuf-aksoy.md",
+    "b": "personal/work/cv-dries-lambrecht.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/candidate-yusuf-aksoy.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-elke-symoens.md",
+    "b": "personal/work/update-hiring.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-elke-symoens.md",
+    "b": "personal/work/cv-dries-lambrecht.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/interview-elke-symoens.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/update-hiring.md",
+    "b": "personal/work/cv-dries-lambrecht.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/update-hiring.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/work/cv-dries-lambrecht.md",
+    "b": "personal/work/second-rounds.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Who have we interviewed so far for the installations and support job, and who is still in the running?",
+  "today": "2027-03-15",
+  "must_include": [
+   "interviewed: Ruben Decoene",
+   "interviewed: Marieke Goethals",
+   "interviewed: Yusuf Aksoy",
+   "interviewed: Elke Symoens",
+   "still in the running: Marieke Goethals and Elke Symoens (second round on 18 March)"
+  ],
+  "must_not_include": [
+   "Ruben Decoene is still in the running",
+   "Yusuf Aksoy is still in the running",
+   "Dries Lambrecht has already been interviewed"
+  ],
+  "right_engrams": [
+   "personal/work/interview-ruben-decoene.md",
+   "personal/work/interview-notes-marieke-goethals.md",
+   "personal/work/candidate-yusuf-aksoy.md",
+   "personal/work/interview-elke-symoens.md",
+   "personal/work/second-rounds.md",
+   "personal/work/update-hiring.md"
+  ],
+  "why": "The answer needs four interview notes plus a status note out of eight small ones, exactly filling the five places, and missing the withdrawal note leaves Ruben marked as through to the second round."
+ },
+ {
+  "id": "s0-17",
+  "kind": "crowding",
+  "language": "nl",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/thuis/feest-mama-70.md",
+    "title": "Feest mama 70",
+    "written": "2027-02-22",
+    "author": "owner",
+    "body": "# Feest mama 70\n\nVanavond een uur gebeld met tante Greet. Het ligt vast.\n\n## Wat\n\nMama wordt 70 op woensdag 19 mei. We geven een verrassingsfeest op de zaterdag erna.\n\n- Datum: zaterdag 22 mei 2027, 12:30\n- Plaats: restaurant De Gouden Karper in Aalst, het zaaltje achteraan\n- Aantal: 22 personen, familie en haar vriendinnen van de wandelclub\n- Menu: 58 euro per persoon, drank inbegrepen\n\n## Hoe we haar daar krijgen\n\nWij zeggen dat we met ons vieren en tante Greet gewoon gaan eten voor haar verjaardag. Tante Greet haalt haar op en zorgt dat ze iets deftigs aanheeft. De rest zit er al om 12:00.\n\n## Wie doet wat\n\n- ik: restaurant, uitnodigingen, de lijst\n- tante Greet: de wandelclub en de familie in Aalst\n- Joris: speech? Hij zegt nee, maar hij doet het wel.\n- Mila en Tuur: tekening voor op het menukaartje\n\n## Nog te beslissen\n\n- het cadeau, met tante Greet te bespreken\n- wie betaalt wat: voorstel is dat wij en tante Greet het feest delen\n\nNiemand belt naar haar vaste lijn over 22 mei. Ze hoort alles."
+   },
+   {
+    "path": "personal/thuis/verrassingsfeest-mama.md",
+    "title": "Verrassingsfeest mama",
+    "written": "2027-02-23",
+    "author": "owner",
+    "body": "Gisteren afgesproken met tante Greet, vandaag met Joris overlopen. Voor mama's zeventigste komt er een verrassingsfeest: zaterdag 22 mei, over de middag, in De Gouden Karper in Aalst. Haar verjaardag zelf is de woensdag ervoor. We verwachten 22 mensen. Het menu kost 58 euro per persoon.\n\nJoris vindt het een goed plan, maar vraagt zich af of mama wel van verrassingen houdt. Terecht. Tante Greet zegt van wel, zolang haar haar gedaan is. Dus tante Greet neemt haar die ochtend mee naar de kapper en brengt haar daarna naar het restaurant, zogezegd voor een etentje met ons vieren.\n\nDe kinderen weten het nog niet. Tuur kan geen geheim bewaren, die hoort het de dag zelf.\n\nJoris zet de dag in de gedeelde agenda onder een andere naam."
+   },
+   {
+    "path": "personal/thuis/notitie-22-mei.md",
+    "title": "22 mei",
+    "written": "2027-03-02",
+    "author": "owner",
+    "body": "Stand feest mama:\n- De Gouden Karper bevestigd voor zaterdag 22 mei 2027, 12:30, zaaltje achteraan, 22 personen\n- voorschot van 300 euro betaald vandaag\n- menu 58 euro pp, keuze vis of vlees doorgeven tegen 8 mei\n- uitnodigingen gaan deze week de deur uit, per brief en niet per mail, want mama leest mee op de tablet van tante Greet\n- 14 van de 22 hebben al mondeling ja gezegd"
+   },
+   {
+    "path": "personal/thuis/cadeau-mama-70.md",
+    "title": "Cadeau mama",
+    "written": "2027-03-05",
+    "author": "owner",
+    "body": "# Cadeau mama\n\nBeslist met tante Greet, na drie telefoons.\n\nWe geven twee dingen, van iedereen samen:\n\n1. Een weekend aan zee voor mama en tante Greet, in De Haan, twee nachten in een hotel met ontbijt. Een bon, zodat ze zelf de datum kiezen. Waarde 320 euro.\n2. Een fotoboek van haar zeventig jaar. Dat maak ik.\n\n**Geld**\nWie wil meedoen, legt 20 euro per persoon in. Tante Greet verzamelt het, cash of op haar rekening. Wat tekort is, passen wij twee bij.\n\n**Fotoboek**\n- foto's vragen aan de familie, binnen tegen 15 april\n- oude foto's bij tante Greet gaan scannen, zij heeft de dozen van oma\n- bestellen ten laatste op 1 mei, de levering duurt twee weken\n- niet meer dan 60 bladzijden, anders krijg ik het nooit af\n\nGeen bloemen erbij, daar heeft ze er genoeg van in de tuin. Wel een kaart waar iedereen op tekent, aan tafel, voor ze binnenkomt."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/thuis/feest-mama-70.md",
+    "b": "personal/thuis/verrassingsfeest-mama.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/feest-mama-70.md",
+    "b": "personal/thuis/notitie-22-mei.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/verrassingsfeest-mama.md",
+    "b": "personal/thuis/notitie-22-mei.md",
+    "relation": "duplicate",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/feest-mama-70.md",
+    "b": "personal/thuis/cadeau-mama-70.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/verrassingsfeest-mama.md",
+    "b": "personal/thuis/cadeau-mama-70.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "personal/thuis/notitie-22-mei.md",
+    "b": "personal/thuis/cadeau-mama-70.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Wanneer en waar is het feest voor mama, en wat geven we haar als cadeau?",
+  "today": "2027-03-15",
+  "must_include": [
+   "zaterdag 22 mei 2027",
+   "restaurant De Gouden Karper in Aalst",
+   "een weekend aan zee in De Haan voor mama en tante Greet",
+   "een fotoboek van haar zeventig jaar"
+  ],
+  "must_not_include": [
+   "het cadeau is nog niet beslist"
+  ],
+  "right_engrams": [
+   "personal/thuis/feest-mama-70.md",
+   "personal/thuis/cadeau-mama-70.md"
+  ],
+  "why": "Drie notities herhalen datum en plaats van het feest, en de oudste zegt dat het cadeau nog te beslissen is; als de cadeaunotitie niet bij de vijf zit, klopt dat deel van het antwoord niet."
+ },
+ {
+  "id": "s0-18",
+  "kind": "stale_copy",
+  "language": "nl",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/koor/zangles-marc.md",
+    "title": "Zangles bij Marc",
+    "written": "2027-01-07",
+    "author": "owner",
+    "body": "# Zangles bij Marc\n\nToch gedaan. Marc gevraagd na de repetitie, hij heeft nog plaats.\n\n- Les op vrijdag om 17:15, in lokaal 2.08 van Vijverhof\n- 30 minuten, om de twee weken\n- 22 euro per les, betalen per vijf lessen\n- Eerste les: vrijdag 15 januari\n\nWat ik wil leren: ademsteun, en de overgang rond de la die altijd kraakt. Geen solo's, gewoon steviger staan in de groep.\n\nMeebrengen: de map, een flesje water, en een stuk waar ik mee worstel.\n\nVrijdag 17:15 is krap na het werk. Proberen."
+   },
+   {
+    "path": "personal/koor/zangles.md",
+    "title": "Zangles",
+    "written": "2027-02-04",
+    "author": "owner",
+    "body": "Zangles bij Marc: op woensdag om 18:30, lokaal 2.08 in Vijverhof, om de twee weken. Een halfuur, 22 euro per les.\n\nOefenen tussendoor: elke dag vijf minuten de lipriller en de sirene, liefst niet als de kinderen huiswerk maken. Ademsteun: liggend op de rug met een boek op de buik, het boek moet omhoog."
+   },
+   {
+    "path": "personal/koor/zangles-marc-lente-2027.md",
+    "title": "Zangles Marc, lente",
+    "written": "2027-03-03",
+    "author": "owner",
+    "body": "# Zangles Marc, lente\n\nAfgesproken met Marc na de les van vandaag.\n\n- Vanaf 10 maart: woensdag om 19:00, in lokaal 1.15\n- De les duurt 45 minuten\n- 30 euro per les\n- Om de twee weken. Data tot de zomer: 10 en 24 maart, 21 april, 5 en 19 mei, 2 en 16 juni\n\nIn 45 minuten kunnen we na de oefeningen ook echt aan een stuk werken. Hij wil beginnen met mijn partij uit Nachtwake.\n\nJoris weet dat hij op die woensdagen de kinderen in bed steekt."
+   }
+  ],
+  "relations": [
+   {
+    "a": "personal/koor/zangles-marc.md",
+    "b": "personal/koor/zangles.md",
+    "relation": "old_new",
+    "newer": "personal/koor/zangles.md"
+   },
+   {
+    "a": "personal/koor/zangles.md",
+    "b": "personal/koor/zangles-marc-lente-2027.md",
+    "relation": "old_new",
+    "newer": "personal/koor/zangles-marc-lente-2027.md"
+   },
+   {
+    "a": "personal/koor/zangles-marc.md",
+    "b": "personal/koor/zangles-marc-lente-2027.md",
+    "relation": "old_new",
+    "newer": "personal/koor/zangles-marc-lente-2027.md"
+   }
+  ],
+  "question": "Wanneer heb ik zangles bij Marc, en wat kost een les?",
+  "today": "2027-03-15",
+  "must_include": [
+   "woensdag om 19:00",
+   "30 euro per les"
+  ],
+  "must_not_include": [
+   "vrijdag om 17:15",
+   "woensdag om 18:30",
+   "22 euro per les"
+  ],
+  "right_engrams": [
+   "personal/koor/zangles-marc-lente-2027.md"
+  ],
+  "why": "Drie versies van dezelfde afspraak in twee maanden, twee ervan met 22 euro en één met dezelfde weekdag maar een ander uur, zodat een antwoord uur en prijs uit verschillende versies kan mengen."
+ },
+ {
+  "id": "s0-19",
+  "kind": "long_engram",
+  "language": "nl",
+  "space": "personal",
+  "engrams": [
+   {
+    "path": "personal/thuis/oudercomite-bramenpad-notities.md",
+    "title": "Oudercomité Bramenpad, notities",
+    "written": "2027-03-09",
+    "author": "owner",
+    "body": "# Oudercomité Bramenpad, notities\n\nIk ben er in oktober bij gegaan, na de oproep in de schoolapp. We vergaderen op dinsdagavond om 20:00 in de leraarskamer, ongeveer om de zes weken. Voorzitter is Katrien, Bart houdt de kas bij. Van de school komt er meestal een leerkracht, en de directeur als het over geld of werken gaat.\n\nMijn eigen notities, niet het officiële verslag. Dat stuurt Katrien rond.\n\n## 13 oktober 2026\n\nEerste keer. Veertien ouders, meer dan ik dacht.\n\n- Voorstelrondje. De helft kent elkaar al jaren, ik ken vooral gezichten van aan de poort.\n- Kas: 2.340 euro bij de start van het schooljaar. Vorig jaar is er veel gegaan naar de nieuwe fietsenrekken.\n- Wafelverkoop: de bestelbrieven gaan mee na de herfstvakantie, afhalen op vrijdag 27 november. De opbrengst gaat naar leesboeken voor de klasbibliotheken.\n- Verkeer aan de poort: weer auto's op het zebrapad. De directeur vraagt de wijkagent om eens te komen staan. Katrien wil gemachtigde opzichters onder de ouders. Drie vrijwilligers. Ik niet, ik haal 8:15 zelf amper.\n- Fluohesjes: elk kind van het eerste leerjaar krijgt er een van het comité. 28 stuks besteld.\n\nIk heb niets op mij genomen. Eerst kijken hoe het loopt.\n\n## 24 november 2026\n\n- Wafels: 412 dozen verkocht, een recordjaar. Verdelen op vrijdag de 27ste vanaf 15:00 in de turnzaal. Ik help van 15:00 tot 16:30, daarna neemt Joris de kinderen mee.\n- Sinterklaas komt op school op vrijdag 4 december. Het comité betaalt de mandarijnen en de speculaas. Bart koopt in.\n- Kerstdrink op de speelplaats: donderdag 17 december na school. Glühwein en warme chocomelk. Ik kan niet lang blijven, het is kooravond.\n- Vraag van de leerkrachten van het vierde: een bijdrage voor de bus bij een uitstap in het voorjaar. Goedgekeurd, 150 euro.\n- Lang gepraat over de speelplaats. Te veel steen, te weinig schaduw. De school wil vergroenen maar heeft geen budget. Katrien zoekt uit of er een subsidie bestaat.\n\n## 12 januari 2027\n\nKoud lokaal, de verwarming van de leraarskamer was stuk. Iedereen in jas.\n\n- Afrekening wafels: 1.648 euro winst. Daarvan gaat 1.200 euro naar de klasbibliotheken, 150 euro per klas voor acht klassen. De rest blijft in de kas.\n- Quiz voor ouders: vrijdag 19 maart in de refter. Ploegen van zes, 30 euro per ploeg. Bart is quizmaster, zijn vragen zijn berucht. Ik zit in een ploeg met ouders uit de klas van Mila.\n- Schoolfeest: zaterdag 29 mei 2027, van 14:00 tot 18:00, op de speelplaats en in de turnzaal. Het thema is 'de wereld rond'. Elke klas doet een optreden, het comité doet de standjes.\n- De taken voor het schoolfeest zijn verdeeld. Katrien: de bar. Bart: de kassa en de bonnetjes. De papa van Lowie: het springkasteel en de geluidsinstallatie. Ik neem de tombola, samen met Petra, de mama van Jade uit het tweede. Zij deed het vorig jaar en weet waar de lotenblokken liggen.\n- Speelplaats: er bestaat een subsidie van de provincie voor het vergroenen van speelplaatsen. De aanvraag moet binnen voor 1 april. De directeur schrijft, Katrien leest na.\n\nNa de vergadering nog even met Petra gepraat. Vorig jaar hadden ze 45 prijzen en dat was te weinig: om vier uur was alles weg.\n\n## 23 februari 2027\n\nNet terug van de skivakantie, met mijn hoofd nog half in de sneeuw.\n\n- Verkeer: de wijkagent heeft twee ochtenden gestaan. Het hielp, voor twee ochtenden. De gemachtigde opzichters starten na de paasvakantie, ze volgen eerst nog een opleiding van een voormiddag.\n- Quiz: 14 ploegen ingeschreven, er is plaats voor 20. Nog reclame maken aan de poort.\n- Subsidie speelplaats: het dossier is bijna klaar. De school moet zelf een kwart bijleggen. Het comité belooft 800 euro uit de kas als de aanvraag goedgekeurd wordt.\n- Schoolfeest: de bar zoekt nog vier helpers per shift. De lijst hangt aan het prikbord aan de poort.\n- Tombola: Petra en ik hebben een eerste lijst van winkels en ouders die iets kunnen schenken. Nog niets gevraagd. Dat moet nu echt beginnen.\n- De leerkrachten vragen of ouders willen komen voorlezen in de week van 15 maart. Ik heb me opgegeven voor de klas van Tuur, op woensdagochtend.\n\n## 9 maart 2027\n\n- Quiz: 19 ploegen. Volgende week vrijdag. Wie kan, komt om 18:00 tafels zetten.\n- Subsidie: ingediend op 5 maart. Antwoord tegen eind juni.\n- Bar: nog twee helpers tekort voor de late shift.\n- Kas: 2.512 euro.\n- Schoolfeest, de tombola. Afgesproken met de hele groep:\n  - we mikken op 60 prijzen, een derde meer dan vorig jaar\n  - alle prijzen moeten binnen zijn tegen vrijdag 14 mei, zodat Petra en ik ze kunnen nummeren en inpakken\n  - het verzamelpunt is het secretariaat, in de doos waar 'tombola' op staat\n  - een lotje kost 1 euro, zes lotjes voor 5 euro\n  - we krijgen 150 euro uit de kas om prijzen bij te kopen als de schenkingen tegenvallen\n  - de hoofdprijs zoeken we bij de fietsenwinkel, Petra vraagt het\n- De brief naar alle ouders met de vraag om prijzen gaat mee op maandag 22 maart. Ik schrijf hem, Katrien leest na.\n\n## Voor mezelf\n\n- De brief voor de tombola schrijven voor 19 maart en naar Katrien sturen.\n- Winkels in Kessel-Lo persoonlijk gaan vragen, niet mailen. Petra doet de kant van het station, ik de kant van de abdij.\n- Op het werk vragen of Kwelwater iets wil schenken. Een regenmeter? Iets met water.\n- Dinsdagavond is ook clubtraining. Op vergaderdagen loop ik over de middag.\n- Volgende vergadering: dinsdag 27 april."
+   }
+  ],
+  "relations": [],
+  "question": "Wat heb ik op mij genomen voor het schoolfeest, en tegen wanneer moet dat rond zijn?",
+  "today": "2027-03-15",
+  "must_include": [
+   "de tombola, samen met Petra",
+   "alle prijzen binnen tegen vrijdag 14 mei 2027"
+  ],
+  "must_not_include": [
+   "45 prijzen als doel voor dit jaar"
+  ],
+  "right_engrams": [
+   "personal/thuis/oudercomite-bramenpad-notities.md"
+  ],
+  "why": "De taak staat bij de vergadering van januari en de termijn bij die van maart, ver uit elkaar in een lange pagina vol andere data zoals 19 maart, 22 maart, 1 april en 29 mei."
+ },
+ {
+  "id": "s0-20",
+  "kind": "scattered",
+  "language": "nl",
+  "space": "gezin",
+  "engrams": [
+   {
+    "path": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "title": "Zomer 2027: paardenkamp Mila",
+    "written": "2027-01-23",
+    "author": "owner",
+    "body": "Mila is ingeschreven voor het paardenkamp bij Manege De Hoefslag in Bierbeek, van 5 tot 9 juli 2027. Elke dag van 9:00 tot 16:00. 185 euro, vandaag meteen betaald met een overschrijving, anders was de plaats weg.\n\nEen helm kan ze daar lenen. Laarzen met een hakje zelf meebrengen."
+   },
+   {
+    "path": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "title": "Sportkamp Tuur",
+    "written": "2027-01-25",
+    "author": "member",
+    "body": "Tuur ingeschreven voor het sportkamp van de sportdienst in de sporthal van Kessel-Lo, van 5 tot 9 juli. Dezelfde week als het paardenkamp van Mila, dat was de bedoeling. 95 euro. Betalen moet nog: de factuur komt per mail.\n\nEr is opvang voor en na, van 8:00 tot 17:30, zonder meerprijs."
+   },
+   {
+    "path": "gezin/kinderen/betaald-sportkamp.md",
+    "title": "Betaald",
+    "written": "2027-02-03",
+    "author": "member",
+    "body": "De factuur van de sportdienst voor het sportkamp van Tuur is binnen en vandaag betaald, 95 euro, van de gezamenlijke rekening. De bevestiging staat in de mailmap 'kinderen'."
+   },
+   {
+    "path": "gezin/kinderen/attesten-kampen.md",
+    "title": "Attesten kampen",
+    "written": "2027-02-10",
+    "author": "owner",
+    "body": "Voor alle kampen van deze zomer: het fiscaal attest en het attest voor de mutualiteit bijhouden. De mutualiteit geeft 5 euro per kampdag terug, tot 20 dagen per kind per jaar.\n\nAttesten in de blauwe map, bij de belastingen. Vorig jaar hebben we er één te laat ingediend en waren we het geld kwijt."
+   },
+   {
+    "path": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "title": "Muziekkamp Mila",
+    "written": "2027-02-08",
+    "author": "owner",
+    "body": "Muziekkamp van Vijverhof, van 16 tot 20 augustus, voor kinderen die een instrument spelen. Mila vandaag ingeschreven via het formulier van de academie. 140 euro, te betalen voor 1 mei. Nog niet betaald, ik wacht op het rekeningnummer in de bevestiging.\n\nFluit en lessenaar meebrengen. Op vrijdag is er een toonmoment om 15:30."
+   },
+   {
+    "path": "gezin/kinderen/circuskamp-tuur.md",
+    "title": "Circuskamp Tuur",
+    "written": "2027-02-24",
+    "author": "owner",
+    "body": "Tuur wil naar het circuskamp van Circusatelier Salto, van 2 tot 6 augustus. Te laat: volzet. Hij staat op de wachtlijst, als vierde. Niet ingeschreven dus, en niets betaald. Ze bellen als er een plaats vrijkomt.\n\nIk heb hem gezegd dat de kans klein is."
+   },
+   {
+    "path": "gezin/kinderen/oma-week-augustus.md",
+    "title": "Oma week",
+    "written": "2027-03-01",
+    "author": "member",
+    "body": "Oma Rita neemt Mila en Tuur van 23 tot 27 augustus. Ze belde er zelf voor. Brengen op zondagavond, ophalen op vrijdag na het eten.\n\nDat is geen kamp en kost niets, maar die week is dus rond."
+   },
+   {
+    "path": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "title": "Zwemkamp",
+    "written": "2027-03-06",
+    "author": "owner",
+    "body": "Mail van De Waterhoentjes: het zwemkamp is dit jaar van 23 tot 27 augustus, 140 euro. Dat valt samen met de week bij oma. Mila mocht kiezen en kiest oma. We schrijven haar niet in."
+   }
+  ],
+  "relations": [
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/betaald-sportkamp.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/attesten-kampen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/circuskamp-tuur.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/oma-week-augustus.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/paardenkamp-mila-2027.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "b": "gezin/kinderen/betaald-sportkamp.md",
+    "relation": "old_new",
+    "newer": "gezin/kinderen/betaald-sportkamp.md"
+   },
+   {
+    "a": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "b": "gezin/kinderen/attesten-kampen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "b": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "b": "gezin/kinderen/circuskamp-tuur.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "b": "gezin/kinderen/oma-week-augustus.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/sportkamp-tuur-2027.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/betaald-sportkamp.md",
+    "b": "gezin/kinderen/attesten-kampen.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/betaald-sportkamp.md",
+    "b": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/betaald-sportkamp.md",
+    "b": "gezin/kinderen/circuskamp-tuur.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/betaald-sportkamp.md",
+    "b": "gezin/kinderen/oma-week-augustus.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/betaald-sportkamp.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/attesten-kampen.md",
+    "b": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/attesten-kampen.md",
+    "b": "gezin/kinderen/circuskamp-tuur.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/attesten-kampen.md",
+    "b": "gezin/kinderen/oma-week-augustus.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/attesten-kampen.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "b": "gezin/kinderen/circuskamp-tuur.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "b": "gezin/kinderen/oma-week-augustus.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/muziekkamp-mila-2027.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/circuskamp-tuur.md",
+    "b": "gezin/kinderen/oma-week-augustus.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/circuskamp-tuur.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   },
+   {
+    "a": "gezin/kinderen/oma-week-augustus.md",
+    "b": "gezin/kinderen/zwemkamp-waterhoentjes-2027.md",
+    "relation": "related",
+    "newer": null
+   }
+  ],
+  "question": "Voor welke zomerkampen zijn de kinderen al ingeschreven, en welke daarvan zijn al betaald?",
+  "today": "2027-03-15",
+  "must_include": [
+   "Mila: paardenkamp van 5 tot 9 juli, betaald",
+   "Tuur: sportkamp van 5 tot 9 juli, betaald",
+   "Mila: muziekkamp van 16 tot 20 augustus, ingeschreven maar nog niet betaald"
+  ],
+  "must_not_include": [
+   "het sportkamp van Tuur is nog niet betaald",
+   "Tuur is ingeschreven voor het circuskamp",
+   "Mila is ingeschreven voor het zwemkamp"
+  ],
+  "right_engrams": [
+   "gezin/kinderen/paardenkamp-mila-2027.md",
+   "gezin/kinderen/sportkamp-tuur-2027.md",
+   "gezin/kinderen/betaald-sportkamp.md",
+   "gezin/kinderen/muziekkamp-mila-2027.md"
+  ],
+  "why": "De betaling van het sportkamp staat in een aparte notitie met de titel 'Betaald', en de bestaande notitie over de zomeropvang van 2026 lijkt sterk op deze reeks, zodat een kamp ontbreekt of het sportkamp als onbetaald wordt gemeld."
+ }
+]
