@@ -44,8 +44,9 @@ export REEF_EMBEDDING_URL=http://127.0.0.1:11434
 Each invocation needs a fresh output directory. Without `--reuse-world` it
 creates a new isolated memory; use an empty dedicated database because frozen
 file keys are unique across the database. `--reuse-world` verifies and reuses
-the earlier A1-only copy, preserving its contents and vectors. It loads the entire frozen world, including files, then all scenario
-engrams together. The standard persona engram remains, as it does in the
+the earlier A1-only copy, preserving its contents and vectors. That copy can be
+extended once; a later full run needs another fresh dedicated copy. The runner loads
+the entire frozen world, including files, then all scenario engrams together. The standard persona engram remains, as it does in the
 product. Shared scenario authorship follows `owner`/`member`. Scenario dates
 set creation and update timestamps; frozen world creation dates use the
 existing loader. All vectors are made by the product embedding functions.
@@ -69,9 +70,8 @@ small frozen memory uses the product's normal no-reranker route.
   from a second product recall at its default 50-result ceiling, and filter
   and refill to five. Replacement ordering depends on the requested limit;
   both raw calls and the joined ranking are saved so that difference is visible.
-- **Control b:** add labelled `duplicate` replacement links and `old_new` links only in
-  `stale_copy` scenarios
-  after collecting every baseline. The explicit `newer` label chooses a version;
+- **Control b:** add labelled `duplicate` replacement links and `old_new` links
+  only in `stale_copy` scenarios, after collecting every baseline. The explicit `newer` label chooses a version;
   duplicates use written date, then path for equal dates. The product's normal
   replacement ordering implements newest wins. Existing links remain; engram
   rows are checked unchanged. This assumes perfect labels and is an upper
