@@ -120,3 +120,28 @@ orca orchestration worker-start --spec-file "$TMPDIR/task.md" \
 
 The worker runs the runner, changes nothing, and reports the report paths and
 the count per verdict with `worker_done`.
+
+## Scenario fixtures and exact-reference checks
+
+A scenario may add `seed = [{ref, title, body_file}]`. Fixture paths are relative
+to the scenario TOML and must stay inside its folder; refs must be in the
+personal space. Bodies are loaded unchanged. After the test-account identity
+check, a seeded scenario resets the test account, creates only its fixture
+engrams with `expected_version=0`, and waits for search readiness. Production
+uses the normal write tool on that verified account. The final reset is followed
+by an explicit read of every selected seed ref; `meta.seed_cleanup` must show
+all absent, otherwise the run stops as an error.
+
+`tools_on_refs = [{tool = "open", ref = "personal/path.md"}]` requires a
+successful call whose `refs` list contains that exact ref. A call to a different
+engram or a failed call does not satisfy it. Existing answer checks are unchanged;
+wording variations may still need review, and neighbouring-value attribution
+should be read by a person as well as checked by the scenario's expressions.
+
+Reports include ordered `calls` with arguments and returned tool text, through
+the existing token, nonce and signed-link redaction. `tool_output_chars` counts
+MCP text characters once, without double-counting the structured copy; when no
+text block exists it counts serialized structured content. It excludes tool
+schemas, transport framing and non-text blocks, and is not a token count.
+The counts are taken before report redaction. `open` refs are available in the
+ordered call arguments, including in the scenario that does not require opening.

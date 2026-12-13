@@ -28,7 +28,7 @@ import json
 import re
 import tomllib
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -68,6 +68,8 @@ class Scored:
     :param reasons: what led to it, in plain words
     :param tools: the Reef tools the assistant called, in order
     :param seconds: how long the conversation took
+    :param calls: ordered tool arguments and outputs, redacted when reported
+    :param tool_output_chars: text characters returned, counting each MCP text block once
     :param longest_message_seconds: the longest measured message, in whole seconds
     """
 
@@ -77,6 +79,8 @@ class Scored:
     tools: list[str]
     seconds: float
     longest_message_seconds: int | None = None
+    calls: list[dict] = field(default_factory=list)
+    tool_output_chars: int = 0
 
 
 def load(path: Path | str) -> list[dict]:
@@ -98,8 +102,21 @@ def load(path: Path | str) -> list[dict]:
         "after": [],
         "answer_must_not": [],
         "review": False,
+        "seed": [],
+        "tools_on_refs": [],
     }
-    return [defaults | scenario for scenario in raw["scenario"]]
+    scenarios = [defaults | scenario for scenario in raw["scenario"]]
+    folder = Path(path).resolve().parent
+    for scenario in scenarios:
+        for item in scenario["seed"]:
+            source = (folder / item["body_file"]).resolve()
+            if not source.is_relative_to(folder):
+                raise ValueError("Seed fixture must be inside the scenarios folder")
+            item["body"] = source.read_text(encoding="utf-8")
+            ref = item["ref"]
+            if not ref.startswith("personal/") or ".." in ref.split("/"):
+                raise ValueError("Scenario seeds must use a personal-space ref")
+    return scenarios
 
 
 def coverage(scenarios: list[dict]) -> set[str]:
@@ -293,6 +310,16 @@ def score(
                 if len(names) == 1
                 else f"none of {', '.join(names)} was used successfully"
             )
+    for check in scenario.get("tools_on_refs", []):
+        if not any(
+            call.ok
+            and call.tool == check["tool"]
+            and check["ref"] in call.arguments.get("refs", [])
+            for call in session.tool_calls
+        ):
+            failures.append(
+                f"required {check['tool']} on {check['ref']} was not used successfully"
+            )
     failures += [
         f"forbidden tool {t} was used"
         for t in scenario["tools_forbidden"]
@@ -409,15 +436,15 @@ def _markdown(report: dict) -> str:
         "",
     ]
     lines += [
-        "| Scenario | Verdict | Seconds | Longest message (s) | Tools |",
-        "| --- | --- | --- | --- | --- |",
+        "| Scenario | Verdict | Seconds | Longest message (s) | Tool text chars | Tools |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for item in report["scenarios"]:
         tools = " ".join(item["tools"])
         longest = item["longest_message_seconds"]
         shown = str(longest) if longest is not None else "—"
         lines.append(
-            f"| {item['id']} | {item['verdict']} | {item['seconds']:.0f} | {shown} | {tools} |"
+            f"| {item['id']} | {item['verdict']} | {item['seconds']:.0f} | {shown} | {item['tool_output_chars']} | {tools} |"
         )
     for item in report["scenarios"]:
         if item["verdict"] == "skipped" or not item["reasons"]:

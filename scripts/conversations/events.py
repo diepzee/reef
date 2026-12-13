@@ -54,6 +54,7 @@ class ToolCall:
     :param protocol: the operating protocol a ``load_index`` call returned,
         which ends with the persona; empty for every other tool, and when
         the result could not be read
+    :param output_text: returned MCP text blocks once, or structured JSON when no text exists
     :param auth_required: whether a failed call asked for a valid sign-in
     """
 
@@ -64,6 +65,7 @@ class ToolCall:
     turn: int = 0
     protocol: str = ""
     auth_required: bool = False
+    output_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -210,7 +212,25 @@ def _tool_call(item: dict) -> ToolCall:
         ok=ok,
         protocol=_protocol(result) if tool == "load_index" else "",
         auth_required=not ok and _auth_required(item, result),
+        output_text=_output_text(result),
     )
+
+
+def _output_text(result: dict) -> str:
+    """Keep the tool text once, without duplicating structured MCP content.
+
+    :param result: MCP result envelope
+    :returns: text received, excluding non-text blocks and transport overhead
+    """
+    texts = [
+        part["text"]
+        for part in result.get("content") or []
+        if isinstance(part, dict) and isinstance(part.get("text"), str)
+    ]
+    if texts:
+        return "".join(texts)
+    structured = result.get("structured_content") or result.get("structuredContent")
+    return json.dumps(structured, ensure_ascii=False) if structured is not None else ""
 
 
 def _auth_required(item: dict, result: dict) -> bool:
