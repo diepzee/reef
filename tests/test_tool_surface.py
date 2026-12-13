@@ -394,11 +394,11 @@ async def test_an_unknown_name_is_still_unknown(client):
 
 
 async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch):
-    """The connector pair answer exactly as before, byte for byte.
+    """The connector pair answer in today's words, byte for byte.
 
-    The ids, titles, URLs and metadata keep their old words (``page``,
-    ``cove``): a connector may hold ids from before, and changing them would
-    break it.
+    Ids, URLs and metadata say space and engram. An id from before the
+    rename (``page:``) still fetches the same engram: a connector may hold
+    one.
     """
     me = principal_for(household["wouter"])
     async with transaction_scope():
@@ -423,27 +423,35 @@ async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch)
                 "url": f"{BASE}/docs",
             },
             {
-                "id": "page:household/boiler.md",
+                "id": "engram:household/boiler.md",
                 "title": "Boiler",
-                "url": f"{BASE}/app/s/household/p/boiler.md",
+                "url": f"{BASE}/app/s/household/engram/boiler.md",
             },
         ]
     }
     assert found.structured_content == expected
     assert found.content[0].text == pydantic_core.to_json(expected).decode()
 
-    fetched = await client.call_tool("fetch", {"id": "page:household/boiler.md"})
+    fetched = await client.call_tool("fetch", {"id": "engram:household/boiler.md"})
     expected = {
-        "id": "page:household/boiler.md",
+        "id": "engram:household/boiler.md",
         "title": "Boiler",
         "text": "The boiler is a Vaillant.",
-        "url": f"{BASE}/app/s/household/p/boiler.md",
-        "metadata": {"cove": "household", "path": "boiler.md", "kind": "page"},
+        "url": f"{BASE}/app/s/household/engram/boiler.md",
+        "metadata": {"space": "household", "path": "boiler.md", "kind": "engram"},
     }
     assert fetched.structured_content == expected
     assert fetched.content[0].text == pydantic_core.to_json(expected).decode()
+    for shown in (found.content[0].text, fetched.content[0].text):
+        assert "page:" not in shown and "cove" not in shown
+
+    # An id handed out before the rename names the same engram, and comes
+    # back as it was asked for.
+    old = await client.call_tool("fetch", {"id": "page:household/boiler.md"})
+    assert old.structured_content == {**expected, "id": "page:household/boiler.md"}
 
     for identifier, answer in [
+        ("engram:household/nope.md", {"error": "not_found"}),
         ("page:household/nope.md", {"error": "not_found"}),
         ("nonsense", {"error": "bad_id", "detail": "not an id returned by search"}),
     ]:
@@ -476,15 +484,15 @@ async def test_fetch_answers_a_file_in_its_old_shape(client, household):
     assert found.structured_content["results"][1] == {
         "id": f"file:household/{key}",
         "title": "lease.pdf",
-        "url": f"{BASE}/app/s/household/p/",
+        "url": f"{BASE}/app/s/household",
     }
     fetched = await client.call_tool("fetch", {"id": f"file:household/{key}"})
     assert fetched.structured_content == {
         "id": f"file:household/{key}",
         "title": "lease.pdf",
         "text": "The lease of the house.",
-        "url": f"{BASE}/app/s/household/p/",
-        "metadata": {"cove": "household", "kind": "file", "mime": "application/pdf"},
+        "url": f"{BASE}/app/s/household",
+        "metadata": {"space": "household", "kind": "file", "mime": "application/pdf"},
     }
 
 
