@@ -15,29 +15,44 @@ from urllib.parse import urlparse
 
 _STYLE = """
 :root {
-  --ground: #fbfcfd; --panel: #f2f7f8; --hairline: #e5edf0;
-  --ink: #1c2b33; --muted: #7b8a92;
-  --accent: #0d9488; --accent-deep: #0b6b62; --accent-soft: #e7f9f4;
-  --cta-ink: #ffffff; --field: #ffffff;
-  --warn-bg: #fff7ed; --warn-border: #fed7aa; --warn-ink: #7c4a12;
+  --ground: #fafafa; --panel: #ffffff; --hairline: #e5e5e5;
+  --ink: #0a0a0a; --muted: #666666;
+  --accent: #c4452b;
+  --primary: #171717; --on-primary: #ffffff; --field: #ffffff;
+  --warn-bg: #fffbeb; --warn-border: #fde68a; --warn-ink: #92400e;
+  --ok-bg: #ecfdf5; --ok-border: #a7f3d0; --ok-ink: #065f46;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #0d1a20; --panel: #0f2129; --hairline: #1c333d;
-    --ink: #e2f1f5; --muted: #8fb0ba;
-    --accent: #38bdd8; --accent-deep: #7ce3d3; --accent-soft: #123a35;
-    --cta-ink: #06282e; --field: #0f2129;
-    --warn-bg: #2a2013; --warn-border: #7c4a12; --warn-ink: #fbbf24;
+    --ground: #000000; --panel: #0a0a0a; --hairline: #262626;
+    --ink: #ededed; --muted: #8a8a8a;
+    --accent: #f27457;
+    --primary: #ffffff; --on-primary: #0a0a0a; --field: #0a0a0a;
+    --warn-bg: #261e0d; --warn-border: #5c4514; --warn-ink: #fcd34d;
+    --ok-bg: #0b241c; --ok-border: #174f3d; --ok-ink: #6ee7b7;
   }
 }
 @font-face {
-  font-family: "Nunito";
-  src: url("/site/nunito-latin.woff2") format("woff2");
-  font-weight: 200 1000; font-display: swap;
+  font-family: "Geist";
+  src: url("/site/geist-latin-ext.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/site/geist-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/site/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 * { box-sizing: border-box; margin: 0; }
 body {
-  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, sans-serif;
   background: var(--ground); color: var(--ink);
   min-height: 100vh; display: grid; place-items: center; padding: 24px;
@@ -50,7 +65,7 @@ main { width: min(30rem, 100%); }
 }
 .brand img { width: 28px; height: 28px; }
 h1 { font-size: 1.45rem; line-height: 1.3; margin-bottom: 4px; }
-h1 em { color: var(--accent-deep); font-style: normal; }
+h1 em { color: var(--accent); font-style: normal; }
 .lead { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
 .card {
   background: var(--panel); border: 1px solid var(--hairline);
@@ -65,7 +80,7 @@ h1 em { color: var(--accent-deep); font-style: normal; }
   font-size: 0.66rem; color: var(--muted); margin-bottom: 4px;
 }
 .dest code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.84rem; word-break: break-all;
 }
 .warn {
@@ -74,8 +89,8 @@ h1 em { color: var(--accent-deep); font-style: normal; }
   font-size: 0.84rem; margin-bottom: 14px;
 }
 .verified {
-  background: var(--accent-soft); border: 1px solid var(--accent);
-  color: var(--accent-deep); border-radius: 10px; padding: 10px 14px;
+  background: var(--ok-bg); border: 1px solid var(--ok-border);
+  color: var(--ok-ink); border-radius: 10px; padding: 10px 14px;
   font-size: 0.84rem; margin-bottom: 14px;
 }
 .allow-head {
@@ -94,13 +109,13 @@ button {
   font: inherit; font-weight: 700; border-radius: 10px; padding: 12px;
   cursor: pointer; border: 1px solid var(--hairline);
 }
-.approve { background: var(--accent); color: var(--cta-ink); border: 0; }
+.approve { background: var(--primary); color: var(--on-primary); border: 0; }
 .deny { background: transparent; color: var(--muted); }
 footer {
   margin-top: 16px; text-align: center; font-size: 0.78rem;
   color: var(--muted);
 }
-footer a { color: var(--accent-deep); }
+footer a { color: var(--accent); }
 """
 
 _CAPABILITIES = [
@@ -175,7 +190,7 @@ def create_consent_html(
     :param client_website_url: the client's site (unused)
     :param csp_policy: the page's Content-Security-Policy. ``None`` emits
         this page's own default policy (which, unlike upstream's, adds
-        ``font-src 'self'`` for the ``/site/nunito-latin.woff2`` webfont
+        ``font-src 'self'`` for the ``/site/geist-*.woff2`` webfonts
         loaded by the inline ``<style>``); ``""`` omits the CSP meta tag
         entirely; any other string is used verbatim as the policy
     :param is_cimd_client: whether the client's identity is domain-verified

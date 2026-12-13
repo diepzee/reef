@@ -278,27 +278,32 @@ _PAGE = """<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face {
-  font-family: "Nunito";
-  src: url("/site/nunito-latin.woff2") format("woff2");
-  font-weight: 200 1000;
-  font-style: normal;
-  font-display: swap;
+  font-family: "Geist";
+  src: url("/site/geist-latin-ext.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/site/geist-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
-  --ground: #fbfcfd; --panel: #f2f7f8; --hairline: #e5edf0;
-  --ink: #1c2b33; --muted: #7b8a92;
-  --accent: #0d9488;
+  --ground: #fafafa; --panel: #ffffff; --hairline: #e5e5e5;
+  --ink: #0a0a0a; --muted: #666666;
+  --accent: #c4452b;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #0d1a20; --panel: #0f2129; --hairline: #1c333d;
-    --ink: #e2f1f5; --muted: #8fb0ba;
-    --accent: #38bdd8;
+    --ground: #000000; --panel: #0a0a0a; --hairline: #262626;
+    --ink: #ededed; --muted: #8a8a8a;
+    --accent: #f27457;
   }
 }
 body {
   margin: 0 auto; padding: 3rem 1.25rem 6rem; max-width: 42rem;
-  font-family: "Nunito", system-ui, sans-serif; font-size: 1.0625rem;
+  font-family: "Geist", system-ui, sans-serif; font-size: 1.0625rem;
   line-height: 1.6; color: var(--ink); background: var(--ground);
 }
 h1 { font-size: 1.9rem; font-weight: 800; margin: 0 0 2.5rem; }

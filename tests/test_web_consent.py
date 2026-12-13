@@ -110,7 +110,7 @@ def test_both_palettes_are_defined():
 
 
 def test_default_csp_covers_the_webfont():
-    """The default policy is emitted, and includes font-src for Nunito."""
+    """The default policy is emitted, and includes font-src for Geist."""
     html = _render()
     assert 'http-equiv="Content-Security-Policy"' in html
     assert "font-src &#x27;self&#x27;" in html
