@@ -371,6 +371,72 @@ async def test_space_consent_api(api, world):
     ).status_code == 400
 
 
+async def test_journal_reports_where_dreaming_can_run(api, world, graph, monkeypatch):
+    """The journal tells each person only about their own spaces, in three states."""
+    carol = await graph.person("carol@x.com", "Carol")
+    await graph.personal_space(carol)
+    await graph.shared_space("secret", carol)
+
+    async def dreaming(person) -> dict:
+        """Read the journal's report as one person.
+
+        :param person: who is signed in
+        :returns: the report for the empty journal
+        """
+        _login(api, person)
+        return (await api.get("/api/dreams")).json()["dreaming"]
+
+    # Any one server switch off: nothing can run on this server.
+    for key in ("enabled", "time", "outside_model"):
+        monkeypatch.setattr(get_settings().dream, key, False)
+        assert await dreaming(world[0]) == {
+            "available": False,
+            "allowed_spaces": 0,
+            "owned_spaces": ["personal", "team"],
+        }
+        monkeypatch.setattr(get_settings().dream, key, True)
+
+    # Switches on, no consent: the owner is told where to allow it. A member
+    # who is not the owner is not offered the shared space, and nobody
+    # learns about a space they are not in.
+    assert await dreaming(world[0]) == {
+        "available": True,
+        "allowed_spaces": 0,
+        "owned_spaces": ["personal", "team"],
+    }
+    assert await dreaming(world[1]) == {
+        "available": True,
+        "allowed_spaces": 0,
+        "owned_spaces": ["personal"],
+    }
+
+    # Consent in spaces the others are not in changes nothing for them.
+    async with transaction_scope():
+        await outside_model_settings(caller_for(carol).principal, "secret", True)
+        await outside_model_settings(caller_for(carol).principal, "personal", True)
+    assert await dreaming(carol) == {
+        "available": True,
+        "allowed_spaces": 2,
+        "owned_spaces": [],
+    }
+    assert (await dreaming(world[0]))["allowed_spaces"] == 0
+    assert (await dreaming(world[1]))["allowed_spaces"] == 0
+
+    # Consent in the shared space counts for its owner and its member.
+    async with transaction_scope():
+        await outside_model_settings(caller_for(world[0]).principal, "team", True)
+    assert await dreaming(world[0]) == {
+        "available": True,
+        "allowed_spaces": 1,
+        "owned_spaces": ["personal"],
+    }
+    assert await dreaming(world[1]) == {
+        "available": True,
+        "allowed_spaces": 1,
+        "owned_spaces": ["personal"],
+    }
+
+
 async def test_worker_keeps_job_lease_but_not_apply_transaction(world, monkeypatch):
     """Model work has an independent transaction while the worker keeps its lease."""
     from reef import dream_time_job

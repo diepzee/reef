@@ -695,6 +695,16 @@ class DreamSettings(BaseSettings):
         10, ge=0, description="Most rewrites below 200 search and use pairs."
     )
 
+    @property
+    def can_run(self) -> bool:
+        """Tell whether this server queues and runs dreams at all.
+
+        The space owner's consent is still needed per space.
+
+        :returns: whether every server switch for dreaming is on
+        """
+        return self.enabled and self.time and self.outside_model
+
 
 class Settings(BaseModel):
     """Every setting of reef, grouped by what it is for.

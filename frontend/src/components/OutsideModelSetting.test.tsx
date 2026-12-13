@@ -30,7 +30,10 @@ test("the owner sees the disclosure before enabling outside AI", async () => {
   const toggle = screen.getByRole("checkbox", { name: "Allow outside AI" }) as HTMLInputElement;
   await waitFor(() => expect(toggle.disabled).toBe(false));
   expect(toggle.checked).toBe(false);
-  expect(screen.getByTitle(/whole note, its title and path.*Google.*paid tier.*global.*United States.*not restricted to the EU/)).toBeDefined();
+  expect(screen.getByTitle(/whole engram, its title and path, and short passages from related engrams.*Google.*paid tier.*global.*United States.*not restricted to the EU/)).toBeDefined();
+  expect(screen.getByText(/the whole engram, its title and path, and short passages from related engrams in this space/)).toBeDefined();
+  expect(screen.queryByText(/\bnotes?\b/)).toBeNull();
+  expect(screen.getByRole("region", { name: "Outside AI access" }).id).toBe("outside-ai");
   fireEvent.click(toggle);
   await waitFor(() => expect(toggle.checked).toBe(true));
   expect(sent).toEqual([{ method: "PUT", path: "/api/spaces/team/settings", body: { allow_outside_model: true } }]);

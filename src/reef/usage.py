@@ -110,7 +110,7 @@ async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None
     )
     if recorded:
         settings = get_settings().dream
-        if settings.enabled and settings.time and settings.outside_model:
+        if settings.can_run:
             from reef.jobs import DREAM_TIME
 
             await enqueue(

@@ -1039,7 +1039,7 @@ async def _dream_journal(request: Request, principal: Principal) -> dict:
 
     :param request: the incoming request
     :param principal: the authenticated reader
-    :returns: visible dreams and per-space actions
+    :returns: visible dreams and per-space actions, and whether a dream can run
     """
     try:
         offset = max(0, int(request.query_params.get("offset", "0")))
@@ -1049,6 +1049,7 @@ async def _dream_journal(request: Request, principal: Principal) -> dict:
     return {
         "dreams": page,
         "next_offset": offset + len(page) if len(page) == 50 else None,
+        "dreaming": await dreams.availability(principal),
     }
 
 

@@ -1045,6 +1045,37 @@ async def after_embedding(principal: Principal, engram_id: UUID, model_id: str) 
             await jobs.enqueue(principal, jobs.CHECK_DREAM, (dream.id,))
 
 
+async def availability(principal: Principal) -> dict:
+    """Say whether a dream can run for this person, for the empty journal.
+
+    A dream runs only when the server's switches are on and a space's owner
+    allows outside AI there. Only the person's own spaces are read, by the
+    names they use for them.
+
+    :param principal: the reader
+    :returns: whether this server dreams at all, how many of the person's
+        spaces allow outside AI, and the spaces they own that do not
+    """
+    aliases = await alias_map(principal)
+    rows = (
+        await Space.select(
+            Space.id, Space.owner_person_id, Space.allow_outside_model
+        ).where(Space.id.is_in(list(aliases)))
+        if aliases
+        else []
+    )
+    return {
+        "available": get_settings().dream.can_run,
+        "allowed_spaces": sum(row["allow_outside_model"] for row in rows),
+        "owned_spaces": sorted(
+            aliases[row["id"]]
+            for row in rows
+            if row["owner_person_id"] == principal.person_id
+            and not row["allow_outside_model"]
+        ),
+    }
+
+
 async def journal(
     principal: Principal,
     since: datetime | None = None,

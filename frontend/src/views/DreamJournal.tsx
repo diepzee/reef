@@ -5,6 +5,7 @@ import { apiGet, apiSend } from "../api";
 
 type Action = { action: string; kind: string; space: string; path?: string | null; undone: boolean; undo_note: string | null; can_undo: boolean };
 type Dream = { dream: string; at: string; status: string; reason_code?: string | null; spaces: Record<string, Record<string, number>>; actions: Action[]; can_undo: boolean };
+type Dreaming = { available: boolean; allowed_spaces: number; owned_spaces: string[] };
 const KINDS: Record<string, string> = { create: "Created engram", rewrite: "Rewrote engram", link: "Added link", unlink: "Retired link" };
 const NOTES: Record<string, string> = {
   undone: "Undone.", later_change: "Kept a later change.", subject_missing: "The engram or link is no longer here.",
@@ -20,6 +21,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function DreamJournal() {
   const [dreams, setDreams] = useState<Dream[] | null>(null);
+  const [dreaming, setDreaming] = useState<Dreaming | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,8 +32,8 @@ export default function DreamJournal() {
 
   useEffect(() => {
     let active = true;
-    apiGet<{ dreams: Dream[]; next_offset?: number | null }>(offset ? `/api/dreams?offset=${offset}` : "/api/dreams").then(
-      (data) => { if (active) { setDreams(data.dreams); setNextOffset(data.next_offset ?? null); setError(""); } },
+    apiGet<{ dreams: Dream[]; next_offset?: number | null; dreaming?: Dreaming }>(offset ? `/api/dreams?offset=${offset}` : "/api/dreams").then(
+      (data) => { if (active) { setDreams(data.dreams); setDreaming(data.dreaming ?? null); setNextOffset(data.next_offset ?? null); setError(""); } },
       () => { if (active) setError("Your dream journal could not be loaded."); },
     );
     return () => { active = false; };
@@ -61,7 +63,24 @@ export default function DreamJournal() {
     {!dreams && !error && <p role="status" className="muted">Loading journal…</p>}
     {dreams?.length === 0 && (
       <div className="empty-card">
-        <p>No dreams yet. This journal stays empty until dreaming is switched on.</p>
+        {!dreaming ? (
+          <p>No dreams yet.</p>
+        ) : !dreaming.available ? (
+          <p>No dreams yet. Dreaming is not switched on for Reef yet. There is nothing for you to switch on. This journal fills once it is.</p>
+        ) : dreaming.allowed_spaces > 0 ? (
+          <p>No dreams yet. A dream runs after a space’s owner uses Reef. It shows here when it finds a plan whose date has passed.</p>
+        ) : (
+          <>
+            <p>No dreams yet. Dreaming only runs in spaces whose owner allows outside AI. The owner does that on the space’s page, under “Outside AI access”.</p>
+            {dreaming.owned_spaces.length > 0 ? (
+              <p>Spaces you own: {dreaming.owned_spaces.map((space, i) => <span key={space}>
+                {i > 0 && ", "}<Link to={`/s/${encodeURIComponent(space)}#outside-ai`}>{space}</Link>
+              </span>)}</p>
+            ) : (
+              <p>You own no space, and only a space’s owner can allow it.</p>
+            )}
+          </>
+        )}
       </div>
     )}
     {(offset > 0 || nextOffset !== null) && (
