@@ -38,18 +38,18 @@ async def test_connector_fetch_names_only_visible_replacements(household) -> Non
         channel="person",
         relations=Relations({LinkKind.SUPERSEDES: ("household:old.md",)}),
     )
-    mine = await connector.fetch(writer, "", "page:household/old.md")
-    theirs = await connector.fetch(reader, "", "page:household/old.md")
+    mine = await connector.fetch(writer, "", "engram:household/old.md")
+    theirs = await connector.fetch(reader, "", "engram:household/old.md")
     [replacement] = mine["metadata"]["replaced_by"]
-    assert replacement["id"] == "page:personal/new.md"
+    assert replacement["id"] == "engram:personal/new.md"
     fetched = await connector.fetch(writer, "", replacement["id"])
     assert fetched["text"] == "renewal"
     assert replacement["url"] == fetched["url"]
     assert "replaced_by" not in theirs["metadata"]
     hits = (await connector.search(writer, "", "contract"))["results"]
     assert [hit["id"] for hit in hits[1:]] == [
-        "page:personal/new.md",
-        "page:household/old.md",
+        "engram:personal/new.md",
+        "engram:household/old.md",
     ]
     assert all(set(hit) == {"id", "title", "url"} for hit in hits)
 
@@ -118,12 +118,12 @@ async def test_the_url_points_at_the_engram_in_the_app(tx, household):
     me = principal_for(household["wouter"])
     await save_engram(me, "household", "boiler.md", "Vaillant.", message="x")
     result = first_hit(await tool_search(me, "Vaillant"))
-    assert result["url"].endswith("/app/s/household/p/boiler.md")
+    assert result["url"].endswith("/app/s/household/engram/boiler.md")
 
 
 async def test_fetch_refuses_an_unresolvable_id(tx, household):
     me = principal_for(household["wouter"])
-    assert (await tool_fetch(me, "page:household/nope.md"))["error"] == "not_found"
+    assert (await tool_fetch(me, "engram:household/nope.md"))["error"] == "not_found"
 
 
 async def test_fetch_refuses_a_malformed_id(tx, household):
@@ -156,7 +156,7 @@ async def test_the_protocol_result_does_not_displace_real_hits(tx, household):
     me = principal_for(household["wouter"])
     await save_engram(me, "household", "boiler.md", "Vaillant.", message="x")
     ids = [r["id"] for r in (await tool_search(me, "Vaillant"))["results"]]
-    assert "page:household/boiler.md" in ids
+    assert "engram:household/boiler.md" in ids
 
 
 async def test_fetching_the_protocol_id_returns_protocol_and_persona(tx, household):
@@ -201,10 +201,38 @@ async def test_search_cannot_see_another_persons_space(tx, household):
     assert all("secret.md" not in r["id"] for r in results)
 
 
+async def test_an_id_from_before_the_rename_fetches_the_same_engram(tx, household):
+    """A new id round-trips; an old ``page:`` id names the same engram.
+
+    The old id opens nothing more than the new one does: it is resolved
+    under the caller, like any id.
+    """
+    wouter = principal_for(household["wouter"])
+    partner = principal_for(household["partner"])
+    await save_engram(wouter, "household", "boiler.md", "Vaillant.", message="x")
+    await save_engram(wouter, "personal", "secret.md", "Private.", message="x")
+    results = (await tool_search(wouter, "Vaillant"))["results"]
+    assert not [r for r in results if "page:" in r["id"] or "cove" in str(r)]
+    [new_id] = [r["id"] for r in results if r["id"].endswith("boiler.md")]
+    assert new_id == "engram:household/boiler.md"
+    new = await tool_fetch(wouter, new_id)
+    old = await tool_fetch(wouter, "page:household/boiler.md")
+    assert new["id"] == new_id and old["id"] == "page:household/boiler.md"
+    assert {**old, "id": new_id} == new
+    assert new["metadata"] == {
+        "space": "household",
+        "path": "boiler.md",
+        "kind": "engram",
+    }
+    assert (await tool_fetch(partner, "page:personal/secret.md")) == {
+        "error": "not_found"
+    }
+
+
 async def test_fetch_of_a_space_the_caller_has_no_name_for_is_not_found(tx, household):
     """An id naming somebody else's space answers as one naming nothing."""
     partner = principal_for(household["partner"])
-    assert (await tool_fetch(partner, "page:wouter/secret.md")) == {
+    assert (await tool_fetch(partner, "engram:wouter/secret.md")) == {
         "error": "not_found"
     }
     assert (await tool_fetch(partner, "file:wouter/attachments/x")) == {
@@ -217,6 +245,6 @@ async def test_fetch_refuses_an_engram_the_caller_cannot_read(tx, household):
     wouter = principal_for(household["wouter"])
     partner = principal_for(household["partner"])
     await save_engram(wouter, "personal", "secret.md", "Private.", message="x")
-    assert (await tool_fetch(partner, "page:personal/secret.md"))[
+    assert (await tool_fetch(partner, "engram:personal/secret.md"))[
         "error"
     ] == "not_found"

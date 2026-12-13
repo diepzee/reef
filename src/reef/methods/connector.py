@@ -4,10 +4,13 @@ Some clients call only these two tools. ChatGPT outside developer mode limits
 a connector to them, and the same pair makes Reef usable as a company
 knowledge source. Their schemas and results follow that contract, not the
 rest of Reef: a search result is ``{id, title, url}``, a fetch is
-``{id, title, text, url, metadata}``. They are kept exactly as they were
-before the workflow methods, old words included (``page`` in ids and
-metadata, ``cove`` in metadata), because a connector may hold ids from
-before. Only the search hit they read names its space as ``space``.
+``{id, title, text, url, metadata}``.
+
+**Words.** What goes out says space and engram: an engram's id starts with
+``engram:``, and the metadata carries ``space`` and the kind ``engram``.
+What comes in may still be old: an id starting with ``page:``, handed out
+before the rename, names the same engram, because a connector may hold ids
+from before. :func:`fetch` answers with the id it was asked for.
 
 They take a ``reason`` as every method does, so they reach the call log,
 but their tools pass an empty one: the contract has no place to ask for it.
@@ -30,8 +33,11 @@ from reef.models import AccessKind
 from reef.protocol import build_instructions
 from reef.search import search_engrams
 
-#: The kinds of thing a connector id names, in the contract's old words.
-_ID_KINDS = ("page", "file")
+#: The kinds of thing a connector id names.
+_ID_KINDS = ("engram", "file")
+
+#: What an engram's id started with before the rename. Still accepted.
+_OLD_ENGRAM_KIND = "page"
 
 #: The id under which the operating protocol is offered as a document.
 #:
@@ -49,7 +55,7 @@ PROTOCOL_TITLE = "How to use this memory — read before answering"
 def _connector_id(kind: str, space: str, locator: str) -> str:
     """Build the id :func:`search` hands out and :func:`fetch` takes back.
 
-    :param kind: ``page`` or ``file``
+    :param kind: ``engram`` or ``file``
     :param space: the caller's name for the space
     :param locator: the engram's path or the file's key
     :returns: the id
@@ -63,10 +69,13 @@ def _split_connector_id(identifier: str) -> tuple[str, str, str] | None:
     Split on the first ``/`` only: engram paths contain slashes, space names
     do not.
 
-    :param identifier: an id previously produced by :func:`_connector_id`
+    :param identifier: an id previously produced by :func:`_connector_id`,
+        in today's words or the old ones
     :returns: kind, space and locator; None when the id is malformed
     """
     kind, _, remainder = identifier.partition(":")
+    if kind == _OLD_ENGRAM_KIND:
+        kind = "engram"
     if kind not in _ID_KINDS or not remainder:
         return None
     space, separator, locator = remainder.partition("/")
@@ -83,7 +92,9 @@ def _app_url(space: str, path: str) -> str:
     :returns: the URL
     """
     base = get_settings().web.base_url.rstrip("/")
-    return f"{base}/app/s/{space}/p/{path}"
+    if not path:
+        return f"{base}/app/s/{space}"
+    return f"{base}/app/s/{space}/engram/{path}"
 
 
 def _docs_url() -> str:
@@ -115,7 +126,7 @@ async def search(caller: Caller, reason: str, query: str) -> dict:
             title = hit["filename"]
             url = _app_url(hit["space"], "")
         else:
-            identifier = _connector_id("page", hit["space"], hit["path"])
+            identifier = _connector_id("engram", hit["space"], hit["path"])
             title = hit["title"] or hit["path"]
             url = _app_url(hit["space"], hit["path"])
         results.append({"id": identifier, "title": title, "url": url})
@@ -194,7 +205,7 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
         "title": attachment.filename or key,
         "text": text,
         "url": _app_url(space, ""),
-        "metadata": {"cove": space, "kind": "file", "mime": attachment.mime},
+        "metadata": {"space": space, "kind": "file", "mime": attachment.mime},
     }
 
 
@@ -271,7 +282,7 @@ async def _engram(principal: Principal, id: str, space: str, path: str) -> dict 
     refs = [
         {
             **ref,
-            "id": _connector_id("page", ref["space"], ref["path"]),
+            "id": _connector_id("engram", ref["space"], ref["path"]),
             "url": _app_url(ref["space"], ref["path"]),
         }
         for ref in replaced.get(engram.id, [])
@@ -282,9 +293,9 @@ async def _engram(principal: Principal, id: str, space: str, path: str) -> dict 
         "text": engram.body,
         "url": _app_url(space, path),
         "metadata": {
-            "cove": space,
+            "space": space,
             "path": path,
-            "kind": "page",
+            "kind": "engram",
             **({"replaced_by": refs} if refs else {}),
         },
     }
