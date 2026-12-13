@@ -219,6 +219,7 @@ async def static_client_with_icons(monkeypatch, tmp_path):
 
     (tmp_path / "index.html").write_text("<!doctype html><title>reef</title>")
     (tmp_path / "reef-icon.png").write_bytes(b"\x89PNG\r\n\x1a\nfake-png-bytes")
+    (tmp_path / "reef-touch-icon.png").write_bytes(b"\x89PNG\r\n\x1a\nfake-touch-bytes")
     (tmp_path / "reef.svg").write_text("<svg><!-- reef --></svg>")
     monkeypatch.setattr(get_settings().web, "static_dir", str(tmp_path))
     transport = httpx.ASGITransport(app=mcp.http_app())
@@ -238,6 +239,21 @@ async def test_apple_touch_icon_served(static_client_with_icons):
     response = await static_client_with_icons.get("/apple-touch-icon.png")
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/png"
+    assert response.content.endswith(b"fake-touch-bytes")
+
+
+def test_touch_icon_is_an_opaque_square():
+    """iOS paints transparency black, which swallows the mark's dark half."""
+    from pathlib import Path
+
+    from PIL import Image
+
+    icon = (
+        Path(__file__).resolve().parent.parent / "frontend/public/reef-touch-icon.png"
+    )
+    with Image.open(icon) as image:
+        assert image.size == (180, 180)
+        assert image.convert("RGBA").getextrema()[3] == (255, 255)
 
 
 async def test_favicon_svg_served(static_client_with_icons):
