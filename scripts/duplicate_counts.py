@@ -9,7 +9,8 @@ The cosine bands are for looking, not duplicate thresholds. Similarity
 cannot distinguish a duplicate from the same topic with different facts.
 Each engram counts once in a band, using its nearest other engram in the
 same space with the configured model and matching dimensions. Missing
-vectors and no comparable neighbour are separate counts. The title and
+vectors and no comparable neighbour are separate counts. Zero vectors have
+no cosine direction and do not supply a comparable neighbour. The title and
 exact-copy views restrict neighbours to that category; their unordered
 pair counts also include engrams without vectors. Titles are lowercased
 and whitespace collapsed; bodies have whitespace collapsed, preserving case.
@@ -106,7 +107,8 @@ async def count(principal: Principal) -> dict:
                     WHERE s.kind={{}}
                 ), nearest AS (
                     SELECT a.id, a.embedding IS NULL AS missing_vector,
-                      (SELECT max(1-(a.embedding <=> b.embedding))
+                      (SELECT max(NULLIF(1-(a.embedding <=> b.embedding),
+                                         'NaN'::float8))
                        FROM items b WHERE a.space_id=b.space_id AND a.id<>b.id
                        AND a.dims=b.dims AND {condition}) AS similarity,
                       (SELECT count(*) FROM items b

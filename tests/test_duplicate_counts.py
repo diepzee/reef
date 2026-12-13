@@ -103,6 +103,19 @@ async def test_missing_vectors_singletons_and_other_spaces(household):
     assert counts["personal"]["exact_body"]["pairs"] == 3
 
 
+async def test_zero_vector_is_not_high_similarity(household):
+    """Undefined cosine must not sort above every finite similarity."""
+    principal = caller_for(household["wouter"]).principal
+    async with transaction_scope():
+        await store(principal, "zero.md", vector=[0, 0])
+        await store(principal, "other.md", vector=[1, 0])
+        counts = await duplicate_counts.count(principal)
+    for kind in ("all", "same_title", "exact_body"):
+        assert counts["personal"][kind]["no_comparable_neighbour"] == 2
+        assert counts["personal"][kind]["at_least_095"] == 0
+        assert counts["personal"][kind]["missing_vectors"] == 0
+
+
 async def test_lengths_headings_and_numeric_output(household):
     """Strict length cutoffs, fenced headings and trailing newlines are counted."""
     principal = caller_for(household["wouter"]).principal
