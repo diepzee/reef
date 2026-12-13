@@ -18,6 +18,19 @@
          query. The signed-in app is behind auth and has nothing to offer
          search in any case. -->
     <meta name="robots" content="noindex, follow" />
+    <!-- The theme choice from the account menu, set before the stylesheet
+         loads so a reload never flashes the other theme. Same key and
+         values as src/theme.ts. No stored choice means: follow the device. -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("reef.theme");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

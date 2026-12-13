@@ -872,6 +872,16 @@ a.topbar-crumb:hover {
   margin-left: auto;
 }
 
+.acct-check {
+  margin-left: auto;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .acct-sep {
   height: 1px;
   background: var(--hairline);
