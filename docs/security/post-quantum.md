@@ -34,9 +34,9 @@ The operational notes are in the runbook: see "Post-quantum security
 | TLS certificate of `reefwith.me` | Classical signatures | No. This is the same everywhere on the web today | Certificate authorities and browsers |
 | `reef-app`, `reef-worker` and `reef-backup` to the database | TLS, required by `PGSSLMODE=require` on all three services. The connection negotiates `X25519MLKEM768` | Yes for the key exchange. `require` encrypts the connection but does not check the server's certificate | Reef (the variable, the app image) and Railway (the database image, Postgres 18.7) |
 | Between services on Railway's private network | Railway's WireGuard | No | Railway |
-| Reef to file storage (Cloudflare R2) | TLS | Not verified | Cloudflare decides what the endpoint accepts. Reef's image offers the hybrid key exchange |
-| Reef to the sign-in provider (WorkOS) | TLS | Not verified | WorkOS decides what the endpoint accepts. Reef's image offers the hybrid key exchange |
-| Reef to telemetry (Logfire) | TLS | Not verified | Pydantic (Logfire) decides what the endpoint accepts. Reef's image offers the hybrid key exchange |
+| Reef to file storage (Cloudflare R2) | TLS 1.3. The connection negotiates `X25519MLKEM768` | Yes for the key exchange. Checked from inside the app container on 13 Dec 2026 | Cloudflare decides what the endpoint accepts. Reef's image offers the hybrid key exchange |
+| Reef to the sign-in provider (WorkOS) | TLS 1.3. The connection negotiates `X25519MLKEM768` | Yes for the key exchange. Checked from inside the app container on 13 Dec 2026 | WorkOS decides what the endpoint accepts. Reef's image offers the hybrid key exchange |
+| Reef to telemetry (Logfire) | TLS 1.3. The connection negotiates `X25519MLKEM768` | Yes for the key exchange. Checked from inside the app container on 13 Dec 2026 | Pydantic (Logfire) decides what the endpoint accepts. Reef's image offers the hybrid key exchange |
 
 Reef's side of every outgoing connection comes from the app image. The image
 has OpenSSL 3.5.9. OpenSSL 3.5 is the first version that offers
@@ -50,7 +50,7 @@ OpenSSL offers post-quantum key exchange").
 |---|---|---|---|
 | Stored sign-in state for connectors: registrations and token sets, on the app's volume | AES-256-GCM. The key is derived from `REEF_JWT_SIGNING_KEY` with HKDF-SHA256 (`src/reef/oauth_store.py`). Records written before RUG-110 are in Fernet (AES-128). Reef still reads those, and rewrites each one as AES-256-GCM the first time it is read | Yes, once rewritten. A record that is never read again stays on AES-128 | Reef |
 | Stored files and backups, in Cloudflare R2 | AES-256, applied by the storage provider | Yes | Cloudflare. Reef does not encrypt files or dumps itself before upload |
-| The database disk | Unknown | Not verified | Railway |
+| The database disk | Railway's data processing agreement says "Databases are encrypted at rest". It names no algorithm and does not name volumes | Not verified. Symmetric disk encryption of normal strength would hold; Reef cannot check it from inside the service | Railway |
 
 AES-256 is considered safe against known quantum attacks. The best known
 attack (Grover's algorithm) halves the effective key length, which leaves 128
@@ -152,14 +152,29 @@ OpenSSL version above from changing without a pull request.
 
 ## Not yet verified
 
-1. **File storage (Cloudflare R2).** Whether the connection from Reef
-   negotiates `X25519MLKEM768`.
-2. **Sign-in provider (WorkOS).** The same question.
-3. **Telemetry (Logfire).** The same question.
-4. **The database disk.** Whether Railway encrypts it at rest.
-5. **A real connector signing in after the token-encryption change (#262).**
-   The tests cover both formats. Nobody has yet watched a real assistant
-   connect and sign in on the new build.
+1. **The database disk.** Railway's data processing agreement (Exhibit C)
+   says databases are encrypted at rest. It names no algorithm, and its
+   volume documentation says nothing about encryption. Reef's database is a
+   volume on a Railway service. Ask Railway to confirm that this covers
+   volumes, and with which algorithm.
+2. **A fresh sign-in by a real connector after the token-encryption change
+   (#262).** Connectors that were signed in before the change still work
+   and refresh their tokens on the new build (seen on 13 Dec 2026). Nobody
+   has yet watched a real assistant sign in from nothing.
+
+## Verified on 13 Dec 2026
+
+From inside the `reef-app` container (OpenSSL 3.5.9, which is also the
+library the app's Python uses), with OpenSSL's default offer and with only
+`X25519MLKEM768` offered, each of these completed a TLS 1.3 handshake with
+`X25519MLKEM768` and a valid certificate:
+
+- the file storage endpoint (`REEF_S3_ENDPOINT`);
+- the sign-in provider (`WORKOS_AUTHKIT_DOMAIN` and `api.workos.com`);
+- telemetry (`logfire-eu.pydantic.dev` and `logfire-us.pydantic.dev`).
+
+This shows what the endpoints accept and what the image offers. It was a
+handshake with `openssl s_client`, not a capture of the app's own requests.
 
 When you verify one, move its row in the inventory and date it.
 
