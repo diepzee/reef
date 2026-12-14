@@ -1,104 +1,193 @@
-# Gather dream — design before measurement
+# Gather dream — revised design before the second trial
 
-Status: draft for RUG-152, 14 December 2026. No candidate or prompt measurement
-has run. The job stays off. The owner approved the renewal and recall choices below before code.
+Status: RUG-152 rework, 14 December 2026. This replaces the first trial's
+candidate method and atomic-batch behaviour. The first trial and its refusals
+remain recorded. This design is fixed before implementation and the new trial.
+Dreaming stays off; neither pull request is merged by the worker.
 
-## Candidate method
+## Candidates: section neighbours, not title words
 
-Work within one owned, consenting space. Exclude every engram ever created by
-gather, including ones subsequently edited by a person, to prevent recursive
-summaries. Use exact Unicode-normalised title phrases (two to four words),
-capitalised title tokens of at least four letters, and common resolved wiki-link
-targets as topic anchors. An anchor must occur in at least three source engrams;
-body occurrences use word boundaries, not substring matching. Apply the same
-rules to Dutch and English. Do not use any evaluation item, path or phrase as a
-rule. Coalesce identical source sets, preferring the longest anchor, then sort
-stably. A model must still reject generic headings and look-alike topics.
+Work only in a consenting space with exactly one member, its owner. Count and
+skip other spaces. Retain the current-author check as a second guard; missing
+revisions are an explicit skip. Every engram with any historical gather
+provenance is excluded from sources and from other dream jobs, including time.
 
-Skip an exact coverage case when one source already contains all the others'
-normalised bodies. The model additionally decides whether one source already
-covers the topic semantically. Require one current author across the complete
-candidate group, using the author of the current revision, as the product does;
-skip and journal a count for multi-author groups, rather than partitioning one
-ambiguous topic into conveniently single-author groups.
+Compare two approaches:
 
-Fixed resource bounds: at most 32 candidate groups per dream, 3–10
-sources per group, and 30,000 source-body characters per request. Supply whole
-source bodies; refuse an oversized group rather than silently cutting evidence.
-The existing request, action and monetary caps remain tighter limits wherever
-they apply. H8 includes capped sweeps: an unchanged set of source ids/versions
-does not drain a backlog on later dreams. A source addition, edit, removal or
-loss of reachability permits a new sweep; failed batches release their claim.
-This may leave capped topics untouched until source memory changes. These are engineering bounds, not targets on the known scenarios.
+| Approach | Benefit | Limit and cost |
+|---|---|---|
+| Model proposes search phrases from the index, then product search finds sources | Compact discovery input and readable topic labels | Index descriptions can omit a paragraph-only subject; adds paid discovery calls and query embeddings, and proposal wording changes retrieval |
+| Neighbours of existing section vectors | Finds paragraph-level similarity despite unrelated titles; deterministic, no new embeddings or discovery model call | Needs current compatible vectors; semantic similarity is not identity, and unrelated text can be close |
 
-Limits: this misses subjects expressed only through paraphrases, common words
-without title/link anchors, groups larger than the cap, and oversized sources.
-A recurring anchor is only a candidate, not proof of identity or usefulness.
-No embedding or model call is needed for candidate generation.
+Choose section neighbours. Use only current section vectors from the configured
+embedding model; the whole-engram vector is a fallback for an engram without
+sections. Verify the stored content hash against the current text. Bound the
+read to 2,000 sections in stable path/anchor order; use at most 128 evenly
+spaced seeds from that order to bound distance work. For each seed, retain at
+most nine nearest other engrams with cosine similarity at least 0.80. Together
+with its own engram, a seed needs at least three distinct engrams. These are
+fixed engineering limits for a small, cheap proposal stage, not measured bars
+or claims that a score proves identity.
 
-## Model and rendering
+Merge member sets with Jaccard overlap at least 0.60, using deterministic order;
+do not expand a group beyond ten sources. Compare with historical overview
+source sets too, so another anchor cannot recreate substantially the same topic.
+Prefer the stable existing topic identity for renewal. Exact duplicate sets
+collapse. Consider at most eight model requests per space sweep, within the
+existing spend/request caps. Unvisited or over-budget candidates remain eligible.
+A group with more actions than the remaining cap is skipped, not a stop signal.
+A gather-specific small-memory cap defaults to 21 actions: one text action plus ten source links
+and up to ten retired links permits a ten-source renewal. The time job keeps its existing small-memory cap. Other defaults and
+all off switches remain unchanged.
 
-Through the existing Gemini client and spend reservation, first examine the
-differences between sources: identities, project identifiers, place and edition,
-dates, and conflicting values. Refuse look-alikes and already-covered topics.
-The proposed output is structured statements with source references and literal
-supporting quotes. Code verifies that source ids/quotes exist, every statement
-has a same-space citation, and no replacement link is introduced. Render plain
-language in the sources' language, with a wiki link on every statement. These
-syntactic checks do not prove entailment: the eval's independent checkers must
-measure that separately.
+Send whole source bodies, at most 60,000 characters for one group. Skip larger
+groups rather than silently truncating evidence. Missing/stale vectors, weak
+similarity, subjects split across section boundaries, groups beyond ten sources,
+and the seed/section/input caps can all hide a topic. Differences-first model checks
+must reject similar names, separate identities and different editions. No rule
+or prompt mentions a subject from an eval scenario.
 
-An older value is explicitly historical and dated. An undecided conflict stays
-an undecided conflict. The production implementation never imports the Codex
-stand-in; the eval supplies an adapter through the same model interface.
+## Independent topics and bounded output
 
-## Provenance and freshness
+Plan, validate and apply each topic independently, like the time job's isolated
+rewrites. An invalid proposal or a source-version race drops only that topic,
+with a reason code. A decision to gather fewer than three relevant sources is
+a decline. Remember declines/drops by the examined source-version snapshot;
+retry only after one of those sources changes. Do not mark cap-skipped groups
+as tried, and never release successful or declined claims because another topic
+failed. Persist completed topic claims with their closed outcomes as each topic
+finishes. An explicit eval recovery can release only an interrupted claim with
+no completed outcome, retaining all completed claims. A network, quota or timeout error fails the run, preserving previously
+committed topics and their claims. Retain exception class and reason code in
+the journal and Logfire, never exception text or source content. Do not create
+an empty dream header when there is no work; counted shared-space skips are
+work to report.
 
-Storage: provenance JSON on the current engram and each revision,
-containing the gather topic key, generation date, dream id, and exact source
-ids/versions/revision ids. Saving ordinary human or assistant text clears the
-current claim; historical provenance remains to prevent gather from taking that
-engram back. This is data, not a title convention or a body-only disclaimer.
+Model content contains only each source's path, title and body. A path is its
+citation key. Versions, revision ids and database timestamps stay in internal
+checks/provenance, never in the content request. Today is explicitly context,
+not a source of facts or event dates. Dates in an overview must come from bodies.
 
-At read/search time, compare source versions and reachability under the caller's
-row security, including same-space membership. Missing, moved or changed sources
-make the overview stale immediately. Do not supply stale overview claims to an
-assistant: return an explicit stale notice and readable source refs. The index
-must not expose its old description as current. Search must put stale overviews
-behind their sources. No write-time freshness cache is authoritative.
+Each statement is plain text, at most 500 characters. The rendered overview,
+including wiki links, is at most 6,000 characters. Every statement needs a quote
+of at least 20 non-whitespace characters, matched after whitespace normalisation.
+This prevents one-character evidence but does not prove a meaningful inference.
+Any web address in a statement must occur in its quoted evidence. Reject markup,
+control characters and generated links; code appends same-space wiki links.
+Store each statement, its quotes and the exact source ids/versions/revision ids
+in provenance. Independent audits still judge entailment, chronology, identity,
+completeness and unresolved contradictions: syntax alone cannot prevent a
+misleading paraphrase, selective quote or unsupported inference.
 
-Initial creation uses the existing create primitive, journal and source links.
-Undo must restore provenance as well as text/links; a human change makes the
-ordinary version guard refuse overwriting it. The web change, if small, is a
-provenance line and stale indication on the engram view.
+## Provenance, ownership and migration
 
-## Approved choices
+Use a separate small `gather_provenance` table, unique by engram id and generated
+version, with space id, stable topic identity and JSON evidence. Its space index
+supports one cheap existence probe. Space-level row security follows the other
+space tables. Keep historical rows after engram deletion or undo; there is no
+cascading foreign key to engrams/revisions. This is the topic tombstone: a missing
+or human-edited overview suppresses future creation, including overlapping source
+sets. There is no self-service reset in this version; a person can ask a
+maintainer to review and clear a suppression. Normal undo can restore text but
+does not silently restore permission for dreaming to take it over.
 
-Renew only untouched dream-created overviews in place, keeping their path,
-history, provenance and undo. Apply the same source checks as on creation in
-place of the ordinary rewrite fact-loss guard. With fewer than three surviving
-sources, leave the overview stale and count that in the journal; do not remove it.
+A human edit creates a version with no matching generated record: its text is
+human-owned and loses the claim. Renewal only rewrites an untouched generated
+version, in place, through gather-specific source checks. Fewer than three
+remaining sources leave it stale and counted. Undo restores the previous
+provenance/version association when appropriate and refuses to overwrite a
+person's later edit.
 
-Recall keeps the ordinary results exactly as without overviews. Append at most
-one current overview, with a passage of at most 1,500 characters, only if ordinary
-ranking would put it in the first five and its space is searched. Include its
-provenance and the ordinary length, partial and open-call fields. Never append a
-stale overview. The limit still counts ordinary results. Plain search and web
-search rank overviews normally, except stale ones follow their own sources.
+The migration creates only the new table, indexes, policies and grants. It does
+not alter or exclusively lock engrams/revisions. The foreign-key definition briefly locks `spaces`; the five-second lock timeout
+bounds waiting. The new table and its indexes take their normal DDL locks. Reversal drops the new table;
+old code works on the new schema because no existing columns change. The old,
+unmerged column migration is replaced; local dedicated/test databases that ran
+it must roll it back with that old migration before applying the revised one.
+No production database has this migration.
 
-H7 therefore has a deterministic source-preservation check and an empirical
-answer-quality check. Neither is replaced by the other.
+## Read cost and ranking
 
-## Evaluation and rollout
+Within a top-level read, share one indexed existence result. With spreading
+on, probe all readable spaces; with spreading off, probe only searched spaces.
+The owner approved this exception: readable cross-space edges compete within
+the neighbourhood's 2,000-edge cap, so an overview elsewhere must be excluded
+even when the searched space has none. Exact ordinary-result preservation takes
+priority. This costs one indexed probe in either case; a positive result permits
+the filtered neighbourhood query even for an overview-free searched space.
+With no overview anywhere the probe covers, issue main's original statements plus at most that
+one probe; in particular link neighbourhood SQL is byte-for-byte unchanged.
+No extra embedding, rerank or outside-model call is introduced.
 
-Keep B1–B12 unchanged. Evaluate the H and W criteria separately, reporting
-unsupported or ambiguous cases rather than relaxing the criteria. For a Codex
-writer stand-in, W2's different-provider requirement cannot be certified by a
-Codex checker; report it as provisional, and support Gemini writing plus Codex
-checks for the coordinator's final comparison. Two isolated checker calls must
-agree for H2; the owner still reads five exported overviews for W3.
+With provenance, read source ids, space ids, paths and versions only for live
+freshness; never source bodies. Missing, moved or inaccessible sources make a
+machine-owned overview stale immediately. Do not cache freshness across reads.
 
-The existing per-job time switch establishes the pattern for a new gather
-switch, also false by default. Keep the existing enable/outside-model switches,
-space consent, scheduling delay, shared daily spend, journal and undo. No
-production variable changes. Product and eval are separate pull requests.
+Recall needs two **candidate rankings**, not two complete searches. A single
+search pipeline gathers the ordinary candidates with overviews excluded before
+all limits, and the candidates for ordinary ranking with overviews. Share the
+single query embedding, candidate/document reads where possible, and one batched
+cross-encoder request over the union of needed documents. Run deterministic
+fusion, lifts and replacements independently on the two rankings; generated
+links and session hits never affect the ordinary branch. Use the ordinary
+branch's five results unchanged, then append at most one current overview from
+the normal branch's first five, capped at 1,500 characters. File handling and
+space filters apply to both. The cross-encoder contract scores query/document
+pairs independently; a listwise reranker would not support this equivalence.
+
+A single truncated mixed ranking cannot guarantee main's ordinary five: its
+candidate cut and reranker/lift population can already have displaced a source.
+The paired candidate collection above is the least extra work that preserves
+that guarantee. It may add bounded database candidate/lift statements when
+provenance exists, but never repeats the complete search, query embedding or
+rerank HTTP request. Pin statement traces and call counts for keyword, semantic,
+reranked, lifted and no-overview cases before the new trial; report the actual
+counts. Plain search sorts a stale overview after its already-matching sources,
+or last when none match. It never inserts a source that did not match.
+
+The local eight-source-plus-overview fixture measures the following complete
+recall costs (identity statements included). Larger memories and file results can
+add their existing reads; these are observations, not universal query budgets.
+
+| Route | Lifts off / on: statements | Query embeddings | Rerank calls |
+|---|---:|---:|---:|
+| Words | 18 / 22 | 0 | 0 |
+| Hybrid | 22 / 25 | 1 | 0 |
+| Reranked hybrid | 24 / 27 | 1 | 1 |
+
+No-overview tests pin the complete statement list to the unchanged pipeline plus
+one existence probe, with both lifts on and off. Open, brief, catch_up, fetch,
+index and export have corresponding statement comparisons. The cross-space cap
+fixture adds more than 2,000 generated edges elsewhere and keeps the ordinary
+searched-space results identical.
+
+## Every text read
+
+| Path | Current overview | Out-of-date overview |
+|---|---|---|
+| recall | Provenance, normal partial/open fields; optional extra hit | Never appended; old claims withheld |
+| search, web search | Provenance and normal hit | Notice replaces claims; sorts behind matching sources only |
+| open | Provenance and body | Notice and readable source refs instead of body |
+| open with as_of | Historical dream text carries an explicit not-current notice | Same historical notice, never presented as current evidence |
+| brief | Provenance with selected text | Notice instead of stale description/body |
+| catch_up | Generated revisions withheld; journal counts only | Generated revisions withheld; no stale text |
+| connector fetch | Provenance with text | Notice instead of stale text |
+| index | Provenance with description | Notice instead of old description |
+| web engram API/view | Provenance line and body | Prominent notice accompanying stored historical body |
+| export | Provenance accompanying text | Explicit stale notice accompanying historical text |
+
+Use real row-security tests with a second person and shared memberships. No
+read may reveal inaccessible source paths. Human-owned former overviews are
+ordinary text, but no dream job ever treats them as sources or rewrites them.
+
+## Second declared trial
+
+After implementation and deterministic checks, freeze the revised code/protocol
+manifest and run the known 20 scenarios once, three answers per condition, with
+the Codex writer stand-in. Keep scenarios, question scoring and B1–B12 unchanged.
+Report proposed/declined/dropped topics by reason, output count, overviews per
+100 source engrams, calls/cost/time, every overview's two isolated H2–H5/W2 audits,
+exports, and a/b before-after tables. W2 needs another provider for certification;
+Codex-on-Codex remains explicitly uncertified. Do not tune from this run. Zero
+outputs is again a reportable result, not a reason to weaken a check. Blind B
+and owner review remain separate coordinator/owner steps.

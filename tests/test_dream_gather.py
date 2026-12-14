@@ -7,16 +7,18 @@ from uuid import UUID, uuid4
 import pytest
 from conftest import caller_for, save_as
 
+from reef import sections
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.dream_gather import candidates, metadata, render
+from reef.dream_gather import candidates, render
 from reef.dream_gather_job import run_space
 from reef.dream_model import Usage
 from reef.dreams import DreamRefused, undo_actions
 from reef.engrams import get_engram
+from reef.gather_provenance import attach, machine
 from reef.methods import find
-from reef.models import Dream, Engram, Link
+from reef.models import Dream, Engram, EngramEmbedding, GatherProvenance, Link
 from reef.search import recall_hits, search_engrams
 from reef.spaces import outside_model_settings
 
@@ -46,7 +48,7 @@ class FakeModel:
             "statements": [
                 {
                     "text": s["body"].strip(),
-                    "evidence": [{"source": s["id"], "quote": s["body"].strip()}],
+                    "evidence": [{"source": s["path"], "quote": s["body"].strip()}],
                 }
                 for s in request["sources"]
             ],
@@ -60,6 +62,23 @@ def switches(monkeypatch):
         monkeypatch.setattr(get_settings().dream, key, True)
     FakeModel.calls = 0
     FakeModel.failure = False
+
+
+async def seed_vectors(caller, rows, vector=(1, 0, 0)):
+    """Store deterministic fake section vectors, never call an embedding model."""
+    async with transaction_scope():
+        await arm(caller.principal)
+        for row in rows:
+            await EngramEmbedding.delete().where(EngramEmbedding.engram_id == row.id)
+            for piece in sections.split(row.title, row.description, row.body):
+                await EngramEmbedding(
+                    engram_id=row.id,
+                    section_anchor=piece.anchor,
+                    model_id=get_settings().embedding.model,
+                    dims=len(vector),
+                    content_hash=piece.content_hash,
+                    embedding=str(list(vector)),
+                ).save()
 
 
 async def setup(world):
@@ -77,6 +96,7 @@ async def setup(world):
     ]
     async with transaction_scope():
         await outside_model_settings(caller.principal, "personal", True)
+    await seed_vectors(caller, rows)
     return caller, rows
 
 
@@ -85,7 +105,8 @@ async def overview(caller):
     async with transaction_scope():
         await arm(caller.principal)
         rows = await Engram.objects()
-        return next(r for r in rows if metadata(r.dream_provenance))
+        await attach(rows)
+        return next(r for r in rows if machine(r))
 
 
 async def run(caller):
@@ -115,7 +136,7 @@ async def test_create_idempotent_and_exact_undo(world):
         )
         assert not await Link.exists().where(Link.kind == "supersedes")
     calls = FakeModel.calls
-    assert (await run(caller))["status"] == "applied"
+    assert (await run(caller))["reason_code"] == "no_candidates"
     assert FakeModel.calls == calls
     hits = await recall_hits(caller.principal, "Marigold", "personal", 5)
     assert [h["path"] for h in hits if not h.get("dreaming")] == [
@@ -169,7 +190,8 @@ async def test_human_edit_takes_ownership(world):
     assert FakeModel.calls == calls
     async with transaction_scope():
         current = await get_engram(caller.principal, "personal", generated.path)
-        assert not metadata(current.dream_provenance)
+        await attach([current])
+        assert not machine(current)
         assert current.body == "My own account of Marigold."
 
 
@@ -186,24 +208,31 @@ async def test_failure_is_a_failed_journal(world):
         assert journal.status == "refused"
 
 
-def test_general_candidates_and_mixed_authors():
-    """One bilingual rule accepts title anchors, never partitions mixed authors."""
+async def test_body_paragraph_candidates_and_mixed_authors(world):
+    """Section neighbours find body-only mentions, with no title vocabulary rule."""
+    caller, rows = await setup(world)
     rows = [
-        SimpleNamespace(
-            id=uuid4(),
-            path=f"p{i}.md",
-            title="Berkendal",
-            body=f"Berkendal detail {i}.",
+        await save_as(
+            caller,
+            "personal",
+            row.path,
+            "# Routine record\n\nUnrelated housekeeping details.\n\n## Miscellaneous\n\n"
+            + row.body,
+            title=f"Routine {number}",
         )
-        for i in range(3)
+        for number, row in enumerate(rows)
     ]
-    author = uuid4()
-    authors = {r.id: author for r in rows}
-    found, _ = candidates(rows, authors, set())
-    assert len(found) == 1
-    authors[rows[0].id] = uuid4()
-    found, skipped = candidates(rows, authors, set())
-    assert not found and skipped["multiple_authors"] == 1
+    await seed_vectors(caller, rows)
+    assert all("Marigold" not in row.title for row in rows)
+    author = caller.principal.person_id
+    async with transaction_scope():
+        await arm(caller.principal)
+        found, _ = await candidates(rows, {r.id: author for r in rows}, set())
+        assert len(found) == 1
+        authors = {r.id: author for r in rows}
+        authors[rows[0].id] = uuid4()
+        found, skipped = await candidates(rows, authors, set())
+        assert not found and skipped["multiple_authors"] == 1
 
 
 def test_citations_are_not_trusted():
@@ -218,7 +247,7 @@ def test_citations_are_not_trusted():
         "statements": [
             {
                 "text": "A claim",
-                "evidence": [{"source": str(rows[0].id), "quote": "invented"}],
+                "evidence": [{"source": rows[0].path, "quote": "invented"}],
             }
         ],
     }
@@ -281,54 +310,64 @@ async def test_no_overview_baseline_and_stale_order(world):
     assert all("650" not in h["passage"] for h in hits)
 
 
-async def test_failed_batch_releases_unwritten_attempts(world):
-    """A later service failure must not permanently consume earlier proposals."""
-    caller, _ = await setup(world)
-    for i, body in enumerate(
-        (
-            "Pinewood costs 120 euro.",
-            "Pinewood meets on Friday.",
-            "Pinewood is at the harbour.",
+async def add_topic(caller, topic, vector):
+    """Add another disjoint fictional vector group for independent-topic tests."""
+    rows = [
+        await save_as(
+            caller,
+            "personal",
+            f"{topic.lower()}-{i}.md",
+            f"{topic} {fact}.",
+            title=topic,
         )
-    ):
-        await save_as(caller, "personal", f"pinewood-{i}.md", body, title="Pinewood")
+        for i, fact in enumerate(
+            (
+                "costs a total of 120 euro",
+                "meets every Friday at noon",
+                "is located near the harbour",
+            )
+        )
+    ]
+    await seed_vectors(caller, rows, vector)
+    return rows
+
+
+async def test_service_failure_preserves_earlier_topic_and_claim(world):
+    """A service failure fails the run but never rolls back another topic."""
+    caller, _ = await setup(world)
+    await add_topic(caller, "Pinewood", (0, 1, 0))
 
     class FailsSecond(FakeModel):
         async def gather(self, request):
+            """Fail after the first independent topic was committed."""
             output = await super().gather(request)
             if self.usage.requests == 2:
                 raise RuntimeError("fictional second request failure")
             return output
 
     result = await run_space(caller.principal, "personal", model_factory=FailsSecond)
-    assert result["status"] == "refused"
+    assert result["status"] == "refused" and result["exception_class"] == "RuntimeError"
     assert FakeModel.calls == 2
     async with transaction_scope():
         await arm(caller.principal)
         failed = await Dream.objects().get(Dream.id == UUID(result["dream"]))
-        assert failed.attempted_versions == []
+        assert len(failed.attempted_versions) == 1
+        assert await GatherProvenance.count() == 1
     FakeModel.calls = 0
     assert (await run(caller))["status"] == "applied"
-    assert FakeModel.calls == 2
+    assert FakeModel.calls == 1
 
 
-async def test_capped_sweep_is_unchanged_on_second_dream(world):
-    """H8 includes capped batches: unchanged inputs cannot drain a hidden backlog."""
+async def test_capped_topics_stay_eligible(world, monkeypatch):
+    """Only topics actually judged are claimed; capped topics run next time."""
     caller, _ = await setup(world)
-    for topic in ("Pinewood", "Brookfield"):
-        for i, fact in enumerate(
-            ("costs 120 euro", "meets on Friday", "is at the harbour")
-        ):
-            await save_as(
-                caller,
-                "personal",
-                f"{topic.lower()}-{i}.md",
-                f"{topic} {fact}.",
-                title=topic,
-            )
+    await add_topic(caller, "Pinewood", (0, 1, 0))
+    await add_topic(caller, "Brookfield", (0, 0, 1))
+    monkeypatch.setattr(get_settings().dream, "gather_small_cap", 8)
     assert (await run(caller))["status"] == "applied"
-    assert FakeModel.calls == 2  # Two creates and six source links fit the cap of ten.
+    assert FakeModel.calls == 2
     result = await run(caller)
     assert result["status"] == "applied"
-    assert result["candidate_skips"]["unchanged_sources"] == 1
-    assert FakeModel.calls == 2
+    assert FakeModel.calls == 3
+    assert (await run(caller))["reason_code"] == "no_candidates"
+    assert FakeModel.calls == 3

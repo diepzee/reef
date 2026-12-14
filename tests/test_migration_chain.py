@@ -24,6 +24,7 @@ It is the slowest test here by an order of magnitude. It earns it.
 """
 
 import asyncio
+import importlib
 import os
 import sys
 
@@ -536,3 +537,36 @@ async def test_dream_revision_validation_releases_the_installation_lock(
         )
     finally:
         await observer.close()
+
+
+async def test_gather_migration_up_down_and_old_content_queries(drilled):
+    """The isolated table reverses cleanly while old content queries still run."""
+    migration = importlib.import_module(
+        "reef.piccolo_migrations.reef_2026_12_14t12_00_00_000000"
+    )
+    connection = await asyncpg.connect(drilled)
+    try:
+        async with connection.transaction():
+            before = await connection.fetch(
+                "SELECT table_name, column_name, data_type FROM information_schema.columns WHERE table_name IN ('engrams', 'revisions') ORDER BY table_name, ordinal_position"
+            )
+            await connection.execute("DROP TABLE gather_provenance")
+            assert (
+                await connection.fetchval("SELECT to_regclass('gather_provenance')")
+                is None
+            )
+            for statement in migration.STATEMENTS:
+                await connection.execute(statement)
+            assert await connection.fetchval(
+                "SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE relname = 'gather_provenance'"
+            )
+            after = await connection.fetch(
+                "SELECT table_name, column_name, data_type FROM information_schema.columns WHERE table_name IN ('engrams', 'revisions') ORDER BY table_name, ordinal_position"
+            )
+            assert before == after
+            assert not any("dream_provenance" in r["column_name"] for r in after)
+            # Old workers can select the complete old tables on the new schema.
+            await connection.fetch("SELECT * FROM engrams LIMIT 0")
+            await connection.fetch("SELECT * FROM revisions LIMIT 0")
+    finally:
+        await connection.close()

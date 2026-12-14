@@ -141,6 +141,7 @@ off.
 | `REEF_DREAM_MAX_ACTIONS` | 200 |
 | `REEF_DREAM_MAX_REQUESTS` | 60 |
 | `REEF_DREAM_SMALL_CAP` | 10 |
+| `REEF_DREAM_GATHER_SMALL_CAP` | 21 |
 | `REEF_DREAM_DELAY_SECONDS` | 3,600 |
 | `REEF_DREAM_EVAL_TODAY` | read only by `scripts/eval/dream_run.py` |
 
@@ -271,51 +272,51 @@ own `REEF_DREAM_GATHER=0` switch; enable/outside-model switches, owner consent,
 recorded-use delay, action limits, daily spend, journal and undo still apply.
 Nothing is enabled by this change.
 
-The [design](../specs/2026-12-14-dream-gather.md) fixes the candidate rules before
-measurement. Title phrases, capitalised title words and common local wiki-link
-targets propose groups; they do not prove identity. The model checks differences
-and existing coverage first. Groups with several current authors are skipped
-and counted. Groups have 3–10 sources and at most 30,000 whole-body characters;
-at most 32 groups are considered per dream, within the existing tighter caps.
-This misses paraphrases, subjects without these anchors and oversized groups.
+The [design](../specs/2026-12-14-dream-gather.md) fixes the revised rules before
+measurement. Existing current section vectors propose groups from body content:
+at most 2,000 sections, 128 seeds, cosine similarity at least 0.80, 3–10 sources.
+Near-identical member sets collapse at Jaccard overlap 0.60. Each group sends at
+most 60,000 body characters; at most eight writer requests run per space. These
+limits bound work; they do not prove identity. Missing vectors, weak similarity,
+section boundaries and caps can hide topics. Only owner-only, single-member
+spaces qualify; current authors must also agree.
 
-The model returns statements and literal source quotes. Code checks source ids,
-versions and quotes and renders a same-space wiki link on every statement. These
-checks do not prove meaning: the separate eval must check entailment, look-alikes,
-current values, contradictions and usefulness. There is no `replaces` link or
-special ranking boost. Every source remains intact.
+Each topic is planned, checked and applied independently. A decline, invalid
+proposal or source race is remembered with that topic's source versions. A cap
+skips a topic without claiming it. A service error fails the run, preserving
+other topics already committed. The gather small-memory cap is 21 actions,
+allowing creation or renewal from ten sources; time keeps its cap of ten.
 
-Current engrams and revisions store `dream_provenance`: job, topic, date, dream,
-generated version and source ids, versions and revision ids. Reads compare those
-versions with the currently accessible sources. A change, deletion or move out
-of reach makes the overview stale immediately. Assistant reads withhold its old
-claims; the index and search show the stale notice. Plain search puts it after
-its available sources. The web view labels its provenance and staleness while
-retaining text for the person to inspect or edit.
+The writer sees only path, title and body, with today separately marked as
+context. Code requires body quotes of at least 20 non-whitespace characters,
+checks versions, and adds same-space wiki links. Each statement is at most 500
+characters; the full overview is at most 6,000. Web addresses must occur in the
+quoted evidence. These checks do not prove meaning: the eval audits entailment,
+look-alikes, chronology, contradictions and usefulness. No source is rewritten,
+and no overview uses `replaces` or receives a special ranking boost.
 
-Recall preserves its ordinary results by excluding generated overviews before
-candidate limits and ranking. At most one current overview is appended, only if
-ordinary ranking would place it in the first five. Its passage has the existing
-1,500-character ceiling and length/open fields. `limit` counts ordinary results;
-the linked sources remain the evidence. Overview links do not spread ranking
-weight, so adding them cannot change the ordinary ranking.
+The separate `gather_provenance` table stores generated versions, source
+versions and revision ids, and every statement's quote and source. Reads compare
+source versions without reading source bodies. A source change, deletion or lost
+access makes the overview stale immediately. Assistant paths withhold its claims;
+web and exports carry a notice. Plain search puts it behind matching sources,
+or last when none match, without adding non-matching sources.
 
-The next dream can renew an untouched generated overview in place, with the same
-source checks and full history/undo. The ordinary rewrite fact-loss guard does
-not apply to that renewal: a changed source can require removing a claim. With
-fewer than three remaining sources it stays stale and the journal counts the
-skip. An ordinary edit clears the current attribution; history prevents gather
-from taking that engram over again. Failed model/service runs are refused, not
-reported as successful partial dreams.
+Recall keeps the ordinary results exactly as without overviews. One search uses
+two candidate populations, one query embedding and at most one rerank request.
+It appends at most one current overview only if normal ranking places it in the
+first five, with at most 1,500 passage characters. `limit` counts ordinary hits.
+With no overviews, read paths add at most one indexed existence probe. When
+spreading is on, that probe covers all readable spaces: generated edges elsewhere
+must not consume the shared neighbourhood cap. Otherwise it covers searched spaces.
 
-The migration adds JSONB provenance columns to engrams and revisions. It briefly
-locks each table exclusively, with a five-second timeout and atomic rollback.
-The constant defaults require no table rewrite on supported PostgreSQL.
-Reversing it removes provenance, leaving all text intact; turn the job off
-before reverting product code and schema together.
+Only an untouched generated overview may be renewed. Fewer than three remaining
+sources leave it stale and counted. A person's edit removes current attribution;
+deletion or undo retains a topic tombstone, preventing recreation. There is no
+self-service reset; ask a maintainer to review suppression. Other dream jobs
+exclude every engram with gather history, including one a person later edited.
 
-To satisfy H8 even at a cap, gather claims the whole space's source-version
-snapshot. An unchanged later dream makes no further changes, including to a
-backlog left by the cap. Any source addition, edit, deletion or lost access
-allows another sweep. Failed batches release their snapshot and proposal claims.
-This deliberately leaves capped topics waiting until source memory changes.
+The migration creates a separate space-secured table without altering engrams
+or revisions. It does not exclusively lock those hot tables. Its reverse removes
+attribution and suppression history but keeps text. Keep dreaming off during a
+rollback. Old code remains compatible with the new schema.
