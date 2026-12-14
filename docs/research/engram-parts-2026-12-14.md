@@ -62,7 +62,10 @@ opened by this fixed policy, deliberately exposing that policy's cost.
 Reproduce with the deterministic command and blind scenario format in
 [`RECALL-LONG.md`](../../eval/dream/headroom/RECALL-LONG.md). Local exact
 deliveries and code/input digests are under
-`eval/dream/results/rug158-known-01/`; private questions were never inspected.
+`eval/dream/results/rug158-known-02/`; the final rerun had exactly the same
+metrics as the first run. The compact result is committed as
+[`parts-result-v1.json`](../../eval/dream/headroom/parts-result-v1.json).
+Private questions were never inspected.
 
 ## Validation and remaining work
 
@@ -71,8 +74,21 @@ deliveries and code/input digests are under
   attempt failed to connect to local PostgreSQL and ran no assertions;
   the authorized rerun passed.
 - `JUST_DOTENV_LOAD=false just lint`: passed.
-- Full Python suite and the full local conversation set are running. Final
-  results will replace this line before the worker hands off the PR.
+- Full local conversation set, once: **31 pass, 1 review, 5 skipped, 2 fail**,
+  using gpt-6-astra with lexical retrieval. The five skips require the absent
+  local file service. `not-in-memory` is explicitly marked for human review.
+  All seeded engrams were removed by the final reset. Report:
+  `~/.reef-conversations/reports/2026-12-14T15-30-28Z-local.md`.
+- Both conversation failures were mandatory-open assertions: recall had
+  delivered the exact replay limit, and both answers correctly said 47 minutes.
+  The original deep-fact question, fixture and answer checks are unchanged;
+  it now requires the exact evidence from the correct source, through recall
+  or open, instead of an unnecessary open. The new part-only question now
+  explicitly requests a part read. Its checks still forbid a whole read.
+  This test adjustment follows the protocol's “open only when needed” rule;
+  no product budget or selection rule was tuned to the outcomes.
+- Full Python suite and the four targeted long-engram conversation reruns
+  are in progress. Final results will replace this line before handoff.
 
 No Linear changes were made, per the task's explicit rule. The dispatched
 fresh worktree/branch was used; it began exactly at `origin/main` (`e458263`).

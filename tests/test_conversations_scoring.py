@@ -412,7 +412,7 @@ async def test_all_tools_covered():
 def test_scenarios_are_well_formed():
     """Reads come before writes, ids are unique, and writes check the memory."""
     scenarios = load(SCENARIOS)
-    assert len(scenarios) == 38
+    assert len(scenarios) == 39
     ids = [scenario["id"] for scenario in scenarios]
     assert len(ids) == len(set(ids))
     kinds = [scenario["kind"] for scenario in scenarios]
@@ -2368,6 +2368,31 @@ def test_part_only_scenario_requires_part_and_refuses_whole():
     ):
         session = _session("recall")
         session.tool_calls.append(ToolCall("reef_local", "open", {"refs": refs}, True))
+        assert _score(scenario, session).verdict == expected
+
+
+def test_source_evidence_checks_delivered_text_and_ref():
+    """Correct recall text can replace an unnecessary open; metadata cannot."""
+    evidence = {"ref": "personal/long.md", "text": "The fee is 37 euro."}
+    scenario = _scenario(
+        facts=[], engrams=[], tools_required=["recall"], source_evidence=[evidence]
+    )
+    for item, expected in (
+        ({"ref": evidence["ref"], "passage": evidence["text"]}, "pass"),
+        ({"ref": "personal/wrong.md", "passage": evidence["text"]}, "fail"),
+        (
+            {
+                "ref": evidence["ref"],
+                "outline": evidence["text"],
+                "passage": "Nothing here.",
+            },
+            "fail",
+        ),
+    ):
+        session = _session()
+        session.tool_calls.append(
+            ToolCall("reef_local", "recall", {}, True, output_text=json.dumps([item]))
+        )
         assert _score(scenario, session).verdict == expected
 
 

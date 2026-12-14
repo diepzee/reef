@@ -18,7 +18,12 @@ def test_full_local_conversations() -> None:
     from reef.config import DatabaseSettings
 
     root = Path(__file__).resolve().parents[1]
-    output = root / "eval/dream/results/rug158-conversations"
+    only = os.environ.get("REEF_PART_CONVERSATIONS_ONLY", "").split()
+    output = (
+        root
+        / "eval/dream/results"
+        / ("rug158-conversations-focused" if only else "rug158-conversations")
+    )
     output.mkdir(parents=True, exist_ok=True)
     temporary = output / "temporary"
     temporary.mkdir(exist_ok=True)
@@ -37,7 +42,13 @@ def test_full_local_conversations() -> None:
     environment.pop("REEF_SEED_DATABASE_URL", None)
     with (output / "run.log").open("w") as log:
         result = subprocess.run(
-            [sys.executable, "scripts/conversations/run.py", "--target", "local"],
+            [
+                sys.executable,
+                "scripts/conversations/run.py",
+                "--target",
+                "local",
+                *(["--only", *only] if only else []),
+            ],
             cwd=root,
             env=environment,
             stdout=log,

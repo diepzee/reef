@@ -1022,7 +1022,18 @@ async def test_tags_before_the_match_do_not_shift_the_passage(tx, household):
     await save_engram(me, "personal", "abo.md", body, message="x", title="Abo")
     [hit] = await search_engrams(me, "mosselkoerier opgezegd", passages=True)
     assert "<br>" not in hit["snippet"]
-    assert hit["passage"] == widened("Abo", body, body.index(TAGGED))
+    # Long passages now carry literal source text, with synthetic title/gap
+    # lines removed so their block reference identifies the whole passage.
+    assert hit["passage"] == body[body.index(TAGGED) :][:1500]
+    from reef import parts
+    from reef.methods.find import _parse_ref
+
+    parsed = _parse_ref(hit["part_ref"])
+    assert parsed and parsed.part
+    assert (
+        hit["passage"]
+        in parts.Document(body).read("personal/abo.md", parsed.part)["body"]
+    )
 
 
 def test_text_that_only_looks_like_a_tag_is_not_skipped():

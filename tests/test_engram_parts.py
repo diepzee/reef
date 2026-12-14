@@ -250,6 +250,26 @@ def test_leading_whitespace_belongs_to_first_block():
     assert document.starts == [0, document.body.index("Paragraph")]
 
 
+def test_deep_passage_in_one_oversized_block_keeps_exact_offset():
+    """The selected text can be deep inside a block, beyond the first part."""
+    from reef.search import _part_payload
+
+    body = "x" * 15000 + "The target value is 37 euro. " + "y" * 15000
+    hit = {
+        "space": "personal",
+        "path": "test.md",
+        "passage": "Synthetic title\n\n…\n\nThe target value is 37 euro.",
+        "snippet": "The target value is 37 euro.",
+    }
+    _part_payload(hit, body, "target value")
+    opened = read(parts.Document(body), hit["part_ref"])
+    assert hit["passage"].startswith("The target value is 37 euro.")
+    assert hit["passage"] in opened["body"]
+    assert opened["range"][0] > 10000
+    assert opened["blocks"] == [1, 1]
+    assert len(opened["body"]) <= parts.BODY_CHARS
+
+
 @pytest.mark.parametrize("size", [100, 10000])
 async def test_open_part_adds_no_database_statement(household, monkeypatch, size):
     """Part shaping uses exactly the SQL of the existing whole read."""

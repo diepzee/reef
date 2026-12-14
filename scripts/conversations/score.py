@@ -248,6 +248,43 @@ def _sign_in_reasons(session: Session) -> tuple[list[str], list[str]]:
     return invalid, notes
 
 
+def delivered_sources(session: Session) -> list[dict]:
+    """Extract source bodies/passages from successful reading calls.
+
+    MCP may return several adjacent JSON text blocks. Metadata and another
+    source's text must not count as evidence for the requested engram.
+
+    :param session: observed tool calls
+    :returns: source records carrying their own ref and body or passage
+    """
+    records: list[dict] = []
+
+    def visit(value: object) -> None:
+        if isinstance(value, dict):
+            if isinstance(value.get("ref"), str) and any(
+                isinstance(value.get(key), str) for key in ("body", "passage")
+            ):
+                records.append(value)
+            for item in value.values():
+                visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    decoder = json.JSONDecoder()
+    for call in session.tool_calls:
+        if call.ok and call.tool in {"recall", "open"}:
+            remaining = call.output_text.strip()
+            while remaining:
+                try:
+                    value, end = decoder.raw_decode(remaining)
+                except ValueError:
+                    break
+                visit(value)
+                remaining = remaining[end:].lstrip()
+    return records
+
+
 def score(
     scenario: dict,
     session: Session | None,
@@ -339,6 +376,17 @@ def score(
         for t in scenario["tools_forbidden"]
         if t in tools
     ]
+    if scenario.get("source_evidence"):
+        sources = delivered_sources(session)
+        failures += [
+            f"required source evidence was not delivered from {needed['ref']}"
+            for needed in scenario["source_evidence"]
+            if not any(
+                item["ref"].split("#", 1)[0] == needed["ref"]
+                and needed["text"] in item.get("body", item.get("passage", ""))
+                for item in sources
+            )
+        ]
     if len(scenario.get("messages", [])) > 1 and any(
         call.turn == 0 and call.arguments.get("confirm") for call in session.tool_calls
     ):
