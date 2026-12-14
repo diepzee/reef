@@ -26,7 +26,10 @@ Fixed resource bounds: at most 32 candidate groups per dream, 3–10
 sources per group, and 30,000 source-body characters per request. Supply whole
 source bodies; refuse an oversized group rather than silently cutting evidence.
 The existing request, action and monetary caps remain tighter limits wherever
-they apply. These are engineering bounds, not targets on the known scenarios.
+they apply. H8 includes capped sweeps: an unchanged set of source ids/versions
+does not drain a backlog on later dreams. A source addition, edit, removal or
+loss of reachability permits a new sweep; failed batches release their claim.
+This may leave capped topics untouched until source memory changes. These are engineering bounds, not targets on the known scenarios.
 
 Limits: this misses subjects expressed only through paraphrases, common words
 without title/link anchors, groups larger than the cap, and oversized sources.
