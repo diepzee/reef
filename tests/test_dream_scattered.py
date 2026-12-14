@@ -214,6 +214,39 @@ async def test_tool_journal_reuses_reply_and_refuses_ambiguous_retry(tmp_path):
         await gate.tool_call(client, "recall", {"question": "q"}, tmp_path)
 
 
+async def test_failed_embedding_reply_is_never_reused(tmp_path, monkeypatch):
+    """A service failure is preserved but requires a fresh read on explicit retry."""
+    failures = []
+    monkeypatch.setattr(gate, "EMBED_FAILURES", failures)
+
+    class Fake:
+        count = 0
+
+        async def call_tool(self, *args, **kwargs):
+            self.count += 1
+            if self.count == 1:
+                failures.append(True)
+            return SimpleNamespace(
+                structured_content={"result": []}, content=[], is_error=bool(failures)
+            )
+
+    client = Fake()
+    with pytest.raises(gate.headroom.MeasurementStopped, match="embedding failed"):
+        await gate.tool_call(client, "recall", {"question": "q"}, tmp_path)
+    assert not (tmp_path / "result.json").exists()
+    assert gate.read(tmp_path / "failed-attempt-1.json")["is_error"]
+    failures.clear()
+    with pytest.raises(gate.headroom.MeasurementStopped, match="Interrupted"):
+        await gate.tool_call(client, "recall", {"question": "q"}, tmp_path)
+    result = await gate.tool_call(
+        client, "recall", {"question": "q"}, tmp_path, retry=True
+    )
+    assert not result["is_error"] and client.count == 2
+    assert not (tmp_path / "pending.json").exists()
+    assert await gate.tool_call(client, "recall", {"question": "q"}, tmp_path) == result
+    assert client.count == 2
+
+
 def test_protocol_and_calibration_are_fixed_and_bilingual():
     """The literal loop prompt is documented before calls, with six list checks."""
     assert (

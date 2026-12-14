@@ -391,12 +391,18 @@ async def tool_call(client, name, arguments, directory, *, retry=False):
         )
         began = time.monotonic()
         result = await client.call_tool(name, arguments, raise_on_error=False)
-        write(target, payload(result))
-        pending.unlink()
         if EMBED_FAILURES:
+            # Retain the failed reply for inspection, never as a reusable tool
+            # result. An explicit retry must call the restored service again.
+            write(
+                directory / f"failed-attempt-{read(pending)['attempt']}.json",
+                payload(result),
+            )
             raise headroom.MeasurementStopped(
                 "Query embedding failed; no lexical-only result accepted."
             )
+        write(target, payload(result))
+        pending.unlink()
         write(directory / "timing.json", {"seconds": time.monotonic() - began})
     return read(target)
 
