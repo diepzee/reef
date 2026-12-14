@@ -37,7 +37,7 @@ from events import Session
 Verdict = Literal["pass", "fail", "review", "skipped", "invalid"]
 
 #: What a scenario may need from the target before it can be played.
-NEEDS = frozenset({"files", "file_text"})
+NEEDS = frozenset({"files", "file_text", "parts"})
 
 #: The sign-in provider's access-token lifetime: 300 seconds on 27 Nov 2026.
 ACCESS_TOKEN_LIFETIME = 300
@@ -294,6 +294,7 @@ def score(
     file_text: bool,
     seconds: float,
     bearer: bool,
+    parts: bool = True,
 ) -> Scored:
     """Give a scenario its verdict.
 
@@ -307,6 +308,7 @@ def score(
     :param file_text: whether the target reads the text in files
     :param seconds: how long the conversation took
     :param bearer: whether Codex used a bearer token for this scenario
+    :param parts: whether the target advertises engram parts
     :returns: the verdict, with the reasons
     """
     id_ = scenario["id"]
@@ -314,7 +316,9 @@ def score(
     lacking = [
         need
         for need in needs
-        if (need == "files" and not files) or (need == "file_text" and not file_text)
+        if (need == "files" and not files)
+        or (need == "file_text" and not file_text)
+        or (need == "parts" and not parts)
     ]
     if lacking:
         return Scored(

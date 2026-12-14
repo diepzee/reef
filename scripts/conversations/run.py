@@ -977,7 +977,7 @@ def account_problem(session: Session, persona: str) -> str | None:
     return None
 
 
-async def check_account(server: Server, persona: str) -> None:
+async def check_account(server: Server, persona: str) -> bool:
     """Stop the run unless Codex reaches the made-up person's memory.
 
     Codex is signed in to whatever account it is signed in to, and every
@@ -986,6 +986,7 @@ async def check_account(server: Server, persona: str) -> None:
 
     :param server: the Reef server to check
     :param persona: the made-up person's persona, from the fixture
+    :returns: whether the verified target protocol advertises engram parts
     :raises AccountCheckFailed: when the index does not carry the persona,
         or Codex did not read it
     """
@@ -995,6 +996,13 @@ async def check_account(server: Server, persona: str) -> None:
         raise AccountCheckFailed(
             f"{problem}. No scenario was played. {server.advice()}"
         )
+    return any(
+        call.ok
+        and call.tool == "load_index"
+        and "Request `outline=true` on a part read"
+        in call.protocol.split("\n\n---\n\n")[0]
+        for call in session.tool_calls
+    )
 
 
 async def run(
@@ -1057,11 +1065,12 @@ async def run(
                 "fixture_version": services.fixture_version,
                 "reef_version": services.reef_version,
             }
-            await check_account(target.server, persona)
+            parts_on = await check_account(target.server, persona)
             meta["account_check"] = "passed"
+            meta["parts"] = parts_on
             for scenario in chosen:
                 item, answer = await _play_one(
-                    target, scenario, services.files, text_on
+                    target, scenario, services.files, text_on, parts=parts_on
                 )
                 scored.append(item)
                 answers[item.id] = answer
@@ -1112,6 +1121,8 @@ async def _play_one(
     scenario: dict,
     files: bool,
     file_text: bool,
+    *,
+    parts: bool = True,
 ) -> tuple[Scored, str]:
     """Play one scenario and score it.
 
@@ -1122,6 +1133,7 @@ async def _play_one(
     :param scenario: the scenario
     :param files: whether the target stores files
     :param file_text: whether the target reads the text in files
+    :param parts: whether the verified target protocol advertises engram parts
     :returns: the verdict, and the last answer
     """
     skipped = score(
@@ -1132,6 +1144,7 @@ async def _play_one(
         file_text=file_text,
         seconds=0,
         bearer=target.server.bearer,
+        parts=parts,
     )
     if skipped.verdict == "skipped":
         return skipped, ""
@@ -1160,6 +1173,7 @@ async def _play_one(
         file_text=file_text,
         seconds=seconds,
         bearer=target.server.bearer,
+        parts=parts,
     )
     item = replace(
         item,

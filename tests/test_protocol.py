@@ -263,7 +263,9 @@ def test_unknown_names_catches_a_made_up_tool():
 
 def test_protocol_names_only_existing_tools():
     """Every backticked name is a tool or an allowed word, and all are taught."""
-    text = (ROOT / "src/reef/protocol.md").read_text()
+    text = (ROOT / "src/reef/protocol.md").read_text() + (
+        ROOT / "src/reef/protocol-parts.md"
+    ).read_text()
     assert not unknown_names(text, NOT_TOOLS)
     assert TOOLS <= backticked(text)
 
@@ -291,7 +293,9 @@ def test_protocol_uses_the_new_words():
 
     "Page" stays only where it means a page of a file.
     """
-    text = (ROOT / "src/reef/protocol.md").read_text()
+    text = (ROOT / "src/reef/protocol.md").read_text() + (
+        ROOT / "src/reef/protocol-parts.md"
+    ).read_text()
     assert "#page=" in text
     text = text.lower()
     for form in FILE_PAGE_FORMS:

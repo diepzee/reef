@@ -36,6 +36,7 @@ def read(document: parts.Document, ref: str) -> dict:
         "\n".join(f"## Hoofdstuk {i}" for i in range(1500)),
         "---\nname: België\n---\n\n" + "- een lijst\n  - een kind\n\n" * 800,
     ],
+    ids=["dutch", "paragraph", "table", "code", "headings", "front-matter"],
 )
 async def test_passage_is_literal_inside_bounded_part(body):
     """Every supported source shape keeps its passage inside the open budget."""
@@ -232,18 +233,42 @@ def test_leading_whitespace_preserves_heading_position():
     assert document.headings == [(2, 1, "Heading")]
 
 
-def test_deep_passage_in_one_oversized_block_keeps_exact_offset():
+async def test_deep_passage_in_one_oversized_block_keeps_exact_offset():
     """The selected text can be deep inside a block, beyond the first part."""
-    from reef.search import _part_payload
+    from uuid import uuid4
+
+    from reef import sections
+    from reef.search import _payloads
 
     body = "x" * 15000 + "The target value is 37 euro. " + "y" * 15000
-    hit = {
-        "space": "personal",
+    identifier, space = uuid4(), uuid4()
+    selected = next(
+        piece
+        for piece in sections.split("Synthetic title", "", body)
+        if piece.anchor is not None and "The target value is 37 euro." in piece.body
+    )
+    row = {
+        "id": identifier,
+        "space_id": space,
+        "kind": "page",
         "path": "test.md",
-        "passage": "Synthetic title\n\n…\n\nThe target value is 37 euro.",
+        "title": "Synthetic title",
         "snippet": "The target value is 37 euro.",
     }
-    _part_payload(hit, body, "target value")
+    [hit] = await _payloads(
+        [row],
+        {space: "personal"},
+        True,
+        {identifier: selected.anchor},
+        [
+            {
+                "id": identifier,
+                "title": "Synthetic title",
+                "description": "",
+                "body": body,
+            }
+        ],
+    )
     opened = read(parts.Document(body), hit["part_ref"])
     assert hit["passage"].startswith("Synthetic title")
     assert "The target value is 37 euro." in opened["body"]

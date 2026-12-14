@@ -56,11 +56,11 @@ def test_assistant_text_explains_window_and_missing_evidence():
     """Each assistant entry point must explain what to do after an empty part."""
     root = Path(__file__).parents[1]
     tree = ast.parse((root / "src/reef/server.py").read_text())
-    texts = [(root / "src/reef/protocol.md").read_text()] + [
+    texts = [(root / "src/reef/protocol-parts.md").read_text()] + [
         ast.get_docstring(node)
         for node in tree.body
         if isinstance(node, ast.AsyncFunctionDef)
-        and node.name in {"recall", "open_refs"}
+        and node.name in {"_recall_parts", "_open_parts"}
     ]
     assert len(texts) == 3
     for text in texts:

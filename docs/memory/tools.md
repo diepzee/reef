@@ -62,6 +62,9 @@ only needs the exact old text. A changed
 body refuses the old part and supplies the current outline; `as_of` checks
 against the body at that moment. Spaces and access rules are unchanged.
 See [search.md](search.md#reading-parts-of-long-engrams) for the frozen format.
+With the switch off, none of these part instructions or the `outline` argument
+is advertised to assistants. Tool registration reads the switch at startup;
+restart the server when changing it. Legacy paths without `.md` keep plain refs.
 
 **Retired names** still answer, with a message that names the replacement
 (`RETIRED` in `server.py`).

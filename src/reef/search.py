@@ -1677,7 +1677,13 @@ _GAP = "…\n\n"
 _PARAGRAPH_BREAK = re.compile(r"\n(?:[ \t\r]*\n)+")
 
 
-def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
+def _widen(
+    snippet: str,
+    title: str,
+    body: str,
+    whole: sections.Section,
+    source_start: list[int] | None = None,
+) -> str:
     """Widen an engram's snippet in place into the text a passage is cut from.
 
     The snippet is found whole in the body, see :func:`_locate`; the first
@@ -1694,10 +1700,12 @@ def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
     :param body: the engram's body
     :param whole: the engram's whole-engram piece, see
         :func:`reef.sections.split`
+    :param source_start: optional output of the literal passage's source start
     :returns: the text; empty when the snippet is not in the body, or not
         even its line brings it within the cut
     """
     plain = _plain(snippet)
+    leading = len(body) - len(body.lstrip())
     body = body.strip()
     found = _locate(plain, body) if plain else None
     if found is None:
@@ -1705,6 +1713,8 @@ def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
     start, end = found
     front = len(whole.text) - len(whole.body)
     if end <= len(whole.body) and front + end <= PASSAGE_CHARS:
+        if source_start is not None:
+            source_start.append(whole.source_start)
         return whole.text
     breaks = [found.end() for found in _PARAGRAPH_BREAK.finditer(body, 0, start)]
     paragraph = breaks[-1] if breaks else 0
@@ -1715,11 +1725,19 @@ def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
         header = f"{head}\n\n" if head else ""
         gap = _GAP if begin else ""
         if len(header) + len(gap) + end - begin <= PASSAGE_CHARS:
+            if source_start is not None:
+                source_start.append(leading + begin)
             return f"{header}{gap}{body[begin:]}"
     return ""
 
 
-def _by_words(snippet: str, title: str, body: str, whole: sections.Section) -> str:
+def _by_words(
+    snippet: str,
+    title: str,
+    body: str,
+    whole: sections.Section,
+    source_start: list[int] | None = None,
+) -> str:
     """Give an engram's passage by words: its snippet widened in place.
 
     See :func:`_widen`. The last step holds every such passage to one rule:
@@ -1734,9 +1752,10 @@ def _by_words(snippet: str, title: str, body: str, whole: sections.Section) -> s
     :param title: the engram's title
     :param body: the engram's body
     :param whole: the engram's whole-engram piece
+    :param source_start: optional output of the literal passage's source start
     :returns: the passage; empty to show the snippet
     """
-    passage = _widen(snippet, title, body, whole)[:PASSAGE_CHARS]
+    passage = _widen(snippet, title, body, whole, source_start)[:PASSAGE_CHARS]
     plain = _plain(snippet)
     return passage if plain and _holds(plain, passage) else ""
 
@@ -1799,7 +1818,12 @@ def _passages(
                         if starts is not None and source:
                             starts[row["id"]] = selected.source_start + source[0]
         if not text and pieces:
-            text = _by_words(snippets.get(row["id"]) or "", title, body, pieces[0])
+            located: list[int] = []
+            text = _by_words(
+                snippets.get(row["id"]) or "", title, body, pieces[0], located
+            )
+            if text and located and starts is not None:
+                starts[row["id"]] = located[0]
         if text:
             passages[row["id"]] = text[:PASSAGE_CHARS]
     return passages
@@ -2051,30 +2075,23 @@ def _part_payload(
     :param query: original query, retained for the shared shaping interface
     :param source_start: selected piece's own start, never a repeated tail
     """
-    passage = hit["passage"]
-    positions = (
-        [0] + [match.end() for match in re.finditer(r"\n+", passage)]
-        if source_start is None
-        else []
-    )
-    span = None
-    for position in positions:
-        candidate = passage[position:].strip()
-        # A semantic piece of one oversized paragraph can start inside a
-        # word. Preserve literal source coordinates before applying the
-        # word-boundary-aware locator used for PostgreSQL snippets.
-        if candidate and (at := body.find(candidate)) >= 0:
-            span = (at, at + len(candidate))
-            break
-        plain = _plain(candidate).strip()
-        if plain and (span := _locate(plain, body)) is not None:
-            break
-    if source_start is None and span is None:
-        snippet = _plain(hit["snippet"]).strip()
-        span = _locate(snippet, body) if snippet else None
-    if source_start is None and span is None:
+    if not hit["path"].endswith(".md"):
         return
-    start = source_start if source_start is not None else span[0]
+    if source_start is None:
+        # A fallback snippet has no widening coordinates. Only its complete
+        # text may locate it; a short suffix can belong to another section.
+        passage = hit["passage"].strip()
+        at = body.find(passage) if passage else -1
+        plain = _plain(passage)
+        span = (
+            (at, at + len(passage))
+            if at >= 0
+            else (_locate(plain, body) if plain else None)
+        )
+        if span is None:
+            return
+        source_start = span[0]
+    start = source_start
     end = min(len(body), start + PASSAGE_CHARS)
     document = parts.Document(body)
     base = f"{hit['space']}/{hit['path']}"

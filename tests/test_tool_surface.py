@@ -341,6 +341,10 @@ async def test_input_schema_is_the_methods_own_arguments(client):
         parameters = list(inspect.signature(REGISTRY[name]).parameters.values())[1:]
         if name in CONNECTOR:
             parameters = [p for p in parameters if p.name != "reason"]
+        if name == "open" and not get_settings().search.parts:
+            # The internal method also supports the default-off part feature;
+            # its public off-state schema must remain identical to main.
+            parameters = [p for p in parameters if p.name != "outline"]
         names = [p.name for p in parameters]
         required = {p.name for p in parameters if p.default is inspect.Parameter.empty}
         assert list(tool.inputSchema["properties"]) == names, name

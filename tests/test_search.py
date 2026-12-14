@@ -1022,7 +1022,7 @@ async def test_tags_before_the_match_do_not_shift_the_passage(tx, household):
     await save_engram(me, "personal", "abo.md", body, message="x", title="Abo")
     [hit] = await search_engrams(me, "mosselkoerier opgezegd", passages=True)
     assert "<br>" not in hit["snippet"]
-    assert hit["passage"].startswith(f"Abo\n\n…\n\n{TAGGED}")
+    assert hit["passage"] == widened("Abo", body, body.index(TAGGED))
     assert "part_ref" not in hit  # default-off is the main-branch surface
 
 

@@ -62,8 +62,9 @@ One function serves every caller: `search.search_engrams`
     word snippet widened to the paragraph (`_widen`, `_by_words`), cut to
     `PASSAGE_CHARS` (1,500). A file's passage is cut around the words
     Postgres marks in its closest chunk (`_file_passage`).
-    Over 6,000 body characters, the engram passage is a literal source slice
-    with a versioned part ref; see [parts](#reading-parts-of-long-engrams).
+    When parts are enabled, engrams over 6,000 body characters retain their
+    passage format and gain a versioned part ref;
+    see [parts](#reading-parts-of-long-engrams).
 11. **Log** the search in the person's search log (see
     [usage-and-logs.md](usage-and-logs.md)).
 
@@ -109,13 +110,18 @@ Both run on Railway's private network, on Reef's own machines (runbook,
 
 `REEF_SEARCH_PARTS` is a server-only switch, **off by default**. Off preserves
 main-branch recall/open behavior, including whole-open hints and unrecognized
-part fragments. On, partial passages above 6,000 body characters add only
+part fragments. The protocol, tool descriptions and open schema also retain
+the main surface; the outline argument is registered only when parts are on.
+Restart the server after changing the switch. On, partial passages from
+engrams above 6,000 body characters add only
 `heading_path` and a part-opening `read_more`. There are no matching-part
 suggestions or separate body digests on recall hits. Headings are capped at
 80 characters; a title repeated by H1 is omitted.
 Recall retains its title, heading, gap marker and piece boundary. When a
 short merged section matches beyond the first passage, its match selects a
-window inside that piece. An unlocatable passage retains its plain ref.
+window inside that piece. Lexical passages carry their widening coordinates;
+no short-tail search guesses their source. An unlocatable passage, or a
+legacy engram whose path does not end in `.md`, retains its plain ref.
 Short engrams retain their existing payloads. No SQL statement or embedding
 call is added: the parser uses the full authorized bodies already read.
 
