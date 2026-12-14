@@ -325,6 +325,12 @@ async def run_space(
         }
     async with transaction_scope():
         await arm(principal)
+        if result["status"] == "refused":
+            # No proposal in a refused atomic batch was written. Earlier model
+            # decisions in that batch must not permanently consume its sources.
+            await Dream.update({Dream.attempted_versions: []}).where(
+                Dream.id == dream.id
+            )
         await Dream.update(
             {
                 Dream.duration_ms: int((time.monotonic() - started) * 1000),
