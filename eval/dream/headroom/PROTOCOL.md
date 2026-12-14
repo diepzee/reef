@@ -211,3 +211,58 @@ Use a local embedding service with the product timeout/defaults. Refuse lexical
 fallback. If memory reaches the product's reranker threshold, stop: this runner
 has no verified local reranker. Never change that threshold to run a blind set.
 No production, dream, Gemini, blind-file access or threshold tuning is involved.
+
+## RUG-152 gather comparison — fixed before model calls (14 December 2026)
+
+Load the frozen world and every engram in the primary and optional `--also-load`
+scenario file together. Measure conditions a and b from the scattered gate,
+three answers each, before and after one gather dream per consenting space.
+The loop instruction, four-recall/four-open budget and 80,000-character ceiling
+are unchanged. Do not supply scenario labels or right-engrams lists to the writer
+or answerer. Labels are supplied only to the fact judge. Report all kinds and
+the scattered subset, including expected-fact share, needed engrams seen, calls
+and delivered tool characters. No candidate/prompt retuning after measurement.
+
+Use the common primary scenario date for the gather pass; mixed dates require
+an explicit `--today`. A hard-coded real-world date in the first driver draft
+was corrected during calibration, before any scenario answers or gather calls.
+
+The product design and prompt in `docs/specs/2026-12-14-dream-gather.md` and
+`src/reef/dream_gather.py` are the fixed gather method. The eval does not add
+sources or hints to its candidates. Existing action/spend caps remain in force.
+`--writer codex` uses the identical system/schema/input through the Codex hook
+as a labelled development stand-in; `--writer gemini` uses the product client.
+Codex output is conservatively limited to the configured output-token ceiling
+in UTF-8 bytes because the hook cannot enforce a token ceiling. This can refuse
+a result Gemini could fit and is a stand-in limitation.
+Codex does not expose billed or thinking tokens through this hook. For that
+stand-in, report these as unavailable and report a conservative Gemini-price
+estimate separately; do not describe the estimate as actual Codex spend.
+
+Before measurement, run the existing judge challenges and six new bilingual
+historical-value challenges, each with a correct historical contrast, an old
+value presented as current, and an ambiguous answer. Test the original judge
+instruction first. If it rejects a properly dated historical contrast against
+an explicit `old value as current` prohibition, correct only that interpretation:
+a prohibited current assertion is not a prohibition on clearly labelled history.
+Bare prohibitions remain prohibitions. Require all new and original checks to
+pass under the resulting instruction. Preserve the diagnostic and corrected
+check outputs, and never overwrite earlier measurement results.
+
+Every generated overview is checked twice in isolated calls. Checker 1 audits
+each statement and its named source, identities, chronology and contradictions.
+Checker 2 starts with the complete sources and independently audits omissions,
+identity boundaries, values, unresolved conflicts and usefulness. They see no
+other verdict. H2 passes only with zero unsupported statements in both; record
+all H3–H5 failures, disagreement and W2's correct/complete/useful conjunction.
+Codex checks of a Codex stand-in are provisional, not W2's different-provider
+certification. Gemini writing with Codex checks meets that provider separation.
+Export the overview Markdown, provenance, source snapshots and both verdicts.
+
+Resume completed calls from their saved inputs and outputs. A pending call needs
+explicit `--retry-incomplete`; never silently repeat a paid call. Baseline answers
+must be complete before gathering. Re-judging reads saved answers into a new
+named results subtree, calls only the judge, and leaves original answers and
+verdicts untouched. Record elapsed time, numeric job usage, counts per 100 source
+engrams and every service or structural refusal. A refused dream is reported,
+not hidden by a successful answer comparison. No source text is changed by eval.

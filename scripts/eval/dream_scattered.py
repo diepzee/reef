@@ -604,7 +604,7 @@ def bucket(number):
     )
 
 
-async def measure(scenarios, principal, args, calls):
+async def measure(scenarios, principal, args, calls, *, judge_fn=None):
     """Measure three repeats per question and condition without label leakage.
 
     :param scenarios: selected original questions, in file order
@@ -614,6 +614,7 @@ async def measure(scenarios, principal, args, calls):
     """
     from fastmcp import Client
 
+    judge_fn = judge_fn or headroom.judge
     selected = CONDITIONS if args.condition == "all" else (args.condition,)
     async with product(principal) as (mcp, failures):
         async with Client(mcp) as client:
@@ -731,7 +732,7 @@ async def measure(scenarios, principal, args, calls):
                     return row
 
                 repeats = await asyncio.gather(*(one(i) for i in range(1, 4)))
-                verdicts = await headroom.judge(
+                verdicts = await judge_fn(
                     scenario,
                     [
                         {"id": str(i), "answer": r["answer"]}

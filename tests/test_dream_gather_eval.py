@@ -1,0 +1,135 @@
+"""Offline checks for gather evaluation: judge scope, audits and saved coverage."""
+
+import importlib
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/eval"))
+checks = importlib.import_module("dream_gather_checks")
+runner = importlib.import_module("dream_gather_run")
+
+
+class FakeJudge:
+    """Return deterministic booleans while retaining the actual instruction."""
+
+    from dream_openai import _object
+
+    _object = staticmethod(_object)
+
+    def __init__(self):
+        """Start an empty trace."""
+        self.instruction = None
+
+    async def _call(self, instruction, request, schema):
+        """Mark the first expected fact absent, all other criteria satisfied."""
+        self.instruction = instruction
+        return {
+            "answers": [
+                {
+                    "id": a["id"],
+                    "criteria": [
+                        {
+                            "id": c["id"],
+                            "satisfied": c["id"] != "must_include-0",
+                            "reason": "fictional check",
+                        }
+                        for c in request["criteria"]
+                    ],
+                }
+                for a in request["answers"]
+            ]
+        }
+
+
+async def test_fact_share_and_scoped_history(tmp_path):
+    """Coverage is reported beside a strict failure, without changing criteria."""
+    hook = FakeJudge()
+    scenario = {
+        "question": "Deposit?",
+        "today": "2026-12-14",
+        "must_include": ["340 euro", "starts now"],
+        "must_not_include": ["210 euro as current"],
+    }
+    result = await checks.judge(
+        scenario, [{"id": "one", "answer": "fictional"}], tmp_path, hook=hook
+    )
+    assert result["one"]["expected_fact_share"] == 0.5
+    assert result["one"]["expected_facts_present"] == 1
+    assert result["one"]["pass"] is False
+    assert "AS CURRENT" in hook.instruction
+    assert "historical contrast still includes it" not in hook.instruction
+
+
+async def test_two_audits_must_agree_and_standin_is_not_certified(tmp_path):
+    """One unsupported finding defeats H2; Codex on Codex cannot certify W2."""
+
+    class Calls:
+        count = 0
+
+        async def invoke(self, directory, instruction, request, schema):
+            self.count += 1
+            return {
+                "H2": self.count == 1,
+                "H3": True,
+                "H4": True,
+                "H5": True,
+                "W2": True,
+                "unsupported": [] if self.count == 1 else ["claim"],
+                "reasons": [],
+            }
+
+    calls = Calls()
+    result = await checks.audit(
+        [
+            {
+                "ref": "personal/overview.md",
+                "title": "Overview",
+                "body": "Fictional",
+                "sources": [],
+            }
+        ],
+        tmp_path,
+        calls,
+        "codex",
+    )
+    assert calls.count == 2
+    assert result["H2"] is False
+    assert result["W2_certified"] is False
+    assert result["different_provider"] is False
+    assert (tmp_path / "0" / "overview.md").exists()
+
+
+def test_history_challenges_bilingual_and_distinct():
+    """Six independently authored challenges carry explicit current-value scope."""
+    challenges = checks.history_challenges()
+    assert len(challenges) == 6
+    assert len({s["question"] for s, _ in challenges}) == 6
+    assert all(
+        set(a) == {"historical", "old_current", "ambiguous"} for _, a in challenges
+    )
+
+
+@pytest.mark.parametrize(
+    "database",
+    [
+        "postgresql://reef@localhost/reef",
+        "postgresql://reef@localhost:5433/reef_test",
+        "postgresql://reef@remote:5433/reef_dream_b",
+    ],
+)
+def test_only_dedicated_local_databases(database):
+    """Unsafe destinations fail before connecting or invoking a model."""
+    with pytest.raises(ValueError):
+        runner.headroom.isolated_database(database)
+
+
+def test_gather_uses_scenario_clock():
+    """The fictional future clock must not silently become the real-world date."""
+    scenarios = [{"today": "2027-03-15"}] * 2
+    assert runner.evaluation_date(scenarios) == "2027-03-15"
+    mixed = scenarios + [{"today": "2028-04-10"}]
+    with pytest.raises(runner.headroom.MeasurementStopped):
+        runner.evaluation_date(mixed)
+    assert runner.evaluation_date(mixed, "2028-04-10") == "2028-04-10"

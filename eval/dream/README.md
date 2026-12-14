@@ -501,3 +501,17 @@ to measure a large blind memory. A failure of any judge calibration stops all
 condition answers. `comparison.json` includes per-question passes, needed refs
 seen and seen in full, calls and character counts, plus the 3–4 / 5–7 / 8–10
 bands. Every model/tool request, result and fact verdict remains inspectable.
+
+## Gather comparison (RUG-152)
+
+`scripts/eval/dream_gather_run.py` loads the frozen world plus a scenario file
+and optional `--also-load`, measures one recall and the bounded assistant loop
+three times before and after the product gather job, and exports every generated
+overview with two independent audits. The fixed protocol is in
+[headroom/PROTOCOL.md](headroom/PROTOCOL.md); local prerequisites, commands and
+limitations are in [the report](../../docs/research/dream-gather-2026-12-14.md).
+Use only `reef_dream_a`, `reef_dream_b` or `reef_dream_c` on localhost:5433.
+`--writer codex` is an explicit development stand-in; `--writer gemini` uses the
+product client. No product code imports the stand-in. The fact judge reports
+expected-fact share as well as yes/no outcomes. `--rejudge <label>` only rejudges
+saved answers into a separate subtree; completed answer calls are not repeated.
