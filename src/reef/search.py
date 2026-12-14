@@ -53,6 +53,8 @@ from reef.access import Principal, alias_map, arm, resolve_space
 from reef.codes import codes
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
+from reef.gather_provenance import STALE_NOTICE, markings, read_request
+from reef.gather_provenance import exists as gather_exists
 from reef.indexfields import summary
 from reef.links import replacements
 from reef.memory_settings import MemorySettings, for_search
@@ -726,6 +728,10 @@ _SPACE_FILTER_WHERE = " WHERE space_id = {}"
 _NO_FILES = " AND false"
 
 #: How many engrams the caller can see; see :func:`_large_enough`.
+# Current machine-written overviews are excluded before all candidate limits
+# for recall's ordinary ranking. Edited former overviews are ordinary engrams.
+_ORDINARY = " AND NOT EXISTS (SELECT 1 FROM gather_provenance gp WHERE gp.engram_id = engrams.id AND gp.version = engrams.version AND gp.space_id = engrams.space_id)"
+
 _COUNT_SQL = "SELECT count(*) AS n FROM engrams"
 _ENGRAM_SPACE_FILTER = " AND engrams.space_id = {}"
 _FILE_SPACE_FILTER = " AND attachments.space_id = {}"
@@ -759,11 +765,16 @@ def _row_payload(
         }
     else:
         payload = {**common, "path": row["path"], "title": row["title"]}
-        for key in ("replaced_by", "replaces", "why"):
+        for key in ("replaced_by", "replaces", "why", "dreaming"):
             if row.get(key):
                 payload[key] = row[key]
     if passages is not None:
         payload["passage"] = passages.get(row["id"]) or row["snippet"]
+    if payload.get("dreaming", {}).get("out_of_date"):
+        payload["title"] = "Out-of-date overview"
+        payload["snippet"] = STALE_NOTICE
+        if passages is not None:
+            payload["passage"] = STALE_NOTICE
     return payload
 
 
@@ -1010,6 +1021,8 @@ async def _closest(
     space_ids: list,
     files: bool,
     minimum: int = 0,
+    *,
+    exclude_overviews: bool = False,
 ) -> list[tuple[str, UUID]]:
     """Rank the caller's engrams, and with reading on their files, by meaning.
 
@@ -1030,9 +1043,13 @@ async def _closest(
     """
     model_id, vector = embedded
     depth = max(get_settings().search.fusion_depth, minimum)
+    engram_filter = (_ENGRAM_SPACE_FILTER if space_ids else "") + (
+        _ORDINARY if exclude_overviews else ""
+    )
     if files:
         statement = _SEMANTIC_FILES_SQL % (
-            (_ENGRAM_SPACE_FILTER, _FILE_SPACE_FILTER) if space_ids else ("", "")
+            engram_filter,
+            _FILE_SPACE_FILTER if space_ids else "",
         )
         params = [
             embedding.literal(vector),
@@ -1047,7 +1064,7 @@ async def _closest(
             depth,
         ]
     else:
-        statement = _SEMANTIC_SQL % (_ENGRAM_SPACE_FILTER if space_ids else "")
+        statement = _SEMANTIC_SQL % engram_filter
         params = [model_id, len(vector), *space_ids, embedding.literal(vector), depth]
     savepoint = await DB.current_transaction.get().savepoint()
     try:
@@ -2099,7 +2116,7 @@ def reorder(
     return [ranking[position] for position in order] + ranking[count:]
 
 
-async def _large_enough(space_ids: list) -> bool:
+async def _large_enough(space_ids: list, exclude_overviews: bool = False) -> bool:
     """Say whether the memory searched is large enough to rerank.
 
     Counts the engrams the caller can see, in the one space searched if there
@@ -2111,9 +2128,15 @@ async def _large_enough(space_ids: list) -> bool:
     least = get_settings().rerank.min_engrams
     if least == 0:
         return True
-    rows = await Engram.raw(
-        _COUNT_SQL + (_SPACE_FILTER_WHERE if space_ids else ""), *space_ids
-    )
+    count_sql = _COUNT_SQL + (_SPACE_FILTER_WHERE if space_ids else "")
+    if exclude_overviews:
+        count_sql = (
+            _COUNT_SQL
+            + " WHERE true"
+            + (_SPACE_FILTER if space_ids else "")
+            + _ORDINARY
+        )
+    rows = await Engram.raw(count_sql, *space_ids)
     return rows[0]["n"] >= least
 
 
@@ -2137,6 +2160,8 @@ async def _lift_order(
     aliases: dict[UUID, str],
     earlier: list[list[UUID]] | None,
     preferences: MemorySettings,
+    exclude_overviews: bool = False,
+    generated_edges: bool = False,
     activation: bool = True,
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, dict]]:
     """Lift matches and name their sources inside the search's transaction.
@@ -2164,6 +2189,14 @@ async def _lift_order(
                     if session_id
                     else []
                 )
+            if exclude_overviews and earlier:
+                ordinary = {
+                    r["id"]
+                    for r in await Engram.raw(
+                        "SELECT id FROM engrams WHERE true" + _ORDINARY
+                    )
+                }
+                earlier = [[i for i in batch if i in ordinary] for batch in earlier]
             primed = lifting.primed_weights(earlier)
         linked: dict[UUID, float] = {}
         origins: dict[UUID, dict[UUID, float]] = {}
@@ -2177,7 +2210,11 @@ async def _lift_order(
             }
             for row_id, weight in primed.items():
                 sources[row_id] = sources.get(row_id, 0.0) + weight
-            neighbours, closed = await links.neighbourhood(list(sources))
+            neighbours, closed = (
+                await links.neighbourhood(list(sources), exclude_generated=True)
+                if generated_edges
+                else await links.neighbourhood(list(sources))
+            )
             linked, origins = lifting.linked_weights(sources, neighbours, closed)
         used: dict[UUID, float] = {}
         if activation and settings.activation:
@@ -2225,7 +2262,7 @@ async def _lift_order(
     return ordered, notes
 
 
-async def search_engrams(
+async def _search_engrams(
     principal: Principal,
     query: str,
     space: str | None = None,
@@ -2237,6 +2274,8 @@ async def search_engrams(
     passages: bool = False,
     files: bool = True,
     earlier: list[list[UUID]] | None = None,
+    exclude_overviews: bool = False,
+    recall: bool = False,
     activation: bool = True,
 ) -> list[dict]:
     """Search every engram and described file the caller can see, best match first.
@@ -2386,6 +2425,7 @@ async def search_engrams(
     # Rows that hold a code typed in the question; only the fused route has them.
     coded: frozenset[tuple[str, UUID]] = frozenset()
     reading = _Reading(candidates=[])
+    gather_notes = {}
     async with transaction_scope():
         aliases = await alias_map(principal)
         space_filter = ""
@@ -2394,106 +2434,132 @@ async def search_engrams(
             target = await resolve_space(principal, space)
             space_filter = _SPACE_FILTER
             space_ids = [target.id]
-        hits_sql = _QUERY_SQL + (_PAGE_HITS_SQL if file_text else _HITS_SQL).format(
-            engram_filter=space_filter,
-            file_filter=space_filter if files else space_filter + _NO_FILES,
+        has_overviews = await gather_exists(
+            list(aliases) if preferences.spreading else space_ids or list(aliases)
         )
-        if reread:
-            reread = await _large_enough(space_ids)
-        closest = (
-            await _closest(
-                embedded,
-                space_ids,
-                file_text and files,
-                max(limit, lifting.CANDIDATES) if lift_on else 0,
+        paired = recall and has_overviews
+        if not paired:
+            hits_sql = _QUERY_SQL + (_PAGE_HITS_SQL if file_text else _HITS_SQL).format(
+                engram_filter=space_filter + (_ORDINARY if exclude_overviews else ""),
+                file_filter=space_filter if files else space_filter + _NO_FILES,
             )
-            if embedded
-            else []
-        )
-        words_only = not closest and not reread and not lift_on
-        if words_only:
-            # With both lifts off, keep the original keyword statement and cut.
-            rows = await Engram.raw(
-                hits_sql + (_PAGE_RESULTS_SQL if file_text else _RESULTS_SQL),
-                *_hits_params(query, space_ids, limit, file_text),
-            )
-            if file_text:
-                rows = spread(rows, _is_file_row, files_in_five)
-            rows = rows[:limit]
-            ranking, notes = await _replacement_order(
-                [(row["kind"], row["id"]) for row in rows], space_ids, aliases
-            )
-            by_id = {(row["kind"], row["id"]): row for row in rows}
-            missing = [hit for hit in ranking if hit not in by_id]
-            if missing:
-                by_id.update(
-                    {
-                        (row["kind"], row["id"]): row
-                        for row in await _chosen_rows(query, missing, file_text, {})
-                    }
+            if reread:
+                reread = await _large_enough(space_ids, exclude_overviews)
+            closest = (
+                await _closest(
+                    embedded,
+                    space_ids,
+                    file_text and files,
+                    max(limit, lifting.CANDIDATES) if lift_on else 0,
+                    exclude_overviews=exclude_overviews,
                 )
-            rows = [by_id[hit] for hit in ranking if hit in by_id]
-            for row in rows:
-                if row["kind"] == "page" and row["id"] in notes:
-                    row.update(notes[row["id"]])
-            if file_text:
-                # Up to the limit of each kind: spread, then cut.
-                rows = spread(rows, _is_file_row, files_in_five)
-            rows = rows[:limit]
-            await _record(log, principal, query, rows)
-            engram_ids = [row["id"] for row in rows if row["kind"] == "page"]
-            texts = await _read_engrams(engram_ids) if passages else []
-        elif closest:
-            model_id, vector = embedded
-            typed = codes(query) if preferences.codes_first else []
-            keyword = await Engram.raw(
-                hits_sql + (_RANKING_CODES_SQL if typed else _RANKING_SQL),
-                *_hits_params(
-                    query,
-                    space_ids,
-                    max(
-                        limit,
-                        settings.search.fusion_depth,
-                        lifting.CANDIDATES if lift_on else 0,
+                if embedded
+                else []
+            )
+            words_only = not closest and not reread and not lift_on
+            if words_only:
+                # With both lifts off, keep the original keyword statement and cut.
+                rows = await Engram.raw(
+                    hits_sql + (_PAGE_RESULTS_SQL if file_text else _RESULTS_SQL),
+                    *_hits_params(query, space_ids, limit, file_text),
+                )
+                if file_text:
+                    rows = spread(rows, _is_file_row, files_in_five)
+                rows = rows[:limit]
+                ranking, notes = await _replacement_order(
+                    [(row["kind"], row["id"]) for row in rows], space_ids, aliases
+                )
+                if has_overviews and not exclude_overviews:
+                    ranking, gather_notes = await _gather_order(ranking, aliases)
+                by_id = {(row["kind"], row["id"]): row for row in rows}
+                missing = [hit for hit in ranking if hit not in by_id]
+                if missing:
+                    by_id.update(
+                        {
+                            (row["kind"], row["id"]): row
+                            for row in await _chosen_rows(query, missing, file_text, {})
+                        }
+                    )
+                rows = [by_id[hit] for hit in ranking if hit in by_id]
+                for row in rows:
+                    if row["id"] in gather_notes:
+                        row["dreaming"] = gather_notes[row["id"]]
+                    if row["kind"] == "page" and row["id"] in notes:
+                        row.update(notes[row["id"]])
+                if file_text:
+                    # Up to the limit of each kind: spread, then cut.
+                    rows = spread(rows, _is_file_row, files_in_five)
+                rows = rows[:limit]
+                await _record(log, principal, query, rows)
+                engram_ids = [row["id"] for row in rows if row["kind"] == "page"]
+                texts = await _read_engrams(engram_ids) if passages else []
+            elif closest:
+                model_id, vector = embedded
+                typed = codes(query) if preferences.codes_first else []
+                keyword = await Engram.raw(
+                    hits_sql + (_RANKING_CODES_SQL if typed else _RANKING_SQL),
+                    *_hits_params(
+                        query,
+                        space_ids,
+                        max(
+                            limit,
+                            settings.search.fusion_depth,
+                            lifting.CANDIDATES if lift_on else 0,
+                        ),
+                        file_text,
                     ),
-                    file_text,
-                ),
-                len(query.split()) <= settings.search.sure_words,
-                model_id,
-                len(vector),
-                *([" or ".join(typed)] * 2 if typed else []),
-            )
-            coded = frozenset(
-                (row["kind"], row["id"])
-                for row in keyword
-                if typed and row["holds_code"]
-            )
-            ranking = fuse(
-                [(row["kind"], row["id"], row["sure"]) for row in keyword],
-                closest,
-                coded,
-            )
-        else:
-            keyword = await Engram.raw(
-                hits_sql + _KEYWORD_RANKING_SQL,
-                *_hits_params(
-                    query,
-                    space_ids,
-                    max(limit, lifting.CANDIDATES)
-                    if lift_on
-                    else max(limit, settings.rerank.candidates),
-                    file_text,
-                ),
-            )
-            ranking = [(row["kind"], row["id"]) for row in keyword]
-        if file_text and not words_only:
-            ranking = spread(ranking, _is_file_hit, files_in_five)
-        if lift_on:
-            ranking = ranking[: max(limit, lifting.CANDIDATES)]
-        if reread and len(ranking) > 1:
-            reading = await _read_candidates(
-                ranking[: get_settings().rerank.candidates], embedded, file_text
-            )
+                    len(query.split()) <= settings.search.sure_words,
+                    model_id,
+                    len(vector),
+                    *([" or ".join(typed)] * 2 if typed else []),
+                )
+                coded = frozenset(
+                    (row["kind"], row["id"])
+                    for row in keyword
+                    if typed and row["holds_code"]
+                )
+                ranking = fuse(
+                    [(row["kind"], row["id"], row["sure"]) for row in keyword],
+                    closest,
+                    coded,
+                )
+            else:
+                keyword = await Engram.raw(
+                    hits_sql + _KEYWORD_RANKING_SQL,
+                    *_hits_params(
+                        query,
+                        space_ids,
+                        max(limit, lifting.CANDIDATES)
+                        if lift_on
+                        else max(limit, settings.rerank.candidates),
+                        file_text,
+                    ),
+                )
+                ranking = [(row["kind"], row["id"]) for row in keyword]
+            if file_text and not words_only:
+                ranking = spread(ranking, _is_file_hit, files_in_five)
+            if lift_on:
+                ranking = ranking[: max(limit, lifting.CANDIDATES)]
+            if reread and len(ranking) > 1:
+                reading = await _read_candidates(
+                    ranking[: get_settings().rerank.candidates], embedded, file_text
+                )
+    if paired:
+        return await _paired_recall(
+            principal,
+            query,
+            limit,
+            aliases,
+            space_ids,
+            embedded,
+            preferences,
+            lift_on,
+            reread,
+            files,
+            earlier,
+            activation,
+        )
+
     if words_only:
         # Nothing was ranked by meaning, so no engram has a best piece by
         # meaning and no file a closest chunk.
@@ -2520,6 +2586,8 @@ async def search_engrams(
                 aliases,
                 earlier,
                 preferences,
+                exclude_overviews,
+                has_overviews,
                 activation,
             )
             ranking = lifted + ranking[lifting.CANDIDATES :]
@@ -2531,6 +2599,8 @@ async def search_engrams(
         )
         if file_text:
             ranking = spread(ranking, _is_file_hit, files_in_five)
+        if has_overviews and not exclude_overviews:
+            ranking, gather_notes = await _gather_order(ranking, aliases)
         chosen = ranking[:limit]
         # Without a vector in sight, no file has a closest chunk.
         nearest = (
@@ -2542,6 +2612,8 @@ async def search_engrams(
         )
         rows = await _chosen_rows(query, chosen, file_text, nearest) if chosen else []
         for place, row in enumerate(rows, 1):
+            if row["id"] in gather_notes:
+                row["dreaming"] = gather_notes[row["id"]]
             if row["kind"] == "page" and row["id"] in notes:
                 row.update(notes[row["id"]])
             if (
@@ -2566,3 +2638,397 @@ async def search_engrams(
             chunks = _closest_file_chunks(nearest, file_rows, pages)
             headlines = await _chunk_headlines(query, chunks)
     return await _payloads(rows, aliases, passages, best, texts, chunks, headlines)
+
+
+@read_request
+async def search_engrams(
+    principal: Principal,
+    query: str,
+    space: str | None = None,
+    limit: int = 10,
+    recall: bool = False,
+    **options,
+) -> list[dict]:
+    """Search normally and mark generated overviews against live source versions.
+
+    Stale text is withheld and sorted after its sources. Ordinary results are
+    unchanged when no overview exists. Files keep their existing payloads.
+
+    :param principal: authenticated reader
+    :param query: search text
+    :param space: optional space alias
+    :param limit: maximum result count
+    :param recall: preserve ordinary hits and append one eligible overview
+    :param options: ordinary search options
+    :returns: search payloads with visible provenance where applicable
+    """
+    if recall:
+        options.update(log=True, passages=True)
+    return await _search_engrams(
+        principal, query, space, limit, recall=recall, **options
+    )
+
+
+async def recall_hits(
+    principal: Principal, question: str, space: str | None, limit: int
+) -> list[dict]:
+    """Keep the ordinary ranking and append one relevant current overview.
+
+    :param principal: authenticated reader
+    :param question: product recall question
+    :param space: searched alias or all accessible spaces
+    :param limit: number of ordinary hits; the overview is additional
+    :returns: ordinary passages plus at most one overview ranked in the first five
+    """
+    return await search_engrams(principal, question, space, limit, recall=True)
+
+
+async def _gather_order(
+    ranking: list[tuple[str, UUID]], aliases: dict
+) -> tuple[list[tuple[str, UUID]], dict]:
+    """Place stale overviews after their readable sources before cutting results.
+
+    Only sources already matched can move ahead. No nonmatching engram enters.
+
+    :param ranking: current match order in an armed transaction
+    :param aliases: caller's space aliases
+    :returns: stable order with evidence before stale summaries
+    """
+    ids = [i for kind, i in ranking if kind == "page"]
+    if not ids:
+        return ranking, {}
+    rows = await Engram.select(Engram.id, Engram.space_id, Engram.version).where(
+        Engram.id.is_in(ids)
+    )
+    marked = await markings(rows, aliases)
+    ordered = list(ranking)
+    by_ref = (
+        {
+            (aliases[r["space_id"]], r["path"]): r["id"]
+            for r in await Engram.select(Engram.id, Engram.space_id, Engram.path).where(
+                Engram.id.is_in(ids)
+            )
+        }
+        if any(m["out_of_date"] for m in marked.values())
+        else {}
+    )
+    for row_id, mark in marked.items():
+        if not mark["out_of_date"]:
+            continue
+        hit = ("page", row_id)
+        ordered.remove(hit)
+        matching = []
+        for source in mark["sources"]:
+            alias, _, path = source["ref"].partition("/")
+            source_hit = ("page", by_ref.get((alias, path)))
+            if source_hit in ordered:
+                matching.append(ordered.index(source_hit))
+        ordered.insert(max(matching) + 1 if matching else len(ordered), hit)
+    return ordered, marked
+
+
+@dataclass
+class _GatherRanking:
+    """One bounded candidate order in a recall with generated overviews."""
+
+    ranking: list[tuple[str, UUID]]
+    limit: int
+    ordinary: bool
+    reread: bool
+    closest: bool
+    words_only: bool
+    coded: frozenset[tuple[str, UUID]] = frozenset()
+    word_rows: list[dict] = field(default_factory=list)
+    notes: dict = field(default_factory=dict)
+    why: dict = field(default_factory=dict)
+
+
+async def _gather_candidates(
+    query: str,
+    limit: int,
+    space_ids: list[UUID],
+    embedded: tuple[str, list[float]] | None,
+    preferences: MemorySettings,
+    lift_on: bool,
+    reread: bool,
+    files: bool,
+    ordinary: bool,
+) -> _GatherRanking:
+    """Collect one rank population before any cap can displace an ordinary hit.
+
+    :param query: sanitized search text
+    :param limit: result count for this population
+    :param space_ids: already resolved search scope
+    :param embedded: the request's single query embedding
+    :param preferences: resolved search preferences
+    :param lift_on: whether deterministic lifts apply
+    :param reread: whether the reranker is available
+    :param files: whether files participate
+    :param ordinary: exclude current generated versions before all cuts
+    :returns: candidate state; no result text or external service call
+    """
+    settings = get_settings()
+    file_text = preferences.file_text
+    scope = _SPACE_FILTER if space_ids else ""
+    sql = _QUERY_SQL + (_PAGE_HITS_SQL if file_text else _HITS_SQL).format(
+        engram_filter=scope + (_ORDINARY if ordinary else ""),
+        file_filter=scope if files else scope + _NO_FILES,
+    )
+    reread = reread and await _large_enough(space_ids, ordinary)
+    closest = (
+        await _closest(
+            embedded,
+            space_ids,
+            file_text and files,
+            max(limit, lifting.CANDIDATES) if lift_on else 0,
+            exclude_overviews=ordinary,
+        )
+        if embedded
+        else []
+    )
+    words_only = not closest and not reread and not lift_on
+    coded: frozenset[tuple[str, UUID]] = frozenset()
+    rows = []
+    if words_only:
+        rows = await Engram.raw(
+            sql + (_PAGE_RESULTS_SQL if file_text else _RESULTS_SQL),
+            *_hits_params(query, space_ids, limit, file_text),
+        )
+        if file_text:
+            rows = spread(rows, _is_file_row, settings.search.files_in_five)
+        rows = rows[:limit]
+        ranking = [(r["kind"], r["id"]) for r in rows]
+    elif closest:
+        model_id, vector = embedded
+        typed = codes(query) if preferences.codes_first else []
+        keyword = await Engram.raw(
+            sql + (_RANKING_CODES_SQL if typed else _RANKING_SQL),
+            *_hits_params(
+                query,
+                space_ids,
+                max(
+                    limit,
+                    settings.search.fusion_depth,
+                    lifting.CANDIDATES if lift_on else 0,
+                ),
+                file_text,
+            ),
+            len(query.split()) <= settings.search.sure_words,
+            model_id,
+            len(vector),
+            *([" or ".join(typed)] * 2 if typed else []),
+        )
+        coded = frozenset(
+            (r["kind"], r["id"]) for r in keyword if typed and r["holds_code"]
+        )
+        ranking = fuse(
+            [(r["kind"], r["id"], r["sure"]) for r in keyword], closest, coded
+        )
+    else:
+        keyword = await Engram.raw(
+            sql + _KEYWORD_RANKING_SQL,
+            *_hits_params(
+                query,
+                space_ids,
+                max(limit, lifting.CANDIDATES)
+                if lift_on
+                else max(limit, settings.rerank.candidates),
+                file_text,
+            ),
+        )
+        ranking = [(r["kind"], r["id"]) for r in keyword]
+    if file_text and not words_only:
+        ranking = spread(ranking, _is_file_hit, settings.search.files_in_five)
+    if lift_on:
+        ranking = ranking[: max(limit, lifting.CANDIDATES)]
+    return _GatherRanking(
+        ranking, limit, ordinary, reread, bool(closest), words_only, coded, rows
+    )
+
+
+async def _paired_recall(
+    principal: Principal,
+    query: str,
+    limit: int,
+    aliases: dict[UUID, str],
+    space_ids: list[UUID],
+    embedded: tuple[str, list[float]] | None,
+    preferences: MemorySettings,
+    lift_on: bool,
+    reread: bool,
+    files: bool,
+    earlier: list[list[UUID]] | None,
+    activation: bool,
+) -> list[dict]:
+    """Share reads, embedding and one rerank across two candidate populations.
+
+    The ordinary population is exactly the population main would have without
+    generated overviews. The normal population only decides whether an overview
+    belongs in the first five. One union read supplies the cross-encoder, and
+    one final payload read supplies the returned ordinary hits and extra hit.
+
+    :param principal: authenticated reader
+    :param query: sanitized search text
+    :param limit: number of ordinary results
+    :param aliases: resolved readable spaces
+    :param space_ids: searched space or all when empty
+    :param embedded: already computed single query embedding
+    :param preferences: resolved product preferences
+    :param lift_on: whether deterministic lifts apply
+    :param reread: whether a reranker is available
+    :param files: whether files participate
+    :param earlier: supplied session history or None to read it
+    :param activation: preserve the caller's use-lift choice in both populations
+    :returns: unchanged ordinary results plus at most one current overview
+    """
+    settings = get_settings()
+    file_text = preferences.file_text
+    async with transaction_scope():
+        await arm(principal)
+        states = [
+            await _gather_candidates(
+                query,
+                length,
+                space_ids,
+                embedded,
+                preferences,
+                lift_on,
+                reread,
+                files,
+                ordinary,
+            )
+            for length, ordinary in ((limit, True), (5, False))
+        ]
+        union = list(
+            dict.fromkeys(
+                hit
+                for state in states
+                if state.reread and len(state.ranking) > 1
+                for hit in state.ranking[: settings.rerank.candidates]
+            )
+        )
+        reading = (
+            await _read_candidates(union, embedded, file_text)
+            if union
+            else _Reading(candidates=[])
+        )
+    if reading.candidates:
+        documents, owners = await asyncio.to_thread(_documents, reading)
+        scores = await reranking.rerank(query, documents) if documents else None
+        if scores is not None:
+            for state in states:
+                if not state.reread or len(state.ranking) < 2:
+                    continue
+                head = state.ranking[: settings.rerank.candidates]
+                position = {hit: i for i, hit in enumerate(head)}
+                values = [
+                    (position[reading.candidates[owner]], score)
+                    for owner, score in zip(owners, scores, strict=True)
+                    if reading.candidates[owner] in position
+                ]
+                state.ranking = reorder(
+                    state.ranking,
+                    len(head),
+                    [v[0] for v in values],
+                    [v[1] for v in values],
+                )
+    async with transaction_scope():
+        await arm(principal)
+        # Read session history once for both deterministic ranking branches.
+        if lift_on and preferences.priming and earlier is None:
+            session_id = usage.current_session_id()
+            earlier = (
+                await searchlog.earlier_results(principal, session_id)
+                if session_id
+                else []
+            )
+        for state in states:
+            if file_text and not state.words_only:
+                state.ranking = spread(
+                    state.ranking, _is_file_hit, settings.search.files_in_five
+                )
+            if lift_on and state.ranking:
+                lifted, state.why = await _lift_order(
+                    principal,
+                    state.ranking[: lifting.CANDIDATES],
+                    aliases,
+                    earlier,
+                    preferences,
+                    state.ordinary,
+                    True,
+                    activation,
+                )
+                state.ranking = lifted + state.ranking[lifting.CANDIDATES :]
+            state.ranking, state.notes = await _replacement_order(
+                state.ranking[: state.limit],
+                space_ids,
+                aliases,
+                frozenset(i for kind, i in state.coded if kind == "page"),
+            )
+            if file_text:
+                state.ranking = spread(
+                    state.ranking, _is_file_hit, settings.search.files_in_five
+                )
+            state.ranking = state.ranking[: state.limit]
+        baseline, normal = states
+        normal.ranking, marked = await _gather_order(normal.ranking, aliases)
+        extra = next(
+            (
+                hit
+                for hit in normal.ranking[:5]
+                if hit[0] == "page"
+                and hit[1] in marked
+                and not marked[hit[1]]["out_of_date"]
+            ),
+            None,
+        )
+        chosen = baseline.ranking + ([extra] if extra else [])
+        nearest = (
+            await _best_chunks([i for kind, i in chosen if kind == "file"], embedded, 1)
+            if file_text and any(s.closest for s in states)
+            else {}
+        )
+        by_id = {(r["kind"], r["id"]): r for state in states for r in state.word_rows}
+        missing = [hit for hit in chosen if hit not in by_id]
+        if missing:
+            by_id.update(
+                {
+                    (r["kind"], r["id"]): r
+                    for r in await _chosen_rows(query, missing, file_text, nearest)
+                }
+            )
+        rows = [by_id[hit] for hit in chosen if hit in by_id]
+        for place, row in enumerate(rows, 1):
+            if row["id"] in marked:
+                row["dreaming"] = marked[row["id"]]
+            if row["kind"] == "page" and row["id"] in baseline.notes:
+                row.update(baseline.notes[row["id"]])
+            if (
+                row["kind"] == "page"
+                and row["id"] in baseline.why
+                and place < baseline.why[row["id"]]["place_by_match"]
+            ):
+                row["why"] = baseline.why[row["id"]]
+        await _record(
+            True,
+            principal,
+            query,
+            [r for r in rows if (r["kind"], r["id"]) in baseline.ranking],
+        )
+        best, texts = await _read_best_pieces(
+            [r["id"] for r in rows if r["kind"] == "page"], embedded
+        )
+        file_rows, pages = await _read_files(
+            {
+                r["id"]: nearest[r["id"]]
+                for r in rows
+                if r["kind"] == "file" and r["id"] in nearest
+            }
+        )
+        chunks = _closest_file_chunks(nearest, file_rows, pages)
+        headlines = await _chunk_headlines(query, chunks)
+    payloads = await _payloads(rows, aliases, True, best, texts, chunks, headlines)
+    for payload in payloads:
+        if payload.get("dreaming") and "passage" in payload:
+            payload["passage"] = payload["passage"][:PASSAGE_CHARS]
+    return payloads

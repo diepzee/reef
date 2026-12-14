@@ -654,6 +654,7 @@ class DreamSettings(BaseSettings):
         False, description="Allow checked dream changes. Off by default."
     )
     time: bool = Field(False, description="Bring expired plans up to date.")
+    gather: bool = Field(False, description="Add source-linked topic overviews.")
     outside_model: bool = Field(
         False,
         description="Allow dreaming to use an outside AI provider, with the space owner's consent too.",
@@ -708,6 +709,9 @@ class DreamSettings(BaseSettings):
         ge=1,
         description="Most notes sent to the outside model per space dream; the rest wait for the next dream.",
     )
+    gather_small_cap: int = Field(
+        21, ge=0, description="Most gather actions below 200 search and use pairs."
+    )
     small_cap: int = Field(
         10, ge=0, description="Most rewrites below 200 search and use pairs."
     )
@@ -720,7 +724,7 @@ class DreamSettings(BaseSettings):
 
         :returns: whether every server switch for dreaming is on
         """
-        return self.enabled and self.time and self.outside_model
+        return self.enabled and (self.time or self.gather) and self.outside_model
 
 
 class Settings(BaseModel):

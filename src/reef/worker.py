@@ -37,6 +37,7 @@ from reef.jobs import (
     BACKFILL_INDEX_FIELDS,
     BACKFILL_LINKS,
     CHECK_DREAM,
+    DREAM_GATHER,
     DREAM_TIME,
     EMBED_ENGRAM,
     EMBED_FILE,
@@ -336,10 +337,12 @@ async def run_job(job: ClaimedJob, worker: str) -> str:
     """
     with telemetry.job_span(job.id, job.kind, job.attempts) as result:
         try:
-            if job.kind == DREAM_TIME:
-                # Model requests must not hold an apply transaction open.
-                # Usage reservations commit before text leaves the worker.
-                from reef.dream_time_job import run_person
+            if job.kind in {DREAM_TIME, DREAM_GATHER}:
+                # Outside calls commit their own short usage transactions.
+                if job.kind == DREAM_GATHER:
+                    from reef.dream_gather_job import run_person
+                else:
+                    from reef.dream_time_job import run_person
 
                 async with transaction_scope():
                     principal = await hold(job, worker)

@@ -14,6 +14,10 @@
   first): not built. **Frozen** with the rest of RUG-20 (see
   [engine-redesign.md](engine-redesign.md)).
 
+- **Gather:** built dark for RUG-152 on 14 December 2026. Adds sourced
+  topic overviews; `REEF_DREAM_GATHER` stays off. Model safety and usefulness
+  are measured separately before any enablement decision.
+
 ## What it would do for a person
 
 An assistant writes memory in the moment. Some notes go stale ("the roofer
@@ -112,13 +116,15 @@ share of the daily cap.
 
 ## Switches and limits
 
-A dream sends text out only when **all four** are on. All are off in
-production.
+A job sends text out only when its job switch, the master switch, the
+outside-model switch and space consent are all on. The server switches default
+off.
 
 | Switch | Default | Where |
 |---|---|---|
 | `REEF_DREAM_ENABLED` | off | App and worker |
 | `REEF_DREAM_TIME` | off | App and worker |
+| `REEF_DREAM_GATHER` | off | App and worker |
 | `REEF_DREAM_OUTSIDE_MODEL` | off | App and worker |
 | "Allow outside AI" (`spaces.allow_outside_model`) | off | Per space, owner only; reset on ownership change |
 
@@ -135,6 +141,7 @@ production.
 | `REEF_DREAM_MAX_ACTIONS` | 200 |
 | `REEF_DREAM_MAX_REQUESTS` | 60 |
 | `REEF_DREAM_SMALL_CAP` | 10 |
+| `REEF_DREAM_GATHER_SMALL_CAP` | 21 |
 | `REEF_DREAM_DELAY_SECONDS` | 3,600 |
 | `REEF_DREAM_EVAL_TODAY` | read only by `scripts/eval/dream_run.py` |
 
@@ -256,3 +263,66 @@ reaches the answerer, which sees only note text.
   [`2026-12-04-dream-gemini.md`](../eval/2026-12-04-dream-gemini.md).
 - Runbook: "Bringing old plans up to date (RUG-28)".
 - PRs: #222, #225–#234. Tickets: RUG-26, RUG-27, RUG-28.
+
+## Gather (built dark)
+
+Gather adds an overview when at least three engrams in one space contain
+complementary facts about one topic. The time job remains parked. Gather has its
+own `REEF_DREAM_GATHER=0` switch; enable/outside-model switches, owner consent,
+recorded-use delay, action limits, daily spend, journal and undo still apply.
+Nothing is enabled by this change.
+
+The [design](../specs/2026-12-14-dream-gather.md) fixes the revised rules before
+measurement. Existing current section vectors propose groups from body content:
+at most 2,000 sections, 128 seeds, cosine similarity at least 0.80, 3–10 sources.
+Near-identical member sets collapse at Jaccard overlap 0.60. Each group sends at
+most 60,000 body characters; at most eight total writer/checker attempts run per
+space. Each valid proposal needs one writer and one quote-only faithfulness check,
+so at most four can complete both without retries. These
+limits bound work; they do not prove identity. Missing vectors, weak similarity,
+section boundaries and caps can hide topics. Only owner-only, single-member
+spaces qualify; current authors must also agree.
+
+Each topic is planned, checked and applied independently. A decline, invalid
+proposal or source race is remembered with that topic's source versions. A cap
+skips a topic without claiming it. A service error fails the run, preserving
+other topics already committed. The gather small-memory cap is 21 actions,
+allowing creation or renewal from ten sources; time keeps its cap of ten.
+
+The writer sees only path, title and body, with today separately marked as
+context. Code requires body quotes of at least 20 non-whitespace characters,
+checks versions, and adds same-space wiki links. Each statement is at most 500
+characters; the full overview is at most 6,000. Web addresses must occur in the
+quoted evidence. A separate model request classifies the title and each statement
+against only its quoted evidence. Any unsupported or uncertain claim declines
+the whole proposal; malformed verdicts and failed calls cannot authorise a write.
+This adds one request per valid proposal under the existing caps. Its same-provider
+false positives remain possible: the eval independently audits entailment,
+look-alikes, chronology, contradictions and usefulness. No source is rewritten,
+and no overview uses `replaces` or receives a special ranking boost.
+
+The separate `gather_provenance` table stores generated versions, source
+versions and revision ids, and every statement's quote and source. Reads compare
+source versions without reading source bodies. A source change, deletion or lost
+access makes the overview stale immediately. Assistant paths withhold its claims;
+web and exports carry a notice. Plain search puts it behind matching sources,
+or last when none match, without adding non-matching sources.
+
+Recall keeps the ordinary results exactly as without overviews. One search uses
+two candidate populations, one query embedding and at most one rerank request.
+It appends at most one current overview only if normal ranking places it in the
+first five, with at most 1,500 passage characters. `limit` counts ordinary hits.
+With no overviews, read paths add at most one indexed existence probe. When
+spreading is on, that probe covers all readable spaces: generated edges elsewhere
+must not consume the shared neighbourhood cap. Otherwise it covers searched spaces.
+
+Only an untouched generated overview may be renewed. Fewer than three remaining
+sources leave it stale and counted. A person's edit removes current attribution;
+deletion or undo retains a topic tombstone, preventing recreation. There is no
+self-service reset; ask a maintainer to review suppression. Other dream jobs
+exclude every engram with gather history, including one a person later edited.
+
+The migration creates a separate space-secured table without altering engrams
+or revisions. It does not exclusively lock those hot tables. Its reverse removes
+attribution and suppression history but keeps text. Keep dreaming off during a
+rollback. Old code remains compatible with the new schema.

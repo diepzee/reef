@@ -42,6 +42,7 @@ from reef.engrams import (
     validate_body,
 )
 from reef.export import build_full_dump, build_json_export, build_markdown_archive
+from reef.gather_provenance import markings
 from reef.identity import person_by_email, person_session_epoch
 from reef.invitations import (
     INVITE_BUDGET,
@@ -550,7 +551,9 @@ async def _engram_payload(space: str, engram: Engram) -> dict:
     :returns: the engram, shaped for the API response
     """
     editors = await latest_editors([engram.id])
+    marked = await markings([engram], {engram.space_id: space})
     return {
+        **({"dreaming": marked[engram.id]} if engram.id in marked else {}),
         "space": space,
         "path": engram.path,
         "title": engram.title,

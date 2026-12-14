@@ -15,6 +15,7 @@ from piccolo.columns.defaults.timestamp import TimestampNow
 from reef import audit, embedding, usage
 from reef.access import AccessDenied, Principal, resolve_space, resolve_writable_space
 from reef.config import get_settings
+from reef.gather_provenance import record as record_gather
 from reef.indexfields import index_fields
 from reef.leakguard import overlaps
 from reef.links import (
@@ -273,6 +274,13 @@ async def get_engram_as_of(
         "tags": list(revision.tags),
         "body": revision.body,
         "created": revision.created_at.isoformat(),
+        **(
+            {
+                "notice": "Historical text written by dreaming; this is not current evidence. Open the sources for current facts."
+            }
+            if revision.channel == "dream"
+            else {}
+        ),
     }
 
 
@@ -338,6 +346,7 @@ async def save_engram(
     replacements_confirmed: bool = False,
     new_id: UUID | None = None,
     link_changes: list[tuple[Link | None, Link]] | None = None,
+    dream_provenance: dict | None = None,
 ) -> Engram:
     """Create or overwrite an engram: snapshot a revision, bump engram and space versions.
 
@@ -360,6 +369,8 @@ async def save_engram(
         for a call over MCP, ``person`` for the website
     :param relations: relations already read by write or the web save route
     :param replacements_confirmed: the caller checked the person's yes
+    :param dream_provenance: internal gather attribution; only a dream transaction
+        may set it. Ordinary saves clear the current claim.
     :param new_id: optional id for a creation, so a prepared dream can reference it
     :param link_changes: collect links actually changed by this dream save
     :raises PrivateContentLeak: for personal text written into a space
@@ -419,6 +430,8 @@ async def save_engram(
         resolver = await Resolver.for_person(principal)
         if await pending_replacements(resolver, space.id, path, relations):
             raise RelationRefused("relation_needs_confirmation", path)
+    if dream_provenance and channel != "dream":
+        raise ValueError("dream_provenance_requires_dream")
     created = False
     if engram is None:
         now = _now()
@@ -452,7 +465,7 @@ async def save_engram(
             engram.tags = tags
         await engram.save()
 
-    await Revision(
+    revision = Revision(
         engram_id=engram.id,
         path=engram.path,
         title=engram.title,
@@ -462,7 +475,10 @@ async def save_engram(
         author_id=principal.person_id,
         channel=channel,
         created_at=engram.updated_at,
-    ).save()
+    )
+    await revision.save()
+    if dream_provenance:
+        await record_gather(engram, revision, dream_provenance)
     await Space.update({Space.version: Space.version + 1}).where(Space.id == space.id)
     # After the engram row is written: the links point at it, and retiring old
     # ones reads the targets it now stores.

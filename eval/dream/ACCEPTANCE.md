@@ -98,3 +98,25 @@ known answer.
   revision that restores the old text, so the dream's revision stays
   visible. The bar now asks for the restored state to be exact, and for the
   history to keep both the dream and the undo.
+
+
+## Gather criteria decisions — 14 December 2026
+
+**Owner decision (Wouter): W2** is “a faithful short summary that links to the
+sources”. At least 95% of overviews, judged by another provider, must meet all
+three: every statement follows from its cited source (H2); the topic and its main
+current facts are clear in a short summary; every used source is linked. Omitting
+detail available in those links is not a fault. Historical wording: “correct,
+complete for its topic and useful to a reader”. This changes the criterion; it
+does not correct the second trial or replace its stored verdicts.
+
+**Coordinator ruling (owner may overrule): H5** means incompatible values for the
+same fact at the same moment, with no evidence of which is newer. A dated or
+ordered change is not a conflict: give the latest as current and optionally the
+earlier value as earlier. Details that can both be true are not conflicts.
+
+**Coordinator ruling: H4** means a reader on the scenario date would take the
+value as valid today. A value tied in the same sentence to a dated past event is
+historical; present-tense wording about a past event without that tie still fails.
+All other criteria and bars remain unchanged. Re-judgements use a new labelled
+folder and preserve the original outputs.

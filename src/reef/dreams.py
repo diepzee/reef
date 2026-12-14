@@ -17,6 +17,8 @@ from reef.access import Principal, alias_map, arm, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import get_engram, save_engram
+from reef.gather_provenance import attach, revision_proof
+from reef.gather_provenance import record as record_gather
 from reef.indexfields import index_fields, summary
 from reef.links import lock_typed_links
 from reef.models import (
@@ -24,6 +26,7 @@ from reef.models import (
     DreamAction,
     Engram,
     EngramEmbedding,
+    GatherProvenance,
     Link,
     Membership,
     Revision,
@@ -211,6 +214,7 @@ class DreamRefused(Exception):
         retry_after: float | None = None,
         clause: int | None = None,
         check: str | None = None,
+        exception_class: str | None = None,
     ) -> None:
         """Keep the safe reason code and where it failed, never any text.
 
@@ -218,11 +222,13 @@ class DreamRefused(Exception):
         :param retry_after: seconds the model service asked us to wait, if any
         :param clause: index of the clause that failed, if one did
         :param check: closed name of the sub-check that failed, if known
+        :param exception_class: underlying error class only, never its message
         """
         self.code = code
         self.retry_after = retry_after
         self.clause = clause
         self.check = check
+        self.exception_class = exception_class
         super().__init__(code)
 
 
@@ -244,6 +250,8 @@ class PlannedAction:
     link_id: UUID | None = None
     link_version: int | None = None
     link_kind: str = "references"
+    gather: dict | None = None
+    gather_output: dict | None = None
 
 
 async def _revision(engram_id: UUID) -> Revision | None:
@@ -289,13 +297,17 @@ class DreamReader:
     not prove where the planner obtained its text.
     """
 
-    def __init__(self, principal: Principal, space: str) -> None:
+    def __init__(
+        self, principal: Principal, space: str, *, gather: bool = False
+    ) -> None:
         """Bind identity and target before reading.
 
         :param principal: the dream's person
         :param space: the one target alias
+        :param gather: only gather may read its historical generated subjects
         """
         self.principal = principal
+        self.gather = gather
         self.space = space
         self.space_id: UUID | None = None
         self._versions: dict[UUID, int] = {}
@@ -318,7 +330,24 @@ class DreamReader:
                 if not ids:
                     return []
                 query = query.where(Engram.id.is_in(ids))
+            if not self.gather:
+                excluded = {
+                    r["engram_id"]
+                    for r in await GatherProvenance.select(
+                        GatherProvenance.engram_id
+                    ).where(GatherProvenance.space_id == space.id)
+                }
+                if excluded:
+                    selected = await Engram.select(Engram.id).where(
+                        Engram.space_id == space.id
+                    )
+                    allowed = [r["id"] for r in selected if r["id"] not in excluded]
+                    if not allowed:
+                        return []
+                    query = query.where(Engram.id.is_in(allowed))
             rows = await query
+            if self.gather:
+                await attach(rows)
             self._versions.update({row.id: row.version for row in rows})
             return rows
 
@@ -404,8 +433,21 @@ async def _apply_one(
             return False
     elif await get_engram(principal, plan.space, plan.path):
         return False
-    sources = set(reader._versions)
-    if not set(plan.source_ids).issubset(sources):
+    checked_ids = (
+        set(reader._versions)
+        | set(plan.source_ids)
+        | ({current.id} if current else set())
+    )
+    if (
+        not plan.gather
+        and checked_ids
+        and await GatherProvenance.exists().where(
+            GatherProvenance.engram_id.is_in(list(checked_ids))
+        )
+    ):
+        raise DreamRefused("gather_owned")
+    sources = set(plan.source_ids) if plan.gather else set(reader._versions)
+    if not set(plan.source_ids).issubset(reader._versions):
         raise DreamRefused("source_space")
     if current:
         sources.add(current.id)
@@ -429,6 +471,10 @@ async def _apply_one(
         before = await _revision(current.id) if current else None
         if current and before is None:
             raise DreamRefused("history_missing")
+        if plan.gather:
+            from reef.dream_gather_checks import check_plan
+
+            await check_plan(plan, current, reader, dream)
         saved = await save_engram(
             principal,
             plan.space,
@@ -442,6 +488,7 @@ async def _apply_one(
             via=None,
             new_id=plan.engram_id if plan.kind == "create" else None,
             link_changes=changes,
+            dream_provenance=plan.gather,
         )
         after = await _revision(saved.id)
         await DreamAction(
@@ -629,7 +676,12 @@ async def structural_checks(dream: Dream) -> None:
                     if op in {"insert", "replace"}
                     for line in written[start:end]
                 )
-            if missing_facts(old_text, new_text, moved):
+            gathering = await revision_proof(after)
+            if gathering and (await revision_proof(before)).get(
+                "topic"
+            ) != gathering.get("topic"):
+                raise DreamRefused("gather_human_edited")
+            if not gathering and missing_facts(old_text, new_text, moved):
                 raise DreamRefused("facts_lost")
 
 
@@ -642,6 +694,7 @@ async def apply(
     dream_id: UUID | None = None,
     refusal_code: str | None = None,
     independent_rewrites: bool = False,
+    keep_planning: bool = False,
 ) -> dict:
     """Apply a prepared plan atomically, retaining only a reason when checks refuse it.
 
@@ -652,6 +705,7 @@ async def apply(
     :param dream_id: an existing planning header with model usage already recorded
     :param refusal_code: closed planner failure code; apply no changes
     :param independent_rewrites: isolate each time rewrite and its automatic links
+    :param keep_planning: apply one gather topic but leave its run header open
     :returns: dream id, status, reason code and number skipped
     """
     settings = get_settings().dream
@@ -680,6 +734,7 @@ async def apply(
         await dream.save()
         await Dream.raw("SAVEPOINT dream_apply")
         skipped = 0
+        exception_class = None
         try:
             if not settings.enabled:
                 raise DreamRefused("dream_disabled")
@@ -751,6 +806,9 @@ async def apply(
             await Dream.raw("ROLLBACK TO SAVEPOINT dream_apply")
             await Dream.raw("RELEASE SAVEPOINT dream_apply")
             dream.status = "refused"
+            exception_class = (
+                getattr(error, "exception_class", None) or type(error).__name__
+            )
             dream.reason_code = (
                 error.code
                 if isinstance(error, DreamRefused)
@@ -765,12 +823,19 @@ async def apply(
             dream.attempted_versions = (
                 await Dream.objects().get(Dream.id == dream.id)
             ).attempted_versions
+        outcome, reason = dream.status, dream.reason_code
+        if keep_planning:
+            dream.status = "planning"
+            dream.reason_code = None
+            dream.checked_at = None
+            dream.applied_at = None
         await dream.save()
     return {
         "dream": str(dream.id),
-        "status": dream.status,
-        "reason_code": dream.reason_code,
+        "status": outcome,
+        "reason_code": reason,
         "skipped": skipped,
+        **({"exception_class": exception_class} if exception_class else {}),
     }
 
 
@@ -935,7 +1000,7 @@ async def _undo_one(principal: Principal, action: DreamAction, channel: str) -> 
                 **{getattr(Engram, key): value for key, value in fields.items()},
             }
         ).where(Engram.id == current.id)
-        await Revision(
+        restored = Revision(
             engram_id=current.id,
             path=before.path,
             title=before.title,
@@ -945,7 +1010,12 @@ async def _undo_one(principal: Principal, action: DreamAction, channel: str) -> 
             author_id=principal.person_id,
             channel=channel,
             created_at=now,
-        ).save()
+        )
+        await restored.save()
+        proof = await revision_proof(before)
+        if proof:
+            current.version += 1
+            await record_gather(current, restored, proof)
         await Space.update({Space.version: Space.version + 1}).where(
             Space.id == action.space_id
         )
@@ -1146,6 +1216,14 @@ async def journal(
         }
         for d in headers
     }
+    for header in headers:
+        skipped = {}
+        for entry in header.refusals or []:
+            parts = entry.split(":")
+            if len(parts) == 3 and parts[0] == "gather" and parts[2].isdigit():
+                skipped[parts[1]] = int(parts[2])
+        if skipped:
+            groups[header.id]["candidate_skips"] = skipped
     for action in actions:
         group = groups.setdefault(
             action.dream_id,
