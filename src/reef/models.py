@@ -15,6 +15,7 @@ from enum import StrEnum
 from uuid import uuid4
 
 from piccolo.columns import (
+    JSONB,
     UUID,
     Array,
     BigInt,
@@ -197,6 +198,7 @@ class Engram(Table, tablename="engrams", db=DB):
     title = Varchar()
     tags = Array(base_column=Varchar(), default=list)
     body = Varchar(length=None)
+    dream_provenance = JSONB(default={})
     version = Integer(default=0)
     created_at = Timestamp(default=TimestampNow())
     updated_at = Timestamp(default=TimestampNow())
@@ -228,6 +230,7 @@ class Revision(Table, tablename="revisions", db=DB):
     title = Varchar()
     tags = Array(base_column=Varchar(), default=list)
     body = Varchar(length=None)
+    dream_provenance = JSONB(default={})
     message = Varchar()
     author_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.set_null)
     # Who made the change: assistant, person or system. Null on history that

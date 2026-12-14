@@ -216,3 +216,21 @@ Reports: [`docs/eval/2026-11-18-keyword-search.md`](../eval/2026-11-18-keyword-s
 - PRs: #131, #135, #136, #138, #140, #144, #145, #163, #168, #177, #211,
   #213–#221.
 - Tickets: RUG-35, RUG-43, RUG-44, RUG-64, RUG-77, RUG-103, RUG-104.
+
+### Dream-written overviews
+
+A generated overview carries `dreaming`: `written_by`, generation `date`,
+`source_count`, readable source references with recorded/current versions, and
+`out_of_date`. This is checked against live source versions under row security,
+not a cached freshness flag. Human-edited former overviews are ordinary engrams.
+
+Recall's `limit` counts ordinary results. It computes those without generated
+overviews, then may append one current overview whose ordinary match ranking is
+in the first five. The appended passage is at most 1,500 characters and has the
+same length, partial and open-call fields. Stale overviews are never appended.
+Plain search and web search retain ordinary ranking for current overviews; stale
+overviews follow their available sources. Overview links do not spread weight.
+
+Search, recall, open, brief and the index expose provenance where applicable.
+Assistant reads withhold stale overview claims and point to available sources.
+The web view keeps the stored text available with an out-of-date notice.

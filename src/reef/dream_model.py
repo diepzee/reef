@@ -129,16 +129,36 @@ class GeminiDreamModel:
         :returns: whole-note classification and a status per stale span
         :raises DreamRefused: with a closed code for cap, service or output failure
         """
+        return await self.generate(request, SYSTEM, OUTPUT_SCHEMA)
+
+    async def gather(self, request: dict) -> dict:
+        """Judge and gather one source group using the shared spend limits.
+
+        :param request: whole sources and the proposed topic
+        :returns: the structured gather decision
+        """
+        from reef.dream_gather import OUTPUT_SCHEMA, SYSTEM
+
+        return await self.generate(request, SYSTEM, OUTPUT_SCHEMA)
+
+    async def generate(self, request: dict, system: str, schema: dict) -> dict:
+        """Send a structured dream request with durable spend reservation.
+
+        :param request: job input, treated as data
+        :param system: the job's fixed instruction
+        :param schema: the job's response schema
+        :returns: parsed response
+        """
         settings = self.settings
         endpoint, headers = self.connection()
         content = json.dumps(request, ensure_ascii=False, separators=(",", ":"))
-        bound = len((SYSTEM + content + json.dumps(OUTPUT_SCHEMA)).encode()) + 1024
+        bound = len((system + content + json.dumps(schema)).encode()) + 1024
         input_price, output_price = self.prices(bound)
         reserve = math.ceil(
             bound * input_price + settings.max_output_tokens * output_price
         )
         payload = {
-            "systemInstruction": {"parts": [{"text": SYSTEM}]},
+            "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": content}]}],
             "generationConfig": {
                 "candidateCount": 1,
@@ -148,7 +168,7 @@ class GeminiDreamModel:
                     "includeThoughts": False,
                 },
                 "responseMimeType": "application/json",
-                "responseJsonSchema": OUTPUT_SCHEMA,
+                "responseJsonSchema": schema,
             },
         }
         with suppress_instrumentation():

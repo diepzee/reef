@@ -14,6 +14,10 @@
   first): not built. **Frozen** with the rest of RUG-20 (see
   [engine-redesign.md](engine-redesign.md)).
 
+- **Gather:** built dark for RUG-152 on 14 December 2026. Adds sourced
+  topic overviews; `REEF_DREAM_GATHER` stays off. Model safety and usefulness
+  are measured separately before any enablement decision.
+
 ## What it would do for a person
 
 An assistant writes memory in the moment. Some notes go stale ("the roofer
@@ -112,13 +116,15 @@ share of the daily cap.
 
 ## Switches and limits
 
-A dream sends text out only when **all four** are on. All are off in
-production.
+A job sends text out only when its job switch, the master switch, the
+outside-model switch and space consent are all on. The server switches default
+off.
 
 | Switch | Default | Where |
 |---|---|---|
 | `REEF_DREAM_ENABLED` | off | App and worker |
 | `REEF_DREAM_TIME` | off | App and worker |
+| `REEF_DREAM_GATHER` | off | App and worker |
 | `REEF_DREAM_OUTSIDE_MODEL` | off | App and worker |
 | "Allow outside AI" (`spaces.allow_outside_model`) | off | Per space, owner only; reset on ownership change |
 
@@ -256,3 +262,54 @@ reaches the answerer, which sees only note text.
   [`2026-12-04-dream-gemini.md`](../eval/2026-12-04-dream-gemini.md).
 - Runbook: "Bringing old plans up to date (RUG-28)".
 - PRs: #222, #225–#234. Tickets: RUG-26, RUG-27, RUG-28.
+
+## Gather (built dark)
+
+Gather adds an overview when at least three engrams in one space contain
+complementary facts about one topic. The time job remains parked. Gather has its
+own `REEF_DREAM_GATHER=0` switch; enable/outside-model switches, owner consent,
+recorded-use delay, action limits, daily spend, journal and undo still apply.
+Nothing is enabled by this change.
+
+The [design](../specs/2026-12-14-dream-gather.md) fixes the candidate rules before
+measurement. Title phrases, capitalised title words and common local wiki-link
+targets propose groups; they do not prove identity. The model checks differences
+and existing coverage first. Groups with several current authors are skipped
+and counted. Groups have 3–10 sources and at most 30,000 whole-body characters;
+at most 32 groups are considered per dream, within the existing tighter caps.
+This misses paraphrases, subjects without these anchors and oversized groups.
+
+The model returns statements and literal source quotes. Code checks source ids,
+versions and quotes and renders a same-space wiki link on every statement. These
+checks do not prove meaning: the separate eval must check entailment, look-alikes,
+current values, contradictions and usefulness. There is no `replaces` link or
+special ranking boost. Every source remains intact.
+
+Current engrams and revisions store `dream_provenance`: job, topic, date, dream,
+generated version and source ids, versions and revision ids. Reads compare those
+versions with the currently accessible sources. A change, deletion or move out
+of reach makes the overview stale immediately. Assistant reads withhold its old
+claims; the index and search show the stale notice. Plain search puts it after
+its available sources. The web view labels its provenance and staleness while
+retaining text for the person to inspect or edit.
+
+Recall preserves its ordinary results by excluding generated overviews before
+candidate limits and ranking. At most one current overview is appended, only if
+ordinary ranking would place it in the first five. Its passage has the existing
+1,500-character ceiling and length/open fields. `limit` counts ordinary results;
+the linked sources remain the evidence. Overview links do not spread ranking
+weight, so adding them cannot change the ordinary ranking.
+
+The next dream can renew an untouched generated overview in place, with the same
+source checks and full history/undo. The ordinary rewrite fact-loss guard does
+not apply to that renewal: a changed source can require removing a claim. With
+fewer than three remaining sources it stays stale and the journal counts the
+skip. An ordinary edit clears the current attribution; history prevents gather
+from taking that engram over again. Failed model/service runs are refused, not
+reported as successful partial dreams.
+
+The migration adds JSONB provenance columns to engrams and revisions. It briefly
+locks each table exclusively, with a five-second timeout and atomic rollback.
+The constant defaults require no table rewrite on supported PostgreSQL.
+Reversing it removes provenance, leaving all text intact; turn the job off
+before reverting product code and schema together.

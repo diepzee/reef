@@ -550,7 +550,11 @@ async def _engram_payload(space: str, engram: Engram) -> dict:
     :returns: the engram, shaped for the API response
     """
     editors = await latest_editors([engram.id])
+    from reef.gather_provenance import markings
+
+    marked = await markings([engram], {engram.space_id: space})
     return {
+        **({"dreaming": marked[engram.id]} if engram.id in marked else {}),
         "space": space,
         "path": engram.path,
         "title": engram.title,

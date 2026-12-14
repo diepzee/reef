@@ -244,6 +244,8 @@ class PlannedAction:
     link_id: UUID | None = None
     link_version: int | None = None
     link_kind: str = "references"
+    gather: dict | None = None
+    gather_output: dict | None = None
 
 
 async def _revision(engram_id: UUID) -> Revision | None:
@@ -429,6 +431,10 @@ async def _apply_one(
         before = await _revision(current.id) if current else None
         if current and before is None:
             raise DreamRefused("history_missing")
+        if plan.gather:
+            from reef.dream_gather_checks import check_plan
+
+            await check_plan(plan, current, reader, dream)
         saved = await save_engram(
             principal,
             plan.space,
@@ -442,6 +448,7 @@ async def _apply_one(
             via=None,
             new_id=plan.engram_id if plan.kind == "create" else None,
             link_changes=changes,
+            dream_provenance=plan.gather,
         )
         after = await _revision(saved.id)
         await DreamAction(
@@ -629,7 +636,14 @@ async def structural_checks(dream: Dream) -> None:
                     if op in {"insert", "replace"}
                     for line in written[start:end]
                 )
-            if missing_facts(old_text, new_text, moved):
+            from reef.dream_gather import metadata
+
+            gathering = metadata(after.dream_provenance)
+            if gathering and metadata(before.dream_provenance).get(
+                "topic"
+            ) != gathering.get("topic"):
+                raise DreamRefused("gather_human_edited")
+            if not gathering and missing_facts(old_text, new_text, moved):
                 raise DreamRefused("facts_lost")
 
 
@@ -838,6 +852,21 @@ async def undo_actions(
     return {"dream": str(dream_id), "actions": results}
 
 
+def _restored_provenance(revision: Revision, version: int) -> dict:
+    """Restore the prior attribution at the undo revision's new version.
+
+    :param revision: exact prior text and provenance
+    :param version: new optimistic version used by undo
+    :returns: provenance for the restored text
+    """
+    from reef.dream_gather import metadata
+
+    proof = dict(metadata(revision.dream_provenance))
+    if proof:
+        proof["version"] = version
+    return proof
+
+
 async def _undo_one(principal: Principal, action: DreamAction, channel: str) -> str:
     """Restore one action's exact earlier content or link state.
 
@@ -925,6 +954,9 @@ async def _undo_one(principal: Principal, action: DreamAction, channel: str) -> 
         await Engram.update(
             {
                 Engram.body: before.body,
+                Engram.dream_provenance: _restored_provenance(
+                    before, current.version + 1
+                ),
                 Engram.title: before.title,
                 Engram.tags: before.tags,
                 Engram.path: before.path,
@@ -941,6 +973,7 @@ async def _undo_one(principal: Principal, action: DreamAction, channel: str) -> 
             title=before.title,
             tags=before.tags,
             body=before.body,
+            dream_provenance=_restored_provenance(before, current.version + 1),
             message="Undo dream",
             author_id=principal.person_id,
             channel=channel,
@@ -1146,6 +1179,14 @@ async def journal(
         }
         for d in headers
     }
+    for header in headers:
+        skipped = {}
+        for entry in header.refusals or []:
+            parts = entry.split(":")
+            if len(parts) == 3 and parts[0] == "gather" and parts[2].isdigit():
+                skipped[parts[1]] = int(parts[2])
+        if skipped:
+            groups[header.id]["candidate_skips"] = skipped
     for action in actions:
         group = groups.setdefault(
             action.dream_id,

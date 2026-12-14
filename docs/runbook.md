@@ -2448,6 +2448,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | reading | `REEF_FILE_TEXT_MEMORY_MB` | `1024` | The most memory the process reading one file may use, in MB. |
 | dream | `REEF_DREAM_ENABLED` | `0` | Allow checked dream changes. Off by default. |
 | dream | `REEF_DREAM_TIME` | `0` | Bring expired plans up to date. |
+| dream | `REEF_DREAM_GATHER` | `0` | Add source-linked topic overviews. |
 | dream | `REEF_DREAM_OUTSIDE_MODEL` | `0` | Allow dreaming to use an outside AI provider, with the space owner's consent too. |
 | dream | `REEF_DREAM_MODEL` | `gemini-4-hydrogen` | Gemini model used for dream rewrites. |
 | dream | `REEF_DREAM_THINKING` | `LOW` | Gemini thinking level for dream decisions: LOW or HIGH. |
@@ -2588,3 +2589,22 @@ should match the release. That version is stamped by
 0.1.0 while the server reached 0.6.0, because nothing stamped it, and the
 registry is precisely the listing that tells a stranger which version they
 are connecting to.
+
+
+### Gather dream (dark)
+
+`dream_gather` uses the ordinary recorded-use queue and delay, one owned,
+consenting space at a time. `REEF_DREAM_GATHER` defaults off, as do the existing
+master and outside-model switches. It shares the time job's daily spend ceiling,
+per-space share, model client, pauses, journal and undo. Do not enable it as part
+of deployment; its model evaluation and the owner's decision are separate.
+
+Inspect numeric `gather:<reason>:<count>` entries in the dream journal for
+multiple-author groups, oversized inputs, exhausted caps or renewals with fewer
+than three surviving sources. Source text and provider error bodies are never
+logged in that journal. A refused service run applies no proposals.
+
+The provenance migration takes brief exclusive locks on engrams and revisions;
+its five-second lock timeout fails atomically on a busy database. Roll back code
+and schema together with dreaming off. Details and limits are in
+[memory/dreaming.md](memory/dreaming.md).

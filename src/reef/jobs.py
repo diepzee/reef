@@ -52,6 +52,7 @@ CHECK_DREAM = "check_dream"
 
 #: Refresh expired plans after this person's activity.
 DREAM_TIME = "dream_time"
+DREAM_GATHER = "dream_gather"
 
 #: Embed every engram of the person's that has no current vectors.
 BACKFILL_EMBEDDINGS = "backfill_embeddings"

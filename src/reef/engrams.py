@@ -338,6 +338,7 @@ async def save_engram(
     replacements_confirmed: bool = False,
     new_id: UUID | None = None,
     link_changes: list[tuple[Link | None, Link]] | None = None,
+    dream_provenance: dict | None = None,
 ) -> Engram:
     """Create or overwrite an engram: snapshot a revision, bump engram and space versions.
 
@@ -360,6 +361,8 @@ async def save_engram(
         for a call over MCP, ``person`` for the website
     :param relations: relations already read by write or the web save route
     :param replacements_confirmed: the caller checked the person's yes
+    :param dream_provenance: internal gather attribution; only a dream transaction
+        may set it. Ordinary saves clear the current claim.
     :param new_id: optional id for a creation, so a prepared dream can reference it
     :param link_changes: collect links actually changed by this dream save
     :raises PrivateContentLeak: for personal text written into a space
@@ -419,6 +422,8 @@ async def save_engram(
         resolver = await Resolver.for_person(principal)
         if await pending_replacements(resolver, space.id, path, relations):
             raise RelationRefused("relation_needs_confirmation", path)
+    if dream_provenance and channel != "dream":
+        raise ValueError("dream_provenance_requires_dream")
     created = False
     if engram is None:
         now = _now()
@@ -429,6 +434,7 @@ async def save_engram(
             title=title or path.removesuffix(".md"),
             tags=tags or [],
             body=body,
+            dream_provenance=dream_provenance or {},
             version=1,
             indexed_version=1,
             linked_version=1,
@@ -440,6 +446,7 @@ async def save_engram(
         created = True
     else:
         engram.body = body
+        engram.dream_provenance = dream_provenance or {}
         engram.updated_at = _now()
         engram.version += 1
         engram.indexed_version = engram.version
@@ -458,6 +465,7 @@ async def save_engram(
         title=engram.title,
         tags=list(engram.tags),
         body=body,
+        dream_provenance=dream_provenance or {},
         message=message,
         author_id=principal.person_id,
         channel=channel,

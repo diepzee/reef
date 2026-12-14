@@ -641,6 +641,7 @@ class DreamSettings(BaseSettings):
         False, description="Allow checked dream changes. Off by default."
     )
     time: bool = Field(False, description="Bring expired plans up to date.")
+    gather: bool = Field(False, description="Add source-linked topic overviews.")
     outside_model: bool = Field(
         False,
         description="Allow dreaming to use an outside AI provider, with the space owner's consent too.",
@@ -707,7 +708,7 @@ class DreamSettings(BaseSettings):
 
         :returns: whether every server switch for dreaming is on
         """
-        return self.enabled and self.time and self.outside_model
+        return self.enabled and (self.time or self.gather) and self.outside_model
 
 
 class Settings(BaseModel):

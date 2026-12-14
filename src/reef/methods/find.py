@@ -47,7 +47,7 @@ from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
 from reef.protocol import build_instructions
-from reef.search import search_engrams
+from reef.search import recall_hits, search_engrams
 from reef.spaces import member_names, space_owner
 
 logger = logging.getLogger(__name__)
@@ -186,6 +186,9 @@ def _engram_line(engram: dict, files: int, space: str = "") -> str:
         line += f" | {description}"
     for tag in engram["tags"]:
         line += f" #{tag}"
+    if engram.get("dreaming"):
+        proof = engram["dreaming"]
+        line += f" (Written by dreaming from {proof['source_count']} engrams; {proof['date']})"
     if files:
         line += f" ({files} files)"
     if engram.get("replaced_by"):
@@ -252,9 +255,7 @@ async def recall(
     """
     principal = caller.principal
     try:
-        hits = await search_engrams(
-            principal, question, space, limit, log=True, passages=True
-        )
+        hits = await recall_hits(principal, question, space, limit)
     except AccessDenied:
         raise MethodError("unknown_space") from None
     if not hits:
@@ -362,6 +363,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         **{
             key: hit[key]
             for key in (
+                "dreaming",
                 "engram_chars",
                 "passage_is_partial",
             )
@@ -520,13 +522,20 @@ async def _read_engram(principal: Principal, space: str, path: str) -> dict | No
         return None
     await usage.record(principal, engram.id, AccessKind.READ)
     replaced = await replacement_refs(principal, [engram.id])
+    from reef.gather_provenance import STALE_NOTICE, markings
+
+    marked = await markings([engram], await alias_map(principal))
+    proof = marked.get(engram.id)
     return {
         "kind": "engram",
         "space": space,
         "engram": engram.path,
-        "title": engram.title,
+        "title": "Out-of-date overview"
+        if proof and proof["out_of_date"]
+        else engram.title,
         "tags": list(engram.tags),
-        "body": engram.body,
+        "body": STALE_NOTICE if proof and proof["out_of_date"] else engram.body,
+        **({"dreaming": proof} if proof else {}),
         "version": engram.version,
         "updated_at": engram.updated_at.isoformat(),
         **await links_of(principal, engram.id),
@@ -812,6 +821,15 @@ async def _brief_item(
             "body": engram.body[: min(BRIEF_BODY_CHARS, remaining)],
             "parts": [engram.path],
         }
+    from reef.gather_provenance import STALE_NOTICE, markings
+
+    marked = await markings([engram], await alias_map(principal))
+    if engram.id in marked:
+        item["dreaming"] = marked[engram.id]
+        if marked[engram.id]["out_of_date"]:
+            item.pop("entries", None)
+            item["title"] = "Out-of-date overview"
+            item["body"] = STALE_NOTICE
     for part in parts:
         if part.id not in read:
             await usage.record(principal, part.id, AccessKind.READ)

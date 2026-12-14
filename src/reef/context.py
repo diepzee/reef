@@ -60,6 +60,7 @@ _INDEX_COLUMNS = (
     Engram.updated_at,
     Engram.version,
     Engram.description,
+    Engram.dream_provenance,
     Engram.size,
     Engram.reference_targets,
     Engram.indexed_version,
@@ -266,6 +267,9 @@ async def build_index(principal: Principal) -> IndexPayload:
         (alias_by_space_id[engram["space_id"]], engram["path"]) for engram in engrams
     }
     engram_path_by_id = {engram["id"]: engram["path"] for engram in engrams}
+    from reef.gather_provenance import STALE_NOTICE, markings
+
+    marked = await markings(engrams, alias_by_space_id)
     for engram in sorted(engrams, key=lambda p: p["path"]):
         source_alias = alias_by_space_id[engram["space_id"]]
         references = [
@@ -278,9 +282,16 @@ async def build_index(principal: Principal) -> IndexPayload:
         by_space[engram["space_id"]].engrams.append(
             {
                 "path": engram["path"],
-                "title": engram["title"],
+                "title": "Out-of-date overview"
+                if marked.get(engram["id"], {}).get("out_of_date")
+                else engram["title"],
                 "tags": list(engram["tags"]),
-                "description": engram["description"],
+                "description": STALE_NOTICE
+                if marked.get(engram["id"], {}).get("out_of_date")
+                else engram["description"],
+                **(
+                    {"dreaming": marked[engram["id"]]} if engram["id"] in marked else {}
+                ),
                 "updated": engram["updated_at"].isoformat(),
                 "size": engram["size"],
                 "version": engram["version"],
