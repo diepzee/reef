@@ -293,6 +293,10 @@ class SearchSettings(BaseSettings):
             "account. Not measured (RUG-155)."
         ),
     )
+    parts: bool = Field(
+        False,
+        description="Enable bounded engram part refs in recall and open; a server-only switch, off by default (RUG-158).",
+    )
     codes_first: bool = Field(
         True,
         description=(

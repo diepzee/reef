@@ -27,6 +27,7 @@ Each method opens the short transactions it needs, armed for the caller.
 embedding service or the reranker.
 """
 
+import asyncio
 import logging
 import re
 from collections import Counter
@@ -34,7 +35,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from uuid import UUID
 
-from reef import filetext, usage
+from reef import filetext, parts, usage
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
 from reef.activity import whats_new
 from reef.attachments import S3ObjectStore, get_attachment
@@ -246,7 +247,9 @@ async def recall(
         is from, or None) and ends its ``ref`` in ``#page=N`` when there is
         one. Engrams include ``engram_chars`` (body characters) and
         ``passage_is_partial``; partial passages add ``read_more``, the
-        existing open call for that result's own reference.
+        open call for that result. Above 6,000 body characters it reads a
+        versioned part when the server switch is on; ``heading_path`` locates
+        the passage, whose existing presentation is preserved.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
@@ -369,7 +372,13 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         },
     }
     if item.get("passage_is_partial"):
-        item["read_more"] = {"tool": "open", "arguments": {"refs": [item["ref"]]}}
+        item["read_more"] = {
+            "tool": "open",
+            "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
+        }
+        for key in ("heading_path",):
+            if key in hit:
+                item[key] = hit[key]
     return item
 
 
@@ -391,9 +400,13 @@ def _recall_path(hit: dict) -> dict:
 
 @method("open")
 async def open(
-    caller: Caller, reason: str, refs: list[str], as_of: str | None = None
+    caller: Caller,
+    reason: str,
+    refs: list[str],
+    as_of: str | None = None,
+    outline: bool = False,
 ) -> list[dict]:
-    """Read whole engrams and stored files by reference, in the order asked.
+    """Read engrams, versioned parts and files by reference, in the order asked.
 
     An engram comes whole, with its links. With ``as_of`` it comes as it
     stood at that moment, from its history, without a version or links:
@@ -413,8 +426,10 @@ async def open(
         ``<space>/<path>`` or ``<space>/file/<key>``, the latter possibly
         ending in ``#page=N`` to read a long file from page N (the last
         page when N is past it; a file that fits comes whole). Any other
-        anchor on a file makes the reference malformed.
+        anchor on a file makes the reference malformed. Copy ``#part=``
+        fragments from recall to read a bounded, versioned engram part.
     :param as_of: a moment in ISO 8601, to read engrams as they stood then
+    :param outline: include a capped heading outline on part reads
     :returns: one dict per reference, carrying the ``ref``. A reference to
         nothing, or to something the caller may not read, gives
         ``{"ref", "error": "not_found"}``. A file adds, with reading
@@ -427,11 +442,37 @@ async def open(
     """
     moment = _moment(as_of, "invalid_as_of")
     async with transaction_scope():
-        return [await _open_one(caller.principal, ref, moment, as_of) for ref in refs]
+        cache: dict[tuple[str, str], tuple[dict, parts.Document]] = {}
+        result = []
+        count = 0
+        for ref in refs:
+            if get_settings().search.parts and ".md#part=" in ref:
+                count += 1
+                if count > parts.MAX_PARTS:
+                    result.append(
+                        {
+                            "ref": ref,
+                            "error": "too_many_parts",
+                            "message": "Open at most eight parts per call.",
+                        }
+                    )
+                    continue
+            result.append(
+                await _open_one(
+                    caller.principal, ref, moment, as_of, outline=outline, cache=cache
+                )
+            )
+        return result
 
 
 async def _open_one(
-    principal: Principal, ref: str, moment: datetime | None, as_of: str | None
+    principal: Principal,
+    ref: str,
+    moment: datetime | None,
+    as_of: str | None,
+    *,
+    outline: bool = False,
+    cache: dict[tuple[str, str], tuple[dict, parts.Document]] | None = None,
 ) -> dict:
     """Read what one reference names, or say it is not found.
 
@@ -439,10 +480,16 @@ async def _open_one(
     :param ref: the reference
     :param moment: the moment to read engrams as of, or None for now
     :param as_of: that moment as the caller wrote it
+    :param outline: include the capped outline for a part
+    :param cache: authorized part sources and parses for this call only
     :returns: what was read, or the not-found answer
     """
     found = None
     parsed = _parse_ref(ref)
+    key = (parsed.space, parsed.locator) if parsed else None
+    if parsed and parsed.part and cache is not None and key in cache:
+        found, document = cache[key]
+        return await _part_result(principal, ref, parsed, found, document, outline)
     if parsed is not None:
         try:
             if parsed.kind == "file":
@@ -454,13 +501,65 @@ async def _open_one(
                     principal, parsed.space, parsed.locator, moment, as_of
                 )
             else:
-                found = await _read_engram(principal, parsed.space, parsed.locator)
+                found = (
+                    await _read_engram(
+                        principal, parsed.space, parsed.locator, part=parsed.part
+                    )
+                    if parsed.part
+                    else await _read_engram(principal, parsed.space, parsed.locator)
+                )
         # A space the caller has no name for: as good as an engram not there.
         except AccessDenied:
             found = None
     if found is None:
+        if get_settings().search.parts and parsed is None and ".md#part=" in ref:
+            return {
+                "ref": ref,
+                "error": "invalid_part",
+                "message": "Copy a complete part ref from recall or open.",
+            }
         return {"ref": ref, "error": NOT_FOUND}
+    if parsed.part is not None:
+        document = await asyncio.to_thread(parts.Document, found.pop("body"))
+        for field in ("version", "links", "linked_from", "tags"):
+            found.pop(field, None)
+        if cache is not None:
+            cache[key] = (found.copy(), document)
+        return await _part_result(principal, ref, parsed, found, document, outline)
     return {"ref": ref, **found}
+
+
+async def _part_result(
+    principal: Principal,
+    ref: str,
+    parsed: "Ref",
+    found: dict,
+    document: parts.Document,
+    outline: bool,
+) -> dict:
+    """Shape a cached authorized source and record only the core's share.
+
+    :param principal: authorized reader
+    :param ref: supplied part ref
+    :param parsed: parsed reference
+    :param found: metadata, with a private usage ID for current reads
+    :param document: immutable body source
+    :param outline: include a capped outline
+    :returns: public literal part payload
+    """
+    result = await asyncio.to_thread(
+        document.read, f"{parsed.space}/{parsed.locator}", parsed.part, outline=outline
+    )
+    metadata = found.copy()
+    engram_id = metadata.pop("_engram_id", None)
+    if "error" not in result and engram_id is not None:
+        await usage.record(
+            principal,
+            engram_id,
+            AccessKind.READ,
+            weight=(parsed.part.end - parsed.part.start) / len(document.body),
+        )
+    return {"ref": ref, **metadata, **result}
 
 
 @dataclass(frozen=True)
@@ -469,12 +568,14 @@ class Ref:
 
     ``kind`` is ``engram`` or ``file``; ``locator`` is the engram's path or
     the file's key; ``page`` is the page a file reference ends in, if any.
+    ``part`` carries an engram's body digest and absolute character range.
     """
 
     space: str
     kind: str
     locator: str
     page: int | None = None
+    part: parts.Part | None = None
 
 
 def _parse_ref(ref: str) -> Ref | None:
@@ -503,22 +604,33 @@ def _parse_ref(ref: str) -> Ref | None:
         if match is None or int(match.group(1)) < 1:
             return None
         return Ref(space, "file", key, int(match.group(1)))
+    if get_settings().search.parts and hash_ and anchor.startswith("part="):
+        part = parts.parse(anchor)
+        return (
+            Ref(space, "engram", named, part=part)
+            if named.endswith(".md") and part
+            else None
+        )
     return Ref(space, "engram", rest)
 
 
-async def _read_engram(principal: Principal, space: str, path: str) -> dict | None:
+async def _read_engram(
+    principal: Principal, space: str, path: str, *, part: parts.Part | None = None
+) -> dict | None:
     """Read one engram as it is now, and record the read.
 
     :param principal: the caller
     :param space: the caller's name for its space
     :param path: its path
+    :param part: skip links and defer usage until a part has been validated
     :returns: the engram, or None
     :raises AccessDenied: when the caller has no space of that name
     """
     engram = await get_engram(principal, space, path)
     if engram is None:
         return None
-    await usage.record(principal, engram.id, AccessKind.READ)
+    if part is None:
+        await usage.record(principal, engram.id, AccessKind.READ)
     replaced = await replacement_refs(principal, [engram.id])
     return {
         "kind": "engram",
@@ -529,7 +641,7 @@ async def _read_engram(principal: Principal, space: str, path: str) -> dict | No
         "body": engram.body,
         "version": engram.version,
         "updated_at": engram.updated_at.isoformat(),
-        **await links_of(principal, engram.id),
+        **({"_engram_id": engram.id} if part else await links_of(principal, engram.id)),
         **({"replaced_by": replaced[engram.id]} if engram.id in replaced else {}),
     }
 

@@ -67,6 +67,7 @@ class Section:
     body: str
     text: str
     content_hash: str
+    source_start: int = 0
 
 
 def _slug(heading: str) -> str:
@@ -127,20 +128,46 @@ def _blocks(body: str) -> list[tuple[tuple[str, ...], str]]:
         The text does not repeat the heading. A level 1 heading starts a
         new path but is not a section of its own.
     """
-    blocks: list[tuple[tuple[str, ...], list[str]]] = [((), [])]
+    return [(where, text) for where, text, _ in _mapped_blocks(body)]
+
+
+def _mapped_blocks(body: str) -> list[tuple[tuple[str, ...], str, list[int]]]:
+    """Split sections while mapping normalized characters to their source.
+
+    :param body: untrimmed Markdown source
+    :returns: heading paths, normalized texts and character source positions
+    """
+    blocks: list[tuple[tuple[str, ...], list[str], list[int], int]] = [((), [], [], 0)]
     path: dict[int, str] = {}
     found = {number: (level, text) for number, level, text in headings(body)}
-    for number, line in enumerate(body.splitlines()):
+    offset = 0
+    for number, source_line in enumerate(body.splitlines(keepends=True)):
+        line = source_line.splitlines()[0] if source_line.splitlines() else ""
         heading = found.get(number)
         if heading is None or heading[0] > 3:
             blocks[-1][1].append(line)
+            blocks[-1][2].extend(range(offset, offset + len(line)))
+            blocks[-1][2].append(offset + len(line))
+            offset += len(source_line)
             continue
         level, text = heading
         path = {k: v for k, v in path.items() if k < level}
         path[level] = text
         # Level 1 is the engram's own title: it scopes nothing below it.
-        blocks.append((tuple(path[k] for k in sorted(path) if k > 1), []))
-    return [(where, "\n".join(lines).strip()) for where, lines in blocks]
+        blocks.append((tuple(path[k] for k in sorted(path) if k > 1), [], [], offset))
+        offset += len(source_line)
+    result = []
+    for where, lines, positions, heading_start in blocks:
+        text = "\n".join(lines)
+        left = len(text) - len(text.lstrip())
+        result.append(
+            (
+                where,
+                text.strip(),
+                positions[left : len(text.rstrip())] or [heading_start],
+            )
+        )
+    return result
 
 
 def _parts(text: str) -> list[str]:
@@ -193,6 +220,7 @@ def piece(
     body: str,
     title: str,
     description: str,
+    source_start: int = 0,
 ) -> Section:
     """Build one piece, with the context in front of its text.
 
@@ -203,6 +231,7 @@ def piece(
     :param body: its own text
     :param title: the engram's title
     :param description: the engram's one-line description
+    :param source_start: first literal source character of this piece
     :returns: the piece
     """
     context = [title]
@@ -218,6 +247,7 @@ def piece(
         body=body,
         text=text,
         content_hash=hashlib.sha256(text.encode()).hexdigest(),
+        source_start=source_start,
     )
 
 
@@ -233,42 +263,72 @@ def split(title: str, description: str, body: str) -> list[Section]:
     """
     from reef.config import get_settings
 
+    leading = len(body) - len(body.lstrip())
     body = body.strip()
     if not body:
         return []
     sizes = get_settings().embedding
-    whole = piece(None, (), body[: sizes.engram_chars], title, description)
+    whole = piece(None, (), body[: sizes.engram_chars], title, description, leading)
     if len(body) <= sizes.piece_max_chars:
         return [whole]
 
     # Join each short block to the one before it. A short opening block
     # has nothing before it and joins the one after.
-    merged: list[tuple[tuple[str, ...], str]] = []
+    merged: list[tuple[tuple[str, ...], str, list[int]]] = []
     carry = ""
-    for where, text in _blocks(body):
+    carry_positions: list[int] = []
+    for where, text, positions in _mapped_blocks(body):
         label = f"{where[-1]}\n\n" if where else ""
         if not text and not label:
             continue
         if len(text) < sizes.piece_min_chars:
             if merged:
-                head, before = merged[-1]
-                merged[-1] = (head, f"{before}\n\n{label}{text}".strip())
+                head, before, previous = merged[-1]
+                joined = f"{before}\n\n{label}{text}"
+                added = [positions[0] if positions else previous[-1]] * (
+                    2 + len(label)
+                ) + positions
+                merged[-1] = (
+                    head,
+                    joined.strip(),
+                    (previous + added)[: len(joined.rstrip())],
+                )
             else:
-                carry = f"{carry}\n\n{label}{text}".strip()
+                joined = f"{carry}\n\n{label}{text}"
+                added = [positions[0] if positions else 0] * (
+                    2 + len(label)
+                ) + positions
+                left = len(joined) - len(joined.lstrip())
+                carry_positions = (carry_positions + added)[left : len(joined.rstrip())]
+                carry = joined.strip()
             continue
-        merged.append((where, f"{carry}\n\n{text}".strip() if carry else text))
+        merged.append(
+            (
+                where,
+                f"{carry}\n\n{text}" if carry else text,
+                carry_positions + [positions[0]] * 2 + positions
+                if carry
+                else positions,
+            )
+        )
         carry = ""
+        carry_positions = []
     if carry:
-        merged.append(((), carry))
+        merged.append(((), carry, carry_positions))
 
     pieces = [whole]
     seen: dict[str, int] = {}
-    for where, text in merged:
+    for where, text, positions in merged:
         base = "/".join(_slug(heading) for heading in where) or INTRO
         seen[base] = seen.get(base, 0) + 1
         if seen[base] > 1:
             base = f"{base}-{seen[base]}"
+        cursor = 0
         for number, part in enumerate(_parts(text), 1):
             anchor = base if number == 1 else f"{base}~{number}"
-            pieces.append(piece(anchor, where, part, title, description))
+            at = text.index(part, cursor)
+            cursor = at + len(part)
+            pieces.append(
+                piece(anchor, where, part, title, description, leading + positions[at])
+            )
     return pieces

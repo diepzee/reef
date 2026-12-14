@@ -10,11 +10,13 @@ module, versioned with the code and served fresh on every call.
 from pathlib import Path
 
 from reef.access import Principal
+from reef.config import get_settings
 from reef.engrams import PERSONA_PATH, get_engram
 
 __all__ = ["PERSONA_PATH", "PERSONA_STUB", "PROTOCOL", "build_instructions"]
 
 PROTOCOL = (Path(__file__).parent / "protocol.md").read_text()
+PARTS_PROTOCOL = (Path(__file__).parent / "protocol-parts.md").read_text()
 
 PERSONA_STUB = (
     "# Persona\n\nNot yet written. This is a first meeting: introduce "
@@ -36,7 +38,14 @@ async def build_instructions(principal: Principal) -> str:
     :returns: the combined instructions text
     """
     persona = await get_engram(principal, "personal", PERSONA_PATH)
-    parts = [PROTOCOL]
+    text = PROTOCOL
+    if get_settings().search.parts:
+        text = text.replace(
+            "An engram that rose because",
+            PARTS_PROTOCOL + "\nAn engram that rose because",
+            1,
+        )
+    parts = [text]
     if persona:
         parts.append(persona.body)
     return "\n\n---\n\n".join(parts)

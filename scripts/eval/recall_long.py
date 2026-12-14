@@ -316,7 +316,7 @@ async def collect(principal, targets, scenarios, output):
     :param output: shared retrieval directory
     :returns: persisted per-question results and separately stored full bodies
     """
-    from reef import embedding
+    from reef import embedding, search
     from reef.access import arm
     from reef.db import transaction_scope
     from reef.links import Resolver, sync_typed_links
@@ -335,6 +335,7 @@ async def collect(principal, targets, scenarios, output):
             )
         return read(saved)
     original = embedding.embed_question
+    original_parts = search._part_payload
 
     async def checked(text):
         value = await original(text)
@@ -348,6 +349,9 @@ async def collect(principal, targets, scenarios, output):
         """End retrieval without committing temporary links or usage."""
 
     embedding.embed_question = checked
+    # Keep the historical RUG-149 model comparison at its original surface.
+    # RUG-158 has the separate deterministic mode below.
+    search._part_payload = lambda *_: None
     contexts = {}
     try:
         try:
@@ -400,6 +404,7 @@ async def collect(principal, targets, scenarios, output):
             pass
     finally:
         embedding.embed_question = original
+        search._part_payload = original_parts
     if snapshot != await opening.memory_snapshot(principal):
         raise headroom.MeasurementStopped("Retrieval changed memory or vectors.")
     headroom.write(output / "memory-hashes.json", snapshot)
@@ -615,6 +620,183 @@ def aggregate(rows):
     }
 
 
+def evidence_delivered(evidence: list[dict], deliveries: list[dict]) -> list[bool]:
+    """Check literal evidence within each delivered source, never metadata.
+
+    :param evidence: required source refs and exact text spans
+    :param deliveries: recall items and open payloads
+    :returns: whether each complete span was delivered in a single item
+    """
+    return [
+        any(
+            item.get("ref", "").split("#", 1)[0] == needed["ref"]
+            and needed["text"] in item.get("body", item.get("passage", ""))
+            for item in deliveries
+        )
+        for needed in evidence
+    ]
+
+
+async def deterministic_parts(args: argparse.Namespace) -> None:
+    """Compare RUG-149 whole hints with parts under a frozen opening policy.
+
+    No answer or opening model runs. Both conditions use product lexical
+    recall and open on the same isolated fictional memory. Open the first
+    partial engram hit only when literal evidence is missing; optionally walk
+    forward until found. Evidence is an oracle stopping rule, never a selector
+    of refs or offsets. This measures delivery, not assistant answer quality.
+
+    :param args: dedicated database, explicit scenarios and fresh output folder
+    """
+    from reef.config import get_settings
+    from reef.db import DB, transaction_scope
+    from reef.engrams import save_engram
+    from reef.methods import Caller, find
+
+    if any(args.output.iterdir()):
+        raise headroom.MeasurementStopped("Use an empty deterministic output folder.")
+    scenarios = read(args.scenarios)
+    if not isinstance(scenarios, list) or not scenarios:
+        raise headroom.MeasurementStopped("Scenarios must be a nonempty JSON list.")
+    engrams = {}
+    for scenario in scenarios:
+        for item in scenario["engrams"]:
+            if item["ref"] in engrams and engrams[item["ref"]] != item:
+                raise headroom.MeasurementStopped("Conflicting scenario engrams.")
+            engrams[item["ref"]] = item
+    for scenario in scenarios:
+        if not scenario["evidence"] or any(
+            not item["text"] or item["text"] not in engrams[item["ref"]]["body"]
+            for item in scenario["evidence"]
+        ):
+            raise headroom.MeasurementStopped(
+                "Evidence must be a literal nonempty span in its declared source."
+            )
+    settings = get_settings()
+    # Deliberately measure the reproducible lexical path; no service, key,
+    # embedding, answerer or judge is needed. Report this restriction.
+    settings.embedding.url = ""
+    settings.rerank.enabled = False
+    settings.search.priming = False
+    settings.search.spreading = False
+    await DB.start_connection_pool()
+    original_parts = settings.search.parts
+    rows = []
+    try:
+        principal, _ = await headroom.new_memory()
+        async with transaction_scope():
+            for item in engrams.values():
+                space, path = item["ref"].split("/", 1)
+                await save_engram(
+                    principal,
+                    space,
+                    path,
+                    item["body"],
+                    title=item["title"],
+                    message="Deterministic RUG-158 fixture",
+                    expected_version=0,
+                )
+        caller = Caller(principal, "system", "recall-parts-eval")
+        for scenario in scenarios:
+            ranked = []
+            for condition in ("before", "after"):
+                settings.search.parts = condition == "after"
+                hits = await find.recall(
+                    caller, "Measure delivered evidence", scenario["question"]
+                )
+                ranked.append([hit["ref"] for hit in hits])
+                for policy in ("recall_only", "missing_then_one", "follow_after"):
+                    opened = []
+                    hit = next(
+                        (
+                            hit
+                            for hit in hits
+                            if hit["kind"] == "engram" and hit.get("passage_is_partial")
+                        ),
+                        None,
+                    )
+                    ref = hit["read_more"]["arguments"]["refs"][0] if hit else None
+                    seen = set()
+                    while (
+                        policy != "recall_only"
+                        and ref
+                        and not all(
+                            evidence_delivered(scenario["evidence"], hits + opened)
+                        )
+                    ):
+                        if ref in seen or len(seen) >= 64:
+                            raise headroom.MeasurementStopped(
+                                "Reading policy failed to terminate within 64 parts."
+                            )
+                        seen.add(ref)
+                        [item] = await find.open(
+                            caller, "Follow the frozen reading policy", [ref]
+                        )
+                        opened.append(item)
+                        ref = (
+                            item.get("read_after") if policy == "follow_after" else None
+                        )
+                    delivered = hits + opened
+                    checks = evidence_delivered(scenario["evidence"], delivered)
+                    # Preserve JSON framing and escaped Unicode/newlines in the
+                    # metadata accounting, rather than subtracting raw text size.
+                    metadata = [
+                        {
+                            key: value
+                            for key, value in item.items()
+                            if key not in {"body", "passage"}
+                        }
+                        for item in delivered
+                    ]
+                    row = {
+                        "id": scenario["id"],
+                        "condition": condition,
+                        "policy": policy,
+                        "evidence": checks,
+                        "covered": all(checks),
+                        "body_chars": sum(
+                            len(item.get("body", item.get("passage", "")))
+                            for item in delivered
+                        ),
+                        "metadata_chars": len(json.dumps(metadata, ensure_ascii=False)),
+                        "delivered_chars": len(
+                            json.dumps(delivered, ensure_ascii=False)
+                        ),
+                        "opens": len(opened),
+                    }
+                    rows.append(row)
+                    headroom.write(
+                        args.output / scenario["id"] / f"{condition}-{policy}.json",
+                        {"recall": hits, "opened": opened, "metrics": row},
+                    )
+            if ranked[0] != ranked[1]:
+                raise headroom.MeasurementStopped(
+                    "The conditions changed ranked references."
+                )
+        headroom.write(
+            args.output / "parts-comparison.json",
+            {
+                "mode": "lexical; no embedding or model calls",
+                "policy": "Frozen review policies: recall only; if evidence missing open the first partial engram hit once; same then follow read_after until evidence found or end, at most 64 opens. Evidence only stops reading; no other_parts, outline, backward navigation or target-source selection.",
+                "scenario_sha256": opening.digest(args.scenarios),
+                "code_sha256": {
+                    name: opening.digest(ROOT / name)
+                    for name in (
+                        "src/reef/parts.py",
+                        "src/reef/search.py",
+                        "src/reef/sections.py",
+                        "src/reef/methods/find.py",
+                        "scripts/eval/recall_long.py",
+                    )
+                },
+                "questions": rows,
+            },
+        )
+    finally:
+        settings.search.parts = original_parts
+        await DB.close_connection_pool()
+
+
 async def run(args):
     """Guard, migrate, load, calibrate, retrieve and measure a local copy.
 
@@ -642,6 +824,9 @@ async def run(args):
             raise headroom.MeasurementStopped("Use the non-superuser local app role.")
     finally:
         await connection.close()
+    if args.deterministic:
+        await deterministic_parts(args)
+        return
     # The dedicated local databases are owned by this app role, unlike production.
     if not (args.output / "memory" / "loaded.json").exists() and not args.reuse_memory:
         migrated = await asyncio.to_thread(
@@ -759,11 +944,23 @@ def main():
     parser.add_argument("--variant", choices=(*VARIANTS, "all"), required=True)
     parser.add_argument("--reuse-memory", type=Path)
     parser.add_argument(
+        "--deterministic",
+        action="store_true",
+        help="RUG-158: measure literal evidence delivery, without model calls",
+    )
+    parser.add_argument(
         "--retry-incomplete",
         action="store_true",
         help="explicitly retry journalled calls with no saved response",
     )
     args = parser.parse_args()
+    if args.deterministic:
+        if args.variant != "all" or args.reuse_memory:
+            parser.error("--deterministic requires --variant all and a fresh memory")
+        args.output.mkdir(parents=True, exist_ok=True)
+        asyncio.run(run(args))
+        print("Complete; see parts-comparison.json and exact tool deliveries.")
+        return
     if args.reuse_memory and (
         args.output.resolve() == args.reuse_memory.resolve()
         or args.reuse_memory.resolve() in args.output.resolve().parents
