@@ -52,8 +52,8 @@ One function serves every caller: `search.search_engrams`
    least `REEF_RERANK_MIN_ENGRAMS` (1,000) engrams, the first
    `REEF_RERANK_CANDIDATES` (15) are read again next to the question and
    reordered (`rerank.rerank`, `reorder`).
-8. **Lift** (off by default): priming and spreading. See
-   [priming-spreading.md](priming-spreading.md).
+8. **Lift** (off by default): priming, spreading and the reader's own
+   activation. See [priming-spreading.md](priming-spreading.md).
 9. **Replaced engrams step back.** `_replacement_order` moves an engram
    that another engram replaces behind current ones, and inserts the
    replacing engram at its place. A replaced engram that holds a typed code

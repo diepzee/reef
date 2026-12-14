@@ -14,7 +14,14 @@ from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.engrams import save_engram
 from reef.memory_settings import for_search
-from reef.models import Attachment, AttachmentStatus, Engram, FilePage, Link
+from reef.models import (
+    AccessKind,
+    Attachment,
+    AttachmentStatus,
+    Engram,
+    FilePage,
+    Link,
+)
 
 service = shared_service
 reranker = shared_reranker
@@ -686,3 +693,168 @@ async def test_another_members_session_cannot_prime_shared_matches(
     own = await search.search_engrams(me, "tram", limit=5, semantic=False, rerank=False)
     assert own[4]["path"] == rows[5].path
     assert own[4]["why"]["primed"] is True
+
+
+async def _forget_use(seed):
+    """Remove every usage row, so that writing the made engrams is no use."""
+    await seed.execute("DELETE FROM engram_access")
+
+
+async def _use(principal, engram_id, times=1):
+    """Record that the person opened an engram, as often as asked."""
+    async with transaction_scope():
+        for _ in range(times):
+            await usage.record(principal, engram_id, AccessKind.READ)
+
+
+async def _age(seed, hours):
+    """Move every usage row into the past."""
+    await seed.execute(
+        "UPDATE engram_access "
+        "SET accessed_at = accessed_at - make_interval(secs => $1)",
+        hours * 3600,
+    )
+
+
+async def test_activation_without_any_use_keeps_the_match_order(
+    matches, seed, monkeypatch
+):
+    """With the switch on and nothing used, the stage runs and moves nothing."""
+    me, _ = matches
+    await _forget_use(seed)
+    before = await search.search_engrams(me, "car", limit=8, rerank=False)
+    seen = []
+    original = search._lift_order
+
+    async def record(*args):
+        """Notice that the stage ran with activation alone switched on."""
+        seen.append(args)
+        return await original(*args)
+
+    monkeypatch.setattr(search, "_lift_order", record)
+    monkeypatch.setattr(get_settings().search, "activation", True)
+    assert await search.search_engrams(me, "car", limit=8, rerank=False) == before
+    assert len(seen) == 1
+
+
+async def test_activation_off_keeps_the_match_order_whatever_was_used(
+    matches, seed, monkeypatch
+):
+    """Use changes nothing until the server switch is on."""
+    me, rows = matches
+    await _forget_use(seed)
+    before = await search.search_engrams(me, "car", limit=8, rerank=False)
+
+    async def refuse(*args):
+        """Fail if the usage log is read with the switch off."""
+        raise AssertionError("the usage log was read")
+
+    monkeypatch.setattr(usage, "current_activations", refuse)
+    await _use(me, rows[5].id, 5)
+    assert await search.search_engrams(me, "car", limit=8, rerank=False) == before
+
+
+@pytest.mark.parametrize("semantic", [False, True], ids=["words", "hybrid"])
+async def test_recent_heavy_use_lifts_and_old_use_fades_without_a_refresh(
+    matches, seed, monkeypatch, semantic
+):
+    """Activation is computed at search time, and only a risen engram says so."""
+    me, rows = matches
+    await _forget_use(seed)
+    await _use(me, rows[4].id)
+    await _age(seed, 30 * 24)
+    await _use(me, rows[5].id, 5)
+    monkeypatch.setattr(get_settings().search, "activation", True)
+    hits = await search.search_engrams(
+        me, "car", limit=8, semantic=semantic, rerank=False
+    )
+    assert _paths(hits) == [r.path for r in rows[:4] + [rows[5], rows[4]] + rows[6:]]
+    assert hits[4]["why"] == {"place_by_match": 6, "used_before": True}
+    assert all("why" not in hit for hit in hits[:4] + hits[5:])
+    # The same rows a month later: no job ran, and the heavy use has faded.
+    await _age(seed, 30 * 24)
+    hits = await search.search_engrams(
+        me, "car", limit=8, semantic=semantic, rerank=False
+    )
+    assert _paths(hits) == [r.path for r in rows]
+    assert all("why" not in hit for hit in hits)
+
+
+async def test_another_members_use_cannot_lift_a_shared_match(
+    household, seed, monkeypatch
+):
+    """Only the reader's own use counts, also in a shared space."""
+    me = Principal(person_id=household["wouter"].id, email=household["wouter"].email)
+    partner = Principal(
+        person_id=household["partner"].id, email=household["partner"].email
+    )
+    async with transaction_scope():
+        rows = [
+            await save_engram(
+                me,
+                "household",
+                f"shared-{n}.md",
+                "tram " * (8 - n) + "word " * 50,
+                title=f"Note {n}",
+                message="x",
+            )
+            for n in range(8)
+        ]
+    await _forget_use(seed)
+    await _use(partner, rows[5].id, 5)
+    monkeypatch.setattr(get_settings().search, "activation", True)
+    hits = await search.search_engrams(
+        me, "tram", limit=5, semantic=False, rerank=False
+    )
+    assert _paths(hits) == [row.path for row in rows[:5]]
+    assert all("why" not in hit for hit in hits)
+    theirs = await search.search_engrams(
+        partner, "tram", limit=5, semantic=False, rerank=False
+    )
+    assert theirs[4]["path"] == rows[5].path
+    assert theirs[4]["why"] == {"place_by_match": 6, "used_before": True}
+
+
+@pytest.mark.parametrize("query", ['"car"', "car -missing"])
+async def test_exact_questions_are_not_lifted_by_activation(
+    matches, seed, monkeypatch, query
+):
+    """A quoted phrase or an exclusion keeps its order whatever was used."""
+    me, rows = matches
+    await _forget_use(seed)
+    await _use(me, rows[5].id, 5)
+    before = await search.search_engrams(me, query, limit=8)
+    monkeypatch.setattr(get_settings().search, "activation", True)
+
+    async def refuse(*args):
+        """Fail if an exact question still enters the stage."""
+        raise AssertionError("the stage ran")
+
+    monkeypatch.setattr(search, "_lift_order", refuse)
+    assert await search.search_engrams(me, query, limit=8) == before
+
+
+async def test_a_failed_usage_read_rolls_back_and_keeps_the_order(
+    matches, seed, monkeypatch, caplog
+):
+    """A real SQL error in the activation read cannot abort the search."""
+    me, rows = matches
+    await _forget_use(seed)
+    await _use(me, rows[5].id, 5)
+    before = await search.search_engrams(
+        me, "car", limit=8, semantic=False, rerank=False
+    )
+    monkeypatch.setattr(get_settings().search, "activation", True)
+
+    async def fail(*args):
+        """Cause a database failure, rather than merely a Python exception."""
+        await Engram.raw("SELECT * FROM missing_lift_table")
+
+    monkeypatch.setattr(usage, "current_activations", fail)
+    async with transaction_scope():
+        hits = await search.search_engrams(
+            me, "car", limit=8, semantic=False, rerank=False
+        )
+        assert await Engram.raw("SELECT 1 AS works") == [{"works": 1}]
+    assert hits == before
+    assert "UndefinedTableError" in caplog.text

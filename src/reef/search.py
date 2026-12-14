@@ -2162,6 +2162,7 @@ async def _lift_order(
     preferences: MemorySettings,
     exclude_overviews: bool = False,
     generated_edges: bool = False,
+    activation: bool = True,
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, dict]]:
     """Lift matches and name their sources inside the search's transaction.
 
@@ -2173,6 +2174,7 @@ async def _lift_order(
     :param aliases: the reader's names for their spaces
     :param earlier: supplied history, or None to read this session's log
     :param preferences: this search's resolved per-account choices
+    :param activation: let the reader's own use lift, when the server switch is on
     :returns: the order and notes for engrams that rose
     """
     settings = get_settings().search
@@ -2214,6 +2216,11 @@ async def _lift_order(
                 else await links.neighbourhood(list(sources))
             )
             linked, origins = lifting.linked_weights(sources, neighbours, closed)
+        used: dict[UUID, float] = {}
+        if activation and settings.activation:
+            used = await usage.current_activations(
+                principal, [row_id for kind, row_id in ranking if kind == "page"]
+            )
         ordered, reasons = lifting.lift(
             ranking,
             primed,
@@ -2221,6 +2228,8 @@ async def _lift_order(
             origins,
             priming_lift=settings.priming_lift,
             spreading_lift=settings.spreading_lift,
+            activation=used,
+            activation_lift=settings.activation_lift,
         )
         source_ids = {source for why in reasons.values() for source in why.linked_from}
         details = (
@@ -2239,6 +2248,8 @@ async def _lift_order(
             note = {"place_by_match": why.place_by_match}
             if why.primed:
                 note["primed"] = True
+            if why.used_before:
+                note["used_before"] = True
             refs = [details[source] for source in why.linked_from if source in details]
             if refs:
                 note["linked_from"] = refs
@@ -2265,6 +2276,7 @@ async def _search_engrams(
     earlier: list[list[UUID]] | None = None,
     exclude_overviews: bool = False,
     recall: bool = False,
+    activation: bool = True,
 ) -> list[dict]:
     """Search every engram and described file the caller can see, best match first.
 
@@ -2306,10 +2318,13 @@ async def _search_engrams(
     Recent results from this person's session give primed weight. Readable
     links from good matches pass weight for two rounds. Each share uses a
     fixed reference and is capped at one, so age and match place still count.
+    With ``REEF_SEARCH_ACTIVATION`` on, the reader's own activation of an
+    engram, computed now from their usage log, gives a third bounded share,
+    see :func:`reef.lifting.used_share`. An engram they never used gets none.
     Only engrams can rise; files keep their slots and no new match enters.
     Fetch at least 50 candidates, or the asked length when larger, and keep
     any tail behind the lifted prefix. Empty rankings skip the stage.
-    With both switches off, the original statements and cut stay. The stage's
+    With every switch off, the original statements and cut stay. The stage's
     reads use a savepoint; a failure keeps the match order and gives no notes.
 
     **Never slow because of a model.** The search embeds the query first,
@@ -2329,8 +2344,9 @@ async def _search_engrams(
     query keeps the original order and adds no notes.
 
     Only an engram whose final place is better than its place before the
-    lift carries ``why``. It names any priming and up to three direct link
-    neighbours that passed it weight, strongest first.
+    lift carries ``why``. It names any priming, any use by the reader
+    (``used_before``) and up to three direct link neighbours that passed it
+    weight, strongest first.
 
     Search never fails because of the embedding service, reranker or lift.
     Without them, or when they are slow or down, the answer is the order
@@ -2379,6 +2395,9 @@ async def _search_engrams(
         first. When supplied, the search log is not read. None uses the
         current session, when priming is on. With both switches off this
         argument changes nothing.
+    :param activation: False keeps the reader's own use out of the lift, for
+        a caller that records what it returns as use. True follows
+        ``REEF_SEARCH_ACTIVATION``.
     :raises AccessDenied: when ``space`` names no space of the caller's
     """
     # Postgres text cannot hold a NUL byte, and one in a parameter fails the
@@ -2390,7 +2409,11 @@ async def _search_engrams(
     limit = max(1, min(limit, settings.search.max_results))
     exact = _EXACT.search(query) is not None
     preferences = await for_search(principal)
-    lift_on = not exact and (preferences.priming or preferences.spreading)
+    lift_on = not exact and (
+        preferences.priming
+        or preferences.spreading
+        or (activation and settings.search.activation)
+    )
     file_text = preferences.file_text
     files_in_five = settings.search.files_in_five
     embedded = (
@@ -2534,6 +2557,7 @@ async def _search_engrams(
             reread,
             files,
             earlier,
+            activation,
         )
 
     if words_only:
@@ -2564,6 +2588,7 @@ async def _search_engrams(
                 preferences,
                 exclude_overviews,
                 has_overviews,
+                activation,
             )
             ranking = lifted + ranking[lifting.CANDIDATES :]
         ranking, notes = await _replacement_order(
@@ -2833,6 +2858,7 @@ async def _paired_recall(
     reread: bool,
     files: bool,
     earlier: list[list[UUID]] | None,
+    activation: bool,
 ) -> list[dict]:
     """Share reads, embedding and one rerank across two candidate populations.
 
@@ -2852,6 +2878,7 @@ async def _paired_recall(
     :param reread: whether a reranker is available
     :param files: whether files participate
     :param earlier: supplied session history or None to read it
+    :param activation: preserve the caller's use-lift choice in both populations
     :returns: unchanged ordinary results plus at most one current overview
     """
     settings = get_settings()
@@ -2929,6 +2956,7 @@ async def _paired_recall(
                     preferences,
                     state.ordinary,
                     True,
+                    activation,
                 )
                 state.ranking = lifted + state.ranking[lifting.CANDIDATES :]
             state.ranking, state.notes = await _replacement_order(

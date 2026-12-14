@@ -155,6 +155,7 @@ NOT_TOOLS = {
     "engram",
     "version",
     "why",
+    "used_before",
     "replaces",
     "contradicts",
     "about",

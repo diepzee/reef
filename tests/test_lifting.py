@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from reef.lifting import Why, lift, linked_weights, primed_weights
+from reef.lifting import Why, lift, linked_weights, primed_weights, used_share
 
 
 def test_newest_search_counts_half_and_each_one_back_half_of_that():
@@ -221,3 +221,59 @@ def test_spreading_stops_after_two_rounds_and_closed_sources_pass_nothing():
     weights, _ = linked_weights({a: 1}, neighbours, set())
     assert weights == {b: 0.5, c: 0.25}
     assert linked_weights({a: 1}, neighbours, {a}) == ({}, {})
+
+
+def test_the_used_share_rises_with_activation_between_nought_and_one():
+    """One use an hour ago is activation zero, which gives a half."""
+    assert used_share(0.0) == 0.5
+    assert 0 < used_share(-3.0) < used_share(0.0) < used_share(4.0) < 1
+
+
+@pytest.mark.parametrize(
+    ("used_place", "new_place"), [(6, 5), (5, 4), (4, 4), (3, 3), (2, 2), (1, 1)]
+)
+def test_a_full_used_share_moves_the_sixth_and_fifth_up_one_and_no_other(
+    used_place, new_place
+):
+    """At 0.3 the lift from use never changes the first three places."""
+    ids = [uuid4() for _ in range(8)]
+    target = ids[used_place - 1]
+    order, why = lift(
+        [("page", i) for i in ids],
+        {},
+        {},
+        {},
+        priming_lift=0.3,
+        spreading_lift=0.3,
+        activation={target: 50.0},
+        activation_lift=0.3,
+    )
+    assert [i for _, i in order].index(target) == new_place - 1
+    assert [i for _, i in order][:3] == ids[:3]
+    if new_place < used_place:
+        assert why == {
+            target: Why(
+                place_by_match=used_place,
+                primed=False,
+                linked_from=(),
+                used_before=True,
+            )
+        }
+    else:
+        assert why == {}
+
+
+def test_equal_use_of_every_engram_keeps_the_order():
+    """A share that every candidate has moves none of them."""
+    ids = [uuid4() for _ in range(6)]
+    order, why = lift(
+        [("page", i) for i in ids],
+        {},
+        {},
+        {},
+        priming_lift=0.3,
+        spreading_lift=0.3,
+        activation=dict.fromkeys(ids, 2.0),
+        activation_lift=0.3,
+    )
+    assert order == [("page", i) for i in ids] and why == {}
