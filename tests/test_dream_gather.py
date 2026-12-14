@@ -279,3 +279,34 @@ async def test_no_overview_baseline_and_stale_order(world):
     positions = {h["path"]: i for i, h in enumerate(hits)}
     assert all(positions[s.path] < positions[generated.path] for s in sources)
     assert all("650" not in h["passage"] for h in hits)
+
+
+async def test_failed_batch_releases_unwritten_attempts(world):
+    """A later service failure must not permanently consume earlier proposals."""
+    caller, _ = await setup(world)
+    for i, body in enumerate(
+        (
+            "Pinewood costs 120 euro.",
+            "Pinewood meets on Friday.",
+            "Pinewood is at the harbour.",
+        )
+    ):
+        await save_as(caller, "personal", f"pinewood-{i}.md", body, title="Pinewood")
+
+    class FailsSecond(FakeModel):
+        async def gather(self, request):
+            output = await super().gather(request)
+            if self.usage.requests == 2:
+                raise RuntimeError("fictional second request failure")
+            return output
+
+    result = await run_space(caller.principal, "personal", model_factory=FailsSecond)
+    assert result["status"] == "refused"
+    assert FakeModel.calls == 2
+    async with transaction_scope():
+        await arm(caller.principal)
+        failed = await Dream.objects().get(Dream.id == UUID(result["dream"]))
+        assert failed.attempted_versions == []
+    FakeModel.calls = 0
+    assert (await run(caller))["status"] == "applied"
+    assert FakeModel.calls == 2
