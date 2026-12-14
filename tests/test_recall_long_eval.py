@@ -1,10 +1,33 @@
 """Fake-model checks for resumable long-engram comparisons."""
 
 import copy
+import json
+import re
+from pathlib import Path
 
 import dream_headroom
 import pytest
 import recall_long
+
+
+def test_review_fixtures_have_realistic_dense_heading_counts():
+    """The measurement must keep long, densely structured fictional bodies."""
+    scenarios = json.loads(
+        (
+            Path(__file__).parents[1] / "eval/dream/headroom/parts-review.json"
+        ).read_text()
+    )
+    bodies = {
+        len(item["body"]): item["body"]
+        for scenario in scenarios
+        if scenario["id"].startswith("dense-")
+        for item in scenario["engrams"]
+    }
+    assert set(bodies) == {24000, 80000}
+    for body in bodies.values():
+        assert len(re.findall(r"^## ", body, re.MULTILINE)) == 18
+        assert len(re.findall(r"^### ", body, re.MULTILINE)) == 50
+        assert "- **Inventory:**" in body
 
 
 def test_literal_coverage_requires_source_text_not_metadata():

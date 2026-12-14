@@ -642,8 +642,9 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
 
     No answer or opening model runs. Both conditions use product lexical
     recall and open on the same isolated fictional memory. Open the first
-    two partial engram hits, plus their suggested parts in the after arm.
-    Evidence never chooses or stops reads. This is coverage, not answer quality.
+    partial engram hit only when literal evidence is missing; optionally walk
+    forward until found. Evidence is an oracle stopping rule, never a selector
+    of refs or offsets. This measures delivery, not assistant answer quality.
 
     :param args: dedicated database, explicit scenarios and fresh output folder
     """
@@ -707,42 +708,70 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
                     caller, "Measure delivered evidence", scenario["question"]
                 )
                 ranked.append([hit["ref"] for hit in hits])
-                refs = []
-                for hit in [
-                    hit
-                    for hit in hits
-                    if hit["kind"] == "engram" and hit.get("passage_is_partial")
-                ][:2]:
-                    refs.extend(hit["read_more"]["arguments"]["refs"])
-                    if condition == "after":
-                        refs.extend(item["ref"] for item in hit.get("other_parts", []))
-                refs = list(dict.fromkeys(refs))
-                opened = []
-                for ref in refs:
-                    opened.extend(
-                        await find.open(
-                            caller, "Follow the fixed reading policy", [ref]
-                        )
+                for policy in ("recall_only", "missing_then_one", "follow_after"):
+                    opened = []
+                    hit = next(
+                        (
+                            hit
+                            for hit in hits
+                            if hit["kind"] == "engram" and hit.get("passage_is_partial")
+                        ),
+                        None,
                     )
-                delivered = hits + opened
-                checks = evidence_delivered(scenario["evidence"], delivered)
-                row = {
-                    "id": scenario["id"],
-                    "condition": condition,
-                    "evidence": checks,
-                    "covered": all(checks),
-                    "body_chars": sum(
-                        len(item.get("body", item.get("passage", "")))
+                    ref = hit["read_more"]["arguments"]["refs"][0] if hit else None
+                    seen = set()
+                    while (
+                        policy != "recall_only"
+                        and ref
+                        and not all(
+                            evidence_delivered(scenario["evidence"], hits + opened)
+                        )
+                    ):
+                        if ref in seen or len(seen) >= 64:
+                            raise headroom.MeasurementStopped(
+                                "Reading policy failed to terminate within 64 parts."
+                            )
+                        seen.add(ref)
+                        [item] = await find.open(
+                            caller, "Follow the frozen reading policy", [ref]
+                        )
+                        opened.append(item)
+                        ref = (
+                            item.get("read_after") if policy == "follow_after" else None
+                        )
+                    delivered = hits + opened
+                    checks = evidence_delivered(scenario["evidence"], delivered)
+                    # Preserve JSON framing and escaped Unicode/newlines in the
+                    # metadata accounting, rather than subtracting raw text size.
+                    metadata = [
+                        {
+                            key: value
+                            for key, value in item.items()
+                            if key not in {"body", "passage"}
+                        }
                         for item in delivered
-                    ),
-                    "delivered_chars": len(json.dumps(delivered, ensure_ascii=False)),
-                    "opens": len(refs),
-                }
-                rows.append(row)
-                headroom.write(
-                    args.output / scenario["id"] / f"{condition}.json",
-                    {"recall": hits, "opened": opened, "metrics": row},
-                )
+                    ]
+                    row = {
+                        "id": scenario["id"],
+                        "condition": condition,
+                        "policy": policy,
+                        "evidence": checks,
+                        "covered": all(checks),
+                        "body_chars": sum(
+                            len(item.get("body", item.get("passage", "")))
+                            for item in delivered
+                        ),
+                        "metadata_chars": len(json.dumps(metadata, ensure_ascii=False)),
+                        "delivered_chars": len(
+                            json.dumps(delivered, ensure_ascii=False)
+                        ),
+                        "opens": len(opened),
+                    }
+                    rows.append(row)
+                    headroom.write(
+                        args.output / scenario["id"] / f"{condition}-{policy}.json",
+                        {"recall": hits, "opened": opened, "metrics": row},
+                    )
             if ranked[0] != ranked[1]:
                 raise headroom.MeasurementStopped(
                     "The conditions changed ranked references."
@@ -751,7 +780,7 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
             args.output / "parts-comparison.json",
             {
                 "mode": "lexical; no embedding or model calls",
-                "policy": "First two partial hits; after also follows up to three suggestions each; no evidence-guided reads",
+                "policy": "Frozen review policies: recall only; if evidence missing open the first partial engram hit once; same then follow read_after until evidence found or end, at most 64 opens. Evidence only stops reading; no other_parts, outline, backward navigation or target-source selection.",
                 "scenario_sha256": opening.digest(args.scenarios),
                 "code_sha256": {
                     name: opening.digest(ROOT / name)
