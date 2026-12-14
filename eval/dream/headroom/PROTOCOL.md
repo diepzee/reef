@@ -295,3 +295,38 @@ The overview audits also receive the full examined candidate set, marking which
 engrams were cited. This lets W2 identify a relevant omission rather than judge
 completeness only against sources the writer chose to cite. It still cannot
 certify coverage of a topic outside the bounded candidate set.
+
+
+## RUG-152 faithfulness round — declared 14 December 2026
+
+This is a new development experiment, not a correction of the second trial.
+Product design is committed before the model calls. Discovery, source/quote/URL/
+size checks, scenarios, answerer loop, and numeric caps are unchanged. Main's
+activation lift is integrated; the eval records the current product defaults.
+
+The writer now forbids strengthening, weakening or inferring claims. One separate
+quote-only request checks the title and every statement. Any non-supported verdict
+declines the entire topic, without repair or partial writing; malformed checks
+fail closed and service failures fail the run. Both requests share the existing
+caps, allowing at most four complete pairs within eight attempts without retries.
+The stand-in retains the existing conservative 4,096-byte output ceiling.
+
+1. Re-judge only the five saved overviews in
+   `rug152-gather-rework-known-2026-12-14`, under label `criteria_20261214`, using
+   `--rejudge-target overviews`. Ten isolated checker calls; no writer or answer
+   calls. Preserve all old verdicts. W2 uses Wouter's 14 December faithful-short-
+   summary definition; H4/H5 use the coordinator's dated rulings recorded in
+   ACCEPTANCE.md. This is explicitly a changed-criteria re-judgement.
+2. One new trial on all 20 unchanged known scenarios plus the frozen world,
+   together in a fresh fictional memory in `reef_dream_a`, date 2027-03-15.
+   Output: `eval/dream/results/rug152-gather-faithfulness-known-2026-12-14`.
+   Codex `gpt-6.2-sol` is the labelled writer/checker stand-in and the existing
+   answerer/judge. Run a and b three times before, gather once per eligible space,
+   then a and b three times after, then two isolated audits for each overview.
+   No Gemini request. Report all topic outcomes, statement drops, requests, cost,
+   per-question/per-kind pass counts, fact share, tool use and every H2–H5/W2 audit.
+   Same-provider W2 remains uncertified. No prompt, selector, cap or check is tuned
+   after the result; report any harm failure and stop.
+
+The comparison's judgment comes later, once, on the coordinator's blind set.
+Neither the old verdicts nor the changed-criteria verdicts decide that outcome.

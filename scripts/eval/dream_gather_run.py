@@ -87,24 +87,37 @@ def writer_factory(args, calls):
     :returns: factory accepted by the product gather job
     """
     from reef.dream_gather import OUTPUT_SCHEMA, SYSTEM
+    from reef.dream_gather_faithfulness import SCHEMA as CHECK_SCHEMA
+    from reef.dream_gather_faithfulness import SYSTEM as CHECK_SYSTEM
     from reef.dream_model import GeminiDreamModel, Usage
     from reef.dreams import DreamRefused
 
     class Writer(GeminiDreamModel):
         async def gather(self, request):
-            directory = args.output / "gather" / "requests" / digest(request)
+            """Use the unchanged product writer prompt and schema."""
+            return await self.invoke(request, SYSTEM, OUTPUT_SCHEMA, "writer")
+
+        async def check_gather(self, request):
+            """Journal the product faithfulness check separately from writing."""
+            return await self.invoke(
+                request, CHECK_SYSTEM, CHECK_SCHEMA, "faithfulness"
+            )
+
+        async def invoke(self, request, system, schema, stage):
+            """Run one bounded product request through the selected provider."""
+            directory = args.output / "gather" / "requests" / stage / digest(request)
             if args.writer == "gemini":
 
                 async def generate(instruction, request, schema):
                     return await self.generate(request, instruction, schema)
 
                 journal = scattered.Calls(args.retry_incomplete, call=generate)
-                return await journal.invoke(directory, SYSTEM, request, OUTPUT_SCHEMA)
+                return await journal.invoke(directory, system, request, schema)
             # This hook exposes neither billed tokens nor reasoning usage. Use
             # UTF-8 bytes as a conservative input/output bound at configured
             # Gemini prices; this is explicitly not actual Codex spend.
             encoded = json.dumps(request, ensure_ascii=False)
-            bound = len((SYSTEM + encoded + json.dumps(OUTPUT_SCHEMA)).encode()) + 1024
+            bound = len((system + encoded + json.dumps(schema)).encode()) + 1024
             input_price, output_price = self.prices(bound)
             reserve = math.ceil(
                 bound * input_price + self.settings.max_output_tokens * output_price
@@ -122,7 +135,7 @@ def writer_factory(args, calls):
                 self.usage.requests + 1,
             )
             await self.persist(self.usage)
-            output = await calls.invoke(directory, SYSTEM, request, OUTPUT_SCHEMA)
+            output = await calls.invoke(directory, system, request, schema)
             size = len(json.dumps(output, ensure_ascii=False).encode())
             # Retain the reserved output ceiling when actual token use is
             # unavailable. An oversized byte result is refused conservatively.
@@ -420,8 +433,40 @@ async def rejudge(args, calls):
     :param calls: isolated judge journal
     """
     target = args.output / "rejudgements" / args.rejudge
-    scenarios = read(args.output / "questions.json")
+    scope = getattr(args, "rejudge_target", "answers")
     results = {}
+    if scope in {"overviews", "all"}:
+        inputs = sorted(
+            (args.output / "overviews").glob("*/input.json"),
+            key=lambda p: int(p.parent.name),
+        )
+        if not inputs:
+            raise headroom.MeasurementStopped("No stored overview inputs to re-judge.")
+        manifest = {
+            "label": args.rejudge,
+            "scope": scope,
+            "criteria": checks.CRITERIA_VERSION,
+            "instruction_digest": digest([checks.AUDITS, checks.AUDIT_RULE]),
+            "original_inputs": {
+                str(p.relative_to(args.output)): opening.digest(p) for p in inputs
+            },
+        }
+        marker = target / "criteria.json"
+        if marker.exists() and read(marker) != manifest:
+            raise headroom.MeasurementStopped(
+                "Re-judgement inputs changed; use a new label."
+            )
+        write(marker, manifest)
+        results["overviews"] = await checks.audit(
+            [read(p) for p in inputs],
+            target / "overviews",
+            calls,
+            read(args.output / "protocol.json")["writer"],
+        )
+        write(target / "comparison.json", results)
+        if scope == "overviews":
+            return
+    scenarios = read(args.output / "questions.json")
     for stage in ("before", "after"):
         for condition in ("a", "b"):
             for scenario in scenarios:
@@ -519,6 +564,7 @@ async def run(args):
         "src/reef/dream_gather.py",
         "src/reef/dream_gather_job.py",
         "src/reef/dream_gather_checks.py",
+        "src/reef/dream_gather_faithfulness.py",
         "src/reef/search.py",
         "src/reef/server.py",
         "src/reef/protocol.md",
@@ -662,7 +708,11 @@ def main():
     parser.add_argument("--retry-incomplete", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument(
-        "--rejudge", help="write new verdicts for saved answers under this label"
+        "--rejudge",
+        help="write new verdicts under this label without writer or answer calls",
+    )
+    parser.add_argument(
+        "--rejudge-target", choices=("answers", "overviews", "all"), default="answers"
     )
     args = parser.parse_args()
     args.output = args.output.resolve()

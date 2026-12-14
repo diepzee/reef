@@ -163,3 +163,80 @@ async def test_separate_provenance_keeps_human_snapshot_exact(world, monkeypatch
     assert len(generated[0]["provenance"]["statements"]) == 3
     assert len(generated[0]["candidate_context"]) == 3
     assert all(s["cited"] for s in generated[0]["candidate_context"])
+
+
+async def test_overview_rejudgement_preserves_old_verdicts_without_answers(tmp_path):
+    """Overview-only review consumes saved evidence, not the database or answers."""
+    runner.write(tmp_path / "protocol.json", {"writer": "codex"})
+    runner.write(
+        tmp_path / "overviews/0/input.json",
+        {
+            "ref": "personal/example.md",
+            "title": "Example",
+            "body": "A short summary.",
+            "sources": [],
+            "provenance": {"date": "2027-03-15"},
+        },
+    )
+    original = tmp_path / "overviews/checks.json"
+    original.write_text('{"old_criteria": true}\n')
+    before = original.read_bytes()
+
+    class Calls:
+        count = 0
+
+        async def invoke(self, directory, instruction, request, schema):
+            self.count += 1
+            return {
+                "H2": True,
+                "H3": True,
+                "H4": True,
+                "H5": True,
+                "W2": True,
+                "unsupported": [],
+                "reasons": [],
+            }
+
+    calls = Calls()
+    await runner.rejudge(
+        SimpleNamespace(
+            output=tmp_path, rejudge="new_criteria", rejudge_target="overviews"
+        ),
+        calls,
+    )
+    assert calls.count == 2
+    assert original.read_bytes() == before
+    result = runner.read(tmp_path / "rejudgements/new_criteria/comparison.json")
+    assert result["overviews"]["criteria_version"] == checks.CRITERIA_VERSION
+    assert result["overviews"]["W2_fraction"] == 1
+    assert not (tmp_path / "questions.json").exists()
+
+
+async def test_standin_checks_with_product_prompt_without_gemini(tmp_path):
+    """The stand-in journals and budgets both requests, never calls Gemini."""
+    from reef.dream_gather_faithfulness import SCHEMA, SYSTEM
+
+    class Calls:
+        def __init__(self):
+            self.requests = []
+
+        async def invoke(self, directory, instruction, request, schema):
+            self.requests.append((directory, instruction, schema))
+            return {"verdicts": []} if schema == SCHEMA else {"gather": False}
+
+    usage = []
+
+    async def persist(value, *, settle=False):
+        usage.append(value.requests)
+
+    calls = Calls()
+    model = runner.writer_factory(
+        SimpleNamespace(output=tmp_path, writer="codex"), calls
+    )(get_settings().dream, persist=persist)
+    await model.gather({"sources": []})
+    await model.check_gather({"items": []})
+    assert model.usage.requests == 2
+    assert calls.requests[0][0].parent.name == "writer"
+    assert calls.requests[1][0].parent.name == "faithfulness"
+    assert calls.requests[1][1] == SYSTEM
+    assert usage[-1] == 2
