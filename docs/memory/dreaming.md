@@ -313,3 +313,9 @@ locks each table exclusively, with a five-second timeout and atomic rollback.
 The constant defaults require no table rewrite on supported PostgreSQL.
 Reversing it removes provenance, leaving all text intact; turn the job off
 before reverting product code and schema together.
+
+To satisfy H8 even at a cap, gather claims the whole space's source-version
+snapshot. An unchanged later dream makes no further changes, including to a
+backlog left by the cap. Any source addition, edit, deletion or lost access
+allows another sweep. Failed batches release their snapshot and proposal claims.
+This deliberately leaves capped topics waiting until source memory changes.

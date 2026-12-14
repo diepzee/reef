@@ -148,6 +148,29 @@ async def run_space(
                 continue
             groups = [g for g in groups if g.key != key]
             groups.insert(0, Candidate(proof["anchor"], sources))
+        # H8 applies to a whole source snapshot, including a sweep stopped at
+        # a cap. Do not silently drain a backlog on otherwise unchanged dreams.
+        # Any source addition, edit, removal or loss of reachability permits a
+        # new sweep. Generated (including human-owned former) overviews are not
+        # sources, so our own additions cannot reopen the sweep.
+        snapshot = ":".join(
+            sorted(f"{r.id}:{r.version}" for r in rows if r.id not in historical)
+        )
+        sweep = (
+            f"gather-sweep:{space.id}:" + hashlib.sha256(snapshot.encode()).hexdigest()
+        )
+        async with transaction_scope():
+            await arm(principal)
+            await _budget_lock(principal)
+            if await _tried(sweep):
+                groups = []
+                skips["unchanged_sources"] += 1
+            else:
+                await Dream.raw(
+                    "UPDATE dreams SET attempted_versions = array_append(attempted_versions, {}) WHERE id = {}",
+                    sweep,
+                    dream.id,
+                )
         action_cap = min(
             settings.max_actions,
             settings.small_cap if pairs < 200 else settings.max_actions,

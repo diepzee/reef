@@ -310,3 +310,25 @@ async def test_failed_batch_releases_unwritten_attempts(world):
     FakeModel.calls = 0
     assert (await run(caller))["status"] == "applied"
     assert FakeModel.calls == 2
+
+
+async def test_capped_sweep_is_unchanged_on_second_dream(world):
+    """H8 includes capped batches: unchanged inputs cannot drain a hidden backlog."""
+    caller, _ = await setup(world)
+    for topic in ("Pinewood", "Brookfield"):
+        for i, fact in enumerate(
+            ("costs 120 euro", "meets on Friday", "is at the harbour")
+        ):
+            await save_as(
+                caller,
+                "personal",
+                f"{topic.lower()}-{i}.md",
+                f"{topic} {fact}.",
+                title=topic,
+            )
+    assert (await run(caller))["status"] == "applied"
+    assert FakeModel.calls == 2  # Two creates and six source links fit the cap of ten.
+    result = await run(caller)
+    assert result["status"] == "applied"
+    assert result["candidate_skips"]["unchanged_sources"] == 1
+    assert FakeModel.calls == 2
