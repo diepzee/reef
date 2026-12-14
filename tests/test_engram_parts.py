@@ -41,9 +41,7 @@ async def test_passage_is_literal_inside_bounded_part(body):
     opened = read(document, hit["read_more"]["arguments"]["refs"][0])
     assert hit["passage"] in opened["body"]
     assert len(opened["body"]) <= parts.BODY_CHARS
-    assert hit["blocks"][0] >= opened["blocks"][0]
-    assert hit["blocks"][1] <= opened["blocks"][1]
-    assert opened["body"] == body[slice(*opened["body_range"])]
+    assert hit["heading_path"] == document.heading_path(body.index(hit["passage"]))
 
 
 def test_frozen_markdown_block_numbers():
@@ -67,7 +65,8 @@ def test_frozen_markdown_block_numbers():
         )
     ] == blocks
     assert document.heading_path(len(document.body)) == ["Titel"]
-    assert document.outline("personal/test.md")[0]["blocks"] == [2, 9]
+    assert document.outline()[0]["start"] == len(blocks[0])
+    assert document.outline()[0]["end"] == len(document.body)
     assert document.starts == parts.Document(document.body).starts
 
 
@@ -93,24 +92,22 @@ def test_navigation_reconstructs_body_without_gaps_or_extra_overlap():
     """Walking both ways from the middle covers every character exactly once."""
     body = "# Hoofdstuk\n\n" + "Nederlandse tekst.\n\n" * 5000
     document = parts.Document(body)
-    first = read(document, document.ref("personal/test.md", 32123, 36623))
-    chain = [first]
-    while chain[0]["read_before"]:
-        chain.insert(0, read(document, chain[0]["read_before"]))
-    while chain[-1]["read_after"]:
-        chain.append(read(document, chain[-1]["read_after"]))
+    ref = document.ref("personal/test.md", 32123, 36623)
+    chain = [(ref, read(document, ref))]
+    while ref := chain[0][1]["read_before"]:
+        chain.insert(0, (ref, read(document, ref)))
+    while ref := chain[-1][1]["read_after"]:
+        chain.append((ref, read(document, ref)))
     cores = []
     cursor = 0
-    for item in chain:
-        start, end = item["range"]
+    for ref, item in chain:
+        part = find._parse_ref(ref).part
+        start, end = part.start, part.end
         assert start == cursor
         cursor = end
         assert len(item["body"]) <= parts.BODY_CHARS
-        assert item["context_chars"] == {
-            "before": min(start, 500),
-            "after": min(len(body) - end, 500),
-        }
-        offset = item["context_chars"]["before"]
+        offset = min(start, 500)
+        assert item["body"] == body[max(0, start - 500) : min(len(body), end + 500)]
         cores.append(item["body"][offset : offset + end - start])
     assert "".join(cores) == body
 
@@ -217,7 +214,7 @@ async def test_malformed_refs_are_clear(household, suffix):
 
 
 @pytest.mark.parametrize(
-    "coordinates", ["99.0-99.1", "1.10-1.5", "1.0-1.9000", "1.0-1.6000", "1.0-1.0"]
+    "coordinates", ["30000-30001", "10-5", "0-9000", "0-6000", "0-0"]
 )
 def test_invalid_ranges(coordinates):
     """Bounds are checked within blocks and against the fixed core budget."""
@@ -233,7 +230,7 @@ def test_other_matches_are_refs_only_and_exclude_primary_core():
     assert len(matches) == 3
     for item in matches:
         assert set(item) == {"ref", "heading_path"}
-        assert read(document, item["ref"])["range"][0] >= 5000
+        assert find._parse_ref(item["ref"]).part.start >= 5000
     assert not document.matching("personal/test.md", "waar zijn mijn", 0, 5000)
 
 
@@ -265,8 +262,7 @@ def test_deep_passage_in_one_oversized_block_keeps_exact_offset():
     opened = read(parts.Document(body), hit["part_ref"])
     assert hit["passage"].startswith("The target value is 37 euro.")
     assert hit["passage"] in opened["body"]
-    assert opened["range"][0] > 10000
-    assert opened["blocks"] == [1, 1]
+    assert find._parse_ref(hit["part_ref"]).part.start > 10000
     assert len(opened["body"]) <= parts.BODY_CHARS
 
 

@@ -470,10 +470,10 @@ async def recall(
     saying a detail is missing, or giving a complete list or comparison that
     the passages do not establish. Missing text does not mean missing facts.
     For engrams over 6,000 characters, read_more opens a bounded part;
-    blocks and body_version identify its source. other_parts may suggest
+    heading_path locates the passage and body_version identifies its source. other_parts may suggest
     up to three other matching refs and heading paths, without more text.
     Copy those refs. Open the plain ref for comparisons, exhaustive questions
-    and before editing.
+    and before write. correct only needs the exact old text.
 
     :param question: the question, in the person's words
     :param space: search one space only, by its name from load_index; leave
@@ -504,7 +504,11 @@ async def brief(
 
 @_read_only("Open", name="open")
 async def open_refs(
-    reason: Reason = "", *, refs: list[str], as_of: str | None = None
+    reason: Reason = "",
+    *,
+    refs: list[str],
+    as_of: str | None = None,
+    outline: bool = False,
 ) -> list[dict]:
     """Read whole engrams, versioned engram parts and stored files.
 
@@ -513,10 +517,12 @@ async def open_refs(
     short-lived link to its bytes and, when Reef has read it, its text with
     every page marked. A long file is cut at a page: to read on, open its ref
     again with #page=N at the end.
-    Copy a #part= ref from recall or an outline to read at most 6,000 body
-    characters, with a heading path, outline and read_before/read_after refs.
+    Copy a #part= ref from recall to read at most 6,000 body characters,
+    with a heading path and read_before/read_after refs. At most eight parts
+    per call. Set outline=true for a capped outline (at most 32 entries and
+    4,096 characters; dense trees show only level-two headings).
     An engram_changed answer gives the current outline instead of different
-    text. The plain ref still reads the whole engram: use it before editing,
+    text. Parts carry no edit token. The plain ref still reads the whole engram: use it before write,
     for comparisons and for exhaustive questions. With as_of, a part must
     match the historical body's version.
 
@@ -524,8 +530,9 @@ async def open_refs(
         ``<space>/file/<key>`` for a file, or ``<space>/file/<key>#page=N`` to
         read a long file from page N; copy versioned #part= refs as supplied
     :param as_of: a moment in ISO 8601, to read engrams as they stood then
+    :param outline: include a capped outline on part reads
     """
-    return await _run(find.open, reason, refs=refs, as_of=as_of)
+    return await _run(find.open, reason, refs=refs, as_of=as_of, outline=outline)
 
 
 @_read_only("Catch up")

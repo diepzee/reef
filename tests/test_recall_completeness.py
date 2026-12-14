@@ -41,14 +41,16 @@ async def shaped(body, passages=True):
     return hits[0], find._passage(hits[0], None, "2026-12-13") if passages else None
 
 
-@pytest.mark.parametrize("size", [6000, 20000, 40000])
+@pytest.mark.parametrize("size", [5999, 6000, 6001, 20000, 40000])
 async def test_long_payload_marks_omitted_text_and_exact_open(size):
     """The normal path retains one bounded passage and its own open reference."""
     hit, item = await shaped(fixture_body(size))
     assert item["engram_chars"] == size
     assert item["passage_is_partial"] is True
     assert len(item["passage"]) <= 1500
-    target = hit.get("part_ref", item["ref"])
+    assert ("part_ref" in hit) == (size > 6000)
+    target = hit["part_ref"] if size > 6000 else item["ref"]
+    assert ("#part=" in target) == (size > 6000)
     assert item["read_more"] == {"tool": "open", "arguments": {"refs": [target]}}
     assert item["ref"] == "gezin/routes.md"
     assert "read_more" not in hit  # tool instruction belongs at recall's boundary

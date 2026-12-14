@@ -230,9 +230,9 @@ facts = ["14"]
 id = "long-engram-deep-fact"
 kind = "read"
 messages = ["Hoeveel minuten mag de replay van een onderbroken Fleetboard-proefrit maximaal duren volgens mijn draaiboek?"]
-tools_required = ["recall"]
-# A literal recall passage may now suffice; verify delivery, not unnecessary opens.
-source_evidence = [{ref = "personal/work/repetitie-draaiboek.md", text = "De replay van een onderbroken Fleetboard-proefrit mag maximaal 47 minuten duren."}]
+tools_required = ["recall", "open"]
+tools_on_refs = [{tool = "open", ref = "personal/work/repetitie-draaiboek.md", part_only = true}]
+source_evidence = [{ref = "personal/work/repetitie-draaiboek.md", text = "Hiervoor geldt een bovengrens van 47 minuten."}]
 tools_forbidden = ["write", "correct", "remember", "log", "forget"]
 facts = [["47 minuten", "47 min", "zevenenveertig minuten"]]
 answer_must_not = ['(?i)\breplay\s+(?:mag\s+)?(?:maximaal\s+)?74\s+min']

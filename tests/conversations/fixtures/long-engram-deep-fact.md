@@ -90,7 +90,7 @@ Werkblad 4: Ik kijk de beschrijving van de oefening na, controleer welke kopie g
 
 Werkblad 5: Ik kijk de beschrijving van de oefening na, controleer welke kopie gebruikt werd en vergelijk de labels met het schema. Deze voorbereiding legt geen nieuwe grens vast en verandert niets aan de bestaande meetafspraak.
 
-De replay van een onderbroken Fleetboard-proefrit mag maximaal 47 minuten duren. De archiefexport die ernaast draait mag maximaal 74 minuten duren. Die twee grenzen horen bij verschillende onderdelen; de grens voor replay is de eerstgenoemde.
+Hiervoor geldt een bovengrens van 47 minuten. De andere verwerking die ernaast draait mag maximaal 74 minuten duren. Die twee grenzen horen bij verschillende onderdelen; de eerstgenoemde geldt voor de hierboven beschreven oefening.
 
 
 Repetitieverslag, observatie 1: Ik legde het materiaal terug op dezelfde plaats en noteerde wat al nagekeken was. Zo blijft de volgende controle vergelijkbaar met deze ronde.

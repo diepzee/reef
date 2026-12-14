@@ -64,15 +64,19 @@ passages do not establish. Missing text does not mean missing facts.
 A complete passage has `passage_is_partial` false and no `read_more` call.
 
 For a long engram (over 6,000 characters), `read_more` opens a part around
-the passage. `blocks` names its Markdown blocks; `body_version` binds them
-to that exact text. Copy the supplied ref without constructing one yourself.
-A part returns at most 6,000 body characters, its heading path, an outline,
-and `read_before` / `read_after` refs. Follow these or the outline when more
+the passage. `heading_path` locates the passage start; `body_version` binds
+the ref to that exact text. Copy supplied refs without constructing them yourself.
+A part returns at most 6,000 body characters, its heading path,
+and `read_before` / `read_after` refs. Follow these when more
 context is needed. `other_parts`, when present, suggests up to three other
 matching parts as refs and heading paths, without more passage text.
 If `open` says `engram_changed`, use its current outline or recall again.
-Open the plain `ref` (or `whole_ref`) for the whole engram before editing,
-for comparisons, and for exhaustive questions. A part cannot establish that
+Request `outline=true` on a part read for a capped outline (32 entries and
+4,096 characters at most; dense trees fall back to level-two headings).
+Open at most eight parts per call. Parts have no edit token: reading the whole
+engram through its plain `ref` is required before `write`. `correct` only needs
+the exact old text. Also open the whole engram for comparisons and exhaustive
+questions. A part cannot establish that
 the rest of an engram holds no other facts.
 
 An engram that rose because of this session's earlier results or because a

@@ -9,26 +9,27 @@ initialized dedicated database (`reef_dream_a`, `_b` or `_c`). It never uses
 runner, reproducing the RUG-149 passage and whole-opening hint; `after` uses
 the product unchanged. Ranked refs must agree.
 
-The fixed policy opens the first two partial engram hits in each condition.
-After also follows their `other_parts` refs (up to three per hit). It does not
-use evidence to choose reads or stop early. This measures delivery under one
-simple policy, not assistant answer quality or optimal opening decisions.
-It deliberately opens even the no-open-needed control; report that cost.
+The three frozen policies are recall only; open the first partial engram hit
+once when evidence is missing; and the same followed by `read_after` until
+evidence arrives or the engram ends. Evidence is only an oracle stopping
+rule, never a selector of refs or offsets. No suggestions or outlines are
+opened. See [the freeze](PARTS-REVIEW-FROZEN.md) for exact rules and limitations.
 
 ```sh
 env -u DATABASE_URL -u REEF_SEED_DATABASE_URL \
   .venv/bin/python scripts/eval/recall_long.py \
   --database reef_dream_c --deterministic --variant all \
-  --scenarios eval/dream/headroom/parts-known.json \
-  --output eval/dream/results/rug158-known-01
+  --scenarios eval/dream/headroom/parts-review.json \
+  --output eval/dream/results/rug158-review-fresh
 ```
 
 Use a fresh output folder. Each run creates a separate fictional owner;
 existing memories are not reset or overwritten. The known file freezes the
 five original `long_engram` questions and the three public conversation
-fixtures, with complete source lines as evidence. No private questions were
+fixtures; the review file adds six questions over dense 24,000/80,000-character
+manuals. Both use complete source lines as evidence. No private questions were
 read. `parts-comparison.json` records per-question coverage, delivered body
-characters, full JSON characters (metadata included), opens, and code/input
+characters, metadata JSON characters, full JSON characters, opens, and code/input
 digests. Each question also has the exact before/after recall and open JSON.
 An open counts one call with one ref. Coverage requires the complete literal
 evidence span in one body or passage from the correct ref; outline text,

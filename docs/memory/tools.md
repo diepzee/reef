@@ -46,10 +46,14 @@ the assistant's own words for why it called. It is kept only in the call
 log (see [usage-and-logs.md](usage-and-logs.md)).
 
 **Parts of long engrams.** Copy `recall.read_more` to open the part around
-a passage. It includes a heading path, the engram's outline and refs to read
-before and after. `other_parts` carries at most three matching refs, no text.
+a passage. It includes a heading path and refs to read before and after.
+Request `outline=true` for a capped outline: at most 32 entries and 4,096
+JSON characters, falling back to level-two headings for dense trees.
+At most eight part refs are accepted per call. `other_parts` carries at most
+three matching refs, no text. Part reads have no edit token.
 A plain ref keeps the existing whole-engram payload. Read the whole engram
-before editing, comparing or answering an exhaustive question. A changed
+before `write`, comparing or answering an exhaustive question; `correct`
+only needs the exact old text. A changed
 body refuses the old part and supplies the current outline; `as_of` checks
 against the body at that moment. Spaces and access rules are unchanged.
 See [search.md](search.md#reading-parts-of-long-engrams) for the frozen format.

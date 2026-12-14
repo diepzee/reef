@@ -27,6 +27,7 @@ Each method opens the short transactions it needs, armed for the caller.
 embedding service or the reranker.
 """
 
+import asyncio
 import logging
 import re
 from collections import Counter
@@ -247,7 +248,7 @@ async def recall(
         one. Engrams include ``engram_chars`` (body characters) and
         ``passage_is_partial``; partial passages add ``read_more``, the
         open call for that result. Above 6,000 body characters it reads a
-        versioned part; ``blocks`` and ``body_version`` identify the passage.
+        versioned part; ``heading_path`` and ``body_version`` locate the passage.
         ``other_parts`` may add up to three matching refs and heading paths.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
@@ -375,7 +376,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             "tool": "open",
             "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
         }
-        for key in ("blocks", "body_version", "other_parts"):
+        for key in ("heading_path", "body_version", "other_parts"):
             if key in hit:
                 item[key] = hit[key]
     return item
@@ -399,7 +400,11 @@ def _recall_path(hit: dict) -> dict:
 
 @method("open")
 async def open(
-    caller: Caller, reason: str, refs: list[str], as_of: str | None = None
+    caller: Caller,
+    reason: str,
+    refs: list[str],
+    as_of: str | None = None,
+    outline: bool = False,
 ) -> list[dict]:
     """Read engrams, versioned parts and files by reference, in the order asked.
 
@@ -424,6 +429,7 @@ async def open(
         anchor on a file makes the reference malformed. Copy ``#part=``
         fragments from recall to read a bounded, versioned engram part.
     :param as_of: a moment in ISO 8601, to read engrams as they stood then
+    :param outline: include a capped heading outline on part reads
     :returns: one dict per reference, carrying the ``ref``. A reference to
         nothing, or to something the caller may not read, gives
         ``{"ref", "error": "not_found"}``. A file adds, with reading
@@ -436,11 +442,37 @@ async def open(
     """
     moment = _moment(as_of, "invalid_as_of")
     async with transaction_scope():
-        return [await _open_one(caller.principal, ref, moment, as_of) for ref in refs]
+        cache: dict[tuple[str, str], tuple[dict, parts.Document]] = {}
+        result = []
+        count = 0
+        for ref in refs:
+            if ".md#part=" in ref:
+                count += 1
+                if count > parts.MAX_PARTS:
+                    result.append(
+                        {
+                            "ref": ref,
+                            "error": "too_many_parts",
+                            "message": "Open at most eight parts per call.",
+                        }
+                    )
+                    continue
+            result.append(
+                await _open_one(
+                    caller.principal, ref, moment, as_of, outline=outline, cache=cache
+                )
+            )
+        return result
 
 
 async def _open_one(
-    principal: Principal, ref: str, moment: datetime | None, as_of: str | None
+    principal: Principal,
+    ref: str,
+    moment: datetime | None,
+    as_of: str | None,
+    *,
+    outline: bool = False,
+    cache: dict[tuple[str, str], tuple[dict, parts.Document]] | None = None,
 ) -> dict:
     """Read what one reference names, or say it is not found.
 
@@ -448,10 +480,25 @@ async def _open_one(
     :param ref: the reference
     :param moment: the moment to read engrams as of, or None for now
     :param as_of: that moment as the caller wrote it
+    :param outline: include the capped outline for a part
+    :param cache: authorized part sources and parses for this call only
     :returns: what was read, or the not-found answer
     """
     found = None
     parsed = _parse_ref(ref)
+    key = (parsed.space, parsed.locator) if parsed else None
+    if parsed and parsed.part and cache is not None and key in cache:
+        found, document = cache[key]
+        return {
+            "ref": ref,
+            **found,
+            **await asyncio.to_thread(
+                document.read,
+                f"{parsed.space}/{parsed.locator}",
+                parsed.part,
+                outline=outline,
+            ),
+        }
     if parsed is not None:
         try:
             if parsed.kind == "file":
@@ -476,11 +523,19 @@ async def _open_one(
             }
         return {"ref": ref, "error": NOT_FOUND}
     if parsed.part is not None:
-        document = parts.Document(found.pop("body"))
-        found.update(document.read(f"{parsed.space}/{parsed.locator}", parsed.part))
-        # A historical whole read deliberately has no editable version. Its
-        # body digest identifies the historical text without an extra query.
-        found.setdefault("version", document.version)
+        document = await asyncio.to_thread(parts.Document, found.pop("body"))
+        for field in ("version", "links", "linked_from", "tags"):
+            found.pop(field, None)
+        if cache is not None:
+            cache[key] = (found.copy(), document)
+        found.update(
+            await asyncio.to_thread(
+                document.read,
+                f"{parsed.space}/{parsed.locator}",
+                parsed.part,
+                outline=outline,
+            )
+        )
     return {"ref": ref, **found}
 
 
@@ -490,7 +545,7 @@ class Ref:
 
     ``kind`` is ``engram`` or ``file``; ``locator`` is the engram's path or
     the file's key; ``page`` is the page a file reference ends in, if any.
-    ``part`` carries an engram's body version and block-offset range.
+    ``part`` carries an engram's body digest and absolute character range.
     """
 
     space: str

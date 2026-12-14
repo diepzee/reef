@@ -1742,7 +1742,10 @@ def _by_words(snippet: str, title: str, body: str, whole: sections.Section) -> s
 
 
 def _passages(
-    best: dict[UUID, str | None], engrams: list[dict], snippets: dict[UUID, str]
+    best: dict[UUID, str | None],
+    engrams: list[dict],
+    snippets: dict[UUID, str],
+    starts: dict[UUID, int] | None = None,
 ) -> dict[UUID, str]:
     """Cut each engram's passage out of its text.
 
@@ -1761,6 +1764,7 @@ def _passages(
     :param best: the best anchor by meaning of each engram that has one
     :param engrams: the engrams' text, as :func:`_read_engrams` read it
     :param snippets: each engram's snippet
+    :param starts: optional output of selected pieces' exact source starts
     :returns: each engram's passage, at most :data:`PASSAGE_CHARS` long
     """
     passages: dict[UUID, str] = {}
@@ -1770,7 +1774,11 @@ def _passages(
         text = ""
         if row["id"] in best:
             anchor = best[row["id"]]
-            text = next((piece.text for piece in pieces if piece.anchor == anchor), "")
+            selected = next((piece for piece in pieces if piece.anchor == anchor), None)
+            if selected is not None:
+                text = selected.text
+                if starts is not None:
+                    starts[row["id"]] = selected.source_start
         if not text and pieces:
             text = _by_words(snippets.get(row["id"]) or "", title, body, pieces[0])
         if text:
@@ -1970,7 +1978,12 @@ async def _chunk_headlines(
 
 
 def _passage_payloads(
-    rows: list[dict], aliases: dict, found: dict, texts: list[dict], query: str = ""
+    rows: list[dict],
+    aliases: dict,
+    found: dict,
+    texts: list[dict],
+    query: str = "",
+    starts: dict[UUID, int] | None = None,
 ) -> list[dict]:
     """Describe how much of each authorized engram a passage contains.
 
@@ -1983,6 +1996,7 @@ def _passage_payloads(
     :param found: selected passages by id
     :param texts: full bodies already read under the caller's row security
     :param query: original question, for optional literal matching-part refs
+    :param starts: selected semantic pieces' source starts
     :returns: passage payloads with body length and explicit completeness
     """
     bodies = {row["id"]: row["body"] or "" for row in texts}
@@ -1996,25 +2010,30 @@ def _passage_payloads(
                 " ".join(body.split()) not in " ".join(hit["passage"].split())
             )
             if len(body) > parts.LONG_CHARS and hit["passage_is_partial"]:
-                _part_payload(hit, body, query)
+                _part_payload(hit, body, query, (starts or {}).get(row["id"]))
         result.append(hit)
     return result
 
 
-def _part_payload(hit: dict, body: str, query: str) -> None:
+def _part_payload(
+    hit: dict, body: str, query: str, source_start: int | None = None
+) -> None:
     """Attach source coordinates and optional matching refs to a long hit.
 
-    The existing passage may carry synthetic title/heading lines. Locate its
-    longest source suffix, then show that exact source slice. If the selected
-    piece was assembled from noncontiguous paragraphs, fall back to the word
-    snippet, then the body's start. Never claim synthetic text has block IDs.
+    Semantic pieces carry their own start through section splitting. Lexical
+    passages are located using the same normalized source locator as search.
 
     :param hit: authorized long-engram hit, updated in place
     :param body: its already-read body
     :param query: literal query words for additional matching parts
+    :param source_start: selected piece's own start, never a repeated tail
     """
     passage = hit["passage"]
-    positions = [0] + [match.end() for match in re.finditer(r"\n+", passage)]
+    positions = (
+        [0] + [match.end() for match in re.finditer(r"\n+", passage)]
+        if source_start is None
+        else []
+    )
     span = None
     for position in positions:
         candidate = passage[position:].strip()
@@ -2027,17 +2046,17 @@ def _part_payload(hit: dict, body: str, query: str) -> None:
         plain = _plain(candidate).strip()
         if plain and (span := _locate(plain, body)) is not None:
             break
-    if span is None:
+    if source_start is None and span is None:
         snippet = _plain(hit["snippet"]).strip()
         span = _locate(snippet, body) if snippet else None
-    start = span[0] if span else 0
+    start = source_start if source_start is not None else (span[0] if span else 0)
     end = min(len(body), start + PASSAGE_CHARS)
     document = parts.Document(body)
     base = f"{hit['space']}/{hit['path']}"
     left, right = document.around(start, end)
     hit.update(
         passage=body[start:end],
-        blocks=[document.point(start)[0], document.point(end, end=True)[0]],
+        heading_path=document.heading_path(start),
         body_version=document.version,
         part_ref=document.ref(base, left, right),
     )
@@ -2076,15 +2095,16 @@ async def _payloads(
     """
     if not passages:
         return [_row_payload(row, aliases) for row in rows]
+    starts: dict[UUID, int] = {}
     found = (
-        await asyncio.to_thread(_passages, best, texts, _snippets(rows))
+        await asyncio.to_thread(_passages, best, texts, _snippets(rows), starts)
         if texts
         else {}
     )
     if chunks:
         found |= await asyncio.to_thread(_file_passages, chunks, headlines or {})
     return await asyncio.to_thread(
-        _passage_payloads, rows, aliases, found, texts, query
+        _passage_payloads, rows, aliases, found, texts, query, starts
     )
 
 

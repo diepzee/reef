@@ -108,33 +108,37 @@ Both run on Railway's private network, on Reef's own machines (runbook,
 ### Reading parts of long engrams
 
 Above 6,000 body characters, a partial recall passage becomes an exact slice
-of its source and adds `blocks`, `body_version` and a part-opening `read_more`.
+of its source and adds `heading_path`, `body_version` and a part-opening `read_more`.
 Short engrams retain their existing payloads. No SQL statement or embedding
 call is added: the parser uses the full authorized bodies already read.
 
-The ref format is `<space>/<path>.md#part=1:<sha256>:B.O-B.O`. `1` freezes
-the block grammar; SHA-256 identifies the exact body, including whitespace.
-Each endpoint is a one-based block number and a zero-based Unicode character
-offset within it; the end is exclusive. Offsets allow a 30,000-character
+The ref format is `<space>/<path>.md#part=1:<digest>:12000-17000`. The digest
+is the first 16 hexadecimal characters of SHA-256 of the exact UTF-8 body,
+including whitespace. Each endpoint is an absolute Unicode character offset;
+the end is exclusive. Offsets allow a 30,000-character
 paragraph, table or fence to remain one block without forcing a huge read.
 The fragment is reserved for parts and cannot occur in a normalized engram
-path. Files retain `#page=N`. Assistants copy refs; they do not count blocks.
+path. Files retain `#page=N`. Assistants copy refs; they do not count characters.
 
-`parts.py` uses the repository's CommonMark parser with tables, pinned to
-markdown-it-py 4.2.0. Format 1 must remain available when that parser changes.
-Blocks follow source order: headings, paragraphs, list items (including nested
-items), tables, fences, indented code, HTML and rules. Tables and fences are
-single blocks. Leading `---` or `+++` front matter is one block. Starts sharing
-a source line share an ID; container tokens do not duplicate their content.
-Blank lines belong to the preceding block; leading whitespace to the first.
+`parts.py` uses the repository's CommonMark parser with tables for heading and
+table context, never for addressing. A parser upgrade cannot change the text
+an existing ref names. Parsing runs in a thread, once per engram per open call,
+after computing its digest. At most eight part refs are accepted per call.
+Search pieces carry their own source start through merging and splitting;
+synthetic heading labels and repeated tails cannot redirect a semantic hit.
 
 The fixed body budget is **6,000 characters**: at most 5,000 core characters
 and at most 500 context characters on either side. This gives roughly four
 recall passages of reading space and caps a pathological block. The budget
-was chosen before measuring questions. Metadata is outside the body budget:
-the full outline can be large in an engram consisting mostly of headings.
-Outline labels are capped at 120 characters. `range` and `body_range` give
-absolute, end-exclusive source offsets; `context_chars` states the overlap.
+was chosen before measuring questions and remains unchanged. Starts snap
+back to a line within 120 characters when the passage still fits. Detached
+table fragments repeat a header of at most 500 characters, paid from the
+before-context allowance. Longer table headers require a preceding read.
+The normal payload includes no outline. Request `outline=true` for at most
+32 entries and 4,096 JSON characters, with labels capped at 120 characters.
+Dense trees fall back to `##` headings, then truncate in source order;
+`outline_truncated` makes omissions explicit. Entries carry character ranges,
+never repeated refs. Neither an outline nor a heading path is evidence text.
 Following `read_before` or `read_after` covers adjacent cores without gaps
 or repeated core text. A plain ref still returns exactly the original payload.
 
@@ -149,8 +153,9 @@ Any body digest mismatch returns `engram_changed` and the selected current
 outline, even when the requested paragraph itself is unchanged, moved or
 duplicated. No diff or nearest-match guessing is used. With `as_of`, the
 selected body and outline are historical. The digest versions the text;
-the regular numeric `version` remains available on current reads for writes.
-Read `whole_ref` before editing, comparisons and exhaustive questions.
+the regular numeric `version` is supplied only by whole current reads.
+Reading the whole engram through the plain ref is required before `write`,
+comparisons and exhaustive questions. `correct` only needs the exact old text.
 
 | Variable | Default | What it does |
 |---|---|---|

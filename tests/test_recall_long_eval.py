@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import dream_headroom
+import parts_corpus_size
 import pytest
 import recall_long
 
@@ -28,6 +29,37 @@ def test_review_fixtures_have_realistic_dense_heading_counts():
         assert len(re.findall(r"^## ", body, re.MULTILINE)) == 18
         assert len(re.findall(r"^### ", body, re.MULTILINE)) == 50
         assert "- **Inventory:**" in body
+
+
+async def test_corpus_size_replay_reports_only_aggregate_numbers(tmp_path):
+    """The private runner keeps source-bearing deliveries out of its result."""
+    source = tmp_path / "export.json"
+    source.write_text(
+        json.dumps(
+            {
+                "engrams": [
+                    {
+                        "path": "fictional.md",
+                        "title": "Fictional title",
+                        "tags": ["fictional"],
+                        "body": "x" * 7500,
+                        "version": 1,
+                        "updated_at": "2026-12-14T00:00:00",
+                    }
+                ]
+            }
+        )
+    )
+    result = await parts_corpus_size.measure(source, tmp_path / "results")
+    assert result["count"] == 1
+    policies = result["policies"]
+    assert policies["whole"]["body_chars"]["total"] == 7500
+    assert policies["first"]["body_chars"]["total"] == 5500
+    assert policies["middle"]["body_chars"]["total"] == 6000
+    assert policies["last"]["body_chars"]["total"] == 5500
+    assert policies["walk"]["body_chars"]["total"] == 8500
+    assert policies["walk"]["opens"]["total"] == 2
+    assert "fictional" not in json.dumps(result).lower()
 
 
 def test_literal_coverage_requires_source_text_not_metadata():

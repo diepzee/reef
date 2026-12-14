@@ -1,5 +1,9 @@
 # RUG-158: reading one part of a long engram
 
+This is the historical first implementation and measurement. The current
+design, review fixes and frozen three-policy measurement are in the
+[review rework report](engram-parts-review-2026-12-14.md).
+
 ## Design fixed before measurement
 
 - Ref: `space/path.md#part=1:<body-sha256>:block.offset-block.offset`.

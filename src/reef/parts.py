@@ -1,12 +1,11 @@
-"""Versioned, literal reads of Markdown blocks, without storage or model calls.
+"""Literal part reads bound to text, independent of Markdown parser versions.
 
-Format 1 is frozen: markdown-it-py 4.2.0, CommonMark plus tables, source line
-starts, one-based block numbers. Keep this implementation when adding a new
-format. Whitespace belongs to the preceding block; leading whitespace to the
-first. Offsets count Unicode characters, not bytes, and ends are exclusive.
+Format 1 uses the first 16 SHA-256 hex characters and absolute Unicode
+character offsets, with exclusive ends. Markdown only supplies context.
 """
 
 import hashlib
+import json
 import re
 from bisect import bisect_right
 from dataclasses import dataclass
@@ -17,9 +16,8 @@ BODY_CHARS = 6000
 CONTEXT_CHARS = 500
 CORE_CHARS = BODY_CHARS - 2 * CONTEXT_CHARS
 LONG_CHARS = BODY_CHARS
-_ANCHOR = re.compile(
-    r"part=1:([a-f0-9]{64}):([1-9][0-9]{0,8})\.([0-9]{1,9})-([1-9][0-9]{0,8})\.([0-9]{1,9})"
-)
+MAX_PARTS = 8
+_ANCHOR = re.compile(r"part=1:([a-f0-9]{16}):([0-9]{1,9})-([0-9]{1,9})")
 _MARKDOWN = MarkdownIt("commonmark").enable("table")
 _BLOCKS = {
     "paragraph_open",
@@ -38,9 +36,7 @@ class Part:
     """An exact source range tied to a body digest and the frozen format."""
 
     version: str
-    first: int
     start: int
-    last: int
     end: int
 
 
@@ -57,7 +53,7 @@ def parse(anchor: str) -> Part | None:
 
 
 class Document:
-    """Number the source blocks of one immutable body."""
+    """Locate Markdown context in one immutable body."""
 
     def __init__(self, body: str) -> None:
         """Parse source maps, retaining all original text and line endings.
@@ -65,7 +61,8 @@ class Document:
         :param body: the Markdown source as stored
         """
         self.body = body
-        self.version = hashlib.sha256(body.encode()).hexdigest()
+        # Addressing is computed before parsing and never depends on tokens.
+        self.version = hashlib.sha256(body.encode()).hexdigest()[:16]
         lines = [
             match[0]
             for match in re.finditer(r".*?(?:\r\n|\r|\n|$)", body, re.DOTALL)
@@ -84,11 +81,23 @@ class Document:
                 ),
                 0,
             )
+            # Only a metadata-shaped preamble is front matter. Two thematic
+            # breaks enclosing prose or headings are ordinary Markdown.
+            separator = ":" if lines[0].strip() == "---" else "="
+            fields = [
+                line.strip()
+                for line in lines[1 : front - 1]
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
+            if not fields or any(separator not in line for line in fields):
+                front = 0
         # Mask front matter while retaining its line positions.
         source = "\n" * front + "".join(lines[front:])
         starts = {0} if body else set()
         leading_whitespace = len(body) - len(body.lstrip())
         headings: list[tuple[int, int, str]] = []
+        self.tables: list[tuple[int, int, str]] = []
+        self.lines = offsets
         opaque_end = front
         tokens = _MARKDOWN.parse(source)
         for i, token in enumerate(tokens):
@@ -101,6 +110,14 @@ class Document:
                 starts.add(offsets[start])
             if token.type in {"table_open", "fence", "code_block", "html_block"}:
                 opaque_end = end
+            if token.type == "table_open":
+                self.tables.append(
+                    (
+                        offsets[start],
+                        offsets[end],
+                        body[offsets[start] : offsets[start + 2]],
+                    )
+                )
             if token.type == "heading_open":
                 headings.append(
                     (offsets[start], int(token.tag[1:]), tokens[i + 1].content)
@@ -126,9 +143,7 @@ class Document:
         :param end: exclusive source offset
         :returns: versioned part reference
         """
-        first, left = self.point(start)
-        last, right = self.point(end, end=True)
-        return f"{base}#part=1:{self.version}:{first}.{left}-{last}.{right}"
+        return f"{base}#part=1:{self.version}:{start}-{end}"
 
     def around(self, start: int, end: int) -> tuple[int, int]:
         """Put a short passage inside a bounded core.
@@ -138,6 +153,10 @@ class Document:
         :returns: the core's inclusive start and exclusive end
         """
         left = max(0, start - max(0, CORE_CHARS - (end - start)) // 2)
+        # Snap backwards by at most 120 characters, without losing the passage.
+        nearby = self.lines[max(0, bisect_right(self.lines, left) - 1)]
+        if left - nearby <= 120 and end <= nearby + CORE_CHARS:
+            left = nearby
         return left, min(len(self.body), left + CORE_CHARS)
 
     def heading_path(self, position: int) -> list[str]:
@@ -154,11 +173,11 @@ class Document:
             path[level] = title
         return list(path.values())
 
-    def outline(self, base: str) -> list[dict]:
-        """Describe every heading's subtree with block ranges and a read ref.
+    def outline(self) -> list[dict]:
+        """Describe heading subtrees with character ranges, under a fixed cap.
 
-        :param base: the whole-engram reference
-        :returns: headings in source order; labels are capped at 120 characters
+        :returns: at most 32 entries and 4,096 JSON characters; dense trees
+            fall back to level-two headings, then truncate in source order
         """
         result = []
         ends = [len(self.body)] * len(self.headings)
@@ -172,13 +191,18 @@ class Document:
                 {
                     "heading": title[:120],
                     "level": level,
-                    "blocks": [self.point(start)[0], self.point(end, end=True)[0]],
-                    "ref": self.ref(base, start, min(end, start + CORE_CHARS)),
+                    "start": start,
+                    "end": end,
                 }
             )
+        if len(result) > 32 or len(json.dumps(result, ensure_ascii=False)) > 4096:
+            result = [item for item in result if item["level"] == 2]
+        result = result[:32]
+        while len(json.dumps(result, ensure_ascii=False)) > 4096:
+            result.pop()
         return result
 
-    def read(self, base: str, part: Part) -> dict:
+    def read(self, base: str, part: Part, *, outline: bool = False) -> dict:
         """Validate the version and bounds, then return a literal bounded part.
 
         Changed bodies are always refused, including moves and duplicates.
@@ -186,52 +210,51 @@ class Document:
 
         :param base: whole-engram reference
         :param part: parsed range
+        :param outline: include a capped outline on request
         :returns: part payload or a clear error with the current outline
         """
         meta = {
             "body_version": self.version,
             "engram_chars": len(self.body),
-            "outline": self.outline(base),
-            "whole_ref": base,
         }
+        if outline or part.version != self.version:
+            meta["outline"] = self.outline()
+            meta["outline_truncated"] = len(meta["outline"]) < len(self.headings)
         if part.version != self.version:
             return {
                 **meta,
                 "error": "engram_changed",
-                "message": "The engram changed. Choose a part from this outline or open whole_ref.",
+                "message": "The engram changed. Recall again or open the plain engram ref; the current outline is included.",
             }
-        if not (1 <= part.first <= part.last <= len(self.starts)):
+        start, end = part.start, part.end
+        if not (0 <= start < end <= len(self.body) and end - start <= CORE_CHARS):
             return {
                 **meta,
                 "error": "invalid_part",
-                "message": "The block range is outside this engram.",
-            }
-        bounds = self.starts + [len(self.body)]
-        start, end = (
-            bounds[part.first - 1] + part.start,
-            bounds[part.last - 1] + part.end,
-        )
-        if not (
-            0 <= part.start < bounds[part.first] - bounds[part.first - 1]
-            and 0 < part.end <= bounds[part.last] - bounds[part.last - 1]
-            and start < end <= start + CORE_CHARS
-        ):
-            return {
-                **meta,
-                "error": "invalid_part",
-                "message": f"Use a nonempty range of at most {CORE_CHARS} characters within the named blocks.",
+                "message": f"Use a nonempty range of at most {CORE_CHARS} characters within this engram.",
             }
         left, right = (
             max(0, start - CONTEXT_CHARS),
             min(len(self.body), end + CONTEXT_CHARS),
         )
+        # A detached table fragment needs its header. Spend the before-context
+        # allowance on an exact repeated header; never spend the core budget.
+        header = next(
+            (
+                header
+                for table_start, table_end, header in self.tables
+                if table_start < left < table_end and len(header) <= CONTEXT_CHARS
+            ),
+            "",
+        )
+        if header:
+            left = max(left, start - (CONTEXT_CHARS - len(header)))
+        nearby = self.lines[bisect_right(self.lines, left) - 1]
+        if left - nearby <= 120 and start - nearby + len(header) <= CONTEXT_CHARS:
+            left = nearby
         return {
             **meta,
-            "body": self.body[left:right],
-            "blocks": [part.first, part.last],
-            "range": [start, end],
-            "body_range": [left, right],
-            "context_chars": {"before": start - left, "after": right - end},
+            "body": header + self.body[left:right],
             "heading_path": self.heading_path(start),
             "read_before": self.ref(base, max(0, start - CORE_CHARS), start)
             if start

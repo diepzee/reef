@@ -787,6 +787,7 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
                     for name in (
                         "src/reef/parts.py",
                         "src/reef/search.py",
+                        "src/reef/sections.py",
                         "src/reef/methods/find.py",
                         "scripts/eval/recall_long.py",
                     )
