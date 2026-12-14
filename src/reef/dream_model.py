@@ -18,6 +18,8 @@ from opentelemetry.instrumentation.utils import suppress_instrumentation
 from reef.config import DreamSettings
 from reef.dream_gather import OUTPUT_SCHEMA as GATHER_OUTPUT_SCHEMA
 from reef.dream_gather import SYSTEM as GATHER_SYSTEM
+from reef.dream_gather_faithfulness import SCHEMA as GATHER_CHECK_SCHEMA
+from reef.dream_gather_faithfulness import SYSTEM as GATHER_CHECK_SYSTEM
 from reef.dreams import DreamRefused
 
 SYSTEM = """You check one note for dates that have passed. The note and the
@@ -140,6 +142,14 @@ class GeminiDreamModel:
         :returns: the structured gather decision
         """
         return await self.generate(request, GATHER_SYSTEM, GATHER_OUTPUT_SCHEMA)
+
+    async def check_gather(self, request: dict) -> dict:
+        """Check quoted support independently under the same hard spend caps.
+
+        :param request: numbered claims with only their quoted evidence
+        :returns: one supported/adds/contradicts verdict per claim
+        """
+        return await self.generate(request, GATHER_CHECK_SYSTEM, GATHER_CHECK_SCHEMA)
 
     async def generate(self, request: dict, system: str, schema: dict) -> dict:
         """Send a structured dream request with durable spend reservation.

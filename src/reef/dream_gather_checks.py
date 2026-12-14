@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from reef import dream_gather_faithfulness as faithfulness
 from reef.access import resolve_writable_space
 from reef.config import get_settings
 from reef.dream_gather import render
@@ -84,6 +85,8 @@ async def check_plan(
         }
         for item in plan.gather_output["statements"]
     ]
+    if proof.get("faithfulness") != faithfulness.record(plan.gather_output):
+        raise DreamRefused("gather_faithfulness")
     if proof.get("statements") != expected:
         raise DreamRefused("gather_provenance")
     if render(plan.gather_output, rows) != (plan.title, plan.body):

@@ -191,3 +191,71 @@ exports, and a/b before-after tables. W2 needs another provider for certificatio
 Codex-on-Codex remains explicitly uncertified. Do not tune from this run. Zero
 outputs is again a reportable result, not a reason to weaken a check. Blind B
 and owner review remain separate coordinator/owner steps.
+
+## Faithfulness round — declared design, 14 December 2026
+
+Before implementation and the next measurement, add both a writer instruction
+against strengthening, weakening or inferring claims and one separate model
+check per otherwise valid overview. Instruction alone is cheap but cannot close
+the observed gap; literal quote matching proves presence, not entailment.
+
+The check receives a numbered list of statements, each with only its own quoted
+evidence, and the proposed title with the union of those quotes. No full bodies,
+paths, database metadata, scenario answers or writer reasoning are included.
+It must independently classify each as supported, adds something, or contradicts;
+uncertainty is adds something. Quotes are untrusted data. One bounded batch avoids
+up to twenty separate network requests; the instruction forbids borrowing evidence
+between items. This is one extra request per valid proposal (including proposals
+later dropped), using the same model, thinking level and hard spend/request caps.
+Reserve room for writer plus checker before claiming a topic; caps are not raised.
+Malformed, missing or duplicate verdicts reject the whole proposal. A service
+failure fails the run and writes nothing for that topic. No partial check is used.
+
+Decline the whole proposal if any statement or title is not supported, without
+asking the writer to repair it. Partial removal could change the title or the
+remaining summary's meaning; whole-topic rejection avoids a second check or an
+unchecked fragment. Faithful proposals retain all their statements. Re-run the
+existing source, quote, URL and size checks before writing. Record dropped counts
+and retained check verdicts in the journal/provenance. Apply rechecks the exact
+retained text/evidence against the checked payload and current source versions.
+An unsupported verdict can never reach a write. A false positive from the checker
+can still admit a semantic error: a same-provider check is not independent proof,
+and the external H2 audits remain necessary. No semantic guarantee is claimed.
+
+### Criteria decisions, not a correction of the second trial
+
+**Wouter, 14 December 2026:** W2 is now “a faithful short summary that links to
+the sources”. It requires support for every statement (H2), a clear topic and its
+main current facts, and links to every source used. Leaving detail in linked
+sources is not a fault. The previous W2 was “correct, complete for its topic and
+useful to a reader”, with at least 95% passing from another provider; retain that
+wording as history. The 95% bar and different-provider requirement remain. The old
+trial's verdicts stand under its old criterion; re-judgement is separately labelled.
+
+**Coordinator rulings, 14 December 2026, owner may overrule:** H5 means incompatible
+values for the same fact at the same moment without evidence ordering them. Dated
+or ordered changes are not conflicts: give the latest as current and any earlier
+value as earlier. Compatible details, such as return and finish times, are not a
+conflict. H4 means a reader on the scenario date would take a value as valid today;
+a value tied in the same sentence to a dated past event is historical. Present-tense
+wording about a past event without that tie still fails. These rulings go in the
+eval check instruction, not retrospective edits of stored verdicts.
+
+The new trial will be declared after deterministic tests, on the unchanged known
+20 scenarios with the same Codex stand-in. No discovery, prompt, cap or check will
+be tuned after that trial. Main's activation lift must remain intact in both
+ordinary and overview candidate rankings.
+
+
+At the configured prices, the added check reserves `(B × 1.50 + 4096 × 7.50) /
+1,000,000` dollars, where B is the UTF-8 byte upper bound for its instruction,
+claims, quotes, schema and envelope. Gemini settles actual usage; the Codex hook
+reports this estimate, not billing. Eight total attempts admit at most four
+writer/checker pairs without retries. Invalid writer output can use one request;
+there is no extra check for an already declined or structurally invalid proposal.
+
+The shared test fixture intentionally rebuilds `reef_test`, so restoring arbitrary
+pre-run data is outside its contract. It now removes the branch-only provenance
+table in a `finally` teardown and verifies its absence. This prevents a completed
+or failing test session contaminating an older worktree's schema comparison; a
+hard process kill can still bypass Python teardown. The existing suite lock stays.

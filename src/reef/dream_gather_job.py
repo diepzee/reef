@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 
 import logfire
 
+from reef import dream_gather_faithfulness as faithfulness
 from reef.access import Principal, alias_map, arm, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -205,6 +206,8 @@ async def run_space(
                 await arm(principal)
                 await _budget_lock(principal)
                 if not settle:
+                    if usage.requests > min(MAX_GROUPS, settings.max_requests):
+                        raise DreamRefused("request_cap")
                     current = await resolve_writable_space(principal, alias)
                     members = await Membership.select(Membership.person_id).where(
                         Membership.space_id == current.id
@@ -291,7 +294,7 @@ async def run_space(
                 + len(candidate.sources)
                 + (len(machine(old)["sources"]) if old else 0)
             )
-            if used + cost > cap or model.usage.requests >= min(
+            if used + cost > cap or model.usage.requests + 2 > min(
                 MAX_GROUPS, settings.max_requests
             ):
                 counts["action_or_request_cap"] += 1
@@ -345,15 +348,27 @@ async def run_space(
                         dream.id,
                     )
                 raise
+            checking = False
+            decline_reason = "fewer_than_three_or_model_declined"
             try:
                 rendered = render(output, candidate.sources)
+                if rendered is not None:
+                    checking = True
+                    checked = await model.check_gather(faithfulness.request(output))
+                    checking = False
+                    counts["faithfulness_checked"] += 1
+                    output, dropped = faithfulness.retain(output, checked)
+                    counts["statements_dropped:faithfulness"] += dropped
+                    if dropped:
+                        decline_reason = "gather_faithfulness"
+                    rendered = render(output, candidate.sources)
                 if rendered is None:
                     counts["declined"] += 1
                     await finish_topic(
                         {
                             "topic": candidate.key,
                             "outcome": "declined",
-                            "reason_code": "fewer_than_three_or_model_declined",
+                            "reason_code": decline_reason,
                         },
                         claim,
                     )
@@ -368,6 +383,7 @@ async def run_space(
                 sources = tuple(s for s in candidate.sources if s.path in paths)
                 proof = {
                     "job": "gather",
+                    "faithfulness": faithfulness.record(output),
                     "topic": candidate.key,
                     "dream": str(dream.id),
                     "date": now.isoformat(),
@@ -457,6 +473,19 @@ async def run_space(
                     claim,
                 )
             except DreamRefused as error:
+                if checking and error.code not in {
+                    "model_invalid",
+                    "model_incomplete",
+                    "model_output_size",
+                }:
+                    async with transaction_scope():
+                        await arm(principal)
+                        await Dream.raw(
+                            "UPDATE dreams SET attempted_versions = array_remove(attempted_versions, {}) WHERE id = {}",
+                            claim,
+                            dream.id,
+                        )
+                    raise
                 code, name = failure(error, "gather_output")
                 counts["dropped:" + code] += 1
                 await finish_topic(
@@ -468,6 +497,16 @@ async def run_space(
                     },
                     claim,
                 )
+            except BaseException:
+                if checking:
+                    async with transaction_scope():
+                        await arm(principal)
+                        await Dream.raw(
+                            "UPDATE dreams SET attempted_versions = array_remove(attempted_versions, {}) WHERE id = {}",
+                            claim,
+                            dream.id,
+                        )
+                raise
     except (Exception, asyncio.CancelledError) as error:  # noqa: BLE001 - text-free failure journal
         failed, exception_class = failure(
             error,

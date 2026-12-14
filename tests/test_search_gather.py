@@ -6,7 +6,7 @@ import pytest
 from conftest import caller_for, save_as
 from test_search_lift import matches, reranker, service
 
-from reef import embedding, links, search
+from reef import embedding, links, search, usage
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
@@ -215,3 +215,44 @@ async def test_other_readable_space_generated_edges_cannot_fill_cap(
         assert rows[5].id not in unfiltered.get(rows[0].id, [])
         assert rows[5].id in filtered[rows[0].id]
     assert await search.search_engrams(me, "car", **options) == baseline
+
+
+@pytest.mark.parametrize("activation", [False, True])
+async def test_activation_lift_survives_paired_overview_search(
+    matches, household, monkeypatch, activation
+):
+    """Both populations retain main's activation switch and the caller override."""
+    me, rows = matches
+    monkeypatch.setattr(get_settings().search, "activation", True)
+    monkeypatch.setattr(get_settings().search, "priming", True)
+    monkeypatch.setattr(get_settings().search, "spreading", False)
+    calls = []
+
+    async def activated(principal, ids):
+        calls.append(ids)
+        return {rows[5].id: 1.0}
+
+    monkeypatch.setattr(usage, "current_activations", activated)
+    options = {
+        "space": "personal",
+        "limit": 5,
+        "recall": True,
+        "semantic": False,
+        "rerank": False,
+        "activation": activation,
+        "earlier": [],
+    }
+    before = await search.search_engrams(me, "car", **options)
+    assert bool(calls) is activation
+    generated = await save_as(
+        caller_for(household["wouter"]),
+        "personal",
+        "overview.md",
+        "car " * 650,
+        title="car",
+    )
+    await mark(me, generated, rows[:3])
+    calls.clear()
+    after = await search.search_engrams(me, "car", **options)
+    assert [h for h in after if not h.get("dreaming")] == before
+    assert bool(calls) is activation

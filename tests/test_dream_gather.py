@@ -54,6 +54,16 @@ class FakeModel:
             ],
         }
 
+    async def check_gather(self, request):
+        """Accept fake claims without any outside request."""
+        self.usage.requests += 1
+        await self.persist(self.usage)
+        return {
+            "verdicts": [
+                {"id": item["id"], "verdict": "supported"} for item in request["items"]
+            ]
+        }
+
 
 @pytest.fixture(autouse=True)
 def switches(monkeypatch):
@@ -341,7 +351,7 @@ async def test_service_failure_preserves_earlier_topic_and_claim(world):
         async def gather(self, request):
             """Fail after the first independent topic was committed."""
             output = await super().gather(request)
-            if self.usage.requests == 2:
+            if FakeModel.calls == 2:
                 raise RuntimeError("fictional second request failure")
             return output
 
@@ -371,3 +381,75 @@ async def test_capped_topics_stay_eligible(world, monkeypatch):
     assert FakeModel.calls == 3
     assert (await run(caller))["reason_code"] == "no_candidates"
     assert FakeModel.calls == 3
+
+
+async def test_strengthened_claim_with_matching_quote_is_not_written(world):
+    """The independent check can reject a syntactically valid quoted claim."""
+    caller, _ = await setup(world)
+
+    class Strengthened(FakeModel):
+        async def gather(self, request):
+            output = await super().gather(request)
+            output["statements"][0]["text"] += " This amount is guaranteed."
+            return output
+
+        async def check_gather(self, request):
+            assert set(request) == {"items"}
+            assert all(set(i) == {"id", "text", "quotes"} for i in request["items"])
+            checked = await super().check_gather(request)
+            checked["verdicts"][1]["verdict"] = "adds_something"
+            return checked
+
+    result = await run_space(caller.principal, "personal", model_factory=Strengthened)
+    assert result["candidate_skips"]["declined"] == 1
+    assert result["topics"][0]["reason_code"] == "gather_faithfulness"
+    assert result["candidate_skips"]["statements_dropped:faithfulness"] == 3
+    async with transaction_scope():
+        await arm(caller.principal)
+        assert await GatherProvenance.count() == 0
+        assert await Engram.count() == 3
+
+
+async def test_faithful_claims_are_checked_and_retained(world):
+    """Supported text and its exact quotations are bound in provenance."""
+    caller, _ = await setup(world)
+    result = await run(caller)
+    assert result["candidate_skips"]["written"] == 1
+    generated = await overview(caller)
+    checked = machine(generated)["faithfulness"]
+    assert len(checked) == 4
+    assert all(r["verdict"] == "supported" for r in checked)
+    assert all(r["text"] in generated.body for r in checked[1:])
+
+
+async def test_failed_faithfulness_service_writes_nothing(world):
+    """A check failure is a failed run, never permission to trust the writer."""
+    caller, _ = await setup(world)
+
+    class FailedCheck(FakeModel):
+        async def check_gather(self, request):
+            raise TimeoutError("fictional checker failure")
+
+    result = await run_space(caller.principal, "personal", model_factory=FailedCheck)
+    assert result["status"] == "refused"
+    assert result["exception_class"] == "TimeoutError"
+    async with transaction_scope():
+        await arm(caller.principal)
+        assert await GatherProvenance.count() == 0
+        assert await Engram.count() == 3
+        header = await Dream.objects().get(Dream.id == UUID(result["dream"]))
+        assert not header.attempted_versions
+
+
+@pytest.mark.parametrize(
+    "checked", [{}, {"verdicts": []}, {"verdicts": [{"id": 0, "verdict": "yes"}]}]
+)
+def test_incomplete_faithfulness_verdicts_fail_closed(checked):
+    """A missing or invalid classification cannot approve a proposal."""
+    from reef.dream_gather_faithfulness import retain
+
+    with pytest.raises(DreamRefused, match="gather_faithfulness"):
+        retain(
+            {"title": "Example", "statements": [{"text": "A fact", "evidence": []}]},
+            checked,
+        )

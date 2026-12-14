@@ -1027,6 +1027,10 @@ and empty results table are in `scripts/eval/README.md`.
 - `REEF_SEARCH_PRIMING_LIFT=0.3` and `REEF_SEARCH_SPREADING_LIFT=0.3`:
   the starting bounds, each at least zero. Measure 0.3, 0.5 and 1.0 before
   choosing either one.
+- `REEF_SEARCH_ACTIVATION=0` (14 Dec 2026, RUG-155): the reader's own recent
+  and frequent use of an engram can lift it in `recall` and `search`, never
+  in `brief`. A server switch for everyone, with no choice per account.
+  `REEF_SEARCH_ACTIVATION_LIFT=0.3` is its bound. Not measured.
 
 Before priming is switched on, add a sentence to the privacy page saying
 that a session's earlier search results help rank later searches, and that
@@ -2394,9 +2398,11 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | worker | `REEF_WORKER_POLL_SECONDS` | `5` | How long it waits before looking again when idle. |
 | search | `REEF_SEARCH_PRIMING` | `0` | Default for session priming; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_SPREADING` | `0` | Default for linked-match spreading; each account can override it in Memory settings. |
+| search | `REEF_SEARCH_ACTIVATION` | `0` | Let the reader's own recent and frequent use of an engram lift it a little in their searches. A server switch, with no choice per account. Not measured (RUG-155). |
 | search | `REEF_SEARCH_CODES_FIRST` | `1` | Default for typed codes first; each account can override it in Memory settings. A word hit that holds a code typed in the question keeps its word place in the merge. On since 2 December 2026 (RUG-104). |
 | search | `REEF_SEARCH_PRIMING_LIFT` | `0.3` | The largest lift from earlier results, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_SPREADING_LIFT` | `0.3` | The largest lift from links, starting at 0.3 until the test sets decide. |
+| search | `REEF_SEARCH_ACTIVATION_LIFT` | `0.3` | The largest lift from the reader's own use of an engram. Not measured. |
 | search | `REEF_SEARCH_LOG` | `0` | Log searches for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | search | `REEF_SEARCH_MAX_RESULTS` | `50` | The most results one search returns. |
 | search | `REEF_SEARCH_FUSION_DEPTH` | `50` | How many results of each ranking take part in the fusion. |

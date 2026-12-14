@@ -21,7 +21,7 @@ measurably improve results is removed.
 |---|---|---|
 | RUG-21 | Map the design onto the codebase | Done |
 | RUG-33 | Worker, jobs, pgvector, stored index lines | Done, live |
-| RUG-23 | Usage log and activation | Done, live; nothing ranks by it (too little use) |
+| RUG-23 | Usage log and activation | Done, live; only an unmeasured search lift, off by default, ranks by it (RUG-155) |
 | RUG-34 | Benchmark, private set, search log | Done, live |
 | RUG-35 | Search by meaning, reranker | Done, live |
 | RUG-36 | Links, typed links, replaced engrams | Done, live |
