@@ -87,8 +87,14 @@ Private questions were never inspected.
   explicitly requests a part read. Its checks still forbid a whole read.
   This test adjustment follows the protocol's “open only when needed” rule;
   no product budget or selection rule was tuned to the outcomes.
-- Full Python suite and the four targeted long-engram conversation reruns
-  are in progress. Final results will replace this line before handoff.
+- The first backend CI run completed with 4,099 passes and three stale
+  expectations: the scenario count, the protocol result-field vocabulary,
+  and a long-passage assertion that still expected a synthetic title prefix.
+  Those assertions were updated; the last now also checks the part contains
+  the exact source passage.
+- Final whole-suite, targeted conversation and CI results are recorded in
+  [PR #303](https://github.com/diepzee/reef/pull/303), alongside this design
+  and measurement table.
 
 No Linear changes were made, per the task's explicit rule. The dispatched
 fresh worktree/branch was used; it began exactly at `origin/main` (`e458263`).
