@@ -102,3 +102,41 @@ with `uv run --no-project --with sentence-transformers`, keeping `UV_CACHE_DIR`,
 --reference <local-url> --output <new-json-path>`. It saves scores, rankings,
 latency and five-second fallbacks; longer diagnostic requests are labelled.
 This comparison does not imply identical results on every future query.
+
+## Representative document pilot
+
+`REPRESENTATIVE-PROTOCOL.md` declares a different authorship assumption: the
+fictional person imports existing working documents and edits them, then a real
+assistant handles seven changed decisions and one practical question. It does
+not test whether an assistant spontaneously writes long engrams. The frozen
+material and chronological events are in `representative/`; no production text
+or blind questions are included. It stops after this small pilot.
+
+Use the same local embedding service and Codex sign-in as above:
+
+```sh
+mkdir -p eval/dream/build/scale-representative/scratch
+env -u DATABASE_URL -u REEF_MIGRATION_DATABASE_URL \
+  TMPDIR="$PWD/eval/dream/build/scale-representative/scratch" \
+  REEF_EMBEDDING_URL=http://127.0.0.1:11434 REEF_FILE_TEXT=true \
+  .venv/bin/python scripts/eval/dream_scale_representative.py run \
+  --database reef_dream_b --output eval/dream/build/scale-representative
+```
+
+Only `reef_dream_b` and `reef_dream_c` are accepted. A fresh principal isolates
+this pilot from the earlier ones. Repeating the command verifies hashes and
+the last snapshot, then skips completed steps. An unfinished step stops for
+inspection; it never resends an ambiguous write. `steps/` holds person receipts,
+`calls/` the assistant's public tool calls and answers, and `tool-snapshots/`
+captures version order even when several writes share a timestamp. History is
+checked against product revisions and their author channel. `engrams/` contains
+the actual bodies without an added title line, suitable for reading and measuring.
+
+Before retrieval, manually review every labelled fact against `snapshot.json`
+and `history.json`. As above, write `evidence.json` with literal supporting spans
+and versions, and `source-review.json` with `reviewed: true` and `sources_hash`
+from `dream_scale.digest(snapshot)`. Empty bindings distinguish missing current
+text from a search miss; preserve historical bindings separately. Action
+`measure` runs the same first-5/first-20 product recall and index diagnostics.
+It refuses changed sources and an existing completed measurement. The ledger
+contains selected development claims, not every fact in the prose.

@@ -157,7 +157,9 @@ def serve(args: argparse.Namespace) -> None:
     """
     identity = scale.read(args.output / "identity.json")
     principal = Principal(person_id=UUID(identity["id"]), email=identity["email"])
-    stamp = datetime.fromisoformat(args.date + "T12:00:00")
+    stamp = datetime.fromisoformat(
+        args.date if "T" in args.date else args.date + "T12:00:00"
+    )
 
     async def current() -> Principal:
         """Return only the dedicated fictional principal.
@@ -209,6 +211,7 @@ def serve(args: argparse.Namespace) -> None:
 
     embedding.embed_question = checked_question
     original_run = server._run
+    call_number = 0
 
     async def call(method: Any, reason: str, *pos: Any, **kw: Any) -> Any:
         """Wait for the product background work before the next tool call.
@@ -219,6 +222,7 @@ def serve(args: argparse.Namespace) -> None:
         :param kw: unchanged keyword arguments
         :returns: unchanged method result
         """
+        nonlocal call_number
         result = await original_run(method, reason, *pos, **kw)
         try:
             await ready(principal, args.output)
@@ -232,6 +236,15 @@ def serve(args: argparse.Namespace) -> None:
                 },
             )
             raise
+        if getattr(args, "trace_snapshots", False):
+            call_number += 1
+            scale.write(
+                args.output
+                / "tool-snapshots"
+                / args.session
+                / f"{call_number:03}.json",
+                await snapshot(principal),
+            )
         return result
 
     server._run = call
