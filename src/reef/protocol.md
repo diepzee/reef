@@ -63,6 +63,18 @@ saying a detail is missing, or giving a complete list or comparison that the
 passages do not establish. Missing text does not mean missing facts.
 A complete passage has `passage_is_partial` false and no `read_more` call.
 
+For a long engram (over 6,000 characters), `read_more` opens a part around
+the passage. `blocks` names its Markdown blocks; `body_version` binds them
+to that exact text. Copy the supplied ref without constructing one yourself.
+A part returns at most 6,000 body characters, its heading path, an outline,
+and `read_before` / `read_after` refs. Follow these or the outline when more
+context is needed. `other_parts`, when present, suggests up to three other
+matching parts as refs and heading paths, without more passage text.
+If `open` says `engram_changed`, use its current outline or recall again.
+Open the plain `ref` (or `whole_ref`) for the whole engram before editing,
+for comparisons, and for exhaustive questions. A part cannot establish that
+the rest of an engram holds no other facts.
+
 An engram that rose because of this session's earlier results or because a
 good match links to it carries `why`, with its original place and the sources.
 Tell the person why it came up when that helps.

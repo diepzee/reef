@@ -469,6 +469,11 @@ async def recall(
     Use the supplied read_more open call for relevant partial results before
     saying a detail is missing, or giving a complete list or comparison that
     the passages do not establish. Missing text does not mean missing facts.
+    For engrams over 6,000 characters, read_more opens a bounded part;
+    blocks and body_version identify its source. other_parts may suggest
+    up to three other matching refs and heading paths, without more text.
+    Copy those refs. Open the plain ref for comparisons, exhaustive questions
+    and before editing.
 
     :param question: the question, in the person's words
     :param space: search one space only, by its name from load_index; leave
@@ -501,17 +506,23 @@ async def brief(
 async def open_refs(
     reason: Reason = "", *, refs: list[str], as_of: str | None = None
 ) -> list[dict]:
-    """Read whole engrams and stored files.
+    """Read whole engrams, versioned engram parts and stored files.
 
     Use it when passages are not enough, or to read an engram's current
     version before you change it. A file comes as its description, a
     short-lived link to its bytes and, when Reef has read it, its text with
     every page marked. A long file is cut at a page: to read on, open its ref
     again with #page=N at the end.
+    Copy a #part= ref from recall or an outline to read at most 6,000 body
+    characters, with a heading path, outline and read_before/read_after refs.
+    An engram_changed answer gives the current outline instead of different
+    text. The plain ref still reads the whole engram: use it before editing,
+    for comparisons and for exhaustive questions. With as_of, a part must
+    match the historical body's version.
 
     :param refs: refs as recall gives them: ``<space>/<path>`` for an engram,
         ``<space>/file/<key>`` for a file, or ``<space>/file/<key>#page=N`` to
-        read a long file from page N
+        read a long file from page N; copy versioned #part= refs as supplied
     :param as_of: a moment in ISO 8601, to read engrams as they stood then
     """
     return await _run(find.open, reason, refs=refs, as_of=as_of)

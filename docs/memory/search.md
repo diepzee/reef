@@ -62,6 +62,8 @@ One function serves every caller: `search.search_engrams`
     word snippet widened to the paragraph (`_widen`, `_by_words`), cut to
     `PASSAGE_CHARS` (1,500). A file's passage is cut around the words
     Postgres marks in its closest chunk (`_file_passage`).
+    Over 6,000 body characters, the engram passage is a literal source slice
+    with a versioned part ref; see [parts](#reading-parts-of-long-engrams).
 11. **Log** the search in the person's search log (see
     [usage-and-logs.md](usage-and-logs.md)).
 
@@ -102,6 +104,53 @@ Both run on Railway's private network, on Reef's own machines (runbook,
 | `reef-rerank` | BAAI bge-reranker-v2-m3, 8-bit | llama.cpp; sleeps when idle |
 
 ## Switches and limits
+
+### Reading parts of long engrams
+
+Above 6,000 body characters, a partial recall passage becomes an exact slice
+of its source and adds `blocks`, `body_version` and a part-opening `read_more`.
+Short engrams retain their existing payloads. No SQL statement or embedding
+call is added: the parser uses the full authorized bodies already read.
+
+The ref format is `<space>/<path>.md#part=1:<sha256>:B.O-B.O`. `1` freezes
+the block grammar; SHA-256 identifies the exact body, including whitespace.
+Each endpoint is a one-based block number and a zero-based Unicode character
+offset within it; the end is exclusive. Offsets allow a 30,000-character
+paragraph, table or fence to remain one block without forcing a huge read.
+The fragment is reserved for parts and cannot occur in a normalized engram
+path. Files retain `#page=N`. Assistants copy refs; they do not count blocks.
+
+`parts.py` uses the repository's CommonMark parser with tables, pinned to
+markdown-it-py 4.2.0. Format 1 must remain available when that parser changes.
+Blocks follow source order: headings, paragraphs, list items (including nested
+items), tables, fences, indented code, HTML and rules. Tables and fences are
+single blocks. Leading `---` or `+++` front matter is one block. Starts sharing
+a source line share an ID; container tokens do not duplicate their content.
+Blank lines belong to the preceding block; leading whitespace to the first.
+
+The fixed body budget is **6,000 characters**: at most 5,000 core characters
+and at most 500 context characters on either side. This gives roughly four
+recall passages of reading space and caps a pathological block. The budget
+was chosen before measuring questions. Metadata is outside the body budget:
+the full outline can be large in an engram consisting mostly of headings.
+Outline labels are capped at 120 characters. `range` and `body_range` give
+absolute, end-exclusive source offsets; `context_chars` states the overlap.
+Following `read_before` or `read_after` covers adjacent cores without gaps
+or repeated core text. A plain ref still returns exactly the original payload.
+
+The optional `other_parts` supplies at most three refs and heading paths.
+“Matched” means a core outside the selected core contains at least two
+distinct query words of four or more characters, or the sole eligible word.
+Common English/Dutch question words are excluded, case is ignored, and no
+stemming occurs. Candidates sort by matched-word count, then source order.
+These are suggestions, not exhaustive matches or extra passages.
+
+Any body digest mismatch returns `engram_changed` and the selected current
+outline, even when the requested paragraph itself is unchanged, moved or
+duplicated. No diff or nearest-match guessing is used. With `as_of`, the
+selected body and outline are historical. The digest versions the text;
+the regular numeric `version` remains available on current reads for writes.
+Read `whole_ref` before editing, comparisons and exhaustive questions.
 
 | Variable | Default | What it does |
 |---|---|---|

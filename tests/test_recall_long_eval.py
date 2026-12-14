@@ -7,6 +7,25 @@ import pytest
 import recall_long
 
 
+def test_literal_coverage_requires_source_text_not_metadata():
+    """An outline title or a different engram cannot satisfy evidence coverage."""
+    evidence = [{"ref": "personal/a.md", "text": "The fee is 37 euro."}]
+    assert recall_long.evidence_delivered(
+        evidence, [{"ref": "personal/a.md#part=example", "body": "The fee is 37 euro."}]
+    ) == [True]
+    assert recall_long.evidence_delivered(
+        evidence,
+        [
+            {
+                "ref": "personal/a.md",
+                "outline": "The fee is 37 euro.",
+                "body": "Unrelated",
+            },
+            {"ref": "personal/b.md", "body": "The fee is 37 euro."},
+        ],
+    ) == [False]
+
+
 async def test_journal_reuses_answers_and_refuses_changed_inputs(tmp_path):
     """Completed calls are reused; changed inputs never silently reuse a verdict."""
     count = 0

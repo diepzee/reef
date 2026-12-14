@@ -34,7 +34,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from uuid import UUID
 
-from reef import filetext, usage
+from reef import filetext, parts, usage
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
 from reef.activity import whats_new
 from reef.attachments import S3ObjectStore, get_attachment
@@ -246,7 +246,9 @@ async def recall(
         is from, or None) and ends its ``ref`` in ``#page=N`` when there is
         one. Engrams include ``engram_chars`` (body characters) and
         ``passage_is_partial``; partial passages add ``read_more``, the
-        existing open call for that result's own reference.
+        open call for that result. Above 6,000 body characters it reads a
+        versioned part; ``blocks`` and ``body_version`` identify the passage.
+        ``other_parts`` may add up to three matching refs and heading paths.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
@@ -369,7 +371,13 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         },
     }
     if item.get("passage_is_partial"):
-        item["read_more"] = {"tool": "open", "arguments": {"refs": [item["ref"]]}}
+        item["read_more"] = {
+            "tool": "open",
+            "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
+        }
+        for key in ("blocks", "body_version", "other_parts"):
+            if key in hit:
+                item[key] = hit[key]
     return item
 
 
@@ -393,7 +401,7 @@ def _recall_path(hit: dict) -> dict:
 async def open(
     caller: Caller, reason: str, refs: list[str], as_of: str | None = None
 ) -> list[dict]:
-    """Read whole engrams and stored files by reference, in the order asked.
+    """Read engrams, versioned parts and files by reference, in the order asked.
 
     An engram comes whole, with its links. With ``as_of`` it comes as it
     stood at that moment, from its history, without a version or links:
@@ -413,7 +421,8 @@ async def open(
         ``<space>/<path>`` or ``<space>/file/<key>``, the latter possibly
         ending in ``#page=N`` to read a long file from page N (the last
         page when N is past it; a file that fits comes whole). Any other
-        anchor on a file makes the reference malformed.
+        anchor on a file makes the reference malformed. Copy ``#part=``
+        fragments from recall to read a bounded, versioned engram part.
     :param as_of: a moment in ISO 8601, to read engrams as they stood then
     :returns: one dict per reference, carrying the ``ref``. A reference to
         nothing, or to something the caller may not read, gives
@@ -459,7 +468,19 @@ async def _open_one(
         except AccessDenied:
             found = None
     if found is None:
+        if parsed is None and ".md#part=" in ref:
+            return {
+                "ref": ref,
+                "error": "invalid_part",
+                "message": "Copy a complete part ref from recall or open.",
+            }
         return {"ref": ref, "error": NOT_FOUND}
+    if parsed.part is not None:
+        document = parts.Document(found.pop("body"))
+        found.update(document.read(f"{parsed.space}/{parsed.locator}", parsed.part))
+        # A historical whole read deliberately has no editable version. Its
+        # body digest identifies the historical text without an extra query.
+        found.setdefault("version", document.version)
     return {"ref": ref, **found}
 
 
@@ -469,12 +490,14 @@ class Ref:
 
     ``kind`` is ``engram`` or ``file``; ``locator`` is the engram's path or
     the file's key; ``page`` is the page a file reference ends in, if any.
+    ``part`` carries an engram's body version and block-offset range.
     """
 
     space: str
     kind: str
     locator: str
     page: int | None = None
+    part: parts.Part | None = None
 
 
 def _parse_ref(ref: str) -> Ref | None:
@@ -503,6 +526,13 @@ def _parse_ref(ref: str) -> Ref | None:
         if match is None or int(match.group(1)) < 1:
             return None
         return Ref(space, "file", key, int(match.group(1)))
+    if hash_ and anchor.startswith("part="):
+        part = parts.parse(anchor)
+        return (
+            Ref(space, "engram", named, part=part)
+            if named.endswith(".md") and part
+            else None
+        )
     return Ref(space, "engram", rest)
 
 

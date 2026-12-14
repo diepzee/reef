@@ -47,7 +47,16 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from reef import embedding, filechunks, lifting, links, searchlog, sections, usage
+from reef import (
+    embedding,
+    filechunks,
+    lifting,
+    links,
+    parts,
+    searchlog,
+    sections,
+    usage,
+)
 from reef import rerank as reranking
 from reef.access import Principal, alias_map, arm, resolve_space
 from reef.codes import codes
@@ -1961,7 +1970,7 @@ async def _chunk_headlines(
 
 
 def _passage_payloads(
-    rows: list[dict], aliases: dict, found: dict, texts: list[dict]
+    rows: list[dict], aliases: dict, found: dict, texts: list[dict], query: str = ""
 ) -> list[dict]:
     """Describe how much of each authorized engram a passage contains.
 
@@ -1973,6 +1982,7 @@ def _passage_payloads(
     :param aliases: the caller's space aliases
     :param found: selected passages by id
     :param texts: full bodies already read under the caller's row security
+    :param query: original question, for optional literal matching-part refs
     :returns: passage payloads with body length and explicit completeness
     """
     bodies = {row["id"]: row["body"] or "" for row in texts}
@@ -1985,8 +1995,47 @@ def _passage_payloads(
             hit["passage_is_partial"] = bool(body.strip()) and (
                 " ".join(body.split()) not in " ".join(hit["passage"].split())
             )
+            if len(body) > parts.LONG_CHARS and hit["passage_is_partial"]:
+                _part_payload(hit, body, query)
         result.append(hit)
     return result
+
+
+def _part_payload(hit: dict, body: str, query: str) -> None:
+    """Attach source coordinates and optional matching refs to a long hit.
+
+    The existing passage may carry synthetic title/heading lines. Locate its
+    longest source suffix, then show that exact source slice. If the selected
+    piece was assembled from noncontiguous paragraphs, fall back to the word
+    snippet, then the body's start. Never claim synthetic text has block IDs.
+
+    :param hit: authorized long-engram hit, updated in place
+    :param body: its already-read body
+    :param query: literal query words for additional matching parts
+    """
+    passage = hit["passage"]
+    positions = [0] + [match.end() for match in re.finditer(r"\n+", passage)]
+    span = None
+    for position in positions:
+        candidate = _plain(passage[position:]).strip()
+        if candidate and (span := _locate(candidate, body)) is not None:
+            break
+    if span is None:
+        snippet = _plain(hit["snippet"]).strip()
+        span = _locate(snippet, body) if snippet else None
+    start = span[0] if span else 0
+    end = min(len(body), start + PASSAGE_CHARS)
+    document = parts.Document(body)
+    base = f"{hit['space']}/{hit['path']}"
+    left, right = document.around(start, end)
+    hit.update(
+        passage=body[start:end],
+        blocks=[document.point(start)[0], document.point(end, end=True)[0]],
+        body_version=document.version,
+        part_ref=document.ref(base, left, right),
+    )
+    if other := document.matching(base, query, left, right):
+        hit["other_parts"] = other
 
 
 async def _payloads(
@@ -1997,6 +2046,7 @@ async def _payloads(
     texts: list[dict],
     chunks: dict[UUID, sections.Section] | None = None,
     headlines: dict[UUID, str] | None = None,
+    query: str = "",
 ) -> list[dict]:
     """Shape the result rows, each with its passage when passages were asked for.
 
@@ -2014,6 +2064,7 @@ async def _payloads(
         :func:`_closest_file_chunks`
     :param headlines: what Postgres marked of the long ones, see
         :func:`_chunk_headlines`
+    :param query: the original question for literal matching-part refs
     :returns: one payload per row, see :func:`_row_payload`
     """
     if not passages:
@@ -2025,7 +2076,9 @@ async def _payloads(
     )
     if chunks:
         found |= await asyncio.to_thread(_file_passages, chunks, headlines or {})
-    return await asyncio.to_thread(_passage_payloads, rows, aliases, found, texts)
+    return await asyncio.to_thread(
+        _passage_payloads, rows, aliases, found, texts, query
+    )
 
 
 async def _chosen_rows(
@@ -2497,7 +2550,7 @@ async def search_engrams(
     if words_only:
         # Nothing was ranked by meaning, so no engram has a best piece by
         # meaning and no file a closest chunk.
-        return await _payloads(rows, aliases, passages, {}, texts)
+        return await _payloads(rows, aliases, passages, {}, texts, query=query)
     if reading.candidates:
         # In a thread: cutting long engrams would hold up every other request.
         documents, owners = await asyncio.to_thread(_documents, reading)
@@ -2565,4 +2618,6 @@ async def search_engrams(
             # Pure and small: at most ``limit`` chunks of pages already read.
             chunks = _closest_file_chunks(nearest, file_rows, pages)
             headlines = await _chunk_headlines(query, chunks)
-    return await _payloads(rows, aliases, passages, best, texts, chunks, headlines)
+    return await _payloads(
+        rows, aliases, passages, best, texts, chunks, headlines, query
+    )

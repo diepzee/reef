@@ -2353,6 +2353,24 @@ def test_seed_files_are_local_and_long_facts_are_separated(tmp_path):
         load(path)
 
 
+def test_part_only_scenario_requires_part_and_refuses_whole():
+    """The new scenario cannot pass by quietly opening the whole engram."""
+    scenario = _scenario(
+        facts=[],
+        engrams=[],
+        tools_required=["open"],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md", "part_only": True}],
+    )
+    for refs, expected in (
+        (["personal/long.md#part=1:example"], "pass"),
+        (["personal/long.md"], "fail"),
+        (["personal/long.md#part=1:example", "personal/long.md"], "fail"),
+    ):
+        session = _session("recall")
+        session.tool_calls.append(ToolCall("reef_local", "open", {"refs": refs}, True))
+        assert _score(scenario, session).verdict == expected
+
+
 def test_tool_output_count_does_not_duplicate_structured_content():
     """MCP's JSON and text representations of one result are not counted twice."""
     event = {

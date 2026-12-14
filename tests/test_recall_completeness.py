@@ -48,7 +48,8 @@ async def test_long_payload_marks_omitted_text_and_exact_open(size):
     assert item["engram_chars"] == size
     assert item["passage_is_partial"] is True
     assert len(item["passage"]) <= 1500
-    assert item["read_more"] == {"tool": "open", "arguments": {"refs": [item["ref"]]}}
+    target = hit.get("part_ref", item["ref"])
+    assert item["read_more"] == {"tool": "open", "arguments": {"refs": [target]}}
     assert item["ref"] == "gezin/routes.md"
     assert "read_more" not in hit  # tool instruction belongs at recall's boundary
 
@@ -179,11 +180,13 @@ async def test_open_hints_respect_space_and_reader(monkeypatch):
     from reef.methods.find import open as open_engram
 
     for hit in hits:
-        assert hit["read_more"] == {"tool": "open", "arguments": {"refs": [hit["ref"]]}}
+        target = hit["read_more"]["arguments"]["refs"][0]
+        assert target.startswith(hit["ref"] + "#part=")
         opened = await open_engram(
             Caller(owner, "system", "recall-test"),
             "Read remainder",
             **hit["read_more"]["arguments"],
         )
-        assert opened[0]["ref"] == hit["ref"]
+        assert opened[0]["ref"] == target
+        assert hit["passage"] in opened[0]["body"]
         assert "NEVER_VISIBLE_TO_OWNER" not in str(opened)

@@ -21,7 +21,7 @@ interface can reuse it.
 | `load_index` | `find.py` | Start of every conversation: protocol, persona and the index. See [index.md](index.md) |
 | `recall` | `find.py` | Answer a question from the best passages |
 | `brief` | `find.py` | Everything that bears on a topic, for advice or preparation |
-| `open` | `find.py` | Read one engram, file or image in full |
+| `open` | `find.py` | Read a whole engram, a versioned part, or a stored file |
 | `catch_up` | `find.py` | What changed since the person was last here, including dreams |
 | `remember` | `capture.py` | A short fact in the space's inbox, for later filing |
 | `log` | `capture.py` | Add one entry to a journal or log |
@@ -44,6 +44,15 @@ and once (`used_write_tokens`, RUG-97). See `methods/staged.py`.
 **The reason.** Every tool except `search` and `fetch` takes a `reason`:
 the assistant's own words for why it called. It is kept only in the call
 log (see [usage-and-logs.md](usage-and-logs.md)).
+
+**Parts of long engrams.** Copy `recall.read_more` to open the part around
+a passage. It includes a heading path, the engram's outline and refs to read
+before and after. `other_parts` carries at most three matching refs, no text.
+A plain ref keeps the existing whole-engram payload. Read the whole engram
+before editing, comparing or answering an exhaustive question. A changed
+body refuses the old part and supplies the current outline; `as_of` checks
+against the body at that moment. Spaces and access rules are unchanged.
+See [search.md](search.md#reading-parts-of-long-engrams) for the frozen format.
 
 **Retired names** still answer, with a message that names the replacement
 (`RETIRED` in `server.py`).

@@ -314,11 +314,25 @@ def score(
         if not any(
             call.ok
             and call.tool == check["tool"]
-            and check["ref"] in call.arguments.get("refs", [])
+            and any(
+                ref == check["ref"]
+                and not check.get("part_only")
+                or (check.get("allow_part") or check.get("part_only"))
+                and ref.startswith(check["ref"] + "#part=")
+                for ref in call.arguments.get("refs", [])
+            )
             for call in session.tool_calls
         ):
             failures.append(
                 f"required {check['tool']} on {check['ref']} was not used successfully"
+            )
+        if check.get("part_only") and any(
+            call.tool == check["tool"]
+            and check["ref"] in call.arguments.get("refs", [])
+            for call in session.tool_calls
+        ):
+            failures.append(
+                f"whole engram {check['ref']} was opened in a part-only scenario"
             )
     failures += [
         f"forbidden tool {t} was used"
