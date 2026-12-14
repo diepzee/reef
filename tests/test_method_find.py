@@ -123,6 +123,48 @@ async def test_brief_never_uses_logged_session_results(household, monkeypatch):
     assert calls == []
 
 
+async def test_brief_is_never_lifted_by_the_readers_own_use(
+    household, seed, monkeypatch
+):
+    """Use cannot choose which engrams a brief records as used; recall may use it."""
+    from reef.models import AccessKind
+
+    me = caller_for(household["wouter"])
+    rows = [
+        await save_as(
+            me,
+            "personal",
+            f"car-{n}.md",
+            "car " * (6 - n) + "word " * 50,
+            title=f"Note {n}",
+        )
+        for n in range(6)
+    ]
+    await seed.execute("DELETE FROM engram_access")
+    async with transaction_scope():
+        for _ in range(5):
+            await usage.record(me.principal, rows[5].id, AccessKind.READ)
+    monkeypatch.setattr(get_settings().search, "activation", True)
+    recalled = await find.recall(me, "", "car")
+    assert recalled[4]["engram"] == rows[5].path
+    assert recalled[4]["why"] == {"place_by_match": 6, "used_before": True}
+    calls = []
+    original = usage.current_activations
+
+    async def record(*args):
+        """Notice a read of the usage log while keeping its real contents."""
+        calls.append(args)
+        return await original(*args)
+
+    monkeypatch.setattr(usage, "current_activations", record)
+    briefed = await find.brief(me, "", "car")
+    assert [item["engram"] for item in briefed["engrams"]] == [
+        r.path for r in rows[: find.BRIEF_ENGRAMS]
+    ]
+    assert all("why" not in item for item in briefed["engrams"])
+    assert calls == []
+
+
 CAR = "The car is a blue estate, insured with Ethias for 45 euro a month. "
 HOUSE = "The house policy covers fire and storm damage, renewed every March. "
 

@@ -285,6 +285,14 @@ class SearchSettings(BaseSettings):
         False,
         description="Default for linked-match spreading; each account can override it in Memory settings.",
     )
+    activation: bool = Field(
+        False,
+        description=(
+            "Let the reader's own recent and frequent use of an engram lift it "
+            "a little in their searches. A server switch, with no choice per "
+            "account. Not measured (RUG-155)."
+        ),
+    )
     codes_first: bool = Field(
         True,
         description=(
@@ -302,6 +310,11 @@ class SearchSettings(BaseSettings):
         0.3,
         ge=0,
         description="The largest lift from links, starting at 0.3 until the test sets decide.",
+    )
+    activation_lift: float = Field(
+        0.3,
+        ge=0,
+        description="The largest lift from the reader's own use of an engram. Not measured.",
     )
     log: bool = Field(
         False,
