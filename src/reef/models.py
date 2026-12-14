@@ -198,7 +198,6 @@ class Engram(Table, tablename="engrams", db=DB):
     title = Varchar()
     tags = Array(base_column=Varchar(), default=list)
     body = Varchar(length=None)
-    dream_provenance = JSONB(default={})
     version = Integer(default=0)
     created_at = Timestamp(default=TimestampNow())
     updated_at = Timestamp(default=TimestampNow())
@@ -230,7 +229,6 @@ class Revision(Table, tablename="revisions", db=DB):
     title = Varchar()
     tags = Array(base_column=Varchar(), default=list)
     body = Varchar(length=None)
-    dream_provenance = JSONB(default={})
     message = Varchar()
     author_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.set_null)
     # Who made the change: assistant, person or system. Null on history that
@@ -758,6 +756,18 @@ class DreamAction(Table, tablename="dream_actions", db=DB):
     undo_note = Varchar(null=True, default=None)
 
 
+class GatherProvenance(Table, tablename="gather_provenance", db=DB):
+    """Generated versions and topic tombstones, surviving engram removal."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    engram_id = UUID(index=True)
+    version = Integer()
+    revision_id = UUID(index=True)
+    space_id = ForeignKey(Space, index=True)
+    topic = Varchar()
+    evidence = JSONB(default={})
+
+
 TABLES = [
     Person,
     Space,
@@ -782,4 +792,5 @@ TABLES = [
     UsedWriteToken,
     Dream,
     DreamAction,
+    GatherProvenance,
 ]

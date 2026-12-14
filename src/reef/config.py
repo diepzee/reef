@@ -696,6 +696,9 @@ class DreamSettings(BaseSettings):
         ge=1,
         description="Most notes sent to the outside model per space dream; the rest wait for the next dream.",
     )
+    gather_small_cap: int = Field(
+        21, ge=0, description="Most gather actions below 200 search and use pairs."
+    )
     small_cap: int = Field(
         10, ge=0, description="Most rewrites below 200 search and use pairs."
     )

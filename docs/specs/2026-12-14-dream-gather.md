@@ -22,7 +22,8 @@ Compare two approaches:
 Choose section neighbours. Use only current section vectors from the configured
 embedding model; the whole-engram vector is a fallback for an engram without
 sections. Verify the stored content hash against the current text. Bound the
-read to 2,000 sections in stable path/anchor order. For each section, retain at
+read to 2,000 sections in stable path/anchor order; use at most 128 evenly
+spaced seeds from that order to bound distance work. For each seed, retain at
 most nine nearest other engrams with cosine similarity at least 0.80. Together
 with its own engram, a seed needs at least three distinct engrams. These are
 fixed engineering limits for a small, cheap proposal stage, not measured bars
@@ -42,7 +43,7 @@ all off switches remain unchanged.
 Send whole source bodies, at most 60,000 characters for one group. Skip larger
 groups rather than silently truncating evidence. Missing/stale vectors, weak
 similarity, subjects split across section boundaries, groups beyond ten sources,
-and the section/input caps can all hide a topic. Differences-first model checks
+and the seed/section/input caps can all hide a topic. Differences-first model checks
 must reject similar names, separate identities and different editions. No rule
 or prompt mentions a subject from an eval scenario.
 
@@ -54,7 +55,9 @@ with a reason code. A decision to gather fewer than three relevant sources is
 a decline. Remember declines/drops by the examined source-version snapshot;
 retry only after one of those sources changes. Do not mark cap-skipped groups
 as tried, and never release successful or declined claims because another topic
-failed. A network, quota or timeout error fails the run, preserving previously
+failed. Persist completed topic claims with their closed outcomes as each topic
+finishes. An explicit eval recovery can release only an interrupted claim with
+no completed outcome, retaining all completed claims. A network, quota or timeout error fails the run, preserving previously
 committed topics and their claims. Retain exception class and reason code in
 the journal and Logfire, never exception text or source content. Do not create
 an empty dream header when there is no work; counted shared-space skips are
@@ -96,8 +99,8 @@ provenance/version association when appropriate and refuses to overwrite a
 person's later edit.
 
 The migration creates only the new table, indexes, policies and grants. It does
-not alter or exclusively lock engrams/revisions. Space references require only
-the ordinary brief catalogue/reference locks. Reversal drops the new table;
+not alter or exclusively lock engrams/revisions. The foreign-key definition briefly locks `spaces`; the five-second lock timeout
+bounds waiting. The new table and its indexes take their normal DDL locks. Reversal drops the new table;
 old code works on the new schema because no existing columns change. The old,
 unmerged column migration is replaced; local dedicated/test databases that ran
 it must roll it back with that old migration before applying the revised one.
@@ -105,8 +108,14 @@ No production database has this migration.
 
 ## Read cost and ranking
 
-Within a top-level read, share one indexed existence result for the searched
-spaces. With no provenance, issue main's original statements plus at most that
+Within a top-level read, share one indexed existence result. With spreading
+on, probe all readable spaces; with spreading off, probe only searched spaces.
+The owner approved this exception: readable cross-space edges compete within
+the neighbourhood's 2,000-edge cap, so an overview elsewhere must be excluded
+even when the searched space has none. Exact ordinary-result preservation takes
+priority. This costs one indexed probe in either case; a positive result permits
+the filtered neighbourhood query even for an overview-free searched space.
+With no overview anywhere the probe covers, issue main's original statements plus at most that
 one probe; in particular link neighbourhood SQL is byte-for-byte unchanged.
 No extra embedding, rerank or outside-model call is introduced.
 
@@ -136,6 +145,22 @@ reranked, lifted and no-overview cases before the new trial; report the actual
 counts. Plain search sorts a stale overview after its already-matching sources,
 or last when none match. It never inserts a source that did not match.
 
+The local eight-source-plus-overview fixture measures the following complete
+recall costs (identity statements included). Larger memories and file results can
+add their existing reads; these are observations, not universal query budgets.
+
+| Route | Lifts off / on: statements | Query embeddings | Rerank calls |
+|---|---:|---:|---:|
+| Words | 18 / 22 | 0 | 0 |
+| Hybrid | 22 / 25 | 1 | 0 |
+| Reranked hybrid | 24 / 27 | 1 | 1 |
+
+No-overview tests pin the complete statement list to the unchanged pipeline plus
+one existence probe, with both lifts on and off. Open, brief, catch_up, fetch,
+index and export have corresponding statement comparisons. The cross-space cap
+fixture adds more than 2,000 generated edges elsewhere and keeps the ordinary
+searched-space results identical.
+
 ## Every text read
 
 | Path | Current overview | Out-of-date overview |
@@ -143,8 +168,9 @@ or last when none match. It never inserts a source that did not match.
 | recall | Provenance, normal partial/open fields; optional extra hit | Never appended; old claims withheld |
 | search, web search | Provenance and normal hit | Notice replaces claims; sorts behind matching sources only |
 | open | Provenance and body | Notice and readable source refs instead of body |
+| open with as_of | Historical dream text carries an explicit not-current notice | Same historical notice, never presented as current evidence |
 | brief | Provenance with selected text | Notice instead of stale description/body |
-| catch_up | Provenance with returned text | Notice instead of stale text |
+| catch_up | Generated revisions withheld; journal counts only | Generated revisions withheld; no stale text |
 | connector fetch | Provenance with text | Notice instead of stale text |
 | index | Provenance with description | Notice instead of old description |
 | web engram API/view | Provenance line and body | Prominent notice accompanying stored historical body |

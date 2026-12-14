@@ -42,6 +42,7 @@ from reef.config import get_settings
 from reef.context import build_index, latest_editors
 from reef.db import transaction_scope
 from reef.engrams import get_engram, get_engram_as_of
+from reef.gather_provenance import STALE_NOTICE, markings
 from reef.indexbudget import budget_index, index_chars, rank_main_engrams
 from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
@@ -524,8 +525,6 @@ async def _read_engram(principal: Principal, space: str, path: str) -> dict | No
         return None
     await usage.record(principal, engram.id, AccessKind.READ)
     replaced = await replacement_refs(principal, [engram.id])
-    from reef.gather_provenance import STALE_NOTICE, markings
-
     marked = await markings([engram], await alias_map(principal))
     proof = marked.get(engram.id)
     return {
@@ -570,6 +569,7 @@ async def _read_past(
         "title": state["title"],
         "tags": state["tags"],
         "body": state["body"],
+        **({"notice": state["notice"]} if state.get("notice") else {}),
         "updated_at": state["created"],
         "as_of": as_of,
         **(
@@ -823,8 +823,6 @@ async def _brief_item(
             "body": engram.body[: min(BRIEF_BODY_CHARS, remaining)],
             "parts": [engram.path],
         }
-    from reef.gather_provenance import STALE_NOTICE, markings
-
     marked = await markings([engram], await alias_map(principal))
     if engram.id in marked:
         item["dreaming"] = marked[engram.id]

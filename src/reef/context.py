@@ -9,6 +9,7 @@ from uuid import UUID
 
 from reef import embedding, filetext
 from reef.access import Principal, accessible_spaces, alias_map
+from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.indexfields import index_fields, resolve_references
 from reef.jobs import BACKFILL_INDEX_FIELDS, BACKFILL_LINKS, enqueue
 from reef.links import inbound_counts, replacements
@@ -60,7 +61,6 @@ _INDEX_COLUMNS = (
     Engram.updated_at,
     Engram.version,
     Engram.description,
-    Engram.dream_provenance,
     Engram.size,
     Engram.reference_targets,
     Engram.indexed_version,
@@ -224,6 +224,7 @@ async def latest_editors(engram_ids: list[UUID]) -> dict[UUID, str | None]:
     return editors
 
 
+@read_request
 async def build_index(principal: Principal) -> IndexPayload:
     """Return the index of every space the principal can see — no bodies.
 
@@ -267,8 +268,6 @@ async def build_index(principal: Principal) -> IndexPayload:
         (alias_by_space_id[engram["space_id"]], engram["path"]) for engram in engrams
     }
     engram_path_by_id = {engram["id"]: engram["path"] for engram in engrams}
-    from reef.gather_provenance import STALE_NOTICE, markings
-
     marked = await markings(engrams, alias_by_space_id)
     for engram in sorted(engrams, key=lambda p: p["path"]):
         source_alias = alias_by_space_id[engram["space_id"]]

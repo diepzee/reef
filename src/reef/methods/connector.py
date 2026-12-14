@@ -27,6 +27,7 @@ from reef.attachments import get_attachment
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import get_engram
+from reef.gather_provenance import STALE_NOTICE, markings
 from reef.links import replacement_refs
 from reef.methods import Caller, method
 from reef.models import AccessKind
@@ -278,6 +279,7 @@ async def _engram(principal: Principal, id: str, space: str, path: str) -> dict 
     if engram is None:
         return None
     await usage.record(principal, engram.id, AccessKind.READ)
+    marked = (await markings([engram], {engram.space_id: space})).get(engram.id)
     replaced = await replacement_refs(principal, [engram.id])
     refs = [
         {
@@ -290,12 +292,13 @@ async def _engram(principal: Principal, id: str, space: str, path: str) -> dict 
     return {
         "id": id,
         "title": engram.title or path,
-        "text": engram.body,
+        "text": STALE_NOTICE if marked and marked["out_of_date"] else engram.body,
         "url": _app_url(space, path),
         "metadata": {
             "space": space,
             "path": path,
             "kind": "engram",
+            **({"dreaming": marked} if marked else {}),
             **({"replaced_by": refs} if refs else {}),
         },
     }

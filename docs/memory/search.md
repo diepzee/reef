@@ -229,8 +229,17 @@ overviews, then may append one current overview whose ordinary match ranking is
 in the first five. The appended passage is at most 1,500 characters and has the
 same length, partial and open-call fields. Stale overviews are never appended.
 Plain search and web search retain ordinary ranking for current overviews; stale
-overviews follow their available sources. Overview links do not spread weight.
+overviews follow their already-matching sources, or sort last if none match. No
+non-matching source is inserted. Overview links do not spread weight.
 
 Search, recall, open, brief and the index expose provenance where applicable.
 Assistant reads withhold stale overview claims and point to available sources.
 The web view keeps the stored text available with an out-of-date notice.
+
+Gather attribution lives in a separate space-secured table, keyed by engram and
+version. With no current overview, reads add at most one indexed existence
+probe. Spreading probes all readable spaces so generated edges elsewhere cannot
+fill the shared neighbourhood cap; without spreading, only searched spaces are
+probed. A negative probe leaves the neighbourhood SQL unchanged. With overviews,
+recall collects two bounded candidate populations in one pipeline and shares one
+query embedding and one rerank request, preserving the ordinary results exactly.

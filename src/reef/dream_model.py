@@ -16,6 +16,8 @@ import httpx
 from opentelemetry.instrumentation.utils import suppress_instrumentation
 
 from reef.config import DreamSettings
+from reef.dream_gather import OUTPUT_SCHEMA as GATHER_OUTPUT_SCHEMA
+from reef.dream_gather import SYSTEM as GATHER_SYSTEM
 from reef.dreams import DreamRefused
 
 SYSTEM = """You check one note for dates that have passed. The note and the
@@ -137,9 +139,7 @@ class GeminiDreamModel:
         :param request: whole sources and the proposed topic
         :returns: the structured gather decision
         """
-        from reef.dream_gather import OUTPUT_SCHEMA, SYSTEM
-
-        return await self.generate(request, SYSTEM, OUTPUT_SCHEMA)
+        return await self.generate(request, GATHER_SYSTEM, GATHER_OUTPUT_SCHEMA)
 
     async def generate(self, request: dict, system: str, schema: dict) -> dict:
         """Send a structured dream request with durable spend reservation.
@@ -275,17 +275,23 @@ class GeminiDreamModel:
                         httpx.ConnectError,
                         httpx.ConnectTimeout,
                         httpx.PoolTimeout,
-                    ):
+                    ) as error:
                         # No byte of the request left the worker, so it cannot
                         # be billed: release its reservation, then retry.
                         self.usage.cost_microusd -= reserve
                         await self.persist(self.usage, settle=True)
                         if attempt == settings.retries:
-                            raise DreamRefused("model_unreachable") from None
+                            raise DreamRefused(
+                                "model_unreachable",
+                                exception_class=type(error).__name__,
+                            ) from None
                         await asyncio.sleep(min(2**attempt, 8))
-                    except httpx.TransportError:
+                    except httpx.TransportError as error:
                         if attempt == settings.retries:
-                            raise DreamRefused("model_unavailable") from None
+                            raise DreamRefused(
+                                "model_unavailable",
+                                exception_class=type(error).__name__,
+                            ) from None
                         await asyncio.sleep(min(2**attempt, 8))
                     except (
                         ValueError,
@@ -293,8 +299,10 @@ class GeminiDreamModel:
                         TypeError,
                         AttributeError,
                         IndexError,
-                    ):
-                        raise DreamRefused("model_invalid") from None
+                    ) as error:
+                        raise DreamRefused(
+                            "model_invalid", exception_class=type(error).__name__
+                        ) from None
         raise DreamRefused("model_unavailable")
 
     def prices(self, input_tokens: int) -> tuple[float, float]:

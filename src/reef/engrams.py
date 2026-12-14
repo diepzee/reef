@@ -15,6 +15,7 @@ from piccolo.columns.defaults.timestamp import TimestampNow
 from reef import audit, embedding, usage
 from reef.access import AccessDenied, Principal, resolve_space, resolve_writable_space
 from reef.config import get_settings
+from reef.gather_provenance import record as record_gather
 from reef.indexfields import index_fields
 from reef.leakguard import overlaps
 from reef.links import (
@@ -273,6 +274,13 @@ async def get_engram_as_of(
         "tags": list(revision.tags),
         "body": revision.body,
         "created": revision.created_at.isoformat(),
+        **(
+            {
+                "notice": "Historical text written by dreaming; this is not current evidence. Open the sources for current facts."
+            }
+            if revision.channel == "dream"
+            else {}
+        ),
     }
 
 
@@ -434,7 +442,6 @@ async def save_engram(
             title=title or path.removesuffix(".md"),
             tags=tags or [],
             body=body,
-            dream_provenance=dream_provenance or {},
             version=1,
             indexed_version=1,
             linked_version=1,
@@ -446,7 +453,6 @@ async def save_engram(
         created = True
     else:
         engram.body = body
-        engram.dream_provenance = dream_provenance or {}
         engram.updated_at = _now()
         engram.version += 1
         engram.indexed_version = engram.version
@@ -459,18 +465,20 @@ async def save_engram(
             engram.tags = tags
         await engram.save()
 
-    await Revision(
+    revision = Revision(
         engram_id=engram.id,
         path=engram.path,
         title=engram.title,
         tags=list(engram.tags),
         body=body,
-        dream_provenance=dream_provenance or {},
         message=message,
         author_id=principal.person_id,
         channel=channel,
         created_at=engram.updated_at,
-    ).save()
+    )
+    await revision.save()
+    if dream_provenance:
+        await record_gather(engram, revision, dream_provenance)
     await Space.update({Space.version: Space.version + 1}).where(Space.id == space.id)
     # After the engram row is written: the links point at it, and retiring old
     # ones reads the targets it now stores.
