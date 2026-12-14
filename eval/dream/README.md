@@ -433,3 +433,71 @@ measured dreams and before undo. All three maps must cover every original engram
 must be nonempty and ordered; flags and links must be complete, not samples.
 The tool compares restored state and retained history as described above. It does not query the runtime
 journal or silently treat an ordinary journal event list as full snapshots.
+
+### Scattered-topic gate (RUG-152)
+
+`scripts/eval/dream_scattered.py` compares one recall (`a`), a bounded assistant
+loop over real MCP recall/open (`b`), and complete right engrams (`c`). The fixed
+rules and literal loop instruction are in `headroom/PROTOCOL.md`. It builds no
+dream. Only `scattered` questions are asked; all supplied engrams are loaded,
+including other scenario kinds and distractors. Nothing is tuned to the answers.
+
+Prerequisites: the repository virtual environment; the app role owning a
+`reef_dream_b` or `reef_dream_c` database on localhost:5433 with the vector
+extension; local Ollama with `embeddinggemma:300m`; Codex signed in for the
+existing `gpt-6.2-sol` hook. Start `ollama serve` with `TMPDIR` set to a folder
+inside your worktree/scratch directory. If the embedding model is absent, obtain
+it with `ollama pull embeddinggemma:300m` before measuring. Leave `DATABASE_URL` unset to use repository local defaults, or set it to the
+matching dedicated database; a mismatch is refused. Do not start a Reef
+worker for this memory. No Gemini key is needed for this gate.
+
+Start the embedding service in a separate terminal (leave an existing service
+alone if it is already listening):
+
+```sh
+mkdir -p eval/dream/build/scattered-scratch
+TMPDIR="$PWD/eval/dream/build/scattered-scratch" ollama serve
+```
+
+```sh
+REEF_EMBEDDING_URL=http://127.0.0.1:11434 UV_FROZEN=1 \
+  .venv/bin/python scripts/eval/dream_scattered.py \
+  --database reef_dream_b --scenarios <file> --condition all \
+  --output eval/dream/results/scattered-blind-one
+```
+
+Use `--condition a`, `b`, or `c` to run a single condition, and the same output
+folder to resume or add another condition. A completed answer or tool reply is
+reused. A request interrupted before its response was saved stops: inspect its
+journal before explicitly allowing `--retry-incomplete`. Such a retry may cost
+an extra model call, or record a read twice; report it. `--prepare-only` loads,
+embeds and verifies without answerer/judge calls. Temporary model files stay
+under the output folder. Credentials are never saved in the journals.
+
+For both blind files in one memory, add `--also-load <second-file>` to the first
+command. To score that second file on the **same loaded memory**, use a new
+output folder and swap the source files:
+
+```sh
+REEF_EMBEDDING_URL=http://127.0.0.1:11434 UV_FROZEN=1 \
+  .venv/bin/python scripts/eval/dream_scattered.py \
+  --database reef_dream_b --scenarios <second-file> --also-load <first-file> \
+  --reuse-memory eval/dream/results/scattered-blind-one --condition all \
+  --output eval/dream/results/scattered-blind-two
+```
+
+The loader uses the normal non-superuser role and row security, migrates only
+the named dedicated database, and never resets another memory. World file keys
+get a per-copy namespace to avoid collisions with previous eval copies; file
+contents stay unchanged. Shared non-owner author labels import as the fictional
+member; private-space imports use the owner. Original author labels and this
+mapping are recorded, not silently rewritten in the source files. Authorship is
+not measured by this gate.
+
+The runner refuses mismatched files/code/settings on resume, unavailable query
+embeddings, incomplete oracle bodies, and memories reaching the product's
+reranker threshold without a verified local reranker. Never lower that threshold
+to measure a large blind memory. A failure of any judge calibration stops all
+condition answers. `comparison.json` includes per-question passes, needed refs
+seen and seen in full, calls and character counts, plus the 3–4 / 5–7 / 8–10
+bands. Every model/tool request, result and fact verdict remains inspectable.
