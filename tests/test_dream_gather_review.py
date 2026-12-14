@@ -89,7 +89,7 @@ async def test_topic_outcomes_are_independent(world, mode):
 
 
 async def test_consent_withdrawn_after_request(world):
-    """Consent is checked again inside apply, not only before the request."""
+    """Withdrawal prevents the additional checker request and every write."""
     caller, _ = await setup(world)
 
     class Withdraws(FakeModel):
@@ -101,7 +101,8 @@ async def test_consent_withdrawn_after_request(world):
             return output
 
     result = await run_space(caller.principal, "personal", model_factory=Withdraws)
-    assert result["topics"][0]["reason_code"] == "model_consent_changed"
+    assert result["status"] == "refused"
+    assert result["reason_code"] == "model_consent_changed"
     async with transaction_scope():
         await arm(caller.principal)
         assert await GatherProvenance.count() == 0

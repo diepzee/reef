@@ -276,7 +276,9 @@ The [design](../specs/2026-12-14-dream-gather.md) fixes the revised rules before
 measurement. Existing current section vectors propose groups from body content:
 at most 2,000 sections, 128 seeds, cosine similarity at least 0.80, 3–10 sources.
 Near-identical member sets collapse at Jaccard overlap 0.60. Each group sends at
-most 60,000 body characters; at most eight writer requests run per space. These
+most 60,000 body characters; at most eight total writer/checker attempts run per
+space. Each valid proposal needs one writer and one quote-only faithfulness check,
+so at most four can complete both without retries. These
 limits bound work; they do not prove identity. Missing vectors, weak similarity,
 section boundaries and caps can hide topics. Only owner-only, single-member
 spaces qualify; current authors must also agree.
@@ -291,7 +293,11 @@ The writer sees only path, title and body, with today separately marked as
 context. Code requires body quotes of at least 20 non-whitespace characters,
 checks versions, and adds same-space wiki links. Each statement is at most 500
 characters; the full overview is at most 6,000. Web addresses must occur in the
-quoted evidence. These checks do not prove meaning: the eval audits entailment,
+quoted evidence. A separate model request classifies the title and each statement
+against only its quoted evidence. Any unsupported or uncertain claim declines
+the whole proposal; malformed verdicts and failed calls cannot authorise a write.
+This adds one request per valid proposal under the existing caps. Its same-provider
+false positives remain possible: the eval independently audits entailment,
 look-alikes, chronology, contradictions and usefulness. No source is rewritten,
 and no overview uses `replaces` or receives a special ranking boost.
 

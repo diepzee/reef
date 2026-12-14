@@ -364,14 +364,22 @@ async def schema():
         + gather_statements()
     ):
         await DB._run_in_new_connection(statement)
-    yield
-    # Every checkout shares reef_test. One from before this right was taken
-    # away has a test that needs the probe to hold it, so hand it back. Drop
-    # this once no such checkout is left.
-    await DB._run_in_new_connection(
-        f'GRANT TEMPORARY ON DATABASE "{current[0]["name"]}" TO PUBLIC'
-    )
-    await DB.close_connection_pool()
+    try:
+        yield
+    finally:
+        # The suite deliberately rebuilds its test schema, so it cannot restore
+        # pre-run data. Do remove this branch-only table: older worktrees cannot
+        # know to drop it and compare their schema against their migration chain.
+        await DB._run_in_new_connection("DROP TABLE IF EXISTS gather_provenance")
+        assert (
+            await DB._run_in_new_connection(
+                "SELECT to_regclass('gather_provenance') AS remaining"
+            )
+        )[0]["remaining"] is None
+        await DB._run_in_new_connection(
+            f'GRANT TEMPORARY ON DATABASE "{current[0]["name"]}" TO PUBLIC'
+        )
+        await DB.close_connection_pool()
 
 
 @pytest_asyncio.fixture

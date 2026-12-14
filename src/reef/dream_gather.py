@@ -39,7 +39,9 @@ unrelated sources. Decline if fewer than three relevant sources remain, one
 source already covers the topic, or identity is uncertain.
 
 If useful, write a short plain-language overview in the sources' language.
-Each statement must follow from its named sources and include supporting quotes
+Do not strengthen, weaken, infer or change a source claim. Preserve its actor,
+action, scope, uncertainty, conditions and event dates; omit what cannot be stated
+faithfully. Each statement must follow from its named sources and include supporting quotes
 of at least 20 non-whitespace characters copied from their bodies. Source paths
 are citation keys. A title, path or today's date is not evidence for an event
 or fact. Every date in the overview must be supported by a source body.

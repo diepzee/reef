@@ -211,9 +211,11 @@ Reserve room for writer plus checker before claiming a topic; caps are not raise
 Malformed, missing or duplicate verdicts reject the whole proposal. A service
 failure fails the run and writes nothing for that topic. No partial check is used.
 
-Drop every non-supported statement, without asking the writer to repair it. Reject
-an unsupported title. Re-run the existing source, quote, URL and size checks on
-the remainder; fewer than three cited sources means decline. Record dropped counts
+Decline the whole proposal if any statement or title is not supported, without
+asking the writer to repair it. Partial removal could change the title or the
+remaining summary's meaning; whole-topic rejection avoids a second check or an
+unchecked fragment. Faithful proposals retain all their statements. Re-run the
+existing source, quote, URL and size checks before writing. Record dropped counts
 and retained check verdicts in the journal/provenance. Apply rechecks the exact
 retained text/evidence against the checked payload and current source versions.
 An unsupported verdict can never reach a write. A false positive from the checker
@@ -243,3 +245,17 @@ The new trial will be declared after deterministic tests, on the unchanged known
 20 scenarios with the same Codex stand-in. No discovery, prompt, cap or check will
 be tuned after that trial. Main's activation lift must remain intact in both
 ordinary and overview candidate rankings.
+
+
+At the configured prices, the added check reserves `(B × 1.50 + 4096 × 7.50) /
+1,000,000` dollars, where B is the UTF-8 byte upper bound for its instruction,
+claims, quotes, schema and envelope. Gemini settles actual usage; the Codex hook
+reports this estimate, not billing. Eight total attempts admit at most four
+writer/checker pairs without retries. Invalid writer output can use one request;
+there is no extra check for an already declined or structurally invalid proposal.
+
+The shared test fixture intentionally rebuilds `reef_test`, so restoring arbitrary
+pre-run data is outside its contract. It now removes the branch-only provenance
+table in a `finally` teardown and verifies its absence. This prevents a completed
+or failing test session contaminating an older worktree's schema comparison; a
+hard process kill can still bypass Python teardown. The existing suite lock stays.
