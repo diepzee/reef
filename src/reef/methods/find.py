@@ -246,10 +246,10 @@ async def recall(
         text matches, and a file item adds ``page`` (the page the passage
         is from, or None) and ends its ``ref`` in ``#page=N`` when there is
         one. Engrams include ``engram_chars`` (body characters) and
-        ``passage_is_partial``; partial passages add ``read_more``, the
-        open call for that result. Above 6,000 body characters it reads a
-        versioned part when the server switch is on; ``heading_path`` locates
-        the passage, whose existing presentation is preserved.
+        ``passage_is_partial``. When parts are enabled, a partial passage
+        above 6,000 body characters uses its versioned part as ``ref`` and
+        names the whole engram in ``whole_ref``; ``heading_path`` locates
+        the passage. Other partial results retain their ``read_more`` call.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
@@ -372,10 +372,14 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         },
     }
     if item.get("passage_is_partial"):
-        item["read_more"] = {
-            "tool": "open",
-            "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
-        }
+        if get_settings().search.parts and hit.get("part_ref"):
+            item["whole_ref"] = item["ref"]
+            item["ref"] = hit["part_ref"]
+        else:
+            item["read_more"] = {
+                "tool": "open",
+                "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
+            }
         for key in ("heading_path",):
             if key in hit:
                 item[key] = hit[key]

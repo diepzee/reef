@@ -42,7 +42,7 @@ async def test_passage_is_literal_inside_bounded_part(body):
     """Every supported source shape keeps its passage inside the open budget."""
     _, hit = await shaped(body)
     document = parts.Document(body)
-    opened = read(document, hit["read_more"]["arguments"]["refs"][0])
+    opened = read(document, hit["ref"])
     assert body[:100] in opened["body"]
     assert len(opened["body"]) <= parts.BODY_CHARS
     assert opened["body"] in body

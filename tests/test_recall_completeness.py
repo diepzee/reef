@@ -53,8 +53,13 @@ async def test_long_payload_marks_omitted_text_and_exact_open(size):
     assert ("part_ref" in hit) == (size > 6000)
     target = hit["part_ref"] if size > 6000 else item["ref"]
     assert ("#part=" in target) == (size > 6000)
-    assert item["read_more"] == {"tool": "open", "arguments": {"refs": [target]}}
-    assert item["ref"] == "gezin/routes.md"
+    if size > 6000:
+        assert item["ref"] == target
+        assert item["whole_ref"] == "gezin/routes.md"
+        assert "read_more" not in item
+    else:
+        assert item["read_more"] == {"tool": "open", "arguments": {"refs": [target]}}
+        assert item["ref"] == "gezin/routes.md"
     assert "read_more" not in hit  # tool instruction belongs at recall's boundary
 
 
@@ -184,12 +189,12 @@ async def test_open_hints_respect_space_and_reader(monkeypatch):
     from reef.methods.find import open as open_engram
 
     for hit in hits:
-        target = hit["read_more"]["arguments"]["refs"][0]
-        assert target.startswith(hit["ref"] + "#part=")
+        target = hit["ref"]
+        assert target.startswith(hit["whole_ref"] + "#part=")
         opened = await open_engram(
             Caller(owner, "system", "recall-test"),
             "Read remainder",
-            **hit["read_more"]["arguments"],
+            refs=[target],
         )
         assert opened[0]["ref"] == target
         assert hit["passage"].split("\n\n", 1)[1] in opened[0]["body"]

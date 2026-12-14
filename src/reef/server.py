@@ -481,18 +481,13 @@ async def _recall_parts(
     inside a file names its page, and its ref ends in #page=N.
     A result that moved up may say why. For engrams, engram_chars is the full
     body length in characters. passage_is_partial=true means text is omitted.
-    Use the supplied read_more open call for relevant partial results before
-    saying a detail is missing, or giving a complete list or comparison that
-    the passages do not establish. Missing text does not mean missing facts.
-    When parts are enabled, read_more for an engram over 6,000 characters
-    opens a window cut by position; it can start or end mid-sentence.
-    The engram continues before and after it; engram_chars is its full length.
-    A missing answer in one part may still be elsewhere in the engram: before
-    declaring it absent, follow read_before or read_after (null means that
-    end), or open the plain ref. Open the plain ref straight away for
-    comparisons, lists, all/every questions, before write, and whenever a
-    second part would be needed. heading_path locates the passage; copy refs.
-    correct only needs exact old text.
+    For a partial long engram, copy ref to open the matching part; whole_ref
+    explicitly reads the whole engram. Other partial results have a read_more
+    whole-open call. A part is a window of at most 6,000 characters, possibly
+    cut mid-sentence; heading_path locates it. Before declaring a fact absent,
+    follow read_before or read_after (null means that end), or read the whole.
+    Use the whole ref for comparisons, complete lists, before write, or when
+    a second part would be needed. Copy supplied refs; correct needs exact text.
 
     :param question: the question, in the person's words
     :param space: search one space only, by its name from load_index; leave
@@ -564,7 +559,7 @@ async def _open_parts(
     The engram continues before and after it; engram_chars is its full length.
     If the answer is absent here it may still be elsewhere: before saying
     it is missing, follow read_before or read_after (null means that end),
-    or open the plain ref. Use the plain ref straight away for comparisons,
+    or open whole_ref from recall. Use the whole ref for comparisons,
     lists, all/every questions, before write, and whenever a second part
     would be needed. body is literal; table_header is separate repeated context.
     At most eight parts
@@ -572,7 +567,7 @@ async def _open_parts(
     4,096 characters; dense trees show only level-two headings).
     Outline entries include ready refs; retain the same as_of when following
     historical refs. An engram_changed answer gives the current outline instead of different
-    text. Parts carry no edit token. The plain ref still reads the whole engram: use it before write,
+    text. Parts carry no edit token. A plain ref still reads the whole engram: use it before write,
     for comparisons and for exhaustive questions. With as_of, a part must
     match the historical body's version.
 
