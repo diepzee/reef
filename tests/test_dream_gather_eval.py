@@ -3,8 +3,12 @@
 import importlib
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from test_dream_gather import FakeModel, run, setup
+
+from reef.config import get_settings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/eval"))
 checks = importlib.import_module("dream_gather_checks")
@@ -133,3 +137,29 @@ def test_gather_uses_scenario_clock():
     with pytest.raises(runner.headroom.MeasurementStopped):
         runner.evaluation_date(mixed)
     assert runner.evaluation_date(mixed, "2028-04-10") == "2028-04-10"
+
+
+def test_interrupted_recovery_preserves_completed_topic_claims():
+    """Recovery cannot resend a completed decline, drop or successful topic."""
+    journal = SimpleNamespace(
+        attempted_versions=["written", "declined", "dropped", "inflight"],
+        refusals=["completed:written", "completed:declined", "completed:dropped"],
+    )
+    assert runner.completed_claims(journal) == ["written", "declined", "dropped"]
+
+
+async def test_separate_provenance_keeps_human_snapshot_exact(world, monkeypatch):
+    """Generated rows are exported for audit, never mistaken for changed humans."""
+    for key in ("enabled", "gather", "outside_model"):
+        monkeypatch.setattr(get_settings().dream, key, True)
+    FakeModel.calls, FakeModel.failure = 0, False
+    caller, _ = await setup(world)
+    before = await runner.source_snapshot(caller.principal)
+    result = await run(caller)
+    assert result["candidate_skips"]["written"] == 1
+    assert await runner.source_snapshot(caller.principal) == before
+    generated = await runner.overviews(caller.principal)
+    assert len(generated) == 1
+    assert len(generated[0]["provenance"]["statements"]) == 3
+    assert len(generated[0]["candidate_context"]) == 3
+    assert all(s["cited"] for s in generated[0]["candidate_context"])

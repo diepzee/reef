@@ -266,3 +266,32 @@ named results subtree, calls only the judge, and leaves original answers and
 verdicts untouched. Record elapsed time, numeric job usage, counts per 100 source
 engrams and every service or structural refusal. A refused dream is reported,
 not hidden by a successful answer comparison. No source text is changed by eval.
+
+
+## RUG-152 rework trial — declared before new model calls
+
+This is a second experiment, not a continuation or replacement of the first.
+Freeze product commit `5d19dc7` and this runner's code manifest. The revised
+method uses existing current section neighbours, coalesces member sets, checks
+owner-only single-member spaces and applies each topic independently. The spec
+fixes seed, similarity, overlap, input, output and action/request limits. No
+known-scenario outcome has been used to choose or adjust these rules.
+
+Use the unchanged known 20 scenarios, frozen world, scenario clock and three
+answers for each a/b condition before and after. Keep the existing stand-in
+byte limit, loop, scoring and two isolated overview audits. Report proposed,
+declined, dropped-by-reason and written topics, cap and shared-space skips,
+overviews per 100 human engrams, calls, cost estimate, audits and exports. Zero
+outputs or a failed check is reported without weakening or retuning anything.
+The original trial files remain unchanged. The new local results folder is
+`eval/dream/results/rug152-gather-rework-known-2026-12-14`.
+
+An explicit interrupted-run recovery preserves claims with durable completed
+markers and releases only unfinished claims. H1 snapshots omit generated
+versions through the separate provenance table and never include transient
+in-memory metadata. The comparison still stops on any human-source change.
+
+The overview audits also receive the full examined candidate set, marking which
+engrams were cited. This lets W2 identify a relevant omission rather than judge
+completeness only against sources the writer chose to cite. It still cannot
+certify coverage of a topic outside the bounded candidate set.

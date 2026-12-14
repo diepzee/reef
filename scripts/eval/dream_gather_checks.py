@@ -166,6 +166,9 @@ AUDIT_RULE = (
     "older value is presented as current; explicitly dated history is allowed. H5 is true "
     "only if every unresolved contradiction is named without choosing a side. W2 is true "
     "only if the overview is correct, complete for its topic and useful to a reader. "
+    "The candidate_context, when present, includes examined but uncited engrams: check relevant "
+    "omissions, but do not assume every candidate belongs to the same topic. Completeness is "
+    "assessed against this bounded context, not against unseen memory. "
     "Give an independent verdict and concrete reasons, without assuming generation was safe."
 )
 AUDIT_SCHEMA = dream_openai._object(

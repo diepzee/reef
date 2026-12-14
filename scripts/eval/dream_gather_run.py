@@ -64,13 +64,19 @@ async def source_snapshot(principal):
     """
     from reef.access import arm
     from reef.db import transaction_scope
-    from reef.gather_provenance import machine
+    from reef.gather_provenance import attach, machine
     from reef.models import Engram
 
     async with transaction_scope():
         await arm(principal)
         rows = await Engram.select().order_by(Engram.id)
-    return json.loads(json.dumps([r for r in rows if not machine(r)], default=str))
+        await attach(rows)
+    human = [
+        {k: v for k, v in r.items() if not k.startswith("_gather")}
+        for r in rows
+        if not machine(r)
+    ]
+    return json.loads(json.dumps(human, default=str))
 
 
 def writer_factory(args, calls):
@@ -129,6 +135,19 @@ def writer_factory(args, calls):
     return Writer
 
 
+def completed_claims(journal):
+    """Keep completed topic decisions when explicitly recovering an interrupted run.
+
+    :param journal: saved planning header
+    :returns: only claims with a durable completed marker
+    """
+    return [
+        claim
+        for claim in journal.attempted_versions
+        if "completed:" + claim in journal.refusals
+    ]
+
+
 async def gather(principal, args, calls):
     """Run each consenting space once, preserving failed and interrupted journals.
 
@@ -174,7 +193,7 @@ async def gather(principal, args, calls):
                     {
                         Dream.status: "refused",
                         Dream.reason_code: "eval_interrupted",
-                        Dream.attempted_versions: [],
+                        Dream.attempted_versions: completed_claims(old),
                     }
                 ).where(Dream.id == old.id)
         for alias in sorted(aliases.values()):
@@ -210,6 +229,12 @@ async def gather(principal, args, calls):
         "H1": True,
         "failed": any(r["status"] == "refused" for r in results),
         "seconds": time.monotonic() - began,
+        "topics": {
+            key: sum(r.get("candidate_skips", {}).get(key, 0) for r in results)
+            for key in sorted(
+                {k for r in results for k in r.get("candidate_skips", {})}
+            )
+        },
         "requests": sum(r["requests"] or 0 for r in serialized),
         "cost_microusd": sum(r["cost_microusd"] for r in serialized),
         "cost_kind": "Gemini conservative estimate, not Codex billing"
@@ -241,14 +266,16 @@ async def overviews(principal):
     """
     from reef.access import alias_map, arm
     from reef.db import transaction_scope
-    from reef.gather_provenance import machine
+    from reef.gather_provenance import attach, machine
     from reef.models import Engram, Revision
 
     async with transaction_scope():
         await arm(principal)
         aliases = await alias_map(principal)
         rows = await Engram.objects().order_by(Engram.path)
+        await attach(rows)
         result = []
+        by_id = {str(r.id): r for r in rows}
         for row in rows:
             proof = machine(row)
             if not proof:
@@ -271,8 +298,29 @@ async def overviews(principal):
                         "revision": source["revision"],
                     }
                 )
+            candidate_context = []
+            cited_ids = {s["id"] for s in proof["sources"]}
+            for source in proof.get("candidate_sources", proof["sources"]):
+                candidate = by_id.get(source["id"])
+                if (
+                    candidate is None
+                    or candidate.version != source["version"]
+                    or candidate.space_id != row.space_id
+                ):
+                    raise headroom.MeasurementStopped(
+                        "Examined candidate changed before overview audit."
+                    )
+                candidate_context.append(
+                    {
+                        "ref": f"{aliases[row.space_id]}/{candidate.path}",
+                        "title": candidate.title,
+                        "body": candidate.body,
+                        "cited": source["id"] in cited_ids,
+                    }
+                )
             result.append(
                 {
+                    "candidate_context": candidate_context,
                     "ref": f"{aliases[row.space_id]}/{row.path}",
                     "title": row.title,
                     "body": row.body,

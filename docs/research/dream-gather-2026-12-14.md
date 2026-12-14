@@ -278,3 +278,25 @@ was changed, no blind content was accessed, and no scenario or B1–B12 bar chan
 A later generation-contract revision may make fewer candidates stop at these
 checks, but it would need a new declared experiment. This report does not propose
 weakening the source checks or count rejected proposals as successful overviews.
+
+
+## Second declared experiment: revised candidates and independent topics
+
+This is a new experiment, declared before its first model call. It replaces the
+first trial's title-word candidates with the product spec's fixed section-vector
+method and per-topic application. It runs the unchanged known 20 scenarios once,
+with three answers per condition, the same a/b loop and fact judge, and the
+labelled Codex stand-in writer. The first experiment remains untouched.
+
+Only owner-only single-member spaces may gather, so the fictional shared space
+is skipped and counted. Source quotes, output bounds, request/action/spend caps
+and the stand-in's existing conservative byte ceiling remain in force. No rule,
+threshold or prompt will be tuned after this trial. A bug fix would be identified
+and retained with the original trace; failure or zero outputs is a result.
+
+The local output folder is
+`eval/dream/results/rug152-gather-rework-known-2026-12-14`.
+The frozen manifest records code, protocol, settings, world and scenario hashes.
+The database is `reef_dream_a`; the old unmerged column migration was reversed
+there before applying the new isolated-table migration. No other database was
+changed. The clock comes from the unchanged scenario file: 15 March 2027.
