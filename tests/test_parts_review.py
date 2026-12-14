@@ -15,6 +15,8 @@ from reef import parts
 from reef.methods import find
 from reef.search import _payloads
 
+pytestmark = pytest.mark.usefixtures("parts_enabled")
+
 
 async def test_completeness_contract_rejects_missing_part_refs(monkeypatch):
     """The acceptance test must fail if long hits silently revert to whole refs."""
@@ -36,7 +38,7 @@ def test_deep_fact_scenario_requires_an_autonomous_part_read():
     )["scenario"]
     scenario = next(item for item in scenarios if item["id"] == "long-engram-deep-fact")
     assert "open" in scenario["tools_required"]
-    assert any(item.get("part_only") for item in scenario["tools_on_refs"])
+    assert any(item.get("part_first") for item in scenario["tools_on_refs"])
     assert "open" not in " ".join(scenario["messages"]).casefold()
 
 
@@ -55,7 +57,7 @@ def test_compact_part_and_opt_in_capped_outline():
     outlined = document.read("personal/test.md", part, outline=True)
     assert len(outlined["outline"]) <= 32
     assert len(json.dumps(outlined["outline"])) <= 4096
-    assert all(item["level"] == 2 and "ref" not in item for item in outlined["outline"])
+    assert all(item["level"] == 2 and "ref" in item for item in outlined["outline"])
 
 
 @pytest.mark.parametrize("repeated", [False, True])
@@ -85,7 +87,8 @@ async def test_selected_piece_retains_its_own_start(repeated):
         {identifier: "a"},
         [{"id": identifier, "title": "Test", "description": "", "body": body}],
     )
-    assert hit["passage"].startswith("Matched subject in A.")
+    assert "Matched subject in A." in hit["passage"]
+    assert hit["passage"].startswith("Test\n")
     assert hit["heading_path"] == ["A"]
     public = find._passage(hit, None, "now")
     assert public["heading_path"] == ["A"]
@@ -101,6 +104,7 @@ async def test_part_has_no_edit_token_or_unused_fields(household, historical):
     [result] = await find.open(
         caller, "", [ref], as_of=datetime.now(UTC).isoformat() if historical else None
     )
+    assert result.get("body")
     assert (
         not {
             "version",
@@ -158,7 +162,8 @@ def test_nearby_line_start_and_table_header_are_preserved():
         "personal/test.md",
         parts.parse(document.ref("personal/test.md", left, right).split("#")[1]),
     )
-    assert "| Item | Value |\n| --- | --- |" in result["body"]
+    assert result["table_header"] == "| Item | Value |\n| --- | --- |\n"
+    assert result["body"] in document.body
     assert document.body[start : start + 500] in result["body"]
     assert len(result["body"]) <= parts.BODY_CHARS
 

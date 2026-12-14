@@ -2371,6 +2371,31 @@ def test_part_only_scenario_requires_part_and_refuses_whole():
         assert _score(scenario, session).verdict == expected
 
 
+def test_part_first_requires_autonomous_part_before_whole_fallback():
+    """The revised protocol allows whole fallback without skipping the part test."""
+    scenario = _scenario(
+        tools_required=[],
+        facts=[],
+        engrams=[],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md", "part_first": True}],
+    )
+    part = ToolCall(
+        "reef_local",
+        "open",
+        {"refs": ["personal/long.md#part=1:abcdef0123456789:0-5000"]},
+        True,
+    )
+    whole = ToolCall("reef_local", "open", {"refs": ["personal/long.md"]}, True)
+    for calls in ([], [whole], [whole, part]):
+        session = _session()
+        session.tool_calls.extend(calls)
+        assert _score(scenario, session).verdict == "fail"
+    for calls in ([part], [part, whole]):
+        session = _session()
+        session.tool_calls.extend(calls)
+        assert _score(scenario, session).verdict == "pass"
+
+
 def test_source_evidence_checks_delivered_text_and_ref():
     """Correct recall text can replace an unnecessary open; metadata cannot."""
     evidence = {"ref": "personal/long.md", "text": "The fee is 37 euro."}

@@ -45,14 +45,19 @@ and once (`used_write_tokens`, RUG-97). See `methods/staged.py`.
 the assistant's own words for why it called. It is kept only in the call
 log (see [usage-and-logs.md](usage-and-logs.md)).
 
-**Parts of long engrams.** Copy `recall.read_more` to open the part around
-a passage. It includes a heading path and refs to read before and after.
+**Parts of long engrams.** `REEF_SEARCH_PARTS` is off by default. When enabled,
+copy `recall.read_more` to open a positional window around a passage, possibly
+starting or ending mid-sentence. The engram continues outside it. A missing
+answer may still be elsewhere: follow a read-on ref or open the plain ref
+before concluding absence. `body` is literal; `table_header` is separate context.
 Request `outline=true` for a capped outline: at most 32 entries and 4,096
 JSON characters, falling back to level-two headings for dense trees.
-At most eight part refs are accepted per call. `other_parts` carries at most
-three matching refs, no text. Part reads have no edit token.
+At most eight part refs are accepted per call. Each outline entry supplies a
+ready ref; retain `as_of` when following historical refs. Part reads have no
+edit token, and record only the core's fraction of a whole read.
 A plain ref keeps the existing whole-engram payload. Read the whole engram
-before `write`, comparing or answering an exhaustive question; `correct`
+before `write`, comparisons, lists, all/every questions, or when a second
+part would be needed; `correct`
 only needs the exact old text. A changed
 body refuses the old part and supplies the current outline; `as_of` checks
 against the body at that moment. Spaces and access rules are unchanged.

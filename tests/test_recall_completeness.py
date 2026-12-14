@@ -8,6 +8,8 @@ import pytest
 from reef.methods import find
 from reef.search import _payloads
 
+pytestmark = pytest.mark.usefixtures("parts_enabled")
+
 
 def fixture_body(size=40000):
     """Build fictional sections unrelated to evaluation questions.
@@ -190,5 +192,5 @@ async def test_open_hints_respect_space_and_reader(monkeypatch):
             **hit["read_more"]["arguments"],
         )
         assert opened[0]["ref"] == target
-        assert hit["passage"] in opened[0]["body"]
+        assert hit["passage"].split("\n\n", 1)[1] in opened[0]["body"]
         assert "NEVER_VISIBLE_TO_OWNER" not in str(opened)

@@ -55,9 +55,9 @@ async def test_corpus_size_replay_reports_only_aggregate_numbers(tmp_path):
     policies = result["policies"]
     assert policies["whole"]["body_chars"]["total"] == 7500
     assert policies["first"]["body_chars"]["total"] == 5500
-    assert policies["middle"]["body_chars"]["total"] == 6000
-    assert policies["last"]["body_chars"]["total"] == 5500
-    assert policies["walk"]["body_chars"]["total"] == 8500
+    assert policies["middle"]["body_chars"]["total"] == 5500
+    assert policies["last"]["body_chars"]["total"] == 5000
+    assert policies["walk"]["body_chars"]["total"] == 8000
     assert policies["walk"]["opens"]["total"] == 2
     assert "fictional" not in json.dumps(result).lower()
 

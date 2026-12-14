@@ -2399,6 +2399,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | search | `REEF_SEARCH_PRIMING` | `0` | Default for session priming; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_SPREADING` | `0` | Default for linked-match spreading; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_ACTIVATION` | `0` | Let the reader's own recent and frequent use of an engram lift it a little in their searches. A server switch, with no choice per account. Not measured (RUG-155). |
+| search | `REEF_SEARCH_PARTS` | `0` | Enable bounded engram part refs in recall and open; a server-only switch, off by default (RUG-158). |
 | search | `REEF_SEARCH_CODES_FIRST` | `1` | Default for typed codes first; each account can override it in Memory settings. A word hit that holds a code typed in the question keeps its word place in the merge. On since 2 December 2026 (RUG-104). |
 | search | `REEF_SEARCH_PRIMING_LIFT` | `0.3` | The largest lift from earlier results, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_SPREADING_LIFT` | `0.3` | The largest lift from links, starting at 0.3 until the test sets decide. |

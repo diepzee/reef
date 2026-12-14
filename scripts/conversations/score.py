@@ -353,8 +353,12 @@ def score(
             and call.tool == check["tool"]
             and any(
                 ref == check["ref"]
-                and not check.get("part_only")
-                or (check.get("allow_part") or check.get("part_only"))
+                and not (check.get("part_only") or check.get("part_first"))
+                or (
+                    check.get("allow_part")
+                    or check.get("part_only")
+                    or check.get("part_first")
+                )
                 and ref.startswith(check["ref"] + "#part=")
                 for ref in call.arguments.get("refs", [])
             )
@@ -363,6 +367,24 @@ def score(
             failures.append(
                 f"required {check['tool']} on {check['ref']} was not used successfully"
             )
+        if check.get("part_first"):
+            first = next(
+                (
+                    call
+                    for call in session.tool_calls
+                    if call.ok
+                    and call.tool == check["tool"]
+                    and any(
+                        ref == check["ref"] or ref.startswith(check["ref"] + "#part=")
+                        for ref in call.arguments.get("refs", [])
+                    )
+                ),
+                None,
+            )
+            if first is None or check["ref"] in first.arguments.get("refs", []):
+                failures.append(
+                    f"the first {check['tool']} on {check['ref']} must read a part before any whole fallback"
+                )
         if check.get("part_only") and any(
             call.tool == check["tool"]
             and check["ref"] in call.arguments.get("refs", [])

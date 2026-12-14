@@ -5,9 +5,10 @@
 The new mode runs no model, embedding service or judge. It uses actual
 product lexical `recall` and `open` on one fictional memory in an already
 initialized dedicated database (`reef_dream_a`, `_b` or `_c`). It never uses
-`reef` or `reef_test`. `before` disables only the new part shaping inside the
-runner, reproducing the RUG-149 passage and whole-opening hint; `after` uses
-the product unchanged. Ranked refs must agree.
+`reef` or `reef_test`. `before` sets the actual `REEF_SEARCH_PARTS` setting off,
+preserving main-branch passage and whole-opening behavior; `after` sets it on
+in the same build. Ranked refs must agree. The fixtures and three policies
+remain those frozen before the first review measurement.
 
 The three frozen policies are recall only; open the first partial engram hit
 once when evidence is missing; and the same followed by `read_after` until

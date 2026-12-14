@@ -248,8 +248,8 @@ async def recall(
         one. Engrams include ``engram_chars`` (body characters) and
         ``passage_is_partial``; partial passages add ``read_more``, the
         open call for that result. Above 6,000 body characters it reads a
-        versioned part; ``heading_path`` and ``body_version`` locate the passage.
-        ``other_parts`` may add up to three matching refs and heading paths.
+        versioned part when the server switch is on; ``heading_path`` locates
+        the passage, whose existing presentation is preserved.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
@@ -376,7 +376,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             "tool": "open",
             "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
         }
-        for key in ("heading_path", "body_version", "other_parts"):
+        for key in ("heading_path",):
             if key in hit:
                 item[key] = hit[key]
     return item
@@ -446,7 +446,7 @@ async def open(
         result = []
         count = 0
         for ref in refs:
-            if ".md#part=" in ref:
+            if get_settings().search.parts and ".md#part=" in ref:
                 count += 1
                 if count > parts.MAX_PARTS:
                     result.append(
@@ -489,16 +489,7 @@ async def _open_one(
     key = (parsed.space, parsed.locator) if parsed else None
     if parsed and parsed.part and cache is not None and key in cache:
         found, document = cache[key]
-        return {
-            "ref": ref,
-            **found,
-            **await asyncio.to_thread(
-                document.read,
-                f"{parsed.space}/{parsed.locator}",
-                parsed.part,
-                outline=outline,
-            ),
-        }
+        return await _part_result(principal, ref, parsed, found, document, outline)
     if parsed is not None:
         try:
             if parsed.kind == "file":
@@ -510,12 +501,18 @@ async def _open_one(
                     principal, parsed.space, parsed.locator, moment, as_of
                 )
             else:
-                found = await _read_engram(principal, parsed.space, parsed.locator)
+                found = (
+                    await _read_engram(
+                        principal, parsed.space, parsed.locator, part=parsed.part
+                    )
+                    if parsed.part
+                    else await _read_engram(principal, parsed.space, parsed.locator)
+                )
         # A space the caller has no name for: as good as an engram not there.
         except AccessDenied:
             found = None
     if found is None:
-        if parsed is None and ".md#part=" in ref:
+        if get_settings().search.parts and parsed is None and ".md#part=" in ref:
             return {
                 "ref": ref,
                 "error": "invalid_part",
@@ -528,15 +525,41 @@ async def _open_one(
             found.pop(field, None)
         if cache is not None:
             cache[key] = (found.copy(), document)
-        found.update(
-            await asyncio.to_thread(
-                document.read,
-                f"{parsed.space}/{parsed.locator}",
-                parsed.part,
-                outline=outline,
-            )
-        )
+        return await _part_result(principal, ref, parsed, found, document, outline)
     return {"ref": ref, **found}
+
+
+async def _part_result(
+    principal: Principal,
+    ref: str,
+    parsed: "Ref",
+    found: dict,
+    document: parts.Document,
+    outline: bool,
+) -> dict:
+    """Shape a cached authorized source and record only the core's share.
+
+    :param principal: authorized reader
+    :param ref: supplied part ref
+    :param parsed: parsed reference
+    :param found: metadata, with a private usage ID for current reads
+    :param document: immutable body source
+    :param outline: include a capped outline
+    :returns: public literal part payload
+    """
+    result = await asyncio.to_thread(
+        document.read, f"{parsed.space}/{parsed.locator}", parsed.part, outline=outline
+    )
+    metadata = found.copy()
+    engram_id = metadata.pop("_engram_id", None)
+    if "error" not in result and engram_id is not None:
+        await usage.record(
+            principal,
+            engram_id,
+            AccessKind.READ,
+            weight=(parsed.part.end - parsed.part.start) / len(document.body),
+        )
+    return {"ref": ref, **metadata, **result}
 
 
 @dataclass(frozen=True)
@@ -581,7 +604,7 @@ def _parse_ref(ref: str) -> Ref | None:
         if match is None or int(match.group(1)) < 1:
             return None
         return Ref(space, "file", key, int(match.group(1)))
-    if hash_ and anchor.startswith("part="):
+    if get_settings().search.parts and hash_ and anchor.startswith("part="):
         part = parts.parse(anchor)
         return (
             Ref(space, "engram", named, part=part)
@@ -591,19 +614,23 @@ def _parse_ref(ref: str) -> Ref | None:
     return Ref(space, "engram", rest)
 
 
-async def _read_engram(principal: Principal, space: str, path: str) -> dict | None:
+async def _read_engram(
+    principal: Principal, space: str, path: str, *, part: parts.Part | None = None
+) -> dict | None:
     """Read one engram as it is now, and record the read.
 
     :param principal: the caller
     :param space: the caller's name for its space
     :param path: its path
+    :param part: skip links and defer usage until a part has been validated
     :returns: the engram, or None
     :raises AccessDenied: when the caller has no space of that name
     """
     engram = await get_engram(principal, space, path)
     if engram is None:
         return None
-    await usage.record(principal, engram.id, AccessKind.READ)
+    if part is None:
+        await usage.record(principal, engram.id, AccessKind.READ)
     replaced = await replacement_refs(principal, [engram.id])
     return {
         "kind": "engram",
@@ -614,7 +641,7 @@ async def _read_engram(principal: Principal, space: str, path: str) -> dict | No
         "body": engram.body,
         "version": engram.version,
         "updated_at": engram.updated_at.isoformat(),
-        **await links_of(principal, engram.id),
+        **({"_engram_id": engram.id} if part else await links_of(principal, engram.id)),
         **({"replaced_by": replaced[engram.id]} if engram.id in replaced else {}),
     }
 

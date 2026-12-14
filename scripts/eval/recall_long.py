@@ -648,7 +648,6 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
 
     :param args: dedicated database, explicit scenarios and fresh output folder
     """
-    from reef import search
     from reef.config import get_settings
     from reef.db import DB, transaction_scope
     from reef.engrams import save_engram
@@ -681,7 +680,7 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
     settings.search.priming = False
     settings.search.spreading = False
     await DB.start_connection_pool()
-    original = search._part_payload
+    original_parts = settings.search.parts
     rows = []
     try:
         principal, _ = await headroom.new_memory()
@@ -701,9 +700,7 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
         for scenario in scenarios:
             ranked = []
             for condition in ("before", "after"):
-                search._part_payload = (
-                    (lambda *_: None) if condition == "before" else original
-                )
+                settings.search.parts = condition == "after"
                 hits = await find.recall(
                     caller, "Measure delivered evidence", scenario["question"]
                 )
@@ -796,7 +793,7 @@ async def deterministic_parts(args: argparse.Namespace) -> None:
             },
         )
     finally:
-        search._part_payload = original
+        settings.search.parts = original_parts
         await DB.close_connection_pool()
 
 

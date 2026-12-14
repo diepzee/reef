@@ -1779,6 +1779,25 @@ def _passages(
                 text = selected.text
                 if starts is not None:
                     starts[row["id"]] = selected.source_start
+                if get_settings().search.parts and len(body) > parts.LONG_CHARS:
+                    # Preserve the contextual piece format. A word match near
+                    # the tail of a merged piece may need a later window.
+                    snippet = _plain(snippets.get(row["id"]) or "")
+                    match = _locate(snippet, selected.body) if snippet else None
+                    if match and not _holds(snippet, text[:PASSAGE_CHARS]):
+                        front = selected.text[: len(selected.text) - len(selected.body)]
+                        available = max(0, PASSAGE_CHARS - len(front) - len(_GAP))
+                        begin = max(0, match[1] - available)
+                        # Prefer the paragraph containing the match when it fits.
+                        paragraph = selected.body.rfind("\n\n", 0, match[0]) + 2
+                        if match[1] - paragraph <= available:
+                            begin = max(begin, paragraph)
+                        text = front + _GAP + selected.body[begin : begin + available]
+                        # The piece map identifies the occurrence, so repeated
+                        # snippets elsewhere cannot redirect the selected hit.
+                        source = _locate(snippet, body[selected.source_start :])
+                        if starts is not None and source:
+                            starts[row["id"]] = selected.source_start + source[0]
         if not text and pieces:
             text = _by_words(snippets.get(row["id"]) or "", title, body, pieces[0])
         if text:
@@ -2009,7 +2028,11 @@ def _passage_payloads(
             hit["passage_is_partial"] = bool(body.strip()) and (
                 " ".join(body.split()) not in " ".join(hit["passage"].split())
             )
-            if len(body) > parts.LONG_CHARS and hit["passage_is_partial"]:
+            if (
+                get_settings().search.parts
+                and len(body) > parts.LONG_CHARS
+                and hit["passage_is_partial"]
+            ):
                 _part_payload(hit, body, query, (starts or {}).get(row["id"]))
         result.append(hit)
     return result
@@ -2018,14 +2041,14 @@ def _passage_payloads(
 def _part_payload(
     hit: dict, body: str, query: str, source_start: int | None = None
 ) -> None:
-    """Attach source coordinates and optional matching refs to a long hit.
+    """Attach a source-bound ref without changing a long hit's passage.
 
     Semantic pieces carry their own start through section splitting. Lexical
     passages are located using the same normalized source locator as search.
 
     :param hit: authorized long-engram hit, updated in place
     :param body: its already-read body
-    :param query: literal query words for additional matching parts
+    :param query: original query, retained for the shared shaping interface
     :param source_start: selected piece's own start, never a repeated tail
     """
     passage = hit["passage"]
@@ -2049,19 +2072,17 @@ def _part_payload(
     if source_start is None and span is None:
         snippet = _plain(hit["snippet"]).strip()
         span = _locate(snippet, body) if snippet else None
-    start = source_start if source_start is not None else (span[0] if span else 0)
+    if source_start is None and span is None:
+        return
+    start = source_start if source_start is not None else span[0]
     end = min(len(body), start + PASSAGE_CHARS)
     document = parts.Document(body)
     base = f"{hit['space']}/{hit['path']}"
     left, right = document.around(start, end)
     hit.update(
-        passage=body[start:end],
-        heading_path=document.heading_path(start),
-        body_version=document.version,
+        heading_path=document.heading_path(start, hit.get("title") or ""),
         part_ref=document.ref(base, left, right),
     )
-    if other := document.matching(base, query, left, right):
-        hit["other_parts"] = other
 
 
 async def _payloads(

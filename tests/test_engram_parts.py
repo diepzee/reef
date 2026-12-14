@@ -1,5 +1,6 @@
 """Literal part reads: frozen coordinates, bounded coverage and access rules."""
 
+from bisect import bisect_left
 from datetime import UTC, datetime
 
 import pytest
@@ -9,6 +10,8 @@ from test_recall_completeness import shaped
 from reef import parts
 from reef.db import transaction_scope
 from reef.methods import find
+
+pytestmark = pytest.mark.usefixtures("parts_enabled")
 
 
 def read(document: parts.Document, ref: str) -> dict:
@@ -39,13 +42,13 @@ async def test_passage_is_literal_inside_bounded_part(body):
     _, hit = await shaped(body)
     document = parts.Document(body)
     opened = read(document, hit["read_more"]["arguments"]["refs"][0])
-    assert hit["passage"] in opened["body"]
+    assert body[:100] in opened["body"]
     assert len(opened["body"]) <= parts.BODY_CHARS
-    assert hit["heading_path"] == document.heading_path(body.index(hit["passage"]))
+    assert opened["body"] in body
 
 
-def test_frozen_markdown_block_numbers():
-    """Tables and fences stay whole; nested items, headings and prose get IDs."""
+def test_block_parser_keeps_headings_out_of_front_matter_and_fences():
+    """Only real Markdown headings contribute to the outline."""
     blocks = [
         "---\nkey: value\n---\n\n",
         "# Titel\n\n",
@@ -58,16 +61,11 @@ def test_frozen_markdown_block_numbers():
         "Laatste.\n",
     ]
     document = parts.Document("".join(blocks))
-    assert [
-        document.body[start:end]
-        for start, end in zip(
-            document.starts, document.starts[1:] + [len(document.body)]
-        )
-    ] == blocks
     assert document.heading_path(len(document.body)) == ["Titel"]
-    assert document.outline()[0]["start"] == len(blocks[0])
-    assert document.outline()[0]["end"] == len(document.body)
-    assert document.starts == parts.Document(document.body).starts
+    outline, truncated = document.outline("personal/test.md")
+    assert not truncated
+    assert len(outline) == 1
+    assert find._parse_ref(outline[0]["ref"]).part.start == len(blocks[0])
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
@@ -77,12 +75,7 @@ def test_line_endings_and_unicode_are_preserved(newline):
         ["# Café", "", "☕ België\vkept together", "", "## Tweede", "", "Klaar."]
     )
     document = parts.Document(body)
-    assert document.starts == [
-        0,
-        body.index("☕"),
-        body.index("##"),
-        body.index("Klaar"),
-    ]
+    assert [position for position, _, _ in document.headings] == [0, body.index("##")]
     assert (
         read(document, document.ref("personal/test.md", 0, len(body)))["body"] == body
     )
@@ -106,8 +99,11 @@ def test_navigation_reconstructs_body_without_gaps_or_extra_overlap():
         assert start == cursor
         cursor = end
         assert len(item["body"]) <= parts.BODY_CHARS
-        offset = min(start, 500)
-        assert item["body"] == body[max(0, start - 500) : min(len(body), end + 500)]
+        left = min(
+            start, document.lines[bisect_left(document.lines, max(0, start - 500))]
+        )
+        offset = start - left
+        assert item["body"] == body[left : min(len(body), end + 500)]
         cores.append(item["body"][offset : offset + end - start])
     assert "".join(cores) == body
 
@@ -223,17 +219,6 @@ def test_invalid_ranges(coordinates):
     assert read(document, ref)["error"] == "invalid_part"
 
 
-def test_other_matches_are_refs_only_and_exclude_primary_core():
-    """The lexical rule is explicit and never ships additional passages."""
-    document = parts.Document("## Gardening\n\nWinter pressure setting.\n\n" * 2000)
-    matches = document.matching("personal/test.md", "winter pressure", 0, 5000)
-    assert len(matches) == 3
-    for item in matches:
-        assert set(item) == {"ref", "heading_path"}
-        assert find._parse_ref(item["ref"]).part.start >= 5000
-    assert not document.matching("personal/test.md", "waar zijn mijn", 0, 5000)
-
-
 async def test_short_engram_payload_adds_nothing():
     """Short partial engrams retain the RUG-149 whole-open contract."""
     _, item = await shaped("text " * 1000)
@@ -241,10 +226,10 @@ async def test_short_engram_payload_adds_nothing():
     assert not {"blocks", "body_version", "other_parts"} & item.keys()
 
 
-def test_leading_whitespace_belongs_to_first_block():
-    """Leading blank lines must not invent a whitespace-only block."""
+def test_leading_whitespace_preserves_heading_position():
+    """Source offsets include leading blank lines."""
     document = parts.Document("\n\n# Heading\n\nParagraph.\n")
-    assert document.starts == [0, document.body.index("Paragraph")]
+    assert document.headings == [(2, 1, "Heading")]
 
 
 def test_deep_passage_in_one_oversized_block_keeps_exact_offset():
@@ -260,8 +245,8 @@ def test_deep_passage_in_one_oversized_block_keeps_exact_offset():
     }
     _part_payload(hit, body, "target value")
     opened = read(parts.Document(body), hit["part_ref"])
-    assert hit["passage"].startswith("The target value is 37 euro.")
-    assert hit["passage"] in opened["body"]
+    assert hit["passage"].startswith("Synthetic title")
+    assert "The target value is 37 euro." in opened["body"]
     assert find._parse_ref(hit["part_ref"]).part.start > 10000
     assert len(opened["body"]) <= parts.BODY_CHARS
 
@@ -289,4 +274,5 @@ async def test_open_part_adds_no_database_statement(household, monkeypatch, size
     await find.open(
         caller, "", [parts.Document(body).ref("personal/test.md", 0, min(size, 5000))]
     )
-    assert recorded == whole
+    assert len(recorded) <= len(whole)
+    assert all(sql in whole for sql in recorded)

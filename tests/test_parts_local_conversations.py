@@ -1,5 +1,6 @@
 """Opt-in full local conversation acceptance, run through ``just test-py``."""
 
+import json
 import os
 import subprocess
 import sys
@@ -7,6 +8,38 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 import pytest
+
+
+@pytest.mark.skipif(
+    not os.environ.get("REEF_PART_RESCORE_REPORT"),
+    reason="Opt-in replay of a saved local conversation report",
+)
+def test_rescore_recorded_long_engram_conversations() -> None:
+    """Apply corrected assertions to the original trace without rerunning a model."""
+    from events import Session, ToolCall
+    from score import load, score
+
+    root = Path(__file__).resolve().parents[1]
+    report = json.loads(Path(os.environ["REEF_PART_RESCORE_REPORT"]).read_text())
+    scenarios = {
+        item["id"]: item for item in load(root / "tests/conversations/scenarios.toml")
+    }
+    assert len(report["scenarios"]) == 4
+    for item in report["scenarios"]:
+        assert item["id"].startswith("long-engram-")
+        session = Session(
+            "recorded", [ToolCall(**call) for call in item["calls"]], [], item["answer"]
+        )
+        result = score(
+            scenarios[item["id"]],
+            session,
+            {},
+            files=False,
+            file_text=False,
+            seconds=item["seconds"],
+            bearer=True,
+        )
+        assert result.verdict == "pass", (item["id"], result.reasons)
 
 
 @pytest.mark.skipif(
@@ -38,6 +71,7 @@ def test_full_local_conversations() -> None:
         "TMPDIR": str(temporary),
         "REEF_EMBEDDING_URL": "",
         "REEF_RERANK_URL": "",
+        "REEF_SEARCH_PARTS": "true",
     }
     environment.pop("REEF_SEED_DATABASE_URL", None)
     with (output / "run.log").open("w") as log:

@@ -1,8 +1,9 @@
 ---
 kind: added
 ---
-Assistants can open one part of a long engram, with its heading path and refs to
-read on. Recall points to the relevant part and can suggest other matching
-parts. Old refs report a changed engram instead of silently reading different
-text. Outlines are capped and optional; parts carry no edit token. Opening a
-plain ref still returns the whole engram.
+Behind the default-off REEF_SEARCH_PARTS server switch, assistants can open
+one bounded, literal part of a long engram. Recall preserves its passage and
+points to the relevant part; optional capped outlines provide copyable refs.
+Old refs report a changed engram instead of silently reading different text.
+Parts carry no edit token and count toward usage in proportion to their core
+size. Opening a plain ref still returns the whole engram.

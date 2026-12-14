@@ -107,8 +107,15 @@ Both run on Railway's private network, on Reef's own machines (runbook,
 
 ### Reading parts of long engrams
 
-Above 6,000 body characters, a partial recall passage becomes an exact slice
-of its source and adds `heading_path`, `body_version` and a part-opening `read_more`.
+`REEF_SEARCH_PARTS` is a server-only switch, **off by default**. Off preserves
+main-branch recall/open behavior, including whole-open hints and unrecognized
+part fragments. On, partial passages above 6,000 body characters add only
+`heading_path` and a part-opening `read_more`. There are no matching-part
+suggestions or separate body digests on recall hits. Headings are capped at
+80 characters; a title repeated by H1 is omitted.
+Recall retains its title, heading, gap marker and piece boundary. When a
+short merged section matches beyond the first passage, its match selects a
+window inside that piece. An unlocatable passage retains its plain ref.
 Short engrams retain their existing payloads. No SQL statement or embedding
 call is added: the parser uses the full authorized bodies already read.
 
@@ -123,39 +130,47 @@ path. Files retain `#page=N`. Assistants copy refs; they do not count characters
 `parts.py` uses the repository's CommonMark parser with tables for heading and
 table context, never for addressing. A parser upgrade cannot change the text
 an existing ref names. Parsing runs in a thread, once per engram per open call,
-after computing its digest. At most eight part refs are accepted per call.
+after computing its digest. Only block tokens are parsed, never inline
+content. A stale digest parses at most a 16,384-character source prefix for
+the capped outline, with truncation explicit. At most eight part refs are
+accepted per call.
 Search pieces carry their own source start through merging and splitting;
 synthetic heading labels and repeated tails cannot redirect a semantic hit.
 
 The fixed body budget is **6,000 characters**: at most 5,000 core characters
 and at most 500 context characters on either side. This gives roughly four
 recall passages of reading space and caps a pathological block. The budget
-was chosen before measuring questions and remains unchanged. Starts snap
-back to a line within 120 characters when the passage still fits. Detached
-table fragments repeat a header of at most 500 characters, paid from the
-before-context allowance. Longer table headers require a preceding read.
+was chosen before measuring questions and remains unchanged. The core can
+snap back to a nearby line; the returned context start snaps forward to a
+line within the context allowance, or to the core start if no such line fits.
+Detached table fragments carry a separate `table_header` of at most 500
+characters, paid from the before-context allowance. `body` always remains
+literal source. Headers are not attached to unrelated prose after a table.
 The normal payload includes no outline. Request `outline=true` for at most
-32 entries and 4,096 JSON characters, with labels capped at 120 characters.
+32 entries and 4,096 JSON characters, with labels capped at 80 characters.
 Dense trees fall back to `##` headings, then truncate in source order;
-`outline_truncated` makes omissions explicit. Entries carry character ranges,
-never repeated refs. Neither an outline nor a heading path is evidence text.
+`outline_truncated` makes omissions explicit. Every entry includes a ready
+part ref within the budget; retain `as_of` when following historical refs.
+Neither an outline nor a heading path is evidence text.
 Following `read_before` or `read_after` covers adjacent cores without gaps
 or repeated core text. A plain ref still returns exactly the original payload.
 
-The optional `other_parts` supplies at most three refs and heading paths.
-“Matched” means a core outside the selected core contains at least two
-distinct query words of four or more characters, or the sole eligible word.
-Common English/Dutch question words are excluded, case is ignored, and no
-stemming occurs. Candidates sort by matched-word count, then source order.
-These are suggestions, not exhaustive matches or extra passages.
+Each valid current part records a read weight of core characters divided by
+body characters, using the existing real-valued usage column. A complete walk
+therefore totals one read, including when refs share a per-call source cache.
+Invalid/stale refs record no read. Historical reads retain their existing
+no-usage behavior. Part reads do not query links that their payload omits.
 
 Any body digest mismatch returns `engram_changed` and the selected current
 outline, even when the requested paragraph itself is unchanged, moved or
 duplicated. No diff or nearest-match guessing is used. With `as_of`, the
 selected body and outline are historical. The digest versions the text;
 the regular numeric `version` is supplied only by whole current reads.
-Reading the whole engram through the plain ref is required before `write`,
-comparisons and exhaustive questions. `correct` only needs the exact old text.
+Parts are positional windows and can start or end mid-sentence. Missing text
+does not establish a missing fact: follow a read-on ref or read the whole
+engram before concluding absence. Use the plain ref for comparisons, lists,
+all/every questions, before `write`, and when a second part would be needed.
+`correct` only needs exact old source text, not synthetic repeated context.
 
 | Variable | Default | What it does |
 |---|---|---|

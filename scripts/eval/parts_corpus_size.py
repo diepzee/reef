@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from reef import parts
 from reef.access import Principal
+from reef.config import get_settings
 from reef.methods import find
 
 
@@ -53,6 +54,8 @@ async def measure(source: Path, output: Path) -> dict:
     exported = json.loads(source.read_text())
     rows = []
     reader = find._read_engram
+    settings = get_settings().search
+    original_parts = settings.parts
     principal = Principal(uuid4(), "benchmark@example.invalid")
     try:
         for index, engram in enumerate(exported["engrams"]):
@@ -73,12 +76,18 @@ async def measure(source: Path, output: Path) -> dict:
                 "linked_from": [],
             }
 
-            async def authorized(*_args, current=payload):
+            async def authorized(*_args, current=payload, **_kwargs):
                 return current.copy()
 
             find._read_engram = authorized
             document = await asyncio.to_thread(parts.Document, body)
+            settings.parts = False
             deliveries = {"whole": [await find._open_one(principal, base, None, None)]}
+            settings.parts = True
+            if deliveries["whole"] != [
+                await find._open_one(principal, base, None, None)
+            ]:
+                raise ValueError("Whole payload differs between switch off and on.")
             for name, start in (
                 ("first", 0),
                 ("middle", max(0, len(body) // 2 - 2500)),
@@ -110,6 +119,7 @@ async def measure(source: Path, output: Path) -> dict:
             )
     finally:
         find._read_engram = reader
+        settings.parts = original_parts
     result = {"count": len(rows), "policies": {}}
     for policy in ("whole", "first", "middle", "last", "walk"):
         result["policies"][policy] = {

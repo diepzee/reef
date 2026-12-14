@@ -1,5 +1,8 @@
 # RUG-158 review rework — PR #303
 
+Historical first rework. The [second-review report](engram-parts-second-review-2026-12-14.md)
+supersedes its design and unresolved usage limitation.
+
 ## Design
 
 Refs now use `space/path.md#part=1:<16-hex-digest>:start-end`, with absolute
