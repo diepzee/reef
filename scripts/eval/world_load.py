@@ -208,7 +208,11 @@ async def ensure_shared_space(principal: Principal, alias: str) -> None:
 
 
 async def load_export(
-    principal: Principal, export: dict[str, Any], *, dated: bool = False
+    principal: Principal,
+    export: dict[str, Any],
+    *,
+    dated: bool = False,
+    file_namespace: str | None = None,
 ) -> Loaded:
     """Write a world export into a person's spaces.
 
@@ -234,6 +238,7 @@ async def load_export(
 
     :param principal: the person
     :param export: the parsed ``export.json``
+    :param file_namespace: optional isolated eval-copy key namespace; content stays unchanged
     :param dated: give new engrams their source date as creation time
     :returns: what was written
     :raises LoadError: when the export is broken, or the database holds
@@ -249,7 +254,7 @@ async def load_export(
     for space in export["spaces"]:
         for item in space["files"]:
             files += await _store_file(
-                principal, space["alias"], export["digest"], item
+                principal, space["alias"], file_namespace or export["digest"], item
             )
     return Loaded(engrams, files)
 

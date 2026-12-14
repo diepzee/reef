@@ -137,3 +137,77 @@ prompt and one-decision/two-open/80,000-character rule stay eval-only.
 Product wording now defines body length and partial explicitly and calls
 out comparisons; no post-choice model measurement was made. New runs must
 use new results folders because the code/protocol snapshot has changed.
+
+## RUG-152: scattered-topic gate, fixed before measurement (14 December 2026)
+
+Load the frozen world and every engram in the supplied scenario file together.
+Only questions with kind `scattered` are measured, in file order; `--only` may
+select ids without dropping their distractors or the other scenarios' engrams.
+`--also-load` adds a second file to that same memory without asking its questions.
+Original files and labels stay unchanged. Non-owner author labels import as the
+single fictional member in `gezin`; imports into private `personal` use the
+owner, without granting another identity private access. Preserve original
+labels and this mapping in artifacts. This gate does not measure authorship.
+
+Three independent answers per question, using `gpt-6.2-sol` and the existing,
+unchanged yes/no fact judge. No criterion or result is a tuning target.
+
+- **a, one recall:** one default product recall with the exact question, five
+  results, all accessible spaces. Give its actual MCP text, including current
+  completeness/open fields, to the existing answer instruction. No index,
+  additional retrieval or opened bodies are added.
+- **b, assistant loop:** automatically call the real `load_index` once, as the
+  protocol requires. Supply its actual text, including protocol/persona/index,
+  and the live `recall` and `open` descriptions and input schemas. The same
+  answerer selects a structured next action; the harness invokes the real
+  in-process MCP tool, then supplies its exact text. Every round resends the
+  full transcript through the isolated Codex hook; native Codex host tools
+  remain disabled. This is a bounded assistant loop, not a forced question
+  about whether to open, and not a native persistent Codex tool session.
+  The instruction never identifies scattered facts or supplies answer labels.
+- b allows **four recalls**, each **five results**, with wording and optional
+  space chosen by the model; **four open calls**, each at most **five refs**;
+  and **80,000 delivered tool-text characters**, including the initial index.
+  This allows several ordinary searches and a 40,000-character engram plus
+  other evidence, while bounding reading cost. Each attempted action uses
+  one of eight action turns, even if refused for invalid arguments or a
+  spent budget. Product calls that return errors consume their call allowance.
+  The next round after eight action turns can only return a final answer.
+  If a reply exceeds the remaining text budget, journal it but withhold the
+  entire reply, return a budget notice and require the final answer next.
+  Never truncate a product reply or count withheld refs as seen. The model
+  may finish earlier; it need not spend its budget. Count tool text once,
+  excluding the duplicate structured MCP result, schemas and transport framing.
+- **c, right engrams:** supply complete bodies of all labelled right engrams
+  through the existing oracle answer instruction. No five-engram limit.
+
+The b instruction, verbatim:
+
+> Answer the user's question from this person's Reef memory. The initial load_index has already been called. Follow its operating protocol and the supplied real tool descriptions. Choose your next recall or open call, or give your final answer. Return the call arguments as a JSON object encoded in the arguments string; for an answer use arguments='{}'. You may make at most four recall calls (five results each) and four open calls (at most five refs each). Total delivered tool text, including load_index, is limited to 80000 characters. An over-budget result is withheld whole and ends tool access. At exhaustion give the best supported answer from what you have received and say what memory does not establish. Do not guess. Do not use outside knowledge or host tools.
+
+Each repeat has a separate, stable session id for the product's normal search
+history, including on resume. Completed model and tool replies are reused,
+never silently rerun. Interrupted requests require explicit `--retry-incomplete`;
+retrying an ambiguous read may have recorded its search twice, so report such
+retries. Bind resume to the files, model, world, settings, code and protocol.
+Store every model input, action, tool argument/result, answer and fact verdict.
+No stored content, links or vectors may change during measurement; normal
+read/search logs may grow. No worker runs against this memory.
+
+Before answers, run the original ten correct/wrong/vague judge checks plus six
+new fictional complete-list challenges (three Dutch, three English). Each
+challenge has a complete paraphrase that must pass, a missing list element that
+must fail, an added distractor that must fail, and an outdated current value
+that must fail. Stop if any calibration expectation fails.
+
+Report majority passes overall and by 3–4, 5–7 and 8–10 unique right engrams;
+show empty bands and out-of-range counts explicitly. For a report needed refs
+among the first five. For b report per repeat calls, text characters, needed refs
+seen in a delivered passage/body, and needed refs seen in full. An index title
+alone does not count; a partial passage does not prove that the needed fact was
+seen. Keep these finding/reading metrics separate from answer correctness.
+
+Use a local embedding service with the product timeout/defaults. Refuse lexical
+fallback. If memory reaches the product's reranker threshold, stop: this runner
+has no verified local reranker. Never change that threshold to run a blind set.
+No production, dream, Gemini, blind-file access or threshold tuning is involved.
