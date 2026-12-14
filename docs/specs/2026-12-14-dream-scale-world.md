@@ -37,13 +37,27 @@ Freeze habits before generating: a preference for quick capture on busy days,
 explicit documents for durable decisions, and logs for repeated activity.
 Record every session, tool argument, result, refusal and revision.
 
-The pilot is a **scripted assistant replay**, not an autonomous-model claim:
+The first pilot was a **scripted assistant replay**, not an autonomous-model claim:
 authored session messages and write choices exercise `write`, `remember`
 and `log`. It makes the ledger and measurement contract reviewable without
 paying to generate thousands of unread outputs. Its author also writes the
 development questions, so it is not blind. Do not extrapolate its retrieval
 scores as proof that the full simulator is realistic. A later model writer
 must be checked against a sample of this contract before scaling.
+
+**Second pilot, RUG-156, declared 14 December:** replace those filing choices
+with the conversation runner's actual Codex assistant and unchanged Reef
+tools/protocol. Forty chronological sessions per profile use the same life
+assertions. A many-notes person gives short updates; a living-documents person
+also pastes their dated notebook and supplies files. Inputs, not assistant
+filing instructions, differ. The exact frozen rules are in
+`eval/dream/scale/ASSISTANT-PROTOCOL.md`. The rounded production shape is
+calibration, not a quota. Measure both engram count and length/revision growth;
+do not equate 1,000 sessions with 1,000 engrams. Review literal source spans
+after writing and before retrieval; distinguish omitted, removed and uncertain
+facts, and file evidence from assistant-written evidence. Real reads populate
+usage. A pending assistant turn is not automatically repeated: several writes
+may already have committed. Stop after these pilots for human review.
 
 ## Questions, separation and measures
 
@@ -105,7 +119,9 @@ with a 512-token limit: it is an alternative, not established equivalence.
 Commands: `docker build -t reef-rerank-scale deploy/rerank`, then
 `docker run --rm -p 127.0.0.1:8787:8080 reef-rerank-scale`. A host unable to
 run the pinned image needs a compatible host or a separately labelled build.
-Neither reranker build nor equivalence is tested in this sub-1,000 pilot.
+Neither reranker build nor equivalence was tested in the first pilot.
+The second pilot builds the pinned image and freezes an eight-query bilingual
+comparison before scoring; its results are reported separately from retrieval.
 
 Before a large run, replay a frozen bilingual set of query/candidate pairs
 against both local implementations. Compare top-five membership, pair order,
@@ -129,6 +145,9 @@ tokens. Cost is `input × provider input rate + output × output rate`; no
 unverified model price is assumed. At 5–15 seconds a call, sequential time
 is roughly 4–37 hours, plus embedding and verification. These are planning
 assumptions to replace with a small writer sample, not pilot measurements.
+The second pilot replaces these assumed timings and creation rates in its
+report; a fixed household can keep revising the same topics indefinitely,
+so session count alone does not establish an eventual engram count.
 Scripted generation has no paid model cost; project its replay and embedding
 time from the pilot separately, with allowance for longer engrams.
 The full run must explicitly record a larger local embedding daily allowance
@@ -156,5 +175,5 @@ Exports and raw measures stay under ignored
 Before scaling, the owner reads diverse pilot exports and decides whether
 the life and recording habits feel plausible. Open decisions: household
 continuity versus a new household; the eventual writer/provider and budget;
-whether a scripted or autonomous assistant is the main benchmark. No
+the additional life events and person-supplied documents needed at scale. No
 generation of 3,000 engrams is authorised by this pilot run.

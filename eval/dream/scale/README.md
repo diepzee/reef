@@ -1,7 +1,10 @@
 # Scale pilot
 
-Everything here is fictional. This is a scripted assistant replay, not an
-autonomous assistant or a representative 3,000-engram benchmark.
+Everything here is fictional. Two small pilots share a dated household ledger;
+neither is a representative 3,000-engram benchmark.
+
+The first pilot below is preserved. The **second pilot uses an actual
+assistant**, described under “Paired assistant pilot”. Neither is a scale result.
 
 - `pilot.json`: roster, dated truth assertions and 114 session messages/tool
   choices, authored before retrieval. The first three months of a new
@@ -42,3 +45,60 @@ Markdown, ledger, source map and result table. Raw payloads are in
 session's inputs/results are retained. Results and generated exports are
 ignored by git. No large-world generator is enabled: this runner limits
 sessions to 180 and stops at the reranker threshold.
+
+## Paired assistant pilot
+
+`ASSISTANT-PROTOCOL.md` fixes the rules before calls. `assistant-sessions.json`
+contains forty paired person inputs from the same ledger, without the first
+pilot's filing choices. The assistant sees only its profile's message and
+uploaded file refs, not ledger ids, questions or future material.
+
+Prerequisites: the existing test-conversation Codex sign-in (checked with
+`CODEX_HOME=~/.reef-conversations/codex codex login status`), local Ollama,
+and the dedicated databases as above. No sign-in file is read by this runner.
+Use the repository virtualenv and a worktree scratch directory:
+
+```sh
+mkdir -p eval/dream/build/scale-assistant/scratch
+env -u DATABASE_URL -u REEF_MIGRATION_DATABASE_URL \
+  TMPDIR="$PWD/eval/dream/build/scale-assistant/scratch" \
+  REEF_EMBEDDING_URL=http://127.0.0.1:11434 REEF_FILE_TEXT=true \
+  .venv/bin/python scripts/eval/dream_scale_assistant.py run \
+  --database reef_dream_c --profile many \
+  --output eval/dream/build/scale-assistant/many
+```
+
+For the other profile use `--database reef_dream_b --profile living` and
+`--output eval/dream/build/scale-assistant/living`. These are fresh fictional
+owners; other accounts are never reset. The same command resumes only completed,
+unchanged sessions. A failed/pending session requires inspection: do not delete
+its marker and resend an uncertain write. Local object storage replaces remote
+storage; the person uploads through the product attachment path, and the real
+file reader and embedding code process the files before the assistant sees them.
+All ordinary MCP tools remain available; there is no scripted engram writer.
+
+Read each output's `README.md`, `engrams/`, `files/`, `history.json` and
+`sessions/`. Private reasoning events are not saved. Review ledger assertions
+against those sources **before** running retrieval. Write `evidence.json` as a
+mapping from every ledger fact id to zero or more `{ref, version, quote}` entries;
+quotes must be literal spans that support the fact in context. Record omissions,
+uncertainties, removed facts and the review in `source-review.json`, with
+`reviewed: true` and `sources_hash` from `dream_scale.digest` of the merged
+`snapshot.json` and `file-pages.json` dictionaries. Then use the same CLI with
+action `measure` (profile is unnecessary). It preserves completed measurements.
+Unrecorded required facts are flagged separately from retrieval misses.
+
+## Frozen reranker probe
+
+`rerank-probe.json` is eight bilingual queries with fifteen fixed fictional
+passages each. Build `deploy/rerank/Dockerfile` unchanged and run it on a local
+port. The comparator uses `scripts/eval/rerank_server.py`'s handler with a
+full-precision CrossEncoder pinned to the same official revision listed in the
+design (`rerank_server.py --port 18788 --device cpu --revision
+953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e`). Its dependencies can be installed
+with `uv run --no-project --with sentence-transformers`, keeping `UV_CACHE_DIR`,
+`HF_HOME` and `TMPDIR` under the worktree's ignored build folder. Run
+`scripts/eval/dream_scale_rerank.py --production <local-url>
+--reference <local-url> --output <new-json-path>`. It saves scores, rankings,
+latency and five-second fallbacks; longer diagnostic requests are labelled.
+This comparison does not imply identical results on every future query.
