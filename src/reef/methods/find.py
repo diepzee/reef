@@ -686,7 +686,8 @@ async def brief(
     """Return the engrams that bear on a topic, ready to advise or prepare on.
 
     Ranked by :func:`reef.search.search_engrams`, engrams only. It is never
-    primed: the session must not decide what gets recorded as use. Spreading
+    primed: the session must not decide what gets recorded as use. For the
+    same reason the reader's activation does not lift it. Spreading
     still applies. With reading of files switched on, files are not searched,
     so none takes the place of
     an engram. A log, an engram tagged ``log``, gives its last ``entries``
@@ -724,6 +725,7 @@ async def brief(
             BRIEF_ENGRAMS,
             log=False,
             earlier=[],
+            activation=False,
             files=not get_settings().reading.enabled,
         )
     except AccessDenied:

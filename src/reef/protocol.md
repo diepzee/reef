@@ -66,6 +66,7 @@ A complete passage has `passage_is_partial` false and no `read_more` call.
 An engram that rose because of this session's earlier results or because a
 good match links to it carries `why`, with its original place and the sources.
 Tell the person why it came up when that helps.
+`used_before` in `why` means the person's own earlier use of it helped.
 
 **Advise with `brief`.** It returns the engrams that bear on a topic: the
 latest entries of each log, and the text of everything else. Use it before a

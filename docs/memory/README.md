@@ -68,7 +68,7 @@ stopped for good unless the facts change.
 | Sixteen workflow tools | Live | 20 Nov 2026 | RUG-40 |
 | Wiki links and backlinks | Live | 18 Nov 2026 | RUG-36 |
 | Typed links, "replaces" steps back in search | Live | 27 Nov 2026 | RUG-36, RUG-97 |
-| Usage log and activation | Live (recorded; nothing ranks by it) | 18 Nov 2026 | RUG-23 |
+| Usage log and activation | Live (recorded; a search lift from it is off by default) | 18 Nov 2026 | RUG-23 |
 | Search log | Live | 19 Nov 2026 | RUG-34, RUG-89 |
 | Call log | Live | 23 Nov 2026 | RUG-40, RUG-45 |
 | Per-account Memory settings | Live | 1 Dec 2026 | RUG-103 |
