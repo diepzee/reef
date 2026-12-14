@@ -40,11 +40,9 @@ async def build_instructions(principal: Principal) -> str:
     persona = await get_engram(principal, "personal", PERSONA_PATH)
     text = PROTOCOL
     if get_settings().search.parts:
-        text = text.replace(
-            "An engram that rose because",
-            PARTS_PROTOCOL + "\nAn engram that rose because",
-            1,
-        )
+        start = text.index("For each engram, recall gives")
+        end = text.index("An engram that rose because", start)
+        text = text[:start] + PARTS_PROTOCOL.rstrip() + "\n\n" + text[end:]
     parts = [text]
     if persona:
         parts.append(persona.body)

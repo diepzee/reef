@@ -179,6 +179,7 @@ NOT_TOOLS = {
     "section",
     "text",
     "to_path",
+    "whole_ref",
 }
 
 #: Words in the skill and the plugin commands that are not tools either. The
