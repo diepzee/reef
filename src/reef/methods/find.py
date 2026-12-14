@@ -47,7 +47,7 @@ from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
 from reef.protocol import build_instructions
-from reef.search import recall_hits, search_engrams
+from reef.search import search_engrams
 from reef.spaces import member_names, space_owner
 
 logger = logging.getLogger(__name__)
@@ -255,7 +255,9 @@ async def recall(
     """
     principal = caller.principal
     try:
-        hits = await recall_hits(principal, question, space, limit)
+        hits = await search_engrams(
+            principal, question, space, limit, recall=True, log=True, passages=True
+        )
     except AccessDenied:
         raise MethodError("unknown_space") from None
     if not hits:

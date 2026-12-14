@@ -2593,6 +2593,7 @@ async def search_engrams(
     query: str,
     space: str | None = None,
     limit: int = 10,
+    recall: bool = False,
     **options,
 ) -> list[dict]:
     """Search normally and mark generated overviews against live source versions.
@@ -2607,6 +2608,8 @@ async def search_engrams(
     :param options: ordinary search options
     :returns: search payloads with visible provenance where applicable
     """
+    if recall:
+        return await recall_hits(principal, query, space, limit)
     return await _search_engrams(principal, query, space, limit, **options)
 
 
@@ -2626,6 +2629,10 @@ async def recall_hits(
     async with transaction_scope():
         await arm(principal)
         aliases = await alias_map(principal)
+        if space is not None:
+            await resolve_space(principal, space)
+        if not aliases:
+            return []
         rows = await Engram.select(Engram.version, Engram.dream_provenance).where(
             Engram.space_id.is_in(
                 [i for i, a in aliases.items() if space is None or a == space]
