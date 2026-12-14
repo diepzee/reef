@@ -91,8 +91,7 @@ answers and verdicts remain intact. Each overview is exported under
 Product: 364 targeted whole-file tests passed, including migration-chain checks.
 The first full run found seven failures: one unknown-space guard and six tests
 whose existing search boundary had been bypassed. The boundary and guard were
-fixed; all 140 affected whole-file tests then passed. A second full run is in
-progress. Frontend, image, changelog and release checks passed on the updated PR;
+fixed; all 140 affected whole-file tests then passed. The second full workspace run passed: 4,062 passed, 6 skipped in 425.52 seconds. Frontend, image, changelog and release checks passed on the updated PR;
 backend checks remain pending at this writing.
 
 Eval: 29 offline tests passed before the live run. During calibration, before
