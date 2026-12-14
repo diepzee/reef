@@ -4,7 +4,7 @@
   "scenario_sha256": "fc635a41e42469113d78f1dd6fa19ca621b7b105ecab7fceefde59bc66059648",
   "code_sha256": {
     "src/reef/parts.py": "0dd248ad0f05c4eff922a2975691de90dae54666f94107b08da71fba31f444be",
-    "src/reef/search.py": "42cbacc90bdd3d1996a9c4d8b2ce9e77496586e24b80e42e1395c95d0ab19259",
+    "src/reef/search.py": "de0495b171ac873359b6c2f0b2226a112b97de937abb5b681aae8ea379967126",
     "src/reef/methods/find.py": "8980517adb57d61ee7bc34c4b0b685367028f4808c7145bdb2ef2442b177877e",
     "scripts/eval/recall_long.py": "db090fd0f6a4327d1de0ed2af0a5d8b3c0fe40c5fce6a937f0f989340b3d3736"
   },
@@ -32,7 +32,7 @@
       ],
       "covered": true,
       "body_chars": 19907,
-      "delivered_chars": 30052,
+      "delivered_chars": 30051,
       "opens": 3
     },
     {
@@ -149,8 +149,8 @@
         true
       ],
       "covered": true,
-      "body_chars": 22631,
-      "delivered_chars": 32304,
+      "body_chars": 22867,
+      "delivered_chars": 32537,
       "opens": 3
     },
     {

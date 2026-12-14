@@ -42,17 +42,17 @@ questions in each condition; this is coverage, not answer correctness.
 
 | Question | Before JSON chars | After JSON chars | Before opens | After opens | Evidence before / after |
 |---|---:|---:|---:|---:|---|
-| s0-03, house keys | 21,755 | 30,052 | 2 | 3 | all / all |
+| s0-03, house keys | 21,755 | 30,051 | 2 | 3 | all / all |
 | s0-07, migration runs | 17,820 | 17,820 | 2 | 2 | all / all |
 | s0-11, pottery glaze | 21,750 | 24,681 | 2 | 2 | all / all |
 | s0-15, knee recovery | 19,748 | 19,931 | 2 | 2 | all / all |
 | s0-19, school fair | 27,517 | 22,985 | 2 | 2 | all / all |
-| long-engram-deep-fact | 28,399 | 32,304 | 2 | 3 | all / all |
+| long-engram-deep-fact | 28,399 | 32,537 | 2 | 3 | all / all |
 | long-engram-spread-facts | 41,920 | 34,703 | 2 | 3 | all / all |
 | long-engram-no-open-needed | 27,612 | 22,476 | 2 | 2 | all / all |
-| **Mean** | **25,815.1** | **25,619.0** | **2.0** | **2.4** | **8/8 / 8/8** |
+| **Mean** | **25,815.1** | **25,648.0** | **2.0** | **2.4** | **8/8 / 8/8** |
 
-Mean body/passage characters: **22,986.2 before; 19,287.8 after**. Full JSON
+Mean body/passage characters: **22,986.2 before; 19,317.2 after**. Full JSON
 counts include metadata, outlines and copyable refs. Outlines offset most of
 the body savings in this small set. Four original long cases are below the
 new 6,000-character threshold; their own short-source behavior stays unchanged,
@@ -62,8 +62,9 @@ opened by this fixed policy, deliberately exposing that policy's cost.
 Reproduce with the deterministic command and blind scenario format in
 [`RECALL-LONG.md`](../../eval/dream/headroom/RECALL-LONG.md). Local exact
 deliveries and code/input digests are under
-`eval/dream/results/rug158-known-02/`; the final rerun had exactly the same
-metrics as the first run. The compact result is committed as
+`eval/dream/results/rug158-known-03/`. The final run includes the oversized
+paragraph offset fix described below; budgets and scenarios stayed frozen.
+The compact result is committed as
 [`parts-result-v1.json`](../../eval/dream/headroom/parts-result-v1.json).
 Private questions were never inspected.
 
@@ -74,6 +75,10 @@ Private questions were never inspected.
   attempt failed to connect to local PostgreSQL and ran no assertions;
   the authorized rerun passed.
 - `JUST_DOTENV_LOAD=false just lint`: passed.
+- An added deep-paragraph test caught a real edge case: a semantic piece can
+  start inside a word, where the snippet locator's word-boundary check refuses
+  it. Part shaping now locates exact source text before using the normalized
+  snippet fallback. The test verifies a nonzero offset in a single large block.
 - Full local conversation set, once: **31 pass, 1 review, 5 skipped, 2 fail**,
   using gpt-6-astra with lexical retrieval. The five skips require the absent
   local file service. `not-in-memory` is explicitly marked for human review.

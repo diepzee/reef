@@ -2017,8 +2017,15 @@ def _part_payload(hit: dict, body: str, query: str) -> None:
     positions = [0] + [match.end() for match in re.finditer(r"\n+", passage)]
     span = None
     for position in positions:
-        candidate = _plain(passage[position:]).strip()
-        if candidate and (span := _locate(candidate, body)) is not None:
+        candidate = passage[position:].strip()
+        # A semantic piece of one oversized paragraph can start inside a
+        # word. Preserve literal source coordinates before applying the
+        # word-boundary-aware locator used for PostgreSQL snippets.
+        if candidate and (at := body.find(candidate)) >= 0:
+            span = (at, at + len(candidate))
+            break
+        plain = _plain(candidate).strip()
+        if plain and (span := _locate(plain, body)) is not None:
             break
     if span is None:
         snippet = _plain(hit["snippet"]).strip()
