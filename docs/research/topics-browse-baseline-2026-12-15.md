@@ -2,9 +2,10 @@
 
 The baseline completed **72 conversations in 40.66 minutes**, with two distinct
 conversations for each of 36 questions. It made 246 product tool calls and
-received 3,273,583 counted characters. The database stayed unchanged. Answer
-quality is reserved for an independent judge from another model family; the
-runner and its author have not graded the answers.
+received 3,273,583 counted characters. The database stayed unchanged. An
+independent blind judge from another model family rated all 72 cases correct,
+subject to the detail-level caveat below. The runner and its author did not
+grade the answers.
 
 ## Method
 
@@ -32,7 +33,7 @@ This is a distinction between the script and stored memory, not a disagreement
 with the corrected answer key. No other correction was disputed.
 
 Browse-11 and browse-30 use the same 15 engrams, and browse-19 is a subset of
-browse-22. Those scores will not be independent. Repeats also do not increase
+browse-22. Those scores are not independent. Repeats also do not increase
 the number of independent questions. Three whole-subject questions have two
 provenance engrams but can be answered from one because the second repeats
 facts. The approved key distinguishes the union of supporting notes from the
@@ -86,6 +87,14 @@ Separate medians do not necessarily add up to the median total.
 | Counts and overviews | 1 | 1 | 0.5 |
 | Unanswerable | 1 | 1 | 1 |
 
+Across the 24 one-off list conversations, the assistant made 44 `load_index`,
+35 `recall` and 7 `open` calls: medians of two, one and zero respectively.
+The fixture assistant had already placed 30 engrams in `personal/aankopen`
+and 29 in `personal/persoonlijk`. Together these two folders hold all 59
+one-off engrams, out of 89 authored engrams. These list questions therefore
+tested a memory whose one-off matters were already concentrated in two
+assistant-created folders, with that organisation available through the index.
+
 The totals were 94 `load_index`, 99 `recall` and 53 `open` calls. Summed
 conversation duration was 2,431.36 seconds. Continuous run duration, including
 between-session checks, was 2,439.56 seconds, or 0.678 hours. The before/after
@@ -100,6 +109,24 @@ run from conversation process launch to exit; the overall deadline also includes
 between-session checks. These cost observations do not establish whether the
 answers were correct or whether topics would improve them.
 
+## Independent judging
+
+The blind judge from another model family rated **72 of 72 cases correct** and
+**394 of 394 expected items found**, with **0 wrong or invented items**.
+All **8 of 8 no-answer cases** were handled correctly. These are the judge's
+results from `verdicts.json`, not scores assigned by the runner or its author.
+
+The judge notes about ten items where secondary detail, such as pick-up windows
+or contact names, was left out. Those items would count as partial under a
+stricter rule requiring every such detail. The perfect case and item counts
+therefore do not mean every secondary detail was reproduced. No stricter
+aggregate score has been calculated.
+
+The coordinator's separate mechanical cross-check found **311 of 314 expected
+amounts verbatim** in the answers. This checks literal amount coverage, not the
+correctness of every statement. The overlapping questions and repeats described
+above remain limits on treating these scores as independent evidence.
+
 ## Validation and artifacts
 
 `just test-py --noconftest tests/test_topics_browse.py` passed all nine pure
@@ -110,20 +137,20 @@ checks do not connect to another database. Ruff and whitespace checks passed.
 The blind judging file contains 72 shuffled cases. Each saved answer is copied
 verbatim, with its approved question, expected items and vetter notes. It has no
 model, arm, repeat or run label. `judging-key.json` is separate and must not go
-to the judge. No quality scores have been produced.
+to the judge. The independent judge's results are in `verdicts.json`.
 
 Private artifacts are under
 `~/.reef-eval-private/topics-fiction/2026-12-15/browse/`: the original draft and
 vetting, `questions-approved.json`, `method.md`, `manifest.json`, the run log,
 `sessions/`, `tool-timing/`, `started.json`, `finished.json`, `measurements.json`,
-`judging.json` and `judging-key.json`. Full answers stay outside git. The judging
-file is:
+`judging.json`, `judging-key.json` and `verdicts.json`. Full answers stay outside
+git. The judging file is:
 
 ```text
 ~/.reef-eval-private/topics-fiction/2026-12-15/browse/judging.json
 ```
 
-The coordinator arranges judging by another model family. The commands used were
+The coordinator arranged judging by another model family. The commands used were
 `.venv/bin/python scripts/eval/topics_browse.py approve`, then `freeze`, `run`
 and `finish`. The runner refuses to overwrite the approved set, refreeze the
 method or replay a started run.
