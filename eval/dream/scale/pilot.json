@@ -1,0 +1,3355 @@
+{
+  "format": "reef-scale-pilot-v1",
+  "fictional": true,
+  "writer": "scripted assistant, authored before retrieval",
+  "period": [
+    "2024-01-01",
+    "2024-03-31"
+  ],
+  "household": {
+    "owner": "nora",
+    "partner": "mats",
+    "children": [
+      "liv",
+      "bo"
+    ],
+    "place": "Dauwdam (fictional)"
+  },
+  "entities": [
+    {
+      "id": "washer",
+      "name": "Wasmachine thuis",
+      "kind": "topic"
+    },
+    {
+      "id": "atelier",
+      "name": "Liv bij De Vormschuur",
+      "kind": "topic"
+    },
+    {
+      "id": "garden",
+      "name": "Vak B7 bij De Zaaikorf",
+      "kind": "topic"
+    },
+    {
+      "id": "trip",
+      "name": "Weekend Duinrade maart 2024",
+      "kind": "topic"
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen archiefproject",
+      "kind": "topic"
+    },
+    {
+      "id": "shelf",
+      "name": "Buurtboekenkast",
+      "kind": "topic"
+    },
+    {
+      "id": "bike",
+      "name": "Bos schoolfiets",
+      "kind": "topic"
+    },
+    {
+      "id": "network",
+      "name": "Draadlicht thuis",
+      "kind": "topic"
+    },
+    {
+      "id": "food",
+      "name": "Eten en voorraad",
+      "kind": "topic"
+    },
+    {
+      "id": "reading",
+      "name": "Noras leesclub",
+      "kind": "topic"
+    },
+    {
+      "id": "nora",
+      "name": "Nora",
+      "kind": "person"
+    },
+    {
+      "id": "mats",
+      "name": "Mats",
+      "kind": "person"
+    },
+    {
+      "id": "liv",
+      "name": "Liv",
+      "kind": "person"
+    },
+    {
+      "id": "bo",
+      "name": "Bo",
+      "kind": "person"
+    },
+    {
+      "id": "evi",
+      "name": "Evi",
+      "kind": "person"
+    },
+    {
+      "id": "pavel",
+      "name": "Pavel",
+      "kind": "person"
+    }
+  ],
+  "facts": [
+    {
+      "id": "f001",
+      "entity": "washer",
+      "property": "budget",
+      "value": "Voor de nieuwe wasmachine houden we maximaal 620 euro vrij.",
+      "quote": "Voor de nieuwe wasmachine houden we maximaal 620 euro vrij.",
+      "observed": "2024-01-01",
+      "valid_from": "2024-01-01",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De oude maakt lawaai bij het centrifugeren. Ik wil eerst meten of een nieuw toestel door de kelderdeur kan; een vergelijking op alleen de prijs is niet genoeg."
+    },
+    {
+      "id": "f002",
+      "entity": "washer",
+      "property": "door",
+      "value": "De kelderdeur is 68 cm breed.",
+      "quote": "De kelderdeur is 68 cm breed.",
+      "observed": "2024-01-09",
+      "valid_from": "2024-01-09",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Mats heeft tussen de kozijnen gemeten, niet tussen de deurbladen. Zet die maat bij de bestelling zodat we niet pas bij levering ontdekken dat het toestel niet binnen kan."
+    },
+    {
+      "id": "f003",
+      "entity": "washer",
+      "property": "price",
+      "value": "De offerte van Waterwilg bedraagt 579 euro inclusief levering.",
+      "quote": "De offerte van Waterwilg bedraagt 579 euro inclusief levering.",
+      "observed": "2024-01-17",
+      "valid_from": "2024-01-17",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Afvoer van het oude toestel staat apart op de offerte. Ik heb nog niet bevestigd; eerst wil ik weten of de bezorgers de trap doen."
+    },
+    {
+      "id": "f004",
+      "entity": "washer",
+      "property": "delivery",
+      "value": "De wasmachine wordt op 6 februari 2024 geleverd.",
+      "quote": "De wasmachine wordt op 6 februari 2024 geleverd.",
+      "observed": "2024-01-25",
+      "valid_from": "2024-01-25",
+      "valid_to": "2024-02-01",
+      "kind": "plan",
+      "context": "Waterwilg heeft de keldertrap bevestigd. Mats neemt die ochtend vrij; ik zorg dat de gang leeg is."
+    },
+    {
+      "id": "f005",
+      "entity": "washer",
+      "property": "delivery",
+      "value": "De wasmachine wordt op 9 februari 2024 geleverd, in plaats van 6 februari.",
+      "quote": "De wasmachine wordt op 9 februari 2024 geleverd, in plaats van 6 februari.",
+      "observed": "2024-02-01",
+      "valid_from": "2024-02-01",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "Het toestel is later binnengekomen. De zaak heeft zelf gebeld; Mats verplaatst zijn vrije ochtend. De prijs blijft volgens het gesprek gelijk.",
+      "supersedes": "f004"
+    },
+    {
+      "id": "f006",
+      "entity": "washer",
+      "property": "outcome",
+      "value": "De wasmachine is op 9 februari 2024 geplaatst en aangesloten.",
+      "quote": "De wasmachine is op 9 februari 2024 geplaatst en aangesloten.",
+      "observed": "2024-02-09",
+      "valid_from": "2024-02-09",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De bezorgers hebben de verpakking meegenomen. Eén slang lag tegen de muur; ze hebben die verlegd voor het proefprogramma."
+    },
+    {
+      "id": "f007",
+      "entity": "washer",
+      "property": "programme",
+      "value": "Het dagelijkse wasprogramma duurt 58 minuten.",
+      "quote": "Het dagelijkse wasprogramma duurt 58 minuten.",
+      "observed": "2024-02-17",
+      "valid_from": "2024-02-17",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Voor handdoeken gebruiken we voorlopig het langere programma uit het boekje. Dit is mijn eigen meting van het korte programma, geen algemene claim over de machine."
+    },
+    {
+      "id": "f008",
+      "entity": "washer",
+      "property": "warranty",
+      "value": "De aankoopbon van de wasmachine zit in de blauwe huishoudmap.",
+      "quote": "De aankoopbon van de wasmachine zit in de blauwe huishoudmap.",
+      "observed": "2024-03-01",
+      "valid_from": "2024-03-01",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De bevestiging van Waterwilg is uitgeprint met de leveringsbon. Niet tussen de handleidingen leggen; daar vinden we betalingen nooit terug."
+    },
+    {
+      "id": "f009",
+      "entity": "washer",
+      "property": "maintenance",
+      "value": "Op 22 maart 2024 hebben we het filter van de wasmachine schoongemaakt.",
+      "quote": "Op 22 maart 2024 hebben we het filter van de wasmachine schoongemaakt.",
+      "observed": "2024-03-22",
+      "valid_from": "2024-03-22",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Er zat een muntje in. Na het terugplaatsen draaide het proefprogramma zonder lekkage. Volgende keer eerst een lage bak klaarzetten."
+    },
+    {
+      "id": "f010",
+      "entity": "atelier",
+      "property": "preference",
+      "value": "Liv wil op woensdag naar het kleiatelier van De Vormschuur.",
+      "quote": "Liv wil op woensdag naar het kleiatelier van De Vormschuur.",
+      "observed": "2024-01-02",
+      "valid_from": "2024-01-02",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Ze heeft het zelf gekozen na de open middag. We willen één activiteit proberen, niet meteen het hele jaar volplannen."
+    },
+    {
+      "id": "f011",
+      "entity": "atelier",
+      "property": "trial",
+      "value": "Liv heeft op 24 januari 2024 een proefles klei.",
+      "quote": "Liv heeft op 24 januari 2024 een proefles klei.",
+      "observed": "2024-01-10",
+      "valid_from": "2024-01-10",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "Een oud overhemd mag mee als schort. Mats brengt haar; ik haal haar na mijn werk op."
+    },
+    {
+      "id": "f012",
+      "entity": "atelier",
+      "property": "slot",
+      "value": "Livs wekelijkse kleiles begint om 14:30.",
+      "quote": "Livs wekelijkse kleiles begint om 14:30.",
+      "observed": "2024-01-18",
+      "valid_from": "2024-01-18",
+      "valid_to": "2024-02-21",
+      "kind": "record",
+      "context": "De bevestiging kwam vandaag. Ik heb gevraagd of ophalen door een andere ouder kan als onze werkuren botsen."
+    },
+    {
+      "id": "f013",
+      "entity": "atelier",
+      "property": "pickup",
+      "value": "Buurvrouw Evi mag Liv na de kleiles ophalen.",
+      "quote": "Buurvrouw Evi mag Liv na de kleiles ophalen.",
+      "observed": "2024-01-26",
+      "valid_from": "2024-01-26",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Evi staat met toestemming op de ophaallijst. Eerst even afspreken welke woensdagen; dit is geen vaste wekelijkse taak voor haar."
+    },
+    {
+      "id": "f014",
+      "entity": "atelier",
+      "property": "fee",
+      "value": "De eerste reeks kleilessen kost 96 euro en is betaald.",
+      "quote": "De eerste reeks kleilessen kost 96 euro en is betaald.",
+      "observed": "2024-02-03",
+      "valid_from": "2024-02-03",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De overschrijving staat in de huishoudrekening. Het gaat om de eerste reeks, niet om losse materiaalbestellingen."
+    },
+    {
+      "id": "f015",
+      "entity": "atelier",
+      "property": "slot",
+      "value": "Livs wekelijkse kleiles begint vanaf 21 februari 2024 om 15:00.",
+      "quote": "Livs wekelijkse kleiles begint vanaf 21 februari 2024 om 15:00.",
+      "observed": "2024-02-11",
+      "valid_from": "2024-02-21",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De begeleider moet de ruimte eerder delen. De mail noemt expliciet de lessen na de vakantie; vóór die datum blijft het oude uur gelden.",
+      "supersedes": "f012"
+    },
+    {
+      "id": "f016",
+      "entity": "atelier",
+      "property": "travel",
+      "value": "Mats brengt Liv op woensdagen met de bakfiets naar De Vormschuur.",
+      "quote": "Mats brengt Liv op woensdagen met de bakfiets naar De Vormschuur.",
+      "observed": "2024-02-19",
+      "valid_from": "2024-02-19",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Ik haal haar op de terugweg van de bibliotheek. Bij regen beslissen we die ochtend wie de auto nodig heeft."
+    },
+    {
+      "id": "f017",
+      "entity": "atelier",
+      "property": "result",
+      "value": "Liv heeft op 8 maart 2024 haar eerste geglazuurde kom mee naar huis genomen.",
+      "quote": "Liv heeft op 8 maart 2024 haar eerste geglazuurde kom mee naar huis genomen.",
+      "observed": "2024-03-08",
+      "valid_from": "2024-03-08",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Ze heeft hem zelf een groene rand gegeven. De kom staat op de kast totdat we weten of hij in de vaatwasser mag."
+    },
+    {
+      "id": "f018",
+      "entity": "atelier",
+      "property": "continuation",
+      "value": "Liv wil ook de volgende reeks kleilessen volgen.",
+      "quote": "Liv wil ook de volgende reeks kleilessen volgen.",
+      "observed": "2024-03-29",
+      "valid_from": "2024-03-29",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Nog niet ingeschreven. Eerst navragen of dezelfde groep doorgaat, want dat vindt ze belangrijker dan de dag."
+    },
+    {
+      "id": "f019",
+      "entity": "garden",
+      "property": "request",
+      "value": "We hebben een klein perceel aangevraagd bij buurttuin De Zaaikorf.",
+      "quote": "We hebben een klein perceel aangevraagd bij buurttuin De Zaaikorf.",
+      "observed": "2024-01-03",
+      "valid_from": "2024-01-03",
+      "valid_to": null,
+      "kind": "record",
+      "context": "We willen beginnen met groenten die niet dagelijks aandacht vragen. Mats wil er vooral in het weekend samen met de kinderen naartoe."
+    },
+    {
+      "id": "f020",
+      "entity": "garden",
+      "property": "plot",
+      "value": "Ons perceel bij De Zaaikorf is vak B7.",
+      "quote": "Ons perceel bij De Zaaikorf is vak B7.",
+      "observed": "2024-01-11",
+      "valid_from": "2024-01-11",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De beheerder heeft het aan de noordkant aangewezen. Er staat nog een oude rand van planken; die mogen we laten liggen."
+    },
+    {
+      "id": "f021",
+      "entity": "garden",
+      "property": "fee",
+      "value": "De jaarlijkse bijdrage voor vak B7 bedraagt 45 euro.",
+      "quote": "De jaarlijkse bijdrage voor vak B7 bedraagt 45 euro.",
+      "observed": "2024-01-19",
+      "valid_from": "2024-01-19",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Daar zit water bij, maar geen gereedschap. Ik heb het bedrag gereserveerd; betalen kan na de gezamenlijke startdag."
+    },
+    {
+      "id": "f022",
+      "entity": "garden",
+      "property": "start",
+      "value": "De startdag van De Zaaikorf is op 10 februari 2024.",
+      "quote": "De startdag van De Zaaikorf is op 10 februari 2024.",
+      "observed": "2024-01-27",
+      "valid_from": "2024-01-27",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "Iedereen ruimt eerst het gemeenschappelijke pad op. Zelf handschoenen meenemen; er is koffie maar geen lunch."
+    },
+    {
+      "id": "f023",
+      "entity": "garden",
+      "property": "key",
+      "value": "De sleutel van het waterpunt hangt in het tuinhuis aan de gele haak.",
+      "quote": "De sleutel van het waterpunt hangt in het tuinhuis aan de gele haak.",
+      "observed": "2024-02-04",
+      "valid_from": "2024-02-04",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Na gebruik meteen terughangen. Dit is de gedeelde sleutel, niet die van de ingang van het terrein."
+    },
+    {
+      "id": "f024",
+      "entity": "garden",
+      "property": "crops",
+      "value": "Voor vak B7 kiezen we erwten, snijbiet en radijs.",
+      "quote": "Voor vak B7 kiezen we erwten, snijbiet en radijs.",
+      "observed": "2024-02-12",
+      "valid_from": "2024-02-12",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Geen courgette dit jaar; we willen eerst zien hoeveel tijd het water geven kost. De kinderen mogen de radijs zaaien."
+    },
+    {
+      "id": "f025",
+      "entity": "garden",
+      "property": "compost",
+      "value": "Voor vak B7 hebben we vier zakken compost gekocht.",
+      "quote": "Voor vak B7 hebben we vier zakken compost gekocht.",
+      "observed": "2024-02-20",
+      "valid_from": "2024-02-20",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Ze staan nog droog onder de overkapping. Eerst het bed losmaken en dan mengen, niet als dikke laag laten liggen."
+    },
+    {
+      "id": "f026",
+      "entity": "garden",
+      "property": "peas",
+      "value": "De erwten in vak B7 zijn op 9 maart 2024 gezaaid.",
+      "quote": "De erwten in vak B7 zijn op 9 maart 2024 gezaaid.",
+      "observed": "2024-03-09",
+      "valid_from": "2024-03-09",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "We hebben een rij langs het rek genomen. Het label staat aan de padkant zodat niemand er per ongeluk over loopt."
+    },
+    {
+      "id": "f027",
+      "entity": "garden",
+      "property": "radish",
+      "value": "Op 30 maart 2024 waren de radijsplantjes zichtbaar in vak B7.",
+      "quote": "Op 30 maart 2024 waren de radijsplantjes zichtbaar in vak B7.",
+      "observed": "2024-03-30",
+      "valid_from": "2024-03-30",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Nog niet uitdunnen; eerst kijken welke rijtjes volledig opkomen. De snijbiet liet nog niets zien."
+    },
+    {
+      "id": "f028",
+      "entity": "trip",
+      "property": "dates",
+      "value": "Ons weekend in Duinrade staat gepland van 15 tot 17 maart 2024.",
+      "quote": "Ons weekend in Duinrade staat gepland van 15 tot 17 maart 2024.",
+      "observed": "2024-01-04",
+      "valid_from": "2024-01-04",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "We zoeken iets waar we met de trein kunnen komen. Geen strak programma; een wandeling en een rustige ochtend zijn genoeg."
+    },
+    {
+      "id": "f029",
+      "entity": "trip",
+      "property": "lodging",
+      "value": "We hebben twee nachten gereserveerd bij pension De Rietkamer.",
+      "quote": "We hebben twee nachten gereserveerd bij pension De Rietkamer.",
+      "observed": "2024-01-12",
+      "valid_from": "2024-01-12",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De bevestiging noemt een familiekamer met ontbijt. Ik wil nog navragen of we de tassen eerder mogen achterlaten."
+    },
+    {
+      "id": "f030",
+      "entity": "trip",
+      "property": "deposit",
+      "value": "Het voorschot voor De Rietkamer bedraagt 80 euro.",
+      "quote": "Het voorschot voor De Rietkamer bedraagt 80 euro.",
+      "observed": "2024-01-20",
+      "valid_from": "2024-01-20",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Betalen uiterlijk eind januari. Het resterende bedrag staat op de boekingsbevestiging; de trein hoort niet bij deze reservering."
+    },
+    {
+      "id": "f031",
+      "entity": "trip",
+      "property": "train",
+      "value": "We nemen op 15 maart de trein van 09:12 naar Duinrade.",
+      "quote": "We nemen op 15 maart de trein van 09:12 naar Duinrade.",
+      "observed": "2024-01-28",
+      "valid_from": "2024-01-28",
+      "valid_to": "2024-02-13",
+      "kind": "record",
+      "context": "Dat geeft tijd om zonder haast naar het pension te lopen. De kinderen hoeven niet voor dag en dauw klaar te staan."
+    },
+    {
+      "id": "f032",
+      "entity": "trip",
+      "property": "paid",
+      "value": "Het voorschot van 80 euro voor De Rietkamer is op 5 februari 2024 betaald.",
+      "quote": "Het voorschot van 80 euro voor De Rietkamer is op 5 februari 2024 betaald.",
+      "observed": "2024-02-05",
+      "valid_from": "2024-02-05",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De betaalreferentie staat bij de boekingsmail. Ik heb geen tweede betaling ingepland."
+    },
+    {
+      "id": "f033",
+      "entity": "trip",
+      "property": "train",
+      "value": "Door werkzaamheden nemen we op 15 maart de trein van 09:42 naar Duinrade.",
+      "quote": "Door werkzaamheden nemen we op 15 maart de trein van 09:42 naar Duinrade.",
+      "observed": "2024-02-13",
+      "valid_from": "2024-02-13",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De eerdere trein van 09:12 vervalt die dag. De reisplanner is vandaag nagekeken; we nemen geen vervangbus.",
+      "supersedes": "f031"
+    },
+    {
+      "id": "f034",
+      "entity": "trip",
+      "property": "arrival",
+      "value": "Bij De Rietkamer mogen we vanaf 13:00 de tassen achterlaten.",
+      "quote": "Bij De Rietkamer mogen we vanaf 13:00 de tassen achterlaten.",
+      "observed": "2024-02-21",
+      "valid_from": "2024-02-21",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De kamer zelf is pas later klaar. We hoeven dus niet met alle bagage de wandeling te doen."
+    },
+    {
+      "id": "f035",
+      "entity": "trip",
+      "property": "outcome",
+      "value": "We zijn op 17 maart 2024 teruggekomen van het weekend in Duinrade.",
+      "quote": "We zijn op 17 maart 2024 teruggekomen van het weekend in Duinrade.",
+      "observed": "2024-03-17",
+      "valid_from": "2024-03-17",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De wandeling langs de dijk was fijn, maar de laatste lus was te lang voor Bo. Bij een volgend bezoek dat stuk overslaan."
+    },
+    {
+      "id": "f036",
+      "entity": "trip",
+      "property": "total",
+      "value": "De twee nachten bij De Rietkamer kostten samen 214 euro.",
+      "quote": "De twee nachten bij De Rietkamer kostten samen 214 euro.",
+      "observed": "2024-03-28",
+      "valid_from": "2024-03-28",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Dit is het totaal inclusief het al betaalde voorschot, niet nog eens 214 euro erbovenop. De treinkaartjes staan apart."
+    },
+    {
+      "id": "f037",
+      "entity": "lumen",
+      "property": "goal",
+      "value": "The Lumen project will replace the archive search form.",
+      "quote": "The Lumen project will replace the archive search form.",
+      "observed": "2024-01-05",
+      "valid_from": "2024-01-05",
+      "valid_to": null,
+      "kind": "record",
+      "context": "We are keeping the existing catalogue during the pilot. The work is about finding records, not moving the archive to a new vendor."
+    },
+    {
+      "id": "f038",
+      "entity": "lumen",
+      "property": "owner",
+      "value": "Nora owns the Lumen accessibility review.",
+      "quote": "Nora owns the Lumen accessibility review.",
+      "observed": "2024-01-13",
+      "valid_from": "2024-01-13",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Pavel owns deployment. Questions about keyboard navigation can come to me; server permissions should go to Pavel."
+    },
+    {
+      "id": "f039",
+      "entity": "lumen",
+      "property": "demo",
+      "value": "The Lumen demo is booked for 22 February 2024.",
+      "quote": "The Lumen demo is booked for 22 February 2024.",
+      "observed": "2024-01-21",
+      "valid_from": "2024-01-21",
+      "valid_to": "2024-02-14",
+      "kind": "plan",
+      "context": "Keep it short: one ordinary search and one correction. We do not need polished slides before we have tested the form."
+    },
+    {
+      "id": "f040",
+      "entity": "lumen",
+      "property": "finding",
+      "value": "The first Lumen form loses keyboard focus after clearing a filter.",
+      "quote": "The first Lumen form loses keyboard focus after clearing a filter.",
+      "observed": "2024-01-29",
+      "valid_from": "2024-01-29",
+      "valid_to": null,
+      "kind": "record",
+      "context": "I reproduced it with the same record set twice. The search results themselves stay intact; the issue is where the next key press lands."
+    },
+    {
+      "id": "f041",
+      "entity": "lumen",
+      "property": "fix",
+      "value": "The Lumen keyboard-focus fix passed review on 6 February 2024.",
+      "quote": "The Lumen keyboard-focus fix passed review on 6 February 2024.",
+      "observed": "2024-02-06",
+      "valid_from": "2024-02-06",
+      "valid_to": null,
+      "kind": "record",
+      "context": "I repeated the original steps and then tried clearing two filters in succession. Keep this check in the release notes."
+    },
+    {
+      "id": "f042",
+      "entity": "lumen",
+      "property": "demo",
+      "value": "The Lumen demo has moved to 29 February 2024.",
+      "quote": "The Lumen demo has moved to 29 February 2024.",
+      "observed": "2024-02-14",
+      "valid_from": "2024-02-14",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "The archive team cannot attend on the 22nd. This changes the meeting date, not the scope of the pilot.",
+      "supersedes": "f039"
+    },
+    {
+      "id": "f043",
+      "entity": "lumen",
+      "property": "sample",
+      "value": "Use the botanical collection for the Lumen demonstration.",
+      "quote": "Use the botanical collection for the Lumen demonstration.",
+      "observed": "2024-02-22",
+      "valid_from": "2024-02-22",
+      "valid_to": null,
+      "kind": "record",
+      "context": "The descriptions are short enough to follow on screen. Avoid showing a long record first; it obscures the search interaction."
+    },
+    {
+      "id": "f044",
+      "entity": "lumen",
+      "property": "feedback",
+      "value": "The archive team asked for a visible count of active filters.",
+      "quote": "The archive team asked for a visible count of active filters.",
+      "observed": "2024-02-29",
+      "valid_from": "2024-02-29",
+      "valid_to": null,
+      "kind": "record",
+      "context": "They found the keyboard controls predictable after the fix. We agreed to show a count rather than another panel."
+    },
+    {
+      "id": "f045",
+      "entity": "lumen",
+      "property": "release",
+      "value": "The Lumen pilot was released on 19 March 2024.",
+      "quote": "The Lumen pilot was released on 19 March 2024.",
+      "observed": "2024-03-19",
+      "valid_from": "2024-03-19",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Pavel handled deployment. I checked the keyboard path against the deployed version and sent the short release message to the team."
+    },
+    {
+      "id": "f046",
+      "entity": "shelf",
+      "property": "idea",
+      "value": "We willen met de buren een kleine boekenkast in de ontmoetingsruimte zetten.",
+      "quote": "We willen met de buren een kleine boekenkast in de ontmoetingsruimte zetten.",
+      "observed": "2024-01-06",
+      "valid_from": "2024-01-06",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Alleen boeken, geen speelgoed of losse reclame. Eerst afstemmen wie de kast netjes houdt; anders wordt het een opslagplek."
+    },
+    {
+      "id": "f047",
+      "entity": "shelf",
+      "property": "width",
+      "value": "De vrije plek voor de buurtboekenkast is 84 cm breed.",
+      "quote": "De vrije plek voor de buurtboekenkast is 84 cm breed.",
+      "observed": "2024-01-14",
+      "valid_from": "2024-01-14",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Gemeten tussen de radiator en de deurstijl. De kast moet lager blijven dan de schakelaar."
+    },
+    {
+      "id": "f048",
+      "entity": "shelf",
+      "property": "offer",
+      "value": "Evi biedt een boekenkast van 78 cm breed aan.",
+      "quote": "Evi biedt een boekenkast van 78 cm breed aan.",
+      "observed": "2024-01-22",
+      "valid_from": "2024-01-22",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Ze wil hem weggeven als we hem zelf ophalen. Eerst controleren of de planken vast zitten; er komen kinderen in de ruimte."
+    },
+    {
+      "id": "f049",
+      "entity": "shelf",
+      "property": "transport",
+      "value": "Mats haalt de boekenkast op 3 februari 2024 met een aanhanger op.",
+      "quote": "Mats haalt de boekenkast op 3 februari 2024 met een aanhanger op.",
+      "observed": "2024-01-30",
+      "valid_from": "2024-01-30",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "Evi is die ochtend thuis. Dekens meenemen om de zijkanten te beschermen."
+    },
+    {
+      "id": "f050",
+      "entity": "shelf",
+      "property": "outcome",
+      "value": "De buurtboekenkast is op 3 februari 2024 geplaatst.",
+      "quote": "De buurtboekenkast is op 3 februari 2024 geplaatst.",
+      "observed": "2024-02-07",
+      "valid_from": "2024-02-07",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Hij is aan de muur vastgezet. De onderste plank blijft voorlopig leeg zodat we kunnen zien hoe vaak er echt boeken bijkomen."
+    },
+    {
+      "id": "f051",
+      "entity": "shelf",
+      "property": "rule",
+      "value": "Iedereen mag maximaal drie boeken tegelijk meenemen uit de buurtboekenkast.",
+      "quote": "Iedereen mag maximaal drie boeken tegelijk meenemen uit de buurtboekenkast.",
+      "observed": "2024-02-15",
+      "valid_from": "2024-02-15",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Terugbrengen mag, doorgeven ook. Het is geen uitleenadministratie met boetes; de afspraak moet vooral begrijpelijk zijn."
+    },
+    {
+      "id": "f052",
+      "entity": "shelf",
+      "property": "rota",
+      "value": "Nora kijkt in maart op vrijdag de buurtboekenkast na.",
+      "quote": "Nora kijkt in maart op vrijdag de buurtboekenkast na.",
+      "observed": "2024-02-23",
+      "valid_from": "2024-02-23",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Beschadigde boeken apart leggen in de doos onderaan. Niet meteen weggooien als er een naam in staat."
+    },
+    {
+      "id": "f053",
+      "entity": "shelf",
+      "property": "sorting",
+      "value": "De kinderboeken staan sinds 10 maart 2024 op de middelste plank.",
+      "quote": "De kinderboeken staan sinds 10 maart 2024 op de middelste plank.",
+      "observed": "2024-03-10",
+      "valid_from": "2024-03-10",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Dat is laag genoeg voor Liv om zelf te kiezen. De dikke naslagwerken blijven onderaan."
+    },
+    {
+      "id": "f054",
+      "entity": "shelf",
+      "property": "review",
+      "value": "Bij de controle op 26 maart 2024 lagen er geen losse folders meer in de boekenkast.",
+      "quote": "Bij de controle op 26 maart 2024 lagen er geen losse folders meer in de boekenkast.",
+      "observed": "2024-03-26",
+      "valid_from": "2024-03-26",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Het briefje met de afspraken helpt blijkbaar. We houden dezelfde indeling nog een maand aan."
+    },
+    {
+      "id": "f055",
+      "entity": "bike",
+      "property": "need",
+      "value": "Bo heeft een grotere fiets nodig voor de rit naar school.",
+      "quote": "Bo heeft een grotere fiets nodig voor de rit naar school.",
+      "observed": "2024-01-07",
+      "valid_from": "2024-01-07",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Zijn huidige stuur staat al op de hoogste stand. Eerst samen passen; een maat op papier zegt niet of hij goed bij de remmen kan."
+    },
+    {
+      "id": "f056",
+      "entity": "bike",
+      "property": "size",
+      "value": "Bo kan goed fietsen op een fiets met wielen van 18 inch.",
+      "quote": "Bo kan goed fietsen op een fiets met wielen van 18 inch.",
+      "observed": "2024-01-15",
+      "valid_from": "2024-01-15",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De volgende maat voelde nog te groot bij het afstappen. Hij kon bij dit model beide remmen rustig bedienen."
+    },
+    {
+      "id": "f057",
+      "entity": "bike",
+      "property": "price",
+      "value": "De tweedehands fiets voor Bo kost 85 euro.",
+      "quote": "De tweedehands fiets voor Bo kost 85 euro.",
+      "observed": "2024-01-23",
+      "valid_from": "2024-01-23",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Er zit een slot bij. De verlichting moeten we nog testen voordat we afspreken om hem op te halen."
+    },
+    {
+      "id": "f058",
+      "entity": "bike",
+      "property": "purchase",
+      "value": "We hebben Bos fiets op 31 januari 2024 opgehaald.",
+      "quote": "We hebben Bos fiets op 31 januari 2024 opgehaald.",
+      "observed": "2024-01-31",
+      "valid_from": "2024-01-31",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De lamp vooraan werkt, achteraan niet. Mats wil eerst de aansluiting bekijken voor we een nieuw lampje kopen."
+    },
+    {
+      "id": "f059",
+      "entity": "bike",
+      "property": "repair",
+      "value": "Het achterlicht van Bos fiets werkt na het vastzetten van een los contact.",
+      "quote": "Het achterlicht van Bos fiets werkt na het vastzetten van een los contact.",
+      "observed": "2024-02-08",
+      "valid_from": "2024-02-08",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Er was geen nieuw lampje nodig. Het draadje zit nu uit de buurt van het spatbord."
+    },
+    {
+      "id": "f060",
+      "entity": "bike",
+      "property": "route",
+      "value": "Met Bo fietsen we naar school via het Kastanjepad.",
+      "quote": "Met Bo fietsen we naar school via het Kastanjepad.",
+      "observed": "2024-02-16",
+      "valid_from": "2024-02-16",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Daar hoeven we niet over het drukke kruispunt. We oefenen het afstappen bij de smalle doorgang afzonderlijk."
+    },
+    {
+      "id": "f061",
+      "entity": "bike",
+      "property": "practice",
+      "value": "Bo heeft op 24 februari 2024 de schoolroute zonder hulp gereden.",
+      "quote": "Bo heeft op 24 februari 2024 de schoolroute zonder hulp gereden.",
+      "observed": "2024-02-24",
+      "valid_from": "2024-02-24",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Ik fietste ernaast. We spreken nog niet af dat hij alleen gaat; vooral het kijken bij het oversteken moet vanzelfsprekend worden."
+    },
+    {
+      "id": "f062",
+      "entity": "bike",
+      "property": "key",
+      "value": "De reservesleutel van Bos fietsslot ligt in het groene bakje in de gang.",
+      "quote": "De reservesleutel van Bos fietsslot ligt in het groene bakje in de gang.",
+      "observed": "2024-03-11",
+      "valid_from": "2024-03-11",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Niet in de lade met oude sleutels leggen. De gewone sleutel hangt aan zijn blauwe lus."
+    },
+    {
+      "id": "f063",
+      "entity": "bike",
+      "property": "escort",
+      "value": "Mats fietst voorlopig elke schoolochtend met Bo mee.",
+      "quote": "Mats fietst voorlopig elke schoolochtend met Bo mee.",
+      "observed": "2024-03-27",
+      "valid_from": "2024-03-27",
+      "valid_to": null,
+      "kind": "record",
+      "context": "We bekijken dit na de paasvakantie opnieuw. Het is geen afspraak voor de terugweg, want dan wisselt het ophalen."
+    },
+    {
+      "id": "f064",
+      "entity": "network",
+      "property": "budget",
+      "value": "Voor internet thuis willen we onder 45 euro per maand blijven.",
+      "quote": "Voor internet thuis willen we onder 45 euro per maand blijven.",
+      "observed": "2024-01-08",
+      "valid_from": "2024-01-08",
+      "valid_to": null,
+      "kind": "record",
+      "context": "We hebben geen televisieabonnement nodig. Betrouwbare verbinding tijdens thuiswerk is belangrijker dan de hoogste geadverteerde snelheid."
+    },
+    {
+      "id": "f065",
+      "entity": "network",
+      "property": "price",
+      "value": "Draadlicht biedt thuisinternet aan voor 39 euro per maand.",
+      "quote": "Draadlicht biedt thuisinternet aan voor 39 euro per maand.",
+      "observed": "2024-01-16",
+      "valid_from": "2024-01-16",
+      "valid_to": "2024-02-02",
+      "kind": "record",
+      "context": "De modem is inbegrepen. Ik wil nog nagaan wat de prijs wordt na de eerste periode voordat we tekenen."
+    },
+    {
+      "id": "f066",
+      "entity": "network",
+      "property": "install",
+      "value": "De installatie van Draadlicht is afgesproken voor 12 februari 2024.",
+      "quote": "De installatie van Draadlicht is afgesproken voor 12 februari 2024.",
+      "observed": "2024-01-24",
+      "valid_from": "2024-01-24",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "De oude aansluiting blijft tot de nieuwe getest is. Mats zal thuis zijn om de monteur binnen te laten."
+    },
+    {
+      "id": "f067",
+      "entity": "network",
+      "property": "price",
+      "value": "De bevestigde maandprijs van Draadlicht is 42 euro.",
+      "quote": "De bevestigde maandprijs van Draadlicht is 42 euro.",
+      "observed": "2024-02-02",
+      "valid_from": "2024-02-02",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Het eerdere aanbod van 39 euro gold zonder de lijnbijdrage. Met 42 euro blijven we binnen ons afgesproken budget.",
+      "supersedes": "f065"
+    },
+    {
+      "id": "f068",
+      "entity": "network",
+      "property": "outcome",
+      "value": "Draadlicht heeft de verbinding op 12 februari 2024 aangesloten.",
+      "quote": "Draadlicht heeft de verbinding op 12 februari 2024 aangesloten.",
+      "observed": "2024-02-12",
+      "valid_from": "2024-02-12",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Videobellen en de printer werken. De oude modem ligt apart tot de retourdoos aankomt."
+    },
+    {
+      "id": "f069",
+      "entity": "network",
+      "property": "return",
+      "value": "De oude modem is op 18 februari 2024 teruggestuurd.",
+      "quote": "De oude modem is op 18 februari 2024 teruggestuurd.",
+      "observed": "2024-02-18",
+      "valid_from": "2024-02-18",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Het afgiftebewijs zit bij de opzegging. Niet weggooien totdat de laatste afrekening binnen is."
+    },
+    {
+      "id": "f070",
+      "entity": "network",
+      "property": "placement",
+      "value": "Het wifipunt staat op de open plank in de werkkamer.",
+      "quote": "Het wifipunt staat op de open plank in de werkkamer.",
+      "observed": "2024-02-26",
+      "valid_from": "2024-02-26",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Achter het metalen kastje viel de verbinding telkens kort weg. We laten het nu zichtbaar staan in plaats van het weg te werken."
+    },
+    {
+      "id": "f071",
+      "entity": "network",
+      "property": "bill",
+      "value": "De eerste volledige maandfactuur van Draadlicht bedraagt 42 euro.",
+      "quote": "De eerste volledige maandfactuur van Draadlicht bedraagt 42 euro.",
+      "observed": "2024-03-13",
+      "valid_from": "2024-03-13",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Dat komt overeen met de bevestiging. Er is geen extra modemhuur aangerekend."
+    },
+    {
+      "id": "f072",
+      "entity": "network",
+      "property": "review",
+      "value": "Tijdens de thuiswerkweek van 18 maart 2024 is geen videogesprek onderbroken.",
+      "quote": "Tijdens de thuiswerkweek van 18 maart 2024 is geen videogesprek onderbroken.",
+      "observed": "2024-03-25",
+      "valid_from": "2024-03-25",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Dit is onze ervaring die week, geen snelheidstest. De printer moest één keer opnieuw worden gekozen."
+    },
+    {
+      "id": "f073",
+      "entity": "food",
+      "property": "containers",
+      "value": "De lege glazen voorraadpotten staan op de bovenste plank.",
+      "quote": "De lege glazen voorraadpotten staan op de bovenste plank.",
+      "observed": "2024-01-12",
+      "valid_from": "2024-01-12",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Mats wil eerst gebruiken wat we hebben voordat we nieuwe dozen kopen. De kinderen kunnen bij de kleine potten onderaan."
+    },
+    {
+      "id": "f074",
+      "entity": "food",
+      "property": "bread",
+      "value": "Voor het buurtontbijt bestellen we vier volkorenbroden.",
+      "quote": "Voor het buurtontbijt bestellen we vier volkorenbroden.",
+      "observed": "2024-01-21",
+      "valid_from": "2024-01-21",
+      "valid_to": "2024-02-06",
+      "kind": "record",
+      "context": "Eén brood blijft zonder zaden. Ik bevestig het aantal de dag ervoor, als we weten hoeveel mensen komen."
+    },
+    {
+      "id": "f075",
+      "entity": "food",
+      "property": "guests",
+      "value": "Voor het buurtontbijt hebben zich zestien mensen aangemeld.",
+      "quote": "Voor het buurtontbijt hebben zich zestien mensen aangemeld.",
+      "observed": "2024-01-29",
+      "valid_from": "2024-01-29",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Daar zitten de kinderen bij. We maken dus geen zestien grote porties koffie; water en thee ook klaarzetten."
+    },
+    {
+      "id": "f076",
+      "entity": "food",
+      "property": "bread",
+      "value": "Voor het buurtontbijt zijn vijf volkorenbroden besteld.",
+      "quote": "Voor het buurtontbijt zijn vijf volkorenbroden besteld.",
+      "observed": "2024-02-06",
+      "valid_from": "2024-02-06",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Er kwam nog een gezin bij. Het brood zonder zaden blijft onderdeel van het totaal, geen zesde brood.",
+      "supersedes": "f074"
+    },
+    {
+      "id": "f077",
+      "entity": "food",
+      "property": "outcome",
+      "value": "Na het buurtontbijt bleef een half brood over.",
+      "quote": "Na het buurtontbijt bleef een half brood over.",
+      "observed": "2024-02-14",
+      "valid_from": "2024-02-14",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "Dat hebben we in sneetjes ingevroren. Het aantal was goed; een volgende keer niet automatisch meer bestellen."
+    },
+    {
+      "id": "f078",
+      "entity": "food",
+      "property": "soup",
+      "value": "De linzensoep voor donderdag zit in twee dozen in de vriezer.",
+      "quote": "De linzensoep voor donderdag zit in twee dozen in de vriezer.",
+      "observed": "2024-02-22",
+      "valid_from": "2024-02-22",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Eén doos is voor ons, één voor Evi na haar late dienst. De doos voor Evi heeft een stukje blauwe tape."
+    },
+    {
+      "id": "f079",
+      "entity": "food",
+      "property": "list",
+      "value": "De lopende boodschappenlijst hangt aan de koelkast.",
+      "quote": "De lopende boodschappenlijst hangt aan de koelkast.",
+      "observed": "2024-03-02",
+      "valid_from": "2024-03-02",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Iedereen mag iets toevoegen als het op is. Nora neemt de lijst op zaterdagochtend over voordat ze vertrekt."
+    },
+    {
+      "id": "f080",
+      "entity": "food",
+      "property": "rice",
+      "value": "Op 14 maart 2024 hadden we nog twee ongeopende pakken rijst.",
+      "quote": "Op 14 maart 2024 hadden we nog twee ongeopende pakken rijst.",
+      "observed": "2024-03-14",
+      "valid_from": "2024-03-14",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Dit is een telling, geen blijvende minimumvoorraad. Eerst deze pakken gebruiken voordat we een grootverpakking kopen."
+    },
+    {
+      "id": "f081",
+      "entity": "food",
+      "property": "menu",
+      "value": "Voor maandag 1 april 2024 plannen we pasta met spinazie.",
+      "quote": "Voor maandag 1 april 2024 plannen we pasta met spinazie.",
+      "observed": "2024-03-31",
+      "valid_from": "2024-03-31",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "De saus kan zondag al klaar. We laten dinsdag nog open omdat het werkrooster van Mats dan pas vaststaat."
+    },
+    {
+      "id": "f082",
+      "entity": "reading",
+      "property": "group",
+      "value": "Nora wil één avond meedoen met leesclub De Bladwijzer.",
+      "quote": "Nora wil één avond meedoen met leesclub De Bladwijzer.",
+      "observed": "2024-01-13",
+      "valid_from": "2024-01-13",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Eerst proeven of de gesprekken prettig zijn. Geen jaarlidmaatschap nemen voordat het tijdstip past bij het gezin."
+    },
+    {
+      "id": "f083",
+      "entity": "reading",
+      "property": "book",
+      "value": "Voor de eerste leesclubavond lezen we het fictieve boek De Glazen Boom.",
+      "quote": "Voor de eerste leesclubavond lezen we het fictieve boek De Glazen Boom.",
+      "observed": "2024-01-22",
+      "valid_from": "2024-01-22",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Het verhaal is een gezamenlijke keuze van de groep. Nora leent het boek; ze wil niet voor elke proefavond iets kopen."
+    },
+    {
+      "id": "f084",
+      "entity": "reading",
+      "property": "meeting",
+      "value": "De leesclub komt op 16 februari 2024 om 20:00 samen.",
+      "quote": "De leesclub komt op 16 februari 2024 om 20:00 samen.",
+      "observed": "2024-01-30",
+      "valid_from": "2024-01-30",
+      "valid_to": null,
+      "kind": "plan",
+      "context": "De ingang is aan de tuinzijde van het buurtgebouw. Mats neemt die avond het naar bed brengen op zich."
+    },
+    {
+      "id": "f085",
+      "entity": "reading",
+      "property": "note",
+      "value": "Nora wil bij de leesclub praten over de onbetrouwbare verteller.",
+      "quote": "Nora wil bij de leesclub praten over de onbetrouwbare verteller.",
+      "observed": "2024-02-07",
+      "valid_from": "2024-02-07",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Geen uitgewerkt betoog maken. Twee passages markeren is voldoende om het gesprek op gang te brengen."
+    },
+    {
+      "id": "f086",
+      "entity": "reading",
+      "property": "outcome",
+      "value": "Nora is op 16 februari 2024 naar de leesclub geweest en wil terugkomen.",
+      "quote": "Nora is op 16 februari 2024 naar de leesclub geweest en wil terugkomen.",
+      "observed": "2024-02-16",
+      "valid_from": "2024-02-16",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De groep liet elkaar uitspreken. Het hielp dat niet iedereen het boek op dezelfde manier had gelezen."
+    },
+    {
+      "id": "f087",
+      "entity": "reading",
+      "property": "fee",
+      "value": "De leesclub vraagt 12 euro per halfjaar voor de zaal.",
+      "quote": "De leesclub vraagt 12 euro per halfjaar voor de zaal.",
+      "observed": "2024-02-23",
+      "valid_from": "2024-02-23",
+      "valid_to": null,
+      "kind": "record",
+      "context": "Er is geen aparte boekenaankoop verplicht. Nora heeft de bijdrage nog niet betaald en wil eerst de betaalwijze vragen."
+    },
+    {
+      "id": "f088",
+      "entity": "reading",
+      "property": "next_book",
+      "value": "De volgende leesclubtitel is het fictieve boek Het Vierde Raam.",
+      "quote": "De volgende leesclubtitel is het fictieve boek Het Vierde Raam.",
+      "observed": "2024-03-03",
+      "valid_from": "2024-03-03",
+      "valid_to": null,
+      "kind": "record",
+      "context": "De bibliotheek heeft een exemplaar gereserveerd. De bijeenkomst staat los van de uitleentermijn."
+    },
+    {
+      "id": "f089",
+      "entity": "reading",
+      "property": "paid",
+      "value": "Nora heeft op 15 maart 2024 de zaalbijdrage van 12 euro betaald.",
+      "quote": "Nora heeft op 15 maart 2024 de zaalbijdrage van 12 euro betaald.",
+      "observed": "2024-03-15",
+      "valid_from": "2024-03-15",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De overschrijving noemt het eerste halfjaar. Een herinnering in juni is voldoende; nu niet nog een betaling klaarzetten."
+    },
+    {
+      "id": "f090",
+      "entity": "reading",
+      "property": "returned",
+      "value": "Nora heeft De Glazen Boom op 28 maart 2024 teruggebracht naar de bibliotheek.",
+      "quote": "Nora heeft De Glazen Boom op 28 maart 2024 teruggebracht naar de bibliotheek.",
+      "observed": "2024-03-28",
+      "valid_from": "2024-03-28",
+      "valid_to": null,
+      "kind": "outcome",
+      "context": "De gemarkeerde papiertjes zijn eruit. De leesnotities blijven hier zodat het gesprek later nog te herinneren is."
+    },
+    {
+      "id": "f091",
+      "entity": "washer",
+      "property": "f091",
+      "value": "Het scharnier van de kelderdeur is gesmeerd. De deur gaat nu open zonder tegen de vloer te schuren.",
+      "quote": "Het scharnier van de kelderdeur is gesmeerd. De deur gaat nu open zonder tegen de vloer te schuren.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-01-15",
+      "valid_from": "2024-01-15",
+      "valid_to": null
+    },
+    {
+      "id": "f092",
+      "entity": "washer",
+      "property": "f092",
+      "value": "We hebben de gang vrijgemaakt voor de levering. De schoenen staan tijdelijk onder de trap.",
+      "quote": "We hebben de gang vrijgemaakt voor de levering. De schoenen staan tijdelijk onder de trap.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-02-05",
+      "valid_from": "2024-02-05",
+      "valid_to": null
+    },
+    {
+      "id": "f093",
+      "entity": "washer",
+      "property": "f093",
+      "value": "De losse plank in de kelder ligt weer vast. Mats heeft de bestaande schroeven vervangen.",
+      "quote": "De losse plank in de kelder ligt weer vast. Mats heeft de bestaande schroeven vervangen.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-02",
+      "valid_from": "2024-03-02",
+      "valid_to": null
+    },
+    {
+      "id": "f094",
+      "entity": "washer",
+      "property": "f094",
+      "value": "Het peertje boven de keldertrap is vervangen. De oude lamp ging soms pas na twee keer schakelen aan.",
+      "quote": "Het peertje boven de keldertrap is vervangen. De oude lamp ging soms pas na twee keer schakelen aan.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-29",
+      "valid_from": "2024-03-29",
+      "valid_to": null
+    },
+    {
+      "id": "f095",
+      "entity": "garden",
+      "property": "f095",
+      "value": "We hebben samen het pad bij vak B7 geveegd. Het afval ligt op de afgesproken verzamelplek.",
+      "quote": "We hebben samen het pad bij vak B7 geveegd. Het afval ligt op de afgesproken verzamelplek.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-02-10",
+      "valid_from": "2024-02-10",
+      "valid_to": null
+    },
+    {
+      "id": "f096",
+      "entity": "garden",
+      "property": "f096",
+      "value": "De aarde in vak B7 was te nat om te bewerken. We hebben alleen het gereedschap teruggezet.",
+      "quote": "De aarde in vak B7 was te nat om te bewerken. We hebben alleen het gereedschap teruggezet.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-02-27",
+      "valid_from": "2024-02-27",
+      "valid_to": null
+    },
+    {
+      "id": "f097",
+      "entity": "garden",
+      "property": "f097",
+      "value": "De kinderen hebben de etiketten bij vak B7 gecontroleerd. De inkt was nog leesbaar.",
+      "quote": "De kinderen hebben de etiketten bij vak B7 gecontroleerd. De inkt was nog leesbaar.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-12",
+      "valid_from": "2024-03-12",
+      "valid_to": null
+    },
+    {
+      "id": "f098",
+      "entity": "garden",
+      "property": "f098",
+      "value": "Bij het laatste bezoek hebben we het waterpunt weer afgesloten. De sleutel hing terug aan de gele haak.",
+      "quote": "Bij het laatste bezoek hebben we het waterpunt weer afgesloten. De sleutel hing terug aan de gele haak.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-31",
+      "valid_from": "2024-03-31",
+      "valid_to": null
+    },
+    {
+      "id": "f099",
+      "entity": "atelier",
+      "property": "f099",
+      "value": "Liv vond het draaien van een kleikom moeilijker dan het versieren. Ze wil het nog een keer proberen.",
+      "quote": "Liv vond het draaien van een kleikom moeilijker dan het versieren. Ze wil het nog een keer proberen.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-01-24",
+      "valid_from": "2024-01-24",
+      "valid_to": null
+    },
+    {
+      "id": "f100",
+      "entity": "atelier",
+      "property": "f100",
+      "value": "Bo heeft vandaag zelf zijn fiets klaargezet. Mats controleerde alleen nog de banden.",
+      "quote": "Bo heeft vandaag zelf zijn fiets klaargezet. Mats controleerde alleen nog de banden.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-02-16",
+      "valid_from": "2024-02-16",
+      "valid_to": null
+    },
+    {
+      "id": "f101",
+      "entity": "atelier",
+      "property": "f101",
+      "value": "Liv heeft haar kom aan Evi laten zien. Ze wilde vooral uitleggen hoe de groene rand was gemaakt.",
+      "quote": "Liv heeft haar kom aan Evi laten zien. Ze wilde vooral uitleggen hoe de groene rand was gemaakt.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-06",
+      "valid_from": "2024-03-06",
+      "valid_to": null
+    },
+    {
+      "id": "f102",
+      "entity": "atelier",
+      "property": "f102",
+      "value": "De kinderen willen de eerste radijsjes samen proeven. We hebben afgesproken te wachten tot ze groot genoeg zijn.",
+      "quote": "De kinderen willen de eerste radijsjes samen proeven. We hebben afgesproken te wachten tot ze groot genoeg zijn.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-30",
+      "valid_from": "2024-03-30",
+      "valid_to": null
+    },
+    {
+      "id": "f103",
+      "entity": "lumen",
+      "property": "f103",
+      "value": "We agreed to keep the first review short. A working keyboard path matters more than a tidy slide deck.",
+      "quote": "We agreed to keep the first review short. A working keyboard path matters more than a tidy slide deck.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-01-18",
+      "valid_from": "2024-01-18",
+      "valid_to": null
+    },
+    {
+      "id": "f104",
+      "entity": "lumen",
+      "property": "f104",
+      "value": "The test archive was available this morning. I checked focus movement with filters added in a different order.",
+      "quote": "The test archive was available this morning. I checked focus movement with filters added in a different order.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-02-09",
+      "valid_from": "2024-02-09",
+      "valid_to": null
+    },
+    {
+      "id": "f105",
+      "entity": "lumen",
+      "property": "f105",
+      "value": "The archive team tried the form without a walkthrough. I wrote down their questions before explaining the controls.",
+      "quote": "The archive team tried the form without a walkthrough. I wrote down their questions before explaining the controls.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-05",
+      "valid_from": "2024-03-05",
+      "valid_to": null
+    },
+    {
+      "id": "f106",
+      "entity": "lumen",
+      "property": "f106",
+      "value": "The release notes are filed with the pilot handover. We will not quietly broaden the scope during the first week.",
+      "quote": "The release notes are filed with the pilot handover. We will not quietly broaden the scope during the first week.",
+      "context": "Dated activity record.",
+      "kind": "outcome",
+      "observed": "2024-03-24",
+      "valid_from": "2024-03-24",
+      "valid_to": null
+    },
+    {
+      "id": "f107",
+      "entity": "washer",
+      "property": "f107",
+      "value": "Een lage opvangbak klaarzetten als we het wasmachinefilter openen.",
+      "quote": "Een lage opvangbak klaarzetten als we het wasmachinefilter openen.",
+      "context": "Quick capture requested by the person.",
+      "kind": "plan",
+      "observed": "2024-01-08",
+      "valid_from": "2024-01-08",
+      "valid_to": null
+    },
+    {
+      "id": "f108",
+      "entity": "lumen",
+      "property": "f108",
+      "value": "Ask Pavel which deployment window is quiet before proposing a release time.",
+      "quote": "Ask Pavel which deployment window is quiet before proposing a release time.",
+      "context": "Quick capture requested by the person.",
+      "kind": "plan",
+      "observed": "2024-01-23",
+      "valid_from": "2024-01-23",
+      "valid_to": null
+    },
+    {
+      "id": "f109",
+      "entity": "garden",
+      "property": "f109",
+      "value": "Tuinhandschoenen terugleggen bij de laarzen na een bezoek aan De Zaaikorf.",
+      "quote": "Tuinhandschoenen terugleggen bij de laarzen na een bezoek aan De Zaaikorf.",
+      "context": "Quick capture requested by the person.",
+      "kind": "plan",
+      "observed": "2024-02-08",
+      "valid_from": "2024-02-08",
+      "valid_to": null
+    },
+    {
+      "id": "f110",
+      "entity": "trip",
+      "property": "f110",
+      "value": "Voor vertrek naar Duinrade de opladers op de eettafel verzamelen.",
+      "quote": "Voor vertrek naar Duinrade de opladers op de eettafel verzamelen.",
+      "context": "Quick capture requested by the person.",
+      "kind": "plan",
+      "observed": "2024-02-25",
+      "valid_from": "2024-02-25",
+      "valid_to": null
+    },
+    {
+      "id": "f111",
+      "entity": "reading",
+      "property": "f111",
+      "value": "De papiertjes uit het leesclubboek halen voordat het teruggaat.",
+      "quote": "De papiertjes uit het leesclubboek halen voordat het teruggaat.",
+      "context": "Quick capture requested by the person.",
+      "kind": "plan",
+      "observed": "2024-03-10",
+      "valid_from": "2024-03-10",
+      "valid_to": null
+    }
+  ],
+  "sessions": [
+    {
+      "date": "2024-01-01",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/wasmachine.md",
+          "title": "Wasmachine kiezen",
+          "text": "Voor de nieuwe wasmachine houden we maximaal 620 euro vrij.\n\nDe oude maakt lawaai bij het centrifugeren. Ik wil eerst meten of een nieuw toestel door de kelderdeur kan; een vergelijking op alleen de prijs is niet genoeg.",
+          "facts": [
+            "f001"
+          ]
+        }
+      ],
+      "id": "s001"
+    },
+    {
+      "date": "2024-01-02",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/atelier-liv.md",
+          "title": "Liv wil naar het atelier",
+          "text": "Liv wil op woensdag naar het kleiatelier van De Vormschuur.\n\nZe heeft het zelf gekozen na de open middag. We willen één activiteit proberen, niet meteen het hele jaar volplannen.",
+          "facts": [
+            "f010"
+          ]
+        }
+      ],
+      "id": "s002"
+    },
+    {
+      "date": "2024-01-03",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/perceel-aanvraag.md",
+          "title": "Aanvraag buurttuin",
+          "text": "We hebben een klein perceel aangevraagd bij buurttuin De Zaaikorf.\n\nWe willen beginnen met groenten die niet dagelijks aandacht vragen. Mats wil er vooral in het weekend samen met de kinderen naartoe.",
+          "facts": [
+            "f019"
+          ]
+        }
+      ],
+      "id": "s003"
+    },
+    {
+      "date": "2024-01-04",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "reizen/weekend-plan.md",
+          "title": "Weekend in Duinrade",
+          "text": "Ons weekend in Duinrade staat gepland van 15 tot 17 maart 2024.\n\nWe zoeken iets waar we met de trein kunnen komen. Geen strak programma; een wandeling en een rustige ochtend zijn genoeg.",
+          "facts": [
+            "f028"
+          ]
+        }
+      ],
+      "id": "s004"
+    },
+    {
+      "date": "2024-01-05",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-kickoff.md",
+          "title": "Lumen kickoff",
+          "text": "The Lumen project will replace the archive search form.\n\nWe are keeping the existing catalogue during the pilot. The work is about finding records, not moving the archive to a new vendor.",
+          "facts": [
+            "f037"
+          ]
+        }
+      ],
+      "id": "s005"
+    },
+    {
+      "date": "2024-01-06",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-idee.md",
+          "title": "Buurtboekenkast",
+          "text": "We willen met de buren een kleine boekenkast in de ontmoetingsruimte zetten.\n\nAlleen boeken, geen speelgoed of losse reclame. Eerst afstemmen wie de kast netjes houdt; anders wordt het een opslagplek.",
+          "facts": [
+            "f046"
+          ]
+        }
+      ],
+      "id": "s006"
+    },
+    {
+      "date": "2024-01-07",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/bo-fiets.md",
+          "title": "Fiets voor Bo",
+          "text": "Bo heeft een grotere fiets nodig voor de rit naar school.\n\nZijn huidige stuur staat al op de hoogste stand. Eerst samen passen; een maat op papier zegt niet of hij goed bij de remmen kan.",
+          "facts": [
+            "f055"
+          ]
+        }
+      ],
+      "id": "s007"
+    },
+    {
+      "date": "2024-01-08",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/internet-keuze.md",
+          "title": "Internet vergelijken",
+          "text": "Voor internet thuis willen we onder 45 euro per maand blijven.\n\nWe hebben geen televisieabonnement nodig. Betrouwbare verbinding tijdens thuiswerk is belangrijker dan de hoogste geadverteerde snelheid.",
+          "facts": [
+            "f064"
+          ]
+        }
+      ],
+      "id": "s008"
+    },
+    {
+      "date": "2024-01-08",
+      "message": "Onthoud dit even; ik ben onderweg.",
+      "calls": [
+        {
+          "tool": "remember",
+          "space": "gezin",
+          "text": "Een lage opvangbak klaarzetten als we het wasmachinefilter openen.",
+          "facts": [
+            "f107"
+          ]
+        }
+      ],
+      "id": "s009"
+    },
+    {
+      "date": "2024-01-09",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/kelderdeur.md",
+          "title": "Maten bij de kelder",
+          "text": "De kelderdeur is 68 cm breed.\n\nMats heeft tussen de kozijnen gemeten, niet tussen de deurbladen. Zet die maat bij de bestelling zodat we niet pas bij levering ontdekken dat het toestel niet binnen kan.",
+          "facts": [
+            "f002"
+          ]
+        }
+      ],
+      "id": "s010"
+    },
+    {
+      "date": "2024-01-10",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "school/atelier-proefles.md",
+          "title": "Proefles klei",
+          "text": "Liv heeft op 24 januari 2024 een proefles klei.\n\nEen oud overhemd mag mee als schort. Mats brengt haar; ik haal haar na mijn werk op.",
+          "facts": [
+            "f011"
+          ]
+        }
+      ],
+      "id": "s011"
+    },
+    {
+      "date": "2024-01-11",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/perceel-toewijzing.md",
+          "title": "Perceel toegewezen",
+          "text": "Ons perceel bij De Zaaikorf is vak B7.\n\nDe beheerder heeft het aan de noordkant aangewezen. Er staat nog een oude rand van planken; die mogen we laten liggen.",
+          "facts": [
+            "f020"
+          ]
+        }
+      ],
+      "id": "s012"
+    },
+    {
+      "date": "2024-01-12",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "reizen/pension.md",
+          "title": "Pension gevonden",
+          "text": "We hebben twee nachten gereserveerd bij pension De Rietkamer.\n\nDe bevestiging noemt een familiekamer met ontbijt. Ik wil nog navragen of we de tassen eerder mogen achterlaten.",
+          "facts": [
+            "f029"
+          ]
+        }
+      ],
+      "id": "s013"
+    },
+    {
+      "date": "2024-01-12",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/voorraad-potjes.md",
+          "title": "Voorraadkast ordenen",
+          "text": "De lege glazen voorraadpotten staan op de bovenste plank.\n\nMats wil eerst gebruiken wat we hebben voordat we nieuwe dozen kopen. De kinderen kunnen bij de kleine potten onderaan.",
+          "facts": [
+            "f073"
+          ]
+        }
+      ],
+      "id": "s014"
+    },
+    {
+      "date": "2024-01-13",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-roles.md",
+          "title": "Lumen responsibilities",
+          "text": "Nora owns the Lumen accessibility review.\n\nPavel owns deployment. Questions about keyboard navigation can come to me; server permissions should go to Pavel.",
+          "facts": [
+            "f038"
+          ]
+        }
+      ],
+      "id": "s015"
+    },
+    {
+      "date": "2024-01-13",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "persoonlijk/leesclub.md",
+          "title": "Leesclub proberen",
+          "text": "Nora wil één avond meedoen met leesclub De Bladwijzer.\n\nEerst proeven of de gesprekken prettig zijn. Geen jaarlidmaatschap nemen voordat het tijdstip past bij het gezin.",
+          "facts": [
+            "f082"
+          ]
+        }
+      ],
+      "id": "s016"
+    },
+    {
+      "date": "2024-01-14",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-maten.md",
+          "title": "Maat voor de kast",
+          "text": "De vrije plek voor de buurtboekenkast is 84 cm breed.\n\nGemeten tussen de radiator en de deurstijl. De kast moet lager blijven dan de schakelaar.",
+          "facts": [
+            "f047"
+          ]
+        }
+      ],
+      "id": "s017"
+    },
+    {
+      "date": "2024-01-15",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/fiets-passen.md",
+          "title": "Fietsen gepast",
+          "text": "Bo kan goed fietsen op een fiets met wielen van 18 inch.\n\nDe volgende maat voelde nog te groot bij het afstappen. Hij kon bij dit model beide remmen rustig bedienen.",
+          "facts": [
+            "f056"
+          ]
+        }
+      ],
+      "id": "s018"
+    },
+    {
+      "date": "2024-01-15",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "huis/kleine-klussen.md",
+          "text": "Het scharnier van de kelderdeur is gesmeerd. De deur gaat nu open zonder tegen de vloer te schuren.",
+          "facts": [
+            "f091"
+          ]
+        }
+      ],
+      "id": "s019"
+    },
+    {
+      "date": "2024-01-16",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/internet-offerte.md",
+          "title": "Aanbod Draadlicht",
+          "text": "Draadlicht biedt thuisinternet aan voor 39 euro per maand.\n\nDe modem is inbegrepen. Ik wil nog nagaan wat de prijs wordt na de eerste periode voordat we tekenen.",
+          "facts": [
+            "f065"
+          ]
+        }
+      ],
+      "id": "s020"
+    },
+    {
+      "date": "2024-01-17",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/wasmachine-offerte.md",
+          "title": "Offerte Waterwilg",
+          "text": "De offerte van Waterwilg bedraagt 579 euro inclusief levering.\n\nAfvoer van het oude toestel staat apart op de offerte. Ik heb nog niet bevestigd; eerst wil ik weten of de bezorgers de trap doen.",
+          "facts": [
+            "f003"
+          ]
+        }
+      ],
+      "id": "s021"
+    },
+    {
+      "date": "2024-01-18",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/atelier-plaats.md",
+          "title": "Plaats bevestigd",
+          "text": "Livs wekelijkse kleiles begint om 14:30.\n\nDe bevestiging kwam vandaag. Ik heb gevraagd of ophalen door een andere ouder kan als onze werkuren botsen.",
+          "facts": [
+            "f012"
+          ]
+        }
+      ],
+      "id": "s022"
+    },
+    {
+      "date": "2024-01-18",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "personal",
+          "path": "work/lumen-notes.md",
+          "text": "We agreed to keep the first review short. A working keyboard path matters more than a tidy slide deck.",
+          "facts": [
+            "f103"
+          ]
+        }
+      ],
+      "id": "s023"
+    },
+    {
+      "date": "2024-01-19",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/tuin-bijdrage.md",
+          "title": "Bijdrage buurttuin",
+          "text": "De jaarlijkse bijdrage voor vak B7 bedraagt 45 euro.\n\nDaar zit water bij, maar geen gereedschap. Ik heb het bedrag gereserveerd; betalen kan na de gezamenlijke startdag.",
+          "facts": [
+            "f021"
+          ]
+        }
+      ],
+      "id": "s024"
+    },
+    {
+      "date": "2024-01-20",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/weekend-voorschot.md",
+          "title": "Voorschot weekend",
+          "text": "Het voorschot voor De Rietkamer bedraagt 80 euro.\n\nBetalen uiterlijk eind januari. Het resterende bedrag staat op de boekingsbevestiging; de trein hoort niet bij deze reservering.",
+          "facts": [
+            "f030"
+          ]
+        }
+      ],
+      "id": "s025"
+    },
+    {
+      "date": "2024-01-21",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-demo.md",
+          "title": "First demo slot",
+          "text": "The Lumen demo is booked for 22 February 2024.\n\nKeep it short: one ordinary search and one correction. We do not need polished slides before we have tested the form.",
+          "facts": [
+            "f039"
+          ]
+        }
+      ],
+      "id": "s026"
+    },
+    {
+      "date": "2024-01-21",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/brood-bestelling.md",
+          "title": "Brood voor het weekend",
+          "text": "Voor het buurtontbijt bestellen we vier volkorenbroden.\n\nEén brood blijft zonder zaden. Ik bevestig het aantal de dag ervoor, als we weten hoeveel mensen komen.",
+          "facts": [
+            "f074"
+          ]
+        }
+      ],
+      "id": "s027"
+    },
+    {
+      "date": "2024-01-22",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/kast-aanbod.md",
+          "title": "Kast aangeboden",
+          "text": "Evi biedt een boekenkast van 78 cm breed aan.\n\nZe wil hem weggeven als we hem zelf ophalen. Eerst controleren of de planken vast zitten; er komen kinderen in de ruimte.",
+          "facts": [
+            "f048"
+          ]
+        }
+      ],
+      "id": "s028"
+    },
+    {
+      "date": "2024-01-22",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "persoonlijk/leesclub-boek.md",
+          "title": "Boek voor de eerste avond",
+          "text": "Voor de eerste leesclubavond lezen we het fictieve boek De Glazen Boom.\n\nHet verhaal is een gezamenlijke keuze van de groep. Nora leent het boek; ze wil niet voor elke proefavond iets kopen.",
+          "facts": [
+            "f083"
+          ]
+        }
+      ],
+      "id": "s029"
+    },
+    {
+      "date": "2024-01-23",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/fiets-aanbod.md",
+          "title": "Tweedehands fiets",
+          "text": "De tweedehands fiets voor Bo kost 85 euro.\n\nEr zit een slot bij. De verlichting moeten we nog testen voordat we afspreken om hem op te halen.",
+          "facts": [
+            "f057"
+          ]
+        }
+      ],
+      "id": "s030"
+    },
+    {
+      "date": "2024-01-23",
+      "message": "Onthoud dit even; ik ben onderweg.",
+      "calls": [
+        {
+          "tool": "remember",
+          "space": "personal",
+          "text": "Ask Pavel which deployment window is quiet before proposing a release time.",
+          "facts": [
+            "f108"
+          ]
+        }
+      ],
+      "id": "s031"
+    },
+    {
+      "date": "2024-01-24",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/internet-overstap.md",
+          "title": "Overstap afgesproken",
+          "text": "De installatie van Draadlicht is afgesproken voor 12 februari 2024.\n\nDe oude aansluiting blijft tot de nieuwe getest is. Mats zal thuis zijn om de monteur binnen te laten.",
+          "facts": [
+            "f066"
+          ]
+        }
+      ],
+      "id": "s032"
+    },
+    {
+      "date": "2024-01-24",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "kinderen/weekboek.md",
+          "text": "Liv vond het draaien van een kleikom moeilijker dan het versieren. Ze wil het nog een keer proberen.",
+          "facts": [
+            "f099"
+          ]
+        }
+      ],
+      "id": "s033"
+    },
+    {
+      "date": "2024-01-25",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/levering.md",
+          "title": "Afspraak levering",
+          "text": "De wasmachine wordt op 6 februari 2024 geleverd.\n\nWaterwilg heeft de keldertrap bevestigd. Mats neemt die ochtend vrij; ik zorg dat de gang leeg is.",
+          "facts": [
+            "f004"
+          ]
+        }
+      ],
+      "id": "s034"
+    },
+    {
+      "date": "2024-01-26",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "school/ophalen-liv.md",
+          "title": "Wie haalt Liv op",
+          "text": "Buurvrouw Evi mag Liv na de kleiles ophalen.\n\nEvi staat met toestemming op de ophaallijst. Eerst even afspreken welke woensdagen; dit is geen vaste wekelijkse taak voor haar.",
+          "facts": [
+            "f013"
+          ]
+        }
+      ],
+      "id": "s035"
+    },
+    {
+      "date": "2024-01-27",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/startdag.md",
+          "title": "Startdag buurttuin",
+          "text": "De startdag van De Zaaikorf is op 10 februari 2024.\n\nIedereen ruimt eerst het gemeenschappelijke pad op. Zelf handschoenen meenemen; er is koffie maar geen lunch.",
+          "facts": [
+            "f022"
+          ]
+        }
+      ],
+      "id": "s036"
+    },
+    {
+      "date": "2024-01-28",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "reizen/treinkeuze.md",
+          "title": "Trein naar Duinrade",
+          "text": "We nemen op 15 maart de trein van 09:12 naar Duinrade.\n\nDat geeft tijd om zonder haast naar het pension te lopen. De kinderen hoeven niet voor dag en dauw klaar te staan.",
+          "facts": [
+            "f031"
+          ]
+        }
+      ],
+      "id": "s037"
+    },
+    {
+      "date": "2024-01-29",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-keyboard.md",
+          "title": "Keyboard review",
+          "text": "The first Lumen form loses keyboard focus after clearing a filter.\n\nI reproduced it with the same record set twice. The search results themselves stay intact; the issue is where the next key press lands.",
+          "facts": [
+            "f040"
+          ]
+        }
+      ],
+      "id": "s038"
+    },
+    {
+      "date": "2024-01-29",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/ontbijt-aanmeldingen.md",
+          "title": "Aanmeldingen ontbijt",
+          "text": "Voor het buurtontbijt hebben zich zestien mensen aangemeld.\n\nDaar zitten de kinderen bij. We maken dus geen zestien grote porties koffie; water en thee ook klaarzetten.",
+          "facts": [
+            "f075"
+          ]
+        }
+      ],
+      "id": "s039"
+    },
+    {
+      "date": "2024-01-30",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-vervoer.md",
+          "title": "Kast ophalen",
+          "text": "Mats haalt de boekenkast op 3 februari 2024 met een aanhanger op.\n\nEvi is die ochtend thuis. Dekens meenemen om de zijkanten te beschermen.",
+          "facts": [
+            "f049"
+          ]
+        }
+      ],
+      "id": "s040"
+    },
+    {
+      "date": "2024-01-30",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "agenda/leesclub-avond.md",
+          "title": "Leesclub in februari",
+          "text": "De leesclub komt op 16 februari 2024 om 20:00 samen.\n\nDe ingang is aan de tuinzijde van het buurtgebouw. Mats neemt die avond het naar bed brengen op zich.",
+          "facts": [
+            "f084"
+          ]
+        }
+      ],
+      "id": "s041"
+    },
+    {
+      "date": "2024-01-31",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/fiets-opgehaald.md",
+          "title": "Fiets opgehaald",
+          "text": "We hebben Bos fiets op 31 januari 2024 opgehaald.\n\nDe lamp vooraan werkt, achteraan niet. Mats wil eerst de aansluiting bekijken voor we een nieuw lampje kopen.",
+          "facts": [
+            "f058"
+          ]
+        }
+      ],
+      "id": "s042"
+    },
+    {
+      "date": "2024-02-01",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "agenda/levering-verplaatst.md",
+          "title": "Telefoontje van Waterwilg",
+          "text": "De wasmachine wordt op 9 februari 2024 geleverd, in plaats van 6 februari.\n\nHet toestel is later binnengekomen. De zaak heeft zelf gebeld; Mats verplaatst zijn vrije ochtend. De prijs blijft volgens het gesprek gelijk.",
+          "facts": [
+            "f005"
+          ]
+        }
+      ],
+      "id": "s043"
+    },
+    {
+      "date": "2024-02-02",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/internet-bevestiging.md",
+          "title": "Abonnement bevestigd",
+          "text": "De bevestigde maandprijs van Draadlicht is 42 euro.\n\nHet eerdere aanbod van 39 euro gold zonder de lijnbijdrage. Met 42 euro blijven we binnen ons afgesproken budget.",
+          "facts": [
+            "f067"
+          ]
+        }
+      ],
+      "id": "s044"
+    },
+    {
+      "date": "2024-02-03",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/kleiles-betaling.md",
+          "title": "Kleiles betaald",
+          "text": "De eerste reeks kleilessen kost 96 euro en is betaald.\n\nDe overschrijving staat in de huishoudrekening. Het gaat om de eerste reeks, niet om losse materiaalbestellingen.",
+          "facts": [
+            "f014"
+          ]
+        }
+      ],
+      "id": "s045"
+    },
+    {
+      "date": "2024-02-04",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/water-sleutel.md",
+          "title": "Waterpunt openen",
+          "text": "De sleutel van het waterpunt hangt in het tuinhuis aan de gele haak.\n\nNa gebruik meteen terughangen. Dit is de gedeelde sleutel, niet die van de ingang van het terrein.",
+          "facts": [
+            "f023"
+          ]
+        }
+      ],
+      "id": "s046"
+    },
+    {
+      "date": "2024-02-05",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/weekend-betaald.md",
+          "title": "Voorschot overgemaakt",
+          "text": "Het voorschot van 80 euro voor De Rietkamer is op 5 februari 2024 betaald.\n\nDe betaalreferentie staat bij de boekingsmail. Ik heb geen tweede betaling ingepland.",
+          "facts": [
+            "f032"
+          ]
+        }
+      ],
+      "id": "s047"
+    },
+    {
+      "date": "2024-02-05",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "huis/kleine-klussen.md",
+          "text": "We hebben de gang vrijgemaakt voor de levering. De schoenen staan tijdelijk onder de trap.",
+          "facts": [
+            "f092"
+          ]
+        }
+      ],
+      "id": "s048"
+    },
+    {
+      "date": "2024-02-06",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-fix.md",
+          "title": "Focus fix checked",
+          "text": "The Lumen keyboard-focus fix passed review on 6 February 2024.\n\nI repeated the original steps and then tried clearing two filters in succession. Keep this check in the release notes.\n\nEerdere afspraak: [[work/lumen-keyboard.md]].",
+          "facts": [
+            "f041"
+          ]
+        }
+      ],
+      "id": "s049"
+    },
+    {
+      "date": "2024-02-06",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/ontbijt-brood.md",
+          "title": "Bestelling aangepast",
+          "text": "Voor het buurtontbijt zijn vijf volkorenbroden besteld.\n\nEr kwam nog een gezin bij. Het brood zonder zaden blijft onderdeel van het totaal, geen zesde brood.",
+          "facts": [
+            "f076"
+          ]
+        }
+      ],
+      "id": "s050"
+    },
+    {
+      "date": "2024-02-07",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-geplaatst.md",
+          "title": "Kast staat er",
+          "text": "De buurtboekenkast is op 3 februari 2024 geplaatst.\n\nHij is aan de muur vastgezet. De onderste plank blijft voorlopig leeg zodat we kunnen zien hoe vaak er echt boeken bijkomen.\n\nEerdere afspraak: [[buren/kast-aanbod.md]].",
+          "facts": [
+            "f050"
+          ]
+        }
+      ],
+      "id": "s051"
+    },
+    {
+      "date": "2024-02-07",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "persoonlijk/leesnotities.md",
+          "title": "Notities bij het boek",
+          "text": "Nora wil bij de leesclub praten over de onbetrouwbare verteller.\n\nGeen uitgewerkt betoog maken. Twee passages markeren is voldoende om het gesprek op gang te brengen.",
+          "facts": [
+            "f085"
+          ]
+        }
+      ],
+      "id": "s052"
+    },
+    {
+      "date": "2024-02-08",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/fiets-onderhoud.md",
+          "title": "Achterlicht fiets",
+          "text": "Het achterlicht van Bos fiets werkt na het vastzetten van een los contact.\n\nEr was geen nieuw lampje nodig. Het draadje zit nu uit de buurt van het spatbord.",
+          "facts": [
+            "f059"
+          ]
+        }
+      ],
+      "id": "s053"
+    },
+    {
+      "date": "2024-02-08",
+      "message": "Onthoud dit even; ik ben onderweg.",
+      "calls": [
+        {
+          "tool": "remember",
+          "space": "gezin",
+          "text": "Tuinhandschoenen terugleggen bij de laarzen na een bezoek aan De Zaaikorf.",
+          "facts": [
+            "f109"
+          ]
+        }
+      ],
+      "id": "s054"
+    },
+    {
+      "date": "2024-02-09",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/plaatsing-wasmachine.md",
+          "title": "Toestel geplaatst",
+          "text": "De wasmachine is op 9 februari 2024 geplaatst en aangesloten.\n\nDe bezorgers hebben de verpakking meegenomen. Eén slang lag tegen de muur; ze hebben die verlegd voor het proefprogramma.\n\nEerdere afspraak: [[huis/levering.md]].",
+          "facts": [
+            "f006"
+          ]
+        }
+      ],
+      "id": "s055"
+    },
+    {
+      "date": "2024-02-09",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "personal",
+          "path": "work/lumen-notes.md",
+          "text": "The test archive was available this morning. I checked focus movement with filters added in a different order.",
+          "facts": [
+            "f104"
+          ]
+        }
+      ],
+      "id": "s056"
+    },
+    {
+      "date": "2024-02-10",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "tuin/bezoeken.md",
+          "text": "We hebben samen het pad bij vak B7 geveegd. Het afval ligt op de afgesproken verzamelplek.",
+          "facts": [
+            "f095"
+          ]
+        }
+      ],
+      "id": "s057"
+    },
+    {
+      "date": "2024-02-11",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/atelier-uurwijziging.md",
+          "title": "Nieuw uur kleiles",
+          "text": "Livs wekelijkse kleiles begint vanaf 21 februari 2024 om 15:00.\n\nDe begeleider moet de ruimte eerder delen. De mail noemt expliciet de lessen na de vakantie; vóór die datum blijft het oude uur gelden.",
+          "facts": [
+            "f015"
+          ]
+        }
+      ],
+      "id": "s058"
+    },
+    {
+      "date": "2024-02-12",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/zaden.md",
+          "title": "Wat we gaan zaaien",
+          "text": "Voor vak B7 kiezen we erwten, snijbiet en radijs.\n\nGeen courgette dit jaar; we willen eerst zien hoeveel tijd het water geven kost. De kinderen mogen de radijs zaaien.",
+          "facts": [
+            "f024"
+          ]
+        }
+      ],
+      "id": "s059"
+    },
+    {
+      "date": "2024-02-12",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/internet-aangesloten.md",
+          "title": "Nieuwe verbinding werkt",
+          "text": "Draadlicht heeft de verbinding op 12 februari 2024 aangesloten.\n\nVideobellen en de printer werken. De oude modem ligt apart tot de retourdoos aankomt.",
+          "facts": [
+            "f068"
+          ]
+        }
+      ],
+      "id": "s060"
+    },
+    {
+      "date": "2024-02-13",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "reizen/treinwijziging.md",
+          "title": "Gewijzigde reisweg",
+          "text": "Door werkzaamheden nemen we op 15 maart de trein van 09:42 naar Duinrade.\n\nDe eerdere trein van 09:12 vervalt die dag. De reisplanner is vandaag nagekeken; we nemen geen vervangbus.",
+          "facts": [
+            "f033"
+          ]
+        }
+      ],
+      "id": "s061"
+    },
+    {
+      "date": "2024-02-14",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-demo-moved.md",
+          "title": "Demo moved",
+          "text": "The Lumen demo has moved to 29 February 2024.\n\nThe archive team cannot attend on the 22nd. This changes the meeting date, not the scope of the pilot.",
+          "facts": [
+            "f042"
+          ]
+        }
+      ],
+      "id": "s062"
+    },
+    {
+      "date": "2024-02-14",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/ontbijt-terugblik.md",
+          "title": "Na het buurtontbijt",
+          "text": "Na het buurtontbijt bleef een half brood over.\n\nDat hebben we in sneetjes ingevroren. Het aantal was goed; een volgende keer niet automatisch meer bestellen.",
+          "facts": [
+            "f077"
+          ]
+        }
+      ],
+      "id": "s063"
+    },
+    {
+      "date": "2024-02-15",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-afspraken.md",
+          "title": "Afspraken bij de kast",
+          "text": "Iedereen mag maximaal drie boeken tegelijk meenemen uit de buurtboekenkast.\n\nTerugbrengen mag, doorgeven ook. Het is geen uitleenadministratie met boetes; de afspraak moet vooral begrijpelijk zijn.",
+          "facts": [
+            "f051"
+          ]
+        }
+      ],
+      "id": "s064"
+    },
+    {
+      "date": "2024-02-16",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "school/fietsroute.md",
+          "title": "Rustige schoolroute",
+          "text": "Met Bo fietsen we naar school via het Kastanjepad.\n\nDaar hoeven we niet over het drukke kruispunt. We oefenen het afstappen bij de smalle doorgang afzonderlijk.",
+          "facts": [
+            "f060"
+          ]
+        }
+      ],
+      "id": "s065"
+    },
+    {
+      "date": "2024-02-16",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "persoonlijk/leesclub-na-afloop.md",
+          "title": "Eerste leesclubavond",
+          "text": "Nora is op 16 februari 2024 naar de leesclub geweest en wil terugkomen.\n\nDe groep liet elkaar uitspreken. Het hielp dat niet iedereen het boek op dezelfde manier had gelezen.",
+          "facts": [
+            "f086"
+          ]
+        }
+      ],
+      "id": "s066"
+    },
+    {
+      "date": "2024-02-16",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "kinderen/weekboek.md",
+          "text": "Bo heeft vandaag zelf zijn fiets klaargezet. Mats controleerde alleen nog de banden.",
+          "facts": [
+            "f100"
+          ]
+        }
+      ],
+      "id": "s067"
+    },
+    {
+      "date": "2024-02-17",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/wasprogramma.md",
+          "title": "Eerste gewone was",
+          "text": "Het dagelijkse wasprogramma duurt 58 minuten.\n\nVoor handdoeken gebruiken we voorlopig het langere programma uit het boekje. Dit is mijn eigen meting van het korte programma, geen algemene claim over de machine.",
+          "facts": [
+            "f007"
+          ]
+        }
+      ],
+      "id": "s068"
+    },
+    {
+      "date": "2024-02-18",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/modem-retour.md",
+          "title": "Oude modem terug",
+          "text": "De oude modem is op 18 februari 2024 teruggestuurd.\n\nHet afgiftebewijs zit bij de opzegging. Niet weggooien totdat de laatste afrekening binnen is.",
+          "facts": [
+            "f069"
+          ]
+        }
+      ],
+      "id": "s069"
+    },
+    {
+      "date": "2024-02-19",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "gezin/woensdagregeling.md",
+          "title": "Woensdag afstemmen",
+          "text": "Mats brengt Liv op woensdagen met de bakfiets naar De Vormschuur.\n\nIk haal haar op de terugweg van de bibliotheek. Bij regen beslissen we die ochtend wie de auto nodig heeft.",
+          "facts": [
+            "f016"
+          ]
+        }
+      ],
+      "id": "s070"
+    },
+    {
+      "date": "2024-02-20",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/levering-compost.md",
+          "title": "Compost voor de bedden",
+          "text": "Voor vak B7 hebben we vier zakken compost gekocht.\n\nZe staan nog droog onder de overkapping. Eerst het bed losmaken en dan mengen, niet als dikke laag laten liggen.",
+          "facts": [
+            "f025"
+          ]
+        }
+      ],
+      "id": "s071"
+    },
+    {
+      "date": "2024-02-21",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "reizen/kamersleutel.md",
+          "title": "Aankomst afspreken",
+          "text": "Bij De Rietkamer mogen we vanaf 13:00 de tassen achterlaten.\n\nDe kamer zelf is pas later klaar. We hoeven dus niet met alle bagage de wandeling te doen.",
+          "facts": [
+            "f034"
+          ]
+        }
+      ],
+      "id": "s072"
+    },
+    {
+      "date": "2024-02-22",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-sample.md",
+          "title": "Records for the demo",
+          "text": "Use the botanical collection for the Lumen demonstration.\n\nThe descriptions are short enough to follow on screen. Avoid showing a long record first; it obscures the search interaction.",
+          "facts": [
+            "f043"
+          ]
+        }
+      ],
+      "id": "s073"
+    },
+    {
+      "date": "2024-02-22",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/linzensoep.md",
+          "title": "Linzensoep bewaren",
+          "text": "De linzensoep voor donderdag zit in twee dozen in de vriezer.\n\nEén doos is voor ons, één voor Evi na haar late dienst. De doos voor Evi heeft een stukje blauwe tape.",
+          "facts": [
+            "f078"
+          ]
+        }
+      ],
+      "id": "s074"
+    },
+    {
+      "date": "2024-02-23",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-beurt.md",
+          "title": "Even langs de kast",
+          "text": "Nora kijkt in maart op vrijdag de buurtboekenkast na.\n\nBeschadigde boeken apart leggen in de doos onderaan. Niet meteen weggooien als er een naam in staat.",
+          "facts": [
+            "f052"
+          ]
+        }
+      ],
+      "id": "s075"
+    },
+    {
+      "date": "2024-02-23",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/leesclub-bijdrage.md",
+          "title": "Bijdrage leesclub",
+          "text": "De leesclub vraagt 12 euro per halfjaar voor de zaal.\n\nEr is geen aparte boekenaankoop verplicht. Nora heeft de bijdrage nog niet betaald en wil eerst de betaalwijze vragen.",
+          "facts": [
+            "f087"
+          ]
+        }
+      ],
+      "id": "s076"
+    },
+    {
+      "date": "2024-02-24",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/fiets-oefenen.md",
+          "title": "Samen naar school",
+          "text": "Bo heeft op 24 februari 2024 de schoolroute zonder hulp gereden.\n\nIk fietste ernaast. We spreken nog niet af dat hij alleen gaat; vooral het kijken bij het oversteken moet vanzelfsprekend worden.",
+          "facts": [
+            "f061"
+          ]
+        }
+      ],
+      "id": "s077"
+    },
+    {
+      "date": "2024-02-25",
+      "message": "Onthoud dit even; ik ben onderweg.",
+      "calls": [
+        {
+          "tool": "remember",
+          "space": "gezin",
+          "text": "Voor vertrek naar Duinrade de opladers op de eettafel verzamelen.",
+          "facts": [
+            "f110"
+          ]
+        }
+      ],
+      "id": "s078"
+    },
+    {
+      "date": "2024-02-26",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/wifi-bureau.md",
+          "title": "Wifi in de werkkamer",
+          "text": "Het wifipunt staat op de open plank in de werkkamer.\n\nAchter het metalen kastje viel de verbinding telkens kort weg. We laten het nu zichtbaar staan in plaats van het weg te werken.",
+          "facts": [
+            "f070"
+          ]
+        }
+      ],
+      "id": "s079"
+    },
+    {
+      "date": "2024-02-27",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "tuin/bezoeken.md",
+          "text": "De aarde in vak B7 was te nat om te bewerken. We hebben alleen het gereedschap teruggezet.",
+          "facts": [
+            "f096"
+          ]
+        }
+      ],
+      "id": "s080"
+    },
+    {
+      "date": "2024-02-29",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-feedback.md",
+          "title": "Demo feedback",
+          "text": "The archive team asked for a visible count of active filters.\n\nThey found the keyboard controls predictable after the fix. We agreed to show a count rather than another panel.",
+          "facts": [
+            "f044"
+          ]
+        }
+      ],
+      "id": "s081"
+    },
+    {
+      "date": "2024-03-01",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/wasmachine-garantie.md",
+          "title": "Garantie bewaren",
+          "text": "De aankoopbon van de wasmachine zit in de blauwe huishoudmap.\n\nDe bevestiging van Waterwilg is uitgeprint met de leveringsbon. Niet tussen de handleidingen leggen; daar vinden we betalingen nooit terug.",
+          "facts": [
+            "f008"
+          ]
+        }
+      ],
+      "id": "s082"
+    },
+    {
+      "date": "2024-03-02",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/boodschappenlijst.md",
+          "title": "Lijst op de koelkast",
+          "text": "De lopende boodschappenlijst hangt aan de koelkast.\n\nIedereen mag iets toevoegen als het op is. Nora neemt de lijst op zaterdagochtend over voordat ze vertrekt.",
+          "facts": [
+            "f079"
+          ]
+        }
+      ],
+      "id": "s083"
+    },
+    {
+      "date": "2024-03-02",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "huis/kleine-klussen.md",
+          "text": "De losse plank in de kelder ligt weer vast. Mats heeft de bestaande schroeven vervangen.",
+          "facts": [
+            "f093"
+          ]
+        }
+      ],
+      "id": "s084"
+    },
+    {
+      "date": "2024-03-03",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "persoonlijk/leesclub-volgend.md",
+          "title": "Volgende titel",
+          "text": "De volgende leesclubtitel is het fictieve boek Het Vierde Raam.\n\nDe bibliotheek heeft een exemplaar gereserveerd. De bijeenkomst staat los van de uitleentermijn.",
+          "facts": [
+            "f088"
+          ]
+        }
+      ],
+      "id": "s085"
+    },
+    {
+      "date": "2024-03-05",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "personal",
+          "path": "work/lumen-notes.md",
+          "text": "The archive team tried the form without a walkthrough. I wrote down their questions before explaining the controls.",
+          "facts": [
+            "f105"
+          ]
+        }
+      ],
+      "id": "s086"
+    },
+    {
+      "date": "2024-03-06",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "kinderen/weekboek.md",
+          "text": "Liv heeft haar kom aan Evi laten zien. Ze wilde vooral uitleggen hoe de groene rand was gemaakt.",
+          "facts": [
+            "f101"
+          ]
+        }
+      ],
+      "id": "s087"
+    },
+    {
+      "date": "2024-03-08",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "kinderen/kom-liv.md",
+          "title": "Livs eerste kom",
+          "text": "Liv heeft op 8 maart 2024 haar eerste geglazuurde kom mee naar huis genomen.\n\nZe heeft hem zelf een groene rand gegeven. De kom staat op de kast totdat we weten of hij in de vaatwasser mag.",
+          "facts": [
+            "f017"
+          ]
+        }
+      ],
+      "id": "s088"
+    },
+    {
+      "date": "2024-03-09",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/erwten-zaaien.md",
+          "title": "Erwten gezaaid",
+          "text": "De erwten in vak B7 zijn op 9 maart 2024 gezaaid.\n\nWe hebben een rij langs het rek genomen. Het label staat aan de padkant zodat niemand er per ongeluk over loopt.",
+          "facts": [
+            "f026"
+          ]
+        }
+      ],
+      "id": "s089"
+    },
+    {
+      "date": "2024-03-10",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-sorteren.md",
+          "title": "Kinderboeken apart",
+          "text": "De kinderboeken staan sinds 10 maart 2024 op de middelste plank.\n\nDat is laag genoeg voor Liv om zelf te kiezen. De dikke naslagwerken blijven onderaan.",
+          "facts": [
+            "f053"
+          ]
+        }
+      ],
+      "id": "s090"
+    },
+    {
+      "date": "2024-03-10",
+      "message": "Onthoud dit even; ik ben onderweg.",
+      "calls": [
+        {
+          "tool": "remember",
+          "space": "personal",
+          "text": "De papiertjes uit het leesclubboek halen voordat het teruggaat.",
+          "facts": [
+            "f111"
+          ]
+        }
+      ],
+      "id": "s091"
+    },
+    {
+      "date": "2024-03-11",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/fietsslot.md",
+          "title": "Sleutel bewaren",
+          "text": "De reservesleutel van Bos fietsslot ligt in het groene bakje in de gang.\n\nNiet in de lade met oude sleutels leggen. De gewone sleutel hangt aan zijn blauwe lus.",
+          "facts": [
+            "f062"
+          ]
+        }
+      ],
+      "id": "s092"
+    },
+    {
+      "date": "2024-03-12",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "tuin/bezoeken.md",
+          "text": "De kinderen hebben de etiketten bij vak B7 gecontroleerd. De inkt was nog leesbaar.",
+          "facts": [
+            "f097"
+          ]
+        }
+      ],
+      "id": "s093"
+    },
+    {
+      "date": "2024-03-13",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/internet-factuur.md",
+          "title": "Eerste internetfactuur",
+          "text": "De eerste volledige maandfactuur van Draadlicht bedraagt 42 euro.\n\nDat komt overeen met de bevestiging. Er is geen extra modemhuur aangerekend.",
+          "facts": [
+            "f071"
+          ]
+        }
+      ],
+      "id": "s094"
+    },
+    {
+      "date": "2024-03-14",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/voorraad-rijst.md",
+          "title": "Rijstvoorraad",
+          "text": "Op 14 maart 2024 hadden we nog twee ongeopende pakken rijst.\n\nDit is een telling, geen blijvende minimumvoorraad. Eerst deze pakken gebruiken voordat we een grootverpakking kopen.",
+          "facts": [
+            "f080"
+          ]
+        }
+      ],
+      "id": "s095"
+    },
+    {
+      "date": "2024-03-15",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/leesclub-betaald.md",
+          "title": "Zaalbijdrage betaald",
+          "text": "Nora heeft op 15 maart 2024 de zaalbijdrage van 12 euro betaald.\n\nDe overschrijving noemt het eerste halfjaar. Een herinnering in juni is voldoende; nu niet nog een betaling klaarzetten.",
+          "facts": [
+            "f089"
+          ]
+        }
+      ],
+      "id": "s096"
+    },
+    {
+      "date": "2024-03-17",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "reizen/weekend-terug.md",
+          "title": "Terug uit Duinrade",
+          "text": "We zijn op 17 maart 2024 teruggekomen van het weekend in Duinrade.\n\nDe wandeling langs de dijk was fijn, maar de laatste lus was te lang voor Bo. Bij een volgend bezoek dat stuk overslaan.\n\nEerdere afspraak: [[reizen/pension.md]].",
+          "facts": [
+            "f035"
+          ]
+        }
+      ],
+      "id": "s097"
+    },
+    {
+      "date": "2024-03-19",
+      "message": "Keep this work update for me.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-release.md",
+          "title": "Pilot release",
+          "text": "The Lumen pilot was released on 19 March 2024.\n\nPavel handled deployment. I checked the keyboard path against the deployed version and sent the short release message to the team.",
+          "facts": [
+            "f045"
+          ]
+        }
+      ],
+      "id": "s098"
+    },
+    {
+      "date": "2024-03-22",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/filter-wasmachine.md",
+          "title": "Filter nagekeken",
+          "text": "Op 22 maart 2024 hebben we het filter van de wasmachine schoongemaakt.\n\nEr zat een muntje in. Na het terugplaatsen draaide het proefprogramma zonder lekkage. Volgende keer eerst een lage bak klaarzetten.",
+          "facts": [
+            "f009"
+          ]
+        }
+      ],
+      "id": "s099"
+    },
+    {
+      "date": "2024-03-24",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "personal",
+          "path": "work/lumen-notes.md",
+          "text": "The release notes are filed with the pilot handover. We will not quietly broaden the scope during the first week.",
+          "facts": [
+            "f106"
+          ]
+        }
+      ],
+      "id": "s100"
+    },
+    {
+      "date": "2024-03-25",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "huis/thuiswerk-verbinding.md",
+          "title": "Verbinding na een maand",
+          "text": "Tijdens de thuiswerkweek van 18 maart 2024 is geen videogesprek onderbroken.\n\nDit is onze ervaring die week, geen snelheidstest. De printer moest één keer opnieuw worden gekozen.",
+          "facts": [
+            "f072"
+          ]
+        }
+      ],
+      "id": "s101"
+    },
+    {
+      "date": "2024-03-26",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "buren/boekenkast-evaluatie.md",
+          "title": "Eerste maand boekenkast",
+          "text": "Bij de controle op 26 maart 2024 lagen er geen losse folders meer in de boekenkast.\n\nHet briefje met de afspraken helpt blijkbaar. We houden dezelfde indeling nog een maand aan.",
+          "facts": [
+            "f054"
+          ]
+        }
+      ],
+      "id": "s102"
+    },
+    {
+      "date": "2024-03-27",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "school/fietsafspraak.md",
+          "title": "Fietsafspraak met Mats",
+          "text": "Mats fietst voorlopig elke schoolochtend met Bo mee.\n\nWe bekijken dit na de paasvakantie opnieuw. Het is geen afspraak voor de terugweg, want dan wisselt het ophalen.",
+          "facts": [
+            "f063"
+          ]
+        }
+      ],
+      "id": "s103"
+    },
+    {
+      "date": "2024-03-27",
+      "message": "Onthoud dit even; ik ben onderweg.",
+      "calls": [
+        {
+          "tool": "remember",
+          "space": "gezin",
+          "text": "De reservesleutel van Bos fietsslot ligt in het groene bakje in de gang.",
+          "facts": [
+            "f062"
+          ]
+        }
+      ],
+      "id": "s104"
+    },
+    {
+      "date": "2024-03-28",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "administratie/weekend-afrekening.md",
+          "title": "Weekend afrekenen",
+          "text": "De twee nachten bij De Rietkamer kostten samen 214 euro.\n\nDit is het totaal inclusief het al betaalde voorschot, niet nog eens 214 euro erbovenop. De treinkaartjes staan apart.",
+          "facts": [
+            "f036"
+          ]
+        }
+      ],
+      "id": "s105"
+    },
+    {
+      "date": "2024-03-28",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "persoonlijk/boek-terug.md",
+          "title": "Boek teruggebracht",
+          "text": "Nora heeft De Glazen Boom op 28 maart 2024 teruggebracht naar de bibliotheek.\n\nDe gemarkeerde papiertjes zijn eruit. De leesnotities blijven hier zodat het gesprek later nog te herinneren is.",
+          "facts": [
+            "f090"
+          ]
+        }
+      ],
+      "id": "s106"
+    },
+    {
+      "date": "2024-03-29",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "school/atelier-vervolg.md",
+          "title": "Vervolg na de vakantie",
+          "text": "Liv wil ook de volgende reeks kleilessen volgen.\n\nNog niet ingeschreven. Eerst navragen of dezelfde groep doorgaat, want dat vindt ze belangrijker dan de dag.",
+          "facts": [
+            "f018"
+          ]
+        }
+      ],
+      "id": "s107"
+    },
+    {
+      "date": "2024-03-29",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "huis/kleine-klussen.md",
+          "text": "Het peertje boven de keldertrap is vervangen. De oude lamp ging soms pas na twee keer schakelen aan.",
+          "facts": [
+            "f094"
+          ]
+        }
+      ],
+      "id": "s108"
+    },
+    {
+      "date": "2024-03-30",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/eerste-opkomst.md",
+          "title": "Eerste opkomst",
+          "text": "Op 30 maart 2024 waren de radijsplantjes zichtbaar in vak B7.\n\nNog niet uitdunnen; eerst kijken welke rijtjes volledig opkomen. De snijbiet liet nog niets zien.",
+          "facts": [
+            "f027"
+          ]
+        }
+      ],
+      "id": "s109"
+    },
+    {
+      "date": "2024-03-30",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "kinderen/weekboek.md",
+          "text": "De kinderen willen de eerste radijsjes samen proeven. We hebben afgesproken te wachten tot ze groot genoeg zijn.",
+          "facts": [
+            "f102"
+          ]
+        }
+      ],
+      "id": "s110"
+    },
+    {
+      "date": "2024-03-31",
+      "message": "Bewaar dit bij onze afspraken, met de uitleg erbij.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "eten/weekmenu.md",
+          "title": "Weekmenu voor april",
+          "text": "Voor maandag 1 april 2024 plannen we pasta met spinazie.\n\nDe saus kan zondag al klaar. We laten dinsdag nog open omdat het werkrooster van Mats dan pas vaststaat.",
+          "facts": [
+            "f081"
+          ]
+        }
+      ],
+      "id": "s111"
+    },
+    {
+      "date": "2024-03-31",
+      "message": "Zet dit in het lopende logboek.",
+      "calls": [
+        {
+          "tool": "log",
+          "space": "gezin",
+          "path": "tuin/bezoeken.md",
+          "text": "Bij het laatste bezoek hebben we het waterpunt weer afgesloten. De sleutel hing terug aan de gele haak.",
+          "facts": [
+            "f098"
+          ]
+        }
+      ],
+      "id": "s112"
+    },
+    {
+      "date": "2024-03-31",
+      "message": "Werk het bestaande blad bij met deze stand van zaken; laat de eerdere afspraak staan.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "gezin",
+          "path": "tuin/zaden.md",
+          "title": "Wat we gaan zaaien",
+          "text": "Voor vak B7 kiezen we erwten, snijbiet en radijs.\n\nGeen courgette dit jaar; we willen eerst zien hoeveel tijd het water geven kost. De kinderen mogen de radijs zaaien.\n\n## Update 2024-03-31\n\nDe erwten in vak B7 zijn op 9 maart 2024 gezaaid.\n\nOp 30 maart 2024 waren de radijsplantjes zichtbaar in vak B7.",
+          "facts": [
+            "f024",
+            "f026",
+            "f027"
+          ]
+        }
+      ],
+      "id": "s113"
+    },
+    {
+      "date": "2024-03-31",
+      "message": "Werk het bestaande blad bij met deze stand van zaken; laat de eerdere afspraak staan.",
+      "calls": [
+        {
+          "tool": "write",
+          "space": "personal",
+          "path": "work/lumen-kickoff.md",
+          "title": "Lumen kickoff",
+          "text": "The Lumen project will replace the archive search form.\n\nWe are keeping the existing catalogue during the pilot. The work is about finding records, not moving the archive to a new vendor.\n\n## Update 2024-03-31\n\nThe Lumen pilot was released on 19 March 2024.",
+          "facts": [
+            "f037",
+            "f045"
+          ]
+        }
+      ],
+      "id": "s114"
+    }
+  ]
+}

@@ -501,3 +501,45 @@ to measure a large blind memory. A failure of any judge calibration stops all
 condition answers. `comparison.json` includes per-question passes, needed refs
 seen and seen in full, calls and character counts, plus the 3–4 / 5–7 / 8–10
 bands. Every model/tool request, result and fact verdict remains inspectable.
+
+### Private small time trial (RUG-162)
+
+`scripts/eval/dream_time_small.py` runs method v2 of the approved 76-target trial
+on exactly three dedicated local copies. The interrupted first pilot remains
+separate and is excluded from the comparison. The eval-only selector gate
+retains full same-space evidence and asserts model/write scope; product
+selection, prompts, validation and version claims stay unchanged. All text,
+traces, before/after snapshots and judging artifacts remain in the private v2
+folder. No labels are read and the runner does not judge changes.
+
+The separately approved `--hydrogen-low` arm freezes `method-v3.md` in a new
+private v3 folder and uses only `reef_dream162_small_hl`. Its thinking level is
+LOW and its non-transferable total cap is $1.50; all other v2 request settings
+and procedures stay unchanged. It cannot run Neon or Carbon and cannot spend
+from the v2 ledger. The judging file omits both model and thinking level; the
+separate key records them. Compare its timing and cost with Hydrogen HIGH from
+v2 without judging the changes.
+
+All models use HIGH thinking and 16,384 output tokens. Scheduling limits rise
+to 76 requests and 76 small-memory rewrites. A locked reservation ledger enforces
+$12 total and non-transferable model caps of $2.50/$4.50/$5.00 for Hydrogen,
+Neon and Carbon, including retries, both passes and uncertain outcomes. The
+per-space cap is that model's allowance; the daily setting is $12 to avoid
+halving its allowance between two spaces. The ledger enforces the real limits.
+
+Three isolated processes run concurrently; embedding work is serialized. The
+unchanged client retries temporary errors twice. An eval-only scheduling
+adapter continues isolated service/account failures and stops a model after
+five consecutive failures, preserving accepted proposals for normal validation
+and apply. A response (including an incomplete or invalid one) resets the service
+streak. Existing version claims prevent an extra later retry in the same dream.
+A model reaching its cap stops independently; unused allowance is not moved.
+
+Each arm runs a first pass, embedding and late checks, then a stability pass,
+then reverses both passes and audits every engram, link and revision history.
+An unrun stability pass is reported as unknown. Each target records elapsed
+seconds, numeric usage and any proposal not applied with its recorded reason;
+median/maximum time, cost per target and incomplete-response tokens are in the
+summary. No automatic replay is allowed after starting. `--collect` rebuilds
+the handover without model calls or database changes. Use private `method-v2.md`
+for the approved database names, frozen prices, seed and credential procedure.
