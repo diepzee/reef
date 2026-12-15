@@ -48,11 +48,28 @@ def office(data: bytes) -> bytes:
         zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target,
     ):
         for name in sorted(source.namelist()):
+            if name.startswith("docProps/thumbnail"):
+                continue
             content = source.read(name)
+            if name.endswith(".rels"):
+                content = re.sub(rb"<Relationship\b[^>]*thumbnail[^>]*/>", b"", content)
+            if name == "[Content_Types].xml":
+                content = re.sub(rb"<Override\b[^>]*thumbnail[^>]*/>", b"", content)
             if name == "docProps/core.xml":
                 content = re.sub(
                     rb"(<dcterms:(?:created|modified)[^>]*>)[^<]+",
                     lambda match: match[1] + STAMP.encode(),
+                    content,
+                )
+                content = re.sub(
+                    rb"(<(?:dc:creator|cp:lastModifiedBy)[^>]*>)[^<]+",
+                    lambda match: match[1] + b"Fictional file library",
+                    content,
+                )
+            if name == "docProps/app.xml":
+                content = re.sub(
+                    rb"<Application>[^<]+</Application>",
+                    b"<Application>Fictional file generator</Application>",
                     content,
                 )
             info = zipfile.ZipInfo(name, (2026, 12, 15, 0, 0, 0))

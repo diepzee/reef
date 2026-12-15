@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 import file_library as library
 import file_library_build as build
@@ -53,6 +55,20 @@ def test_committed_library_is_regenerable_and_under_ten_mb(tmp_path):
         ).read_bytes()
         assert len(entry["questions"]) >= 2
     assert not (tmp_path / "generated").exists()
+
+
+def test_office_metadata_has_no_inherited_people_or_thumbnails():
+    """Templates must not bring a real author's name or source preview into fixtures."""
+    for extension in ("docx", "xlsx", "pptx"):
+        [path] = list((library.LIBRARY / "data").glob(f"*.{extension}"))
+        with zipfile.ZipFile(path) as archive:
+            assert not any("thumbnail" in name for name in archive.namelist())
+            core = ElementTree.fromstring(archive.read("docProps/core.xml"))
+            for element in core:
+                if element.tag.rsplit("}", 1)[-1] in {"creator", "lastModifiedBy"}:
+                    assert element.text in {None, "Fictional file library"}
+            assert b"Microsoft" not in archive.read("docProps/app.xml")
+            assert b"thumbnail" not in archive.read("_rels/.rels")
 
 
 @pytest.mark.parametrize(
@@ -198,6 +214,7 @@ def test_scoring_requires_right_file_text_and_separates_answer_coverage():
     ref = "library/file/key"
     good = {
         "kind": "file",
+        "title": "fixture.txt",
         "ref": ref + "#page=1",
         "page": 1,
         "passage": "fixture.txt\nA fictional fixture.\npage 1\n\nThe answer is teal.",
@@ -225,6 +242,27 @@ def test_scoring_requires_right_file_text_and_separates_answer_coverage():
     assert library.score([whole_file], ref, "purple")["answer_in_passage"]
     assert library.score([whole_file], ref, "teal")["right_file_in_five"]
     assert not library.score([whole_file], ref, "teal")["answer_in_passage"]
+    keyword_page = {**good, "passage": "The badge is purple."}
+    assert library.score([keyword_page], ref, "purple")["answer_in_passage"]
+    keyword_page["passage"] += "\n\nReturn the badge after use."
+    assert library.score([keyword_page], ref, "purple")["answer_in_passage"]
+
+
+def test_saved_corrected_scores_follow_the_scorer_contract():
+    """Regression for whole-file versus page results, not a future recall target."""
+    source = library.LIBRARY / "results/2026-12-15-first"
+    corrected = library.LIBRARY / "results/2026-12-15-rescore"
+    refs = {
+        row["id"]: row.get("ref")
+        for row in json.loads((source / "files.json").read_text())
+    }
+    for answer in json.loads((corrected / "questions.json").read_text()):
+        assert library.score(
+            answer["hits"], refs[answer["file"]], answer["answer"]
+        ) == {
+            key: answer[key]
+            for key in ("right_file_in_five", "rank", "answer_in_passage")
+        }
 
 
 def test_disk_store_refuses_escape(tmp_path):

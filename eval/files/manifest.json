@@ -147,8 +147,8 @@
         }
       ],
       "generated": false,
-      "bytes": 36805,
-      "sha256": "271d4b80e426f9b94f48dafff9472cd7c3bd16f3355098781ed83ed918892c70",
+      "bytes": 35207,
+      "sha256": "dd949bfd21a0c0a7abf2247f83531680b5e716d3f16d13bfa2bf7629457bc120",
       "expected": "read",
       "tags": [
         "table"
@@ -177,8 +177,8 @@
         }
       ],
       "generated": false,
-      "bytes": 4924,
-      "sha256": "a0e5b5af19d1486d29666fc2b428f5813baaf3b83513bf62ba573eec6bf819ff",
+      "bytes": 4920,
+      "sha256": "ccc57dd094b809a43586e23a0ade3c525d53487d7ac55f97e3861ea68c762464",
       "expected": "read",
       "tags": [
         "table"
@@ -207,8 +207,8 @@
         }
       ],
       "generated": false,
-      "bytes": 29212,
-      "sha256": "d59d2991d2a7939752dea1850c4d290d672907cb17cd250885ce193eb8b697c7",
+      "bytes": 27625,
+      "sha256": "1fa72cb009e1b8f628e3163e57742f0efebd564d8b48453f1eb082932e06146b",
       "expected": "read",
       "tags": [],
       "source_units": {

@@ -228,15 +228,24 @@ async def load_library(
     return outcomes
 
 
+def passage_body(hit: dict) -> str:
+    """Remove chunk context; keyword-only page hits already contain bare file text."""
+    passage = hit.get("passage", "")
+    _, separator, body = passage.partition("\n\n")
+    if separator and passage.startswith(f"{hit.get('title', '')}\n"):
+        return body
+    return passage if hit.get("page") is not None else ""
+
+
 def score(hits: list[dict], ref: str | None, answer: str) -> dict:
     """Count a nonempty passage from the right file, then literal answer coverage."""
     found = [
-        (i, hit.get("passage", "").partition("\n\n")[2])
+        (i, passage_body(hit))
         for i, hit in enumerate(hits[:5], 1)
         if ref
         and hit.get("kind") == "file"
         and hit.get("ref", "").split("#", 1)[0] == ref
-        and hit.get("passage", "").partition("\n\n")[2].strip()
+        and passage_body(hit).strip()
     ]
     normalize = lambda value: " ".join(value.casefold().split())
     return {
@@ -348,6 +357,7 @@ async def run(args) -> None:
                 for path in (
                     LIBRARY / "METHOD.md",
                     LIBRARY / "SCORE-CORRECTION.md",
+                    LIBRARY / "FINAL-INPUTS.md",
                     LIBRARY / "manifest.json",
                     Path(__file__),
                     ROOT / "scripts/eval/file_library_build.py",
