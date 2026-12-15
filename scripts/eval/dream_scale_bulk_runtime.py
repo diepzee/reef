@@ -75,17 +75,22 @@ async def versions(principal: Principal) -> dict:
     }
 
 
-def serve(args: argparse.Namespace) -> None:
+def serve(
+    args: argparse.Namespace, *, database: str = bulk.BULK_DB, limit: int = bulk.LIMIT
+) -> None:
     """Expose real tools with serialized writes and a hard count ceiling.
 
     :param args: fiction output, date and actor session
+    :param database: dedicated fiction database selected by the isolated launcher
+    :param limit: frozen maximum live authored count
     """
-    if urlsplit(get_settings().dsn).path != "/" + bulk.BULK_DB:
+    if urlsplit(get_settings().dsn).path != "/" + database:
         raise scale.PilotError("The writer only runs in the fiction database")
     identity = scale.read(args.output / "identity.json")
     principal = Principal(person_id=UUID(identity["id"]), email=identity["email"])
     original_run = server._run
     prior: dict = {}
+    call_number = 0
 
     async def guarded(method: Any, reason: str, *pos: Any, **kw: Any) -> Any:
         """Serialize complete product calls, including their embedding work.
@@ -102,9 +107,11 @@ def serve(args: argparse.Namespace) -> None:
             await asyncio.to_thread(fcntl.flock, lock, fcntl.LOCK_EX)
             try:
                 prior = await versions(principal)
+                if getattr(args, "deadline", None) and time.time() >= args.deadline:
+                    return server._error("The experiment time budget is exhausted.")
                 if (
                     count(prior) + creation_bound(method.__name__, kw, set(prior))
-                    > bulk.LIMIT
+                    > limit
                 ):
                     return server._error(
                         "The experiment creation budget is exhausted; finish without creating more engrams."
@@ -132,15 +139,37 @@ def serve(args: argparse.Namespace) -> None:
         :param who: fictional owner
         :param output: fiction-only artifacts
         """
+        nonlocal call_number
         current = await versions(who)
-        if count(current) > bulk.LIMIT:
+        if count(current) > limit:
             raise scale.PilotError("Count guard failed")
+        if getattr(args, "session_subject", None) is not None:
+            call_number += 1
+            old_ids = {str(v[0]): {"ref": k, "version": v[1]} for k, v in prior.items()}
+            new_ids = {
+                str(v[0]): {"ref": k, "version": v[1]} for k, v in current.items()
+            }
+            # Save causal edges before background work can fail. Stable ids
+            # retain provenance across moves, deletions and later restoration.
+            scale.write(
+                output / "mutations" / args.session / f"{call_number:04}.json",
+                {
+                    "session": args.session,
+                    "subject": args.session_subject,
+                    "changes": [
+                        {
+                            "id": key,
+                            "before": old_ids.get(key),
+                            "after": new_ids.get(key),
+                        }
+                        for key in sorted(old_ids.keys() | new_ids.keys())
+                        if old_ids.get(key) != new_ids.get(key)
+                    ],
+                },
+            )
         changed = [
             value[0] for ref, value in current.items() if prior.get(ref) != value
         ]
-        for identifier in changed:
-            async with transaction_scope():
-                await embedding.embed_engram(who, identifier, embedding.get_embedder())
         if changed:
             async with transaction_scope():
                 await arm(who)
@@ -155,8 +184,19 @@ def serve(args: argparse.Namespace) -> None:
                             "body": e.body,
                             "date": e.updated_at.isoformat(),
                             "channel": "assistant",
+                            **(
+                                {
+                                    "session": args.session,
+                                    "subject": args.session_subject,
+                                }
+                                if getattr(args, "session_subject", None) is not None
+                                else {}
+                            ),
                         },
                     )
+        for identifier in changed:
+            async with transaction_scope():
+                await embedding.embed_engram(who, identifier, embedding.get_embedder())
         async with transaction_scope():
             await arm(who)
             has_files = await Attachment.exists()

@@ -101,10 +101,13 @@ async def prepare(output: Path) -> None:
             await DB._run_in_new_connection(statement)
 
 
-async def owner(output: Path) -> Principal:
+async def owner(
+    output: Path, *, display_name: str = "Nora (fictional pilot)"
+) -> Principal:
     """Create or resume a single fictional owner without resetting any account.
 
     :param output: directory holding this run's identity marker
+    :param display_name: invented person for this isolated fixture
     :returns: isolated principal
     """
     marker = output / "identity.json"
@@ -121,7 +124,7 @@ async def owner(output: Path) -> Principal:
             await Person(
                 id=principal.person_id,
                 email=principal.email,
-                display_name="Nora (fictional pilot)",
+                display_name=display_name,
                 invited_by_person_id=principal.person_id,
             ).save()
             await ensure_personal_space(principal.person_id, principal.email)

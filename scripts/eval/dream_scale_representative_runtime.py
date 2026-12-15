@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -76,14 +77,16 @@ async def turn(args: argparse.Namespace, event: dict) -> dict:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         env=env,
+        start_new_session=True,
     )
     try:
         stdout, _ = await asyncio.wait_for(
             process.communicate(event["message"].encode()),
             getattr(args, "timeout", 900),
         )
-    except TimeoutError:
-        process.kill()
+    except (TimeoutError, asyncio.CancelledError):
+        # MCP servers are descendants too: do not leave a timed-out writer alive.
+        os.killpg(process.pid, signal.SIGKILL)
         await process.wait()
         raise scale.PilotError("Assistant timed out; inspect pending step") from None
     parsed = runner.parse_events(stdout.decode().splitlines())
