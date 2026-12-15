@@ -28,3 +28,7 @@ eval/world/build/
 # Dream copies and run reports are reproducible, local evaluation artifacts.
 eval/dream/build/
 eval/dream/results/
+
+# File-library size boundaries and local object storage are generated on demand.
+eval/files/generated/
+eval/files/local/
