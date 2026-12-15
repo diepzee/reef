@@ -35,8 +35,14 @@ Add `--boundaries` to also build the two ignored PDFs. Use `--output PATH` to
 build elsewhere. The generator reuses the pure helpers in
 `tests/filefixtures.py`; it does not change those helpers or the existing test
 account. It removes inherited Office author fields and template thumbnails,
-and fixes archive timestamps and image noise so the same
-dependency versions produce the same bytes. To add a file, add its recipe,
+and fixes archive timestamps and image noise. Text, Office and ZIP builders
+reproduce the same bytes with the pinned dependencies. Scanned PDFs and the
+JPEG photo can differ between platforms because native rendering and image
+encoding differ. The committed files and their manifest checksums are the
+canonical library; tests never replace them with a machine's rebuild. Tests
+check rebuilt scans and photos for their format, page and image dimensions,
+absence of a PDF text layer, successful decoding and nonblank pixels, without
+requiring pixel equality or OCR. To add a file, add its recipe,
 unique facts and questions to the generator, regenerate, and commit its bytes
 and manifest together. Keep the manifest's questions out of loaded metadata.
 

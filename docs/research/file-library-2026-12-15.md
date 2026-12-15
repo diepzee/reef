@@ -19,15 +19,17 @@ large PDFs are generated on demand. The files describe the invented Veenwolk
 household and Maanveer Repair Circle in Dutch and English. They use no real
 documents, people, organisations or addresses.
 
-The committed fixture bytes total **436,493 bytes** (0.44 MB). The full
-`eval/files/` folder, including its manifest, instructions and all measurement
-evidence, is **795,217 bytes** (0.80 MB). Generated files and
+The committed fixture bytes total **436,493 bytes** (0.44 MB). At the final
+measurement, the full `eval/files/` folder, including its manifest,
+instructions and all measurement evidence, was **795,217 bytes** (0.80 MB). Generated files and
 local object storage are ignored by git. Both totals are below 10,000,000 bytes.
 
 The generator reuses the pure format builders in `tests/filefixtures.py`.
 It removes inherited Office authors and template thumbnails, and fixes Office
-timestamps, PDF scan dates and the noise seed. The tests
-verify that rebuilding produces the committed bytes. Existing unit-test
+timestamps, PDF scan dates and the noise seed. Tests verify committed checksums
+for every file and exact rebuilt bytes for text, Office and ZIP formats.
+Scans and the JPEG photo use structural rebuild checks because their native
+rendering and encoding vary across platforms. Existing unit-test
 fixtures and the three files in the test account were not changed.
 
 The loader's one call stores all files, or selected manifest ids, through
@@ -162,3 +164,23 @@ unsupported formats, upload and page boundaries, and scoring. Ruff and
 `git diff --check` pass. No `.env` file or private evaluation folder was read,
 and the development database was not opened. No Linear update is made, as
 requested for this worker task.
+
+## CI portability correction
+
+The [Linux backend log](https://github.com/diepzee/reef/actions/runs/49606066393/job/152762220381)
+for head `79613e9` showed exactly three rebuild
+differences: `workshop-receipt.pdf` was 79,529 rather than 79,106 bytes,
+`faded-repair-slip.pdf` was 75,054 rather than 75,024 bytes, and
+`pantry-card.jpg` was 106,636 rather than 106,393 bytes. Their SHA-256 values
+also differed; every other manifest field and file entry matched. These are
+the three files made through PDFium raster rendering and Pillow encoding.
+The log establishes which outputs differ, but does not isolate a particular
+font, renderer or codec as the cause.
+
+The rebuild test now checks the committed bytes against the manifest on every
+platform. It retains exact rebuild comparisons for the other formats and the
+generated boundaries, and the 10 MB checks. For rebuilt scans and the JPEG it
+checks the format, page count, image dimensions, successful decoding and
+nonblank pixels; scans must still lack a text layer. No extra OCR is needed.
+The committed fixture files, manifest and measurement evidence were not
+regenerated or changed, so the recorded measurements still match the library.

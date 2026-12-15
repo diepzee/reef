@@ -10,12 +10,16 @@ import file_library as library
 import file_library_build as build
 import pytest
 from conftest import caller_for
+from PIL import Image
+from pypdf import PdfReader
 
 from reef.access import arm
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.methods import find
 from reef.models import Attachment, FilePage
+from reef.reading import FileKind
+from reef.reading.kinds import likely_kind
 
 
 @pytest.fixture
@@ -28,13 +32,51 @@ def reading(monkeypatch):
     monkeypatch.setattr(settings.dream, "enabled", False)
 
 
+def _raster_structure(path: Path, kind: str) -> tuple:
+    """Check decoded image content and page shape without font-dependent OCR."""
+    if kind == "pdf-scan":
+        assert likely_kind(path.read_bytes(), path.name) == FileKind.PDF
+        document = PdfReader(path)
+        assert len(document.pages) == 1
+        page = document.pages[0]
+        assert not page.extract_text().strip(), "A scan must have no text layer"
+        assert len(page.images) == 1
+        picture = page.images[0].image
+        geometry = tuple(page.mediabox)
+    else:
+        assert kind == "photo"
+        assert likely_kind(path.read_bytes(), path.name) == FileKind.IMAGE
+        picture = Image.open(path)
+        assert picture.format == "JPEG"
+        assert getattr(picture, "n_frames", 1) == 1
+        geometry = ()
+    with picture:
+        picture.load()  # Decode all pixels, not just a plausible header.
+        assert min(picture.size) >= 595
+        darkest, lightest = picture.convert("L").getextrema()
+        assert lightest - darkest > 100, "A blank or noise-only page is not a document"
+        return geometry, picture.size
+
+
 def test_committed_library_is_regenerable_and_under_ten_mb(tmp_path):
-    """Regeneration keeps every checked-in byte and the manifest stable."""
+    """Pin committed bytes; compare rendered rebuilds by structure, other kinds exactly."""
     made = build.build(tmp_path)
     original = json.loads((library.LIBRARY / "manifest.json").read_text())
-    assert made == original
-    committed = [entry for entry in made["files"] if not entry["generated"]]
-    assert sum(entry["bytes"] for entry in committed) < 10_000_000
+    assert {key: value for key, value in made.items() if key != "files"} == {
+        key: value for key, value in original.items() if key != "files"
+    }
+    assert [entry["id"] for entry in made["files"]] == [
+        entry["id"] for entry in original["files"]
+    ]
+    committed = [entry for entry in original["files"] if not entry["generated"]]
+    assert (
+        sum((library.LIBRARY / entry["path"]).stat().st_size for entry in committed)
+        < 10_000_000
+    )
+    assert (
+        sum(entry["bytes"] for entry in made["files"] if not entry["generated"])
+        < 10_000_000
+    )
     assert {entry["kind"] for entry in committed} == {
         "pdf-text",
         "pdf-scan",
@@ -49,11 +91,30 @@ def test_committed_library_is_regenerable_and_under_ten_mb(tmp_path):
         "json",
         "csv",
     }
-    for entry in committed:
-        assert (tmp_path / entry["path"]).read_bytes() == (
-            library.LIBRARY / entry["path"]
-        ).read_bytes()
+    for entry, rebuilt in zip(original["files"], made["files"], strict=True):
+        # CI's full manifest diff confirmed only PDF scans and the JPEG differ
+        # between macOS and Linux. Their PDFium/Pillow raster pipeline depends
+        # on native rendering and encoding; fixed dates and noise do not fix that.
+        variable_fields = (
+            {"bytes", "sha256"} if entry["kind"] in {"pdf-scan", "photo"} else set()
+        )
+        assert {k: v for k, v in rebuilt.items() if k not in variable_fields} == {
+            k: v for k, v in entry.items() if k not in variable_fields
+        }, entry["id"]
         assert len(entry["questions"]) >= 2
+        if entry["generated"]:
+            continue  # Their exact sizes and hashes were compared above too.
+        path = library.LIBRARY / entry["path"]
+        data = path.read_bytes()
+        assert len(data) == entry["bytes"], entry["id"]
+        assert hashlib.sha256(data).hexdigest() == entry["sha256"], entry["id"]
+        rebuilt_path = tmp_path / entry["path"]
+        if variable_fields:
+            assert _raster_structure(rebuilt_path, entry["kind"]) == _raster_structure(
+                path, entry["kind"]
+            ), entry["id"]
+        else:
+            assert rebuilt_path.read_bytes() == data, entry["id"]
     assert not (tmp_path / "generated").exists()
 
 
