@@ -35,7 +35,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from uuid import UUID
 
-from reef import filetext, parts, usage
+from reef import filetext, indexpages, parts, usage
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
 from reef.activity import whats_new
 from reef.attachments import S3ObjectStore, get_attachment
@@ -43,7 +43,7 @@ from reef.config import get_settings
 from reef.context import build_index, latest_editors
 from reef.db import transaction_scope
 from reef.engrams import get_engram, get_engram_as_of
-from reef.indexbudget import budget_index, index_chars, rank_main_engrams
+from reef.indexbudget import index_chars, rank_main_engrams
 from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
@@ -83,7 +83,11 @@ NOT_FOUND = "not_found"
 
 @method("load_index")
 async def load_index(
-    caller: Caller, reason: str, space: str | None = None, folder: str | None = None
+    caller: Caller,
+    reason: str,
+    space: str | None = None,
+    folder: str | None = None,
+    cursor: str | None = None,
 ) -> dict:
     """Return the operating protocol, the persona and the index, per space.
 
@@ -95,33 +99,50 @@ async def load_index(
     display name, so the assistant knows who will read what it writes there,
     and says what the caller may do there and who owns it.
 
+    Folder views preserve child-folder summaries. Continuations page only
+    direct engrams and undisplayed child-folder lines. Their remaining count
+    refers to those lines, not descendants behind a folder. Changed listing
+    membership restarts explicitly; edits retaining paths and membership
+    do not. Expansions omit protocol and persona.
+
     The web app's ``/api/index`` keeps the full :func:`reef.context.build_index`
     payload; this shaping is for assistants only.
 
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param space: one space by the caller's alias, or all spaces
-    :param folder: folder to expand in that space; requires space
-    :returns: ``operating_protocol`` (the protocol, then the persona), then
+    :param folder: folder to page in that space; requires space; omits protocol
+    :param cursor: copy from next, without space or folder; omits protocol
+    :returns: on first calls, ``operating_protocol`` (protocol and persona), then
         ``spaces``. Each space has ``alias``, ``role`` (the caller's own, see
         :func:`_role`), ``owner`` (the owner's display name), ``members``,
         ``files`` (how many ready files it holds) and ``engrams``, one line
         each (see :func:`_engram_line`). A collapsed index adds ``folders``
-        to each space and a ``notice`` explaining what is omitted
+        to each space. Pages add ``remaining``, ``notice`` and, only when
+        needed, ``next``; explicit restarts add an ``error`` code
     :raises MethodError: unknown_space for an inaccessible space, or
-        invalid_path for a folder without a space or a malformed folder
+        invalid_path for a malformed folder, invalid_index_cursor for a bad
+        continuation, or index_budget_too_small when no useful page fits
     """
     principal = caller.principal
+    space, folder, cursor = space or None, folder or None, cursor or None
+    continuation = cursor is not None or folder is not None
+    position = None
+    if cursor is not None:
+        if space is not None or folder is not None:
+            raise MethodError("invalid_index_cursor")
+        position = indexpages.decode_cursor(cursor)
+        space, folder = position.space, position.folder
     if folder is not None and space is None:
         raise MethodError("invalid_path")
     prefix = (folder or "").removesuffix("/")
     if (folder and folder.startswith("/")) or (
         prefix and any(part in ("", ".", "..") for part in prefix.split("/"))
     ):
-        raise MethodError("invalid_path")
+        raise MethodError("invalid_index_cursor" if cursor else "invalid_path")
     prefix = prefix + "/" if prefix else ""
     async with transaction_scope():
-        protocol = await build_instructions(principal)
+        protocol = await build_instructions(principal) if not continuation else None
         index = asdict(await build_index(principal))
         aliases = await alias_map(principal)
         spaces = {space.id: space for space in await accessible_spaces(principal)}
@@ -132,8 +153,13 @@ async def load_index(
             ).where(Membership.person_id == principal.person_id)
         }
         space_ids = {alias: space_id for space_id, alias in aliases.items()}
-        if space is not None and space not in space_ids:
-            raise MethodError("unknown_space")
+        lost_scope = space is not None and space not in space_ids
+        if lost_scope:
+            if position is None:
+                raise MethodError("unknown_space")
+            # A revoked membership or renamed alias invalidates the scope.
+            # Restart from the readable overview without leaking old rows.
+            space, folder, prefix = None, None, ""
         index["spaces"] = [
             item for item in index["spaces"] if space is None or item["alias"] == space
         ]
@@ -163,10 +189,41 @@ async def load_index(
             )
         result = {"spaces": shaped}
         budget = get_settings().index.budget_chars
-        if index_chars(result) > budget:
-            ranked = await rank_main_engrams(principal, index["spaces"])
-            result = budget_index(shaped, ranked, prefix, budget)
-    return {"operating_protocol": protocol, **result}
+        if cursor is None:
+            if folder:
+                result.update(remaining=0, notice=indexpages.OMITTED)
+            if index_chars(result) <= budget:
+                return (
+                    result
+                    if continuation
+                    else {"operating_protocol": protocol, **result}
+                )
+        ranked = await rank_main_engrams(principal, index["spaces"])
+        entries = indexpages.listing(shaped, ranked, prefix)
+        scope_ids = {item["alias"]: space_ids[item["alias"]] for item in shaped}
+        snapshot = indexpages.snapshot_of(entries, scope_ids, budget)
+        changed = position is not None and (lost_scope or position.snapshot != snapshot)
+        error = (
+            "space_unavailable" if lost_scope else "index_changed" if changed else None
+        )
+        if position is None or changed:
+            position = indexpages.Cursor(space, folder, snapshot)
+        leaf = folder is not None and not any(
+            entry.key == "folders" for entry in entries
+        )
+        if leaf or (cursor is not None and not changed):
+            result = indexpages.page(shaped, entries, position, budget, error=error)
+        else:
+            result = indexpages.overview(
+                shaped,
+                ranked,
+                entries,
+                position,
+                budget,
+                continuation=continuation,
+                error=error,
+            )
+    return result if continuation else {"operating_protocol": protocol, **result}
 
 
 def _engram_line(engram: dict, files: int, space: str = "") -> str:

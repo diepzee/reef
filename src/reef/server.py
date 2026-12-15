@@ -226,7 +226,7 @@ mcp = FastMCP(
         "Long-term memory shared between you and the people in your spaces. "
         "Start every conversation by calling load_index: it returns your "
         "operating protocol and persona (follow them) along with the index, "
-        "which lists every engram with a one-line description. Answer from "
+        "which maps your memory with one-line descriptions. Answer from "
         "memory with recall, open an engram only when its passages are not "
         "enough, and recall again as topics come up rather than guessing "
         "from the index alone. What you already "
@@ -447,27 +447,36 @@ async def _run[**P, R: dict | list](
 
 @_read_only("Load index")
 async def load_index(
-    reason: Reason = "", *, space: str | None = None, folder: str | None = None
+    reason: Reason = "",
+    *,
+    space: str | None = None,
+    folder: str | None = None,
+    cursor: str | None = None,
 ) -> dict:
-    """Start here, then expand folders as needed.
+    """Start here; use recall to answer questions from memory.
 
-    Returns your operating protocol and the person's persona (follow both),
-    and the index: each space with its members, its owner, the person's
-    role there (an owner or member may write, a viewer only reads), how
-    many files it holds, and the main engrams as one line each: path, title,
-    description, tags and file count. Files are not listed: find them with
-    recall and read them with open, which also gives an engram's full
-    details. The index holds no engram text: use recall to answer from
-    memory. Small indexes list every engram. Larger ones collapse folders
-    into a count, latest date and three top titles. Expand a folder with
-    space and folder; if it is still too large, use recall.
+    Returns protocol and persona (follow both), then each space's members,
+    owner, your role (owner/member may write; viewer reads), file count and
+    engram lines: path, title, description, tags and file count. Find files
+    with recall; read full details with open. No engram text is included.
+    Small views list everything; large views preview main entries and child
+    folders. Expand a folder or copy next exactly into load_index, without
+    adding space/folder. Pages list direct children and count what remains.
+    Expansions and continuations omit protocol/persona; load_index() restores
+    them. Changed paths/membership restart the listing; a changed space
+    reference returns the readable overview: discard the old traversal.
+    Edits retaining listing membership do not restart. Omitted space details
+    are marked; check members in Reef before writing there.
 
     :param reason: why, in the person's words
     :param space: one space by its name in the index
     :param folder: folder path in that space, such as notes/; requires space
+    :param cursor: copy from next without adding space or folder
     :returns: protocol and persona, then the budgeted index
     """
-    return await _run(find.load_index, reason, space=space, folder=folder)
+    return await _run(
+        find.load_index, reason, space=space, folder=folder, cursor=cursor
+    )
 
 
 async def _recall_parts(

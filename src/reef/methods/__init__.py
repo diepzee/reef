@@ -49,6 +49,15 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "invalid_index_cursor": (
+        "This index continuation is invalid. Copy next exactly into load_index, "
+        "without adding space or folder, or call load_index() to start again."
+    ),
+    "index_budget_too_small": (
+        "This index page cannot fit its paths and membership details. "
+        "Use recall for the subject, or narrow load_index to a space or "
+        "child folder already listed."
+    ),
     "invalid_undo": "Name an engram and space, or a dream with an optional action.",
     "relation_invalid": "Write each relation as wiki links, such as about: [[house.md]]. Use each key once.",
     "relation_block_in_body": "The engram's text starts with a block of relation lines. Rewrite the engram with write, which reads the block.",

@@ -752,11 +752,25 @@ async def test_load_index_expands_folders_through_mcp(client, household, monkeyp
     assert not result.is_error
     answer = json.loads("".join(block.text for block in result.content))
     assert answer == result.structured_content
-    answer.pop("operating_protocol")
+    assert "operating_protocol" not in answer
     assert len(json.dumps(answer)) <= 1_000
     assert "recall" in answer["notice"]
     assert len(answer["spaces"]) == 1
     assert all(line.startswith("notes/") for line in answer["spaces"][0]["engrams"])
+    seen = {line.split(" | ", 1)[0] for line in answer["spaces"][0]["engrams"]}
+    while "next" in answer:
+        result = await client.call_tool("load_index", answer["next"])
+        assert not result.is_error
+        answer = json.loads("".join(block.text for block in result.content))
+        assert answer == result.structured_content
+        assert "operating_protocol" not in answer
+        new = {
+            line.split(" | ", 1)[0] for s in answer["spaces"] for line in s["engrams"]
+        }
+        assert not seen & new
+        seen |= new
+        assert answer["remaining"] == 20 - len(seen)
+    assert len(seen) == 20
 
 
 # --- the call log: calls the gate refuses ----------------------------------------
