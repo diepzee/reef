@@ -501,3 +501,30 @@ to measure a large blind memory. A failure of any judge calibration stops all
 condition answers. `comparison.json` includes per-question passes, needed refs
 seen and seen in full, calls and character counts, plus the 3–4 / 5–7 / 8–10
 bands. Every model/tool request, result and fact verdict remains inspectable.
+
+### Private small time trial (RUG-162)
+
+`scripts/eval/dream_time_small.py` runs the approved 76-target trial on exactly
+three dedicated local copies. It changes no product selection, prompt or
+validation code: an eval-only gate excludes other targets while retaining the
+full same-space evidence snapshot. Assertions guard model and write targets.
+All text-bearing artifacts, the frozen method and the shuffled judging handover
+stay under the private evaluation directory; only numeric summaries are printed.
+The script does not read judging labels or judge changes.
+
+Each arm uses HIGH thinking and the same output limit. The request and small
+rewrite settings rise to 76 solely to prevent scheduling caps truncating this
+measurement. A locked durable ledger reserves spend before every HTTP attempt,
+across both rounds, all spaces and all models; the total ceiling is $4. Prices
+must be checked against Google's standard paid Developer API rates before a
+new trial. Unknown request outcomes retain their reservation. A cap or service
+failure stops the trial, with completed actions exported and undone.
+
+Each model runs a first pass, embedding and late checks, then a stability pass,
+then reverses both passes. Undo compares all engrams, links and revision history
+using the existing audit; advancing versions and update times are reported
+separately. The three copies must have empty dream journals. No worker should
+run against them. The runner refuses automatic replay after starting;
+`--collect` only rebuilds the private handover from saved artifacts, without
+model calls or database changes. Use the private frozen method for the approved
+connection names, settings, prices and credential-loading procedure.
