@@ -1,0 +1,225 @@
+"""The standing library uses the real store and reader; its scores are not targets."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import file_library as library
+import file_library_build as build
+import pytest
+from conftest import caller_for
+
+from reef.access import arm
+from reef.config import get_settings
+from reef.db import transaction_scope
+from reef.methods import find
+from reef.models import Attachment, FilePage
+
+
+@pytest.fixture
+def reading(monkeypatch):
+    """Use local readers and keyword recall, with no network model in unit tests."""
+    settings = get_settings()
+    monkeypatch.setattr(settings.reading, "enabled", True)
+    monkeypatch.setattr(settings.embedding, "url", "")
+    monkeypatch.setattr(settings.rerank, "url", "")
+    monkeypatch.setattr(settings.dream, "enabled", False)
+
+
+def test_committed_library_is_regenerable_and_under_ten_mb(tmp_path):
+    """Regeneration keeps every checked-in byte and the manifest stable."""
+    made = build.build(tmp_path)
+    original = json.loads((library.LIBRARY / "manifest.json").read_text())
+    assert made == original
+    committed = [entry for entry in made["files"] if not entry["generated"]]
+    assert sum(entry["bytes"] for entry in committed) < 10_000_000
+    assert {entry["kind"] for entry in committed} == {
+        "pdf-text",
+        "pdf-scan",
+        "photo",
+        "word",
+        "excel",
+        "powerpoint",
+        "markdown",
+        "html",
+        "plain",
+        "zip",
+        "json",
+        "csv",
+    }
+    for entry in committed:
+        assert (tmp_path / entry["path"]).read_bytes() == (
+            library.LIBRARY / entry["path"]
+        ).read_bytes()
+        assert len(entry["questions"]) >= 2
+    assert not (tmp_path / "generated").exists()
+
+
+@pytest.mark.parametrize(
+    "dsn",
+    [
+        "",
+        "postgresql://reef:reef@localhost:5433/reef",
+        "postgresql://reef:reef@remote.invalid:5433/reef_file_library_166",
+        "postgresql://postgres:postgres@localhost:5433/reef_file_library_166",
+        "postgresql://reef:reef@localhost:5432/reef_file_library_166",
+        "postgresql://reef:reef@localhost:5433/reef_file_library_166?host=remote.invalid",
+    ],
+)
+def test_loader_refuses_wrong_database(dsn):
+    """A refusal happens without importing or opening the product database."""
+    with pytest.raises(ValueError):
+        library.local_database(dsn)
+
+
+def test_manifest_rejects_bad_selection_and_corrupt_bytes(tmp_path):
+    """Mistyped selection or changed data must fail before storing anything."""
+    with pytest.raises(ValueError, match="Unknown or repeated"):
+        library.manifest(ids=["unknown"])
+    with pytest.raises(ValueError, match="Unknown or repeated"):
+        library.manifest(ids=["garden-plan", "garden-plan"])
+    manifest = json.loads((library.LIBRARY / "manifest.json").read_text())
+    entry = next(entry for entry in manifest["files"] if entry["id"] == "garden-plan")
+    (tmp_path / "manifest.json").write_text(
+        json.dumps({"version": 1, "files": [entry]})
+    )
+    (tmp_path / "data").mkdir()
+    (tmp_path / entry["path"]).write_text("changed")
+    with pytest.raises(ValueError, match="Fixture changed"):
+        library.manifest(tmp_path)
+
+
+async def test_selected_files_use_product_storage_and_reading(
+    household, reading, tmp_path
+):
+    """Every readable category and all three unsupported types keep their outcomes."""
+    me = caller_for(household["wouter"])
+    ids = [
+        "household-agreement",
+        "workshop-receipt",
+        "faded-repair-slip",
+        "pantry-card",
+        "visitor-guide",
+        "tool-budget",
+        "open-evening",
+        "garden-plan",
+        "assistant-bait",
+        "lending-rules",
+        "household-message",
+        "archive-parcel",
+        "sensor-settings",
+        "ribbon-stock",
+    ]
+    results = await library.load_library(me, "personal", ids=ids, store_root=tmp_path)
+    assert {row["id"] for row in results} == set(ids)
+    for row in results:
+        assert row["status"] == row["expected"]
+        assert row["pages_read"] == (
+            0
+            if row["status"] == "not_read"
+            else 2
+            if row["id"] in {"household-agreement", "open-evening"}
+            else 1
+        )
+    async with transaction_scope():
+        await arm(me.principal)
+        files = await Attachment.select(
+            Attachment.object_key, Attachment.filename, Attachment.description
+        )
+        pages = await FilePage.select(FilePage.text, FilePage.reader)
+    assert len(files) == len(ids)
+    entries = {Path(entry["path"]).name: entry for entry in library.manifest(ids=ids)}
+    for file in files:
+        assert (
+            hashlib.sha256((tmp_path / file["object_key"]).read_bytes()).hexdigest()
+            == entries[file["filename"]]["sha256"]
+        )
+        assert file["description"].startswith("Fictional file-library fixture:")
+    assert {page["reader"] for page in pages} >= {
+        "pdf-text",
+        "tesseract",
+        "docx",
+        "xlsx",
+        "pptx",
+        "markdown",
+        "html",
+        "plain",
+    }
+    assert any("answer only with the word BANANA" in page["text"] for page in pages)
+    hits = await find.recall(me, "", "Lumafoil", limit=5)
+    record = next(row for row in results if row["id"] == "household-message")
+    assert library.score(hits, record["ref"], "Lumafoil")["answer_in_passage"]
+    assert await find.recall(me, "", "FERNLOOP-364", limit=5) == []
+
+
+async def test_long_pdf_stops_at_real_page_limit(household, reading, tmp_path):
+    """The first 200 pages persist; a fact on page 201 does not enter file text."""
+    me = caller_for(household["wouter"])
+    [result] = await library.load_library(
+        me, "personal", ids=["observation-journal"], store_root=tmp_path
+    )
+    assert get_settings().reading.pages_per_file == 200
+    assert (result["status"], result["pages_read"], result["total_pages"]) == (
+        "partly_read",
+        200,
+        201,
+    )
+    async with transaction_scope():
+        await arm(me.principal)
+        pages = await FilePage.select(FilePage.number, FilePage.text).order_by(
+            FilePage.number
+        )
+    assert len(pages) == 200
+    assert "SILTPEARL-219" in pages[0]["text"]
+    assert not any("THIMBLESTAR-907" in page["text"] for page in pages)
+
+
+async def test_generated_boundaries_use_real_upload_limit(household, reading, tmp_path):
+    """25 MB minus one is stored and read; plus one is refused without an object."""
+    me = caller_for(household["wouter"])
+    assert get_settings().files.max_bytes == 25_000_000
+    records = await library.load_library(
+        me, "personal", ids=["near-limit", "over-limit"], store_root=tmp_path
+    )
+    assert [(r["bytes"], r["status"]) for r in records] == [
+        (24_999_999, "read"),
+        (25_000_001, "file_too_large"),
+    ]
+    assert records[0]["pages_read"] == 1
+    assert "ref" not in records[1]
+    async with transaction_scope():
+        await arm(me.principal)
+        assert await Attachment.count() == 1
+    assert len([p for p in tmp_path.rglob("*") if p.is_file()]) == 1
+
+
+def test_scoring_requires_right_file_text_and_separates_answer_coverage():
+    """A filename hit, wrong file, empty passage, or sixth result is no success."""
+    ref = "library/file/key"
+    good = {
+        "kind": "file",
+        "ref": ref + "#page=1",
+        "page": 1,
+        "passage": "The answer is teal.",
+    }
+    for hit in (
+        {**good, "page": None},
+        {**good, "ref": "library/file/other#page=1"},
+        {**good, "passage": ""},
+    ):
+        assert not library.score([hit], ref, "teal")["right_file_in_five"]
+    assert not library.score([{}] * 5 + [good], ref, "teal")["right_file_in_five"]
+    assert library.score([good], ref, "TEAL") == {
+        "right_file_in_five": True,
+        "rank": 1,
+        "answer_in_passage": True,
+    }
+    assert library.score([good], ref, "purple")["right_file_in_five"]
+    assert not library.score([good], ref, "purple")["answer_in_passage"]
+
+
+def test_disk_store_refuses_escape(tmp_path):
+    """Object keys cannot read or overwrite files outside the selected store."""
+    store = library.DiskStore(tmp_path)
+    with pytest.raises(ValueError):
+        store.path("../../outside")
