@@ -34,7 +34,8 @@ From the repository root, after installing the development dependencies:
 Add `--boundaries` to also build the two ignored PDFs. Use `--output PATH` to
 build elsewhere. The generator reuses the pure helpers in
 `tests/filefixtures.py`; it does not change those helpers or the existing test
-account. It fixes Office archive timestamps and image noise so the same
+account. It removes inherited Office author fields and template thumbnails,
+and fixes archive timestamps and image noise so the same
 dependency versions produce the same bytes. To add a file, add its recipe,
 unique facts and questions to the generator, regenerate, and commit its bytes
 and manifest together. Keep the manifest's questions out of loaded metadata.
@@ -99,6 +100,10 @@ whole-file passage scoring. The original responses and scores remain in
 
 See
 [the report](../../docs/research/file-library-2026-12-15.md) for its observations.
+The final files were checked again after removing inherited template metadata;
+[FINAL-INPUTS.md](FINAL-INPUTS.md) records that decision before the check, and
+`results/2026-12-15-final/` holds its evidence. Both runs give the same counts
+and corrected scores.
 
 Run loader tests only through the repository's serialized runner:
 
