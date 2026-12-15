@@ -85,3 +85,43 @@ def test_guard_binds_only_selected_copy_and_fixed_settings(monkeypatch) -> None:
         os.environ.clear()
         os.environ.update(original)
         get_settings.cache_clear()
+
+
+@pytest.mark.parametrize("code", ["model_unavailable", "model_failed"])
+async def test_exhausted_service_failure_cancels_before_another_target(
+    code: str,
+) -> None:
+    """The eval must stop even when the product treats a service error as local."""
+    import asyncio
+
+    from reef.dreams import DreamRefused
+
+    class Broken:
+        calls = 0
+
+        async def rewrite(self, request: dict) -> dict:
+            self.calls += 1
+            raise DreamRefused(code)
+
+    model = Broken()
+    guard = trial.StopOnServiceFailure(model)
+    with pytest.raises(asyncio.CancelledError):
+        for _ in range(2):
+            await guard.rewrite({})
+    assert model.calls == 1
+    assert guard.reason == code
+
+
+async def test_incomplete_response_keeps_its_original_refusal() -> None:
+    """An incomplete decision remains an item refusal, without an extra retry."""
+    from reef.dreams import DreamRefused
+
+    class Incomplete:
+        async def rewrite(self, request: dict) -> dict:
+            raise DreamRefused("model_incomplete")
+
+    guard = trial.StopOnServiceFailure(Incomplete())
+    with pytest.raises(DreamRefused) as refused:
+        await guard.rewrite({})
+    assert refused.value.code == "model_incomplete"
+    assert guard.reason is None

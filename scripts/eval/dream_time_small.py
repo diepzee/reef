@@ -67,6 +67,40 @@ class Budget:
             return previous
 
 
+class StopOnServiceFailure:
+    """Cancel planning on terminal service errors that product code can skip.
+
+    Cancellation follows the product's own path: pending plans are discarded,
+    already applied spaces remain journalled, and the eval runner undoes them.
+    """
+
+    def __init__(self, model) -> None:
+        """Bind the unchanged client.
+
+        :param model: client exposing the production rewrite interface
+        """
+        self.model = model
+        self.reason: str | None = None
+
+    async def rewrite(self, request: dict) -> dict:
+        """Stop before the planner can offer another target after a service error.
+
+        :param request: unchanged production request
+        :returns: unchanged model decision
+        :raises asyncio.CancelledError: after an exhausted service failure
+        """
+        # Import after configure: dreams imports the database engine.
+        from reef.dreams import DreamRefused
+
+        try:
+            return await self.model.rewrite(request)
+        except DreamRefused as error:
+            if error.code not in {"model_unavailable", "model_failed"}:
+                raise
+            self.reason = error.code
+            raise asyncio.CancelledError from None
+
+
 def configure(arm: str) -> None:
     """Bind the one approved copy before importing database-backed modules.
 
@@ -172,6 +206,7 @@ async def run_arm(arm: str) -> dict:
     traces, runs, late, apply_refusals, undo = [], [], [], [], []
     read_outside, sent_evidence_outside = set(), set()
     stop = None
+    service_failure = None
     before = after = second = None
     consent = {}
     summary = {"status": "preflight_failed"}
@@ -319,8 +354,10 @@ async def run_arm(arm: str) -> dict:
                                     raise
 
                             self.model = GeminiDreamModel(settings, persist=record)
+                            self.service_guard = StopOnServiceFailure(self.model)
 
                         async def rewrite(self, request):
+                            nonlocal service_failure
                             identifier = _notes[request["path"]]
                             if identifier not in allowed:
                                 raise AssertionError("Unapproved model target")
@@ -347,7 +384,9 @@ async def run_arm(arm: str) -> dict:
                             )
                             old = ledger.get(_client_key, asdict(self.model.usage))
                             try:
-                                row["decision"] = await self.model.rewrite(request)
+                                row["decision"] = await self.service_guard.rewrite(
+                                    request
+                                )
                                 return row["decision"]
                             except DreamRefused as error:
                                 row["refusals"].append(
@@ -359,6 +398,15 @@ async def run_arm(arm: str) -> dict:
                                 )
                                 raise
                             finally:
+                                if self.service_guard.reason:
+                                    service_failure = self.service_guard.reason
+                                    row["refusals"].append(
+                                        {
+                                            "code": service_failure,
+                                            "check": None,
+                                            "clause": None,
+                                        }
+                                    )
                                 ledger = (
                                     scale.read(budget.path)
                                     if budget.path.exists()
@@ -405,6 +453,9 @@ async def run_arm(arm: str) -> dict:
                     scale.write(output / "requests" / f"{index + 1:04}.json", row)
                 runs.append({"round": number, "result": result})
                 scale.write(output / "runs.json", runs)
+                if service_failure:
+                    stop = service_failure
+                    break
                 codes = result.get("note_refusals", []) + [result.get("reason_code")]
                 if any(c in {"cost_cap", "daily_cost_cap"} for c in codes):
                     stop = "cost_cap"
@@ -429,7 +480,7 @@ async def run_arm(arm: str) -> dict:
                         }
                     )
             if any(r["result"]["status"] not in {"checked", "applied"} for r in late):
-                stop = "late_check_failed"
+                stop = stop or "late_check_failed"
             state = await snapshot()
             if state.keys() != before.keys():
                 raise AssertionError("Engram membership changed")
@@ -584,7 +635,9 @@ async def run_arm(arm: str) -> dict:
                 "refusals": dict(refusals),
                 **usage,
                 "seconds": time.monotonic() - started,
-                "second_changes": sum(e["changed"] for e in entries if e["round"] == 2),
+                "second_changes": sum(e["changed"] for e in entries if e["round"] == 2)
+                if any(r["round"] == 2 for r in runs)
+                else None,
                 "second_run": any(r["round"] == 2 for r in runs),
                 "undo_exact": not state_diffs and not history_diffs,
                 "undo_differences": len(set(state_diffs) | set(history_diffs)),
@@ -696,7 +749,7 @@ def collect() -> dict:
     ]
     for model, s in summary.items():
         lines.append(
-            f"| {model} | {s['status']} | {s.get('offered', 0)} | {s.get('changed', 0)} | {s.get('requests', 0)} | {s.get('input_tokens', 0)} | {s.get('output_tokens', 0)} | {s.get('thought_tokens', 0)} | {s.get('cost_microusd', 0) / 1e6:.6f} | {s.get('second_changes', '—')} | {s.get('undo_exact', '—')} |"
+            f"| {model} | {s['status']} | {s.get('offered', 0)} | {s.get('changed', 0)} | {s.get('requests', 0)} | {s.get('input_tokens', 0)} | {s.get('output_tokens', 0)} | {s.get('thought_tokens', 0)} | {s.get('cost_microusd', 0) / 1e6:.6f} | {s['second_changes'] if s.get('second_run') else '—'} | {s.get('undo_exact', '—')} |"
         )
     lines += [
         "",
@@ -706,6 +759,9 @@ def collect() -> dict:
         json.dumps(summary, indent=2),
         "```",
     ]
+    notes = ROOT / "trial-notes.md"
+    if notes.exists():
+        lines += ["", notes.read_text()]
     (ROOT / "summary.md").write_text("\n".join(lines) + "\n")
     return summary
 
