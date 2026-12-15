@@ -101,9 +101,9 @@ async def load_index(
 
     Folder views preserve child-folder summaries. Continuations page only
     direct engrams and undisplayed child-folder lines. Their remaining count
-    refers to those lines, not descendants behind a folder. An edited direct
-    entry or changed listing restarts explicitly; unrelated writes and
-    derived display changes do not. Expansions omit protocol and persona.
+    refers to those lines, not descendants behind a folder. Changed listing
+    membership restarts explicitly; edits retaining paths and membership
+    do not. Expansions omit protocol and persona.
 
     The web app's ``/api/index`` keeps the full :func:`reef.context.build_index`
     payload; this shaping is for assistants only.
@@ -139,7 +139,7 @@ async def load_index(
     if (folder and folder.startswith("/")) or (
         prefix and any(part in ("", ".", "..") for part in prefix.split("/"))
     ):
-        raise MethodError("invalid_path")
+        raise MethodError("invalid_index_cursor" if cursor else "invalid_path")
     prefix = prefix + "/" if prefix else ""
     async with transaction_scope():
         protocol = await build_instructions(principal) if not continuation else None
@@ -189,8 +189,15 @@ async def load_index(
             )
         result = {"spaces": shaped}
         budget = get_settings().index.budget_chars
-        if not continuation and index_chars(result) <= budget:
-            return {"operating_protocol": protocol, **result}
+        if cursor is None:
+            if folder:
+                result.update(remaining=0, notice=indexpages.OMITTED)
+            if index_chars(result) <= budget:
+                return (
+                    result
+                    if continuation
+                    else {"operating_protocol": protocol, **result}
+                )
         ranked = await rank_main_engrams(principal, index["spaces"])
         entries = indexpages.listing(shaped, ranked, prefix)
         scope_ids = {item["alias"]: space_ids[item["alias"]] for item in shaped}

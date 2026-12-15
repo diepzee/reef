@@ -20,7 +20,8 @@ and `recall` still finds every engram, listed or not.
   `backfill_index_fields` job fills lines that are out of date.
 - `indexbudget.index_chars` measures the index as JSON, protocol and
   persona excluded.
-- **Within the budget** the answer is exactly as before, in path order.
+- **Within the budget** the complete filtered listing is returned in path
+  order, including descendants on a folder call.
 - **Past the budget**, `indexpages.overview` reserves space for the next
   call, then `indexbudget.budget_index` keeps:
   - every `meta/` engram;
@@ -32,39 +33,45 @@ and `recall` still finds every engram, listed or not.
     latest date, and three top titles in the same ranking;
   - a `notice` directing normal questions to `recall` and further inspection
     to the copyable `next` call.
-- `load_index(space=…, folder=…)` retains child-folder summaries and the
-  main-entry previews. Paging lists only direct engrams and any undisplayed
-  immediate child-folder lines, in alias/path order. A folder needs a space.
-  `remaining` counts those listing lines, not descendants represented by a
-  visible folder line. Copy `next` while it exists; expand a child folder to
-  start its own view. No listing entry repeats within one cursor chain;
+- When the filtered view is too large, `load_index(space=…, folder=…)`
+  retains child-folder summaries and main-entry previews. Paging lists only
+  direct engrams and undisplayed child-folder lines, in alias/path order. A folder needs a space.
+  `remaining` counts unlisted engram/folder lines and omitted empty
+  spaces, not descendants represented by a visible folder line. A folder
+  entirely covered by previews is already listed and needs no continuation.
+  Copy `next` while it exists; expand a child folder to start its own view. No listing entry repeats within one cursor chain;
   orientation previews can appear again when entering a child folder.
 - Continuations carry scope, snapshot, offset and the overview's listed
   positions. The copy checksum checks accidental edits, not identity or
   access. Each call rebuilds the readable index under row security, including
   when a different person copies a cursor. The fingerprint covers only the
-  view's space IDs, ordered direct engram paths and versions, child-folder
+  view's space IDs, ordered direct engram paths, child-folder
   identities, and budget. A changed listing returns `index_changed` and its
   first page again. A lost scoped space returns `space_unavailable`, explicitly
-  saying it is unavailable and that the answer is the readable overview.
+  saying its reference no longer matches and the answer is the readable overview.
 - Unrelated writes and aliases do not invalidate a folder cursor. Finished
   link/file-text backfills, descriptions, file counts, folder summaries and
   membership display details refresh live without restarting while listing
-  membership/order stays the same. A direct engram edit increments its
-  version and restarts; writes inside an existing child folder do not move
+  membership/order stays the same. An edit that leaves path and listing
+  membership alone keeps the cursor valid, including a direct engram edit
+  by another member. Writes inside an existing child folder do not move
   the parent's cursor. Usage ranking never controls continuation order.
 - Expansions and continuations omit protocol and persona. Their notice
   says that `load_index()` returns them again. A first response that fits
   keeps exactly the previous index shape and carries the current protocol.
   Empty strings for space, folder and cursor mean absent; the first call
   still includes protocol and persona. Final pages do not offer a next call.
-- Paths and member lists are never cut. A row too large for an empty page
-  is reduced to its complete path with an instruction to use `open` for
+- Paths and displayed member lists are never cut. A row too large for an
+  empty page is reduced to its complete path with an instruction to use `open` for
   details. If even that and its membership details cannot fit, return
-  `index_budget_too_small`; never silently skip the row. The overview checks
-  this before hiding an unusable space. The error tells the assistant to
-  use `recall` or narrow to an already listed space/folder, not change a
-  server setting.
+  `index_budget_too_small` on an explicit page call; never silently skip
+  the row. A first call always delivers protocol and persona: oversized
+  space metadata becomes an alias marked `details_omitted`, with a notice
+  to check members in Reef before writing and use `recall` for entries.
+  Omitted empty spaces have their own page positions. If even navigation
+  cannot fit, the first call explains that the index was omitted and
+  suggests `recall` or a narrower view. Normal pages reserve room for a
+  restart notice. Errors never ask the assistant to change server settings.
 - Nothing here records use or calls a model. The web app keeps its full
   index.
 - **The protocol rule** (`src/reef/protocol.md`): `recall` a subject

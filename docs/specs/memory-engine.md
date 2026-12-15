@@ -319,11 +319,13 @@ Dreaming will later replace the choice of main engrams.
   counts those listing lines; a positive count supplies a copyable `next`.
   This also covers omitted overview folders, spaces and root entries (RUG-162).
 - Expansions and continuations omit protocol/persona and say how to get
-  them again. Listing identity/version changes return `index_changed` and
-  the first page again; unrelated writes and derived display changes do not.
+  them again. Listing membership changes return `index_changed` and
+  the first page again; edits retaining paths and membership do not.
   Losing a scoped space explicitly returns `space_unavailable` and the
   readable overview. Small first index payloads remain unchanged and carry
-  the corrected protocol. See [the index guide](../memory/index.md).
+  the corrected protocol; small folder views include all descendants.
+  Oversized space details are marked as omitted on startup so protocol and
+  persona still arrive; explicit unusable pages fail clearly. See [the index guide](../memory/index.md).
 - The protocol tells the assistant that `recall` finds any engram, listed
   or not, and to `recall` a subject before `remember`, `write` or `log`,
   then add the fact to the engram that covers it. There is no server-side

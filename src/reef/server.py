@@ -226,7 +226,7 @@ mcp = FastMCP(
         "Long-term memory shared between you and the people in your spaces. "
         "Start every conversation by calling load_index: it returns your "
         "operating protocol and persona (follow them) along with the index, "
-        "which lists every engram with a one-line description. Answer from "
+        "which maps your memory with one-line descriptions. Answer from "
         "memory with recall, open an engram only when its passages are not "
         "enough, and recall again as topics come up rather than guessing "
         "from the index alone. What you already "
@@ -453,26 +453,20 @@ async def load_index(
     folder: str | None = None,
     cursor: str | None = None,
 ) -> dict:
-    """Start here, then expand folders as needed.
+    """Start here; use recall to answer questions from memory.
 
-    Returns your operating protocol and the person's persona (follow both),
-    and the index: each space with its members, its owner, the person's
-    role there (an owner or member may write, a viewer only reads), how
-    many files it holds, and the main engrams as one line each: path, title,
-    description, tags and file count. Files are not listed: find them with
-    recall and read them with open, which also gives an engram's full
-    details. The index holds no engram text: use recall to answer from
-    memory. Small indexes list every engram. Larger ones collapse folders
-    into a count, latest date and three top titles. Folder expansions keep
-    child folder lines; pages list direct children, not whole subtrees.
-    Use recall for questions. To inspect more, expand a folder, or copy next
-    exactly into load_index. Each page says how many entries remain. Do not
-    build or edit cursor values, or add space/folder when copying next.
-    Expansions and continuations omit protocol and persona; load_index()
-    returns them again. If this listing changed, index_changed restarts its
-    first page. Unrelated writes and derived display updates do not restart
-    it. If access to its space was lost, space_unavailable returns the
-    readable overview instead. Discard the previous traversal on a restart.
+    Returns protocol and persona (follow both), then each space's members,
+    owner, your role (owner/member may write; viewer reads), file count and
+    engram lines: path, title, description, tags and file count. Find files
+    with recall; read full details with open. No engram text is included.
+    Small views list everything; large views preview main entries and child
+    folders. Expand a folder or copy next exactly into load_index, without
+    adding space/folder. Pages list direct children and count what remains.
+    Expansions and continuations omit protocol/persona; load_index() restores
+    them. Changed paths/membership restart the listing; a changed space
+    reference returns the readable overview: discard the old traversal.
+    Edits retaining listing membership do not restart. Omitted space details
+    are marked; check members in Reef before writing there.
 
     :param reason: why, in the person's words
     :param space: one space by its name in the index

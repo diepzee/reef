@@ -109,25 +109,25 @@ requested changes. This revision restores child-folder navigation and scopes
 the fingerprint to the listing being paged. The original three child-folder
 assertions and viewer-folder assertion are restored.
 
-| Measure | Before PR | First revision | After review |
-|---|---:|---:|---:|
-| Engrams listed initially | 11 | 11 | 11 |
-| Reachable engrams | 41 of 1,001 | 1,001 of 1,001 | 1,001 of 1,001 |
-| First response characters, including protocol/persona | 20,323 | 20,337 | 20,376 |
-| Characters to reach `travel/entry-249.md` through its folder | Unreachable | 90,758 | 91,173 |
+| Measure | Before PR | First revision | First review | Second review |
+|---|---:|---:|---:|---:|
+| Engrams listed initially | 11 | 11 | 11 | 11 |
+| Reachable engrams | 41 of 1,001 | 1,001 of 1,001 | 1,001 of 1,001 | 1,001 of 1,001 |
+| First response characters, including protocol/persona | 20,323 | 20,337 | 20,376 | 20,181 |
+| Characters to reach `travel/entry-249.md` through its folder | Unreachable | 90,758 | 91,173 | 90,930 |
 
 The flat-folder route still takes six calls: the initial index plus five
-folder pages. The first index excluding protocol is 3,873 characters, and
-the complete map walk takes 23 calls and 304,266 characters. A cursor chain
+folder pages. The first index excluding protocol is 3,678 characters, and
+the complete map walk takes 21 calls and 303,180 characters. A cursor chain
 never repeats a listing entry. Entering a child folder starts a separate
 view, so an orientation preview can appear there again.
 
 The nested fixture moves the 1,000 made-up entries into `projects/`, with
 20 immediate subfolders of 50 entries each, plus the same persona. The last
-entry is reachable in **three calls and 40,040 characters**: initial index,
+entry is reachable in **three calls and 39,768 characters**: initial index,
 `projects/`, then `projects/19/`. All 20 child-folder lines are visible on
 the first `projects/` response; no sibling contents need to be scanned. An
-exhaustive map walk reaches all 1,001 entries in 24 calls. Depth and the size
+exhaustive map walk reaches all 1,001 entries in 22 calls. Depth and the size
 of one folder determine the route, rather than the whole subtree's size.
 
 `indexpages.py` pages direct engrams and any undisplayed immediate child
@@ -136,17 +136,18 @@ visible folder line. The final page has no `next` and does not tell the
 assistant to copy it. Empty space/folder/cursor strings mean absent, so a
 first call with empty strings still returns protocol and persona.
 
-The fingerprint covers only the ordered immediate entry identities, direct
-engram versions, the view's space IDs and the budget. Additions, deletions,
-renames and edits to direct entries restart with `index_changed`. New or
+The fingerprint covers only the ordered immediate entry identities, the
+view's space IDs and the budget. Additions, deletions and renames of direct
+entries restart with `index_changed`. New or
 removed child folders also restart the parent listing. Writes inside an
 existing child folder do not move the parent's positions. Unrelated writes,
 other aliases and display-name changes do not restart a walk.
 
 **Display policy:** derived descriptions, folder counts/titles, file counts
 and link/file-text backfill results refresh live without invalidating the
-cursor when listing membership/order is unchanged. Normal engram edits
-increment their version and therefore restart. Continuation ordering is
+cursor when listing membership/order is unchanged. Normal engram edits,
+including other members' edits, also keep the cursor valid when paths and
+membership stay the same. Continuation ordering is
 always alias/path, never relevance ranking, so completed link backfills do
 not shift entries between pages.
 
@@ -165,11 +166,13 @@ Expansions still omit protocol/persona and say how to get them again. Other
 tools' results are unchanged.
 
 Oversized row metadata falls back to the full path and an instruction to
-open/expand it. Page-size checks run before presenting an overview, so it
-cannot silently hide a space whose minimal page will fail. If paths and
-consent metadata still cannot fit, `index_budget_too_small` tells the
-assistant to use `recall` or narrow to an already listed space/folder. It
-does not tell the assistant to change server settings.
+open/expand it. Explicit pages whose paths and consent metadata cannot
+fit return `index_budget_too_small`, suggesting `recall` or a narrower
+view. A first call instead marks oversized space details as omitted,
+retaining an alias and explaining how to inspect membership in Reef and
+find entries with `recall`. Protocol and persona always arrive. Empty
+spaces have listing positions so omission from an overview cannot make
+them unreachable. Pages reserve room for restart notices.
 
 ## Validation and cost
 
@@ -191,13 +194,49 @@ for the old protocol: its stored snapshot and its list of allowed result
 field names. Both now reflect only the intended wording change and `next`.
 
 Each call still rebuilds the whole readable index across all spaces. On the
-1,001-entry flat fixture, calls after the initial overview took **0.023
-seconds median and 0.054 seconds maximum**, including method call logging.
+1,001-entry flat fixture, calls after the initial overview took **0.025
+seconds median and 0.061 seconds maximum**, including method call logging.
 That is well below the 0.5-second threshold; no rebuild optimization was
 made. These are local machine timings, not production latency guarantees.
 
 All database runs use `just test-py` and explicit localhost `reef_test` DSNs.
 The worktree uses the previously installed frozen dependencies; `uv.lock`
 is unchanged. No frontend or conversation-model test, forbidden database,
-Linear change, or merge is part of this revision. The final full suite passed:
+Linear change, or merge is part of this revision. The first-review full suite passed:
 **4,184 passed, 11 skipped in 430.54 seconds** (`just test-py -q --tb=short`).
+
+
+## Second review corrections
+
+The second review found that direct engram versions still made harmless
+edits invalidate a cursor. Versions are now excluded. Complete small
+folder views again return every descendant in path order. Covered preview
+folders no longer leave a phantom remaining entry or empty continuation.
+The ranking regression now starts at a root overview and verifies that a
+usage update changes a fresh overview while the existing chain stays exact.
+A mixed non-root listing checks direct entries and child-folder navigation.
+
+Oversized rosters no longer block protocol/persona on startup. First
+responses mark dropped space details and give inspection guidance; explicit
+page calls keep their clear error. Empty spaces participate in paging,
+including spaces omitted from the first overview. Invalid cursor folders
+return `invalid_index_cursor`; renamed or unavailable space references no
+longer claim that the space itself disappeared. Server instructions now
+say the index maps memory, and the tool description is shorter.
+
+Tests were changed before implementation; the regression run failed on
+11 assertions against the previous revision. The final validation and
+measurements for this round follow below.
+
+The second-review focused run passed **113 tests in 27.21 seconds**,
+including the MCP client surface. Its 1,001-engram measurements are in the
+last table column above: 11 initially listed, all reachable, 20,181 first
+response characters, and 90,930 characters to the deepest flat-folder entry.
+The nested route takes three calls and 39,768 characters. Pages take 0.025
+seconds median and 0.061 seconds maximum; no optimization is needed.
+
+The full Python suite passed **4,190 tests, with 11 skipped, in 440.47
+seconds** (`just test-py -q --tb=short`). The final tiny-budget fallback
+also reports its remaining count; its targeted regression was rerun after
+that last response-field addition. All runs used the explicit localhost
+`reef_test` URLs, with no change to `uv.lock`.

@@ -104,9 +104,9 @@ async def test_small_index_keeps_its_shape_and_current_protocol(
     monkeypatch.setattr(get_settings().index, "budget_chars", size)
     assert await find.load_index(me, "", space=scope) == expected
     monkeypatch.setattr(get_settings().index, "budget_chars", size - 1)
-    with pytest.raises(MethodError) as error:
-        await find.load_index(me, "", space=scope)
-    assert error.value.code == "index_budget_too_small"
+    degraded = await find.load_index(me, "", space=scope)
+    assert degraded["operating_protocol"] == protocol
+    assert "omitted" in degraded["notice"]
 
 
 async def test_600_engrams_and_every_expansion_fit(large_memory):
@@ -314,3 +314,21 @@ def test_extreme_lines_folders_and_rosters_still_fit(budget):
     answer = budget_index(shaped, ranked, "", budget)
     assert answer["spaces"] == []
     assert len(json.dumps(answer)) <= budget
+
+
+async def test_small_folder_with_descendants_returns_every_line(household):
+    """A complete filtered view still fits without child-folder collapsing."""
+    me = caller_for(household["wouter"])
+    paths = ["notes/a.md", "notes/sub/b.md"] + [
+        f"notes/sub/deep/{n:02d}.md" for n in range(12)
+    ]
+    for path in paths:
+        await save_as(me, "personal", path, "Fiction.", title="Note")
+    first = await find.load_index(me, "", space="personal", folder="notes")
+    assert first["spaces"][0]["engrams"] == [
+        f"{path} | Note | Fiction." for path in paths
+    ]
+    assert not first["spaces"][0].get("folders")
+    assert "next" not in first
+    assert "operating_protocol" not in first
+    assert "Protocol and persona omitted" in first["notice"]

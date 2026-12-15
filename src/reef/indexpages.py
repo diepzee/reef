@@ -2,8 +2,8 @@
 
 Cursors describe a listing, not an authorization grant. Their checksum
 detects copy mistakes; row security determines every response, even when a
-different person copies a cursor. Only listing identities, direct engram
-versions and the budget invalidate offsets. Derived display text is live.
+different person copies a cursor. Only listing identities and the budget
+invalidate offsets. Descriptions and other display text are live.
 """
 
 import base64
@@ -16,11 +16,16 @@ from reef.methods import MethodError
 
 OMITTED = "Protocol and persona omitted; load_index() returns them again."
 GUIDE = "Use recall for questions. Expand child folders with space and folder."
-NEXT = "Remaining counts unlisted engram/folder lines; copy next into load_index."
+NEXT = "Remaining counts unlisted entries; copy next into load_index."
 RESTARTS = {
     "index_changed": "This listing changed; this is its first page again. Discard the previous traversal.",
-    "space_unavailable": "That space is no longer available; here is the overview of your readable spaces.",
+    "space_unavailable": "This space reference no longer matches; here is the overview of your readable spaces.",
 }
+
+# Keep a valid page usable when it must also explain a restart.
+RESTART_RESERVE = max(
+    len(text) + len(json.dumps({"error": code})) + 3 for code, text in RESTARTS.items()
+)
 
 
 @dataclass(frozen=True)
@@ -42,7 +47,6 @@ class Entry:
     key: str
     path: str
     line: str
-    version: int = 0
 
 
 def encode_cursor(cursor: Cursor) -> str:
@@ -116,9 +120,10 @@ def listing(
     :param folder: normalized prefix, including trailing slash
     :returns: immediate entries in stable alias/path order
     """
-    versions = {(alias, row["path"]): row["version"] for alias, row in ranked}
     entries = []
     for space in shaped:
+        if not space["engrams"]:
+            entries.append(Entry(space["alias"], "spaces", "", ""))
         for line in space["engrams"]:
             path = line.split(" | ", 1)[0]
             if "/" not in path[len(folder) :]:
@@ -128,7 +133,6 @@ def listing(
                         "engrams",
                         path,
                         line,
-                        versions[space["alias"], path],
                     )
                 )
     entries.extend(
@@ -139,10 +143,10 @@ def listing(
 
 
 def snapshot_of(entries: list[Entry], scope_ids: dict, budget: int) -> str:
-    """Fingerprint only listing identity/order and direct engram writes.
+    """Fingerprint only listing identity and order.
 
-    Folder labels, counts and derived descriptions may refresh without a
-    restart. A user edit increments the direct engram's version and restarts.
+    Edits, folder labels, counts and descriptions may refresh without a
+    restart when paths and listing membership stay the same.
     Space IDs prevent the same alias naming someone else's space from matching.
 
     :param entries: ordered immediate entries
@@ -152,7 +156,7 @@ def snapshot_of(entries: list[Entry], scope_ids: dict, budget: int) -> str:
     """
     identity = [
         sorted((alias, str(space_id)) for alias, space_id in scope_ids.items()),
-        [(entry.alias, entry.key, entry.path, entry.version) for entry in entries],
+        [(entry.alias, entry.key, entry.path) for entry in entries],
         budget,
     ]
     return hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
@@ -200,7 +204,7 @@ def _compact_line(entry: Entry) -> str:
 def validate_page_sizes(
     shaped: list[dict], entries: list[Entry], cursor: Cursor, budget: int
 ) -> None:
-    """Refuse unusable scopes before an overview can hide their failure.
+    """Refuse explicit pages whose complete consent metadata cannot fit.
 
     :param shaped: readable spaces, with complete consent metadata
     :param entries: immediate entries that pages must be able to expose
@@ -213,7 +217,8 @@ def validate_page_sizes(
     next_call = {"cursor": encode_cursor(replace(cursor, offset=len(entries)))}
     for entry in entries:
         space = _metadata(by_alias[entry.alias])
-        space[entry.key] = [_compact_line(entry)]
+        if entry.key != "spaces":
+            space[entry.key] = [_compact_line(entry)]
         minimal = {
             "spaces": [space],
             "notice": _notice(True, None, 1),
@@ -257,7 +262,21 @@ def overview(
     :param error: optional explicit restart reason
     :returns: bounded overview and a continuation for its unlisted entries
     """
-    validate_page_sizes(shaped, entries, cursor, budget)
+    if continuation:
+        budget -= RESTART_RESERVE if error is None else 0
+        validate_page_sizes(shaped, entries, cursor, budget)
+    else:
+        # Startup must deliver the protocol, even with an unusable roster.
+        shaped = [
+            {
+                "alias": space["alias"],
+                "details_omitted": True,
+                "engrams": space["engrams"],
+            }
+            if index_chars({"spaces": [_metadata(space)]}) + 400 > budget
+            else space
+            for space in shaped
+        ]
     allowance = budget
     prefix = (cursor.folder or "").rstrip("/")
     prefix = prefix + "/" if prefix else ""
@@ -269,23 +288,46 @@ def overview(
             for key in ("engrams", "folders")
             for line in space[key]
         }
+        previews = {(alias, path) for alias, key, path in included if key == "engrams"}
+        uncovered = {
+            (alias, line.split(" | ", 1)[0])
+            for alias, line in folder_lines(ranked, prefix, previews)
+        }
+        shown_spaces = {space["alias"] for space in result["spaces"]}
         excluded = tuple(
             n
             for n, entry in enumerate(entries)
             if (entry.alias, entry.key, entry.path) in included
+            or (entry.key == "folders" and (entry.alias, entry.path) not in uncovered)
+            or (entry.key == "spaces" and entry.alias in shown_spaces)
         )
         result["remaining"] = len(entries) - len(excluded)
         result["notice"] = _notice(continuation, error, result["remaining"])
+        if not continuation and (
+            len(shown_spaces) < len(shaped)
+            or any(space.get("details_omitted") for space in result["spaces"])
+        ):
+            result["notice"] += (
+                " Space details omitted; see members in Reef before writing."
+                " Use load_index(space=...) for a space or recall for entries."
+            )
         if error:
             result["error"] = error
         if result["remaining"]:
             position = replace(cursor, offset=0, excluded=excluded)
             result["next"] = {"cursor": encode_cursor(position)}
-            validate_page_sizes(shaped, entries, position, budget)
+            if continuation:
+                validate_page_sizes(shaped, entries, position, budget)
         excess = index_chars(result) - budget
         if excess <= 0:
             return result
         allowance -= excess
+    if not continuation:
+        return {
+            "spaces": [],
+            "remaining": len(entries),
+            "notice": "Index details omitted; use recall or load_index with a space and folder.",
+        }
     raise MethodError("index_budget_too_small")
 
 
@@ -307,6 +349,7 @@ def page(
     :returns: page with an exact remaining count and next only when needed
     :raises MethodError: invalid_index_cursor or index_budget_too_small
     """
+    budget -= RESTART_RESERVE if error is None else 0
     validate_page_sizes(shaped, entries, cursor, budget)
     if cursor.offset > len(entries) or any(n >= len(entries) for n in cursor.excluded):
         raise MethodError("invalid_index_cursor")
@@ -334,18 +377,20 @@ def page(
         if fresh_space:
             by_alias[entry.alias] = _metadata(metadata[entry.alias])
             result["spaces"].append(by_alias[entry.alias])
-        target = by_alias[entry.alias][entry.key]
-        target.append(entry.line)
+        target = by_alias[entry.alias].get(entry.key)
+        if target is not None:
+            target.append(entry.line)
         result["remaining"] = remaining - 1
         result["notice"] = _notice(True, error, remaining - 1)
         if remaining > 1:
             result["next"] = {"cursor": encode_cursor(replace(cursor, offset=n + 1))}
         else:
             result.pop("next", None)
-        if index_chars(result) > budget and not listed:
+        if index_chars(result) > budget and not listed and target is not None:
             target[-1] = _compact_line(entry)
         if index_chars(result) > budget:
-            target.pop()
+            if target is not None:
+                target.pop()
             if fresh_space:
                 result["spaces"].pop()
                 by_alias.pop(entry.alias)

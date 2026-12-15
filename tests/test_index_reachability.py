@@ -100,13 +100,21 @@ def listing_refs(answer):
     """Read both kinds of listing entry for checking page progress.
 
     :param answer: index page
-    :returns: alias/path pairs, with trailing slashes on folders
+    :returns: alias/path pairs; folders end in slash, empty spaces have no path
     """
-    return refs(answer) + [
-        (space["alias"], line.split(" | ", 1)[0])
-        for space in answer["spaces"]
-        for line in space.get("folders", [])
-    ]
+    return (
+        refs(answer)
+        + [
+            (space["alias"], line.split(" | ", 1)[0])
+            for space in answer["spaces"]
+            for line in space.get("folders", [])
+        ]
+        + [
+            (space["alias"], "")
+            for space in answer["spaces"]
+            if not space["engrams"] and not space.get("folders")
+        ]
+    )
 
 
 async def walk_pages(me, first, seconds=None):
@@ -150,7 +158,7 @@ async def walk_pages(me, first, seconds=None):
         assert "operating_protocol" not in answer
         assert answer["remaining"] == remaining - len(listing_refs(answer))
         assert listing_refs(answer)
-    return [ref for ref in seen if not ref[1].endswith("/")], calls
+    return [ref for ref in seen if ref[1] and not ref[1].endswith("/")], calls
 
 
 async def walk_tree(me, first, seconds=None):
@@ -187,7 +195,7 @@ async def walk_tree(me, first, seconds=None):
     return seen, calls
 
 
-@pytest.mark.parametrize("change", ["insert", "delete", "edit", "rename"])
+@pytest.mark.parametrize("change", ["insert", "delete", "rename"])
 async def test_changed_memory_restarts_the_folder_explicitly(
     flat_memory, household, seed, change
 ):
@@ -202,8 +210,6 @@ async def test_changed_memory_restarts_the_folder_explicitly(
             "DELETE FROM engrams WHERE space_id = $1 AND path = 'travel/entry-000.md'",
             space_id,
         )
-    elif change == "edit":
-        await save_as(me, "personal", "travel/entry-000.md", "Changed fictional text.")
     elif change == "rename":
         await seed.execute(
             "UPDATE engrams SET path = 'travel/aaa.md' "
@@ -254,27 +260,40 @@ async def test_revoked_scope_restarts_with_only_readable_spaces(
     )
     answer = await find.load_index(reader, "", **first["next"])
     assert answer["error"] == "space_unavailable"
-    assert "no longer available" in answer["notice"]
+    assert "reference no longer matches" in answer["notice"]
     assert "overview" in answer["notice"]
     assert refs(answer) == []
     assert all(s["alias"] != "household" for s in answer["spaces"])
     assert "Shared fiction" not in json.dumps(answer)
 
 
-async def test_usage_changes_do_not_reorder_a_traversal(flat_memory, seed, household):
-    """Initial ranked entries stay excluded even if recall changes their use."""
-    me, _ = flat_memory
-    first = await find.load_index(me, "", space="personal", folder="travel")
+async def test_usage_changes_do_not_reorder_a_traversal(household, seed, monkeypatch):
+    """A ranked overview's excluded rows survive changes in usage ranking."""
+    me = caller_for(household["wouter"])
+    for n in range(30):
+        await save_as(me, "personal", f"note-{n:02d}.md", "Fiction. " * 20)
+    monkeypatch.setattr(get_settings().index, "budget_chars", 1_500)
+    first = await find.load_index(me, "", space="personal")
+    assert "next" in first
+    candidate = next(
+        f"note-{n:02d}.md"
+        for n in range(30)
+        if ("personal", f"note-{n:02d}.md") not in refs(first)
+    )
     await seed.execute(
         "INSERT INTO engram_access (id, person_id, engram_id, accessed_at, weight) "
         "SELECT $1, $2, id, LOCALTIMESTAMP, 1 FROM engrams "
-        "WHERE space_id = $3 AND path = 'travel/entry-249.md'",
+        "WHERE space_id = $3 AND path = $4",
         uuid4(),
         household["wouter"].id,
         household["w_personal"].id,
+        candidate,
     )
+    fresh = await find.load_index(me, "", space="personal")
+    assert ("personal", candidate) in refs(fresh)
+    assert refs(fresh) != refs(first)
     seen, _ = await walk_pages(me, first)
-    assert len(seen) == 250
+    assert len(seen) == 30
 
 
 async def test_cursor_is_copyable_scoped_and_rejects_bad_input(flat_memory, household):
@@ -329,12 +348,14 @@ async def test_oversize_line_keeps_its_path_and_tiny_budget_fails_clearly(
     assert error.value.code == "index_budget_too_small"
     assert "recall" in error.value.message
     assert "REEF_" not in error.value.message
-    with pytest.raises(MethodError) as error:
-        await find.load_index(me, "")
-    assert error.value.code == "index_budget_too_small"
+    degraded = await find.load_index(me, "")
+    assert "operating_protocol" in degraded
+    assert degraded["remaining"] > 0
+    assert "omitted" in degraded["notice"]
+    assert "recall" in degraded["notice"]
 
 
-@pytest.mark.parametrize("change", ["outside_edit", "backfill", "description"])
+@pytest.mark.parametrize("change", ["outside_edit", "edit", "backfill", "description"])
 async def test_changes_outside_listing_identity_do_not_restart(
     flat_memory, household, seed, change
 ):
@@ -343,6 +364,8 @@ async def test_changes_outside_listing_identity_do_not_restart(
     first = await find.load_index(me, "", space="personal", folder="travel")
     if change == "outside_edit":
         await save_as(me, "personal", "garden/entry-000.md", "An unrelated update.")
+    elif change == "edit":
+        await save_as(me, "personal", "travel/entry-000.md", "Changed fictional text.")
     elif change == "backfill":
         await seed.execute(
             "UPDATE engrams SET linked_version = version, reference_targets = '{garden/entry-000.md}' "
@@ -447,11 +470,14 @@ async def test_unrelated_alias_and_member_changes_do_not_restart(
     assert answer["spaces"][0]["members"] == ["Changed reader name"]
 
 
-async def test_unusable_roster_is_refused_in_overview_and_folder(
+async def test_unusable_roster_degrades_first_call_but_refuses_explicit_page(
     household, seed, monkeypatch
 ):
-    """The overview cannot hide a space that its continuation cannot display."""
+    """Even an oversized empty space remains visible without blocking startup."""
     me = caller_for(household["wouter"])
+    await save_as(
+        me, "personal", "meta/persona.md", "Speak plainly.", allow_protected=True
+    )
     await save_as(me, "personal", "notes/a.md", "A fictional record.")
     await seed.execute(
         "UPDATE persons SET display_name = $1 WHERE id = $2",
@@ -459,11 +485,66 @@ async def test_unusable_roster_is_refused_in_overview_and_folder(
         household["wouter"].id,
     )
     monkeypatch.setattr(get_settings().index, "budget_chars", 1_000)
-    for args in ({}, {"space": "personal", "folder": "notes"}):
-        with pytest.raises(MethodError) as error:
-            await find.load_index(me, "", **args)
-        assert error.value.code == "index_budget_too_small"
-        assert "recall" in error.value.message
+    first = await find.load_index(me, "")
+    assert "Speak plainly." in first["operating_protocol"]
+    assert "omitted" in first["notice"]
+    assert "recall" in first["notice"]
+    assert {s["alias"] for s in first["spaces"]} == {"personal", "household"}
+    assert all(s["details_omitted"] for s in first["spaces"])
+    assert (
+        len(json.dumps({k: v for k, v in first.items() if k != "operating_protocol"}))
+        <= 1_000
+    )
+    with pytest.raises(MethodError) as error:
+        await find.load_index(me, "", space="personal", folder="notes")
+    assert error.value.code == "index_budget_too_small"
+
+
+async def test_fully_previewed_folder_does_not_leave_phantom_remaining(flat_memory):
+    """The complete overview has no phantom page for the covered meta folder."""
+    me, _ = flat_memory
+    first = await find.load_index(me, "")
+    assert ("personal", "meta/persona.md") in refs(first)
+    assert len(first["spaces"][0]["folders"]) == 4
+    assert first["remaining"] == 0
+    assert "next" not in first
+
+
+async def test_nonroot_mixed_listing_pages_direct_entries_and_child_folders(
+    household, monkeypatch
+):
+    """A non-leaf folder pages its own entries without flattening descendants."""
+    me = caller_for(household["wouter"])
+    for n in range(20):
+        await save_as(me, "personal", f"projects/direct-{n:02d}.md", "Fiction. " * 30)
+        await save_as(
+            me, "personal", f"projects/child-{n:02d}/note.md", "Fiction. " * 30
+        )
+    monkeypatch.setattr(get_settings().index, "budget_chars", 1_500)
+    first = await find.load_index(me, "", space="personal", folder="projects")
+    assert "next" in first
+    seen, pages = await walk_pages(me, first)
+    assert len([p for a, p in seen if p.startswith("projects/direct-")]) == 20
+    folders = [
+        line for p in pages for s in p["spaces"] for line in s.get("folders", [])
+    ]
+    represented = {line.split(" | ", 1)[0] for line in folders}
+    represented.update(
+        path.rsplit("/", 1)[0] + "/" for alias, path in seen if "/child-" in path
+    )
+    assert represented == {f"projects/child-{n:02d}/" for n in range(20)}
+
+
+async def test_cursor_with_bad_folder_is_invalid(flat_memory):
+    """A syntactically encoded cursor still needs a valid folder path."""
+    from reef.indexpages import Cursor, encode_cursor
+
+    me, _ = flat_memory
+    with pytest.raises(MethodError) as error:
+        await find.load_index(
+            me, "", cursor=encode_cursor(Cursor("personal", "../bad", "a" * 32))
+        )
+    assert error.value.code == "invalid_index_cursor"
 
 
 async def test_nested_memory_reaches_last_subfolder_without_scanning_siblings(
@@ -505,3 +586,51 @@ async def test_nested_memory_reaches_last_subfolder_without_scanning_siblings(
             }
         )
     )
+
+
+def test_omitted_empty_spaces_are_reachable_on_pages():
+    """Metadata-only spaces have listing positions when the overview omits them."""
+    from reef.indexpages import (
+        Cursor,
+        decode_cursor,
+        listing,
+        overview,
+        page,
+        snapshot_of,
+    )
+
+    shaped = [
+        {
+            "alias": f"space-{n:02d}",
+            "owner": "Fiction",
+            "members": ["Fiction"],
+            "role": "owner",
+            "files": 0,
+            "engrams": [],
+        }
+        for n in range(20)
+    ]
+    entries = listing(shaped, [], "")
+    cursor = Cursor(None, None, snapshot_of(entries, {}, 1_000))
+    answer = overview(shaped, [], entries, cursor, 1_000)
+    assert answer["remaining"] > 0
+    seen = []
+    while True:
+        seen.extend(space["alias"] for space in answer["spaces"])
+        if "next" not in answer:
+            break
+        answer = page(shaped, entries, decode_cursor(answer["next"]["cursor"]), 1_000)
+    assert sorted(seen) == [space["alias"] for space in shaped]
+
+
+async def test_tight_folder_restart_has_room_for_notice(household, monkeypatch):
+    """A valid small page reserves room to explain a later listing restart."""
+    me = caller_for(household["wouter"])
+    for n in range(10):
+        await save_as(me, "personal", f"notes/{n}.md", "Fiction. " * 30)
+    monkeypatch.setattr(get_settings().index, "budget_chars", 850)
+    first = await find.load_index(me, "", space="personal", folder="notes")
+    await save_as(me, "personal", "notes/aaa.md", "An addition.")
+    restarted = await find.load_index(me, "", **first["next"])
+    assert restarted["error"] == "index_changed"
+    assert len(json.dumps(restarted)) <= 850
