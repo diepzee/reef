@@ -231,21 +231,56 @@ async def load_library(
 def score(hits: list[dict], ref: str | None, answer: str) -> dict:
     """Count a nonempty passage from the right file, then literal answer coverage."""
     found = [
-        (i, hit)
+        (i, hit.get("passage", "").partition("\n\n")[2])
         for i, hit in enumerate(hits[:5], 1)
         if ref
         and hit.get("kind") == "file"
-        and hit.get("page") is not None
         and hit.get("ref", "").split("#", 1)[0] == ref
-        and hit.get("passage", "").strip()
+        and hit.get("passage", "").partition("\n\n")[2].strip()
     ]
     normalize = lambda value: " ".join(value.casefold().split())
     return {
         "right_file_in_five": bool(found),
         "rank": found[0][0] if found else None,
         "answer_in_passage": any(
-            normalize(answer) in normalize(hit["passage"]) for _, hit in found
+            normalize(answer) in normalize(body) for _, body in found
         ),
+    }
+
+
+def summarize(outcomes: list[dict], answers: list[dict], *, engrams: int = 0) -> dict:
+    """Group the observed reading and recall results without setting a target."""
+    by_kind = {}
+    for kind in sorted({record["kind"] for record in outcomes}):
+        group = [record for record in outcomes if record["kind"] == kind]
+        questions = [answer for answer in answers if answer["kind"] == kind]
+        by_kind[kind] = {
+            "files": len(group),
+            "stored": sum("attachment_id" in record for record in group),
+            "fully_read": sum(record["status"] == "read" for record in group),
+            "partly_read": sum(record["status"] == "partly_read" for record in group),
+            "pages_read": sum(record["pages_read"] for record in group),
+            "questions": len(questions),
+            "right_file_in_five": sum(
+                answer["right_file_in_five"] for answer in questions
+            ),
+            "answer_in_passage": sum(
+                answer["answer_in_passage"] for answer in questions
+            ),
+        }
+    return {
+        "engrams": engrams,
+        "stored_files": sum("attachment_id" in record for record in outcomes),
+        "by_kind": by_kind,
+        "misses": [
+            answer["id"] for answer in answers if not answer["right_file_in_five"]
+        ],
+        "answer_misses": [
+            answer["id"] for answer in answers if not answer["answer_in_passage"]
+        ],
+        "unexpected_outcomes": [
+            r["id"] for r in outcomes if r["status"] != r["expected"]
+        ],
     }
 
 
@@ -312,6 +347,7 @@ async def run(args) -> None:
                 ).hexdigest()
                 for path in (
                     LIBRARY / "METHOD.md",
+                    LIBRARY / "SCORE-CORRECTION.md",
                     LIBRARY / "manifest.json",
                     Path(__file__),
                     ROOT / "scripts/eval/file_library_build.py",
@@ -414,40 +450,7 @@ async def run(args) -> None:
                     }
                 )
                 write(args.output / "questions.json", answers)
-        by_kind = {}
-        for kind in sorted({entry["kind"] for entry in entries}):
-            group = [record for record in outcomes if record["kind"] == kind]
-            questions = [answer for answer in answers if answer["kind"] == kind]
-            by_kind[kind] = {
-                "files": len(group),
-                "stored": sum("attachment_id" in record for record in group),
-                "fully_read": sum(record["status"] == "read" for record in group),
-                "partly_read": sum(
-                    record["status"] == "partly_read" for record in group
-                ),
-                "pages_read": sum(record["pages_read"] for record in group),
-                "questions": len(questions),
-                "right_file_in_five": sum(
-                    answer["right_file_in_five"] for answer in questions
-                ),
-                "answer_in_passage": sum(
-                    answer["answer_in_passage"] for answer in questions
-                ),
-            }
-        summary = {
-            "engrams": engrams,
-            "stored_files": files,
-            "by_kind": by_kind,
-            "misses": [
-                answer["id"] for answer in answers if not answer["right_file_in_five"]
-            ],
-            "answer_misses": [
-                answer["id"] for answer in answers if not answer["answer_in_passage"]
-            ],
-            "unexpected_outcomes": [
-                r["id"] for r in outcomes if r["status"] != r["expected"]
-            ],
-        }
+        summary = summarize(outcomes, answers, engrams=engrams)
         write(args.output / "summary.json", summary)
         print(json.dumps(summary, indent=2))
     finally:

@@ -200,10 +200,10 @@ def test_scoring_requires_right_file_text_and_separates_answer_coverage():
         "kind": "file",
         "ref": ref + "#page=1",
         "page": 1,
-        "passage": "The answer is teal.",
+        "passage": "fixture.txt\nA fictional fixture.\npage 1\n\nThe answer is teal.",
     }
     for hit in (
-        {**good, "page": None},
+        {**good, "page": None, "passage": "fixture.txt\nA fictional fixture."},
         {**good, "ref": "library/file/other#page=1"},
         {**good, "passage": ""},
     ):
@@ -216,6 +216,15 @@ def test_scoring_requires_right_file_text_and_separates_answer_coverage():
     }
     assert library.score([good], ref, "purple")["right_file_in_five"]
     assert not library.score([good], ref, "purple")["answer_in_passage"]
+    whole_file = {
+        **good,
+        "page": None,
+        "ref": ref,
+        "passage": "fixture.txt\nA teal fixture.\n\nThe badge is purple.",
+    }
+    assert library.score([whole_file], ref, "purple")["answer_in_passage"]
+    assert library.score([whole_file], ref, "teal")["right_file_in_five"]
+    assert not library.score([whole_file], ref, "teal")["answer_in_passage"]
 
 
 def test_disk_store_refuses_escape(tmp_path):

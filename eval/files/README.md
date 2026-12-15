@@ -87,6 +87,17 @@ creates a fresh file-only memory, loads files, creates local vectors and asks
 the manifest questions. It pins the defaults and local services before
 importing Reef, regardless of ambient product settings. It never changes
 product limits. See [METHOD.md](METHOD.md) for the frozen first-run method and
+[SCORE-CORRECTION.md](SCORE-CORRECTION.md) for the documented correction to its
+whole-file passage scoring. The original responses and scores remain in
+`results/2026-12-15-first/`; corrected scores are in
+`results/2026-12-15-rescore/`. To reproduce that correction without a database:
+
+```sh
+.venv/bin/python scripts/eval/file_library_rescore.py \
+  eval/files/results/2026-12-15-first eval/files/local/new-rescore
+```
+
+See
 [the report](../../docs/research/file-library-2026-12-15.md) for its observations.
 
 Run loader tests only through the repository's serialized runner:
