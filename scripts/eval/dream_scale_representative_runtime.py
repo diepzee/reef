@@ -43,9 +43,9 @@ async def turn(args: argparse.Namespace, event: dict) -> dict:
         "reef_local",
         (
             f"{prefix}.command={json.dumps(sys.executable)}",
-            f"{prefix}.args={json.dumps([str(scale.ROOT / 'scripts/eval/dream_scale_representative.py'), 'serve', '--database', args.database, '--output', str(args.output), '--date', event['at'], '--session', event['id']])}",
+            f"{prefix}.args={json.dumps(getattr(args, 'actor_args', [str(scale.ROOT / 'scripts/eval/dream_scale_representative.py'), 'serve', '--database', args.database, '--output', str(args.output)]) + ['--date', event['at'], '--session', event['id']])}",
             f"{prefix}.cwd={json.dumps(str(scale.ROOT))}",
-            f"{prefix}.env_vars={json.dumps(['DATABASE_URL', 'REEF_EMBEDDING_URL', 'REEF_FILE_TEXT', 'TMPDIR'])}",
+            f"{prefix}.env_vars={json.dumps(['DATABASE_URL', 'REEF_EMBEDDING_URL', 'REEF_FILE_TEXT', 'REEF_RERANK_URL', 'TMPDIR'])}",
             f"{prefix}.startup_timeout_sec=60",
         ),
         lambda: "Check the local pilot server",
@@ -66,6 +66,7 @@ async def turn(args: argparse.Namespace, event: dict) -> dict:
         "DATABASE_URL",
         "REEF_EMBEDDING_URL",
         "REEF_FILE_TEXT",
+        "REEF_RERANK_URL",
     }
     env = {k: v for k, v in os.environ.items() if k in allowed}
     env["CODEX_HOME"] = str(runner.codex_home())
@@ -78,7 +79,8 @@ async def turn(args: argparse.Namespace, event: dict) -> dict:
     )
     try:
         stdout, _ = await asyncio.wait_for(
-            process.communicate(event["message"].encode()), 900
+            process.communicate(event["message"].encode()),
+            getattr(args, "timeout", 900),
         )
     except TimeoutError:
         process.kill()
