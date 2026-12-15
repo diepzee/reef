@@ -1,4 +1,4 @@
-"""Run the approved private three-model time trial with a shared $4 ceiling."""
+"""Run the approved private three-model time trial with a shared $12 ceiling and fixed per-model caps."""
 
 import argparse
 import asyncio
@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import random
+import statistics
 import subprocess
 import sys
 import time
@@ -21,14 +22,26 @@ from uuid import UUID
 
 import dream_scale as scale
 
-ROOT = Path.home() / ".reef-eval-private/own-engrams/2026-12-14/rug162-small"
+ROOT = Path.home() / ".reef-eval-private/own-engrams/2026-12-14/rug162-small-v2"
 IDS = ROOT.parent / "rug162-room/time-small-ids.json"
 ARMS = {
-    "hydrogen": ("reef_dream162_small_h", 1.5, 7.5),
+    "hydrogen": ("reef_dream162_small_h2", 1.5, 7.5),
     "neon": ("reef_dream162_small_n", 3.0, 15.0),
     "carbon": ("reef_dream162_small_c", 4.0, 20.0),
 }
-LIMIT = 4_000_000
+LIMIT = 12_000_000
+ARM_LIMITS = {"hydrogen": 2_500_000, "neon": 4_500_000, "carbon": 5_000_000}
+SERVICE_CODES = frozenset(
+    {
+        "model_unavailable",
+        "model_unreachable",
+        "model_failed",
+        "model_quota",
+        "model_config",
+        "model_free_tier",
+        "model_key_missing",
+    }
+)
 
 
 class CapReached(Exception):
@@ -60,45 +73,60 @@ class Budget:
             ledger = scale.read(self.path) if self.path.exists() else {}
             previous = ledger.get(client, {})
             total = sum(v["cost_microusd"] for k, v in ledger.items() if k != client)
-            if not settle and total + usage["cost_microusd"] > LIMIT:
+            model = client.split("/", 1)[0]
+            model_total = sum(
+                v["cost_microusd"]
+                for k, v in ledger.items()
+                if k != client and k.split("/", 1)[0] == model
+            )
+            if not settle and (
+                total + usage["cost_microusd"] > LIMIT
+                or model_total + usage["cost_microusd"] > ARM_LIMITS[model]
+            ):
                 raise CapReached
             ledger[client] = usage
             scale.write(self.path, ledger)
             return previous
 
 
-class StopOnServiceFailure:
-    """Cancel planning on terminal service errors that product code can skip.
+class ServiceStreak:
+    """Count consecutive exhausted service failures across one model's spaces."""
 
-    Cancellation follows the product's own path: pending plans are discarded,
-    already applied spaces remain journalled, and the eval runner undoes them.
-    """
-
-    def __init__(self, model) -> None:
-        """Bind the unchanged client.
-
-        :param model: client exposing the production rewrite interface
-        """
-        self.model = model
+    def __init__(self) -> None:
+        """Start an independent arm's failure counters."""
+        self.consecutive = 0
+        self.maximum = 0
         self.reason: str | None = None
+        self.stopped = False
+        self.counts: Counter[str] = Counter()
 
-    async def rewrite(self, request: dict) -> dict:
-        """Stop before the planner can offer another target after a service error.
+    async def rewrite(self, model, request: dict) -> dict:
+        """Continue item failures; signal the eval stop code at five in a row.
 
+        :param model: unchanged production client with its built-in retries
         :param request: unchanged production request
         :returns: unchanged model decision
-        :raises asyncio.CancelledError: after an exhausted service failure
         """
         # Import after configure: dreams imports the database engine.
         from reef.dreams import DreamRefused
 
+        self.reason = None
         try:
-            return await self.model.rewrite(request)
+            decision = await model.rewrite(request)
         except DreamRefused as error:
-            if error.code not in {"model_unavailable", "model_failed"}:
+            if error.code not in SERVICE_CODES:
+                self.consecutive = 0
                 raise
             self.reason = error.code
-            raise asyncio.CancelledError from None
+            self.counts[error.code] += 1
+            self.consecutive += 1
+            self.maximum = max(self.maximum, self.consecutive)
+            if self.consecutive >= 5:
+                self.stopped = True
+                raise DreamRefused("service_streak", check=error.code) from None
+            raise
+        self.consecutive = 0
+        return decision
 
 
 def configure(arm: str) -> None:
@@ -135,11 +163,11 @@ def configure(arm: str) -> None:
             "REEF_DREAM_MAX_REQUESTS": "76",
             "REEF_DREAM_SMALL_CAP": "76",
             "REEF_DREAM_MAX_ACTIONS": "200",
-            "REEF_DREAM_MAX_OUTPUT_TOKENS": "4096",
+            "REEF_DREAM_MAX_OUTPUT_TOKENS": "16384",
             "REEF_DREAM_TIMEOUT_SECONDS": "120",
             "REEF_DREAM_RETRIES": "2",
-            "REEF_DREAM_COST_CAP_USD": "4",
-            "REEF_DREAM_DAILY_COST_CAP_USD": "4",
+            "REEF_DREAM_COST_CAP_USD": str(ARM_LIMITS[arm] / 1e6),
+            "REEF_DREAM_DAILY_COST_CAP_USD": "12",
             "REEF_DREAM_INPUT_USD_PER_MILLION": str(input_price),
             "REEF_DREAM_OUTPUT_USD_PER_MILLION": str(output_price),
             "REEF_SEARCH_LOG": "0",
@@ -163,6 +191,34 @@ def selected_gate(original, paths: set[str]):
         return original(path, *args, **kwargs) if path in paths else []
 
     return select
+
+
+async def release_account_claims(
+    principal, result: dict, original_codes: frozenset[str]
+) -> None:
+    """Preserve production retry eligibility despite the eval stop-policy change.
+
+    :param principal: already guarded copy owner
+    :param result: unchanged job result with per-target refusal/version records
+    :param original_codes: account failures production does not treat as assessed
+    """
+    from reef.access import arm
+    from reef.db import transaction_scope
+    from reef.models import Dream
+
+    if "dream" not in result:
+        return
+    unassessed = [r for r in result.get("refusals", []) if r["code"] in original_codes]
+    if not unassessed:
+        return
+    async with transaction_scope():
+        await arm(principal)
+        for refused in unassessed:
+            await Dream.raw(
+                "UPDATE dreams SET attempted_versions = array_remove(attempted_versions, {}) WHERE id = {}",
+                f"{refused['engram']}:{refused['version']}",
+                UUID(result["dream"]),
+            )
 
 
 async def run_arm(arm: str) -> dict:
@@ -206,7 +262,7 @@ async def run_arm(arm: str) -> dict:
     traces, runs, late, apply_refusals, undo = [], [], [], [], []
     read_outside, sent_evidence_outside = set(), set()
     stop = None
-    service_failure = None
+    service_guard = ServiceStreak()
     before = after = second = None
     consent = {}
     summary = {"status": "preflight_failed"}
@@ -250,7 +306,18 @@ async def run_arm(arm: str) -> dict:
         if str(plan.engram_id) not in allowed:
             raise AssertionError("Unapproved action target")
         try:
-            return await original_apply(who, dream, plan, reader)
+            applied = await original_apply(who, dream, plan, reader)
+            if not applied:
+                apply_refusals.append(
+                    {
+                        "round": number,
+                        "engram": str(plan.engram_id),
+                        "code": "version_changed",
+                        "check": None,
+                        "clause": None,
+                    }
+                )
+            return applied
         except DreamRefused as error:
             apply_refusals.append(
                 {
@@ -282,6 +349,20 @@ async def run_arm(arm: str) -> dict:
     original_apply = dreams._apply_one
     original_checks = dreams.structural_checks
     original_select = dream_time_job.select_clauses
+    original_validate = dream_time_job.validate_output
+    original_stop_codes = dream_time_job.STOP_KEEP_ELIGIBLE
+
+    def observed_validate(body, clauses, evidence, decision):
+        rewritten = original_validate(body, clauses, evidence, decision)
+        traces[-1]["validated_change"] = rewritten != body
+        if rewritten == body and decision.get("changes"):
+            traces[-1]["no_effect_reason"] = (
+                "record_classification"
+                if not decision.get("describes_present")
+                else "no_effect"
+            )
+        return rewritten
+
     try:
         async with transaction_scope():
             await bind(principal)
@@ -354,13 +435,12 @@ async def run_arm(arm: str) -> dict:
                                     raise
 
                             self.model = GeminiDreamModel(settings, persist=record)
-                            self.service_guard = StopOnServiceFailure(self.model)
 
                         async def rewrite(self, request):
-                            nonlocal service_failure
-                            identifier = _notes[request["path"]]
+                            request_started = time.monotonic()
+                            identifier = _notes.get(request["path"])
                             if identifier not in allowed:
-                                raise AssertionError("Unapproved model target")
+                                raise DreamRefused("eval_guard")
                             sent_evidence_outside.update(
                                 _notes[e["path"]]
                                 for e in request["evidence"]
@@ -384,8 +464,8 @@ async def run_arm(arm: str) -> dict:
                             )
                             old = ledger.get(_client_key, asdict(self.model.usage))
                             try:
-                                row["decision"] = await self.service_guard.rewrite(
-                                    request
+                                row["decision"] = await service_guard.rewrite(
+                                    self.model, request
                                 )
                                 return row["decision"]
                             except DreamRefused as error:
@@ -398,15 +478,8 @@ async def run_arm(arm: str) -> dict:
                                 )
                                 raise
                             finally:
-                                if self.service_guard.reason:
-                                    service_failure = self.service_guard.reason
-                                    row["refusals"].append(
-                                        {
-                                            "code": service_failure,
-                                            "check": None,
-                                            "clause": None,
-                                        }
-                                    )
+                                row["seconds"] = time.monotonic() - request_started
+                                row["service_error"] = service_guard.reason
                                 ledger = (
                                     scale.read(budget.path)
                                     if budget.path.exists()
@@ -430,6 +503,13 @@ async def run_arm(arm: str) -> dict:
                     patch.object(dreams.DreamReader, "read", observed_read),
                     patch.object(dreams, "_apply_one", observed_apply),
                     patch.object(dreams, "structural_checks", observed_checks),
+                    patch.object(dream_time_job, "validate_output", observed_validate),
+                    patch.object(
+                        dream_time_job,
+                        "STOP_KEEP_ELIGIBLE",
+                        frozenset({"service_streak", "eval_guard"}),
+                    ),
+                    patch.object(dream_time_job, "PAUSES", {}),
                 ):
                     result = await dream_time_job.run_space(
                         principal,
@@ -437,9 +517,12 @@ async def run_arm(arm: str) -> dict:
                         today=date.fromisoformat(get_settings().dream.eval_today),
                         model_factory=factory,
                     )
+                await release_account_claims(principal, result, original_stop_codes)
                 results.append(result)
                 for index in range(first_trace, len(traces)):
                     row = traces[index]
+                    row["run_status"] = result["status"]
+                    row["run_reason"] = result.get("reason_code")
                     row["refusals"].extend(
                         {k: r.get(k) for k in ("code", "check", "clause")}
                         for r in result.get("refusals", [])
@@ -453,19 +536,23 @@ async def run_arm(arm: str) -> dict:
                     scale.write(output / "requests" / f"{index + 1:04}.json", row)
                 runs.append({"round": number, "result": result})
                 scale.write(output / "runs.json", runs)
-                if service_failure:
-                    stop = service_failure
+                if service_guard.stopped:
+                    stop = "service_streak"
                     break
                 codes = result.get("note_refusals", []) + [result.get("reason_code")]
+                if "eval_guard" in codes:
+                    stop = "eval_guard"
+                    break
                 if any(c in {"cost_cap", "daily_cost_cap"} for c in codes):
                     stop = "cost_cap"
                     break
-                if result["status"] == "refused" or any(
-                    c in dream_time_job.STOP_KEEP_ELIGIBLE for c in codes
-                ):
+                if result["status"] == "refused" and result.get(
+                    "reason_code"
+                ) not in SERVICE_CODES | {"model_invalid", "model_incomplete"}:
                     stop = next((c for c in codes if c), "run_refused")
                     break
-            embedded = await dream_run.reembed(principal, results)
+            with embedding_lock():
+                embedded = await dream_run.reembed(principal, results)
             if embedded["failed"]:
                 stop = "embedding_failed"
             for r in results:
@@ -476,10 +563,18 @@ async def run_arm(arm: str) -> dict:
                             "embedding": embedded,
                             "result": await dreams.late_check(
                                 principal, UUID(r["dream"])
-                            ),
+                            )
+                            if r["status"] in {"applied", "checked"}
+                            else {
+                                "status": "not_applicable",
+                                "reason_code": r.get("reason_code"),
+                            },
                         }
                     )
-            if any(r["result"]["status"] not in {"checked", "applied"} for r in late):
+            if any(
+                r["result"]["status"] not in {"checked", "applied", "not_applicable"}
+                for r in late
+            ):
                 stop = stop or "late_check_failed"
             state = await snapshot()
             if state.keys() != before.keys():
@@ -547,9 +642,10 @@ async def run_arm(arm: str) -> dict:
                 != second[i]["flags"]["engram"]["version"]
             }
             embedder = embedding.get_embedder()
-            for i in sorted(changed_ids):
-                async with transaction_scope():
-                    await embedding.embed_engram(principal, UUID(i), embedder)
+            with embedding_lock():
+                for i in sorted(changed_ids):
+                    async with transaction_scope():
+                        await embedding.embed_engram(principal, UUID(i), embedder)
             restored = await snapshot()
             state_diffs, history_diffs = dream_world.restored_audit(
                 before, second, restored
@@ -587,6 +683,9 @@ async def run_arm(arm: str) -> dict:
                             "after": content(current[i]),
                             "changed": i in changed,
                             "decision": [t["decision"] for t in trace],
+                            "proposal_not_applied": proposal_reasons(trace)
+                            if i not in changed
+                            else [],
                             "actions": [
                                 a
                                 for a in journal
@@ -620,8 +719,34 @@ async def run_arm(arm: str) -> dict:
                     json.dumps(r, sort_keys=True): r for r in e["refusals"]
                 }.values()
             )
+            metrics = target_metrics(traces, usage["cost_microusd"])
+            proposals = [e for e in entries if e["proposal_not_applied"]]
+            scale.write(output / "proposals-not-applied.json", proposals)
+            scale.write(
+                output / "target-metrics.json",
+                [
+                    {
+                        "engram": r["engram"],
+                        "round": r["round"],
+                        "seconds": r.get("seconds"),
+                        "usage": r.get("usage", {}),
+                    }
+                    for r in traces
+                ],
+            )
             summary = {
                 "status": stop or "completed",
+                "service_failures": dict(service_guard.counts),
+                "maximum_consecutive_service_failures": service_guard.maximum,
+                "proposals_not_applied": len(proposals),
+                "proposal_not_applied_reasons": dict(
+                    Counter(
+                        reason
+                        for e in proposals
+                        for reason in e["proposal_not_applied"]
+                    )
+                ),
+                **metrics,
                 "offered": len({r["engram"] for r in traces if r["round"] == 1}),
                 "sent": len(
                     {
@@ -654,6 +779,57 @@ async def run_arm(arm: str) -> dict:
                 await outside_model_settings(principal, alias, value)
         await DB.close_connection_pool()
     return summary
+
+
+@contextlib.contextmanager
+def embedding_lock():
+    """Serialize local embedding across arms without serializing model requests."""
+    with (ROOT / "embedding.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def proposal_reasons(traces: list[dict]) -> list[str]:
+    """Explain unapplied proposals from recorded checks, without judging content.
+
+    :param traces: request traces for one target and pass
+    :returns: distinct recorded refusal or no-effect codes
+    """
+    reasons = set()
+    for trace in traces:
+        if not (trace.get("decision") or {}).get("changes"):
+            continue
+        reasons.update(r["code"] for r in trace["refusals"])
+        if not reasons:
+            reasons.add(
+                trace.get("no_effect_reason")
+                or trace.get("run_reason")
+                or "not_applied"
+            )
+    return sorted(reasons)
+
+
+def target_metrics(traces: list[dict], cost: int) -> dict:
+    """Report timing and cost for sent first-pass targets, and incomplete usage.
+
+    :param traces: private request records
+    :param cost: conservative total model cost in microdollars
+    :returns: counts and numeric measurements only, never ids or source text
+    """
+    sent = [
+        r for r in traces if r["round"] == 1 and r.get("usage", {}).get("requests", 0)
+    ]
+    seconds = [r["seconds"] for r in sent]
+    return {
+        "seconds_per_target_median": statistics.median(seconds) if seconds else None,
+        "seconds_per_target_maximum": max(seconds) if seconds else None,
+        "dollars_per_target": cost / 1e6 / len(sent) if sent else None,
+        "incomplete_requests": [
+            {"request_number": n, **r.get("usage", {})}
+            for n, r in enumerate(traces, 1)
+            if any(e["code"] == "model_incomplete" for e in r["refusals"])
+        ],
+    }
 
 
 def defaultdict_list(rows: list[dict], key: str) -> dict:
@@ -730,7 +906,7 @@ def collect() -> dict:
                     },
                 )
             )
-    random.Random(1622026121502).shuffle(items)
+    random.Random(1622026121503).shuffle(items)
     judging, key = [], {}
     for n, (model, item) in enumerate(items, 1):
         identifier = f"item-{n:04}"
@@ -740,7 +916,7 @@ def collect() -> dict:
     scale.write(ROOT / "key.json", key)
     scale.write(ROOT / "summary.json", summary)
     lines = [
-        "# RUG-162 small time trial",
+        "# RUG-162 small time trial — method v2",
         "",
         "No builder judgement. Costs are conservative accounted spend, not an invoice.",
         "",
@@ -767,7 +943,7 @@ def collect() -> dict:
 
 
 def main() -> None:
-    """Launch sequential isolated processes; all child logs stay private."""
+    """Launch three parallel isolated processes; all child logs stay private."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arm", choices=ARMS)
     parser.add_argument("--collect", action="store_true")
@@ -797,8 +973,8 @@ def main() -> None:
                 )
                 raise SystemExit(2) from None
         raise SystemExit(0 if result["status"] == "completed" else 2)
-    if not (ROOT / "method.md").exists():
-        raise SystemExit("Freeze method.md first")
+    if not (ROOT / "method-v2.md").exists():
+        raise SystemExit("Freeze method-v2.md first")
     if (ROOT / "started.json").exists():
         raise SystemExit("Existing trial; inspect rather than replaying writes")
     scale.write(
@@ -806,15 +982,16 @@ def main() -> None:
         {
             "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "method_sha256": hashlib.sha256(
-                (ROOT / "method.md").read_bytes()
+                (ROOT / "method-v2.md").read_bytes()
             ).hexdigest(),
             "ids_sha256": hashlib.sha256(IDS.read_bytes()).hexdigest(),
         },
     )
-    for arm in ARMS:
-        result = subprocess.run([sys.executable, __file__, "--arm", arm], check=False)
-        if result.returncode:
-            break
+    children = {
+        arm: subprocess.Popen([sys.executable, __file__, "--arm", arm]) for arm in ARMS
+    }
+    exit_codes = {arm: child.wait() for arm, child in children.items()}
+    scale.write(ROOT / "exit-codes.json", exit_codes)
     print(json.dumps(collect(), sort_keys=True))
 
 

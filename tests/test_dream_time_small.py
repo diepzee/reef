@@ -10,34 +10,41 @@ from reef.config import get_settings
 from reef.dream_time import select_clauses
 
 
-def test_shared_budget_includes_other_models_retries_and_rounds(tmp_path: Path) -> None:
-    """A new client cannot spend money already reserved by another arm."""
+def test_shared_budget_cannot_borrow_between_models_or_rounds(tmp_path: Path) -> None:
+    """Unused money in another arm cannot cover a model's next reservation."""
     budget = trial.Budget(tmp_path)
-    budget.update("hydrogen/1/0", {"cost_microusd": 1_000_000})
-    budget.update("neon/1/0", {"cost_microusd": 2_500_000})
-    with pytest.raises(trial.CapReached):
-        budget.update("carbon/1/0", {"cost_microusd": 500_001})
-    assert "carbon/1/0" not in json.loads(budget.path.read_text())
-    budget.update("carbon/1/0", {"cost_microusd": 500_000})
-    with pytest.raises(trial.CapReached):
-        budget.update("hydrogen/2/0", {"cost_microusd": 1})
-    with pytest.raises(trial.CapReached):
-        budget.update("neon/1/0", {"cost_microusd": 2_500_001})
-
-
-def test_budget_settlement_releases_only_this_clients_reservation(
-    tmp_path: Path,
-) -> None:
-    """Known actual charges replace reservations; unknown charges stay reserved."""
-    budget = trial.Budget(tmp_path)
-    budget.update("first", {"cost_microusd": 3_900_000})
-    budget.update("second", {"cost_microusd": 100_000})
-    budget.update("first", {"cost_microusd": 500_000}, settle=True)
-    budget.update("third", {"cost_microusd": 3_400_000})
+    for arm, cap in trial.ARM_LIMITS.items():
+        budget.update(f"{arm}/1/0", {"cost_microusd": cap - 1})
+        budget.update(f"{arm}/1/1", {"cost_microusd": 1})
+        with pytest.raises(trial.CapReached):
+            budget.update(f"{arm}/2/0", {"cost_microusd": 1})
     assert (
         sum(v["cost_microusd"] for v in json.loads(budget.path.read_text()).values())
         == trial.LIMIT
     )
+
+
+def test_aggregate_budget_is_independently_enforced(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The total ceiling still protects a future arm-allocation change."""
+    monkeypatch.setattr(trial, "LIMIT", 3_000_000)
+    budget = trial.Budget(tmp_path)
+    budget.update("hydrogen/1/0", {"cost_microusd": 2_000_000})
+    with pytest.raises(trial.CapReached):
+        budget.update("neon/1/0", {"cost_microusd": 1_000_001})
+    assert "neon/1/0" not in json.loads(budget.path.read_text())
+
+
+def test_settlement_releases_only_this_clients_reservation(tmp_path: Path) -> None:
+    """A returned charge releases only its own reserved allowance."""
+    budget = trial.Budget(tmp_path)
+    budget.update("hydrogen/1/0", {"cost_microusd": 2_400_000})
+    budget.update("hydrogen/1/1", {"cost_microusd": 100_000})
+    budget.update("hydrogen/1/0", {"cost_microusd": 500_000}, settle=True)
+    budget.update("hydrogen/2/0", {"cost_microusd": 1_900_000})
+    with pytest.raises(trial.CapReached):
+        budget.update("hydrogen/2/1", {"cost_microusd": 1})
 
 
 def test_selector_gate_preserves_selection_and_excludes_other_targets() -> None:
@@ -52,7 +59,14 @@ def test_selector_gate_preserves_selection_and_excludes_other_targets() -> None:
 
 
 @pytest.mark.parametrize(
-    "database", ["reef", "reef_test", "reef_scale_mix_156", "reef_dream162_small_n"]
+    "database",
+    [
+        "reef",
+        "reef_test",
+        "reef_scale_mix_156",
+        "reef_dream162_small_n",
+        "reef_dream162_small_h",
+    ],
 )
 def test_guard_rejects_every_unapproved_connection(monkeypatch, database: str) -> None:
     """An arm cannot inherit even another approved arm's database."""
@@ -78,6 +92,9 @@ def test_guard_binds_only_selected_copy_and_fixed_settings(monkeypatch) -> None:
         settings = get_settings()
         assert settings.dsn.endswith("/reef_dream162_small_c")
         assert settings.dream.thinking == "HIGH"
+        assert settings.dream.max_output_tokens == 16384
+        assert settings.dream.cost_cap_usd == 5
+        assert settings.dream.daily_cost_cap_usd == 12
         assert settings.dream.max_requests == settings.dream.small_cap == 76
         assert settings.dream.input_usd_per_million == 4
         assert settings.dream.output_usd_per_million == 20
@@ -87,41 +104,147 @@ def test_guard_binds_only_selected_copy_and_fixed_settings(monkeypatch) -> None:
         get_settings.cache_clear()
 
 
-@pytest.mark.parametrize("code", ["model_unavailable", "model_failed"])
-async def test_exhausted_service_failure_cancels_before_another_target(
-    code: str,
+@pytest.mark.parametrize("failures", [4, 5])
+@pytest.mark.parametrize("service_code", ["model_unavailable", "model_quota"])
+async def test_job_continues_four_service_failures_and_stops_at_five(
+    world, monkeypatch, failures: int, service_code: str
 ) -> None:
-    """The eval must stop even when the product treats a service error as local."""
-    import asyncio
+    """The real job keeps accepted changes and stops before a seventh target."""
+    from datetime import date
+    from uuid import UUID
 
+    from conftest import caller_for, save_as
+
+    from reef import dream_time_job
+    from reef.access import arm
+    from reef.db import transaction_scope
     from reef.dreams import DreamRefused
+    from reef.models import Dream, DreamAction
+    from reef.spaces import outside_model_settings
 
-    class Broken:
+    for flag in ("enabled", "time", "outside_model"):
+        monkeypatch.setattr(get_settings().dream, flag, True)
+    original_stop_codes = dream_time_job.STOP_KEEP_ELIGIBLE
+    monkeypatch.setattr(
+        dream_time_job,
+        "STOP_KEEP_ELIGIBLE",
+        frozenset({"service_streak", "eval_guard"}),
+    )
+    monkeypatch.setattr(dream_time_job, "PAUSES", {})
+    caller = caller_for(world[0])
+    for i in range(8):
+        await save_as(
+            caller,
+            "personal",
+            f"appointment-{i}",
+            "The plumber will come on 12 January 2026.",
+        )
+    async with transaction_scope():
+        await outside_model_settings(caller.principal, "personal", True)
+    guard = trial.ServiceStreak()
+
+    class Raw:
         calls = 0
 
         async def rewrite(self, request: dict) -> dict:
             self.calls += 1
-            raise DreamRefused(code)
+            if 1 < self.calls <= failures + 1:
+                raise DreamRefused(service_code)
+            return {
+                "describes_present": True,
+                "changes": [
+                    {
+                        "index": c["index"],
+                        "status": "planned",
+                        "evidence_id": None,
+                        "outcome": None,
+                    }
+                    for c in request["clauses"]
+                ],
+            }
 
-    model = Broken()
-    guard = trial.StopOnServiceFailure(model)
-    with pytest.raises(asyncio.CancelledError):
-        for _ in range(2):
-            await guard.rewrite({})
-    assert model.calls == 1
-    assert guard.reason == code
+    raw = Raw()
+
+    class Wrapped:
+        async def rewrite(self, request: dict) -> dict:
+            return await guard.rewrite(raw, request)
+
+    result = await dream_time_job.run_space(
+        caller.principal,
+        "personal",
+        today=date(2027, 3, 15),
+        model_factory=lambda *a, **k: Wrapped(),
+    )
+    await trial.release_account_claims(caller.principal, result, original_stop_codes)
+    assert raw.calls == (6 if failures == 5 else 8)
+    assert guard.stopped is (failures == 5)
+    assert guard.maximum == failures
+    assert result["status"] == "applied"
+    async with transaction_scope():
+        await arm(caller.principal)
+        dream = await Dream.objects().get(Dream.id == UUID(result["dream"]))
+        expected_claims = (2 if failures == 5 else 8) + (
+            4 if service_code == "model_unavailable" else 0
+        )
+        assert len(dream.attempted_versions) == expected_claims
+        assert await DreamAction.count().where(
+            DreamAction.dream_id == UUID(result["dream"])
+        ) == (1 if failures == 5 else 4)
 
 
-async def test_incomplete_response_keeps_its_original_refusal() -> None:
-    """An incomplete decision remains an item refusal, without an extra retry."""
+async def test_incomplete_response_resets_service_streak() -> None:
+    """A model response breaks the service-failure streak even if unusable."""
     from reef.dreams import DreamRefused
 
     class Incomplete:
         async def rewrite(self, request: dict) -> dict:
             raise DreamRefused("model_incomplete")
 
-    guard = trial.StopOnServiceFailure(Incomplete())
+    guard = trial.ServiceStreak()
+    guard.consecutive = 4
     with pytest.raises(DreamRefused) as refused:
-        await guard.rewrite({})
+        await guard.rewrite(Incomplete(), {})
     assert refused.value.code == "model_incomplete"
-    assert guard.reason is None
+    assert guard.consecutive == 0
+    assert not guard.stopped
+
+
+def test_target_metrics_and_unapplied_reasons_exclude_unsent_budget_refusals() -> None:
+    """Numbers describe actual requests; reasons come from recorded checks."""
+    rows = [
+        {
+            "round": 1,
+            "seconds": 10,
+            "usage": {
+                "requests": 1,
+                "input_tokens": 30,
+                "output_tokens": 40,
+                "thought_tokens": 35,
+            },
+            "refusals": [{"code": "model_incomplete"}],
+        },
+        {"round": 1, "seconds": 30, "usage": {"requests": 2}, "refusals": []},
+        {
+            "round": 1,
+            "seconds": 0.1,
+            "usage": {"requests": 0},
+            "refusals": [{"code": "cost_cap"}],
+        },
+    ]
+    metrics = trial.target_metrics(rows, 1_000_000)
+    assert metrics["seconds_per_target_median"] == 20
+    assert metrics["seconds_per_target_maximum"] == 30
+    assert metrics["dollars_per_target"] == 0.5
+    assert metrics["incomplete_requests"][0]["thought_tokens"] == 35
+    assert trial.proposal_reasons(
+        [{"decision": {"changes": [1]}, "refusals": [{"code": "facts_lost"}]}]
+    ) == ["facts_lost"]
+    assert trial.proposal_reasons(
+        [
+            {
+                "decision": {"changes": [1]},
+                "refusals": [],
+                "no_effect_reason": "record_classification",
+            }
+        ]
+    ) == ["record_classification"]
