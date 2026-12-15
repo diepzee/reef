@@ -1,0 +1,1148 @@
+{
+  "mode": "lexical; no embedding or model calls",
+  "policy": "Frozen review policies: recall only; if evidence missing open the first partial engram hit once; same then follow read_after until evidence found or end, at most 64 opens. Evidence only stops reading; no other_parts, outline, backward navigation or target-source selection.",
+  "scenario_sha256": "d559a8663cc57fece47ba1ffaafe42391db3decd1d838cefb793a05d4f2266a0",
+  "code_sha256": {
+    "src/reef/parts.py": "1142b88a2fcd9b2a71972891b4d32745743d6a7431391d1b80f6c81e322000ed",
+    "src/reef/search.py": "f8e16aa27c236b18ff7685ae245dbd87e922697ab372d7338d0dbb1b82c406bf",
+    "src/reef/sections.py": "4a53c770319271a297724132cc35fed541a90faabb9d171fc66b94e7c985792a",
+    "src/reef/methods/find.py": "46ea77c227c7ab40781351777dff10cbf547b42b474153f965792112687fbad6",
+    "scripts/eval/recall_long.py": "8e331ea5cbf1254fc99fd611adc8e2b4cf619684db75e0393776dc3d020c12f0"
+  },
+  "questions": [
+    {
+      "id": "s0-03",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        false,
+        false,
+        true
+      ],
+      "covered": false,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9622,
+      "opens": 0
+    },
+    {
+      "id": "s0-03",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 13725,
+      "metadata_chars": 2211,
+      "delivered_chars": 16222,
+      "opens": 1
+    },
+    {
+      "id": "s0-03",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 13725,
+      "metadata_chars": 2211,
+      "delivered_chars": 16222,
+      "opens": 1
+    },
+    {
+      "id": "s0-03",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        false,
+        false,
+        true
+      ],
+      "covered": false,
+      "body_chars": 7500,
+      "metadata_chars": 2145,
+      "delivered_chars": 9826,
+      "opens": 0
+    },
+    {
+      "id": "s0-03",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        false,
+        false,
+        true
+      ],
+      "covered": false,
+      "body_chars": 11412,
+      "metadata_chars": 2616,
+      "delivered_chars": 14282,
+      "opens": 1
+    },
+    {
+      "id": "s0-03",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        false,
+        false,
+        true
+      ],
+      "covered": false,
+      "body_chars": 11412,
+      "metadata_chars": 2616,
+      "delivered_chars": 14282,
+      "opens": 1
+    },
+    {
+      "id": "s0-07",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 6389,
+      "metadata_chars": 1753,
+      "delivered_chars": 8345,
+      "opens": 0
+    },
+    {
+      "id": "s0-07",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12112,
+      "metadata_chars": 2019,
+      "delivered_chars": 14400,
+      "opens": 1
+    },
+    {
+      "id": "s0-07",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12112,
+      "metadata_chars": 2019,
+      "delivered_chars": 14400,
+      "opens": 1
+    },
+    {
+      "id": "s0-07",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 6389,
+      "metadata_chars": 1926,
+      "delivered_chars": 8518,
+      "opens": 0
+    },
+    {
+      "id": "s0-07",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12112,
+      "metadata_chars": 2192,
+      "delivered_chars": 14573,
+      "opens": 1
+    },
+    {
+      "id": "s0-07",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12112,
+      "metadata_chars": 2192,
+      "delivered_chars": 14573,
+      "opens": 1
+    },
+    {
+      "id": "s0-11",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9617,
+      "opens": 0
+    },
+    {
+      "id": "s0-11",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9617,
+      "opens": 0
+    },
+    {
+      "id": "s0-11",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9617,
+      "opens": 0
+    },
+    {
+      "id": "s0-11",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2105,
+      "delivered_chars": 9781,
+      "opens": 0
+    },
+    {
+      "id": "s0-11",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2105,
+      "delivered_chars": 9781,
+      "opens": 0
+    },
+    {
+      "id": "s0-11",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2105,
+      "delivered_chars": 9781,
+      "opens": 0
+    },
+    {
+      "id": "s0-15",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 6389,
+      "metadata_chars": 1772,
+      "delivered_chars": 8353,
+      "opens": 0
+    },
+    {
+      "id": "s0-15",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 11306,
+      "metadata_chars": 2059,
+      "delivered_chars": 13649,
+      "opens": 1
+    },
+    {
+      "id": "s0-15",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 11306,
+      "metadata_chars": 2059,
+      "delivered_chars": 13649,
+      "opens": 1
+    },
+    {
+      "id": "s0-15",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 6389,
+      "metadata_chars": 1923,
+      "delivered_chars": 8504,
+      "opens": 0
+    },
+    {
+      "id": "s0-15",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 11306,
+      "metadata_chars": 2210,
+      "delivered_chars": 13800,
+      "opens": 1
+    },
+    {
+      "id": "s0-15",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 11306,
+      "metadata_chars": 2210,
+      "delivered_chars": 13800,
+      "opens": 1
+    },
+    {
+      "id": "s0-19",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        false,
+        false
+      ],
+      "covered": false,
+      "body_chars": 7500,
+      "metadata_chars": 1973,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "s0-19",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12842,
+      "metadata_chars": 2272,
+      "delivered_chars": 15382,
+      "opens": 1
+    },
+    {
+      "id": "s0-19",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12842,
+      "metadata_chars": 2272,
+      "delivered_chars": 15382,
+      "opens": 1
+    },
+    {
+      "id": "s0-19",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        false,
+        false
+      ],
+      "covered": false,
+      "body_chars": 7500,
+      "metadata_chars": 2164,
+      "delivered_chars": 9850,
+      "opens": 0
+    },
+    {
+      "id": "s0-19",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12842,
+      "metadata_chars": 2463,
+      "delivered_chars": 15573,
+      "opens": 1
+    },
+    {
+      "id": "s0-19",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 12842,
+      "metadata_chars": 2463,
+      "delivered_chars": 15573,
+      "opens": 1
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1985,
+      "delivered_chars": 9664,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1985,
+      "delivered_chars": 9664,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1985,
+      "delivered_chars": 9664,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2190,
+      "delivered_chars": 9869,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2190,
+      "delivered_chars": 9869,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2190,
+      "delivered_chars": 9869,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 7500,
+      "metadata_chars": 1989,
+      "delivered_chars": 9661,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 32574,
+      "metadata_chars": 2283,
+      "delivered_chars": 35320,
+      "opens": 1
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 32574,
+      "metadata_chars": 2283,
+      "delivered_chars": 35320,
+      "opens": 1
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 7500,
+      "metadata_chars": 2193,
+      "delivered_chars": 9865,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true,
+        false
+      ],
+      "covered": false,
+      "body_chars": 13000,
+      "metadata_chars": 2693,
+      "delivered_chars": 15942,
+      "opens": 1
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 30701,
+      "metadata_chars": 4480,
+      "delivered_chars": 35664,
+      "opens": 4
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9617,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9617,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1941,
+      "delivered_chars": 9617,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2121,
+      "delivered_chars": 9797,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2121,
+      "delivered_chars": 9797,
+      "opens": 0
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2121,
+      "delivered_chars": 9797,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-3",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1907,
+      "delivered_chars": 9606,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-3",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1907,
+      "delivered_chars": 9606,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-3",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1907,
+      "delivered_chars": 9606,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-3",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2172,
+      "delivered_chars": 9871,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-3",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2172,
+      "delivered_chars": 9871,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-3",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2172,
+      "delivered_chars": 9871,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-9",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 1933,
+      "delivered_chars": 9443,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-9",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 1933,
+      "delivered_chars": 9443,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-9",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 1933,
+      "delivered_chars": 9443,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-9",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 2149,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-9",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 2149,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-9",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 2149,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-16",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1933,
+      "delivered_chars": 9626,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-16",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1933,
+      "delivered_chars": 9626,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-16",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1933,
+      "delivered_chars": 9626,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-16",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2154,
+      "delivered_chars": 9847,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-16",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2154,
+      "delivered_chars": 9847,
+      "opens": 0
+    },
+    {
+      "id": "dense-24000-station-16",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2154,
+      "delivered_chars": 9847,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-3",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1907,
+      "delivered_chars": 9606,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-3",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1907,
+      "delivered_chars": 9606,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-3",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1907,
+      "delivered_chars": 9606,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-3",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2172,
+      "delivered_chars": 9871,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-3",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2172,
+      "delivered_chars": 9871,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-3",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2172,
+      "delivered_chars": 9871,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-9",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 1933,
+      "delivered_chars": 9443,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-9",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 1933,
+      "delivered_chars": 9443,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-9",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 1933,
+      "delivered_chars": 9443,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-9",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 2149,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-9",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 2149,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-9",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7305,
+      "metadata_chars": 2149,
+      "delivered_chars": 9659,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-16",
+      "condition": "before",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1933,
+      "delivered_chars": 9626,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-16",
+      "condition": "before",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1933,
+      "delivered_chars": 9626,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-16",
+      "condition": "before",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 1933,
+      "delivered_chars": 9626,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-16",
+      "condition": "after",
+      "policy": "recall_only",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2154,
+      "delivered_chars": 9847,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-16",
+      "condition": "after",
+      "policy": "missing_then_one",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2154,
+      "delivered_chars": 9847,
+      "opens": 0
+    },
+    {
+      "id": "dense-80000-station-16",
+      "condition": "after",
+      "policy": "follow_after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 7500,
+      "metadata_chars": 2154,
+      "delivered_chars": 9847,
+      "opens": 0
+    }
+  ]
+}

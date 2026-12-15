@@ -3,8 +3,8 @@
  *
  * Engram bodies are untrusted author input (any space member can write one),
  * so the pipeline is fixed: markdown-it with raw HTML disabled, a rule
- * override that rewrites relative image sources to the ACL-checked image
- * endpoint, a rule that turns `[[wiki links]]` into links to other engrams,
+ * override that rewrites stored images and file links to ACL-checked
+ * endpoints, a rule that turns `[[wiki links]]` into links to other engrams,
  * then DOMPurify over the result. Every caller renders the
  * output via `dangerouslySetInnerHTML` on the strength of that sanitize
  * step — it is not optional.
@@ -256,6 +256,31 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   return defaultImageRule(tokens, idx, options, env, self);
 };
 
+const defaultLinkRule =
+  md.renderer.rules.link_open ??
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+
+md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+  const token = tokens[idx];
+  const href = token?.attrGet("href");
+  // Only the stored-file form belongs to this rule. Ordinary URLs and wiki
+  // links keep their destinations and browser navigation behavior.
+  if (token && href?.startsWith("attachments/")) {
+    const space = (env as RenderEnv).space;
+    // The alias is one route parameter. Dot aliases normalize away even
+    // when encoded; slashes cannot survive the server's route decoding.
+    if (!space || space === "." || space === ".." || space.includes("/")) {
+      token.attrs = token.attrs?.filter(([name]) => name !== "href") ?? null;
+    } else {
+      // Share the image rule's path validation and encoding, then select the
+      // download endpoint. The matched relative form always has this prefix.
+      const url = resolveImageSrc(href, space).replace(/^\/api\/images\//, "/api/files/");
+      token.attrSet("href", url);
+    }
+  }
+  return defaultLinkRule(tokens, idx, options, env, self);
+};
+
 /** One top-level piece of a rendered engram body. */
 export type MarkdownBlock =
   | {
@@ -285,7 +310,7 @@ export type MarkdownBlock =
  *
  * :param body: the engram's markdown body
  * :param space: the space alias the engram belongs to, used to rewrite
- *     relative image sources
+ *     relative image sources and stored-file links
  * :returns: the body's blocks in order; their HTML joined is what
  *     `renderMarkdown` returns, minus the heading tags
  */
@@ -333,7 +358,7 @@ export function renderMarkdownBlocks(body: string, space: string): MarkdownBlock
  *
  * :param body: the engram's markdown body
  * :param space: the space alias the engram belongs to, used to rewrite
- *     relative image sources
+ *     relative image sources and stored-file links
  * :returns: sanitized HTML safe to pass to `dangerouslySetInnerHTML`
  */
 export function renderMarkdown(body: string, space: string): string {

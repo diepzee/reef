@@ -270,7 +270,12 @@ _ARGUMENTS: dict[str, TypeAdapter] = {}
 
 
 def _register(
-    title: str, *, read_only: bool, destructive: bool, name: str | None = None
+    title: str,
+    *,
+    read_only: bool,
+    destructive: bool,
+    name: str | None = None,
+    parts_shell: Callable | None = None,
 ):
     """Register a shell as a tool, with the hints a client decides from.
 
@@ -278,6 +283,7 @@ def _register(
     :param read_only: whether the tool changes nothing
     :param destructive: whether it may replace, move or remove what is there
     :param name: the public tool name, when different from the function name
+    :param parts_shell: optional shell registered only when parts are enabled
     :returns: the decorator, which returns the shell unchanged
     """
     annotations = ToolAnnotations(
@@ -291,11 +297,16 @@ def _register(
         :returns: the shell
         :raises AssertionError: if validation could run a synchronous body
         """
+        public_name = name or shell.__name__
+        if parts_shell is not None and get_settings().search.parts:
+            shell = parts_shell
         assert inspect.iscoroutinefunction(shell), "tool shell must be async"
         # Expand the shared limit before FastMCP reads the tool description.
         if shell.__doc__:
             shell.__doc__ = shell.__doc__.replace("{MAX_BATCH}", str(MAX_BATCH))
-        tool = FunctionTool.from_function(shell, name=name, annotations=annotations)
+        tool = FunctionTool.from_function(
+            shell, name=public_name, annotations=annotations
+        )
         mcp.add_tool(
             tool.model_copy(update={"parameters": _reason_required(tool.parameters)})
         )
@@ -325,14 +336,19 @@ def _reason_required(schema: dict) -> dict:
     }
 
 
-def _read_only(title: str, *, name: str | None = None):
+def _read_only(
+    title: str, *, name: str | None = None, parts_shell: Callable | None = None
+):
     """Register a tool that changes nothing, so a client may run it unprompted.
 
     :param title: the tool's title, as a client shows it
     :param name: the public tool name, when different from the function name
+    :param parts_shell: optional shell registered only when parts are enabled
     :returns: the decorator
     """
-    return _register(title, read_only=True, destructive=False, name=name)
+    return _register(
+        title, read_only=True, destructive=False, name=name, parts_shell=parts_shell
+    )
 
 
 def _additive(title: str):
@@ -454,7 +470,34 @@ async def load_index(
     return await _run(find.load_index, reason, space=space, folder=folder)
 
 
-@_read_only("Recall")
+async def _recall_parts(
+    reason: Reason = "", *, question: str, space: str | None = None, limit: int = 5
+) -> list[dict]:
+    """Answer a question from memory.
+
+    Returns the passages that best answer it, best first, each with where it
+    comes from and a ref. Use it for any question about the person or their
+    spaces. Open a ref only when its passage is not enough. A passage from
+    inside a file names its page, and its ref ends in #page=N.
+    A result that moved up may say why. For engrams, engram_chars is the full
+    body length in characters. passage_is_partial=true means text is omitted.
+    For a partial long engram, copy ref to open the matching part; whole_ref
+    explicitly reads the whole engram. Other partial results have a read_more
+    whole-open call. A part is a window of at most 6,000 characters, possibly
+    cut mid-sentence; heading_path locates it. Before declaring a fact absent,
+    follow read_before or read_after (null means that end), or read the whole.
+    Use the whole ref for comparisons, complete lists, before write, or when
+    a second part would be needed. Copy supplied refs; correct needs exact text.
+
+    :param question: the question, in the person's words
+    :param space: search one space only, by its name from load_index; leave
+        out to search them all
+    :param limit: how many passages, at most
+    """
+    return await _run(find.recall, reason, question=question, space=space, limit=limit)
+
+
+@_read_only("Recall", parts_shell=_recall_parts)
 async def recall(
     reason: Reason = "", *, question: str, space: str | None = None, limit: int = 5
 ) -> list[dict]:
@@ -497,7 +540,47 @@ async def brief(
     return await _run(find.brief, reason, topic=topic, space=space, entries=entries)
 
 
-@_read_only("Open", name="open")
+async def _open_parts(
+    reason: Reason = "",
+    *,
+    refs: list[str],
+    as_of: str | None = None,
+    outline: bool = False,
+) -> list[dict]:
+    """Read whole engrams, versioned engram parts and stored files.
+
+    Use it when passages are not enough, or to read an engram's current
+    version before you change it. A file comes as its description, a
+    short-lived link to its bytes and, when Reef has read it, its text with
+    every page marked. A long file is cut at a page: to read on, open its ref
+    again with #page=N at the end.
+    When enabled, copy a #part= ref to read a window of at most 6,000
+    characters cut by position, possibly starting or ending mid-sentence.
+    The engram continues before and after it; engram_chars is its full length.
+    If the answer is absent here it may still be elsewhere: before saying
+    it is missing, follow read_before or read_after (null means that end),
+    or open whole_ref from recall. Use the whole ref for comparisons,
+    lists, all/every questions, before write, and whenever a second part
+    would be needed. body is literal; table_header is separate repeated context.
+    At most eight parts
+    per call. Set outline=true for a capped outline (at most 32 entries and
+    4,096 characters; dense trees show only level-two headings).
+    Outline entries include ready refs; retain the same as_of when following
+    historical refs. An engram_changed answer gives the current outline instead of different
+    text. Parts carry no edit token. A plain ref still reads the whole engram: use it before write,
+    for comparisons and for exhaustive questions. With as_of, a part must
+    match the historical body's version.
+
+    :param refs: refs as recall gives them: ``<space>/<path>`` for an engram,
+        ``<space>/file/<key>`` for a file, or ``<space>/file/<key>#page=N`` to
+        read a long file from page N; copy versioned #part= refs as supplied
+    :param as_of: a moment in ISO 8601, to read engrams as they stood then
+    :param outline: include a capped outline on part reads
+    """
+    return await _run(find.open, reason, refs=refs, as_of=as_of, outline=outline)
+
+
+@_read_only("Open", name="open", parts_shell=_open_parts)
 async def open_refs(
     reason: Reason = "", *, refs: list[str], as_of: str | None = None
 ) -> list[dict]:

@@ -58,6 +58,13 @@ from reef.rls import (
 )
 from reef.search import search_statements
 
+
+@pytest.fixture
+def parts_enabled(monkeypatch):
+    """Enable the dark-launched part feature only in its explicit tests."""
+    monkeypatch.setattr(get_settings().search, "parts", True)
+
+
 CONTENT_TABLES = ("revisions", "attachments", "promotions", "engrams")
 
 _FORMER_TABLES = (

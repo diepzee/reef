@@ -63,6 +63,12 @@ Options: `--only ID...` plays only those scenarios; `--file-text on|off`
 overrides whether the target reads file text. Reports go to
 `~/.reef-conversations/reports/`, outside git. Every scenario uses Codex quota.
 
+The account-check protocol also identifies whether the target advertises
+engram parts. Scenarios with `needs = ["parts"]` are skipped before seeding
+or model calls when it does not, including production with the switch off.
+The report records this as `meta.parts`; the runner's local environment is
+not used to infer a remote server's feature setting.
+
 ## Verdicts
 
 | Verdict | Meaning |

@@ -1,12 +1,88 @@
-# RUG-149: long-engram recall comparison
+# Long-engram recall measurements
 
-V2 is now the product behavior: one passage with body length, a completeness
+## RUG-158: deterministic delivery measurement
+
+The new mode runs no model, embedding service or judge. It uses actual
+product lexical `recall` and `open` on one fictional memory in an already
+initialized dedicated database (`reef_dream_a`, `_b` or `_c`). It never uses
+`reef` or `reef_test`. `before` sets the actual `REEF_SEARCH_PARTS` setting off,
+preserving main-branch passage and whole-opening behavior; `after` sets it on
+in the same build. Ranked refs must agree. The fixtures and three policies
+remain those frozen before the first review measurement.
+
+The three frozen policies are recall only; open the first partial engram hit
+once when evidence is missing; and the same followed by `read_after` until
+evidence arrives or the engram ends. Evidence is only an oracle stopping
+rule, never a selector of refs or offsets. No suggestions or outlines are
+opened. See [the freeze](PARTS-REVIEW-FROZEN.md) for exact rules and limitations.
+
+```sh
+env -u DATABASE_URL -u REEF_SEED_DATABASE_URL \
+  .venv/bin/python scripts/eval/recall_long.py \
+  --database reef_dream_c --deterministic --variant all \
+  --scenarios eval/dream/headroom/parts-review.json \
+  --output eval/dream/results/rug158-review-fresh
+```
+
+Use a fresh output folder. Each run creates a separate fictional owner;
+existing memories are not reset or overwritten. The known file freezes the
+five original `long_engram` questions and the three public conversation
+fixtures; the review file adds six questions over dense 24,000/80,000-character
+manuals. Both use complete source lines as evidence. No private questions were
+read. `parts-comparison.json` records per-question coverage, delivered body
+characters, metadata JSON characters, full JSON characters, opens, and code/input
+digests. Each question also has the exact before/after recall and open JSON.
+An open counts one call with one ref. Coverage requires the complete literal
+evidence span in one body or passage from the correct ref; outline text,
+metadata and another engram cannot satisfy it.
+
+For a fresh blind set, supply a JSON array in this format:
+
+```json
+[
+  {
+    "id": "blind-01",
+    "question": "What is the fee?",
+    "engrams": [
+      {"ref": "personal/fees.md", "title": "Fees", "body": "The fee is 37 euro."}
+    ],
+    "evidence": [
+      {"ref": "personal/fees.md", "text": "The fee is 37 euro."}
+    ]
+  }
+]
+```
+
+Use `personal` or `gezin` space refs. Include distractors as additional engrams.
+Repeated refs must have identical title/body. Every evidence span must occur
+verbatim in its declared source. All scenarios are loaded together, in file
+order; nothing is filtered or repaired. The final blind runner operator can
+point `--scenarios` at their own file without sharing it with the implementer.
+
+The full local conversation set is separately opt-in through the required
+test entry point:
+
+```sh
+REEF_PART_CONVERSATIONS=1 JUST_DOTENV_LOAD=false \
+  just test-py tests/test_parts_local_conversations.py -q --tb=short
+```
+
+It uses `reef_dream_c`, existing isolated Codex test authentication and lexical
+retrieval, with temporary work inside this worktree. It requires the already
+initialized dedicated database and writes the usual conversation report.
+The pytest assertion proves the runner completed; consult that report for
+passes, failures, unavailable-service skips and model limitations.
+
+## Historical RUG-149 model comparison
+
+RUG-149 introduced V2: one passage with body length, a completeness
 flag and an exact open call when partial. The production variant switch and
 V1/V3 have been removed. The historical comparison at commit `f48553e` used
 the rules fixed in [PROTOCOL.md](PROTOCOL.md#rug-149-fixed-before-variant-measurements).
 No new model measurement was run during finalization.
 
-The current runner supports `before`, `V2` and `all` (both). It calls product
+The historical mode supports `before`, `V2` and `all` (both). It disables the
+new part shaping on the eval side to preserve that old surface, then calls product
 recall once per question; `before` removes only the three new fields on the
 eval side. V2's frozen opening-decision prompt remains local to the runner:
 it models an assistant, rather than adding a product model call. Historical
