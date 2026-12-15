@@ -248,3 +248,63 @@ def test_target_metrics_and_unapplied_reasons_exclude_unsent_budget_refusals() -
             }
         ]
     ) == ["record_classification"]
+
+
+def test_low_arm_has_separate_database_settings_and_budget(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """The LOW arm cannot inherit another copy or spend the HIGH allowance."""
+    import os
+
+    for name in (
+        "ROOT",
+        "ARMS",
+        "LIMIT",
+        "ARM_LIMITS",
+        "METHOD",
+        "THINKING",
+        "BLIND_SEED",
+    ):
+        monkeypatch.setattr(trial, name, getattr(trial, name))
+    trial.use_hydrogen_low()
+    assert trial.ROOT.name == "rug162-small-v3"
+    assert trial.ARMS == {"hydrogen": ("reef_dream162_small_hl", 1.5, 7.5)}
+    assert trial.METHOD == "v3"
+    assert trial.BLIND_SEED == 1622026121504
+    budget = trial.Budget(tmp_path)
+    budget.update("hydrogen/1/0", {"cost_microusd": 1_500_000})
+    with pytest.raises(trial.CapReached):
+        budget.update("hydrogen/2/0", {"cost_microusd": 1})
+    for database in (
+        "reef",
+        "reef_test",
+        "reef_dream162_small_h2",
+        "reef_dream162_small_n",
+        "reef_dream162_small_c",
+    ):
+        monkeypatch.setenv("DATABASE_URL", f"postgresql://localhost:5433/{database}")
+        with pytest.raises(ValueError, match="approved local copy"):
+            trial.configure("hydrogen")
+    monkeypatch.delenv("DATABASE_URL")
+    monkeypatch.delenv("REEF_MIGRATION_DATABASE_URL", raising=False)
+    monkeypatch.setenv("REEF_EMBEDDING_URL", "http://localhost:11434")
+    for key in list(os.environ):
+        if key.startswith("RAILWAY_"):
+            monkeypatch.delenv(key)
+    original = dict(os.environ)
+    try:
+        trial.configure("hydrogen")
+        settings = get_settings()
+        assert settings.dsn.endswith("/reef_dream162_small_hl")
+        assert settings.dream.model == "gemini-4-hydrogen"
+        assert settings.dream.thinking == "LOW"
+        assert settings.dream.max_output_tokens == 16384
+        assert settings.dream.cost_cap_usd == 1.5
+        assert settings.dream.daily_cost_cap_usd == 12
+        assert settings.dream.max_requests == settings.dream.small_cap == 76
+        assert settings.dream.input_usd_per_million == 1.5
+        assert settings.dream.output_usd_per_million == 7.5
+    finally:
+        os.environ.clear()
+        os.environ.update(original)
+        get_settings.cache_clear()

@@ -1,4 +1,4 @@
-"""Run the approved private three-model time trial with a shared $12 ceiling and fixed per-model caps."""
+"""Run the approved private time trials with durable, fixed spend ceilings."""
 
 import argparse
 import asyncio
@@ -29,6 +29,9 @@ ARMS = {
     "neon": ("reef_dream162_small_n", 3.0, 15.0),
     "carbon": ("reef_dream162_small_c", 4.0, 20.0),
 }
+METHOD = "v2"
+THINKING = "HIGH"
+BLIND_SEED = 1622026121503
 LIMIT = 12_000_000
 ARM_LIMITS = {"hydrogen": 2_500_000, "neon": 4_500_000, "carbon": 5_000_000}
 SERVICE_CODES = frozenset(
@@ -42,6 +45,21 @@ SERVICE_CODES = frozenset(
         "model_key_missing",
     }
 )
+
+
+def use_hydrogen_low() -> None:
+    """Select the separately approved LOW arm before configuring or opening a DB.
+
+    This is a fixed experiment, not an arbitrary database or budget override.
+    """
+    global ROOT, ARMS, LIMIT, ARM_LIMITS, METHOD, THINKING, BLIND_SEED
+    ROOT = ROOT.parent / "rug162-small-v3"
+    ARMS = {"hydrogen": ("reef_dream162_small_hl", 1.5, 7.5)}
+    LIMIT = 1_500_000
+    ARM_LIMITS = {"hydrogen": LIMIT}
+    METHOD = "v3"
+    THINKING = "LOW"
+    BLIND_SEED = 1622026121504
 
 
 class CapReached(Exception):
@@ -158,7 +176,7 @@ def configure(arm: str) -> None:
             "REEF_DREAM_TIME": "1",
             "REEF_DREAM_OUTSIDE_MODEL": "1",
             "REEF_DREAM_MODEL": "gemini-4-" + arm,
-            "REEF_DREAM_THINKING": "HIGH",
+            "REEF_DREAM_THINKING": THINKING,
             "REEF_DREAM_EVAL_TODAY": "2026-12-15",
             "REEF_DREAM_MAX_REQUESTS": "76",
             "REEF_DREAM_SMALL_CAP": "76",
@@ -906,17 +924,38 @@ def collect() -> dict:
                     },
                 )
             )
-    random.Random(1622026121503).shuffle(items)
+    random.Random(BLIND_SEED).shuffle(items)
     judging, key = [], {}
     for n, (model, item) in enumerate(items, 1):
         identifier = f"item-{n:04}"
         judging.append({"id": identifier, **item})
-        key[identifier] = model
+        key[identifier] = (
+            {"model": model, "thinking": THINKING} if METHOD == "v3" else model
+        )
     scale.write(ROOT / "judging.json", judging)
     scale.write(ROOT / "key.json", key)
+    if METHOD == "v3":
+        high = scale.read(
+            ROOT.parent / "rug162-small-v2/gemini-4-hydrogen/summary.json"
+        )
+        fields = (
+            "sent",
+            "changed",
+            "requests",
+            "cost_microusd",
+            "seconds",
+            "seconds_per_target_median",
+            "seconds_per_target_maximum",
+            "dollars_per_target",
+            "second_changes",
+            "undo_exact",
+        )
+        summary["gemini-4-hydrogen"]["high_v2_comparison"] = {
+            key: high.get(key) for key in fields
+        }
     scale.write(ROOT / "summary.json", summary)
     lines = [
-        "# RUG-162 small time trial — method v2",
+        f"# RUG-162 small time trial — method {METHOD}",
         "",
         "No builder judgement. Costs are conservative accounted spend, not an invoice.",
         "",
@@ -935,6 +974,19 @@ def collect() -> dict:
         json.dumps(summary, indent=2),
         "```",
     ]
+    if METHOD == "v3":
+        low = summary["gemini-4-hydrogen"]
+        lines += [
+            "",
+            "## Hydrogen: HIGH v2 and LOW v3",
+            "",
+            "| Thinking | Sent | Changed | USD | Median seconds/target | Maximum seconds/target | USD/target |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        for level, row in (("HIGH", high), ("LOW", low)):
+            lines.append(
+                f"| {level} | {row.get('sent')} | {row.get('changed')} | {row.get('cost_microusd', 0) / 1e6:.6f} | {row.get('seconds_per_target_median')} | {row.get('seconds_per_target_maximum')} | {row.get('dollars_per_target')} |"
+            )
     notes = ROOT / "trial-notes.md"
     if notes.exists():
         lines += ["", notes.read_text()]
@@ -947,7 +999,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arm", choices=ARMS)
     parser.add_argument("--collect", action="store_true")
+    parser.add_argument("--hydrogen-low", action="store_true")
     args = parser.parse_args()
+    if args.hydrogen_low:
+        use_hydrogen_low()
+        if args.arm and args.arm not in ARMS:
+            parser.error("The LOW experiment permits Hydrogen only")
     if args.collect:
         print(json.dumps(collect()))
         return
@@ -973,8 +1030,8 @@ def main() -> None:
                 )
                 raise SystemExit(2) from None
         raise SystemExit(0 if result["status"] == "completed" else 2)
-    if not (ROOT / "method-v2.md").exists():
-        raise SystemExit("Freeze method-v2.md first")
+    if not (ROOT / f"method-{METHOD}.md").exists():
+        raise SystemExit(f"Freeze method-{METHOD}.md first")
     if (ROOT / "started.json").exists():
         raise SystemExit("Existing trial; inspect rather than replaying writes")
     scale.write(
@@ -982,13 +1039,17 @@ def main() -> None:
         {
             "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "method_sha256": hashlib.sha256(
-                (ROOT / "method-v2.md").read_bytes()
+                (ROOT / f"method-{METHOD}.md").read_bytes()
             ).hexdigest(),
             "ids_sha256": hashlib.sha256(IDS.read_bytes()).hexdigest(),
         },
     )
     children = {
-        arm: subprocess.Popen([sys.executable, __file__, "--arm", arm]) for arm in ARMS
+        arm: subprocess.Popen(
+            [sys.executable, __file__, "--arm", arm]
+            + (["--hydrogen-low"] if args.hydrogen_low else [])
+        )
+        for arm in ARMS
     }
     exit_codes = {arm: child.wait() for arm, child in children.items()}
     scale.write(ROOT / "exit-codes.json", exit_codes)
