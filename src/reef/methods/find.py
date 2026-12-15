@@ -99,6 +99,12 @@ async def load_index(
     display name, so the assistant knows who will read what it writes there,
     and says what the caller may do there and who owns it.
 
+    Folder views preserve child-folder summaries. Continuations page only
+    direct engrams and undisplayed child-folder lines. Their remaining count
+    refers to those lines, not descendants behind a folder. An edited direct
+    entry or changed listing restarts explicitly; unrelated writes and
+    derived display changes do not. Expansions omit protocol and persona.
+
     The web app's ``/api/index`` keeps the full :func:`reef.context.build_index`
     payload; this shaping is for assistants only.
 
@@ -107,23 +113,25 @@ async def load_index(
     :param space: one space by the caller's alias, or all spaces
     :param folder: folder to page in that space; requires space; omits protocol
     :param cursor: copy from next, without space or folder; omits protocol
-    :returns: ``operating_protocol`` (the protocol, then the persona), then
+    :returns: on first calls, ``operating_protocol`` (protocol and persona), then
         ``spaces``. Each space has ``alias``, ``role`` (the caller's own, see
         :func:`_role`), ``owner`` (the owner's display name), ``members``,
         ``files`` (how many ready files it holds) and ``engrams``, one line
         each (see :func:`_engram_line`). A collapsed index adds ``folders``
-        to each space and a ``notice`` explaining what is omitted
+        to each space. Pages add ``remaining``, ``notice`` and, only when
+        needed, ``next``; explicit restarts add an ``error`` code
     :raises MethodError: unknown_space for an inaccessible space, or
-        invalid_path for a folder without a space or a malformed folder
+        invalid_path for a malformed folder, invalid_index_cursor for a bad
+        continuation, or index_budget_too_small when no useful page fits
     """
     principal = caller.principal
-    reader = str(principal.person_id)
+    space, folder, cursor = space or None, folder or None, cursor or None
     continuation = cursor is not None or folder is not None
     position = None
     if cursor is not None:
         if space is not None or folder is not None:
             raise MethodError("invalid_index_cursor")
-        position = indexpages.decode_cursor(cursor, reader)
+        position = indexpages.decode_cursor(cursor)
         space, folder = position.space, position.folder
     if folder is not None and space is None:
         raise MethodError("invalid_path")
@@ -183,22 +191,30 @@ async def load_index(
         budget = get_settings().index.budget_chars
         if not continuation and index_chars(result) <= budget:
             return {"operating_protocol": protocol, **result}
-        snapshot = indexpages.snapshot_of(index, shaped, aliases, budget)
+        ranked = await rank_main_engrams(principal, index["spaces"])
+        entries = indexpages.listing(shaped, ranked, prefix)
+        scope_ids = {item["alias"]: space_ids[item["alias"]] for item in shaped}
+        snapshot = indexpages.snapshot_of(entries, scope_ids, budget)
         changed = position is not None and (lost_scope or position.snapshot != snapshot)
+        error = (
+            "space_unavailable" if lost_scope else "index_changed" if changed else None
+        )
         if position is None or changed:
             position = indexpages.Cursor(space, folder, snapshot)
-        if folder is not None or (cursor is not None and not changed):
-            result = indexpages.page(shaped, position, reader, budget, changed=changed)
+        leaf = folder is not None and not any(
+            entry.key == "folders" for entry in entries
+        )
+        if leaf or (cursor is not None and not changed):
+            result = indexpages.page(shaped, entries, position, budget, error=error)
         else:
-            ranked = await rank_main_engrams(principal, index["spaces"])
             result = indexpages.overview(
                 shaped,
                 ranked,
+                entries,
                 position,
-                reader,
                 budget,
                 continuation=continuation,
-                changed=changed,
+                error=error,
             )
     return result if continuation else {"operating_protocol": protocol, **result}
 

@@ -463,13 +463,16 @@ async def load_index(
     recall and read them with open, which also gives an engram's full
     details. The index holds no engram text: use recall to answer from
     memory. Small indexes list every engram. Larger ones collapse folders
-    into a count, latest date and three top titles. Use recall for questions.
-    To inspect more, expand a folder with space and folder, or copy next
+    into a count, latest date and three top titles. Folder expansions keep
+    child folder lines; pages list direct children, not whole subtrees.
+    Use recall for questions. To inspect more, expand a folder, or copy next
     exactly into load_index. Each page says how many entries remain. Do not
     build or edit cursor values, or add space/folder when copying next.
     Expansions and continuations omit protocol and persona; load_index()
-    returns them again. If memory changed, the response says index_changed
-    and restarts at the first page: discard the previous traversal.
+    returns them again. If this listing changed, index_changed restarts its
+    first page. Unrelated writes and derived display updates do not restart
+    it. If access to its space was lost, space_unavailable returns the
+    readable overview instead. Discard the previous traversal on a restart.
 
     :param reason: why, in the person's words
     :param space: one space by its name in the index

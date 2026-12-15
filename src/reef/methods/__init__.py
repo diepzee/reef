@@ -54,8 +54,9 @@ MESSAGES = {
         "without adding space or folder, or call load_index() to start again."
     ),
     "index_budget_too_small": (
-        "The index budget cannot fit a page with its paths and membership details. "
-        "Increase REEF_INDEX_BUDGET_CHARS and call load_index() again."
+        "This index page cannot fit its paths and membership details. "
+        "Use recall for the subject, or narrow load_index to a space or "
+        "child folder already listed."
     ),
     "invalid_undo": "Name an engram and space, or a dream with an optional action.",
     "relation_invalid": "Write each relation as wiki links, such as about: [[house.md]]. Use each key once.",

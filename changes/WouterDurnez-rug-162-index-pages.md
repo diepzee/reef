@@ -1,6 +1,6 @@
 ---
 kind: fixed
 ---
-Your assistant can now reach every entry in a large memory, including crowded
-folders. If memory changes while it reads the list, Reef says so and starts the
-list again.
+Your assistant can now reach every entry in a large memory while keeping folders
+easy to explore. If the list it is reading changes, Reef says so and starts that
+list again; unrelated changes do not interrupt it.

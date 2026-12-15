@@ -11,13 +11,6 @@ from collections import defaultdict
 from reef.access import Principal, alias_map, arm
 from reef.models import EngramAccess
 
-NOTICE = (
-    "Main engrams only; folder lines count the rest. "
-    "Expand with load_index(space=..., folder=...). "
-    "The full view exceeds the budget; flat folders cannot collapse further. "
-    "Omitted entries remain available through recall."
-)
-
 
 def index_chars(index: dict) -> int:
     """Measure the index as JSON, conservatively including escaped Unicode.
@@ -79,16 +72,16 @@ def budget_index(
 
     Insert whole lines only, prioritising meta/ and main engrams. If even
     this overview exceeds the budget (many folders, huge titles or space
-    rosters), omit whole entries and say so. Never truncate a path, invent
-    a group, or remove members from a space's consent information.
+    rosters), leave entries for the caller's continuation. Never truncate
+    a path, invent a group, or remove members from consent information.
 
     :param shaped: spaces with the existing formatted engram lines
     :param ranked: (alias, engram) pairs ordered by rank_main_engrams
     :param folder: normalised folder prefix, including its trailing slash
     :param budget: maximum serialized index characters, at least 256
-    :returns: bounded index with spaces and a notice explaining omissions
+    :returns: bounded overview; the caller adds continuation and notices
     """
-    result = {"spaces": [], "notice": NOTICE}
+    result = {"spaces": []}
     used = index_chars(result)
     by_alias = {}
     lines = {}
@@ -129,6 +122,21 @@ def budget_index(
         if append(alias, "engrams", lines[alias][path]):
             included.add((alias, path))
 
+    for alias, line in folder_lines(ranked, folder, included):
+        append(alias, "folders", line)
+    return result
+
+
+def folder_lines(
+    ranked: list[tuple[str, dict]], folder: str, included: set[tuple[str, str]]
+) -> list[tuple[str, str]]:
+    """Summarize immediate child folders, counting rows not separately shown.
+
+    :param ranked: readable engrams in relevance order
+    :param folder: normalized prefix with trailing slash, or empty at root
+    :param included: alias/path pairs already shown as orientation previews
+    :returns: alias and formatted folder line pairs in path order
+    """
     folders = defaultdict(list)
     for alias, engram in ranked:
         path = engram["path"]
@@ -138,14 +146,11 @@ def budget_index(
         if "/" in relative:
             child = folder + relative.split("/", 1)[0] + "/"
             folders[alias, child].append(engram)
-        # Direct children of this folder cannot collapse further. The
-        # notice points to recall, including when there are no subfolders.
+    result = []
     for (alias, path), engrams in sorted(folders.items()):
         titles = "; ".join(" ".join(row["title"].split()) for row in engrams[:3])
         latest = max(row["updated"] for row in engrams)[:10]
-        append(
-            alias,
-            "folders",
-            f"{path} | {len(engrams)} engrams | latest {latest} | {titles}",
+        result.append(
+            (alias, f"{path} | {len(engrams)} engrams | latest {latest} | {titles}")
         )
     return result

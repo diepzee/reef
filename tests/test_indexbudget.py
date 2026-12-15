@@ -51,11 +51,24 @@ async def large_memory(household, seed):
     return caller_for(household["wouter"])
 
 
-async def test_small_index_is_exactly_the_previous_answer(household, monkeypatch):
-    """Compare the whole result, including protocol, against the old shape."""
+@pytest.mark.parametrize("with_files", [False, True])
+@pytest.mark.parametrize("scope", [None, "personal"])
+async def test_small_index_keeps_its_shape_and_current_protocol(
+    household, monkeypatch, seed, with_files, scope
+):
+    """Keep the old index shape with the corrected protocol, even at the boundary."""
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "notes/a.md", "An opening.", title="A", tags=["one"])
     await save_as(me, "household", "b.md", "Shared opening.", title="B")
+    if with_files:
+        await seed.execute(
+            "INSERT INTO attachments (id, space_id, engram_id, object_key, mime, "
+            "byte_size, description, status) SELECT $1, space_id, id, 'fixture.pdf', "
+            "'application/pdf', 4, 'Made-up file', 'ready' FROM engrams "
+            "WHERE space_id = $2 AND path = 'notes/a.md'",
+            uuid4(),
+            household["w_personal"].id,
+        )
     async with transaction_scope():
         protocol = await build_instructions(me.principal)
     expected = {
@@ -79,15 +92,21 @@ async def test_small_index_is_exactly_the_previous_answer(household, monkeypatch
             },
         ],
     }
-    assert await find.load_index(me, "") == expected
+    if with_files:
+        expected["spaces"][0]["files"] = 1
+        expected["spaces"][0]["engrams"][0] += " (1 files)"
+    if scope:
+        expected["spaces"] = [s for s in expected["spaces"] if s["alias"] == scope]
+    assert "copy `next`" in protocol
+    assert await find.load_index(me, "", space=scope) == expected
     # Exactly on the boundary is still the complete, unchanged answer.
     size = len(json.dumps(index_only(expected)))
     monkeypatch.setattr(get_settings().index, "budget_chars", size)
-    assert await find.load_index(me, "") == expected
+    assert await find.load_index(me, "", space=scope) == expected
     monkeypatch.setattr(get_settings().index, "budget_chars", size - 1)
-    answer = await find.load_index(me, "")
-    assert "notice" in answer
-    assert len(json.dumps(index_only(answer))) <= size - 1
+    with pytest.raises(MethodError) as error:
+        await find.load_index(me, "", space=scope)
+    assert error.value.code == "index_budget_too_small"
 
 
 async def test_600_engrams_and_every_expansion_fit(large_memory):
@@ -113,7 +132,7 @@ async def test_600_engrams_and_every_expansion_fit(large_memory):
                 line.startswith(folder) for line in expanded["spaces"][0]["engrams"]
             )
             if folder.count("/") == 2:
-                assert "folders" not in expanded["spaces"][0]
+                assert expanded["spaces"][0]["folders"] == []
                 assert expanded["remaining"] > 0
                 assert "next" in expanded
                 assert "recall" in expanded["notice"]
@@ -126,10 +145,14 @@ async def test_600_engrams_and_every_expansion_fit(large_memory):
 
 async def test_folder_lines_count_remaining_rows_and_rank_their_titles(large_memory):
     """Each immediate child summarizes only engrams not listed separately."""
-    answer = await find.load_index(large_memory, "", space="personal")
+    answer = await find.load_index(
+        large_memory, "", space="personal", folder="projects"
+    )
     space = answer["spaces"][0]
     assert space["folders"] == [
-        "projects/ | 290 engrams | latest 2026-11-01 | Entry 010; Entry 011; Entry 012",
+        "projects/0/ | 90 engrams | latest 2026-11-01 | Entry 010; Entry 011; Entry 012",
+        "projects/1/ | 100 engrams | latest 2026-11-01 | Entry 100; Entry 101; Entry 102",
+        "projects/2/ | 100 engrams | latest 2026-11-01 | Entry 200; Entry 201; Entry 202",
     ]
 
 
@@ -255,8 +278,7 @@ async def test_shared_viewer_gets_the_same_folders_with_their_own_role(
     assert space["role"] == "viewer"
     assert space["owner"] == "Wouter"
     assert space["members"] == ["Partner", "Viewer", "Wouter"]
-    assert len(space["engrams"]) > 10
-    assert answer["remaining"] == 300 - len(space["engrams"])
+    assert len(space["folders"]) == 3
     assert len(json.dumps(index_only(answer))) <= 16_000
     assert await seed.fetchval("SELECT count(*) FROM engram_access") == before
 
@@ -288,7 +310,6 @@ def test_extreme_lines_folders_and_rosters_still_fit(budget):
     ]
     answer = budget_index(shaped, ranked, "", budget)
     assert len(json.dumps(answer)) <= budget
-    assert "recall" in answer["notice"]
     shaped[0]["members"] = ["A" * 20_000]
     answer = budget_index(shaped, ranked, "", budget)
     assert answer["spaces"] == []

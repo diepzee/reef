@@ -313,14 +313,17 @@ Dreaming will later replace the choice of main engrams.
   titles in the same ranking. The ten are chosen across the requested
   spaces, apart from `meta/`. Alias and path break ties. One function,
   `rank_main_engrams`, owns the choice for dreaming to replace.
-- `load_index(space=…, folder=…)` pages all descendants within the same
-  budget. A folder requires a space. Every partial response states how many
-  entries remain and supplies a copyable `next` call. The overview's next
-  call also covers omitted folders, spaces and root entries (RUG-162).
+- `load_index(space=…, folder=…)` retains child-folder navigation within
+  the same budget. A folder requires a space. Paging covers direct engrams
+  and undisplayed child-folder lines, not the whole subtree. `remaining`
+  counts those listing lines; a positive count supplies a copyable `next`.
+  This also covers omitted overview folders, spaces and root entries (RUG-162).
 - Expansions and continuations omit protocol/persona and say how to get
-  them again. Snapshot changes return `index_changed` and the first page
-  again, explicitly restarting the traversal. Small first responses remain
-  unchanged. See [the index guide](../memory/index.md) for the cursor contract.
+  them again. Listing identity/version changes return `index_changed` and
+  the first page again; unrelated writes and derived display changes do not.
+  Losing a scoped space explicitly returns `space_unavailable` and the
+  readable overview. Small first index payloads remain unchanged and carry
+  the corrected protocol. See [the index guide](../memory/index.md).
 - The protocol tells the assistant that `recall` finds any engram, listed
   or not, and to `recall` a subject before `remember`, `write` or `log`,
   then add the fact to the engram that covers it. There is no server-side

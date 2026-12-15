@@ -1,11 +1,9 @@
-"""Copyable, snapshot-checked continuations for the assistant's index.
+"""Bounded pages of direct engrams and immediate child folders.
 
-A cursor is read-only routing information, not an access token. Its checksum
-detects copy mistakes and binds it to the reader; every call still rebuilds
-the readable index under row security. No secret, cache or stored snapshot
-is needed. Versions and visible metadata detect changes before an offset
-is used. The overview's listed positions travel with the cursor so changes
-in usage ranking cannot silently repeat or skip an entry.
+Cursors describe a listing, not an authorization grant. Their checksum
+detects copy mistakes; row security determines every response, even when a
+different person copies a cursor. Only listing identities, direct engram
+versions and the budget invalidate offsets. Derived display text is live.
 """
 
 import base64
@@ -13,19 +11,21 @@ import hashlib
 import json
 from dataclasses import dataclass, replace
 
-from reef.indexbudget import budget_index, index_chars
+from reef.indexbudget import budget_index, folder_lines, index_chars
 from reef.methods import MethodError
 
 OMITTED = "Protocol and persona omitted; load_index() returns them again."
-GUIDE = "Use recall for questions; copy next into load_index to inspect more."
-CHANGED = (
-    "Memory changed; this is the first page again. Discard the previous traversal."
-)
+GUIDE = "Use recall for questions. Expand child folders with space and folder."
+NEXT = "Remaining counts unlisted engram/folder lines; copy next into load_index."
+RESTARTS = {
+    "index_changed": "This listing changed; this is its first page again. Discard the previous traversal.",
+    "space_unavailable": "That space is no longer available; here is the overview of your readable spaces.",
+}
 
 
 @dataclass(frozen=True)
 class Cursor:
-    """The scope, snapshot and next position in a reader's ordered index."""
+    """The scope, listing fingerprint and next position."""
 
     space: str | None
     folder: str | None
@@ -34,11 +34,26 @@ class Cursor:
     excluded: tuple[int, ...] = ()
 
 
-def encode_cursor(cursor: Cursor, reader: str) -> str:
-    """Encode a continuation with a reader-bound copy-integrity checksum."""
+@dataclass(frozen=True)
+class Entry:
+    """An immediate listing entry; folder descriptions never affect order."""
+
+    alias: str
+    key: str
+    path: str
+    line: str
+    version: int = 0
+
+
+def encode_cursor(cursor: Cursor) -> str:
+    """Encode a copyable reference with an accidental-edit checksum.
+
+    :param cursor: listing position
+    :returns: opaque reference, carrying no access authority
+    """
     payload = json.dumps(
         [
-            1,
+            2,
             cursor.space,
             cursor.folder,
             cursor.snapshot,
@@ -48,12 +63,16 @@ def encode_cursor(cursor: Cursor, reader: str) -> str:
         separators=(",", ":"),
     ).encode()
     encoded = base64.urlsafe_b64encode(payload).rstrip(b"=").decode()
-    checksum = hashlib.sha256(reader.encode() + payload).hexdigest()[:16]
-    return f"{encoded}.{checksum}"
+    return f"{encoded}.{hashlib.sha256(payload).hexdigest()[:16]}"
 
 
-def decode_cursor(token: str, reader: str) -> Cursor:
-    """Refuse malformed, edited or other-reader cursors before reading scope."""
+def decode_cursor(token: str) -> Cursor:
+    """Check syntax and copy integrity, never authorization.
+
+    :param token: reference copied from a response
+    :returns: parsed listing position
+    :raises MethodError: invalid_index_cursor for an invalid reference
+    """
     try:
         if not isinstance(token, str) or not 1 <= len(token) <= 32_768:
             raise ValueError
@@ -61,12 +80,12 @@ def decode_cursor(token: str, reader: str) -> Cursor:
         payload = base64.b64decode(
             encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True
         )
-        if hashlib.sha256(reader.encode() + payload).hexdigest()[:16] != checksum:
+        if hashlib.sha256(payload).hexdigest()[:16] != checksum:
             raise ValueError
         version, space, folder, snapshot, offset, excluded = json.loads(payload)
         if (
             type(version) is not int
-            or version != 1
+            or version != 2
             or (space is not None and not isinstance(space, str))
             or (folder is not None and not isinstance(folder, str))
             or (folder is not None and space is None)
@@ -80,79 +99,189 @@ def decode_cursor(token: str, reader: str) -> Cursor:
         ):
             raise ValueError
         cursor = Cursor(space, folder, snapshot, offset, tuple(excluded))
-        if encode_cursor(cursor, reader) != token:
+        if encode_cursor(cursor) != token:
             raise ValueError
         return cursor
     except (ValueError, TypeError, UnicodeError, RecursionError):
         raise MethodError("invalid_index_cursor") from None
 
 
-def snapshot_of(index: dict, shaped: list[dict], aliases: dict, budget: int) -> str:
-    """Fingerprint versions, access, metadata and budget, excluding use ranking."""
-    canonical = {
-        "spaces": [
-            {
-                **space,
-                "attachments": sorted(space["attachments"], key=lambda f: f["key"]),
-            }
-            for space in sorted(index["spaces"], key=lambda s: s["alias"])
-        ],
-        "shaped": sorted(shaped, key=lambda s: s["alias"]),
-        "aliases": sorted((str(key), value) for key, value in aliases.items()),
-        "budget": budget,
-    }
-    return hashlib.sha256(json.dumps(canonical, sort_keys=True).encode()).hexdigest()[
-        :32
-    ]
+def listing(
+    shaped: list[dict], ranked: list[tuple[str, dict]], folder: str
+) -> list[Entry]:
+    """List direct engrams and child folders, without flattening a subtree.
 
-
-def _entries(shaped: list[dict]) -> list[tuple[str, str]]:
-    """Order by alias and path independently of relevance and database order."""
-    return sorted(
-        (space["alias"], line) for space in shaped for line in space["engrams"]
+    :param shaped: readable spaces and formatted engram lines
+    :param ranked: readable index rows in relevance order, for folder labels
+    :param folder: normalized prefix, including trailing slash
+    :returns: immediate entries in stable alias/path order
+    """
+    versions = {(alias, row["path"]): row["version"] for alias, row in ranked}
+    entries = []
+    for space in shaped:
+        for line in space["engrams"]:
+            path = line.split(" | ", 1)[0]
+            if "/" not in path[len(folder) :]:
+                entries.append(
+                    Entry(
+                        space["alias"],
+                        "engrams",
+                        path,
+                        line,
+                        versions[space["alias"], path],
+                    )
+                )
+    entries.extend(
+        Entry(alias, "folders", line.split(" | ", 1)[0], line)
+        for alias, line in folder_lines(ranked, folder, set())
     )
+    return sorted(entries, key=lambda entry: (entry.alias, entry.path))
 
 
-def _notice(continuation: bool, changed: bool) -> str:
-    """Keep the workflow and any restart explicit in every partial answer."""
+def snapshot_of(entries: list[Entry], scope_ids: dict, budget: int) -> str:
+    """Fingerprint only listing identity/order and direct engram writes.
+
+    Folder labels, counts and derived descriptions may refresh without a
+    restart. A user edit increments the direct engram's version and restarts.
+    Space IDs prevent the same alias naming someone else's space from matching.
+
+    :param entries: ordered immediate entries
+    :param scope_ids: only the readable aliases and space IDs in this view
+    :param budget: current character limit
+    :returns: fingerprint of this listing, not its surrounding memory
+    """
+    identity = [
+        sorted((alias, str(space_id)) for alias, space_id in scope_ids.items()),
+        [(entry.alias, entry.key, entry.path, entry.version) for entry in entries],
+        budget,
+    ]
+    return hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
+
+
+def _notice(continuation: bool, error: str | None, remaining: int) -> str:
+    """Describe only actions that the current response offers.
+
+    :param continuation: whether protocol and persona were omitted
+    :param error: optional restart reason
+    :param remaining: number of undisplayed listing entries
+    :returns: short workflow guidance
+    """
     return " ".join(
         part
-        for part in (CHANGED if changed else "", OMITTED if continuation else "", GUIDE)
+        for part in (
+            RESTARTS.get(error, ""),
+            OMITTED if continuation else "",
+            GUIDE,
+            NEXT if remaining else "",
+        )
         if part
     )
+
+
+def _metadata(space: dict) -> dict:
+    """Keep the complete consent metadata while starting empty lists.
+
+    :param space: shaped readable space
+    :returns: space with empty engram and folder lists
+    """
+    return {**space, "engrams": [], "folders": []}
+
+
+def _compact_line(entry: Entry) -> str:
+    """Keep the complete path and the action that reads its details.
+
+    :param entry: listing row whose description cannot fit
+    :returns: a usable complete reference with a short instruction
+    """
+    action = "open" if entry.key == "engrams" else "load_index with space and folder"
+    return entry.path + f" | (use {action} for details)"
+
+
+def validate_page_sizes(
+    shaped: list[dict], entries: list[Entry], cursor: Cursor, budget: int
+) -> None:
+    """Refuse unusable scopes before an overview can hide their failure.
+
+    :param shaped: readable spaces, with complete consent metadata
+    :param entries: immediate entries that pages must be able to expose
+    :param cursor: current listing reference
+    :param budget: serialized character limit
+    :raises MethodError: index_budget_too_small if a minimal page cannot fit
+    """
+    by_alias = {space["alias"]: space for space in shaped}
+    # Reserve the actual continuation, including overview exclusions.
+    next_call = {"cursor": encode_cursor(replace(cursor, offset=len(entries)))}
+    for entry in entries:
+        space = _metadata(by_alias[entry.alias])
+        space[entry.key] = [_compact_line(entry)]
+        minimal = {
+            "spaces": [space],
+            "notice": _notice(True, None, 1),
+            "remaining": len(entries),
+            "next": next_call,
+        }
+        if index_chars(minimal) > budget:
+            raise MethodError("index_budget_too_small")
+    for space in shaped:
+        if (
+            index_chars(
+                {
+                    "spaces": [_metadata(space)],
+                    "notice": _notice(True, None, 0),
+                    "remaining": 0,
+                }
+            )
+            > budget
+        ):
+            raise MethodError("index_budget_too_small")
 
 
 def overview(
     shaped: list[dict],
     ranked: list[tuple[str, dict]],
+    entries: list[Entry],
     cursor: Cursor,
-    reader: str,
     budget: int,
     *,
     continuation: bool = False,
-    changed: bool = False,
+    error: str | None = None,
 ) -> dict:
-    """Reserve continuation space before selecting the overview's whole lines."""
-    entries = _entries(shaped)
+    """Keep orientation previews and child-folder navigation, then offer pages.
+
+    :param shaped: readable formatted spaces
+    :param ranked: readable engrams in relevance order
+    :param entries: immediate listing entries
+    :param cursor: first position in this listing
+    :param budget: character limit excluding protocol
+    :param continuation: whether this response omits protocol/persona
+    :param error: optional explicit restart reason
+    :returns: bounded overview and a continuation for its unlisted entries
+    """
+    validate_page_sizes(shaped, entries, cursor, budget)
     allowance = budget
+    prefix = (cursor.folder or "").rstrip("/")
+    prefix = prefix + "/" if prefix else ""
     while allowance >= 0:
-        result = budget_index(shaped, ranked, "", allowance)
+        result = budget_index(shaped, ranked, prefix, allowance)
         included = {
-            (space["alias"], line)
+            (space["alias"], key, line.split(" | ", 1)[0])
             for space in result["spaces"]
-            for line in space["engrams"]
+            for key in ("engrams", "folders")
+            for line in space[key]
         }
-        excluded = tuple(n for n, entry in enumerate(entries) if entry in included)
-        result["notice"] = _notice(continuation, changed)
+        excluded = tuple(
+            n
+            for n, entry in enumerate(entries)
+            if (entry.alias, entry.key, entry.path) in included
+        )
         result["remaining"] = len(entries) - len(excluded)
-        if changed:
-            result["error"] = "index_changed"
+        result["notice"] = _notice(continuation, error, result["remaining"])
+        if error:
+            result["error"] = error
         if result["remaining"]:
-            result["next"] = {
-                "cursor": encode_cursor(
-                    replace(cursor, offset=0, excluded=excluded), reader
-                )
-            }
+            position = replace(cursor, offset=0, excluded=excluded)
+            result["next"] = {"cursor": encode_cursor(position)}
+            validate_page_sizes(shaped, entries, position, budget)
         excess = index_chars(result) - budget
         if excess <= 0:
             return result
@@ -162,60 +291,68 @@ def overview(
 
 def page(
     shaped: list[dict],
+    entries: list[Entry],
     cursor: Cursor,
-    reader: str,
     budget: int,
     *,
-    changed: bool = False,
+    error: str | None = None,
 ) -> dict:
-    """Return complete rows, with exact remaining counts and forward progress.
+    """Page direct entries, preserving full paths and consent information.
 
-    If one row's description or title cannot fit even on an empty page, its
-    path alone is returned. Consent metadata and paths are never truncated.
-    If even those cannot fit, refuse clearly instead of losing the row.
+    :param shaped: readable spaces with complete metadata
+    :param entries: ordered direct engrams and immediate child folders
+    :param cursor: verified listing position
+    :param budget: serialized character limit
+    :param error: optional explicit restart reason
+    :returns: page with an exact remaining count and next only when needed
+    :raises MethodError: invalid_index_cursor or index_budget_too_small
     """
-    entries = _entries(shaped)
+    validate_page_sizes(shaped, entries, cursor, budget)
     if cursor.offset > len(entries) or any(n >= len(entries) for n in cursor.excluded):
         raise MethodError("invalid_index_cursor")
     excluded = set(cursor.excluded)
     remaining = sum(n not in excluded for n in range(cursor.offset, len(entries)))
-    result = {"spaces": [], "notice": _notice(True, changed), "remaining": remaining}
-    if changed:
-        result["error"] = "index_changed"
-    metadata = {s["alias"]: {**s, "engrams": []} for s in shaped}
+    result = {
+        "spaces": [],
+        "notice": _notice(True, error, remaining),
+        "remaining": remaining,
+    }
+    if error:
+        result["error"] = error
+    metadata = {s["alias"]: _metadata(s) for s in shaped}
     if not entries:
         result["spaces"] = list(metadata.values())
     by_alias = {}
     listed = 0
-
     for n in range(cursor.offset, len(entries)):
         if n in excluded:
             continue
         previous_next = result.get("next")
-        alias, line = entries[n]
-        fresh_space = alias not in by_alias
+        previous_notice = result["notice"]
+        entry = entries[n]
+        fresh_space = entry.alias not in by_alias
         if fresh_space:
-            by_alias[alias] = {**metadata[alias], "engrams": []}
-            result["spaces"].append(by_alias[alias])
-        target = by_alias[alias]["engrams"]
-        target.append(line)
+            by_alias[entry.alias] = _metadata(metadata[entry.alias])
+            result["spaces"].append(by_alias[entry.alias])
+        target = by_alias[entry.alias][entry.key]
+        target.append(entry.line)
         result["remaining"] = remaining - 1
+        result["notice"] = _notice(True, error, remaining - 1)
         if remaining > 1:
-            result["next"] = {
-                "cursor": encode_cursor(replace(cursor, offset=n + 1), reader)
-            }
+            result["next"] = {"cursor": encode_cursor(replace(cursor, offset=n + 1))}
         else:
             result.pop("next", None)
         if index_chars(result) > budget and not listed:
-            target[-1] = line.split(" | ", 1)[0] + " | (use open for details)"
+            target[-1] = _compact_line(entry)
         if index_chars(result) > budget:
             target.pop()
             if fresh_space:
                 result["spaces"].pop()
-                by_alias.pop(alias)
+                by_alias.pop(entry.alias)
             if not listed:
                 raise MethodError("index_budget_too_small")
             result["remaining"] = remaining
+            result["notice"] = previous_notice
             result["next"] = previous_next
             break
         remaining -= 1

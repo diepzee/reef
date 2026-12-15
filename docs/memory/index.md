@@ -32,25 +32,39 @@ and `recall` still finds every engram, listed or not.
     latest date, and three top titles in the same ranking;
   - a `notice` directing normal questions to `recall` and further inspection
     to the copyable `next` call.
-- `load_index(space=…, folder=…)` pages all descendants in path order.
-  A folder needs a space. Every page states `remaining`; when it is positive,
-  copy `next` into `load_index` to continue. The overview's continuation
-  covers everything it did not list, including omitted folder summaries,
-  spaces and root-level entries. No path is repeated within that traversal.
+- `load_index(space=…, folder=…)` retains child-folder summaries and the
+  main-entry previews. Paging lists only direct engrams and any undisplayed
+  immediate child-folder lines, in alias/path order. A folder needs a space.
+  `remaining` counts those listing lines, not descendants represented by a
+  visible folder line. Copy `next` while it exists; expand a child folder to
+  start its own view. No listing entry repeats within one cursor chain;
+  orientation previews can appear again when entering a child folder.
 - Continuations carry scope, snapshot, offset and the overview's listed
-  positions. They are opaque routing references with a reader-bound copy
-  checksum, not authorization tokens. Each call rebuilds the readable index
-  under row security. Changed versions, paths, metadata, membership or
-  budget invalidate the snapshot: `error: index_changed` explicitly returns
-  the first page again. A lost space restarts at the readable overview.
-  Usage ranking changes alone do not reorder the traversal.
+  positions. The copy checksum checks accidental edits, not identity or
+  access. Each call rebuilds the readable index under row security, including
+  when a different person copies a cursor. The fingerprint covers only the
+  view's space IDs, ordered direct engram paths and versions, child-folder
+  identities, and budget. A changed listing returns `index_changed` and its
+  first page again. A lost scoped space returns `space_unavailable`, explicitly
+  saying it is unavailable and that the answer is the readable overview.
+- Unrelated writes and aliases do not invalidate a folder cursor. Finished
+  link/file-text backfills, descriptions, file counts, folder summaries and
+  membership display details refresh live without restarting while listing
+  membership/order stays the same. A direct engram edit increments its
+  version and restarts; writes inside an existing child folder do not move
+  the parent's cursor. Usage ranking never controls continuation order.
 - Expansions and continuations omit protocol and persona. Their notice
   says that `load_index()` returns them again. A first response that fits
-  keeps exactly the previous shape and protocol text.
+  keeps exactly the previous index shape and carries the current protocol.
+  Empty strings for space, folder and cursor mean absent; the first call
+  still includes protocol and persona. Final pages do not offer a next call.
 - Paths and member lists are never cut. A row too large for an empty page
   is reduced to its complete path with an instruction to use `open` for
   details. If even that and its membership details cannot fit, return
-  `index_budget_too_small`; never silently skip the row.
+  `index_budget_too_small`; never silently skip the row. The overview checks
+  this before hiding an unusable space. The error tells the assistant to
+  use `recall` or narrow to an already listed space/folder, not change a
+  server setting.
 - Nothing here records use or calls a model. The web app keeps its full
   index.
 - **The protocol rule** (`src/reef/protocol.md`): `recall` a subject
@@ -72,7 +86,6 @@ Ten main engrams is a constant in `budget_index`.
 | 17 Nov 2026 | The index must never miss an engram | Wouter | Changed on 3 Dec: still true within the budget |
 | 25 Nov 2026 | Build the budget right before dreaming | Wouter | Dreaming is what makes an index grow fast; nobody was near the limit |
 | 3 Dec 2026 | Build the simple budget now, without a model; rank by inbound links, 90-day use, update time; recall-before-filing is a protocol rule | Wouter | Settles open point 8 of the engine design |
-| 15 Dec 2026 | Add snapshot-checked pages; omit protocol/persona on expansions; preserve small first responses | RUG-162 coordinator | Flat folders left 960 of 1,001 fictional engrams unreachable in the reproduction |
 
 `rank_main_engrams` was written as the one function a dream would later
 replace ("write what loads first", dream job 5). That job is frozen, so
@@ -101,8 +114,10 @@ the simple ranking stays.
   guarantees progress for a finite, unchanged memory when its minimal
   entries and membership details fit the configured budget. Semantic
   grouping is not required for reachability.
-- Pages rebuild the readable index on each call; there is no stored
-  snapshot. A continuously changing memory can require repeated restarts.
+- Pages rebuild the readable index on each call; there is no stored snapshot.
+  Direct entries changing during traversal can require repeated restarts;
+  unrelated writes do not. In the 1,001-entry fixture, subsequent calls took
+  0.023 seconds median and 0.054 seconds maximum; no optimization was needed.
 - **Phone and Claude Code measurements** of the new index were left with
   the coordinator (PR #223) and are not recorded.
 - Ranking does not use activation, on purpose: there is too little usage

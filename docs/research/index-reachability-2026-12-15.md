@@ -83,9 +83,10 @@ The final implementation must measure the exact costs.
 **Recommendation: option 1.** Keep the first map focused on orientation.
 Keep `recall` as the normal way to answer a question. Offer a concrete
 continuation only when the assistant needs to inspect what remains. A
-folder expansion should page the complete descendant list; it must not
-repeat the same ten ranked entries on each call. Every partial response
-must say how many entries remain and provide the next `load_index` call.
+folder expansion must retain child-folder lines. Pages cover direct entries
+and any undisplayed child-folder lines, rather than flattening the subtree.
+Every partial response states how many listing lines remain and provides
+the next `load_index` call.
 
 The continuation must also work from the overview, so root-level entries,
 folders whose summaries do not fit, and omitted spaces do not become a
@@ -100,71 +101,103 @@ characters of protocol alone. Suppressing it on explicit continuation
 would reduce the option-1 route to roughly 89–95k characters. That is a
 separate response-contract decision; the estimates above do not assume it.
 
-## Approved implementation and measurements
+## Implementation after review
 
-The coordinator selected option 1 and explicitly approved omitting protocol
-and persona on both continuations and folder expansions. Each such response
-says `Protocol and persona omitted; load_index() returns them again.` The
-first response must stay within 21,000 characters on this fixture. A changed
-memory must explicitly restart the traversal rather than silently use an
-old offset. Small first responses must remain exactly unchanged.
+The first implementation flattened folder expansions and invalidated cursors
+when unrelated memory changed. Those were implementation mistakes, not
+requested changes. This revision restores child-folder navigation and scopes
+the fingerprint to the listing being paged. The original three child-folder
+assertions and viewer-folder assertion are restored.
 
-| Measure | Before | After |
-|---|---:|---:|
-| Engrams listed initially | 11 | 11 |
-| Engrams reachable through the index | 41 of 1,001 | 1,001 of 1,001 |
-| Characters in first response, including protocol/persona | 20,323 | 20,337 |
-| Characters to reach `travel/entry-249.md` through its folder | Unreachable | 90,758 |
+| Measure | Before PR | First revision | After review |
+|---|---:|---:|---:|
+| Engrams listed initially | 11 | 11 | 11 |
+| Reachable engrams | 41 of 1,001 | 1,001 of 1,001 | 1,001 of 1,001 |
+| First response characters, including protocol/persona | 20,323 | 20,337 | 20,376 |
+| Characters to reach `travel/entry-249.md` through its folder | Unreachable | 90,758 | 91,173 |
 
-The after route is the first index plus five folder pages: six calls in all.
-The first index excluding protocol is 3,822 characters. An exhaustive walk
-from the overview follows 18 continuations (19 calls total) and returns
-299,133 characters; every reference appears exactly once in that traversal.
-That complete walk now does substantially more work than the old five-call
-walk, which stopped with 960 entries still missing. A folder expansion starts
-its own traversal; it may include entries already seen in the overview.
+The flat-folder route still takes six calls: the initial index plus five
+folder pages. The first index excluding protocol is 3,873 characters, and
+the complete map walk takes 23 calls and 304,266 characters. A cursor chain
+never repeats a listing entry. Entering a child folder starts a separate
+view, so an orientation preview can appear there again.
 
-`indexpages.py` reserves room for a copyable `next` call before filling each
-page. Continuations sort by alias and path; the initial overview's listed
-positions are excluded without re-running its relevance ranking. Remaining
-counts are exact. A snapshot digest covers current versions, paths, index
-metadata, access metadata and budget. A changed snapshot returns
-`error: index_changed`, a clear restart notice, and the current first page.
-Losing the scoped space restarts at the readable overview. Every call
-reapplies row security; cursors are not authorization tokens or stored
-snapshots. No schema, background job, model call or new configuration was
-needed.
+The nested fixture moves the 1,000 made-up entries into `projects/`, with
+20 immediate subfolders of 50 entries each, plus the same persona. The last
+entry is reachable in **three calls and 40,040 characters**: initial index,
+`projects/`, then `projects/19/`. All 20 child-folder lines are visible on
+the first `projects/` response; no sibling contents need to be scanned. An
+exhaustive map walk reaches all 1,001 entries in 24 calls. Depth and the size
+of one folder determine the route, rather than the whole subtree's size.
 
-Two edge cases refine the proposed implementation:
+`indexpages.py` pages direct engrams and any undisplayed immediate child
+folders. `remaining` counts those listing lines, not descendants behind a
+visible folder line. The final page has no `next` and does not tell the
+assistant to copy it. Empty space/folder/cursor strings mean absent, so a
+first call with empty strings still returns protocol and persona.
 
-- If a single line's title or description cannot fit an empty page, return
-  its complete path with an instruction to use `open` for details. Keeping
-  the old whole-line omission would violate reachability.
-- If the configured budget cannot fit even a path, its membership details
-  and continuation, return `index_budget_too_small` with instructions to
-  increase the budget. This is explicit failure, not silent omission. A
-  finite traversal requires a stable memory and a budget large enough for
-  those minimal entries.
+The fingerprint covers only the ordered immediate entry identities, direct
+engram versions, the view's space IDs and the budget. Additions, deletions,
+renames and edits to direct entries restart with `index_changed`. New or
+removed child folders also restart the parent listing. Writes inside an
+existing child folder do not move the parent's positions. Unrelated writes,
+other aliases and display-name changes do not restart a walk.
 
-The operating protocol text itself is unchanged, preserving the exact small
-first response. The updated tool description, each response's notice, and
-the maintainer guides describe the new paging workflow. No other tool's
-result changes.
+**Display policy:** derived descriptions, folder counts/titles, file counts
+and link/file-text backfill results refresh live without invalidating the
+cursor when listing membership/order is unchanged. Normal engram edits
+increment their version and therefore restart. Continuation ordering is
+always alias/path, never relevance ranking, so completed link backfills do
+not shift entries between pages.
 
-Tests were written and run before implementation: the reachability test
-failed against the old result, which had no `remaining` or continuation.
-The targeted method, budget and real MCP-client tests then passed:
-**131 passed in 29.25 seconds**. They cover complete traversal and counts,
-small-response equality, stale references after insertion/deletion/edit/
-rename/access changes, lost membership, usage ranking changes, malformed
-and other-reader cursors, omitted spaces/folders/root rows, oversized Unicode
-metadata and an insufficient budget.
+Every call rebuilds under row security. The cursor checksum only detects
+copy mistakes; it is not reader authentication. A cursor copied by another
+person is processed against their readable view, tested with private data
+absent from their result. Revoking a space invalidates an overview cursor.
+A lost explicitly scoped space returns `space_unavailable` and plainly
+says that the response is the overview of readable spaces, not its first page.
 
-The first full-suite attempt could not collect reading tests because the
-shared virtual environment lacked dependencies. `uv sync --frozen` created
-a worktree-local environment from the existing lockfile; `uv.lock` remained
-unchanged. All database runs use `just test-py` and explicit localhost
-`reef_test` DSNs. The full suite with the frozen dependencies passed:
-**4,173 passed, 11 skipped in 441.87 seconds** (`just test-py -q --tb=short`).
-No frontend, conversation-model or production test ran. No Linear ticket
-was changed, and no merge was performed.
+The protocol's obsolete flat-folder instruction now says to copy `next`.
+The complete protocol is **16,100 characters, down from 16,112**. Small first
+index payloads retain the old shape and receive the new protocol, tested
+with and without files, with a space filter, and at the exact budget boundary.
+Expansions still omit protocol/persona and say how to get them again. Other
+tools' results are unchanged.
+
+Oversized row metadata falls back to the full path and an instruction to
+open/expand it. Page-size checks run before presenting an overview, so it
+cannot silently hide a space whose minimal page will fail. If paths and
+consent metadata still cannot fit, `index_budget_too_small` tells the
+assistant to use `recall` or narrow to an already listed space/folder. It
+does not tell the assistant to change server settings.
+
+## Validation and cost
+
+The failed [backend job](https://github.com/diepzee/reef/actions/runs/49501637244/job/152393300682)
+stopped at Ruff's I001 import check before running tests: two imports from
+`reef.methods` needed to be combined. That exact error was fixed first.
+No unrelated CI or dependency change was needed.
+
+Tests were changed before implementation and failed on the reviewed
+behavior. After correction, the targeted method, budget and MCP-client
+tests passed: **141 passed in 29.78 seconds**. Coverage includes the restored
+folder assertions, nested traversal, direct edits/adds/removes/renames,
+unrelated writes, finished link/file-text backfills, live descriptions,
+revocation, cursors copied by another reader, empty arguments, final-page
+guidance, and the small-memory shapes above.
+The final reachability file, including the additional unusable-roster check,
+passed **20 tests in 19.48 seconds**. The first full run exposed two assertions
+for the old protocol: its stored snapshot and its list of allowed result
+field names. Both now reflect only the intended wording change and `next`.
+
+Each call still rebuilds the whole readable index across all spaces. On the
+1,001-entry flat fixture, calls after the initial overview took **0.023
+seconds median and 0.054 seconds maximum**, including method call logging.
+That is well below the 0.5-second threshold; no rebuild optimization was
+made. These are local machine timings, not production latency guarantees.
+
+All database runs use `just test-py` and explicit localhost `reef_test` DSNs.
+The worktree uses the previously installed frozen dependencies; `uv.lock`
+is unchanged. No frontend or conversation-model test, forbidden database,
+Linear change, or merge is part of this revision. The final full suite passed:
+**4,184 passed, 11 skipped in 430.54 seconds** (`just test-py -q --tb=short`).
