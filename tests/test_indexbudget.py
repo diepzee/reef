@@ -113,9 +113,11 @@ async def test_600_engrams_and_every_expansion_fit(large_memory):
                 line.startswith(folder) for line in expanded["spaces"][0]["engrams"]
             )
             if folder.count("/") == 2:
-                assert expanded["spaces"][0]["folders"] == []
-                assert "flat folders cannot collapse further" in expanded["notice"]
+                assert "folders" not in expanded["spaces"][0]
+                assert expanded["remaining"] > 0
+                assert "next" in expanded
                 assert "recall" in expanded["notice"]
+                assert "operating_protocol" not in expanded
     # A missing folder and a sibling with the same prefix disclose nothing.
     for folder in ("absent", "project", "projects/00"):
         answer = await find.load_index(me, "", space="personal", folder=folder)
@@ -124,14 +126,10 @@ async def test_600_engrams_and_every_expansion_fit(large_memory):
 
 async def test_folder_lines_count_remaining_rows_and_rank_their_titles(large_memory):
     """Each immediate child summarizes only engrams not listed separately."""
-    answer = await find.load_index(
-        large_memory, "", space="personal", folder="projects"
-    )
+    answer = await find.load_index(large_memory, "", space="personal")
     space = answer["spaces"][0]
     assert space["folders"] == [
-        "projects/0/ | 90 engrams | latest 2026-11-01 | Entry 010; Entry 011; Entry 012",
-        "projects/1/ | 100 engrams | latest 2026-11-01 | Entry 100; Entry 101; Entry 102",
-        "projects/2/ | 100 engrams | latest 2026-11-01 | Entry 200; Entry 201; Entry 202",
+        "projects/ | 290 engrams | latest 2026-11-01 | Entry 010; Entry 011; Entry 012",
     ]
 
 
@@ -257,7 +255,8 @@ async def test_shared_viewer_gets_the_same_folders_with_their_own_role(
     assert space["role"] == "viewer"
     assert space["owner"] == "Wouter"
     assert space["members"] == ["Partner", "Viewer", "Wouter"]
-    assert len(space["folders"]) == 3
+    assert len(space["engrams"]) > 10
+    assert answer["remaining"] == 300 - len(space["engrams"])
     assert len(json.dumps(index_only(answer))) <= 16_000
     assert await seed.fetchval("SELECT count(*) FROM engram_access") == before
 

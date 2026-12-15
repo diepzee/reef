@@ -447,7 +447,11 @@ async def _run[**P, R: dict | list](
 
 @_read_only("Load index")
 async def load_index(
-    reason: Reason = "", *, space: str | None = None, folder: str | None = None
+    reason: Reason = "",
+    *,
+    space: str | None = None,
+    folder: str | None = None,
+    cursor: str | None = None,
 ) -> dict:
     """Start here, then expand folders as needed.
 
@@ -459,15 +463,23 @@ async def load_index(
     recall and read them with open, which also gives an engram's full
     details. The index holds no engram text: use recall to answer from
     memory. Small indexes list every engram. Larger ones collapse folders
-    into a count, latest date and three top titles. Expand a folder with
-    space and folder; if it is still too large, use recall.
+    into a count, latest date and three top titles. Use recall for questions.
+    To inspect more, expand a folder with space and folder, or copy next
+    exactly into load_index. Each page says how many entries remain. Do not
+    build or edit cursor values, or add space/folder when copying next.
+    Expansions and continuations omit protocol and persona; load_index()
+    returns them again. If memory changed, the response says index_changed
+    and restarts at the first page: discard the previous traversal.
 
     :param reason: why, in the person's words
     :param space: one space by its name in the index
     :param folder: folder path in that space, such as notes/; requires space
+    :param cursor: copy from next without adding space or folder
     :returns: protocol and persona, then the budgeted index
     """
-    return await _run(find.load_index, reason, space=space, folder=folder)
+    return await _run(
+        find.load_index, reason, space=space, folder=folder, cursor=cursor
+    )
 
 
 async def _recall_parts(
