@@ -3220,106 +3220,120 @@ input.ed-tag-input:focus {
   color: var(--ink);
 }
 
-/* The guided steps on the Connect view */
-.guide-step {
-  margin-bottom: 12px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  background: var(--panel);
+/* The guided setup on the Connect view: one slide at a time */
+.guide-stepper {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
 }
 
-.guide-step.open {
-  border-color: var(--hairline-strong);
+.guide-stepper li {
+  flex: 1;
+  min-width: 0;
 }
 
-.guide-step h2 {
-  margin: 0;
-  font-size: inherit;
-  font-weight: inherit;
-}
-
-.guide-head {
+.guide-stop {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
   min-height: 0;
-  padding: 14px 16px;
-  border: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
   background: transparent;
   box-shadow: none;
-  color: var(--ink);
+  color: var(--muted);
+  font-size: var(--text-sm);
   text-align: left;
 }
 
-.guide-head:hover:not(:disabled) {
-  background: transparent;
+.guide-stop[aria-current="step"] {
+  border-color: var(--hairline-strong);
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.guide-stop-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .guide-num {
   flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border: 1px solid var(--hairline-strong);
   border-radius: 999px;
-  color: var(--muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs, 11px);
   font-weight: 600;
 }
 
-.guide-step.open .guide-num {
+.guide-stop[aria-current="step"] .guide-num {
   border-color: transparent;
   background: var(--primary);
   color: var(--panel);
 }
 
-.guide-step.done .guide-num {
+.guide-stop.done .guide-num {
   border-color: var(--ok-border);
   background: var(--ok-bg);
   color: var(--ok-ink);
 }
 
-.guide-titles {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.guide-slide {
+  padding: 20px 24px 24px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
 }
 
-.guide-title {
-  font-size: var(--text-md);
-  font-weight: 600;
+.guide-slide > h2 {
+  margin: 0 0 10px;
+  font-size: var(--text-lg, 18px);
 }
 
-.guide-summary {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
-
-.guide-body {
-  padding: 0 16px 16px 54px;
-}
-
-.guide-body > p:first-child,
-.guide-body .jumpstart > p:first-of-type {
+.guide-slide > p:first-of-type,
+.guide-slide .jumpstart > p:first-of-type {
   margin-top: 0;
+}
+
+.guide-help {
+  margin-top: 12px;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.guide-help summary {
+  cursor: pointer;
+}
+
+.guide-help p {
+  margin: 8px 0 0;
 }
 
 .guide-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.guide-actions:empty {
-  display: none;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
 }
 
 .guide-link {
   min-height: 0;
+  margin-right: auto;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3372,18 +3386,17 @@ input.ed-tag-input:focus {
   }
 }
 
-.guide-finished {
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border: 1px solid var(--ok-border);
-  border-radius: var(--r-md);
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-}
-
 @media (max-width: 640px) {
-  .guide-body {
-    padding-left: 16px;
+  .guide-stop:not([aria-current="step"]) .guide-stop-title {
+    display: none;
+  }
+
+  .guide-stepper li:has([aria-current="step"]) {
+    flex: 4;
+  }
+
+  .guide-slide {
+    padding: 16px;
   }
 }
 

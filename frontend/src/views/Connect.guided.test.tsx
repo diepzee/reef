@@ -1,4 +1,4 @@
-/** The guided steps on Connect: which one is open, and what ticks them. */
+/** The guided slides on Connect: which one is shown, and what ticks the steps. */
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -41,10 +41,14 @@ function show() {
   return render(<MemoryRouter><Connect /></MemoryRouter>);
 }
 
-/** The step whose body is on screen, by its heading. */
+/** The slide on screen, by its heading. */
 function openStep(): string | null {
-  const head = document.querySelector('.guide-head[aria-expanded="true"] .guide-title');
-  return head?.textContent ?? null;
+  return document.querySelector(".guide-slide:not([hidden]) h2")?.textContent ?? null;
+}
+
+/** The step buttons on top, with "(done)" where a step is ticked. */
+function stops(): string[] {
+  return Array.from(document.querySelectorAll(".guide-stop-title")).map(stop => stop.textContent ?? "");
 }
 
 beforeEach(() => {
@@ -58,7 +62,7 @@ afterEach(cleanup);
 test("without the file feature there are two steps, and connecting is open", async () => {
   show();
   await waitFor(() => expect(openStep()).toBe("Connect your assistant"));
-  expect(screen.getByText("Add your files").closest("[hidden]")).not.toBeNull();
+  expect(stops()).toEqual(["Connect your assistant", "Tell your assistant to start"]);
   expect(screen.getByText("Load my reef index.")).toBeDefined();
   // Nothing can be known, so the page does not claim to be waiting.
   expect(screen.queryByText(/Waiting for/)).toBeNull();
@@ -87,7 +91,7 @@ test("a connected assistant with new files is sent to the last step", async () =
   show();
   await waitFor(() => expect(openStep()).toBe("Tell your assistant to start"));
   expect(screen.getByText(/Waiting for your assistant to open reef/)).toBeDefined();
-  expect(screen.getAllByText("2 files · 1 read · 1 not stored").length).toBeGreaterThan(0);
+  expect(stops()).toEqual(["Add your files (done)", "Connect your assistant (done)", "Tell your assistant to start"]);
 });
 
 test("files dragged onto the page open their step, so the overlay shows", async () => {
@@ -96,7 +100,7 @@ test("files dragged onto the page open their step, so the overlay shows", async 
   show();
   await waitFor(() => expect(openStep()).toBe("Tell your assistant to start"));
   fireEvent.dragEnter(window, { dataTransfer: { types: ["Files"], files: [], items: [] } });
-  await waitFor(() => expect(openStep()).toBe("Add your files (done)"));
+  await waitFor(() => expect(openStep()).toBe("Add your files"));
   expect(screen.getByText(/Drop to add your files/).closest("[hidden]")).toBeNull();
 });
 
@@ -115,10 +119,24 @@ test("the copied message lists the stored files, the page shows only the request
   expect(screen.queryByText(/personal\/file\/a/)).toBeNull();
 });
 
-test("when every step is done, all are closed and the page says so", async () => {
+test("when every step is done, the last slide says so and a step can be reopened", async () => {
   status = { tracked: true, connected: true, started: true };
   show();
-  await screen.findByText("You are set up.");
-  expect(openStep()).toBeNull();
+  await waitFor(() => expect(openStep()).toBe("You are set up"));
   expect(screen.getByText("Index").getAttribute("href")).toBe("/index");
+  fireEvent.click(screen.getByRole("button", { name: /Connect your assistant/ }));
+  expect(openStep()).toBe("Connect your assistant");
+  expect(screen.getByText(`${window.location.origin}/mcp`)).toBeDefined();
+});
+
+test("back and continue move one slide at a time", async () => {
+  drops = FILES;
+  show();
+  fireEvent.click(await screen.findByText("I have no files. Skip this step."));
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(openStep()).toBe("Tell your assistant to start");
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(openStep()).toBe("Connect your assistant");
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(openStep()).toBe("Add your files");
 });
