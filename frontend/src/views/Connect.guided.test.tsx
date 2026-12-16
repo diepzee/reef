@@ -1,0 +1,113 @@
+/** The guided steps on Connect: which one is open, and what ticks them. */
+import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+class FakeApiError extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+/** What `/api/jumpstart` answers; null means the feature is off. */
+let drops: any = null;
+/** What `/api/connect` answers. */
+let status = { tracked: false, connected: false, started: false };
+
+// Other test files replace ../api for the whole Bun run. Own the complete
+// mock before importing the view, as the other view tests do.
+mock.module("../api", () => ({
+  ApiError: FakeApiError,
+  apiDownload: async () => {},
+  apiSend: async () => ({}),
+  apiGet: async (path: string) => {
+    if (path === "/api/connect") return structuredClone(status);
+    if (path === "/api/jumpstart" && drops) return structuredClone(drops);
+    throw new FakeApiError(404);
+  },
+}));
+
+const { default: Connect } = await import("./Connect");
+
+const FILES = { enabled: true, reading_enabled: true, max_files: 50, max_bytes: 7_000_000, pages_per_file: 3, batches: [] as any[] };
+const STORED = [{ id: "batch", label: "Drop", files: [
+  { item: 0, name: "a.txt", state: "read", reason: "Read", ref: "personal/file/a" },
+  { item: 1, name: "c.pdf", state: "refused", reason: "Larger than 7 MB", ref: null },
+] }];
+
+function show() {
+  return render(<MemoryRouter><Connect /></MemoryRouter>);
+}
+
+/** The step whose body is on screen, by its heading. */
+function openStep(): string | null {
+  const head = document.querySelector('.guide-head[aria-expanded="true"] .guide-title');
+  return head?.textContent ?? null;
+}
+
+beforeEach(() => {
+  drops = null;
+  status = { tracked: false, connected: false, started: false };
+  window.localStorage.clear();
+});
+
+afterEach(cleanup);
+
+test("without the file feature there are two steps, and connecting is open", async () => {
+  show();
+  await waitFor(() => expect(openStep()).toBe("Connect your assistant"));
+  expect(screen.getByText("Add your files").closest("[hidden]")).not.toBeNull();
+  expect(screen.getByText("Load my reef index.")).toBeDefined();
+  // Nothing can be known, so the page does not claim to be waiting.
+  expect(screen.queryByText(/Waiting for/)).toBeNull();
+});
+
+test("with the file feature the files step is first and open", async () => {
+  drops = FILES;
+  status = { tracked: true, connected: false, started: false };
+  show();
+  await waitFor(() => expect(openStep()).toBe("Add your files"));
+});
+
+test("skipping files opens connecting and is remembered", async () => {
+  drops = FILES;
+  show();
+  fireEvent.click(await screen.findByText("I have no files. Skip this step."));
+  expect(openStep()).toBe("Connect your assistant");
+  cleanup();
+  show();
+  await waitFor(() => expect(openStep()).toBe("Connect your assistant"));
+});
+
+test("a connected assistant with new files is sent to the last step", async () => {
+  drops = { ...FILES, batches: STORED };
+  status = { tracked: true, connected: true, started: false };
+  show();
+  await waitFor(() => expect(openStep()).toBe("Tell your assistant to start"));
+  expect(screen.getByText(/Waiting for your assistant to open reef/)).toBeDefined();
+  expect(screen.getAllByText("2 files · 1 read · 1 not stored").length).toBeGreaterThan(0);
+});
+
+test("the copied message lists the stored files, the page shows only the request", async () => {
+  drops = { ...FILES, batches: STORED };
+  status = { tracked: true, connected: true, started: false };
+  let copied = "";
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => { copied = text; } } });
+  show();
+  await screen.findByText(/The copied message also lists your files/);
+  fireEvent.click(screen.getByText("Copy message"));
+  await screen.findByText("Copied");
+  expect(copied).toContain("- a.txt: personal/file/a");
+  expect(copied).not.toContain("c.pdf");
+  expect(screen.queryByText(/personal\/file\/a/)).toBeNull();
+});
+
+test("when every step is done, all are closed and the page says so", async () => {
+  status = { tracked: true, connected: true, started: true };
+  show();
+  await screen.findByText("You are set up.");
+  expect(openStep()).toBeNull();
+  expect(screen.getByText("Index").getAttribute("href")).toBe("/index");
+});

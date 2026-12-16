@@ -95,6 +95,9 @@ async def create(principal: Principal, files: list[dict]) -> dict:
         person_id=principal.person_id,
         label=f"Jumpstart {utc_now():%Y-%m-%d} {identifier.hex[:8]}",
         manifest=json.dumps(manifest),
+        # Set here, not left to the column default, which is this machine's
+        # local time. The Connect status compares it with database times.
+        created_at=utc_now(),
     )
     await batch.save()
     return await describe(batch)
