@@ -16,10 +16,9 @@ these files.
 | J9 | The page change is one Connect component containing the drop, file list, removal and start sentence. No setup skill, other page, reader kind or additional worker changed. |
 
 The final library run used the `reef` application role on
-`localhost:5433/reef_jumpstart_125`, migrated through the initial Jumpstart migration. The review migration was
-then applied as `reef`, and a read-only check confirmed all 16 used embedding
-slots, all 16 uploaded slots, 214 bonus pages and 216 initial embedding
-pieces survived.
+`localhost:5433/reef_jumpstart_125`, migrated through the initial Jumpstart migration. This measurement predates
+the final consolidation into one undeployed migration. Fresh migration-chain
+tests verify the final schema; no production migration was run.
 The existing `reef_authz` helper needed `USAGE, CREATE` on that database's
 public schema; the database owner `reef` granted these before migration
 continued. No development or production database was opened.
@@ -68,7 +67,7 @@ Implementation choices where the ticket was silent:
   person. A batch containing only oversized refusals does not claim it.
   Unsupported files are still stored files. The person retains the claim
   after removal. The manifest stays fixed, but a failed upload, a pending
-  upload at least one hour old, or an individually deleted file can be
+  upload at least one hour old on the database clock, or an individually deleted file can be
   uploaded again into its slot. A recent pending or ready file cannot be
   replaced. The browser asks for the original name and byte size.
 - Bonus reading spend is separate from the daily counter and is consumed
@@ -77,8 +76,11 @@ Implementation choices where the ticket was silent:
 - Each first-batch slot gets one separately accounted initial embedding
   attempt after reading ends, with the existing maximum of one whole-file
   chunk plus 500 page chunks. An append-only ledger keyed by batch and slot
-  survives deletion of the file and covers failed attempts. Retries fit
-  within the ordinary daily cap as other files do. A zero cap can retain
+  survives deletion of the file. The reservation commits in a short separate
+  transaction before the embedding call and survives worker cancellation or
+  rollback. A crash after reservation consumes the pass even if the call
+  never starts. Retries fit new work within the ordinary daily cap while
+  preserving every unchanged vector from the earlier pass. A zero cap can retain
   cached vectors but permits no new pieces. This bounds the default first pass at 25,050
   pieces without introducing another numeric allowance setting.
 - Removal tombstones the batch under a row lock before deleting file rows
@@ -114,7 +116,7 @@ Review follow-up for PR 310 (16 December 2026):
 
 | Finding | Result and proof |
 |---|---|
-| 1 — migration lock timeout | Fixed. Both Jumpstart migrations start with `SET LOCAL lock_timeout = '5s'`; a regression checks the initial migration. |
+| 1 — migration lock timeout | Fixed. The single Jumpstart migration starts with `SET LOCAL lock_timeout = '5s'`; a regression checks the initial migration. |
 | 2 — uploads/removal blocked by reading | Fixed. The allowance pre-check does not lock the batch. The reader locks only when keeping and charging its result. Barrier tests complete upload and removal while parsing is paused inside the real read transaction. |
 | 3 — failed/stale upload slots | Fixed. Failed rows can be retried immediately; pending rows expire one hour after creation. Replacement retires the old row and bytes; a late writer cannot revive it or remove its successor. A younger pending upload remains reserved. |
 | 4 — repeated free embedding after deletion | Fixed. `jumpstart_embedding_slots` records use against the batch and manifest item, independent of the attachment. Individual deletion allows a full re-upload, shows that the free pass was spent, and uses the daily budget. The app role can insert ledger entries but cannot erase them. |
@@ -130,13 +132,10 @@ Review follow-up for PR 310 (16 December 2026):
 | Imports inside the reading loop | Fixed. `jumpstart` is imported at module level; Ruff and the reading suite pass. |
 
 Every reported behavior was verified; none was rejected. The initial failing
-regressions reproduced the bugs before their fixes. An additional concurrency
-regression exposed a deadlock in an intermediate ledger implementation; the
-final ledger lives in separate batch-slot rows. `NO KEY UPDATE` on batch
-mutations allows its foreign-key check to complete while removal waits for
-an embedding's file lock, without serializing uploads behind model calls.
-The file marker also prevents two overlapping attempts from sharing the
-same free pass; a database-lock barrier test verifies that case.
+regressions reproduced the bugs before their fixes. The second review below
+supersedes the earlier long-lived embedding reservation: no row lock is now
+held by the reservation across the service call.
+
 
 Left as requested: no limit on batches per person; no backwards migration;
 schema statements remain in current-schema helpers and frozen migrations;
@@ -153,3 +152,25 @@ Python wrapper, and a read-only upgrade check through another. Ruff,
 frontend typechecking and `git diff --check` passed. Tests used only the
 required `just --no-dotenv test-py` entry point; no conversation runs were
 started.
+
+
+Second review (A–H):
+
+| Point | Result and proof |
+|---|---|
+| A — removal during embedding | Fixed. A unique batch-slot insert commits before the service call, in a separate short transaction. Batch removal and ordinary file deletion both complete while the embedder remains paused; returned vectors are discarded when the file is gone. Concurrent reservations produce exactly one winner, and worker cancellation does not refund the pass. |
+| B — pending upload timezone | Fixed. New Jumpstart uploads obtain their creation timestamp from `LOCALTIMESTAMP`, and expiry is compared in PostgreSQL against that same clock. The existing column definition is unchanged. Tests create real uploads under Los Angeles and Tokyo process timezones without rewriting `created_at`. |
+| C — vectors lost under a smaller cap | Fixed. All file pieces remain in the comparison set; only new embedding work is limited to the daily cap. A five-vector free pass retains all vector IDs and hashes after a later attempt with a two-piece cap. |
+| D — two undeployed migrations | Fixed. One fresh-install migration creates the final tables and protected grants directly, with lock timeout first. There is no backfill, RLS disable/enable cycle, or temporary self-edit grant. The schema helper and migration-chain checks remain aligned. |
+| E — idle polling | Fixed. The page polls only during its own upload or for stored files waiting for reading while reading is enabled. Never-uploaded slots and disabled reading schedule no polling; both cases have component regressions. |
+| F — cancelled upload completion | Fixed. Completion catches cancellation as well as ordinary exceptions, removes the pending row and stored bytes after rollback, and re-raises cancellation. A test cancels the real request inside the completion transaction. |
+| G — upload/account deletion deadlock | Left as requested. A first upload can deadlock with account deletion by the same person; PostgreSQL aborts one transaction. |
+| H — off-state list response | Left as requested. GET returns `{"enabled": false, "batches": []}` while the setting is off. |
+
+
+The full second-round run also exposed two older helper-schema assertions
+which still expected 39 helpers and excluded Jumpstart's two later functions.
+They now compare those functions with the consolidated migration and check
+all 41 helpers for qualified names. The historical December 13 migration is
+unchanged. Final full-suite counts and all five check results are recorded
+in the PR body.

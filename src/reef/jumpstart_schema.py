@@ -29,7 +29,7 @@ def statements() -> list[str]:
             f"DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') THEN "
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON jumpstart_batches TO {role}; "
             f"GRANT SELECT, INSERT ON jumpstart_embedding_slots TO {role}; "
-            f"REVOKE UPDATE (jumpstart_first_batch) ON persons FROM {role}; END IF; END $do$"
+            "END IF; END $do$"
         )
     # Like joined_open_door, the claim is not a self-editable person column.
     result += [

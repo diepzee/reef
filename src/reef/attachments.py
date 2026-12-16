@@ -249,6 +249,7 @@ async def add_attachment(
     :returns: the stored attachment, status READY
     """
     retired_keys = []
+    timestamp = {}
     async with transaction_scope():
         if jumpstart_batch is not None:
             from reef import jumpstart
@@ -259,6 +260,8 @@ async def add_attachment(
             retired_keys = await jumpstart.retire_upload(
                 jumpstart_batch, jumpstart_item
             )
+            # Jumpstart expiry reads this same database clock, not the host timezone.
+            timestamp = (await Attachment.raw("SELECT LOCALTIMESTAMP AS created_at"))[0]
         space = await resolve_writable_space(principal, alias)
         engram_id = None
         if engram_path is not None:
@@ -291,6 +294,7 @@ async def add_attachment(
             status=AttachmentStatus.PENDING.value,
             jumpstart_batch=jumpstart_batch,
             jumpstart_item=jumpstart_item,
+            **timestamp,
         )
         await attachment.save()
 
@@ -339,7 +343,7 @@ async def add_attachment(
             if jumpstart_batch is not None:
                 await jumpstart.claim(principal, attachment.id)
             await queue_reading(principal, attachment, data[:HEAD_BYTES])
-    except Exception:
+    except (Exception, asyncio.CancelledError):
         if jumpstart_batch is not None:
             async with transaction_scope():
                 await arm(principal)

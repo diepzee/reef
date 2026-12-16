@@ -5,7 +5,6 @@
 
 import asyncio
 import importlib
-from contextvars import Context
 
 import asyncpg
 import httpx
@@ -434,32 +433,19 @@ async def test_claim_and_slot_ledger_are_private(world, enabled, probe):
 
 
 async def test_two_attempts_cannot_share_one_free_slot(world, enabled, seed):
-    """A waiting attempt rechecks the spent file row after the first one commits."""
+    """Independent reservations race atomically, without waiting for a service call."""
     principal = caller_for(world[0]).principal
     batch = await new_batch(principal)
     file = await jumpstart.upload(principal, batch, 0, DATA, MemoryStore())
     async with transaction_scope():
         await filetext.read_file(principal, file.id, MemoryStore())
-    ready = asyncio.Queue()
 
-    async def second():
-        """Expose this backend before waiting for the first reservation's file lock."""
+    async def reserve():
+        """Reserve inside the same transaction boundary as a worker job."""
         async with transaction_scope():
             await arm(principal)
-            pid = (await Attachment.raw("SELECT pg_backend_pid() AS pid"))[0]["pid"]
-            await ready.put(pid)
             return await jumpstart.first_embedding(principal, file.id)
 
-    async with transaction_scope():
-        await arm(principal)
-        assert await jumpstart.first_embedding(principal, file.id)
-        # A new context must not inherit Piccolo's transaction ContextVar.
-        task = asyncio.create_task(second(), context=Context())
-        pid = await ready.get()
-        async with asyncio.timeout(3):
-            while not await seed.fetchval(
-                "SELECT cardinality(pg_blocking_pids($1)) > 0", pid
-            ):
-                await asyncio.sleep(0.01)
-        await embedding._charge_file_or_daily(principal, file.id, 1, True)
-    assert await asyncio.wait_for(task, 3) is False
+    results = await asyncio.wait_for(asyncio.gather(reserve(), reserve()), 3)
+    assert sorted(results) == [False, True]
+    assert await seed.fetchval("SELECT count(*) FROM jumpstart_embedding_slots") == 1

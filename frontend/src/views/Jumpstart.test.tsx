@@ -27,7 +27,7 @@ mock.module("../api", () => ({
 const { default: Jumpstart } = await import("./Jumpstart");
 
 beforeEach(() => {
-  state = { enabled: true, max_files: 50, max_bytes: 7_000_000, pages_per_file: 3, batches: [] };
+  state = { enabled: true, reading_enabled: true, max_files: 50, max_bytes: 7_000_000, pages_per_file: 3, batches: [] };
   polls = 0;
   scheduled = [];
   const originalTimer = window.setTimeout.bind(window);
@@ -48,7 +48,7 @@ test("an idle list schedules no polling", async () => {
 });
 
 test("polling stops when the last waiting file is read", async () => {
-  state.batches = [{ id: "batch", label: "Drop", files: [{ item: 0, name: "a.txt", state: "waiting", reason: "Waiting", ref: null }] }];
+  state.batches = [{ id: "batch", label: "Drop", files: [{ item: 0, name: "a.txt", state: "waiting", reason: "Waiting", ref: "personal/file/a" }] }];
   render(<Jumpstart />);
   await screen.findByText("a.txt: Waiting");
   await waitFor(() => expect(scheduled).toHaveLength(1));
@@ -71,4 +71,19 @@ test("each failed upload stays visible", async () => {
 test("the upload limit comes from the server", async () => {
   render(<Jumpstart />);
   await screen.findByText(/7 MB each/);
+});
+
+test("an unuploaded manifest slot does not poll", async () => {
+  state.batches = [{ id: "batch", label: "Drop", files: [{ item: 0, name: "a.txt", state: "waiting", reason: "Waiting for upload", ref: null }] }];
+  render(<Jumpstart />);
+  await screen.findByText("a.txt: Waiting for upload");
+  expect(scheduled).toHaveLength(0);
+});
+
+test("a stored file does not poll while reading is disabled", async () => {
+  state.reading_enabled = false;
+  state.batches = [{ id: "batch", label: "Drop", files: [{ item: 0, name: "a.txt", state: "waiting", reason: "File reading is disabled", ref: "personal/file/a" }] }];
+  render(<Jumpstart />);
+  await screen.findByText("a.txt: File reading is disabled");
+  expect(scheduled).toHaveLength(0);
 });

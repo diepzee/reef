@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 from reef.access import AccessDenied, Principal, arm
 from reef.attachments import MIME_RE, ObjectStore, add_attachment, erase_objects
 from reef.config import get_settings
-from reef.db import transaction_scope
+from reef.db import DB, transaction_scope
 from reef.limits import FILENAME_CHARS, MIME_CHARS
 from reef.models import Attachment, JumpstartBatch, Person, utc_now
 
@@ -28,17 +28,22 @@ def size_limit() -> str:
     return f"{get_settings().files.max_bytes / 1_000_000:g} MB"
 
 
-def retryable(row: Attachment | None) -> bool:
-    """Say whether a complete replacement upload may occupy this slot.
+async def retryable(row: Attachment | None) -> bool:
+    """Check pending expiry using the database clock used at admission.
 
     :param row: the current upload, if any
     :returns: true when missing, failed, or pending for at least one hour
     """
-    return (
-        row is None
-        or row.status == "failed"
-        or (row.status == "pending" and row.created_at <= utc_now() - STALE_UPLOAD)
+    if row is None or row.status == "failed":
+        return True
+    if row.status != "pending":
+        return False
+    rows = await Attachment.raw(
+        "SELECT {}::timestamp <= LOCALTIMESTAMP - make_interval(secs => {}) AS stale",
+        row.created_at,
+        STALE_UPLOAD.total_seconds(),
     )
+    return rows[0]["stale"]
 
 
 class JumpstartRefused(ValueError):
@@ -99,8 +104,8 @@ async def locked(principal: Principal, batch_id: UUID) -> JumpstartBatch:
     """Lock a person's active batch against removal and upload completion.
 
     NO KEY UPDATE serializes batch changes while allowing an in-flight
-    embedding to record its slot through the batch foreign key. Removal
-    may wait for that file without blocking the slot insert it needs.
+    embedding to reserve its slot through the batch foreign key before
+    making a service call.
 
     :param principal: the authenticated person
     :param batch_id: the drop to lock
@@ -142,7 +147,7 @@ async def prepare(principal: Principal, batch_id: UUID, item: int) -> dict:
         )
         .first()
     )
-    if not retryable(row):
+    if not await retryable(row):
         raise JumpstartRefused("That file has already been uploaded.")
     return files[item]
 
@@ -223,6 +228,7 @@ async def describe(batch: JumpstartBatch) -> dict:
     files = []
     for item, file in enumerate(json.loads(batch.manifest)):
         row = by_item.get(item)
+        can_retry = await retryable(row)
         state, reason = "waiting", "Waiting for upload"
         if file["size"] > get_settings().files.max_bytes:
             state, reason = "refused", f"Larger than {size_limit()}"
@@ -237,7 +243,7 @@ async def describe(batch: JumpstartBatch) -> dict:
             elif row.status == "pending":
                 state, reason = (
                     ("failed", "Upload expired; choose the file again")
-                    if retryable(row)
+                    if can_retry
                     else ("waiting", "Uploading")
                 )
             else:
@@ -257,7 +263,7 @@ async def describe(batch: JumpstartBatch) -> dict:
                 "item": item,
                 "state": state,
                 "reason": reason,
-                "retryable": state != "refused" and retryable(row),
+                "retryable": state != "refused" and can_retry,
                 "initial_embedding_spent": item in spent,
                 "ref": f"personal/file/{row.object_key}"
                 if row and row.status == "ready"
@@ -285,6 +291,7 @@ async def listing(principal: Principal) -> dict:
         "enabled": True,
         "max_files": get_settings().jumpstart.max_files,
         "max_bytes": get_settings().files.max_bytes,
+        "reading_enabled": get_settings().reading.enabled,
         "pages_per_file": get_settings().reading.pages_per_file,
         "batches": [await describe(batch) for batch in batches],
     }
@@ -326,7 +333,7 @@ async def bonus_left(
     rows = await JumpstartBatch.raw(
         "SELECT b.bonus_pages FROM jumpstart_batches b JOIN attachments a ON a.jumpstart_batch = b.id "
         "JOIN persons p ON p.jumpstart_first_batch = b.id WHERE a.id = {} AND p.id = {} "
-        "AND b.removed_at IS NULL" + (" FOR UPDATE OF b" if lock else ""),
+        "AND b.removed_at IS NULL" + (" FOR NO KEY UPDATE OF b" if lock else ""),
         attachment_id,
         principal.person_id,
     )
@@ -372,7 +379,7 @@ async def keep_read_result(principal: Principal, attachment_id: UUID) -> bool:
     if rows[0]["jumpstart_batch"] is None:
         return True
     batch = await JumpstartBatch.raw(
-        "SELECT id FROM jumpstart_batches WHERE id = {} AND removed_at IS NULL FOR UPDATE",
+        "SELECT id FROM jumpstart_batches WHERE id = {} AND removed_at IS NULL FOR NO KEY UPDATE",
         rows[0]["jumpstart_batch"],
     )
     if not batch:
@@ -385,21 +392,42 @@ async def keep_read_result(principal: Principal, attachment_id: UUID) -> bool:
 
 
 async def first_embedding(principal: Principal, attachment_id: UUID) -> bool:
-    """Reserve a first indexing pass by locking its file until commit.
+    """Commit one free-pass reservation before any call to the embedding service.
+
+    The ledger insert is atomic and uses its own short transaction. Its
+    reservation survives cancellation or rollback of the worker transaction;
+    no file or batch lock is held by this reservation during the service call.
 
     :param principal: the indexing person
     :param attachment_id: the file
-    :returns: whether this attempt uses the separate first-drop accounting
+    :returns: whether this attempt won the separate first-drop allowance
     """
     if not get_settings().jumpstart.enabled:
         return False
-    rows = await Attachment.raw(
-        "SELECT a.id FROM attachments a JOIN persons p ON p.jumpstart_first_batch = a.jumpstart_batch "
-        "WHERE a.id = {} AND p.id = {} AND NOT a.jumpstart_embedding_spent "
-        "AND NOT EXISTS (SELECT 1 FROM jumpstart_embedding_slots e "
-        "WHERE e.batch_id = a.jumpstart_batch AND e.item = a.jumpstart_item) "
-        "AND a.text_status IN ('read', 'partly_read', 'not_read', 'unreadable') FOR UPDATE OF a",
+    ready = await Attachment.raw(
+        "SELECT id FROM attachments WHERE id = {} AND status = 'ready' "
+        "AND jumpstart_batch IS NOT NULL AND NOT jumpstart_embedding_spent "
+        "AND text_status IN ('read', 'partly_read', 'not_read', 'unreadable')",
         attachment_id,
-        principal.person_id,
     )
-    return bool(rows)
+    if not ready:
+        return False
+    # Piccolo otherwise nests inside the job transaction. Isolate only this
+    # reservation; transaction_scope also gives it its own commit callbacks.
+    token = DB.current_transaction.set(None)
+    try:
+        async with transaction_scope():
+            await arm(principal)
+            rows = await Attachment.raw(
+                "INSERT INTO jumpstart_embedding_slots (id, batch_id, item) "
+                "SELECT gen_random_uuid(), a.jumpstart_batch, a.jumpstart_item "
+                "FROM attachments a JOIN persons p ON p.jumpstart_first_batch = a.jumpstart_batch "
+                "JOIN jumpstart_batches b ON b.id = a.jumpstart_batch "
+                "WHERE a.id = {} AND p.id = {} AND a.status = 'ready' AND b.removed_at IS NULL "
+                "ON CONFLICT (batch_id, item) DO NOTHING RETURNING id",
+                attachment_id,
+                principal.person_id,
+            )
+        return bool(rows)
+    finally:
+        DB.current_transaction.reset(token)

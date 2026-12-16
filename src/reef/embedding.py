@@ -364,6 +364,7 @@ async def _bring_up_to_date(
     embedder: Embedder,
     *,
     first_drop: bool = False,
+    max_new_pieces: int | None = None,
 ) -> int:
     """Make the stored vectors of one engram or file match its pieces.
 
@@ -377,6 +378,7 @@ async def _bring_up_to_date(
     :param pieces: what the vectors should be made from
     :param embedder: the embedding service
     :param first_drop: account this file's first attempt outside the daily cap
+    :param max_new_pieces: limit new work while retaining all unchanged pieces
     :returns: how many pieces were embedded
     :raises CapReached: if the pieces do not fit in what is left of today's
         cap. Old vectors are kept.
@@ -402,6 +404,10 @@ async def _bring_up_to_date(
         else:
             stale.append(row["id"])
     missing = [piece for piece in pieces if piece.anchor not in current]
+    if missing and max_new_pieces is not None:
+        if max_new_pieces == 0:
+            return 0
+        missing = missing[:max_new_pieces]
 
     if missing:
         cap = (
@@ -424,6 +430,15 @@ async def _bring_up_to_date(
             # The text was sent, so it counts, whatever came back.
             await _charge_file_or_daily(principal, owner_id, len(missing), first_drop)
             raise ServiceFailed(type(error).__name__) from error
+    if where == _FILE_VECTORS and get_settings().jumpstart.enabled:
+        # Lock only after the external call. A removal which already won
+        # discards the result; it cannot be recreated through vector inserts.
+        exists = await Attachment.raw(
+            "SELECT id FROM attachments WHERE id = {} FOR NO KEY UPDATE", owner_id
+        )
+        if not exists:
+            await _charge_file_or_daily(principal, owner_id, len(missing), first_drop)
+            return 0
     if stale:
         await EngramEmbedding.raw(
             f"DELETE FROM {where.table} WHERE id = ANY({{}}::uuid[])",
@@ -461,12 +476,6 @@ async def _charge_file_or_daily(
     :param first_drop: whether this is the file's one initial allowance
     """
     if first_drop:
-        await Attachment.raw(
-            "INSERT INTO jumpstart_embedding_slots (id, batch_id, item) "
-            "SELECT gen_random_uuid(), jumpstart_batch, jumpstart_item FROM attachments WHERE id = {} "
-            "ON CONFLICT (batch_id, item) DO NOTHING",
-            owner_id,
-        )
         await Attachment.raw(
             "UPDATE attachments SET jumpstart_embedding_spent = true, "
             "jumpstart_embedding_pieces = jumpstart_embedding_pieces + {} WHERE id = {}",
@@ -534,7 +543,8 @@ async def embed_file(
     them are found by their words only. With Jumpstart enabled, a file in
     the first drop gets one separately accounted initial attempt at the
     same 501-chunk ceiling. Later attempts use the daily cap; a smaller
-    daily cap does not discard the vectors that initial attempt created.
+    daily cap does not discard unchanged vectors that initial attempt
+    created. New or changed pieces are filled in daily-cap-sized passes.
 
     Nothing is logged: not the name, not the description, not the text.
 
@@ -550,7 +560,7 @@ async def embed_file(
     """
     await arm(principal)
     rows = await Attachment.raw(
-        "SELECT filename, description, jumpstart_embedding_spent FROM attachments WHERE id = {} "
+        "SELECT filename, description, jumpstart_batch FROM attachments WHERE id = {} "
         "AND status = 'ready' AND space_id IN (SELECT reef_member_space_ids())",
         attachment_id,
     )
@@ -570,14 +580,12 @@ async def embed_file(
     from reef import jumpstart
 
     first_drop = await jumpstart.first_embedding(principal, attachment_id)
+    retain_all = (
+        get_settings().jumpstart.enabled and rows[0]["jumpstart_batch"] is not None
+    )
     most = (
         1 + FILE_PAGE_VECTORS
-        if first_drop
-        or (
-            get_settings().jumpstart.enabled
-            and rows[0]["jumpstart_embedding_spent"]
-            and get_settings().embedding.daily_cap == 0
-        )
+        if retain_all
         else min(1 + FILE_PAGE_VECTORS, max(1, get_settings().embedding.daily_cap))
     )
     return await _bring_up_to_date(
@@ -587,6 +595,9 @@ async def embed_file(
         chunks[:most],
         embedder,
         first_drop=first_drop,
+        max_new_pieces=get_settings().embedding.daily_cap
+        if retain_all and not first_drop
+        else None,
     )
 
 
