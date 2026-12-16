@@ -21,7 +21,7 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import dreams, memory_settings, usage
+from reef import dreams, library, memory_settings, usage
 from reef.access import AccessDenied, Principal, arm, resolve_space
 from reef.account import delete_account_rows
 from reef.appearance import AppearanceError, get_appearances, set_appearance
@@ -1098,6 +1098,35 @@ async def _delete_account(request: Request, principal: Principal) -> Response:
     return response
 
 
+async def _list_files(request: Request, principal: Principal) -> dict:
+    """Return the file library: stored files the person can see.
+
+    :param request: the incoming request, with optional ``space``, ``q``,
+        ``limit`` and ``offset`` query parameters
+    :param principal: the authenticated person
+    :raises BadRequest: when ``limit`` or ``offset`` is not a number, or
+        ``offset`` is out of range
+    :returns: ``total``, ``files`` and ``spaces``
+    """
+    params = request.query_params
+    try:
+        limit = int(params.get("limit", "50"))
+        offset = int(params.get("offset", "0"))
+    except ValueError:
+        raise BadRequest("'limit' and 'offset' must be numbers") from None
+    # The database refuses an offset beyond its integer range; no library
+    # is anywhere near this large, so such a number is a mistake.
+    if not 0 <= offset <= 1_000_000:
+        raise BadRequest("'offset' is out of range")
+    return await library.list_files(
+        principal,
+        space=params.get("space") or None,
+        query=params.get("q", ""),
+        limit=limit,
+        offset=offset,
+    )
+
+
 async def _dream_journal(request: Request, principal: Principal) -> dict:
     """Return this person's visible dream journal, without engram text.
 
@@ -1180,6 +1209,7 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/engrams/{space}/{path:path}", methods=["DELETE"])(
         api(_delete_engram)
     )
+    mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
     mcp.custom_route("/api/files/{space}/{key:path}", methods=["GET"])(api(_get_file))
     # Existing rendered Markdown points here; keep it as a compatibility alias.
     mcp.custom_route("/api/images/{space}/{key:path}", methods=["GET"])(api(_get_file))

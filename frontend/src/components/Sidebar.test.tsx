@@ -80,6 +80,9 @@ test("the index, new space, and invite are all reachable", () => {
   expect(screen.getByText("Index").closest("a")!.getAttribute("href")).toBe(
     "/index",
   );
+  expect(screen.getByText("Files").closest("a")!.getAttribute("href")).toBe(
+    "/files",
+  );
   expect(screen.getByText(/New space/).getAttribute("href")).toBe("/spaces/new");
   expect(screen.getByText(/Invite someone/).getAttribute("href")).toBe(
     "/invite",
@@ -121,6 +124,7 @@ test("collapsed icon rail renders accessible links and expands spaces on click",
   );
   expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
   expect(screen.getByRole("link", { name: "Index" }).getAttribute("href")).toBe("/index");
+  expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
   expect(screen.getByRole("link", { name: "Dream journal" }).getAttribute("href")).toBe("/dreams");
   expect(screen.getByRole("link", { name: "New space" }).getAttribute("href")).toBe("/spaces/new");
   const spacesBtn = screen.getByRole("button", { name: "Spaces" });
