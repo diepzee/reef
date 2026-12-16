@@ -7,11 +7,13 @@
  * only on the marketing site, which a signed-in member has no reason to
  * revisit.
  *
- * The page is a list of steps, one open at a time: add files (only where
- * that feature is on), connect the assistant, tell it to start. reef ticks
- * the last two itself from `/api/connect`, which says whether this person's
- * assistant has called reef. Where that cannot be known the steps stay
- * unticked and the page does not claim to be waiting.
+ * The page shows one step at a time, like slides: add files (only where
+ * that feature is on), connect the assistant, tell it to start, and a last
+ * slide that says it worked. A row of step buttons on top shows where you
+ * are and lets you go to any step. reef ticks the last two steps itself
+ * from `/api/connect`, which says whether this person's assistant has called
+ * reef. Where that cannot be known the steps stay unticked and the page
+ * does not claim to be waiting.
  *
  * The endpoint is derived from `window.location.origin` rather than written
  * down, so it is correct in local development and cannot drift if the domain
@@ -32,6 +34,13 @@ const NO_FILES_MESSAGE = "Load my reef index.";
 const POLL_MS = 4000;
 
 type StepId = "files" | "connect" | "start";
+/** What is on screen: a step, or the last slide once all are done. */
+type Slide = StepId | "done";
+const TITLES: Record<StepId, string> = {
+  files: "Add your files",
+  connect: "Connect your assistant",
+  start: "Tell your assistant to start",
+};
 /** `GET /api/connect`: what reef knows about this person's assistant. */
 type Status = { tracked: boolean; connected: boolean; started: boolean };
 
@@ -56,45 +65,38 @@ function Instruction({ n, children }: { n: number; children: React.ReactNode }) 
   );
 }
 
-/** One step of the setup: a heading that opens and closes its body. */
-function Step({
-  n,
-  title,
-  summary,
-  done,
-  open,
-  onToggle,
-  children,
-}: {
-  n: number;
-  title: string;
-  summary: string;
-  done: boolean;
-  open: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}) {
+/** A copy button shown as an icon; it turns into a tick for two seconds. */
+function CopyButton({ label, copied, onCopy }: { label: string; copied: boolean; onCopy: () => void }) {
   return (
-    <section className={`guide-step ${open ? "open" : ""} ${done ? "done" : ""}`}>
-      <h2>
-        <button type="button" className="guide-head" aria-expanded={open} onClick={onToggle}>
-          <span className="guide-num" aria-hidden="true">
-            {done ? "✓" : n}
-          </span>
-          <span className="guide-titles">
-            <span className="guide-title">
-              {title}
-              {done && <span className="sr-only"> (done)</span>}
-            </span>
-            <span className="guide-summary">{summary}</span>
-          </span>
-        </button>
-      </h2>
-      {/* Hidden, not unmounted: the file drop listens for drops on the whole
-          page and keeps its uploads going while its step is closed. */}
-      <div className="guide-body" hidden={!open}>
-        {children}
-      </div>
+    <button
+      type="button"
+      className={`guide-copy ${copied ? "copied" : ""}`}
+      aria-label={copied ? "Copied" : label}
+      title={copied ? "Copied" : label}
+      onClick={onCopy}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {copied ? (
+          <path d="M5 12.5 10 17.5 19 7" />
+        ) : (
+          <>
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
+
+/** One slide: a heading and its content, on screen only when it is the current one. */
+function Panel({ title, shown, children }: { title: string; shown: boolean; children: React.ReactNode }) {
+  return (
+    // Hidden, not unmounted: the file drop listens for drops on the whole
+    // page and keeps its uploads going while another slide is shown.
+    <section className="guide-slide" hidden={!shown}>
+      <h2>{title}</h2>
+      {children}
     </section>
   );
 }
@@ -116,7 +118,7 @@ export default function Connect() {
   const [progress, setProgress] = useState<Progress | null | undefined>(undefined);
   const [status, setStatus] = useState<Status | null | undefined>(undefined);
   const [noFiles, setNoFiles] = useState(() => remembered(NO_FILES_KEY));
-  const [open, setOpen] = useState<StepId | null>(null);
+  const [open, setOpen] = useState<Slide | null>(null);
   const settled = useRef(false);
   // Whether the status was ever answered. Only then is a failure retried,
   // so a server without this route is not asked every few seconds.
@@ -167,11 +169,11 @@ export default function Connect() {
     // A new file drop makes the last step wait again, so start asking again.
   }, [fileCount]);
 
-  // Open the first unfinished step once, when everything is known.
+  // Show the first unfinished step once, when everything is known.
   useEffect(() => {
     if (settled.current || progress === undefined || status === undefined) return;
     settled.current = true;
-    setOpen(steps.find(step => !done[step]) ?? null);
+    setOpen(steps.find(step => !done[step]) ?? "done");
   });
 
   // Move on when reef sees a step happen while the person is looking at it.
@@ -179,12 +181,11 @@ export default function Connect() {
     if (settled.current && connected) setOpen(now => (now === "connect" ? "start" : now));
   }, [connected]);
   useEffect(() => {
-    if (settled.current && started) setOpen(now => (now === "start" ? null : now));
+    if (settled.current && started) setOpen(now => (now === "start" ? "done" : now));
   }, [started]);
   const report = useCallback((next: Progress | null) => setProgress(next), []);
   // Files dragged in or chosen bring their step forward, wherever they land.
   const showFiles = useCallback(() => setOpen("files"), []);
-  const toggle = (step: StepId) => setOpen(now => (now === step ? null : step));
 
   /** Copy a text, and say so on the button that was pressed for two seconds. */
   async function copy(what: string, text: string) {
@@ -210,7 +211,7 @@ export default function Connect() {
     setOpen("connect");
   }
 
-  const number = (step: StepId) => steps.indexOf(step) + 1;
+  const before = (step: StepId) => steps[steps.indexOf(step) - 1];
 
   return (
     <div>
@@ -224,67 +225,47 @@ export default function Connect() {
         </p>
       </div>
 
-      {allDone && (
-        <div className="guide-finished" role="status">
-          <strong>You are set up.</strong> Your assistant now remembers through{" "}
-          <span className="reef-name">reef</span>. What it saves appears in the{" "}
-          <Link to="/index">Index</Link>. The steps stay here if you need them
-          again.
+      <ol className="guide-stepper">
+        {steps.map((step, index) => (
+          <li key={step}>
+            <button
+              type="button"
+              className={`guide-stop ${done[step] ? "done" : ""}`}
+              aria-current={open === step ? "step" : undefined}
+              onClick={() => setOpen(step)}
+            >
+              <span className="guide-num" aria-hidden="true">
+                {done[step] ? "✓" : index + 1}
+              </span>
+              <span className="guide-stop-title">
+                {TITLES[step]}
+                {done[step] && <span className="sr-only"> (done)</span>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      {/* Rendered before it is known to be on, so that it can say so. */}
+      <Panel title={TITLES.files} shown={open === "files"}>
+        <Jumpstart onProgress={report} onAttention={showFiles} />
+        <div className="guide-actions">
+          <button type="button" className="primary" disabled={!hasFiles} onClick={() => setOpen("connect")}>
+            Continue
+          </button>
+          {!hasFiles && (
+            <button type="button" className="guide-link" onClick={skipFiles}>
+              I have no files. Skip this step.
+            </button>
+          )}
         </div>
-      )}
+      </Panel>
 
-      {/* Rendered before it is known to be on, so that it can say so. Its
-          step shows only once it has. */}
-      <div hidden={!progress}>
-        <Step
-          n={number("files")}
-          title="Add your files"
-          summary={
-            hasFiles || fileCount
-              ? summaryOfAll(batches)
-              : noFiles
-                ? "Skipped. You can still add files here."
-                : "Optional. Gives your assistant something to start from."
-          }
-          done={filesDone}
-          open={open === "files"}
-          onToggle={() => toggle("files")}
-        >
-          <Jumpstart onProgress={report} onAttention={showFiles} />
-          <div className="guide-actions">
-            {hasFiles ? (
-              <button type="button" className="primary" onClick={() => setOpen("connect")}>
-                Continue
-              </button>
-            ) : (
-              !noFiles && (
-                <button type="button" className="guide-link" onClick={skipFiles}>
-                  I have no files. Skip this step.
-                </button>
-              )
-            )}
-          </div>
-        </Step>
-      </div>
-
-      <Step
-        n={number("connect")}
-        title="Connect your assistant"
-        summary={
-          connected
-            ? "Your assistant has used reef."
-            : "You do this once. It works on every device."
-        }
-        done={connected}
-        open={open === "connect"}
-        onToggle={() => toggle("connect")}
-      >
-        <p>This is the address Claude needs.</p>
+      <Panel title={TITLES.connect} shown={open === "connect"}>
+        <p>You do this once. This is the address Claude needs.</p>
         <div className="connect-url">
           <code>{endpoint}</code>
-          <button type="button" className="primary" onClick={() => void copy("endpoint", endpoint)}>
-            {copied === "endpoint" ? "Copied" : "Copy"}
-          </button>
+          <CopyButton label="Copy address" copied={copied === "endpoint"} onCopy={() => void copy("endpoint", endpoint)} />
         </div>
         <ol className="connect-steps">
           <Instruction n={1}>
@@ -299,8 +280,20 @@ export default function Connect() {
         </ol>
         <p className="muted">
           Works on desktop, web, and the mobile app. Custom connectors need a
-          paid Claude plan.
+          paid Claude plan. Claude can then reach everything you can. What it
+          reads is sent to whoever runs it; <a href="/privacy">the privacy page</a>{" "}
+          says what <span className="reef-name">reef</span> itself does.
         </p>
+        <details className="guide-help">
+          <summary>If it does not connect</summary>
+          <p>
+            Two things account for nearly every failure. If you added{" "}
+            <span className="reef-name">reef</span> before and it stopped
+            working, remove the connector and add it again — an old one may
+            point at a previous address. And if sign-in is refused, the address
+            you used in Claude is not the one that was invited.
+          </p>
+        </details>
         {tracked && (
           <Waiting
             done={connected}
@@ -308,29 +301,19 @@ export default function Connect() {
             happened="Your assistant has used reef."
           />
         )}
-        {!connected && (
-          <div className="guide-actions">
-            <button type="button" className="primary" onClick={() => setOpen("start")}>
-              Continue
+        <div className="guide-actions">
+          <button type="button" className="primary" onClick={() => setOpen("start")}>
+            Continue
+          </button>
+          {before("connect") && (
+            <button type="button" onClick={() => setOpen(before("connect")!)}>
+              Back
             </button>
-          </div>
-        )}
-      </Step>
+          )}
+        </div>
+      </Panel>
 
-      <Step
-        n={number("start")}
-        title="Tell your assistant to start"
-        summary={
-          started
-            ? hasFiles
-              ? "Your assistant has used reef since you added your files."
-              : "Your assistant has used reef."
-            : "One message in a new conversation."
-        }
-        done={started}
-        open={open === "start"}
-        onToggle={() => toggle("start")}
-      >
+      <Panel title={TITLES.start} shown={open === "start"}>
         {hasFiles ? (
           <>
             <p>
@@ -339,9 +322,7 @@ export default function Connect() {
             </p>
             <div className="jumpstart-message">
               <p>{START}</p>
-              <button type="button" className="primary" onClick={() => void copy("message", messageFor(batches))}>
-                {copied === "message" ? "Copied" : "Copy message"}
-              </button>
+              <CopyButton label="Copy message" copied={copied === "message"} onCopy={() => void copy("message", messageFor(batches))} />
             </div>
             <p className="muted">
               The copied message also lists your files, so that your assistant
@@ -353,9 +334,7 @@ export default function Connect() {
             <p>Paste this message into a new conversation to check that it worked.</p>
             <div className="jumpstart-message">
               <p>{NO_FILES_MESSAGE}</p>
-              <button type="button" className="primary" onClick={() => void copy("message", NO_FILES_MESSAGE)}>
-                {copied === "message" ? "Copied" : "Copy message"}
-              </button>
+              <CopyButton label="Copy message" copied={copied === "message"} onCopy={() => void copy("message", NO_FILES_MESSAGE)} />
             </div>
           </>
         )}
@@ -366,33 +345,29 @@ export default function Connect() {
             happened="Your assistant is working with reef."
           />
         )}
-      </Step>
-
-      <div className="export-card">
-        <div className="export-card-copy">
-          <h2>If it does not connect</h2>
-          <p>
-            Two things account for nearly every failure. If you added{" "}
-            <span className="reef-name">reef</span> before and it stopped
-            working, remove the connector and add it again — an old one may
-            point at a previous address. And if sign-in is refused, the address
-            you used in Claude is not the one that was invited.
-          </p>
+        <div className="guide-actions">
+          {allDone && (
+            <button type="button" className="primary" onClick={() => setOpen("done")}>
+              Continue
+            </button>
+          )}
+          <button type="button" onClick={() => setOpen("connect")}>
+            Back
+          </button>
         </div>
-      </div>
+      </Panel>
 
-      <div className="export-card">
-        <div className="export-card-copy">
-          <h2>What Claude can reach</h2>
-          <p>
-            Everything you can: your personal engrams and every space you belong
-            to. Engrams your assistant reads are sent to whoever runs it, and
-            their privacy terms cover that exchange —{" "}
-            <a href="/privacy">the privacy page</a> says what{" "}
-            <span className="reef-name">reef</span> itself does and does not do.
-          </p>
-        </div>
-      </div>
+      {open === "done" && <Panel title="You are set up" shown>
+        <p>
+          Your assistant now remembers through <span className="reef-name">reef</span>.
+          What it saves appears in the <Link to="/index">Index</Link>.
+        </p>
+        <p className="muted">
+          {hasFiles && `${summaryOfAll(batches)}. `}
+          To add <span className="reef-name">reef</span> on another device or to
+          add files, choose a step above.
+        </p>
+      </Panel>}
     </div>
   );
 }
