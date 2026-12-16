@@ -62,7 +62,7 @@ afterEach(cleanup);
 test("without the file feature there are two steps, and connecting is open", async () => {
   show();
   await waitFor(() => expect(openStep()).toBe("Connect your assistant"));
-  expect(stops()).toEqual(["Connect your assistant", "Tell your assistant to start"]);
+  expect(stops()).toEqual(["Connect", "Start", "Memory (optional)"]);
   expect(screen.getByText("Load my reef index.")).toBeDefined();
   // Nothing can be known, so the page does not claim to be waiting.
   expect(screen.queryByText(/Waiting for/)).toBeNull();
@@ -93,7 +93,7 @@ test("a connected assistant with new files is sent to the last step", async () =
   show();
   await waitFor(() => expect(openStep()).toBe("Tell your assistant to start"));
   expect(screen.getByText(/Waiting for your assistant to open reef/)).toBeDefined();
-  expect(stops()).toEqual(["Add your files (done)", "Connect your assistant (done)", "Tell your assistant to start"]);
+  expect(stops()).toEqual(["Add files (done)", "Connect (done)", "Start", "Memory (optional)"]);
 });
 
 test("files dragged onto the page open their step, so the overlay shows", async () => {
@@ -126,7 +126,7 @@ test("when every step is done, the last slide says so and a step can be reopened
   show();
   await waitFor(() => expect(openStep()).toBe("You are set up"));
   expect(screen.getByText("Index").getAttribute("href")).toBe("/index");
-  fireEvent.click(screen.getByRole("button", { name: /Connect your assistant/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Connect/ }));
   expect(openStep()).toBe("Connect your assistant");
   expect(screen.getByText(`${window.location.origin}/mcp`)).toBeDefined();
 });
@@ -143,4 +143,24 @@ test("back and continue move one slide at a time", async () => {
   expect(openStep()).toBe("Connect your assistant");
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   expect(openStep()).toBe("Add your files");
+});
+
+test("the optional step is offered once set up, and saying it is done is remembered", async () => {
+  status = { tracked: true, connected: true, started: true };
+  let copied = "";
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => { copied = text; } } });
+  show();
+  // Someone who is set up is not sent to the optional step, only told of it.
+  await waitFor(() => expect(openStep()).toBe("You are set up"));
+  fireEvent.click(screen.getByText("make reef your default memory"));
+  expect(openStep()).toBe("Make it your default memory");
+  fireEvent.click(screen.getByLabelText("Copy text"));
+  await screen.findByLabelText("Copied");
+  expect(copied).toContain("load my reef index");
+  fireEvent.click(screen.getByText("I have done this"));
+  expect(openStep()).toBe("You are set up");
+  expect(screen.queryByText("make reef your default memory")).toBeNull();
+  cleanup();
+  show();
+  await waitFor(() => expect(stops()).toContain("Memory (done)"));
 });

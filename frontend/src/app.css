@@ -3368,6 +3368,16 @@ input.ed-tag-input:focus {
   text-decoration: underline;
 }
 
+.guide-link-inline {
+  margin-right: 0;
+  font-size: inherit;
+}
+
+.guide-optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
 .guide-link:hover:not(:disabled) {
   background: transparent;
   color: var(--ink);
