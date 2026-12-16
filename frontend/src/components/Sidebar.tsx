@@ -1,7 +1,7 @@
 /**
  * The desktop shell's persistent left pane: brand, every space the
  * principal can see, the active space's engrams nested under it, "new engram"
- * / "new space" actions, and an account row with sign-out.
+ * / "new space" actions.
  *
  * Active state comes from the route rather than local state — `useParams`
  * only works inside a matched `<Route>`, and `Sidebar` renders alongside
@@ -28,8 +28,6 @@ import { getSpaceFolds, isSpaceOpen, setSpaceFold } from "../spaceFolds";
 import { useIndex } from "../IndexProvider";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
-import type { Me } from "../types";
-import { AccountMenu } from "./AccountMenu";
 import { AvatarStack } from "./Avatar";
 
 /** Parse the active space alias and (if on an engram route) active engram path from a pathname. */
@@ -49,12 +47,10 @@ function parseLocation(pathname: string): { space: string | null; engram: string
 }
 
 export function Sidebar({
-  me,
   collapsed = false,
   onExpand,
   onNavigate,
 }: {
-  me: Me | null;
   /** When true, renders the compact 48px icon rail instead of the full tree. */
   collapsed?: boolean;
   /** Called when the user clicks the Spaces icon in the collapsed rail to open the full sidebar/drawer. */
@@ -151,7 +147,6 @@ export function Sidebar({
               <path d="M19 8v6M22 11h-6" />
             </svg>
           </Link>
-          <AccountMenu me={me} placement="rail" />
         </div>
       </nav>
     );
@@ -285,8 +280,6 @@ export function Sidebar({
             Invite someone to <span className="reef-name">reef</span>
           </Link>
         </div>
-
-        <AccountMenu me={me} onNavigate={onNavigate} />
       </div>
     </nav>
   );
