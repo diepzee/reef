@@ -3306,6 +3306,31 @@ input.ed-tag-input:focus {
   margin-top: 0;
 }
 
+.guide-copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  box-shadow: none;
+  color: var(--ink-secondary);
+}
+
+.guide-copy:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.guide-copy.copied {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
 .guide-help {
   margin-top: 12px;
   color: var(--ink-secondary);

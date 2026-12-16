@@ -48,8 +48,8 @@ test("the endpoint comes from the current origin, never a written-down host", ()
 
 test("copying puts the endpoint on the clipboard and says so", async () => {
   render(<Connect />);
-  fireEvent.click(screen.getByText("Copy"));
-  await waitFor(() => expect(screen.getByText("Copied")).toBeDefined());
+  fireEvent.click(screen.getByLabelText("Copy address"));
+  await waitFor(() => expect(screen.getByLabelText("Copied")).toBeDefined());
   expect(written).toEqual([`${window.location.origin}/mcp`]);
 });
 
@@ -58,9 +58,9 @@ test("a refused clipboard leaves the engram usable, not stuck", async () => {
   // selectable regardless, so the only wrong outcome is claiming success.
   refuse = true;
   render(<Connect />);
-  fireEvent.click(screen.getByText("Copy"));
-  await waitFor(() => expect(screen.getByText("Copy")).toBeDefined());
-  expect(screen.queryByText("Copied")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Copy address"));
+  await waitFor(() => expect(screen.getByLabelText("Copy address")).toBeDefined());
+  expect(screen.queryByLabelText("Copied")).toBeNull();
 });
 
 test("it says what an assistant can reach, and links the privacy page", () => {

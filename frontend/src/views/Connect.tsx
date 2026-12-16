@@ -65,6 +65,30 @@ function Instruction({ n, children }: { n: number; children: React.ReactNode }) 
   );
 }
 
+/** A copy button shown as an icon; it turns into a tick for two seconds. */
+function CopyButton({ label, copied, onCopy }: { label: string; copied: boolean; onCopy: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`guide-copy ${copied ? "copied" : ""}`}
+      aria-label={copied ? "Copied" : label}
+      title={copied ? "Copied" : label}
+      onClick={onCopy}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {copied ? (
+          <path d="M5 12.5 10 17.5 19 7" />
+        ) : (
+          <>
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
+
 /** One slide: a heading and its content, on screen only when it is the current one. */
 function Panel({ title, shown, children }: { title: string; shown: boolean; children: React.ReactNode }) {
   return (
@@ -241,9 +265,7 @@ export default function Connect() {
         <p>You do this once. This is the address Claude needs.</p>
         <div className="connect-url">
           <code>{endpoint}</code>
-          <button type="button" className="primary" onClick={() => void copy("endpoint", endpoint)}>
-            {copied === "endpoint" ? "Copied" : "Copy"}
-          </button>
+          <CopyButton label="Copy address" copied={copied === "endpoint"} onCopy={() => void copy("endpoint", endpoint)} />
         </div>
         <ol className="connect-steps">
           <Instruction n={1}>
@@ -300,9 +322,7 @@ export default function Connect() {
             </p>
             <div className="jumpstart-message">
               <p>{START}</p>
-              <button type="button" className="primary" onClick={() => void copy("message", messageFor(batches))}>
-                {copied === "message" ? "Copied" : "Copy message"}
-              </button>
+              <CopyButton label="Copy message" copied={copied === "message"} onCopy={() => void copy("message", messageFor(batches))} />
             </div>
             <p className="muted">
               The copied message also lists your files, so that your assistant
@@ -314,9 +334,7 @@ export default function Connect() {
             <p>Paste this message into a new conversation to check that it worked.</p>
             <div className="jumpstart-message">
               <p>{NO_FILES_MESSAGE}</p>
-              <button type="button" className="primary" onClick={() => void copy("message", NO_FILES_MESSAGE)}>
-                {copied === "message" ? "Copied" : "Copy message"}
-              </button>
+              <CopyButton label="Copy message" copied={copied === "message"} onCopy={() => void copy("message", NO_FILES_MESSAGE)} />
             </div>
           </>
         )}

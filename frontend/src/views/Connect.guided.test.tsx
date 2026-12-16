@@ -113,8 +113,8 @@ test("the copied message lists the stored files, the page shows only the request
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => { copied = text; } } });
   show();
   await screen.findByText(/The copied message also lists your files/);
-  fireEvent.click(screen.getByText("Copy message"));
-  await screen.findByText("Copied");
+  fireEvent.click(screen.getByLabelText("Copy message"));
+  await screen.findByLabelText("Copied");
   expect(copied).toContain("- a.txt: personal/file/a");
   expect(copied).toContain("- b.zip: personal/file/b");
   expect(copied).not.toContain("c.pdf");
