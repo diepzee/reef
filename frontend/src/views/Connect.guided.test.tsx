@@ -78,7 +78,9 @@ test("with the file feature the files step is first and open", async () => {
 test("skipping files opens connecting and is remembered", async () => {
   drops = FILES;
   show();
-  fireEvent.click(await screen.findByText("I have no files. Skip this step."));
+  // Nothing is on screen until the page knows where to start.
+  await waitFor(() => expect(openStep()).toBe("Add your files"));
+  fireEvent.click(screen.getByText("I have no files. Skip this step."));
   expect(openStep()).toBe("Connect your assistant");
   cleanup();
   show();
@@ -132,7 +134,9 @@ test("when every step is done, the last slide says so and a step can be reopened
 test("back and continue move one slide at a time", async () => {
   drops = FILES;
   show();
-  fireEvent.click(await screen.findByText("I have no files. Skip this step."));
+  // Nothing is on screen until the page knows where to start.
+  await waitFor(() => expect(openStep()).toBe("Add your files"));
+  fireEvent.click(screen.getByText("I have no files. Skip this step."));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   expect(openStep()).toBe("Tell your assistant to start");
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
