@@ -3227,9 +3227,22 @@ input.ed-tag-input:focus {
   text-align: center;
 }
 
-.jumpstart-drop.over {
-  border-color: var(--primary);
-  background: var(--subtle);
+.jumpstart-overlay {
+  position: fixed;
+  inset: 12px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--primary);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  pointer-events: none;
+}
+
+.jumpstart-overlay p {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 500;
 }
 
 .jumpstart-drop-title {

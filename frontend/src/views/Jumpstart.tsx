@@ -49,6 +49,29 @@ function messageFor(batch: Batch): string {
   return `${START}\n\nFiles (${batch.label}):\n${files.join("\n")}`;
 }
 
+/** Read every file of a dropped folder, including its subfolders. */
+async function filesOf(entry: FileSystemEntry): Promise<File[]> {
+  if (entry.isFile) {
+    return [await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject))];
+  }
+  const reader = (entry as FileSystemDirectoryEntry).createReader();
+  const found: File[] = [];
+  // A folder is read in portions; an empty portion means it is done.
+  for (;;) {
+    const portion = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
+    if (!portion.length) return found;
+    for (const child of portion) found.push(...await filesOf(child));
+  }
+}
+
+/** Collect what was dragged in: loose files and the contents of folders. */
+async function droppedFiles(transfer: DataTransfer): Promise<File[]> {
+  // Entries must be taken before the first await; the browser clears them after.
+  const entries = Array.from(transfer.items ?? []).map(item => item.webkitGetAsEntry?.()).filter(entry => entry != null);
+  if (!entries.length) return Array.from(transfer.files);
+  return (await Promise.all(entries.map(filesOf))).flat();
+}
+
 /** Render the optional drop and its file list on Connect. */
 export default function Jumpstart() {
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -59,6 +82,8 @@ export default function Jumpstart() {
   const [copied, setCopied] = useState("");
   const files = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
+  const card = useRef<HTMLElement>(null);
+  const latestDrop = useRef<(files: File[]) => void>(() => {});
 
   useEffect(() => {
     let active = true;
@@ -83,6 +108,31 @@ export default function Jumpstart() {
   }, [progress, busy]);
 
   useEffect(() => { folder.current?.setAttribute("webkitdirectory", ""); }, [progress?.enabled]);
+
+  // Files may be dropped anywhere on the page, not only on the dashed area.
+  useEffect(() => {
+    if (!progress?.enabled) return;
+    const carriesFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
+    const enter = (event: DragEvent) => { if (carriesFiles(event)) { event.preventDefault(); setOver(true); } };
+    const leave = (event: DragEvent) => { if (!event.relatedTarget) setOver(false); };
+    const release = (event: DragEvent) => {
+      if (!carriesFiles(event) || !event.dataTransfer) return;
+      event.preventDefault();
+      setOver(false);
+      card.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+      void droppedFiles(event.dataTransfer).then(files => latestDrop.current(files));
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragover", enter);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", release);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragover", enter);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", release);
+    };
+  }, [progress?.enabled]);
 
   /** Send a single drop in manifest order, with one bounded upload at a time. */
   async function drop(dropped: File[]) {
@@ -159,18 +209,17 @@ export default function Jumpstart() {
     } catch { addError("Copying was refused by the browser. Select the message and copy it by hand."); }
   }
 
+  latestDrop.current = files => { void drop(files); };
   if (!progress?.enabled) return null;
   const megabytes = (progress.max_bytes ?? 0) / 1_000_000;
-  return <section className="export-card jumpstart" aria-label="Jumpstart">
+  return <section className="export-card jumpstart" aria-label="Jumpstart" ref={card}>
+    {over && <div className="jumpstart-overlay" aria-hidden="true"><p>Drop to add your files to <span className="reef-name">reef</span></p></div>}
     <div className="export-card-copy">
       <h2>Start with your own files</h2>
       <p>Add documents, notes or scans that your assistant should know. <span className="reef-name">reef</span> reads them, and your assistant can then answer from them and turn them into engrams. This step is optional.</p>
     </div>
-    <div className={over ? "jumpstart-drop over" : "jumpstart-drop"}
-      onDragOver={event => { event.preventDefault(); setOver(true); }}
-      onDragLeave={() => setOver(false)}
-      onDrop={event => { event.preventDefault(); setOver(false); void drop(Array.from(event.dataTransfer.files)); }}>
-      <p className="jumpstart-drop-title">{busy ? "Uploading your files…" : "Drop files here"}</p>
+    <div className="jumpstart-drop">
+      <p className="jumpstart-drop-title">{busy ? "Uploading your files…" : "Drop files or folders anywhere on this page"}</p>
       <div className="jumpstart-drop-actions">
         <button type="button" className="primary" disabled={busy} onClick={() => files.current?.click()}>Choose files</button>
         <button type="button" disabled={busy} onClick={() => folder.current?.click()}>Choose a folder</button>

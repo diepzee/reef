@@ -115,3 +115,21 @@ test("hidden system files of a folder are left out", async () => {
   await screen.findByText("a.txt was not uploaded. Upload refused");
   expect(screen.queryByText(/DS_Store/)).toBeNull();
 });
+
+test("files dropped anywhere on the page are uploaded", async () => {
+  render(<Jumpstart />);
+  await screen.findByText("Start with your own files");
+  const transfer = { types: ["Files"], files: [new File(["a"], "a.txt")], items: [] };
+  fireEvent.dragEnter(window, { dataTransfer: transfer });
+  await screen.findByText(/Drop to add your files/);
+  fireEvent.drop(window, { dataTransfer: transfer });
+  await screen.findByText("a.txt was not uploaded. Upload refused");
+  expect(screen.queryByText(/Drop to add your files/)).toBeNull();
+});
+
+test("dragged text does not open the drop overlay", async () => {
+  render(<Jumpstart />);
+  await screen.findByText("Start with your own files");
+  fireEvent.dragEnter(window, { dataTransfer: { types: ["text/plain"], files: [], items: [] } });
+  expect(screen.queryByText(/Drop to add your files/)).toBeNull();
+});
