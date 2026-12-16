@@ -23,8 +23,10 @@ from reef.auth import principal_from_claims
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.identity import person_session_epoch, revoke_sessions
+from reef.models import Person
 from reef.opendoor import admit, door_policy
 from reef.spaces import ensure_personal_space
+from reef.web import oidc
 from reef.web.oidc import (
     OAUTH_COOKIE_TTL_SECONDS,
     AuthKitOIDC,
@@ -126,6 +128,41 @@ def _wall(claims: dict) -> Response:
         secure=cookie_secure(),
     )
     return response
+
+
+async def _adopt_provider_picture(principal: Principal, claims: dict) -> None:
+    """Give a person the picture their sign-in provider has, if they have none.
+
+    A picture the person uploaded stays, and so does their choice to have
+    none: removing a picture leaves ``avatar_mime`` as an empty string, and
+    only a row where it is still null is filled here. The download happens
+    outside any transaction, so a slow provider holds no database connection.
+
+    :param principal: the person who just signed in
+    :param claims: the verified OIDC claims, which may carry ``picture``
+    """
+    # Imported here: routes_api imports this module.
+    from reef.web.routes_api import AVATAR_MAX_BYTES, AVATAR_MIMES
+
+    url = claims.get("picture")
+    if not isinstance(url, str) or not url:
+        return
+    async with transaction_scope():
+        await arm(principal)
+        person = await Person.objects().where(Person.id == principal.person_id).first()
+    if person is None or person.avatar_mime is not None or person.avatar_bytes:
+        return
+    picture = await oidc.fetch_picture(
+        url, max_bytes=AVATAR_MAX_BYTES, mimes=AVATAR_MIMES
+    )
+    if picture is None:
+        return
+    mime, raw = picture
+    async with transaction_scope():
+        await arm(principal)
+        await Person.update({Person.avatar_mime: mime, Person.avatar_bytes: raw}).where(
+            (Person.id == principal.person_id) & Person.avatar_mime.is_null()
+        )
 
 
 def _denied_page(email: str | None) -> str:
@@ -271,6 +308,8 @@ def register_auth_routes(
             # misconfigured flag can never make this callback quietly mint
             # accounts -- the most it can do is offer a button.
             return _wall(claims)
+
+        await _adopt_provider_picture(principal, claims)
 
         response = RedirectResponse(return_to, status_code=303)
         # A genuinely new session, so issued_at is left to default to now:

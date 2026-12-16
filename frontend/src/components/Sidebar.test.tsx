@@ -51,7 +51,7 @@ function renderSidebar(path = "/") {
       value={{ unread: false, openReleaseNotes: () => {} }}
     >
       <MemoryRouter initialEntries={[path]}>
-        <Sidebar me={ME} />
+        <Sidebar />
       </MemoryRouter>
     </ReleaseNotesContext.Provider>,
   );
@@ -101,11 +101,6 @@ test("the index row is marked active when you are on it", () => {
   expect(screen.getByText("Index").closest("a")!.className).toContain("active");
 });
 
-test("the account menu sits in the sidebar", () => {
-  renderSidebar();
-  expect(screen.getByRole("button", { name: /Wouter/ })).toBeDefined();
-});
-
 test("a reef with no spaces yet still renders its actions", () => {
   // A brand-new account lands here before it has made anything.
   index = { spaces: [] };
@@ -120,7 +115,7 @@ test("collapsed icon rail renders accessible links and expands spaces on click",
       value={{ unread: false, openReleaseNotes: () => {} }}
     >
       <MemoryRouter initialEntries={["/s/trip"]}>
-        <Sidebar me={ME} collapsed onExpand={() => (expanded = true)} />
+        <Sidebar collapsed onExpand={() => (expanded = true)} />
       </MemoryRouter>
     </ReleaseNotesContext.Provider>,
   );

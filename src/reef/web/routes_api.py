@@ -530,7 +530,9 @@ async def _delete_avatar(request: Request, principal: Principal) -> dict:
     :param principal: the authenticated person
     :returns: the cleared avatar field
     """
-    await Person.update({Person.avatar_mime: None, Person.avatar_bytes: None}).where(
+    # An empty type, not null, records that the person chose to have no
+    # picture, so sign-in does not bring the provider's picture back.
+    await Person.update({Person.avatar_mime: "", Person.avatar_bytes: None}).where(
         Person.id == principal.person_id
     )
     return {"avatar": None}
