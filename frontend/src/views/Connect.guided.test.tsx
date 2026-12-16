@@ -90,8 +90,18 @@ test("a connected assistant with new files is sent to the last step", async () =
   expect(screen.getAllByText("2 files · 1 read · 1 not stored").length).toBeGreaterThan(0);
 });
 
-test("the copied message lists the stored files, the page shows only the request", async () => {
+test("files dragged onto the page open their step, so the overlay shows", async () => {
   drops = { ...FILES, batches: STORED };
+  status = { tracked: true, connected: true, started: false };
+  show();
+  await waitFor(() => expect(openStep()).toBe("Tell your assistant to start"));
+  fireEvent.dragEnter(window, { dataTransfer: { types: ["Files"], files: [], items: [] } });
+  await waitFor(() => expect(openStep()).toBe("Add your files (done)"));
+  expect(screen.getByText(/Drop to add your files/).closest("[hidden]")).toBeNull();
+});
+
+test("the copied message lists the stored files, the page shows only the request", async () => {
+  drops = { ...FILES, batches: [{ ...STORED[0]!, files: [...STORED[0]!.files, { item: 2, name: "b.zip", state: "not_read", reason: "Not readable (ZIP)", ref: "personal/file/b" }] }] };
   status = { tracked: true, connected: true, started: false };
   let copied = "";
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => { copied = text; } } });
@@ -100,6 +110,7 @@ test("the copied message lists the stored files, the page shows only the request
   fireEvent.click(screen.getByText("Copy message"));
   await screen.findByText("Copied");
   expect(copied).toContain("- a.txt: personal/file/a");
+  expect(copied).toContain("- b.zip: personal/file/b");
   expect(copied).not.toContain("c.pdf");
   expect(screen.queryByText(/personal\/file\/a/)).toBeNull();
 });

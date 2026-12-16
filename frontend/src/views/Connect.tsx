@@ -118,6 +118,9 @@ export default function Connect() {
   const [noFiles, setNoFiles] = useState(() => remembered(NO_FILES_KEY));
   const [open, setOpen] = useState<StepId | null>(null);
   const settled = useRef(false);
+  // Whether the status was ever answered. Only then is a failure retried,
+  // so a server without this route is not asked every few seconds.
+  const everKnown = useRef(false);
 
   const batches = progress?.batches ?? [];
   const fileCount = batches.reduce((sum, batch) => sum + batch.files.length, 0);
@@ -134,17 +137,26 @@ export default function Connect() {
   useEffect(() => {
     let active = true;
     let timer = 0;
+    const again = () => {
+      timer = window.setTimeout(ask, POLL_MS);
+    };
     const ask = () => {
+      // A tab nobody is looking at does not ask; it resumes when shown.
+      if (document.visibilityState === "hidden") return again();
       apiGet<Status>("/api/connect").then(
         next => {
           if (!active) return;
+          everKnown.current = true;
           setStatus(next);
-          if (next.tracked && !(next.connected && next.started)) {
-            timer = window.setTimeout(ask, POLL_MS);
-          }
+          if (next.tracked && !(next.connected && next.started)) again();
         },
-        // Not knowing only costs the ticks; the instructions still work.
-        () => active && setStatus(null),
+        () => {
+          if (!active) return;
+          // Not knowing only costs the ticks; the instructions still work.
+          // What was known stays, and a later answer may still tick a step.
+          setStatus(known => known ?? null);
+          if (everKnown.current) again();
+        },
       );
     };
     ask();
@@ -153,12 +165,6 @@ export default function Connect() {
       window.clearTimeout(timer);
     };
     // A new file drop makes the last step wait again, so start asking again.
-  }, [fileCount]);
-
-  // New files bring their step forward, wherever they were dropped. Placed
-  // before the next effect so that files already there at load do not count.
-  useEffect(() => {
-    if (settled.current && fileCount > 0) setOpen("files");
   }, [fileCount]);
 
   // Open the first unfinished step once, when everything is known.
@@ -176,6 +182,8 @@ export default function Connect() {
     if (settled.current && started) setOpen(now => (now === "start" ? null : now));
   }, [started]);
   const report = useCallback((next: Progress | null) => setProgress(next), []);
+  // Files dragged in or chosen bring their step forward, wherever they land.
+  const showFiles = useCallback(() => setOpen("files"), []);
   const toggle = (step: StepId) => setOpen(now => (now === step ? null : step));
 
   /** Copy a text, and say so on the button that was pressed for two seconds. */
@@ -242,7 +250,7 @@ export default function Connect() {
           open={open === "files"}
           onToggle={() => toggle("files")}
         >
-          <Jumpstart onProgress={report} />
+          <Jumpstart onProgress={report} onAttention={showFiles} />
           <div className="guide-actions">
             {hasFiles ? (
               <button type="button" className="primary" onClick={() => setOpen("connect")}>

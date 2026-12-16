@@ -384,8 +384,8 @@ async def _connect_status(request: Request, principal: Principal) -> dict:
     Read from the person's own call log rows, which only they can see. The
     page ticks its steps from this: ``connected`` once an assistant has made
     any call, ``started`` once it has made one after the newest file drop,
-    or any call when there is no drop. Both times come from the database
-    clock. ``tracked`` is false when the call log is off; nothing can be
+    or any call when there is no drop. Both times are set by the database
+    clock (see :func:`reef.jumpstart.create`). ``tracked`` is false when the call log is off; nothing can be
     known then, and the page says nothing about waiting.
 
     :param request: the incoming request, unused

@@ -81,9 +81,11 @@ async function droppedFiles(transfer: DataTransfer): Promise<File[]> {
  * Render the optional drop and its file list on Connect.
  *
  * `onProgress` tells the page what is known: the progress once loaded, or
- * null when the feature is off or could not be loaded.
+ * null when the feature is off or could not be loaded. `onAttention` is
+ * called when files are dragged in or chosen, so that a page which keeps
+ * this component hidden can show it: the overlay and any error are in here.
  */
-export default function Jumpstart({ onProgress }: { onProgress?: (progress: Progress | null) => void }) {
+export default function Jumpstart({ onProgress, onAttention }: { onProgress?: (progress: Progress | null) => void; onAttention?: () => void }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -107,6 +109,8 @@ export default function Jumpstart({ onProgress }: { onProgress?: (progress: Prog
 
   const report = useRef(onProgress);
   report.current = onProgress;
+  const attention = useRef(onAttention);
+  attention.current = onAttention;
   useEffect(() => { if (loaded) report.current?.(progress?.enabled ? progress : null); }, [loaded, progress]);
 
   useEffect(() => {
@@ -127,7 +131,7 @@ export default function Jumpstart({ onProgress }: { onProgress?: (progress: Prog
   useEffect(() => {
     if (!progress?.enabled) return;
     const carriesFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
-    const enter = (event: DragEvent) => { if (carriesFiles(event)) { event.preventDefault(); setOver(true); } };
+    const enter = (event: DragEvent) => { if (carriesFiles(event)) { event.preventDefault(); setOver(true); attention.current?.(); } };
     const leave = (event: DragEvent) => { if (!event.relatedTarget) setOver(false); };
     const release = (event: DragEvent) => {
       if (!carriesFiles(event) || !event.dataTransfer) return;
@@ -153,6 +157,7 @@ export default function Jumpstart({ onProgress }: { onProgress?: (progress: Prog
     // A folder brings the system's hidden files along; nobody means those.
     const chosen = dropped.filter(file => !file.name.startsWith("."));
     if (busy || !chosen.length) return;
+    attention.current?.();
     setErrors([]);
     if (chosen.length > (progress?.max_files ?? 50)) {
       addError(`That is ${chosen.length} files. Add at most ${progress?.max_files ?? 50} at a time.`);
