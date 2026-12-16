@@ -1,13 +1,30 @@
 /** Progress polling and independent upload failures on the small drop area. */
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import Jumpstart from "./Jumpstart";
 
 const originalFetch = globalThis.fetch;
 let state: any;
 let polls: number;
 let scheduled: Array<() => void>;
 let timer: ReturnType<typeof spyOn>;
+
+// Other test files replace ../api for the whole Bun run. Own the complete
+// mock before importing this component, as the other view tests do.
+mock.module("../api", () => ({
+  ApiError: class extends Error {},
+  apiDownload: async () => {},
+  apiGet: async () => {
+    polls++;
+    return structuredClone(state);
+  },
+  apiSend: async (_method: string, _path: string, body: { files: Array<{ name: string; mime: string; size: number }> }) => {
+    const batch = { id: "batch", label: "Jumpstart fixture", files: body.files.map((file, item) => ({ ...file, item, state: "waiting", reason: "Waiting for upload", ref: null })) };
+    state = { ...state, batches: [batch] };
+    return structuredClone(batch);
+  },
+}));
+
+const { default: Jumpstart } = await import("./Jumpstart");
 
 beforeEach(() => {
   state = { enabled: true, max_files: 50, max_bytes: 7_000_000, pages_per_file: 3, batches: [] };
@@ -18,17 +35,7 @@ beforeEach(() => {
     if (delay === 2000) { scheduled.push(handler); return 98765; }
     return originalTimer(handler, delay);
   }) as typeof window.setTimeout);
-  globalThis.fetch = (async (_path, init) => {
-    if (init?.method === "POST") {
-      const { files } = JSON.parse(String(init.body));
-      const batch = { id: "batch", label: "Jumpstart fixture", files: files.map((file: any, item: number) => ({ ...file, item, state: "waiting", reason: "Waiting for upload", ref: null })) };
-      state = { ...state, batches: [batch] };
-      return Response.json(batch);
-    }
-    if (init?.method === "PUT") return Response.json({ detail: "Upload refused" }, { status: 400 });
-    polls++;
-    return Response.json(state);
-  }) as typeof fetch;
+  globalThis.fetch = (async (_path, _init) => Response.json({ detail: "Upload refused" }, { status: 400 })) as typeof fetch;
 });
 
 afterEach(() => { cleanup(); timer.mockRestore(); globalThis.fetch = originalFetch; });
