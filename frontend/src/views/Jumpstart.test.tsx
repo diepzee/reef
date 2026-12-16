@@ -42,7 +42,7 @@ afterEach(() => { cleanup(); timer.mockRestore(); globalThis.fetch = originalFet
 
 test("an idle list schedules no polling", async () => {
   render(<Jumpstart />);
-  await screen.findByText("Start with your own files");
+  await screen.findByText("Choose files");
   expect(polls).toBe(1);
   expect(scheduled).toHaveLength(0);
 });
@@ -61,7 +61,7 @@ test("polling stops when the last waiting file is read", async () => {
 
 test("each failed upload stays visible", async () => {
   render(<Jumpstart />);
-  await screen.findByText("Start with your own files");
+  await screen.findByText("Choose files");
   fireEvent.change(screen.getByLabelText("Choose files"), { target: { files: [new File(["a"], "a.txt"), new File(["b"], "b.txt")] } });
   await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   await screen.findByText("b.txt was not uploaded. Upload refused");
@@ -88,29 +88,9 @@ test("a stored file does not poll while reading is disabled", async () => {
   expect(scheduled).toHaveLength(0);
 });
 
-test("the copied message lists the stored files, the page shows only the request", async () => {
-  state.batches = [{ id: "batch", label: "Drop", files: [
-    { item: 0, name: "a.txt", state: "read", reason: "Read", ref: "personal/file/a" },
-    { item: 1, name: "b.zip", state: "not_read", reason: "Not readable (ZIP)", ref: "personal/file/b" },
-    { item: 2, name: "c.pdf", state: "refused", reason: "Larger than 7 MB", ref: null },
-  ] }];
-  let copied = "";
-  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => { copied = text; } } });
-  render(<Jumpstart />);
-  await screen.findByText("3 files · 1 read · 1 stored but not read · 1 not stored");
-  expect(screen.getByText("ZIP files cannot be read yet")).toBeDefined();
-  expect(screen.getByText("Larger than 7 MB")).toBeDefined();
-  fireEvent.click(screen.getByText("Copy message"));
-  await screen.findByText("Copied");
-  expect(copied).toContain("- a.txt: personal/file/a");
-  expect(copied).toContain("- b.zip: personal/file/b");
-  expect(copied).not.toContain("c.pdf");
-  expect(screen.queryByText(/personal\/file\/a/)).toBeNull();
-});
-
 test("hidden system files of a folder are left out", async () => {
   render(<Jumpstart />);
-  await screen.findByText("Start with your own files");
+  await screen.findByText("Choose files");
   fireEvent.change(screen.getByLabelText("Choose a folder"), { target: { files: [new File(["x"], ".DS_Store"), new File(["a"], "a.txt")] } });
   await screen.findByText("a.txt was not uploaded. Upload refused");
   expect(screen.queryByText(/DS_Store/)).toBeNull();
@@ -118,7 +98,7 @@ test("hidden system files of a folder are left out", async () => {
 
 test("files dropped anywhere on the page are uploaded", async () => {
   render(<Jumpstart />);
-  await screen.findByText("Start with your own files");
+  await screen.findByText("Choose files");
   const transfer = { types: ["Files"], files: [new File(["a"], "a.txt")], items: [] };
   fireEvent.dragEnter(window, { dataTransfer: transfer });
   await screen.findByText(/Drop to add your files/);
@@ -129,7 +109,7 @@ test("files dropped anywhere on the page are uploaded", async () => {
 
 test("dragged text does not open the drop overlay", async () => {
   render(<Jumpstart />);
-  await screen.findByText("Start with your own files");
+  await screen.findByText("Choose files");
   fireEvent.dragEnter(window, { dataTransfer: { types: ["text/plain"], files: [], items: [] } });
   expect(screen.queryByText(/Drop to add your files/)).toBeNull();
 });

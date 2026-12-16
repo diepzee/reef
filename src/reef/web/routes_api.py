@@ -52,7 +52,7 @@ from reef.invitations import (
 )
 from reef.links import RelationRefused
 from reef.methods import MESSAGES
-from reef.models import AccessKind, Engram, Membership, Person
+from reef.models import AccessKind, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
 from reef.spaces import (
@@ -376,6 +376,39 @@ async def _appearances(request: Request, principal: Principal) -> dict:
     :returns: ``{"spaces": {slug: {color, glyph}}}``
     """
     return {"spaces": await get_appearances(principal)}
+
+
+async def _connect_status(request: Request, principal: Principal) -> dict:
+    """Say whether this person's assistant has used reef, for the Connect page.
+
+    Read from the person's own call log rows, which only they can see. The
+    page ticks its steps from this: ``connected`` once an assistant has made
+    any call, ``started`` once it has made one after the newest file drop,
+    or any call when there is no drop. Both times are set by the database
+    clock (see :func:`reef.jumpstart.create`). ``tracked`` is false when the call log is off; nothing can be
+    known then, and the page says nothing about waiting.
+
+    :param request: the incoming request, unused
+    :param principal: the authenticated person
+    :returns: ``tracked``, ``connected`` and ``started``
+    """
+    if not get_settings().calls.log:
+        return {"tracked": False, "connected": False, "started": False}
+    rows = await CallLog.raw(
+        "SELECT (SELECT max(called_at) FROM call_log "
+        "WHERE person_id = {} AND writer = 'assistant') AS last_call, "
+        "(SELECT max(created_at) FROM jumpstart_batches "
+        "WHERE person_id = {} AND removed_at IS NULL) AS last_drop",
+        principal.person_id,
+        principal.person_id,
+    )
+    last_call, last_drop = rows[0]["last_call"], rows[0]["last_drop"]
+    connected = last_call is not None
+    return {
+        "tracked": True,
+        "connected": connected,
+        "started": connected and (last_drop is None or last_call > last_drop),
+    }
 
 
 async def _memory_settings(request: Request, principal: Principal) -> dict:
@@ -1117,6 +1150,7 @@ def register_api_routes(mcp) -> None:
     register_jumpstart_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
+    mcp.custom_route("/api/connect", methods=["GET"])(api(_connect_status))
     mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))
     mcp.custom_route("/api/dreams", methods=["GET"])(api(_dream_journal))
     mcp.custom_route("/api/dreams/undo", methods=["POST"])(api(_undo_dream))

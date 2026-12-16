@@ -95,6 +95,10 @@ async def create(principal: Principal, files: list[dict]) -> dict:
         person_id=principal.person_id,
         label=f"Jumpstart {utc_now():%Y-%m-%d} {identifier.hex[:8]}",
         manifest=json.dumps(manifest),
+        # The database clock, not the column default, which is this machine's
+        # local time. The Connect status compares it with call log times,
+        # which the database also sets.
+        created_at=(await JumpstartBatch.raw("SELECT LOCALTIMESTAMP AS now"))[0]["now"],
     )
     await batch.save()
     return await describe(batch)
