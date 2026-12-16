@@ -4,6 +4,7 @@ import { AppShell } from "./components/AppShell";
 import { IndexProvider } from "./IndexProvider";
 import Editor from "./views/Editor";
 import ExportView from "./views/ExportView";
+import Files from "./views/Files";
 import Home from "./views/Home";
 import IndexView from "./views/IndexView";
 import Connect from "./views/Connect";
@@ -26,6 +27,7 @@ function AuthedApp() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/index" element={<IndexView />} />
+          <Route path="/files" element={<Files />} />
           <Route path="/export" element={<ExportView />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/memory" element={<Memory />} />

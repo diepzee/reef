@@ -180,6 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     if (p === "/") return [{ label: "Spaces" }];
     if (p === "/index") return [{ label: "Index" }];
+    if (p === "/files") return [{ label: "Files" }];
     if (p === "/dreams") return [{ label: "Dream journal" }];
     if (p === "/memory") return [{ label: "Memory settings" }];
     if (p === "/profile") return [{ label: "Profile" }];

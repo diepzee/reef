@@ -98,6 +98,17 @@ export function Sidebar({
           </Link>
 
           <Link
+            to="/files"
+            className={`side-rail-item ${location.pathname === "/files" ? "active" : ""}`}
+            aria-label="Files"
+            title="Files"
+          >
+            <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Zm0 0v5h5" />
+            </svg>
+          </Link>
+
+          <Link
             to="/dreams"
             className={`side-rail-item ${location.pathname === "/dreams" ? "active" : ""}`}
             aria-label="Dream journal"
@@ -178,6 +189,17 @@ export function Sidebar({
             <path d="M4 6h16M4 12h16M4 18h10" />
           </svg>
           <span>Index</span>
+        </Link>
+
+        <Link
+          to="/files"
+          className={`side-item ${location.pathname === "/files" ? "active" : ""}`}
+          onClick={onNavigate}
+        >
+          <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Zm0 0v5h5" />
+          </svg>
+          <span>Files</span>
         </Link>
 
         <Link
