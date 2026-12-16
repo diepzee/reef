@@ -60,8 +60,6 @@ export default function Connect() {
         </p>
       </div>
 
-      <Jumpstart />
-
       <div className="export-card">
         <div className="export-card-copy">
           <h2>Your endpoint</h2>
@@ -98,6 +96,8 @@ export default function Connect() {
           paid Claude plan.
         </p>
       </div>
+
+      <Jumpstart />
 
       <div className="export-card">
         <div className="export-card-copy">
