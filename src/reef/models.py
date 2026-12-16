@@ -139,6 +139,7 @@ class Person(Table, tablename="persons", db=DB):
     search_rerank = Boolean(null=True, default=None)
     search_file_text = Boolean(null=True, default=None)
     search_codes_first = Boolean(null=True, default=None)
+    jumpstart_first_batch = UUID(null=True, default=None)
 
 
 class Space(Table, tablename="spaces", db=DB):
@@ -236,6 +237,18 @@ class Revision(Table, tablename="revisions", db=DB):
     created_at = Timestamp(default=TimestampNow())
 
 
+class JumpstartBatch(Table, tablename="jumpstart_batches", db=DB):
+    """An immutable personal drop manifest and its durable reading spend."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    label = Varchar()
+    manifest = Varchar(length=None)
+    bonus_pages = Integer(default=0)
+    created_at = Timestamp(default=TimestampNow())
+    removed_at = Timestamp(null=True, default=None)
+
+
 class Attachment(Table, tablename="attachments", db=DB):
     """A file in object storage, described in text for context loading.
 
@@ -258,6 +271,10 @@ class Attachment(Table, tablename="attachments", db=DB):
     text_status = Varchar(choices=TextStatus, null=True, default=None)
     pages = Integer(null=True, default=None)
     text_error = Varchar(length=255, null=True, default=None)
+    jumpstart_batch = ForeignKey(JumpstartBatch, null=True, default=None)
+    jumpstart_item = Integer(null=True, default=None)
+    jumpstart_embedding_spent = Boolean(default=False)
+    jumpstart_embedding_pieces = Integer(default=0)
 
 
 class Promotion(Table, tablename="promotions", db=DB):
@@ -761,6 +778,7 @@ TABLES = [
     Membership,
     Engram,
     Revision,
+    JumpstartBatch,
     Attachment,
     Promotion,
     SpaceAppearance,

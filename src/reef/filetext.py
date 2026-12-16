@@ -265,7 +265,10 @@ async def read_file(
     file = rows[0]
     if file["text_status"] in FINAL:
         return TextStatus(file["text_status"])
-    left = settings.daily_pages - await spent_pages_today(principal)
+    from reef import jumpstart
+
+    left = max(0, settings.daily_pages - await spent_pages_today(principal))
+    left += await jumpstart.bonus_left(principal, attachment_id)
     if left <= 0:
         raise AllowanceSpent
     data = await (store or S3ObjectStore()).get(file["object_key"])
@@ -491,6 +494,11 @@ async def _keep(
     read = Counter(page.reader for page in pages)
     tally.update(read)
     for reader, count in read.items():
+        from reef import jumpstart
+
+        count = await jumpstart.charge_pages(principal, attachment_id, count)
+        if not count:
+            continue
         await ReadingSpend.raw(
             "INSERT INTO reading_spend (id, person_id, day, reader, pages) "
             "VALUES ({}, {}, CURRENT_DATE, {}, {}) "

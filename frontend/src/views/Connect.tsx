@@ -15,6 +15,7 @@
  */
 
 import { useState } from "react";
+import Jumpstart from "./Jumpstart";
 
 const MCP_PATH = "/mcp";
 
@@ -58,6 +59,8 @@ export default function Connect() {
           by an assistant. Connect it once and Claude can remember with you.
         </p>
       </div>
+
+      <Jumpstart />
 
       <div className="export-card">
         <div className="export-card-copy">

@@ -12,7 +12,7 @@ import logging
 import re
 from hashlib import sha256
 from typing import Protocol
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import boto3
 
@@ -218,6 +218,8 @@ async def add_attachment(
     description: str,
     store: ObjectStore,
     engram_path: str | None = None,
+    jumpstart_batch: UUID | None = None,
+    jumpstart_item: int | None = None,
 ) -> Attachment:
     """Store a file: pending row committed, bytes to storage, then flip to ready.
 
@@ -242,9 +244,17 @@ async def add_attachment(
     :param description: text description, always required
     :param store: object store to write to
     :param engram_path: engram in the same space to associate with, if any
+    :param jumpstart_batch: private drop, only supplied by the Jumpstart upload
+    :param jumpstart_item: immutable manifest slot within that drop
     :returns: the stored attachment, status READY
     """
     async with transaction_scope():
+        if jumpstart_batch is not None:
+            from reef import jumpstart
+
+            if alias != "personal" or jumpstart_item is None:
+                raise jumpstart.JumpstartRefused("Drops go to the personal space only.")
+            await jumpstart.prepare(principal, jumpstart_batch, jumpstart_item)
         space = await resolve_writable_space(principal, alias)
         engram_id = None
         if engram_path is not None:
@@ -275,6 +285,8 @@ async def add_attachment(
             byte_size=len(data),
             description=description,
             status=AttachmentStatus.PENDING.value,
+            jumpstart_batch=jumpstart_batch,
+            jumpstart_item=jumpstart_item,
         )
         await attachment.save()
 
@@ -306,11 +318,24 @@ async def add_attachment(
     # reef.filetext reads the bytes through this module's object store.
     from reef.filetext import queue_reading
 
-    async with transaction_scope():
-        await arm(principal)
-        attachment.status = AttachmentStatus.READY.value
-        await attachment.save()
-        await queue_reading(principal, attachment, data[:HEAD_BYTES])
+    try:
+        async with transaction_scope():
+            await arm(principal)
+            if jumpstart_batch is not None:
+                from reef import jumpstart
+
+                await jumpstart.locked(principal, jumpstart_batch)
+                await jumpstart.claim(principal, jumpstart_batch)
+            attachment.status = AttachmentStatus.READY.value
+            await attachment.save()
+            await queue_reading(principal, attachment, data[:HEAD_BYTES])
+    except Exception:
+        if jumpstart_batch is not None:
+            async with transaction_scope():
+                await arm(principal)
+                await Attachment.delete().where(Attachment.id == attachment.id)
+            await erase_objects([key], store)
+        raise
     return attachment
 
 
