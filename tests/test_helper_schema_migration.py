@@ -27,6 +27,9 @@ from test_migration_chain import (
 MIGRATION = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_13t16_00_00_000000"
 )
+JUMPSTART = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_16t12_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -137,7 +140,14 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         if " RETURNS trigger" not in statement
     }
     assert len(MIGRATION.STATEMENTS) == len(MIGRATION.BACKWARDS) == 37
-    assert set(MIGRATION.STATEMENTS[1:]) == declared
+    # Jumpstart's later helpers have their own frozen migration.
+    jumpstart = {
+        statement
+        for statement in JUMPSTART.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+    }
+    assert len(jumpstart) == 2
+    assert set(MIGRATION.STATEMENTS[1:]) | jumpstart == declared
 
 
 async def test_every_helper_looks_only_in_the_system_catalog(migrated) -> None:

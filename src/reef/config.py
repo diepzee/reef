@@ -727,6 +727,21 @@ class DreamSettings(BaseSettings):
         return self.enabled and self.time and self.outside_model
 
 
+class JumpstartSettings(BaseSettings):
+    """Optional personal file drops and their admission limit."""
+
+    model_config = _group(f"{PREFIX}JUMPSTART_")
+
+    enabled: bool = Field(
+        False,
+        validation_alias=f"{PREFIX}JUMPSTART",
+        description="Show personal Jumpstart drops and enable their one-time allowances.",
+    )
+    max_files: int = Field(
+        50, ge=1, le=1000, description="Maximum files declared in one Jumpstart drop."
+    )
+
+
 class Settings(BaseModel):
     """Every setting of reef, grouped by what it is for.
 
@@ -745,6 +760,7 @@ class Settings(BaseModel):
     engrams: EngramSettings = Field(default_factory=EngramSettings)
     index: IndexSettings = Field(default_factory=IndexSettings)
     files: FileSettings = Field(default_factory=FileSettings)
+    jumpstart: JumpstartSettings = Field(default_factory=JumpstartSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     door: DoorSettings = Field(default_factory=DoorSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)

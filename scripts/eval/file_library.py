@@ -22,22 +22,30 @@ LIBRARY = ROOT / "eval/files"
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 
 
-def local_database(dsn: str, *, measurement: bool = False) -> None:
+def local_database(
+    dsn: str, *, measurement: bool = False, jumpstart: bool = False
+) -> None:
     """Refuse implicit, remote or development databases before importing Reef."""
     url = urlsplit(dsn)
     if (
         url.scheme not in {"postgres", "postgresql"}
         or url.hostname not in LOCAL
         or url.port != 5433
-        or not re.fullmatch(r"/reef_(?:test|file_library_[a-z0-9_]+)", url.path)
-        or (measurement and url.path != "/reef_file_library_166")
+        or not re.fullmatch(
+            r"/reef_(?:test|file_library_[a-z0-9_]+|jumpstart_125)", url.path
+        )
+        or (
+            measurement
+            and url.path
+            != ("/reef_jumpstart_125" if jumpstart else "/reef_file_library_166")
+        )
         or url.username != "reef"
         or url.query
         or url.fragment
         or any(key.startswith("RAILWAY_") for key in os.environ)
     ):
         raise ValueError(
-            "Use an explicit local reef_test or reef_file_library_* database as reef on port 5433"
+            "Use an explicit local reef_test, reef_file_library_* or reef_jumpstart_125 database as reef on port 5433"
         )
 
 
@@ -117,7 +125,13 @@ class DiskStore:
 
 
 async def load_library(
-    caller, space: str, *, ids=None, root=LIBRARY, store_root=None
+    caller,
+    space: str,
+    *,
+    ids=None,
+    root=LIBRARY,
+    store_root=None,
+    through_jumpstart=False,
 ) -> list[dict]:
     """Store and read selected files; return refusals and reading outcomes.
 
@@ -126,6 +140,8 @@ async def load_library(
     calls add new copies. Run in a dedicated process: the S3 constructor is
     temporarily replaced while store_file runs; do not share it with a server.
     No facts or questions are copied into file descriptions or engrams.
+
+    :param through_jumpstart: admit one personal batch through the product drop code
     """
     local_database(os.environ.get("DATABASE_URL", ""))
     from unittest.mock import patch
@@ -151,8 +167,28 @@ async def load_library(
     local_service(settings.rerank.url)
     entries = manifest(root, ids)
     store = DiskStore(store_root or root / "local/objects")
+    batch_id = None
+    if through_jumpstart:
+        from reef import jumpstart
+
+        if space != "personal":
+            raise ValueError("Jumpstart loads only the personal space")
+        async with transaction_scope():
+            batch = await jumpstart.create(
+                caller.principal,
+                [
+                    {
+                        "name": Path(entry["path"]).name,
+                        "size": entry["bytes"],
+                        "mime": mimetypes.guess_type(entry["path"])[0]
+                        or "application/octet-stream",
+                    }
+                    for entry in entries
+                ],
+            )
+        batch_id = UUID(batch["id"])
     outcomes = []
-    for entry in entries:
+    for item, entry in enumerate(entries):
         record = {
             "id": entry["id"],
             "kind": entry["kind"],
@@ -165,17 +201,32 @@ async def load_library(
         try:
             # store_file validates size, then add_attachment manages its normal
             # two transactions, object write and reading queue. No raw inserts.
-            with patch.object(capture, "S3ObjectStore", lambda: store):
-                result = await capture.store_file(
-                    caller,
-                    "Load fictional library",
-                    space,
-                    Path(entry["path"]).name,
-                    base64.b64encode(data).decode(),
-                    mimetypes.guess_type(entry["path"])[0]
-                    or "application/octet-stream",
-                    f"Fictional file-library fixture: {entry['id']}.",
-                )
+            if batch_id is not None:
+                try:
+                    stored = await jumpstart.upload(
+                        caller.principal, batch_id, item, data, store
+                    )
+                except jumpstart.JumpstartRefused as error:
+                    if len(data) > settings.files.max_bytes:
+                        raise MethodError("file_too_large") from error
+                    raise
+                result = {
+                    "key": stored.object_key,
+                    "ref": f"personal/file/{stored.object_key}",
+                }
+                record["batch_id"] = str(batch_id)
+            else:
+                with patch.object(capture, "S3ObjectStore", lambda: store):
+                    result = await capture.store_file(
+                        caller,
+                        "Load fictional library",
+                        space,
+                        Path(entry["path"]).name,
+                        base64.b64encode(data).decode(),
+                        mimetypes.guess_type(entry["path"])[0]
+                        or "application/octet-stream",
+                        f"Fictional file-library fixture: {entry['id']}.",
+                    )
         except MethodError as error:
             record.update(status=error.code, error=error.code)
             outcomes.append(record)
@@ -298,10 +349,10 @@ def write(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, default=str) + "\n")
 
 
-def configure() -> None:
+def configure(*, jumpstart: bool = False) -> None:
     """Pin all measurement settings before the first Reef import, without dotenv."""
     dsn = os.environ.get("DATABASE_URL", "")
-    local_database(dsn, measurement=True)
+    local_database(dsn, measurement=True, jumpstart=jumpstart)
     if any(
         name == "reef" or name.startswith("reef.") for name in __import__("sys").modules
     ):
@@ -316,15 +367,17 @@ def configure() -> None:
         REEF_FILE_TEXT="true",
         REEF_EMBEDDING_URL="http://localhost:11434",
         REEF_EMBEDDING_MODEL="embeddinggemma:300m",
+        REEF_JUMPSTART="true" if jumpstart else "false",
     )
 
 
 async def run(args) -> None:
     """Create a fresh file-only memory, load it, and record product recall."""
-    configure()
+    configure(jumpstart=args.jumpstart)
     import asyncio
     import platform
     import subprocess
+    import time
     from datetime import UTC, datetime
     from importlib.metadata import version
 
@@ -333,17 +386,26 @@ async def run(args) -> None:
     from reef.config import get_settings
     from reef.db import DB, transaction_scope
     from reef.methods import Caller, find
-    from reef.models import Attachment, Engram, Person
+    from reef.models import (
+        Attachment,
+        Engram,
+        JumpstartBatch,
+        Membership,
+        Person,
+        Space,
+    )
     from reef.spaces import create_space
 
     entries = manifest(LIBRARY, args.ids)
+    database = "reef_jumpstart_125" if args.jumpstart else "reef_file_library_166"
+    space_alias = "personal" if args.jumpstart else "library"
     args.output.mkdir(parents=True, exist_ok=False)
     settings = get_settings()
     write(
         args.output / "protocol.json",
         {
             "started_at": datetime.now(UTC).isoformat(),
-            "database": "localhost:5433/reef_file_library_166",
+            "database": f"localhost:5433/{database}",
             "role": "reef",
             "base_commit": (
                 await asyncio.to_thread(
@@ -365,6 +427,7 @@ async def run(args) -> None:
             },
             "ids": [entry["id"] for entry in entries],
             "reading": settings.reading.model_dump(),
+            "jumpstart": settings.jumpstart.model_dump(),
             "search": settings.search.model_dump(),
             "embedding": settings.embedding.model_dump(),
             "upload_limit_bytes": settings.files.max_bytes,
@@ -392,7 +455,7 @@ async def run(args) -> None:
                 "rolsuper OR rolbypassrls AS privileged FROM pg_roles WHERE rolname=current_user"
             )
             if rows[0] != {
-                "database": "reef_file_library_166",
+                "database": database,
                 "role": "reef",
                 "privileged": False,
             }:
@@ -407,13 +470,28 @@ async def run(args) -> None:
                 display_name="Fictional file library",
                 invited_by_person_id=identifier,
             ).save()
-            await create_space(principal, "library")
+            if args.jumpstart:
+                personal = Space(
+                    slug=f"personal-{identifier.hex}",
+                    kind="personal",
+                    owner_person_id=identifier,
+                )
+                await personal.save()
+                await Membership(
+                    person_id=identifier, space_id=personal.id, alias="personal"
+                ).save()
+            else:
+                await create_space(principal, "library")
         caller = Caller(principal, "system", None)
         write(
             args.output / "memory.json",
-            {"person_id": str(identifier), "email": email, "space": "library"},
+            {"person_id": str(identifier), "email": email, "space": space_alias},
         )
-        outcomes = await load_library(caller, "library", ids=args.ids)
+        started = time.monotonic()
+        outcomes = await load_library(
+            caller, space_alias, ids=args.ids, through_jumpstart=args.jumpstart
+        )
+        reading_seconds = time.monotonic() - started
         write(args.output / "files.json", outcomes)
         embedder = embedding.get_embedder()
         if embedder is None:
@@ -437,6 +515,31 @@ async def run(args) -> None:
         ):
             raise RuntimeError("Memory is not file-only or file vectors are missing")
         write(args.output / "vectors.json", vectors)
+        if args.jumpstart:
+            async with transaction_scope():
+                await arm(principal)
+                batches = await JumpstartBatch.select(
+                    JumpstartBatch.id, JumpstartBatch.bonus_pages
+                )
+                accounting = await Attachment.raw(
+                    "SELECT count(*) AS stored_files, count(*) FILTER (WHERE jumpstart_embedding_spent) AS initial_passes, "
+                    "sum(jumpstart_embedding_pieces) AS initial_pieces FROM attachments"
+                )
+                from reef.filetext import spent_pages_today
+
+                write(
+                    args.output / "accounting.json",
+                    {
+                        "batches": batches,
+                        **accounting[0],
+                        "daily_pages": await spent_pages_today(principal),
+                        "daily_embedding_pieces": await embedding.spent_today(
+                            principal
+                        ),
+                        "reading_seconds": reading_seconds,
+                        "reading_and_embedding_seconds": time.monotonic() - started,
+                    },
+                )
         records = {record["id"]: record for record in outcomes}
         answers = []
         for entry in entries:
@@ -445,7 +548,7 @@ async def run(args) -> None:
                     caller,
                     "Measure fictional library recall",
                     question["question"],
-                    "library",
+                    space_alias,
                     5,
                 )
                 answers.append(
@@ -473,6 +576,11 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ids", nargs="+", help="Manifest ids; all files when omitted")
+    parser.add_argument(
+        "--jumpstart",
+        action="store_true",
+        help="Measure a personal drop in reef_jumpstart_125",
+    )
     parser.add_argument(
         "--output",
         type=Path,

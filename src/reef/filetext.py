@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from reef import embedding
+from reef import embedding, jumpstart
 from reef.access import Principal, arm
 from reef.attachments import ObjectStore, S3ObjectStore
 from reef.config import ReadingSettings, get_settings
@@ -265,7 +265,8 @@ async def read_file(
     file = rows[0]
     if file["text_status"] in FINAL:
         return TextStatus(file["text_status"])
-    left = settings.daily_pages - await spent_pages_today(principal)
+    left = max(0, settings.daily_pages - await spent_pages_today(principal))
+    left += await jumpstart.bonus_left(principal, attachment_id)
     if left <= 0:
         raise AllowanceSpent
     data = await (store or S3ObjectStore()).get(file["object_key"])
@@ -294,7 +295,7 @@ async def _read_whole(
     data: bytes,
     kind: FileKind,
     tally: Counter[str],
-) -> TextStatus:
+) -> TextStatus | None:
     """Read a text format whole, keep its pages and end reading.
 
     :param principal: the person the job runs as
@@ -302,7 +303,8 @@ async def _read_whole(
     :param data: its bytes
     :param kind: one of :data:`reef.reading.TEXT_FORMATS`
     :param tally: pages read, by reader, added to
-    :returns: ``read``, or ``partly_read`` when it has more pages than are read
+    :returns: ``read``, or ``partly_read`` when it has more pages than are read;
+        None if the file was removed during parsing
     :raises ReadFailed: when the file cannot be read
     """
     limit = get_settings().reading.pages_per_file
@@ -311,7 +313,8 @@ async def _read_whole(
         _Page(number, part, kind.value)
         for number, part in enumerate(parts[:limit], start=1)
     ]
-    await _keep(principal, attachment_id, pages, tally)
+    if not await _keep(principal, attachment_id, pages, tally):
+        return None
     status = TextStatus.PARTLY_READ if total > limit else TextStatus.READ
     return await _finish(principal, attachment_id, status, pages=total)
 
@@ -323,7 +326,7 @@ async def _read_paged(
     kind: FileKind,
     left: int,
     tally: Counter[str],
-) -> TextStatus:
+) -> TextStatus | None:
     """Read the next pages of a PDF or an image, and keep them.
 
     :param principal: the person the job runs as
@@ -333,7 +336,8 @@ async def _read_paged(
     :param left: how many pages the person may still read today
     :param tally: pages read, by reader, added to
     :returns: ``waiting`` when pages are left; else ``read``, or
-        ``partly_read`` when the file has more pages than are read
+        ``partly_read`` when the file has more pages than are read; None if
+        the file was removed during parsing
     :raises ReadFailed: when the file, or a page of it, cannot be read. The
         pages read before are kept.
     """
@@ -344,7 +348,8 @@ async def _read_paged(
     wanted = [number for number in range(1, limit + 1) if number not in have]
     todo = wanted[: min(settings.pages_per_job, left)]
     pages, failure = await _read_pages(data, kind, todo, settings)
-    await _keep(principal, attachment_id, pages, tally)
+    if not await _keep(principal, attachment_id, pages, tally):
+        return None
     if failure is not None:
         raise failure
     if len(wanted) > len(todo):
@@ -462,7 +467,7 @@ async def _keep(
     attachment_id: UUID,
     pages: list[_Page],
     tally: Counter[str],
-) -> None:
+) -> bool:
     """Store pages that are not stored yet, and charge them to the person.
 
     A page another job stored meanwhile is left as it is. Each text is cut
@@ -472,7 +477,10 @@ async def _keep(
     :param attachment_id: the file
     :param pages: the pages read
     :param tally: pages read, by reader, added to
+    :returns: false if the file was removed during parsing
     """
+    if not await jumpstart.keep_read_result(principal, attachment_id):
+        return False
     chars = get_settings().reading.page_chars
     for page in sorted(pages, key=lambda page: page.number):
         await FilePage.raw(
@@ -491,6 +499,9 @@ async def _keep(
     read = Counter(page.reader for page in pages)
     tally.update(read)
     for reader, count in read.items():
+        count = await jumpstart.charge_pages(principal, attachment_id, count)
+        if not count:
+            continue
         await ReadingSpend.raw(
             "INSERT INTO reading_spend (id, person_id, day, reader, pages) "
             "VALUES ({}, {}, CURRENT_DATE, {}, {}) "
@@ -501,6 +512,8 @@ async def _keep(
             reader,
             count,
         )
+
+    return True
 
 
 def _storable(text: str) -> str:

@@ -179,11 +179,17 @@ def _optional_int(payload: dict, key: str) -> int | None:
     return value
 
 
-def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
+def api(
+    handler: Callable,
+    *,
+    retry_on_deadlock: bool = False,
+    own_transactions: bool = False,
+) -> Callable:
     """Wrap a handler with transaction, auth, CSRF, errors, and renewal.
 
     :param handler: async ``(request, principal) -> Response | dict``
     :param retry_on_deadlock: retry the complete request transaction once
+    :param own_transactions: let file storage commit its own two transactions
     :returns: a Starlette-compatible endpoint
     """
 
@@ -230,6 +236,9 @@ def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
                 # other query does. Handlers that call resolve_space re-arm
                 # with the identical value, which is a no-op.
                 await arm(principal)
+                if not own_transactions:
+                    result = await handler(request, principal)
+            if own_transactions:
                 result = await handler(request, principal)
             return principal, epoch, result
 
@@ -1100,6 +1109,10 @@ def register_api_routes(mcp) -> None:
     if id(mcp) in _registered:
         return
     _registered.add(id(mcp))
+
+    from reef.web.routes_jumpstart import register_jumpstart_routes
+
+    register_jumpstart_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
     mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))

@@ -1,0 +1,15 @@
+{
+  "batches": [
+    {
+      "id": "c9b3858e-749f-4d89-9760-5cf01d829e56",
+      "bonus_pages": 214
+    }
+  ],
+  "stored_files": 16,
+  "initial_passes": 16,
+  "initial_pieces": 216,
+  "daily_pages": 0,
+  "daily_embedding_pieces": 0,
+  "reading_seconds": 8.797127416008152,
+  "reading_and_embedding_seconds": 11.538029375020415
+}

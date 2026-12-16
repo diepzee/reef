@@ -118,3 +118,20 @@ DATABASE_URL=postgresql://reef:reef@localhost:5433/reef_test \
 REEF_TEST_DATABASE_URL=postgresql://reef:reef@localhost:5433/reef_test \
   just --no-dotenv test-py tests/test_file_library.py -q
 ```
+
+## Measure Jumpstart
+
+For the first Jumpstart build, `--jumpstart` selects only the local database
+`reef_jumpstart_125` on port 5433 as `reef`. It creates an empty personal space
+without starter engrams, admits one fixed batch, and stores each file through
+the product's Jumpstart upload function and ordinary attachment storage.
+Only the object store is replaced with local disk. The same readers, limits,
+embeddings, manifest questions and scoring apply. The mode also records the
+separate first-drop accounting and elapsed time. The ordinary measurement
+still selects `reef_file_library_166` only.
+
+```sh
+DATABASE_URL=postgresql://reef:reef@localhost:5433/reef_jumpstart_125 \
+  .venv/bin/python scripts/eval/file_library.py --jumpstart \
+  --output eval/files/local/new-jumpstart-measurement
+```
