@@ -223,12 +223,23 @@ def register_auth_routes(
         they may see, is decided only by the address the provider verifies.
 
         :param request: the incoming request
-        :returns: a 302 redirect, or 503 if auth is unconfigured
+        :returns: a 302 redirect, or 503 if auth is unconfigured; in local
+            development without a provider, a 302 straight back into the app
         """
         domain = authkit_domain()
         client_id = get_settings().auth.workos_client_id
         base_url = get_settings().web.base_url
         if not domain or not client_id or not base_url:
+            dev = get_settings().dev
+            if dev.insecure and dev.principal_email:
+                # Local development has no provider to sign in through, and
+                # needs none: every request is the dev person already. Send
+                # the browser back into the app, so "Sign in" after a local
+                # sign-out works.
+                return RedirectResponse(
+                    safe_return_path(request.query_params.get("return_to")),
+                    status_code=302,
+                )
             return JSONResponse({"error": "auth_unconfigured"}, status_code=503)
         state = secrets.token_hex(32)
         verifier, challenge = pkce_pair()
