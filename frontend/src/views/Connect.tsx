@@ -9,7 +9,9 @@
  *
  * The page shows one step at a time, like slides: add files (only where
  * that feature is on), connect the assistant, tell it to start, and a last
- * slide that says it worked. A row of step buttons on top shows where you
+ * slide that says it worked. One more step is optional: a text for the
+ * assistant's standing instructions, so that it opens reef in every
+ * conversation. reef cannot see whether that was done, so the person says so. A row of step buttons on top shows where you
  * are and lets you go to any step. reef ticks the last two steps itself
  * from `/api/connect`, which says whether this person's assistant has called
  * reef. Where that cannot be known the steps stay unticked and the page
@@ -31,15 +33,27 @@ import Jumpstart, { messageFor, START, summaryOfAll, type Progress } from "./Jum
 const MCP_PATH = "/mcp";
 const NO_FILES_KEY = "reef.connect.noFiles";
 const NO_FILES_MESSAGE = "Load my reef index.";
+const MEMORY_KEY = "reef.connect.memoryDone";
+/** What a person pastes into their assistant's standing instructions. */
+const MEMORY_TEXT =
+  "I use reef as my long-term memory. At the start of every conversation, load my reef index before you answer, and follow the instructions it gives you. When a topic comes up that reef may know about, look it up in reef instead of guessing. If reef disagrees with what you remember about me from elsewhere, tell me and ask which is right.";
 const POLL_MS = 4000;
 
-type StepId = "files" | "connect" | "start";
+type StepId = "files" | "connect" | "start" | "memory";
 /** What is on screen: a step, or the last slide once all are done. */
 type Slide = StepId | "done";
 const TITLES: Record<StepId, string> = {
   files: "Add your files",
   connect: "Connect your assistant",
   start: "Tell your assistant to start",
+  memory: "Make it your default memory",
+};
+/** Short names for the row of step buttons, where four must fit. */
+const STOPS: Record<StepId, string> = {
+  files: "Add files",
+  connect: "Connect",
+  start: "Start",
+  memory: "Memory",
 };
 /** `GET /api/connect`: what reef knows about this person's assistant. */
 type Status = { tracked: boolean; connected: boolean; started: boolean };
@@ -118,6 +132,7 @@ export default function Connect() {
   const [progress, setProgress] = useState<Progress | null | undefined>(undefined);
   const [status, setStatus] = useState<Status | null | undefined>(undefined);
   const [noFiles, setNoFiles] = useState(() => remembered(NO_FILES_KEY));
+  const [memoryDone, setMemoryDone] = useState(() => remembered(MEMORY_KEY));
   const [open, setOpen] = useState<Slide | null>(null);
   const settled = useRef(false);
   // Whether the status was ever answered. Only then is a failure retried,
@@ -132,8 +147,10 @@ export default function Connect() {
   const started = status?.started ?? false;
   const filesDone = hasFiles || noFiles;
   const steps: StepId[] = progress ? ["files", "connect", "start"] : ["connect", "start"];
-  const done: Record<StepId, boolean> = { files: filesDone, connect: connected, start: started };
+  const done: Record<StepId, boolean> = { files: filesDone, connect: connected, start: started, memory: memoryDone };
+  // The optional step is not needed to be set up.
   const allDone = steps.every(step => done[step]);
+  const afterStart: Slide = memoryDone ? "done" : "memory";
 
   // Ask what reef knows, and keep asking while a step can still tick itself.
   useEffect(() => {
@@ -181,7 +198,7 @@ export default function Connect() {
     if (settled.current && connected) setOpen(now => (now === "connect" ? "start" : now));
   }, [connected]);
   useEffect(() => {
-    if (settled.current && started) setOpen(now => (now === "start" ? "done" : now));
+    if (settled.current && started) setOpen(now => (now === "start" ? afterStart : now));
   }, [started]);
   const report = useCallback((next: Progress | null) => setProgress(next), []);
   // Files dragged in or chosen bring their step forward, wherever they land.
@@ -211,6 +228,16 @@ export default function Connect() {
     setOpen("connect");
   }
 
+  function finishMemory() {
+    setMemoryDone(true);
+    try {
+      window.localStorage.setItem(MEMORY_KEY, "1");
+    } catch {
+      // Not remembered across visits; the choice still holds for this one.
+    }
+    setOpen("done");
+  }
+
   const before = (step: StepId) => steps[steps.indexOf(step) - 1];
 
   return (
@@ -226,7 +253,7 @@ export default function Connect() {
       </div>
 
       <ol className="guide-stepper">
-        {steps.map((step, index) => (
+        {[...steps, "memory" as const].map((step, index) => (
           <li key={step}>
             <button
               type="button"
@@ -238,7 +265,8 @@ export default function Connect() {
                 {done[step] ? "✓" : index + 1}
               </span>
               <span className="guide-stop-title">
-                {TITLES[step]}
+                {STOPS[step]}
+                {step === "memory" && !done[step] && <span className="guide-optional"> (optional)</span>}
                 {done[step] && <span className="sr-only"> (done)</span>}
               </span>
             </button>
@@ -347,12 +375,47 @@ export default function Connect() {
         )}
         <div className="guide-actions">
           {allDone && (
-            <button type="button" className="primary" onClick={() => setOpen("done")}>
+            <button type="button" className="primary" onClick={() => setOpen(afterStart)}>
               Continue
             </button>
           )}
           <button type="button" onClick={() => setOpen("connect")}>
             Back
+          </button>
+        </div>
+      </Panel>
+
+      <Panel title={TITLES.memory} shown={open === "memory"}>
+        <p>
+          This step is optional. Without it, your assistant uses{" "}
+          <span className="reef-name">reef</span> when you ask it to. With it,
+          your assistant opens <span className="reef-name">reef</span> at the
+          start of every conversation.
+        </p>
+        <ol className="connect-steps">
+          <Instruction n={1}>Copy this text.</Instruction>
+        </ol>
+        <div className="jumpstart-message">
+          <p>{MEMORY_TEXT}</p>
+          <CopyButton label="Copy text" copied={copied === "memory"} onCopy={() => void copy("memory", MEMORY_TEXT)} />
+        </div>
+        <ol className="connect-steps" start={2}>
+          <Instruction n={2}>
+            In the Claude app, open <strong>Settings</strong> and find the box
+            for your personal instructions to Claude.
+          </Instruction>
+          <Instruction n={3}>Paste the text there and save.</Instruction>
+        </ol>
+        <p className="muted">
+          <span className="reef-name">reef</span> cannot see your assistant's
+          settings, so tell it here when you are done.
+        </p>
+        <div className="guide-actions">
+          <button type="button" className="primary" onClick={finishMemory}>
+            I have done this
+          </button>
+          <button type="button" onClick={() => setOpen("done")}>
+            Not now
           </button>
         </div>
       </Panel>
@@ -367,6 +430,15 @@ export default function Connect() {
           To add <span className="reef-name">reef</span> on another device or to
           add files, choose a step above.
         </p>
+        {!memoryDone && (
+          <p className="muted">
+            One optional step is left:{" "}
+            <button type="button" className="guide-link guide-link-inline" onClick={() => setOpen("memory")}>
+              make reef your default memory
+            </button>
+            .
+          </p>
+        )}
       </Panel>}
     </div>
   );
