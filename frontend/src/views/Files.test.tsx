@@ -131,6 +131,36 @@ test("show more adds the next page to the list", async () => {
   expect(screen.queryByText("Show more")).toBeNull();
 });
 
+test("a row the next page repeats is shown once", async () => {
+  answer = (path) =>
+    path.includes("offset=0")
+      ? { total: 3, spaces: ["personal"], files: [file("a.txt")] }
+      : { total: 3, spaces: ["personal"], files: [file("a.txt"), file("b.txt")] };
+  show();
+  await screen.findByText("a.txt");
+  fireEvent.click(screen.getByText("Show more"));
+  await screen.findByText("b.txt");
+  expect(screen.getAllByText("a.txt").length).toBe(1);
+});
+
+test("a next page that arrives after a new search is dropped", async () => {
+  let release: (value: unknown) => void = () => {};
+  answer = (path) => {
+    if (path.includes("q=new")) return { total: 1, spaces: ["personal"], files: [file("new.txt")] };
+    if (path.includes("offset=0")) return { total: 2, spaces: ["personal"], files: [file("a.txt")] };
+    return new Promise((resolve) => (release = resolve));
+  };
+  show();
+  await screen.findByText("a.txt");
+  fireEvent.click(screen.getByText("Show more"));
+  fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "new" } });
+  await screen.findByText("new.txt");
+  release({ total: 2, spaces: ["personal"], files: [file("b.txt")] });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(screen.queryByText("b.txt")).toBeNull();
+  expect(screen.queryByText("a.txt")).toBeNull();
+});
+
 test("an empty library points to where files come from", async () => {
   show();
   const link = await screen.findByText("Connect");

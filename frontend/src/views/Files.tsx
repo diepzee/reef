@@ -6,7 +6,7 @@
  * cannot offer "added by me"; the space filter is the nearest honest cut.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { ApiError, apiGet } from "../api";
@@ -88,8 +88,12 @@ export default function Files() {
     return apiGet<Listing>(`/api/files?${params}`);
   }
 
+  // Counts searches, so an answer to an older one is dropped.
+  const search = useRef(0);
+
   useEffect(() => {
     let stale = false;
+    search.current += 1;
     // Typing fires this on every key; wait for a pause before asking.
     const timer = setTimeout(() => {
       fetchPage(0)
@@ -113,8 +117,14 @@ export default function Files() {
     if (!listing) return;
     setLoadingMore(true);
     try {
+      const asked = search.current;
       const next = await fetchPage(listing.files.length);
-      setListing({ ...next, files: [...listing.files, ...next.files] });
+      if (asked !== search.current) return;
+      // A file stored since the first page shifts the rows by one, so the
+      // next page can repeat a row already shown.
+      const shown = new Set(listing.files.map((file) => `${file.space}/${file.key}`));
+      const fresh = next.files.filter((file) => !shown.has(`${file.space}/${file.key}`));
+      setListing({ ...next, files: [...listing.files, ...fresh] });
       setError(null);
     } catch (problem) {
       setError(problem instanceof ApiError ? problem.message : "could not load more files");

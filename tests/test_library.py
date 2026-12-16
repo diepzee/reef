@@ -102,3 +102,12 @@ async def test_a_file_carries_its_engram_and_its_facts(api, world):
 async def test_signed_out_is_refused(api):
     """The library needs a session."""
     assert (await api.get("/api/files")).status_code == 401
+
+
+async def test_a_number_the_database_cannot_take_is_refused(api, world):
+    """An absurd or malformed page position is a bad request, not a crash."""
+    alice, _bob, _ = world
+    _login(api, alice)
+    for offset in ("99999999999999999999", "-1", "ten"):
+        response = await api.get("/api/files", params={"offset": offset})
+        assert response.status_code == 400, offset

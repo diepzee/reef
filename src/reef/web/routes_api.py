@@ -1104,7 +1104,8 @@ async def _list_files(request: Request, principal: Principal) -> dict:
     :param request: the incoming request, with optional ``space``, ``q``,
         ``limit`` and ``offset`` query parameters
     :param principal: the authenticated person
-    :raises BadRequest: when ``limit`` or ``offset`` is not a number
+    :raises BadRequest: when ``limit`` or ``offset`` is not a number, or
+        ``offset`` is out of range
     :returns: ``total``, ``files`` and ``spaces``
     """
     params = request.query_params
@@ -1113,6 +1114,10 @@ async def _list_files(request: Request, principal: Principal) -> dict:
         offset = int(params.get("offset", "0"))
     except ValueError:
         raise BadRequest("'limit' and 'offset' must be numbers") from None
+    # The database refuses an offset beyond its integer range; no library
+    # is anywhere near this large, so such a number is a mistake.
+    if not 0 <= offset <= 1_000_000:
+        raise BadRequest("'offset' is out of range")
     return await library.list_files(
         principal,
         space=params.get("space") or None,
