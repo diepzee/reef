@@ -462,6 +462,12 @@ async def _charge_file_or_daily(
     """
     if first_drop:
         await Attachment.raw(
+            "INSERT INTO jumpstart_embedding_slots (id, batch_id, item) "
+            "SELECT gen_random_uuid(), jumpstart_batch, jumpstart_item FROM attachments WHERE id = {} "
+            "ON CONFLICT (batch_id, item) DO NOTHING",
+            owner_id,
+        )
+        await Attachment.raw(
             "UPDATE attachments SET jumpstart_embedding_spent = true, "
             "jumpstart_embedding_pieces = jumpstart_embedding_pieces + {} WHERE id = {}",
             pieces,
@@ -567,7 +573,11 @@ async def embed_file(
     most = (
         1 + FILE_PAGE_VECTORS
         if first_drop
-        or (get_settings().jumpstart.enabled and rows[0]["jumpstart_embedding_spent"])
+        or (
+            get_settings().jumpstart.enabled
+            and rows[0]["jumpstart_embedding_spent"]
+            and get_settings().embedding.daily_cap == 0
+        )
         else min(1 + FILE_PAGE_VECTORS, max(1, get_settings().embedding.daily_cap))
     )
     return await _bring_up_to_date(

@@ -248,6 +248,7 @@ async def add_attachment(
     :param jumpstart_item: immutable manifest slot within that drop
     :returns: the stored attachment, status READY
     """
+    retired_keys = []
     async with transaction_scope():
         if jumpstart_batch is not None:
             from reef import jumpstart
@@ -255,6 +256,9 @@ async def add_attachment(
             if alias != "personal" or jumpstart_item is None:
                 raise jumpstart.JumpstartRefused("Drops go to the personal space only.")
             await jumpstart.prepare(principal, jumpstart_batch, jumpstart_item)
+            retired_keys = await jumpstart.retire_upload(
+                jumpstart_batch, jumpstart_item
+            )
         space = await resolve_writable_space(principal, alias)
         engram_id = None
         if engram_path is not None:
@@ -290,6 +294,7 @@ async def add_attachment(
         )
         await attachment.save()
 
+    await erase_objects(retired_keys, store)
     try:
         await store.put(key, data, mime)
     except Exception:
@@ -325,9 +330,14 @@ async def add_attachment(
                 from reef import jumpstart
 
                 await jumpstart.locked(principal, jumpstart_batch)
-                await jumpstart.claim(principal, jumpstart_batch)
+                if not await Attachment.exists().where(Attachment.id == attachment.id):
+                    raise jumpstart.JumpstartRefused(
+                        "This upload expired; its replacement is kept."
+                    )
             attachment.status = AttachmentStatus.READY.value
             await attachment.save()
+            if jumpstart_batch is not None:
+                await jumpstart.claim(principal, attachment.id)
             await queue_reading(principal, attachment, data[:HEAD_BYTES])
     except Exception:
         if jumpstart_batch is not None:

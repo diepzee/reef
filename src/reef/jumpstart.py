@@ -5,6 +5,7 @@ The immutable manifest bounds a drop before any bytes arrive.
 """
 
 import json
+from datetime import timedelta
 from pathlib import PurePath
 from uuid import UUID, uuid4
 
@@ -16,6 +17,28 @@ from reef.limits import FILENAME_CHARS, MIME_CHARS
 from reef.models import Attachment, JumpstartBatch, Person, utc_now
 
 BONUS_PAGES = 10_000
+STALE_UPLOAD = timedelta(hours=1)
+
+
+def size_limit() -> str:
+    """Describe the configured decimal-byte upload ceiling.
+
+    :returns: a human-readable maximum size
+    """
+    return f"{get_settings().files.max_bytes / 1_000_000:g} MB"
+
+
+def retryable(row: Attachment | None) -> bool:
+    """Say whether a complete replacement upload may occupy this slot.
+
+    :param row: the current upload, if any
+    :returns: true when missing, failed, or pending for at least one hour
+    """
+    return (
+        row is None
+        or row.status == "failed"
+        or (row.status == "pending" and row.created_at <= utc_now() - STALE_UPLOAD)
+    )
 
 
 class JumpstartRefused(ValueError):
@@ -75,6 +98,10 @@ async def create(principal: Principal, files: list[dict]) -> dict:
 async def locked(principal: Principal, batch_id: UUID) -> JumpstartBatch:
     """Lock a person's active batch against removal and upload completion.
 
+    NO KEY UPDATE serializes batch changes while allowing an in-flight
+    embedding to record its slot through the batch foreign key. Removal
+    may wait for that file without blocking the slot insert it needs.
+
     :param principal: the authenticated person
     :param batch_id: the drop to lock
     :returns: its private row
@@ -85,7 +112,7 @@ async def locked(principal: Principal, batch_id: UUID) -> JumpstartBatch:
     batch = (
         await JumpstartBatch.objects()
         .where(JumpstartBatch.id == batch_id)
-        .lock_rows()
+        .lock_rows("NO KEY UPDATE")
         .first()
     )
     if batch is None or batch.removed_at is not None:
@@ -107,12 +134,32 @@ async def prepare(principal: Principal, batch_id: UUID, item: int) -> dict:
     if not 0 <= item < len(files):
         raise JumpstartRefused("That file is not in this drop.")
     if files[item]["size"] > get_settings().files.max_bytes:
-        raise JumpstartRefused("File refused: larger than 25 MB.")
-    if await Attachment.exists().where(
-        Attachment.jumpstart_batch == batch_id, Attachment.jumpstart_item == item
-    ):
+        raise JumpstartRefused(f"File refused: larger than {size_limit()}.")
+    row = (
+        await Attachment.objects()
+        .where(
+            Attachment.jumpstart_batch == batch_id, Attachment.jumpstart_item == item
+        )
+        .first()
+    )
+    if not retryable(row):
         raise JumpstartRefused("That file has already been uploaded.")
     return files[item]
+
+
+async def retire_upload(batch_id: UUID, item: int) -> list[str]:
+    """Retire the failed or expired row while the caller holds its batch lock.
+
+    :param batch_id: the already validated batch
+    :param item: its already validated slot
+    :returns: old object keys to erase after commit
+    """
+    rows = await Attachment.raw(
+        "DELETE FROM attachments WHERE jumpstart_batch = {} AND jumpstart_item = {} RETURNING object_key",
+        batch_id,
+        item,
+    )
+    return [row["object_key"] for row in rows]
 
 
 async def upload(
@@ -132,7 +179,7 @@ async def upload(
         file = await prepare(principal, batch_id, item)
     if len(data) != file["size"] or len(data) > get_settings().files.max_bytes:
         raise JumpstartRefused(
-            "File size differs from the drop manifest or exceeds 25 MB."
+            f"File size differs from the drop manifest or exceeds {size_limit()}."
         )
     return await add_attachment(
         principal,
@@ -147,16 +194,15 @@ async def upload(
     )
 
 
-async def claim(principal: Principal, batch_id: UUID) -> None:
+async def claim(principal: Principal, attachment_id: UUID) -> None:
     """Claim the first successful drop once, without resetting on removal.
 
     :param principal: the authenticated person
-    :param batch_id: the batch whose first file is ready
+    :param attachment_id: the authenticated person's ready file
     """
     await Person.raw(
-        "UPDATE persons SET jumpstart_first_batch = {} WHERE id = {} AND jumpstart_first_batch IS NULL",
-        batch_id,
-        principal.person_id,
+        "SELECT reef_claim_jumpstart({})",
+        attachment_id,
     )
 
 
@@ -168,17 +214,32 @@ async def describe(batch: JumpstartBatch) -> dict:
     """
     rows = await Attachment.objects().where(Attachment.jumpstart_batch == batch.id)
     by_item = {row.jumpstart_item: row for row in rows}
+    spent = {
+        row["item"]
+        for row in await JumpstartBatch.raw(
+            "SELECT item FROM jumpstart_embedding_slots WHERE batch_id = {}", batch.id
+        )
+    }
     files = []
     for item, file in enumerate(json.loads(batch.manifest)):
         row = by_item.get(item)
         state, reason = "waiting", "Waiting for upload"
         if file["size"] > get_settings().files.max_bytes:
-            state, reason = "refused", "Larger than 25 MB"
+            state, reason = "refused", f"Larger than {size_limit()}"
+        elif row is None and item in batch.uploaded_items:
+            state, reason = (
+                "removed",
+                "File removed; choose it again to upload a full copy",
+            )
         elif row is not None:
             if row.status == "failed":
                 state, reason = "failed", "Upload failed"
             elif row.status == "pending":
-                state, reason = "waiting", "Uploading"
+                state, reason = (
+                    ("failed", "Upload expired; choose the file again")
+                    if retryable(row)
+                    else ("waiting", "Uploading")
+                )
             else:
                 state = row.text_status or "waiting"
                 reason = {
@@ -186,7 +247,7 @@ async def describe(batch: JumpstartBatch) -> dict:
                     if get_settings().reading.enabled
                     else "File reading is disabled",
                     "read": "Read",
-                    "partly_read": "Read in part (over 200 pages)",
+                    "partly_read": f"Read in part (over {get_settings().reading.pages_per_file} pages)",
                     "not_read": f"Not readable ({PurePath(file['name']).suffix.lstrip('.').upper() or file['mime']})",
                     "unreadable": f"Could not read ({row.text_error or 'reader failure'})",
                 }.get(state, state)
@@ -196,6 +257,8 @@ async def describe(batch: JumpstartBatch) -> dict:
                 "item": item,
                 "state": state,
                 "reason": reason,
+                "retryable": state != "refused" and retryable(row),
+                "initial_embedding_spent": item in spent,
                 "ref": f"personal/file/{row.object_key}"
                 if row and row.status == "ready"
                 else None,
@@ -221,6 +284,8 @@ async def listing(principal: Principal) -> dict:
     return {
         "enabled": True,
         "max_files": get_settings().jumpstart.max_files,
+        "max_bytes": get_settings().files.max_bytes,
+        "pages_per_file": get_settings().reading.pages_per_file,
         "batches": [await describe(batch) for batch in batches],
     }
 
@@ -246,11 +311,14 @@ async def remove(principal: Principal, batch_id: UUID, store: ObjectStore) -> No
     await erase_objects(keys, store)
 
 
-async def bonus_left(principal: Principal, attachment_id: UUID) -> int:
-    """Lock and return a first-drop file's unused page bonus.
+async def bonus_left(
+    principal: Principal, attachment_id: UUID, *, lock: bool = False
+) -> int:
+    """Return a first-drop file's unused page bonus without locking during parsing.
 
     :param principal: the reader's person
     :param attachment_id: the file being read
+    :param lock: lock only while committing the read result and its charge
     :returns: pages available beyond the daily allowance
     """
     if not get_settings().jumpstart.enabled:
@@ -258,7 +326,7 @@ async def bonus_left(principal: Principal, attachment_id: UUID) -> int:
     rows = await JumpstartBatch.raw(
         "SELECT b.bonus_pages FROM jumpstart_batches b JOIN attachments a ON a.jumpstart_batch = b.id "
         "JOIN persons p ON p.jumpstart_first_batch = b.id WHERE a.id = {} AND p.id = {} "
-        "AND b.removed_at IS NULL FOR UPDATE OF b",
+        "AND b.removed_at IS NULL" + (" FOR UPDATE OF b" if lock else ""),
         attachment_id,
         principal.person_id,
     )
@@ -273,7 +341,7 @@ async def charge_pages(principal: Principal, attachment_id: UUID, pages: int) ->
     :param pages: actual pages read
     :returns: pages still to charge to the ordinary daily counter
     """
-    bonus = min(pages, await bonus_left(principal, attachment_id))
+    bonus = min(pages, await bonus_left(principal, attachment_id, lock=True))
     if bonus:
         await JumpstartBatch.raw(
             "UPDATE jumpstart_batches SET bonus_pages = bonus_pages + {} WHERE id = "
@@ -282,6 +350,38 @@ async def charge_pages(principal: Principal, attachment_id: UUID, pages: int) ->
             attachment_id,
         )
     return pages - bonus
+
+
+async def keep_read_result(principal: Principal, attachment_id: UUID) -> bool:
+    """Lock a drop only after parsing; discard results if removal already won.
+
+    Batch-before-file ordering matches removal, avoiding an inverted lock
+    order between a page foreign key and its allowance counter.
+
+    :param principal: the reader's person
+    :param attachment_id: the file whose parsed pages are ready
+    :returns: whether the result still has a destination
+    """
+    if not get_settings().jumpstart.enabled:
+        return True
+    rows = await Attachment.raw(
+        "SELECT jumpstart_batch FROM attachments WHERE id = {}", attachment_id
+    )
+    if not rows:
+        return False
+    if rows[0]["jumpstart_batch"] is None:
+        return True
+    batch = await JumpstartBatch.raw(
+        "SELECT id FROM jumpstart_batches WHERE id = {} AND removed_at IS NULL FOR UPDATE",
+        rows[0]["jumpstart_batch"],
+    )
+    if not batch:
+        return False
+    return bool(
+        await Attachment.raw(
+            "SELECT id FROM attachments WHERE id = {} FOR KEY SHARE", attachment_id
+        )
+    )
 
 
 async def first_embedding(principal: Principal, attachment_id: UUID) -> bool:
@@ -296,6 +396,8 @@ async def first_embedding(principal: Principal, attachment_id: UUID) -> bool:
     rows = await Attachment.raw(
         "SELECT a.id FROM attachments a JOIN persons p ON p.jumpstart_first_batch = a.jumpstart_batch "
         "WHERE a.id = {} AND p.id = {} AND NOT a.jumpstart_embedding_spent "
+        "AND NOT EXISTS (SELECT 1 FROM jumpstart_embedding_slots e "
+        "WHERE e.batch_id = a.jumpstart_batch AND e.item = a.jumpstart_item) "
         "AND a.text_status IN ('read', 'partly_read', 'not_read', 'unreadable') FOR UPDATE OF a",
         attachment_id,
         principal.person_id,

@@ -170,7 +170,10 @@ async def _start(principal: Principal) -> None:
     :raises SharedWithOthers: when the person shares a space with anyone
     """
     try:
-        await TestAccount.raw("SELECT reef_test_account_reset()")
+        if get_settings().jumpstart.enabled:
+            await TestAccount.raw("SELECT reef_jumpstart_test_reset()")
+        else:
+            await TestAccount.raw("SELECT reef_test_account_reset()")
     except InsufficientPrivilegeError as error:
         refusal = _REFUSALS.get(error.message)
         if refusal is None:

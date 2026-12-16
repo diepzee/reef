@@ -245,8 +245,17 @@ class JumpstartBatch(Table, tablename="jumpstart_batches", db=DB):
     label = Varchar()
     manifest = Varchar(length=None)
     bonus_pages = Integer(default=0)
+    uploaded_items = Array(base_column=Integer(), default=list)
     created_at = Timestamp(default=TimestampNow())
     removed_at = Timestamp(null=True, default=None)
+
+
+class JumpstartEmbeddingSlot(Table, tablename="jumpstart_embedding_slots", db=DB):
+    """A batch slot whose free embedding attempt survives file deletion."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    batch_id = ForeignKey(JumpstartBatch, null=False, on_delete=OnDelete.cascade)
+    item = Integer()
 
 
 class Attachment(Table, tablename="attachments", db=DB):
@@ -779,6 +788,7 @@ TABLES = [
     Engram,
     Revision,
     JumpstartBatch,
+    JumpstartEmbeddingSlot,
     Attachment,
     Promotion,
     SpaceAppearance,

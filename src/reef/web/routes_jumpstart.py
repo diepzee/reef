@@ -1,5 +1,6 @@
 """Small browser API for bounded, personal Jumpstart file drops."""
 
+import json
 from uuid import UUID
 
 from starlette.requests import Request
@@ -8,6 +9,7 @@ from reef import jumpstart
 from reef.access import Principal
 from reef.attachments import S3ObjectStore
 from reef.config import get_settings
+from reef.db import transaction_scope
 from reef.web.routes_api import BadRequest, api
 
 
@@ -50,14 +52,16 @@ async def batches(request: Request, principal: Principal) -> dict:
     if request.method == "GET":
         return await jumpstart.listing(principal)
     jumpstart.require_enabled()
-    import json
-
+    raw = await bounded_body(request, 1_000_000)
     try:
-        body = json.loads(await bounded_body(request, 1_000_000))
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise BadRequest("Invalid drop manifest.") from None
+    try:
         return await jumpstart.create(
             principal, body.get("files") if isinstance(body, dict) else None
         )
-    except (ValueError, UnicodeDecodeError) as error:
+    except jumpstart.JumpstartRefused as error:
         raise BadRequest(str(error)) from None
 
 
@@ -71,15 +75,16 @@ async def upload(request: Request, principal: Principal) -> dict:
     jumpstart.require_enabled()
     try:
         item = int(request.path_params["item"])
+    except ValueError:
+        raise BadRequest("Choose a listed file.") from None
+    try:
         identifier = batch_id(request)
         # Check ownership before accepting a potentially large stream.
-        from reef.db import transaction_scope
-
         async with transaction_scope():
             await jumpstart.prepare(principal, identifier, item)
         data = await bounded_body(request, get_settings().files.max_bytes)
         await jumpstart.upload(principal, identifier, item, data, S3ObjectStore())
-    except (ValueError, jumpstart.JumpstartRefused) as error:
+    except jumpstart.JumpstartRefused as error:
         raise BadRequest(str(error)) from None
     return {"stored": True}
 

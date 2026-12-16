@@ -9,6 +9,7 @@ VERSION = "1.36.0"
 DESCRIPTION = "Private Jumpstart batches"
 
 STATEMENTS = [
+    "SET LOCAL lock_timeout = '5s'",
     "CREATE TABLE jumpstart_batches (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), person_id UUID NOT NULL REFERENCES persons(id) ON DELETE CASCADE ON UPDATE CASCADE, label VARCHAR(255) NOT NULL, manifest VARCHAR NOT NULL, bonus_pages INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMP NOT NULL DEFAULT current_timestamp, removed_at TIMESTAMP DEFAULT NULL)",
     "ALTER TABLE persons ADD COLUMN jumpstart_first_batch UUID DEFAULT NULL",
     "ALTER TABLE attachments ADD COLUMN jumpstart_batch UUID DEFAULT NULL REFERENCES jumpstart_batches(id) ON DELETE CASCADE ON UPDATE CASCADE",

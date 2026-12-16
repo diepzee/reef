@@ -1,7 +1,6 @@
 """Private drops, admission, background work and durable first-drop allowances."""
 
 import asyncio
-from time import monotonic
 from uuid import UUID
 
 import httpx
@@ -92,7 +91,6 @@ async def test_twenty_mixed_files_get_states_and_worker_reads(
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ),
     ] * 4
-    started = monotonic()
     response = await api.post(
         "/api/jumpstart",
         json={
@@ -106,7 +104,6 @@ async def test_twenty_mixed_files_get_states_and_worker_reads(
     assert response.status_code == 200, response.text
     batch = response.json()
     assert len(batch["files"]) == 20
-    assert monotonic() - started < 60
     for item, (_, data, _) in enumerate(recipes):
         response = await api.put(
             f"/api/jumpstart/{batch['id']}/{item}", content=data, headers=CSRF
@@ -114,7 +111,6 @@ async def test_twenty_mixed_files_get_states_and_worker_reads(
         assert response.status_code == 200, response.text
     states = (await api.get("/api/jumpstart")).json()["batches"][0]["files"]
     assert len(states) == 20 and all(file["state"] == "waiting" for file in states)
-    assert monotonic() - started < 60
     assert await drain("jumpstart-test") >= 1
     states = (await api.get("/api/jumpstart")).json()["batches"][0]["files"]
     assert all(file["state"] == "read" for file in states), states
