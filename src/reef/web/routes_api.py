@@ -221,6 +221,10 @@ def api(
                     principal = Principal(
                         person_id=identity.person_id, email=identity.email
                     )
+                    # The cookie set below must carry the person's current
+                    # epoch. Zero would be refused on the next request once
+                    # the dev person has signed out, which bumps the epoch.
+                    epoch = await person_session_epoch(principal.person_id) or 0
                 else:
                     # A validly-signed cookie can outlive both the person it
                     # names (deleted since sealing) and its own authority
