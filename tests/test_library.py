@@ -2,7 +2,10 @@
 
 from conftest import Store, _login, caller_for, save_as
 
+from reef.access import arm
 from reef.attachments import add_attachment
+from reef.db import transaction_scope
+from reef.models import FilePage
 
 
 async def _store(
@@ -67,7 +70,7 @@ async def test_a_person_sees_their_spaces_and_nobody_elses(api, world):
 
 
 async def test_search_filter_and_paging(api, world):
-    """Words match name or description literally; pages do not overlap."""
+    """Words match name or description; pages do not overlap."""
     alice, _bob, _ = world
     await _store(alice, "personal", "roof_100%.txt", "Quote for the roof")
     await _store(alice, "personal", "garden.txt", "Planting plan, 100 bulbs")
@@ -78,10 +81,14 @@ async def test_search_filter_and_paging(api, world):
         "minutes.txt",
         "roof_100%.txt",
     ]
-    # A percent sign and an underscore are searched for as typed.
-    assert _names(await api.get("/api/files", params={"q": "_100%"})) == [
-        "roof_100%.txt"
+    # A percent sign and an underscore are searched for as typed, never as
+    # wildcards; the word "100" also finds the description that holds it.
+    assert sorted(_names(await api.get("/api/files", params={"q": "_100%"}))) == [
+        "garden.txt",
+        "roof_100%.txt",
     ]
+    assert _names(await api.get("/api/files", params={"q": "f_1"})) == ["roof_100%.txt"]
+    assert _names(await api.get("/api/files", params={"q": "%"})) == ["roof_100%.txt"]
     assert _names(await api.get("/api/files?q=roof&space=team")) == ["minutes.txt"]
     assert _names(await api.get("/api/files?space=nobody-has-this")) == []
 
@@ -110,6 +117,7 @@ async def test_a_file_carries_its_engram_and_its_facts(api, world):
     assert set(file) == {
         "space", "key", "filename", "kind", "mime", "size", "description", "added",
         "text_status", "pages", "engram", "folder", "dropped",
+            "match", "match_page",
     }  # fmt: skip
 
 
@@ -283,3 +291,58 @@ async def test_sorting_orders_files_consistently(api, world):
     assert newest == list(reversed(oldest))
 
     assert (await api.get("/api/files?sort=random")).status_code == 400
+
+
+async def test_search_finds_words_in_any_order_and_in_read_text(api, world):
+    """Words match the name, the description and the text read from a file."""
+    alice, bob, _ = world
+    await _store(alice, "personal", "boiler-manual.pdf", "From the installer")
+    await _store(alice, "personal", "scan_0042.txt", "Signed lease for the flat")
+    read = await _store(alice, "personal", "notes.txt", "Loose notes")
+    await _store(bob, "personal", "bob-boiler.txt", "Bob's boiler manual")
+    async with transaction_scope():
+        await arm(caller_for(alice).principal)
+        await FilePage(
+            attachment_id=read.id, number=1, text="Nothing here.", reader="plain"
+        ).save()
+        await FilePage(
+            attachment_id=read.id,
+            number=2,
+            text="The chimney sweep comes every autumn.",
+            reader="plain",
+        ).save()
+    _login(api, alice)
+
+    def found(answer) -> dict[str, tuple]:
+        return {
+            file["filename"]: (file["match"], file["match_page"])
+            for file in answer.json()["files"]
+        }
+
+    # A hyphenated name is found by its words, in any order.
+    assert found(await api.get("/api/files?q=manual boiler")) == {
+        "boiler-manual.pdf": ("name", None)
+    }
+    assert found(await api.get("/api/files?q=lease signed")) == {
+        "scan_0042.txt": ("description", None)
+    }
+    assert found(await api.get("/api/files?q=chimney sweep")) == {
+        "notes.txt": ("text", 2)
+    }
+    # Part of a name still matches as typed.
+    assert found(await api.get("/api/files?q=_004")) == {
+        "scan_0042.txt": ("name", None)
+    }
+    assert found(await api.get("/api/files?q=dishwasher")) == {}
+    # Without a search there is nothing to report.
+    plain = (await api.get("/api/files")).json()["files"]
+    assert {file["match"] for file in plain} == {None}
+
+
+async def test_search_ignores_the_path_in_front_of_a_name(api, world):
+    """A folder a file once came from is not part of its name."""
+    alice, _bob, _ = world
+    await _store(alice, "personal", "Screenshots/2026/fuse box.png", "The fuse box")
+    _login(api, alice)
+    assert (await api.get("/api/files?q=screenshots")).json()["total"] == 0
+    assert (await api.get("/api/files?q=box fuse")).json()["total"] == 1

@@ -182,6 +182,94 @@ def kind_of(mime: str, filename: str = "") -> str:
     return "other"
 
 
+#: What a file without a usable name is called, by kind.
+_UNTITLED = {
+    "pdf": "Untitled PDF",
+    "image": "Untitled image",
+    "document": "Untitled document",
+    "text": "Untitled text",
+    "other": "Untitled file",
+}
+
+
+def display_name(filename: str, object_key: str = "", mime: str = "") -> str:
+    """Give the name a reader should see for a stored file.
+
+    The page and the assistant must call a file the same thing, so both
+    use this: the plain basename, or "Untitled PDF" and the like when the
+    file has no name of its own. Never a storage key or a folder path.
+
+    :param filename: the raw filename stored on the attachment row
+    :param object_key: the attachment's storage key, never to be surfaced
+    :param mime: the stored content type, to say what kind of file it is
+    :returns: a name that is never empty
+    """
+    name = clean_filename(filename, object_key)
+    return name or _UNTITLED[kind_of(mime, name)]
+
+
+#: Files whose name, description or read text holds every word of the
+#: query, in either language, plus files whose name holds the query as
+#: typed. The stored search vector keeps "boiler-manual.pdf" as one word,
+#: so the name is split on punctuation here: "boiler manual" then finds
+#: it. That part is not indexed, which is fine for one person's spaces.
+#: ``page`` is the first page a match was read on, or NULL when the file's
+#: own name or description matched. Row-level security applies as always.
+_MATCH_SQL = """
+    WITH query AS (
+        SELECT websearch_to_tsquery('english', {}) || websearch_to_tsquery('dutch', {})
+            AS words
+    ), base AS (
+        -- Only the name a reader sees is searched, never the path before it.
+        SELECT attachments.id, attachments.search_vector,
+            regexp_replace(attachments.filename, '^.*[/\\\\]', '') AS name
+        FROM attachments
+        WHERE attachments.space_id = ANY({}) AND attachments.status = {}
+    ), named AS (
+        SELECT base.id, base.search_vector,
+            base.name ILIKE {} AS typed,
+            to_tsvector('english', regexp_replace(base.name, '[^[:alnum:]]+', ' ', 'g'))
+            || to_tsvector('dutch', regexp_replace(base.name, '[^[:alnum:]]+', ' ', 'g'))
+                AS name_words
+        FROM base
+    ), found AS (
+        SELECT named.id, named.typed,
+            named.name_words @@ query.words AS named,
+            (named.name_words || named.search_vector) @@ query.words AS own,
+            (
+                SELECT min(file_pages.number) FROM file_pages
+                WHERE file_pages.attachment_id = named.id
+                  AND file_pages.search_vector @@ query.words
+            ) AS page
+        FROM named, query
+    )
+    SELECT id, typed, named, own, page FROM found
+    WHERE typed OR own OR page IS NOT NULL
+"""
+
+
+async def _matches(spaces: list[UUID], query: str) -> dict[UUID, dict]:
+    """Find the files a search matches, and where each one matched.
+
+    :param spaces: the spaces the caller can see
+    :param query: what the person typed, not empty
+    :returns: file id to ``match`` (``"name"``, ``"description"`` or
+        ``"text"``) and ``page``, the page the text was read on, if any
+    """
+    rows = await Attachment.raw(
+        _MATCH_SQL, query, query, spaces, AttachmentStatus.READY.value, _like(query)
+    )
+    found: dict[UUID, dict] = {}
+    for row in rows:
+        if row["typed"] or row["named"]:
+            found[row["id"]] = {"match": "name", "page": None}
+        elif row["own"]:
+            found[row["id"]] = {"match": "description", "page": None}
+        else:
+            found[row["id"]] = {"match": "text", "page": row["page"]}
+    return found
+
+
 def _sort_key(item: dict, sort: str) -> tuple:
     """Build a deterministic sort key for one indexed library entry.
 
@@ -222,7 +310,8 @@ async def list_files(
 
     :param principal: the authenticated person
     :param space: the caller's name for one space, or None for all
-    :param query: words to find in a file's name or description
+    :param query: words to find in a file's name, its description or the
+        text read from it
     :param kind: one of :data:`KINDS`, or None for all kinds
     :param folder: a folder UUID string, ``"unsorted"``, or None for all
     :param subfolders: when ``folder`` is a UUID, include files in descendant
@@ -270,11 +359,13 @@ async def list_files(
     where = Attachment.space_id.is_in(spaces) & (
         Attachment.status == AttachmentStatus.READY.value
     )
+    matches: dict[UUID, dict] | None = None
     if query.strip():
-        pattern = _like(query.strip())
-        where = where & (
-            Attachment.filename.ilike(pattern) | Attachment.description.ilike(pattern)
-        )
+        matches = await _matches(spaces, query.strip())
+        if not matches:
+            where = where & (Attachment.id.is_in([UUID(int=0)]))
+        else:
+            where = where & Attachment.id.is_in(list(matches))
 
     meta_rows = await Attachment.select(
         Attachment.id,
@@ -373,6 +464,10 @@ async def list_files(
                 # Removing a drop deletes its files, so any file that still
                 # names a drop came from one that exists.
                 "dropped": row.jumpstart_batch is not None,
+                # Where a search found the file: "name", "description" or
+                # "text" (with the page it was read on). None without a search.
+                "match": (matches or {}).get(item["id"], {}).get("match"),
+                "match_page": (matches or {}).get(item["id"], {}).get("page"),
             }
             for item in page
             if (row := by_id.get(item["id"])) is not None

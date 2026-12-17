@@ -27,6 +27,7 @@ from reef.attachments import get_attachment
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import get_engram
+from reef.library import display_name
 from reef.links import replacement_refs
 from reef.methods import Caller, method
 from reef.models import AccessKind
@@ -205,7 +206,7 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
             text = f"{text}\n\n{read}"
     return {
         "id": id,
-        "title": attachment.filename or key,
+        "title": display_name(attachment.filename, key, attachment.mime),
         "text": text,
         "url": _app_url(space, ""),
         "metadata": {

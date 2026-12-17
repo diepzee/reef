@@ -63,6 +63,7 @@ from reef.codes import codes
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.indexfields import summary
+from reef.library import display_name
 from reef.links import replacements
 from reef.memory_settings import MemorySettings, for_search
 from reef.models import AttachmentStatus, Engram
@@ -763,7 +764,7 @@ def _row_payload(
         payload = {
             **common,
             "key": row["key"],
-            "filename": row["filename"],
+            "filename": display_name(row["filename"] or "", row["key"]),
             "page": page,
         }
     else:
