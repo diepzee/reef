@@ -16,6 +16,126 @@ from reef.models import Attachment, Folder
 HEADERS = {"X-Reef-Csrf": "1"}
 
 
+async def test_unicode_controls_are_normal_validation_errors(api, world, monkeypatch):
+    """Web creation, renaming and assistant paths reject invisible separators."""
+    from reef.methods import MethodError
+
+    alice, _, _ = world
+    _login(api, alice)
+    existing = await create(api, "Visible")
+    monkeypatch.setattr(capture, "S3ObjectStore", Store)
+    codes = [0, 0x85, 0xAD, 0x61C, 0x2028, 0x2029, 0xFEFF, 0xE0001]
+    codes += list(range(0x200B, 0x2010))
+    codes += list(range(0x202A, 0x202F))
+    codes += list(range(0x2060, 0x206A))
+    for code in codes:
+        name = f"A{chr(code)}"
+        for method, path, body in [
+            ("POST", "/api/folders", {"space": "personal", "name": name}),
+            ("PATCH", f"/api/folders/{existing['id']}", {"name": name}),
+        ]:
+            response = await api.request(method, path, headers=HEADERS, json=body)
+            assert response.status_code == 400, (hex(code), response.text)
+            assert response.json()["error"] == "bad_request"
+            assert "control characters" in response.json()["detail"]
+        with pytest.raises(MethodError) as error:
+            await capture.store_file(
+                caller_for(alice),
+                "Keep",
+                "personal",
+                "x.txt",
+                "eA==",
+                "text/plain",
+                "x",
+                folder=f"Parent/{name}",
+            )
+        assert error.value.code == "invalid_folder"
+    async with transaction_scope():
+        await arm(caller_for(alice).principal)
+        assert await Folder.count() == 1
+        assert await Attachment.count() == 0
+
+
+async def test_nfc_names_and_lowercase_matching_agree_across_writers(api, world):
+    """Web and assistant paths store NFC and use lower rather than casefold."""
+    alice, _, _ = world
+    _login(api, alice)
+    composed = await create(api, "Cafe\u0301")
+    assert composed["name"] == "Café"
+    file = await store(alice, folder="CAFE\u0301")
+    assert str(file.folder_id) == composed["id"]
+    duplicate = await api.post(
+        "/api/folders", headers=HEADERS, json={"space": "personal", "name": "CAFÉ"}
+    )
+    assert duplicate.status_code == 400
+    assert duplicate.json()["detail"] == "A folder with this name already exists here."
+    upper = await create(api, "STRASSE")
+    lower = await create(api, "straße")
+    assert upper["id"] != lower["id"]
+    assert str((await store(alice, folder="Straße")).folder_id) == lower["id"]
+    assert str((await store(alice, folder="strasse")).folder_id) == upper["id"]
+    moved = await api.patch(
+        f"/api/folders/{lower['id']}", headers=HEADERS, json={"name": "Straße"}
+    )
+    assert moved.status_code == 200
+    renamed = await api.patch(
+        f"/api/folders/{upper['id']}",
+        headers=HEADERS,
+        json={"name": "Re\u0301sume\u0301"},
+    )
+    assert renamed.json()["name"] == "Résumé"
+    assert (
+        str((await store(alice, folder="Re\u0301sume\u0301")).folder_id) == upper["id"]
+    )
+    assistant_created = await store(alice, folder="E\u0301tage")
+    async with transaction_scope():
+        await arm(caller_for(alice).principal)
+        row = (
+            await Folder.objects()
+            .where(Folder.id == assistant_created.folder_id)
+            .first()
+        )
+        assert row.name == "Étage"
+
+
+async def test_assistant_unique_violation_becomes_folder_validation(world, monkeypatch):
+    """An index uniqueness error never escapes the assistant as a database error."""
+    from asyncpg import UniqueViolationError
+
+    from reef.methods import MethodError
+
+    alice, _, _ = world
+    original = Folder.raw
+
+    def conflicting_insert(query, *args, **kwargs):
+        """Simulate a database uniqueness violation for an attempted insertion.
+
+        :param query: SQL statement
+        :param args: bound SQL arguments
+        :param kwargs: query options
+        :returns: original query for non-inserts
+        """
+        if query.startswith("INSERT INTO folders"):
+            raise UniqueViolationError("folders_sibling_name")
+        return original(query, *args, **kwargs)
+
+    monkeypatch.setattr(Folder, "raw", conflicting_insert)
+    monkeypatch.setattr(capture, "S3ObjectStore", Store)
+    with pytest.raises(MethodError) as error:
+        await capture.store_file(
+            caller_for(alice),
+            "Keep",
+            "personal",
+            "x.txt",
+            "eA==",
+            "text/plain",
+            "x",
+            folder="Clash",
+        )
+    assert error.value.code == "invalid_folder"
+    assert str(error.value) == "A folder with this name already exists here."
+
+
 async def create(api, name="House", space="personal", parent=None):
     """Create a folder through the API and return its metadata.
 

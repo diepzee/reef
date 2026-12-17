@@ -7,6 +7,7 @@ Unsorted (``folder_id = NULL``) and never deletes a file or its bytes.
 """
 
 from collections import Counter, defaultdict
+from unicodedata import category, normalize
 from uuid import UUID
 
 from asyncpg import UniqueViolationError
@@ -53,16 +54,20 @@ class FolderError(Exception):
 
 
 def _has_control_chars(text: str) -> bool:
-    """Report whether ``text`` contains ASCII or C1 control characters.
+    """Report Unicode controls, formatting marks and line separators.
 
     :param text: raw caller text
     :returns: True when any control character is present
     """
-    return any(ord(char) < 32 or 0x7F <= ord(char) <= 0x9F for char in text)
+    # U+2065 is unassigned (Cn), but sits inside the explicitly refused
+    # U+2060..U+2069 invisible formatting range.
+    return any(
+        category(char) in {"Cc", "Cf", "Zl", "Zp"} or char == "\u2065" for char in text
+    )
 
 
 def validate_folder_name(raw: str) -> str:
-    """Validate and trim a single folder name.
+    """Validate, trim and normalize a single folder name to NFC.
 
     Control characters and slashes are checked before trimming so a leading
     newline or tab is refused rather than silently stripped.
@@ -70,13 +75,13 @@ def validate_folder_name(raw: str) -> str:
     :param raw: proposed folder name
     :raises FolderError: when the name is empty, too long, ``.`` or ``..``,
         or contains ``/``, ``\\`` or control characters
-    :returns: the trimmed folder name
+    :returns: the trimmed NFC folder name
     """
     if _has_control_chars(raw):
         raise FolderError("A folder name cannot contain control characters.")
     if "/" in raw or "\\" in raw:
         raise FolderError("A folder name cannot contain '/' or '\\'.")
-    name = raw.strip()
+    name = normalize("NFC", raw.strip())
     if not name or name in {".", ".."}:
         raise FolderError("Enter a folder name.")
     if len(name) > FOLDER_NAME_CHARS:
@@ -148,7 +153,7 @@ def _build_tree(
     for siblings in children_of.values():
         siblings.sort(
             key=lambda item: (
-                item["name"].casefold(),
+                item["name"].lower(),
                 item["name"],
                 item["created_at"],
                 str(item["id"]),
@@ -280,15 +285,18 @@ async def ensure_folder_path(
     parent_id: UUID | None = None
     actual_parts: list[str] = []
     for segment in segments:
-        inserted = await Folder.raw(
-            "INSERT INTO folders (id, space_id, parent_id, name, created_at) "
-            "VALUES (gen_random_uuid(), {}, {}, {}, LOCALTIMESTAMP) "
-            f"ON CONFLICT (space_id, COALESCE(parent_id, '{_NIL_UUID}'::uuid), lower(name)) "
-            "DO NOTHING RETURNING id, name",
-            space_id,
-            parent_id,
-            segment,
-        )
+        try:
+            inserted = await Folder.raw(
+                "INSERT INTO folders (id, space_id, parent_id, name, created_at) "
+                "VALUES (gen_random_uuid(), {}, {}, {}, LOCALTIMESTAMP) "
+                f"ON CONFLICT (space_id, COALESCE(parent_id, '{_NIL_UUID}'::uuid), lower(name)) "
+                "DO NOTHING RETURNING id, name",
+                space_id,
+                parent_id,
+                segment,
+            )
+        except UniqueViolationError:
+            raise FolderError("A folder with this name already exists here.") from None
         if inserted:
             parent_id = inserted[0]["id"]
             actual_parts.append(inserted[0]["name"])
@@ -478,10 +486,9 @@ async def create_folder(
     if depth > FOLDER_MAX_DEPTH:
         raise FolderError(f"Folders can nest at most {FOLDER_MAX_DEPTH} levels deep.")
 
-    lowered = clean_name.casefold()
+    lowered = clean_name.lower()
     if any(
-        row["parent_id"] == parent_id and row["name"].casefold() == lowered
-        for row in rows
+        row["parent_id"] == parent_id and row["name"].lower() == lowered for row in rows
     ):
         raise FolderError("A folder with this name already exists here.")
 
@@ -567,11 +574,11 @@ async def update_folder(
     if new_depth + extra_height > FOLDER_MAX_DEPTH:
         raise FolderError(f"Folders can nest at most {FOLDER_MAX_DEPTH} levels deep.")
 
-    lowered = next_name.casefold()
+    lowered = next_name.lower()
     if any(
         row["id"] != folder_id
         and row["parent_id"] == next_parent
-        and row["name"].casefold() == lowered
+        and row["name"].lower() == lowered
         for row in rows
     ):
         raise FolderError("A folder with this name already exists here.")
