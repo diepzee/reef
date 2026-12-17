@@ -1102,11 +1102,12 @@ async def _list_files(request: Request, principal: Principal) -> dict:
     """Return the file library: stored files the person can see.
 
     :param request: the incoming request, with optional ``space``, ``q``,
-        ``limit`` and ``offset`` query parameters
+        ``kind``, ``sort``, ``limit`` and ``offset`` query parameters
     :param principal: the authenticated person
-    :raises BadRequest: when ``limit`` or ``offset`` is not a number, or
-        ``offset`` is out of range
-    :returns: ``total``, ``files`` and ``spaces``
+    :raises BadRequest: when ``limit`` or ``offset`` is not a number,
+        ``offset`` is out of range, or ``kind`` or ``sort`` is unknown
+    :returns: ``total``, ``files``, ``spaces``, ``space_counts`` and
+        ``kind_counts``
     """
     params = request.query_params
     try:
@@ -1118,10 +1119,18 @@ async def _list_files(request: Request, principal: Principal) -> dict:
     # is anywhere near this large, so such a number is a mistake.
     if not 0 <= offset <= 1_000_000:
         raise BadRequest("'offset' is out of range")
+    kind = params.get("kind") or None
+    if kind is not None and kind not in library.KINDS:
+        raise BadRequest(f"'kind' must be one of {', '.join(library.KINDS)}")
+    sort = params.get("sort") or "newest"
+    if sort not in library.SORTS:
+        raise BadRequest(f"'sort' must be one of {', '.join(library.SORTS)}")
     return await library.list_files(
         principal,
         space=params.get("space") or None,
         query=params.get("q", ""),
+        kind=kind,
+        sort=sort,
         limit=limit,
         offset=offset,
     )
