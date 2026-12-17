@@ -11,6 +11,8 @@ import { MemoryRouter } from "react-router-dom";
 class FakeApiError extends Error {}
 
 let asked: string[] = [];
+let folderAnswer: { spaces: import("../useFolders").FolderSpace[] } = { spaces: [] };
+let sent: { method: string; path: string; body: unknown }[] = [];
 let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: [] });
 
 // A mock of `../api` replaces the module for the whole run, so it carries
@@ -18,6 +20,7 @@ let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: []
 mock.module("../api", () => ({
   ApiError: FakeApiError,
   apiGet: (path: string) => {
+    if (path === "/api/folders") return Promise.resolve(folderAnswer);
     asked.push(path);
     try {
       return Promise.resolve(answer(path));
@@ -25,7 +28,10 @@ mock.module("../api", () => ({
       return Promise.reject(problem);
     }
   },
-  apiSend: () => Promise.resolve({}),
+  apiSend: (method: string, path: string, body: unknown) => {
+    sent.push({ method, path, body });
+    return Promise.resolve({});
+  },
   apiDownload: () => Promise.resolve(),
 }));
 
@@ -69,11 +75,131 @@ function show() {
 }
 
 beforeEach(() => {
+  folderAnswer = { spaces: [] };
+  sent = [];
   asked = [];
   answer = () => ({ total: 0, spaces: [], files: [] });
 });
 
 afterEach(cleanup);
+
+/** Provide a writable or read-only space with a nested folder. */
+function folders(writable = true) {
+  folderAnswer = { spaces: [{ space: "personal", writable, total_files: 2, unsorted_files: 2,
+    folders: [{ id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 0 },
+      { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 0, total_file_count: 0 }] }] };
+  answer = () => ({ total: 2, spaces: ["personal"], files: [file("one.txt"), file("two.txt")] });
+}
+
+test("folder picker filters files and supports creating empty subfolders", async () => {
+  folders();
+  show();
+  await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  await waitFor(() => expect(asked.some((path) => path.includes("folder=house"))).toBe(true));
+  fireEvent.click(screen.getByText("New subfolder"));
+  // Nothing is sent until the name is typed and saved.
+  expect(sent).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText("New folder in House"), { target: { value: " Receipts " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Receipts", parent_id: "house" } }));
+});
+
+test("selection moves several files through a keyboard accessible picker", async () => {
+  folders(); show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  expect(screen.getByText("2 files selected")).toBeDefined();
+  fireEvent.click(screen.getByText("Move to…"));
+  fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "contracts" } });
+  fireEvent.click(screen.getByRole("button", { name: "Move" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt", "attachments/two.txt"], folder_id: "contracts" } }));
+});
+
+test("folder deletion confirms that files go to Unsorted", async () => {
+  folders(); show(); await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  fireEvent.click(screen.getByText("Delete folder"));
+  const question = screen.getByRole("alertdialog");
+  expect(question.textContent).toContain("Unsorted");
+  expect(question.textContent).toContain("No file is deleted");
+  // Cancel sends nothing.
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(sent).toHaveLength(0);
+  fireEvent.click(screen.getByText("Delete folder"));
+  fireEvent.click(screen.getByRole("button", { name: "Yes, delete folder" }));
+  await waitFor(() => expect(sent[0]?.method).toBe("DELETE"));
+});
+
+test("with one space, a folder can be made without choosing the space first", async () => {
+  folders(); show(); await screen.findByText("one.txt");
+  fireEvent.click(screen.getByText("New folder"));
+  fireEvent.change(screen.getByLabelText("New folder in personal"), { target: { value: "Work" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Work", parent_id: null } }));
+});
+
+test("viewers can browse folders but cannot select or change files", async () => {
+  folders(false); show(); await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  expect(screen.queryByText("New subfolder")).toBeNull();
+  expect(screen.queryByText("Delete folder")).toBeNull();
+  expect(screen.queryByLabelText("Select one.txt")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Show details for one.txt"));
+  expect(screen.queryByText("Move to…")).toBeNull();
+});
+
+test("a dragged row carries its file, or every ticked file", async () => {
+  folders(); show();
+  const link = await screen.findByText("one.txt");
+  let payload = "";
+  const dataTransfer = { setData: (_type: string, value: string) => { payload = value; } };
+  fireEvent.dragStart(link.closest("li")!, { dataTransfer });
+  expect(JSON.parse(payload)).toEqual(["attachments/one.txt"]);
+  fireEvent.click(screen.getByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  fireEvent.dragStart(link.closest("li")!, { dataTransfer });
+  expect(JSON.parse(payload)).toEqual(["attachments/one.txt", "attachments/two.txt"]);
+});
+
+test("an open folder asks for its subfolders too and marks where each file sits", async () => {
+  folders();
+  answer = () => ({ total: 2, spaces: ["personal"], files: [
+    file("one.txt", { folder: { id: "house", path: "House", name: "House" } }),
+    file("two.txt", { folder: { id: "contracts", path: "House/Contracts", name: "Contracts" } }),
+  ] });
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=house"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  const two = await screen.findByText("two.txt");
+  expect(asked.some((path) => path.includes("folder=house") && path.includes("subfolders=true"))).toBe(true);
+  expect(two.closest("li")!.querySelector(".files-folder-chip")!.textContent).toBe("Contracts");
+  expect(screen.getByText("one.txt").closest("li")!.querySelector(".files-folder-chip")).toBeNull();
+});
+
+test("Unsorted does not ask for subfolders", async () => {
+  folders();
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=unsorted"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  await screen.findByText("one.txt");
+  expect(asked.some((path) => path.includes("subfolders"))).toBe(false);
+});
+
+test("the chosen folder comes from the address", async () => {
+  folders();
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=contracts"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(asked.some((path) => path.includes("folder=contracts") && path.includes("space=personal"))).toBe(true));
+  expect(await screen.findByText("New subfolder")).toBeDefined();
+});
 
 test("descriptions stay hidden until a row is expanded", async () => {
   answer = () => ({

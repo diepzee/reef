@@ -4760,3 +4760,226 @@ button.jumpstart-remove:hover:not(:disabled) {
     padding: 0 7px;
   }
 }
+
+/* The folder bar above the file list; the tree is in the sidebar. */
+.files-folders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+
+.files-folder-picker {
+  flex: 0 1 260px;
+  min-width: 0;
+}
+
+.files-folder-actions {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.files-folder-actions > button {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: var(--text-sm);
+}
+
+.files-folder-actions > button.files-folder-danger {
+  color: var(--danger);
+}
+
+.files-folder-move {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.files-folder-move select {
+  width: auto;
+  max-width: 220px;
+}
+
+.files-folder-name,
+.files-folder-confirm {
+  width: 100%;
+  max-width: 460px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  font-size: var(--text-sm);
+}
+
+.files-folder-name label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-secondary);
+}
+
+.files-folder-confirm p {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.files-folder-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Folders unfolded under "Files" in the sidebar. */
+.side-folders {
+  margin-bottom: 4px;
+}
+
+.side-page.side-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+}
+
+.side-folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-folder-space {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.side-page.side-folder-over {
+  border-color: var(--accent);
+  background: var(--accent-ring);
+  color: var(--ink);
+}
+
+/* Choosing files and moving them. */
+.files-row.files-row-pick {
+  grid-template-columns: 18px 26px auto minmax(0, 1fr) auto;
+}
+
+.files-pick {
+  margin: 0 0 0 4px;
+}
+
+.files-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  font-size: var(--text-sm);
+}
+
+.files-move label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.files-move select {
+  flex: 1;
+  min-width: 0;
+}
+
+.files-detail-folder {
+  margin-right: auto;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 700px) {
+  .files-folder-picker {
+    flex-basis: 100%;
+  }
+
+  .files-row.files-row-pick {
+    grid-template-columns: 18px 26px auto minmax(0, 1fr);
+  }
+
+  .files-row-pick .files-row-meta {
+    grid-column: 3 / -1;
+  }
+}
+
+.files-folder-chip {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* One folder in the sidebar: fold arrow, icon, name, count. */
+.side-folder-line {
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+}
+
+.side-folder-line:hover,
+.side-folder-line.active {
+  background: var(--subtle);
+}
+
+.side-folder-line.side-folder-over {
+  border-color: var(--accent);
+  background: var(--accent-ring);
+}
+
+.side-folder-line .side-twist {
+  width: 18px;
+  height: 24px;
+}
+
+.side-folder-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 8px 4px 2px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.side-folder-line:hover .side-folder-link,
+.side-folder-line.active .side-folder-link {
+  color: var(--ink);
+}
+
+.side-folder-line.active .side-folder-link {
+  font-weight: 500;
+}
+
+/* "Files" keeps its icon in line with Home and Index: the fold arrow sits
+   after the name, not in front of it. */
+.side-row.side-row-files .side-item {
+  padding-left: 8px;
+}
+
+.side-row-files .side-twist {
+  width: 26px;
+}

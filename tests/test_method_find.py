@@ -708,6 +708,7 @@ async def test_open_engram_and_file(household, store):
         "space": "personal",
         "key": key,
         "filename": "policy.pdf",
+        "folder": None,
         "mime": "application/pdf",
         "size": 4,
         "description": "The house insurance policy.",

@@ -8,9 +8,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
-import { ApiError, apiGet } from "../api";
+import { ApiError, apiGet, apiSend } from "../api";
+import { FileFolders } from "./FileFolders";
+import { FOLDERS_CHANGED, announceFoldersChanged, useFolders } from "../useFolders";
 import { relativeTime } from "../relativeTime";
 
 export type FileKind = "pdf" | "image" | "document" | "text" | "other";
@@ -30,6 +32,7 @@ export interface LibraryFile {
   pages: number | null;
   engram: { path: string; title: string } | null;
   dropped: boolean;
+  folder?: { id: string; path: string; name: string } | null;
 }
 
 interface Listing {
@@ -492,15 +495,26 @@ function FileRow({
   index,
   open,
   showSpace,
+  inFolder,
   noteMatch,
   onToggle,
+  selected,
+  onSelect,
+  onMove,
+  onDrag,
 }: {
   file: LibraryFile;
   index: number;
   open: boolean;
   showSpace: boolean;
+  /** The file's folder, as seen from the folder that is open; null to hide it. */
+  inFolder: string | null;
   noteMatch: boolean;
   onToggle: () => void;
+  selected: boolean;
+  onSelect?: () => void;
+  onMove?: () => void;
+  onDrag: (event: React.DragEvent) => void;
 }) {
   const kind = kindOf(file);
   const name = displayNameOf(file);
@@ -510,13 +524,22 @@ function FileRow({
 
   /** Toggle details when clicking non-interactive space on the row. */
   function handleRowClick(event: React.MouseEvent<HTMLDivElement>) {
-    if ((event.target as HTMLElement).closest("a, button")) return;
+    if ((event.target as HTMLElement).closest("a, button, input, select")) return;
     onToggle();
   }
 
   return (
-    <li className={`files-item ${open ? "files-item-open" : ""}`}>
-      <div className="files-row" onClick={handleRowClick}>
+    <li className={`files-item ${open ? "files-item-open" : ""}`} draggable={Boolean(onSelect)} onDragStart={onDrag}>
+      <div className={`files-row ${onSelect ? "files-row-pick" : ""}`} onClick={handleRowClick}>
+        {onSelect && (
+          <input
+            type="checkbox"
+            className="files-pick"
+            aria-label={`Select ${name.text}`}
+            checked={selected}
+            onChange={onSelect}
+          />
+        )}
         <button
           type="button"
           className="files-twist"
@@ -556,6 +579,11 @@ function FileRow({
 
         <div className="files-row-meta">
           {showSpace && <span className="files-space-chip">{file.space}</span>}
+          {inFolder && (
+            <span className="files-space-chip files-folder-chip" title={file.folder?.path}>
+              {inFolder}
+            </span>
+          )}
           {attention && (
             <span className={`files-status-chip files-status-${attention.tone}`}>
               {attention.label}
@@ -620,6 +648,14 @@ function FileRow({
           </dl>
 
           <div className="files-detail-actions">
+            <span className="files-detail-folder">
+              Folder: {file.folder?.path ?? "Unsorted"}
+            </span>
+            {onMove && (
+              <button type="button" onClick={onMove}>
+                Move to…
+              </button>
+            )}
             <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="button files-open-link">
               Open file
             </a>
@@ -630,10 +666,32 @@ function FileRow({
   );
 }
 
+/**
+ * Name a file's folder as seen from the folder that is open.
+ *
+ * Inside "House", a file in "House/Contracts" is marked "Contracts". A file
+ * directly in the open folder gets no mark.
+ */
+export function folderSeenFrom(file: LibraryFile, opened: string, openedPath: string): string | null {
+  if (!file.folder || file.folder.id === opened) return null;
+  const path = file.folder.path;
+  return openedPath && path.startsWith(`${openedPath}/`) ? path.slice(openedPath.length + 1) : path;
+}
+
 /** The `/app/files` library view. */
 export default function Files() {
+  // The chosen space and folder live in the address, so the sidebar's
+  // folder links, the back button and a shared link all agree with the page.
+  const [params, setParams] = useSearchParams();
+  const space = params.get("space") ?? "";
+  const folder = params.get("folder") ?? "";
+  const { spaces: folderSpaces, failed: foldersFailed } = useFolders(true);
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [moveKeys, setMoveKeys] = useState<string[] | null>(null);
+  const [destination, setDestination] = useState("");
   const [query, setQuery] = useState("");
-  const [space, setSpace] = useState("");
   const [kind, setKind] = useState<FileKind | "">("");
   const [sort, setSort] = useState<FileSort>("newest");
   const [groupChoice, setGroupChoice] = useState<FileGroup | null>(null);
@@ -654,6 +712,11 @@ export default function Files() {
     if (query.trim()) params.set("q", query.trim());
     if (space) params.set("space", space);
     if (kind) params.set("kind", kind);
+    if (folder) {
+      params.set("folder", folder);
+      // A folder shows what is in its subfolders too, as its count says.
+      if (folder !== "unsorted") params.set("subfolders", "true");
+    }
     return apiGet<Listing>(`/api/files?${params}`);
   }
 
@@ -664,6 +727,8 @@ export default function Files() {
   useEffect(() => {
     let stale = false;
     search.current += 1;
+    setSelected(new Set());
+    setMoveKeys(null);
     const queryChanged = prevQuery.current !== query;
     prevQuery.current = query;
     setLoading(true);
@@ -687,7 +752,47 @@ export default function Files() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [query, space, kind, sort]);
+  }, [query, space, kind, sort, folder, revision]);
+
+  // A file dropped on a folder in the sidebar changes this list too.
+  useEffect(() => {
+    const reload = () => setRevision((value) => value + 1);
+    window.addEventListener(FOLDERS_CHANGED, reload);
+    return () => window.removeEventListener(FOLDERS_CHANGED, reload);
+  }, []);
+
+  /** Navigate without retaining a hidden selection. */
+  function chooseFolder(alias: string, id: string) {
+    const next: Record<string, string> = {};
+    if (alias) next.space = alias;
+    if (id) next.folder = id;
+    setParams(next);
+    setSelected(new Set());
+    setMoveKeys(null);
+  }
+
+  /** Refresh both the tree counts and file list after a successful change. */
+  async function change(action: () => Promise<unknown>) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await action();
+      setSelected(new Set()); setMoveKeys(null); setError(null);
+      announceFoldersChanged();
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Could not change folders.");
+    } finally { setBusy(false); }
+  }
+
+  /** Move files by their immutable storage keys. */
+  async function moveFiles(keys: string[], id: string | null) {
+    await change(() => apiSend("POST", "/api/files/move", { keys, folder_id: id }));
+  }
+
+  /** Open the same destination picker for single and multiple files. */
+  function beginMove(keys: string[]) {
+    setDestination(""); setMoveKeys(keys);
+  }
 
   /** Load the next page and append unseen rows without duplicating shifted entries. */
   async function showMore() {
@@ -739,8 +844,9 @@ export default function Files() {
   /** Reset search text, space filter and kind filter. */
   function clearFilters() {
     setQuery("");
-    setSpace("");
     setKind("");
+    setParams({});
+    setSelected(new Set());
   }
 
   const spaces = listing?.spaces ?? [];
@@ -783,7 +889,7 @@ export default function Files() {
   );
   const showKindBar = visibleKinds.length > 1 || kind !== "";
 
-  const filtering = query.trim() !== "" || space !== "" || kind !== "";
+  const filtering = query.trim() !== "" || space !== "" || kind !== "" || folder !== "";
 
   const groups = useMemo(
     () => (listing ? groupFiles(listing.files, effectiveGroup, spaces) : []),
@@ -802,6 +908,8 @@ export default function Files() {
     }
   }
 
+  const openedPath =
+    folderSpaces.flatMap((item) => item.folders).find((entry) => entry.id === folder)?.path ?? "";
   const showSpaceOnRows = hasMultipleSpaces && space === "" && effectiveGroup !== "space";
   let rowIndex = 0;
 
@@ -826,6 +934,33 @@ export default function Files() {
         )}
       </div>
 
+      <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} busy={busy} />
+      {foldersFailed && <div className="notice">Could not load folders.</div>}
+      {selected.size > 0 && !moveKeys && (
+        <div className="files-move">
+          <span>
+            {selected.size} {selected.size === 1 ? "file" : "files"} selected
+          </span>
+          <button type="button" className="primary" disabled={busy} onClick={() => beginMove([...selected])}>
+            Move to…
+          </button>
+          <button type="button" onClick={() => setSelected(new Set())}>
+            Clear
+          </button>
+        </div>
+      )}
+      {moveKeys && <form className="files-move" aria-label="Move files" onSubmit={(event) => { event.preventDefault(); void moveFiles(moveKeys, destination || null); }}>
+        <label>Move {moveKeys.length} {moveKeys.length === 1 ? "file" : "files"} to
+          <select autoFocus aria-label="Destination folder" value={destination} onChange={(event) => setDestination(event.target.value)}>
+            <option value="">Unsorted</option>
+            {folderSpaces.filter((item) => item.writable && moveKeys.every((key) => listing?.files.find((file) => file.key === key)?.space === item.space)).map((item) => <optgroup key={item.space} label={item.space}>
+              {item.folders.map((entry) => <option key={entry.id} value={entry.id}>{entry.path}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <button disabled={busy} type="submit" className="primary">Move</button>
+        <button disabled={busy} type="button" onClick={() => setMoveKeys(null)}>Cancel</button>
+      </form>}
       <div className="files-toolbar">
         {hasMultipleSpaces && (
           <div className="files-chips" role="group" aria-label="Filter by space">
@@ -833,7 +968,7 @@ export default function Files() {
               type="button"
               className={`files-chip ${space === "" ? "files-chip-active" : ""}`}
               aria-pressed={space === ""}
-              onClick={() => setSpace("")}
+              onClick={() => chooseFolder("", "")}
             >
               <span>All spaces</span>
               {spaceCounts && <span className="files-chip-count">{allSpacesCount}</span>}
@@ -844,7 +979,7 @@ export default function Files() {
                 type="button"
                 className={`files-chip ${space === name ? "files-chip-active" : ""}`}
                 aria-pressed={space === name}
-                onClick={() => setSpace(name)}
+                onClick={() => chooseFolder(name, "")}
               >
                 <span>{name}</span>
                 {spaceCounts && <span className="files-chip-count">{spaceCounts[name] ?? 0}</span>}
@@ -1039,8 +1174,17 @@ export default function Files() {
                           index={idx}
                           open={openRows.has(key)}
                           showSpace={showSpaceOnRows}
+                          inFolder={folderSeenFrom(file, folder, openedPath)}
                           noteMatch={matchesDescriptionOnly(file, query)}
                           onToggle={() => toggleRow(key)}
+                          selected={selected.has(file.key)}
+                          onSelect={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => setSelected((previous) => {
+                            const next = new Set(previous);
+                            if (next.has(file.key)) next.delete(file.key); else next.add(file.key);
+                            return next;
+                          }) : undefined}
+                          onMove={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => beginMove([file.key]) : undefined}
+                          onDrag={(event) => event.dataTransfer.setData("application/reef-files", JSON.stringify(selected.has(file.key) ? [...selected] : [file.key]))}
                         />
                       );
                     })}

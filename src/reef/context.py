@@ -232,6 +232,9 @@ async def build_index(principal: Principal) -> IndexPayload:
     spaces = await accessible_spaces(principal)
     aliases = await alias_map(principal)
     space_ids = [space.id for space in spaces]
+    from reef.folders import folder_paths
+
+    paths = await folder_paths(space_ids)
     engrams = await _indexed_engrams(space_ids)
     await _queue_backfills(principal, engrams)
     inbound = await inbound_counts([engram["id"] for engram in engrams])
@@ -302,6 +305,7 @@ async def build_index(principal: Principal) -> IndexPayload:
         by_space[attachment.space_id].attachments.append(
             {
                 "key": attachment.object_key,
+                "folder": paths.get(attachment.folder_id, {}).get("path"),
                 "filename": attachment.filename
                 or attachment.object_key.rsplit("/", 1)[-1],
                 "mime": attachment.mime,

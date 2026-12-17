@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import PurePosixPath
 from uuid import UUID
 
+from reef import folders
 from reef.access import Principal, accessible_spaces, alias_map
 from reef.models import Attachment, AttachmentStatus, Engram
 
@@ -206,6 +207,8 @@ async def list_files(
     space: str | None = None,
     query: str = "",
     kind: str | None = None,
+    folder: str | None = None,
+    subfolders: bool = False,
     sort: str = "newest",
     limit: int = 50,
     offset: int = 0,
@@ -213,18 +216,21 @@ async def list_files(
     """List stored files the principal can see, with filters and counts.
 
     Only files whose bytes reached storage are listed, as in the index. A
-    space name the principal does not have gives an empty list, not an
-    error: the page offers only the person's own spaces, so anything else
-    is a stale address.
+    space name or folder id the principal does not have gives an empty list,
+    not an error: the page offers only the person's own spaces and folders,
+    so anything else is a stale address.
 
     :param principal: the authenticated person
     :param space: the caller's name for one space, or None for all
     :param query: words to find in a file's name or description
     :param kind: one of :data:`KINDS`, or None for all kinds
+    :param folder: a folder UUID string, ``"unsorted"``, or None for all
+    :param subfolders: when ``folder`` is a UUID, include files in descendant
+        subfolders as well
     :param sort: one of :data:`SORTS`, defaulting to ``"newest"``
     :param limit: how many files to return, at most :data:`PAGE_MAX`
     :param offset: how many files to skip
-    :raises ValueError: when ``kind`` or ``sort`` is not recognized
+    :raises ValueError: when ``kind``, ``folder`` or ``sort`` is not recognized
     :returns: ``total``, ``files``, ``spaces``, ``space_counts`` and
         ``kind_counts``
     """
@@ -232,6 +238,12 @@ async def list_files(
         raise ValueError(f"unknown kind: {kind!r}")
     if sort not in SORTS:
         raise ValueError(f"unknown sort: {sort!r}")
+    folder_uuid: UUID | None = None
+    if folder is not None and folder != folders.UNSORTED:
+        try:
+            folder_uuid = UUID(folder)
+        except ValueError:
+            raise ValueError(f"unknown folder: {folder!r}") from None
 
     aliases = await alias_map(principal)
     spaces = [found.id for found in await accessible_spaces(principal)]
@@ -246,6 +258,15 @@ async def list_files(
             "kind_counts": {entry: 0 for entry in KINDS},
         }
 
+    paths: dict[UUID, dict] | None = None
+    matching_folders: set[UUID] | None = None
+    if folder_uuid is not None:
+        if subfolders:
+            matching_folders = await folders.subtree_ids(spaces, folder_uuid)
+        else:
+            paths = await folders.folder_paths(spaces)
+            matching_folders = {folder_uuid} if folder_uuid in paths else set()
+
     where = Attachment.space_id.is_in(spaces) & (
         Attachment.status == AttachmentStatus.READY.value
     )
@@ -258,6 +279,7 @@ async def list_files(
     meta_rows = await Attachment.select(
         Attachment.id,
         Attachment.space_id,
+        Attachment.folder_id,
         Attachment.object_key,
         Attachment.filename,
         Attachment.mime,
@@ -269,6 +291,11 @@ async def list_files(
     space_counts = {name: 0 for name in names}
     kind_counts = {entry: 0 for entry in KINDS}
     for row in meta_rows:
+        row_folder = row["folder_id"]
+        if folder == folders.UNSORTED and row_folder is not None:
+            continue
+        if matching_folders is not None and row_folder not in matching_folders:
+            continue
         alias = aliases[row["space_id"]]
         name = clean_filename(row["filename"], row["object_key"])
         file_kind = kind_of(row["mime"], name)
@@ -309,6 +336,12 @@ async def list_files(
     )
     by_id = {row.id: row for row in rows}
     engrams = await _engrams({row.engram_id for row in rows if row.engram_id})
+    if paths is None:
+        paths = (
+            await folders.folder_paths(spaces)
+            if any(row.folder_id is not None for row in rows)
+            else {}
+        )
     return {
         "total": total,
         "spaces": names,
@@ -327,6 +360,16 @@ async def list_files(
                 "text_status": row.text_status,
                 "pages": row.pages,
                 "engram": engrams.get(row.engram_id),
+                "folder": (
+                    {
+                        "id": info["id"],
+                        "name": info["name"],
+                        "path": info["path"],
+                    }
+                    if row.folder_id is not None
+                    and (info := paths.get(row.folder_id)) is not None
+                    else None
+                ),
                 # Removing a drop deletes its files, so any file that still
                 # names a drop came from one that exists.
                 "dropped": row.jumpstart_batch is not None,

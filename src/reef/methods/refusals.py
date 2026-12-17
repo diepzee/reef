@@ -16,6 +16,7 @@ from reef.engrams import (
     ProtectedPath,
     VersionConflict,
 )
+from reef.folders import FolderError
 from reef.links import RelationRefused
 from reef.methods import MESSAGES, MethodError
 from reef.promotion import PromotionError
@@ -45,6 +46,8 @@ def refusals(path: str | None = None) -> Iterator[None]:
     """
     try:
         yield
+    except FolderError as error:
+        raise MethodError("invalid_folder", str(error)) from None
     except ReadOnlyMembership:
         raise MethodError("read_only") from None
     except AccessDenied:

@@ -132,3 +132,24 @@ test("collapsed icon rail renders accessible links and expands spaces on click",
   fireEvent.click(spacesBtn);
   expect(expanded).toBe(true);
 });
+
+test("Files folds open and shut with its own arrow", () => {
+  // Shut by default away from the Files page, and it says it can open.
+  renderSidebar("/");
+  const arrow = screen.getByRole("button", { name: "Expand Files" });
+  expect(arrow.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+  fireEvent.click(arrow);
+  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Files" }));
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+  // The choice outlives the page, also on the Files page itself.
+  cleanup();
+  renderSidebar("/files");
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+});
+
+test("on the Files page the folders are open until you fold them", () => {
+  renderSidebar("/files");
+  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
+});

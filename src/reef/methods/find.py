@@ -366,6 +366,11 @@ async def _sources(
                 row["updated_at"].isoformat(),
             )
     if files:
+        from reef.folders import file_folder_paths
+
+        paths = await file_folder_paths([hit["key"] for hit in files])
+        for hit in files:
+            hit["folder"] = paths.get(hit["key"])
         rows = await Attachment.select(
             Attachment.space_id, Attachment.object_key, Attachment.created_at
         ).where(
@@ -395,6 +400,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             "space": space,
             "engram": None,
             "title": hit["filename"] or hit["key"].rsplit("/", 1)[-1],
+            "folder": hit.get("folder"),
             "passage": hit["snippet"],
             "author": author,
             "updated_at": updated_at,
@@ -763,6 +769,9 @@ async def _read_file(
         return None
     ttl = get_settings().files.signed_url_ttl_seconds
     filename = attachment.filename or key.rsplit("/", 1)[-1]
+    from reef.folders import folder_paths
+
+    paths = await folder_paths([attachment.space_id])
     url = await S3ObjectStore().signed_url(
         key, ttl, mime=attachment.mime, filename=filename
     )
@@ -771,6 +780,7 @@ async def _read_file(
         "space": space,
         "key": key,
         "filename": filename,
+        "folder": paths.get(attachment.folder_id, {}).get("path"),
         "mime": attachment.mime,
         "size": attachment.byte_size,
         "description": attachment.description,

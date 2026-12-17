@@ -218,6 +218,7 @@ async def add_attachment(
     description: str,
     store: ObjectStore,
     engram_path: str | None = None,
+    folder: str | None = None,
     jumpstart_batch: UUID | None = None,
     jumpstart_item: int | None = None,
 ) -> Attachment:
@@ -244,6 +245,7 @@ async def add_attachment(
     :param description: text description, always required
     :param store: object store to write to
     :param engram_path: engram in the same space to associate with, if any
+    :param folder: optional folder path; missing folders are created
     :param jumpstart_batch: private drop, only supplied by the Jumpstart upload
     :param jumpstart_item: immutable manifest slot within that drop
     :returns: the stored attachment, status READY
@@ -263,6 +265,9 @@ async def add_attachment(
             # Jumpstart expiry reads this same database clock, not the host timezone.
             timestamp = (await Attachment.raw("SELECT LOCALTIMESTAMP AS created_at"))[0]
         space = await resolve_writable_space(principal, alias)
+        from reef.folders import ensure_folder_path
+
+        folder_id, _ = await ensure_folder_path(principal, space.id, folder)
         engram_id = None
         if engram_path is not None:
             engram = (
@@ -286,6 +291,7 @@ async def add_attachment(
         attachment = Attachment(
             space_id=space.id,
             engram_id=engram_id,
+            folder_id=folder_id,
             object_key=key,
             filename=filename,
             mime=mime,
@@ -313,7 +319,7 @@ async def add_attachment(
             async with transaction_scope():
                 await arm(principal)
                 attachment.status = AttachmentStatus.FAILED.value
-                await attachment.save()
+                await attachment.save(columns=[Attachment.status])
         except Exception:
             logger.exception("could not mark attachment %s failed", key)
         raise
@@ -339,7 +345,7 @@ async def add_attachment(
                         "This upload expired; its replacement is kept."
                     )
             attachment.status = AttachmentStatus.READY.value
-            await attachment.save()
+            await attachment.save(columns=[Attachment.status])
             if jumpstart_batch is not None:
                 await jumpstart.claim(principal, attachment.id)
             await queue_reading(principal, attachment, data[:HEAD_BYTES])

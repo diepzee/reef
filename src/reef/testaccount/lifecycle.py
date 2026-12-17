@@ -33,7 +33,15 @@ from reef.jobs import (
     EMBED_FILE,
     READ_FILE,
 )
-from reef.models import Attachment, Engram, Job, Promotion, Revision, TestAccount
+from reef.models import (
+    Attachment,
+    Engram,
+    Folder,
+    Job,
+    Promotion,
+    Revision,
+    TestAccount,
+)
 from reef.testaccount.fixture import load_fixture, read_fixture
 
 logger = logging.getLogger(__name__)
@@ -219,6 +227,7 @@ async def _wipe(principal: Principal) -> list[str]:
     if engram_ids:
         await Revision.delete().where(Revision.engram_id.is_in(engram_ids))
     await Attachment.delete().where(Attachment.space_id.is_in(space_ids))
+    await Folder.delete().where(Folder.space_id.is_in(space_ids))
     await Engram.delete().where(Engram.space_id.is_in(space_ids))
     return keys
 
