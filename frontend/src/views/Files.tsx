@@ -526,8 +526,16 @@ function FileRow({
 
   return (
     <li className={`files-item ${open ? "files-item-open" : ""}`} draggable={Boolean(onSelect)} onDragStart={onDrag}>
-      <div className="files-row" onClick={handleRowClick}>
-        {onSelect && <input type="checkbox" aria-label={`Select ${name.text}`} checked={selected} onChange={onSelect} />}
+      <div className={`files-row ${onSelect ? "files-row-pick" : ""}`} onClick={handleRowClick}>
+        {onSelect && (
+          <input
+            type="checkbox"
+            className="files-pick"
+            aria-label={`Select ${name.text}`}
+            checked={selected}
+            onChange={onSelect}
+          />
+        )}
         <button
           type="button"
           className="files-twist"
@@ -631,8 +639,14 @@ function FileRow({
           </dl>
 
           <div className="files-detail-actions">
-            {onMove && <button type="button" onClick={onMove}>Move to…</button>}
-            <span>{file.folder?.path ?? "Unsorted"}</span>
+            <span className="files-detail-folder">
+              Folder: {file.folder?.path ?? "Unsorted"}
+            </span>
+            {onMove && (
+              <button type="button" onClick={onMove}>
+                Move to…
+              </button>
+            )}
             <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="button files-open-link">
               Open file
             </a>
@@ -889,7 +903,19 @@ export default function Files() {
       <div className="files-layout">
       <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} move={moveFiles} busy={busy} />
       <div className="files-content">
-      {selected.size > 0 && <button type="button" disabled={busy} onClick={() => beginMove([...selected])}>Move {selected.size} selected files to…</button>}
+      {selected.size > 0 && !moveKeys && (
+        <div className="files-move">
+          <span>
+            {selected.size} {selected.size === 1 ? "file" : "files"} selected
+          </span>
+          <button type="button" className="primary" disabled={busy} onClick={() => beginMove([...selected])}>
+            Move to…
+          </button>
+          <button type="button" onClick={() => setSelected(new Set())}>
+            Clear
+          </button>
+        </div>
+      )}
       {moveKeys && <form className="files-move" aria-label="Move files" onSubmit={(event) => { event.preventDefault(); void moveFiles(moveKeys, destination || null); }}>
         <label>Move {moveKeys.length} {moveKeys.length === 1 ? "file" : "files"} to
           <select autoFocus aria-label="Destination folder" value={destination} onChange={(event) => setDestination(event.target.value)}>
@@ -899,7 +925,7 @@ export default function Files() {
             </optgroup>)}
           </select>
         </label>
-        <button disabled={busy} type="submit">Move</button>
+        <button disabled={busy} type="submit" className="primary">Move</button>
         <button disabled={busy} type="button" onClick={() => setMoveKeys(null)}>Cancel</button>
       </form>}
       <div className="files-toolbar">

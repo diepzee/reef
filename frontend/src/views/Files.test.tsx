@@ -97,18 +97,20 @@ test("folder picker filters files and supports creating empty subfolders", async
   await screen.findByText("one.txt");
   fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
   await waitFor(() => expect(asked.some((path) => path.includes("folder=house"))).toBe(true));
-  const prompt = window.prompt;
-  window.prompt = () => "Receipts";
-  try { fireEvent.click(screen.getByText("New subfolder"));
-    await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Receipts", parent_id: "house" } }));
-  } finally { window.prompt = prompt; }
+  fireEvent.click(screen.getByText("New subfolder"));
+  // Nothing is sent until the name is typed and saved.
+  expect(sent).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText("New folder in House"), { target: { value: " Receipts " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Receipts", parent_id: "house" } }));
 });
 
 test("selection moves several files through a keyboard accessible picker", async () => {
   folders(); show();
   fireEvent.click(await screen.findByLabelText("Select one.txt"));
   fireEvent.click(screen.getByLabelText("Select two.txt"));
-  fireEvent.click(screen.getByText("Move 2 selected files to…"));
+  expect(screen.getByText("2 files selected")).toBeDefined();
+  fireEvent.click(screen.getByText("Move to…"));
   fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "contracts" } });
   fireEvent.click(screen.getByRole("button", { name: "Move" }));
   await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt", "attachments/two.txt"], folder_id: "contracts" } }));
@@ -117,17 +119,24 @@ test("selection moves several files through a keyboard accessible picker", async
 test("folder deletion confirms that files go to Unsorted", async () => {
   folders(); show(); await screen.findByText("one.txt");
   fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
-  const confirm = window.confirm;
-  let message = "";
-  window.confirm = (text) => { message = text ?? ""; return false; };
-  try {
-    fireEvent.click(screen.getByText("Delete folder"));
-    expect(message).toContain("Unsorted"); expect(message).toContain("No files are deleted");
-    expect(sent).toHaveLength(0);
-    window.confirm = () => true;
-    fireEvent.click(screen.getByText("Delete folder"));
-    await waitFor(() => expect(sent[0]?.method).toBe("DELETE"));
-  } finally { window.confirm = confirm; }
+  fireEvent.click(screen.getByText("Delete folder"));
+  const question = screen.getByRole("alertdialog");
+  expect(question.textContent).toContain("Unsorted");
+  expect(question.textContent).toContain("No file is deleted");
+  // Cancel sends nothing.
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(sent).toHaveLength(0);
+  fireEvent.click(screen.getByText("Delete folder"));
+  fireEvent.click(screen.getByRole("button", { name: "Yes, delete folder" }));
+  await waitFor(() => expect(sent[0]?.method).toBe("DELETE"));
+});
+
+test("with one space, a folder can be made without choosing the space first", async () => {
+  folders(); show(); await screen.findByText("one.txt");
+  fireEvent.click(screen.getByText("New folder"));
+  fireEvent.change(screen.getByLabelText("New folder in personal"), { target: { value: "Work" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Work", parent_id: null } }));
 });
 
 test("viewers can browse folders but cannot select or change files", async () => {
@@ -149,7 +158,7 @@ test("dragging a file onto a folder uses the same atomic move route", async () =
     getData: () => payload,
   };
   fireEvent.dragStart(link.closest("li")!, { dataTransfer });
-  fireEvent.drop(screen.getByRole("button", { name: "Contracts (0)" }), { dataTransfer });
+  fireEvent.drop(screen.getByTitle("House/Contracts"), { dataTransfer });
   await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt"], folder_id: "contracts" } }));
 });
 
