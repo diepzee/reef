@@ -1005,6 +1005,30 @@ async def _get_file(request: Request, principal: Principal) -> Response:
     return RedirectResponse(url, status_code=302)
 
 
+async def _file_text(request: Request, principal: Principal) -> dict | Response:
+    """Give one page of the text read from a file, for the preview panel.
+
+    Query parameters, because a file's key holds slashes: ``space``, ``key``
+    and ``page`` (from 1, default 1).
+
+    :param request: the incoming request
+    :param principal: the authenticated person
+    :returns: ``page``, ``pages`` and ``text``; 404 when the file is not
+        visible, 400 when ``page`` is not a whole number
+    """
+    params = request.query_params
+    try:
+        number = int(params.get("page", "1"))
+    except ValueError:
+        return JSONResponse({"error": "bad_page"}, status_code=400)
+    found = await library.read_page(
+        principal, params.get("space", ""), params.get("key", ""), number
+    )
+    if found is None:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    return found
+
+
 def _download(content: bytes, filename: str, media_type: str) -> Response:
     """Return bytes as a private browser download."""
     return Response(
@@ -1382,6 +1406,7 @@ def register_api_routes(mcp) -> None:
         api(_delete_folder, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
+    mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
     mcp.custom_route("/api/files/move", methods=["POST"])(
         api(_move_files, retry_on_deadlock=True)
     )

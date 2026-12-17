@@ -145,7 +145,7 @@ test("viewers can browse folders but cannot select or change files", async () =>
   expect(screen.queryByText("New subfolder")).toBeNull();
   expect(screen.queryByText("Delete folder")).toBeNull();
   expect(screen.queryByLabelText("Select one.txt")).toBeNull();
-  fireEvent.click(screen.getByLabelText("Show details for one.txt"));
+  fireEvent.click(screen.getByRole("button", { name: "one.txt" }));
   expect(screen.queryByText("Move to…")).toBeNull();
 });
 
@@ -216,8 +216,9 @@ test("descriptions stay hidden until a row is expanded", async () => {
   });
   show();
 
+  // The name opens the preview panel; it is not a download link.
   const link = await screen.findByText("lease 2026.pdf");
-  expect(link.getAttribute("href")).toBe("/api/files/personal/attachments/lease%202026.pdf");
+  expect(link.getAttribute("href")).toBeNull();
   expect(screen.getByText("Lease").getAttribute("href")).toBe(
     "/s/personal/engram/contracts/lease.md",
   );
@@ -228,7 +229,7 @@ test("descriptions stay hidden until a row is expanded", async () => {
   expect(screen.queryByText("Read")).toBeNull();
 
   // Opening the row reveals description, reading state, MIME type and open button.
-  const toggle = screen.getByRole("button", { name: "Show details for lease 2026.pdf" });
+  const toggle = screen.getByRole("button", { name: "lease 2026.pdf" });
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(toggle);
 
@@ -240,7 +241,7 @@ test("descriptions stay hidden until a row is expanded", async () => {
   );
 
   // Toggling again folds the details away.
-  fireEvent.click(screen.getByRole("button", { name: "Hide details for lease 2026.pdf" }));
+  fireEvent.click(screen.getByRole("button", { name: "lease 2026.pdf" }));
   expect(screen.queryByText(/signed apartment lease/)).toBeNull();
 });
 
@@ -254,7 +255,7 @@ test("a dropped file does not repeat its name as a description even when expande
   await screen.findByText("a.txt");
   expect(screen.queryByText(/Jumpstart source file/)).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: "Show details for a.txt" }));
+  fireEvent.click(screen.getByRole("button", { name: "a.txt" }));
   expect(screen.queryByText(/Jumpstart source file/)).toBeNull();
   expect(screen.getByText("Added from a file drop.")).toBeDefined();
 });
@@ -511,4 +512,40 @@ test("helpers format sizes, names, kinds, badges and groups cleanly", () => {
     now,
   );
   expect(grouped.map((group) => group.label)).toEqual(["personal", "team"]);
+});
+
+test("a file opens in the preview panel: pictures shown, text read page by page", async () => {
+  answer = (path) => {
+    if (path.startsWith("/api/files/text")) {
+      const page = Number(new URLSearchParams(path.split("?")[1]).get("page"));
+      return { page, pages: 3, text: `Text of page ${page}` };
+    }
+    return {
+      total: 2,
+      spaces: ["personal"],
+      files: [
+        file("boiler.png", { mime: "image/png", kind: "image", description: "The boiler label" }),
+        file("contract.pdf", { mime: "application/pdf", kind: "pdf", match: "text", match_page: 2 }),
+      ],
+    };
+  };
+  show();
+  // A search hit opens on the page it was found.
+  fireEvent.click(await screen.findByRole("button", { name: "contract.pdf" }));
+  const panel = screen.getByRole("complementary", { name: "Preview of contract.pdf" });
+  expect(await within(panel).findByText("Text of page 2")).toBeDefined();
+  expect(within(panel).getByText(/page 2 of 3/)).toBeDefined();
+  fireEvent.click(within(panel).getByRole("button", { name: "Next page" }));
+  expect(await within(panel).findByText("Text of page 3")).toBeDefined();
+  expect(within(panel).queryByRole("img")).toBeNull();
+
+  // The arrow keys walk the list; a picture is shown, and no text is asked for.
+  asked = [];
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  const next = screen.getByRole("complementary", { name: "Preview of boiler.png" });
+  expect(within(next).getByRole("img", { name: "The boiler label" })).toBeDefined();
+  expect(asked).toEqual([]);
+
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("complementary")).toBeNull();
 });
