@@ -30,6 +30,7 @@ from reef.attachments import add_attachment
 from reef.db import DB, transaction_scope
 from reef.dream_schema import dream_statements
 from reef.engrams import save_engram
+from reef.folder_schema import statements as folder_statements
 from reef.jumpstart_schema import statements as jumpstart_statements
 from reef.methods import Caller
 from reef.models import TABLES, Attachment, Engram, Person, Space, SpaceKind
@@ -66,7 +67,7 @@ def parts_enabled(monkeypatch):
     monkeypatch.setattr(get_settings().search, "parts", True)
 
 
-CONTENT_TABLES = ("revisions", "attachments", "promotions", "engrams")
+CONTENT_TABLES = ("revisions", "attachments", "folders", "promotions", "engrams")
 
 _FORMER_TABLES = (
     "cove_appearances",
@@ -369,6 +370,7 @@ async def schema():
         + write_token_statements()
         + dream_statements()
         + jumpstart_statements()
+        + folder_statements()
     ):
         await DB._run_in_new_connection(statement)
     yield

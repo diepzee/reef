@@ -10,7 +10,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { ApiError, apiGet } from "../api";
+import { ApiError, apiGet, apiSend } from "../api";
+import { FileFolders, type FolderSpace } from "./FileFolders";
 import { relativeTime } from "../relativeTime";
 
 export type FileKind = "pdf" | "image" | "document" | "text" | "other";
@@ -30,6 +31,7 @@ export interface LibraryFile {
   pages: number | null;
   engram: { path: string; title: string } | null;
   dropped: boolean;
+  folder?: { id: string; path: string; name: string } | null;
 }
 
 interface Listing {
@@ -494,6 +496,10 @@ function FileRow({
   showSpace,
   noteMatch,
   onToggle,
+  selected,
+  onSelect,
+  onMove,
+  onDrag,
 }: {
   file: LibraryFile;
   index: number;
@@ -501,6 +507,10 @@ function FileRow({
   showSpace: boolean;
   noteMatch: boolean;
   onToggle: () => void;
+  selected: boolean;
+  onSelect?: () => void;
+  onMove?: () => void;
+  onDrag: (event: React.DragEvent) => void;
 }) {
   const kind = kindOf(file);
   const name = displayNameOf(file);
@@ -510,13 +520,14 @@ function FileRow({
 
   /** Toggle details when clicking non-interactive space on the row. */
   function handleRowClick(event: React.MouseEvent<HTMLDivElement>) {
-    if ((event.target as HTMLElement).closest("a, button")) return;
+    if ((event.target as HTMLElement).closest("a, button, input, select")) return;
     onToggle();
   }
 
   return (
-    <li className={`files-item ${open ? "files-item-open" : ""}`}>
+    <li className={`files-item ${open ? "files-item-open" : ""}`} draggable={Boolean(onSelect)} onDragStart={onDrag}>
       <div className="files-row" onClick={handleRowClick}>
+        {onSelect && <input type="checkbox" aria-label={`Select ${name.text}`} checked={selected} onChange={onSelect} />}
         <button
           type="button"
           className="files-twist"
@@ -620,6 +631,8 @@ function FileRow({
           </dl>
 
           <div className="files-detail-actions">
+            {onMove && <button type="button" onClick={onMove}>Move to…</button>}
+            <span>{file.folder?.path ?? "Unsorted"}</span>
             <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="button files-open-link">
               Open file
             </a>
@@ -632,6 +645,13 @@ function FileRow({
 
 /** The `/app/files` library view. */
 export default function Files() {
+  const [folder, setFolder] = useState("");
+  const [folderSpaces, setFolderSpaces] = useState<FolderSpace[]>([]);
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [moveKeys, setMoveKeys] = useState<string[] | null>(null);
+  const [destination, setDestination] = useState("");
   const [query, setQuery] = useState("");
   const [space, setSpace] = useState("");
   const [kind, setKind] = useState<FileKind | "">("");
@@ -654,6 +674,7 @@ export default function Files() {
     if (query.trim()) params.set("q", query.trim());
     if (space) params.set("space", space);
     if (kind) params.set("kind", kind);
+    if (folder) params.set("folder", folder);
     return apiGet<Listing>(`/api/files?${params}`);
   }
 
@@ -664,6 +685,8 @@ export default function Files() {
   useEffect(() => {
     let stale = false;
     search.current += 1;
+    setSelected(new Set());
+    setMoveKeys(null);
     const queryChanged = prevQuery.current !== query;
     prevQuery.current = query;
     setLoading(true);
@@ -687,7 +710,43 @@ export default function Files() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [query, space, kind, sort]);
+  }, [query, space, kind, sort, folder, revision]);
+
+  useEffect(() => {
+    let stale = false;
+    apiGet<{ spaces: FolderSpace[] }>("/api/folders").then((found) => {
+      if (!stale) setFolderSpaces(found.spaces);
+    }).catch(() => { if (!stale) setError("Could not load folders."); });
+    return () => { stale = true; };
+  }, [revision]);
+
+  /** Navigate without retaining a hidden selection. */
+  function chooseFolder(alias: string, id: string) {
+    setSpace(alias); setFolder(id); setSelected(new Set()); setMoveKeys(null);
+  }
+
+  /** Refresh both the tree counts and file list after a successful change. */
+  async function change(action: () => Promise<unknown>) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await action();
+      setSelected(new Set()); setMoveKeys(null); setError(null);
+      setRevision((value) => value + 1);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Could not change folders.");
+    } finally { setBusy(false); }
+  }
+
+  /** Move files by their immutable storage keys. */
+  async function moveFiles(keys: string[], id: string | null) {
+    await change(() => apiSend("POST", "/api/files/move", { keys, folder_id: id }));
+  }
+
+  /** Open the same destination picker for single and multiple files. */
+  function beginMove(keys: string[]) {
+    setDestination(""); setMoveKeys(keys);
+  }
 
   /** Load the next page and append unseen rows without duplicating shifted entries. */
   async function showMore() {
@@ -741,6 +800,7 @@ export default function Files() {
     setQuery("");
     setSpace("");
     setKind("");
+    setFolder(""); setSelected(new Set());
   }
 
   const spaces = listing?.spaces ?? [];
@@ -783,7 +843,7 @@ export default function Files() {
   );
   const showKindBar = visibleKinds.length > 1 || kind !== "";
 
-  const filtering = query.trim() !== "" || space !== "" || kind !== "";
+  const filtering = query.trim() !== "" || space !== "" || kind !== "" || folder !== "";
 
   const groups = useMemo(
     () => (listing ? groupFiles(listing.files, effectiveGroup, spaces) : []),
@@ -826,6 +886,22 @@ export default function Files() {
         )}
       </div>
 
+      <div className="files-layout">
+      <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} move={moveFiles} busy={busy} />
+      <div className="files-content">
+      {selected.size > 0 && <button type="button" disabled={busy} onClick={() => beginMove([...selected])}>Move {selected.size} selected files to…</button>}
+      {moveKeys && <form className="files-move" aria-label="Move files" onSubmit={(event) => { event.preventDefault(); void moveFiles(moveKeys, destination || null); }}>
+        <label>Move {moveKeys.length} {moveKeys.length === 1 ? "file" : "files"} to
+          <select autoFocus aria-label="Destination folder" value={destination} onChange={(event) => setDestination(event.target.value)}>
+            <option value="">Unsorted</option>
+            {folderSpaces.filter((item) => item.writable && moveKeys.every((key) => listing?.files.find((file) => file.key === key)?.space === item.space)).map((item) => <optgroup key={item.space} label={item.space}>
+              {item.folders.map((entry) => <option key={entry.id} value={entry.id}>{entry.path}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <button disabled={busy} type="submit">Move</button>
+        <button disabled={busy} type="button" onClick={() => setMoveKeys(null)}>Cancel</button>
+      </form>}
       <div className="files-toolbar">
         {hasMultipleSpaces && (
           <div className="files-chips" role="group" aria-label="Filter by space">
@@ -833,7 +909,7 @@ export default function Files() {
               type="button"
               className={`files-chip ${space === "" ? "files-chip-active" : ""}`}
               aria-pressed={space === ""}
-              onClick={() => setSpace("")}
+              onClick={() => chooseFolder("", "")}
             >
               <span>All spaces</span>
               {spaceCounts && <span className="files-chip-count">{allSpacesCount}</span>}
@@ -844,7 +920,7 @@ export default function Files() {
                 type="button"
                 className={`files-chip ${space === name ? "files-chip-active" : ""}`}
                 aria-pressed={space === name}
-                onClick={() => setSpace(name)}
+                onClick={() => chooseFolder(name, "")}
               >
                 <span>{name}</span>
                 {spaceCounts && <span className="files-chip-count">{spaceCounts[name] ?? 0}</span>}
@@ -1041,6 +1117,14 @@ export default function Files() {
                           showSpace={showSpaceOnRows}
                           noteMatch={matchesDescriptionOnly(file, query)}
                           onToggle={() => toggleRow(key)}
+                          selected={selected.has(file.key)}
+                          onSelect={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => setSelected((previous) => {
+                            const next = new Set(previous);
+                            if (next.has(file.key)) next.delete(file.key); else next.add(file.key);
+                            return next;
+                          }) : undefined}
+                          onMove={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => beginMove([file.key]) : undefined}
+                          onDrag={(event) => event.dataTransfer.setData("application/reef-files", JSON.stringify(selected.has(file.key) ? [...selected] : [file.key]))}
                         />
                       );
                     })}
@@ -1062,6 +1146,8 @@ export default function Files() {
           )}
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

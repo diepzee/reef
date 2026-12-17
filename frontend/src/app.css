@@ -4760,3 +4760,18 @@ button.jumpstart-remove:hover:not(:disabled) {
     padding: 0 7px;
   }
 }
+.files-layout { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 1.5rem; }
+.files-content { min-width: 0; }
+.files-folders { min-width: 0; }
+.files-folder-tree button { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; margin-block: .25rem; }
+.files-folder-tree button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+.files-folder-tree h2 { font-size: 1rem; margin-block: 1rem .5rem; }
+.files-folder-actions, .files-move { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.files-folder-actions select, .files-move select, .files-folder-picker select { display: block; max-width: 100%; width: 100%; }
+.files-folder-actions label, .files-move label { min-width: 0; max-width: 100%; }
+.files-folder-picker { display: none; }
+@media (max-width: 700px) {
+  .files-layout { display: block; }
+  .files-folder-tree { display: none; }
+  .files-folder-picker { display: block; margin-block-end: 1rem; }
+}

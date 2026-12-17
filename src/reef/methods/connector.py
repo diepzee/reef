@@ -192,6 +192,9 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
     attachment = await get_attachment(principal, space, key)
     if attachment is None:
         return None
+    from reef.folders import folder_paths
+
+    paths = await folder_paths([attachment.space_id])
     text = attachment.description or ""
     if get_settings().reading.enabled:
         pages = (await filetext.stored_pages([attachment.id]))[attachment.id]
@@ -205,7 +208,12 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
         "title": attachment.filename or key,
         "text": text,
         "url": _app_url(space, ""),
-        "metadata": {"space": space, "kind": "file", "mime": attachment.mime},
+        "metadata": {
+            "space": space,
+            "kind": "file",
+            "mime": attachment.mime,
+            "folder": paths.get(attachment.folder_id, {}).get("path"),
+        },
     }
 
 

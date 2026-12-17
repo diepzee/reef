@@ -35,7 +35,7 @@ from piccolo.columns.defaults.timestamptz import TimestamptzNow
 from piccolo.table import Table
 
 from reef.db import DB
-from reef.limits import FILENAME_CHARS, MIME_CHARS
+from reef.limits import FILENAME_CHARS, FOLDER_NAME_CHARS, MIME_CHARS
 
 
 def utc_now() -> datetime:
@@ -258,6 +258,24 @@ class JumpstartEmbeddingSlot(Table, tablename="jumpstart_embedding_slots", db=DB
     item = Integer()
 
 
+class Folder(Table, tablename="folders", db=DB):
+    """A named folder for organizing stored files inside one space.
+
+    Database metadata only: filing, moving or renaming never changes an
+    attachment's storage key or download address. Sibling names are unique
+    within a parent without regard to case, and parent folders belong to
+    the same space: see :func:`reef.folder_schema.statements`.
+    """
+
+    id = UUID(primary_key=True, default=uuid4)
+    space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade, index=True)
+    parent_id = ForeignKey(
+        "self", null=True, default=None, on_delete=OnDelete.cascade, index=True
+    )
+    name = Varchar(length=FOLDER_NAME_CHARS)
+    created_at = Timestamp(default=TimestampNow())
+
+
 class Attachment(Table, tablename="attachments", db=DB):
     """A file in object storage, described in text for context loading.
 
@@ -270,6 +288,9 @@ class Attachment(Table, tablename="attachments", db=DB):
     id = UUID(primary_key=True, default=uuid4)
     space_id = ForeignKey(Space, index=True)
     engram_id = ForeignKey(Engram, null=True, default=None, on_delete=OnDelete.set_null)
+    folder_id = ForeignKey(
+        Folder, null=True, default=None, on_delete=OnDelete.set_null, index=True
+    )
     object_key = Varchar(unique=True)
     filename = Varchar(length=FILENAME_CHARS, default="")
     mime = Varchar(length=MIME_CHARS)
@@ -789,6 +810,7 @@ TABLES = [
     Revision,
     JumpstartBatch,
     JumpstartEmbeddingSlot,
+    Folder,
     Attachment,
     Promotion,
     SpaceAppearance,

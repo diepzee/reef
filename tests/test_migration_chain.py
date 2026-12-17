@@ -329,6 +329,7 @@ def _declared(pattern: str) -> set[str]:
     import re
 
     from reef.dream_schema import dream_statements
+    from reef.folder_schema import statements as folder_statements
     from reef.jumpstart_schema import statements as jumpstart_statements
     from reef.rls import (
         alias_statements,
@@ -366,6 +367,7 @@ def _declared(pattern: str) -> set[str]:
         + write_token_statements()
         + dream_statements()
         + jumpstart_statements()
+        + folder_statements()
     )
     return set(re.findall(pattern, everything))
 

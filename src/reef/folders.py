@@ -1,0 +1,714 @@
+"""Folders for organizing stored files inside a space.
+
+A folder is a database record only. Filing or moving a file, or renaming or
+deleting a folder, never changes the file's object-store key or download
+address. Deleting a folder moves its files and the files of its subfolders to
+Unsorted (``folder_id = NULL``) and never deletes a file or its bytes.
+"""
+
+from collections import Counter, defaultdict
+from uuid import UUID
+
+from asyncpg import UniqueViolationError
+
+from reef.access import (
+    AccessDenied,
+    Principal,
+    accessible_spaces,
+    alias_map,
+    arm,
+    resolve_writable_space,
+)
+from reef.limits import FOLDER_MAX_DEPTH, FOLDER_NAME_CHARS
+from reef.models import (
+    Attachment,
+    AttachmentStatus,
+    Folder,
+    MemberRole,
+    Membership,
+)
+
+#: Sentinel query value meaning files with ``folder_id IS NULL``.
+UNSORTED = "unsorted"
+
+#: Most files moved in a single request.
+MOVE_MAX = 500
+
+_NIL_UUID = "00000000-0000-0000-0000-000000000000"
+
+
+async def _lock_tree(space_id: UUID) -> None:
+    """Serialize tree changes, including creation in an empty space.
+
+    :param space_id: space whose folder tree is changing
+    """
+    await Folder.raw(
+        "SELECT pg_advisory_xact_lock(hashtextextended({}, 0))",
+        f"reef-folders:{space_id}",
+    )
+
+
+class FolderError(Exception):
+    """Raised when a folder name, path, nesting depth or move is invalid."""
+
+
+def _has_control_chars(text: str) -> bool:
+    """Report whether ``text`` contains ASCII or C1 control characters.
+
+    :param text: raw caller text
+    :returns: True when any control character is present
+    """
+    return any(ord(char) < 32 or 0x7F <= ord(char) <= 0x9F for char in text)
+
+
+def validate_folder_name(raw: str) -> str:
+    """Validate and trim a single folder name.
+
+    Control characters and slashes are checked before trimming so a leading
+    newline or tab is refused rather than silently stripped.
+
+    :param raw: proposed folder name
+    :raises FolderError: when the name is empty, too long, ``.`` or ``..``,
+        or contains ``/``, ``\\`` or control characters
+    :returns: the trimmed folder name
+    """
+    if _has_control_chars(raw):
+        raise FolderError("A folder name cannot contain control characters.")
+    if "/" in raw or "\\" in raw:
+        raise FolderError("A folder name cannot contain '/' or '\\'.")
+    name = raw.strip()
+    if not name or name in {".", ".."}:
+        raise FolderError("Enter a folder name.")
+    if len(name) > FOLDER_NAME_CHARS:
+        raise FolderError(
+            f"A folder name can be at most {FOLDER_NAME_CHARS} characters."
+        )
+    return name
+
+
+def parse_folder_path(raw: str | None) -> list[str]:
+    """Parse a slash-separated folder path into validated segment names.
+
+    An empty or whitespace-only value means Unsorted and returns ``[]``. A
+    single trailing ``/`` is accepted; leading slashes, backslashes, empty
+    segments, ``.`` or ``..`` segments, control characters, and paths deeper
+    than :data:`~reef.limits.FOLDER_MAX_DEPTH` are refused.
+
+    :param raw: optional folder path such as ``"house/contracts"``
+    :raises FolderError: when the path is malformed or too deep
+    :returns: validated folder names from root to leaf, or ``[]``
+    """
+    if raw is None:
+        return []
+    if _has_control_chars(raw):
+        raise FolderError("A folder path cannot contain control characters.")
+    if "\\" in raw:
+        raise FolderError("Use '/' between folders in a path.")
+    trimmed = raw.strip()
+    if not trimmed:
+        return []
+    if trimmed.startswith("/"):
+        raise FolderError("Start a folder path without '/'.")
+    trimmed = trimmed.removesuffix("/")
+    if not trimmed:
+        raise FolderError("Enter a folder path.")
+    segments: list[str] = []
+    for part in trimmed.split("/"):
+        cleaned = part.strip()
+        if not cleaned or cleaned in {".", ".."}:
+            raise FolderError("A folder path cannot contain empty, '.' or '..' parts.")
+        segments.append(validate_folder_name(cleaned))
+    if len(segments) > FOLDER_MAX_DEPTH:
+        raise FolderError(f"Folders can nest at most {FOLDER_MAX_DEPTH} levels deep.")
+    return segments
+
+
+def _build_tree(
+    rows: list[dict],
+    space_alias: str,
+    direct_counts: Counter[UUID | None],
+) -> list[dict]:
+    """Turn one space's raw folder rows into an ordered list with paths and counts.
+
+    :param rows: dicts with ``id``, ``parent_id``, ``name`` and ``created_at``
+    :param space_alias: the caller's alias for this space
+    :param direct_counts: count of ready files per ``folder_id`` in this space
+    :returns: pre-order depth-first folder dicts with ``path``, ``depth``,
+        ``file_count`` and ``total_file_count``
+    """
+    if not rows:
+        return []
+    by_id = {row["id"]: row for row in rows}
+    children_of: dict[UUID | None, list[dict]] = defaultdict(list)
+    for row in rows:
+        parent = row["parent_id"]
+        if parent is not None and parent not in by_id:
+            parent = None
+        children_of[parent].append(row)
+    for siblings in children_of.values():
+        siblings.sort(
+            key=lambda item: (
+                item["name"].casefold(),
+                item["name"],
+                item["created_at"],
+                str(item["id"]),
+            )
+        )
+
+    ordered: list[dict] = []
+    visited: set[UUID] = set()
+
+    def walk(parent_id: UUID | None, prefix: str, depth: int) -> int:
+        """Emit ``parent_id``'s subtree and return its total ready-file count."""
+        subtotal = 0
+        for child in children_of.get(parent_id, ()):
+            folder_id = child["id"]
+            if folder_id in visited:
+                continue
+            visited.add(folder_id)
+            path = f"{prefix}/{child['name']}" if prefix else child["name"]
+            entry = {
+                "id": str(folder_id),
+                "space": space_alias,
+                "parent_id": str(parent_id) if parent_id is not None else None,
+                "name": child["name"],
+                "path": path,
+                "depth": depth,
+                "file_count": direct_counts[folder_id],
+                "total_file_count": 0,
+            }
+            ordered.append(entry)
+            descendants = walk(folder_id, path, depth + 1)
+            entry["total_file_count"] = entry["file_count"] + descendants
+            subtotal += entry["total_file_count"]
+        return subtotal
+
+    walk(None, "", 1)
+    return ordered
+
+
+async def folder_paths(space_ids: list[UUID]) -> dict[UUID, dict]:
+    """Return ``{folder_id: {"id", "name", "path", "space_id"}}`` across spaces.
+
+    Assumes the caller has already armed RLS inside a transaction.
+
+    :param space_ids: spaces to load folders for
+    :returns: mapping from folder UUID to its display metadata
+    """
+    if not space_ids:
+        return {}
+    rows = await Folder.select(
+        Folder.id,
+        Folder.space_id,
+        Folder.parent_id,
+        Folder.name,
+        Folder.created_at,
+    ).where(Folder.space_id.is_in(space_ids))
+    by_space: dict[UUID, list[dict]] = defaultdict(list)
+    for row in rows:
+        by_space[row["space_id"]].append(row)
+    resolved: dict[UUID, dict] = {}
+    for space_id, space_rows in by_space.items():
+        for entry in _build_tree(space_rows, "", Counter()):
+            folder_uuid = UUID(entry["id"])
+            resolved[folder_uuid] = {
+                "id": entry["id"],
+                "name": entry["name"],
+                "path": entry["path"],
+                "space_id": space_id,
+            }
+    return resolved
+
+
+async def subtree_ids(space_ids: list[UUID], root_id: UUID) -> set[UUID]:
+    """Return ``root_id`` and every descendant folder UUID in reachable spaces.
+
+    When ``root_id`` is absent or outside ``space_ids``, returns an empty set
+    so callers filter to zero files without leaking whether the id exists
+    elsewhere.
+
+    :param space_ids: reachable space ids
+    :param root_id: the chosen folder's UUID
+    :returns: ``root_id`` plus all of its descendants, or ``set()``
+    """
+    if not space_ids:
+        return set()
+    rows = await Folder.select(Folder.id, Folder.parent_id).where(
+        Folder.space_id.is_in(space_ids)
+    )
+    present = {row["id"] for row in rows}
+    if root_id not in present:
+        return set()
+    children: dict[UUID | None, list[UUID]] = defaultdict(list)
+    for row in rows:
+        children[row["parent_id"]].append(row["id"])
+    collected: set[UUID] = set()
+    stack = [root_id]
+    while stack:
+        current = stack.pop()
+        if current in collected:
+            continue
+        collected.add(current)
+        stack.extend(children.get(current, ()))
+    return collected
+
+
+async def ensure_folder_path(
+    principal: Principal, space_id: UUID, path: str | None
+) -> tuple[UUID | None, str | None]:
+    """Resolve or create every folder along ``path`` inside ``space_id``.
+
+    Existing segments match without regard to case and keep their stored
+    spelling; missing segments are created in order. Safe under concurrent
+    calls creating the same path. Assumes an armed transaction on a writable
+    space.
+
+    :param principal: the authenticated person
+    :param space_id: target space UUID, already verified writable
+    :param path: optional slash-separated path such as ``"house/contracts"``
+    :raises FolderError: when ``path`` is malformed or exceeds max depth
+    :returns: ``(leaf_folder_id, resolved_path)``, or ``(None, None)`` when
+        ``path`` is None or empty
+    """
+    await arm(principal)
+    segments = parse_folder_path(path)
+    if not segments:
+        return None, None
+
+    await _lock_tree(space_id)
+
+    parent_id: UUID | None = None
+    actual_parts: list[str] = []
+    for segment in segments:
+        inserted = await Folder.raw(
+            "INSERT INTO folders (id, space_id, parent_id, name, created_at) "
+            "VALUES (gen_random_uuid(), {}, {}, {}, LOCALTIMESTAMP) "
+            f"ON CONFLICT (space_id, COALESCE(parent_id, '{_NIL_UUID}'::uuid), lower(name)) "
+            "DO NOTHING RETURNING id, name",
+            space_id,
+            parent_id,
+            segment,
+        )
+        if inserted:
+            parent_id = inserted[0]["id"]
+            actual_parts.append(inserted[0]["name"])
+            continue
+        found = await Folder.raw(
+            "SELECT id, name FROM folders "
+            "WHERE space_id = {} AND parent_id IS NOT DISTINCT FROM {} "
+            "AND lower(name) = lower({})",
+            space_id,
+            parent_id,
+            segment,
+        )
+        if not found:
+            raise FolderError("Could not create folder in this space.")
+        parent_id = found[0]["id"]
+        actual_parts.append(found[0]["name"])
+    return parent_id, "/".join(actual_parts)
+
+
+async def list_folders(principal: Principal, *, space: str | None = None) -> dict:
+    """List the caller's folder tree per space, with file counts.
+
+    :param principal: the authenticated person
+    :param space: optional space alias to narrow the response to one space
+    :returns: ``{"spaces": [...]}``, ordered personal first
+    """
+    aliases = await alias_map(principal)
+    spaces = await accessible_spaces(principal)
+    roles = {
+        row["space_id"]: row["role"]
+        for row in await Membership.select(Membership.space_id, Membership.role).where(
+            Membership.person_id == principal.person_id
+        )
+    }
+    wanted = [found for found in spaces if space in (None, aliases[found.id])]
+    if not wanted:
+        return {"spaces": []}
+
+    wanted_ids = [found.id for found in wanted]
+    folder_rows = await Folder.select(
+        Folder.id,
+        Folder.space_id,
+        Folder.parent_id,
+        Folder.name,
+        Folder.created_at,
+    ).where(Folder.space_id.is_in(wanted_ids))
+    file_rows = await Attachment.select(
+        Attachment.space_id,
+        Attachment.folder_id,
+    ).where(
+        Attachment.space_id.is_in(wanted_ids),
+        Attachment.status == AttachmentStatus.READY.value,
+    )
+
+    folders_by_space: dict[UUID, list[dict]] = defaultdict(list)
+    for row in folder_rows:
+        folders_by_space[row["space_id"]].append(row)
+
+    counts_by_space: dict[UUID, Counter[UUID | None]] = defaultdict(Counter)
+    totals_by_space: Counter[UUID] = Counter()
+    for row in file_rows:
+        counts_by_space[row["space_id"]][row["folder_id"]] += 1
+        totals_by_space[row["space_id"]] += 1
+
+    known_folders = {row["id"] for row in folder_rows}
+    payload_spaces: list[dict] = []
+    for found in wanted:
+        alias = aliases[found.id]
+        counts = counts_by_space[found.id]
+        unsorted = sum(
+            count
+            for folder_id, count in counts.items()
+            if folder_id is None or folder_id not in known_folders
+        )
+        payload_spaces.append(
+            {
+                "space": alias,
+                "writable": roles.get(found.id) == MemberRole.MEMBER.value,
+                "total_files": totals_by_space[found.id],
+                "unsorted_files": unsorted,
+                "folders": _build_tree(folders_by_space[found.id], alias, counts),
+            }
+        )
+    return {"spaces": payload_spaces}
+
+
+async def _describe_folder(space_id: UUID, space_alias: str, folder_id: UUID) -> dict:
+    """Return one folder's full API representation inside ``space_id``.
+
+    :param space_id: the folder's space UUID
+    :param space_alias: the caller's alias for that space
+    :param folder_id: the folder's UUID
+    :returns: folder dict matching :func:`list_folders`
+    """
+    folder_rows = await Folder.select(
+        Folder.id,
+        Folder.parent_id,
+        Folder.name,
+        Folder.created_at,
+    ).where(Folder.space_id == space_id)
+    file_rows = await Attachment.select(Attachment.folder_id).where(
+        Attachment.space_id == space_id,
+        Attachment.status == AttachmentStatus.READY.value,
+    )
+    counts: Counter[UUID | None] = Counter(row["folder_id"] for row in file_rows)
+    tree = _build_tree(folder_rows, space_alias, counts)
+    wanted = str(folder_id)
+    return next(entry for entry in tree if entry["id"] == wanted)
+
+
+def _depth_of(parent_id: UUID | None, by_id: dict[UUID, dict]) -> int:
+    """Return the depth a child under ``parent_id`` would sit at (1 at root).
+
+    :param parent_id: parent folder UUID, or None for root
+    :param by_id: all folders in the space keyed by UUID
+    :returns: 1-based depth
+    """
+    depth = 1
+    cursor = parent_id
+    seen: set[UUID] = set()
+    while cursor is not None and cursor in by_id and cursor not in seen:
+        seen.add(cursor)
+        depth += 1
+        cursor = by_id[cursor]["parent_id"]
+    return depth
+
+
+def _subtree_height(root_id: UUID, by_id: dict[UUID, dict]) -> int:
+    """Return the number of additional levels below ``root_id`` (0 for a leaf).
+
+    :param root_id: folder being moved
+    :param by_id: all folders in the space keyed by UUID
+    :returns: extra depth below ``root_id``
+    """
+    children: dict[UUID | None, list[UUID]] = defaultdict(list)
+    for row in by_id.values():
+        children[row["parent_id"]].append(row["id"])
+
+    def height(node: UUID, seen: set[UUID]) -> int:
+        """Return the longest remaining descendant path from ``node``."""
+        child_ids = [cid for cid in children.get(node, ()) if cid not in seen]
+        if not child_ids:
+            return 0
+        return 1 + max(height(cid, seen | {cid}) for cid in child_ids)
+
+    return height(root_id, {root_id})
+
+
+async def create_folder(
+    principal: Principal,
+    space_alias: str,
+    name: str,
+    *,
+    parent_id: UUID | None = None,
+) -> dict:
+    """Create a folder inside ``space_alias``, optionally under ``parent_id``.
+
+    :param principal: the authenticated person
+    :param space_alias: the caller's name for the space
+    :param name: folder name
+    :param parent_id: parent folder UUID in the same space, or None for root
+    :raises AccessDenied: if ``space_alias`` or an invisible ``parent_id`` is
+        not reachable
+    :raises ReadOnlyMembership: if the caller is a read-only viewer
+    :raises FolderError: on invalid name, cross-space parent, depth overflow,
+        or sibling name clash
+    :returns: the created folder representation
+    """
+    clean_name = validate_folder_name(name)
+    space = await resolve_writable_space(principal, space_alias)
+    await _lock_tree(space.id)
+    await Folder.raw("SELECT id FROM folders WHERE space_id = {} FOR UPDATE", space.id)
+    rows = await Folder.select(
+        Folder.id, Folder.parent_id, Folder.name, Folder.created_at
+    ).where(Folder.space_id == space.id)
+    by_id = {row["id"]: row for row in rows}
+
+    if parent_id is not None and parent_id not in by_id:
+        other = (
+            await Folder.select(Folder.space_id).where(Folder.id == parent_id).first()
+        )
+        if other is not None:
+            raise FolderError("A folder's parent must be in the same space.")
+        raise AccessDenied("parent folder not found")
+
+    depth = _depth_of(parent_id, by_id)
+    if depth > FOLDER_MAX_DEPTH:
+        raise FolderError(f"Folders can nest at most {FOLDER_MAX_DEPTH} levels deep.")
+
+    lowered = clean_name.casefold()
+    if any(
+        row["parent_id"] == parent_id and row["name"].casefold() == lowered
+        for row in rows
+    ):
+        raise FolderError("A folder with this name already exists here.")
+
+    folder = Folder(space_id=space.id, parent_id=parent_id, name=clean_name)
+    try:
+        await folder.save()
+    except UniqueViolationError:
+        raise FolderError("A folder with this name already exists here.") from None
+    return await _describe_folder(space.id, space_alias, folder.id)
+
+
+async def update_folder(
+    principal: Principal,
+    folder_id: UUID,
+    *,
+    name: str | None = None,
+    parent_id: UUID | None = None,
+    move_parent: bool = False,
+) -> dict:
+    """Rename a folder and/or move it under another parent in the same space.
+
+    :param principal: the authenticated person
+    :param folder_id: UUID of the folder to update
+    :param name: new name, when renaming
+    :param parent_id: new parent UUID (or None for root) when ``move_parent``
+        is True
+    :param move_parent: whether ``parent_id`` was supplied by the caller
+    :raises AccessDenied: when ``folder_id`` or a non-visible ``parent_id`` is
+        not reachable
+    :raises ReadOnlyMembership: when the caller is a viewer in the space
+    :raises FolderError: on invalid name, cross-space move, cycle, depth
+        overflow, or sibling name clash
+    :returns: the updated folder representation
+    """
+    if name is None and not move_parent:
+        raise FolderError("Provide a new name or parent folder.")
+
+    aliases = await alias_map(principal)
+    target = await Folder.objects().where(Folder.id == folder_id).first()
+    if target is None or target.space_id not in aliases:
+        raise AccessDenied("folder not found")
+    space_alias = aliases[target.space_id]
+    await resolve_writable_space(principal, space_alias)
+    await _lock_tree(target.space_id)
+
+    await Folder.raw(
+        "SELECT id FROM folders WHERE space_id = {} FOR UPDATE", target.space_id
+    )
+    rows = await Folder.select(
+        Folder.id, Folder.parent_id, Folder.name, Folder.created_at
+    ).where(Folder.space_id == target.space_id)
+    by_id = {row["id"]: row for row in rows}
+    if folder_id not in by_id:
+        raise AccessDenied("folder not found")
+
+    next_name = (
+        validate_folder_name(name) if name is not None else by_id[folder_id]["name"]
+    )
+    next_parent = parent_id if move_parent else by_id[folder_id]["parent_id"]
+
+    if move_parent and next_parent is not None:
+        if next_parent == folder_id:
+            raise FolderError("A folder cannot move inside itself.")
+        if next_parent not in by_id:
+            other = (
+                await Folder.select(Folder.space_id)
+                .where(Folder.id == next_parent)
+                .first()
+            )
+            if other is not None:
+                raise FolderError("A folder cannot move to another space.")
+            raise AccessDenied("parent folder not found")
+        cursor: UUID | None = next_parent
+        seen: set[UUID] = set()
+        while cursor is not None and cursor in by_id and cursor not in seen:
+            if cursor == folder_id:
+                raise FolderError("A folder cannot move inside itself.")
+            seen.add(cursor)
+            cursor = by_id[cursor]["parent_id"]
+
+    new_depth = _depth_of(next_parent, by_id)
+    extra_height = _subtree_height(folder_id, by_id)
+    if new_depth + extra_height > FOLDER_MAX_DEPTH:
+        raise FolderError(f"Folders can nest at most {FOLDER_MAX_DEPTH} levels deep.")
+
+    lowered = next_name.casefold()
+    if any(
+        row["id"] != folder_id
+        and row["parent_id"] == next_parent
+        and row["name"].casefold() == lowered
+        for row in rows
+    ):
+        raise FolderError("A folder with this name already exists here.")
+
+    try:
+        await Folder.update(
+            {Folder.name: next_name, Folder.parent_id: next_parent}
+        ).where(Folder.id == folder_id, Folder.space_id == target.space_id)
+    except UniqueViolationError:
+        raise FolderError("A folder with this name already exists here.") from None
+
+    return await _describe_folder(target.space_id, space_alias, folder_id)
+
+
+async def delete_folder(principal: Principal, folder_id: UUID) -> dict:
+    """Delete a folder (and its subfolders), moving their files to Unsorted.
+
+    Files and their object-store bytes are never deleted or renamed.
+
+    :param principal: the authenticated person
+    :param folder_id: UUID of the folder to delete
+    :raises AccessDenied: when ``folder_id`` is absent or in an unreachable space
+    :raises ReadOnlyMembership: when the caller is a viewer in the space
+    :returns: ``{"deleted": True, "id": ..., "moved_to_unsorted": count}``
+    """
+    aliases = await alias_map(principal)
+    target = await Folder.objects().where(Folder.id == folder_id).first()
+    if target is None or target.space_id not in aliases:
+        raise AccessDenied("folder not found")
+    await resolve_writable_space(principal, aliases[target.space_id])
+    await _lock_tree(target.space_id)
+
+    await Folder.raw(
+        "SELECT id FROM folders WHERE space_id = {} FOR UPDATE", target.space_id
+    )
+    subtree = await subtree_ids([target.space_id], folder_id)
+    if not subtree:
+        raise AccessDenied("folder not found")
+
+    subtree_list = list(subtree)
+    moved_rows = (
+        await Attachment.update({Attachment.folder_id: None})
+        .where(
+            Attachment.space_id == target.space_id,
+            Attachment.folder_id.is_in(subtree_list),
+        )
+        .returning(Attachment.id, Attachment.status)
+    )
+    moved_ready = sum(
+        row["status"] == AttachmentStatus.READY.value for row in moved_rows
+    )
+    await Folder.delete().where(
+        Folder.id == folder_id, Folder.space_id == target.space_id
+    )
+    return {
+        "deleted": True,
+        "id": str(folder_id),
+        "moved_to_unsorted": moved_ready,
+    }
+
+
+async def move_files(
+    principal: Principal,
+    keys: list[str],
+    folder_id: UUID | None,
+) -> dict:
+    """Move one or many files to ``folder_id`` or to Unsorted, all or nothing.
+
+    Refuses the entire request when any named file is missing or not reachable
+    by ``principal``, when any touched space is read-only to ``principal``, or
+    when any file belongs to a different space than ``folder_id``.
+
+    :param principal: the authenticated person
+    :param keys: non-empty list of attachment ``object_key`` strings
+    :param folder_id: destination folder UUID, or None for Unsorted
+    :raises FolderError: when ``keys`` is empty/oversize or any file is in a
+        different space than ``folder_id``
+    :raises AccessDenied: when ``folder_id`` or any file is not reachable
+    :raises ReadOnlyMembership: when any touched space is read-only
+    :returns: ``{"moved": count, "folder": folder_meta_or_none}``
+    """
+    if not keys:
+        raise FolderError("Choose at least one file to move.")
+    if len(keys) > MOVE_MAX:
+        raise FolderError(f"Move at most {MOVE_MAX} files at a time.")
+    unique_keys = list(dict.fromkeys(keys))
+    if any(not key or not isinstance(key, str) for key in unique_keys):
+        raise FolderError("Choose listed files to move.")
+
+    aliases = await alias_map(principal)
+    dest_folder = None
+    dest_meta = None
+    if folder_id is not None:
+        dest_folder = await Folder.objects().where(Folder.id == folder_id).first()
+        if dest_folder is None or dest_folder.space_id not in aliases:
+            raise AccessDenied("folder not found")
+        await resolve_writable_space(principal, aliases[dest_folder.space_id])
+        await _lock_tree(dest_folder.space_id)
+        dest_folder = await Folder.objects().where(Folder.id == folder_id).first()
+        if dest_folder is None:
+            raise AccessDenied("folder not found")
+
+    readable = await Attachment.objects().where(
+        Attachment.object_key.is_in(unique_keys),
+        Attachment.status == AttachmentStatus.READY.value,
+    )
+    if len(readable) != len(unique_keys):
+        raise AccessDenied("file not found")
+
+    for space_id in {row.space_id for row in readable}:
+        if space_id not in aliases:
+            raise AccessDenied("file not found")
+        await resolve_writable_space(principal, aliases[space_id])
+
+    if dest_folder is not None:
+        if any(row.space_id != dest_folder.space_id for row in readable):
+            raise FolderError("A file can only move to a folder in its own space.")
+        paths = await folder_paths([dest_folder.space_id])
+        info = paths.get(dest_folder.id)
+        dest_meta = (
+            {"id": info["id"], "name": info["name"], "path": info["path"]}
+            if info
+            else {
+                "id": str(dest_folder.id),
+                "name": dest_folder.name,
+                "path": dest_folder.name,
+            }
+        )
+
+    updated = (
+        await Attachment.update({Attachment.folder_id: folder_id})
+        .where(
+            Attachment.id.is_in([row.id for row in readable]),
+            Attachment.status == AttachmentStatus.READY.value,
+        )
+        .returning(Attachment.id)
+    )
+    if len(updated) != len(unique_keys):
+        raise AccessDenied("file not found")
+    return {"moved": len(unique_keys), "folder": dest_meta}

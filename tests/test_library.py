@@ -105,10 +105,11 @@ async def test_a_file_carries_its_engram_and_its_facts(api, world):
     assert file["engram"] == {"path": "contracts/lease.md", "title": "contracts/lease"}
     assert (file["space"], file["mime"], file["size"]) == ("team", "text/plain", 9)
     assert file["kind"] == "text"
+    assert file["folder"] is None
     assert file["dropped"] is False
     assert set(file) == {
         "space", "key", "filename", "kind", "mime", "size", "description", "added",
-        "text_status", "pages", "engram", "dropped",
+        "text_status", "pages", "engram", "folder", "dropped",
     }  # fmt: skip
 
 

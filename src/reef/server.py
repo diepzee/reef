@@ -706,6 +706,7 @@ async def store_file(
     mime: str,
     description: str,
     engram: str | None = None,
+    folder: str | None = None,
 ) -> dict:
     """Keep a document or an image, with a description to find it by.
 
@@ -722,6 +723,7 @@ async def store_file(
     :param description: what is in the file, concretely
     :param engram: the path of an engram in the same space that the file
         belongs to
+    :param folder: folder path such as house/contracts; missing folders are created
     """
     return await _run(
         capture.store_file,
@@ -732,6 +734,7 @@ async def store_file(
         mime=mime,
         description=description,
         engram=engram,
+        folder=folder,
     )
 
 

@@ -11,6 +11,8 @@ import { MemoryRouter } from "react-router-dom";
 class FakeApiError extends Error {}
 
 let asked: string[] = [];
+let folderAnswer: { spaces: import("./FileFolders").FolderSpace[] } = { spaces: [] };
+let sent: { method: string; path: string; body: unknown }[] = [];
 let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: [] });
 
 // A mock of `../api` replaces the module for the whole run, so it carries
@@ -18,6 +20,7 @@ let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: []
 mock.module("../api", () => ({
   ApiError: FakeApiError,
   apiGet: (path: string) => {
+    if (path === "/api/folders") return Promise.resolve(folderAnswer);
     asked.push(path);
     try {
       return Promise.resolve(answer(path));
@@ -25,7 +28,10 @@ mock.module("../api", () => ({
       return Promise.reject(problem);
     }
   },
-  apiSend: () => Promise.resolve({}),
+  apiSend: (method: string, path: string, body: unknown) => {
+    sent.push({ method, path, body });
+    return Promise.resolve({});
+  },
   apiDownload: () => Promise.resolve(),
 }));
 
@@ -69,11 +75,83 @@ function show() {
 }
 
 beforeEach(() => {
+  folderAnswer = { spaces: [] };
+  sent = [];
   asked = [];
   answer = () => ({ total: 0, spaces: [], files: [] });
 });
 
 afterEach(cleanup);
+
+/** Provide a writable or read-only space with a nested folder. */
+function folders(writable = true) {
+  folderAnswer = { spaces: [{ space: "personal", writable, total_files: 2, unsorted_files: 2,
+    folders: [{ id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 0 },
+      { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 0, total_file_count: 0 }] }] };
+  answer = () => ({ total: 2, spaces: ["personal"], files: [file("one.txt"), file("two.txt")] });
+}
+
+test("folder picker filters files and supports creating empty subfolders", async () => {
+  folders();
+  show();
+  await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  await waitFor(() => expect(asked.some((path) => path.includes("folder=house"))).toBe(true));
+  const prompt = window.prompt;
+  window.prompt = () => "Receipts";
+  try { fireEvent.click(screen.getByText("New subfolder"));
+    await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Receipts", parent_id: "house" } }));
+  } finally { window.prompt = prompt; }
+});
+
+test("selection moves several files through a keyboard accessible picker", async () => {
+  folders(); show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  fireEvent.click(screen.getByText("Move 2 selected files to…"));
+  fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "contracts" } });
+  fireEvent.click(screen.getByRole("button", { name: "Move" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt", "attachments/two.txt"], folder_id: "contracts" } }));
+});
+
+test("folder deletion confirms that files go to Unsorted", async () => {
+  folders(); show(); await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  const confirm = window.confirm;
+  let message = "";
+  window.confirm = (text) => { message = text ?? ""; return false; };
+  try {
+    fireEvent.click(screen.getByText("Delete folder"));
+    expect(message).toContain("Unsorted"); expect(message).toContain("No files are deleted");
+    expect(sent).toHaveLength(0);
+    window.confirm = () => true;
+    fireEvent.click(screen.getByText("Delete folder"));
+    await waitFor(() => expect(sent[0]?.method).toBe("DELETE"));
+  } finally { window.confirm = confirm; }
+});
+
+test("viewers can browse folders but cannot select or change files", async () => {
+  folders(false); show(); await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  expect(screen.queryByText("New subfolder")).toBeNull();
+  expect(screen.queryByText("Delete folder")).toBeNull();
+  expect(screen.queryByLabelText("Select one.txt")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Show details for one.txt"));
+  expect(screen.queryByText("Move to…")).toBeNull();
+});
+
+test("dragging a file onto a folder uses the same atomic move route", async () => {
+  folders(); show();
+  const link = await screen.findByText("one.txt");
+  let payload = "";
+  const dataTransfer = {
+    setData: (_type: string, value: string) => { payload = value; },
+    getData: () => payload,
+  };
+  fireEvent.dragStart(link.closest("li")!, { dataTransfer });
+  fireEvent.drop(screen.getByRole("button", { name: "Contracts (0)" }), { dataTransfer });
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt"], folder_id: "contracts" } }));
+});
 
 test("descriptions stay hidden until a row is expanded", async () => {
   answer = () => ({
