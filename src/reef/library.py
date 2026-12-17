@@ -12,7 +12,7 @@ from uuid import UUID
 
 from reef import folders
 from reef.access import Principal, accessible_spaces, alias_map
-from reef.attachments import get_attachment
+from reef.attachments import get_attachment, key_of
 from reef.models import Attachment, AttachmentStatus, Engram, FilePage
 
 #: Most files one request returns.
@@ -467,6 +467,8 @@ async def list_files(
                 "dropped": row.jumpstart_batch is not None,
                 # Where a search found the file: "name", "description" or
                 # "text" (with the page it was read on). None without a search.
+                # True when a small picture of the file can be asked for.
+                "thumbnail": row.thumbnail_status == "ready",
                 "match": (matches or {}).get(item["id"], {}).get("match"),
                 "match_page": (matches or {}).get(item["id"], {}).get("page"),
             }
@@ -519,3 +521,19 @@ async def read_page(
         total = await FilePage.count().where(FilePage.attachment_id == attachment.id)
         return {"page": 0, "pages": total, "text": ""}
     return {"page": number, "pages": rows[0]["pages"], "text": rows[0]["text"]}
+
+
+async def thumbnail_key(principal: Principal, space: str, key: str) -> str | None:
+    """Give the key of a file's stored thumbnail, for the Files page.
+
+    :param principal: the signed-in person
+    :param space: their name for the file's space
+    :param key: the file's key
+    :returns: the thumbnail's key, or None when they cannot see the file or
+        it has no thumbnail
+    :raises AccessDenied: when the person has no space of that name
+    """
+    attachment = await get_attachment(principal, space, key)
+    if attachment is None or attachment.thumbnail_status != "ready":
+        return None
+    return key_of(key)

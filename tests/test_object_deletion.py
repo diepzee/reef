@@ -74,7 +74,10 @@ async def test_bulk_delete_retries_each_key_and_continues(failures, pauses, capl
     await attachments.erase_objects(keys, store)
 
     attempts = min(failures + 1, 3)
-    assert store.calls == [key for key in keys for _ in range(attempts)]
+    # Each file's thumbnail is erased after it, whether or not one was made.
+    assert store.calls == [
+        call for key in keys for call in [key] * attempts + [attachments.key_of(key)]
+    ]
     assert [c.args[0] for c in pauses.await_args_list] == [0.5, 1.0][: attempts - 1] * 2
     assert set(store.objects) == (set(keys) if failures >= 3 else set())
     if failures >= 3:
@@ -99,7 +102,8 @@ async def test_bulk_delete_continues_after_an_exhausted_key(pauses, caplog):
 
     await attachments.erase_objects(keys, store)
 
-    assert store.calls == [keys[0]] * 3 + [keys[1]]
+    thumbnails = [attachments.key_of(key) for key in keys]
+    assert store.calls == [keys[0]] * 3 + [thumbnails[0], keys[1], thumbnails[1]]
     assert set(store.objects) == {keys[0]}
     assert_safe_logs(caplog, keys)
 

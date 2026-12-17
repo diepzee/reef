@@ -169,7 +169,8 @@ async def queue_reading(
     if not get_settings().reading.enabled:
         return None
     await arm(principal)
-    readable = likely_kind(head, attachment.filename or "") is not FileKind.OTHER
+    kind = likely_kind(head, attachment.filename or "")
+    readable = kind is not FileKind.OTHER
     status = TextStatus.WAITING if readable else TextStatus.NOT_READ
     await _mark(attachment.id, status)
     attachment.text_status = status.value
@@ -177,6 +178,11 @@ async def queue_reading(
         await request_read(principal, attachment.id)
     else:
         await embedding.request_file(principal, attachment.id)
+    if kind in (FileKind.PDF, FileKind.IMAGE):
+        # Imported here: reef.thumbnails reads through reef.attachments too.
+        from reef import thumbnails
+
+        await thumbnails.request(principal, attachment.id)
     return status
 
 
@@ -618,8 +624,14 @@ async def request_backfill(principal: Principal) -> bool:
         READ_FILE,
         *_worker_fault_values(principal),
     )
-    if not unread and not (
-        settings.embedding.url and await embedding.files_lacking(principal, limit=1)
+    from reef import thumbnails
+
+    if (
+        not unread
+        and not (
+            settings.embedding.url and await embedding.files_lacking(principal, limit=1)
+        )
+        and not await thumbnails.lacking(principal, limit=1)
     ):
         return False
     return await enqueue(principal, BACKFILL_FILES)
@@ -657,6 +669,10 @@ async def backfill(principal: Principal) -> int:
         added += await request_read(principal, row["id"])
     for attachment_id in await embedding.files_lacking(principal):
         added += await embedding.request_file(principal, attachment_id)
+    from reef import thumbnails
+
+    for attachment_id in await thumbnails.lacking(principal):
+        added += await thumbnails.request(principal, attachment_id)
     return added
 
 

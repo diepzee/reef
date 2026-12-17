@@ -301,6 +301,9 @@ class Attachment(Table, tablename="attachments", db=DB):
     text_status = Varchar(choices=TextStatus, null=True, default=None)
     pages = Integer(null=True, default=None)
     text_error = Varchar(length=255, null=True, default=None)
+    #: ``ready`` when a small picture of the file is stored, ``none`` when
+    #: none can be made; NULL when nobody has tried yet.
+    thumbnail_status = Varchar(length=255, null=True, default=None)
     jumpstart_batch = ForeignKey(JumpstartBatch, null=True, default=None)
     jumpstart_item = Integer(null=True, default=None)
     jumpstart_embedding_spent = Boolean(default=False)

@@ -63,6 +63,9 @@ EMBED_FILE = "embed_file"
 #: holds a word Logfire scrubs, such as "text": it would redact the kind.
 READ_FILE = "read_file"
 
+#: Make a small picture of the files named in ``subject_ids``.
+MAKE_THUMBNAIL = "make_thumbnail"
+
 #: Queue reading and embedding for every file of the person's that lacks it.
 BACKFILL_FILES = "backfill_files"
 

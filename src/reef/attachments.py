@@ -359,6 +359,20 @@ async def add_attachment(
     return attachment
 
 
+def key_of(object_key: str) -> str:
+    """Give the key a file's thumbnail is stored under.
+
+    It follows from the file's own key, so erasing a file never needs to
+    look a thumbnail up. Under a prefix of its own, because the bucket's
+    lock rules go by prefix (see :func:`add_attachment`) and a thumbnail can
+    always be made again.
+
+    :param object_key: the file's key
+    :returns: the thumbnail's key, whether or not one is stored
+    """
+    return f"thumbnails/{object_key}"
+
+
 async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> None:
     """Best-effort removal of object bytes whose rows are already gone.
 
@@ -371,6 +385,9 @@ async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> No
     error here would report a failure for an operation that already succeeded.
     Cancellation still propagates.
 
+    Each file's thumbnail goes with it (:func:`key_of`); erasing one that
+    was never made does nothing.
+
     :param keys: object keys to erase
     :param store: object store; defaults to the real S3 one
     """
@@ -379,6 +396,7 @@ async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> No
     store = store or S3ObjectStore()
     for key in keys:
         await _erase_object(key, store)
+        await _erase_object(key_of(key), store)
 
 
 async def _erase_object(key: str, store: ObjectStore) -> None:
@@ -464,6 +482,7 @@ async def delete_attachment(
         )
 
     await _erase_object(key, store)
+    await _erase_object(key_of(key), store)
     return True
 
 

@@ -23,7 +23,7 @@ from asyncpg import InsufficientPrivilegeError
 
 from reef import embedding
 from reef.access import Principal, accessible_spaces, arm
-from reef.attachments import ObjectStore, S3ObjectStore
+from reef.attachments import ObjectStore, S3ObjectStore, key_of
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.jobs import (
@@ -243,7 +243,8 @@ async def _erase(keys: list[str], store: ObjectStore) -> None:
     :param store: where the bytes live
     """
     failed = 0
-    for key in keys:
+    # Each file's thumbnail goes with it; erasing one never made does nothing.
+    for key in [*keys, *map(key_of, keys)]:
         try:
             await store.delete(key)
         # Any failure is counted alike: the rows are gone either way.

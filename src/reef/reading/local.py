@@ -99,6 +99,24 @@ async def open_page(
     raise ValueError(f"no pages of its own: {kind}")
 
 
+async def thumbnail(data: bytes, kind: FileKind, side: int) -> bytes:
+    """Make a small colour picture of a PDF's first page, or of an image.
+
+    :param data: the file's bytes
+    :param kind: ``PDF`` or ``IMAGE``
+    :param side: the most pixels on the picture's longer side
+    :returns: the picture, a PNG
+    :raises ReadFailed: when the file cannot be decoded
+    :raises SandboxUnavailable: when the child cannot be started safely
+    :raises ValueError: for a kind no picture is made of
+    """
+    if kind not in (FileKind.PDF, FileKind.IMAGE):
+        raise ValueError(f"no picture of its own: {kind}")
+    seconds = get_settings().reading.page_seconds
+    answer = await run_child(["thumb", kind.value, str(side)], data, seconds=seconds)
+    return answer["png"]
+
+
 async def read_parts(data: bytes, kind: FileKind) -> tuple[list[str], int]:
     """Read a text format whole, in one child call, into its pages.
 
