@@ -1,4 +1,7 @@
 ---
 kind: added
 ---
-Organize stored files in folders within each space. Move files on the Files page, or ask your assistant to store a file in a folder; deleting a folder keeps its files in Unsorted.
+You can now organize stored files in folders on the Files page. Make folders
+inside folders, drag files onto them, or tick several files and move them at
+once. Your assistant sees a file's folder and can store a new file straight
+into one. Deleting a folder never deletes files: they go back to "Unsorted".
