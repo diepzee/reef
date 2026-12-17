@@ -107,6 +107,11 @@ export function FileFolders({
           }}
         >
           <option value={JSON.stringify(["", ""])}>All files</option>
+          {spaces.length > 1 && (
+            <option value={JSON.stringify(["", "unsorted"])}>
+              Unsorted, all spaces ({spaces.reduce((sum, item) => sum + item.unsorted_files, 0)})
+            </option>
+          )}
           {spaces.map((item) => (
             <optgroup key={item.space} label={item.space}>
               <option value={JSON.stringify([item.space, ""])}>

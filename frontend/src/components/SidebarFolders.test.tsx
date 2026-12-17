@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router-dom";
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let asked = 0;
 let writable = true;
+let household = false;
 
 // A mock of `../api` replaces the module for the whole run, so it carries
 // the whole surface.
@@ -29,6 +30,9 @@ mock.module("../api", () => ({
             { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 2, total_file_count: 2 },
           ],
         },
+        ...(household
+          ? [{ space: "household", writable: true, total_files: 5, unsorted_files: 5, folders: [] }]
+          : []),
       ],
     });
   },
@@ -56,6 +60,7 @@ beforeEach(() => {
   sent = [];
   asked = 0;
   writable = true;
+  household = false;
 });
 
 afterEach(cleanup);
@@ -115,4 +120,16 @@ test("a folder with subfolders folds shut, and stays shut", async () => {
   expect(screen.queryByTitle("House/Contracts")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Expand House" }));
   expect(screen.getByTitle("House/Contracts")).toBeDefined();
+});
+
+test("several spaces share one Unsorted line, and only a space with folders is named", async () => {
+  household = true;
+  show("/files?folder=unsorted");
+  const unsorted = (await screen.findByText("Unsorted")).closest("a")!;
+  expect(screen.getAllByText("Unsorted")).toHaveLength(1);
+  expect(unsorted.getAttribute("href")).toBe("/files?folder=unsorted");
+  expect(unsorted.textContent).toContain("6");
+  expect(unsorted.closest(".side-folder-line")!.className).toContain("active");
+  expect(screen.getByText("personal")).toBeDefined();
+  expect(screen.queryByText("household")).toBeNull();
 });
