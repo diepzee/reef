@@ -105,7 +105,7 @@ export function Sidebar({
             title="Files"
           >
             <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Zm0 0v5h5" />
+              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
             </svg>
           </Link>
 
@@ -198,7 +198,7 @@ export function Sidebar({
           onClick={onNavigate}
         >
           <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Zm0 0v5h5" />
+            <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
           </svg>
           <span>Files</span>
         </Link>

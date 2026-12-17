@@ -52,6 +52,7 @@ function show(path = "/files") {
 const dragged = { getData: () => JSON.stringify(["attachments/one.txt"]) };
 
 beforeEach(() => {
+  window.localStorage.clear();
   sent = [];
   asked = 0;
   writable = true;
@@ -63,7 +64,7 @@ test("each folder links to the Files page showing it", async () => {
   show("/files?space=personal&folder=contracts");
   const row = await screen.findByTitle("House/Contracts");
   expect(row.getAttribute("href")).toBe("/files?space=personal&folder=contracts");
-  expect(row.className).toContain("active");
+  expect(row.closest(".side-folder-line")!.className).toContain("active");
   expect(screen.getByText("Unsorted").closest("a")!.getAttribute("href")).toBe(
     "/files?space=personal&folder=unsorted",
   );
@@ -98,4 +99,20 @@ test("a viewer cannot drop, and an unrelated drag does nothing", async () => {
   fireEvent.drop(await screen.findByTitle("House"), { dataTransfer: { getData: () => "plain text" } });
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(sent).toHaveLength(0);
+});
+
+test("a folder with subfolders folds shut, and stays shut", async () => {
+  show();
+  await screen.findByTitle("House/Contracts");
+  // Only a folder that holds folders gets an arrow.
+  expect(screen.queryByRole("button", { name: /Contracts/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse House" }));
+  expect(screen.queryByTitle("House/Contracts")).toBeNull();
+  expect(screen.getByTitle("House")).toBeDefined();
+  cleanup();
+  show();
+  await screen.findByTitle("House");
+  expect(screen.queryByTitle("House/Contracts")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Expand House" }));
+  expect(screen.getByTitle("House/Contracts")).toBeDefined();
 });
