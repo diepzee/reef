@@ -80,9 +80,12 @@ test("the index, new space, and invite are all reachable", () => {
   expect(screen.getByText("Index").closest("a")!.getAttribute("href")).toBe(
     "/index",
   );
-  expect(screen.getByText("Files").closest("a")!.getAttribute("href")).toBe(
+  expect(screen.getByText("All files").closest("a")!.getAttribute("href")).toBe(
     "/files",
   );
+  // Files is a section of its own, below the spaces.
+  const labels = [...document.querySelectorAll(".side-label")].map((label) => label.textContent);
+  expect(labels).toEqual(["Workspace", "Spaces", "Files"]);
   expect(screen.getByText(/New space/).getAttribute("href")).toBe("/spaces/new");
   expect(screen.getByText(/Invite someone/).getAttribute("href")).toBe(
     "/invite",

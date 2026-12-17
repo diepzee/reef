@@ -41,6 +41,10 @@ export default function SpaceView() {
         )}
       </div>
 
+      <p className="muted">
+        <Link to={`/files?space=${encodeURIComponent(space ?? "")}`}>Files in this space</Link>
+      </p>
+
       {indexError && <div className="notice">{indexError}</div>}
       {!indexError && index === null && <p className="muted">Loading…</p>}
 

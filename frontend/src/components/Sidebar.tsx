@@ -213,28 +213,6 @@ export function Sidebar({
           <span>Index</span>
         </Link>
 
-        <div className={`side-row side-row-files ${location.pathname === "/files" ? "active" : ""}`}>
-          <Link to="/files" className="side-item" onClick={onNavigate}>
-            <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
-            </svg>
-            <span>Files</span>
-          </Link>
-          {/* After the name, so the icon stays in line with Home and Index. */}
-          <button
-            type="button"
-            className="side-twist"
-            aria-expanded={filesOpen}
-            aria-label={`${filesOpen ? "Collapse" : "Expand"} Files`}
-            onClick={() => foldFiles(!filesOpen)}
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M4.5 2.5 8 6l-3.5 3.5" />
-            </svg>
-          </button>
-        </div>
-        {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
-
         <Link
           to="/dreams"
           className={`side-item ${location.pathname === "/dreams" ? "active" : ""}`}
@@ -327,6 +305,30 @@ export function Sidebar({
         <Link to="/spaces/new" className="side-newspace" onClick={onNavigate}>
           + New space
         </Link>
+
+        <div className="side-label">Files</div>
+
+        <div className={`side-row side-row-files ${location.pathname === "/files" ? "active" : ""}`}>
+          <Link to="/files" className="side-item" onClick={onNavigate}>
+            <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
+            </svg>
+            <span>All files</span>
+          </Link>
+          {/* After the name, so the icon stays in line with Home and Index. */}
+          <button
+            type="button"
+            className="side-twist"
+            aria-expanded={filesOpen}
+            aria-label={`${filesOpen ? "Collapse" : "Expand"} Files`}
+            onClick={() => foldFiles(!filesOpen)}
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M4.5 2.5 8 6l-3.5 3.5" />
+            </svg>
+          </button>
+        </div>
+        {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
       </div>
 
       <div className="side-bottom">
