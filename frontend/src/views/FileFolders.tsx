@@ -117,7 +117,7 @@ export function FileFolders({
               </option>
               {item.folders.map((entry) => (
                 <option key={entry.id} value={JSON.stringify([item.space, entry.id])}>
-                  {entry.path} ({entry.file_count})
+                  {entry.path} ({entry.total_file_count})
                 </option>
               ))}
             </optgroup>

@@ -89,7 +89,7 @@ export function SidebarFolders({ onNavigate }: { onNavigate?: () => void }) {
               {...target(item.writable, entry.id, entry.id)}
             >
               <span className="side-folder-name">{entry.name}</span>
-              <span className="side-count">{entry.file_count}</span>
+              <span className="side-count">{entry.total_file_count}</span>
             </Link>
           ))}
         </div>

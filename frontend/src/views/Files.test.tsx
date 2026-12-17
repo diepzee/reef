@@ -162,6 +162,34 @@ test("a dragged row carries its file, or every ticked file", async () => {
   expect(JSON.parse(payload)).toEqual(["attachments/one.txt", "attachments/two.txt"]);
 });
 
+test("an open folder asks for its subfolders too and marks where each file sits", async () => {
+  folders();
+  answer = () => ({ total: 2, spaces: ["personal"], files: [
+    file("one.txt", { folder: { id: "house", path: "House", name: "House" } }),
+    file("two.txt", { folder: { id: "contracts", path: "House/Contracts", name: "Contracts" } }),
+  ] });
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=house"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  const two = await screen.findByText("two.txt");
+  expect(asked.some((path) => path.includes("folder=house") && path.includes("subfolders=true"))).toBe(true);
+  expect(two.closest("li")!.querySelector(".files-folder-chip")!.textContent).toBe("Contracts");
+  expect(screen.getByText("one.txt").closest("li")!.querySelector(".files-folder-chip")).toBeNull();
+});
+
+test("Unsorted does not ask for subfolders", async () => {
+  folders();
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=unsorted"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  await screen.findByText("one.txt");
+  expect(asked.some((path) => path.includes("subfolders"))).toBe(false);
+});
+
 test("the chosen folder comes from the address", async () => {
   folders();
   render(

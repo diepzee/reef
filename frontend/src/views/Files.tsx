@@ -495,6 +495,7 @@ function FileRow({
   index,
   open,
   showSpace,
+  inFolder,
   noteMatch,
   onToggle,
   selected,
@@ -506,6 +507,8 @@ function FileRow({
   index: number;
   open: boolean;
   showSpace: boolean;
+  /** The file's folder, as seen from the folder that is open; null to hide it. */
+  inFolder: string | null;
   noteMatch: boolean;
   onToggle: () => void;
   selected: boolean;
@@ -576,6 +579,11 @@ function FileRow({
 
         <div className="files-row-meta">
           {showSpace && <span className="files-space-chip">{file.space}</span>}
+          {inFolder && (
+            <span className="files-space-chip files-folder-chip" title={file.folder?.path}>
+              {inFolder}
+            </span>
+          )}
           {attention && (
             <span className={`files-status-chip files-status-${attention.tone}`}>
               {attention.label}
@@ -658,6 +666,18 @@ function FileRow({
   );
 }
 
+/**
+ * Name a file's folder as seen from the folder that is open.
+ *
+ * Inside "House", a file in "House/Contracts" is marked "Contracts". A file
+ * directly in the open folder gets no mark.
+ */
+export function folderSeenFrom(file: LibraryFile, opened: string, openedPath: string): string | null {
+  if (!file.folder || file.folder.id === opened) return null;
+  const path = file.folder.path;
+  return openedPath && path.startsWith(`${openedPath}/`) ? path.slice(openedPath.length + 1) : path;
+}
+
 /** The `/app/files` library view. */
 export default function Files() {
   // The chosen space and folder live in the address, so the sidebar's
@@ -692,7 +712,11 @@ export default function Files() {
     if (query.trim()) params.set("q", query.trim());
     if (space) params.set("space", space);
     if (kind) params.set("kind", kind);
-    if (folder) params.set("folder", folder);
+    if (folder) {
+      params.set("folder", folder);
+      // A folder shows what is in its subfolders too, as its count says.
+      if (folder !== "unsorted") params.set("subfolders", "true");
+    }
     return apiGet<Listing>(`/api/files?${params}`);
   }
 
@@ -884,6 +908,8 @@ export default function Files() {
     }
   }
 
+  const openedPath =
+    folderSpaces.flatMap((item) => item.folders).find((entry) => entry.id === folder)?.path ?? "";
   const showSpaceOnRows = hasMultipleSpaces && space === "" && effectiveGroup !== "space";
   let rowIndex = 0;
 
@@ -1148,6 +1174,7 @@ export default function Files() {
                           index={idx}
                           open={openRows.has(key)}
                           showSpace={showSpaceOnRows}
+                          inFolder={folderSeenFrom(file, folder, openedPath)}
                           noteMatch={matchesDescriptionOnly(file, query)}
                           onToggle={() => toggleRow(key)}
                           selected={selected.has(file.key)}

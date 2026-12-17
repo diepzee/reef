@@ -4922,3 +4922,9 @@ button.jumpstart-remove:hover:not(:disabled) {
     grid-column: 3 / -1;
   }
 }
+
+.files-folder-chip {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
