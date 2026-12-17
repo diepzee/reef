@@ -23,6 +23,7 @@ from reef import (
     dreams,
     embedding,
     filetext,
+    joining,
     searchlog,
     telemetry,
     thumbnails,
@@ -41,6 +42,7 @@ from reef.jobs import (
     DREAM_TIME,
     EMBED_ENGRAM,
     EMBED_FILE,
+    JOIN_PARTS,
     MAKE_THUMBNAIL,
     READ_FILE,
     REFRESH_ACTIVATION,
@@ -296,6 +298,28 @@ async def _make_thumbnail(principal: Principal, job: ClaimedJob) -> None:
         _sweep_after_read()
 
 
+async def _join_parts(principal: Principal, job: ClaimedJob) -> None:
+    """Join the job's parts into one PDF.
+
+    Does nothing with the reading switch off. The parts are opened in the
+    reading sandbox, so every process of the ``reader`` user is killed
+    before and after, exactly as :func:`_read_file` does. Logs the outcome
+    and the time, and nothing about the files.
+
+    :param principal: the person the job runs as
+    :param job: the claimed job
+    """
+    if not get_settings().reading.enabled:
+        return
+    _sweep_reader()
+    try:
+        started = time.monotonic()
+        outcome = await joining.join(principal, tuple(job.subject_ids))
+        log.info("join_parts: %s in %.1f s", outcome, time.monotonic() - started)
+    finally:
+        _sweep_after_read()
+
+
 async def _backfill_files(principal: Principal, job: ClaimedJob) -> None:
     """Queue reading and embedding for each of the person's files that needs it.
 
@@ -333,6 +357,7 @@ HANDLERS: dict[str, Handler] = {
     READ_FILE: _read_file,
     BACKFILL_FILES: _backfill_files,
     MAKE_THUMBNAIL: _make_thumbnail,
+    JOIN_PARTS: _join_parts,
 }
 
 

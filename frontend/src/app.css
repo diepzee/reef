@@ -196,6 +196,17 @@ select:focus {
   color: var(--ok-ink);
 }
 
+.files-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.files-parts-failed {
+  color: var(--danger-ink);
+}
+
 .disclosure {
   padding: 10px 12px;
   margin-block: 12px;
