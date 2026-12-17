@@ -4419,37 +4419,17 @@ button.jumpstart-remove:hover:not(:disabled) {
 
 .files-row {
   display: grid;
-  grid-template-columns: 26px auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 6px 12px 6px 6px;
+  padding: 6px 12px 6px 10px;
   cursor: pointer;
   transition: background var(--t-fast) var(--ease);
 }
 
 .files-row:hover {
   background: var(--ground);
-}
-
-.files-twist {
-  display: inline-grid;
-  place-items: center;
-  min-width: 26px;
-  min-height: 26px;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
-}
-
-.files-twist:hover:not(:disabled) {
-  background: var(--subtle);
-  color: var(--ink);
 }
 
 .files-badge {
@@ -4509,6 +4489,14 @@ button.jumpstart-remove:hover:not(:disabled) {
 }
 
 .files-name {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
   color: var(--ink);
   font-size: var(--text-md);
   font-weight: 500;
@@ -4716,11 +4704,11 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 
   .files-row {
-    grid-template-columns: 26px auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-items: center;
     gap: 4px 8px;
-    padding: 8px 10px 8px 6px;
+    padding: 8px 10px;
   }
 
   .files-row-main {
@@ -4734,7 +4722,7 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 
   .files-row-meta {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 4px 10px;
@@ -4869,7 +4857,7 @@ button.jumpstart-remove:hover:not(:disabled) {
 
 /* Choosing files and moving them. */
 .files-row.files-row-pick {
-  grid-template-columns: 18px 26px auto minmax(0, 1fr) auto;
+  grid-template-columns: 18px auto minmax(0, 1fr) auto;
 }
 
 .files-pick {
@@ -4915,11 +4903,11 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 
   .files-row.files-row-pick {
-    grid-template-columns: 18px 26px auto minmax(0, 1fr);
+    grid-template-columns: 18px auto minmax(0, 1fr);
   }
 
   .files-row-pick .files-row-meta {
-    grid-column: 3 / -1;
+    grid-column: 2 / -1;
   }
 }
 

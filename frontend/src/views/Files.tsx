@@ -536,31 +536,21 @@ function FileRow({
             onChange={onSelect}
           />
         )}
-        <button
-          type="button"
-          className="files-twist"
-          aria-expanded={open}
-          aria-controls="file-preview"
-          aria-label={open ? `Hide details for ${name.text}` : `Show details for ${name.text}`}
-          onClick={onToggle}
-        >
-          <Chevron open={false} />
-        </button>
-
         <span className={`files-badge files-badge-${kind}`} aria-hidden="true">
           {badge}
         </span>
 
         <div className="files-row-main">
-          <a
-            href={hrefOf(file)}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
             title={name.text}
             className={`files-name ${name.untitled ? "files-name-untitled" : ""}`}
+            aria-expanded={open}
+            aria-controls="file-preview"
+            onClick={onToggle}
           >
             {name.text}
-          </a>
+          </button>
           {file.engram && (
             <Link
               to={`/s/${encodeURIComponent(file.space)}/engram/${file.engram.path}`}
