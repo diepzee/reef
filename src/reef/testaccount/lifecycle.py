@@ -243,13 +243,17 @@ async def _erase(keys: list[str], store: ObjectStore) -> None:
     :param store: where the bytes live
     """
     failed = 0
-    # Each file's thumbnail goes with it; erasing one never made does nothing.
-    for key in [*keys, *map(key_of, keys)]:
-        try:
-            await store.delete(key)
-        # Any failure is counted alike: the rows are gone either way.
-        except Exception:  # noqa: BLE001
-            failed += 1
+    for key in keys:
+        # The file's thumbnail goes with it; erasing one never made does
+        # nothing. A file counts as failed when either stays behind.
+        left = False
+        for stored in (key, key_of(key)):
+            try:
+                await store.delete(stored)
+            # Any failure is counted alike: the rows are gone either way.
+            except Exception:  # noqa: BLE001
+                left = True
+        failed += left
     if failed:
         logger.warning(
             "test account reset: could not erase %d of %d stored files",
