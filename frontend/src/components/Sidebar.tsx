@@ -213,7 +213,14 @@ export function Sidebar({
           <span>Index</span>
         </Link>
 
-        <div className={`side-row ${location.pathname === "/files" ? "active" : ""}`}>
+        <div className={`side-row side-row-files ${location.pathname === "/files" ? "active" : ""}`}>
+          <Link to="/files" className="side-item" onClick={onNavigate}>
+            <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
+            </svg>
+            <span>Files</span>
+          </Link>
+          {/* After the name, so the icon stays in line with Home and Index. */}
           <button
             type="button"
             className="side-twist"
@@ -225,12 +232,6 @@ export function Sidebar({
               <path d="M4.5 2.5 8 6l-3.5 3.5" />
             </svg>
           </button>
-          <Link to="/files" className="side-item" onClick={onNavigate}>
-            <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
-            </svg>
-            <span>Files</span>
-          </Link>
         </div>
         {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
 

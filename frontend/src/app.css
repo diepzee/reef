@@ -4973,3 +4973,13 @@ button.jumpstart-remove:hover:not(:disabled) {
 .side-folder-line.active .side-folder-link {
   font-weight: 500;
 }
+
+/* "Files" keeps its icon in line with Home and Index: the fold arrow sits
+   after the name, not in front of it. */
+.side-row.side-row-files .side-item {
+  padding-left: 8px;
+}
+
+.side-row-files .side-twist {
+  width: 26px;
+}
