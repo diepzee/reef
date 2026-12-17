@@ -47,6 +47,19 @@ function parseLocation(pathname: string): { space: string | null; engram: string
   };
 }
 
+/** Where the reader's own choice to fold "Files" open or shut is kept. */
+const FILES_FOLD_KEY = "reef.sidebar.filesOpen";
+
+/** Read that choice; null when the reader never made one. */
+function readFilesFold(): boolean | null {
+  try {
+    const stored = window.localStorage.getItem(FILES_FOLD_KEY);
+    return stored === "true" ? true : stored === "false" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
 export function Sidebar({
   collapsed = false,
   onExpand,
@@ -66,6 +79,14 @@ export function Sidebar({
   const { members } = useMembers(collapsed ? null : activeSpace);
   const { openMembers } = useMembersSheet();
   const [folds, setFolds] = useState(getSpaceFolds);
+
+  // Like a space: open while you are on it, unless you folded it yourself.
+  const [filesFold, setFilesFold] = useState(readFilesFold);
+  const filesOpen = filesFold ?? location.pathname === "/files";
+  const foldFiles = useCallback((open: boolean) => {
+    window.localStorage.setItem(FILES_FOLD_KEY, String(open));
+    setFilesFold(open);
+  }, []);
 
   const toggleFold = useCallback((alias: string, open: boolean) => {
     setFolds((previous) => setSpaceFold(previous, alias, open));
@@ -192,17 +213,26 @@ export function Sidebar({
           <span>Index</span>
         </Link>
 
-        <Link
-          to="/files"
-          className={`side-item ${location.pathname === "/files" ? "active" : ""}`}
-          onClick={onNavigate}
-        >
-          <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
-          </svg>
-          <span>Files</span>
-        </Link>
-        {location.pathname === "/files" && <SidebarFolders onNavigate={onNavigate} />}
+        <div className={`side-row ${location.pathname === "/files" ? "active" : ""}`}>
+          <button
+            type="button"
+            className="side-twist"
+            aria-expanded={filesOpen}
+            aria-label={`${filesOpen ? "Collapse" : "Expand"} Files`}
+            onClick={() => foldFiles(!filesOpen)}
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M4.5 2.5 8 6l-3.5 3.5" />
+            </svg>
+          </button>
+          <Link to="/files" className="side-item" onClick={onNavigate}>
+            <svg className="side-index-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
+            </svg>
+            <span>Files</span>
+          </Link>
+        </div>
+        {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
 
         <Link
           to="/dreams"

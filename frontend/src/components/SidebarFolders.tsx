@@ -75,11 +75,6 @@ export function SidebarFolders({ onNavigate }: { onNavigate?: () => void }) {
     };
   }
 
-  /** The class of one row, given whether it is shown and dragged over. */
-  function rowClass(active: boolean, id: string) {
-    return `side-page side-folder ${active ? "active" : ""} ${over === id ? "side-folder-over" : ""}`;
-  }
-
   return (
     <div className="side-folders" role="group" aria-label="File folders">
       {spaces.map((item) => (
@@ -94,15 +89,21 @@ export function SidebarFolders({ onNavigate }: { onNavigate?: () => void }) {
               <span className="side-count">{item.total_files}</span>
             </Link>
           )}
-          <Link
-            to={folderHref(item.space, "unsorted")}
-            className={rowClass(space === item.space && folder === "unsorted", `${item.space}:unsorted`)}
-            onClick={onNavigate}
+          <div
+            className={`side-folder-line ${space === item.space && folder === "unsorted" ? "active" : ""} ${over === `${item.space}:unsorted` ? "side-folder-over" : ""}`}
+            style={{ paddingInlineStart: "6px" }}
             {...target(item.writable, `${item.space}:unsorted`, null)}
           >
-            <span className="side-folder-name">Unsorted</span>
-            <span className="side-count">{item.unsorted_files}</span>
-          </Link>
+            <span className="side-twist side-twist-blank" aria-hidden="true" />
+            <Link to={folderHref(item.space, "unsorted")} className="side-folder-link" onClick={onNavigate}>
+              {/* A tray: where things wait until they are filed. */}
+              <svg className="side-index-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M1.75 9.25 3.6 3.9a1 1 0 0 1 .95-.65h6.9a1 1 0 0 1 .95.65l1.85 5.35v2.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-2.5Zm0 0h3.5l.75 1.5h4l.75-1.5h3.5" />
+              </svg>
+              <span className="side-folder-name">Unsorted</span>
+              <span className="side-count">{item.unsorted_files}</span>
+            </Link>
+          </div>
           {item.folders.map((entry) => {
             // Folders come parent first, so one pass knows every ancestor.
             const parents = new Map(item.folders.map((each) => [each.id, each.parent_id]));
