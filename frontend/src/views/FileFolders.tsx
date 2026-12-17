@@ -1,5 +1,8 @@
 /**
- * The folder tree beside the file list, and the actions on one folder.
+ * The folder bar above the file list: a picker and the actions on one folder.
+ *
+ * The tree itself lives in the sidebar, under "Files". This bar is what
+ * remains usable on a phone and when the sidebar is folded away.
  *
  * A folder is a record only: filing, moving or renaming never touches the
  * stored file. The server decides who may change what; `writable` only
@@ -9,36 +12,10 @@
 import { useEffect, useState } from "react";
 
 import { apiSend } from "../api";
-
-export interface FileFolder {
-  id: string;
-  name: string;
-  path: string;
-  parent_id: string | null;
-  depth: number;
-  file_count: number;
-  total_file_count: number;
-}
-
-export interface FolderSpace {
-  space: string;
-  writable: boolean;
-  total_files: number;
-  unsorted_files: number;
-  folders: FileFolder[];
-}
+import type { FolderSpace } from "../useFolders";
 
 /** What the person is typing or confirming right now. */
 type Draft = "create" | "rename" | "delete" | null;
-
-/** A small folder glyph. */
-function FolderIcon() {
-  return (
-    <svg className="files-folder-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M1.75 4.25a1 1 0 0 1 1-1h3.1l1.4 1.5h6a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-8Z" />
-    </svg>
-  );
-}
 
 /** One line to type a folder name in; Enter saves, Escape cancels. */
 function NameField({
@@ -85,14 +62,13 @@ function NameField({
   );
 }
 
-/** Folder navigation and management, shared by desktop and phone layouts. */
+/** Choose a folder and manage it, at every width. */
 export function FileFolders({
   spaces,
   space,
   folder,
   choose,
   run,
-  move,
   busy,
 }: {
   spaces: FolderSpace[];
@@ -100,11 +76,9 @@ export function FileFolders({
   folder: string;
   choose: (space: string, folder: string) => void;
   run: (action: () => Promise<unknown>) => Promise<void>;
-  move: (keys: string[], folder: string | null) => Promise<void>;
   busy: boolean;
 }) {
   const [draft, setDraft] = useState<Draft>(null);
-  const [over, setOver] = useState<string | null>(null);
 
   // With one space there is nothing to choose: folders go in that space.
   const activeSpace =
@@ -115,33 +89,6 @@ export function FileFolders({
   // A half-typed name belongs to the place it was started in.
   useEffect(() => setDraft(null), [space, folder]);
 
-  /** Accept only reef file drags; the server still checks access. */
-  function drop(event: React.DragEvent, destination: string | null) {
-    event.preventDefault();
-    setOver(null);
-    try {
-      const keys: unknown = JSON.parse(event.dataTransfer.getData("application/reef-files"));
-      if (Array.isArray(keys) && keys.every((key) => typeof key === "string")) {
-        void move(keys, destination);
-      }
-    } catch {
-      /* An unrelated drag carries no files. */
-    }
-  }
-
-  /** The drag handlers of one drop target, or none for a viewer. */
-  function target(writable: boolean, id: string, destination: string | null) {
-    if (!writable || busy) return {};
-    return {
-      onDragOver: (event: React.DragEvent) => {
-        event.preventDefault();
-        setOver(id);
-      },
-      onDragLeave: () => setOver((current) => (current === id ? null : current)),
-      onDrop: (event: React.DragEvent) => drop(event, destination),
-    };
-  }
-
   /** Send a change and close whatever was being typed. */
   function save(action: () => Promise<unknown>) {
     setDraft(null);
@@ -149,7 +96,7 @@ export function FileFolders({
   }
 
   return (
-    <aside className="files-folders" aria-label="File folders">
+    <div className="files-folders" role="group" aria-label="Folders">
       <div className="files-folder-picker">
         <select
           aria-label="Choose folder"
@@ -177,58 +124,6 @@ export function FileFolders({
           ))}
         </select>
       </div>
-
-      <nav className="files-folder-tree" aria-label="Folders by space">
-        <button
-          type="button"
-          className="files-folder-row"
-          aria-pressed={!space && !folder}
-          onClick={() => choose("", "")}
-        >
-          <span className="files-folder-label">All files</span>
-        </button>
-
-        {spaces.map((item) => (
-          <section key={item.space}>
-            <h2 className="files-folder-space">{item.space}</h2>
-            <button
-              type="button"
-              className="files-folder-row"
-              aria-pressed={space === item.space && !folder}
-              onClick={() => choose(item.space, "")}
-            >
-              <span className="files-folder-label">Everything</span>
-              <span className="files-folder-count">{item.total_files}</span>
-            </button>
-            <button
-              type="button"
-              className={`files-folder-row ${over === `${item.space}:unsorted` ? "files-folder-over" : ""}`}
-              aria-pressed={space === item.space && folder === "unsorted"}
-              onClick={() => choose(item.space, "unsorted")}
-              {...target(item.writable, `${item.space}:unsorted`, null)}
-            >
-              <span className="files-folder-label">Unsorted</span>
-              <span className="files-folder-count">{item.unsorted_files}</span>
-            </button>
-            {item.folders.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                className={`files-folder-row ${over === entry.id ? "files-folder-over" : ""}`}
-                title={entry.path}
-                style={{ paddingInlineStart: `${8 + (entry.depth - 1) * 14}px` }}
-                aria-pressed={folder === entry.id}
-                onClick={() => choose(item.space, entry.id)}
-                {...target(item.writable, entry.id, entry.id)}
-              >
-                <FolderIcon />
-                <span className="files-folder-label">{entry.name}</span>
-                <span className="files-folder-count">{entry.file_count}</span>
-              </button>
-            ))}
-          </section>
-        ))}
-      </nav>
 
       {activeSpace?.writable && (
         <div
@@ -335,9 +230,6 @@ export function FileFolders({
         </div>
       )}
 
-      {!activeSpace && spaces.some((item) => item.writable) && (
-        <p className="files-folder-hint">Choose a space to make folders in it.</p>
-      )}
-    </aside>
+    </div>
   );
 }

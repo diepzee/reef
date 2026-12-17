@@ -8,10 +8,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
-import { FileFolders, type FolderSpace } from "./FileFolders";
+import { FileFolders } from "./FileFolders";
+import { FOLDERS_CHANGED, announceFoldersChanged, useFolders } from "../useFolders";
 import { relativeTime } from "../relativeTime";
 
 export type FileKind = "pdf" | "image" | "document" | "text" | "other";
@@ -659,15 +660,18 @@ function FileRow({
 
 /** The `/app/files` library view. */
 export default function Files() {
-  const [folder, setFolder] = useState("");
-  const [folderSpaces, setFolderSpaces] = useState<FolderSpace[]>([]);
+  // The chosen space and folder live in the address, so the sidebar's
+  // folder links, the back button and a shared link all agree with the page.
+  const [params, setParams] = useSearchParams();
+  const space = params.get("space") ?? "";
+  const folder = params.get("folder") ?? "";
+  const { spaces: folderSpaces, failed: foldersFailed } = useFolders(true);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moveKeys, setMoveKeys] = useState<string[] | null>(null);
   const [destination, setDestination] = useState("");
   const [query, setQuery] = useState("");
-  const [space, setSpace] = useState("");
   const [kind, setKind] = useState<FileKind | "">("");
   const [sort, setSort] = useState<FileSort>("newest");
   const [groupChoice, setGroupChoice] = useState<FileGroup | null>(null);
@@ -726,17 +730,21 @@ export default function Files() {
     };
   }, [query, space, kind, sort, folder, revision]);
 
+  // A file dropped on a folder in the sidebar changes this list too.
   useEffect(() => {
-    let stale = false;
-    apiGet<{ spaces: FolderSpace[] }>("/api/folders").then((found) => {
-      if (!stale) setFolderSpaces(found.spaces);
-    }).catch(() => { if (!stale) setError("Could not load folders."); });
-    return () => { stale = true; };
-  }, [revision]);
+    const reload = () => setRevision((value) => value + 1);
+    window.addEventListener(FOLDERS_CHANGED, reload);
+    return () => window.removeEventListener(FOLDERS_CHANGED, reload);
+  }, []);
 
   /** Navigate without retaining a hidden selection. */
   function chooseFolder(alias: string, id: string) {
-    setSpace(alias); setFolder(id); setSelected(new Set()); setMoveKeys(null);
+    const next: Record<string, string> = {};
+    if (alias) next.space = alias;
+    if (id) next.folder = id;
+    setParams(next);
+    setSelected(new Set());
+    setMoveKeys(null);
   }
 
   /** Refresh both the tree counts and file list after a successful change. */
@@ -746,7 +754,7 @@ export default function Files() {
     try {
       await action();
       setSelected(new Set()); setMoveKeys(null); setError(null);
-      setRevision((value) => value + 1);
+      announceFoldersChanged();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Could not change folders.");
     } finally { setBusy(false); }
@@ -812,9 +820,9 @@ export default function Files() {
   /** Reset search text, space filter and kind filter. */
   function clearFilters() {
     setQuery("");
-    setSpace("");
     setKind("");
-    setFolder(""); setSelected(new Set());
+    setParams({});
+    setSelected(new Set());
   }
 
   const spaces = listing?.spaces ?? [];
@@ -900,9 +908,8 @@ export default function Files() {
         )}
       </div>
 
-      <div className="files-layout">
-      <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} move={moveFiles} busy={busy} />
-      <div className="files-content">
+      <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} busy={busy} />
+      {foldersFailed && <div className="notice">Could not load folders.</div>}
       {selected.size > 0 && !moveKeys && (
         <div className="files-move">
           <span>
@@ -1172,8 +1179,6 @@ export default function Files() {
           )}
         </div>
       )}
-      </div>
-      </div>
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 class FakeApiError extends Error {}
 
 let asked: string[] = [];
-let folderAnswer: { spaces: import("./FileFolders").FolderSpace[] } = { spaces: [] };
+let folderAnswer: { spaces: import("../useFolders").FolderSpace[] } = { spaces: [] };
 let sent: { method: string; path: string; body: unknown }[] = [];
 let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: [] });
 
@@ -149,17 +149,28 @@ test("viewers can browse folders but cannot select or change files", async () =>
   expect(screen.queryByText("Move to…")).toBeNull();
 });
 
-test("dragging a file onto a folder uses the same atomic move route", async () => {
+test("a dragged row carries its file, or every ticked file", async () => {
   folders(); show();
   const link = await screen.findByText("one.txt");
   let payload = "";
-  const dataTransfer = {
-    setData: (_type: string, value: string) => { payload = value; },
-    getData: () => payload,
-  };
+  const dataTransfer = { setData: (_type: string, value: string) => { payload = value; } };
   fireEvent.dragStart(link.closest("li")!, { dataTransfer });
-  fireEvent.drop(screen.getByTitle("House/Contracts"), { dataTransfer });
-  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt"], folder_id: "contracts" } }));
+  expect(JSON.parse(payload)).toEqual(["attachments/one.txt"]);
+  fireEvent.click(screen.getByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  fireEvent.dragStart(link.closest("li")!, { dataTransfer });
+  expect(JSON.parse(payload)).toEqual(["attachments/one.txt", "attachments/two.txt"]);
+});
+
+test("the chosen folder comes from the address", async () => {
+  folders();
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=contracts"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(asked.some((path) => path.includes("folder=contracts") && path.includes("space=personal"))).toBe(true));
+  expect(await screen.findByText("New subfolder")).toBeDefined();
 });
 
 test("descriptions stay hidden until a row is expanded", async () => {

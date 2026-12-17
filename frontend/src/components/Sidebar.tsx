@@ -28,6 +28,7 @@ import { getSpaceFolds, isSpaceOpen, setSpaceFold } from "../spaceFolds";
 import { useIndex } from "../IndexProvider";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
+import { SidebarFolders } from "./SidebarFolders";
 import { AvatarStack } from "./Avatar";
 
 /** Parse the active space alias and (if on an engram route) active engram path from a pathname. */
@@ -201,6 +202,7 @@ export function Sidebar({
           </svg>
           <span>Files</span>
         </Link>
+        {location.pathname === "/files" && <SidebarFolders onNavigate={onNavigate} />}
 
         <Link
           to="/dreams"
