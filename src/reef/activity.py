@@ -99,7 +99,9 @@ async def whats_new(
             "kind": "file",
             "space": aliases[f["space_id"]],
             "key": f["object_key"],
-            "filename": display_name(f["filename"] or "", f["object_key"], f["mime"] or ""),
+            "filename": display_name(
+                f["filename"] or "", f["object_key"], f["mime"] or ""
+            ),
             "folder": paths.get(f["folder_id"], {}).get("path"),
             "author": None,
             "at": f["created_at"],
