@@ -1,25 +1,32 @@
 /**
- * The file library: every stored file the person can see, in one list.
+ * The file library: every stored file the person can see, organized by space,
+ * type or date, with descriptions kept on demand.
  *
  * Files live in spaces, so the list covers the person's own space and the
  * shared ones alike. A file does not record who added it, so the page
- * cannot offer "added by me"; the space filter is the nearest honest cut.
+ * cannot offer "added by me"; space and file type are the honest cuts.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { ApiError, apiGet } from "../api";
+import { relativeTime } from "../relativeTime";
+
+export type FileKind = "pdf" | "image" | "document" | "text" | "other";
+export type FileSort = "newest" | "oldest" | "name" | "largest";
+export type FileGroup = "space" | "kind" | "date" | "none";
 
 export interface LibraryFile {
   space: string;
   key: string;
   filename: string;
+  kind?: FileKind;
   mime: string;
   size: number;
   description: string;
   added: string;
-  text_status: string;
+  text_status: string | null;
   pages: number | null;
   engram: { path: string; title: string } | null;
   dropped: boolean;
@@ -28,10 +35,170 @@ export interface LibraryFile {
 interface Listing {
   total: number;
   spaces: string[];
+  space_counts?: Record<string, number>;
+  kind_counts?: Record<string, number>;
+  files: LibraryFile[];
+}
+
+interface FileGroupSection {
+  id: string;
+  label: string;
+  space?: string;
+  kind?: FileKind;
   files: LibraryFile[];
 }
 
 const PAGE = 50;
+
+const KIND_ORDER: readonly FileKind[] = ["pdf", "image", "document", "text", "other"];
+
+const KIND_PLURAL: Record<FileKind, string> = {
+  pdf: "PDFs",
+  image: "Images",
+  document: "Documents",
+  text: "Text",
+  other: "Other",
+};
+
+const KIND_SINGULAR: Record<FileKind, string> = {
+  pdf: "PDF",
+  image: "Image",
+  document: "Document",
+  text: "Text",
+  other: "File",
+};
+
+const UNTITLED_LABEL: Record<FileKind, string> = {
+  pdf: "Untitled PDF",
+  image: "Untitled image",
+  document: "Untitled document",
+  text: "Untitled text",
+  other: "Untitled file",
+};
+
+const SORT_OPTIONS: ReadonlyArray<{ value: FileSort; label: string }> = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "name", label: "Name (A–Z)" },
+  { value: "largest", label: "Largest" },
+];
+
+const STORAGE_KEY_RE =
+  /^(?:[0-9a-f]{32}-[0-9a-f]{16}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32,})$/i;
+const CONTROL_RE = /[\x00-\x1f\x7f]+/g;
+
+const DOCUMENT_MIMES = new Set([
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.spreadsheet",
+  "application/vnd.oasis.opendocument.presentation",
+  "application/rtf",
+  "text/rtf",
+]);
+
+const TEXT_MIMES = new Set([
+  "application/json",
+  "application/xml",
+  "application/yaml",
+  "application/x-yaml",
+]);
+
+const IMAGE_SUFFIXES = new Set([
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "heic",
+  "heif",
+  "tif",
+  "tiff",
+  "avif",
+  "bmp",
+  "svg",
+]);
+
+const DOCUMENT_SUFFIXES = new Set([
+  "docx",
+  "doc",
+  "xlsx",
+  "xls",
+  "pptx",
+  "ppt",
+  "odt",
+  "ods",
+  "odp",
+  "rtf",
+  "pages",
+  "numbers",
+  "key",
+]);
+
+const TEXT_SUFFIXES = new Set([
+  "txt",
+  "text",
+  "md",
+  "markdown",
+  "html",
+  "htm",
+  "csv",
+  "tsv",
+  "json",
+  "yaml",
+  "yml",
+  "xml",
+  "log",
+]);
+
+const BADGE_ALIASES: Record<string, string> = {
+  jpeg: "JPG",
+  markdown: "MD",
+  text: "TXT",
+  tiff: "TIF",
+  htm: "HTML",
+  yaml: "YML",
+};
+
+const MIME_BADGES: Record<string, string> = {
+  "application/pdf": "PDF",
+  "image/jpeg": "JPG",
+  "image/png": "PNG",
+  "image/webp": "WEBP",
+  "image/gif": "GIF",
+  "image/heic": "HEIC",
+  "image/heif": "HEIC",
+  "image/tiff": "TIF",
+  "image/avif": "AVIF",
+  "image/svg+xml": "SVG",
+  "application/msword": "DOC",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  "application/vnd.ms-excel": "XLS",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
+  "application/vnd.ms-powerpoint": "PPT",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PPTX",
+  "application/rtf": "RTF",
+  "text/rtf": "RTF",
+  "text/markdown": "MD",
+  "text/plain": "TXT",
+  "text/html": "HTML",
+  "text/csv": "CSV",
+  "application/json": "JSON",
+  "application/xml": "XML",
+  "application/zip": "ZIP",
+};
+
+const KIND_FALLBACK_BADGE: Record<FileKind, string> = {
+  pdf: "PDF",
+  image: "IMG",
+  document: "DOC",
+  text: "TXT",
+  other: "FILE",
+};
 
 /** Say a byte count the way a person would. */
 export function sizeOf(bytes: number): string {
@@ -56,15 +223,109 @@ export function readingOf(file: LibraryFile): string {
   }
 }
 
+/** Return a compact status cue for rows whose reading is waiting, partial or failed. */
+function readingAttentionOf(
+  file: LibraryFile,
+): { label: string; tone: "warn" | "danger" } | null {
+  switch (file.text_status) {
+    case "waiting":
+      return { label: "Waiting", tone: "warn" };
+    case "partly_read":
+      return { label: "Partial", tone: "warn" };
+    case "unreadable":
+      return { label: "Unreadable", tone: "danger" };
+    default:
+      return null;
+  }
+}
+
+/** Strip directories, control characters and storage keys from a stored filename. */
+export function cleanFilename(raw: string, objectKey = ""): string {
+  const trimmed = (raw || "").replace(CONTROL_RE, " ").trim();
+  if (!trimmed) return "";
+  if (objectKey && trimmed === objectKey && objectKey.includes("/")) return "";
+  const parts = trimmed
+    .split(/[/\\]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return "";
+  const name = parts[parts.length - 1]!.replace(/\s+/g, " ");
+  if (!name || STORAGE_KEY_RE.test(name)) return "";
+  return name;
+}
+
+/** Return the lowercase file extension without its leading dot, if any. */
+function extensionOf(filename: string): string {
+  const dot = filename.lastIndexOf(".");
+  if (dot <= 0 || dot === filename.length - 1) return "";
+  return filename.slice(dot + 1).toLowerCase();
+}
+
+/** Classify a file into one of the five library kinds. */
+export function kindOf(
+  file: Pick<LibraryFile, "kind" | "mime" | "filename" | "key">,
+): FileKind {
+  if (file.kind && KIND_ORDER.includes(file.kind)) return file.kind;
+  const media = (file.mime || "").split(";")[0]!.trim().toLowerCase();
+  if (media === "application/pdf") return "pdf";
+  if (media.startsWith("image/")) return "image";
+  if (DOCUMENT_MIMES.has(media)) return "document";
+  if (media.startsWith("text/") || TEXT_MIMES.has(media)) return "text";
+  const ext = extensionOf(cleanFilename(file.filename, file.key));
+  if (ext === "pdf") return "pdf";
+  if (IMAGE_SUFFIXES.has(ext)) return "image";
+  if (DOCUMENT_SUFFIXES.has(ext)) return "document";
+  if (TEXT_SUFFIXES.has(ext)) return "text";
+  return "other";
+}
+
+/** Pick the human-readable name to show for a file, never falling back to its storage key. */
+export function displayNameOf(
+  file: Pick<LibraryFile, "filename" | "key" | "kind" | "mime">,
+): { text: string; untitled: boolean } {
+  const cleaned = cleanFilename(file.filename, file.key);
+  if (cleaned) return { text: cleaned, untitled: false };
+  return { text: UNTITLED_LABEL[kindOf(file)], untitled: true };
+}
+
+/** Short uppercase format label shown on a row's type badge. */
+export function formatBadgeOf(
+  file: Pick<LibraryFile, "filename" | "key" | "kind" | "mime">,
+): string {
+  const cleaned = cleanFilename(file.filename, file.key);
+  const ext = extensionOf(cleaned);
+  if (ext) {
+    if (BADGE_ALIASES[ext]) return BADGE_ALIASES[ext]!;
+    if (/^[a-z0-9]{1,4}$/.test(ext)) return ext.toUpperCase();
+  }
+  const media = (file.mime || "").split(";")[0]!.trim().toLowerCase();
+  if (MIME_BADGES[media]) return MIME_BADGES[media]!;
+  return KIND_FALLBACK_BADGE[kindOf(file)];
+}
+
 /**
  * Whether a file's description says more than its name.
  *
  * Files dropped on the Connect page get a description that only repeats
- * the file name; showing it would double every row.
+ * the file name; showing it adds nothing.
  */
-function describes(file: LibraryFile): boolean {
-  if (!file.description) return false;
-  return !(file.dropped && file.description.endsWith(file.filename));
+export function describes(file: LibraryFile): boolean {
+  const text = (file.description || "").trim();
+  if (!text) return false;
+  if (file.dropped) {
+    if (text.startsWith("Jumpstart source file:")) return false;
+    if (file.filename && text.endsWith(file.filename)) return false;
+  }
+  return true;
+}
+
+/** True when an active search matched only inside the hidden description. */
+function matchesDescriptionOnly(file: LibraryFile, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (!needle || !describes(file)) return false;
+  const cleaned = cleanFilename(file.filename, file.key).toLowerCase();
+  if (cleaned.includes(needle)) return false;
+  return file.description.toLowerCase().includes(needle);
 }
 
 /** The address that sends the browser to a file's download. */
@@ -73,46 +334,362 @@ function hrefOf(file: LibraryFile): string {
   return `/api/files/${encodeURIComponent(file.space)}/${key}`;
 }
 
+/** Format an ISO timestamp as a readable local date and time for tooltips and details. */
+function fullDateOf(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** Place a timestamp into a human calendar bucket for date grouping. */
+export function dateBucketOf(
+  iso: string,
+  now: Date = new Date(),
+): { id: string; label: string } {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return { id: "unknown", label: "Earlier" };
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const dayDiff = Math.round((startOfToday - startOfDate) / 86_400_000);
+  if (dayDiff <= 0) return { id: "today", label: "Today" };
+  if (dayDiff === 1) return { id: "yesterday", label: "Yesterday" };
+  if (dayDiff < 7) return { id: "week", label: "Last 7 days" };
+  if (date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()) {
+    return { id: "month", label: "Earlier this month" };
+  }
+  const monthId = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  const label = date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return { id: monthId, label };
+}
+
+/** Group a page of files by space, kind, date or not at all. */
+export function groupFiles(
+  files: LibraryFile[],
+  groupBy: FileGroup,
+  spaceOrder: string[],
+  now: Date = new Date(),
+): FileGroupSection[] {
+  if (groupBy === "none") {
+    return [{ id: "all", label: "", files }];
+  }
+  if (groupBy === "space") {
+    const bySpace = new Map<string, LibraryFile[]>();
+    for (const file of files) {
+      const list = bySpace.get(file.space) ?? [];
+      list.push(file);
+      bySpace.set(file.space, list);
+    }
+    const ordered = [
+      ...spaceOrder.filter((name) => bySpace.has(name)),
+      ...Array.from(bySpace.keys()).filter((name) => !spaceOrder.includes(name)),
+    ];
+    return ordered.map((name) => ({
+      id: `space:${name}`,
+      label: name,
+      space: name,
+      files: bySpace.get(name)!,
+    }));
+  }
+  if (groupBy === "kind") {
+    const byKind = new Map<FileKind, LibraryFile[]>();
+    for (const file of files) {
+      const kind = kindOf(file);
+      const list = byKind.get(kind) ?? [];
+      list.push(file);
+      byKind.set(kind, list);
+    }
+    return KIND_ORDER.filter((kind) => byKind.has(kind)).map((kind) => ({
+      id: `kind:${kind}`,
+      label: KIND_PLURAL[kind],
+      kind,
+      files: byKind.get(kind)!,
+    }));
+  }
+  const byDate = new Map<string, FileGroupSection>();
+  for (const file of files) {
+    const bucket = dateBucketOf(file.added, now);
+    let group = byDate.get(bucket.id);
+    if (!group) {
+      group = { id: `date:${bucket.id}`, label: bucket.label, files: [] };
+      byDate.set(bucket.id, group);
+    }
+    group.files.push(file);
+  }
+  return Array.from(byDate.values());
+}
+
+/** Unique React key and DOM identifier suffix for a single file row. */
+function rowKeyOf(file: LibraryFile): string {
+  return `${file.space}/${file.key}`;
+}
+
+/** Fold chevron shared by groups and file detail disclosures. */
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={`files-chevron ${open ? "files-chevron-open" : ""}`}
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+    >
+      <path d="M4.5 2.5 8 6l-3.5 3.5" />
+    </svg>
+  );
+}
+
+/** Small geometric icon representing a coarse file kind. */
+function KindIcon({ kind }: { kind: FileKind }) {
+  switch (kind) {
+    case "pdf":
+      return (
+        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M9.5 2H4.25A1.25 1.25 0 0 0 3 3.25v9.5A1.25 1.25 0 0 0 4.25 14h7.5A1.25 1.25 0 0 0 13 12.75V5.5L9.5 2Z" />
+          <path d="M9.5 2v3.5H13" />
+          <path d="M5.5 9.5h5M5.5 11.75h3" />
+        </svg>
+      );
+    case "image":
+      return (
+        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5" />
+          <circle cx="6" cy="6.25" r="1.1" />
+          <path d="M2.5 11.25 6 8l2.5 2.25L10.75 8.5 13.5 11.25" />
+        </svg>
+      );
+    case "document":
+      return (
+        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2.5" y="2.25" width="11" height="11.5" rx="1.5" />
+          <path d="M5.25 5.75h5.5M5.25 8.25h5.5M5.25 10.75h3.5" />
+        </svg>
+      );
+    case "text":
+      return (
+        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 4.5h10M3 8h10M3 11.5h6.5" />
+        </svg>
+      );
+    default:
+      return (
+        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M9.5 2H4.25A1.25 1.25 0 0 0 3 3.25v9.5A1.25 1.25 0 0 0 4.25 14h7.5A1.25 1.25 0 0 0 13 12.75V5.5L9.5 2Z" />
+          <path d="M9.5 2v3.5H13" />
+        </svg>
+      );
+  }
+}
+
+/** One compact file row with an on-demand inline details panel. */
+function FileRow({
+  file,
+  index,
+  open,
+  showSpace,
+  noteMatch,
+  onToggle,
+}: {
+  file: LibraryFile;
+  index: number;
+  open: boolean;
+  showSpace: boolean;
+  noteMatch: boolean;
+  onToggle: () => void;
+}) {
+  const kind = kindOf(file);
+  const name = displayNameOf(file);
+  const badge = formatBadgeOf(file);
+  const attention = readingAttentionOf(file);
+  const detailId = `file-detail-${index}`;
+
+  /** Toggle details when clicking non-interactive space on the row. */
+  function handleRowClick(event: React.MouseEvent<HTMLDivElement>) {
+    if ((event.target as HTMLElement).closest("a, button")) return;
+    onToggle();
+  }
+
+  return (
+    <li className={`files-item ${open ? "files-item-open" : ""}`}>
+      <div className="files-row" onClick={handleRowClick}>
+        <button
+          type="button"
+          className="files-twist"
+          aria-expanded={open}
+          aria-controls={detailId}
+          aria-label={open ? `Hide details for ${name.text}` : `Show details for ${name.text}`}
+          onClick={onToggle}
+        >
+          <Chevron open={open} />
+        </button>
+
+        <span className={`files-badge files-badge-${kind}`} aria-hidden="true">
+          {badge}
+        </span>
+
+        <div className="files-row-main">
+          <a
+            href={hrefOf(file)}
+            target="_blank"
+            rel="noreferrer"
+            title={name.text}
+            className={`files-name ${name.untitled ? "files-name-untitled" : ""}`}
+          >
+            {name.text}
+          </a>
+          {file.engram && (
+            <Link
+              to={`/s/${encodeURIComponent(file.space)}/engram/${file.engram.path}`}
+              className="files-engram-chip"
+              title={`Engram: ${file.engram.title}`}
+            >
+              {file.engram.title}
+            </Link>
+          )}
+          {noteMatch && <span className="files-match-hint">Matched in description</span>}
+        </div>
+
+        <div className="files-row-meta">
+          {showSpace && <span className="files-space-chip">{file.space}</span>}
+          {attention && (
+            <span className={`files-status-chip files-status-${attention.tone}`}>
+              {attention.label}
+            </span>
+          )}
+          <span className="files-size">{sizeOf(file.size)}</span>
+          <time className="files-when" dateTime={file.added} title={fullDateOf(file.added)}>
+            {relativeTime(file.added)}
+          </time>
+        </div>
+      </div>
+
+      {open && (
+        <div id={detailId} className="files-detail">
+          {describes(file) ? (
+            <div className="files-detail-note">
+              <div className="files-detail-label">Description</div>
+              <p className="files-detail-desc">{file.description}</p>
+            </div>
+          ) : (
+            <p className="files-detail-empty muted">
+              {file.dropped ? "Added from a file drop." : "No description."}
+            </p>
+          )}
+
+          <dl className="files-detail-facts">
+            <div>
+              <dt>Type</dt>
+              <dd>
+                {KIND_SINGULAR[kind]}
+                {file.mime && <span className="files-detail-mime"> · {file.mime}</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>Size</dt>
+              <dd>{sizeOf(file.size)}</dd>
+            </div>
+            <div>
+              <dt>Added</dt>
+              <dd>{fullDateOf(file.added)}</dd>
+            </div>
+            <div>
+              <dt>Reading</dt>
+              <dd>{readingOf(file)}</dd>
+            </div>
+            <div>
+              <dt>Space</dt>
+              <dd>
+                <Link to={`/s/${encodeURIComponent(file.space)}`}>{file.space}</Link>
+              </dd>
+            </div>
+            {file.engram && (
+              <div>
+                <dt>Engram</dt>
+                <dd>
+                  <Link to={`/s/${encodeURIComponent(file.space)}/engram/${file.engram.path}`}>
+                    {file.engram.title}
+                  </Link>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          <div className="files-detail-actions">
+            <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="button files-open-link">
+              Open file
+            </a>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The `/app/files` library view. */
 export default function Files() {
   const [query, setQuery] = useState("");
   const [space, setSpace] = useState("");
+  const [kind, setKind] = useState<FileKind | "">("");
+  const [sort, setSort] = useState<FileSort>("newest");
+  const [groupChoice, setGroupChoice] = useState<FileGroup | null>(null);
   const [listing, setListing] = useState<Listing | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [openRows, setOpenRows] = useState<Set<string>>(() => new Set());
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
 
-  /** Ask for one page of the current search. */
+  /** Ask the server for one page matching the active filters and sort order. */
   function fetchPage(offset: number): Promise<Listing> {
-    const params = new URLSearchParams({ limit: String(PAGE), offset: String(offset) });
+    const params = new URLSearchParams({
+      limit: String(PAGE),
+      offset: String(offset),
+      sort,
+    });
     if (query.trim()) params.set("q", query.trim());
     if (space) params.set("space", space);
+    if (kind) params.set("kind", kind);
     return apiGet<Listing>(`/api/files?${params}`);
   }
 
-  // Counts searches, so an answer to an older one is dropped.
+  // Counts requests, so an answer to an older search is dropped.
   const search = useRef(0);
+  const prevQuery = useRef(query);
 
   useEffect(() => {
     let stale = false;
     search.current += 1;
-    // Typing fires this on every key; wait for a pause before asking.
+    const queryChanged = prevQuery.current !== query;
+    prevQuery.current = query;
+    setLoading(true);
+    // Typing pauses briefly before querying; filter and sort clicks run at once.
+    const delay = queryChanged ? 200 : 0;
     const timer = setTimeout(() => {
       fetchPage(0)
         .then((found) => {
           if (stale) return;
           setListing(found);
           setError(null);
+          setLoading(false);
         })
         .catch((problem) => {
           if (stale) return;
-          setError(problem instanceof ApiError ? problem.message : "could not load your files");
+          setError(problem instanceof ApiError ? problem.message : "Could not load your files.");
+          setLoading(false);
         });
-    }, 200);
+    }, delay);
     return () => {
       stale = true;
       clearTimeout(timer);
     };
-  }, [query, space]);
+  }, [query, space, kind, sort]);
 
+  /** Load the next page and append unseen rows without duplicating shifted entries. */
   async function showMore() {
     if (!listing) return;
     setLoadingMore(true);
@@ -122,104 +699,368 @@ export default function Files() {
       if (asked !== search.current) return;
       // A file stored since the first page shifts the rows by one, so the
       // next page can repeat a row already shown.
-      const shown = new Set(listing.files.map((file) => `${file.space}/${file.key}`));
-      const fresh = next.files.filter((file) => !shown.has(`${file.space}/${file.key}`));
+      const shown = new Set(listing.files.map(rowKeyOf));
+      const fresh = next.files.filter((file) => !shown.has(rowKeyOf(file)));
       setListing({ ...next, files: [...listing.files, ...fresh] });
       setError(null);
     } catch (problem) {
-      setError(problem instanceof ApiError ? problem.message : "could not load more files");
+      setError(problem instanceof ApiError ? problem.message : "Could not load more files.");
     } finally {
       setLoadingMore(false);
     }
   }
 
-  const searching = query.trim() !== "" || space !== "";
+  /** Toggle the inline details panel for one file row. */
+  function toggleRow(key: string) {
+    setOpenRows((previous) => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  /** Toggle whether one section group is folded. */
+  function toggleGroup(id: string) {
+    setCollapsedGroups((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  /** Switch the active grouping and unfold all groups. */
+  function chooseGroup(next: FileGroup) {
+    setGroupChoice(next);
+    setCollapsedGroups(new Set());
+  }
+
+  /** Reset search text, space filter and kind filter. */
+  function clearFilters() {
+    setQuery("");
+    setSpace("");
+    setKind("");
+  }
+
+  const spaces = listing?.spaces ?? [];
+  const hasMultipleSpaces = spaces.length > 1;
+  const canGroupBySpace = hasMultipleSpaces && space === "";
+  const effectiveGroup: FileGroup =
+    groupChoice === null
+      ? canGroupBySpace
+        ? "space"
+        : "kind"
+      : groupChoice === "space" && !canGroupBySpace
+        ? "kind"
+        : groupChoice;
+
+  const groupChoices: ReadonlyArray<{ value: FileGroup; label: string }> = canGroupBySpace
+    ? [
+        { value: "space", label: "Space" },
+        { value: "kind", label: "Type" },
+        { value: "date", label: "Date" },
+        { value: "none", label: "None" },
+      ]
+    : [
+        { value: "kind", label: "Type" },
+        { value: "date", label: "Date" },
+        { value: "none", label: "None" },
+      ];
+
+  const spaceCounts = listing?.space_counts;
+  const allSpacesCount = spaceCounts
+    ? Object.values(spaceCounts).reduce((sum, count) => sum + count, 0)
+    : (listing?.total ?? 0);
+
+  const kindCounts = listing?.kind_counts;
+  const allKindsCount = kindCounts
+    ? Object.values(kindCounts).reduce((sum, count) => sum + count, 0)
+    : (listing?.total ?? 0);
+
+  const visibleKinds = KIND_ORDER.filter(
+    (entry) => (kindCounts?.[entry] ?? 0) > 0 || kind === entry,
+  );
+  const showKindBar = visibleKinds.length > 1 || kind !== "";
+
+  const filtering = query.trim() !== "" || space !== "" || kind !== "";
+
+  const groups = useMemo(
+    () => (listing ? groupFiles(listing.files, effectiveGroup, spaces) : []),
+    [listing, effectiveGroup, spaces],
+  );
+
+  const allCollapsed =
+    groups.length > 1 && groups.every((group) => collapsedGroups.has(group.id));
+
+  /** Fold or unfold every visible group at once. */
+  function toggleAllGroups() {
+    if (allCollapsed) {
+      setCollapsedGroups(new Set());
+    } else {
+      setCollapsedGroups(new Set(groups.map((group) => group.id)));
+    }
+  }
+
+  const showSpaceOnRows = hasMultipleSpaces && space === "" && effectiveGroup !== "space";
+  let rowIndex = 0;
 
   return (
-    <div>
-      <div className="export-head">
-        <h1>Files</h1>
-        <p className="muted">
-          Every file stored in your spaces. Your assistant can find them and hand you a link.
-        </p>
-      </div>
-
-      <div className="files-filters">
-        <input
-          type="search"
-          aria-label="Search files"
-          placeholder="Search by name or description"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        {listing && listing.spaces.length > 1 && (
-          <select
-            aria-label="Space"
-            value={space}
-            onChange={(event) => setSpace(event.target.value)}
-          >
-            <option value="">All spaces</option>
-            {listing.spaces.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+    <div className="files-page">
+      <div className="files-head">
+        <div>
+          <h1>Files</h1>
+          <p className="muted">
+            Stored files across your spaces. Open a row for its description and details.
+          </p>
+        </div>
+        {listing && (
+          <div className="files-summary" aria-live="polite">
+            <span>
+              {listing.total} {listing.total === 1 ? "file" : "files"}
+            </span>
+            {hasMultipleSpaces && space === "" && (
+              <span> · {spaces.length} spaces</span>
+            )}
+          </div>
         )}
       </div>
 
-      {error && <div className="notice">{error}</div>}
+      <div className="files-toolbar">
+        {hasMultipleSpaces && (
+          <div className="files-chips" role="group" aria-label="Filter by space">
+            <button
+              type="button"
+              className={`files-chip ${space === "" ? "files-chip-active" : ""}`}
+              aria-pressed={space === ""}
+              onClick={() => setSpace("")}
+            >
+              <span>All spaces</span>
+              {spaceCounts && <span className="files-chip-count">{allSpacesCount}</span>}
+            </button>
+            {spaces.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={`files-chip ${space === name ? "files-chip-active" : ""}`}
+                aria-pressed={space === name}
+                onClick={() => setSpace(name)}
+              >
+                <span>{name}</span>
+                {spaceCounts && <span className="files-chip-count">{spaceCounts[name] ?? 0}</span>}
+              </button>
+            ))}
+          </div>
+        )}
 
-      {listing && listing.files.length === 0 && (
-        <p className="muted">
-          {searching ? (
-            "No files match."
-          ) : (
-            <>
-              No files yet. Add some on the <Link to="/connect">Connect</Link> page, or ask your
-              assistant to store one.
-            </>
-          )}
+        <div className="files-controls">
+          <div className="files-search">
+            <svg
+              className="files-search-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <circle cx="7" cy="7" r="4.75" />
+              <path d="m10.75 10.75 3 3" />
+            </svg>
+            <input
+              type="search"
+              aria-label="Search files"
+              placeholder="Search names and descriptions"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="files-search-clear"
+                aria-label="Clear search"
+                onClick={() => setQuery("")}
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <div className="files-control-pair">
+            <select
+              className="files-sort"
+              aria-label="Sort files"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as FileSort)}
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="segview files-group-seg" role="group" aria-label="Group files by">
+              {groupChoices.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`seg ${effectiveGroup === option.value ? "seg-active" : ""}`}
+                  aria-pressed={effectiveGroup === option.value}
+                  onClick={() => chooseGroup(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {(showKindBar || filtering || (groups.length > 1 && effectiveGroup !== "none")) && (
+          <div className="files-subbar">
+            {showKindBar && (
+              <div className="files-chips" role="group" aria-label="Filter by type">
+                <button
+                  type="button"
+                  className={`files-chip files-chip-sm ${kind === "" ? "files-chip-active" : ""}`}
+                  aria-pressed={kind === ""}
+                  onClick={() => setKind("")}
+                >
+                  <span>All types</span>
+                  {kindCounts && <span className="files-chip-count">{allKindsCount}</span>}
+                </button>
+                {visibleKinds.map((entry) => (
+                  <button
+                    key={entry}
+                    type="button"
+                    className={`files-chip files-chip-sm ${kind === entry ? "files-chip-active" : ""}`}
+                    aria-pressed={kind === entry}
+                    onClick={() => setKind(entry)}
+                  >
+                    <KindIcon kind={entry} />
+                    <span>{KIND_PLURAL[entry]}</span>
+                    {kindCounts && (
+                      <span className="files-chip-count">{kindCounts[entry] ?? 0}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="files-subbar-actions">
+              {filtering && (
+                <button type="button" className="files-clear" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              )}
+              {groups.length > 1 && effectiveGroup !== "none" && (
+                <button type="button" className="files-clear" onClick={toggleAllGroups}>
+                  {allCollapsed ? "Expand all" : "Collapse all"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <div role="alert" className="notice">
+          {error}
+        </div>
+      )}
+
+      {!listing && !error && loading && (
+        <p role="status" className="muted">
+          Loading files…
         </p>
       )}
 
-      {listing && listing.files.length > 0 && (
-        <>
-          <p className="muted files-count" aria-live="polite">
-            {listing.total} {listing.total === 1 ? "file" : "files"}
-          </p>
-          <ul className="files-list">
-            {listing.files.map((file) => (
-              <li key={`${file.space}/${file.key}`}>
-                <div className="files-main">
-                  <a href={hrefOf(file)} target="_blank" rel="noreferrer">
-                    {file.filename}
-                  </a>
-                  {describes(file) && <div className="files-description">{file.description}</div>}
-                  {file.engram && (
-                    <div className="files-engram">
-                      Belongs to{" "}
-                      <Link to={`/s/${file.space}/engram/${file.engram.path}`}>
-                        {file.engram.title}
-                      </Link>
-                    </div>
-                  )}
-                </div>
-                <div className="files-facts muted">
-                  <span>{file.space}</span>
-                  <span>{sizeOf(file.size)}</span>
-                  <span>{new Date(file.added).toLocaleDateString()}</span>
-                  <span>{readingOf(file)}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {listing.files.length < listing.total && (
-            <button type="button" onClick={showMore} disabled={loadingMore}>
-              {loadingMore ? "Loading…" : "Show more"}
-            </button>
+      {listing && listing.files.length === 0 && (
+        <div className="empty-card files-empty">
+          {filtering ? (
+            <>
+              <p>No files match.</p>
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </>
+          ) : (
+            <p>
+              No files yet. Add some on the <Link to="/connect">Connect</Link> page, or ask your
+              assistant to store one.
+            </p>
           )}
-        </>
+        </div>
+      )}
+
+      {listing && listing.files.length > 0 && (
+        <div className={`files-body ${loading ? "files-body-loading" : ""}`} aria-busy={loading}>
+          {groups.map((group) => {
+            const collapsed = effectiveGroup !== "none" && collapsedGroups.has(group.id);
+            const listId = `files-group-${group.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+            return (
+              <section key={group.id} className="files-group">
+                {effectiveGroup !== "none" && (
+                  <div className={`files-group-head ${collapsed ? "files-group-head-collapsed" : ""}`}>
+                    <button
+                      type="button"
+                      className="files-group-toggle"
+                      aria-expanded={!collapsed}
+                      aria-controls={listId}
+                      onClick={() => toggleGroup(group.id)}
+                    >
+                      <Chevron open={!collapsed} />
+                      {group.kind && <KindIcon kind={group.kind} />}
+                      <span className="files-group-title">{group.label}</span>
+                    </button>
+                    <div className="files-group-meta">
+                      <span className="files-group-count">
+                        {group.files.length} {group.files.length === 1 ? "file" : "files"}
+                      </span>
+                      {group.space && (
+                        <Link
+                          to={`/s/${encodeURIComponent(group.space)}`}
+                          className="files-group-link"
+                        >
+                          Open space
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {!collapsed && (
+                  <ul id={listId} className="files-list">
+                    {group.files.map((file) => {
+                      const key = rowKeyOf(file);
+                      const idx = rowIndex++;
+                      return (
+                        <FileRow
+                          key={key}
+                          file={file}
+                          index={idx}
+                          open={openRows.has(key)}
+                          showSpace={showSpaceOnRows}
+                          noteMatch={matchesDescriptionOnly(file, query)}
+                          onToggle={() => toggleRow(key)}
+                        />
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+
+          {listing.files.length < listing.total && (
+            <div className="files-foot">
+              <span className="files-foot-count muted">
+                Showing {listing.files.length} of {listing.total} files
+              </span>
+              <button type="button" onClick={showMore} disabled={loadingMore}>
+                {loadingMore ? "Loading…" : "Show more"}
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

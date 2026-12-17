@@ -5,21 +5,33 @@ from conftest import Store, _login, caller_for, save_as
 from reef.attachments import add_attachment
 
 
-async def _store(person, space: str, name: str, description: str, **more):
+async def _store(
+    person,
+    space: str,
+    name: str,
+    description: str,
+    *,
+    mime: str = "text/plain",
+    data: bytes | None = None,
+    **more,
+):
     """Store one made-up file for a person.
 
     :param person: who stores it
     :param space: their name for the space
     :param name: the file name
     :param description: the description to find it by
+    :param mime: content type, defaulting to ``text/plain``
+    :param data: raw bytes, defaulting to the name encoded as UTF-8
     :param more: further arguments for ``add_attachment``
     :returns: the stored file
     """
+    payload = data if data is not None else (name or "x").encode()
     return await add_attachment(
         caller_for(person).principal,
         space,
-        name.encode(),
-        "text/plain",
+        payload,
+        mime,
         filename=name,
         description=description,
         store=Store(),
@@ -92,9 +104,10 @@ async def test_a_file_carries_its_engram_and_its_facts(api, world):
     (file,) = (await api.get("/api/files")).json()["files"]
     assert file["engram"] == {"path": "contracts/lease.md", "title": "contracts/lease"}
     assert (file["space"], file["mime"], file["size"]) == ("team", "text/plain", 9)
+    assert file["kind"] == "text"
     assert file["dropped"] is False
     assert set(file) == {
-        "space", "key", "filename", "mime", "size", "description", "added",
+        "space", "key", "filename", "kind", "mime", "size", "description", "added",
         "text_status", "pages", "engram", "dropped",
     }  # fmt: skip
 
@@ -111,3 +124,161 @@ async def test_a_number_the_database_cannot_take_is_refused(api, world):
     for offset in ("99999999999999999999", "-1", "ten"):
         response = await api.get("/api/files", params={"offset": offset})
         assert response.status_code == 400, offset
+
+
+async def test_filenames_never_expose_storage_keys_or_paths(api, world):
+    """Empty names stay empty, and Unix/Windows paths reduce to their basename."""
+    alice, _bob, _ = world
+    unnamed = await _store(
+        alice, "personal", "", "Receipt scan", mime="image/png", data=b"png"
+    )
+    await _store(
+        alice,
+        "personal",
+        "/Users/alice/Documents/Taxes 2025/lease.pdf",
+        "Lease PDF",
+        mime="application/pdf",
+    )
+    await _store(
+        alice,
+        "personal",
+        r"C:\Users\alice\Desktop\budget.xlsx",
+        "Annual budget",
+        mime="application/octet-stream",
+    )
+    await _store(
+        alice,
+        "personal",
+        "attachments/0123456789abcdef0123456789abcdef-0123456789abcdef",
+        "Key passed as filename",
+        mime="application/pdf",
+    )
+    _login(api, alice)
+
+    files = (await api.get("/api/files")).json()["files"]
+    by_desc = {entry["description"]: entry for entry in files}
+
+    assert by_desc["Receipt scan"]["filename"] == ""
+    assert by_desc["Receipt scan"]["key"] == unnamed.object_key
+    assert (
+        unnamed.object_key.rsplit("/", 1)[-1] not in by_desc["Receipt scan"]["filename"]
+    )
+    assert by_desc["Lease PDF"]["filename"] == "lease.pdf"
+    assert by_desc["Annual budget"]["filename"] == "budget.xlsx"
+    assert by_desc["Key passed as filename"]["filename"] == ""
+
+
+async def test_kind_filtering_and_facet_counts(api, world):
+    """Files are classified by kind, filtered cleanly, and counted per space and kind."""
+    alice, bob, _ = world
+    await _store(
+        alice, "personal", "lease.pdf", "Lease", mime="application/pdf", data=b"a" * 10
+    )
+    await _store(
+        alice,
+        "personal",
+        "scan.png",
+        "Photo",
+        mime="image/png",
+        data=b"b" * 20,
+    )
+    await _store(
+        alice,
+        "personal",
+        "budget.xlsx",
+        "Budget",
+        mime="application/octet-stream",
+        data=b"c" * 30,
+    )
+    await _store(
+        alice,
+        "team",
+        "notes.md",
+        "Meeting notes",
+        mime="application/octet-stream",
+        data=b"d" * 40,
+    )
+    await _store(
+        alice,
+        "team",
+        "backup.zip",
+        "Archive",
+        mime="application/zip",
+        data=b"e" * 50,
+    )
+    # Bob's personal PDF must never enter Alice's results or counts.
+    await _store(
+        bob, "personal", "bob.pdf", "Bob's PDF", mime="application/pdf", data=b"f" * 60
+    )
+
+    _login(api, alice)
+    all_files = (await api.get("/api/files")).json()
+    assert all_files["total"] == 5
+    assert all_files["space_counts"] == {"personal": 3, "team": 2}
+    assert all_files["kind_counts"] == {
+        "pdf": 1,
+        "image": 1,
+        "document": 1,
+        "text": 1,
+        "other": 1,
+    }
+
+    pdfs = (await api.get("/api/files?kind=pdf")).json()
+    assert [f["filename"] for f in pdfs["files"]] == ["lease.pdf"]
+    assert pdfs["total"] == 1
+    # Space counts reflect the active kind filter so tabs stay accurate.
+    assert pdfs["space_counts"] == {"personal": 1, "team": 0}
+    # Kind counts stay unnarrowed by kind so the user can switch kinds directly.
+    assert pdfs["kind_counts"]["image"] == 1
+
+    team = (await api.get("/api/files?space=team")).json()
+    assert team["total"] == 2
+    assert team["kind_counts"] == {
+        "pdf": 0,
+        "image": 0,
+        "document": 0,
+        "text": 1,
+        "other": 1,
+    }
+    assert team["space_counts"] == {"personal": 3, "team": 2}
+
+    assert (await api.get("/api/files?kind=video")).status_code == 400
+
+
+async def test_sorting_orders_files_consistently(api, world):
+    """Sort supports newest, oldest, name (cleaned, unnamed last), and largest."""
+    alice, _bob, _ = world
+    await _store(
+        alice,
+        "personal",
+        "/tmp/Zebra.txt",
+        "Zebra",
+        data=b"x" * 100,
+    )
+    await _store(
+        alice,
+        "personal",
+        "",
+        "Unnamed file",
+        data=b"x" * 500,
+    )
+    await _store(
+        alice,
+        "personal",
+        "alpha.txt",
+        "Alpha",
+        data=b"x" * 20,
+    )
+    _login(api, alice)
+
+    by_name = await api.get("/api/files?sort=name")
+    assert _names(by_name) == ["alpha.txt", "Zebra.txt", ""]
+
+    by_size = await api.get("/api/files?sort=largest")
+    assert _names(by_size) == ["", "Zebra.txt", "alpha.txt"]
+
+    newest = _names(await api.get("/api/files?sort=newest"))
+    oldest = _names(await api.get("/api/files?sort=oldest"))
+    assert newest == list(reversed(oldest))
+
+    assert (await api.get("/api/files?sort=random")).status_code == 400
