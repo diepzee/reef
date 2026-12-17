@@ -11,6 +11,7 @@ from reef import embedding, filetext
 from reef.access import Principal, accessible_spaces, alias_map
 from reef.indexfields import index_fields, resolve_references
 from reef.jobs import BACKFILL_INDEX_FIELDS, BACKFILL_LINKS, enqueue
+from reef.library import display_name
 from reef.links import inbound_counts, replacements
 from reef.models import (
     Attachment,
@@ -306,8 +307,9 @@ async def build_index(principal: Principal) -> IndexPayload:
             {
                 "key": attachment.object_key,
                 "folder": paths.get(attachment.folder_id, {}).get("path"),
-                "filename": attachment.filename
-                or attachment.object_key.rsplit("/", 1)[-1],
+                "filename": display_name(
+                    attachment.filename, attachment.object_key, attachment.mime
+                ),
                 "mime": attachment.mime,
                 "size": attachment.byte_size,
                 "description": attachment.description,

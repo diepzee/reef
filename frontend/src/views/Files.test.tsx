@@ -378,16 +378,20 @@ test("switching grouping between type, date and none reorganizes rows", async ()
   expect(screen.getByText("notes.txt")).toBeDefined();
 });
 
-test("a search matching only a hidden description hints why the row matched", async () => {
+test("a search says where it found a file when that is not the name", async () => {
   answer = () => ({
-    total: 1,
+    total: 2,
     spaces: ["personal"],
-    files: [file("scan.png", { mime: "image/png", kind: "image", description: "Boiler serial 832" })],
+    files: [
+      file("scan.png", { mime: "image/png", kind: "image", description: "Boiler serial 832", match: "description" }),
+      file("contract.pdf", { match: "text", match_page: 7 }),
+    ],
   });
   show();
   await screen.findByText("scan.png");
   fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "boiler" } });
   expect(await screen.findByText("Matched in description")).toBeDefined();
+  expect(screen.getByText("Found in the file's text, page 7")).toBeDefined();
   // The full description itself stays hidden until expanded.
   expect(screen.queryByText("Boiler serial 832")).toBeNull();
 });

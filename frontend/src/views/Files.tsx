@@ -33,6 +33,9 @@ export interface LibraryFile {
   engram: { path: string; title: string } | null;
   dropped: boolean;
   folder?: { id: string; path: string; name: string } | null;
+  /** Where a search found the file; absent or null without a search. */
+  match?: "name" | "description" | "text" | null;
+  match_page?: number | null;
 }
 
 interface Listing {
@@ -322,13 +325,11 @@ export function describes(file: LibraryFile): boolean {
   return true;
 }
 
-/** True when an active search matched only inside the hidden description. */
-function matchesDescriptionOnly(file: LibraryFile, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  if (!needle || !describes(file)) return false;
-  const cleaned = cleanFilename(file.filename, file.key).toLowerCase();
-  if (cleaned.includes(needle)) return false;
-  return file.description.toLowerCase().includes(needle);
+/** Say where a search found a file, when that is not its visible name. */
+function matchHint(file: LibraryFile): string | null {
+  if (file.match === "description") return "Matched in description";
+  if (file.match !== "text") return null;
+  return file.match_page ? `Found in the file's text, page ${file.match_page}` : "Found in the file's text";
 }
 
 /** The address that sends the browser to a file's download. */
@@ -509,7 +510,7 @@ function FileRow({
   showSpace: boolean;
   /** The file's folder, as seen from the folder that is open; null to hide it. */
   inFolder: string | null;
-  noteMatch: boolean;
+  noteMatch: string | null;
   onToggle: () => void;
   selected: boolean;
   onSelect?: () => void;
@@ -574,7 +575,7 @@ function FileRow({
               {file.engram.title}
             </Link>
           )}
-          {noteMatch && <span className="files-match-hint">Matched in description</span>}
+          {noteMatch && <span className="files-match-hint">{noteMatch}</span>}
         </div>
 
         <div className="files-row-meta">
@@ -1175,7 +1176,7 @@ export default function Files() {
                           open={openRows.has(key)}
                           showSpace={showSpaceOnRows}
                           inFolder={folderSeenFrom(file, folder, openedPath)}
-                          noteMatch={matchesDescriptionOnly(file, query)}
+                          noteMatch={matchHint(file)}
                           onToggle={() => toggleRow(key)}
                           selected={selected.has(file.key)}
                           onSelect={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => setSelected((previous) => {

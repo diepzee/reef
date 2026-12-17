@@ -399,7 +399,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             "kind": "file",
             "space": space,
             "engram": None,
-            "title": hit["filename"] or hit["key"].rsplit("/", 1)[-1],
+            "title": hit["filename"],
             "folder": hit.get("folder"),
             "passage": hit["snippet"],
             "author": author,
@@ -770,6 +770,7 @@ async def _read_file(
     ttl = get_settings().files.signed_url_ttl_seconds
     filename = attachment.filename or key.rsplit("/", 1)[-1]
     from reef.folders import folder_paths
+    from reef.library import display_name
 
     paths = await folder_paths([attachment.space_id])
     url = await S3ObjectStore().signed_url(
@@ -779,7 +780,7 @@ async def _read_file(
         "kind": "file",
         "space": space,
         "key": key,
-        "filename": filename,
+        "filename": display_name(attachment.filename, key, attachment.mime),
         "folder": paths.get(attachment.folder_id, {}).get("path"),
         "mime": attachment.mime,
         "size": attachment.byte_size,

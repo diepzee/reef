@@ -10,6 +10,7 @@ not come back.
 from datetime import UTC, datetime, timedelta
 
 from reef.access import Principal, alias_map
+from reef.library import display_name
 from reef.models import Attachment, AttachmentStatus, Revision
 from reef.spaces import member_roster
 
@@ -65,6 +66,7 @@ async def whats_new(
         Attachment.space_id,
         Attachment.object_key,
         Attachment.filename,
+        Attachment.mime,
         Attachment.folder_id,
         Attachment.created_at,
     ).where(
@@ -97,7 +99,9 @@ async def whats_new(
             "kind": "file",
             "space": aliases[f["space_id"]],
             "key": f["object_key"],
-            "filename": f["filename"],
+            "filename": display_name(
+                f["filename"] or "", f["object_key"], f["mime"] or ""
+            ),
             "folder": paths.get(f["folder_id"], {}).get("path"),
             "author": None,
             "at": f["created_at"],
