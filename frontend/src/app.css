@@ -4177,9 +4177,15 @@ button.jumpstart-remove:hover:not(:disabled) {
   pointer-events: none;
 }
 
-.files-search input[type="search"] {
+/* Three selectors deep, to outweigh the app-wide rule for text fields. */
+.files-controls .files-search input[type="search"] {
   padding-left: 30px;
   padding-right: 30px;
+}
+
+/* The field has its own clear button; hide the browser's. */
+.files-search input[type="search"]::-webkit-search-cancel-button {
+  display: none;
 }
 
 .files-search-clear {
