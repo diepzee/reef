@@ -34,6 +34,8 @@ export interface LibraryFile {
   dropped: boolean;
   folder?: { id: string; path: string; name: string } | null;
   /** Where a search found the file; absent or null without a search. */
+  /** True when the server holds a small picture of the file. */
+  thumbnail?: boolean;
   match?: "name" | "description" | "text" | null;
   match_page?: number | null;
 }
@@ -338,6 +340,11 @@ function hrefOf(file: LibraryFile): string {
   return `/api/files/${encodeURIComponent(file.space)}/${key}`;
 }
 
+/** The address of the small picture the server made of a file. */
+function thumbnailOf(file: LibraryFile): string {
+  return `/api/files/thumbnail?${new URLSearchParams({ space: file.space, key: file.key })}`;
+}
+
 /** Format an ISO timestamp as a readable local date and time for tooltips and details. */
 function fullDateOf(iso: string): string {
   const parsed = new Date(iso);
@@ -596,7 +603,7 @@ interface ReadPage {
 }
 
 /** The text Reef read from a file, one page at a time. */
-function ReadText({ file }: { file: LibraryFile }) {
+function ReadText({ file, quiet = false }: { file: LibraryFile; quiet?: boolean }) {
   const [number, setNumber] = useState(file.match_page ?? 1);
   const [read, setRead] = useState<ReadPage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -616,6 +623,8 @@ function ReadText({ file }: { file: LibraryFile }) {
   if (failed) return <p className="files-preview-none muted">The text could not be loaded.</p>;
   if (!read) return <p className="files-preview-none muted">Loading…</p>;
   if (read.pages === 0) {
+    // With a picture above, a file without text needs no apology.
+    if (quiet) return null;
     return (
       <p className="files-preview-none muted">
         Reef has no text of this file to show. Open the file to see it.
@@ -662,6 +671,10 @@ function FilePreview({
   const kind = kindOf(file);
   const name = displayNameOf(file);
   const [brokenImage, setBrokenImage] = useState<string | null>(null);
+  const isImage = SHOWN_IN_PLACE.has(file.mime);
+  // The small picture the server made, when there is one: a PDF's first
+  // page, or a lighter copy of an image. Else an image itself.
+  const picture = file.thumbnail ? thumbnailOf(file) : isImage ? hrefOf(file) : null;
 
   return (
     <aside id="file-preview" className="files-preview" aria-label={`Preview of ${name.text}`}>
@@ -686,19 +699,19 @@ function FilePreview({
       </div>
 
       <div className="files-preview-body">
-        {SHOWN_IN_PLACE.has(file.mime) && brokenImage !== rowKeyOf(file) ? (
+        {picture && brokenImage !== rowKeyOf(file) && (
           <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="files-preview-image">
             <img
-              src={hrefOf(file)}
+              src={picture}
               alt={describes(file) ? file.description : name.text}
               onError={() => setBrokenImage(rowKeyOf(file))}
             />
           </a>
-        ) : SHOWN_IN_PLACE.has(file.mime) ? (
-          <p className="files-preview-none muted">The picture could not be loaded.</p>
-        ) : (
-          <ReadText key={rowKeyOf(file)} file={file} />
         )}
+        {picture && brokenImage === rowKeyOf(file) && (
+          <p className="files-preview-none muted">The picture could not be loaded.</p>
+        )}
+        {!isImage && <ReadText key={rowKeyOf(file)} file={file} quiet={Boolean(picture) && brokenImage !== rowKeyOf(file)} />}
 
       {describes(file) ? (
         <div className="files-detail-note">

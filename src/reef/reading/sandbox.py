@@ -262,6 +262,30 @@ def _is_frame(answer: dict, args: list[str]) -> bool:
     return answer.keys() == {"png"} and _is_png(answer["png"])
 
 
+def thumb_answer_bytes(side: int) -> int:
+    """Return the most an answer holding one thumbnail's PNG can print.
+
+    The PNG is colour, three bytes a pixel, with a filter byte a row; 1% is
+    allowed for deflate and the PNG's chunks. So the bound follows from the
+    side asked for, never from the file: about 1.3 MB for 640 pixels.
+
+    :param side: the most pixels on the thumbnail's longer side
+    :returns: the bound, in bytes
+    """
+    raw = 3 * side * side + side
+    return raw + raw // 100 + 2 * ANSWER_SLACK
+
+
+def _is_thumb(answer: dict, args: list[str]) -> bool:
+    """Tell whether an answer is what ``thumb`` gives.
+
+    :param answer: the child's answer
+    :param args: ``thumb``, the kind and the side
+    :returns: True for ``{"png": bytes}``
+    """
+    return answer.keys() == {"png"} and _is_png(answer["png"])
+
+
 def _is_confidence(value: object) -> bool:
     """Tell whether a value is a confidence, or none.
 
@@ -319,6 +343,11 @@ _OPERATIONS: dict[str, _Operation] = {
     ),
     "frame": _Operation(
         lambda args: png_answer_bytes(MAX_PIXELS), _is_frame, lambda args: ANSWER_SLACK
+    ),
+    "thumb": _Operation(
+        lambda args: thumb_answer_bytes(int(args[2])),
+        _is_thumb,
+        lambda args: ANSWER_SLACK,
     ),
     "ocr": _Operation(lambda args: text_answer_bytes(int(args[4])), _is_ocr),
 }

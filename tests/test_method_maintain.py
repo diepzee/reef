@@ -390,7 +390,7 @@ async def test_forget_a_file(household, store):
     assert store.deleted == []
     done = await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
     assert done == {"forgotten": f"household/file/{key}"}
-    assert store.deleted == [key]
+    assert store.deleted == [key, attachments.key_of(key)]
     with pytest.raises(MethodError) as replay:
         await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
     assert replay.value.code == "not_found"
@@ -431,7 +431,8 @@ async def test_forget_removes_the_bytes_when_the_store_fails_at_first(
     done = await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
     assert done == {"forgotten": f"household/file/{key}"}
     assert bucket.left == set()
-    assert bucket.calls == 3
+    # Three tries for the file, then one for its thumbnail.
+    assert bucket.calls == 4
 
 
 async def test_forget_stands_when_the_bytes_cannot_be_removed(
@@ -450,7 +451,8 @@ async def test_forget_stands_when_the_bytes_cannot_be_removed(
             me, "", "household", file=key, confirm=staged["token"]
         )
     assert done == {"forgotten": f"household/file/{key}"}
-    assert bucket.calls == attachments._DELETE_ATTEMPTS
+    # The file and its thumbnail are each tried as often as allowed.
+    assert bucket.calls == 2 * attachments._DELETE_ATTEMPTS
     assert "RuntimeError" in caplog.text
     for private in (key, key.rsplit("/", 1)[-1], "policy.pdf", "bucket unreachable"):
         assert private not in caplog.text
@@ -579,7 +581,7 @@ async def test_forget_file_locks_the_row_before_deleting(
     with pytest.raises(MethodError) as refused:
         await second
     assert refused.value.code == "not_found"
-    assert store.deleted == [key]
+    assert store.deleted == [key, attachments.key_of(key)]
 
 
 async def test_forget_in_a_personal_space_does_not_name_other_members(household):

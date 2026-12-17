@@ -21,7 +21,7 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import dreams, folders, library, memory_settings, usage
+from reef import dreams, folders, library, memory_settings, thumbnails, usage
 from reef.access import (
     AccessDenied,
     Principal,
@@ -1029,6 +1029,33 @@ async def _file_text(request: Request, principal: Principal) -> dict | Response:
     return found
 
 
+async def _file_thumbnail(request: Request, principal: Principal) -> Response:
+    """Redirect to a signed URL for a file's thumbnail, after checking visibility.
+
+    The thumbnail is a PNG Reef made itself, so it is shown in place, also
+    for a PDF.
+
+    :param request: the incoming request, with ``space`` and ``key`` as
+        query parameters
+    :param principal: the authenticated person
+    :returns: a 302 redirect, or 404 when the file is not visible or has no
+        thumbnail
+    """
+    params = request.query_params
+    key = await library.thumbnail_key(
+        principal, params.get("space", ""), params.get("key", "")
+    )
+    if key is None:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    url = await S3ObjectStore().signed_url(
+        key,
+        get_settings().files.signed_url_ttl_seconds,
+        mime=thumbnails.MIME,
+        filename="thumbnail.png",
+    )
+    return RedirectResponse(url, status_code=302)
+
+
 def _download(content: bytes, filename: str, media_type: str) -> Response:
     """Return bytes as a private browser download."""
     return Response(
@@ -1407,6 +1434,7 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
     mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
+    mcp.custom_route("/api/files/thumbnail", methods=["GET"])(api(_file_thumbnail))
     mcp.custom_route("/api/files/move", methods=["POST"])(
         api(_move_files, retry_on_deadlock=True)
     )

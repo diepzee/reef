@@ -117,7 +117,7 @@ async def test_a_file_carries_its_engram_and_its_facts(api, world):
     assert set(file) == {
         "space", "key", "filename", "kind", "mime", "size", "description", "added",
         "text_status", "pages", "engram", "folder", "dropped",
-            "match", "match_page",
+            "match", "match_page", "thumbnail",
     }  # fmt: skip
 
 

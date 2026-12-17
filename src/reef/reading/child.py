@@ -35,6 +35,9 @@ Operations:
 ``frame <number>``
     One image, or one frame of a TIFF, upright: ``{"png": <length>}`` and
     the PNG.
+``thumb <kind> <side>``
+    A small colour picture of a PDF's first page or of an image, at most
+    ``side`` pixels on its longer side: ``{"png": <length>}`` and the PNG.
 ``ocr <tesseract> <languages> <dpi> <page_chars>``
     Read the PNG on stdin with Tesseract: ``{"text": ..., "confidence": ...}``.
 
@@ -163,6 +166,19 @@ def _frame(data: bytes, operands: list[str]) -> dict:
     return image_frame(data, int(number))
 
 
+def _thumb(data: bytes, operands: list[str]) -> dict:
+    """Make a small colour picture of a PDF's first page or of an image.
+
+    :param data: the file's bytes
+    :param operands: the kind and the most pixels on the longer side
+    :returns: ``{"png": ...}``, the PNG's bytes
+    """
+    from reef.reading.pages import thumbnail
+
+    kind, side = operands
+    return thumbnail(data, FileKind(kind), int(side))
+
+
 def _ocr(data: bytes, operands: list[str]) -> dict:
     """Read a scan page with Tesseract.
 
@@ -182,6 +198,7 @@ _OPERATIONS: dict[str, Callable[[bytes, list[str]], dict]] = {
     "survey": _survey,
     "page": _page,
     "frame": _frame,
+    "thumb": _thumb,
     "ocr": _ocr,
 }
 

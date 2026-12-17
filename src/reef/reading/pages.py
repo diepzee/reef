@@ -389,6 +389,75 @@ def image_frame(data: bytes, number: int) -> dict:
         return {"png": _png(ImageOps.exif_transpose(image))}
 
 
+def _colour_png(image: "Image.Image", side: int) -> bytes:
+    """Shrink a page to fit a square and encode it as a colour PNG.
+
+    :param image: the page, upright
+    :param side: the most pixels on its longer side
+    :returns: the PNG, with nothing but its pixels
+    """
+    from PIL import Image
+
+    # Shrunk first: everything after works on the small picture, so a large
+    # see-through image never needs several full-size copies.
+    image.thumbnail((side, side))
+    if image.has_transparency_data:
+        # A see-through picture is shown on white, as a viewer shows it.
+        white = Image.new("RGBA", image.size, "white")
+        image = Image.alpha_composite(white, image.convert("RGBA"))
+    if image.mode.startswith("I;16"):
+        # Pillow would clip 16-bit values to white rather than scale them.
+        image = image.convert("I").point(lambda value: value / 256, "L")
+    image = image.convert("RGB")
+    # A fresh image: no EXIF, colour profile or other chunk comes along.
+    clean = Image.frombytes("RGB", image.size, image.tobytes())
+    buffer = io.BytesIO()
+    clean.save(buffer, "PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def thumbnail(data: bytes, kind: FileKind, side: int) -> dict:
+    """Make a small picture of a PDF's first page, or of an image.
+
+    :param data: the file's bytes
+    :param kind: ``PDF`` or ``IMAGE``
+    :param side: the most pixels on the picture's longer side
+    :returns: ``{"png": ...}``, the PNG's bytes, in colour
+    :raises Encrypted: for a PDF locked with a password
+    :raises TooLarge: for an image that does not fit :data:`MAX_PIXELS`
+    :raises Unreadable: for a file that cannot be decoded, or has no page
+    """
+    from PIL import ImageOps
+
+    with _plain_failures():
+        if kind is FileKind.PDF:
+            pdf = _open_pdf(data)
+            if len(pdf) < 1:
+                raise Unreadable
+            page = pdf[0]
+            width, height = page.get_size()
+            if width <= 0 or height <= 0:
+                raise Unreadable
+            # Rendered at the size it is kept at: never more than side squared.
+            image = page.render(scale=side / max(width, height)).to_pil()
+            return {"png": _colour_png(image, side)}
+        if is_heif(data):
+            from reef.reading import heif
+
+            _heif_size(data)
+            photo = heif.primary_image(data, MAX_PIXELS)
+            _check_pixels(*photo.size)
+            return {"png": _colour_png(photo, side)}
+        image = _open_image(data)
+        if image.format in _DRAFT_FORMATS:
+            # Decoded in colour at the smallest reduction that still covers
+            # the thumbnail: a large photo never reaches its full size.
+            # :func:`_fit` would decode one too large in grey.
+            image.draft("RGB", (side, side))
+        _check_pixels(*image.size)
+        return {"png": _colour_png(ImageOps.exif_transpose(image), side)}
+
+
 def _check_png(png: bytes) -> None:
     """Refuse a PNG that cannot be a page, from its header alone.
 

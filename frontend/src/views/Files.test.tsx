@@ -549,3 +549,24 @@ test("a file opens in the preview panel: pictures shown, text read page by page"
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.queryByRole("complementary")).toBeNull();
 });
+
+test("a file with a thumbnail shows it, also for a PDF, above its text", async () => {
+  answer = (path) => {
+    if (path.startsWith("/api/files/text")) return { page: 1, pages: 1, text: "Page one" };
+    return {
+      total: 1,
+      spaces: ["personal"],
+      files: [file("contract.pdf", { mime: "application/pdf", kind: "pdf", thumbnail: true })],
+    };
+  };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "contract.pdf" }));
+  const panel = screen.getByRole("complementary", { name: "Preview of contract.pdf" });
+  const picture = within(panel).getByRole("img");
+  expect(picture.getAttribute("src")).toBe(
+    "/api/files/thumbnail?space=personal&key=attachments%2Fcontract.pdf",
+  );
+  // The picture links to the file itself, which still opens as a download.
+  expect(picture.closest("a")!.getAttribute("href")).toBe("/api/files/personal/attachments/contract.pdf");
+  expect(await within(panel).findByText("Page one")).toBeDefined();
+});
