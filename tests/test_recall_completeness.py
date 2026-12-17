@@ -80,7 +80,7 @@ async def test_non_passage_search_and_brief_keep_existing_fields():
 
 @pytest.mark.parametrize("reading", [False, True])
 async def test_file_shape_has_no_engram_completeness(monkeypatch, reading):
-    """Stored file page and reference handling remain unchanged."""
+    """File pages and refs stay pinned; folder is intentional added metadata."""
     from reef.config import get_settings
 
     monkeypatch.setattr(get_settings().reading, "enabled", reading)
@@ -100,6 +100,7 @@ async def test_file_shape_has_no_engram_completeness(monkeypatch, reading):
         "kind": "file",
         "space": "gezin",
         "engram": None,
+        "folder": None,
         "title": "Manual",
         "passage": "Page text",
         "author": None,

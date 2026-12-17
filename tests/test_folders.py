@@ -411,19 +411,17 @@ async def test_assistant_paths_on_store_open_search_and_index(world, monkeypatch
         assert opened["folder"] == "House/Contracts"
         index = await build_index(caller.principal)
         assert index.spaces[0].attachments[0]["folder"] == "House/Contracts"
-        from reef.search import search_engrams
-
-        hits = await search_engrams(caller.principal, "contract", semantic=False)
-        assert (
-            next(hit for hit in hits if hit["kind"] == "file")["folder"]
-            == "House/Contracts"
-        )
         row = (
             await Attachment.objects()
             .where(Attachment.object_key == result["key"])
             .first()
         )
         assert isinstance(row.folder_id, UUID)
+    hits = await find.recall(caller, "Find contract", "contract")
+    assert (
+        next(hit for hit in hits if hit["kind"] == "file")["folder"]
+        == "House/Contracts"
+    )
 
 
 async def test_sibling_clashes_rename_and_concurrent_cycles(api, world):

@@ -764,7 +764,6 @@ def _row_payload(
             **common,
             "key": row["key"],
             "filename": row["filename"],
-            "folder": row.get("folder"),
             "page": page,
         }
     else:
@@ -2132,21 +2131,6 @@ async def _payloads(
     :param query: the original question for literal matching-part refs
     :returns: one payload per row, see :func:`_row_payload`
     """
-    from reef.folders import folder_paths
-    from reef.models import Attachment
-
-    paths = await folder_paths(list(aliases))
-    file_ids = [row["id"] for row in rows if row["kind"] == "file"]
-    if file_ids:
-        filed = await Attachment.select(Attachment.id, Attachment.folder_id).where(
-            Attachment.id.is_in(file_ids)
-        )
-        file_paths = {
-            item["id"]: paths.get(item["folder_id"], {}).get("path") for item in filed
-        }
-        for row in rows:
-            if row["kind"] == "file":
-                row["folder"] = file_paths.get(row["id"])
     if not passages:
         return [_row_payload(row, aliases) for row in rows]
     starts: dict[UUID, int] = {}

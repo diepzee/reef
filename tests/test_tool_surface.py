@@ -465,7 +465,7 @@ async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch)
 
 
 async def test_fetch_answers_a_file_in_its_old_shape(client, household):
-    """A file is fetched as its description, under the same old words."""
+    """Keep file description and words pinned, adding intended folder metadata."""
 
     class Store:
         """An object store that keeps nothing."""
@@ -496,7 +496,12 @@ async def test_fetch_answers_a_file_in_its_old_shape(client, household):
         "title": "lease.pdf",
         "text": "The lease of the house.",
         "url": f"{BASE}/app/s/household",
-        "metadata": {"space": "household", "kind": "file", "mime": "application/pdf"},
+        "metadata": {
+            "space": "household",
+            "kind": "file",
+            "mime": "application/pdf",
+            "folder": None,
+        },
     }
 
 

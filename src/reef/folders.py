@@ -225,6 +225,34 @@ async def folder_paths(space_ids: list[UUID]) -> dict[UUID, dict]:
     return resolved
 
 
+async def file_folder_paths(keys: list[str]) -> dict[str, str | None]:
+    """Resolve only the folders and ancestors of the final visible file hits.
+
+    The caller must arm RLS inside its transaction. Both attachment and folder
+    reads obey that binding; no unrelated folder tree is loaded.
+
+    :param keys: immutable object keys from the final search results
+    :returns: visible file keys mapped to their folder path, or None for Unsorted
+    """
+    if not keys:
+        return {}
+    rows = await Folder.raw(
+        "WITH RECURSIVE paths AS ("
+        "SELECT a.object_key, a.space_id, f.parent_id, f.name::text AS path, "
+        "1 AS depth FROM attachments a LEFT JOIN folders f ON f.id = a.folder_id "
+        "AND f.space_id = a.space_id WHERE a.object_key = ANY({}::varchar[]) "
+        "UNION ALL SELECT p.object_key, p.space_id, f.parent_id, "
+        "f.name || '/' || p.path, p.depth + 1 FROM paths p "
+        "JOIN folders f ON f.id = p.parent_id AND f.space_id = p.space_id "
+        "WHERE p.depth < {}) "
+        "SELECT DISTINCT ON (object_key) object_key, path FROM paths "
+        "ORDER BY object_key, depth DESC",
+        keys,
+        FOLDER_MAX_DEPTH,
+    )
+    return {row["object_key"]: row["path"] for row in rows}
+
+
 async def subtree_ids(space_ids: list[UUID], root_id: UUID) -> set[UUID]:
     """Return ``root_id`` and every descendant folder UUID in reachable spaces.
 

@@ -366,6 +366,11 @@ async def _sources(
                 row["updated_at"].isoformat(),
             )
     if files:
+        from reef.folders import file_folder_paths
+
+        paths = await file_folder_paths([hit["key"] for hit in files])
+        for hit in files:
+            hit["folder"] = paths.get(hit["key"])
         rows = await Attachment.select(
             Attachment.space_id, Attachment.object_key, Attachment.created_at
         ).where(
