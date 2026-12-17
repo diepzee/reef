@@ -512,3 +512,39 @@ test("helpers format sizes, names, kinds, badges and groups cleanly", () => {
   );
   expect(grouped.map((group) => group.label)).toEqual(["personal", "team"]);
 });
+
+test("a file opens in the preview panel: pictures shown, text read page by page", async () => {
+  answer = (path) => {
+    if (path.startsWith("/api/files/text")) {
+      const page = Number(new URLSearchParams(path.split("?")[1]).get("page"));
+      return { page, pages: 3, text: `Text of page ${page}` };
+    }
+    return {
+      total: 2,
+      spaces: ["personal"],
+      files: [
+        file("boiler.png", { mime: "image/png", kind: "image", description: "The boiler label" }),
+        file("contract.pdf", { mime: "application/pdf", kind: "pdf", match: "text", match_page: 2 }),
+      ],
+    };
+  };
+  show();
+  // A search hit opens on the page it was found.
+  fireEvent.click(await screen.findByRole("button", { name: "Show details for contract.pdf" }));
+  const panel = screen.getByRole("complementary", { name: "Preview of contract.pdf" });
+  expect(await within(panel).findByText("Text of page 2")).toBeDefined();
+  expect(within(panel).getByText(/page 2 of 3/)).toBeDefined();
+  fireEvent.click(within(panel).getByRole("button", { name: "Next page" }));
+  expect(await within(panel).findByText("Text of page 3")).toBeDefined();
+  expect(within(panel).queryByRole("img")).toBeNull();
+
+  // The arrow keys walk the list; a picture is shown, and no text is asked for.
+  asked = [];
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  const next = screen.getByRole("complementary", { name: "Preview of boiler.png" });
+  expect(within(next).getByRole("img", { name: "The boiler label" })).toBeDefined();
+  expect(asked).toEqual([]);
+
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("complementary")).toBeNull();
+});

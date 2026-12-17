@@ -490,10 +490,9 @@ function KindIcon({ kind }: { kind: FileKind }) {
   }
 }
 
-/** One compact file row with an on-demand inline details panel. */
+/** One compact file row; clicking it opens the preview panel. */
 function FileRow({
   file,
-  index,
   open,
   showSpace,
   inFolder,
@@ -501,11 +500,9 @@ function FileRow({
   onToggle,
   selected,
   onSelect,
-  onMove,
   onDrag,
 }: {
   file: LibraryFile;
-  index: number;
   open: boolean;
   showSpace: boolean;
   /** The file's folder, as seen from the folder that is open; null to hide it. */
@@ -514,16 +511,14 @@ function FileRow({
   onToggle: () => void;
   selected: boolean;
   onSelect?: () => void;
-  onMove?: () => void;
   onDrag: (event: React.DragEvent) => void;
 }) {
   const kind = kindOf(file);
   const name = displayNameOf(file);
   const badge = formatBadgeOf(file);
   const attention = readingAttentionOf(file);
-  const detailId = `file-detail-${index}`;
 
-  /** Toggle details when clicking non-interactive space on the row. */
+  /** Open the preview when clicking non-interactive space on the row. */
   function handleRowClick(event: React.MouseEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest("a, button, input, select")) return;
     onToggle();
@@ -545,11 +540,11 @@ function FileRow({
           type="button"
           className="files-twist"
           aria-expanded={open}
-          aria-controls={detailId}
+          aria-controls="file-preview"
           aria-label={open ? `Hide details for ${name.text}` : `Show details for ${name.text}`}
           onClick={onToggle}
         >
-          <Chevron open={open} />
+          <Chevron open={false} />
         </button>
 
         <span className={`files-badge files-badge-${kind}`} aria-hidden="true">
@@ -597,73 +592,187 @@ function FileRow({
         </div>
       </div>
 
-      {open && (
-        <div id={detailId} className="files-detail">
-          {describes(file) ? (
-            <div className="files-detail-note">
-              <div className="files-detail-label">Description</div>
-              <p className="files-detail-desc">{file.description}</p>
-            </div>
-          ) : (
-            <p className="files-detail-empty muted">
-              {file.dropped ? "Added from a file drop." : "No description."}
-            </p>
-          )}
-
-          <dl className="files-detail-facts">
-            <div>
-              <dt>Type</dt>
-              <dd>
-                {KIND_SINGULAR[kind]}
-                {file.mime && <span className="files-detail-mime"> · {file.mime}</span>}
-              </dd>
-            </div>
-            <div>
-              <dt>Size</dt>
-              <dd>{sizeOf(file.size)}</dd>
-            </div>
-            <div>
-              <dt>Added</dt>
-              <dd>{fullDateOf(file.added)}</dd>
-            </div>
-            <div>
-              <dt>Reading</dt>
-              <dd>{readingOf(file)}</dd>
-            </div>
-            <div>
-              <dt>Space</dt>
-              <dd>
-                <Link to={`/s/${encodeURIComponent(file.space)}`}>{file.space}</Link>
-              </dd>
-            </div>
-            {file.engram && (
-              <div>
-                <dt>Engram</dt>
-                <dd>
-                  <Link to={`/s/${encodeURIComponent(file.space)}/engram/${file.engram.path}`}>
-                    {file.engram.title}
-                  </Link>
-                </dd>
-              </div>
-            )}
-          </dl>
-
-          <div className="files-detail-actions">
-            <span className="files-detail-folder">
-              Folder: {file.folder?.path ?? "Unsorted"}
-            </span>
-            {onMove && (
-              <button type="button" onClick={onMove}>
-                Move to…
-              </button>
-            )}
-            <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="button files-open-link">
-              Open file
-            </a>
-          </div>
-        </div>
-      )}
     </li>
+  );
+}
+
+/** The types the server lets a browser show in place. */
+const SHOWN_IN_PLACE = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"]);
+
+interface ReadPage {
+  page: number;
+  pages: number;
+  text: string;
+}
+
+/** The text Reef read from a file, one page at a time. */
+function ReadText({ file }: { file: LibraryFile }) {
+  const [number, setNumber] = useState(file.match_page ?? 1);
+  const [read, setRead] = useState<ReadPage | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    setFailed(false);
+    const where = new URLSearchParams({ space: file.space, key: file.key, page: String(number) });
+    apiGet<ReadPage>(`/api/files/text?${where}`)
+      .then((found) => current && setRead(found))
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [file.space, file.key, number]);
+
+  if (failed) return <p className="files-preview-none muted">The text could not be loaded.</p>;
+  if (!read) return <p className="files-preview-none muted">Loading…</p>;
+  if (read.pages === 0) {
+    return (
+      <p className="files-preview-none muted">
+        Reef has no text of this file to show. Open the file to see it.
+      </p>
+    );
+  }
+  return (
+    <div className="files-preview-read">
+      <div className="files-preview-pager">
+        <span>
+          Text read from the file{read.pages > 1 ? ` · page ${read.page} of ${read.pages}` : ""}
+        </span>
+        {read.pages > 1 && (
+          <span className="files-preview-steps">
+            <button type="button" aria-label="Previous page" disabled={read.page <= 1} onClick={() => setNumber(read.page - 1)}>
+              ‹
+            </button>
+            <button type="button" aria-label="Next page" disabled={read.page >= read.pages} onClick={() => setNumber(read.page + 1)}>
+              ›
+            </button>
+          </span>
+        )}
+      </div>
+      <div className="files-preview-text" tabIndex={0}>
+        {read.text.trim() || "This page has no text."}
+      </div>
+    </div>
+  );
+}
+
+/** The panel beside the list: what a file looks like or says, and its details. */
+function FilePreview({
+  file,
+  onClose,
+  onStep,
+  onMove,
+}: {
+  file: LibraryFile;
+  onClose: () => void;
+  /** Go to the file above (-1) or below (1) in the list. */
+  onStep: (by: number) => void;
+  onMove?: () => void;
+}) {
+  const kind = kindOf(file);
+  const name = displayNameOf(file);
+  const [brokenImage, setBrokenImage] = useState<string | null>(null);
+
+  return (
+    <aside id="file-preview" className="files-preview" aria-label={`Preview of ${name.text}`}>
+      <div className="files-preview-head">
+        <span className={`files-badge files-badge-${kind}`} aria-hidden="true">
+          {formatBadgeOf(file)}
+        </span>
+        <h2 className="files-preview-name" title={name.text}>
+          {name.text}
+        </h2>
+        <span className="files-preview-steps">
+          <button type="button" aria-label="Previous file" title="Previous file (↑)" onClick={() => onStep(-1)}>
+            ↑
+          </button>
+          <button type="button" aria-label="Next file" title="Next file (↓)" onClick={() => onStep(1)}>
+            ↓
+          </button>
+          <button type="button" aria-label="Close preview" title="Close (Esc)" onClick={onClose}>
+            ✕
+          </button>
+        </span>
+      </div>
+
+      <div className="files-preview-body">
+        {SHOWN_IN_PLACE.has(file.mime) && brokenImage !== rowKeyOf(file) ? (
+          <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="files-preview-image">
+            <img
+              src={hrefOf(file)}
+              alt={describes(file) ? file.description : name.text}
+              onError={() => setBrokenImage(rowKeyOf(file))}
+            />
+          </a>
+        ) : SHOWN_IN_PLACE.has(file.mime) ? (
+          <p className="files-preview-none muted">The picture could not be loaded.</p>
+        ) : (
+          <ReadText key={rowKeyOf(file)} file={file} />
+        )}
+
+      {describes(file) ? (
+        <div className="files-detail-note">
+          <div className="files-detail-label">Description</div>
+          <p className="files-detail-desc">{file.description}</p>
+        </div>
+      ) : (
+        <p className="files-detail-empty muted">
+          {file.dropped ? "Added from a file drop." : "No description."}
+        </p>
+      )}
+
+      <dl className="files-detail-facts">
+        <div>
+          <dt>Type</dt>
+          <dd>
+            {KIND_SINGULAR[kind]}
+            {file.mime && <span className="files-detail-mime"> · {file.mime}</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>Size</dt>
+          <dd>{sizeOf(file.size)}</dd>
+        </div>
+        <div>
+          <dt>Added</dt>
+          <dd>{fullDateOf(file.added)}</dd>
+        </div>
+        <div>
+          <dt>Reading</dt>
+          <dd>{readingOf(file)}</dd>
+        </div>
+        <div>
+          <dt>Space</dt>
+          <dd>
+            <Link to={`/s/${encodeURIComponent(file.space)}`}>{file.space}</Link>
+          </dd>
+        </div>
+        {file.engram && (
+          <div>
+            <dt>Engram</dt>
+            <dd>
+              <Link to={`/s/${encodeURIComponent(file.space)}/engram/${file.engram.path}`}>
+                {file.engram.title}
+              </Link>
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      </div>
+
+      <div className="files-detail-actions files-preview-actions">
+        <span className="files-detail-folder">Folder: {file.folder?.path ?? "Unsorted"}</span>
+        {onMove && (
+          <button type="button" onClick={onMove}>
+            Move to…
+          </button>
+        )}
+        <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="button files-open-link">
+          Open file
+        </a>
+      </div>
+    </aside>
   );
 }
 
@@ -700,7 +809,7 @@ export default function Files() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [openRows, setOpenRows] = useState<Set<string>>(() => new Set());
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
 
   /** Ask the server for one page matching the active filters and sort order. */
@@ -816,14 +925,9 @@ export default function Files() {
     }
   }
 
-  /** Toggle the inline details panel for one file row. */
+  /** Open the preview for one file, or close it when it is already open. */
   function toggleRow(key: string) {
-    setOpenRows((previous) => {
-      const next = new Set(previous);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setPreviewKey((previous) => (previous === key ? null : key));
   }
 
   /** Toggle whether one section group is folded. */
@@ -909,18 +1013,49 @@ export default function Files() {
     }
   }
 
+  // The files on screen, top to bottom, so the arrow keys can walk them.
+  const shownFiles = groups.flatMap((group) =>
+    effectiveGroup !== "none" && collapsedGroups.has(group.id) ? [] : group.files,
+  );
+  const previewed = shownFiles.find((file) => rowKeyOf(file) === previewKey) ?? null;
+
+  /** Preview the file above or below the one that is open. */
+  function stepPreview(by: number) {
+    const at = shownFiles.findIndex((file) => rowKeyOf(file) === previewKey);
+    const next = shownFiles[at + by];
+    if (at >= 0 && next) setPreviewKey(rowKeyOf(next));
+  }
+  const stepRef = useRef(stepPreview);
+  stepRef.current = stepPreview;
+  const previewing = previewed !== null;
+
+  useEffect(() => {
+    if (!previewing) return;
+    /** Arrow keys walk the files and Escape closes, unless a field has the keys. */
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as Partial<HTMLElement> | null;
+      if (target?.closest?.("input, select, textarea, .files-preview-text")) return;
+      if (event.key === "Escape") setPreviewKey(null);
+      else if (event.key === "ArrowDown") stepRef.current(1);
+      else if (event.key === "ArrowUp") stepRef.current(-1);
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [previewing]);
+
   const openedPath =
     folderSpaces.flatMap((item) => item.folders).find((entry) => entry.id === folder)?.path ?? "";
   const showSpaceOnRows = hasMultipleSpaces && space === "" && effectiveGroup !== "space";
-  let rowIndex = 0;
 
   return (
-    <div className="files-page">
+    <div className={`files-page ${previewing ? "files-previewing" : ""}`}>
       <div className="files-head">
         <div>
           <h1>Files</h1>
           <p className="muted">
-            Stored files across your spaces. Open a row for its description and details.
+            Stored files across your spaces. Click a file to preview it.
           </p>
         </div>
         {listing && (
@@ -1167,13 +1302,11 @@ export default function Files() {
                   <ul id={listId} className="files-list">
                     {group.files.map((file) => {
                       const key = rowKeyOf(file);
-                      const idx = rowIndex++;
                       return (
                         <FileRow
                           key={key}
                           file={file}
-                          index={idx}
-                          open={openRows.has(key)}
+                          open={previewKey === key}
                           showSpace={showSpaceOnRows}
                           inFolder={folderSeenFrom(file, folder, openedPath)}
                           noteMatch={matchHint(file)}
@@ -1184,7 +1317,6 @@ export default function Files() {
                             if (next.has(file.key)) next.delete(file.key); else next.add(file.key);
                             return next;
                           }) : undefined}
-                          onMove={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => beginMove([file.key]) : undefined}
                           onDrag={(event) => event.dataTransfer.setData("application/reef-files", JSON.stringify(selected.has(file.key) ? [...selected] : [file.key]))}
                         />
                       );
@@ -1206,6 +1338,15 @@ export default function Files() {
             </div>
           )}
         </div>
+      )}
+
+      {previewed && (
+        <FilePreview
+          file={previewed}
+          onClose={() => setPreviewKey(null)}
+          onStep={stepPreview}
+          onMove={folderSpaces.some((item) => item.space === previewed.space && item.writable) && !busy ? () => beginMove([previewed.key]) : undefined}
+        />
       )}
     </div>
   );

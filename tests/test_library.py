@@ -346,3 +346,35 @@ async def test_search_ignores_the_path_in_front_of_a_name(api, world):
     _login(api, alice)
     assert (await api.get("/api/files?q=screenshots")).json()["total"] == 0
     assert (await api.get("/api/files?q=box fuse")).json()["total"] == 1
+
+
+async def test_read_text_comes_page_by_page_and_only_to_who_may_see_it(api, world):
+    """The preview panel gets one page of a file's text; a stranger gets none."""
+    alice, bob, _ = world
+    stored = await _store(alice, "personal", "notes.txt", "Loose notes")
+    bare = await _store(alice, "personal", "bare.txt", "Never read")
+    async with transaction_scope():
+        await arm(caller_for(alice).principal)
+        for number, text in ((1, "First page."), (2, "Second page.")):
+            await FilePage(
+                attachment_id=stored.id, number=number, text=text, reader="plain"
+            ).save()
+    _login(api, alice)
+
+    def ask(key: str, **more) -> dict:
+        return {"space": "personal", "key": key, **more}
+
+    first = await api.get("/api/files/text", params=ask(stored.object_key))
+    assert first.json() == {"page": 1, "pages": 2, "text": "First page."}
+    second = await api.get("/api/files/text", params=ask(stored.object_key, page=2))
+    assert second.json() == {"page": 2, "pages": 2, "text": "Second page."}
+    beyond = await api.get("/api/files/text", params=ask(stored.object_key, page=9))
+    assert beyond.json() == {"page": 0, "pages": 2, "text": ""}
+    unread = await api.get("/api/files/text", params=ask(bare.object_key))
+    assert unread.json() == {"page": 0, "pages": 0, "text": ""}
+    bad = await api.get("/api/files/text", params=ask(stored.object_key, page="x"))
+    assert bad.status_code == 400
+
+    _login(api, bob)
+    theirs = await api.get("/api/files/text", params=ask(stored.object_key))
+    assert theirs.status_code == 404

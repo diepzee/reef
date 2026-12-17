@@ -12,7 +12,8 @@ from uuid import UUID
 
 from reef import folders
 from reef.access import Principal, accessible_spaces, alias_map
-from reef.models import Attachment, AttachmentStatus, Engram
+from reef.attachments import get_attachment
+from reef.models import Attachment, AttachmentStatus, Engram, FilePage
 
 #: Most files one request returns.
 PAGE_MAX = 200
@@ -490,3 +491,31 @@ async def _engrams(ids: set[UUID]) -> dict[UUID, dict]:
         Engram.id.is_in(list(ids))
     )
     return {row["id"]: {"path": row["path"], "title": row["title"]} for row in rows}
+
+
+async def read_page(
+    principal: Principal, space: str, key: str, number: int
+) -> dict | None:
+    """Give one page of the text read from a file, for the preview panel.
+
+    :param principal: the signed-in person
+    :param space: their name for the file's space
+    :param key: the file's key
+    :param number: the page wanted, counted from 1
+    :returns: ``page``, ``pages`` (how many pages were read; 0 when the file
+        was not read) and ``text``, or None when they cannot see the file
+    :raises AccessDenied: when the person has no space of that name
+    """
+    attachment = await get_attachment(principal, space, key)
+    if attachment is None:
+        return None
+    rows = await FilePage.raw(
+        "SELECT number, text, count(*) OVER () AS pages FROM file_pages "
+        "WHERE attachment_id = {} ORDER BY number LIMIT 1 OFFSET {}",
+        attachment.id,
+        max(number, 1) - 1,
+    )
+    if not rows:
+        total = await FilePage.count().where(FilePage.attachment_id == attachment.id)
+        return {"page": 0, "pages": total, "text": ""}
+    return {"page": number, "pages": rows[0]["pages"], "text": rows[0]["text"]}
