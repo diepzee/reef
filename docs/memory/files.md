@@ -108,6 +108,7 @@ A large backfill needs both the page limit and the embedding limit
 | 24 Nov 2026 | At most three files in five results | Wouter | Files crowded out engrams (RUG-77) |
 | 25 Nov 2026 | Accept 37 of 40 engram questions (bar 38) | Wouter | After the RUG-77 fixes |
 | 8 Dec 2026 | Drop phase 2 | Wouter | Its question set showed too little to fix (below) |
+| 18 Dec 2026 | No feature to join documents stored in parts | Wouter | Reef never cut them: a 4 MiB transport limit did, until 20 Aug 2026 (PR #109). His 12 such documents were repaired once (PRs #326, #328), and that code was removed |
 
 ## Measurements
 
