@@ -40,10 +40,6 @@ Operations:
     ``side`` pixels on its longer side: ``{"png": <length>}`` and the PNG.
 ``ocr <tesseract> <languages> <dpi> <page_chars>``
     Read the PNG on stdin with Tesseract: ``{"text": ..., "confidence": ...}``.
-``join <length> <length> ...``
-    Join the PDFs on stdin, one after another and each as long as its
-    ``length``, into one: ``{"pages": [...], "pdf": <length>}`` and the
-    joined PDF's raw bytes, after a newline as a PNG's are.
 
 Each operation imports only the libraries it needs. This process reads no
 setting and no environment variable: it gets none.
@@ -197,18 +193,6 @@ def _ocr(data: bytes, operands: list[str]) -> dict:
     return ocr(data, tesseract, languages, int(dpi), int(page_chars))
 
 
-def _join(data: bytes, operands: list[str]) -> dict:
-    """Join the PDFs on stdin into one.
-
-    :param data: the parts' bytes, one after another
-    :param operands: how many bytes each part takes, in order
-    :returns: ``{"pages": [...], "pdf": ...}``, the joined PDF's bytes
-    """
-    from reef.reading.pages import join_pdfs
-
-    return join_pdfs(data, [int(length) for length in operands])
-
-
 _OPERATIONS: dict[str, Callable[[bytes, list[str]], dict]] = {
     "parts": _parts,
     "survey": _survey,
@@ -216,7 +200,6 @@ _OPERATIONS: dict[str, Callable[[bytes, list[str]], dict]] = {
     "frame": _frame,
     "thumb": _thumb,
     "ocr": _ocr,
-    "join": _join,
 }
 
 
@@ -258,18 +241,14 @@ def main(argv: list[str]) -> int:
         if not out_of_processes(error):
             raise
         answer = {"error": OutOfProcesses.__name__}
-    # An answer holds raw bytes under at most one of these names.
-    name = next(
-        (key for key in ("png", "pdf") if isinstance(answer.get(key), bytes)), None
-    )
-    raw = answer[name] if name else None
-    if name:
-        answer[name] = len(raw)
+    png = answer.get("png")
+    if isinstance(png, bytes):
+        answer["png"] = len(png)
     output = json.dumps(answer, ensure_ascii=False).encode("utf-8", "replace")
     sys.stdout.buffer.write(output)
-    if name:
+    if isinstance(png, bytes):
         sys.stdout.buffer.write(b"\n")
-        sys.stdout.buffer.write(raw)
+        sys.stdout.buffer.write(png)
     sys.stdout.buffer.flush()
     return 0
 

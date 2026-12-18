@@ -66,9 +66,6 @@ READ_FILE = "read_file"
 #: Make a small picture of the files named in ``subject_ids``.
 MAKE_THUMBNAIL = "make_thumbnail"
 
-#: Join the parts named in ``subject_ids``, first to last, into one PDF.
-JOIN_PARTS = "join_parts"
-
 #: Queue reading and embedding for every file of the person's that lacks it.
 BACKFILL_FILES = "backfill_files"
 
