@@ -13,7 +13,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, apiGet, apiSend } from "../api";
 import { FileFolders } from "./FileFolders";
 import { FOLDERS_CHANGED, announceFoldersChanged, useFolders } from "../useFolders";
-import { FileParts } from "./FileParts";
 import { relativeTime } from "../relativeTime";
 
 export type FileKind = "pdf" | "image" | "document" | "text" | "other";
@@ -1076,7 +1075,6 @@ export default function Files() {
 
       <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} busy={busy} />
       {foldersFailed && <div className="notice">Could not load folders.</div>}
-      <FileParts onJoined={announceFoldersChanged} />
       {selected.size > 0 && !moveKeys && (
         <div className="files-move">
           <span>

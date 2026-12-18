@@ -1,7 +1,11 @@
 """Joining a document stored in parts back into one PDF, by the worker."""
 
+import json
+import sys
+from pathlib import Path
+
 import pytest
-from conftest import MemoryStore, _login, caller_for, store_as
+from conftest import MemoryStore, caller_for, store_as
 from filefixtures import encrypted_pdf, text_pdf
 
 from reef import filetext, joining, thumbnails
@@ -13,6 +17,10 @@ from reef.models import Job
 from reef.reading import Unreadable
 from reef.reading.pages import join_pdfs
 from reef.worker import drain
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import join_parts
 
 PDF = "application/pdf"
 PAGES = [["Offerte gyproc", "Zolder"], ["Badkamer"], ["Totaal 4711 euro"]]
@@ -244,31 +252,16 @@ async def test_nothing_is_offered_with_reading_switched_off(
         assert await joining.request(me.principal) == 0
 
 
-async def test_the_page_counts_and_queues_the_join(api, household):
+async def test_the_script_counts_and_queues_the_join(household):
     me = caller_for(household["wouter"])
     await _store_parts(me)
-    _login(api, household["wouter"])
-    assert (await api.get("/api/files/parts")).json() == {
-        "sets": 1,
-        "files": 3,
-        "joining": 0,
-        "failed": 0,
-    }
-    answer = await api.post("/api/files/join", headers={"X-Reef-Csrf": "1"})
-    assert answer.json() == {
-        "queued": 1,
-        "sets": 1,
-        "files": 3,
-        "joining": 1,
-        "failed": 0,
-    }
+    email = household["wouter"].email
+    counted = json.loads(await join_parts.run(["--email", email]))
+    assert counted == {"queued": 0, "sets": 1, "files": 3, "joining": 0, "failed": 0}
+    queued = json.loads(await join_parts.run(["--email", email, "--queue"]))
+    assert queued == {"queued": 1, "sets": 1, "files": 3, "joining": 1, "failed": 0}
     await drain("test")
-    assert (await api.get("/api/files/parts")).json()["sets"] == 0
-    listed = (await api.get("/api/files")).json()["files"]
-    assert [entry["filename"] for entry in listed] == ["offerte.pdf"]
-
-    _login(api, household["partner"])
-    assert (await api.get("/api/files/parts")).json()["sets"] == 0
+    assert json.loads(await join_parts.run(["--email", email]))["sets"] == 0
 
 
 async def test_a_name_that_claims_a_huge_number_of_parts_costs_nothing(household):

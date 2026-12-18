@@ -192,7 +192,7 @@ async def _tried(principal: Principal) -> set[tuple[UUID, ...]]:
 
 
 async def summary(principal: Principal) -> dict:
-    """Count what could be joined, for the Files page.
+    """Count what could be joined, for ``scripts/join_parts.py``.
 
     :param principal: the person
     :returns: ``sets`` still to join and the ``files`` in them, how many of

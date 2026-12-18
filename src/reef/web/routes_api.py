@@ -21,15 +21,7 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import (
-    dreams,
-    folders,
-    joining,
-    library,
-    memory_settings,
-    thumbnails,
-    usage,
-)
+from reef import dreams, folders, library, memory_settings, thumbnails, usage
 from reef.access import (
     AccessDenied,
     Principal,
@@ -1348,27 +1340,6 @@ async def _move_files(request: Request, principal: Principal) -> dict:
     return await folders.move_files(principal, keys, folder_id)
 
 
-async def _file_parts(request: Request, principal: Principal) -> dict:
-    """Count the documents stored in parts that can be joined.
-
-    :param request: the incoming GET request
-    :param principal: the authenticated person
-    :returns: ``{"sets": n, "files": n, "joining": n}``
-    """
-    return await joining.summary(principal)
-
-
-async def _join_files(request: Request, principal: Principal) -> dict:
-    """Queue the joining of every document stored in parts.
-
-    :param request: the incoming POST request
-    :param principal: the authenticated person
-    :returns: ``{"queued": n}`` and the counts of :func:`_file_parts`
-    """
-    queued = await joining.request(principal)
-    return {"queued": queued, **await joining.summary(principal)}
-
-
 async def _dream_journal(request: Request, principal: Principal) -> dict:
     """Return this person's visible dream journal, without engram text.
 
@@ -1464,8 +1435,6 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
     mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
     mcp.custom_route("/api/files/thumbnail", methods=["GET"])(api(_file_thumbnail))
-    mcp.custom_route("/api/files/parts", methods=["GET"])(api(_file_parts))
-    mcp.custom_route("/api/files/join", methods=["POST"])(api(_join_files))
     mcp.custom_route("/api/files/move", methods=["POST"])(
         api(_move_files, retry_on_deadlock=True)
     )

@@ -108,29 +108,6 @@ A large backfill needs both the page limit and the embedding limit
 | 24 Nov 2026 | At most three files in five results | Wouter | Files crowded out engrams (RUG-77) |
 | 25 Nov 2026 | Accept 37 of 40 engram questions (bar 38) | Wouter | After the RUG-77 fixes |
 | 8 Dec 2026 | Drop phase 2 | Wouter | Its question set showed too little to fix (below) |
-| 17 Dec 2026 | Join documents stored in parts into one PDF, on request | Wouter | 12 of his documents were stored as 100 parts (below) |
-
-## Documents stored in parts
-
-Until 20 August 2026 the transport refused an upload over 4 MiB, although
-Reef promised 25 MB (fixed in PR #109). Larger PDFs were cut into parts
-before they were stored, named `name.pdf (part1of4)` and so on. Reef never
-cuts a stored file itself; an assistant with its own limits still can.
-
-The Files page offers to join such documents (`reef.joining`):
-
-- **What is offered:** a set whose parts 1 to N are all there once, as ready
-  PDFs, in one space and folder, linked to one engram or to none. A set is
-  left out when a file already has the joined name in that space, or when
-  the parts together exceed twice the upload limit.
-- **How:** the worker joins the parts in the reading sandbox (`join`), and
-  trusts the result only if each part has the page count that reading found.
-  The joined file's row and the removal of the parts' rows commit together;
-  the parts' bytes are erased after that.
-- **What the joined file keeps:** space, folder, engram and the date the
-  first part was stored. Its description is the parts' descriptions without
-  the sentence that says which part a file is. It is read anew.
-- **Limit:** a link to a part inside an engram's text is not rewritten.
 
 ## Measurements
 
