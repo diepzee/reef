@@ -8,7 +8,7 @@
 # It is pulled at build time, so the service needs no volume and starts with
 # the model in place.
 
-FROM ollama/ollama:0.40.14@sha256:ebaef4f4c5d93660e1f25f8ad085a112f51ccfb0e8458073e71793959dba91c9
+FROM ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
 
 # The model is re-created under its own name with a thread limit.
 # llama.cpp otherwise starts one thread per core of the host (48 on
