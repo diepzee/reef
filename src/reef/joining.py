@@ -29,7 +29,7 @@ from reef.models import Attachment, AttachmentStatus, Job
 from reef.reading import ReadFailed, local
 from reef.reading.kinds import HEAD_BYTES
 
-__all__ = ["PartSet", "join", "request", "sets", "summary"]
+__all__ = ["PartSet", "drop_covered", "join", "request", "sets", "summary"]
 
 PDF = "application/pdf"
 
@@ -87,7 +87,7 @@ def _described(descriptions: list[str]) -> str:
     return "\n".join(kept)
 
 
-async def sets(principal: Principal) -> list[PartSet]:
+async def sets(principal: Principal, *, covered: bool = False) -> list[PartSet]:
     """List the person's documents that are stored in parts and can be joined.
 
     A set is listed when every part from 1 to its total is there exactly
@@ -97,15 +97,23 @@ async def sets(principal: Principal) -> list[PartSet]:
     was cut short, and when the parts together exceed
     :data:`MAX_SIZE_FACTOR` times the upload limit.
 
+    With ``covered`` the answer is the other sets: those whose whole
+    document is stored as well, so that the parts are copies to drop and not
+    to join (:func:`drop_covered`). A set counts as covered when exactly one
+    ready PDF has the joined name in that space, in the parts' folder and
+    linked to the parts' engram, and it has as many pages as the parts have
+    together.
+
     :param principal: the person
+    :param covered: list the covered sets instead
     :returns: the sets, oldest first; empty with reading switched off
     """
     if not get_settings().reading.enabled:
         return []
     await arm(principal)
     rows = await Attachment.raw(
-        "SELECT id, space_id, folder_id, engram_id, filename, byte_size, created_at "
-        "FROM attachments WHERE status = 'ready' AND mime = {} "
+        "SELECT id, space_id, folder_id, engram_id, filename, byte_size, pages, "
+        "created_at FROM attachments WHERE status = 'ready' AND mime = {} "
         "AND filename ~* '\\(\\s*part\\s*\\d+\\s*of\\s*\\d+\\s*\\)\\s*$' "
         "AND space_id IN (SELECT reef_member_space_ids())",
         PDF,
@@ -126,11 +134,14 @@ async def sets(principal: Principal) -> list[PartSet]:
     if not grouped:
         return []
     taken = await Attachment.raw(
-        "SELECT space_id, filename FROM attachments WHERE status = 'ready' "
+        "SELECT space_id, filename, folder_id, engram_id, mime, pages "
+        "FROM attachments WHERE status = 'ready' "
         "AND filename = ANY({}) AND space_id IN (SELECT reef_member_space_ids())",
         sorted({key[3] for key in grouped}),
     )
-    names_taken = {(row["space_id"], row["filename"]) for row in taken}
+    names_taken: dict[tuple, list[dict]] = {}
+    for row in taken:
+        names_taken.setdefault((row["space_id"], row["filename"]), []).append(row)
     limit = MAX_SIZE_FACTOR * get_settings().files.max_bytes
     found_sets: list[PartSet] = []
     for (space_id, folder_id, engram_id, name, total), parts in grouped.items():
@@ -140,9 +151,19 @@ async def sets(principal: Principal) -> list[PartSet]:
             continue
         if [number for number, _ in parts] != list(range(1, total + 1)):
             continue
-        if (space_id, name) in names_taken:
-            continue
-        if sum(row["byte_size"] for _, row in parts) > limit:
+        wholes = names_taken.get((space_id, name), [])
+        if covered:
+            pages = [row["pages"] for _, row in parts]
+            if (
+                len(wholes) != 1
+                or wholes[0]["mime"] != PDF
+                or wholes[0]["folder_id"] != folder_id
+                or wholes[0]["engram_id"] != engram_id
+                or None in pages
+                or wholes[0]["pages"] != sum(pages)
+            ):
+                continue
+        elif wholes or sum(row["byte_size"] for _, row in parts) > limit:
             continue
         found_sets.append(
             PartSet(
@@ -155,6 +176,25 @@ async def sets(principal: Principal) -> list[PartSet]:
             )
         )
     return sorted(found_sets, key=lambda found: (found.stored_at, found.name))
+
+
+async def drop_covered(principal: Principal) -> list[str]:
+    """Remove the rows of parts whose whole document is stored as well.
+
+    Call this inside a transaction, and erase the returned objects only
+    after it has committed (:func:`reef.attachments.erase_objects`).
+
+    :param principal: the person
+    :returns: the object keys of the removed parts
+    """
+    keys: list[str] = []
+    for one in await sets(principal, covered=True):
+        gone = await Attachment.raw(
+            "DELETE FROM attachments WHERE id = ANY({}) RETURNING object_key",
+            list(one.ids),
+        )
+        keys.extend(row["object_key"] for row in gone)
+    return keys
 
 
 async def _waiting(principal: Principal) -> set[tuple[UUID, ...]]:

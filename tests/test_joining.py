@@ -26,6 +26,18 @@ PDF = "application/pdf"
 PAGES = [["Offerte gyproc", "Zolder"], ["Badkamer"], ["Totaal 4711 euro"]]
 """The pages of each part of the made-up document."""
 
+COUNTS = {
+    "queued": 0,
+    "sets": 0,
+    "files": 0,
+    "joining": 0,
+    "failed": 0,
+    "covered_sets": 0,
+    "covered_files": 0,
+    "dropped_files": 0,
+}
+"""What the script prints when there is nothing to do."""
+
 
 @pytest.fixture(autouse=True)
 def reading(monkeypatch):
@@ -257,9 +269,9 @@ async def test_the_script_counts_and_queues_the_join(household):
     await _store_parts(me)
     email = household["wouter"].email
     counted = json.loads(await join_parts.run(["--email", email]))
-    assert counted == {"queued": 0, "sets": 1, "files": 3, "joining": 0, "failed": 0}
+    assert counted == {**COUNTS, "sets": 1, "files": 3}
     queued = json.loads(await join_parts.run(["--email", email, "--queue"]))
-    assert queued == {"queued": 1, "sets": 1, "files": 3, "joining": 1, "failed": 0}
+    assert queued == {**COUNTS, "queued": 1, "sets": 1, "files": 3, "joining": 1}
     await drain("test")
     assert json.loads(await join_parts.run(["--email", email]))["sets"] == 0
 
@@ -271,3 +283,39 @@ async def test_a_name_that_claims_a_huge_number_of_parts_costs_nothing(household
     )
     async with transaction_scope():
         assert await joining.sets(me.principal) == []
+
+
+async def test_parts_whose_whole_document_is_stored_are_dropped(household, monkeypatch):
+    me = caller_for(household["wouter"])
+    parts = await _store_parts(me)
+    whole = [text for texts in PAGES for text in texts]
+    await store_as(me, "personal", "offerte.pdf", text_pdf(whole), PDF, "Offerte.")
+    # A second document, whose whole copy lacks a page: nothing to trust.
+    await _store_parts(me, name="bestek.pdf")
+    await store_as(me, "personal", "bestek.pdf", text_pdf(whole[:3]), PDF, "Bestek.")
+    await drain("test")
+    erased: list[str] = []
+
+    async def erase(keys):
+        erased.extend(keys)
+
+    monkeypatch.setattr(join_parts, "erase_objects", erase)
+    email = household["wouter"].email
+    counted = json.loads(await join_parts.run(["--email", email]))
+    assert (counted["sets"], counted["covered_sets"], counted["covered_files"]) == (
+        0,
+        1,
+        3,
+    )
+    assert erased == []
+    dropped = json.loads(await join_parts.run(["--email", email, "--drop-covered"]))
+    assert (dropped["dropped_files"], dropped["covered_sets"]) == (3, 0)
+    assert sorted(erased) == sorted(part.object_key for part in parts)
+    names = [row["filename"] for row in await _files(me.principal)]
+    assert names == [
+        "bestek.pdf",
+        "bestek.pdf (part1of3)",
+        "bestek.pdf (part2of3)",
+        "bestek.pdf (part3of3)",
+        "offerte.pdf",
+    ]
