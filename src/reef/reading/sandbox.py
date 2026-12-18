@@ -286,6 +286,38 @@ def _is_thumb(answer: dict, args: list[str]) -> bool:
     return answer.keys() == {"png"} and _is_png(answer["png"])
 
 
+def join_answer_bytes(lengths: list[int]) -> int:
+    """Return the most an answer holding a joined PDF can print.
+
+    The joined PDF holds the parts' pages and little else. PDFium may write
+    them less compactly than a part did, so twice the parts' size is allowed.
+
+    :param lengths: how many bytes each part takes
+    :returns: the bound, in bytes
+    """
+    total = sum(lengths)
+    return 2 * total + 16 * ANSWER_SLACK
+
+
+def _is_join(answer: dict, args: list[str]) -> bool:
+    """Tell whether an answer is what ``join`` gives.
+
+    :param answer: the child's answer
+    :param args: ``join`` and each part's length
+    :returns: True for a page count for each part and a PDF's bytes
+    """
+    pages = answer.get("pages")
+    pdf = answer.get("pdf")
+    return (
+        answer.keys() == {"pages", "pdf"}
+        and isinstance(pages, list)
+        and len(pages) == len(args) - 1
+        and all(_is_count(count) and count > 0 for count in pages)
+        and isinstance(pdf, bytes)
+        and pdf.startswith(b"%PDF-")
+    )
+
+
 def _is_confidence(value: object) -> bool:
     """Tell whether a value is a confidence, or none.
 
@@ -350,6 +382,11 @@ _OPERATIONS: dict[str, _Operation] = {
         lambda args: ANSWER_SLACK,
     ),
     "ocr": _Operation(lambda args: text_answer_bytes(int(args[4])), _is_ocr),
+    "join": _Operation(
+        lambda args: join_answer_bytes([int(length) for length in args[1:]]),
+        _is_join,
+        lambda args: ANSWER_SLACK,
+    ),
 }
 """Each operation's bounds, derived from its arguments and the limits, and
 the check of its answer's shape. An operation not here gets
@@ -946,11 +983,13 @@ def _answer(returncode: int | None, stdout: bytearray, json_bytes: int) -> dict:
         if named == OutOfProcesses.__name__:
             raise OutOfProcesses
         raise _FAILURES.get(named, ChildCrashed)
-    if "png" in answer:
-        if end < 0 or not _is_count(answer["png"]) or answer["png"] != rest:
+    # Raw bytes follow the line under one name: a PNG, or a joined PDF.
+    name = next((key for key in ("png", "pdf") if key in answer), None)
+    if name:
+        if end < 0 or not _is_count(answer[name]) or answer[name] != rest:
             raise ChildCrashed
         with memoryview(stdout) as view:
-            answer["png"] = bytes(view[end + 1 :])
+            answer[name] = bytes(view[end + 1 :])
     elif rest:
         raise ChildCrashed
     return answer

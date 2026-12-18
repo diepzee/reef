@@ -117,6 +117,21 @@ async def thumbnail(data: bytes, kind: FileKind, side: int) -> bytes:
     return answer["png"]
 
 
+async def join(parts: list[bytes]) -> tuple[bytes, list[int]]:
+    """Join PDFs into one, page after page, in the sandboxed child.
+
+    :param parts: the PDFs' bytes, in order; at least two
+    :returns: the joined PDF's bytes, and each part's page count
+    :raises ReadFailed: when a part cannot be opened, or has no pages
+    :raises SandboxUnavailable: when the child cannot be started safely
+    """
+    seconds = get_settings().reading.page_seconds * len(parts)
+    answer = await run_child(
+        ["join", *(str(len(part)) for part in parts)], b"".join(parts), seconds=seconds
+    )
+    return answer["pdf"], answer["pages"]
+
+
 async def read_parts(data: bytes, kind: FileKind) -> tuple[list[str], int]:
     """Read a text format whole, in one child call, into its pages.
 
