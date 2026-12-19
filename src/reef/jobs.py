@@ -131,6 +131,9 @@ async def enqueue(
 async def claim(worker: str) -> ClaimedJob | None:
     """Take the next job that is ready, for any person.
 
+    Names starting with ``thumbnail:`` claim only thumbnail jobs in the
+    app. All other workers skip those jobs, including expired leases.
+
     The one call here that is not made as a person, and so the one that
     must **not** run inside an armed transaction: it commits on its own, so
     the claim stands even if the work that follows fails.

@@ -7,7 +7,7 @@ Started by :func:`reef.reading.sandbox.run_child`, never by hand::
 
 It caps itself before it reads a byte, reads the whole file from stdin, runs
 one operation and prints one JSON object on one line. An answer that holds a
-PNG gives its length as ``"png"``, and the PNG's raw bytes follow a newline:
+picture gives its length as ``"png"`` or ``"webp"``. Raw bytes follow a newline.
 no base64, so the worker holds the image once. A read that fails prints
 ``{"error": "<class>"}``, the class of a :class:`~reef.reading.ReadFailed`,
 and nothing else. A process or thread that cannot start, because the
@@ -37,7 +37,7 @@ Operations:
     the PNG.
 ``thumb <kind> <side>``
     A small colour picture of a PDF's first page or of an image, at most
-    ``side`` pixels on its longer side: ``{"png": <length>}`` and the PNG.
+    ``side`` pixels on its longer side: ``{"webp": <length>}`` and the WebP.
 ``ocr <tesseract> <languages> <dpi> <page_chars>``
     Read the PNG on stdin with Tesseract: ``{"text": ..., "confidence": ...}``.
 
@@ -171,7 +171,7 @@ def _thumb(data: bytes, operands: list[str]) -> dict:
 
     :param data: the file's bytes
     :param operands: the kind and the most pixels on the longer side
-    :returns: ``{"png": ...}``, the PNG's bytes
+    :returns: ``{"webp": ...}``, the WebP bytes
     """
     from reef.reading.pages import thumbnail
 
@@ -241,14 +241,15 @@ def main(argv: list[str]) -> int:
         if not out_of_processes(error):
             raise
         answer = {"error": OutOfProcesses.__name__}
-    png = answer.get("png")
-    if isinstance(png, bytes):
-        answer["png"] = len(png)
+    field = "webp" if "webp" in answer else "png"
+    picture = answer.get(field)
+    if isinstance(picture, bytes):
+        answer[field] = len(picture)
     output = json.dumps(answer, ensure_ascii=False).encode("utf-8", "replace")
     sys.stdout.buffer.write(output)
-    if isinstance(png, bytes):
+    if isinstance(picture, bytes):
         sys.stdout.buffer.write(b"\n")
-        sys.stdout.buffer.write(png)
+        sys.stdout.buffer.write(picture)
     sys.stdout.buffer.flush()
     return 0
 

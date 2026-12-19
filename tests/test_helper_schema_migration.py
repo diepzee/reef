@@ -30,6 +30,9 @@ MIGRATION = importlib.import_module(
 JUMPSTART = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_16t12_00_00_000000"
 )
+THUMBNAILS = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_19t12_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -147,7 +150,13 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         if statement.startswith("CREATE OR REPLACE FUNCTION")
     }
     assert len(jumpstart) == 2
-    assert set(MIGRATION.STATEMENTS[1:]) | jumpstart == declared
+    # Thumbnail routing replaces the claim helper. Its rollback must
+    # restore the exact definition deployed by the earlier migration.
+    deployed = set(MIGRATION.STATEMENTS[1:]) | jumpstart
+    (previous_claim,) = THUMBNAILS.BACKWARDS
+    (current_claim,) = THUMBNAILS.STATEMENTS
+    assert previous_claim in deployed
+    assert (deployed - {previous_claim}) | {current_claim} == declared
 
 
 async def test_every_helper_looks_only_in_the_system_catalog(migrated) -> None:

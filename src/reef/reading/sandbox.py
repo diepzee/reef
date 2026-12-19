@@ -263,11 +263,9 @@ def _is_frame(answer: dict, args: list[str]) -> bool:
 
 
 def thumb_answer_bytes(side: int) -> int:
-    """Return the most an answer holding one thumbnail's PNG can print.
+    """Return the most an answer holding one thumbnail can print.
 
-    The PNG is colour, three bytes a pixel, with a filter byte a row; 1% is
-    allowed for deflate and the PNG's chunks. So the bound follows from the
-    side asked for, never from the file: about 1.3 MB for 640 pixels.
+    Cap WebP output at roughly the raw RGB size, about 1.3 MB for 640 pixels.
 
     :param side: the most pixels on the thumbnail's longer side
     :returns: the bound, in bytes
@@ -281,9 +279,16 @@ def _is_thumb(answer: dict, args: list[str]) -> bool:
 
     :param answer: the child's answer
     :param args: ``thumb``, the kind and the side
-    :returns: True for ``{"png": bytes}``
+    :returns: True for a WebP with a matching container length
     """
-    return answer.keys() == {"png"} and _is_png(answer["png"])
+    data = answer.get("webp")
+    return (
+        answer.keys() == {"webp"}
+        and isinstance(data, bytes)
+        and data.startswith(b"RIFF")
+        and data[8:16] == b"WEBPVP8 "
+        and int.from_bytes(data[4:8], "little") == len(data) - 8
+    )
 
 
 def _is_confidence(value: object) -> bool:
@@ -929,7 +934,7 @@ def _answer(returncode: int | None, stdout: bytearray, json_bytes: int) -> dict:
     end = stdout.find(b"\n")
     rest = 0 if end < 0 else len(stdout) - end - 1
     json_end = len(stdout) if end < 0 else end
-    # Only a PNG's header has bytes after it, and a header is short.
+    # Only a picture's header has bytes after it, and a header is short.
     if json_end > (ANSWER_SLACK if rest else json_bytes):
         raise ChildCrashed
     # A long JSON answer, such as ``parts``, has no newline: parsed in place.
@@ -946,11 +951,12 @@ def _answer(returncode: int | None, stdout: bytearray, json_bytes: int) -> dict:
         if named == OutOfProcesses.__name__:
             raise OutOfProcesses
         raise _FAILURES.get(named, ChildCrashed)
-    if "png" in answer:
-        if end < 0 or not _is_count(answer["png"]) or answer["png"] != rest:
+    field = "webp" if "webp" in answer else "png"
+    if field in answer:
+        if end < 0 or not _is_count(answer[field]) or answer[field] != rest:
             raise ChildCrashed
         with memoryview(stdout) as view:
-            answer["png"] = bytes(view[end + 1 :])
+            answer[field] = bytes(view[end + 1 :])
     elif rest:
         raise ChildCrashed
     return answer

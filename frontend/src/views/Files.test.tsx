@@ -539,11 +539,12 @@ test("a file opens in the preview panel: pictures shown, text read page by page"
   expect(await within(panel).findByText("Text of page 3")).toBeDefined();
   expect(within(panel).queryByRole("img")).toBeNull();
 
-  // The arrow keys walk the list; a picture is shown, and no text is asked for.
+  // The arrow keys walk the list; a missing thumbnail never loads the original.
   asked = [];
   fireEvent.keyDown(window, { key: "ArrowDown" });
   const next = screen.getByRole("complementary", { name: "Preview of boiler.png" });
-  expect(within(next).getByRole("img", { name: "The boiler label" })).toBeDefined();
+  expect(within(next).queryByRole("img")).toBeNull();
+  expect(within(next).getByText("No preview available.")).toBeDefined();
   expect(asked).toEqual([]);
 
   fireEvent.keyDown(window, { key: "Escape" });

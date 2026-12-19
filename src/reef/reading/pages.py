@@ -389,12 +389,12 @@ def image_frame(data: bytes, number: int) -> dict:
         return {"png": _png(ImageOps.exif_transpose(image))}
 
 
-def _colour_png(image: "Image.Image", side: int) -> bytes:
-    """Shrink a page to fit a square and encode it as a colour PNG.
+def _colour_webp(image: "Image.Image", side: int) -> bytes:
+    """Shrink a page to fit a square and encode it as a colour WebP.
 
     :param image: the page, upright
     :param side: the most pixels on its longer side
-    :returns: the PNG, with nothing but its pixels
+    :returns: the WebP, with nothing but its pixels
     """
     from PIL import Image
 
@@ -412,7 +412,7 @@ def _colour_png(image: "Image.Image", side: int) -> bytes:
     # A fresh image: no EXIF, colour profile or other chunk comes along.
     clean = Image.frombytes("RGB", image.size, image.tobytes())
     buffer = io.BytesIO()
-    clean.save(buffer, "PNG", optimize=True)
+    clean.save(buffer, "WEBP", quality=80)
     return buffer.getvalue()
 
 
@@ -422,7 +422,7 @@ def thumbnail(data: bytes, kind: FileKind, side: int) -> dict:
     :param data: the file's bytes
     :param kind: ``PDF`` or ``IMAGE``
     :param side: the most pixels on the picture's longer side
-    :returns: ``{"png": ...}``, the PNG's bytes, in colour
+    :returns: ``{"webp": ...}``, the WebP bytes, in colour
     :raises Encrypted: for a PDF locked with a password
     :raises TooLarge: for an image that does not fit :data:`MAX_PIXELS`
     :raises Unreadable: for a file that cannot be decoded, or has no page
@@ -440,14 +440,14 @@ def thumbnail(data: bytes, kind: FileKind, side: int) -> dict:
                 raise Unreadable
             # Rendered at the size it is kept at: never more than side squared.
             image = page.render(scale=side / max(width, height)).to_pil()
-            return {"png": _colour_png(image, side)}
+            return {"webp": _colour_webp(image, side)}
         if is_heif(data):
             from reef.reading import heif
 
             _heif_size(data)
             photo = heif.primary_image(data, MAX_PIXELS)
             _check_pixels(*photo.size)
-            return {"png": _colour_png(photo, side)}
+            return {"webp": _colour_webp(photo, side)}
         image = _open_image(data)
         if image.format in _DRAFT_FORMATS:
             # Decoded in colour at the smallest reduction that still covers
@@ -455,7 +455,7 @@ def thumbnail(data: bytes, kind: FileKind, side: int) -> dict:
             # :func:`_fit` would decode one too large in grey.
             image.draft("RGB", (side, side))
         _check_pixels(*image.size)
-        return {"png": _colour_png(ImageOps.exif_transpose(image), side)}
+        return {"webp": _colour_webp(ImageOps.exif_transpose(image), side)}
 
 
 def _check_png(png: bytes) -> None:

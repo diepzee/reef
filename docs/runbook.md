@@ -1656,6 +1656,19 @@ description.
 `reef-worker`. The app queues files and searches their text. The worker reads
 them. With the variable unset, Reef behaves as before.
 
+**Thumbnails.** With file reading enabled, the HTTP app starts one background
+task named `thumbnail:<host>:<pid>`. The database reserves `make_thumbnail`
+jobs for that task. It renders one file at a time in the reading sandbox
+and writes a WebP to R2 using the app's existing key. The regular worker
+continues to read files with its read-only key.
+
+Opening Files or loading the index requests a backfill for missing previews.
+A failed job becomes eligible 24 hours after it was queued. After deployment,
+open Files, check for `make_thumbnail: ready` in the app log, then reload
+and check that the preview request returns `image/webp` and the original
+is fetched only on Open. A rollback to old app code also needs the reverse
+claim migration or thumbnail jobs will wait for an app task that no longer runs.
+
 **The worker's storage token.** The worker fetches each file from R2, so it
 needs `REEF_S3_ENDPOINT`, `REEF_S3_BUCKET`, `REEF_S3_ACCESS_KEY` and
 `REEF_S3_SECRET_KEY`. Make a Cloudflare API token with "Object Read only" on

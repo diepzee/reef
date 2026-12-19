@@ -1,10 +1,10 @@
 """Small pictures of stored files, for the Files page.
 
-The worker makes one after a PDF or an image is stored: the PDF's first
+The app makes one after a PDF or an image is stored: the PDF's first
 page, or the image itself, at most :data:`SIDE` pixels on its longer side.
 The file is decoded in the same sandboxed child that reads its text
 (:mod:`reef.reading.sandbox`), never in the worker or the app. What comes
-back is a fresh colour PNG that holds pixels only, so it is safe to show in
+back is a fresh colour WebP that holds pixels only, so it is safe to show in
 a page, also for a PDF, which is itself never shown in place.
 
 A thumbnail's key follows from the file's (:func:`key_of`), so every path
@@ -30,7 +30,7 @@ SIDE = 640
 """The most pixels on a thumbnail's longer side: sharp in the preview panel
 on a dense screen, and at most about 1.3 MB before compression."""
 
-MIME = "image/png"
+MIME = "image/webp"
 
 RETRY_AFTER = timedelta(hours=24)
 """How long a file whose thumbnail job failed for good waits before the

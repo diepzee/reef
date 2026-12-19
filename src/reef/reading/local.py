@@ -105,7 +105,7 @@ async def thumbnail(data: bytes, kind: FileKind, side: int) -> bytes:
     :param data: the file's bytes
     :param kind: ``PDF`` or ``IMAGE``
     :param side: the most pixels on the picture's longer side
-    :returns: the picture, a PNG
+    :returns: the picture, a WebP
     :raises ReadFailed: when the file cannot be decoded
     :raises SandboxUnavailable: when the child cannot be started safely
     :raises ValueError: for a kind no picture is made of
@@ -114,7 +114,7 @@ async def thumbnail(data: bytes, kind: FileKind, side: int) -> bytes:
         raise ValueError(f"no picture of its own: {kind}")
     seconds = get_settings().reading.page_seconds
     answer = await run_child(["thumb", kind.value, str(side)], data, seconds=seconds)
-    return answer["png"]
+    return answer["webp"]
 
 
 async def read_parts(data: bytes, kind: FileKind) -> tuple[list[str], int]:
