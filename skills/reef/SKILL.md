@@ -11,10 +11,8 @@ application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named
 command does not cover an unusual call.
 
-The named commands come with the Python package: `uv tool install reef-cli`.
-The npm package `@haai/reef-cli` has only `reef login`, `reef logout`,
-`reef tools` and `reef call`. With that one, make every call below as
-`reef call <tool_name> '<json-object>'`.
+Install either CLI with `uv tool install reef-cli` or `npm install -g @haai/reef-cli`.
+Both provide all the named commands. Each keeps its own sign-in.
 
 Reef keeps **engrams** (Markdown notes) in **spaces**. Every person has a
 private space called `personal` and may be in shared ones.

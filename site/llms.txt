@@ -40,8 +40,7 @@ someone already inside invites them to a space.
 - MCP endpoint: https://reefwith.me/mcp
 - Source: https://github.com/diepzee/reef
 - CLI: `uv tool install reef-cli` (Python, every tool as a named command) or
-  `npm install -g @haai/reef-cli` (`login`, `tools` and `call` only)
+  `npm install -g @haai/reef-cli` (Node, same commands)
 - Claude Code plugin: `claude plugin marketplace add diepzee/reef`, then
   `claude plugin install reef@haai`
-- Agent skill: https://github.com/diepzee/reef/tree/main/skills/reef (needs
-  the Python CLI)
+- Agent skill: https://github.com/diepzee/reef/tree/main/skills/reef (works with either CLI)
