@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 
 import boto3
 
+from reef import onboarding
 from reef.access import Principal, arm, resolve_space, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -349,6 +350,7 @@ async def add_attachment(
             if jumpstart_batch is not None:
                 await jumpstart.claim(principal, attachment.id)
             await queue_reading(principal, attachment, data[:HEAD_BYTES])
+            await onboarding.saved(principal)
     except (Exception, asyncio.CancelledError):
         if jumpstart_batch is not None:
             async with transaction_scope():

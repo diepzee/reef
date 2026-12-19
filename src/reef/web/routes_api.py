@@ -21,7 +21,16 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import dreams, filetext, folders, library, memory_settings, thumbnails, usage
+from reef import (
+    dreams,
+    filetext,
+    folders,
+    library,
+    memory_settings,
+    onboarding,
+    thumbnails,
+    usage,
+)
 from reef.access import (
     AccessDenied,
     Principal,
@@ -423,10 +432,19 @@ async def _connect_status(request: Request, principal: Principal) -> dict:
     last_call, last_drop = rows[0]["last_call"], rows[0]["last_drop"]
     connected = last_call is not None
     return {
+        **await onboarding.feedback_status(principal),
         "tracked": True,
         "connected": connected,
         "started": connected and (last_drop is None or last_call > last_drop),
     }
+
+
+async def _connect_feedback(request: Request, principal: Principal) -> dict:
+    """Accept only a yes or no about the first recall."""
+    body = await _json_body(request)
+    if set(body) != {"useful"} or not isinstance(body["useful"], bool):
+        raise BadRequest("Choose yes or no.")
+    return {"recorded": await onboarding.respond(principal, body["useful"])}
 
 
 async def _memory_settings(request: Request, principal: Principal) -> dict:
@@ -1401,6 +1419,7 @@ def register_api_routes(mcp) -> None:
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
     mcp.custom_route("/api/connect", methods=["GET"])(api(_connect_status))
+    mcp.custom_route("/api/connect/feedback", methods=["POST"])(api(_connect_feedback))
     mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))
     mcp.custom_route("/api/dreams", methods=["GET"])(api(_dream_journal))
     mcp.custom_route("/api/dreams/undo", methods=["POST"])(api(_undo_dream))

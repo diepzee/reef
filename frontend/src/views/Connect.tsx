@@ -27,7 +27,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { apiGet } from "../api";
+import { apiGet, apiSend } from "../api";
 import Jumpstart, { messageFor, START, summaryOfAll, type Progress } from "./Jumpstart";
 
 const MCP_PATH = "/mcp";
@@ -56,7 +56,7 @@ const STOPS: Record<StepId, string> = {
   memory: "Memory",
 };
 /** `GET /api/connect`: what reef knows about this person's assistant. */
-type Status = { tracked: boolean; connected: boolean; started: boolean };
+type Status = { tracked: boolean; connected: boolean; started: boolean; feedback?: "waiting" | "ask" };
 
 /** Read a remembered choice; private browsing may refuse storage. */
 function remembered(key: string): boolean {
@@ -125,6 +125,31 @@ function Waiting({ done, waiting, happened }: { done: boolean; waiting: string; 
   );
 }
 
+function RecallFeedback() {
+  const [state, setState] = useState<"ready" | "sending" | "done" | "closed" | "error">("ready");
+
+  async function answer(useful: boolean) {
+    setState("sending");
+    try {
+      const { recorded } = await apiSend<{ recorded: boolean }>("POST", "/api/connect/feedback", { useful });
+      setState(recorded ? "done" : "closed");
+    } catch {
+      setState("error");
+    }
+  }
+
+  if (state === "closed") return null;
+  if (state === "done") return <p role="status">Thanks for the feedback.</p>;
+  return (
+    <div role="group" aria-labelledby="recall-question">
+      <p id="recall-question">Was the first answer from your Reef memory helpful?</p>
+      <button type="button" disabled={state === "sending"} onClick={() => answer(true)}>Yes</button>{" "}
+      <button type="button" disabled={state === "sending"} onClick={() => answer(false)}>No</button>
+      {state === "error" && <p role="alert">Couldn’t save your feedback. Please try again.</p>}
+    </div>
+  );
+}
+
 export default function Connect() {
   const endpoint = `${window.location.origin}${MCP_PATH}`;
   const [copied, setCopied] = useState("");
@@ -156,6 +181,7 @@ export default function Connect() {
   useEffect(() => {
     let active = true;
     let timer = 0;
+    const deadline = Date.now() + 5 * 60_000;
     const again = () => {
       timer = window.setTimeout(ask, POLL_MS);
     };
@@ -167,7 +193,8 @@ export default function Connect() {
           if (!active) return;
           everKnown.current = true;
           setStatus(next);
-          if (next.tracked && !(next.connected && next.started)) again();
+          if (next.tracked && (!next.connected || !next.started ||
+              (next.feedback === "waiting" && Date.now() < deadline))) again();
         },
         () => {
           if (!active) return;
@@ -252,6 +279,7 @@ export default function Connect() {
         </p>
       </div>
 
+      {status?.feedback === "ask" && <RecallFeedback />}
       <ol className="guide-stepper">
         {[...steps, "memory" as const].map((step, index) => (
           <li key={step}>

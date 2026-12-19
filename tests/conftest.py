@@ -34,6 +34,9 @@ from reef.folder_schema import statements as folder_statements
 from reef.jumpstart_schema import statements as jumpstart_statements
 from reef.methods import Caller
 from reef.models import TABLES, Attachment, Engram, Person, Space, SpaceKind
+from reef.piccolo_migrations.reef_2026_12_19t20_00_00_000000 import (
+    STATEMENTS as ONBOARDING_STATEMENTS,
+)
 from reef.rls import (
     AUTHZ_ROLE,
     FORMER_AUTHZ_ROLE,
@@ -308,6 +311,7 @@ async def schema():
         "engram_heat",
         "search_log",
         "call_log",
+        "onboarding",
         "engram_embeddings",
         "embedding_spend",
         "file_pages",
@@ -371,6 +375,7 @@ async def schema():
         + dream_statements()
         + jumpstart_statements()
         + folder_statements()
+        + ONBOARDING_STATEMENTS[2:]
     ):
         await DB._run_in_new_connection(statement)
     yield

@@ -1574,6 +1574,40 @@ to `open`, `create_cove` points to the website) and does nothing else. The
 list is `RETIRED` in `src/reef/server.py`. Assistants must reload their tool
 list to see the new names.
 
+## First useful recall (RUG-184)
+
+After publishing the notice, enable both `REEF_CALL_LOG=1` and
+`REEF_CALL_ONBOARDING=1` on the app. No backfill. Run
+`uv run --frozen --no-dev python scripts/onboarding_report.py` inside
+`reef-app` for the latest 12 Monday-based UTC cohorts, including this week.
+Use the aggregate function only. A cohort is complete once every signup
+has had 14 days.
+
+- Each percentage uses all starts in that week. Median seconds run from
+  start to the first occurrence among people reaching that stage. Stages
+  can occur in either order, particularly saving and connecting.
+- A start is a web sign-in redirect. Retries reuse a signed, 30-minute
+  browser cookie. Successful returning sign-ins drop the provisional start.
+  Verification means first verified identity binding or joining through the
+  open door. Count one row per verified person and exclude flagged
+  `test_accounts`. Starts minus verified includes pending or abandoned
+  sign-ins. Before verification, different browsers, expired cookies,
+  abandoned returning sign-ins and staff attempts cannot be distinguished.
+  Assistant-only signups have no browser start and are outside this report.
+- Connected means a successful assistant tool call. Saved means a durable
+  note write or completed file upload. A recall hit means at least one
+  passage from recall or the optional search in load_index. Only an
+  explicit Yes on Connect counts as confirmed. No is reported separately.
+  The first vote stands. Five minutes means confirmation within 300 seconds
+  of starting, including time away from Connect.
+- A second client means successful calls from two recognized MCP client
+  families (Claude, ChatGPT, Codex, Cursor, Gemini or Copilot). Names are
+  self-reported. Unknown clients and new sessions alone cannot count.
+  Week two means a successful assistant call from day 7 up to day 14.
+- The worker purges starts after 90 days even when collection is switched
+  off. Account deletion cascades and the personal ZIP includes any linked
+  milestones. No text or session identifiers enter this measurement.
+
 ## The call log (RUG-40)
 
 **What it stores.** One row per call: the method, the reason cut to 200
@@ -2456,6 +2490,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | usage | `REEF_USAGE_WINDOW` | `50` | How many of an engram's most recent uses count. |
 | usage | `REEF_USAGE_MIN_AGE_HOURS` | `0.01667` | The youngest a use is treated as, so none dominates. |
 | usage | `REEF_USAGE_REFRESH_DELAY_SECONDS` | `300` | How long after a use the refresh runs, once per busy session. |
+| calls | `REEF_CALL_ONBOARDING` | `0` | Measure signup milestones when the call log is enabled. |
 | calls | `REEF_CALL_LOG` | `0` | Log each call and the reason the assistant gave, for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | reading | `REEF_FILE_TEXT` | `0` | Read the text inside stored files and search it. Off unless switched on: with it off, files are found by name and description only. Same value on app and worker. |
 | reading | `REEF_FILE_TEXT_DPI` | `200` | How finely a scanned page is rendered before it is read. |

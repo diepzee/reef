@@ -30,7 +30,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Concatenate, Literal
 
-from reef import calllog
+from reef import calllog, onboarding
 from reef.access import Principal
 from reef.limits import FILENAME_CHARS
 from reef.rls import CALL_LOG_MAX_REASON, WRITER_KINDS
@@ -303,6 +303,13 @@ def method[**P, R: dict | list](
                 await _record(caller, name, reason, started, 0, outcome_of(error))
                 raise
             await _record(caller, name, reason, started, _count(result), OK)
+            if caller.writer == "assistant":
+                hit = (name == "recall" and bool(result)) or (
+                    name == "load_index"
+                    and isinstance(result, dict)
+                    and bool(result.get("recall"))
+                )
+                await onboarding.successful_call(caller.principal, hit)
             return result
 
         REGISTRY[name] = wrapper

@@ -567,6 +567,10 @@ class CallSettings(BaseSettings):
 
     model_config = _group(f"{PREFIX}CALL_")
 
+    onboarding: bool = Field(
+        False, description="Measure signup milestones when the call log is enabled."
+    )
+
     log: bool = Field(
         False,
         description=(

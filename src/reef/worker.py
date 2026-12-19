@@ -23,6 +23,7 @@ from reef import (
     dreams,
     embedding,
     filetext,
+    onboarding,
     searchlog,
     telemetry,
     thumbnails,
@@ -466,6 +467,7 @@ async def purge_old_logs() -> int:
     searches = await _purge("search log", searchlog.purge)
     calls = await _purge("call log", calllog.purge)
     await _purge("used write tokens", write_tokens.purge)
+    await _purge("onboarding", onboarding.purge)
     return searches + calls
 
 
