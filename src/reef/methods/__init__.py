@@ -49,6 +49,8 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "invalid_questions": "Supply either question or a list of one to five nonempty questions.",
+    "index_search_scope": "Search on the first load_index call only. Omit folder and cursor.",
     "invalid_index_cursor": (
         "This index continuation is invalid. Copy next exactly into load_index, "
         "without adding space or folder, or call load_index() to start again."

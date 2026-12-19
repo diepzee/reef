@@ -9,8 +9,16 @@
           "type": "string"
         },
         "question": {
-          "type": "string",
-          "description": "the question, in the person's words"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "one question, or use questions instead"
         },
         "space": {
           "anyOf": [
@@ -27,14 +35,28 @@
         "limit": {
           "default": 5,
           "type": "integer",
-          "description": "how many passages, at most"
+          "description": "total passages across all questions"
+        },
+        "questions": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1 to 5 questions. Results interleave by rank and list\nzero-based question_indexes for each distinct passage."
         }
       },
+      "type": "object",
       "required": [
-        "reason",
-        "question"
-      ],
-      "type": "object"
+        "reason"
+      ]
     }
   },
   "open": {

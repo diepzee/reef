@@ -182,6 +182,9 @@ def _cli_argument_cases() -> list[list[str]]:
         )
         cases.extend([[command, *required], [command, *required, *optional, *reason]])
     return cases + [
+        ["load-index", "--question", "price"],
+        ["load-index", "--question", "price", "--question", "date", "--limit", "3"],
+        ["recall", "price", "date", "--limit", "3"],
         [
             "undo",
             "--dream",
@@ -973,3 +976,20 @@ def test_token_refuses_a_negative_margin(capsys, value):
     assert "--refresh-within" in capsys.readouterr().err
     zero = build_parser().parse_args(["token", "--refresh-within", "0"])
     assert zero.refresh_within == 0
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["recall", "one", "two"],
+        ["load-index", "--question", "one", "--question", "two"],
+    ],
+)
+async def test_multiple_questions_use_a_single_call(monkeypatch, tmp_path, argv):
+    assert await _call(monkeypatch, tmp_path, argv + ["--limit", "3"]) == 0
+    assert FakeClient.calls[1:] == [
+        (
+            argv[0].replace("-", "_"),
+            {"reason": "", "questions": ["one", "two"], "limit": 3},
+        )
+    ]

@@ -153,6 +153,7 @@ NOT_TOOLS = {
     "body",
     "table_header",
     "ref",
+    "question_indexes",
     "engram_chars",
     "passage_is_partial",
     "read_more",

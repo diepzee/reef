@@ -248,7 +248,8 @@ mcp = FastMCP(
         "Long-term memory shared between you and the people in your spaces. "
         "Start every conversation by calling load_index: it returns your "
         "operating protocol and persona (follow them) along with the index, "
-        "which maps your memory with one-line descriptions. Answer from "
+        "which maps your memory with one-line descriptions. Include question "
+        "or questions in load_index when known. Answer from "
         "memory with recall, open an engram only when its passages are not "
         "enough, and recall again as topics come up rather than guessing "
         "from the index alone. What you already "
@@ -474,13 +475,16 @@ async def load_index(
     space: str | None = None,
     folder: str | None = None,
     cursor: str | None = None,
+    question: str | None = None,
+    questions: list[str] | None = None,
+    limit: int = 5,
 ) -> dict:
     """Start here; use recall to answer questions from memory.
 
     Returns protocol and persona (follow both), then each space's members,
     owner, your role (owner/member may write; viewer reads), file count and
     engram lines: path, title, description, tags and file count. Find files
-    with recall; read full details with open. No engram text is included.
+    with recall; read full details with open. The index itself contains no engram text.
     Small views list everything; large views preview main entries and child
     folders. Expand a folder or copy next exactly into load_index, without
     adding space/folder. Pages list direct children and count what remains.
@@ -494,15 +498,30 @@ async def load_index(
     :param space: one space by its name in the index
     :param folder: folder path in that space, such as notes/; requires space
     :param cursor: copy from next without adding space or folder
-    :returns: protocol and persona, then the budgeted index
+    :param question: include a first search in recall, without folder or cursor
+    :param questions: alternatively search 1 to 5 questions as in recall
+    :param limit: total passages across the optional search
+    :returns: protocol and persona, then the budgeted index and optional recall
     """
     return await _run(
-        find.load_index, reason, space=space, folder=folder, cursor=cursor
+        find.load_index,
+        reason,
+        space=space,
+        folder=folder,
+        cursor=cursor,
+        question=question,
+        questions=questions,
+        limit=limit,
     )
 
 
 async def _recall_parts(
-    reason: Reason = "", *, question: str, space: str | None = None, limit: int = 5
+    reason: Reason = "",
+    *,
+    question: str | None = None,
+    space: str | None = None,
+    limit: int = 5,
+    questions: list[str] | None = None,
 ) -> list[dict]:
     """Answer a question from memory.
 
@@ -520,17 +539,31 @@ async def _recall_parts(
     Use the whole ref for comparisons, complete lists, before write, or when
     a second part would be needed. Copy supplied refs; correct needs exact text.
 
-    :param question: the question, in the person's words
+    :param question: one question, or use questions instead
+    :param questions: 1 to 5 questions. Results interleave by rank and list
+        zero-based question_indexes for each distinct passage.
     :param space: search one space only, by its name from load_index; leave
         out to search them all
-    :param limit: how many passages, at most
+    :param limit: total passages across all questions
     """
-    return await _run(find.recall, reason, question=question, space=space, limit=limit)
+    return await _run(
+        find.recall,
+        reason,
+        question=question,
+        questions=questions,
+        space=space,
+        limit=limit,
+    )
 
 
 @_read_only("Recall", parts_shell=_recall_parts)
 async def recall(
-    reason: Reason = "", *, question: str, space: str | None = None, limit: int = 5
+    reason: Reason = "",
+    *,
+    question: str | None = None,
+    space: str | None = None,
+    limit: int = 5,
+    questions: list[str] | None = None,
 ) -> list[dict]:
     """Answer a question from memory.
 
@@ -544,12 +577,21 @@ async def recall(
     saying a detail is missing, or giving a complete list or comparison that
     the passages do not establish. Missing text does not mean missing facts.
 
-    :param question: the question, in the person's words
+    :param question: one question, or use questions instead
+    :param questions: 1 to 5 questions. Results interleave by rank and list
+        zero-based question_indexes for each distinct passage.
     :param space: search one space only, by its name from load_index; leave
         out to search them all
-    :param limit: how many passages, at most
+    :param limit: total passages across all questions
     """
-    return await _run(find.recall, reason, question=question, space=space, limit=limit)
+    return await _run(
+        find.recall,
+        reason,
+        question=question,
+        questions=questions,
+        space=space,
+        limit=limit,
+    )
 
 
 @_read_only("Brief")
@@ -1023,6 +1065,12 @@ def _misfit(name: str, arguments: dict) -> str | None:
         )
         return INVALID_ARGUMENTS.format(names=", ".join(names) or "arguments")
     call.close()
+    if (
+        name == "recall"
+        and arguments.get("question") is None
+        and arguments.get("questions") is None
+    ):
+        return INVALID_ARGUMENTS.format(names="question")
     return None
 
 
