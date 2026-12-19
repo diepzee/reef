@@ -1,3 +1,119 @@
+## [3.0.0](https://github.com/diepzee/reef/compare/v2.9.0...v3.0.0) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* outside answers say space and engram (RUG-123) (#264)
+
+### Features
+
+* **account:** show the signed-in person top right, with the provider picture (RUG-172) ([#312](https://github.com/diepzee/reef/issues/312)) ([e5293a3](https://github.com/diepzee/reef/commit/e5293a3023adb917d6b390da33fe598994fbf5e4))
+* **app:** wiki links are clickable in the reading view (RUG-148) ([#292](https://github.com/diepzee/reef/issues/292)) ([9dcedaf](https://github.com/diepzee/reef/commit/9dcedaf128abeba93965849a6cb906b247b19463))
+* **brand:** the mark's coral dots start mixed in before they gather ([#252](https://github.com/diepzee/reef/issues/252)) ([f7ba091](https://github.com/diepzee/reef/commit/f7ba091097b5b2615b0e3a5c39ced4fb16e67770))
+* **brand:** the mark's right half is Reef Coral (RA3) ([#250](https://github.com/diepzee/reef/issues/250)) ([9deacba](https://github.com/diepzee/reef/commit/9deacba5f695db3906a6f60f1326719d42ad468e))
+* **cli:** flags for the index, the dream journal page, and undoing a dream (RUG-106) ([#251](https://github.com/diepzee/reef/issues/251)) ([c8288c9](https://github.com/diepzee/reef/commit/c8288c90fc488c9f051b200744fad00b60fd3674))
+* **connect:** guided setup in steps that tick themselves (RUG-173) ([#313](https://github.com/diepzee/reef/issues/313)) ([4b310b0](https://github.com/diepzee/reef/commit/4b310b0e3aa33c64c0d4c0fab709dd61e365402e))
+* **connect:** one step on screen at a time, copy buttons as icons (RUG-173) ([#314](https://github.com/diepzee/reef/issues/314)) ([0a52a27](https://github.com/diepzee/reef/commit/0a52a27ca0c90d740c81fb7c914dad1541d19445))
+* **connect:** optional step to make reef the assistant's default memory (RUG-173) ([#315](https://github.com/diepzee/reef/issues/315)) ([a2685a7](https://github.com/diepzee/reef/commit/a2685a7d107350da383f8f5b34a1d8d3ba9205c7))
+* **dream:** bring time up to date, the first dream job (RUG-28) ([#228](https://github.com/diepzee/reef/issues/228)) ([43bb049](https://github.com/diepzee/reef/commit/43bb0490ff4a66bfdc7a3a317b750976d303fd54))
+* **dream:** journal, undo and checks, before any dream acts (RUG-26, RUG-27) ([#225](https://github.com/diepzee/reef/issues/225)) ([7858428](https://github.com/diepzee/reef/commit/785842840a1741be3403696fae5d8cf9bd4360f7))
+* **engram:** fold sections, and a table of contents (RUG-109) ([#259](https://github.com/diepzee/reef/issues/259)) ([afcbc29](https://github.com/diepzee/reef/commit/afcbc29968485308757cd867ff498b208f5e66fa))
+* **eval:** the dream world, copies with known defects (RUG-28) ([#227](https://github.com/diepzee/reef/issues/227)) ([67cbbec](https://github.com/diepzee/reef/commit/67cbbec66aaac6fa1984075826d1ebe8d58bdffb))
+* **files:** a file library in the sidebar (RUG-170) ([#317](https://github.com/diepzee/reef/issues/317)) ([7145b03](https://github.com/diepzee/reef/commit/7145b03d50aa59541656260bfba79611d674f083))
+* **files:** folders for stored files (RUG-170) ([#319](https://github.com/diepzee/reef/issues/319)) ([ab7a446](https://github.com/diepzee/reef/commit/ab7a446fc2728a30ea540c82f964aac7ebc8b952))
+* **files:** one Unsorted line in the sidebar for all spaces (RUG-170) ([#323](https://github.com/diepzee/reef/issues/323)) ([a084d59](https://github.com/diepzee/reef/commit/a084d59256e40b92b58b60f7831df352c2717347))
+* **files:** organize the Files page and fold descriptions away (RUG-170) ([#318](https://github.com/diepzee/reef/issues/318)) ([0f8abca](https://github.com/diepzee/reef/commit/0f8abca88afe961e295d0b7e35be0dcbdaac8a40))
+* **files:** preview panel beside the file list (RUG-170) ([#321](https://github.com/diepzee/reef/issues/321)) ([04d8868](https://github.com/diepzee/reef/commit/04d88681bf04c537a26dd270316784e9a1454664))
+* **files:** read HEIC photos (RUG-87) ([#270](https://github.com/diepzee/reef/issues/270)) ([992a17a](https://github.com/diepzee/reef/commit/992a17aecaf1ab2082bd1bab4a37d344a2179900))
+* **files:** search by words in name, description and read text (RUG-170) ([#320](https://github.com/diepzee/reef/issues/320)) ([10943ae](https://github.com/diepzee/reef/commit/10943aec85f7de1f232a3c311357756a1ac8fcd9))
+* **files:** thumbnails of PDFs and images (RUG-170) ([#322](https://github.com/diepzee/reef/issues/322)) ([6dbf2ae](https://github.com/diepzee/reef/commit/6dbf2ae623a2465a4e74b5e440a0fd3aa3beaa71))
+* **graph:** links across spaces are quieter, and light up on hover ([#254](https://github.com/diepzee/reef/issues/254)) ([f73de00](https://github.com/diepzee/reef/commit/f73de00b2f94e3a1f6c76b822ee7cc38b094bc53))
+* **graph:** the legend explains the coral ring ([#255](https://github.com/diepzee/reef/issues/255)) ([32fd140](https://github.com/diepzee/reef/commit/32fd140836cc3bd521d5dad3d96eddedc3c3ec81))
+* **graph:** zoom and pan (RUG-126) ([#271](https://github.com/diepzee/reef/issues/271)) ([3bc94e4](https://github.com/diepzee/reef/commit/3bc94e4de0768a199e5a7c4904dd453f1b760200))
+* **invite:** a link to pass on after inviting (RUG-124) ([#267](https://github.com/diepzee/reef/issues/267)) ([b4dab1b](https://github.com/diepzee/reef/commit/b4dab1b82b42a4e4d8eb9673db67183c4e28accd))
+* **jumpstart:** clearer layout and wording, drop anywhere on Connect (RUG-169) ([#311](https://github.com/diepzee/reef/issues/311)) ([6e4c79d](https://github.com/diepzee/reef/commit/6e4c79d11a621b35c19d60718ae7c8f87d5375ce))
+* **jumpstart:** personal file drops behind REEF_JUMPSTART, off by default (RUG-125) ([#310](https://github.com/diepzee/reef/issues/310)) ([dba4c82](https://github.com/diepzee/reef/commit/dba4c824f97d1039f05184cb8b791ff42a69f185))
+* **memory:** read one part of a long engram, behind a switch (RUG-158) ([#303](https://github.com/diepzee/reef/issues/303)) ([e7713b1](https://github.com/diepzee/reef/commit/e7713b1103669d984071f956fb58b49a6df45e44))
+* **recall:** the part is the default ref for long engrams when parts are on (RUG-158) ([#305](https://github.com/diepzee/reef/issues/305)) ([c14d71f](https://github.com/diepzee/reef/commit/c14d71f77cbbed981d376aa0c576e17f44494125))
+* **search:** a small lift from the reader's own activation (RUG-155) ([#300](https://github.com/diepzee/reef/issues/300)) ([e458263](https://github.com/diepzee/reef/commit/e458263ca358e3eb2bd24f9057b02e48d7c8137b))
+* **search:** batch recall questions and search at startup (RUG-177) ([#331](https://github.com/diepzee/reef/issues/331)) ([96cac96](https://github.com/diepzee/reef/commit/96cac9633aadff35a51b6f11ff5c3c47923abd80))
+* **sidebar:** give Files its own section below the spaces (RUG-170) ([#325](https://github.com/diepzee/reef/issues/325)) ([fe1f6db](https://github.com/diepzee/reef/commit/fe1f6dbf9ceec0600507c187c4662b8c37faa65d))
+* **sidebar:** the Files heading opens all files, without an extra row ([#327](https://github.com/diepzee/reef/issues/327)) ([a736668](https://github.com/diepzee/reef/commit/a7366689ca0cdb27f9e2f6b6a3e2d76c03d4f20a))
+* **site:** make the landing page a marketing page ([#240](https://github.com/diepzee/reef/issues/240)) ([68ca648](https://github.com/diepzee/reef/commit/68ca648da6c8e24682cd77e44becf4eadaa97d74))
+* **site:** new hero tagline and rotating examples ([#242](https://github.com/diepzee/reef/issues/242)) ([57381fb](https://github.com/diepzee/reef/commit/57381fbc0719795b3abad2acb205356f98a58085))
+* **site:** say reef is free for now and needs no invitation while the door is open ([#247](https://github.com/diepzee/reef/issues/247)) ([d5fd60a](https://github.com/diepzee/reef/commit/d5fd60a5d32e5db3d37abbc8307884c397e758a9))
+* **site:** show time to the next hero example, and roll each one out ([#243](https://github.com/diepzee/reef/issues/243)) ([c5a02a6](https://github.com/diepzee/reef/commit/c5a02a64c5e4592b6aefea12554c2cc9497a5c35))
+* **site:** slides layout, memory section, colour mode switch and example exit ([#246](https://github.com/diepzee/reef/issues/246)) ([048a07a](https://github.com/diepzee/reef/commit/048a07a2dabe8f8578f8a0214b90502920f398a4))
+* **site:** the "works with" slide becomes one line under the hero ([#283](https://github.com/diepzee/reef/issues/283)) ([2dbd34d](https://github.com/diepzee/reef/commit/2dbd34de47ad588e11ee429a4d2d1772247ffd49))
+* **site:** the hero says "Own your memory." ([#304](https://github.com/diepzee/reef/issues/304)) ([5dbe28c](https://github.com/diepzee/reef/commit/5dbe28c767c10baf56df0fac9aba28fefaea54fa))
+* **site:** the logo assembles itself with the Wave animation ([#248](https://github.com/diepzee/reef/issues/248)) ([87ad45a](https://github.com/diepzee/reef/commit/87ad45a8edea524cbb00ed31fd7c72f00939009f))
+* **site:** the logo draws itself once on page load (Trace) ([#244](https://github.com/diepzee/reef/issues/244)) ([62464b1](https://github.com/diepzee/reef/commit/62464b1f4e102389ac12e9480b4d61a756dddf70))
+* **web:** choose System, Light or Dark in the account menu (RUG-134) ([#276](https://github.com/diepzee/reef/issues/276)) ([2007f8d](https://github.com/diepzee/reef/commit/2007f8d0ff70f686fa62c5fd4fda275785576ce6))
+
+### Bug fixes
+
+* **db:** a script that takes away the app role's right to make temporary tables (RUG-95) ([#277](https://github.com/diepzee/reef/issues/277)) ([dfe2168](https://github.com/diepzee/reef/commit/dfe2168800176bd2f1e89d64a4a04aa8aa0c486e))
+* **db:** helper functions no longer look in public (RUG-95) ([#275](https://github.com/diepzee/reef/issues/275)) ([06c4149](https://github.com/diepzee/reef/commit/06c41493248241f21e5d5cb6ca1f15d0715ee9c9))
+* **db:** trigger functions no longer look in public (RUG-138) ([#280](https://github.com/diepzee/reef/issues/280)) ([68df584](https://github.com/diepzee/reef/commit/68df5848f1cd1cd2fdaac2478f695a9dc3035df1)), closes [#275](https://github.com/diepzee/reef/issues/275)
+* **dev:** local sign-out no longer locks the dev person out ([#316](https://github.com/diepzee/reef/issues/316)) ([8e39757](https://github.com/diepzee/reef/commit/8e3975752c1d186677dc52d732522d63145a6d67))
+* **dream:** skip completed tasks and add eval controls (RUG-144) ([#289](https://github.com/diepzee/reef/issues/289)) ([2e697df](https://github.com/diepzee/reef/commit/2e697dfed0bececb6afd7be2e2cb354cdf7564c0))
+* **dreams:** the empty journal says where dreaming is switched on (RUG-139) ([#284](https://github.com/diepzee/reef/issues/284)) ([6be8551](https://github.com/diepzee/reef/commit/6be8551c799715460e4eee4ca7867ab798d86a62))
+* **dream:** stop on spent quota or free-tier key; keep eval runs intact ([#230](https://github.com/diepzee/reef/issues/230)) ([4b402b9](https://github.com/diepzee/reef/commit/4b402b927969da78b99d42c80ea9d0b24944951a))
+* **dreams:** undo removes the links a dream added; park job 1 ([#232](https://github.com/diepzee/reef/issues/232)) ([7b93b90](https://github.com/diepzee/reef/commit/7b93b9092fb9c92b6921850c368810f5acfd0473))
+* **files:** re-check before killing, lighter reading process, retry a failed object delete (RUG-90) ([#258](https://github.com/diepzee/reef/issues/258)) ([b4223f6](https://github.com/diepzee/reef/commit/b4223f6ed4b7396b99c7fe11663b8e99249f3ad7))
+* **files:** retry bulk deletion without logging file details (RUG-116) ([#279](https://github.com/diepzee/reef/issues/279)) ([35f3b4c](https://github.com/diepzee/reef/commit/35f3b4c0001f10d65303f77f479d1d924d63cc89))
+* **icons:** one home-screen icon that reads in light and dark (RUG-128) ([#282](https://github.com/diepzee/reef/issues/282)) ([2aee659](https://github.com/diepzee/reef/commit/2aee65982bbed0ed873dd343aea736a5c0e77532))
+* **icons:** opaque square icon for the iPhone home screen (RUG-128) ([#269](https://github.com/diepzee/reef/issues/269)) ([71c5073](https://github.com/diepzee/reef/commit/71c50730c8f41e7fd87ae3f61cbcdee7d32df226))
+* **index:** page large memories so every engram is reachable (RUG-162) ([#306](https://github.com/diepzee/reef/issues/306)) ([6fdd7a0](https://github.com/diepzee/reef/commit/6fdd7a0dfe8ad9b7b171f780ff0e17d1d2252c04))
+* **recall:** guide assistants to open partial engrams (RUG-149) ([#293](https://github.com/diepzee/reef/issues/293)) ([f1fe278](https://github.com/diepzee/reef/commit/f1fe2789a24afc1caefb488f6c628f4685f9e1d6))
+* **release-notes:** let a person mark what's new as read (RUG-133) ([#274](https://github.com/diepzee/reef/issues/274)) ([6165594](https://github.com/diepzee/reef/commit/61655943818e7b0562ce4baa6ab4a8e4406c485a))
+* **search:** read every word of a file's page (RUG-91) ([#273](https://github.com/diepzee/reef/issues/273)) ([4f932fe](https://github.com/diepzee/reef/commit/4f932feb5212fcf382dddd49a316ae72ffb0d5ba))
+* **security:** longer login state, stricter secret floor, pinned images (RUG-110) ([#261](https://github.com/diepzee/reef/issues/261)) ([c78a219](https://github.com/diepzee/reef/commit/c78a219dab3f4240b58322c14233910566ef8de9))
+* **security:** the OAuth store encrypts with AES-256 (RUG-110) ([#262](https://github.com/diepzee/reef/issues/262)) ([1860f13](https://github.com/diepzee/reef/commit/1860f132cc8e2b2c5b3acbc8b9bbbc37ffe6c5fc))
+* **sidebar:** line up "+ New space" with the space names ([#324](https://github.com/diepzee/reef/issues/324)) ([726ae7d](https://github.com/diepzee/reef/commit/726ae7d77331d47d90c6191f2bd1642f37e0cc8a))
+* **site:** name reef "reef" on a phone home screen ([#241](https://github.com/diepzee/reef/issues/241)) ([53a72a3](https://github.com/diepzee/reef/commit/53a72a35891d68132602537626676b60ba614309))
+* **site:** the logo glides out and back on hover, without a jump ([#266](https://github.com/diepzee/reef/issues/266)) ([20ad8f3](https://github.com/diepzee/reef/commit/20ad8f31e3f9b968dc593944500f803398c9b9a8))
+* **skill:** say which reef package has which commands, and list every staged change ([#249](https://github.com/diepzee/reef/issues/249)) ([62760e4](https://github.com/diepzee/reef/commit/62760e4bf3c2170e014fc580a048bea6f62485bc))
+* **spaces:** protect shared spaces from owner deletion (RUG-130) ([#285](https://github.com/diepzee/reef/issues/285)) ([f345662](https://github.com/diepzee/reef/commit/f345662f9242b9da1909e49a18abb579ee508aaf))
+* **spaces:** retry whole transactions after a deadlock (RUG-129) ([#286](https://github.com/diepzee/reef/issues/286)) ([2fca90b](https://github.com/diepzee/reef/commit/2fca90b279d3e0ff7ec900f06c177cf689db0c1c))
+* **spaces:** take the space lock wherever members or owners are checked (RUG-96) ([#265](https://github.com/diepzee/reef/issues/265)) ([fd0a1c3](https://github.com/diepzee/reef/commit/fd0a1c3866ce10b6e1b8497e0e3445e28e190da2))
+* **theme:** the app and the site share one theme choice (RUG-134) ([#278](https://github.com/diepzee/reef/issues/278)) ([239a5c1](https://github.com/diepzee/reef/commit/239a5c1ddfae19a4d4deb93ae240420284117c6b))
+* **web:** a wiki link must end in .md (RUG-148) ([#294](https://github.com/diepzee/reef/issues/294)) ([2e6765d](https://github.com/diepzee/reef/commit/2e6765dffd1338751c0d1a0a9af7a318048a4584))
+* **web:** download stored files from note links (RUG-122) ([#302](https://github.com/diepzee/reef/issues/302)) ([00db47c](https://github.com/diepzee/reef/commit/00db47cb9fb677478ff3dc08c0fc21ed6815c114))
+* **web:** the access page and release notes use the new colours ([#256](https://github.com/diepzee/reef/issues/256)) ([9ef0ab1](https://github.com/diepzee/reef/commit/9ef0ab161427c563faa6deb86818e2f107ab8d3e)), closes [#237](https://github.com/diepzee/reef/issues/237)
+
+### Refactoring
+
+* outside answers say space and engram (RUG-123) ([#264](https://github.com/diepzee/reef/issues/264)) ([d37afd7](https://github.com/diepzee/reef/commit/d37afd74258893ffcba87e1e089d1fdcde35c5e3))
+* **web:** the web API says space and engram (RUG-108) ([#260](https://github.com/diepzee/reef/issues/260)) ([7839c31](https://github.com/diepzee/reef/commit/7839c31a648aafca34b04f4537ad9d6d909fdedb))
+
+### Documentation
+
+* **dream:** park job 2, contradictions ([#234](https://github.com/diepzee/reef/issues/234)) ([add0724](https://github.com/diepzee/reef/commit/add0724aa6867b947d641329861881ffd7048723))
+* **eval:** acceptance criteria for dreaming (RUG-28) ([#226](https://github.com/diepzee/reef/issues/226)) ([a382a3c](https://github.com/diepzee/reef/commit/a382a3cf68123bd3f633d9a7a0af93cf49228f00))
+* **eval:** B9 asks for an exact restored state, history kept (RUG-28) ([#229](https://github.com/diepzee/reef/issues/229)) ([b1fb0ea](https://github.com/diepzee/reef/commit/b1fb0ea234a6a5740d611aa0b92fb9ed86362415))
+* **memory:** a maintainers' guide to Reef's memory, and a user section on /docs ([#236](https://github.com/diepzee/reef/issues/236)) ([de6824c](https://github.com/diepzee/reef/commit/de6824c44bcba1bef239fae0a7a661c51b867a9d))
+* **runbook:** name the sign-in setup reef, and record the Google client ([#238](https://github.com/diepzee/reef/issues/238)) ([04dbccd](https://github.com/diepzee/reef/commit/04dbccd7a6e809f5b30a2688633ba2cc8da0e8b4))
+* **runbook:** record the backup outage of 10-12 December and its cause ([#253](https://github.com/diepzee/reef/issues/253)) ([83dee0c](https://github.com/diepzee/reef/commit/83dee0c0673e0a1de0858197c7bf1623e61cc619))
+* **security:** record post-quantum code findings (RUG-131) ([#287](https://github.com/diepzee/reef/issues/287)) ([317919d](https://github.com/diepzee/reef/commit/317919d0c49cebaa27892f29e022851a503280aa))
+* **security:** record the post-quantum items checked in production (RUG-131) ([#288](https://github.com/diepzee/reef/issues/288)) ([aa2efec](https://github.com/diepzee/reef/commit/aa2efecf7237934d999bd190bf3e326d67a10b87))
+* **security:** what holds against a quantum computer, and what does not (RUG-110) ([#272](https://github.com/diepzee/reef/issues/272)) ([f6d5bed](https://github.com/diepzee/reef/commit/f6d5bed189844dc22e842304efc479da87d69b29)), closes [#262](https://github.com/diepzee/reef/issues/262)
+* **specs:** dreaming: what it is for, what it may do, what keeps it safe (RUG-26, RUG-27, RUG-28) ([#222](https://github.com/diepzee/reef/issues/222)) ([6a7b545](https://github.com/diepzee/reef/commit/6a7b545a0ccd029bf0ab89b5df76550f755fae56))
+* **specs:** scan-reading criteria, and why phase 2 is dropped (RUG-37) ([#235](https://github.com/diepzee/reef/issues/235)) ([343ac07](https://github.com/diepzee/reef/commit/343ac0740d5b1ecd8c63b08fb1ec7046c0ba24d4))
+
+### Chores
+
+* **files:** drop parts whose whole document is stored, in the one-off script (RUG-170) ([#328](https://github.com/diepzee/reef/issues/328)) ([db970a8](https://github.com/diepzee/reef/commit/db970a8f628f8920a2bf74915c9e2c423a50e226))
+* **files:** one-off job to join documents stored in parts (RUG-170) ([#326](https://github.com/diepzee/reef/issues/326)) ([1c187c0](https://github.com/diepzee/reef/commit/1c187c0bbb79190ab0bd99137cf1d0bc28a74f0a))
+* **files:** remove the one-off job that joined documents stored in parts (RUG-170) ([#329](https://github.com/diepzee/reef/issues/329)) ([e7669f3](https://github.com/diepzee/reef/commit/e7669f3263eda52ac2f7f23b6cafda1006a933d5)), closes [#326](https://github.com/diepzee/reef/issues/326) [#328](https://github.com/diepzee/reef/issues/328)
+* **image:** start under an init process, and leave out Tesseract's training tools (RUG-86) ([#257](https://github.com/diepzee/reef/issues/257)) ([4070f76](https://github.com/diepzee/reef/commit/4070f762b26af369b909b653ef07efbf0273cf57))
+* **web:** name the cookies reef, and bring the name note up to date ([#239](https://github.com/diepzee/reef/issues/239)) ([1ae1b46](https://github.com/diepzee/reef/commit/1ae1b4689949f5af0e7b231b24b07606a12d4db2))
+
+### Tests
+
+* add reproducible fictional file library (RUG-166) ([#307](https://github.com/diepzee/reef/issues/307)) ([3123085](https://github.com/diepzee/reef/commit/3123085ada5602a77c01623d5ae7c77659378c6e))
+* **recall:** verify long-engram opening in real conversations ([#296](https://github.com/diepzee/reef/issues/296)) ([43cc946](https://github.com/diepzee/reef/commit/43cc94609bc454b79b441623d14c9838aa6ef882))
+* **search:** show what word search does not read, and count it (RUG-91) ([#268](https://github.com/diepzee/reef/issues/268)) ([db53abf](https://github.com/diepzee/reef/commit/db53abf9ead162fd258391f3ff109ebe7c048d0f))
+
 ## [2.9.0](https://github.com/diepzee/reef/compare/v2.8.0...v2.9.0) (2026-12-03)
 
 ### Features
