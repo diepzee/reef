@@ -21,7 +21,7 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import dreams, folders, library, memory_settings, thumbnails, usage
+from reef import dreams, filetext, folders, library, memory_settings, thumbnails, usage
 from reef.access import (
     AccessDenied,
     Principal,
@@ -1030,15 +1030,15 @@ async def _file_text(request: Request, principal: Principal) -> dict | Response:
 
 
 async def _file_thumbnail(request: Request, principal: Principal) -> Response:
-    """Redirect to a signed URL for a file's thumbnail, after checking visibility.
+    """Serve a file's thumbnail, after checking visibility.
 
-    The thumbnail is a PNG Reef made itself, so it is shown in place, also
+    The thumbnail is a WebP Reef made itself, so it is shown in place, also
     for a PDF.
 
     :param request: the incoming request, with ``space`` and ``key`` as
         query parameters
     :param principal: the authenticated person
-    :returns: a 302 redirect, or 404 when the file is not visible or has no
+    :returns: the picture, or 404 when the file is not visible or has no
         thumbnail
     """
     params = request.query_params
@@ -1047,13 +1047,14 @@ async def _file_thumbnail(request: Request, principal: Principal) -> Response:
     )
     if key is None:
         return JSONResponse({"error": "not_found"}, status_code=404)
-    url = await S3ObjectStore().signed_url(
-        key,
-        get_settings().files.signed_url_ttl_seconds,
-        mime=thumbnails.MIME,
-        filename="thumbnail.png",
+    return Response(
+        await S3ObjectStore().get(key),
+        media_type=thumbnails.MIME,
+        headers={
+            "cache-control": "private, max-age=31536000, immutable",
+            "vary": "Cookie",
+        },
     )
-    return RedirectResponse(url, status_code=302)
 
 
 def _download(content: bytes, filename: str, media_type: str) -> Response:
@@ -1205,6 +1206,9 @@ async def _list_files(request: Request, principal: Principal) -> dict:
     sort = params.get("sort") or "newest"
     if sort not in library.SORTS:
         raise BadRequest(f"'sort' must be one of {', '.join(library.SORTS)}")
+    # People who open Files directly may never load the assistant index.
+    if not offset and await thumbnails.lacking(principal, limit=1):
+        await filetext.request_backfill(principal)
     return await library.list_files(
         principal,
         space=params.get("space") or None,

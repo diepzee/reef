@@ -36,6 +36,7 @@ import logging
 import os
 import time
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as metadata_version
 from typing import TYPE_CHECKING, Annotated
@@ -211,8 +212,29 @@ def _brand_icons() -> list[Icon] | None:
     ]
 
 
+@asynccontextmanager
+async def _lifespan(server: FastMCP):
+    """Run one sandbox at a time for thumbnails in the HTTP app."""
+    if not os.environ.get("PORT") or not get_settings().reading.enabled:
+        yield {}
+        return
+
+    from reef.worker import serve, worker_name
+
+    stop = asyncio.Event()
+    task = asyncio.create_task(
+        serve("thumbnail:" + worker_name(), stop, get_settings().worker.poll_seconds)
+    )
+    try:
+        yield {}
+    finally:
+        stop.set()
+        await task
+
+
 mcp = FastMCP(
     "reef",
+    lifespan=_lifespan,
     auth=_build_auth(),
     # Pinned, not left to FASTMCP_STRICT_INPUT_VALIDATION. Strict validation
     # checks each call against the listed schema, which marks the reason

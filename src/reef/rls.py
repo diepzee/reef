@@ -1353,9 +1353,10 @@ BEGIN
         locked_by = left(worker, 255), locked_at = LOCALTIMESTAMP
     WHERE j.id = (
         SELECT c.id FROM public.jobs c
-        WHERE (c.status = 'queued' AND c.run_after <= LOCALTIMESTAMP)
+        WHERE (worker LIKE 'thumbnail:%') = (c.kind = 'make_thumbnail')
+          AND ((c.status = 'queued' AND c.run_after <= LOCALTIMESTAMP)
            OR (c.status = 'running' AND c.locked_at
-               < LOCALTIMESTAMP - interval '{JOB_LEASE_SECONDS} seconds')
+               < LOCALTIMESTAMP - interval '{JOB_LEASE_SECONDS} seconds'))
         ORDER BY c.run_after, c.created_at
         LIMIT 1
         FOR UPDATE SKIP LOCKED

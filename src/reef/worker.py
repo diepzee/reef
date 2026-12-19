@@ -509,7 +509,7 @@ async def serve(worker: str, stop: asyncio.Event, poll_seconds: float) -> None:
     next_purge = 0.0
     while not stop.is_set():
         try:
-            if time.monotonic() >= next_purge:
+            if not worker.startswith("thumbnail:") and time.monotonic() >= next_purge:
                 # Set first, so a purge that fails is tried again in an hour
                 # and not on every pass.
                 next_purge = time.monotonic() + PURGE_EVERY_SECONDS

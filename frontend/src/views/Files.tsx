@@ -673,8 +673,8 @@ function FilePreview({
   const [brokenImage, setBrokenImage] = useState<string | null>(null);
   const isImage = SHOWN_IN_PLACE.has(file.mime);
   // The small picture the server made, when there is one: a PDF's first
-  // page, or a lighter copy of an image. Else an image itself.
-  const picture = file.thumbnail ? thumbnailOf(file) : isImage ? hrefOf(file) : null;
+  // page, or a lighter copy of an image. Only Open fetches the original.
+  const picture = file.thumbnail ? thumbnailOf(file) : null;
 
   return (
     <aside id="file-preview" className="files-preview" aria-label={`Preview of ${name.text}`}>
@@ -699,6 +699,7 @@ function FilePreview({
       </div>
 
       <div className="files-preview-body">
+        {isImage && !picture && <p className="files-preview-none muted">No preview available.</p>}
         {picture && brokenImage !== rowKeyOf(file) && (
           <a href={hrefOf(file)} target="_blank" rel="noreferrer" className="files-preview-image">
             <img

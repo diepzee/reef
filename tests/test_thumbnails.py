@@ -1,5 +1,6 @@
-"""Thumbnails: a small picture of a stored PDF or image, made by the worker."""
+"""Thumbnails: a small picture of a stored PDF or image, made by the app."""
 
+import asyncio
 import io
 
 import pytest
@@ -15,7 +16,6 @@ from reef.db import transaction_scope
 from reef.jobs import MAKE_THUMBNAIL
 from reef.models import Job
 from reef.reading import SandboxUnavailable, local, sandbox
-from reef.reading.pages import PNG_SIGNATURE
 from reef.worker import drain
 
 DESCRIPTION = "A made-up file"
@@ -60,8 +60,9 @@ async def _jobs(principal) -> list[list]:
 def _picture(key: str) -> Image.Image:
     """Open the stored thumbnail of a file."""
     data = MemoryStore.objects[key_of(key)]
-    assert data.startswith(PNG_SIGNATURE)
-    return Image.open(io.BytesIO(data))
+    picture = Image.open(io.BytesIO(data))
+    assert picture.format == "WEBP"
+    return picture
 
 
 async def test_a_photo_gets_a_small_colour_picture(household):
@@ -75,6 +76,8 @@ async def test_a_photo_gets_a_small_colour_picture(household):
     assert await _state(me.principal, file.id) is None
 
     await drain("test")
+    assert key_of(file.object_key) not in MemoryStore.objects
+    assert await drain("thumbnail:test") == 1
     assert await _state(me.principal, file.id) == "ready"
     picture = _picture(file.object_key)
     assert picture.size == (thumbnails.SIDE, thumbnails.SIDE // 2)
@@ -82,16 +85,21 @@ async def test_a_photo_gets_a_small_colour_picture(household):
     red, green, blue = picture.getpixel((10, 10))
     assert red > 150 and green < 100 and blue < 100
     # Pixels only: nothing of the original's metadata comes along.
-    assert set(picture.info) <= {"dpi"}
+    assert not {"exif", "icc_profile", "xmp"}.intersection(picture.info)
 
 
-async def test_a_pdf_gets_a_picture_of_its_first_page(household):
+async def test_a_pdf_gets_a_picture_of_its_first_page(household, monkeypatch):
+    from reef.server import _lifespan, mcp
+
+    monkeypatch.setenv("PORT", "8000")
     me = caller_for(household["wouter"])
     data = text_pdf(["Polisnummer 4711", "Tweede pagina"])
     file = await store_as(
         me, "personal", "polis.pdf", data, "application/pdf", DESCRIPTION
     )
-    await drain("test")
+    async with _lifespan(mcp), asyncio.timeout(15):
+        while await _state(me.principal, file.id) is None:
+            await asyncio.sleep(0.05)
     assert await _state(me.principal, file.id) == "ready"
     picture = _picture(file.object_key)
     assert max(picture.size) == thumbnails.SIDE
@@ -111,6 +119,7 @@ async def test_a_file_without_a_picture_is_marked_none_and_left_alone(household)
     # A text file never gets a job; a PDF that cannot be opened gets "none".
     assert await _jobs(me.principal) == [[locked.id]]
     await drain("test")
+    await drain("thumbnail:test")
     assert await _state(me.principal, note.id) is None
     assert await _state(me.principal, locked.id) == "none"
     assert not any(key.startswith("thumbnails/") for key in MemoryStore.objects)
@@ -144,6 +153,7 @@ async def test_older_files_are_picked_up_by_the_backfill(
         assert await thumbnails.lacking(me.principal) == [old.id]
         assert await filetext.request_backfill(me.principal) is True
     await drain("test")
+    await drain("thumbnail:test")
     assert await _state(me.principal, old.id) == "ready"
     async with transaction_scope():
         assert await thumbnails.lacking(me.principal) == []
@@ -162,6 +172,7 @@ async def test_a_missing_sandbox_fails_the_job_and_settles_nothing(
     monkeypatch.setattr(local, "run_child", unavailable)
     monkeypatch.setattr(sandbox, "kill_reader_processes", lambda: 0)
     await drain("test")
+    await drain("thumbnail:test")
     assert await _state(me.principal, file.id) is None
     assert key_of(file.object_key) not in MemoryStore.objects
     # The backfill leaves it alone for a day, so a file that makes the
@@ -192,6 +203,7 @@ async def test_a_see_through_picture_is_shown_on_white(household):
         me, "personal", "logo.png", drawing.getvalue(), "image/png", DESCRIPTION
     )
     await drain("test")
+    await drain("thumbnail:test")
     picture = _picture(file.object_key)
     assert picture.size == (640, 320)
     assert picture.getpixel((10, 10)) == (255, 255, 255)
@@ -212,6 +224,7 @@ async def test_deleting_a_file_erases_its_thumbnail(household):
     data = scan_image(["Een foto"], "PNG")
     file = await store_as(me, "personal", "foto.png", data, "image/png", DESCRIPTION)
     await drain("test")
+    await drain("thumbnail:test")
     assert key_of(file.object_key) in MemoryStore.objects
     await delete_attachment(me.principal, "personal", file.object_key, MemoryStore())
     assert key_of(file.object_key) not in MemoryStore.objects
@@ -235,11 +248,36 @@ async def test_the_page_gets_the_thumbnail_only_for_who_may_see_the_file(
     assert (await api.get("/api/files/thumbnail", params=ask)).status_code == 404
 
     await drain("test")
+    await drain("thumbnail:test")
     listed = (await api.get("/api/files")).json()["files"]
     assert [entry["thumbnail"] for entry in listed] == [True]
     answer = await api.get("/api/files/thumbnail", params=ask)
-    assert answer.status_code == 302
-    assert f"/{key_of(file.object_key)}?" in answer.headers["location"]
+    assert answer.status_code == 200
+    assert answer.headers["content-type"] == "image/webp"
+    assert answer.headers["cache-control"] == "private, max-age=31536000, immutable"
+    assert answer.headers["vary"] == "Cookie"
+    assert answer.content == MemoryStore.objects[key_of(file.object_key)]
 
     _login(api, household["partner"])
     assert (await api.get("/api/files/thumbnail", params=ask)).status_code == 404
+
+
+async def test_files_recovers_an_old_storage_failure(api, household):
+    me = caller_for(household["wouter"])
+    file = await store_as(
+        me, "personal", "old.pdf", text_pdf(["Policy"]), "application/pdf", DESCRIPTION
+    )
+    async with transaction_scope():
+        await arm(me.principal)
+        await Job.raw(
+            "UPDATE jobs SET status = 'failed', error = 'AccessDenied', "
+            "created_at = created_at - interval '25 hours' WHERE kind = {}",
+            MAKE_THUMBNAIL,
+        )
+    _login(api, household["wouter"])
+    assert (await api.get("/api/files")).status_code == 200
+    await drain("test")
+    assert await _jobs(me.principal) == [[file.id], [file.id]]
+    assert await _state(me.principal, file.id) is None
+    await drain("thumbnail:test")
+    assert await _state(me.principal, file.id) == "ready"
