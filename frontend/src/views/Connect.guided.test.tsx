@@ -14,14 +14,15 @@ class FakeApiError extends Error {
 /** What `/api/jumpstart` answers; null means the feature is off. */
 let drops: any = null;
 /** What `/api/connect` answers. */
-let status = { tracked: false, connected: false, started: false };
+const send = mock(async (_method: string, _path: string, _body: unknown) => ({ recorded: true }));
+let status: { tracked: boolean; connected: boolean; started: boolean; feedback?: string } = { tracked: false, connected: false, started: false };
 
 // Other test files replace ../api for the whole Bun run. Own the complete
 // mock before importing the view, as the other view tests do.
 mock.module("../api", () => ({
   ApiError: FakeApiError,
   apiDownload: async () => {},
-  apiSend: async () => ({}),
+  apiSend: send,
   apiGet: async (path: string) => {
     if (path === "/api/connect") return structuredClone(status);
     if (path === "/api/jumpstart" && drops) return structuredClone(drops);
@@ -163,4 +164,13 @@ test("the optional step is offered once set up, and saying it is done is remembe
   cleanup();
   show();
   await waitFor(() => expect(stops()).toContain("Memory (done)"));
+});
+
+test("a person can confirm usefulness without sending answer text", async () => {
+  status = { tracked: true, connected: true, started: true, feedback: "ask" };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Yes" }));
+  await screen.findByText("Thanks for the feedback.");
+  expect(send).toHaveBeenCalledWith("POST", "/api/connect/feedback", { useful: true });
+  expect(screen.queryByRole("button", { name: "No" })).toBeNull();
 });

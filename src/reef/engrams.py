@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 
 from piccolo.columns.defaults.timestamp import TimestampNow
 
-from reef import audit, embedding, usage
+from reef import audit, embedding, onboarding, usage
 from reef.access import AccessDenied, Principal, resolve_space, resolve_writable_space
 from reef.config import get_settings
 from reef.indexfields import index_fields
@@ -483,6 +483,8 @@ async def save_engram(
         )
     if via is not None:
         await usage.record(principal, engram.id, via)
+        if channel != "dream":
+            await onboarding.saved(principal)
     await embedding.request(principal, engram.id)
     return engram
 

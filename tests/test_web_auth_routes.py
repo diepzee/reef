@@ -445,3 +445,24 @@ async def test_sign_in_succeeds_without_a_usable_picture(monkeypatch, web, graph
     assert (await _sign_in(client)).status_code == 303
     assert asked == ["https://pictures.example/me.png"]
     assert await _stored_picture(graph, person) == (None, None)
+
+
+async def test_signup_retries_and_returning_signin(web, seed, monkeypatch):
+    """Retries share an attempt and later sign-ins leave no new start."""
+    client, _, person = web
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    monkeypatch.setattr(get_settings().calls, "onboarding", True)
+    await client.get("/api/auth/login")
+    for _ in range(2):
+        login = await client.get("/api/auth/login")
+        state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+        response = await client.get(
+            "/api/auth/callback", params={"code": "abc", "state": state}
+        )
+        assert response.status_code == 303
+        assert "reef_signup" not in client.cookies
+        rows = await seed.fetch(
+            "SELECT person_id, verified >= started AS ok FROM onboarding"
+        )
+        assert len(rows) == 1
+        assert rows[0]["person_id"] == person.id and rows[0]["ok"]

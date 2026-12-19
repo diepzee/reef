@@ -541,6 +541,23 @@ class SearchLog(Table, tablename="search_log", db=DB):
     searched_at = Timestamp(default=TimestampNow())
 
 
+class Onboarding(Table, tablename="onboarding", db=DB):
+    """One anonymous browser start, linked only on first account verification."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=True, default=None, unique=True)
+    started = Timestamp(default=utc_now)
+    verified = Timestamp(null=True, default=None)
+    connected = Timestamp(null=True, default=None)
+    saved = Timestamp(null=True, default=None)
+    recalled = Timestamp(null=True, default=None)
+    declined = Timestamp(null=True, default=None)
+    confirmed = Timestamp(null=True, default=None)
+    returned = Timestamp(null=True, default=None)
+    second_client = Timestamp(null=True, default=None)
+    first_client = Varchar(null=True, default=None)
+
+
 class CallLog(Table, tablename="call_log", db=DB):
     """One call to one method by one person's assistant, or by the person.
 
@@ -822,6 +839,7 @@ TABLES = [
     EngramAccess,
     EngramHeat,
     SearchLog,
+    Onboarding,
     CallLog,
     EngramEmbedding,
     EmbeddingSpend,

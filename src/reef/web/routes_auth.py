@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
-from reef import audit
+from reef import audit, onboarding
 from reef.access import AccessDenied, Principal, arm
 from reef.auth import principal_from_claims
 from reef.config import get_settings
@@ -33,6 +33,7 @@ from reef.web.oidc import (
     OIDCClient,
     OIDCError,
     _seal_oauth,
+    _sign,
     _unseal_oauth,
     authkit_domain,
     pkce_pair,
@@ -199,6 +200,16 @@ _registered: set[int] = set()
 _factories: dict[int, Callable[[], OIDCClient]] = {}
 
 
+def _signup_attempt(request: Request) -> str | None:
+    """Validate the retry cookie independently of the OAuth session."""
+    token = request.cookies.get(onboarding.COOKIE, "")
+    key, _, signature = token.partition(".")
+    if len(key) != 36 or not token.isascii():
+        return None
+    expected = _sign(f"signup:{key}".encode(), get_settings().web.session_secret)
+    return key if secrets.compare_digest(expected, signature) else None
+
+
 def register_auth_routes(
     mcp, client_factory: Callable[[], OIDCClient] = AuthKitOIDC
 ) -> None:
@@ -270,6 +281,19 @@ def register_auth_routes(
             samesite="lax",
             secure=cookie_secure(),
         )
+        if onboarding.enabled():
+            key = await onboarding.start(_signup_attempt(request))
+            signature = _sign(
+                f"signup:{key}".encode(), get_settings().web.session_secret
+            )
+            response.set_cookie(
+                onboarding.COOKIE,
+                f"{key}.{signature}",
+                max_age=1800,
+                httponly=True,
+                secure=cookie_secure(),
+                samesite="lax",
+            )
         return response
 
     async def callback(request: Request) -> Response:
@@ -306,7 +330,9 @@ def register_auth_routes(
 
         try:
             async with transaction_scope():
-                principal = await principal_from_claims(claims)
+                principal = await principal_from_claims(
+                    claims, signup_attempt=_signup_attempt(request)
+                )
                 # Sealed into the cookie and compared on every later request,
                 # so a bump ends this session. Read here rather than assumed
                 # zero: a person who has revoked before is past zero, and a
@@ -334,6 +360,8 @@ def register_auth_routes(
             epoch=epoch,
         )
         response.delete_cookie(OAUTH_COOKIE)
+        if onboarding.COOKIE in request.cookies:
+            response.delete_cookie(onboarding.COOKIE)
         return response
 
     async def logout(request: Request) -> Response:
@@ -427,6 +455,7 @@ def register_auth_routes(
             # principal.
             await arm(principal)
             await ensure_personal_space(identity.person_id, identity.email)
+            await onboarding.identify(principal, _signup_attempt(request), new=True)
             audit.record(audit.OPEN_DOOR_ADMITTED, actor=identity.person_id)
             epoch = await person_session_epoch(identity.person_id) or 0
 
@@ -437,6 +466,8 @@ def register_auth_routes(
         # email would refuse -- as a 403 rather than anything worse, but a
         # spent credential should not outlive its use.
         response.delete_cookie(OPEN_DOOR_COOKIE)
+        if onboarding.COOKIE in request.cookies:
+            response.delete_cookie(onboarding.COOKIE)
         return response
 
     mcp.custom_route("/api/auth/login", methods=["GET"])(login)
