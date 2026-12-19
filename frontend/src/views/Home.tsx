@@ -21,7 +21,7 @@ function SpaceCard({ space }: { space: SpaceIndex }) {
   const engramCount = space.engrams.length;
 
   return (
-    <Link to={`/s/${space.alias}`} className="card space-card">
+    <Link to={`/s/${encodeURIComponent(space.alias)}`} className="card space-card">
       <span className="space-card-row">
         <span className="space-card-text">
           <span className="space-card-alias">{space.alias}</span>
@@ -52,7 +52,7 @@ function SpaceTile({ space }: { space: SpaceIndex }) {
   const engramCount = space.engrams.length;
 
   return (
-    <Link to={`/s/${space.alias}`} className="space-tile">
+    <Link to={`/s/${encodeURIComponent(space.alias)}`} className="space-tile">
       <span className="space-card-alias">{isPersonal ? "Personal" : space.alias}</span>
       <span className="space-card-sub muted">
         {engramCount} engram{engramCount === 1 ? "" : "s"}
