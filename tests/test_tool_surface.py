@@ -944,3 +944,25 @@ async def test_an_unknown_tool_name_is_not_logged(client, monkeypatch, seed):
     monkeypatch.setattr(get_settings().calls, "log", True)
     await _error(client, PRIVATE, {})
     assert await _all_calls(seed) == []
+
+
+async def test_batched_recall_on_startup_uses_one_tool_call(
+    client, household, monkeypatch
+):
+    me = principal_for(household["wouter"])
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    async with transaction_scope():
+        await save_engram(me, "personal", "gear.md", "helmet gloves", message="x")
+    args = {"questions": ["helmet", "gloves"], "space": "personal", "limit": 1}
+    initial = await client.call_tool("load_index", args)
+    assert list(initial.structured_content) == [
+        "operating_protocol",
+        "spaces",
+        "recall",
+    ]
+    async with transaction_scope():
+        await arm(me)
+        assert [row["method"] for row in await CallLog.select()] == ["load_index"]
+    direct = await client.call_tool("recall", args)
+    assert direct.data == initial.structured_content["recall"]
+    assert direct.data[0]["question_indexes"] == [0, 1]

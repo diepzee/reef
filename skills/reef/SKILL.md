@@ -24,12 +24,15 @@ private space called `personal` and may be in shared ones.
 1. Run `reef load-index` before answering substantive questions. Its
    `operating_protocol` field carries the operating protocol and persona.
    Follow them. The index is a map, not evidence: never answer from
-   descriptions alone.
-2. Answer questions with `recall`:
+   descriptions alone. Include `--question` when you know the first question.
+   Use the returned `recall` passages without repeating the search.
+   Repeat `--question` for up to five related questions.
+2. Answer follow-up questions with `recall`. Give related questions as
+   separate quoted arguments. Up to five share the result limit.
 
    ```bash
    reef recall 'dishwasher warranty' --reason 'asked about the warranty'
-   reef recall 'insurance' --space family --limit 5
+   reef recall 'insurance' 'policy expiry' --space family --limit 5
    ```
 
    It returns passages with where each comes from and a ref. Answer from the

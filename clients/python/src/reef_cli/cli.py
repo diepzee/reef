@@ -345,8 +345,12 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     index.add_argument(
         "--folder", help="expand one folder of that space, such as notes/"
     )
-    recall = tool("recall", "answer a question from memory")
-    recall.add_argument("question")
+    index.add_argument(
+        "--question", action="append", help="search at startup, repeat up to five times"
+    )
+    index.add_argument("--limit", type=int, help="total search passages")
+    recall = tool("recall", "answer one to five questions from memory")
+    recall.add_argument("question", nargs="+")
     recall.add_argument("--space", help="search one space only")
     recall.add_argument("--limit", type=int, default=5)
     brief = tool("brief", "get ready to advise or prepare on a topic")
@@ -465,16 +469,30 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
     :raises CLIError: when an argument cannot be used
     """
     tool = args.tool
-    if tool == "recall":
-        return {"question": args.question, "space": args.space, "limit": args.limit}
+    if tool in {"recall", "load_index"}:
+        search = {}
+        if args.question:
+            if len(args.question) > 5:
+                raise CLIError("Ask at most five questions.")
+            if len(args.question) == 1:
+                search["question"] = args.question[0]
+            else:
+                search["questions"] = args.question
+            search["limit"] = args.limit
+        elif args.limit is not None:
+            raise CLIError("--limit needs --question")
+        if tool == "recall":
+            return {**search, "space": args.space}
+        if args.folder is not None:
+            if args.space is None:
+                raise CLIError("--folder needs --space")
+            if search:
+                raise CLIError("--question cannot be used with --folder")
+        return {"space": args.space, "folder": args.folder, **search}
     if tool == "brief":
         return {"topic": args.topic, "space": args.space, "entries": args.entries}
     if tool == "open":
         return {"refs": args.refs, "as_of": args.as_of}
-    if tool == "load_index":
-        if args.folder is not None and args.space is None:
-            raise CLIError("--folder needs --space")
-        return {"space": args.space, "folder": args.folder}
     if tool == "catch_up":
         return {"since": args.since, "dream_offset": args.dream_offset}
     if tool == "remember":

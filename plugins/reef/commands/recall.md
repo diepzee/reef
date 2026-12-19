@@ -6,9 +6,12 @@ argument-hint: <topic or question>
 
 Answer this from Reef: $ARGUMENTS
 
-1. Call `load_index` if you have not already in this conversation.
-2. Call `recall` with the question in the person's words. Give it a short
-   reason taken from their request.
+1. On the first call, use `load_index(question=...)` and answer from
+   its `recall` passages. If the index is already loaded, use `recall`
+   directly. Use the person's words and give a short reason.
+2. For related questions, pass `questions=[...]` instead on either tool.
+   Ask up to five at once. The result limit is shared. Each passage
+   lists which questions it matched, starting at zero.
 3. Call `open` on a ref only if its passage is not enough. A passage from
    inside a stored file names its page, and its ref ends in `#page=N`: open
    that ref to read the file from that page on.

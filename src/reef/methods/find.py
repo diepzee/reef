@@ -33,10 +33,11 @@ import re
 from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from itertools import zip_longest
 from uuid import UUID
 
-from reef import filetext, indexpages, parts, usage
-from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
+from reef import filetext, indexpages, parts, searchlog, usage
+from reef.access import AccessDenied, Principal, accessible_spaces, alias_map, arm
 from reef.activity import whats_new
 from reef.attachments import S3ObjectStore, get_attachment
 from reef.config import get_settings
@@ -88,6 +89,9 @@ async def load_index(
     space: str | None = None,
     folder: str | None = None,
     cursor: str | None = None,
+    question: str | None = None,
+    questions: list[str] | None = None,
+    limit: int = 5,
 ) -> dict:
     """Return the operating protocol, the persona and the index, per space.
 
@@ -113,6 +117,9 @@ async def load_index(
     :param space: one space by the caller's alias, or all spaces
     :param folder: folder to page in that space; requires space; omits protocol
     :param cursor: copy from next, without space or folder; omits protocol
+    :param question: optionally include recall results on the first call
+    :param questions: several questions instead of one
+    :param limit: total passages in the optional recall field
     :returns: on first calls, ``operating_protocol`` (protocol and persona), then
         ``spaces``. Each space has ``alias``, ``role`` (the caller's own, see
         :func:`_role`), ``owner`` (the owner's display name), ``members``,
@@ -126,6 +133,24 @@ async def load_index(
     """
     principal = caller.principal
     space, folder, cursor = space or None, folder or None, cursor or None
+    search = question is not None or questions is not None
+    if search:
+        if cursor or folder:
+            raise MethodError("index_search_scope")
+        queries = _queries(question, questions)
+    result = await _index(principal, space, folder, cursor)
+    # End the index transaction before waiting on search services.
+    if search:
+        result["recall"] = await _recall(
+            principal, queries, space, limit, questions is not None
+        )
+    return result
+
+
+async def _index(
+    principal: Principal, space: str | None, folder: str | None, cursor: str | None
+) -> dict:
+    """Build the budgeted index independently of optional passages."""
     continuation = cursor is not None or folder is not None
     position = None
     if cursor is not None:
@@ -276,9 +301,11 @@ def _role(principal: Principal, space: Space, membership: str | None) -> str:
 async def recall(
     caller: Caller,
     reason: str,
-    question: str,
+    question: str | None = None,
     space: str | None = None,
     limit: int = 5,
+    *,
+    questions: list[str] | None = None,
 ) -> list[dict]:
     """Return the passages that best answer a question, best first.
 
@@ -293,6 +320,7 @@ async def recall(
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param question: the question, in the person's words
+    :param questions: alternatively, one to five questions sharing the limit
     :param space: search one space, by the caller's name for it; all when None
     :param limit: how many passages, at most
     :returns: one dict per hit: ``kind`` (``engram`` or ``file``), ``space``,
@@ -310,13 +338,95 @@ async def recall(
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
-    principal = caller.principal
-    try:
-        hits = await search_engrams(
-            principal, question, space, limit, log=True, passages=True
-        )
-    except AccessDenied:
-        raise MethodError("unknown_space") from None
+    return await _recall(
+        caller.principal,
+        _queries(question, questions),
+        space,
+        limit,
+        questions is not None,
+    )
+
+
+def _queries(question: str | None, questions: list[str] | None) -> list[str]:
+    """Accept the original singular form or a bounded batch."""
+    if question is not None and questions is None:
+        return [question]
+    if question is not None or not questions or len(questions) > 5:
+        raise MethodError("invalid_questions")
+    cleaned = [q.replace("\x00", "").strip() for q in questions]
+    if not all(cleaned):
+        raise MethodError("invalid_questions")
+    return cleaned
+
+
+async def _recall(
+    principal: Principal, queries: list[str], space: str | None, limit: int, batch: bool
+) -> list[dict]:
+    """Search once per distinct question, preserving the original positions."""
+    if not batch:
+        try:
+            return await _one_question(principal, queries[0], space, limit)
+        except AccessDenied:
+            raise MethodError("unknown_space") from None
+
+    limit = max(1, min(limit, get_settings().search.max_results))
+    positions: dict[str, list[int]] = {}
+    for index, query in enumerate(queries):
+        positions.setdefault(query, []).append(index)
+    # No question should be primed by a faster sibling's search log.
+    earlier = []
+    session = usage.current_session_id()
+    if session and get_settings().search.log:
+        try:
+            async with transaction_scope():
+                await arm(principal)
+                earlier = await searchlog.earlier_results(principal, session)
+        except Exception as error:  # noqa: BLE001
+            # As in search._lift_order, history is optional.
+            logger.warning("batch history unavailable (%s)", type(error).__name__)
+    # Let every search release its database connection before raising.
+    # Cancelling a sibling during BEGIN can strand a pooled connection.
+    answers = await asyncio.gather(
+        *(_one_question(principal, q, space, limit, earlier) for q in positions),
+        return_exceptions=True,
+    )
+    results = []
+    for answer in answers:
+        if isinstance(answer, AccessDenied):
+            raise MethodError("unknown_space")
+        if isinstance(answer, BaseException):
+            raise answer
+        results.append(answer)
+
+    # Interleave ranks in input order. Two questions may find different
+    # passages of one long note. Keep both when the text differs.
+    merged: dict[tuple[str, str], dict] = {}
+    for rank in zip_longest(*results):
+        for indexes, hit in zip(positions.values(), rank, strict=True):
+            if hit is None:
+                continue
+            key = (hit["ref"], hit["passage"])
+            if key not in merged:
+                if len(merged) >= limit:
+                    continue
+                merged[key] = {**hit, "question_indexes": []}
+            merged[key]["question_indexes"].extend(indexes)
+    for hit in merged.values():
+        hit["question_indexes"] = sorted(set(hit["question_indexes"]))
+    return list(merged.values())
+
+
+async def _one_question(
+    principal: Principal,
+    question: str,
+    space: str | None,
+    limit: int,
+    earlier: list[list[UUID]] | None = None,
+) -> list[dict]:
+    """Use the ordinary ranked search and visibility checks for each question."""
+    hits = await search_engrams(
+        principal, question, space, limit, log=True, passages=True, earlier=earlier
+    )
     if not hits:
         return []
     async with transaction_scope():
