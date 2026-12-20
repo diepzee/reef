@@ -139,10 +139,10 @@ Two packages, both installing a `reef` command:
 | | Install | What you get |
 |---|---|---|
 | **Python** | `uv tool install reef-cli` | Every MCP tool as a named command |
-| **npm** | `npm install -g @haai/reef-cli` | `login`, `tools`, and `call` |
+| **npm** | `npm install -g @haai/reef-cli` | Every MCP tool as a named command |
 
-Named commands use hyphens: `load_index` becomes `load-index`. Every result is
-JSON, and an error such as `not_found` also exits non-zero.
+Named commands use hyphens: `load_index` becomes `load-index`. Tool results are JSON.
+Use `reef --version` to check the installed client.
 
 ```bash
 reef recall "when is the boiler serviced?"

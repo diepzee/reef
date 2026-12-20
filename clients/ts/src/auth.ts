@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, renameSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
+import { refreshAuthorization, type OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type {
   OAuthClientInformation,
   OAuthClientInformationFull,
@@ -23,6 +23,7 @@ export function configDir(env: Record<string, string | undefined>): string {
 type Entry = {
   clientInformation?: OAuthClientInformationFull;
   tokens?: OAuthTokens;
+  expiresAt?: number;
   codeVerifier?: string;
 };
 
@@ -109,7 +110,39 @@ export class CliOAuthProvider implements OAuthClientProvider {
   }
 
   saveTokens(tokens: OAuthTokens): void {
-    this.store.set(this.url, { ...this.store.get(this.url), tokens });
+    const expiresAt = tokens.expires_in == null ? undefined : Date.now() / 1000 + tokens.expires_in;
+    this.store.set(this.url, { ...this.store.get(this.url), tokens, expiresAt });
+  }
+
+  /** Never prompt or consume an environment override for the token command. */
+  async cachedToken(margin: number): Promise<{ token: string } | { error: string }> {
+    const { tokens, expiresAt, clientInformation } = this.store.get(this.url);
+    const missing = { error: "not_signed_in" };
+    if (!tokens?.access_token) return missing;
+    if (tokens.expires_in == null || (expiresAt != null && expiresAt > Date.now() / 1000 + margin))
+      return { token: tokens.access_token };
+    // Older caches have no absolute expiry. Refresh them once before use.
+    if (!tokens.refresh_token || !clientInformation?.client_id) return missing;
+    let status = 0;
+    try {
+      const fresh = await refreshAuthorization(new URL(this.url).origin, {
+        clientInformation,
+        refreshToken: tokens.refresh_token,
+        fetchFn: async (url, init) => {
+          const response = await fetch(url, {
+            ...init,
+            redirect: "error",
+            signal: AbortSignal.timeout(30000),
+          });
+          status = response.status;
+          return response;
+        },
+      });
+      this.saveTokens(fresh);
+      return { token: fresh.access_token };
+    } catch {
+      return status === 400 || status === 401 ? missing : { error: "server_error" };
+    }
   }
 
   saveCodeVerifier(codeVerifier: string): void {
@@ -143,7 +176,11 @@ export class CliOAuthProvider implements OAuthClientProvider {
     const opener =
       process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
     console.error(`Opening browser to sign in:\n  ${authorizationUrl.href}`);
-    spawn(opener, [authorizationUrl.href], { stdio: "ignore", detached: true, shell: process.platform === "win32" }).unref();
+    spawn(opener, [authorizationUrl.href], {
+      stdio: "ignore",
+      detached: true,
+      shell: process.platform === "win32",
+    }).unref();
   }
 
   async waitForCode(): Promise<string> {

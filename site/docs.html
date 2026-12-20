@@ -578,12 +578,11 @@ claude plugin install reef@haai</code></pre>
 <table>
   <tr><th></th><th>Install</th><th>What you get</th></tr>
   <tr><td><b>Python</b></td><td><code>uv tool install reef-cli</code></td><td>Every tool as a named command</td></tr>
-  <tr><td><b>npm</b></td><td><code>npm install -g @haai/reef-cli</code></td><td><code>login</code>, <code>tools</code>, and <code>call</code></td></tr>
+  <tr><td><b>npm</b></td><td><code>npm install -g @haai/reef-cli</code></td><td>Every tool as a named command</td></tr>
 </table>
 <p>
   Named commands use hyphens, so <code>load_index</code> becomes
-  <code>load-index</code>. Every result is JSON, and an error such as
-  <code>not_found</code> also exits non-zero.
+  <code>load-index</code>. Tool results are JSON. Use <code>reef --version</code> to check your client.
 </p>
 <pre><code>reef login
 reef load-index
@@ -604,7 +603,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 <p>
   There is also an agent skill at
   <a href="https://github.com/diepzee/reef/tree/main/skills/reef">skills/reef</a>.
-  You install it separately, and it needs the Python package. It teaches an assistant the retrieval protocol, private-by-default writing,
+  Install it separately with either CLI. It teaches an assistant the retrieval protocol, private-by-default writing,
   optimistic locking, and when it must ask you before acting.
 </p>
 

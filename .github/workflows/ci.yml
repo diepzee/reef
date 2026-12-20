@@ -87,6 +87,14 @@ jobs:
           tesseract-ocr tesseract-ocr-nld tesseract-ocr-fra
           libheif1 libheif-plugin-libde265
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build and test the Node CLI before comparing it with Python
+        working-directory: clients/ts
+        run: npm ci && npm run build && npm test
+
       - name: Test
         run: uv run pytest -q
 
