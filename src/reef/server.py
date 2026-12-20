@@ -243,7 +243,8 @@ mcp = FastMCP(
     # instead, by _Gate first.
     strict_input_validation=False,
     icons=_brand_icons(),
-    website_url=get_settings().web.base_url or None,
+    version=APP_VERSION,
+    website_url=get_settings().web.base_url or "https://reefwith.me",
     instructions=(
         "Long-term memory shared between you and the people in your spaces. "
         "Start every conversation by calling load_index: it returns your "
