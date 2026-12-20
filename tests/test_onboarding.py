@@ -76,6 +76,7 @@ async def test_confirmed(api, world, monkeypatch, seed):
     ]
     monkeypatch.setattr(onboarding, "client_family", lambda: "codex")
     await find.load_index(caller, "again")
+    assert (await api.get("/api/connect")).json()["confirmed"] is True
     after = await report()
     for stage in (
         "verified",

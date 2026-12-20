@@ -5127,3 +5127,28 @@ button.jumpstart-remove:hover:not(:disabled) {
     border-left: 0;
   }
 }
+
+/* A first answer in Connect. Keep long references inside narrow panels. */
+.setup-invite, .first-fact, .first-fact label {
+  display: grid;
+  gap: 8px;
+}
+.setup-invite { margin-bottom: 16px; }
+.first-fact { gap: 14px; max-width: 38rem; }
+.first-fact input, .first-fact textarea, .guide-slide select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--ground);
+  border: 1px solid var(--hairline);
+  padding: 10px 12px;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--r-md);
+}
+.first-fact textarea { resize: vertical; }
+.first-fact button { justify-self: start; }
+.source-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.source-options [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.guide-slide { overflow-wrap: anywhere; }
+.guide-command { white-space: pre-wrap; }
+.guide-slide .guide-actions { flex-wrap: wrap; }
