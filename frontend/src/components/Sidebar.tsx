@@ -126,7 +126,9 @@ export function Sidebar({
             title="Files"
           >
             <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 4v16M9.5 4v16M14 5.5l4.5 14M3.5 20h17" />
+              <rect x="3" y="2.5" width="9" height="19" rx="1" />
+              <path d="M7.5 2.5v19" />
+              <rect x="12" y="4" width="4.5" height="18" rx="1" transform="rotate(-16 12 4)" />
             </svg>
           </Link>
 
