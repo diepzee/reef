@@ -1,3 +1,10 @@
+## [3.1.0](https://github.com/diepzee/reef/compare/v3.0.0...v3.1.0) (2026-12-20)
+
+### Features
+
+* **cli:** support every Reef command in Node and complete index and upload options ([#334](https://github.com/diepzee/reef/issues/334)) ([b19ab7d](https://github.com/diepzee/reef/commit/b19ab7ddff284cb0eac25a4b4e394f87565508d3))
+* **connect:** measure signup through first verified recall (RUG-184) ([#332](https://github.com/diepzee/reef/issues/332)) ([78300b5](https://github.com/diepzee/reef/commit/78300b573d04a3c46b1afb25d59046ccfd6d2e71))
+
 ## [3.0.0](https://github.com/diepzee/reef/compare/v2.9.0...v3.0.0) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES

@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "3.1.0",
+      "date": "2026-12-20",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "The Node CLI now supports all 16 named commands, token refresh and test-account reset. Both CLIs can continue an index with `load-index --cursor` and upload to a folder with `store-file --folder`."
+        },
+        {
+          "kind": "added",
+          "text": "When signup measurement is enabled, Connect lets you say whether your first answer from memory helped. Your feedback is just a yes or no."
+        }
+      ]
+    },
+    {
       "version": "3.0.0",
       "date": "2026-12-19",
       "changes": [
