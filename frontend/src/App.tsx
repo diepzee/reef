@@ -7,7 +7,7 @@ import ExportView from "./views/ExportView";
 import Files from "./views/Files";
 import Home from "./views/Home";
 import IndexView from "./views/IndexView";
-import Connect from "./views/Connect";
+import { ConnectPage as Connect } from "./views/Connect";
 import Invited from "./views/Invited";
 import InviteToReef from "./views/InviteToReef";
 import NewEngram from "./views/NewEngram";

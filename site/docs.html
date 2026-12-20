@@ -546,16 +546,13 @@ footer a:hover { color: var(--ink); }
 
 <h3 id="connect-chatgpt">ChatGPT</h3>
 <ol>
-  <li>In the desktop app, go to <b>Settings → MCP servers</b> and select
-    <b>Add server</b>.</li>
-  <li>Name it <b class="reef-name">reef</b>, choose <b>Streamable HTTP</b>, paste
-    <code>https://reefwith.me/mcp</code>, and save. Then select <b>Restart</b>.</li>
-  <li>Back in MCP servers, select <b>Authenticate</b> and sign in.</li>
+  <li>On ChatGPT web, open <b>Plugins</b> and use the plus button to add a custom MCP server.</li>
+  <li>Name it <b class="reef-name">reef</b>, enter <code>https://reefwith.me/mcp</code> and choose OAuth.</li>
+  <li>Review the permissions, create the plugin and sign in to Reef.</li>
 </ol>
-<p class="step-note">
-  The ChatGPT desktop app and Codex share this setup on the same computer, so
-  doing it here does it for both.
-</p>
+<p>Availability depends on your plan and workspace permissions. See
+  <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI’s connection guide</a>
+  for older settings and admin controls.</p>
 
 <h3 id="connect-codex">Codex</h3>
 <pre><code>codex mcp add reef --url https://reefwith.me/mcp

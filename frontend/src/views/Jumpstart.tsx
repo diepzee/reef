@@ -236,6 +236,12 @@ export default function Jumpstart({ onProgress, onAttention }: { onProgress?: (p
       <p className="muted">Up to {progress.max_files} files at a time, {megabytes} MB each. Reads PDF, Word, Excel, PowerPoint, images, Markdown, HTML and text.</p>
     </div>
     {busy && <p role="status" className="sr-only">Uploading your files…</p>}
+    {errors.length > 0 && <button type="button" disabled={busy} onClick={() => {
+      void apiGet<Progress>("/api/jumpstart").then(next => {
+        setErrors([]);
+        setProgress(next);
+      }).catch(() => setErrors(["Couldn’t refresh the file list. Try again."]));
+    }}>Refresh file status</button>}
     {errors.map((error, index) => <p role="alert" className="jumpstart-error" key={index}>{error}</p>)}
     {progress.batches.map(batch => {
       return <div className="jumpstart-batch" key={batch.id}>
@@ -248,6 +254,9 @@ export default function Jumpstart({ onProgress, onAttention }: { onProgress?: (p
           return <li key={file.item}>
             <span className="jumpstart-file-name">{file.name}</span>
             {status.detail && <span className="jumpstart-file-detail">{status.detail}</span>}
+            {["not_read", "unreadable"].includes(file.state) && <span className="jumpstart-file-detail">
+              The original stays in Files. <button type="button" disabled={busy} onClick={() => files.current?.click()}>Try a readable copy</button>
+            </span>}
             {file.retryable && <label className="jumpstart-retry">Choose it again
               <input type="file" hidden aria-label={`Choose ${file.name} again`} disabled={busy} onChange={event => {
                 const selected = event.target.files?.[0];

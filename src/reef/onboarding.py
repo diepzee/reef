@@ -140,11 +140,13 @@ async def feedback_status(principal: Principal) -> dict:
     if not enabled():
         return {}
     rows = await Onboarding.raw(
-        f"""SELECT recalled IS NOT NULL AS ready FROM onboarding
-        WHERE person_id = {{}} AND confirmed IS NULL AND declined IS NULL
+        f"""SELECT recalled IS NOT NULL AS ready, confirmed IS NOT NULL AS confirmed FROM onboarding
+        WHERE person_id = {{}} AND declined IS NULL
         AND {NOW} < started + interval '14 days'""",
         principal.person_id,
     )
+    if rows and rows[0]["confirmed"]:
+        return {"confirmed": True}
     return {"feedback": "ask" if rows[0]["ready"] else "waiting"} if rows else {}
 
 
