@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "3.4.0",
+      "date": "2026-12-22",
+      "changes": [
+        {
+          "kind": "changed",
+          "text": "Reef now keeps the backup copy of your uploaded files in separate storage that the app itself cannot delete from. When you delete a file, its backup copy is removed within 45 days."
+        }
+      ]
+    },
+    {
       "version": "3.3.0",
       "date": "2026-12-22",
       "changes": [

@@ -1,3 +1,9 @@
+## [3.4.0](https://github.com/diepzee/reef/compare/v3.3.0...v3.4.0) (2026-12-22)
+
+### Features
+
+* **backup:** keep file recovery copies where the app cannot delete them (RUG-203) ([#348](https://github.com/diepzee/reef/issues/348)) ([1009391](https://github.com/diepzee/reef/commit/1009391d47c0275a922fffcd65567cd9b3ee95c2))
+
 ## [3.3.0](https://github.com/diepzee/reef/compare/v3.2.0...v3.3.0) (2026-12-22)
 
 ### Features
