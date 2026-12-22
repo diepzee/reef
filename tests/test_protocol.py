@@ -146,6 +146,7 @@ def backticked(text: str) -> set[str]:
 #: Backticked words that are not tools: arguments, result keys, spaces and tags.
 NOT_TOOLS = {
     "next",
+    "details_omitted",
     "heading_path",
     "engram_changed",
     "read_after",

@@ -17,6 +17,11 @@ from reef.methods import MethodError
 OMITTED = "Protocol and persona omitted; load_index() returns them again."
 GUIDE = "Use recall for questions. Expand child folders with space and folder."
 NEXT = "Remaining counts unlisted entries; copy next into load_index."
+NO_PAGES = (
+    "Remaining counts unlisted entries. A page cannot fit a space's member"
+    " list, so there is no next; use recall, or load_index with a space and folder."
+)
+LAST_RESORT = "Index details omitted; use recall or load_index with a space and folder."
 RESTARTS = {
     "index_changed": "This listing changed; this is its first page again. Discard the previous traversal.",
     "space_unavailable": "This space reference no longer matches; here is the overview of your readable spaces.",
@@ -267,6 +272,7 @@ def overview(
         validate_page_sizes(shaped, entries, cursor, budget)
     else:
         # Startup must deliver the protocol, even with an unusable roster.
+        complete = shaped
         shaped = [
             {
                 "alias": space["alias"],
@@ -318,16 +324,37 @@ def overview(
             result["next"] = {"cursor": encode_cursor(position)}
             if continuation:
                 validate_page_sizes(shaped, entries, position, budget)
+            else:
+                # Offer only a reference that the next call can serve. A page
+                # carries every member list in full and refuses when one
+                # cannot fit, so do not send the caller there.
+                try:
+                    validate_page_sizes(
+                        complete, entries, position, budget - RESTART_RESERVE
+                    )
+                except MethodError:
+                    del result["next"]
+                    result["notice"] = result["notice"].replace(NEXT, NO_PAGES)
         excess = index_chars(result) - budget
         if excess <= 0:
             return result
         allowance -= excess
     if not continuation:
-        return {
-            "spaces": [],
-            "remaining": len(entries),
-            "notice": "Index details omitted; use recall or load_index with a space and folder.",
-        }
+        # Name as many spaces as fit, so the notice's advice can be followed.
+        result = {"spaces": [], "remaining": len(entries), "notice": LAST_RESORT}
+        for space in shaped:
+            result["spaces"].append(
+                {
+                    "alias": space["alias"],
+                    "details_omitted": True,
+                    "engrams": [],
+                    "folders": [],
+                }
+            )
+            if index_chars(result) > budget:
+                result["spaces"].pop()
+                break
+        return result
     raise MethodError("index_budget_too_small")
 
 

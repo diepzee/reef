@@ -623,14 +623,109 @@ def test_omitted_empty_spaces_are_reachable_on_pages():
     assert sorted(seen) == [space["alias"] for space in shaped]
 
 
-async def test_tight_folder_restart_has_room_for_notice(household, monkeypatch):
-    """A valid small page reserves room to explain a later listing restart."""
+async def test_tight_folder_restart_has_room_for_notice(household, seed, monkeypatch):
+    """The smallest budget that serves a page also serves its restart."""
     me = caller_for(household["wouter"])
     for n in range(10):
         await save_as(me, "personal", f"notes/{n}.md", "Fiction. " * 30)
-    monkeypatch.setattr(get_settings().index, "budget_chars", 850)
-    first = await find.load_index(me, "", space="personal", folder="notes")
-    await save_as(me, "personal", "notes/aaa.md", "An addition.")
+    first = None
+    for budget in range(256, 2_000):
+        monkeypatch.setattr(get_settings().index, "budget_chars", budget)
+        try:
+            first = await find.load_index(me, "", space="personal", folder="notes")
+        except MethodError:
+            continue
+        break
+    assert first and "next" in first
+    # Same first entry and the same sizes, so only the restart text is new.
+    await seed.execute(
+        "DELETE FROM engrams WHERE space_id = $1 AND path = 'notes/9.md'",
+        household["w_personal"].id,
+    )
     restarted = await find.load_index(me, "", **first["next"])
     assert restarted["error"] == "index_changed"
-    assert len(json.dumps(restarted)) <= 850
+    assert refs(restarted)
+    assert len(json.dumps(restarted)) <= budget
+
+
+def test_member_list_near_the_budget_offers_no_reference_that_fails():
+    """Every next an overview offers can be followed, whatever the roster size."""
+    from reef.indexpages import (
+        Cursor,
+        decode_cursor,
+        listing,
+        overview,
+        page,
+        snapshot_of,
+    )
+
+    budget = 3_000
+    without_next = 0
+    for members in range(0, 400, 3):
+        shaped = [
+            {
+                "alias": "team",
+                "owner": "Fiction",
+                "members": [f"Member {n:03d}" for n in range(members)],
+                "role": "member",
+                "files": 0,
+                "engrams": [
+                    f"note-{n:02d}.md | Fictional note {n} | " + "words " * 20
+                    for n in range(40)
+                ],
+            }
+        ]
+        ranked = [
+            (
+                "team",
+                {
+                    "path": f"note-{n:02d}.md",
+                    "title": f"Fictional note {n}",
+                    "updated": "2026-12-01",
+                },
+            )
+            for n in range(40)
+        ]
+        entries = listing(shaped, ranked, "")
+        cursor = Cursor(None, None, snapshot_of(entries, {}, budget))
+        answer = overview(shaped, ranked, entries, cursor, budget)
+        assert answer["remaining"]
+        if "next" not in answer:
+            without_next += 1
+            assert "no next" in answer["notice"] and "recall" in answer["notice"]
+            assert "copy next" not in answer["notice"]
+        while "next" in answer:
+            answer = page(
+                shaped, entries, decode_cursor(answer["next"]["cursor"]), budget
+            )
+    # The sweep crosses the band where a page stops fitting the roster.
+    assert 0 < without_next < 400 // 3
+
+
+def test_last_resort_answer_names_the_space_at_the_minimum_budget():
+    """With no room for any detail, the answer still says which space to ask for."""
+    from reef.indexpages import Cursor, listing, overview, snapshot_of
+
+    shaped = [
+        {
+            "alias": "personal",
+            "owner": "Fiction",
+            "members": ["Fiction"],
+            "role": "owner",
+            "files": 0,
+            "engrams": [f"note-{n}.md | Fictional note {n}" for n in range(30)],
+        }
+    ]
+    ranked = [
+        (
+            "personal",
+            {"path": f"note-{n}.md", "title": f"Fictional note {n}", "updated": "2026"},
+        )
+        for n in range(30)
+    ]
+    entries = listing(shaped, ranked, "")
+    cursor = Cursor(None, None, snapshot_of(entries, {}, 256))
+    answer = overview(shaped, ranked, entries, cursor, 256)
+    assert [space["alias"] for space in answer["spaces"]] == ["personal"]
+    assert "load_index with a space" in answer["notice"]
+    assert len(json.dumps(answer)) <= 256
