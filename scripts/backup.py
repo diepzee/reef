@@ -14,15 +14,17 @@ but pointing this at the app role would mean no backups at all, discovered
 whenever someone next looked. Give it the admin credential instead.
 """
 
+import asyncio
 import os
 import subprocess
 import sys
 from datetime import UTC, datetime
 
+import asyncpg
 import boto3
 import logfire
 
-from reef import telemetry
+from reef import recovery, telemetry
 
 # A dump smaller than this is not plausible even for an empty schema, and
 # almost certainly means pg_dump produced nothing useful.
@@ -96,6 +98,49 @@ def backup() -> None:
     print(f"uploaded {key} ({stored} bytes, verified)")
 
 
+async def _ready_files(dsn: str) -> list:
+    """Read every ready file's key, size and type.
+
+    :param dsn: a DSN for a role that is not subject to row-level security
+    :returns: one row per ready file
+    """
+    connection = await asyncpg.connect(dsn)
+    try:
+        return await connection.fetch(
+            "SELECT id, object_key, byte_size, mime FROM attachments "
+            "WHERE status='ready'"
+        )
+    finally:
+        await connection.close()
+
+
+def copy_files() -> None:
+    """Copy new files into the backups bucket and expire copies of gone files.
+
+    Skipped, with a warning, until ``REEF_FILES_S3_BUCKET`` is set. The files
+    bucket is read with its own read-only key, ``REEF_FILES_S3_ACCESS_KEY``
+    and ``REEF_FILES_S3_SECRET_KEY``. See :func:`reef.recovery.sync`.
+
+    :raises SystemExit: when a file could not be copied or expired
+    """
+    bucket = os.environ.get("REEF_FILES_S3_BUCKET", "").strip()
+    if not bucket:
+        print("REEF_FILES_S3_BUCKET missing; file copies skipped", file=sys.stderr)
+        return
+    files = boto3.client(
+        "s3",
+        endpoint_url=os.environ["REEF_S3_ENDPOINT"],
+        aws_access_key_id=os.environ["REEF_FILES_S3_ACCESS_KEY"],
+        aws_secret_access_key=os.environ["REEF_FILES_S3_SECRET_KEY"],
+        region_name="auto",
+    )
+    rows = asyncio.run(_ready_files(_database_url()))
+    counts = recovery.sync(rows, files, bucket, *storage(), datetime.now(UTC))
+    print(f"file copies: {len(rows)} ready files, {dict(counts)}")
+    if counts["failed"]:
+        sys.exit(f"file copies incomplete: {counts['failed']} failed")
+
+
 def notify(success: bool) -> None:
     """Emit only fixed events. Never attach exception details or the admin DSN."""
     try:
@@ -113,9 +158,10 @@ def notify(success: bool) -> None:
 
 
 def main() -> None:
-    """Only acknowledge a completed, size-verified dump to Logfire."""
+    """Only acknowledge a verified dump and complete file copies to Logfire."""
     try:
         backup()
+        copy_files()
     except (Exception, SystemExit) as exc:
         notify(False)
         if isinstance(exc, SystemExit):

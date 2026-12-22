@@ -22,7 +22,6 @@ from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.models import Attachment, AttachmentStatus, Engram
 from reef.reading.kinds import HEAD_BYTES
-from reef.recovery import replica
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +46,9 @@ anyway.
 """
 
 _DOWNLOAD_MIME = "application/octet-stream"
+
+OLD_COPIES = "recovery/"
+"""Where uploads kept a same-bucket second copy before RUG-203."""
 
 _DELETE_ATTEMPTS = 3
 """How often deletion tries to remove each file's bytes after its row is gone."""
@@ -146,13 +148,6 @@ class S3ObjectStore:
                 self._client.put_object(
                     Bucket=self._bucket, Key=key, Body=data, ContentType=mime
                 )
-                if key.startswith("attachments/"):
-                    self._client.put_object(
-                        Bucket=self._bucket,
-                        Key=replica(key),
-                        Body=data,
-                        ContentType=mime,
-                    )
             except Exception:
                 # A timeout can follow an accepted write. Attachment keys
                 # are unique to this attempt. Thumbnails may be replacements.
@@ -225,8 +220,11 @@ class S3ObjectStore:
         try:
             self._client.delete_object(Bucket=self._bucket, Key=key)
         finally:
+            # Uploads from 22 Dec 2026 until RUG-203 left a second object in
+            # this bucket. Keep forgetting it with its file until the purge in
+            # scripts/recover_file.py has run in production; then drop this.
             if key.startswith("attachments/"):
-                self._client.delete_object(Bucket=self._bucket, Key=replica(key))
+                self._client.delete_object(Bucket=self._bucket, Key=OLD_COPIES + key)
 
 
 async def add_attachment(
@@ -302,9 +300,9 @@ async def add_attachment(
         # same space, an internal-identifier correlation leak).
         #
         # The constant "attachments/" prefix is safe for that reason too --
-        # every attachment carries it, so it distinguishes nothing. It exists
-        # to separate originals from their replaceable recovery copies.
-        # Neither prefix may be locked: forgetting a file erases both.
+        # every attachment carries it, so it distinguishes nothing. The
+        # prefix may not be locked: forgetting a file erases its object. The
+        # recovery copies live in the backups bucket, see reef.recovery.
         key = f"attachments/{uuid4().hex}-{sha256(data).hexdigest()[:16]}"
         attachment = Attachment(
             space_id=space.id,
