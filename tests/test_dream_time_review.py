@@ -422,11 +422,8 @@ def test_outcome_is_a_verbatim_quote(record, outcome, accepted):
             validate_output(body, clauses, evidence, output)
 
 
-@pytest.mark.parametrize(
-    "outcome", ["[[x]] delivered", "**delivered**", "<b>delivered</b>", "done (late)"]
-)
-def test_outcome_carries_no_markup(outcome):
-    """Only letters, digits, spaces and plain punctuation may enter a label."""
+def _quoted_outcome(outcome):
+    """Validate one outcome quoted exactly from its evidence record."""
     body = "The parcel comes on 10 January 2026."
     clauses = select_clauses("parcel", "Parcel", body, TODAY)
     text = f"Note: {outcome} on 12 January 2026."
@@ -437,9 +434,47 @@ def test_outcome_carries_no_markup(outcome):
             {"index": 0, "status": "happened", "evidence_id": "e1", "outcome": outcome}
         ],
     }
+    return validate_output(body, clauses, evidence, output)
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        "[[x]] delivered",
+        "[x](y) delivered",
+        "**delivered**",
+        "_delivered_",
+        "`delivered`",
+        "<b>delivered</b>",
+        "~~not~~ delivered",
+        "delivered | late",
+        "delivered\\",
+        "delivered\nlate",
+        "delivered\u200blate",
+    ],
+)
+def test_outcome_carries_no_markup(outcome):
+    """Markup, control characters and line breaks may not enter a label."""
     with pytest.raises(DreamRefused, match="model_invalid") as refused:
-        validate_output(body, clauses, evidence, output)
+        _quoted_outcome(outcome)
     assert refused.value.check == "outcome_shape"
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        "delivered for ~45 euro",
+        "paid € 45",
+        "paid 50% up front",
+        "done (late)",
+        'marked "delivered"',
+        "marked “delivered” and ‘signed’",
+        "delivered + signed, order #12 & 13",
+    ],
+)
+def test_outcome_keeps_ordinary_symbols(outcome):
+    """An exact quote passes with punctuation, currency, percent and brackets."""
+    assert f"outcome: {outcome}, see [[log]]" in _quoted_outcome(outcome)
 
 
 async def test_hard_exclusions_are_not_sent_as_evidence(consented):

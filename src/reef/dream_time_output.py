@@ -7,6 +7,7 @@ note text and nothing of the original can be lost.
 """
 
 import re
+import unicodedata
 
 from reef.dream_time import MARKERS, Clause, language
 from reef.dreams import DreamRefused, missing_facts
@@ -17,8 +18,25 @@ STATUSES = frozenset({"planned", "expired", "happened"})
 OUTCOME_LIMIT = 200
 """Most characters of a recorded outcome the model may quote."""
 
-_OUTCOME_TEXT = re.compile(r"(?:[^\W_]|[ ,.:;\-/'])+")
-"""Letters, digits, spaces and plain punctuation: no markup, links or brackets."""
+_MARKUP = re.compile(r"[\[\]<>*_`|\\{}^]|~~")
+"""What could start a link, a tag, emphasis, code, a table or an escape."""
+
+
+def _plain(outcome: str) -> bool:
+    """Tell whether an outcome can enter a label without changing the note.
+
+    Ordinary punctuation, currency and percent signs, round brackets and
+    quotation marks pass. Markup characters, control and format characters,
+    and line breaks do not.
+
+    :param outcome: the model's outcome
+    :returns: whether the text is safe to insert
+    """
+    return not _MARKUP.search(outcome) and not any(
+        unicodedata.category(character)[0] == "C"
+        or unicodedata.category(character) in ("Zl", "Zp")
+        for character in outcome
+    )
 
 
 def _normal(text: str) -> str:
@@ -127,7 +145,7 @@ def validate_output(
             not isinstance(outcome, str)
             or not outcome.strip()
             or len(outcome) > OUTCOME_LIMIT
-            or not _OUTCOME_TEXT.fullmatch(outcome)
+            or not _plain(outcome)
         ):
             raise DreamRefused("model_invalid", clause=index, check="outcome_shape")
         if not _quoted(outcome.strip(" ."), record["text"]):
