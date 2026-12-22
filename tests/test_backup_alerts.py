@@ -3,15 +3,12 @@
 import subprocess
 import sys
 from pathlib import Path
-from unittest.mock import Mock, call
+from unittest.mock import Mock
 
-import httpx
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import backup
-
-URL = "https://monitor.invalid/private"
 
 
 @pytest.fixture
@@ -25,26 +22,29 @@ def job(monkeypatch):
     ):
         monkeypatch.setenv(name, "private")
     monkeypatch.delenv("REEF_BACKUP_DATABASE_URL", raising=False)
-    monkeypatch.setenv("REEF_BACKUP_PING_URL", URL)
+
     events = Mock()
     events.run.return_value.stdout = b"x" * 3000
     events.head_object.return_value = {"ContentLength": 3000}
-    events.post.return_value = httpx.Response(200)
+
     monkeypatch.setattr(backup, "subprocess", events)
     monkeypatch.setattr(backup.boto3, "client", lambda *a, **kw: events)
-    monkeypatch.setattr(backup.httpx, "post", events.post)
+    monkeypatch.setattr(backup, "logfire", events)
+    monkeypatch.setattr(backup.telemetry, "configure", events.configure)
     return events
 
 
-def test_only_ping_after_verification(job):
+def test_only_report_after_verification(job):
     backup.main()
     assert [c[0] for c in job.mock_calls] == [
         "run",
         "put_object",
         "head_object",
-        "post",
+        "configure",
+        "info",
+        "force_flush",
     ]
-    assert job.post.call_args.args == (URL,)
+    job.info.assert_called_once_with("reef.backup.verified")
 
 
 @pytest.mark.parametrize("reason", ["empty", "crash", "size", "missing"])
@@ -60,24 +60,21 @@ def test_failed_backup(job, monkeypatch, reason):
     with pytest.raises(SystemExit) as exc:
         backup.main()
     assert "private" not in str(exc.value)
-    assert job.post.call_args_list == [
-        call(URL + "/fail", timeout=5, follow_redirects=False)
-    ]
+    job.error.assert_called_once_with("reef.backup.failed", _exc_info=False)
+    assert not job.info.called and job.force_flush.called
 
 
-def test_ping_failure_does_not_skip_backup_or_expose_url(job, capsys):
-    job.post.side_effect = httpx.ConnectError(URL)
-    with pytest.raises(SystemExit, match="heartbeat failed"):
-        backup.main()
+def test_reporting_failure_does_not_mask_backup(job, capsys):
+    job.configure.side_effect = RuntimeError("private")
+    backup.main()
     assert job.head_object.called
-    assert job.post.call_count == 3
     assert "private" not in capsys.readouterr().err
 
 
-def test_missing_monitor_still_runs_backup(job, monkeypatch, capsys):
-    monkeypatch.delenv("REEF_BACKUP_PING_URL")
+def test_missing_monitor_still_runs_backup(job, capsys):
+    job.configure.return_value = False
     backup.main()
-    assert job.head_object.called and not job.post.called
+    assert job.head_object.called and not job.info.called
     assert "monitoring disabled" in capsys.readouterr().err
 
 

@@ -683,21 +683,37 @@ of which alone meant no backup:**
 
 ### Backup alerts and recovery drills
 
-**Alert setup (RUG-107).** On an independent [Healthchecks](https://healthchecks.io/docs/)
-monitor, set cron `0 3 * * *` in UTC with one hour of grace. Route notifications
-to Wouter and store the private base ping URL as `REEF_BACKUP_PING_URL` on
-`reef-backup` alone. Never paste the URL in logs or issues. A successful
-ping arms the check. Confirm the first one after rollout. Without this setting
-the job warns and still takes the backup. No external alert is active until
-the monitor is configured and armed.
+**Logfire alerts (RUG-107).** In the EU project `wouterdurnez/reef`, set up a
+private email channel for Wouter. Set `LOGFIRE_TOKEN` on Railway's `reef-backup`
+to a reference to the app's project write token. Missing credentials warn
+without blocking a backup. The cron sends only a fixed event name and standard
+service metadata. A verified upload means its stored size matched the dump.
 
-The job sends an empty [failure ping](https://healthchecks.io/docs/signaling_failures/)
-on errors, including empty credentials. Only a dump whose uploaded size matches
-gets a success ping. The independent monitor should page by 04:00 UTC even for
-a killed container, missed cron or lost ping. Test delivery on a separate check
-with the same recipient. Force an empty database credential on the test job
-only, then verify recovery and a skipped scheduled ping. Record receipt in
-RUG-107. Never disable a real scheduled backup for testing.
+Create two [Logfire SQL alerts](https://pydantic.dev/docs/logfire/observe/alerts/).
+Filter both to the production environment and notify when a query returns
+rows. Use a five-minute cadence with a 15-minute lookback for job failures.
+
+```sql
+SELECT start_timestamp FROM records
+WHERE service_name = 'reef' AND message = 'reef.backup.failed'
+```
+
+For missed jobs, evaluate every 15 minutes with a 24-hour lookback. The UTC
+guard gives the 03:00 run an hour to finish. A success before today's run
+cannot suppress the alarm. This also covers a killed container, a missing
+token or an export failure. Check the first result before enabling delivery.
+
+```sql
+SELECT count(*) AS verified FROM records
+WHERE service_name = 'reef' AND message = 'reef.backup.verified'
+  AND start_timestamp >= date_trunc('day', now()) + interval '3 hours'
+HAVING count(*) = 0 AND now() >= date_trunc('day', now()) + interval '4 hours'
+```
+
+Use a separate `backup-drill` environment for an intentionally unreachable
+local database and a missed-success test. Verify both notifications and record
+receipt in RUG-107. Never disable a real scheduled backup for testing.
+A failure alert clearing only means the event aged out. Verify a fresh dump.
 
 On an alert, inspect Railway's latest `reef-backup` run and its redacted logs.
 Verify the 03:00 UTC schedule, nonempty admin DSN and all four S3 settings.
@@ -705,7 +721,7 @@ Check the pg_dump version and bucket permissions. With the backup service's
 R2 environment, run `uv run python scripts/restore_drill.py --check-date YYYY-MM-DD`
 to check for a plausible object in that day's 03:00–04:00 UTC window. A late
 manual dump cannot satisfy that audit. If a verified object exists, also check
-monitor connectivity. Fix the cause, run the backup once, verify the stored
+Logfire ingestion and alert configuration. Fix the cause, run the backup once, verify the stored
 size and recovery notification, and record the uncovered interval.
 
 **Restore (RUG-185).** Monthly, after access or storage changes and before
@@ -727,7 +743,7 @@ or files. This measures a scratch restore, excluding cutover. The interval
 since the previous dump at 03:00:08 UTC on 21 Dec was 24h 03m 31s. Changes
 after the last snapshot are at risk until the next successful dump, longer
 across missed nights. The bucket audit detected the missing 10 Dec run and
-passed for 22 Dec. A forced pg_dump failure reached a local test receiver.
+passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
 Production notification delivery remains unverified.
 
 **File recovery.** Original bytes are outside the dump. New uploads write

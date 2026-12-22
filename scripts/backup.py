@@ -20,7 +20,9 @@ import sys
 from datetime import UTC, datetime
 
 import boto3
-import httpx
+import logfire
+
+from reef import telemetry
 
 # A dump smaller than this is not plausible even for an empty schema, and
 # almost certainly means pg_dump produced nothing useful.
@@ -94,38 +96,33 @@ def backup() -> None:
     print(f"uploaded {key} ({stored} bytes, verified)")
 
 
-def notify(url: str, suffix: str) -> bool:
-    """Never include dump details, the private ping URL or credentials in logs."""
-    for _ in range(3):
-        try:
-            if httpx.post(url + suffix, timeout=5, follow_redirects=False).is_success:
-                return True
-        except (httpx.HTTPError, httpx.InvalidURL):
-            pass
-    print("Backup monitor unreachable", file=sys.stderr)
-    return False
+def notify(success: bool) -> None:
+    """Emit only fixed events. Never attach exception details or the admin DSN."""
+    try:
+        if not telemetry.configure():
+            print("LOGFIRE_TOKEN missing; backup monitoring disabled", file=sys.stderr)
+            return
+        if success:
+            logfire.info("reef.backup.verified")
+        else:
+            logfire.error("reef.backup.failed", _exc_info=False)
+        if not logfire.force_flush(timeout_millis=5000):
+            print("Backup telemetry flush timed out", file=sys.stderr)
+    except Exception:  # noqa: BLE001 - telemetry must never mask the backup result
+        print("Backup telemetry failed", file=sys.stderr)
 
 
 def main() -> None:
-    """Only acknowledge a completed, size-verified dump to the external clock."""
-    url = os.getenv("REEF_BACKUP_PING_URL", "").strip().rstrip("/")
-    if not url.startswith("https://"):
-        print(
-            "REEF_BACKUP_PING_URL missing or invalid; backup monitoring disabled",
-            file=sys.stderr,
-        )
-        url = ""
+    """Only acknowledge a completed, size-verified dump to Logfire."""
     try:
         backup()
     except (Exception, SystemExit) as exc:
-        if url:
-            notify(url, "/fail")
+        notify(False)
         if isinstance(exc, SystemExit):
             raise
         # CalledProcessError includes the admin DSN in its command.
         sys.exit(f"Backup failed ({type(exc).__name__})")
-    if url and not notify(url, ""):
-        sys.exit("Backup verified but heartbeat failed")
+    notify(True)
 
 
 if __name__ == "__main__":
