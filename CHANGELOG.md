@@ -1,3 +1,27 @@
+## [3.2.0](https://github.com/diepzee/reef/compare/v3.1.0...v3.2.0) (2026-12-22)
+
+### Features
+
+* **backup:** monitor nightly dumps and rehearse file recovery (RUG-107, RUG-185) ([#345](https://github.com/diepzee/reef/issues/345)) ([88f0ac3](https://github.com/diepzee/reef/commit/88f0ac3b86c98c9650bfeb187eaab96c6fb1ef5a))
+* **connect:** guide a new user to a verifiable first answer (RUG-187) ([#335](https://github.com/diepzee/reef/issues/335)) ([e1432a6](https://github.com/diepzee/reef/commit/e1432a66277366a3340b8dd49bdb9f641c0c0a53))
+* **site:** animate the bookshelf into Reef’s mark ([#344](https://github.com/diepzee/reef/issues/344)) ([fd0e78d](https://github.com/diepzee/reef/commit/fd0e78dd9096a0126838bd81e54dbc723a9f8c00))
+
+### Bug fixes
+
+* **auth:** validate ChatGPT assertions against the advertised token URL ([#340](https://github.com/diepzee/reef/issues/340)) ([b64cc9b](https://github.com/diepzee/reef/commit/b64cc9bb10d1ceaf1ffc11eb026dc7c8509d761d))
+* **connect:** match the ChatGPT custom MCP form ([#337](https://github.com/diepzee/reef/issues/337)) ([a903a61](https://github.com/diepzee/reef/commit/a903a61aea3dba6c13c33858a74658ee6f6a67c5))
+* **mcp:** advertise Reef’s release version and website ([#341](https://github.com/diepzee/reef/issues/341)) ([9b298c8](https://github.com/diepzee/reef/commit/9b298c8f2922c08b4d6cba560c7c8af6ae0c8520))
+* **site:** change the headline to Preserve your memory. ([#339](https://github.com/diepzee/reef/issues/339)) ([31da758](https://github.com/diepzee/reef/commit/31da758c8bf7c474aab262846b04345130f591ae))
+* **site:** fit the homepage hero to the first screen ([#342](https://github.com/diepzee/reef/issues/342)) ([7e6e8f8](https://github.com/diepzee/reef/commit/7e6e8f8416257b28f47a834ca6b8d72cf7bf76ae))
+
+### Documentation
+
+* **runbook:** hold the file backfill until RUG-203 is decided ([#346](https://github.com/diepzee/reef/issues/346)) ([cde41b7](https://github.com/diepzee/reef/commit/cde41b71d93d6de0c54015063db5aa732448f350))
+
+### Style
+
+* **sidebar:** show three outlined books for Files ([#338](https://github.com/diepzee/reef/issues/338)) ([42d1e7f](https://github.com/diepzee/reef/commit/42d1e7f10f5af8b6a79e1898251e604c5d6eea23))
+
 ## [3.1.0](https://github.com/diepzee/reef/compare/v3.0.0...v3.1.0) (2026-12-20)
 
 ### Features
