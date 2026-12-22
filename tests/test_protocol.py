@@ -145,6 +145,18 @@ def backticked(text: str) -> set[str]:
 
 #: Backticked words that are not tools: arguments, result keys, spaces and tags.
 NOT_TOOLS = {
+    "next",
+    "heading_path",
+    "engram_changed",
+    "read_after",
+    "read_before",
+    "body",
+    "table_header",
+    "ref",
+    "question_indexes",
+    "engram_chars",
+    "passage_is_partial",
+    "read_more",
     "dream_next_offset",
     "dream_offset",
     "since",
@@ -152,6 +164,7 @@ NOT_TOOLS = {
     "engram",
     "version",
     "why",
+    "used_before",
     "replaces",
     "contradicts",
     "about",
@@ -168,6 +181,7 @@ NOT_TOOLS = {
     "section",
     "text",
     "to_path",
+    "whole_ref",
 }
 
 #: Words in the skill and the plugin commands that are not tools either. The
@@ -252,7 +266,9 @@ def test_unknown_names_catches_a_made_up_tool():
 
 def test_protocol_names_only_existing_tools():
     """Every backticked name is a tool or an allowed word, and all are taught."""
-    text = (ROOT / "src/reef/protocol.md").read_text()
+    text = (ROOT / "src/reef/protocol.md").read_text() + (
+        ROOT / "src/reef/protocol-parts.md"
+    ).read_text()
     assert not unknown_names(text, NOT_TOOLS)
     assert TOOLS <= backticked(text)
 
@@ -280,7 +296,9 @@ def test_protocol_uses_the_new_words():
 
     "Page" stays only where it means a page of a file.
     """
-    text = (ROOT / "src/reef/protocol.md").read_text()
+    text = (ROOT / "src/reef/protocol.md").read_text() + (
+        ROOT / "src/reef/protocol-parts.md"
+    ).read_text()
     assert "#page=" in text
     text = text.lower()
     for form in FILE_PAGE_FORMS:

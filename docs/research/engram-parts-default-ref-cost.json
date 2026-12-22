@@ -1,0 +1,63 @@
+{
+  "fixture_count": 6,
+  "body_sizes": [
+    24000,
+    80000
+  ],
+  "before": {
+    "off": {
+      "protocol_chars": 16112,
+      "load_index_protocol_json_chars": 16475,
+      "recall_result_chars": [
+        1835,
+        1835,
+        1830,
+        1818,
+        1818,
+        1818
+      ],
+      "recall_total_chars": 10954
+    },
+    "on": {
+      "protocol_chars": 17447,
+      "load_index_protocol_json_chars": 17829,
+      "recall_result_chars": [
+        1941,
+        1942,
+        1940,
+        1926,
+        1927,
+        1929
+      ],
+      "recall_total_chars": 11605
+    }
+  },
+  "after": {
+    "off": {
+      "protocol_chars": 16112,
+      "load_index_protocol_json_chars": 16475,
+      "recall_result_chars": [
+        1835,
+        1835,
+        1830,
+        1818,
+        1818,
+        1818
+      ],
+      "recall_total_chars": 10954
+    },
+    "on": {
+      "protocol_chars": 16654,
+      "load_index_protocol_json_chars": 17025,
+      "recall_result_chars": [
+        1898,
+        1899,
+        1897,
+        1883,
+        1884,
+        1886
+      ],
+      "recall_total_chars": 11347
+    }
+  }
+}

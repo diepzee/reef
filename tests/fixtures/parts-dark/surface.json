@@ -1,0 +1,99 @@
+{
+  "recall": {
+    "description": "Answer a question from memory.\n\nReturns the passages that best answer it, best first, each with where it\ncomes from and a ref. Use it for any question about the person or their\nspaces. Open a ref only when its passage is not enough. A passage from\ninside a file names its page, and its ref ends in #page=N.\nA result that moved up may say why. For engrams, engram_chars is the full\nbody length in characters. passage_is_partial=true means text is omitted.\nUse the supplied read_more open call for relevant partial results before\nsaying a detail is missing, or giving a complete list or comparison that\nthe passages do not establish. Missing text does not mean missing facts.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "description": "Why you make this call, in a few words taken from the person's request. Logged privately for the person, to improve Reef.",
+          "type": "string"
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "one question, or use questions instead"
+        },
+        "space": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "search one space only, by its name from load_index; leave\nout to search them all"
+        },
+        "limit": {
+          "default": 5,
+          "type": "integer",
+          "description": "total passages across all questions"
+        },
+        "questions": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1 to 5 questions. Results interleave by rank and list\nzero-based question_indexes for each distinct passage."
+        }
+      },
+      "type": "object",
+      "required": [
+        "reason"
+      ]
+    }
+  },
+  "open": {
+    "description": "Read whole engrams and stored files.\n\nUse it when passages are not enough, or to read an engram's current\nversion before you change it. A file comes as its description, a\nshort-lived link to its bytes and, when Reef has read it, its text with\nevery page marked. A long file is cut at a page: to read on, open its ref\nagain with #page=N at the end.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "description": "Why you make this call, in a few words taken from the person's request. Logged privately for the person, to improve Reef.",
+          "type": "string"
+        },
+        "refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "refs as recall gives them: ``<space>/<path>`` for an engram,\n``<space>/file/<key>`` for a file, or ``<space>/file/<key>#page=N`` to\nread a long file from page N"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "a moment in ISO 8601, to read engrams as they stood then"
+        }
+      },
+      "required": [
+        "reason",
+        "refs"
+      ],
+      "type": "object"
+    }
+  },
+  "origin_main": "5dbe28c767c10baf56df0fac9aba28fefaea54fa"
+}

@@ -49,18 +49,19 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 
+import httpx
 import local_account
 from events import Session, combine, parse_events
 from score import Scored, load, score, write_report
 
 from reef.access import Principal
 from reef.db import DB, transaction_scope
-from reef.engrams import get_engram
+from reef.engrams import get_engram, save_engram
 from reef.identity import person_by_email
 from reef.links import replacement_refs
 from reef.testaccount import readiness
@@ -739,6 +740,30 @@ class LocalTarget:
             reef_version=version("reef"),
         )
 
+    async def seed(self, items: list[dict]) -> None:
+        """Add fictional scenario bodies after the account has been verified.
+
+        :param items: personal refs, titles and loaded fixture bodies
+        """
+        async with transaction_scope():
+            for item in items:
+                space, path = item["ref"].split("/", 1)
+                await save_engram(
+                    self._principal,
+                    space,
+                    path,
+                    item["body"],
+                    title=item["title"],
+                    expected_version=0,
+                    message="Test conversation fixture",
+                    channel="system",
+                )
+        deadline = time.monotonic() + READY_TIMEOUT
+        while not (await readiness(self._principal)).ready:
+            if time.monotonic() > deadline:
+                raise RunError("search was not ready after scenario seeding")
+            await asyncio.sleep(1)
+
     async def read(self, refs: list[str]) -> dict[str, str | dict | None]:
         """Read engram bodies and their replacement notes.
 
@@ -776,11 +801,12 @@ class ProductionTarget:
     async def stop(self) -> None:
         """Nothing to disconnect from."""
 
-    def _cli(self, *arguments: str, timeout: int) -> str:
+    def _cli(self, *arguments: str, timeout: int, input_text: str | None = None) -> str:
         """Run the Reef command line tool, with the test sign-in.
 
         :param arguments: what to give it
         :param timeout: seconds to wait
+        :param input_text: optional JSON passed on stdin, never a command argument
         :returns: its standard output
         :raises RunError: when it does not finish
         """
@@ -792,7 +818,11 @@ class ProductionTarget:
                 env=cli_env(),
                 timeout=timeout,
                 check=False,
-                stdin=subprocess.DEVNULL,
+                **(
+                    {"input": input_text}
+                    if input_text is not None
+                    else {"stdin": subprocess.DEVNULL}
+                ),
             )
         except subprocess.TimeoutExpired as error:
             raise RunError(
@@ -829,6 +859,59 @@ class ProductionTarget:
             fixture_version=str(result.get("fixture_version")),
             reef_version=str(result.get("reef_version")),
         )
+
+    async def seed(self, items: list[dict]) -> None:
+        """Seed the verified test account through its normal write tool.
+
+        :param items: personal refs, titles and loaded fixture bodies
+        :raises RunError: when writing, verification or search readiness fails
+        """
+        request = {
+            "space": "personal",
+            "message": "Test conversation fixture",
+            "engrams": [
+                {
+                    "path": item["ref"].split("/", 1)[1],
+                    "title": item["title"],
+                    "body": item["body"],
+                    "expected_version": 0,
+                }
+                for item in items
+            ],
+        }
+        self._cli(
+            "call",
+            "write",
+            "-",
+            timeout=120,
+            input_text=json.dumps(request, ensure_ascii=False),
+        )
+        loaded = await self.read([item["ref"] for item in items])
+        if any(loaded.get(item["ref"]) != item["body"] for item in items):
+            raise RunError(
+                "Scenario seed did not match the fixture; no conversation played"
+            )
+        token = cli_token()
+        deadline = time.monotonic() + READY_TIMEOUT
+        try:
+            async with httpx.AsyncClient(
+                base_url=PRODUCTION_URL.removesuffix("/mcp"),
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=30,
+            ) as client:
+                while True:
+                    response = await client.get("/api/test-account/ready")
+                    if response.status_code != 200:
+                        raise RunError(
+                            "Test-account readiness refused; check the test sign-in"
+                        )
+                    if response.json().get("ready"):
+                        break
+                    if time.monotonic() > deadline:
+                        raise RunError("search was not ready after scenario seeding")
+                    await asyncio.sleep(1)
+        except (httpx.HTTPError, ValueError):
+            raise RunError("Test-account readiness could not be read") from None
 
     async def read(self, refs: list[str]) -> dict[str, str | dict | None]:
         """Read engram bodies with ``reef open``.
@@ -894,7 +977,7 @@ def account_problem(session: Session, persona: str) -> str | None:
     return None
 
 
-async def check_account(server: Server, persona: str) -> None:
+async def check_account(server: Server, persona: str) -> bool:
     """Stop the run unless Codex reaches the made-up person's memory.
 
     Codex is signed in to whatever account it is signed in to, and every
@@ -903,6 +986,7 @@ async def check_account(server: Server, persona: str) -> None:
 
     :param server: the Reef server to check
     :param persona: the made-up person's persona, from the fixture
+    :returns: whether the verified target protocol advertises engram parts
     :raises AccountCheckFailed: when the index does not carry the persona,
         or Codex did not read it
     """
@@ -912,6 +996,13 @@ async def check_account(server: Server, persona: str) -> None:
         raise AccountCheckFailed(
             f"{problem}. No scenario was played. {server.advice()}"
         )
+    return any(
+        call.ok
+        and call.tool == "load_index"
+        and "Request `outline=true` on a part read"
+        in call.protocol.split("\n\n---\n\n")[0]
+        for call in session.tool_calls
+    )
 
 
 async def run(
@@ -974,11 +1065,12 @@ async def run(
                 "fixture_version": services.fixture_version,
                 "reef_version": services.reef_version,
             }
-            await check_account(target.server, persona)
+            parts_on = await check_account(target.server, persona)
             meta["account_check"] = "passed"
+            meta["parts"] = parts_on
             for scenario in chosen:
                 item, answer = await _play_one(
-                    target, scenario, services.files, text_on
+                    target, scenario, services.files, text_on, parts=parts_on
                 )
                 scored.append(item)
                 answers[item.id] = answer
@@ -990,6 +1082,24 @@ async def run(
             if services is not None:
                 try:
                     await target.reset()
+                    seeded_refs = sorted(
+                        {
+                            item["ref"]
+                            for scenario in chosen
+                            for item in scenario.get("seed", [])
+                        }
+                    )
+                    if seeded_refs:
+                        after_reset = await target.read(seeded_refs)
+                        removed = {
+                            ref: ref in after_reset and after_reset[ref] is None
+                            for ref in seeded_refs
+                        }
+                        meta["seed_cleanup"] = removed
+                        if not all(removed.values()):
+                            raise RunError(
+                                "Scenario fixtures remain after the final reset"
+                            )
                 except Exception as error:  # noqa: BLE001 - reported, not hidden
                     meta["final_reset_failed"] = f"{type(error).__name__}: {error}"
     finally:
@@ -1011,6 +1121,8 @@ async def _play_one(
     scenario: dict,
     files: bool,
     file_text: bool,
+    *,
+    parts: bool = True,
 ) -> tuple[Scored, str]:
     """Play one scenario and score it.
 
@@ -1021,6 +1133,7 @@ async def _play_one(
     :param scenario: the scenario
     :param files: whether the target stores files
     :param file_text: whether the target reads the text in files
+    :param parts: whether the verified target protocol advertises engram parts
     :returns: the verdict, and the last answer
     """
     skipped = score(
@@ -1031,11 +1144,14 @@ async def _play_one(
         file_text=file_text,
         seconds=0,
         bearer=target.server.bearer,
+        parts=parts,
     )
     if skipped.verdict == "skipped":
         return skipped, ""
-    if scenario["kind"] == "write":
+    if scenario["kind"] == "write" or scenario.get("seed"):
         await target.reset()
+    if scenario.get("seed"):
+        await target.seed(scenario["seed"])
     began = time.monotonic()
     session = await asyncio.to_thread(play, scenario, target.server)
     seconds = time.monotonic() - began
@@ -1057,6 +1173,12 @@ async def _play_one(
         file_text=file_text,
         seconds=seconds,
         bearer=target.server.bearer,
+        parts=parts,
+    )
+    item = replace(
+        item,
+        calls=[asdict(call) for call in session.tool_calls],
+        tool_output_chars=sum(len(call.output_text) for call in session.tool_calls),
     )
     return item, session.answer
 

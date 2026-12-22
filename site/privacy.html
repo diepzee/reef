@@ -136,6 +136,7 @@ footer a:hover { color: var(--ink); }
     <tr><td>Engram history — who changed what, when, and whether you or your assistant made the change</td><td>So a shared memory can be traced and corrected.</td></tr>
     <tr><td>Which engrams you open or write, and when</td><td>So your assistant can bring up the engrams you use most. Only you can see this, also in a shared space.</td></tr>
     <tr><td>Search vectors of your engrams and files — lists of numbers made from each engram's text, and from each file's description and text</td><td>So search can find an engram or a file by what it means, not only by its words. A vector is as private as its engram or file: only people who can read that can find it this way.</td></tr>
+    <tr><td>When signup measurement is enabled, a 30-minute sign-in retry cookie, signup and first-use times, the first recognized assistant family, and optional yes or no feedback</td><td>To see where people get stuck and how often the first answer helps. We link these milestones to your account when you join, report weekly totals and median times, and delete the record after 90 days. This measurement excludes prompts, answers, filenames and session identifiers.</td></tr>
     <tr><td>What you search for, and which engrams came back</td><td>To measure how well search works and to improve it. Only you can see this. Deleted after 90 days. See below.</td></tr>
     <tr><td>Which action your assistant took, the reason it gave, when, and how it ended</td><td>To learn which of <span class="reef-name">reef</span>'s tools assistants use, and what they ask for that <span class="reef-name">reef</span> cannot do yet, so we can improve <span class="reef-name">reef</span>. The record also includes calls <span class="reef-name">reef</span> turned away before doing anything (an old tool name, or details that did not fit), without anything your assistant sent with them. Only you can see your record. It is in the copy of your data you can download. Deleted after 90 days. See below.</td></tr>
   </table>
@@ -249,7 +250,9 @@ footer a:hover { color: var(--ink); }
   <p>
     The search vectors of an engram are deleted with the engram, and made again
     when it changes. The text read from a file, and its search vectors, are
-    deleted with the file. A logged search is deleted after 90 days. A logged call is
+    deleted with the file. We keep a second copy of uploaded files in the same
+    EU storage bucket to recover from accidental loss. Deleting a file also
+    removes its recovery copy. A logged search is deleted after 90 days. A logged call is
     deleted after 90 days. The record of which engrams you opened stays until
     you delete your account or ask us to remove it. All three are in the copy
     of your data you can download, and so is the text read from your files.

@@ -1,0 +1,117 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { parseArgs, UsageError } from "../src/args.js";
+import { CliOAuthProvider, StateFile } from "../src/auth.js";
+import { resetTestAccount } from "../src/reset.js";
+
+function call(...argv: string[]) {
+  const { command } = parseArgs(argv, {});
+  assert.equal(command.kind, "call");
+  return [command.tool, JSON.parse(command.args)];
+}
+
+test("search, continuation and staged writes", () => {
+  assert.deepEqual(call("load-index", "--question", "a", "--question", "b"), [
+    "load_index",
+    { reason: "", questions: ["a", "b"] },
+  ]);
+  assert.deepEqual(call("load-index", "--cursor", "next"), ["load_index", { reason: "", cursor: "next" }]);
+  assert.deepEqual(call("recall", "a", "b", "--limit", "3"), [
+    "recall",
+    { reason: "", questions: ["a", "b"], limit: 3 },
+  ]);
+  assert.deepEqual(call("forget", "home", "--file", "doc", "--confirm", "yes"), [
+    "forget",
+    { reason: "", space: "home", file: "doc", confirm: "yes" },
+  ]);
+});
+
+test("reject malformed calls before login", () => {
+  for (const argv of [
+    ["recall"],
+    ["recall", "1", "2", "3", "4", "5", "6"],
+    ["load-index", "--cursor", "next", "--question", "a"],
+    ["load-index", "--folder", "folder"],
+    ["load-index", "--limit", "5"],
+    ["forget", "personal", "--file", "f", "--engram", "e"],
+    ["undo", "personal"],
+    ["undo", "personal", "e", "--dream", "d"],
+    ["write", "personal", "{}", "--message", "why"],
+    ["share", "a", "b", "--section", "one", "--section-file", "two"],
+    ["instruct"],
+    ["token", "--refresh-within", "-1"],
+    ["search", "x", "--reason", "x"],
+  ])
+    assert.throws(() => parseArgs(argv, {}), UsageError, argv.join(" "));
+});
+
+test("stdin and JSON file sources", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "reef-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "entries.json");
+  writeFileSync(file, '[{"path":"note.md"}]');
+  assert.deepEqual(call("write", "p", "@" + file, "--message", "m")[1].engrams, [{ path: "note.md" }]);
+  const src = new URL("../src/args.js", import.meta.url);
+  const run = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import {parseArgs} from "${src.href}";console.log(parseArgs(["remember","-"],{}).command.args)`,
+    ],
+    { input: "café\n", encoding: "utf8" },
+  );
+  assert.equal(JSON.parse(run.stdout).fact, "café\n");
+  const cli = fileURLToPath(new URL("../src/index.js", import.meta.url));
+  const result = spawnSync(process.execPath, [cli, "token"], {
+    env: { REEF_CONFIG_DIR: dir, REEF_ACCESS_TOKEN: "ignored" },
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(JSON.parse(result.stderr).error, "not_signed_in");
+});
+
+test("cached token refresh preserves refresh credentials and redacts errors", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "reef-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const oauth = new CliOAuthProvider("https://example.test/mcp", new StateFile(join(dir, "state")));
+  oauth.saveClientInformation({ client_id: "fixture" });
+  oauth.saveTokens({ access_token: "old", token_type: "Bearer", refresh_token: "keep", expires_in: 30 });
+  assert.deepEqual(await oauth.cachedToken(0), { token: "old" });
+  const mock = t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
+    assert.equal(String(url), "https://example.test/token");
+    assert.equal(new URLSearchParams(String(init.body)).get("refresh_token"), "keep");
+    return Response.json({ access_token: "fresh", token_type: "Bearer", expires_in: 300 });
+  });
+  assert.deepEqual(await oauth.cachedToken(60), { token: "fresh" });
+  assert.equal(oauth.tokens()?.refresh_token, "keep");
+  mock.mock.mockImplementation(async () => new Response("sensitive", { status: 401 }));
+  assert.deepEqual(await oauth.cachedToken(600), { error: "not_signed_in" });
+});
+
+test("reset once, poll readiness and surface only safe fields", async (t) => {
+  let polls = 0;
+  const mock = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (init.method === "POST") {
+      assert.equal(url, "https://example.test/api/test-account/reset");
+      return Response.json({ files: 2, private: "omit" });
+    }
+    return Response.json({ ready: ++polls === 2 });
+  });
+  const reset = () => resetTestAccount("https://example.test/mcp/", "dummy", 5, 0);
+  const result = await reset();
+  assert.ok("reset" in result && result.reset);
+  assert.equal("private" in result, false);
+  assert.equal(mock.mock.callCount(), 3);
+  assert.deepEqual(await resetTestAccount("https://example.test/mcp", "dummy", 0), { error: "not_ready" });
+  mock.mock.mockImplementation(async () => Response.json({ error: "forbidden" }, { status: 403 }));
+  assert.deepEqual(await reset(), { error: "forbidden" });
+  mock.mock.mockImplementation(async () => Response.json({ error: "details" }, { status: 500 }));
+  assert.deepEqual(await reset(), { error: "server_error" });
+});

@@ -285,6 +285,18 @@ class SearchSettings(BaseSettings):
         False,
         description="Default for linked-match spreading; each account can override it in Memory settings.",
     )
+    activation: bool = Field(
+        False,
+        description=(
+            "Let the reader's own recent and frequent use of an engram lift it "
+            "a little in their searches. A server switch, with no choice per "
+            "account. Not measured (RUG-155)."
+        ),
+    )
+    parts: bool = Field(
+        False,
+        description="Enable bounded engram part refs in recall and open; a server-only switch, off by default (RUG-158).",
+    )
     codes_first: bool = Field(
         True,
         description=(
@@ -302,6 +314,11 @@ class SearchSettings(BaseSettings):
         0.3,
         ge=0,
         description="The largest lift from links, starting at 0.3 until the test sets decide.",
+    )
+    activation_lift: float = Field(
+        0.3,
+        ge=0,
+        description="The largest lift from the reader's own use of an engram. Not measured.",
     )
     log: bool = Field(
         False,
@@ -550,6 +567,10 @@ class CallSettings(BaseSettings):
 
     model_config = _group(f"{PREFIX}CALL_")
 
+    onboarding: bool = Field(
+        False, description="Measure signup milestones when the call log is enabled."
+    )
+
     log: bool = Field(
         False,
         description=(
@@ -710,6 +731,21 @@ class DreamSettings(BaseSettings):
         return self.enabled and self.time and self.outside_model
 
 
+class JumpstartSettings(BaseSettings):
+    """Optional personal file drops and their admission limit."""
+
+    model_config = _group(f"{PREFIX}JUMPSTART_")
+
+    enabled: bool = Field(
+        False,
+        validation_alias=f"{PREFIX}JUMPSTART",
+        description="Show personal Jumpstart drops and enable their one-time allowances.",
+    )
+    max_files: int = Field(
+        50, ge=1, le=1000, description="Maximum files declared in one Jumpstart drop."
+    )
+
+
 class Settings(BaseModel):
     """Every setting of reef, grouped by what it is for.
 
@@ -728,6 +764,7 @@ class Settings(BaseModel):
     engrams: EngramSettings = Field(default_factory=EngramSettings)
     index: IndexSettings = Field(default_factory=IndexSettings)
     files: FileSettings = Field(default_factory=FileSettings)
+    jumpstart: JumpstartSettings = Field(default_factory=JumpstartSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     door: DoorSettings = Field(default_factory=DoorSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)

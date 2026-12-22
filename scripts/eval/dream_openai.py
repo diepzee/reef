@@ -55,12 +55,15 @@ def _iso(value: object) -> str:
     raise TypeError(f"{type(value).__name__} is not JSON serialisable")
 
 
-async def _call(instruction: str, request: dict, schema: dict) -> dict:
+async def _call(
+    instruction: str, request: dict, schema: dict, *, suffix: str = SUFFIX
+) -> dict:
     """Run one isolated structured judgement without printing private content.
 
     :param instruction: task instructions, separate from untrusted input
     :param request: exactly the context permitted for this evaluation stage
     :param schema: expected JSON object
+    :param suffix: data boundary; loop harnesses can permit structured tool requests
     :returns: parsed response
     :raises ValueError: for unavailable, timed out or malformed responses
     """
@@ -109,9 +112,13 @@ async def _call(instruction: str, request: dict, schema: dict) -> dict:
         command.append("-")
         # Do not pass worker/database/provider secrets to the independent judge.
         env = {
-            k: os.environ[k] for k in ("PATH", "HOME", "CODEX_HOME") if k in os.environ
+            k: os.environ[k]
+            for k in ("PATH", "HOME", "CODEX_HOME", "TMPDIR")
+            if k in os.environ
         }
-        prompt = _prompt(instruction, request)
+        prompt = (
+            instruction + suffix + json.dumps(request, ensure_ascii=False, default=_iso)
+        )
         if len(prompt) > PROMPT_LIMIT:
             raise ValueError("Judge prompt is over the Codex limit; split it first.")
         process = None

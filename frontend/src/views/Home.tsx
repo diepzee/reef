@@ -4,7 +4,8 @@
  * list and tile views one click away and persisted in localStorage.
  */
 
-import { useState } from "react";
+import { apiGet } from "../api";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { AvatarStack } from "../components/Avatar";
@@ -74,6 +75,15 @@ function SpaceTile({ space }: { space: SpaceIndex }) {
 
 export default function Home() {
   const { index, error } = useIndex();
+  const [setup, setSetup] = useState(false);
+  useEffect(() => {
+    let active = true;
+    apiGet<{ feedback?: string }>("/api/connect").then(
+      result => { if (active) setSetup(Boolean(result?.feedback)); },
+      () => {}, // The permanent Connect link still works when tracking is off.
+    );
+    return () => { active = false; };
+  }, []);
   const spaces = index?.spaces ?? null;
   const [view, setView] = useState<SpacesView>(getSpacesView);
 
@@ -95,6 +105,7 @@ export default function Home() {
             {totalEngrams} {totalEngrams === 1 ? "engram" : "engrams"}
           </span>
         )}
+        <Link to="/connect" className="index-shortcut">Connect</Link>
         <Link to="/index" className="index-shortcut">
           Index
         </Link>
@@ -138,6 +149,10 @@ export default function Home() {
         </Link>
       </div>
 
+      {setup && <Link className="card setup-invite" to="/connect">
+        <strong>Get your first answer from Reef →</strong>
+        <span className="muted">Save a fact, connect an assistant and check what it remembers.</span>
+      </Link>}
       {error && <div className="notice">{error}</div>}
       {!error && spaces === null && <p className="muted">Loading…</p>}
       {spaces !== null && spaces.length === 0 && (

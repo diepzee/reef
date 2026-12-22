@@ -27,22 +27,24 @@ Each method opens the short transactions it needs, armed for the caller.
 embedding service or the reranker.
 """
 
+import asyncio
 import logging
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from itertools import zip_longest
 from uuid import UUID
 
-from reef import filetext, usage
-from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
+from reef import filetext, indexpages, parts, searchlog, usage
+from reef.access import AccessDenied, Principal, accessible_spaces, alias_map, arm
 from reef.activity import whats_new
 from reef.attachments import S3ObjectStore, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
 from reef.db import transaction_scope
 from reef.engrams import get_engram, get_engram_as_of
-from reef.indexbudget import budget_index, index_chars, rank_main_engrams
+from reef.indexbudget import index_chars, rank_main_engrams
 from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
@@ -82,7 +84,14 @@ NOT_FOUND = "not_found"
 
 @method("load_index")
 async def load_index(
-    caller: Caller, reason: str, space: str | None = None, folder: str | None = None
+    caller: Caller,
+    reason: str,
+    space: str | None = None,
+    folder: str | None = None,
+    cursor: str | None = None,
+    question: str | None = None,
+    questions: list[str] | None = None,
+    limit: int = 5,
 ) -> dict:
     """Return the operating protocol, the persona and the index, per space.
 
@@ -94,33 +103,71 @@ async def load_index(
     display name, so the assistant knows who will read what it writes there,
     and says what the caller may do there and who owns it.
 
+    Folder views preserve child-folder summaries. Continuations page only
+    direct engrams and undisplayed child-folder lines. Their remaining count
+    refers to those lines, not descendants behind a folder. Changed listing
+    membership restarts explicitly; edits retaining paths and membership
+    do not. Expansions omit protocol and persona.
+
     The web app's ``/api/index`` keeps the full :func:`reef.context.build_index`
     payload; this shaping is for assistants only.
 
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param space: one space by the caller's alias, or all spaces
-    :param folder: folder to expand in that space; requires space
-    :returns: ``operating_protocol`` (the protocol, then the persona), then
+    :param folder: folder to page in that space; requires space; omits protocol
+    :param cursor: copy from next, without space or folder; omits protocol
+    :param question: optionally include recall results on the first call
+    :param questions: several questions instead of one
+    :param limit: total passages in the optional recall field
+    :returns: on first calls, ``operating_protocol`` (protocol and persona), then
         ``spaces``. Each space has ``alias``, ``role`` (the caller's own, see
         :func:`_role`), ``owner`` (the owner's display name), ``members``,
         ``files`` (how many ready files it holds) and ``engrams``, one line
         each (see :func:`_engram_line`). A collapsed index adds ``folders``
-        to each space and a ``notice`` explaining what is omitted
+        to each space. Pages add ``remaining``, ``notice`` and, only when
+        needed, ``next``; explicit restarts add an ``error`` code
     :raises MethodError: unknown_space for an inaccessible space, or
-        invalid_path for a folder without a space or a malformed folder
+        invalid_path for a malformed folder, invalid_index_cursor for a bad
+        continuation, or index_budget_too_small when no useful page fits
     """
     principal = caller.principal
+    space, folder, cursor = space or None, folder or None, cursor or None
+    search = question is not None or questions is not None
+    if search:
+        if cursor or folder:
+            raise MethodError("index_search_scope")
+        queries = _queries(question, questions)
+    result = await _index(principal, space, folder, cursor)
+    # End the index transaction before waiting on search services.
+    if search:
+        result["recall"] = await _recall(
+            principal, queries, space, limit, questions is not None
+        )
+    return result
+
+
+async def _index(
+    principal: Principal, space: str | None, folder: str | None, cursor: str | None
+) -> dict:
+    """Build the budgeted index independently of optional passages."""
+    continuation = cursor is not None or folder is not None
+    position = None
+    if cursor is not None:
+        if space is not None or folder is not None:
+            raise MethodError("invalid_index_cursor")
+        position = indexpages.decode_cursor(cursor)
+        space, folder = position.space, position.folder
     if folder is not None and space is None:
         raise MethodError("invalid_path")
     prefix = (folder or "").removesuffix("/")
     if (folder and folder.startswith("/")) or (
         prefix and any(part in ("", ".", "..") for part in prefix.split("/"))
     ):
-        raise MethodError("invalid_path")
+        raise MethodError("invalid_index_cursor" if cursor else "invalid_path")
     prefix = prefix + "/" if prefix else ""
     async with transaction_scope():
-        protocol = await build_instructions(principal)
+        protocol = await build_instructions(principal) if not continuation else None
         index = asdict(await build_index(principal))
         aliases = await alias_map(principal)
         spaces = {space.id: space for space in await accessible_spaces(principal)}
@@ -131,8 +178,13 @@ async def load_index(
             ).where(Membership.person_id == principal.person_id)
         }
         space_ids = {alias: space_id for space_id, alias in aliases.items()}
-        if space is not None and space not in space_ids:
-            raise MethodError("unknown_space")
+        lost_scope = space is not None and space not in space_ids
+        if lost_scope:
+            if position is None:
+                raise MethodError("unknown_space")
+            # A revoked membership or renamed alias invalidates the scope.
+            # Restart from the readable overview without leaking old rows.
+            space, folder, prefix = None, None, ""
         index["spaces"] = [
             item for item in index["spaces"] if space is None or item["alias"] == space
         ]
@@ -162,10 +214,41 @@ async def load_index(
             )
         result = {"spaces": shaped}
         budget = get_settings().index.budget_chars
-        if index_chars(result) > budget:
-            ranked = await rank_main_engrams(principal, index["spaces"])
-            result = budget_index(shaped, ranked, prefix, budget)
-    return {"operating_protocol": protocol, **result}
+        if cursor is None:
+            if folder:
+                result.update(remaining=0, notice=indexpages.OMITTED)
+            if index_chars(result) <= budget:
+                return (
+                    result
+                    if continuation
+                    else {"operating_protocol": protocol, **result}
+                )
+        ranked = await rank_main_engrams(principal, index["spaces"])
+        entries = indexpages.listing(shaped, ranked, prefix)
+        scope_ids = {item["alias"]: space_ids[item["alias"]] for item in shaped}
+        snapshot = indexpages.snapshot_of(entries, scope_ids, budget)
+        changed = position is not None and (lost_scope or position.snapshot != snapshot)
+        error = (
+            "space_unavailable" if lost_scope else "index_changed" if changed else None
+        )
+        if position is None or changed:
+            position = indexpages.Cursor(space, folder, snapshot)
+        leaf = folder is not None and not any(
+            entry.key == "folders" for entry in entries
+        )
+        if leaf or (cursor is not None and not changed):
+            result = indexpages.page(shaped, entries, position, budget, error=error)
+        else:
+            result = indexpages.overview(
+                shaped,
+                ranked,
+                entries,
+                position,
+                budget,
+                continuation=continuation,
+                error=error,
+            )
+    return result if continuation else {"operating_protocol": protocol, **result}
 
 
 def _engram_line(engram: dict, files: int, space: str = "") -> str:
@@ -218,9 +301,11 @@ def _role(principal: Principal, space: Space, membership: str | None) -> str:
 async def recall(
     caller: Caller,
     reason: str,
-    question: str,
+    question: str | None = None,
     space: str | None = None,
     limit: int = 5,
+    *,
+    questions: list[str] | None = None,
 ) -> list[dict]:
     """Return the passages that best answer a question, best first.
 
@@ -235,6 +320,7 @@ async def recall(
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param question: the question, in the person's words
+    :param questions: alternatively, one to five questions sharing the limit
     :param space: search one space, by the caller's name for it; all when None
     :param limit: how many passages, at most
     :returns: one dict per hit: ``kind`` (``engram`` or ``file``), ``space``,
@@ -244,17 +330,103 @@ async def recall(
         switched on, a file passage comes from inside the file when its
         text matches, and a file item adds ``page`` (the page the passage
         is from, or None) and ends its ``ref`` in ``#page=N`` when there is
-        one.
+        one. Engrams include ``engram_chars`` (body characters) and
+        ``passage_is_partial``. When parts are enabled, a partial passage
+        above 6,000 body characters uses its versioned part as ``ref`` and
+        names the whole engram in ``whole_ref``; ``heading_path`` locates
+        the passage. Other partial results retain their ``read_more`` call.
     :raises MethodError: ``unknown_space`` when ``space`` names no space of
         the caller's
     """
-    principal = caller.principal
-    try:
-        hits = await search_engrams(
-            principal, question, space, limit, log=True, passages=True
-        )
-    except AccessDenied:
-        raise MethodError("unknown_space") from None
+    return await _recall(
+        caller.principal,
+        _queries(question, questions),
+        space,
+        limit,
+        questions is not None,
+    )
+
+
+def _queries(question: str | None, questions: list[str] | None) -> list[str]:
+    """Accept the original singular form or a bounded batch."""
+    if question is not None and questions is None:
+        return [question]
+    if question is not None or not questions or len(questions) > 5:
+        raise MethodError("invalid_questions")
+    cleaned = [q.replace("\x00", "").strip() for q in questions]
+    if not all(cleaned):
+        raise MethodError("invalid_questions")
+    return cleaned
+
+
+async def _recall(
+    principal: Principal, queries: list[str], space: str | None, limit: int, batch: bool
+) -> list[dict]:
+    """Search once per distinct question, preserving the original positions."""
+    if not batch:
+        try:
+            return await _one_question(principal, queries[0], space, limit)
+        except AccessDenied:
+            raise MethodError("unknown_space") from None
+
+    limit = max(1, min(limit, get_settings().search.max_results))
+    positions: dict[str, list[int]] = {}
+    for index, query in enumerate(queries):
+        positions.setdefault(query, []).append(index)
+    # No question should be primed by a faster sibling's search log.
+    earlier = []
+    session = usage.current_session_id()
+    if session and get_settings().search.log:
+        try:
+            async with transaction_scope():
+                await arm(principal)
+                earlier = await searchlog.earlier_results(principal, session)
+        except Exception as error:  # noqa: BLE001
+            # As in search._lift_order, history is optional.
+            logger.warning("batch history unavailable (%s)", type(error).__name__)
+    # Let every search release its database connection before raising.
+    # Cancelling a sibling during BEGIN can strand a pooled connection.
+    answers = await asyncio.gather(
+        *(_one_question(principal, q, space, limit, earlier) for q in positions),
+        return_exceptions=True,
+    )
+    results = []
+    for answer in answers:
+        if isinstance(answer, AccessDenied):
+            raise MethodError("unknown_space")
+        if isinstance(answer, BaseException):
+            raise answer
+        results.append(answer)
+
+    # Interleave ranks in input order. Two questions may find different
+    # passages of one long note. Keep both when the text differs.
+    merged: dict[tuple[str, str], dict] = {}
+    for rank in zip_longest(*results):
+        for indexes, hit in zip(positions.values(), rank, strict=True):
+            if hit is None:
+                continue
+            key = (hit["ref"], hit["passage"])
+            if key not in merged:
+                if len(merged) >= limit:
+                    continue
+                merged[key] = {**hit, "question_indexes": []}
+            merged[key]["question_indexes"].extend(indexes)
+    for hit in merged.values():
+        hit["question_indexes"] = sorted(set(hit["question_indexes"]))
+    return list(merged.values())
+
+
+async def _one_question(
+    principal: Principal,
+    question: str,
+    space: str | None,
+    limit: int,
+    earlier: list[list[UUID]] | None = None,
+) -> list[dict]:
+    """Use the ordinary ranked search and visibility checks for each question."""
+    hits = await search_engrams(
+        principal, question, space, limit, log=True, passages=True, earlier=earlier
+    )
     if not hits:
         return []
     async with transaction_scope():
@@ -304,6 +476,11 @@ async def _sources(
                 row["updated_at"].isoformat(),
             )
     if files:
+        from reef.folders import file_folder_paths
+
+        paths = await file_folder_paths([hit["key"] for hit in files])
+        for hit in files:
+            hit["folder"] = paths.get(hit["key"])
         rows = await Attachment.select(
             Attachment.space_id, Attachment.object_key, Attachment.created_at
         ).where(
@@ -332,7 +509,8 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             "kind": "file",
             "space": space,
             "engram": None,
-            "title": hit["filename"] or hit["key"].rsplit("/", 1)[-1],
+            "title": hit["filename"],
+            "folder": hit.get("folder"),
             "passage": hit["snippet"],
             "author": author,
             "updated_at": updated_at,
@@ -345,7 +523,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             if page is not None:
                 item["ref"] += f"#page={page}"
         return item
-    return {
+    item = {
         "kind": "engram",
         "space": space,
         "engram": hit["path"],
@@ -357,7 +535,28 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
         **({"replaced_by": hit["replaced_by"]} if hit.get("replaced_by") else {}),
         **({"replaces": hit["replaces"]} if hit.get("replaces") else {}),
         **_recall_path(hit),
+        **{
+            key: hit[key]
+            for key in (
+                "engram_chars",
+                "passage_is_partial",
+            )
+            if key in hit
+        },
     }
+    if item.get("passage_is_partial"):
+        if get_settings().search.parts and hit.get("part_ref"):
+            item["whole_ref"] = item["ref"]
+            item["ref"] = hit["part_ref"]
+        else:
+            item["read_more"] = {
+                "tool": "open",
+                "arguments": {"refs": [hit.get("part_ref", item["ref"])]},
+            }
+        for key in ("heading_path",):
+            if key in hit:
+                item[key] = hit[key]
+    return item
 
 
 def _recall_path(hit: dict) -> dict:
@@ -378,9 +577,13 @@ def _recall_path(hit: dict) -> dict:
 
 @method("open")
 async def open(
-    caller: Caller, reason: str, refs: list[str], as_of: str | None = None
+    caller: Caller,
+    reason: str,
+    refs: list[str],
+    as_of: str | None = None,
+    outline: bool = False,
 ) -> list[dict]:
-    """Read whole engrams and stored files by reference, in the order asked.
+    """Read engrams, versioned parts and files by reference, in the order asked.
 
     An engram comes whole, with its links. With ``as_of`` it comes as it
     stood at that moment, from its history, without a version or links:
@@ -400,8 +603,10 @@ async def open(
         ``<space>/<path>`` or ``<space>/file/<key>``, the latter possibly
         ending in ``#page=N`` to read a long file from page N (the last
         page when N is past it; a file that fits comes whole). Any other
-        anchor on a file makes the reference malformed.
+        anchor on a file makes the reference malformed. Copy ``#part=``
+        fragments from recall to read a bounded, versioned engram part.
     :param as_of: a moment in ISO 8601, to read engrams as they stood then
+    :param outline: include a capped heading outline on part reads
     :returns: one dict per reference, carrying the ``ref``. A reference to
         nothing, or to something the caller may not read, gives
         ``{"ref", "error": "not_found"}``. A file adds, with reading
@@ -414,11 +619,37 @@ async def open(
     """
     moment = _moment(as_of, "invalid_as_of")
     async with transaction_scope():
-        return [await _open_one(caller.principal, ref, moment, as_of) for ref in refs]
+        cache: dict[tuple[str, str], tuple[dict, parts.Document]] = {}
+        result = []
+        count = 0
+        for ref in refs:
+            if get_settings().search.parts and ".md#part=" in ref:
+                count += 1
+                if count > parts.MAX_PARTS:
+                    result.append(
+                        {
+                            "ref": ref,
+                            "error": "too_many_parts",
+                            "message": "Open at most eight parts per call.",
+                        }
+                    )
+                    continue
+            result.append(
+                await _open_one(
+                    caller.principal, ref, moment, as_of, outline=outline, cache=cache
+                )
+            )
+        return result
 
 
 async def _open_one(
-    principal: Principal, ref: str, moment: datetime | None, as_of: str | None
+    principal: Principal,
+    ref: str,
+    moment: datetime | None,
+    as_of: str | None,
+    *,
+    outline: bool = False,
+    cache: dict[tuple[str, str], tuple[dict, parts.Document]] | None = None,
 ) -> dict:
     """Read what one reference names, or say it is not found.
 
@@ -426,10 +657,16 @@ async def _open_one(
     :param ref: the reference
     :param moment: the moment to read engrams as of, or None for now
     :param as_of: that moment as the caller wrote it
+    :param outline: include the capped outline for a part
+    :param cache: authorized part sources and parses for this call only
     :returns: what was read, or the not-found answer
     """
     found = None
     parsed = _parse_ref(ref)
+    key = (parsed.space, parsed.locator) if parsed else None
+    if parsed and parsed.part and cache is not None and key in cache:
+        found, document = cache[key]
+        return await _part_result(principal, ref, parsed, found, document, outline)
     if parsed is not None:
         try:
             if parsed.kind == "file":
@@ -441,13 +678,65 @@ async def _open_one(
                     principal, parsed.space, parsed.locator, moment, as_of
                 )
             else:
-                found = await _read_engram(principal, parsed.space, parsed.locator)
+                found = (
+                    await _read_engram(
+                        principal, parsed.space, parsed.locator, part=parsed.part
+                    )
+                    if parsed.part
+                    else await _read_engram(principal, parsed.space, parsed.locator)
+                )
         # A space the caller has no name for: as good as an engram not there.
         except AccessDenied:
             found = None
     if found is None:
+        if get_settings().search.parts and parsed is None and ".md#part=" in ref:
+            return {
+                "ref": ref,
+                "error": "invalid_part",
+                "message": "Copy a complete part ref from recall or open.",
+            }
         return {"ref": ref, "error": NOT_FOUND}
+    if parsed.part is not None:
+        document = await asyncio.to_thread(parts.Document, found.pop("body"))
+        for field in ("version", "links", "linked_from", "tags"):
+            found.pop(field, None)
+        if cache is not None:
+            cache[key] = (found.copy(), document)
+        return await _part_result(principal, ref, parsed, found, document, outline)
     return {"ref": ref, **found}
+
+
+async def _part_result(
+    principal: Principal,
+    ref: str,
+    parsed: "Ref",
+    found: dict,
+    document: parts.Document,
+    outline: bool,
+) -> dict:
+    """Shape a cached authorized source and record only the core's share.
+
+    :param principal: authorized reader
+    :param ref: supplied part ref
+    :param parsed: parsed reference
+    :param found: metadata, with a private usage ID for current reads
+    :param document: immutable body source
+    :param outline: include a capped outline
+    :returns: public literal part payload
+    """
+    result = await asyncio.to_thread(
+        document.read, f"{parsed.space}/{parsed.locator}", parsed.part, outline=outline
+    )
+    metadata = found.copy()
+    engram_id = metadata.pop("_engram_id", None)
+    if "error" not in result and engram_id is not None:
+        await usage.record(
+            principal,
+            engram_id,
+            AccessKind.READ,
+            weight=(parsed.part.end - parsed.part.start) / len(document.body),
+        )
+    return {"ref": ref, **metadata, **result}
 
 
 @dataclass(frozen=True)
@@ -456,12 +745,14 @@ class Ref:
 
     ``kind`` is ``engram`` or ``file``; ``locator`` is the engram's path or
     the file's key; ``page`` is the page a file reference ends in, if any.
+    ``part`` carries an engram's body digest and absolute character range.
     """
 
     space: str
     kind: str
     locator: str
     page: int | None = None
+    part: parts.Part | None = None
 
 
 def _parse_ref(ref: str) -> Ref | None:
@@ -490,22 +781,33 @@ def _parse_ref(ref: str) -> Ref | None:
         if match is None or int(match.group(1)) < 1:
             return None
         return Ref(space, "file", key, int(match.group(1)))
+    if get_settings().search.parts and hash_ and anchor.startswith("part="):
+        part = parts.parse(anchor)
+        return (
+            Ref(space, "engram", named, part=part)
+            if named.endswith(".md") and part
+            else None
+        )
     return Ref(space, "engram", rest)
 
 
-async def _read_engram(principal: Principal, space: str, path: str) -> dict | None:
+async def _read_engram(
+    principal: Principal, space: str, path: str, *, part: parts.Part | None = None
+) -> dict | None:
     """Read one engram as it is now, and record the read.
 
     :param principal: the caller
     :param space: the caller's name for its space
     :param path: its path
+    :param part: skip links and defer usage until a part has been validated
     :returns: the engram, or None
     :raises AccessDenied: when the caller has no space of that name
     """
     engram = await get_engram(principal, space, path)
     if engram is None:
         return None
-    await usage.record(principal, engram.id, AccessKind.READ)
+    if part is None:
+        await usage.record(principal, engram.id, AccessKind.READ)
     replaced = await replacement_refs(principal, [engram.id])
     return {
         "kind": "engram",
@@ -516,7 +818,7 @@ async def _read_engram(principal: Principal, space: str, path: str) -> dict | No
         "body": engram.body,
         "version": engram.version,
         "updated_at": engram.updated_at.isoformat(),
-        **await links_of(principal, engram.id),
+        **({"_engram_id": engram.id} if part else await links_of(principal, engram.id)),
         **({"replaced_by": replaced[engram.id]} if engram.id in replaced else {}),
     }
 
@@ -577,6 +879,10 @@ async def _read_file(
         return None
     ttl = get_settings().files.signed_url_ttl_seconds
     filename = attachment.filename or key.rsplit("/", 1)[-1]
+    from reef.folders import folder_paths
+    from reef.library import display_name
+
+    paths = await folder_paths([attachment.space_id])
     url = await S3ObjectStore().signed_url(
         key, ttl, mime=attachment.mime, filename=filename
     )
@@ -584,7 +890,8 @@ async def _read_file(
         "kind": "file",
         "space": space,
         "key": key,
-        "filename": filename,
+        "filename": display_name(attachment.filename, key, attachment.mime),
+        "folder": paths.get(attachment.folder_id, {}).get("path"),
         "mime": attachment.mime,
         "size": attachment.byte_size,
         "description": attachment.description,
@@ -673,7 +980,8 @@ async def brief(
     """Return the engrams that bear on a topic, ready to advise or prepare on.
 
     Ranked by :func:`reef.search.search_engrams`, engrams only. It is never
-    primed: the session must not decide what gets recorded as use. Spreading
+    primed: the session must not decide what gets recorded as use. For the
+    same reason the reader's activation does not lift it. Spreading
     still applies. With reading of files switched on, files are not searched,
     so none takes the place of
     an engram. A log, an engram tagged ``log``, gives its last ``entries``
@@ -711,6 +1019,7 @@ async def brief(
             BRIEF_ENGRAMS,
             log=False,
             earlier=[],
+            activation=False,
             files=not get_settings().reading.enabled,
         )
     except AccessDenied:

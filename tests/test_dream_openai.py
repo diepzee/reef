@@ -46,7 +46,7 @@ async def test_codex_answer_is_isolated(monkeypatch, caplog):
     assert "PRIVATE QUESTION" not in " ".join(args)
     assert "PRIVATE QUESTION" in captured["input"]
     assert not Path(args[args.index("--cd") + 1]).exists()
-    assert set(captured["kwargs"]["env"]) <= {"PATH", "HOME", "CODEX_HOME"}
+    assert set(captured["kwargs"]["env"]) <= {"PATH", "HOME", "CODEX_HOME", "TMPDIR"}
     assert "PRIVATE QUESTION" not in caplog.text
 
 

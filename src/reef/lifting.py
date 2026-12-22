@@ -1,8 +1,9 @@
-"""Lift matching engrams using this session and readable links.
+"""Lift matching engrams using this session, readable links and the reader's use.
 
 All inputs are plain values. Nothing is read or stored here.
 """
 
+import math
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -80,6 +81,20 @@ def linked_weights(
     return {target: sum(parts.values()) for target, parts in origins.items()}, origins
 
 
+def used_share(activation: float) -> float:
+    """Map an activation to a share between 0 and 1.
+
+    The logistic function ``1 / (1 + exp(-activation))``. It is fixed, so it
+    needs nothing but the engram's own activation, and it rises with it.
+    Activation is the logarithm of a sum of faded uses, so the share equals
+    ``sum / (1 + sum)``: one use an hour ago gives a half.
+
+    :param activation: the reader's activation of one engram, see :mod:`reef.usage`
+    :returns: the share of the largest lift
+    """
+    return 1 / (1 + math.exp(-activation))
+
+
 @dataclass(frozen=True)
 class Why:
     """The match place and the sources of weight for an engram that rose."""
@@ -87,6 +102,7 @@ class Why:
     place_by_match: int
     primed: bool
     linked_from: tuple[UUID, ...]
+    used_before: bool = False
 
 
 def lift(
@@ -97,6 +113,8 @@ def lift(
     *,
     priming_lift: float,
     spreading_lift: float,
+    activation: dict[UUID, float] | None = None,
+    activation_lift: float = 0.0,
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, Why]]:
     """Sort engrams by a bounded lift while keeping every file in its slot.
 
@@ -106,6 +124,8 @@ def lift(
     :param origins: contributions by the direct sender
     :param priming_lift: maximum factor added by priming
     :param spreading_lift: maximum factor added by spreading
+    :param activation: the reader's activation of the engrams they have used
+    :param activation_lift: maximum factor added by the reader's own use
     :returns: the new order and notes only for engrams that rose
     """
     places = {
@@ -113,9 +133,10 @@ def lift(
         for place, (kind, row_id) in enumerate(candidates, 1)
         if kind == "page"
     }
+    used = {row_id: used_share(value) for row_id, value in (activation or {}).items()}
 
     def score(row_id: UUID) -> float:
-        """Return a candidate's score from its place and its two shares.
+        """Return a candidate's score from its place and its three shares.
 
         :param row_id: the engram
         :returns: the score used for a stable sort
@@ -126,6 +147,7 @@ def lift(
             (1 / places[row_id])
             * (1 + priming_lift * primed_share)
             * (1 + spreading_lift * linked_share)
+            * (1 + activation_lift * used.get(row_id, 0.0))
         )
 
     ordered = iter(sorted(places, key=score, reverse=True))
@@ -137,12 +159,13 @@ def lift(
     for place, (kind, row_id) in enumerate(ranking, 1):
         if kind != "page" or place >= places[row_id]:
             continue
-        if not (primed.get(row_id, 0.0) or linked.get(row_id, 0.0)):
+        if not (primed.get(row_id, 0.0) or linked.get(row_id, 0.0) or row_id in used):
             continue
         parts = origins.get(row_id, {})
         notes[row_id] = Why(
             place_by_match=places[row_id],
             primed=primed.get(row_id, 0.0) > 0,
             linked_from=tuple(sorted(parts, key=parts.get, reverse=True)[:LINKED_FROM]),
+            used_before=row_id in used,
         )
     return ranking, notes

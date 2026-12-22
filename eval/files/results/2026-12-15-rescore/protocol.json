@@ -1,0 +1,12 @@
+{
+  "rescored_at": "2026-12-15T17:37:02.881551+00:00",
+  "operation": "Offline correction; no new retrieval, model or database calls",
+  "sha256": {
+    "eval/files/results/2026-12-15-first/files.json": "647b66526dd51119e603b7e920bf890f7495e972b625dafad53018cc763e1443",
+    "eval/files/results/2026-12-15-first/questions.json": "01f4dd180797c960fea969f96852e60d3c918ba2f0091ab71c7726aa91417795",
+    "eval/files/results/2026-12-15-first/summary.json": "c31d058e7f0ca1c6dc05410a93a9990e53a0300ce61596adeaaa5f8a4ea7c585",
+    "eval/files/SCORE-CORRECTION.md": "65519a62893ff3576585e74f801fd08df45d487268af4616d3975624affa9ed4",
+    "scripts/eval/file_library.py": "caebb94e91f12b3e47cb64c3f019f7d65436e5b63f3c8db3ebe30984270410d4",
+    "scripts/eval/file_library_rescore.py": "7c1631539b0dca5460f2664539c91f17470f426b261a73c4c36356fd41686f6c"
+  }
+}

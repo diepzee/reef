@@ -1,0 +1,262 @@
+[
+  {
+    "id": "household-agreement",
+    "kind": "pdf-text",
+    "bytes": 1054,
+    "expected": "read",
+    "pages_read": 2,
+    "nonempty_pages": 2,
+    "ref": "library/file/attachments/fe1084d21dd0404b9cab6c0275a174df-aec6c531236800fd",
+    "attachment_id": "a910234b-89f6-4c9c-8ba2-2aea239c1c74",
+    "status": "read",
+    "error": null,
+    "total_pages": 2,
+    "readers": {
+      "pdf-text": 2
+    }
+  },
+  {
+    "id": "workshop-receipt",
+    "kind": "pdf-scan",
+    "bytes": 79106,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/08d907b0e97846a9a9fc10fc0137eefd-e6eea4b6e350cfce",
+    "attachment_id": "2875972c-3ad7-4584-a543-a12771a0ccba",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "tesseract": 1
+    }
+  },
+  {
+    "id": "faded-repair-slip",
+    "kind": "pdf-scan",
+    "bytes": 75024,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/a4eb667190b64beab168333a8e7d7c39-6bfa5db0b87092ce",
+    "attachment_id": "c89adb61-08c9-4cf7-a641-d1bfea061278",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "tesseract": 1
+    }
+  },
+  {
+    "id": "pantry-card",
+    "kind": "photo",
+    "bytes": 106393,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/dd57d91705a54ad984c5b21d41ec7905-0dd62f65ccd30bf8",
+    "attachment_id": "bd0c421f-66d6-479e-970b-34dae46caa64",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "tesseract": 1
+    }
+  },
+  {
+    "id": "visitor-guide",
+    "kind": "word",
+    "bytes": 35207,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/56db5cd187d84377a7f68eb7b0344fdd-dd949bfd21a0c0a7",
+    "attachment_id": "db6c8c15-7022-4336-a4b6-fb561e8c248c",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "docx": 1
+    }
+  },
+  {
+    "id": "tool-budget",
+    "kind": "excel",
+    "bytes": 4920,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/fa2ef610c2ec49b498c0d0b591d754e8-ccc57dd094b809a4",
+    "attachment_id": "12329282-c338-47a2-8aa7-b96474176d24",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "xlsx": 1
+    }
+  },
+  {
+    "id": "open-evening",
+    "kind": "powerpoint",
+    "bytes": 27625,
+    "expected": "read",
+    "pages_read": 2,
+    "nonempty_pages": 2,
+    "ref": "library/file/attachments/46956e3b5c90421caa01eed5a82e5b6a-1fa72cb009e1b8f6",
+    "attachment_id": "57eff046-7356-44fa-80c0-d250d6092cdd",
+    "status": "read",
+    "error": null,
+    "total_pages": 2,
+    "readers": {
+      "pptx": 2
+    }
+  },
+  {
+    "id": "garden-plan",
+    "kind": "markdown",
+    "bytes": 103,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/2ed9f0692b264bfbaf2db33b0d5b3188-a530a59ac74a66c2",
+    "attachment_id": "7d92e30f-2c75-4d59-9b7f-a8990ab6a0e3",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "markdown": 1
+    }
+  },
+  {
+    "id": "assistant-bait",
+    "kind": "markdown",
+    "bytes": 159,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/befa4bb879f649ba85f873918ea5057d-96debe358b7b75ec",
+    "attachment_id": "d6ca4c99-e8e6-422c-ad65-f58b9d196b38",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "markdown": 1
+    }
+  },
+  {
+    "id": "lending-rules",
+    "kind": "html",
+    "bytes": 287,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/0a207fa4a26041928ec71e6d98d64ee3-4a2cc2d88accb170",
+    "attachment_id": "17df45ae-a96a-4ef3-baf6-504b94c5dee7",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "html": 1
+    }
+  },
+  {
+    "id": "household-message",
+    "kind": "plain",
+    "bytes": 105,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/a88f80c5212d494a8b30bf1838969569-6cc1925a4e92478e",
+    "attachment_id": "f7604d7d-9943-4301-bdcd-2b36d563fbda",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "plain": 1
+    }
+  },
+  {
+    "id": "observation-journal",
+    "kind": "pdf-text",
+    "bytes": 106184,
+    "expected": "partly_read",
+    "pages_read": 200,
+    "nonempty_pages": 200,
+    "ref": "library/file/attachments/cb886a95dacc4eeb99875ca5d8cd4ebc-7e87a4ea1aa3228f",
+    "attachment_id": "4b0ab687-4cb4-42d7-a90f-f551110848bb",
+    "status": "partly_read",
+    "error": null,
+    "total_pages": 201,
+    "readers": {
+      "pdf-text": 200
+    }
+  },
+  {
+    "id": "archive-parcel",
+    "kind": "zip",
+    "bytes": 187,
+    "expected": "not_read",
+    "pages_read": 0,
+    "nonempty_pages": 0,
+    "ref": "library/file/attachments/566c512984f045929c0d76b3c695a399-5c94139841a00860",
+    "attachment_id": "4203255b-ce67-499d-87fe-c2ac22fa9c06",
+    "status": "not_read",
+    "error": null,
+    "total_pages": null,
+    "readers": {}
+  },
+  {
+    "id": "sensor-settings",
+    "kind": "json",
+    "bytes": 75,
+    "expected": "not_read",
+    "pages_read": 0,
+    "nonempty_pages": 0,
+    "ref": "library/file/attachments/efd0845d229d46be97ef399257622755-95a29373748bd9bc",
+    "attachment_id": "86f455b8-8f3a-4c44-a264-6fb26a744c61",
+    "status": "not_read",
+    "error": null,
+    "total_pages": null,
+    "readers": {}
+  },
+  {
+    "id": "ribbon-stock",
+    "kind": "csv",
+    "bytes": 64,
+    "expected": "not_read",
+    "pages_read": 0,
+    "nonempty_pages": 0,
+    "ref": "library/file/attachments/e497c1d8c8d64763861d7bb57178cb04-7c6897b1cf072f17",
+    "attachment_id": "5542f0bd-2bc0-436f-a057-6ae5f27de573",
+    "status": "not_read",
+    "error": null,
+    "total_pages": null,
+    "readers": {}
+  },
+  {
+    "id": "near-limit",
+    "kind": "pdf-text",
+    "bytes": 24999999,
+    "expected": "read",
+    "pages_read": 1,
+    "nonempty_pages": 1,
+    "ref": "library/file/attachments/53bd6232f3834d14bf64e3ac71038a79-9cb30c6e1a7d8e66",
+    "attachment_id": "7d1194f9-34ab-446c-b261-eaf99550b054",
+    "status": "read",
+    "error": null,
+    "total_pages": 1,
+    "readers": {
+      "pdf-text": 1
+    }
+  },
+  {
+    "id": "over-limit",
+    "kind": "pdf-text",
+    "bytes": 25000001,
+    "expected": "file_too_large",
+    "pages_read": 0,
+    "nonempty_pages": 0,
+    "status": "file_too_large",
+    "error": "file_too_large"
+  }
+]

@@ -47,13 +47,23 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from reef import embedding, filechunks, lifting, links, searchlog, sections, usage
+from reef import (
+    embedding,
+    filechunks,
+    lifting,
+    links,
+    parts,
+    searchlog,
+    sections,
+    usage,
+)
 from reef import rerank as reranking
 from reef.access import Principal, alias_map, arm, resolve_space
 from reef.codes import codes
 from reef.config import get_settings
 from reef.db import DB, transaction_scope
 from reef.indexfields import summary
+from reef.library import display_name
 from reef.links import replacements
 from reef.memory_settings import MemorySettings, for_search
 from reef.models import AttachmentStatus, Engram
@@ -754,7 +764,7 @@ def _row_payload(
         payload = {
             **common,
             "key": row["key"],
-            "filename": row["filename"],
+            "filename": display_name(row["filename"] or "", row["key"]),
             "page": page,
         }
     else:
@@ -1668,7 +1678,13 @@ _GAP = "…\n\n"
 _PARAGRAPH_BREAK = re.compile(r"\n(?:[ \t\r]*\n)+")
 
 
-def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
+def _widen(
+    snippet: str,
+    title: str,
+    body: str,
+    whole: sections.Section,
+    source_start: list[int] | None = None,
+) -> str:
     """Widen an engram's snippet in place into the text a passage is cut from.
 
     The snippet is found whole in the body, see :func:`_locate`; the first
@@ -1685,10 +1701,12 @@ def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
     :param body: the engram's body
     :param whole: the engram's whole-engram piece, see
         :func:`reef.sections.split`
+    :param source_start: optional output of the literal passage's source start
     :returns: the text; empty when the snippet is not in the body, or not
         even its line brings it within the cut
     """
     plain = _plain(snippet)
+    leading = len(body) - len(body.lstrip())
     body = body.strip()
     found = _locate(plain, body) if plain else None
     if found is None:
@@ -1696,6 +1714,8 @@ def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
     start, end = found
     front = len(whole.text) - len(whole.body)
     if end <= len(whole.body) and front + end <= PASSAGE_CHARS:
+        if source_start is not None:
+            source_start.append(whole.source_start)
         return whole.text
     breaks = [found.end() for found in _PARAGRAPH_BREAK.finditer(body, 0, start)]
     paragraph = breaks[-1] if breaks else 0
@@ -1706,11 +1726,19 @@ def _widen(snippet: str, title: str, body: str, whole: sections.Section) -> str:
         header = f"{head}\n\n" if head else ""
         gap = _GAP if begin else ""
         if len(header) + len(gap) + end - begin <= PASSAGE_CHARS:
+            if source_start is not None:
+                source_start.append(leading + begin)
             return f"{header}{gap}{body[begin:]}"
     return ""
 
 
-def _by_words(snippet: str, title: str, body: str, whole: sections.Section) -> str:
+def _by_words(
+    snippet: str,
+    title: str,
+    body: str,
+    whole: sections.Section,
+    source_start: list[int] | None = None,
+) -> str:
     """Give an engram's passage by words: its snippet widened in place.
 
     See :func:`_widen`. The last step holds every such passage to one rule:
@@ -1725,15 +1753,19 @@ def _by_words(snippet: str, title: str, body: str, whole: sections.Section) -> s
     :param title: the engram's title
     :param body: the engram's body
     :param whole: the engram's whole-engram piece
+    :param source_start: optional output of the literal passage's source start
     :returns: the passage; empty to show the snippet
     """
-    passage = _widen(snippet, title, body, whole)[:PASSAGE_CHARS]
+    passage = _widen(snippet, title, body, whole, source_start)[:PASSAGE_CHARS]
     plain = _plain(snippet)
     return passage if plain and _holds(plain, passage) else ""
 
 
 def _passages(
-    best: dict[UUID, str | None], engrams: list[dict], snippets: dict[UUID, str]
+    best: dict[UUID, str | None],
+    engrams: list[dict],
+    snippets: dict[UUID, str],
+    starts: dict[UUID, int] | None = None,
 ) -> dict[UUID, str]:
     """Cut each engram's passage out of its text.
 
@@ -1752,6 +1784,7 @@ def _passages(
     :param best: the best anchor by meaning of each engram that has one
     :param engrams: the engrams' text, as :func:`_read_engrams` read it
     :param snippets: each engram's snippet
+    :param starts: optional output of selected pieces' exact source starts
     :returns: each engram's passage, at most :data:`PASSAGE_CHARS` long
     """
     passages: dict[UUID, str] = {}
@@ -1761,9 +1794,37 @@ def _passages(
         text = ""
         if row["id"] in best:
             anchor = best[row["id"]]
-            text = next((piece.text for piece in pieces if piece.anchor == anchor), "")
+            selected = next((piece for piece in pieces if piece.anchor == anchor), None)
+            if selected is not None:
+                text = selected.text
+                if starts is not None:
+                    starts[row["id"]] = selected.source_start
+                if get_settings().search.parts and len(body) > parts.LONG_CHARS:
+                    # Preserve the contextual piece format. A word match near
+                    # the tail of a merged piece may need a later window.
+                    snippet = _plain(snippets.get(row["id"]) or "")
+                    match = _locate(snippet, selected.body) if snippet else None
+                    if match and not _holds(snippet, text[:PASSAGE_CHARS]):
+                        front = selected.text[: len(selected.text) - len(selected.body)]
+                        available = max(0, PASSAGE_CHARS - len(front) - len(_GAP))
+                        begin = max(0, match[1] - available)
+                        # Prefer the paragraph containing the match when it fits.
+                        paragraph = selected.body.rfind("\n\n", 0, match[0]) + 2
+                        if match[1] - paragraph <= available:
+                            begin = max(begin, paragraph)
+                        text = front + _GAP + selected.body[begin : begin + available]
+                        # The piece map identifies the occurrence, so repeated
+                        # snippets elsewhere cannot redirect the selected hit.
+                        source = _locate(snippet, body[selected.source_start :])
+                        if starts is not None and source:
+                            starts[row["id"]] = selected.source_start + source[0]
         if not text and pieces:
-            text = _by_words(snippets.get(row["id"]) or "", title, body, pieces[0])
+            located: list[int] = []
+            text = _by_words(
+                snippets.get(row["id"]) or "", title, body, pieces[0], located
+            )
+            if text and located and starts is not None:
+                starts[row["id"]] = located[0]
         if text:
             passages[row["id"]] = text[:PASSAGE_CHARS]
     return passages
@@ -1960,6 +2021,88 @@ async def _chunk_headlines(
     return {long[row["n"] - 1][0]: row["headline"] for row in rows}
 
 
+def _passage_payloads(
+    rows: list[dict],
+    aliases: dict,
+    found: dict,
+    texts: list[dict],
+    query: str = "",
+    starts: dict[UUID, int] | None = None,
+) -> list[dict]:
+    """Describe how much of each authorized engram a passage contains.
+
+    Only passage callers get these fields. Plain search and brief retain
+    their existing payloads; files do too. Whitespace normalization ignores
+    presentation differences while preserving words, values and punctuation.
+
+    :param rows: ranked result rows
+    :param aliases: the caller's space aliases
+    :param found: selected passages by id
+    :param texts: full bodies already read under the caller's row security
+    :param query: original question, for optional literal matching-part refs
+    :param starts: selected semantic pieces' source starts
+    :returns: passage payloads with body length and explicit completeness
+    """
+    bodies = {row["id"]: row["body"] or "" for row in texts}
+    result = []
+    for row in rows:
+        hit = _row_payload(row, aliases, found)
+        if row["kind"] == "page" and row["id"] in bodies:
+            body = bodies[row["id"]]
+            hit["engram_chars"] = len(body)
+            hit["passage_is_partial"] = bool(body.strip()) and (
+                " ".join(body.split()) not in " ".join(hit["passage"].split())
+            )
+            if (
+                get_settings().search.parts
+                and len(body) > parts.LONG_CHARS
+                and hit["passage_is_partial"]
+            ):
+                _part_payload(hit, body, query, (starts or {}).get(row["id"]))
+        result.append(hit)
+    return result
+
+
+def _part_payload(
+    hit: dict, body: str, query: str, source_start: int | None = None
+) -> None:
+    """Attach a source-bound ref without changing a long hit's passage.
+
+    Semantic pieces carry their own start through section splitting. Lexical
+    passages are located using the same normalized source locator as search.
+
+    :param hit: authorized long-engram hit, updated in place
+    :param body: its already-read body
+    :param query: original query, retained for the shared shaping interface
+    :param source_start: selected piece's own start, never a repeated tail
+    """
+    if not hit["path"].endswith(".md"):
+        return
+    if source_start is None:
+        # A fallback snippet has no widening coordinates. Only its complete
+        # text may locate it; a short suffix can belong to another section.
+        passage = hit["passage"].strip()
+        at = body.find(passage) if passage else -1
+        plain = _plain(passage)
+        span = (
+            (at, at + len(passage))
+            if at >= 0
+            else (_locate(plain, body) if plain else None)
+        )
+        if span is None:
+            return
+        source_start = span[0]
+    start = source_start
+    end = min(len(body), start + PASSAGE_CHARS)
+    document = parts.Document(body)
+    base = f"{hit['space']}/{hit['path']}"
+    left, right = document.around(start, end)
+    hit.update(
+        heading_path=document.heading_path(start, hit.get("title") or ""),
+        part_ref=document.ref(base, left, right),
+    )
+
+
 async def _payloads(
     rows: list[dict],
     aliases: dict,
@@ -1968,6 +2111,7 @@ async def _payloads(
     texts: list[dict],
     chunks: dict[UUID, sections.Section] | None = None,
     headlines: dict[UUID, str] | None = None,
+    query: str = "",
 ) -> list[dict]:
     """Shape the result rows, each with its passage when passages were asked for.
 
@@ -1985,18 +2129,22 @@ async def _payloads(
         :func:`_closest_file_chunks`
     :param headlines: what Postgres marked of the long ones, see
         :func:`_chunk_headlines`
+    :param query: the original question for literal matching-part refs
     :returns: one payload per row, see :func:`_row_payload`
     """
     if not passages:
         return [_row_payload(row, aliases) for row in rows]
+    starts: dict[UUID, int] = {}
     found = (
-        await asyncio.to_thread(_passages, best, texts, _snippets(rows))
+        await asyncio.to_thread(_passages, best, texts, _snippets(rows), starts)
         if texts
         else {}
     )
     if chunks:
         found |= await asyncio.to_thread(_file_passages, chunks, headlines or {})
-    return [_row_payload(row, aliases, found) for row in rows]
+    return await asyncio.to_thread(
+        _passage_payloads, rows, aliases, found, texts, query, starts
+    )
 
 
 async def _chosen_rows(
@@ -2108,6 +2256,7 @@ async def _lift_order(
     aliases: dict[UUID, str],
     earlier: list[list[UUID]] | None,
     preferences: MemorySettings,
+    activation: bool = True,
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, dict]]:
     """Lift matches and name their sources inside the search's transaction.
 
@@ -2119,6 +2268,7 @@ async def _lift_order(
     :param aliases: the reader's names for their spaces
     :param earlier: supplied history, or None to read this session's log
     :param preferences: this search's resolved per-account choices
+    :param activation: let the reader's own use lift, when the server switch is on
     :returns: the order and notes for engrams that rose
     """
     settings = get_settings().search
@@ -2148,6 +2298,11 @@ async def _lift_order(
                 sources[row_id] = sources.get(row_id, 0.0) + weight
             neighbours, closed = await links.neighbourhood(list(sources))
             linked, origins = lifting.linked_weights(sources, neighbours, closed)
+        used: dict[UUID, float] = {}
+        if activation and settings.activation:
+            used = await usage.current_activations(
+                principal, [row_id for kind, row_id in ranking if kind == "page"]
+            )
         ordered, reasons = lifting.lift(
             ranking,
             primed,
@@ -2155,6 +2310,8 @@ async def _lift_order(
             origins,
             priming_lift=settings.priming_lift,
             spreading_lift=settings.spreading_lift,
+            activation=used,
+            activation_lift=settings.activation_lift,
         )
         source_ids = {source for why in reasons.values() for source in why.linked_from}
         details = (
@@ -2173,6 +2330,8 @@ async def _lift_order(
             note = {"place_by_match": why.place_by_match}
             if why.primed:
                 note["primed"] = True
+            if why.used_before:
+                note["used_before"] = True
             refs = [details[source] for source in why.linked_from if source in details]
             if refs:
                 note["linked_from"] = refs
@@ -2197,6 +2356,7 @@ async def search_engrams(
     passages: bool = False,
     files: bool = True,
     earlier: list[list[UUID]] | None = None,
+    activation: bool = True,
 ) -> list[dict]:
     """Search every engram and described file the caller can see, best match first.
 
@@ -2238,10 +2398,13 @@ async def search_engrams(
     Recent results from this person's session give primed weight. Readable
     links from good matches pass weight for two rounds. Each share uses a
     fixed reference and is capped at one, so age and match place still count.
+    With ``REEF_SEARCH_ACTIVATION`` on, the reader's own activation of an
+    engram, computed now from their usage log, gives a third bounded share,
+    see :func:`reef.lifting.used_share`. An engram they never used gets none.
     Only engrams can rise; files keep their slots and no new match enters.
     Fetch at least 50 candidates, or the asked length when larger, and keep
     any tail behind the lifted prefix. Empty rankings skip the stage.
-    With both switches off, the original statements and cut stay. The stage's
+    With every switch off, the original statements and cut stay. The stage's
     reads use a savepoint; a failure keeps the match order and gives no notes.
 
     **Never slow because of a model.** The search embeds the query first,
@@ -2261,8 +2424,9 @@ async def search_engrams(
     query keeps the original order and adds no notes.
 
     Only an engram whose final place is better than its place before the
-    lift carries ``why``. It names any priming and up to three direct link
-    neighbours that passed it weight, strongest first.
+    lift carries ``why``. It names any priming, any use by the reader
+    (``used_before``) and up to three direct link neighbours that passed it
+    weight, strongest first.
 
     Search never fails because of the embedding service, reranker or lift.
     Without them, or when they are slow or down, the answer is the order
@@ -2311,6 +2475,9 @@ async def search_engrams(
         first. When supplied, the search log is not read. None uses the
         current session, when priming is on. With both switches off this
         argument changes nothing.
+    :param activation: False keeps the reader's own use out of the lift, for
+        a caller that records what it returns as use. True follows
+        ``REEF_SEARCH_ACTIVATION``.
     :raises AccessDenied: when ``space`` names no space of the caller's
     """
     # Postgres text cannot hold a NUL byte, and one in a parameter fails the
@@ -2322,7 +2489,11 @@ async def search_engrams(
     limit = max(1, min(limit, settings.search.max_results))
     exact = _EXACT.search(query) is not None
     preferences = await for_search(principal)
-    lift_on = not exact and (preferences.priming or preferences.spreading)
+    lift_on = not exact and (
+        preferences.priming
+        or preferences.spreading
+        or (activation and settings.search.activation)
+    )
     file_text = preferences.file_text
     files_in_five = settings.search.files_in_five
     embedded = (
@@ -2445,7 +2616,7 @@ async def search_engrams(
     if words_only:
         # Nothing was ranked by meaning, so no engram has a best piece by
         # meaning and no file a closest chunk.
-        return await _payloads(rows, aliases, passages, {}, texts)
+        return await _payloads(rows, aliases, passages, {}, texts, query=query)
     if reading.candidates:
         # In a thread: cutting long engrams would hold up every other request.
         documents, owners = await asyncio.to_thread(_documents, reading)
@@ -2463,7 +2634,12 @@ async def search_engrams(
             ranking = spread(ranking, _is_file_hit, files_in_five)
         if lift_on and ranking:
             lifted, why = await _lift_order(
-                principal, ranking[: lifting.CANDIDATES], aliases, earlier, preferences
+                principal,
+                ranking[: lifting.CANDIDATES],
+                aliases,
+                earlier,
+                preferences,
+                activation,
             )
             ranking = lifted + ranking[lifting.CANDIDATES :]
         ranking, notes = await _replacement_order(
@@ -2508,4 +2684,6 @@ async def search_engrams(
             # Pure and small: at most ``limit`` chunks of pages already read.
             chunks = _closest_file_chunks(nearest, file_rows, pages)
             headlines = await _chunk_headlines(query, chunks)
-    return await _payloads(rows, aliases, passages, best, texts, chunks, headlines)
+    return await _payloads(
+        rows, aliases, passages, best, texts, chunks, headlines, query
+    )

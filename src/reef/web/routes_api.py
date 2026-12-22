@@ -21,8 +21,23 @@ from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
-from reef import dreams, memory_settings, usage
-from reef.access import AccessDenied, Principal, arm, resolve_space
+from reef import (
+    dreams,
+    filetext,
+    folders,
+    library,
+    memory_settings,
+    onboarding,
+    thumbnails,
+    usage,
+)
+from reef.access import (
+    AccessDenied,
+    Principal,
+    ReadOnlyMembership,
+    arm,
+    resolve_space,
+)
 from reef.account import delete_account_rows
 from reef.appearance import AppearanceError, get_appearances, set_appearance
 from reef.attachments import S3ObjectStore, erase_objects, get_attachment
@@ -52,7 +67,7 @@ from reef.invitations import (
 )
 from reef.links import RelationRefused
 from reef.methods import MESSAGES
-from reef.models import AccessKind, Engram, Membership, Person
+from reef.models import AccessKind, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
 from reef.spaces import (
@@ -179,11 +194,17 @@ def _optional_int(payload: dict, key: str) -> int | None:
     return value
 
 
-def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
+def api(
+    handler: Callable,
+    *,
+    retry_on_deadlock: bool = False,
+    own_transactions: bool = False,
+) -> Callable:
     """Wrap a handler with transaction, auth, CSRF, errors, and renewal.
 
     :param handler: async ``(request, principal) -> Response | dict``
     :param retry_on_deadlock: retry the complete request transaction once
+    :param own_transactions: let file storage commit its own two transactions
     :returns: a Starlette-compatible endpoint
     """
 
@@ -215,6 +236,10 @@ def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
                     principal = Principal(
                         person_id=identity.person_id, email=identity.email
                     )
+                    # The cookie set below must carry the person's current
+                    # epoch. Zero would be refused on the next request once
+                    # the dev person has signed out, which bumps the epoch.
+                    epoch = await person_session_epoch(principal.person_id) or 0
                 else:
                     # A validly-signed cookie can outlive both the person it
                     # names (deleted since sealing) and its own authority
@@ -230,6 +255,9 @@ def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
                 # other query does. Handlers that call resolve_space re-arm
                 # with the identical value, which is a no-op.
                 await arm(principal)
+                if not own_transactions:
+                    result = await handler(request, principal)
+            if own_transactions:
                 result = await handler(request, principal)
             return principal, epoch, result
 
@@ -251,8 +279,16 @@ def api(handler: Callable, *, retry_on_deadlock: bool = False) -> Callable:
             return JSONResponse(
                 {"error": "bad_request", "detail": str(error)}, status_code=400
             )
+        except ReadOnlyMembership as error:
+            return JSONResponse(
+                {"error": "read_only", "detail": str(error)}, status_code=403
+            )
         except AccessDenied:
             return JSONResponse({"error": "not_found"}, status_code=404)
+        except folders.FolderError as error:
+            return JSONResponse(
+                {"error": "bad_request", "detail": str(error)}, status_code=400
+            )
         except (RelationRefused, InvalidRelations) as error:
             detail = MESSAGES[error.code]
             if isinstance(error, RelationRefused):
@@ -367,6 +403,48 @@ async def _appearances(request: Request, principal: Principal) -> dict:
     :returns: ``{"spaces": {slug: {color, glyph}}}``
     """
     return {"spaces": await get_appearances(principal)}
+
+
+async def _connect_status(request: Request, principal: Principal) -> dict:
+    """Say whether this person's assistant has used reef, for the Connect page.
+
+    Read from the person's own call log rows, which only they can see. The
+    page ticks its steps from this: ``connected`` once an assistant has made
+    any call, ``started`` once it has made one after the newest file drop,
+    or any call when there is no drop. Both times are set by the database
+    clock (see :func:`reef.jumpstart.create`). ``tracked`` is false when the call log is off; nothing can be
+    known then, and the page says nothing about waiting.
+
+    :param request: the incoming request, unused
+    :param principal: the authenticated person
+    :returns: ``tracked``, ``connected`` and ``started``
+    """
+    if not get_settings().calls.log:
+        return {"tracked": False, "connected": False, "started": False}
+    rows = await CallLog.raw(
+        "SELECT (SELECT max(called_at) FROM call_log "
+        "WHERE person_id = {} AND writer = 'assistant') AS last_call, "
+        "(SELECT max(created_at) FROM jumpstart_batches "
+        "WHERE person_id = {} AND removed_at IS NULL) AS last_drop",
+        principal.person_id,
+        principal.person_id,
+    )
+    last_call, last_drop = rows[0]["last_call"], rows[0]["last_drop"]
+    connected = last_call is not None
+    return {
+        **await onboarding.feedback_status(principal),
+        "tracked": True,
+        "connected": connected,
+        "started": connected and (last_drop is None or last_call > last_drop),
+    }
+
+
+async def _connect_feedback(request: Request, principal: Principal) -> dict:
+    """Accept only a yes or no about the first recall."""
+    body = await _json_body(request)
+    if set(body) != {"useful"} or not isinstance(body["useful"], bool):
+        raise BadRequest("Choose yes or no.")
+    return {"recorded": await onboarding.respond(principal, body["useful"])}
 
 
 async def _memory_settings(request: Request, principal: Principal) -> dict:
@@ -521,7 +599,9 @@ async def _delete_avatar(request: Request, principal: Principal) -> dict:
     :param principal: the authenticated person
     :returns: the cleared avatar field
     """
-    await Person.update({Person.avatar_mime: None, Person.avatar_bytes: None}).where(
+    # An empty type, not null, records that the person chose to have no
+    # picture, so sign-in does not bring the provider's picture back.
+    await Person.update({Person.avatar_mime: "", Person.avatar_bytes: None}).where(
         Person.id == principal.person_id
     )
     return {"avatar": None}
@@ -943,6 +1023,58 @@ async def _get_file(request: Request, principal: Principal) -> Response:
     return RedirectResponse(url, status_code=302)
 
 
+async def _file_text(request: Request, principal: Principal) -> dict | Response:
+    """Give one page of the text read from a file, for the preview panel.
+
+    Query parameters, because a file's key holds slashes: ``space``, ``key``
+    and ``page`` (from 1, default 1).
+
+    :param request: the incoming request
+    :param principal: the authenticated person
+    :returns: ``page``, ``pages`` and ``text``; 404 when the file is not
+        visible, 400 when ``page`` is not a whole number
+    """
+    params = request.query_params
+    try:
+        number = int(params.get("page", "1"))
+    except ValueError:
+        return JSONResponse({"error": "bad_page"}, status_code=400)
+    found = await library.read_page(
+        principal, params.get("space", ""), params.get("key", ""), number
+    )
+    if found is None:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    return found
+
+
+async def _file_thumbnail(request: Request, principal: Principal) -> Response:
+    """Serve a file's thumbnail, after checking visibility.
+
+    The thumbnail is a WebP Reef made itself, so it is shown in place, also
+    for a PDF.
+
+    :param request: the incoming request, with ``space`` and ``key`` as
+        query parameters
+    :param principal: the authenticated person
+    :returns: the picture, or 404 when the file is not visible or has no
+        thumbnail
+    """
+    params = request.query_params
+    key = await library.thumbnail_key(
+        principal, params.get("space", ""), params.get("key", "")
+    )
+    if key is None:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    return Response(
+        await S3ObjectStore().get(key),
+        media_type=thumbnails.MIME,
+        headers={
+            "cache-control": "private, max-age=31536000, immutable",
+            "vary": "Cookie",
+        },
+    )
+
+
 def _download(content: bytes, filename: str, media_type: str) -> Response:
     """Return bytes as a private browser download."""
     return Response(
@@ -1050,6 +1182,186 @@ async def _delete_account(request: Request, principal: Principal) -> Response:
     return response
 
 
+async def _list_files(request: Request, principal: Principal) -> dict:
+    """Return the file library: stored files the person can see.
+
+    :param request: the incoming request, with optional ``space``, ``q``,
+        ``kind``, ``folder``, ``subfolders``, ``sort``, ``limit`` and
+        ``offset`` query parameters
+    :param principal: the authenticated person
+    :raises BadRequest: when ``limit`` or ``offset`` is not a number,
+        ``offset`` is out of range, or ``kind``, ``folder``, ``subfolders``
+        or ``sort`` is unknown
+    :returns: ``total``, ``files``, ``spaces``, ``space_counts`` and
+        ``kind_counts``
+    """
+    params = request.query_params
+    try:
+        limit = int(params.get("limit", "50"))
+        offset = int(params.get("offset", "0"))
+    except ValueError:
+        raise BadRequest("'limit' and 'offset' must be numbers") from None
+    # The database refuses an offset beyond its integer range; no library
+    # is anywhere near this large, so such a number is a mistake.
+    if not 0 <= offset <= 1_000_000:
+        raise BadRequest("'offset' is out of range")
+    kind = params.get("kind") or None
+    if kind is not None and kind not in library.KINDS:
+        raise BadRequest(f"'kind' must be one of {', '.join(library.KINDS)}")
+    folder = (params.get("folder") or "").strip() or None
+    if folder is not None and folder != folders.UNSORTED:
+        try:
+            UUID(folder)
+        except ValueError:
+            raise BadRequest("'folder' must be a folder id or 'unsorted'") from None
+    raw_sub = (params.get("subfolders") or "").strip().lower()
+    if raw_sub in {"", "0", "false"}:
+        subfolders = False
+    elif raw_sub in {"1", "true"}:
+        subfolders = True
+    else:
+        raise BadRequest("'subfolders' must be 'true' or 'false'")
+    sort = params.get("sort") or "newest"
+    if sort not in library.SORTS:
+        raise BadRequest(f"'sort' must be one of {', '.join(library.SORTS)}")
+    # People who open Files directly may never load the assistant index.
+    if not offset and await thumbnails.lacking(principal, limit=1):
+        await filetext.request_backfill(principal)
+    return await library.list_files(
+        principal,
+        space=params.get("space") or None,
+        query=params.get("q", ""),
+        kind=kind,
+        folder=folder,
+        subfolders=subfolders,
+        sort=sort,
+        limit=limit,
+        offset=offset,
+    )
+
+
+def _folder_id_param(request: Request) -> UUID:
+    """Parse ``folder_id`` from the request path, treating non-UUIDs as 404.
+
+    :param request: the incoming request
+    :raises AccessDenied: when ``folder_id`` is not a valid UUID
+    :returns: parsed folder UUID
+    """
+    try:
+        return UUID(request.path_params["folder_id"])
+    except ValueError:
+        raise AccessDenied("folder not found") from None
+
+
+def _parse_body_uuid(value: str | None, field: str) -> UUID | None:
+    """Parse a nullable UUID field from a JSON body.
+
+    :param value: optional string from the body
+    :param field: field name for error text
+    :raises BadRequest: when ``value`` is non-null and not a valid UUID
+    :returns: parsed UUID, or None when ``value`` is None or empty
+    """
+    if value is None or value == "":
+        return None
+    try:
+        return UUID(value)
+    except ValueError:
+        raise BadRequest(f"{field!r} must be a folder id or null") from None
+
+
+async def _list_folders(request: Request, principal: Principal) -> dict:
+    """List the person's folders per space, with file counts.
+
+    :param request: the incoming request, with optional ``space`` query param
+    :param principal: the authenticated person
+    :returns: ``{"spaces": [...]}``
+    """
+    space = request.query_params.get("space") or None
+    return await folders.list_folders(principal, space=space)
+
+
+async def _create_folder(request: Request, principal: Principal) -> dict:
+    """Create a folder inside a space, optionally nested under ``parent_id``.
+
+    :param request: JSON request with ``space`` and ``name`` required and
+        optional nullable ``parent_id``
+    :param principal: the authenticated person
+    :raises BadRequest: when required fields are missing or mistyped
+    :returns: the created folder dict
+    """
+    payload = await _json_body(request)
+    space = _require_str(payload, "space")
+    name = _require_str(payload, "name")
+    parent_id = _parse_body_uuid(_optional_str(payload, "parent_id"), "parent_id")
+    return await folders.create_folder(principal, space, name, parent_id=parent_id)
+
+
+async def _update_folder(request: Request, principal: Principal) -> dict:
+    """Rename a folder and/or move it under another parent in its space.
+
+    :param request: JSON request carrying ``name`` and/or ``parent_id``
+    :param principal: the authenticated person
+    :raises BadRequest: when neither field is provided or types are invalid
+    :returns: the updated folder dict
+    """
+    folder_id = _folder_id_param(request)
+    payload = await _json_body(request)
+    name: str | None = None
+    if "name" in payload:
+        name = _require_str(payload, "name")
+    move_parent = "parent_id" in payload
+    parent_id: UUID | None = None
+    if move_parent:
+        raw_parent = _optional_str(payload, "parent_id")
+        if raw_parent == "":
+            raise BadRequest("'parent_id' must be a folder id or null")
+        parent_id = _parse_body_uuid(raw_parent, "parent_id")
+    if name is None and not move_parent:
+        raise BadRequest("Provide a new name or parent folder.")
+    return await folders.update_folder(
+        principal,
+        folder_id,
+        name=name,
+        parent_id=parent_id,
+        move_parent=move_parent,
+    )
+
+
+async def _delete_folder(request: Request, principal: Principal) -> dict:
+    """Delete a folder and move its files (and subfolder files) to Unsorted.
+
+    :param request: request carrying ``folder_id`` path param
+    :param principal: the authenticated person
+    :returns: deletion summary with ``moved_to_unsorted``
+    """
+    return await folders.delete_folder(principal, _folder_id_param(request))
+
+
+async def _move_files(request: Request, principal: Principal) -> dict:
+    """Move one or many files to a folder or to Unsorted in one transaction.
+
+    :param request: JSON request with ``keys`` (list of strings) and
+        ``folder_id`` (folder UUID string, ``"unsorted"``, or null)
+    :param principal: the authenticated person
+    :raises BadRequest: when ``keys`` or ``folder_id`` is missing or mistyped
+    :returns: ``{"moved": count, "folder": folder_or_none}``
+    """
+    payload = await _json_body(request)
+    keys = payload.get("keys")
+    if not isinstance(keys, list) or not all(isinstance(key, str) for key in keys):
+        raise BadRequest("'keys' must be a list of file keys")
+    if "folder_id" not in payload:
+        raise BadRequest("'folder_id' is required")
+    raw_folder = _optional_str(payload, "folder_id")
+    if raw_folder is None or raw_folder == folders.UNSORTED:
+        folder_id = None
+    elif raw_folder == "":
+        raise BadRequest("'folder_id' must be a folder id or null")
+    else:
+        folder_id = _parse_body_uuid(raw_folder, "folder_id")
+    return await folders.move_files(principal, keys, folder_id)
+
+
 async def _dream_journal(request: Request, principal: Principal) -> dict:
     """Return this person's visible dream journal, without engram text.
 
@@ -1101,7 +1413,13 @@ def register_api_routes(mcp) -> None:
         return
     _registered.add(id(mcp))
 
+    from reef.web.routes_jumpstart import register_jumpstart_routes
+
+    register_jumpstart_routes(mcp)
+
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
+    mcp.custom_route("/api/connect", methods=["GET"])(api(_connect_status))
+    mcp.custom_route("/api/connect/feedback", methods=["POST"])(api(_connect_feedback))
     mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))
     mcp.custom_route("/api/dreams", methods=["GET"])(api(_dream_journal))
     mcp.custom_route("/api/dreams/undo", methods=["POST"])(api(_undo_dream))
@@ -1126,6 +1444,22 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/engrams/{space}/{path:path}", methods=["DELETE"])(
         api(_delete_engram)
+    )
+    mcp.custom_route("/api/folders", methods=["GET"])(api(_list_folders))
+    mcp.custom_route("/api/folders", methods=["POST"])(
+        api(_create_folder, retry_on_deadlock=True)
+    )
+    mcp.custom_route("/api/folders/{folder_id}", methods=["PATCH"])(
+        api(_update_folder, retry_on_deadlock=True)
+    )
+    mcp.custom_route("/api/folders/{folder_id}", methods=["DELETE"])(
+        api(_delete_folder, retry_on_deadlock=True)
+    )
+    mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
+    mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
+    mcp.custom_route("/api/files/thumbnail", methods=["GET"])(api(_file_thumbnail))
+    mcp.custom_route("/api/files/move", methods=["POST"])(
+        api(_move_files, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/files/{space}/{key:path}", methods=["GET"])(api(_get_file))
     # Existing rendered Markdown points here; keep it as a compatibility alias.

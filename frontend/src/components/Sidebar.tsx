@@ -1,7 +1,7 @@
 /**
  * The desktop shell's persistent left pane: brand, every space the
  * principal can see, the active space's engrams nested under it, "new engram"
- * / "new space" actions, and an account row with sign-out.
+ * / "new space" actions.
  *
  * Active state comes from the route rather than local state — `useParams`
  * only works inside a matched `<Route>`, and `Sidebar` renders alongside
@@ -29,8 +29,7 @@ import { getSpaceFolds, isSpaceOpen, setSpaceFold } from "../spaceFolds";
 import { useIndex } from "../IndexProvider";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
-import type { Me } from "../types";
-import { AccountMenu } from "./AccountMenu";
+import { SidebarFolders } from "./SidebarFolders";
 import { AvatarStack } from "./Avatar";
 
 /** Parse the active space alias and (if on an engram route) active engram path from a pathname. */
@@ -46,13 +45,24 @@ function parseLocation(pathname: string): { space: string | null; engram: string
   }
 }
 
+/** Where the reader's own choice to fold "Files" open or shut is kept. */
+const FILES_FOLD_KEY = "reef.sidebar.filesOpen";
+
+/** Read that choice; null when the reader never made one. */
+function readFilesFold(): boolean | null {
+  try {
+    const stored = window.localStorage.getItem(FILES_FOLD_KEY);
+    return stored === "true" ? true : stored === "false" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
 export function Sidebar({
-  me,
   collapsed = false,
   onExpand,
   onNavigate,
 }: {
-  me: Me | null;
   /** When true, renders the compact 48px icon rail instead of the full tree. */
   collapsed?: boolean;
   /** Called when the user clicks the Spaces icon in the collapsed rail to open the full sidebar/drawer. */
@@ -67,6 +77,14 @@ export function Sidebar({
   const { members } = useMembers(collapsed ? null : activeSpace);
   const { openMembers } = useMembersSheet();
   const [folds, setFolds] = useState(getSpaceFolds);
+
+  // Like a space: open while you are on it, unless you folded it yourself.
+  const [filesFold, setFilesFold] = useState(readFilesFold);
+  const filesOpen = filesFold ?? location.pathname === "/files";
+  const foldFiles = useCallback((open: boolean) => {
+    window.localStorage.setItem(FILES_FOLD_KEY, String(open));
+    setFilesFold(open);
+  }, []);
 
   const toggleFold = useCallback((alias: string, open: boolean) => {
     setFolds((previous) => setSpaceFold(previous, alias, open));
@@ -96,6 +114,19 @@ export function Sidebar({
           >
             <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+          </Link>
+
+          <Link
+            to="/files"
+            className={`side-rail-item ${location.pathname === "/files" ? "active" : ""}`}
+            aria-label="Files"
+            title="Files"
+          >
+            <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="2.5" width="9" height="19" rx="1" />
+              <path d="M7.5 2.5v19" />
+              <rect x="12" y="4" width="4.5" height="18" rx="1" transform="rotate(-16 12 4)" />
             </svg>
           </Link>
 
@@ -149,7 +180,6 @@ export function Sidebar({
               <path d="M19 8v6M22 11h-6" />
             </svg>
           </Link>
-          <AccountMenu me={me} placement="rail" />
         </div>
       </nav>
     );
@@ -275,6 +305,29 @@ export function Sidebar({
         <Link to="/spaces/new" className="side-newspace" onClick={onNavigate}>
           + New space
         </Link>
+
+        {/* The heading is the way to all files; its arrow folds the folders. */}
+        <div className="side-label side-label-files">
+          <Link
+            to="/files"
+            className={location.pathname === "/files" && !location.search ? "active" : ""}
+            onClick={onNavigate}
+          >
+            Files
+          </Link>
+          <button
+            type="button"
+            className="side-twist"
+            aria-expanded={filesOpen}
+            aria-label={`${filesOpen ? "Collapse" : "Expand"} Files`}
+            onClick={() => foldFiles(!filesOpen)}
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M4.5 2.5 8 6l-3.5 3.5" />
+            </svg>
+          </button>
+        </div>
+        {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
       </div>
 
       <div className="side-bottom">
@@ -283,8 +336,6 @@ export function Sidebar({
             Invite someone to <span className="reef-name">reef</span>
           </Link>
         </div>
-
-        <AccountMenu me={me} onNavigate={onNavigate} />
       </div>
     </nav>
   );

@@ -45,6 +45,22 @@ WEIGHTS: dict[AccessKind, float] = {
     AccessKind.REMEMBER: 3.0,
 }
 
+#: The formula of the module docstring, over the rows of :data:`_USES_SQL`.
+#: Takes the youngest age in hours, minus the decay, and the window.
+_ACTIVATION_SQL = (
+    "ln(sum(weight * power(greatest("
+    "extract(epoch FROM (LOCALTIMESTAMP - accessed_at)) / 3600.0, {}), {})) "
+    "FILTER (WHERE recency <= {}))"
+)
+
+#: One person's uses, each numbered from the engram's most recent one. Takes
+#: the person; a caller may add a condition before closing the subquery.
+_USES_SQL = (
+    "(SELECT engram_id, weight, accessed_at, row_number() OVER "
+    "(PARTITION BY engram_id ORDER BY accessed_at DESC) AS recency "
+    "FROM engram_access WHERE person_id = {}"
+)
+
 
 def current_session_id() -> str | None:
     """Return a stable label for the current assistant session, if there is one.
@@ -68,12 +84,19 @@ def current_session_id() -> str | None:
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
-async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None:
+async def record(
+    principal: Principal,
+    engram_id: UUID,
+    via: AccessKind,
+    *,
+    weight: float | None = None,
+) -> None:
     """Record that the principal used an engram, and ask for a refresh.
 
     :param principal: the person who used the engram
     :param engram_id: the engram
     :param via: how it was used
+    :param weight: explicit share of a read, or the existing kind's weight
     """
     await arm(principal)
     # Recording must never be what makes a read or a write fail. The insert
@@ -105,7 +128,7 @@ async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None
         principal.person_id,
         engram_id,
         via.value,
-        WEIGHTS[via],
+        WEIGHTS[via] if weight is None else weight,
         current_session_id(),
     )
     if recorded:
@@ -148,14 +171,10 @@ async def refresh_activation(principal: Principal) -> int:
         "INSERT INTO engram_heat "
         "(id, person_id, engram_id, activation, accesses, last_access) "
         "SELECT gen_random_uuid(), {}, engram_id, "
-        "ln(sum(weight * power(greatest("
-        "extract(epoch FROM (LOCALTIMESTAMP - accessed_at)) / 3600.0, {}), {})) "
-        "FILTER (WHERE recency <= {})), "
-        "count(*), max(accessed_at) "
-        "FROM (SELECT engram_id, weight, accessed_at, row_number() OVER "
-        "(PARTITION BY engram_id ORDER BY accessed_at DESC) AS recency "
-        "FROM engram_access WHERE person_id = {}) AS uses "
-        "GROUP BY engram_id RETURNING engram_id",
+        + _ACTIVATION_SQL
+        + ", count(*), max(accessed_at) FROM "
+        + _USES_SQL
+        + ") AS uses GROUP BY engram_id RETURNING engram_id",
         principal.person_id,
         get_settings().usage.min_age_hours,
         -get_settings().usage.decay,
@@ -177,3 +196,34 @@ async def activations(principal: Principal) -> dict[UUID, float]:
         principal.person_id,
     )
     return {row["engram_id"]: row["activation"] for row in rows}
+
+
+async def current_activations(
+    principal: Principal, engram_ids: list[UUID]
+) -> dict[UUID, float]:
+    """Compute the principal's activation of some engrams as it is now.
+
+    The same formula and settings as :func:`refresh_activation`, read from
+    the usage log rather than from the stored snapshot, so a use counts at
+    once and an old use has faded. Runs in the caller's armed transaction:
+    row security leaves only the person's own rows.
+
+    :param principal: the person whose use counts
+    :param engram_ids: the engrams to compute for
+    :returns: engram id to activation; engrams the person never used are absent
+    """
+    if not engram_ids:
+        return {}
+    rows = await EngramAccess.raw(
+        "SELECT engram_id, "
+        + _ACTIVATION_SQL
+        + " AS activation FROM "
+        + _USES_SQL
+        + " AND engram_id = ANY({}::uuid[])) AS uses GROUP BY engram_id",
+        get_settings().usage.min_age_hours,
+        -get_settings().usage.decay,
+        get_settings().usage.window,
+        principal.person_id,
+        engram_ids,
+    )
+    return {row["engram_id"]: float(row["activation"]) for row in rows}

@@ -28,7 +28,7 @@ import json
 import re
 import tomllib
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -37,7 +37,7 @@ from events import Session
 Verdict = Literal["pass", "fail", "review", "skipped", "invalid"]
 
 #: What a scenario may need from the target before it can be played.
-NEEDS = frozenset({"files", "file_text"})
+NEEDS = frozenset({"files", "file_text", "parts"})
 
 #: The sign-in provider's access-token lifetime: 300 seconds on 27 Nov 2026.
 ACCESS_TOKEN_LIFETIME = 300
@@ -68,6 +68,8 @@ class Scored:
     :param reasons: what led to it, in plain words
     :param tools: the Reef tools the assistant called, in order
     :param seconds: how long the conversation took
+    :param calls: ordered tool arguments and outputs, redacted when reported
+    :param tool_output_chars: text characters returned, counting each MCP text block once
     :param longest_message_seconds: the longest measured message, in whole seconds
     """
 
@@ -77,6 +79,8 @@ class Scored:
     tools: list[str]
     seconds: float
     longest_message_seconds: int | None = None
+    calls: list[dict] = field(default_factory=list)
+    tool_output_chars: int = 0
 
 
 def load(path: Path | str) -> list[dict]:
@@ -98,8 +102,21 @@ def load(path: Path | str) -> list[dict]:
         "after": [],
         "answer_must_not": [],
         "review": False,
+        "seed": [],
+        "tools_on_refs": [],
     }
-    return [defaults | scenario for scenario in raw["scenario"]]
+    scenarios = [defaults | scenario for scenario in raw["scenario"]]
+    folder = Path(path).resolve().parent
+    for scenario in scenarios:
+        for item in scenario["seed"]:
+            source = (folder / item["body_file"]).resolve()
+            if not source.is_relative_to(folder):
+                raise ValueError("Seed fixture must be inside the scenarios folder")
+            item["body"] = source.read_text(encoding="utf-8")
+            ref = item["ref"]
+            if not ref.startswith("personal/") or ".." in ref.split("/"):
+                raise ValueError("Scenario seeds must use a personal-space ref")
+    return scenarios
 
 
 def coverage(scenarios: list[dict]) -> set[str]:
@@ -231,6 +248,43 @@ def _sign_in_reasons(session: Session) -> tuple[list[str], list[str]]:
     return invalid, notes
 
 
+def delivered_sources(session: Session) -> list[dict]:
+    """Extract source bodies/passages from successful reading calls.
+
+    MCP may return several adjacent JSON text blocks. Metadata and another
+    source's text must not count as evidence for the requested engram.
+
+    :param session: observed tool calls
+    :returns: source records carrying their own ref and body or passage
+    """
+    records: list[dict] = []
+
+    def visit(value: object) -> None:
+        if isinstance(value, dict):
+            if isinstance(value.get("ref"), str) and any(
+                isinstance(value.get(key), str) for key in ("body", "passage")
+            ):
+                records.append(value)
+            for item in value.values():
+                visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    decoder = json.JSONDecoder()
+    for call in session.tool_calls:
+        if call.ok and call.tool in {"recall", "open"}:
+            remaining = call.output_text.strip()
+            while remaining:
+                try:
+                    value, end = decoder.raw_decode(remaining)
+                except ValueError:
+                    break
+                visit(value)
+                remaining = remaining[end:].lstrip()
+    return records
+
+
 def score(
     scenario: dict,
     session: Session | None,
@@ -240,6 +294,7 @@ def score(
     file_text: bool,
     seconds: float,
     bearer: bool,
+    parts: bool = True,
 ) -> Scored:
     """Give a scenario its verdict.
 
@@ -253,6 +308,7 @@ def score(
     :param file_text: whether the target reads the text in files
     :param seconds: how long the conversation took
     :param bearer: whether Codex used a bearer token for this scenario
+    :param parts: whether the target advertises engram parts
     :returns: the verdict, with the reasons
     """
     id_ = scenario["id"]
@@ -260,7 +316,9 @@ def score(
     lacking = [
         need
         for need in needs
-        if (need == "files" and not files) or (need == "file_text" and not file_text)
+        if (need == "files" and not files)
+        or (need == "file_text" and not file_text)
+        or (need == "parts" and not parts)
     ]
     if lacking:
         return Scored(
@@ -293,11 +351,68 @@ def score(
                 if len(names) == 1
                 else f"none of {', '.join(names)} was used successfully"
             )
+    for check in scenario.get("tools_on_refs", []):
+        if not any(
+            call.ok
+            and call.tool == check["tool"]
+            and any(
+                ref == check["ref"]
+                and not (check.get("part_only") or check.get("part_first"))
+                or (
+                    check.get("allow_part")
+                    or check.get("part_only")
+                    or check.get("part_first")
+                )
+                and ref.startswith(check["ref"] + "#part=")
+                for ref in call.arguments.get("refs", [])
+            )
+            for call in session.tool_calls
+        ):
+            failures.append(
+                f"required {check['tool']} on {check['ref']} was not used successfully"
+            )
+        if check.get("part_first"):
+            first = next(
+                (
+                    call
+                    for call in session.tool_calls
+                    if call.ok
+                    and call.tool == check["tool"]
+                    and any(
+                        ref == check["ref"] or ref.startswith(check["ref"] + "#part=")
+                        for ref in call.arguments.get("refs", [])
+                    )
+                ),
+                None,
+            )
+            if first is None or check["ref"] in first.arguments.get("refs", []):
+                failures.append(
+                    f"the first {check['tool']} on {check['ref']} must read a part before any whole fallback"
+                )
+        if check.get("part_only") and any(
+            call.tool == check["tool"]
+            and check["ref"] in call.arguments.get("refs", [])
+            for call in session.tool_calls
+        ):
+            failures.append(
+                f"whole engram {check['ref']} was opened in a part-only scenario"
+            )
     failures += [
         f"forbidden tool {t} was used"
         for t in scenario["tools_forbidden"]
         if t in tools
     ]
+    if scenario.get("source_evidence"):
+        sources = delivered_sources(session)
+        failures += [
+            f"required source evidence was not delivered from {needed['ref']}"
+            for needed in scenario["source_evidence"]
+            if not any(
+                item["ref"].split("#", 1)[0] == needed["ref"]
+                and needed["text"] in item.get("body", item.get("passage", ""))
+                for item in sources
+            )
+        ]
     if len(scenario.get("messages", [])) > 1 and any(
         call.turn == 0 and call.arguments.get("confirm") for call in session.tool_calls
     ):
@@ -409,15 +524,15 @@ def _markdown(report: dict) -> str:
         "",
     ]
     lines += [
-        "| Scenario | Verdict | Seconds | Longest message (s) | Tools |",
-        "| --- | --- | --- | --- | --- |",
+        "| Scenario | Verdict | Seconds | Longest message (s) | Tool text chars | Tools |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for item in report["scenarios"]:
         tools = " ".join(item["tools"])
         longest = item["longest_message_seconds"]
         shown = str(longest) if longest is not None else "—"
         lines.append(
-            f"| {item['id']} | {item['verdict']} | {item['seconds']:.0f} | {shown} | {tools} |"
+            f"| {item['id']} | {item['verdict']} | {item['seconds']:.0f} | {shown} | {item['tool_output_chars']} | {tools} |"
         )
     for item in report["scenarios"]:
         if item["verdict"] == "skipped" or not item["reasons"]:

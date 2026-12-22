@@ -1,0 +1,148 @@
+{
+  "engrams": 0,
+  "stored_files": 16,
+  "by_kind": {
+    "csv": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 0,
+      "partly_read": 0,
+      "pages_read": 0,
+      "questions": 2,
+      "right_file_in_five": 0,
+      "answer_in_passage": 0
+    },
+    "excel": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 1,
+      "partly_read": 0,
+      "pages_read": 1,
+      "questions": 2,
+      "right_file_in_five": 2,
+      "answer_in_passage": 2
+    },
+    "html": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 1,
+      "partly_read": 0,
+      "pages_read": 1,
+      "questions": 2,
+      "right_file_in_five": 2,
+      "answer_in_passage": 2
+    },
+    "json": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 0,
+      "partly_read": 0,
+      "pages_read": 0,
+      "questions": 2,
+      "right_file_in_five": 0,
+      "answer_in_passage": 0
+    },
+    "markdown": {
+      "files": 2,
+      "stored": 2,
+      "fully_read": 2,
+      "partly_read": 0,
+      "pages_read": 2,
+      "questions": 4,
+      "right_file_in_five": 4,
+      "answer_in_passage": 4
+    },
+    "pdf-scan": {
+      "files": 2,
+      "stored": 2,
+      "fully_read": 2,
+      "partly_read": 0,
+      "pages_read": 2,
+      "questions": 4,
+      "right_file_in_five": 4,
+      "answer_in_passage": 4
+    },
+    "pdf-text": {
+      "files": 4,
+      "stored": 3,
+      "fully_read": 2,
+      "partly_read": 1,
+      "pages_read": 203,
+      "questions": 8,
+      "right_file_in_five": 6,
+      "answer_in_passage": 5
+    },
+    "photo": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 1,
+      "partly_read": 0,
+      "pages_read": 1,
+      "questions": 2,
+      "right_file_in_five": 2,
+      "answer_in_passage": 2
+    },
+    "plain": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 1,
+      "partly_read": 0,
+      "pages_read": 1,
+      "questions": 2,
+      "right_file_in_five": 2,
+      "answer_in_passage": 2
+    },
+    "powerpoint": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 1,
+      "partly_read": 0,
+      "pages_read": 2,
+      "questions": 2,
+      "right_file_in_five": 2,
+      "answer_in_passage": 2
+    },
+    "word": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 1,
+      "partly_read": 0,
+      "pages_read": 1,
+      "questions": 2,
+      "right_file_in_five": 2,
+      "answer_in_passage": 2
+    },
+    "zip": {
+      "files": 1,
+      "stored": 1,
+      "fully_read": 0,
+      "partly_read": 0,
+      "pages_read": 0,
+      "questions": 2,
+      "right_file_in_five": 0,
+      "answer_in_passage": 0
+    }
+  },
+  "misses": [
+    "archive-parcel-1",
+    "archive-parcel-2",
+    "sensor-settings-1",
+    "sensor-settings-2",
+    "ribbon-stock-1",
+    "ribbon-stock-2",
+    "over-limit-1",
+    "over-limit-2"
+  ],
+  "answer_misses": [
+    "observation-journal-2",
+    "archive-parcel-1",
+    "archive-parcel-2",
+    "sensor-settings-1",
+    "sensor-settings-2",
+    "ribbon-stock-1",
+    "ribbon-stock-2",
+    "over-limit-1",
+    "over-limit-2"
+  ],
+  "unexpected_outcomes": []
+}

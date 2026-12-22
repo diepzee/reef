@@ -26,6 +26,7 @@ from asyncpg import UniqueViolationError
 
 from reef.access import (
     Principal,
+    arm,
     resolve_writable_space,
 )
 from reef.attachments import MIME_RE, S3ObjectStore, add_attachment
@@ -823,6 +824,7 @@ async def store_file(
     mime: str,
     description: str,
     engram: str | None = None,
+    folder: str | None = None,
 ) -> dict:
     """Keep a document or an image, with a description to find it by.
 
@@ -838,6 +840,7 @@ async def store_file(
     :param description: what is in the file, concretely
     :param engram: the path of an engram in the same space the file belongs
         to; a path that names no engram attaches it to none
+    :param folder: folder path such as house/contracts; missing folders are created
     :returns: ``space``, ``key``, ``ref`` (what :func:`reef.methods.find.open`
         takes), ``filename``, ``mime``, ``size`` and ``status``; with reading
         of files switched on, also ``text``: ``waiting`` when Reef will read
@@ -878,13 +881,20 @@ async def store_file(
             description=description,
             store=S3ObjectStore(),
             engram_path=engram,
+            folder=folder,
         )
     key = attachment.object_key
+    from reef.folders import folder_paths
+
+    async with transaction_scope():
+        await arm(caller.principal)
+        paths = await folder_paths([attachment.space_id])
     stored = {
         "space": space,
         "key": key,
         "ref": f"{space}/{FILE_PREFIX}{key}",
         "filename": attachment.filename,
+        "folder": paths.get(attachment.folder_id, {}).get("path"),
         "mime": attachment.mime,
         "size": attachment.byte_size,
         "status": attachment.status,

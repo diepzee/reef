@@ -3979,3 +3979,20 @@ async def test_b6_on_the_real_world(graph, monkeypatch: pytest.MonkeyPatch) -> N
     print(line)
     if gate:
         assert line.status == "holds", str(line)
+
+
+async def test_isolated_world_file_namespaces_do_not_collide(tiny: Path, graph):
+    """Two fictional memories can hold identical files without sharing object keys."""
+    export, _ = world_tool.export_world(world_schema.load_world(tiny))
+    first = await _world_person(graph)
+    person = await graph.person("another-world@example.test", "Other world")
+    await graph.personal_space(person)
+    await graph.shared_space("gezin", person)
+    second = Principal(person_id=person.id, email=person.email)
+    assert await world_load.load_export(first, export) == world_load.Loaded(4, 1)
+    assert await world_load.load_export(
+        second, export, file_namespace="b" * 64
+    ) == world_load.Loaded(4, 1)
+    assert await world_load.load_export(
+        second, export, file_namespace="b" * 64
+    ) == world_load.Loaded(0, 0)

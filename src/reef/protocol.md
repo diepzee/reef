@@ -15,9 +15,16 @@ line each: path, title, description, tags and how many files are attached.
 A small index lists all engrams. A larger one lists `meta/`, ten main
 engrams, and collapsed folder lines. Each folder line stands for several
 remaining engrams: their count, latest date and three top titles. Expand it
-with `load_index(space=..., folder=...)`. Every view has the same index
-budget; if a flat folder still does not fit, use `recall`. The index holds
+with `load_index(space=..., folder=...)`. For more entries, copy `next` into
+`load_index`. Use `recall` for questions. The index holds
 no engram text, and an engram absent from it may still exist.
+
+If you already know the first question, include it in
+`load_index(question=...)` and use the returned `recall` passages.
+For related questions, pass `questions=[...]` instead on either initial
+`load_index` or `recall`. Ask up to five together. The limit covers the
+whole batch (default five passages). Each passage lists matching
+`question_indexes`, starting at zero. Follow up only on gaps.
 
 To open an engram from the index, put its space before its path:
 `personal/notes/car.md`.
@@ -56,9 +63,17 @@ and name where each claim comes from. Call `open` with a ref only when the
 passages are not enough, or before you change an engram. If memory holds
 nothing on the question, say so. Do not fill the gap from guesses.
 
+For each engram, recall gives its full body length in characters as
+`engram_chars`. `passage_is_partial` is true when the passage omits text.
+Use the supplied `read_more` open call for relevant partial results before
+saying a detail is missing, or giving a complete list or comparison that the
+passages do not establish. Missing text does not mean missing facts.
+A complete passage has `passage_is_partial` false and no `read_more` call.
+
 An engram that rose because of this session's earlier results or because a
 good match links to it carries `why`, with its original place and the sources.
 Tell the person why it came up when that helps.
+`used_before` in `why` means the person's own earlier use of it helped.
 
 **Advise with `brief`.** It returns the engrams that bear on a topic: the
 latest entries of each log, and the text of everything else. Use it before a

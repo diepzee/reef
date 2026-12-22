@@ -6,8 +6,10 @@ log on since 23 November 2026 (PRs #151, #154).
 
 ## What it does for a person
 
-Nothing visible yet. These records exist to measure Reef and, later, to
-let use shape ranking. Each person can download their own rows, and
+Almost nothing visible yet. These records exist to measure Reef and to
+let use shape ranking. Since 14 December 2026 search can give a small lift
+to engrams a person used often and recently; that is off by default
+(RUG-155). Each person can download their own rows, and
 deleting the account deletes them. Nobody else, operators included, reads
 another person's rows.
 
@@ -26,7 +28,13 @@ another person's rows.
   base-level formula `ln(Σ weight × age^-0.5)` over the
   `REEF_USAGE_WINDOW` (50) most recent uses. The `refresh_activation` job
   recomputes it `REEF_USAGE_REFRESH_DELAY_SECONDS` (300 s) after a use.
-- **Nothing ranks by activation.** Only the data download holds it. The
+- **Search can rank by activation; nothing ranks by the stored
+  snapshot.** With `REEF_SEARCH_ACTIVATION` on (off by default, not
+  measured), `recall` and `search` give a small bounded lift from the
+  reader's own activation. `usage.current_activations` computes it at
+  search time from `engram_access`, with the same SQL and settings as the
+  job. See [priming-spreading.md](priming-spreading.md). `engram_heat` is
+  still not used for ranking: only the data download holds it. The
   budgeted index counts plain uses in the last 90 days, not activation
   (`indexbudget.rank_main_engrams`).
 
@@ -75,6 +83,8 @@ out, and return no person, query, session or time. Run them inside
 | `REEF_USAGE_WINDOW` | 50 | |
 | `REEF_USAGE_MIN_AGE_HOURS` | 1/60 | |
 | `REEF_USAGE_REFRESH_DELAY_SECONDS` | 300 | |
+| `REEF_SEARCH_ACTIVATION` | off | |
+| `REEF_SEARCH_ACTIVATION_LIFT` | 0.3 | |
 
 Retention (90 days) is a constant in `rls.py`, not a setting: changing it
 would weaken a promise on the privacy page.
@@ -104,7 +114,7 @@ rarely opens an engram, and only opening and writing count.
 - **A web edit counts once.** The design gave a person's own edit twice an
   assistant's weight (RUG-96).
 - **No daily cap on what counts as use.** Planned, not built; it matters
-  only once something ranks by activation.
+  once `REEF_SEARCH_ACTIVATION` is switched on.
 - No episodes or session records: there is no table for sessions (RUG-24,
   frozen).
 

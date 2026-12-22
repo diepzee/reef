@@ -33,6 +33,7 @@ from reef.invitations import (
 from reef.models import (
     Attachment,
     Engram,
+    Folder,
     MemberRole,
     Membership,
     Person,
@@ -532,6 +533,7 @@ async def delete_space(principal: Principal, slug: str) -> dict:
     if engram_ids:
         await Revision.delete().where(Revision.engram_id.is_in(engram_ids))
     await Attachment.delete().where(Attachment.space_id == space.id)
+    await Folder.delete().where(Folder.space_id == space.id)
     await Engram.delete().where(Engram.space_id == space.id)
     # The principal's own membership goes with the space, by cascade.
     await Space.delete().where(Space.id == space.id)

@@ -545,17 +545,22 @@ footer a:hover { color: var(--ink); }
 </p>
 
 <h3 id="connect-chatgpt">ChatGPT</h3>
+<p>For the <b>Connect to a custom MCP</b> form in ChatGPT:</p>
 <ol>
-  <li>In the desktop app, go to <b>Settings → MCP servers</b> and select
-    <b>Add server</b>.</li>
-  <li>Name it <b class="reef-name">reef</b>, choose <b>Streamable HTTP</b>, paste
-    <code>https://reefwith.me/mcp</code>, and save. Then select <b>Restart</b>.</li>
-  <li>Back in MCP servers, select <b>Authenticate</b> and sign in.</li>
+  <li>Open <b>Plugins → MCPs → Add</b> and choose the custom MCP option.</li>
+  <li>Set <b>Name</b> to Reef, <b>Type</b> to Streamable HTTP and <b>URL</b> to <code>https://reefwith.me/mcp</code>.</li>
+  <li>Leave <b>Bearer token env var</b>, <b>Headers</b> and <b>Headers from environment variables</b> blank. Select <b>Save</b>.</li>
+  <li>Restart if prompted. If sign-in doesn’t open, look for an authentication option on Reef under <b>MCPs</b>. Use your Reef email.</li>
 </ol>
-<p class="step-note">
-  The ChatGPT desktop app and Codex share this setup on the same computer, so
-  doing it here does it for both.
-</p>
+<p>If ChatGPT web shows a plugin creation form with an authentication selector instead, use these steps.</p>
+<ol>
+  <li>On ChatGPT web, open <b>Plugins</b> and use the plus button to add a custom MCP server.</li>
+  <li>Name it <b class="reef-name">reef</b>, enter <code>https://reefwith.me/mcp</code> and choose OAuth.</li>
+  <li>Review the permissions, create the plugin and sign in to Reef.</li>
+</ol>
+<p>Availability depends on your plan and workspace permissions. See
+  <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI’s connection guide</a>
+  for older settings and admin controls.</p>
 
 <h3 id="connect-codex">Codex</h3>
 <pre><code>codex mcp add reef --url https://reefwith.me/mcp
@@ -578,12 +583,11 @@ claude plugin install reef@haai</code></pre>
 <table>
   <tr><th></th><th>Install</th><th>What you get</th></tr>
   <tr><td><b>Python</b></td><td><code>uv tool install reef-cli</code></td><td>Every tool as a named command</td></tr>
-  <tr><td><b>npm</b></td><td><code>npm install -g @haai/reef-cli</code></td><td><code>login</code>, <code>tools</code>, and <code>call</code></td></tr>
+  <tr><td><b>npm</b></td><td><code>npm install -g @haai/reef-cli</code></td><td>Every tool as a named command</td></tr>
 </table>
 <p>
   Named commands use hyphens, so <code>load_index</code> becomes
-  <code>load-index</code>. Every result is JSON, and an error such as
-  <code>not_found</code> also exits non-zero.
+  <code>load-index</code>. Tool results are JSON. Use <code>reef --version</code> to check your client.
 </p>
 <pre><code>reef login
 reef load-index
@@ -604,7 +608,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 <p>
   There is also an agent skill at
   <a href="https://github.com/diepzee/reef/tree/main/skills/reef">skills/reef</a>.
-  You install it separately, and it needs the Python package. It teaches an assistant the retrieval protocol, private-by-default writing,
+  Install it separately with either CLI. It teaches an assistant the retrieval protocol, private-by-default writing,
   optimistic locking, and when it must ask you before acting.
 </p>
 

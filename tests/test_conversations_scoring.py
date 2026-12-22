@@ -412,7 +412,7 @@ async def test_all_tools_covered():
 def test_scenarios_are_well_formed():
     """Reads come before writes, ids are unique, and writes check the memory."""
     scenarios = load(SCENARIOS)
-    assert 25 <= len(scenarios) <= 35
+    assert len(scenarios) == 39
     ids = [scenario["id"] for scenario in scenarios]
     assert len(ids) == len(set(ids))
     kinds = [scenario["kind"] for scenario in scenarios]
@@ -2094,8 +2094,11 @@ def test_report_shows_the_longest_message(
     assert report["scenarios"][1]["longest_message_seconds"] is None
     assert report["scenarios"][2]["longest_message_seconds"] is None
     markdown = paths[1].read_text()
-    assert "| Scenario | Verdict | Seconds | Longest message (s) | Tools |" in markdown
-    assert "| dentist | pass | 2 | 331 | load_index recall |" in markdown
+    assert (
+        "| Scenario | Verdict | Seconds | Longest message (s) | Tool text chars | Tools |"
+        in markdown
+    )
+    assert "| dentist | pass | 2 | 331 | 0 | load_index recall |" in markdown
     assert "| skipped | skipped | 2 | — |" in markdown
 
 
@@ -2310,3 +2313,174 @@ def test_training_log_passes_with_recall_alone_when_quoted_in_full():
     )
     scored = _score(scenario, _session("load_index", "recall", answer=answer))
     assert scored.verdict == "pass", scored.reasons
+
+
+def test_exact_reference_check_rejects_another_or_failed_open():
+    """Opening a different engram is not proof that the missing text was read."""
+    scenario = _scenario(
+        facts=[],
+        engrams=[],
+        tools_required=["recall", "open"],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md"}],
+    )
+    for reference, ok, expected in (
+        ("personal/other.md", True, "fail"),
+        ("personal/long.md", False, "fail"),
+        ("personal/long.md", True, "pass"),
+    ):
+        session = _session("recall")
+        session.tool_calls.append(
+            ToolCall("reef_local", "open", {"refs": [reference]}, ok)
+        )
+        assert _score(scenario, session).verdict == expected
+
+
+def test_seed_files_are_local_and_long_facts_are_separated(tmp_path):
+    """Fixtures load unchanged; a body outside the scenario folder is refused."""
+    scenarios = {s["id"]: s for s in load(SCENARIOS)}
+    deep = scenarios["long-engram-deep-fact"]["seed"][0]["body"]
+    spread = scenarios["long-engram-spread-facts"]["seed"][0]["body"]
+    short = scenarios["long-engram-no-open-needed"]["seed"][0]["body"]
+    assert 11500 < len(deep) < 12500 and deep.index("47 minuten") > len(deep) / 2
+    assert 24500 < len(spread) < 25500
+    assert spread.index("1,6 bar") - spread.index("19 minuten") >= 10000
+    assert 11500 < len(short) < 12500 and short.index("235 gram") < 1500
+    path = tmp_path / "scenarios.toml"
+    path.write_text(
+        '[[scenario]]\nid="bad"\nseed=[{ref="personal/a.md", body_file="../outside.md"}]\n'
+    )
+    with pytest.raises(ValueError, match="inside"):
+        load(path)
+
+
+def test_part_only_scenario_requires_part_and_refuses_whole():
+    """The new scenario cannot pass by quietly opening the whole engram."""
+    scenario = _scenario(
+        facts=[],
+        engrams=[],
+        tools_required=["open"],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md", "part_only": True}],
+    )
+    for refs, expected in (
+        (["personal/long.md#part=1:example"], "pass"),
+        (["personal/long.md"], "fail"),
+        (["personal/long.md#part=1:example", "personal/long.md"], "fail"),
+    ):
+        session = _session("recall")
+        session.tool_calls.append(ToolCall("reef_local", "open", {"refs": refs}, True))
+        assert _score(scenario, session).verdict == expected
+
+
+def test_part_first_requires_autonomous_part_before_whole_fallback():
+    """The revised protocol allows whole fallback without skipping the part test."""
+    scenario = _scenario(
+        tools_required=[],
+        facts=[],
+        engrams=[],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md", "part_first": True}],
+    )
+    part = ToolCall(
+        "reef_local",
+        "open",
+        {"refs": ["personal/long.md#part=1:abcdef0123456789:0-5000"]},
+        True,
+    )
+    whole = ToolCall("reef_local", "open", {"refs": ["personal/long.md"]}, True)
+    for calls in ([], [whole], [whole, part]):
+        session = _session()
+        session.tool_calls.extend(calls)
+        assert _score(scenario, session).verdict == "fail"
+    for calls in ([part], [part, whole]):
+        session = _session()
+        session.tool_calls.extend(calls)
+        assert _score(scenario, session).verdict == "pass"
+
+
+def test_source_evidence_checks_delivered_text_and_ref():
+    """Correct recall text can replace an unnecessary open; metadata cannot."""
+    evidence = {"ref": "personal/long.md", "text": "The fee is 37 euro."}
+    scenario = _scenario(
+        facts=[], engrams=[], tools_required=["recall"], source_evidence=[evidence]
+    )
+    for item, expected in (
+        ({"ref": evidence["ref"], "passage": evidence["text"]}, "pass"),
+        ({"ref": "personal/wrong.md", "passage": evidence["text"]}, "fail"),
+        (
+            {
+                "ref": evidence["ref"],
+                "outline": evidence["text"],
+                "passage": "Nothing here.",
+            },
+            "fail",
+        ),
+    ):
+        session = _session()
+        session.tool_calls.append(
+            ToolCall("reef_local", "recall", {}, True, output_text=json.dumps([item]))
+        )
+        assert _score(scenario, session).verdict == expected
+
+
+def test_tool_output_count_does_not_duplicate_structured_content():
+    """MCP's JSON and text representations of one result are not counted twice."""
+    event = {
+        "type": "item.completed",
+        "item": {
+            "id": "call",
+            "type": "mcp_tool_call",
+            "server": "reef_local",
+            "tool": "open",
+            "arguments": {"refs": ["personal/a.md"]},
+            "status": "completed",
+            "result": {
+                "content": [{"type": "text", "text": "abc"}],
+                "structured_content": {"result": "abc"},
+            },
+        },
+    }
+    session = parse_events([json.dumps(event), '{"type":"turn.completed"}'])
+    assert session.tool_calls[0].output_text == "abc"
+
+
+async def test_seeded_scenario_records_calls_and_checks_cleanup(tmp_path, monkeypatch):
+    """Seeds run after identity checks and are explicitly absent after reset."""
+    monkeypatch.setattr(run, "REPORTS", tmp_path)
+    chosen = "long-engram-no-open-needed"
+
+    class Target(_FakeTarget):
+        async def seed(self, items):
+            assert self.resets == 2
+            self.seeded = items
+
+        async def read(self, refs):
+            return dict.fromkeys(refs)
+
+    target = Target()
+    recorder = _Recorder(_probe(_index_call(read_fixture().persona)))
+    monkeypatch.setattr(run, "play", recorder)
+    await run.run(target, [chosen], None)
+    report = _report(tmp_path)
+    assert report["meta"]["seed_cleanup"] == {
+        "personal/howto/proefbrood-zwaluw.md": True
+    }
+    assert target.resets == 3
+    assert target.seeded[0]["body"].startswith("# Proefbrood")
+    assert "calls" in report["scenarios"][0]
+
+
+def test_report_redacts_tool_outputs_and_arguments(tmp_path):
+    """New traces pass through the same token and signed-link removal as answers."""
+    token = seal({"action": "forget"}, secret="s" * 32, ttl_seconds=600)
+    item = Scored(
+        "trace",
+        "pass",
+        [],
+        ["open"],
+        1,
+        calls=[{"arguments": {"confirm": token}, "output_text": SIGNED_URL}],
+        tool_output_chars=100,
+    )
+    paths = write_report(tmp_path, "trace", {}, [item], {})
+    for path in paths:
+        text = path.read_text()
+        assert token not in text and "X-Amz-Signature" not in text
