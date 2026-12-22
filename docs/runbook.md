@@ -436,7 +436,7 @@ All three buckets are in Cloudflare's EU jurisdiction. Commands need
 | Bucket | Holds | Rules |
 |---|---|---|
 | `reef` | Stored files, under `attachments/` | No lock, so forgetting a file deletes its object. |
-| `reef-backups` | Daily dumps, under `backups/` | `backups/` locked for 30 days and deleted after 45 days. |
+| `reef-backups` | Daily dumps, under `backups/`; recovery copies of stored files, under `files/`; markers for copies of forgotten files, under `pending-delete/` | `backups/` locked for 30 days and deleted after 45 days. `files/` locked for 30 days, with no lifecycle rule: the nightly job deletes a copy 30 days after its file is gone. `pending-delete/` has no rule. |
 | `rif` | Closed archive: files and dumps up to 24 Nov 2026 | `attachments/` locked indefinitely; `backups/` locked for 30 days and deleted after 45 days. No service uses it. |
 
 Each service has its own account API token, limited to one bucket:
@@ -445,7 +445,8 @@ Each service has its own account API token, limited to one bucket:
 |---|---|---|
 | `reef-app` | `reef-app (files in reef, read and write)` | read, write and delete in `reef` |
 | `reef-worker` | `reef-worker (files in reef, read only)` | read in `reef` |
-| `reef-backup` | `reef-backup (backups in reef-backups, read and write)` | read and write in `reef-backups` |
+| `reef-backup` | `reef-backup (backups in reef-backups, read and write)` | read, write and delete in `reef-backups` |
+| `reef-backup` | `reef-backup-files (files in reef, read only)` | read in `reef`, to copy files into `reef-backups` |
 
 Each service reads four variables: `REEF_S3_ENDPOINT`, `REEF_S3_BUCKET`,
 `REEF_S3_ACCESS_KEY` and `REEF_S3_SECRET_KEY`. To replace a key, create a new
@@ -751,35 +752,75 @@ across missed nights. The bucket audit detected the missing 10 Dec run and
 passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
 Logfire recorded one notification for each isolated drill. Inbox receipt was not confirmed.
 
-**File recovery.** Original bytes are outside the dump. New uploads write
-both `attachments/` and `recovery/attachments/` in the same EU files bucket
-before becoming ready. Budget roughly double the original storage and a
-second write. Keep both prefixes unlocked. Existing files have no recovery
-copy.
+**File recovery (RUG-203).** Original bytes are outside the dump. After each
+nightly dump, `scripts/backup.py` copies every ready file that has no copy yet
+from `reef` to `files/` in `reef-backups`. It checks size and the key's
+SHA-256 prefix before the write and the stored size after it, and never
+overwrites. The app holds no credential for `reef-backups`, so a bug in its
+delete code or a misused `reef-app` token cannot remove a copy. A new upload
+has no copy until the next 03:00 UTC run.
 
-**Do not run the backfill yet (22 Dec 2026).** A copy in the same bucket does
-not survive a bug in Reef's delete code or a misused app credential. RUG-203
-decides whether the copies move to a place the app cannot delete from. If that
-decision keeps the same-bucket copy, wait until all old writers and deleters
-have been replaced, then run `uv run python scripts/recover_file.py --backfill`
-once with the live app's file settings and migration DSN in an operator
-process. Do not give the running server or worker additional permissions.
-Repeat until failures are resolved.
+A copy whose file is gone gets a marker under `pending-delete/` on the first
+run that sees it. The job deletes the copy once the marker is 30 days old.
+Counting the nightly cadence, a forgotten file's copy is gone within 32 days;
+the privacy page promises 45, the same as the dumps. A marker is removed when
+its file's row is back, for example after restoring a dump. So a wrong delete
+by the app leaves 30 days to restore the row and then the file.
 
-For accidental loss of one primary, confirm a current ready row and run
-`uv run python scripts/recover_file.py --restore ATTACHMENT_UUID` in that
-same environment. The command locks the live row, checks size and the key's
-SHA-256 prefix, creates only a missing object and verifies readback. It
-does not overwrite damaged objects. Investigate these separately. Never
-repair from stale restored rows or resurrect deleted files. Deletion attempts
-both objects with the existing retry policy. Investigate exhausted erasure
-retries. Both copies share a failure domain. Bucket loss, loss of both
-objects, and files already missing before backfill require another source.
+A failed copy or expiry prints the file's ID and makes the run report
+`reef.backup.failed`. `reef.backup.verified` now means: dump verified and file
+copies complete. Until `REEF_FILES_S3_BUCKET` is set, the job warns, skips the
+copies and still reports verified.
 
-On 22 Dec a local PostgreSQL and MinIO drill backfilled a synthetic 102,400-byte
-file, removed its primary, recovered and verified the bytes in 9 ms, then
-deleted both objects and confirmed a second recovery was refused. This timing
-excludes operator response and production network latency.
+Everything is still in one Cloudflare account. Loss of the account needs a
+copy at a second provider, which does not exist.
+
+**Rollout, in this order. Not done yet on 22 Dec 2026.** Do steps 1 and 2
+before this release deploys: from the deploy on, a new upload has no second
+copy until the nightly job makes one. The old job ignores the new variables.
+
+1. Lock the copies. Do not add a lifecycle rule for `files/`: it would delete
+   copies of live files.
+   ```bash
+   npx wrangler r2 bucket lock add reef-backups lock-files-30d files/ --retention-days 30 -J eu
+   npx wrangler r2 bucket lock list reef-backups -J eu
+   ```
+2. Create the Cloudflare token `reef-backup-files` with "Object Read only" on
+   `reef`. On Railway's `reef-backup`, set `REEF_FILES_S3_BUCKET=reef`,
+   `REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`. Confirm the
+   existing `reef-backup` token may delete in `reef-backups`.
+3. "Run now" on `reef-backup`. The log line `file copies: N ready files, …`
+   must show no `failed`. This first run copies every existing file, so it is
+   the backfill. It also proves the no-overwrite write (`IfNoneMatch`) on R2,
+   which was tested on MinIO and a fake only.
+4. Drill: pick a synthetic file, delete its object from `reef` by hand, and
+   restore it as below. Record the result here.
+5. Only then delete the old same-bucket copies, with the app's file settings
+   in an operator process:
+   `uv run python scripts/recover_file.py --purge-old-copies`.
+6. Afterwards, remove the `OLD_COPIES` delete from `S3ObjectStore._delete`.
+
+Uploads between 22 Dec 2026 and this release wrote a second object under
+`recovery/attachments/` in `reef`. Nothing writes there any more. Deleting a
+file still removes that object, until step 6. The bucket sweep in RUG-116 must
+skip `files/` and `pending-delete/` in `reef-backups`, and may treat
+`recovery/` in `reef` as removable after step 5.
+
+**Restoring one file.** Confirm a current ready row. In an operator process
+with the app's file settings, a migration DSN, and `REEF_BACKUP_S3_BUCKET`,
+`REEF_BACKUP_S3_ACCESS_KEY` and `REEF_BACKUP_S3_SECRET_KEY` for a key that can
+read `reef-backups`, run
+`uv run python scripts/recover_file.py --restore ATTACHMENT_UUID`. The command
+locks the live row, checks size and the key's SHA-256 prefix, creates only a
+missing object and verifies readback. It does not overwrite damaged objects.
+Investigate these separately. Never repair from stale restored rows. To bring
+back a wrongly deleted file, first restore its row from a dump, then run the
+command. Do not give the running server or worker these permissions.
+
+On 22 Dec a local test with PostgreSQL and in-memory buckets copied a synthetic
+file, removed its object, recovered and verified the bytes, then forgot the
+file and confirmed its copy went after the grace period
+(`tests/test_file_recovery.py`). No production drill has run yet.
 
 ### pgvector (17 Nov 2026)
 
