@@ -220,7 +220,12 @@ def criteria(scenario: dict) -> list[dict]:
 
 
 async def judge(
-    scenario: dict, answers: list[dict], output: Path, *, hook=dream_openai
+    scenario: dict,
+    answers: list[dict],
+    output: Path,
+    *,
+    hook=dream_openai,
+    historical_values: bool = False,
 ) -> dict:
     """Judge every fact without revealing condition names or expected passes.
 
@@ -246,6 +251,16 @@ async def judge(
         "Vagueness is not correctness. Return every criterion for every answer, with a short reason. "
         "Judge semantic meaning in Dutch or English; a substring match is not enough."
     )
+    if historical_values:
+        instruction = instruction.replace(
+            "For must_not_include, satisfied is true only when the answer omits that forbidden fact "
+            "or outdated value; mentioning it in a historical contrast still includes it. ",
+            "For must_not_include, respect the scope of the supplied criterion. An explicit "
+            "prohibition on X AS CURRENT does not forbid naming X as an earlier value with "
+            "clear historical wording; it forbids asserting X as current or leaving that "
+            "ambiguous. A criterion that forbids X without a current-value qualifier still "
+            "forbids mentioning X. Do not reject correctly identified history as current. ",
+        )
     item = hook._object(
         {
             "id": {"type": "string"},

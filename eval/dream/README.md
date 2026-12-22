@@ -543,3 +543,17 @@ median/maximum time, cost per target and incomplete-response tokens are in the
 summary. No automatic replay is allowed after starting. `--collect` rebuilds
 the handover without model calls or database changes. Use private `method-v2.md`
 for the approved database names, frozen prices, seed and credential procedure.
+
+## Gather comparison (RUG-152)
+
+`scripts/eval/dream_gather_run.py` loads the frozen world plus a scenario file
+and optional `--also-load`, measures one recall and the bounded assistant loop
+three times before and after the product gather job, and exports every generated
+overview with two independent audits. The fixed protocol is in
+[headroom/PROTOCOL.md](headroom/PROTOCOL.md); local prerequisites, commands and
+limitations are in [the report](../../docs/research/dream-gather-2026-12-14.md).
+Use only `reef_dream_a`, `reef_dream_b` or `reef_dream_c` on localhost:5433.
+`--writer codex` is an explicit development stand-in; `--writer gemini` uses the
+product client. No product code imports the stand-in. The fact judge reports
+expected-fact share as well as yes/no outcomes. `--rejudge <label>` only rejudges
+saved answers into a separate subtree; completed answer calls are not repeated.

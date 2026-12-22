@@ -391,12 +391,18 @@ async def tool_call(client, name, arguments, directory, *, retry=False):
         )
         began = time.monotonic()
         result = await client.call_tool(name, arguments, raise_on_error=False)
-        write(target, payload(result))
-        pending.unlink()
         if EMBED_FAILURES:
+            # Retain the failed reply for inspection, never as a reusable tool
+            # result. An explicit retry must call the restored service again.
+            write(
+                directory / f"failed-attempt-{read(pending)['attempt']}.json",
+                payload(result),
+            )
             raise headroom.MeasurementStopped(
                 "Query embedding failed; no lexical-only result accepted."
             )
+        write(target, payload(result))
+        pending.unlink()
         write(directory / "timing.json", {"seconds": time.monotonic() - began})
     return read(target)
 
@@ -604,7 +610,7 @@ def bucket(number):
     )
 
 
-async def measure(scenarios, principal, args, calls):
+async def measure(scenarios, principal, args, calls, *, judge_fn=None):
     """Measure three repeats per question and condition without label leakage.
 
     :param scenarios: selected original questions, in file order
@@ -614,6 +620,7 @@ async def measure(scenarios, principal, args, calls):
     """
     from fastmcp import Client
 
+    judge_fn = judge_fn or headroom.judge
     selected = CONDITIONS if args.condition == "all" else (args.condition,)
     async with product(principal) as (mcp, failures):
         async with Client(mcp) as client:
@@ -731,7 +738,7 @@ async def measure(scenarios, principal, args, calls):
                     return row
 
                 repeats = await asyncio.gather(*(one(i) for i in range(1, 4)))
-                verdicts = await headroom.judge(
+                verdicts = await judge_fn(
                     scenario,
                     [
                         {"id": str(i), "answer": r["answer"]}
