@@ -689,25 +689,30 @@ to a reference to the app's project write token. Missing credentials warn
 without blocking a backup. The cron sends only a fixed event name and standard
 service metadata. A verified upload means its stored size matched the dump.
 
-Create two [Logfire SQL alerts](https://pydantic.dev/docs/logfire/observe/alerts/).
-Filter both to the production environment and notify when a query returns
-rows. Use a five-minute cadence with a 15-minute lookback for job failures.
+Both production alerts use the “Reef backups · Wouter” channel and notify
+on the first match. Logfire's plan requires at least ten minutes between
+checks and limits lookback to four times the cadence. The failure alert
+runs every ten minutes with a 15-minute lookback.
 
 ```sql
-SELECT start_timestamp FROM records
+SELECT start_timestamp, deployment_environment FROM records
 WHERE service_name = 'reef' AND message = 'reef.backup.failed'
+  AND deployment_environment = 'production'
 ```
 
-For missed jobs, evaluate every 15 minutes with a 24-hour lookback. The UTC
-guard gives the 03:00 run an hour to finish. A success before today's run
-cannot suppress the alarm. This also covers a killed container, a missing
-token or an export failure. Check the first result before enabling delivery.
+The missing-backup alert runs every two hours with a six-hour lookback.
+It can fire from 04:00 until just before 09:00 UTC, so every eligible check
+covers the entire window since the 03:00 run. Expect the first check between
+04:00 and 06:00 UTC. Missing telemetry also fires this alert. A clear state
+outside that window does not prove that the backup recovered.
 
 ```sql
 SELECT count(*) AS verified FROM records
 WHERE service_name = 'reef' AND message = 'reef.backup.verified'
+  AND deployment_environment = 'production'
   AND start_timestamp >= date_trunc('day', now()) + interval '3 hours'
 HAVING count(*) = 0 AND now() >= date_trunc('day', now()) + interval '4 hours'
+  AND now() < date_trunc('day', now()) + interval '9 hours'
 ```
 
 Use a separate `backup-drill` environment for an intentionally unreachable
@@ -722,7 +727,7 @@ R2 environment, run `uv run python scripts/restore_drill.py --check-date YYYY-MM
 to check for a plausible object in that day's 03:00–04:00 UTC window. A late
 manual dump cannot satisfy that audit. If a verified object exists, also check
 Logfire ingestion and alert configuration. Fix the cause, run the backup once, verify the stored
-size and recovery notification, and record the uncovered interval.
+size and verified event, and record the uncovered interval.
 
 **Restore (RUG-185).** Monthly, after access or storage changes and before
 opening signup, run `uv run python scripts/restore_drill.py` with only the four
@@ -744,7 +749,7 @@ since the previous dump at 03:00:08 UTC on 21 Dec was 24h 03m 31s. Changes
 after the last snapshot are at risk until the next successful dump, longer
 across missed nights. The bucket audit detected the missing 10 Dec run and
 passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
-Production notification delivery remains unverified.
+Logfire recorded one notification for each isolated drill. Inbox receipt was not confirmed.
 
 **File recovery.** Original bytes are outside the dump. New uploads write
 both `attachments/` and `recovery/attachments/` in the same EU files bucket
