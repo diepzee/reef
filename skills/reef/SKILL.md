@@ -11,10 +11,8 @@ application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named
 command does not cover an unusual call.
 
-The named commands come with the Python package: `uv tool install reef-cli`.
-The npm package `@haai/reef-cli` has only `reef login`, `reef logout`,
-`reef tools` and `reef call`. With that one, make every call below as
-`reef call <tool_name> '<json-object>'`.
+Install either CLI with `uv tool install reef-cli` or `npm install -g @haai/reef-cli`.
+Both provide all the named commands. Each keeps its own sign-in.
 
 Reef keeps **engrams** (Markdown notes) in **spaces**. Every person has a
 private space called `personal` and may be in shared ones.
@@ -24,12 +22,15 @@ private space called `personal` and may be in shared ones.
 1. Run `reef load-index` before answering substantive questions. Its
    `operating_protocol` field carries the operating protocol and persona.
    Follow them. The index is a map, not evidence: never answer from
-   descriptions alone.
-2. Answer questions with `recall`:
+   descriptions alone. Include `--question` when you know the first question.
+   Use the returned `recall` passages without repeating the search.
+   Repeat `--question` for up to five related questions.
+2. Answer follow-up questions with `recall`. Give related questions as
+   separate quoted arguments. Up to five share the result limit.
 
    ```bash
    reef recall 'dishwasher warranty' --reason 'asked about the warranty'
-   reef recall 'insurance' --space family --limit 5
+   reef recall 'insurance' 'policy expiry' --space family --limit 5
    ```
 
    It returns passages with where each comes from and a ref. Answer from the

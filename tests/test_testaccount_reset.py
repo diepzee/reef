@@ -8,7 +8,7 @@ import pytest
 from conftest import MemoryStore
 
 from reef.access import Principal
-from reef.attachments import S3ObjectStore, add_attachment
+from reef.attachments import S3ObjectStore, add_attachment, key_of
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import PERSONA_PATH, save_engram
@@ -279,7 +279,8 @@ async def test_reset_restores_fixture(graph, seed):
     assert sorted(row["status"] for row in files) == ["ready"] * len(fixture.files)
     assert not {row["object_key"] for row in files} & removed
     assert lab.id not in {row["space_id"] for row in files}
-    assert set(store.deleted) == removed
+    # Each file's bytes and its thumbnail, whether or not one was made.
+    assert set(store.deleted) == removed | {key_of(key) for key in removed}
     assert await seed.fetchval("SELECT count(*) FROM jobs WHERE id = $1", job) == 0
     assert await seed.fetchval("SELECT count(*) FROM promotions") == 0
 

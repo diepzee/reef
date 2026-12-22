@@ -116,6 +116,7 @@ async def test_recall_returns_a_passage_and_page_from_inside_a_file(
 
 
 async def test_recall_file_hits_are_as_today_with_the_switch_off(household, store):
+    """Keep reading-off fields pinned, plus the intentional folder metadata."""
     me = caller_for(household["wouter"])
     ref = await _file(me, ["The xylophone recital is at eight."])
     [hit] = await find.recall(me, "", "policy")
@@ -123,6 +124,7 @@ async def test_recall_file_hits_are_as_today_with_the_switch_off(household, stor
         "kind",
         "space",
         "engram",
+        "folder",
         "title",
         "passage",
         "author",
@@ -204,6 +206,7 @@ async def test_an_anchor_past_the_last_page_reads_the_last_page(
 
 
 async def test_open_on_a_file_is_as_today_with_the_switch_off(household, store):
+    """Keep reading-off fields pinned, plus the intentional folder metadata."""
     me = caller_for(household["wouter"])
     ref = await _file(me, ["Hidden words."])
     [file] = await find.open(me, "", [ref])
@@ -213,6 +216,7 @@ async def test_open_on_a_file_is_as_today_with_the_switch_off(household, store):
         "space",
         "key",
         "filename",
+        "folder",
         "mime",
         "size",
         "description",

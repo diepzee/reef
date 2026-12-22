@@ -15,9 +15,16 @@ line each: path, title, description, tags and how many files are attached.
 A small index lists all engrams. A larger one lists `meta/`, ten main
 engrams, and collapsed folder lines. Each folder line stands for several
 remaining engrams: their count, latest date and three top titles. Expand it
-with `load_index(space=..., folder=...)`. Every view has the same index
-budget; if a flat folder still does not fit, use `recall`. The index holds
+with `load_index(space=..., folder=...)`. For more entries, copy `next` into
+`load_index`. Use `recall` for questions. The index holds
 no engram text, and an engram absent from it may still exist.
+
+If you already know the first question, include it in
+`load_index(question=...)` and use the returned `recall` passages.
+For related questions, pass `questions=[...]` instead on either initial
+`load_index` or `recall`. Ask up to five together. The limit covers the
+whole batch (default five passages). Each passage lists matching
+`question_indexes`, starting at zero. Follow up only on gaps.
 
 To open an engram from the index, put its space before its path:
 `personal/notes/car.md`.

@@ -17,20 +17,23 @@ from urllib.parse import urlencode
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
-from reef import audit
+from reef import audit, onboarding
 from reef.access import AccessDenied, Principal, arm
 from reef.auth import principal_from_claims
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.identity import person_session_epoch, revoke_sessions
+from reef.models import Person
 from reef.opendoor import admit, door_policy
 from reef.spaces import ensure_personal_space
+from reef.web import oidc
 from reef.web.oidc import (
     OAUTH_COOKIE_TTL_SECONDS,
     AuthKitOIDC,
     OIDCClient,
     OIDCError,
     _seal_oauth,
+    _sign,
     _unseal_oauth,
     authkit_domain,
     pkce_pair,
@@ -128,6 +131,41 @@ def _wall(claims: dict) -> Response:
     return response
 
 
+async def _adopt_provider_picture(principal: Principal, claims: dict) -> None:
+    """Give a person the picture their sign-in provider has, if they have none.
+
+    A picture the person uploaded stays, and so does their choice to have
+    none: removing a picture leaves ``avatar_mime`` as an empty string, and
+    only a row where it is still null is filled here. The download happens
+    outside any transaction, so a slow provider holds no database connection.
+
+    :param principal: the person who just signed in
+    :param claims: the verified OIDC claims, which may carry ``picture``
+    """
+    # Imported here: routes_api imports this module.
+    from reef.web.routes_api import AVATAR_MAX_BYTES, AVATAR_MIMES
+
+    url = claims.get("picture")
+    if not isinstance(url, str) or not url:
+        return
+    async with transaction_scope():
+        await arm(principal)
+        person = await Person.objects().where(Person.id == principal.person_id).first()
+    if person is None or person.avatar_mime is not None or person.avatar_bytes:
+        return
+    picture = await oidc.fetch_picture(
+        url, max_bytes=AVATAR_MAX_BYTES, mimes=AVATAR_MIMES
+    )
+    if picture is None:
+        return
+    mime, raw = picture
+    async with transaction_scope():
+        await arm(principal)
+        await Person.update({Person.avatar_mime: mime, Person.avatar_bytes: raw}).where(
+            (Person.id == principal.person_id) & Person.avatar_mime.is_null()
+        )
+
+
 def _denied_page(email: str | None) -> str:
     """Render the invite-only page, naming the address that was refused.
 
@@ -162,6 +200,16 @@ _registered: set[int] = set()
 _factories: dict[int, Callable[[], OIDCClient]] = {}
 
 
+def _signup_attempt(request: Request) -> str | None:
+    """Validate the retry cookie independently of the OAuth session."""
+    token = request.cookies.get(onboarding.COOKIE, "")
+    key, _, signature = token.partition(".")
+    if len(key) != 36 or not token.isascii():
+        return None
+    expected = _sign(f"signup:{key}".encode(), get_settings().web.session_secret)
+    return key if secrets.compare_digest(expected, signature) else None
+
+
 def register_auth_routes(
     mcp, client_factory: Callable[[], OIDCClient] = AuthKitOIDC
 ) -> None:
@@ -186,12 +234,23 @@ def register_auth_routes(
         they may see, is decided only by the address the provider verifies.
 
         :param request: the incoming request
-        :returns: a 302 redirect, or 503 if auth is unconfigured
+        :returns: a 302 redirect, or 503 if auth is unconfigured; in local
+            development without a provider, a 302 straight back into the app
         """
         domain = authkit_domain()
         client_id = get_settings().auth.workos_client_id
         base_url = get_settings().web.base_url
         if not domain or not client_id or not base_url:
+            dev = get_settings().dev
+            if dev.insecure and dev.principal_email:
+                # Local development has no provider to sign in through, and
+                # needs none: every request is the dev person already. Send
+                # the browser back into the app, so "Sign in" after a local
+                # sign-out works.
+                return RedirectResponse(
+                    safe_return_path(request.query_params.get("return_to")),
+                    status_code=302,
+                )
             return JSONResponse({"error": "auth_unconfigured"}, status_code=503)
         state = secrets.token_hex(32)
         verifier, challenge = pkce_pair()
@@ -222,6 +281,19 @@ def register_auth_routes(
             samesite="lax",
             secure=cookie_secure(),
         )
+        if onboarding.enabled():
+            key = await onboarding.start(_signup_attempt(request))
+            signature = _sign(
+                f"signup:{key}".encode(), get_settings().web.session_secret
+            )
+            response.set_cookie(
+                onboarding.COOKIE,
+                f"{key}.{signature}",
+                max_age=1800,
+                httponly=True,
+                secure=cookie_secure(),
+                samesite="lax",
+            )
         return response
 
     async def callback(request: Request) -> Response:
@@ -258,7 +330,9 @@ def register_auth_routes(
 
         try:
             async with transaction_scope():
-                principal = await principal_from_claims(claims)
+                principal = await principal_from_claims(
+                    claims, signup_attempt=_signup_attempt(request)
+                )
                 # Sealed into the cookie and compared on every later request,
                 # so a bump ends this session. Read here rather than assumed
                 # zero: a person who has revoked before is past zero, and a
@@ -272,6 +346,8 @@ def register_auth_routes(
             # accounts -- the most it can do is offer a button.
             return _wall(claims)
 
+        await _adopt_provider_picture(principal, claims)
+
         response = RedirectResponse(return_to, status_code=303)
         # A genuinely new session, so issued_at is left to default to now:
         # this is the one place that starts a renewal chain rather than
@@ -284,6 +360,8 @@ def register_auth_routes(
             epoch=epoch,
         )
         response.delete_cookie(OAUTH_COOKIE)
+        if onboarding.COOKIE in request.cookies:
+            response.delete_cookie(onboarding.COOKIE)
         return response
 
     async def logout(request: Request) -> Response:
@@ -377,6 +455,7 @@ def register_auth_routes(
             # principal.
             await arm(principal)
             await ensure_personal_space(identity.person_id, identity.email)
+            await onboarding.identify(principal, _signup_attempt(request), new=True)
             audit.record(audit.OPEN_DOOR_ADMITTED, actor=identity.person_id)
             epoch = await person_session_epoch(identity.person_id) or 0
 
@@ -387,6 +466,8 @@ def register_auth_routes(
         # email would refuse -- as a 403 rather than anything worse, but a
         # spent credential should not outlive its use.
         response.delete_cookie(OPEN_DOOR_COOKIE)
+        if onboarding.COOKIE in request.cookies:
+            response.delete_cookie(onboarding.COOKIE)
         return response
 
     mcp.custom_route("/api/auth/login", methods=["GET"])(login)

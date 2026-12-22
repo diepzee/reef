@@ -102,9 +102,10 @@ test("it renders the view it is given", async () => {
   await waitFor(() => expect(screen.getAllByText("Wouter").length).toBeGreaterThan(0));
 });
 
-test("the signed-in person reaches the account row", async () => {
+test("the signed-in person shows in the top bar", async () => {
   renderShell();
-  await waitFor(() => expect(screen.getAllByText("Wouter").length).toBeGreaterThan(0));
+  const trigger = await screen.findByRole("button", { name: /Wouter/ });
+  expect(trigger.closest("header")).not.toBeNull();
 });
 
 test("a failed appearance fetch costs only the overrides", async () => {

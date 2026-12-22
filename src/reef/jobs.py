@@ -64,6 +64,9 @@ EMBED_FILE = "embed_file"
 #: holds a word Logfire scrubs, such as "text": it would redact the kind.
 READ_FILE = "read_file"
 
+#: Make a small picture of the files named in ``subject_ids``.
+MAKE_THUMBNAIL = "make_thumbnail"
+
 #: Queue reading and embedding for every file of the person's that lacks it.
 BACKFILL_FILES = "backfill_files"
 
@@ -128,6 +131,9 @@ async def enqueue(
 
 async def claim(worker: str) -> ClaimedJob | None:
     """Take the next job that is ready, for any person.
+
+    Names starting with ``thumbnail:`` claim only thumbnail jobs in the
+    app. All other workers skip those jobs, including expired leases.
 
     The one call here that is not made as a person, and so the one that
     must **not** run inside an armed transaction: it commits on its own, so

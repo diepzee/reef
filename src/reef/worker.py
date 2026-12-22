@@ -23,8 +23,10 @@ from reef import (
     dreams,
     embedding,
     filetext,
+    onboarding,
     searchlog,
     telemetry,
+    thumbnails,
     write_tokens,
 )
 from reef.access import Principal
@@ -41,6 +43,7 @@ from reef.jobs import (
     DREAM_TIME,
     EMBED_ENGRAM,
     EMBED_FILE,
+    MAKE_THUMBNAIL,
     READ_FILE,
     REFRESH_ACTIVATION,
     ClaimedJob,
@@ -268,6 +271,33 @@ async def _read_files(
         )
 
 
+async def _make_thumbnail(principal: Principal, job: ClaimedJob) -> None:
+    """Make a small picture of the job's files.
+
+    Does nothing with the reading switch off. The file is decoded in the
+    reading sandbox, so every process of the ``reader`` user is killed
+    before and after, exactly as :func:`_read_file` does. Logs the outcome
+    and the time for each file, and nothing about the file.
+
+    :param principal: the person the job runs as
+    :param job: the claimed job
+    """
+    if not get_settings().reading.enabled:
+        return
+    _sweep_reader()
+    try:
+        for attachment_id in job.subject_ids:
+            started = time.monotonic()
+            status = await thumbnails.make(principal, attachment_id)
+            log.info(
+                "make_thumbnail: %s in %.1f s",
+                status or "skipped",
+                time.monotonic() - started,
+            )
+    finally:
+        _sweep_after_read()
+
+
 async def _backfill_files(principal: Principal, job: ClaimedJob) -> None:
     """Queue reading and embedding for each of the person's files that needs it.
 
@@ -304,6 +334,7 @@ HANDLERS: dict[str, Handler] = {
     BACKFILL_EMBEDDINGS: _backfill_embeddings,
     READ_FILE: _read_file,
     BACKFILL_FILES: _backfill_files,
+    MAKE_THUMBNAIL: _make_thumbnail,
 }
 
 
@@ -439,6 +470,7 @@ async def purge_old_logs() -> int:
     searches = await _purge("search log", searchlog.purge)
     calls = await _purge("call log", calllog.purge)
     await _purge("used write tokens", write_tokens.purge)
+    await _purge("onboarding", onboarding.purge)
     return searches + calls
 
 
@@ -482,7 +514,7 @@ async def serve(worker: str, stop: asyncio.Event, poll_seconds: float) -> None:
     next_purge = 0.0
     while not stop.is_set():
         try:
-            if time.monotonic() >= next_purge:
+            if not worker.startswith("thumbnail:") and time.monotonic() >= next_purge:
                 # Set first, so a purge that fails is tried again in an hour
                 # and not on every pass.
                 next_purge = time.monotonic() + PURGE_EVERY_SECONDS

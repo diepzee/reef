@@ -11,6 +11,7 @@
  * rest of what one does *to* a space rather than *in* it.
  */
 
+import { ResourceLink } from "../components/ResourceLink";
 import { Link, useParams } from "react-router-dom";
 
 import { AvatarStack } from "../components/Avatar";
@@ -35,11 +36,15 @@ export default function SpaceView() {
       <div className="hero">
         <h1 className="hero-title">{space}</h1>
         {thisSpace && (
-          <Link to={`/s/${space}/new`} className="page-new">
+          <Link to={`/s/${encodeURIComponent(space)}/new`} className="page-new">
             + New engram
           </Link>
         )}
       </div>
+
+      <p className="muted">
+        <Link to={`/files?space=${encodeURIComponent(space ?? "")}`}>Files in this space</Link>
+      </p>
 
       {indexError && <div className="notice">{indexError}</div>}
       {!indexError && index === null && <p className="muted">Loading…</p>}
@@ -93,7 +98,7 @@ export default function SpaceView() {
             )}
             {thisSpace.engrams.map((engram) => (
               <li key={engram.path} className="page-row">
-                <Link to={`/s/${space}/engram/${engram.path}`} className="page-row-link">
+                <ResourceLink space={space} path={engram.path} className="page-row-link">
                   <span className="page-row-text">
                     <span className="page-row-title">{engram.title || engram.path}</span>
                     {engram.description && (
@@ -104,7 +109,7 @@ export default function SpaceView() {
                     {relativeTime(engram.updated)}
                     {engram.last_editor && ` · ${engram.last_editor}`}
                   </span>
-                </Link>
+                </ResourceLink>
               </li>
             ))}
           </ul>

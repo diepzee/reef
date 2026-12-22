@@ -36,7 +36,7 @@ from piccolo.columns.defaults.timestamptz import TimestamptzNow
 from piccolo.table import Table
 
 from reef.db import DB
-from reef.limits import FILENAME_CHARS, MIME_CHARS
+from reef.limits import FILENAME_CHARS, FOLDER_NAME_CHARS, MIME_CHARS
 
 
 def utc_now() -> datetime:
@@ -140,6 +140,7 @@ class Person(Table, tablename="persons", db=DB):
     search_rerank = Boolean(null=True, default=None)
     search_file_text = Boolean(null=True, default=None)
     search_codes_first = Boolean(null=True, default=None)
+    jumpstart_first_batch = UUID(null=True, default=None)
 
 
 class Space(Table, tablename="spaces", db=DB):
@@ -237,6 +238,45 @@ class Revision(Table, tablename="revisions", db=DB):
     created_at = Timestamp(default=TimestampNow())
 
 
+class JumpstartBatch(Table, tablename="jumpstart_batches", db=DB):
+    """An immutable personal drop manifest and its durable reading spend."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    label = Varchar()
+    manifest = Varchar(length=None)
+    bonus_pages = Integer(default=0)
+    uploaded_items = Array(base_column=Integer(), default=list)
+    created_at = Timestamp(default=TimestampNow())
+    removed_at = Timestamp(null=True, default=None)
+
+
+class JumpstartEmbeddingSlot(Table, tablename="jumpstart_embedding_slots", db=DB):
+    """A batch slot whose free embedding attempt survives file deletion."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    batch_id = ForeignKey(JumpstartBatch, null=False, on_delete=OnDelete.cascade)
+    item = Integer()
+
+
+class Folder(Table, tablename="folders", db=DB):
+    """A named folder for organizing stored files inside one space.
+
+    Database metadata only: filing, moving or renaming never changes an
+    attachment's storage key or download address. Sibling names are unique
+    within a parent without regard to case, and parent folders belong to
+    the same space: see :func:`reef.folder_schema.statements`.
+    """
+
+    id = UUID(primary_key=True, default=uuid4)
+    space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade, index=True)
+    parent_id = ForeignKey(
+        "self", null=True, default=None, on_delete=OnDelete.cascade, index=True
+    )
+    name = Varchar(length=FOLDER_NAME_CHARS)
+    created_at = Timestamp(default=TimestampNow())
+
+
 class Attachment(Table, tablename="attachments", db=DB):
     """A file in object storage, described in text for context loading.
 
@@ -249,6 +289,9 @@ class Attachment(Table, tablename="attachments", db=DB):
     id = UUID(primary_key=True, default=uuid4)
     space_id = ForeignKey(Space, index=True)
     engram_id = ForeignKey(Engram, null=True, default=None, on_delete=OnDelete.set_null)
+    folder_id = ForeignKey(
+        Folder, null=True, default=None, on_delete=OnDelete.set_null, index=True
+    )
     object_key = Varchar(unique=True)
     filename = Varchar(length=FILENAME_CHARS, default="")
     mime = Varchar(length=MIME_CHARS)
@@ -259,6 +302,13 @@ class Attachment(Table, tablename="attachments", db=DB):
     text_status = Varchar(choices=TextStatus, null=True, default=None)
     pages = Integer(null=True, default=None)
     text_error = Varchar(length=255, null=True, default=None)
+    #: ``ready`` when a small picture of the file is stored, ``none`` when
+    #: none can be made; NULL when nobody has tried yet.
+    thumbnail_status = Varchar(length=255, null=True, default=None)
+    jumpstart_batch = ForeignKey(JumpstartBatch, null=True, default=None)
+    jumpstart_item = Integer(null=True, default=None)
+    jumpstart_embedding_spent = Boolean(default=False)
+    jumpstart_embedding_pieces = Integer(default=0)
 
 
 class Promotion(Table, tablename="promotions", db=DB):
@@ -490,6 +540,23 @@ class SearchLog(Table, tablename="search_log", db=DB):
     engram_ids = Array(base_column=UUID())
     session_id = Varchar(null=True, default=None)
     searched_at = Timestamp(default=TimestampNow())
+
+
+class Onboarding(Table, tablename="onboarding", db=DB):
+    """One anonymous browser start, linked only on first account verification."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=True, default=None, unique=True)
+    started = Timestamp(default=utc_now)
+    verified = Timestamp(null=True, default=None)
+    connected = Timestamp(null=True, default=None)
+    saved = Timestamp(null=True, default=None)
+    recalled = Timestamp(null=True, default=None)
+    declined = Timestamp(null=True, default=None)
+    confirmed = Timestamp(null=True, default=None)
+    returned = Timestamp(null=True, default=None)
+    second_client = Timestamp(null=True, default=None)
+    first_client = Varchar(null=True, default=None)
 
 
 class CallLog(Table, tablename="call_log", db=DB):
@@ -774,6 +841,9 @@ TABLES = [
     Membership,
     Engram,
     Revision,
+    JumpstartBatch,
+    JumpstartEmbeddingSlot,
+    Folder,
     Attachment,
     Promotion,
     SpaceAppearance,
@@ -782,6 +852,7 @@ TABLES = [
     EngramAccess,
     EngramHeat,
     SearchLog,
+    Onboarding,
     CallLog,
     EngramEmbedding,
     EmbeddingSpend,

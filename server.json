@@ -2,6 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "me.reefwith/reef",
   "description": "Shared, living memory for you and your people — spaces your AI assistant can read and write.",
+  "websiteUrl": "https://reefwith.me",
   "icons": [
     {
       "src": "https://reefwith.me/apple-touch-icon.png",
@@ -15,7 +16,7 @@
     }
   ],
   "repository": { "url": "https://github.com/diepzee/reef", "source": "github" },
-  "version": "2.9.0",
+  "version": "3.2.0",
   "remotes": [
     { "type": "streamable-http", "url": "https://reefwith.me/mcp" }
   ]

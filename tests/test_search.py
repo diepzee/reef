@@ -1023,6 +1023,7 @@ async def test_tags_before_the_match_do_not_shift_the_passage(tx, household):
     [hit] = await search_engrams(me, "mosselkoerier opgezegd", passages=True)
     assert "<br>" not in hit["snippet"]
     assert hit["passage"] == widened("Abo", body, body.index(TAGGED))
+    assert "part_ref" not in hit  # default-off is the main-branch surface
 
 
 def test_text_that_only_looks_like_a_tag_is_not_skipped():

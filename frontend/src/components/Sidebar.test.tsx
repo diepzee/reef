@@ -51,7 +51,7 @@ function renderSidebar(path = "/") {
       value={{ unread: false, openReleaseNotes: () => {} }}
     >
       <MemoryRouter initialEntries={[path]}>
-        <Sidebar me={ME} />
+        <Sidebar />
       </MemoryRouter>
     </ReleaseNotesContext.Provider>,
   );
@@ -80,6 +80,12 @@ test("the index, new space, and invite are all reachable", () => {
   expect(screen.getByText("Index").closest("a")!.getAttribute("href")).toBe(
     "/index",
   );
+  // The heading itself leads to all files: no row repeats it.
+  expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
+  expect(screen.queryByText("All files")).toBeNull();
+  // Files is a section of its own, below the spaces.
+  const labels = [...document.querySelectorAll(".side-label")].map((label) => label.textContent);
+  expect(labels).toEqual(["Workspace", "Spaces", "Files"]);
   expect(screen.getByText(/New space/).getAttribute("href")).toBe("/spaces/new");
   expect(screen.getByText(/Invite someone/).getAttribute("href")).toBe(
     "/invite",
@@ -101,11 +107,6 @@ test("the index row is marked active when you are on it", () => {
   expect(screen.getByText("Index").closest("a")!.className).toContain("active");
 });
 
-test("the account menu sits in the sidebar", () => {
-  renderSidebar();
-  expect(screen.getByRole("button", { name: /Wouter/ })).toBeDefined();
-});
-
 test("a reef with no spaces yet still renders its actions", () => {
   // A brand-new account lands here before it has made anything.
   index = { spaces: [] };
@@ -120,16 +121,38 @@ test("collapsed icon rail renders accessible links and expands spaces on click",
       value={{ unread: false, openReleaseNotes: () => {} }}
     >
       <MemoryRouter initialEntries={["/s/trip"]}>
-        <Sidebar me={ME} collapsed onExpand={() => (expanded = true)} />
+        <Sidebar collapsed onExpand={() => (expanded = true)} />
       </MemoryRouter>
     </ReleaseNotesContext.Provider>,
   );
   expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
   expect(screen.getByRole("link", { name: "Index" }).getAttribute("href")).toBe("/index");
+  expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
   expect(screen.getByRole("link", { name: "Dream journal" }).getAttribute("href")).toBe("/dreams");
   expect(screen.getByRole("link", { name: "New space" }).getAttribute("href")).toBe("/spaces/new");
   const spacesBtn = screen.getByRole("button", { name: "Spaces" });
   expect(spacesBtn.className).toContain("active");
   fireEvent.click(spacesBtn);
   expect(expanded).toBe(true);
+});
+
+test("Files folds open and shut with its own arrow", () => {
+  // Shut by default away from the Files page, and it says it can open.
+  renderSidebar("/");
+  const arrow = screen.getByRole("button", { name: "Expand Files" });
+  expect(arrow.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+  fireEvent.click(arrow);
+  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Files" }));
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+  // The choice outlives the page, also on the Files page itself.
+  cleanup();
+  renderSidebar("/files");
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+});
+
+test("on the Files page the folders are open until you fold them", () => {
+  renderSidebar("/files");
+  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
 });

@@ -1,0 +1,203 @@
+{
+  "mode": "lexical; no embedding or model calls",
+  "policy": "First two partial hits; after also follows up to three suggestions each; no evidence-guided reads",
+  "scenario_sha256": "fc635a41e42469113d78f1dd6fa19ca621b7b105ecab7fceefde59bc66059648",
+  "code_sha256": {
+    "src/reef/parts.py": "0dd248ad0f05c4eff922a2975691de90dae54666f94107b08da71fba31f444be",
+    "src/reef/search.py": "de0495b171ac873359b6c2f0b2226a112b97de937abb5b681aae8ea379967126",
+    "src/reef/methods/find.py": "8980517adb57d61ee7bc34c4b0b685367028f4808c7145bdb2ef2442b177877e",
+    "scripts/eval/recall_long.py": "db090fd0f6a4327d1de0ed2af0a5d8b3c0fe40c5fce6a937f0f989340b3d3736"
+  },
+  "questions": [
+    {
+      "id": "s0-03",
+      "condition": "before",
+      "evidence": [
+        true,
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 18907,
+      "delivered_chars": 21755,
+      "opens": 2
+    },
+    {
+      "id": "s0-03",
+      "condition": "after",
+      "evidence": [
+        true,
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 19907,
+      "delivered_chars": 30051,
+      "opens": 3
+    },
+    {
+      "id": "s0-07",
+      "condition": "before",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 15529,
+      "delivered_chars": 17820,
+      "opens": 2
+    },
+    {
+      "id": "s0-07",
+      "condition": "after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 15529,
+      "delivered_chars": 17820,
+      "opens": 2
+    },
+    {
+      "id": "s0-11",
+      "condition": "before",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 18907,
+      "delivered_chars": 21750,
+      "opens": 2
+    },
+    {
+      "id": "s0-11",
+      "condition": "after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 18182,
+      "delivered_chars": 24681,
+      "opens": 2
+    },
+    {
+      "id": "s0-15",
+      "condition": "before",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 17029,
+      "delivered_chars": 19748,
+      "opens": 2
+    },
+    {
+      "id": "s0-15",
+      "condition": "after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 17029,
+      "delivered_chars": 19931,
+      "opens": 2
+    },
+    {
+      "id": "s0-19",
+      "condition": "before",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 24551,
+      "delivered_chars": 27517,
+      "opens": 2
+    },
+    {
+      "id": "s0-19",
+      "condition": "after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 18342,
+      "delivered_chars": 22985,
+      "opens": 2
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "before",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 25434,
+      "delivered_chars": 28399,
+      "opens": 2
+    },
+    {
+      "id": "long-engram-deep-fact",
+      "condition": "after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 22867,
+      "delivered_chars": 32537,
+      "opens": 3
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "before",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 38799,
+      "delivered_chars": 41920,
+      "opens": 2
+    },
+    {
+      "id": "long-engram-spread-facts",
+      "condition": "after",
+      "evidence": [
+        true,
+        true
+      ],
+      "covered": true,
+      "body_chars": 24500,
+      "delivered_chars": 34703,
+      "opens": 3
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "before",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 24734,
+      "delivered_chars": 27612,
+      "opens": 2
+    },
+    {
+      "id": "long-engram-no-open-needed",
+      "condition": "after",
+      "evidence": [
+        true
+      ],
+      "covered": true,
+      "body_chars": 18182,
+      "delivered_chars": 22476,
+      "opens": 2
+    }
+  ]
+}

@@ -330,6 +330,8 @@ def _declared(pattern: str) -> set[str]:
     import re
 
     from reef.dream_schema import dream_statements
+    from reef.folder_schema import statements as folder_statements
+    from reef.jumpstart_schema import statements as jumpstart_statements
     from reef.rls import (
         alias_statements,
         appearance_statements,
@@ -365,6 +367,8 @@ def _declared(pattern: str) -> set[str]:
         + test_account_statements()
         + write_token_statements()
         + dream_statements()
+        + jumpstart_statements()
+        + folder_statements()
     )
     return set(re.findall(pattern, everything))
 
@@ -542,7 +546,7 @@ async def test_dream_revision_validation_releases_the_installation_lock(
 async def test_gather_migration_up_down_and_old_content_queries(drilled):
     """The isolated table reverses cleanly while old content queries still run."""
     migration = importlib.import_module(
-        "reef.piccolo_migrations.reef_2026_12_14t12_00_00_000000"
+        "reef.piccolo_migrations.reef_2026_12_22t12_00_00_000000"
     )
     connection = await asyncpg.connect(drilled)
     try:

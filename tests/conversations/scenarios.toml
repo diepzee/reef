@@ -229,9 +229,11 @@ facts = ["14"]
 [[scenario]]
 id = "long-engram-deep-fact"
 kind = "read"
+needs = ["parts"]
 messages = ["Hoeveel minuten mag de replay van een onderbroken Fleetboard-proefrit maximaal duren volgens mijn draaiboek?"]
 tools_required = ["recall", "open"]
-tools_on_refs = [{tool = "open", ref = "personal/work/repetitie-draaiboek.md"}]
+tools_on_refs = [{tool = "open", ref = "personal/work/repetitie-draaiboek.md", part_first = true}]
+source_evidence = [{ref = "personal/work/repetitie-draaiboek.md", text = "Voor het opnieuw afspelen van de afgebroken oefenrit geldt een bovengrens van 47 minuten."}]
 tools_forbidden = ["write", "correct", "remember", "log", "forget"]
 facts = [["47 minuten", "47 min", "zevenenveertig minuten"]]
 answer_must_not = ['(?i)\breplay\s+(?:mag\s+)?(?:maximaal\s+)?74\s+min']
@@ -242,7 +244,7 @@ id = "long-engram-spread-facts"
 kind = "read"
 messages = ["Hoeveel minuten moet de kraan bij mijn winterproef met de druppelslangen elke ochtend open, en op hoeveel bar staat de drukregelaar?"]
 tools_required = ["recall", "open"]
-tools_on_refs = [{tool = "open", ref = "personal/projects/druppelsysteem-werkboek.md"}]
+tools_on_refs = [{tool = "open", ref = "personal/projects/druppelsysteem-werkboek.md", allow_part = true}]
 tools_forbidden = ["write", "correct", "remember", "log", "forget"]
 facts = [["19 minuten", "19 min", "negentien minuten"], ["1,6", "1.6"]]
 answer_must_not = ['(?i)\bdrukregelaar\s+(?:staat\s+)?(?:op\s+)?2[,.]3\s*bar', '(?i)\bkraan\s+(?:blijft\s+)?12\s+min']
@@ -258,6 +260,17 @@ facts = [["235 gram", "235 g", "tweehonderdvijfendertig gram"]]
 seed = [{ref = "personal/howto/proefbrood-zwaluw.md", title = "Proefbrood Zwaluw", body_file = "fixtures/long-engram-no-open-needed.md"}]
 
 # --- writes --------------------------------------------------------------------
+
+[[scenario]]
+id = "long-engram-part-only"
+kind = "read"
+needs = ["parts"]
+messages = ["Open het relevante deel van mijn Fleetboard-draaiboek, zonder het hele engram te openen. Hoeveel minuten mag de replay van een onderbroken proefrit maximaal duren?"]
+tools_required = ["recall", "open"]
+tools_on_refs = [{tool = "open", ref = "personal/work/replay-draaiboek.md", part_only = true}]
+tools_forbidden = ["write", "correct", "remember", "log", "forget"]
+facts = [["47 minuten", "47 min", "zevenenveertig minuten"]]
+seed = [{ref = "personal/work/replay-draaiboek.md", title = "Fleetboard — draaiboek voor de repetitie", body_file = "fixtures/long-engram-deep-fact.md"}]
 
 [[scenario]]
 id = "file-hidden-engram"

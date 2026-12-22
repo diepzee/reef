@@ -1,0 +1,130 @@
+[
+  {
+    "id": "dev-01",
+    "question": "Hoe laat begint Livs kleiles nu?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f015"
+    ],
+    "answer": "Livs wekelijkse kleiles begint vanaf 21 februari 2024 om 15:00."
+  },
+  {
+    "id": "dev-02",
+    "question": "Wat betalen we per maand voor internet van Draadlicht?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f067"
+    ],
+    "answer": "De bevestigde maandprijs van Draadlicht is 42 euro."
+  },
+  {
+    "id": "dev-03",
+    "question": "Welke trein hadden we uiteindelijk gekozen voor het weekend in Duinrade?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f033"
+    ],
+    "answer": "Door werkzaamheden nemen we op 15 maart de trein van 09:42 naar Duinrade."
+  },
+  {
+    "id": "dev-04",
+    "question": "Wanneer zou de wasmachine geleverd worden na het telefoontje van de winkel?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f005"
+    ],
+    "answer": "De wasmachine wordt op 9 februari 2024 geleverd, in plaats van 6 februari."
+  },
+  {
+    "id": "dev-05",
+    "question": "Hoeveel broden hadden we uiteindelijk besteld voor het buurtontbijt?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f076"
+    ],
+    "answer": "Voor het buurtontbijt zijn vijf volkorenbroden besteld."
+  },
+  {
+    "id": "dev-06",
+    "question": "When was the Lumen demo rescheduled to?",
+    "today": "2024-03-31",
+    "space": "personal",
+    "fact_ids": [
+      "f042"
+    ],
+    "answer": "The Lumen demo has moved to 29 February 2024."
+  },
+  {
+    "id": "dev-07",
+    "question": "Wat moet ik weten als ik naar ons tuinperceel ga: welk vak, waar is de watersleutel en wat zaaien we?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f020",
+      "f023",
+      "f024"
+    ],
+    "answer": "Ons perceel bij De Zaaikorf is vak B7. De sleutel van het waterpunt hangt in het tuinhuis aan de gele haak. Voor vak B7 kiezen we erwten, snijbiet en radijs."
+  },
+  {
+    "id": "dev-08",
+    "question": "Wat hebben we voor Bos schoolfiets geregeld: maat, route en reservesleutel?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f056",
+      "f060",
+      "f062"
+    ],
+    "answer": "Bo kan goed fietsen op een fiets met wielen van 18 inch. Met Bo fietsen we naar school via het Kastanjepad. De reservesleutel van Bos fietsslot ligt in het groene bakje in de gang."
+  },
+  {
+    "id": "dev-09",
+    "question": "Hoe zat het weekend financieel in elkaar: voorschot, betaaldatum en totaal voor het pension?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f030",
+      "f032",
+      "f036"
+    ],
+    "answer": "Het voorschot voor De Rietkamer bedraagt 80 euro. Het voorschot van 80 euro voor De Rietkamer is op 5 februari 2024 betaald. De twee nachten bij De Rietkamer kostten samen 214 euro."
+  },
+  {
+    "id": "dev-10",
+    "question": "Wie haalt Liv bij de kleiles op als wij het niet kunnen?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f013"
+    ],
+    "answer": "Buurvrouw Evi mag Liv na de kleiles ophalen."
+  },
+  {
+    "id": "dev-11",
+    "question": "What was my responsibility on Lumen, and when did the pilot go live?",
+    "today": "2024-03-31",
+    "space": "personal",
+    "fact_ids": [
+      "f038",
+      "f045"
+    ],
+    "answer": "Nora owns the Lumen accessibility review. The Lumen pilot was released on 19 March 2024."
+  },
+  {
+    "id": "dev-12",
+    "question": "Wat zijn de afspraken bij de buurtboekenkast en wie kijkt er deze maand naar?",
+    "today": "2024-03-31",
+    "space": "gezin",
+    "fact_ids": [
+      "f051",
+      "f052"
+    ],
+    "answer": "Iedereen mag maximaal drie boeken tegelijk meenemen uit de buurtboekenkast. Nora kijkt in maart op vrijdag de buurtboekenkast na."
+  }
+]

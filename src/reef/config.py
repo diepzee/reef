@@ -293,6 +293,10 @@ class SearchSettings(BaseSettings):
             "account. Not measured (RUG-155)."
         ),
     )
+    parts: bool = Field(
+        False,
+        description="Enable bounded engram part refs in recall and open; a server-only switch, off by default (RUG-158).",
+    )
     codes_first: bool = Field(
         True,
         description=(
@@ -563,6 +567,10 @@ class CallSettings(BaseSettings):
 
     model_config = _group(f"{PREFIX}CALL_")
 
+    onboarding: bool = Field(
+        False, description="Measure signup milestones when the call log is enabled."
+    )
+
     log: bool = Field(
         False,
         description=(
@@ -727,6 +735,21 @@ class DreamSettings(BaseSettings):
         return self.enabled and (self.time or self.gather) and self.outside_model
 
 
+class JumpstartSettings(BaseSettings):
+    """Optional personal file drops and their admission limit."""
+
+    model_config = _group(f"{PREFIX}JUMPSTART_")
+
+    enabled: bool = Field(
+        False,
+        validation_alias=f"{PREFIX}JUMPSTART",
+        description="Show personal Jumpstart drops and enable their one-time allowances.",
+    )
+    max_files: int = Field(
+        50, ge=1, le=1000, description="Maximum files declared in one Jumpstart drop."
+    )
+
+
 class Settings(BaseModel):
     """Every setting of reef, grouped by what it is for.
 
@@ -745,6 +768,7 @@ class Settings(BaseModel):
     engrams: EngramSettings = Field(default_factory=EngramSettings)
     index: IndexSettings = Field(default_factory=IndexSettings)
     files: FileSettings = Field(default_factory=FileSettings)
+    jumpstart: JumpstartSettings = Field(default_factory=JumpstartSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     door: DoorSettings = Field(default_factory=DoorSettings)
     auth: AuthSettings = Field(default_factory=AuthSettings)

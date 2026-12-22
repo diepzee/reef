@@ -38,6 +38,7 @@ from reef.models import (
     EngramHeat,
     Link,
     Membership,
+    Onboarding,
     Person,
     Promotion,
     Revision,
@@ -565,6 +566,24 @@ async def build_full_dump(
         archive.writestr("data/activation.json", _json_bytes(activation_payload))
         archive.writestr("data/searches.json", _json_bytes(search_payload))
         archive.writestr("data/calls.json", _json_bytes(call_payload))
+        milestones = (
+            await Onboarding.select(
+                Onboarding.started,
+                Onboarding.verified,
+                Onboarding.connected,
+                Onboarding.saved,
+                Onboarding.recalled,
+                Onboarding.confirmed,
+                Onboarding.declined,
+                Onboarding.first_client,
+                Onboarding.second_client,
+                Onboarding.returned,
+            )
+            .where(Onboarding.person_id == principal.person_id)
+            .first()
+        )
+        if milestones:
+            archive.writestr("data/onboarding.json", _json_bytes(milestones))
         archive.writestr("data/current.json", await build_json_export(principal))
         archive.writestr("data/revisions.json", _json_bytes(revision_payload))
         archive.writestr("data/files.json", _json_bytes(file_metadata))

@@ -708,6 +708,7 @@ async def test_open_engram_and_file(household, store):
         "space": "personal",
         "key": key,
         "filename": "policy.pdf",
+        "folder": None,
         "mime": "application/pdf",
         "size": 4,
         "description": "The house insurance policy.",
@@ -792,3 +793,94 @@ async def test_catch_up_refuses_a_bad_since(household):
     with pytest.raises(MethodError) as refused:
         await find.catch_up(me, "", since="yesterday")
     assert refused.value.code == "invalid_since"
+
+
+async def test_batch_searches_once_per_question_and_merges_by_rank(
+    household, monkeypatch
+):
+    import asyncio
+
+    me = caller_for(household["wouter"])
+    calls = []
+    both = asyncio.Event()
+
+    async def search(principal, question, space, limit, earlier):
+        calls.append((question, space, limit))
+        if len(calls) == 2:
+            both.set()
+        await asyncio.wait_for(both.wait(), 2)
+        return [
+            {"ref": "a", "passage": question},
+            {"ref": "b", "passage": "shared"},
+            {"ref": "c", "passage": "later"},
+        ]
+
+    monkeypatch.setattr(find, "_one_question", search)
+    hits = await find.recall(
+        me, "", questions=["one", "two", " one "], space="personal", limit=3
+    )
+    assert sorted(calls) == [("one", "personal", 3), ("two", "personal", 3)]
+    assert [(h["passage"], h["question_indexes"]) for h in hits] == [
+        ("one", [0, 2]),
+        ("two", [1]),
+        ("shared", [0, 1, 2]),
+    ]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"questions": []},
+        {"questions": [" "]},
+        {"questions": ["a"] * 6},
+        {"question": "a", "questions": ["b"]},
+    ],
+)
+async def test_invalid_queries_are_rejected_before_search(household, arguments):
+    me = caller_for(household["wouter"])
+    for tool in (find.recall, find.load_index):
+        with pytest.raises(MethodError) as error:
+            await tool(me, "", **arguments)
+        assert error.value.code == "invalid_questions"
+
+
+async def test_index_search_is_scoped_and_only_available_on_first_page(household):
+    me = caller_for(household["wouter"])
+    await save_as(me, "personal", "test.md", "quartzite", title="Quartzite")
+    index = await find.load_index(me, "", question="quartzite", space="personal")
+    assert index["recall"] == await find.recall(me, "", "quartzite", space="personal")
+    assert index["recall"][0]["ref"] == "personal/test.md"
+    for extra in ({"folder": "notes", "space": "personal"}, {"cursor": "invalid"}):
+        with pytest.raises(MethodError) as error:
+            await find.load_index(me, "", questions=["q"], **extra)
+        assert error.value.code == "index_search_scope"
+    with pytest.raises(MethodError) as error:
+        await find.recall(me, "", questions=["one", "two"], space="unavailable")
+    assert error.value.code == "unknown_space"
+
+
+async def test_batch_uses_one_history_snapshot_and_logs_distinct_queries(
+    household, monkeypatch
+):
+    from reef.access import arm
+    from reef.models import SearchLog
+
+    me = caller_for(household["wouter"])
+    await save_as(me, "personal", "test.md", "quartzite boulder", title="Quartzite")
+    monkeypatch.setattr(get_settings().search, "log", True)
+    monkeypatch.setattr(usage, "current_session_id", lambda: "batch")
+    monkeypatch.setattr(searchlog, "current_session_id", lambda: "batch")
+    snapshots = []
+    original = find.search_engrams
+
+    async def capture(*args, **kwargs):
+        snapshots.append(kwargs["earlier"])
+        return await original(*args, **kwargs)
+
+    monkeypatch.setattr(find, "search_engrams", capture)
+    await find.recall(me, "", questions=["quartzite", "boulder", "quartzite"])
+    assert snapshots == [[], []]
+    async with transaction_scope():
+        await arm(me.principal)
+        rows = await SearchLog.select()
+    assert sorted(row["query"] for row in rows) == ["boulder", "quartzite"]
