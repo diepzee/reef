@@ -1,3 +1,17 @@
+## [3.3.0](https://github.com/diepzee/reef/compare/v3.2.0...v3.3.0) (2026-12-22)
+
+### Features
+
+* gather scattered topics into sourced overviews (dark) ([#298](https://github.com/diepzee/reef/issues/298)) ([e42fe20](https://github.com/diepzee/reef/commit/e42fe207f8b86b4a690dbc0a76c42d7098ed1e9e))
+
+### Bug fixes
+
+* **web:** preserve literal resource names in note URLs (RUG-150) ([#295](https://github.com/diepzee/reef/issues/295)) ([9c9919f](https://github.com/diepzee/reef/commit/9c9919f5f68ac4b3f0d8223ee1883b8bab84b03c))
+
+### Chores
+
+* **deps:** bump ollama/ollama from 0.40.14 to 0.40.23 in /deploy/embed ([#343](https://github.com/diepzee/reef/issues/343)) ([e52eb18](https://github.com/diepzee/reef/commit/e52eb18d7d810d4f87296c408de03cc5482a4b29))
+
 ## [3.2.0](https://github.com/diepzee/reef/compare/v3.1.0...v3.2.0) (2026-12-22)
 
 ### Features
