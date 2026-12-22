@@ -250,7 +250,9 @@ footer a:hover { color: var(--ink); }
   <p>
     The search vectors of an engram are deleted with the engram, and made again
     when it changes. The text read from a file, and its search vectors, are
-    deleted with the file. A logged search is deleted after 90 days. A logged call is
+    deleted with the file. We keep a second copy of uploaded files in the same
+    EU storage bucket to recover from accidental loss. Deleting a file also
+    removes its recovery copy. A logged search is deleted after 90 days. A logged call is
     deleted after 90 days. The record of which engrams you opened stays until
     you delete your account or ask us to remove it. All three are in the copy
     of your data you can download, and so is the text read from your files.

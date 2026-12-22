@@ -124,8 +124,7 @@ were verified that day. The nightly run of 25 Nov 2026 failed on an empty
 storage address (see "Storage variables are plain values" below); it was fixed
 that morning and a manual run landed. The nightly runs of 10, 11 and 12 Dec
 2026 failed on an empty database credential (same section); there are no dumps
-for those three nights. It was fixed on 12 Dec and a manual run landed. Nothing
-alerts on a failed backup yet (RUG-107). Railway managed backups remain
+for those three nights. It was fixed on 12 Dec and a manual run landed. See [backup monitoring and the December restore](#backup-alerts-and-recovery-drills). Railway managed backups remain
 unverified.
 
 ---
@@ -416,8 +415,8 @@ spike service and for recovering when a bad commit is already on `main`.
 > first manual execution on 24 Aug uploaded and size-verified
 > `backups/reef-20260824T150406Z.dump` (1,055,181 bytes), and logs show one
 > successful size-checked upload near 03:00 UTC each day through 10 Sep. The
-> separate `backups/rif-20260807T140148Z.dump` remains the only dump in this
-> record to have passed a restore drill. Railway PITR and volume backups, R2
+> separate `backups/rif-20260807T140148Z.dump` passed a restore drill. See also the
+> [December drill](#backup-alerts-and-recovery-drills). Railway PITR and volume backups, R2
 > locks, retention, and lifecycle settings remain unverified.
 
 **R2 (stored files and backups):**
@@ -680,6 +679,80 @@ of which alone meant no backup:**
    `pg_restore` cannot read an 18-format dump.
 
 ---
+
+
+### Backup alerts and recovery drills
+
+**Alert setup (RUG-107).** On an independent [Healthchecks](https://healthchecks.io/docs/)
+monitor, set cron `0 3 * * *` in UTC with one hour of grace. Route notifications
+to Wouter and store the private base ping URL as `REEF_BACKUP_PING_URL` on
+`reef-backup` alone. Never paste the URL in logs or issues. A successful
+ping arms the check. Confirm the first one after rollout. Without this setting
+the job warns and still takes the backup. No external alert is active until
+the monitor is configured and armed.
+
+The job sends an empty [failure ping](https://healthchecks.io/docs/signaling_failures/)
+on errors, including empty credentials. Only a dump whose uploaded size matches
+gets a success ping. The independent monitor should page by 04:00 UTC even for
+a killed container, missed cron or lost ping. Test delivery on a separate check
+with the same recipient. Force an empty database credential on the test job
+only, then verify recovery and a skipped scheduled ping. Record receipt in
+RUG-107. Never disable a real scheduled backup for testing.
+
+On an alert, inspect Railway's latest `reef-backup` run and its redacted logs.
+Verify the 03:00 UTC schedule, nonempty admin DSN and all four S3 settings.
+Check the pg_dump version and bucket permissions. With the backup service's
+R2 environment, run `uv run python scripts/restore_drill.py --check-date YYYY-MM-DD`
+to check for a plausible object in that day's 03:00–04:00 UTC window. A late
+manual dump cannot satisfy that audit. If a verified object exists, also check
+monitor connectivity. Fix the cause, run the backup once, verify the stored
+size and recovery notification, and record the uncovered interval.
+
+**Restore (RUG-185).** Monthly, after access or storage changes and before
+opening signup, run `uv run python scripts/restore_drill.py` with only the four
+backup S3 settings and Docker. Use a trusted operator machine with room for
+the archive and a 2 GiB tmpfs. The script downloads the newest plausible
+dump into memory, restores into network-isolated pgvector 18, preserves
+owners and grants, compares four table counts against COPY records and tests
+the actual restricted role. It requires two populated, unrelated spaces.
+Check that no `reef-drill-*` container remains after a host interruption.
+Run the file drill in `tests/test_file_recovery.py` against a test DB too.
+
+**22 Dec 2026 drill.** The 03:03:39 UTC dump (30,671,971 bytes) restored
+and passed all checks in 5.8 seconds including download and cleanup. The
+archive and restored tables both had 5 people, 12 memberships, 79 engrams
+and 543 attachments. Anonymous reads returned nothing. Members could read
+their own data and could not read unrelated personal memberships, engrams
+or files. This measures a scratch restore, excluding cutover. The interval
+since the previous dump at 03:00:08 UTC on 21 Dec was 24h 03m 31s. Changes
+after the last snapshot are at risk until the next successful dump, longer
+across missed nights. The bucket audit detected the missing 10 Dec run and
+passed for 22 Dec. A forced pg_dump failure reached a local test receiver.
+Production notification delivery remains unverified.
+
+**File recovery.** Original bytes are outside the dump. New uploads write
+both `attachments/` and `recovery/attachments/` in the same EU files bucket
+before becoming ready. Budget roughly double the original storage and a
+second write. Keep both prefixes unlocked. After all old writers and deleters
+have been replaced, run `uv run python scripts/recover_file.py --backfill`
+once with the live app's file settings and migration DSN in an operator
+process. Do not give the running server or worker additional permissions.
+Repeat until failures are resolved. Existing files lack protection until copied.
+
+For accidental loss of one primary, confirm a current ready row and run
+`uv run python scripts/recover_file.py --restore ATTACHMENT_UUID` in that
+same environment. The command locks the live row, checks size and the key's
+SHA-256 prefix, creates only a missing object and verifies readback. It
+does not overwrite damaged objects. Investigate these separately. Never
+repair from stale restored rows or resurrect deleted files. Deletion attempts
+both objects with the existing retry policy. Investigate exhausted erasure
+retries. Both copies share a failure domain. Bucket loss, loss of both
+objects, and files already missing before backfill require another source.
+
+On 22 Dec a local PostgreSQL and MinIO drill backfilled a synthetic 102,400-byte
+file, removed its primary, recovered and verified the bytes in 9 ms, then
+deleted both objects and confirmed a second recovery was refused. This timing
+excludes operator response and production network latency.
 
 ### pgvector (17 Nov 2026)
 
