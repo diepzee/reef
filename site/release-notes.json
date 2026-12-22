@@ -1,6 +1,44 @@
 {
   "entries": [
     {
+      "version": "3.2.0",
+      "date": "2026-12-22",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Get started from Home with one private fact or a file. Connect an assistant, copy a question into a fresh conversation, then compare its answer with the original and try another assistant."
+        },
+        {
+          "kind": "changed",
+          "text": "Reef keeps a second copy of new uploads for recovery from accidental storage loss. Deleting a file also removes its recovery copy."
+        },
+        {
+          "kind": "changed",
+          "text": "Watch the books on the homepage form the Reef logo. Pause the animation at any time, or use reduced motion to start with a still image."
+        },
+        {
+          "kind": "changed",
+          "text": "The homepage opens with a full screen introduction on mobile and desktop. Scroll down to see the examples."
+        },
+        {
+          "kind": "changed",
+          "text": "Look for three outlined books to open Files when the sidebar is collapsed."
+        },
+        {
+          "kind": "fixed",
+          "text": "ChatGPT setup now explains which fields to fill in and which to leave blank on the custom MCP form."
+        },
+        {
+          "kind": "fixed",
+          "text": "ChatGPT can now finish connecting to Reef after you approve access."
+        },
+        {
+          "kind": "fixed",
+          "text": "MCP clients now see Reef’s release version and website when they connect."
+        }
+      ]
+    },
+    {
       "version": "3.1.0",
       "date": "2026-12-20",
       "changes": [
