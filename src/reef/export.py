@@ -28,6 +28,7 @@ from reef.config import get_settings
 from reef.context import build_index
 from reef.engrams import list_engrams
 from reef.filetext import read_by, render_text, stored_pages
+from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.models import (
     Attachment,
     AttachmentStatus,
@@ -128,6 +129,9 @@ async def _export_rows(
         Attachment.space_id.is_in(space_ids),
         Attachment.status == AttachmentStatus.READY.value,
     )
+    marked = await markings(engrams, aliases)
+    for engram in engrams:
+        engram._dreaming_mark = marked.get(engram.id)
     return person, spaces, engrams, files, aliases
 
 
@@ -149,6 +153,11 @@ def _file_metadata(file: Attachment, engram_paths: dict[object, str]) -> dict:
 def _engram_payload(engram: Engram) -> dict:
     """Render one complete current engram for JSON export."""
     return {
+        **(
+            {"dreaming": engram._dreaming_mark}
+            if getattr(engram, "_dreaming_mark", None)
+            else {}
+        ),
         "path": engram.path,
         "title": engram.title,
         "tags": list(engram.tags),
@@ -170,10 +179,15 @@ def render_engram(engram: Engram) -> str:
         "tags": list(engram.tags),
         "updated": engram.updated_at.date().isoformat(),
     }
+    mark = getattr(engram, "_dreaming_mark", None)
+    if mark:
+        meta["dreaming"] = mark
     front = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
-    return f"---\n{front}\n---\n\n{engram.body}\n"
+    notice = STALE_NOTICE + "\n\n" if mark and mark["out_of_date"] else ""
+    return f"---\n{front}\n---\n\n{notice}{engram.body}\n"
 
 
+@read_request
 async def export_space(principal: Principal, alias: str, target: Path) -> int:
     """Write every engram in a space to a directory as markdown.
 
@@ -184,13 +198,16 @@ async def export_space(principal: Principal, alias: str, target: Path) -> int:
     """
     target.mkdir(parents=True, exist_ok=True)
     engrams = await list_engrams(principal, alias)
+    marked = await markings(engrams, await alias_map(principal))
     for engram in engrams:
+        engram._dreaming_mark = marked.get(engram.id)
         destination = target / _safe_archive_path(engram.path, fallback="untitled.md")
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(render_engram(engram))
     return len(engrams)
 
 
+@read_request
 async def build_json_export(principal: Principal, alias: str | None = None) -> bytes:
     """Build a current-content JSON export for one space or all spaces.
 
@@ -235,6 +252,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
     )
 
 
+@read_request
 async def build_markdown_archive(
     principal: Principal, alias: str | None = None
 ) -> bytes:
@@ -287,6 +305,7 @@ async def build_markdown_archive(
     return output.getvalue()
 
 
+@read_request
 async def build_full_dump(
     principal: Principal, *, store: FileReader | None = None
 ) -> bytes:
@@ -374,6 +393,13 @@ async def build_full_dump(
                 "message": revision["message"],
                 "author": author_names.get(revision["author_id"]),
                 "channel": revision["channel"],
+                **(
+                    {
+                        "notice": "Historical text written by dreaming; not current evidence."
+                    }
+                    if revision["channel"] == "dream"
+                    else {}
+                ),
                 "created": revision["created_at"].isoformat(),
             }
         )

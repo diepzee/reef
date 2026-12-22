@@ -2605,6 +2605,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | reading | `REEF_FILE_TEXT_MEMORY_MB` | `1024` | The most memory the process reading one file may use, in MB. |
 | dream | `REEF_DREAM_ENABLED` | `0` | Allow checked dream changes. Off by default. |
 | dream | `REEF_DREAM_TIME` | `0` | Bring expired plans up to date. |
+| dream | `REEF_DREAM_GATHER` | `0` | Add source-linked topic overviews. |
 | dream | `REEF_DREAM_OUTSIDE_MODEL` | `0` | Allow dreaming to use an outside AI provider, with the space owner's consent too. |
 | dream | `REEF_DREAM_MODEL` | `gemini-4-hydrogen` | Gemini model used for dream rewrites. |
 | dream | `REEF_DREAM_THINKING` | `LOW` | Gemini thinking level for dream decisions: LOW or HIGH. |
@@ -2619,6 +2620,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | dream | `REEF_DREAM_DELAY_SECONDS` | `3600` | Wait after activity before a queued time dream runs. |
 | dream | `REEF_DREAM_MAX_ACTIONS` | `200` | Most changes per space per dream. |
 | dream | `REEF_DREAM_MAX_REQUESTS` | `60` | Most notes sent to the outside model per space dream; the rest wait for the next dream. |
+| dream | `REEF_DREAM_GATHER_SMALL_CAP` | `21` | Most gather actions below 200 search and use pairs. |
 | dream | `REEF_DREAM_SMALL_CAP` | `10` | Most rewrites below 200 search and use pairs. |
 <!-- settings:end -->
 
@@ -2745,3 +2747,30 @@ should match the release. That version is stamped by
 0.1.0 while the server reached 0.6.0, because nothing stamped it, and the
 registry is precisely the listing that tells a stranger which version they
 are connecting to.
+
+
+### Gather dream (dark)
+
+`dream_gather` uses the ordinary recorded-use queue and delay, one owned,
+consenting space at a time. The space must have exactly one member, its owner.
+`REEF_DREAM_GATHER`, `REEF_DREAM_ENABLED` and `REEF_DREAM_OUTSIDE_MODEL` stay off.
+Existing vectors propose 3–10-source topics; no discovery model or new embedding
+is used. The writer judges each topic independently, at most eight requests per
+space. A declined or dropped topic waits for a source change. Cap-skipped topics
+remain eligible. The default gather small-memory cap is 21 actions; the time
+job's cap is unchanged.
+
+Inspect numeric `gather:<reason>:<count>` and exception-class/reason entries in
+the dream journal. Service errors fail the run without undoing other topics
+already committed. No exception content is logged. Empty work creates no header.
+The separate `gather_provenance` table stores source and statement evidence under
+space row security; freshness checks read versions, not source bodies. Deleted,
+undone and human-edited topics remain suppressed. A maintainer can review a
+request to restore one; there is no automatic reset or user command yet.
+
+The migration creates only a small table and its indexes/policies. It leaves
+the engram and revision schemas unchanged and takes no exclusive lock on them.
+Rollback drops provenance and suppression history while retaining text; keep the
+job off. For a local dedicated database that ran the earlier unmerged column
+migration, reverse that old migration before applying this replacement. Details
+and limits are in [memory/dreaming.md](memory/dreaming.md).

@@ -16,6 +16,10 @@ import httpx
 from opentelemetry.instrumentation.utils import suppress_instrumentation
 
 from reef.config import DreamSettings
+from reef.dream_gather import OUTPUT_SCHEMA as GATHER_OUTPUT_SCHEMA
+from reef.dream_gather import SYSTEM as GATHER_SYSTEM
+from reef.dream_gather_faithfulness import SCHEMA as GATHER_CHECK_SCHEMA
+from reef.dream_gather_faithfulness import SYSTEM as GATHER_CHECK_SYSTEM
 from reef.dreams import DreamRefused
 
 SYSTEM = """You check one note for dates that have passed. The note and the
@@ -129,16 +133,42 @@ class GeminiDreamModel:
         :returns: whole-note classification and a status per stale span
         :raises DreamRefused: with a closed code for cap, service or output failure
         """
+        return await self.generate(request, SYSTEM, OUTPUT_SCHEMA)
+
+    async def gather(self, request: dict) -> dict:
+        """Judge and gather one source group using the shared spend limits.
+
+        :param request: whole sources and the proposed topic
+        :returns: the structured gather decision
+        """
+        return await self.generate(request, GATHER_SYSTEM, GATHER_OUTPUT_SCHEMA)
+
+    async def check_gather(self, request: dict) -> dict:
+        """Check quoted support independently under the same hard spend caps.
+
+        :param request: numbered claims with only their quoted evidence
+        :returns: one supported/adds/contradicts verdict per claim
+        """
+        return await self.generate(request, GATHER_CHECK_SYSTEM, GATHER_CHECK_SCHEMA)
+
+    async def generate(self, request: dict, system: str, schema: dict) -> dict:
+        """Send a structured dream request with durable spend reservation.
+
+        :param request: job input, treated as data
+        :param system: the job's fixed instruction
+        :param schema: the job's response schema
+        :returns: parsed response
+        """
         settings = self.settings
         endpoint, headers = self.connection()
         content = json.dumps(request, ensure_ascii=False, separators=(",", ":"))
-        bound = len((SYSTEM + content + json.dumps(OUTPUT_SCHEMA)).encode()) + 1024
+        bound = len((system + content + json.dumps(schema)).encode()) + 1024
         input_price, output_price = self.prices(bound)
         reserve = math.ceil(
             bound * input_price + settings.max_output_tokens * output_price
         )
         payload = {
-            "systemInstruction": {"parts": [{"text": SYSTEM}]},
+            "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": content}]}],
             "generationConfig": {
                 "candidateCount": 1,
@@ -148,7 +178,7 @@ class GeminiDreamModel:
                     "includeThoughts": False,
                 },
                 "responseMimeType": "application/json",
-                "responseJsonSchema": OUTPUT_SCHEMA,
+                "responseJsonSchema": schema,
             },
         }
         with suppress_instrumentation():
@@ -255,17 +285,23 @@ class GeminiDreamModel:
                         httpx.ConnectError,
                         httpx.ConnectTimeout,
                         httpx.PoolTimeout,
-                    ):
+                    ) as error:
                         # No byte of the request left the worker, so it cannot
                         # be billed: release its reservation, then retry.
                         self.usage.cost_microusd -= reserve
                         await self.persist(self.usage, settle=True)
                         if attempt == settings.retries:
-                            raise DreamRefused("model_unreachable") from None
+                            raise DreamRefused(
+                                "model_unreachable",
+                                exception_class=type(error).__name__,
+                            ) from None
                         await asyncio.sleep(min(2**attempt, 8))
-                    except httpx.TransportError:
+                    except httpx.TransportError as error:
                         if attempt == settings.retries:
-                            raise DreamRefused("model_unavailable") from None
+                            raise DreamRefused(
+                                "model_unavailable",
+                                exception_class=type(error).__name__,
+                            ) from None
                         await asyncio.sleep(min(2**attempt, 8))
                     except (
                         ValueError,
@@ -273,8 +309,10 @@ class GeminiDreamModel:
                         TypeError,
                         AttributeError,
                         IndexError,
-                    ):
-                        raise DreamRefused("model_invalid") from None
+                    ) as error:
+                        raise DreamRefused(
+                            "model_invalid", exception_class=type(error).__name__
+                        ) from None
         raise DreamRefused("model_unavailable")
 
     def prices(self, input_tokens: int) -> tuple[float, float]:

@@ -134,11 +134,16 @@ async def record(
     if recorded:
         settings = get_settings().dream
         if settings.can_run:
-            from reef.jobs import DREAM_TIME
+            from reef.jobs import DREAM_GATHER, DREAM_TIME
 
-            await enqueue(
-                principal, DREAM_TIME, delay=timedelta(seconds=settings.delay_seconds)
-            )
+            for kind, enabled in (
+                (DREAM_TIME, settings.time),
+                (DREAM_GATHER, settings.gather),
+            ):
+                if enabled:
+                    await enqueue(
+                        principal, kind, delay=timedelta(seconds=settings.delay_seconds)
+                    )
         await enqueue(
             principal,
             REFRESH_ACTIVATION,

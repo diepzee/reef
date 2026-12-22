@@ -54,6 +54,7 @@ export interface IndexPayload {
 
 /** A full engram, with its body — `GET`/`PUT /api/engrams/{space}/{path}`. */
 export interface Engram {
+  dreaming?: { written_by: "dreaming"; date: string; source_count: number; out_of_date: boolean };
   space: string;
   path: string;
   title: string;

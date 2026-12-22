@@ -15,6 +15,7 @@ from enum import StrEnum
 from uuid import uuid4
 
 from piccolo.columns import (
+    JSONB,
     UUID,
     Array,
     BigInt,
@@ -822,6 +823,18 @@ class DreamAction(Table, tablename="dream_actions", db=DB):
     undo_note = Varchar(null=True, default=None)
 
 
+class GatherProvenance(Table, tablename="gather_provenance", db=DB):
+    """Generated versions and topic tombstones, surviving engram removal."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    engram_id = UUID(index=True)
+    version = Integer()
+    revision_id = UUID(index=True)
+    space_id = ForeignKey(Space, index=True)
+    topic = Varchar()
+    evidence = JSONB(default={})
+
+
 TABLES = [
     Person,
     Space,
@@ -850,4 +863,5 @@ TABLES = [
     UsedWriteToken,
     Dream,
     DreamAction,
+    GatherProvenance,
 ]

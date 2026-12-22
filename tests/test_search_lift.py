@@ -450,7 +450,22 @@ async def test_both_off_keep_the_original_statements_and_cut(
     ]
     assert len(preference_reads) == 1
     assert preference_reads[0] == 1
-    hashes = [hashlib.sha256(sql.encode()).hexdigest() for sql, _ in recorded[2:]]
+    # One indexed existence probe is the only empty-provenance overhead.
+    # Keep every original candidate/ranking statement hash unchanged.
+    provenance = [
+        (sql, args)
+        for sql, args in recorded[2:]
+        if "FROM gather_provenance p JOIN engrams e" in sql
+    ]
+    assert len(provenance) == 1
+    assert "body" not in provenance[0][0]
+    assert provenance[0][0].startswith("SELECT EXISTS")
+    assert "p.space_id = ANY" in provenance[0][0]
+    hashes = [
+        hashlib.sha256(sql.encode()).hexdigest()
+        for sql, _ in recorded[2:]
+        if "FROM gather_provenance p JOIN engrams e" not in sql
+    ]
     assert hashes == (BASELINE_READING if file_text else BASELINE)[route], "\n".join(
         hashes
     )

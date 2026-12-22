@@ -9,6 +9,7 @@ from uuid import UUID
 
 from reef import embedding, filetext
 from reef.access import Principal, accessible_spaces, alias_map
+from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.indexfields import index_fields, resolve_references
 from reef.jobs import BACKFILL_INDEX_FIELDS, BACKFILL_LINKS, enqueue
 from reef.library import display_name
@@ -224,6 +225,7 @@ async def latest_editors(engram_ids: list[UUID]) -> dict[UUID, str | None]:
     return editors
 
 
+@read_request
 async def build_index(principal: Principal) -> IndexPayload:
     """Return the index of every space the principal can see — no bodies.
 
@@ -270,6 +272,7 @@ async def build_index(principal: Principal) -> IndexPayload:
         (alias_by_space_id[engram["space_id"]], engram["path"]) for engram in engrams
     }
     engram_path_by_id = {engram["id"]: engram["path"] for engram in engrams}
+    marked = await markings(engrams, alias_by_space_id)
     for engram in sorted(engrams, key=lambda p: p["path"]):
         source_alias = alias_by_space_id[engram["space_id"]]
         references = [
@@ -282,9 +285,16 @@ async def build_index(principal: Principal) -> IndexPayload:
         by_space[engram["space_id"]].engrams.append(
             {
                 "path": engram["path"],
-                "title": engram["title"],
+                "title": "Out-of-date overview"
+                if marked.get(engram["id"], {}).get("out_of_date")
+                else engram["title"],
                 "tags": list(engram["tags"]),
-                "description": engram["description"],
+                "description": STALE_NOTICE
+                if marked.get(engram["id"], {}).get("out_of_date")
+                else engram["description"],
+                **(
+                    {"dreaming": marked[engram["id"]]} if engram["id"] in marked else {}
+                ),
                 "updated": engram["updated_at"].isoformat(),
                 "size": engram["size"],
                 "version": engram["version"],

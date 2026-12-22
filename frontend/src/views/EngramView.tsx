@@ -112,6 +112,12 @@ export default function EngramView() {
           version: engram.version,
         })}
       </p>
+      {engram.dreaming && (
+        <p className="reading-meta">
+          Written by dreaming from {engram.dreaming.source_count} engrams on {engram.dreaming.date}.
+          {engram.dreaming.out_of_date && " Out of date: read the sources before relying on this overview."}
+        </p>
+      )}
       {isProtected && (
         <p className="disclosure">
           Protected engram — the protocol and persona engrams update only

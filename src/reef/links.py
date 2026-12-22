@@ -52,8 +52,38 @@ from reef.relations import MAX_RELATIONS, RELATION_KEYS, InvalidRelations, Relat
 _TYPED_LINK_LOCK_KEY = 7360036
 
 
+_NEIGHBOURHOOD_SQL = (
+    "WITH seeds AS (SELECT * FROM unnest({}::uuid[]) "
+    "WITH ORDINALITY AS s(id, priority)), "
+    "nearby AS (SELECT id, min(priority) AS priority FROM ("
+    "SELECT id, priority FROM seeds UNION ALL "
+    "SELECT l.to_engram_id, s.priority FROM links l "
+    "JOIN seeds s ON l.from_engram_id = s.id WHERE l.status = 'active' UNION ALL "
+    "SELECT l.from_engram_id, s.priority FROM links l "
+    "JOIN seeds s ON l.to_engram_id = s.id WHERE l.status = 'active'"
+    ") reached GROUP BY id), "
+    "touching AS (SELECT l.id, l.from_engram_id, l.to_engram_id, n.priority "
+    "FROM nearby n JOIN links l ON l.from_engram_id = n.id "
+    "WHERE l.status = 'active' UNION "
+    "SELECT l.id, l.from_engram_id, l.to_engram_id, n.priority "
+    "FROM nearby n JOIN links l ON l.to_engram_id = n.id "
+    "WHERE l.status = 'active'), "
+    "edges AS (SELECT id, from_engram_id, to_engram_id, min(priority) AS priority "
+    "FROM touching GROUP BY id, from_engram_id, to_engram_id "
+    "ORDER BY priority, id LIMIT 2000) "
+    "SELECT e.from_engram_id, e.to_engram_id, "
+    "EXISTS (SELECT 1 FROM links r WHERE r.to_engram_id = e.from_engram_id "
+    "AND r.kind = 'supersedes' AND r.status = 'active') AS from_closed, "
+    "EXISTS (SELECT 1 FROM links r WHERE r.to_engram_id = e.to_engram_id "
+    "AND r.kind = 'supersedes' AND r.status = 'active') AS to_closed "
+    "FROM edges e ORDER BY e.priority, e.id"
+)
+
+
 async def neighbourhood(
     engram_ids: list[UUID],
+    *,
+    exclude_generated: bool = False,
 ) -> tuple[dict[UUID, list[UUID]], set[UUID]]:
     """Read up to two hops of active links for the armed person.
 
@@ -63,37 +93,23 @@ async def neighbourhood(
     weight.
 
     :param engram_ids: the starting engrams, best placed first
+    :param exclude_generated: remove active generated edges before the edge cap
     :returns: neighbours in both directions and replaced engrams
     """
     if not engram_ids:
         return {}, set()
-    rows = await Link.raw(
-        "WITH seeds AS (SELECT * FROM unnest({}::uuid[]) "
-        "WITH ORDINALITY AS s(id, priority)), "
-        "nearby AS (SELECT id, min(priority) AS priority FROM ("
-        "SELECT id, priority FROM seeds UNION ALL "
-        "SELECT l.to_engram_id, s.priority FROM links l "
-        "JOIN seeds s ON l.from_engram_id = s.id WHERE l.status = 'active' UNION ALL "
-        "SELECT l.from_engram_id, s.priority FROM links l "
-        "JOIN seeds s ON l.to_engram_id = s.id WHERE l.status = 'active'"
-        ") reached GROUP BY id), "
-        "touching AS (SELECT l.id, l.from_engram_id, l.to_engram_id, n.priority "
-        "FROM nearby n JOIN links l ON l.from_engram_id = n.id "
-        "WHERE l.status = 'active' UNION "
-        "SELECT l.id, l.from_engram_id, l.to_engram_id, n.priority "
-        "FROM nearby n JOIN links l ON l.to_engram_id = n.id "
-        "WHERE l.status = 'active'), "
-        "edges AS (SELECT id, from_engram_id, to_engram_id, min(priority) AS priority "
-        "FROM touching GROUP BY id, from_engram_id, to_engram_id "
-        "ORDER BY priority, id LIMIT 2000) "
-        "SELECT e.from_engram_id, e.to_engram_id, "
-        "EXISTS (SELECT 1 FROM links r WHERE r.to_engram_id = e.from_engram_id "
-        "AND r.kind = 'supersedes' AND r.status = 'active') AS from_closed, "
-        "EXISTS (SELECT 1 FROM links r WHERE r.to_engram_id = e.to_engram_id "
-        "AND r.kind = 'supersedes' AND r.status = 'active') AS to_closed "
-        "FROM edges e ORDER BY e.priority, e.id",
-        [str(engram_id) for engram_id in engram_ids],
-    )
+    sql = _NEIGHBOURHOOD_SQL
+    if exclude_generated:
+        sql = (
+            "WITH ordinary_links AS (SELECT l.* FROM links l WHERE NOT EXISTS ("
+            "SELECT 1 FROM gather_provenance p JOIN engrams e ON e.id = p.engram_id "
+            "AND e.version = p.version AND e.space_id = p.space_id "
+            "WHERE e.id IN (l.from_engram_id, l.to_engram_id))), "
+            + sql.removeprefix("WITH ")
+            .replace("FROM links ", "FROM ordinary_links ")
+            .replace("JOIN links ", "JOIN ordinary_links ")
+        )
+    rows = await Link.raw(sql, [str(engram_id) for engram_id in engram_ids])
     neighbours: dict[UUID, list[UUID]] = {}
     closed: set[UUID] = set()
     for row in rows:

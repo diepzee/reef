@@ -32,6 +32,7 @@ from typing import Concatenate, Literal
 
 from reef import calllog, onboarding
 from reef.access import Principal
+from reef.gather_provenance import read_scope
 from reef.limits import FILENAME_CHARS
 from reef.rls import CALL_LOG_MAX_REASON, WRITER_KINDS
 
@@ -298,7 +299,8 @@ def method[**P, R: dict | list](
             reason = reason[:CALL_LOG_MAX_REASON]
             started = time.perf_counter()
             try:
-                result = await fn(caller, reason, *args, **kwargs)
+                async with read_scope():
+                    result = await fn(caller, reason, *args, **kwargs)
             except Exception as error:
                 await _record(caller, name, reason, started, 0, outcome_of(error))
                 raise

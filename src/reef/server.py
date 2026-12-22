@@ -572,6 +572,8 @@ async def recall(
     comes from and a ref. Use it for any question about the person or their
     spaces. Open a ref only when its passage is not enough. A passage from
     inside a file names its page, and its ref ends in #page=N.
+    An overview written by dreaming may be added after the ordinary results;
+    its linked sources are the evidence, and limit counts only ordinary results.
     A result that moved up may say why. For engrams, engram_chars is the full
     body length in characters. passage_is_partial=true means text is omitted.
     Use the supplied read_more open call for relevant partial results before
