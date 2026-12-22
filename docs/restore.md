@@ -1,5 +1,8 @@
 # Restore
 
+For the latest production drill, alert response, and file recovery, see the
+[December runbook](runbook.md#backup-alerts-and-recovery-drills). The manual examples below use historical schema names.
+
 Durability for the Postgres store: an observed off-platform dump path, a
 managed-backup path whose current state still needs verification, and a
 restore drill that proves the one thing that matters — the access model

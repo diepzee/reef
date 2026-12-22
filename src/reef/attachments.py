@@ -22,6 +22,7 @@ from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.models import Attachment, AttachmentStatus, Engram
 from reef.reading.kinds import HEAD_BYTES
+from reef.recovery import replica
 
 logger = logging.getLogger(__name__)
 
@@ -139,13 +140,27 @@ class S3ObjectStore:
         :param data: raw bytes
         :param mime: content type
         """
-        await asyncio.to_thread(
-            self._client.put_object,
-            Bucket=self._bucket,
-            Key=key,
-            Body=data,
-            ContentType=mime,
-        )
+
+        def write():
+            try:
+                self._client.put_object(
+                    Bucket=self._bucket, Key=key, Body=data, ContentType=mime
+                )
+                if key.startswith("attachments/"):
+                    self._client.put_object(
+                        Bucket=self._bucket,
+                        Key=replica(key),
+                        Body=data,
+                        ContentType=mime,
+                    )
+            except Exception:
+                # A timeout can follow an accepted write. Attachment keys
+                # are unique to this attempt. Thumbnails may be replacements.
+                if key.startswith("attachments/"):
+                    self._delete(key)
+                raise
+
+        await asyncio.to_thread(write)
 
     async def signed_url(
         self, key: str, expires_in: int, *, mime: str = "", filename: str = ""
@@ -204,9 +219,14 @@ class S3ObjectStore:
 
         :param key: object key
         """
-        await asyncio.to_thread(
-            self._client.delete_object, Bucket=self._bucket, Key=key
-        )
+        await asyncio.to_thread(self._delete, key)
+
+    def _delete(self, key):
+        try:
+            self._client.delete_object(Bucket=self._bucket, Key=key)
+        finally:
+            if key.startswith("attachments/"):
+                self._client.delete_object(Bucket=self._bucket, Key=replica(key))
 
 
 async def add_attachment(
@@ -283,11 +303,8 @@ async def add_attachment(
         #
         # The constant "attachments/" prefix is safe for that reason too --
         # every attachment carries it, so it distinguishes nothing. It exists
-        # because R2 has no object versioning; the protection it does offer,
-        # bucket locks, is scoped by prefix, and attachments and backups need
-        # opposite policies: attachments locked indefinitely, backups only
-        # long enough to age out. Without a prefix here, any lock rule covers
-        # the whole bucket and no dump can ever be expired.
+        # to separate originals from their replaceable recovery copies.
+        # Neither prefix may be locked: forgetting a file erases both.
         key = f"attachments/{uuid4().hex}-{sha256(data).hexdigest()[:16]}"
         attachment = Attachment(
             space_id=space.id,
