@@ -257,7 +257,10 @@ test("reopening a confirmed setup offers a second assistant", async () => {
   await waitFor(() => expect(openStep()).toBe("You are set up"));
   fireEvent.click(screen.getByRole("button", { name: "Try another assistant" }));
   expect(openStep()).toBe("Connect your assistant");
-  expect(screen.getByText(/Add custom MCP server/)).toBeDefined();
+  expect(screen.getByText("Plugins → MCPs → Add")).toBeDefined();
+  expect(screen.getByText("Streamable HTTP")).toBeDefined();
+  expect(screen.getByText("Bearer token env var").closest("li")?.textContent).toContain("blank");
+  expect(screen.queryByText(/select OAuth/i)).toBeNull();
 });
 
 test("failed connection checks can be retried without losing a draft", async () => {

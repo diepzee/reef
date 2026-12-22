@@ -545,6 +545,14 @@ footer a:hover { color: var(--ink); }
 </p>
 
 <h3 id="connect-chatgpt">ChatGPT</h3>
+<p>For the <b>Connect to a custom MCP</b> form in ChatGPT:</p>
+<ol>
+  <li>Open <b>Plugins → MCPs → Add</b> and choose the custom MCP option.</li>
+  <li>Set <b>Name</b> to Reef, <b>Type</b> to Streamable HTTP and <b>URL</b> to <code>https://reefwith.me/mcp</code>.</li>
+  <li>Leave <b>Bearer token env var</b>, <b>Headers</b> and <b>Headers from environment variables</b> blank. Select <b>Save</b>.</li>
+  <li>Restart if prompted. If sign-in doesn’t open, look for an authentication option on Reef under <b>MCPs</b>. Use your Reef email.</li>
+</ol>
+<p>If ChatGPT web shows a plugin creation form with an authentication selector instead, use these steps.</p>
 <ol>
   <li>On ChatGPT web, open <b>Plugins</b> and use the plus button to add a custom MCP server.</li>
   <li>Name it <b class="reef-name">reef</b>, enter <code>https://reefwith.me/mcp</code> and choose OAuth.</li>

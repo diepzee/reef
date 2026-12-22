@@ -83,7 +83,16 @@ export type Assistant = typeof assistants[number];
 export function Instructions({ assistant, endpoint }: { assistant: Assistant; endpoint: string }) {
   switch (assistant) {
     case "Claude": return <p>In Claude, open <strong>Settings → Connectors → Add custom connector</strong>. Name it Reef and paste the address above.</p>;
-    case "ChatGPT": return <p>In ChatGPT on the web, open <strong>Plugins → + → Add custom MCP server</strong>. Name it Reef, paste the address and select OAuth. If the option is missing, check your <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noreferrer">workspace permissions</a>.</p>;
+    case "ChatGPT": return <>
+      <p>Open <strong>Plugins → MCPs → Add</strong> and choose the custom MCP option.</p>
+      <ol>
+        <li>On <strong>Connect to a custom MCP</strong>, enter <strong>Reef</strong> for Name.</li>
+        <li>Set Type to <strong>Streamable HTTP</strong> and paste the address above into URL.</li>
+        <li>Leave <strong>Bearer token env var</strong>, <strong>Headers</strong> and <strong>Headers from environment variables</strong> blank. Select <strong>Save</strong>.</li>
+      </ol>
+      <p>If prompted, restart ChatGPT. If sign-in doesn’t open, look for an authentication option on Reef under MCPs.</p>
+      <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noreferrer">Different screen? See ChatGPT’s web setup and permissions</a>
+    </>;
     case "Codex": return <><p>Run these commands in your terminal, then finish signing in through your browser.</p>
       <pre className="guide-command">codex mcp add reef --url {endpoint}{"\n"}codex mcp login reef</pre></>;
     default: return <p>Add a remote MCP server named Reef. Choose Streamable HTTP and paste the address above. Use browser sign-in (OAuth).</p>;
