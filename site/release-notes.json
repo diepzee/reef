@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "3.3.0",
+      "date": "2026-12-22",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Dreaming can gather a topic into a sourced overview and mark it out of date when a source changes; this feature remains switched off."
+        },
+        {
+          "kind": "fixed",
+          "text": "Open, edit and delete existing notes whose names contain spaces, accents or punctuation. Links keep their intended destination; names with a folder called “.” or “..” show a clear limitation instead."
+        }
+      ]
+    },
+    {
       "version": "3.2.0",
       "date": "2026-12-22",
       "changes": [
