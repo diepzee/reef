@@ -32,3 +32,24 @@ def test_the_version_is_the_one_the_release_stamps():
 
     manifest = Path(__file__).resolve().parent.parent / "pyproject.toml"
     assert APP_VERSION == tomllib.loads(manifest.read_text())["project"]["version"]
+
+
+async def test_mcp_identity_matches_the_release_and_website():
+    """Clients should see Reef's version, even when running locally."""
+    import json
+    from pathlib import Path
+
+    from fastmcp import Client
+
+    from reef.server import mcp
+
+    manifest = json.loads(
+        (Path(__file__).resolve().parents[1] / "server.json").read_text()
+    )
+    async with Client(mcp) as client:
+        info = client.initialize_result.serverInfo
+        assert info.version == manifest["version"] == APP_VERSION
+        assert manifest["websiteUrl"] == "https://reefwith.me"
+        assert info.websiteUrl == (
+            get_settings().web.base_url or manifest["websiteUrl"]
+        )
