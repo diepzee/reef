@@ -186,7 +186,9 @@ shared topic may go to the shared space when they ask for that. A fact already
 stored in `personal` moves to a shared space only through `share`.
 
 **Know who is in the room.** `load_index` lists the members of every shared
-space, and says who can only read. Before you put anything in a shared space,
+space, and says who can only read. A space marked `details_omitted` shows
+only its name, because its member list did not fit: see its members in Reef
+first. Before you put anything in a shared space,
 be sure it is meant for everyone listed, and for anyone invited later. A
 viewer's write is refused with a reason. Do not retry it: explain it.
 
