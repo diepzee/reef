@@ -2,13 +2,16 @@
 
 import os
 
+from reef import onboarding
 from reef.access import AccessDenied, Principal, arm
 from reef.config import get_settings
 from reef.identity import bind_subject, person_by_email, person_by_subject
 from reef.spaces import ensure_personal_space
 
 
-async def principal_from_claims(claims: dict) -> Principal:
+async def principal_from_claims(
+    claims: dict, *, signup_attempt: str | None = None
+) -> Principal:
     """Resolve a principal from verified token claims.
 
     The durable identity is the provider ``sub``; a verified email is only the
@@ -41,6 +44,7 @@ async def principal_from_claims(claims: dict) -> Principal:
     if identity is not None:
         principal = Principal(person_id=identity.person_id, email=identity.email)
         await arm(principal)
+        await onboarding.identify(principal, signup_attempt, new=False)
         return principal
 
     email = claims.get("email")
@@ -56,6 +60,7 @@ async def principal_from_claims(claims: dict) -> Principal:
     principal = Principal(person_id=identity.person_id, email=identity.email)
     await arm(principal)
     await ensure_personal_space(identity.person_id, identity.email)
+    await onboarding.identify(principal, signup_attempt, new=True)
     return principal
 
 

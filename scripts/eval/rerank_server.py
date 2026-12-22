@@ -70,11 +70,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", choices=sorted(MODELS), default="bge-m3")
     parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--revision", help="Pin the model's repository revision")
+    parser.add_argument("--device", help="Explicit local device, such as cpu")
     args = parser.parse_args()
 
     from sentence_transformers import CrossEncoder
 
-    encoder = CrossEncoder(MODELS[args.model], max_length=512)
+    encoder = CrossEncoder(
+        MODELS[args.model], max_length=512, revision=args.revision, device=args.device
+    )
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(encoder))
     print(f"reranking on http://127.0.0.1:{args.port}/v1/rerank", flush=True)
     server.serve_forever()

@@ -30,7 +30,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Concatenate, Literal
 
-from reef import calllog
+from reef import calllog, onboarding
 from reef.access import Principal
 from reef.gather_provenance import read_scope
 from reef.limits import FILENAME_CHARS
@@ -50,6 +50,17 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "invalid_questions": "Supply either question or a list of one to five nonempty questions.",
+    "index_search_scope": "Search on the first load_index call only. Omit folder and cursor.",
+    "invalid_index_cursor": (
+        "This index continuation is invalid. Copy next exactly into load_index, "
+        "without adding space or folder, or call load_index() to start again."
+    ),
+    "index_budget_too_small": (
+        "This index page cannot fit its paths and membership details. "
+        "Use recall for the subject, or narrow load_index to a space or "
+        "child folder already listed."
+    ),
     "invalid_undo": "Name an engram and space, or a dream with an optional action.",
     "relation_invalid": "Write each relation as wiki links, such as about: [[house.md]]. Use each key once.",
     "relation_block_in_body": "The engram's text starts with a block of relation lines. Rewrite the engram with write, which reads the block.",
@@ -294,6 +305,13 @@ def method[**P, R: dict | list](
                 await _record(caller, name, reason, started, 0, outcome_of(error))
                 raise
             await _record(caller, name, reason, started, _count(result), OK)
+            if caller.writer == "assistant":
+                hit = (name == "recall" and bool(result)) or (
+                    name == "load_index"
+                    and isinstance(result, dict)
+                    and bool(result.get("recall"))
+                )
+                await onboarding.successful_call(caller.principal, hit)
             return result
 
         REGISTRY[name] = wrapper

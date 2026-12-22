@@ -1,10 +1,84 @@
 """Fake-model checks for resumable long-engram comparisons."""
 
 import copy
+import json
+import re
+from pathlib import Path
 
 import dream_headroom
+import parts_corpus_size
 import pytest
 import recall_long
+
+
+def test_review_fixtures_have_realistic_dense_heading_counts():
+    """The measurement must keep long, densely structured fictional bodies."""
+    scenarios = json.loads(
+        (
+            Path(__file__).parents[1] / "eval/dream/headroom/parts-review.json"
+        ).read_text()
+    )
+    bodies = {
+        len(item["body"]): item["body"]
+        for scenario in scenarios
+        if scenario["id"].startswith("dense-")
+        for item in scenario["engrams"]
+    }
+    assert set(bodies) == {24000, 80000}
+    for body in bodies.values():
+        assert len(re.findall(r"^## ", body, re.MULTILINE)) == 18
+        assert len(re.findall(r"^### ", body, re.MULTILINE)) == 50
+        assert "- **Inventory:**" in body
+
+
+async def test_corpus_size_replay_reports_only_aggregate_numbers(tmp_path):
+    """The private runner keeps source-bearing deliveries out of its result."""
+    source = tmp_path / "export.json"
+    source.write_text(
+        json.dumps(
+            {
+                "engrams": [
+                    {
+                        "path": "fictional.md",
+                        "title": "Fictional title",
+                        "tags": ["fictional"],
+                        "body": "x" * 7500,
+                        "version": 1,
+                        "updated_at": "2026-12-14T00:00:00",
+                    }
+                ]
+            }
+        )
+    )
+    result = await parts_corpus_size.measure(source, tmp_path / "results")
+    assert result["count"] == 1
+    policies = result["policies"]
+    assert policies["whole"]["body_chars"]["total"] == 7500
+    assert policies["first"]["body_chars"]["total"] == 5500
+    assert policies["middle"]["body_chars"]["total"] == 5500
+    assert policies["last"]["body_chars"]["total"] == 5000
+    assert policies["walk"]["body_chars"]["total"] == 8000
+    assert policies["walk"]["opens"]["total"] == 2
+    assert "fictional" not in json.dumps(result).lower()
+
+
+def test_literal_coverage_requires_source_text_not_metadata():
+    """An outline title or a different engram cannot satisfy evidence coverage."""
+    evidence = [{"ref": "personal/a.md", "text": "The fee is 37 euro."}]
+    assert recall_long.evidence_delivered(
+        evidence, [{"ref": "personal/a.md#part=example", "body": "The fee is 37 euro."}]
+    ) == [True]
+    assert recall_long.evidence_delivered(
+        evidence,
+        [
+            {
+                "ref": "personal/a.md",
+                "outline": "The fee is 37 euro.",
+                "body": "Unrelated",
+            },
+            {"ref": "personal/b.md", "body": "The fee is 37 euro."},
+        ],
+    ) == [False]
 
 
 async def test_journal_reuses_answers_and_refuses_changed_inputs(tmp_path):

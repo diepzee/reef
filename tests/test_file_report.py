@@ -155,7 +155,8 @@ async def test_queueing_adds_the_jobs_it_made(household, monkeypatch):
     await store_as(me, "personal", "a.pdf", text_pdf(["x"]), "application/pdf", "A")
     monkeypatch.setattr(get_settings().reading, "enabled", True)
     out = await file_report.run(["--email", household["wouter"].email, "--queue"])
-    assert json.loads(out)["queued"] == 1
+    # One job to read the PDF and one to make its thumbnail.
+    assert json.loads(out)["queued"] == 2
     async with transaction_scope():
         await arm(Principal(person_id=household["wouter"].id, email="x"))
         assert await FilePage.count() == 0

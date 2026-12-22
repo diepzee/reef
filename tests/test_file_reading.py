@@ -28,7 +28,7 @@ from filefixtures import (
     zip_bytes,
 )
 
-from reef import filetext, worker
+from reef import filetext, thumbnails, worker
 from reef.access import Principal, arm
 from reef.attachments import delete_attachment
 from reef.config import get_settings
@@ -65,6 +65,19 @@ def reading(monkeypatch):
     monkeypatch.setattr(settings.embedding, "url", "")
     monkeypatch.setattr(filetext, "S3ObjectStore", MemoryStore)
     MemoryStore.objects.clear()
+
+    async def no_thumbnail(principal, attachment_id) -> bool:
+        """Queue no thumbnail job: these tests count reading jobs only."""
+        return False
+
+    # Thumbnails have tests of their own, in tests/test_thumbnails.py.
+    monkeypatch.setattr(thumbnails, "request", no_thumbnail)
+
+    async def none_lacking(principal, limit=None) -> list:
+        """Report no file without a thumbnail, so no backfill is asked for them."""
+        return []
+
+    monkeypatch.setattr(thumbnails, "lacking", none_lacking)
     return settings.reading
 
 

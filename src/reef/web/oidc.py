@@ -304,6 +304,46 @@ def unseal_join(
     return email, subject, display_name
 
 
+#: Longest reef waits for a provider picture before signing in without it.
+PICTURE_TIMEOUT_SECONDS = 3.0
+
+
+async def fetch_picture(
+    url: str, *, max_bytes: int, mimes: frozenset[str]
+) -> tuple[str, bytes] | None:
+    """Download the picture a sign-in provider names for a person.
+
+    Never raises: a picture is a nicety, and sign-in must not fail or wait
+    long for one. Only ``https`` is fetched and redirects are not followed,
+    so the address in the claims is the only one reef ever contacts.
+
+    :param url: the ``picture`` claim
+    :param max_bytes: largest picture to accept
+    :param mimes: content types to accept
+    :returns: content type and bytes, or None when there is nothing usable
+    """
+    if not url.startswith("https://"):
+        return None
+    try:
+        async with (
+            httpx.AsyncClient(timeout=PICTURE_TIMEOUT_SECONDS) as client,
+            client.stream("GET", url) as response,
+        ):
+            mime = (
+                response.headers.get("content-type", "").split(";")[0].strip().lower()
+            )
+            if response.status_code != 200 or mime not in mimes:
+                return None
+            raw = b""
+            async for chunk in response.aiter_bytes():
+                raw += chunk
+                if len(raw) > max_bytes:
+                    return None
+    except httpx.HTTPError:
+        return None
+    return (mime, raw) if raw else None
+
+
 class AuthKitOIDC:
     """The real OIDC client; tests substitute a fake via the protocol."""
 

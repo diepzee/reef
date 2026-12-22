@@ -51,11 +51,24 @@ async def large_memory(household, seed):
     return caller_for(household["wouter"])
 
 
-async def test_small_index_is_exactly_the_previous_answer(household, monkeypatch):
-    """Compare the whole result, including protocol, against the old shape."""
+@pytest.mark.parametrize("with_files", [False, True])
+@pytest.mark.parametrize("scope", [None, "personal"])
+async def test_small_index_keeps_its_shape_and_current_protocol(
+    household, monkeypatch, seed, with_files, scope
+):
+    """Keep the old index shape with the corrected protocol, even at the boundary."""
     me = caller_for(household["wouter"])
     await save_as(me, "personal", "notes/a.md", "An opening.", title="A", tags=["one"])
     await save_as(me, "household", "b.md", "Shared opening.", title="B")
+    if with_files:
+        await seed.execute(
+            "INSERT INTO attachments (id, space_id, engram_id, object_key, mime, "
+            "byte_size, description, status) SELECT $1, space_id, id, 'fixture.pdf', "
+            "'application/pdf', 4, 'Made-up file', 'ready' FROM engrams "
+            "WHERE space_id = $2 AND path = 'notes/a.md'",
+            uuid4(),
+            household["w_personal"].id,
+        )
     async with transaction_scope():
         protocol = await build_instructions(me.principal)
     expected = {
@@ -79,15 +92,21 @@ async def test_small_index_is_exactly_the_previous_answer(household, monkeypatch
             },
         ],
     }
-    assert await find.load_index(me, "") == expected
+    if with_files:
+        expected["spaces"][0]["files"] = 1
+        expected["spaces"][0]["engrams"][0] += " (1 files)"
+    if scope:
+        expected["spaces"] = [s for s in expected["spaces"] if s["alias"] == scope]
+    assert "copy `next`" in protocol
+    assert await find.load_index(me, "", space=scope) == expected
     # Exactly on the boundary is still the complete, unchanged answer.
     size = len(json.dumps(index_only(expected)))
     monkeypatch.setattr(get_settings().index, "budget_chars", size)
-    assert await find.load_index(me, "") == expected
+    assert await find.load_index(me, "", space=scope) == expected
     monkeypatch.setattr(get_settings().index, "budget_chars", size - 1)
-    answer = await find.load_index(me, "")
-    assert "notice" in answer
-    assert len(json.dumps(index_only(answer))) <= size - 1
+    degraded = await find.load_index(me, "", space=scope)
+    assert degraded["operating_protocol"] == protocol
+    assert "omitted" in degraded["notice"]
 
 
 async def test_600_engrams_and_every_expansion_fit(large_memory):
@@ -114,8 +133,10 @@ async def test_600_engrams_and_every_expansion_fit(large_memory):
             )
             if folder.count("/") == 2:
                 assert expanded["spaces"][0]["folders"] == []
-                assert "flat folders cannot collapse further" in expanded["notice"]
+                assert expanded["remaining"] > 0
+                assert "next" in expanded
                 assert "recall" in expanded["notice"]
+                assert "operating_protocol" not in expanded
     # A missing folder and a sibling with the same prefix disclose nothing.
     for folder in ("absent", "project", "projects/00"):
         answer = await find.load_index(me, "", space="personal", folder=folder)
@@ -289,8 +310,25 @@ def test_extreme_lines_folders_and_rosters_still_fit(budget):
     ]
     answer = budget_index(shaped, ranked, "", budget)
     assert len(json.dumps(answer)) <= budget
-    assert "recall" in answer["notice"]
     shaped[0]["members"] = ["A" * 20_000]
     answer = budget_index(shaped, ranked, "", budget)
     assert answer["spaces"] == []
     assert len(json.dumps(answer)) <= budget
+
+
+async def test_small_folder_with_descendants_returns_every_line(household):
+    """A complete filtered view still fits without child-folder collapsing."""
+    me = caller_for(household["wouter"])
+    paths = ["notes/a.md", "notes/sub/b.md"] + [
+        f"notes/sub/deep/{n:02d}.md" for n in range(12)
+    ]
+    for path in paths:
+        await save_as(me, "personal", path, "Fiction.", title="Note")
+    first = await find.load_index(me, "", space="personal", folder="notes")
+    assert first["spaces"][0]["engrams"] == [
+        f"{path} | Note | Fiction." for path in paths
+    ]
+    assert not first["spaces"][0].get("folders")
+    assert "next" not in first
+    assert "operating_protocol" not in first
+    assert "Protocol and persona omitted" in first["notice"]

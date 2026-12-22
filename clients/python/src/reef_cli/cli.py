@@ -17,6 +17,7 @@ import sys
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, is_dataclass
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any, SupportsFloat
 from urllib.parse import urlsplit
@@ -253,6 +254,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="reef", description="Read and write shared Reef memory over MCP."
     )
     parser.add_argument(
+        "--version", action="version", version=f"reef {version('reef-cli')}"
+    )
+    parser.add_argument(
         "--url",
         default=os.environ.get("REEF_MCP_URL", DEFAULT_MCP_URL),
         help="MCP endpoint (default: %(default)s; env: REEF_MCP_URL)",
@@ -341,12 +345,19 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     index = tool(
         "load_index", "start here: protocol, persona and the index of every space"
     )
+    index.add_argument(
+        "--cursor", help="continue from next, without space, folder or search"
+    )
     index.add_argument("--space", help="show one space only")
     index.add_argument(
         "--folder", help="expand one folder of that space, such as notes/"
     )
-    recall = tool("recall", "answer a question from memory")
-    recall.add_argument("question")
+    index.add_argument(
+        "--question", action="append", help="search at startup, repeat up to five times"
+    )
+    index.add_argument("--limit", type=int, help="total search passages")
+    recall = tool("recall", "answer one to five questions from memory")
+    recall.add_argument("question", nargs="+")
     recall.add_argument("--space", help="search one space only")
     recall.add_argument("--limit", type=int, default=5)
     brief = tool("brief", "get ready to advise or prepare on a topic")
@@ -391,6 +402,7 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     store.add_argument("space")
     store.add_argument("file", type=Path)
     store.add_argument("--mime")
+    store.add_argument("--folder", help="destination folder, such as house/contracts")
     store.add_argument("--description", required=True)
     store.add_argument("--engram", help="path of the engram the file belongs to")
     correct = tool("correct", "replace one exact passage of an engram")
@@ -450,6 +462,7 @@ def _file_arguments(args: argparse.Namespace) -> dict[str, Any]:
     return {
         "space": args.space,
         "filename": args.file.name,
+        "folder": args.folder,
         "data_base64": base64.b64encode(data).decode("ascii"),
         "mime": mime or "application/octet-stream",
         "description": args.description,
@@ -465,16 +478,36 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
     :raises CLIError: when an argument cannot be used
     """
     tool = args.tool
-    if tool == "recall":
-        return {"question": args.question, "space": args.space, "limit": args.limit}
+    if tool in {"recall", "load_index"}:
+        search = {}
+        if args.question:
+            if len(args.question) > 5:
+                raise CLIError("Ask at most five questions.")
+            if len(args.question) == 1:
+                search["question"] = args.question[0]
+            else:
+                search["questions"] = args.question
+            search["limit"] = args.limit
+        elif args.limit is not None:
+            raise CLIError("--limit needs --question")
+        if tool == "recall":
+            return {**search, "space": args.space}
+        if args.cursor is not None:
+            if args.space is not None or args.folder is not None or search:
+                raise CLIError(
+                    "--cursor cannot be used with --space, --folder or --question"
+                )
+            return {"cursor": args.cursor}
+        if args.folder is not None:
+            if args.space is None:
+                raise CLIError("--folder needs --space")
+            if search:
+                raise CLIError("--question cannot be used with --folder")
+        return {"space": args.space, "folder": args.folder, **search}
     if tool == "brief":
         return {"topic": args.topic, "space": args.space, "entries": args.entries}
     if tool == "open":
         return {"refs": args.refs, "as_of": args.as_of}
-    if tool == "load_index":
-        if args.folder is not None and args.space is None:
-            raise CLIError("--folder needs --space")
-        return {"space": args.space, "folder": args.folder}
     if tool == "catch_up":
         return {"since": args.since, "dream_offset": args.dream_offset}
     if tool == "remember":
@@ -789,7 +822,16 @@ async def run(
 
     serialised = _jsonable(result)
     _print_json(serialised, compact=args.compact)
-    return 1 if isinstance(serialised, dict) and "error" in serialised else 0
+    if isinstance(serialised, dict):
+        # FastMCP wraps the tool payload in CallToolResult.data.
+        data = serialised.get("data")
+        if (
+            "error" in serialised
+            or serialised.get("is_error")
+            or (isinstance(data, dict) and "error" in data)
+        ):
+            return 1
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> None:

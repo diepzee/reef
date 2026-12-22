@@ -182,6 +182,19 @@ def _cli_argument_cases() -> list[list[str]]:
         )
         cases.extend([[command, *required], [command, *required, *optional, *reason]])
     return cases + [
+        ["load-index", "--cursor", "continuation"],
+        [
+            "store-file",
+            "personal",
+            "{file}",
+            "--description",
+            "manual",
+            "--folder",
+            "home",
+        ],
+        ["load-index", "--question", "price"],
+        ["load-index", "--question", "price", "--question", "date", "--limit", "3"],
+        ["recall", "price", "date", "--limit", "3"],
         [
             "undo",
             "--dream",
@@ -461,6 +474,8 @@ async def test_correct_and_undo(monkeypatch, tmp_path):
         ["undo", "personal"],
         ["undo", "personal", "plans.md", "--dream", "d1"],
         ["load-index", "--folder", "notes/"],
+        ["load-index", "--cursor", "next", "--space", "personal"],
+        ["load-index", "--cursor", "next", "--question", "price"],
     ],
 )
 async def test_commands_refuse_arguments_that_do_not_fit(monkeypatch, tmp_path, argv):
@@ -558,6 +573,14 @@ async def test_call_is_exact_json_passthrough(monkeypatch, tmp_path, capsys):
         {"refs": ["personal/a.md"]},
     )
     assert json.loads(capsys.readouterr().out)[0]["body"] == "alpha"
+
+
+async def test_sdk_wrapped_error_exits_nonzero(monkeypatch, tmp_path):
+    """The command also fails when the SDK wraps an application error."""
+    result = {"data": {"error": "not_found"}, "is_error": False}
+    assert (
+        await _call(monkeypatch, tmp_path, ["open", "personal/missing.md"], result) == 1
+    )
 
 
 async def test_tool_error_payload_sets_failure_status(monkeypatch, tmp_path, capsys):
@@ -973,3 +996,65 @@ def test_token_refuses_a_negative_margin(capsys, value):
     assert "--refresh-within" in capsys.readouterr().err
     zero = build_parser().parse_args(["token", "--refresh-within", "0"])
     assert zero.refresh_within == 0
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["recall", "one", "two"],
+        ["load-index", "--question", "one", "--question", "two"],
+    ],
+)
+async def test_multiple_questions_use_a_single_call(monkeypatch, tmp_path, argv):
+    assert await _call(monkeypatch, tmp_path, argv + ["--limit", "3"]) == 0
+    assert FakeClient.calls[1:] == [
+        (
+            argv[0].replace("-", "_"),
+            {"reason": "", "questions": ["one", "two"], "limit": 3},
+        )
+    ]
+
+
+def test_node_matches_python_for_every_tool_option(tmp_path):
+    """Compare actual tool names and payloads, including file bytes and defaults."""
+    import subprocess
+
+    from reef_cli.cli import tool_call
+
+    root = Path(__file__).resolve().parents[1]
+    module = root / "clients/ts/dist/args.js"
+    if not module.exists():
+        pytest.skip("Build clients/ts to run cross-client checks")
+    manual = tmp_path / "manual.pdf"
+    manual.write_bytes(b"%PDF")
+    text = tmp_path / "text.txt"
+    text.write_text("A café.\n")
+    paths = {"{file}": str(manual), "{text}": str(text)}
+    cases = [[paths.get(arg, arg) for arg in case] for case in _cli_argument_cases()]
+    parser = build_parser()
+    expected = [list(tool_call(parser.parse_args(case))) for case in cases]
+    actual = subprocess.run(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            """
+            import { readFileSync } from 'node:fs';
+            import { parseArgs } from './clients/ts/dist/args.js';
+            const cases = JSON.parse(readFileSync(0, 'utf8'));
+            console.log(JSON.stringify(cases.map(argv => {
+              const { tool, args } = parseArgs(argv, {}).command;
+              return [tool, JSON.parse(args)];
+            })));
+            """,
+        ],
+        cwd=root,
+        text=True,
+        input=json.dumps(cases),
+        capture_output=True,
+        check=True,
+    )
+    for case, sent, wanted in zip(
+        cases, json.loads(actual.stdout), expected, strict=True
+    ):
+        assert sent == wanted, case

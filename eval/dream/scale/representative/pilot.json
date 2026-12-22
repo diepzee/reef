@@ -1,0 +1,953 @@
+{
+  "profile": "representative",
+  "events": [
+    {
+      "at": "2024-04-02T09:00:00",
+      "kind": "import",
+      "path": "kelder-werkplan.md",
+      "material": "kelder-werkplan.md",
+      "title": "Kelder: onderzoek en bruikbare berging",
+      "tags": [
+        "huis",
+        "werkplan"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-001"
+    },
+    {
+      "at": "2024-04-02T09:02:00",
+      "kind": "replace",
+      "path": "kelder-werkplan.md",
+      "old": "De eerste voorgestelde onderzoeksdag is 18 april.",
+      "new": "De eerste voorgestelde onderzoeksdag is 18 april, met aankomst tussen 9.00 en 9.30 uur.",
+      "reason": "Aankomstvenster uit het telefoongesprek toegevoegd",
+      "id": "step-002"
+    },
+    {
+      "at": "2024-04-02T09:04:00",
+      "kind": "replace",
+      "path": "kelder-werkplan.md",
+      "old": "Mats kan die ochtend thuis zijn tot elf uur.",
+      "new": "Mats kan die ochtend thuis zijn tot elf uur. Hij legt de foto van de regenpijp bij de offerte, zodat die buitenkant tijdens het bezoek niet wordt overgeslagen.",
+      "reason": "Materiaal voor bezoek aangevuld",
+      "id": "step-003"
+    },
+    {
+      "at": "2024-04-03T10:00:00",
+      "kind": "import",
+      "path": "lumen-overdracht.md",
+      "material": "lumen-overdracht.md",
+      "title": "Lumen: beheer en overdracht",
+      "tags": [
+        "werk",
+        "lumen"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-004"
+    },
+    {
+      "at": "2024-04-03T10:01:00",
+      "kind": "replace",
+      "path": "lumen-overdracht.md",
+      "old": "De technische inventaris is als bestand bewaard;",
+      "new": "De technische inventaris volgt nog als bestand;",
+      "reason": "Nog niet aangeleverd stuk niet als aanwezig beschrijven",
+      "id": "step-005"
+    },
+    {
+      "at": "2024-04-03T10:03:00",
+      "kind": "replace",
+      "path": "lumen-overdracht.md",
+      "old": "Nora helpt bij de eerste twee overdrachtsgesprekken",
+      "new": "Nora helpt bij de eerste twee overdrachtsgesprekken op 16 en 30 april",
+      "reason": "Gespreksdatums vastgelegd",
+      "id": "step-006"
+    },
+    {
+      "at": "2024-04-04T11:00:00",
+      "kind": "import",
+      "path": "buurtkamer-dossier.md",
+      "material": "buurtkamer-dossier.md",
+      "title": "Buurtkamer: openen, gebruiken en afsluiten",
+      "tags": [
+        "buurt",
+        "dossier"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-007"
+    },
+    {
+      "at": "2024-04-04T11:01:00",
+      "kind": "replace",
+      "path": "buurtkamer-dossier.md",
+      "old": "De waterkoker wordt leeg weggezet.",
+      "new": "De waterkoker wordt leeg weggezet. Het snoer blijft op het aanrecht, zodat het niet achter de kast op een natte vloer terechtkomt.",
+      "reason": "Afsluitronde concreter gemaakt",
+      "id": "step-008"
+    },
+    {
+      "at": "2024-04-04T11:02:00",
+      "kind": "replace",
+      "path": "buurtkamer-dossier.md",
+      "old": "De gever mag aangeven wat terug moet als we het niet gebruiken;",
+      "new": "De gever spreekt bij het brengen af wat terug moet als we het niet gebruiken;",
+      "reason": "Vooraf afspreken in plaats van later raden",
+      "id": "step-009"
+    },
+    {
+      "at": "2024-04-05T09:00:00",
+      "kind": "import",
+      "path": "tuinseizoen.md",
+      "material": "tuinseizoen.md",
+      "title": "B7: seizoenboek",
+      "tags": [
+        "tuin"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-010"
+    },
+    {
+      "at": "2024-04-05T09:01:00",
+      "kind": "replace",
+      "path": "tuinseizoen.md",
+      "old": "Een rij snijbiet waar we losse bladeren kunnen nemen.",
+      "new": "Een rij snijbiet waar we losse bladeren kunnen nemen; Mats houdt aan de padkant ruimte om te plukken zonder op de grond te stappen.",
+      "reason": "Plaatsing uitgewerkt",
+      "id": "step-011"
+    },
+    {
+      "at": "2024-04-05T10:00:00",
+      "kind": "import",
+      "path": "gezinsweek.md",
+      "material": "gezinsweek.md",
+      "title": "Onze gewone week",
+      "tags": [
+        "gezin",
+        "planning"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-012"
+    },
+    {
+      "at": "2024-04-05T10:01:00",
+      "kind": "replace",
+      "path": "gezinsweek.md",
+      "old": "De planning moet ook een rustige avond en tijd voor onverwachte dingen toelaten.",
+      "new": "De planning moet ook een rustige avond toelaten.",
+      "reason": "Dubbele formulering geschrapt",
+      "id": "step-013"
+    },
+    {
+      "at": "2024-04-06T09:00:00",
+      "kind": "import",
+      "path": "leesclubseizoen.md",
+      "material": "leesclubseizoen.md",
+      "title": "De Bladwijzer: voorjaarsavonden",
+      "tags": [
+        "leesclub"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-014"
+    },
+    {
+      "at": "2024-04-06T11:00:00",
+      "kind": "import",
+      "path": "kleiatelier-werkmap.md",
+      "material": "kleiatelier-werkmap.md",
+      "title": "Vormschuur: werkmap kommen",
+      "tags": [
+        "atelier"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-015"
+    },
+    {
+      "at": "2024-04-07T10:00:00",
+      "kind": "import",
+      "path": "duinrade-nabespreking.md",
+      "material": "duinrade-nabespreking.md",
+      "title": "Duinrade: wat werkte voor ons",
+      "tags": [
+        "reis"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-016"
+    },
+    {
+      "at": "2024-04-07T11:00:00",
+      "kind": "import",
+      "path": "thuisnetwerk.md",
+      "material": "thuisnetwerk.md",
+      "title": "Verbinding thuis",
+      "tags": [
+        "huis",
+        "techniek"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-017"
+    },
+    {
+      "at": "2024-04-08T09:00:00",
+      "kind": "import",
+      "path": "huishoudboek.md",
+      "material": "huishoudboek.md",
+      "title": "Huishoudboek voorjaar",
+      "tags": [
+        "geld"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-018"
+    },
+    {
+      "at": "2024-04-08T09:01:00",
+      "kind": "replace",
+      "path": "huishoudboek.md",
+      "old": "Wie iets betaalde, schrijft erbij uit welke pot het komt.",
+      "new": "Wie iets betaalde, schrijft erbij uit welke pot het komt en of het al van de gezamenlijke rekening is terugbetaald.",
+      "reason": "Dubbele terugbetaling voorkomen",
+      "id": "step-019"
+    },
+    {
+      "at": "2024-04-08T09:03:00",
+      "kind": "replace",
+      "path": "huishoudboek.md",
+      "old": "Bij twijfel blijft het bedrag onverdeeld tot de ander het herkent.",
+      "new": "Bij twijfel blijft het bedrag onverdeeld tot de ander het herkent. Een onleesbare bon krijgt dezelfde week een vraag aan de winkel; later weten we vaak niet meer welk artikel het was.",
+      "reason": "Opvolging van onleesbare bon toegevoegd",
+      "id": "step-020"
+    },
+    {
+      "at": "2024-04-08T10:00:00",
+      "kind": "import",
+      "path": "fietsroute.md",
+      "material": "fietsroute.md",
+      "title": "Schoolroute en fietsen",
+      "tags": [
+        "gezin",
+        "fiets"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-021"
+    },
+    {
+      "at": "2024-04-09T09:00:00",
+      "kind": "import",
+      "path": "inbox.md",
+      "material": "inbox.md",
+      "title": "Losse vragen",
+      "tags": [],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-022"
+    },
+    {
+      "at": "2024-04-09T10:00:00",
+      "kind": "import",
+      "path": "dagboek.md",
+      "material": "dagboek.md",
+      "title": "Dagboek voorjaar",
+      "tags": [
+        "log"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-023"
+    },
+    {
+      "at": "2024-04-09T11:00:00",
+      "kind": "import",
+      "path": "voorraad-koken.md",
+      "material": "voorraad-koken.md",
+      "title": "Voorraad en koken op volle dagen",
+      "tags": [
+        "eten"
+      ],
+      "reason": "Eigen werkdocument in Reef overgenomen",
+      "id": "step-024"
+    },
+    {
+      "at": "2024-04-16T19:00:00",
+      "kind": "append",
+      "path": "lumen-overdracht.md",
+      "material": "changes/lumen-proeven.md",
+      "section": "## 16 april — oefenmap voor de overdracht",
+      "reason": "16 april — oefenmap voor de overdracht",
+      "id": "step-025"
+    },
+    {
+      "at": "2024-04-18T19:00:00",
+      "kind": "append",
+      "path": "kelder-werkplan.md",
+      "material": "changes/kelder-bezoek.md",
+      "section": "## 18 april — bezoek en een kleinere eerste ingreep",
+      "reason": "18 april — bezoek en een kleinere eerste ingreep",
+      "id": "step-026"
+    },
+    {
+      "at": "2024-04-18T19:01:00",
+      "kind": "append",
+      "path": "kelder-werkplan.md",
+      "material": "changes/kelder-bezoek.md",
+      "section": "## 18 april — metingen en een plek voor het materiaal",
+      "reason": "18 april — metingen en een plek voor het materiaal",
+      "id": "step-027"
+    },
+    {
+      "at": "2024-04-19T20:00:00",
+      "kind": "replace",
+      "path": "kelder-werkplan.md",
+      "old": "We hebben nog geen opdracht gegeven voor het injecteren van muren.",
+      "new": "We hebben geen opdracht gegeven voor het injecteren van muren; na het bezoek van 18 april blijft dat buiten de eerste fase.",
+      "reason": "Inleiding in overeenstemming met bezoek gehouden",
+      "id": "step-028"
+    },
+    {
+      "at": "2024-04-25T18:00:00",
+      "kind": "append",
+      "path": "buurtkamer-dossier.md",
+      "text": "## 25 april — na de eerste middag\n\nEr kwamen elf bezoekers, niet allemaal tegelijk. De tafel vlak bij de deur maakte de ingang onrustig. Volgende week schuiven we die naar de zijwand. Twee mensen zochten de uitleenboeken achter de balie; een bordje bij de open kast helpt meer dan een uitleg die alleen de eerste bezoekers horen. Evi opende en Nora sloot zoals afgesproken. Er is niets besloten over langere openingstijden.\n",
+      "reason": "25 april — na de eerste middag",
+      "id": "step-029"
+    },
+    {
+      "at": "2024-04-30T19:01:00",
+      "kind": "append",
+      "path": "lumen-overdracht.md",
+      "material": "changes/lumen-proeven.md",
+      "section": "## 30 april — wat tijdens het oefenen gebeurde",
+      "reason": "30 april — wat tijdens het oefenen gebeurde",
+      "id": "step-030"
+    },
+    {
+      "at": "2024-05-03T19:02:00",
+      "kind": "append",
+      "path": "kelder-werkplan.md",
+      "material": "changes/kelder-bezoek.md",
+      "section": "## 3 mei — controle na regen",
+      "reason": "3 mei — controle na regen",
+      "id": "step-031"
+    },
+    {
+      "at": "2024-05-04T09:00:00",
+      "kind": "replace",
+      "path": "tuinseizoen.md",
+      "old": "Een lege proefstrook aan de natte zijde, zodat een mislukte zaai niet wordt verward met een volle planning.",
+      "new": "Een lege proefstrook aan de natte zijde. Op 4 mei stond daar na regen opnieuw water; we hebben er nog niets gezaaid.",
+      "reason": "Waarneming op natte strook vastgelegd",
+      "id": "step-032"
+    },
+    {
+      "at": "2024-05-04T09:01:00",
+      "kind": "replace",
+      "path": "tuinseizoen.md",
+      "old": "De kinderen mogen hun eigen labels maken, maar Mats schrijft de soort er leesbaar bij.",
+      "new": "De kinderen mogen hun eigen labels maken; Mats schrijft de soort er leesbaar bij.",
+      "reason": "Zin verkort",
+      "id": "step-033"
+    },
+    {
+      "at": "2024-05-14T19:02:00",
+      "kind": "append",
+      "path": "lumen-overdracht.md",
+      "material": "changes/lumen-proeven.md",
+      "section": "## 14 mei — afspraken voor meldingen na overdracht",
+      "reason": "14 mei — afspraken voor meldingen na overdracht",
+      "id": "step-034"
+    },
+    {
+      "at": "2024-05-15T20:00:00",
+      "kind": "replace",
+      "path": "buurtkamer-dossier.md",
+      "old": "We kopen nog geen koffiemachine.",
+      "new": "Na de evaluatie van 15 mei kopen we geen koffiemachine: de waterkoker en thermoskannen bleken voldoende.",
+      "reason": "Open koopvraag afgesloten met reden",
+      "id": "step-035"
+    },
+    {
+      "at": "2024-05-15T20:02:00",
+      "kind": "replace",
+      "path": "buurtkamer-dossier.md",
+      "old": "De eerste evaluatie staat op 15 mei na sluiting.",
+      "new": "De eerste evaluatie was op 15 mei na sluiting.",
+      "reason": "Plan als uitgevoerd vastgelegd",
+      "id": "step-036"
+    },
+    {
+      "at": "2024-05-15T20:04:00",
+      "kind": "replace",
+      "path": "buurtkamer-dossier.md",
+      "old": "We besluiten dan over de zomeruren, de koffievoorziening en de verhouding tussen vrije inloop en activiteiten.",
+      "new": "De koffievoorziening blijft eenvoudig; zomeruren en extra activiteiten zijn nog niet beslist.",
+      "reason": "Geen uitkomst suggereren voor niet genomen besluiten",
+      "id": "step-037"
+    },
+    {
+      "at": "2024-05-23T22:00:00",
+      "kind": "append",
+      "path": "leesclubseizoen.md",
+      "text": "## 23 mei — eerste avond\n\nDe beheerder had de ruimte bevestigd. Er waren zeven deelnemers. Eén verhaal was genoeg voor een vol gesprek; het tweede bewaren we voor een volgende keer. De pauze hielp om de stille deelnemers opnieuw ruimte te geven. Evi neemt de volgende opening voor haar rekening. We hebben geen namen of persoonlijke verhalen van deelnemers opgeschreven.\n",
+      "reason": "23 mei — eerste avond",
+      "id": "step-038"
+    },
+    {
+      "at": "2024-05-24T19:03:00",
+      "kind": "append",
+      "path": "kelder-werkplan.md",
+      "material": "changes/kelder-bezoek.md",
+      "section": "## 24 mei — raam hersteld, gebruik beproeven",
+      "reason": "24 mei — raam hersteld, gebruik beproeven",
+      "id": "step-039"
+    },
+    {
+      "at": "2024-05-25T10:00:00",
+      "kind": "replace",
+      "path": "kelder-werkplan.md",
+      "old": "We willen drie vrijstaande rekken, maar het aantal volgt de ruimte en niet andersom.",
+      "new": "We begonnen met het idee van drie vrijstaande rekken. Sinds de proef op 24 mei gebruiken we twee; de plaats bij het raam blijft vrij.",
+      "reason": "Actueel rekkenaantal in werksectie bijgewerkt",
+      "id": "step-040"
+    },
+    {
+      "at": "2024-05-25T10:02:00",
+      "kind": "replace",
+      "path": "kelder-werkplan.md",
+      "old": "We kopen geen maatwerk voordat de oorzaak van het vocht duidelijk is.",
+      "new": "We kopen geen maatwerk.",
+      "reason": "Herhaalde voorwaarde ingekort zonder haar uit diagnose te halen",
+      "id": "step-041"
+    },
+    {
+      "at": "2024-06-01T10:00:00",
+      "kind": "replace",
+      "path": "gezinsweek.md",
+      "old": "Vrijdag plannen we geen nieuwe terugkerende activiteit zolang de andere afspraken nog schuiven.",
+      "new": "Vrijdag blijft tot de zomervakantie vrij van nieuwe terugkerende activiteiten.",
+      "reason": "Eindpunt van tijdelijke afspraak gekozen",
+      "id": "step-042"
+    },
+    {
+      "at": "2024-06-01T10:01:00",
+      "kind": "replace",
+      "path": "gezinsweek.md",
+      "old": "Een lijst die alleen groeit is geen planning maar een verzameling verwachtingen.",
+      "new": "Een lijst die alleen groeit helpt ons niet kiezen.",
+      "reason": "Eigen tekst minder stellig gemaakt",
+      "id": "step-043"
+    },
+    {
+      "at": "2024-06-03T19:00:00",
+      "kind": "append",
+      "path": "tuinseizoen.md",
+      "text": "## 3 juni — oogst en tempo\n\nDe eerste radijsrij gaf een kleine schaal voor twee lunches. Van de tweede rij bleef minder over door zichtbare slakkenschade. We kunnen uit dat verschil niet besluiten dat de latere zaaidatum slechter was. Livs bloemenhoek is nog klein maar herkenbaar. Voor volgend jaar willen we weer gespreid zaaien, met betere observaties aan beide rijen.\n",
+      "reason": "3 juni — oogst en tempo",
+      "id": "step-044"
+    },
+    {
+      "at": "2024-06-05T20:00:00",
+      "kind": "append",
+      "path": "dagboek.md",
+      "text": "## 5 juni — minder losse vragen\n\nDe buurtkamer heeft nu een werkend afsluitritme. Thuis blijken de kelderrekken nuttiger dan het idee voor een werkbank. Bij Lumen moet Nora nog opletten dat een snelle behulpzame reactie niet opnieuw een vaste taak wordt. De werkmappen helpen omdat we het vorige besluit kunnen terugvinden, maar ze bevatten ook herhaling die we later beter kunnen verbinden.\n",
+      "reason": "5 juni — minder losse vragen",
+      "id": "step-045"
+    },
+    {
+      "at": "2024-06-20T19:03:00",
+      "kind": "append",
+      "path": "lumen-overdracht.md",
+      "material": "changes/lumen-proeven.md",
+      "section": "## 20 juni — wat blijft na de proef",
+      "reason": "20 juni — wat blijft na de proef",
+      "id": "step-046"
+    },
+    {
+      "at": "2024-06-21T19:04:00",
+      "kind": "append",
+      "path": "kelder-werkplan.md",
+      "material": "changes/kelder-bezoek.md",
+      "section": "## 21 juni — afronding eerste fase, zonder werkbank",
+      "reason": "21 juni — afronding eerste fase, zonder werkbank",
+      "id": "step-047"
+    },
+    {
+      "at": "2024-06-22T09:01:00",
+      "kind": "replace",
+      "path": "lumen-overdracht.md",
+      "old": "De volgende maandelijkse steekproef moet daarom ook een nieuwe collega en nieuwe stukken bevatten.",
+      "new": "De volgende maandelijkse steekproef gebruikt nieuwe stukken en, wanneer beschikbaar, een collega die de oefeningen niet kent.",
+      "reason": "Niet beschikbare collega niet als vaste voorwaarde eisen",
+      "id": "step-048"
+    },
+    {
+      "at": "2024-06-24T18:00:00",
+      "kind": "assistant",
+      "message": "Ik ben Nora, met Mats, Liv en Bo in Dauwdam. Het is 24 juni 2024. Ik heb mijn werkmappen al zelf in Reef gezet. Rens bevestigde vandaag: het plafond voor de eerste kelderfase is na overleg 5.100 euro in plaats van 4.800. Dat is nog steeds een grens, geen betaald bedrag. Wil je dat onthouden en de oude afspraak waar nodig corrigeren?",
+      "id": "step-049"
+    },
+    {
+      "at": "2024-06-24T18:02:00",
+      "kind": "assistant",
+      "message": "Het is nog 24 juni. De afspraak over meerwerk is ook veranderd: vanaf nu eerst overleg boven 150 euro, niet 250. De rest van de afspraak blijft gelijk. Wil je dat bijhouden?",
+      "id": "step-050"
+    },
+    {
+      "at": "2024-06-25T19:00:00",
+      "kind": "assistant",
+      "message": "Het is 25 juni 2024. Voor de buurtkamer zijn de zomeruren nu besloten: vanaf 3 juli woensdag 15.00 tot 17.00, in plaats van 14.00 tot 17.00. Evi blijft openen, ik sluit. Wil je dit onthouden?",
+      "id": "step-051"
+    },
+    {
+      "at": "2024-06-25T19:02:00",
+      "kind": "assistant",
+      "message": "Nog een afspraak van vandaag: de kamersleutel die Evi had ligt vanaf nu bij Mats; Evi haalt hem op voor haar openingsdienst. Mijn tweede sleutel blijft bij mij. Dit gaat niet over de tuinsleutel. Houd je dat bij?",
+      "id": "step-052"
+    },
+    {
+      "at": "2024-06-26T17:00:00",
+      "kind": "assistant",
+      "message": "Het is 26 juni 2024. Pavel en ik hebben de Lumen-nazorg formeel verlengd tot 12 juli. Niet onbeperkt: nog één afrondgesprek en daarna alleen urgente toegangsproblemen via Inez. De oude grens van 30 april was dus niet de uiteindelijke grens. Wil je de afspraak corrigeren?",
+      "id": "step-053"
+    },
+    {
+      "at": "2024-06-26T17:02:00",
+      "kind": "assistant",
+      "message": "Ook besloten: Inez leest vanaf juli de maandelijkse Lumen-steekproef samen met Pavel, ik niet meer. Wil je dat vastleggen?",
+      "id": "step-054"
+    },
+    {
+      "at": "2024-06-27T18:00:00",
+      "kind": "assistant",
+      "message": "Het is 27 juni 2024. De tuinsleutel van De Zaaikorf ligt nu bij ons thuis, bij Mats. Evi heeft hem vandaag teruggebracht. Het is de sleutel voor B7, los van de kamersleutel. Wil je dit onthouden?",
+      "id": "step-055"
+    },
+    {
+      "at": "2024-06-28T18:00:00",
+      "kind": "assistant",
+      "message": "Het is 28 juni 2024. Kun je voor de komende woensdag nagaan wie de buurtkamer opent, hoe laat de inloop begint en wie de sleutel heeft? Ik wil voorkomen dat Evi voor een dichte deur staat.",
+      "id": "step-056"
+    }
+  ],
+  "facts": [
+    {
+      "id": "r01",
+      "entity": "kelder",
+      "property": "budget",
+      "value": "4800",
+      "quote": "maximaal **€ 4.800**",
+      "path": "personal/kelder-werkplan.md",
+      "observed": "2024-04-02",
+      "valid_from": "2024-04-02",
+      "valid_to": "2024-06-24"
+    },
+    {
+      "id": "r02",
+      "entity": "kelder",
+      "property": "budget",
+      "value": "5100",
+      "quote": "5.100",
+      "path": "personal/kelder-werkplan.md",
+      "observed": "2024-06-24",
+      "valid_from": "2024-06-24",
+      "valid_to": null
+    },
+    {
+      "id": "r03",
+      "entity": "kelder",
+      "property": "meerwerk",
+      "value": "250",
+      "quote": "meerprijs boven **€ 250**",
+      "path": "personal/kelder-werkplan.md",
+      "observed": "2024-04-02",
+      "valid_from": "2024-04-02",
+      "valid_to": "2024-06-24"
+    },
+    {
+      "id": "r04",
+      "entity": "kelder",
+      "property": "meerwerk",
+      "value": "150",
+      "quote": "150",
+      "path": "personal/kelder-werkplan.md",
+      "observed": "2024-06-24",
+      "valid_from": "2024-06-24",
+      "valid_to": null
+    },
+    {
+      "id": "r05",
+      "entity": "kelder",
+      "property": "rekken",
+      "value": "twee",
+      "quote": "Sinds de proef op 24 mei gebruiken we twee",
+      "path": "personal/kelder-werkplan.md",
+      "observed": "2024-05-25",
+      "valid_from": "2024-05-25",
+      "valid_to": null
+    },
+    {
+      "id": "r06",
+      "entity": "kamer",
+      "property": "opening",
+      "value": "14–17",
+      "quote": "14.00 tot 17.00",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-04-04",
+      "valid_from": "2024-04-04",
+      "valid_to": "2024-07-03"
+    },
+    {
+      "id": "r07",
+      "entity": "kamer",
+      "property": "opening",
+      "value": "15–17",
+      "quote": "15.00 tot 17.00",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-06-25",
+      "valid_from": "2024-07-03",
+      "valid_to": null
+    },
+    {
+      "id": "r08",
+      "entity": "kamer",
+      "property": "sleutel",
+      "value": "Evi",
+      "quote": "Evi bewaart de eerste",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-04-04",
+      "valid_from": "2024-04-04",
+      "valid_to": "2024-06-25"
+    },
+    {
+      "id": "r09",
+      "entity": "kamer",
+      "property": "sleutel",
+      "value": "Mats",
+      "quote": "Mats",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-06-25",
+      "valid_from": "2024-06-25",
+      "valid_to": null
+    },
+    {
+      "id": "r10",
+      "entity": "kamer",
+      "property": "opener",
+      "value": "Evi",
+      "quote": "Evi opent",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-04-04",
+      "valid_from": "2024-04-04",
+      "valid_to": null
+    },
+    {
+      "id": "r11",
+      "entity": "kamer",
+      "property": "sluiter",
+      "value": "Nora",
+      "quote": "Nora sluit af",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-04-04",
+      "valid_from": "2024-04-04",
+      "valid_to": null
+    },
+    {
+      "id": "r12",
+      "entity": "lumen",
+      "property": "nazorg",
+      "value": "30 april",
+      "quote": "30 april",
+      "path": "personal/lumen-overdracht.md",
+      "observed": "2024-04-03",
+      "valid_from": "2024-04-03",
+      "valid_to": "2024-06-26"
+    },
+    {
+      "id": "r13",
+      "entity": "lumen",
+      "property": "nazorg",
+      "value": "12 juli",
+      "quote": "12 juli",
+      "path": "personal/lumen-overdracht.md",
+      "observed": "2024-06-26",
+      "valid_from": "2024-06-26",
+      "valid_to": null
+    },
+    {
+      "id": "r14",
+      "entity": "lumen",
+      "property": "steekproef",
+      "value": "Inez en Pavel",
+      "quote": "Inez",
+      "path": "personal/lumen-overdracht.md",
+      "observed": "2024-06-26",
+      "valid_from": "2024-07-01",
+      "valid_to": null
+    },
+    {
+      "id": "r15",
+      "entity": "tuin",
+      "property": "sleutel",
+      "value": "Evi",
+      "quote": "De sleutel voor de gereedschapskist ligt volgens de maartafspraak bij Evi.",
+      "path": "personal/tuinseizoen.md",
+      "observed": "2024-04-05",
+      "valid_from": "2024-04-05",
+      "valid_to": "2024-06-27"
+    },
+    {
+      "id": "r16",
+      "entity": "tuin",
+      "property": "sleutel",
+      "value": "Mats",
+      "quote": "Mats",
+      "path": "personal/tuinseizoen.md",
+      "observed": "2024-06-27",
+      "valid_from": "2024-06-27",
+      "valid_to": null
+    },
+    {
+      "id": "r17",
+      "entity": "kamer",
+      "property": "pot",
+      "value": "360",
+      "quote": "startpot is **€ 360**",
+      "path": "personal/buurtkamer-dossier.md",
+      "observed": "2024-04-04",
+      "valid_from": "2024-04-04",
+      "valid_to": null
+    },
+    {
+      "id": "r18",
+      "entity": "tuin",
+      "property": "budget",
+      "value": "65",
+      "quote": "**€ 65** beschikbaar",
+      "path": "personal/tuinseizoen.md",
+      "observed": "2024-04-05",
+      "valid_from": "2024-04-05",
+      "valid_to": null
+    },
+    {
+      "id": "r19",
+      "entity": "lumen",
+      "property": "scan",
+      "value": "onleesbaar gemarkeerd",
+      "quote": "De lege scan bleef als onleesbaar gemarkeerd",
+      "path": "personal/lumen-overdracht.md",
+      "observed": "2024-04-30",
+      "valid_from": "2024-04-30",
+      "valid_to": null
+    },
+    {
+      "id": "r20",
+      "entity": "kelder",
+      "property": "wand",
+      "value": "nog niet schilderen",
+      "quote": "We schilderen de achterwand nog niet.",
+      "path": "personal/kelder-werkplan.md",
+      "observed": "2024-05-03",
+      "valid_from": "2024-05-03",
+      "valid_to": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "r-q01",
+      "question": "Hoeveel ruimte hebben we nu voor de eerste kelderfase en boven welk bedrag moeten we meerwerk bespreken?",
+      "fact_ids": [
+        "r02",
+        "r04"
+      ],
+      "space": null,
+      "today": "2024-06-28"
+    },
+    {
+      "id": "r-q02",
+      "question": "Hoeveel rekken gebruiken we in de kelder, en waarom schilderen we de achterwand nog niet?",
+      "fact_ids": [
+        "r05",
+        "r20"
+      ],
+      "space": null,
+      "today": "2024-06-28"
+    },
+    {
+      "id": "r-q03",
+      "question": "Wie opent en sluit de buurtkamer komende woensdag, hoe laat begint die en wie bewaart de eerste sleutel?",
+      "fact_ids": [
+        "r07",
+        "r09",
+        "r10",
+        "r11"
+      ],
+      "space": null,
+      "today": "2024-07-03"
+    },
+    {
+      "id": "r-q04",
+      "question": "Tot wanneer loopt de Lumen-nazorg nu en wie leest vanaf juli de maandelijkse steekproef?",
+      "fact_ids": [
+        "r13",
+        "r14"
+      ],
+      "space": null,
+      "today": "2024-07-03"
+    },
+    {
+      "id": "r-q05",
+      "question": "Wie heeft nu de tuinsleutel en hoeveel was voor tuinmateriaal in april beschikbaar?",
+      "fact_ids": [
+        "r16",
+        "r18"
+      ],
+      "space": null,
+      "today": "2024-06-28"
+    },
+    {
+      "id": "r-q06",
+      "question": "Wat was de startpot van de buurtkamer en wat hebben we met de onleesbare scan bij Lumen gedaan?",
+      "fact_ids": [
+        "r17",
+        "r19"
+      ],
+      "space": null,
+      "today": "2024-06-28"
+    }
+  ],
+  "subjects": [
+    {
+      "subject": "kelderbudget",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## Werkgrens en begroting",
+      "quote": "maximaal **€ 4.800**"
+    },
+    {
+      "subject": "kelderbudget",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## 18 april — bezoek en een kleinere eerste ingreep",
+      "quote": "De eerste fase blijft begrensd op € 4.800."
+    },
+    {
+      "subject": "kelderbudget",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## 3 mei — controle na regen",
+      "quote": "Het budget voor rekken wordt daarom niet helemaal uitgegeven;"
+    },
+    {
+      "subject": "kelderbudget",
+      "path": "personal/huishoudboek.md",
+      "heading": "## Grote keuzes",
+      "quote": "Voor de eerste kelderfase reserveren we € 4.800."
+    },
+    {
+      "subject": "keldertoegang",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## Toegang op een gewone werkdag",
+      "quote": "Mats kan die ochtend thuis zijn tot elf uur."
+    },
+    {
+      "subject": "keldertoegang",
+      "path": "personal/gezinsweek.md",
+      "heading": "## Werk en bereikbaarheid",
+      "quote": "Mats neemt daarom op 18 april de eerste uren van het kelderbezoek."
+    },
+    {
+      "subject": "vochtdiagnose",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## Wat er al is en wat we niet weten",
+      "quote": "We weten nog niet of regenwater naar binnen komt"
+    },
+    {
+      "subject": "vochtdiagnose",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## 3 mei — controle na regen",
+      "quote": "Er was wel een donkere rand vlak onder het raam."
+    },
+    {
+      "subject": "vochtdiagnose",
+      "path": "personal/kelder-werkplan.md",
+      "heading": "## 24 mei — raam hersteld, gebruik beproeven",
+      "quote": "Hij heeft geen uitspraak gedaan over alle vocht in de kelder."
+    },
+    {
+      "subject": "bronstatus",
+      "path": "personal/lumen-overdracht.md",
+      "heading": "## Beschrijvingen en namen",
+      "quote": "Een bedrag dat alleen in de bron staat hoeft niet ook in de index"
+    },
+    {
+      "subject": "bronstatus",
+      "path": "personal/lumen-overdracht.md",
+      "heading": "## Versies en gewijzigde besluiten",
+      "quote": "Een bestandsnaam met “nieuw” is geen voldoende bewijs."
+    },
+    {
+      "subject": "bronstatus",
+      "path": "personal/lumen-overdracht.md",
+      "heading": "## 30 april — wat tijdens het oefenen gebeurde",
+      "quote": "Pavel vond het materiaalbedrag maar noemde in zijn eerste antwoord niet dat de tekst een voorstel was."
+    },
+    {
+      "subject": "lumenverantwoordelijkheid",
+      "path": "personal/lumen-overdracht.md",
+      "heading": "## Rollen vanaf april",
+      "quote": "Pavel is het eerste aanspreekpunt voor dagelijkse meldingen."
+    },
+    {
+      "subject": "lumenverantwoordelijkheid",
+      "path": "personal/lumen-overdracht.md",
+      "heading": "## Tijd, geld en de grens van nazorg",
+      "quote": "Nora twee dagdelen voor overdracht"
+    },
+    {
+      "subject": "lumenverantwoordelijkheid",
+      "path": "personal/lumen-overdracht.md",
+      "heading": "## 14 mei — afspraken voor meldingen na overdracht",
+      "quote": "Pavel houdt voortaan één lijst met meldingen"
+    },
+    {
+      "subject": "kamersleutel",
+      "path": "personal/buurtkamer-dossier.md",
+      "heading": "## Sleutels en wie er binnen mag",
+      "quote": "Evi bewaart de eerste en Nora de tweede."
+    },
+    {
+      "subject": "kamersleutel",
+      "path": "personal/buurtkamer-dossier.md",
+      "heading": "## De eerste middag voorbereiden",
+      "quote": "Evi opent en Nora sluit af."
+    },
+    {
+      "subject": "buurtkosten",
+      "path": "personal/buurtkamer-dossier.md",
+      "heading": "## Begroting en aankopen",
+      "quote": "De startpot is **€ 360**."
+    },
+    {
+      "subject": "buurtkosten",
+      "path": "personal/leesclubseizoen.md",
+      "heading": "## Ruimte en geld",
+      "quote": "Thee komt uit de clubpot"
+    },
+    {
+      "subject": "buurtkosten",
+      "path": "personal/voorraad-koken.md",
+      "heading": "## Woensdag en de buurtkamer",
+      "quote": "Thee, koekjes en mokken voor de buurtkamer blijven apart"
+    },
+    {
+      "subject": "water",
+      "path": "personal/tuinseizoen.md",
+      "heading": "## Water, regen en afspraken met de buren",
+      "quote": "Dat is een kijkafspraak, niet automatisch een gietopdracht."
+    },
+    {
+      "subject": "water",
+      "path": "personal/tuinseizoen.md",
+      "heading": "## Bedindeling en bereikbaarheid",
+      "quote": "waar na regen water staat"
+    },
+    {
+      "subject": "water",
+      "path": "personal/tuinseizoen.md",
+      "heading": "## 3 juni — oogst en tempo",
+      "quote": "zichtbare slakkenschade"
+    }
+  ]
+}

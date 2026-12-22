@@ -1,0 +1,573 @@
+/**
+ * The file library organizes stored files by space, type or date, hides
+ * descriptions until asked, never exposes storage keys as names, and asks
+ * the server for the right search, filter, sort and page.
+ */
+
+import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+class FakeApiError extends Error {}
+
+let asked: string[] = [];
+let folderAnswer: { spaces: import("../useFolders").FolderSpace[] } = { spaces: [] };
+let sent: { method: string; path: string; body: unknown }[] = [];
+let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: [] });
+
+// A mock of `../api` replaces the module for the whole run, so it carries
+// the whole surface even though this view only reads.
+mock.module("../api", () => ({
+  ApiError: FakeApiError,
+  apiGet: (path: string) => {
+    if (path === "/api/folders") return Promise.resolve(folderAnswer);
+    asked.push(path);
+    try {
+      return Promise.resolve(answer(path));
+    } catch (problem) {
+      return Promise.reject(problem);
+    }
+  },
+  apiSend: (method: string, path: string, body: unknown) => {
+    sent.push({ method, path, body });
+    return Promise.resolve({});
+  },
+  apiDownload: () => Promise.resolve(),
+}));
+
+const {
+  default: Files,
+  cleanFilename,
+  dateBucketOf,
+  displayNameOf,
+  formatBadgeOf,
+  groupFiles,
+  kindOf,
+  readingOf,
+  sizeOf,
+} = await import("./Files");
+
+/** Build a library file fixture with sensible defaults. */
+function file(name: string, extra: object = {}) {
+  return {
+    space: "personal",
+    key: `attachments/${name || "0123456789abcdef0123456789abcdef-0123456789abcdef"}`,
+    filename: name,
+    mime: "text/plain",
+    size: 1200,
+    description: "",
+    added: "2026-12-16T10:00:00",
+    text_status: "read",
+    pages: null,
+    engram: null,
+    dropped: false,
+    ...extra,
+  };
+}
+
+/** Render the Files view inside a router. */
+function show() {
+  render(
+    <MemoryRouter>
+      <Files />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  folderAnswer = { spaces: [] };
+  sent = [];
+  asked = [];
+  answer = () => ({ total: 0, spaces: [], files: [] });
+});
+
+afterEach(cleanup);
+
+/** Provide a writable or read-only space with a nested folder. */
+function folders(writable = true) {
+  folderAnswer = { spaces: [{ space: "personal", writable, total_files: 2, unsorted_files: 2,
+    folders: [{ id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 0 },
+      { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 0, total_file_count: 0 }] }] };
+  answer = () => ({ total: 2, spaces: ["personal"], files: [file("one.txt"), file("two.txt")] });
+}
+
+test("folder picker filters files and supports creating empty subfolders", async () => {
+  folders();
+  show();
+  await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  await waitFor(() => expect(asked.some((path) => path.includes("folder=house"))).toBe(true));
+  fireEvent.click(screen.getByText("New subfolder"));
+  // Nothing is sent until the name is typed and saved.
+  expect(sent).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText("New folder in House"), { target: { value: " Receipts " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Receipts", parent_id: "house" } }));
+});
+
+test("selection moves several files through a keyboard accessible picker", async () => {
+  folders(); show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  expect(screen.getByText("2 files selected")).toBeDefined();
+  fireEvent.click(screen.getByText("Move to…"));
+  fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "contracts" } });
+  fireEvent.click(screen.getByRole("button", { name: "Move" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt", "attachments/two.txt"], folder_id: "contracts" } }));
+});
+
+test("folder deletion confirms that files go to Unsorted", async () => {
+  folders(); show(); await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  fireEvent.click(screen.getByText("Delete folder"));
+  const question = screen.getByRole("alertdialog");
+  expect(question.textContent).toContain("Unsorted");
+  expect(question.textContent).toContain("No file is deleted");
+  // Cancel sends nothing.
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(sent).toHaveLength(0);
+  fireEvent.click(screen.getByText("Delete folder"));
+  fireEvent.click(screen.getByRole("button", { name: "Yes, delete folder" }));
+  await waitFor(() => expect(sent[0]?.method).toBe("DELETE"));
+});
+
+test("with one space, a folder can be made without choosing the space first", async () => {
+  folders(); show(); await screen.findByText("one.txt");
+  fireEvent.click(screen.getByText("New folder"));
+  fireEvent.change(screen.getByLabelText("New folder in personal"), { target: { value: "Work" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Work", parent_id: null } }));
+});
+
+test("viewers can browse folders but cannot select or change files", async () => {
+  folders(false); show(); await screen.findByText("one.txt");
+  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  expect(screen.queryByText("New subfolder")).toBeNull();
+  expect(screen.queryByText("Delete folder")).toBeNull();
+  expect(screen.queryByLabelText("Select one.txt")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "one.txt" }));
+  expect(screen.queryByText("Move to…")).toBeNull();
+});
+
+test("a dragged row carries its file, or every ticked file", async () => {
+  folders(); show();
+  const link = await screen.findByText("one.txt");
+  let payload = "";
+  const dataTransfer = { setData: (_type: string, value: string) => { payload = value; } };
+  fireEvent.dragStart(link.closest("li")!, { dataTransfer });
+  expect(JSON.parse(payload)).toEqual(["attachments/one.txt"]);
+  fireEvent.click(screen.getByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  fireEvent.dragStart(link.closest("li")!, { dataTransfer });
+  expect(JSON.parse(payload)).toEqual(["attachments/one.txt", "attachments/two.txt"]);
+});
+
+test("an open folder asks for its subfolders too and marks where each file sits", async () => {
+  folders();
+  answer = () => ({ total: 2, spaces: ["personal"], files: [
+    file("one.txt", { folder: { id: "house", path: "House", name: "House" } }),
+    file("two.txt", { folder: { id: "contracts", path: "House/Contracts", name: "Contracts" } }),
+  ] });
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=house"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  const two = await screen.findByText("two.txt");
+  expect(asked.some((path) => path.includes("folder=house") && path.includes("subfolders=true"))).toBe(true);
+  expect(two.closest("li")!.querySelector(".files-folder-chip")!.textContent).toBe("Contracts");
+  expect(screen.getByText("one.txt").closest("li")!.querySelector(".files-folder-chip")).toBeNull();
+});
+
+test("Unsorted does not ask for subfolders", async () => {
+  folders();
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=unsorted"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  await screen.findByText("one.txt");
+  expect(asked.some((path) => path.includes("subfolders"))).toBe(false);
+});
+
+test("the chosen folder comes from the address", async () => {
+  folders();
+  render(
+    <MemoryRouter initialEntries={["/files?space=personal&folder=contracts"]}>
+      <Files />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(asked.some((path) => path.includes("folder=contracts") && path.includes("space=personal"))).toBe(true));
+  expect(await screen.findByText("New subfolder")).toBeDefined();
+});
+
+test("descriptions stay hidden until a row is expanded", async () => {
+  answer = () => ({
+    total: 1,
+    spaces: ["personal"],
+    files: [
+      file("lease 2026.pdf", {
+        mime: "application/pdf",
+        kind: "pdf",
+        description: "The signed apartment lease with rent and notice terms.",
+        engram: { path: "contracts/lease.md", title: "Lease" },
+      }),
+    ],
+  });
+  show();
+
+  // The name opens the preview panel; it is not a download link.
+  const link = await screen.findByText("lease 2026.pdf");
+  expect(link.getAttribute("href")).toBeNull();
+  expect(screen.getByText("Lease").getAttribute("href")).toBe(
+    "/s/personal/engram/contracts/lease.md",
+  );
+  expect(screen.getByText("1 kB")).toBeDefined();
+  expect(screen.getAllByText("1 file").length).toBeGreaterThanOrEqual(1);
+  // Description and reading status are kept out of the collapsed row.
+  expect(screen.queryByText(/signed apartment lease/)).toBeNull();
+  expect(screen.queryByText("Read")).toBeNull();
+
+  // Opening the row reveals description, reading state, MIME type and open button.
+  const toggle = screen.getByRole("button", { name: "lease 2026.pdf" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(toggle);
+
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByText("The signed apartment lease with rent and notice terms.")).toBeDefined();
+  expect(screen.getByText("Read")).toBeDefined();
+  expect(screen.getByText("Open file").getAttribute("href")).toBe(
+    "/api/files/personal/attachments/lease%202026.pdf",
+  );
+
+  // Toggling again folds the details away.
+  fireEvent.click(screen.getByRole("button", { name: "lease 2026.pdf" }));
+  expect(screen.queryByText(/signed apartment lease/)).toBeNull();
+});
+
+test("a dropped file does not repeat its name as a description even when expanded", async () => {
+  answer = () => ({
+    total: 1,
+    spaces: ["personal"],
+    files: [file("a.txt", { dropped: true, description: "Jumpstart source file: a.txt" })],
+  });
+  show();
+  await screen.findByText("a.txt");
+  expect(screen.queryByText(/Jumpstart source file/)).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "a.txt" }));
+  expect(screen.queryByText(/Jumpstart source file/)).toBeNull();
+  expect(screen.getByText("Added from a file drop.")).toBeDefined();
+});
+
+test("unnamed and path-like filenames never show storage keys or directory paths", async () => {
+  const storageTail = "0123456789abcdef0123456789abcdef-0123456789abcdef";
+  answer = () => ({
+    total: 2,
+    spaces: ["personal"],
+    files: [
+      file("", {
+        key: `attachments/${storageTail}`,
+        mime: "image/png",
+        kind: "image",
+        description: "Boiler plate photo",
+      }),
+      file("/Users/wouter/Desktop/Taxes 2025/receipt.pdf", {
+        key: "attachments/receipt-key",
+        mime: "application/pdf",
+        kind: "pdf",
+      }),
+    ],
+  });
+  show();
+
+  expect(await screen.findByText("Untitled image")).toBeDefined();
+  expect(screen.getByText("receipt.pdf")).toBeDefined();
+  expect(screen.queryByText(new RegExp(storageTail))).toBeNull();
+  expect(screen.queryByText(/\/Users\/wouter/)).toBeNull();
+});
+
+test("search, space chips, kind chips and sort order go to the server", async () => {
+  answer = () => ({
+    total: 2,
+    spaces: ["personal", "trip"],
+    space_counts: { personal: 1, trip: 1 },
+    kind_counts: { pdf: 1, image: 1, document: 0, text: 0, other: 0 },
+    files: [
+      file("lease.pdf", { space: "personal", mime: "application/pdf", kind: "pdf" }),
+      file("map.png", { space: "trip", mime: "image/png", kind: "image" }),
+    ],
+  });
+  show();
+  await screen.findByText("lease.pdf");
+
+  // Multi-space defaults to grouping by space, with space filter chips.
+  const spaceBar = screen.getByRole("group", { name: "Filter by space" });
+  fireEvent.click(within(spaceBar).getByRole("button", { name: /trip/ }));
+
+  const kindBar = screen.getByRole("group", { name: "Filter by type" });
+  fireEvent.click(within(kindBar).getByRole("button", { name: /PDFs/ }));
+
+  fireEvent.change(screen.getByLabelText("Sort files"), { target: { value: "name" } });
+  fireEvent.change(screen.getByLabelText("Search files"), { target: { value: " lease " } });
+
+  await waitFor(() => {
+    const last = new URLSearchParams(asked.at(-1)!.split("?")[1]);
+    expect(last.get("q")).toBe("lease");
+    expect(last.get("space")).toBe("trip");
+    expect(last.get("kind")).toBe("pdf");
+    expect(last.get("sort")).toBe("name");
+    expect(last.get("offset")).toBe("0");
+  });
+});
+
+test("one space gives no space filter and groups by type", async () => {
+  answer = () => ({
+    total: 2,
+    spaces: ["personal"],
+    space_counts: { personal: 2 },
+    kind_counts: { pdf: 1, image: 1, document: 0, text: 0, other: 0 },
+    files: [
+      file("lease.pdf", { mime: "application/pdf", kind: "pdf" }),
+      file("photo.png", { mime: "image/png", kind: "image" }),
+    ],
+  });
+  show();
+  await screen.findByText("lease.pdf");
+  expect(screen.queryByRole("group", { name: "Filter by space" })).toBeNull();
+  // Group headers exist for both PDFs and Images and can be folded.
+  const pdfToggle = screen.getByRole("button", { name: "PDFs", expanded: true });
+  fireEvent.click(pdfToggle);
+  expect(screen.queryByText("lease.pdf")).toBeNull();
+  expect(screen.getByText("photo.png")).toBeDefined();
+});
+
+test("switching grouping between type, date and none reorganizes rows", async () => {
+  answer = () => ({
+    total: 2,
+    spaces: ["personal", "team"],
+    space_counts: { personal: 1, team: 1 },
+    kind_counts: { pdf: 1, text: 1, image: 0, document: 0, other: 0 },
+    files: [
+      file("lease.pdf", { space: "personal", mime: "application/pdf", kind: "pdf" }),
+      file("notes.txt", { space: "team", mime: "text/plain", kind: "text" }),
+    ],
+  });
+  show();
+  await screen.findByText("lease.pdf");
+
+  // Default multi-space grouping has space section toggles.
+  expect(screen.getByRole("button", { name: "personal", expanded: true })).toBeDefined();
+  expect(screen.getByRole("button", { name: "team", expanded: true })).toBeDefined();
+
+  const groupBar = screen.getByRole("group", { name: "Group files by" });
+  fireEvent.click(within(groupBar).getByRole("button", { name: "Type" }));
+  expect(screen.getByRole("button", { name: "PDFs", expanded: true })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Text", expanded: true })).toBeDefined();
+
+  // Collapse all folds every group at once; Expand all brings them back.
+  fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+  expect(screen.queryByText("lease.pdf")).toBeNull();
+  expect(screen.queryByText("notes.txt")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+  expect(screen.getByText("lease.pdf")).toBeDefined();
+  expect(screen.getByText("notes.txt")).toBeDefined();
+
+  fireEvent.click(within(groupBar).getByRole("button", { name: "None" }));
+  expect(screen.queryByRole("button", { name: "PDFs", expanded: true })).toBeNull();
+  expect(screen.getByText("lease.pdf")).toBeDefined();
+  expect(screen.getByText("notes.txt")).toBeDefined();
+});
+
+test("a search says where it found a file when that is not the name", async () => {
+  answer = () => ({
+    total: 2,
+    spaces: ["personal"],
+    files: [
+      file("scan.png", { mime: "image/png", kind: "image", description: "Boiler serial 832", match: "description" }),
+      file("contract.pdf", { match: "text", match_page: 7 }),
+    ],
+  });
+  show();
+  await screen.findByText("scan.png");
+  fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "boiler" } });
+  expect(await screen.findByText("Matched in description")).toBeDefined();
+  expect(screen.getByText("Found in the file's text, page 7")).toBeDefined();
+  // The full description itself stays hidden until expanded.
+  expect(screen.queryByText("Boiler serial 832")).toBeNull();
+});
+
+test("show more adds the next page to the list", async () => {
+  answer = (path) =>
+    path.includes("offset=0")
+      ? { total: 2, spaces: ["personal"], files: [file("a.txt")] }
+      : { total: 2, spaces: ["personal"], files: [file("b.txt")] };
+  show();
+  await screen.findByText("a.txt");
+  expect(screen.getByText("Showing 1 of 2 files")).toBeDefined();
+  fireEvent.click(screen.getByText("Show more"));
+  await screen.findByText("b.txt");
+  expect(screen.getByText("a.txt")).toBeDefined();
+  expect(asked.at(-1)).toContain("offset=1");
+  expect(screen.queryByText("Show more")).toBeNull();
+});
+
+test("a row the next page repeats is shown once", async () => {
+  answer = (path) =>
+    path.includes("offset=0")
+      ? { total: 3, spaces: ["personal"], files: [file("a.txt")] }
+      : { total: 3, spaces: ["personal"], files: [file("a.txt"), file("b.txt")] };
+  show();
+  await screen.findByText("a.txt");
+  fireEvent.click(screen.getByText("Show more"));
+  await screen.findByText("b.txt");
+  expect(screen.getAllByText("a.txt").length).toBe(1);
+});
+
+test("a next page that arrives after a new search is dropped", async () => {
+  let release: (value: unknown) => void = () => {};
+  answer = (path) => {
+    if (path.includes("q=new")) return { total: 1, spaces: ["personal"], files: [file("new.txt")] };
+    if (path.includes("offset=0")) return { total: 2, spaces: ["personal"], files: [file("a.txt")] };
+    return new Promise((resolve) => (release = resolve));
+  };
+  show();
+  await screen.findByText("a.txt");
+  fireEvent.click(screen.getByText("Show more"));
+  fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "new" } });
+  await screen.findByText("new.txt");
+  release({ total: 2, spaces: ["personal"], files: [file("b.txt")] });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(screen.queryByText("b.txt")).toBeNull();
+  expect(screen.queryByText("a.txt")).toBeNull();
+});
+
+test("an empty library points to where files come from", async () => {
+  show();
+  const link = await screen.findByText("Connect");
+  expect(link.getAttribute("href")).toBe("/connect");
+});
+
+test("a search with no result says so and lets the user clear filters", async () => {
+  show();
+  await screen.findByText("Connect");
+  fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "zzz" } });
+  expect(await screen.findByText("No files match.")).toBeDefined();
+  fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]!);
+  expect((screen.getByLabelText("Search files") as HTMLInputElement).value).toBe("");
+});
+
+test("a failed load is shown", async () => {
+  answer = () => {
+    throw new FakeApiError("server_error");
+  };
+  show();
+  expect(await screen.findByText("server_error")).toBeDefined();
+});
+
+test("helpers format sizes, names, kinds, badges and groups cleanly", () => {
+  expect(sizeOf(125)).toBe("125 bytes");
+  expect(sizeOf(2_400_000)).toBe("2.4 MB");
+  expect(readingOf(file("a", { text_status: "partly_read", pages: 200 }))).toBe(
+    "Read in part (200 pages)",
+  );
+  expect(readingOf(file("a", { text_status: "not_read" }))).toBe("Stored, not read");
+  expect(readingOf(file("a", { text_status: "waiting" }))).toBe("Waiting to be read");
+
+  expect(cleanFilename("/Users/wouter/docs/lease.pdf")).toBe("lease.pdf");
+  expect(cleanFilename("C:\\Users\\alice\\budget.xlsx")).toBe("budget.xlsx");
+  expect(
+    cleanFilename(
+      "0123456789abcdef0123456789abcdef-0123456789abcdef",
+      "attachments/0123456789abcdef0123456789abcdef-0123456789abcdef",
+    ),
+  ).toBe("");
+
+  expect(displayNameOf(file("", { mime: "application/pdf" }))).toEqual({
+    text: "Untitled PDF",
+    untitled: true,
+  });
+  expect(displayNameOf(file("docs/plan.md", { mime: "text/markdown" }))).toEqual({
+    text: "plan.md",
+    untitled: false,
+  });
+
+  expect(kindOf(file("budget.xlsx", { mime: "application/octet-stream" }))).toBe("document");
+  expect(formatBadgeOf(file("photo.jpeg", { mime: "image/jpeg" }))).toBe("JPG");
+  expect(formatBadgeOf(file("", { mime: "application/pdf" }))).toBe("PDF");
+
+  const now = new Date("2026-12-17T12:00:00");
+  expect(dateBucketOf("2026-12-17T08:00:00", now).label).toBe("Today");
+  expect(dateBucketOf("2026-12-16T08:00:00", now).label).toBe("Yesterday");
+  expect(dateBucketOf("2026-12-13T08:00:00", now).label).toBe("Last 7 days");
+  expect(dateBucketOf("2026-12-02T08:00:00", now).label).toBe("Earlier this month");
+
+  const grouped = groupFiles(
+    [
+      file("b.txt", { space: "team" }),
+      file("a.pdf", { space: "personal", mime: "application/pdf", kind: "pdf" }),
+    ],
+    "space",
+    ["personal", "team"],
+    now,
+  );
+  expect(grouped.map((group) => group.label)).toEqual(["personal", "team"]);
+});
+
+test("a file opens in the preview panel: pictures shown, text read page by page", async () => {
+  answer = (path) => {
+    if (path.startsWith("/api/files/text")) {
+      const page = Number(new URLSearchParams(path.split("?")[1]).get("page"));
+      return { page, pages: 3, text: `Text of page ${page}` };
+    }
+    return {
+      total: 2,
+      spaces: ["personal"],
+      files: [
+        file("boiler.png", { mime: "image/png", kind: "image", description: "The boiler label" }),
+        file("contract.pdf", { mime: "application/pdf", kind: "pdf", match: "text", match_page: 2 }),
+      ],
+    };
+  };
+  show();
+  // A search hit opens on the page it was found.
+  fireEvent.click(await screen.findByRole("button", { name: "contract.pdf" }));
+  const panel = screen.getByRole("complementary", { name: "Preview of contract.pdf" });
+  expect(await within(panel).findByText("Text of page 2")).toBeDefined();
+  expect(within(panel).getByText(/page 2 of 3/)).toBeDefined();
+  fireEvent.click(within(panel).getByRole("button", { name: "Next page" }));
+  expect(await within(panel).findByText("Text of page 3")).toBeDefined();
+  expect(within(panel).queryByRole("img")).toBeNull();
+
+  // The arrow keys walk the list; a missing thumbnail never loads the original.
+  asked = [];
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  const next = screen.getByRole("complementary", { name: "Preview of boiler.png" });
+  expect(within(next).queryByRole("img")).toBeNull();
+  expect(within(next).getByText("No preview available.")).toBeDefined();
+  expect(asked).toEqual([]);
+
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("complementary")).toBeNull();
+});
+
+test("a file with a thumbnail shows it, also for a PDF, above its text", async () => {
+  answer = (path) => {
+    if (path.startsWith("/api/files/text")) return { page: 1, pages: 1, text: "Page one" };
+    return {
+      total: 1,
+      spaces: ["personal"],
+      files: [file("contract.pdf", { mime: "application/pdf", kind: "pdf", thumbnail: true })],
+    };
+  };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "contract.pdf" }));
+  const panel = screen.getByRole("complementary", { name: "Preview of contract.pdf" });
+  const picture = within(panel).getByRole("img");
+  expect(picture.getAttribute("src")).toBe(
+    "/api/files/thumbnail?space=personal&key=attachments%2Fcontract.pdf",
+  );
+  // The picture links to the file itself, which still opens as a download.
+  expect(picture.closest("a")!.getAttribute("href")).toBe("/api/files/personal/attachments/contract.pdf");
+  expect(await within(panel).findByText("Page one")).toBeDefined();
+});

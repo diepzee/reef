@@ -21,7 +21,7 @@ interface can reuse it.
 | `load_index` | `find.py` | Start of every conversation: protocol, persona and the index. See [index.md](index.md) |
 | `recall` | `find.py` | Answer a question from the best passages |
 | `brief` | `find.py` | Everything that bears on a topic, for advice or preparation |
-| `open` | `find.py` | Read one engram, file or image in full |
+| `open` | `find.py` | Read a whole engram, a versioned part, or a stored file |
 | `catch_up` | `find.py` | What changed since the person was last here, including dreams |
 | `remember` | `capture.py` | A short fact in the space's inbox, for later filing |
 | `log` | `capture.py` | Add one entry to a journal or log |
@@ -44,6 +44,27 @@ and once (`used_write_tokens`, RUG-97). See `methods/staged.py`.
 **The reason.** Every tool except `search` and `fetch` takes a `reason`:
 the assistant's own words for why it called. It is kept only in the call
 log (see [usage-and-logs.md](usage-and-logs.md)).
+
+**Parts of long engrams.** `REEF_SEARCH_PARTS` is off by default. When enabled,
+copy `recall.read_more` to open a positional window around a passage, possibly
+starting or ending mid-sentence. The engram continues outside it. A missing
+answer may still be elsewhere: follow a read-on ref or open the plain ref
+before concluding absence. `body` is literal; `table_header` is separate context.
+Request `outline=true` for a capped outline: at most 32 entries and 4,096
+JSON characters, falling back to level-two headings for dense trees.
+At most eight part refs are accepted per call. Each outline entry supplies a
+ready ref; retain `as_of` when following historical refs. Part reads have no
+edit token, and record only the core's fraction of a whole read.
+A plain ref keeps the existing whole-engram payload. Read the whole engram
+before `write`, comparisons, lists, all/every questions, or when a second
+part would be needed; `correct`
+only needs the exact old text. A changed
+body refuses the old part and supplies the current outline; `as_of` checks
+against the body at that moment. Spaces and access rules are unchanged.
+See [search.md](search.md#reading-parts-of-long-engrams) for the frozen format.
+With the switch off, none of these part instructions or the `outline` argument
+is advertised to assistants. Tool registration reads the switch at startup;
+restart the server when changing it. Legacy paths without `.md` keep plain refs.
 
 **Retired names** still answer, with a message that names the replacement
 (`RETIRED` in `server.py`).

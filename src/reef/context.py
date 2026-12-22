@@ -12,6 +12,7 @@ from reef.access import Principal, accessible_spaces, alias_map
 from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.indexfields import index_fields, resolve_references
 from reef.jobs import BACKFILL_INDEX_FIELDS, BACKFILL_LINKS, enqueue
+from reef.library import display_name
 from reef.links import inbound_counts, replacements
 from reef.models import (
     Attachment,
@@ -234,6 +235,9 @@ async def build_index(principal: Principal) -> IndexPayload:
     spaces = await accessible_spaces(principal)
     aliases = await alias_map(principal)
     space_ids = [space.id for space in spaces]
+    from reef.folders import folder_paths
+
+    paths = await folder_paths(space_ids)
     engrams = await _indexed_engrams(space_ids)
     await _queue_backfills(principal, engrams)
     inbound = await inbound_counts([engram["id"] for engram in engrams])
@@ -312,8 +316,10 @@ async def build_index(principal: Principal) -> IndexPayload:
         by_space[attachment.space_id].attachments.append(
             {
                 "key": attachment.object_key,
-                "filename": attachment.filename
-                or attachment.object_key.rsplit("/", 1)[-1],
+                "folder": paths.get(attachment.folder_id, {}).get("path"),
+                "filename": display_name(
+                    attachment.filename, attachment.object_key, attachment.mime
+                ),
                 "mime": attachment.mime,
                 "size": attachment.byte_size,
                 "description": attachment.description,

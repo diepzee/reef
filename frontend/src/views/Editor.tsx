@@ -7,16 +7,17 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
+import { engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
 import { useIndex } from "../IndexProvider";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { indexDescription } from "../summary";
 import type { Engram } from "../types";
 
 export default function Editor() {
-  const { space = "", "*": path = "" } = useParams<{ space: string; "*": string }>();
+  const { space, path, error: addressError } = engramAddress(useLocation().pathname);
 
   const [engram, setEngram] = useState<Engram | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,21 +26,24 @@ export default function Editor() {
     let cancelled = false;
     setEngram(null);
     setError(null);
-    apiGet<Engram>(`/api/engrams/${space}/${path}`)
+    Promise.resolve().then(() => {
+      if (addressError) throw new Error(addressError);
+      return apiGet<Engram>(resourceApiUrl("engrams", space, path));
+    })
       .then((loaded) => {
         if (!cancelled) setEngram(loaded);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : "could not load the engram");
+        setError(err instanceof Error ? err.message : "could not load the engram");
       });
     return () => {
       cancelled = true;
     };
-  }, [space, path]);
+  }, [space, path, addressError]);
 
-  if (error) {
-    return <div className="notice">{error}</div>;
+  if (addressError || error) {
+    return <div className="notice">{addressError || error}</div>;
   }
   if (engram === null) {
     return <p className="muted">Loading…</p>;
@@ -178,7 +182,7 @@ export function EngramEditor({
       const finalTags = mergeTagList(tags, tagDraft);
       setTags(finalTags);
       setTagDraft("");
-      await apiSend<Engram>("PUT", `/api/engrams/${space}/${path}`, {
+      await apiSend<Engram>("PUT", resourceApiUrl("engrams", space, path), {
         body,
         title,
         tags: finalTags,
@@ -186,7 +190,7 @@ export function EngramEditor({
         expected_version: expectedVersion,
       });
       await refresh();
-      navigate(`/s/${space}/engram/${path}`);
+      navigate(engramUrl(space, path));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         if (mode === "create") {
@@ -194,7 +198,7 @@ export function EngramEditor({
           return;
         }
         try {
-          const latest = await apiGet<Engram>(`/api/engrams/${space}/${path}`);
+          const latest = await apiGet<Engram>(resourceApiUrl("engrams", space, path));
           setConflict({ version: latest.version, body: latest.body });
           setExpectedVersion(latest.version);
         } catch (fetchErr: unknown) {
@@ -207,7 +211,7 @@ export function EngramEditor({
       } else if (err instanceof ApiError) {
         setSaveError(err.detail ?? err.message);
       } else {
-        setSaveError("could not save the engram");
+        setSaveError(err instanceof Error ? err.message : "could not save the engram");
       }
     } finally {
       setSaving(false);

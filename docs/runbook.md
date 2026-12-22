@@ -124,8 +124,7 @@ were verified that day. The nightly run of 25 Nov 2026 failed on an empty
 storage address (see "Storage variables are plain values" below); it was fixed
 that morning and a manual run landed. The nightly runs of 10, 11 and 12 Dec
 2026 failed on an empty database credential (same section); there are no dumps
-for those three nights. It was fixed on 12 Dec and a manual run landed. Nothing
-alerts on a failed backup yet (RUG-107). Railway managed backups remain
+for those three nights. It was fixed on 12 Dec and a manual run landed. See [backup monitoring and the December restore](#backup-alerts-and-recovery-drills). Railway managed backups remain
 unverified.
 
 ---
@@ -416,8 +415,8 @@ spike service and for recovering when a bad commit is already on `main`.
 > first manual execution on 24 Aug uploaded and size-verified
 > `backups/reef-20260824T150406Z.dump` (1,055,181 bytes), and logs show one
 > successful size-checked upload near 03:00 UTC each day through 10 Sep. The
-> separate `backups/rif-20260807T140148Z.dump` remains the only dump in this
-> record to have passed a restore drill. Railway PITR and volume backups, R2
+> separate `backups/rif-20260807T140148Z.dump` passed a restore drill. See also the
+> [December drill](#backup-alerts-and-recovery-drills). Railway PITR and volume backups, R2
 > locks, retention, and lifecycle settings remain unverified.
 
 **R2 (stored files and backups):**
@@ -680,6 +679,107 @@ of which alone meant no backup:**
    `pg_restore` cannot read an 18-format dump.
 
 ---
+
+
+### Backup alerts and recovery drills
+
+**Logfire alerts (RUG-107).** In the EU project `wouterdurnez/reef`, set up a
+private email channel for Wouter. Set `LOGFIRE_TOKEN` on Railway's `reef-backup`
+to a reference to the app's project write token. Missing credentials warn
+without blocking a backup. The cron sends only a fixed event name and standard
+service metadata. A verified upload means its stored size matched the dump.
+
+Both production alerts use the “Reef backups · Wouter” channel and notify
+on the first match. Logfire's plan requires at least ten minutes between
+checks and limits lookback to four times the cadence. The failure alert
+runs every ten minutes with a 15-minute lookback.
+
+```sql
+SELECT start_timestamp, deployment_environment FROM records
+WHERE service_name = 'reef' AND message = 'reef.backup.failed'
+  AND deployment_environment = 'production'
+```
+
+The missing-backup alert runs every two hours with a six-hour lookback.
+It can fire from 04:00 until just before 09:00 UTC, so every eligible check
+covers the entire window since the 03:00 run. Expect the first check between
+04:00 and 06:00 UTC. Missing telemetry also fires this alert. A clear state
+outside that window does not prove that the backup recovered.
+
+```sql
+SELECT count(*) AS verified FROM records
+WHERE service_name = 'reef' AND message = 'reef.backup.verified'
+  AND deployment_environment = 'production'
+  AND start_timestamp >= date_trunc('day', now()) + interval '3 hours'
+HAVING count(*) = 0 AND now() >= date_trunc('day', now()) + interval '4 hours'
+  AND now() < date_trunc('day', now()) + interval '9 hours'
+```
+
+Use a separate `backup-drill` environment for an intentionally unreachable
+local database and a missed-success test. Verify both notifications and record
+receipt in RUG-107. Never disable a real scheduled backup for testing.
+A failure alert clearing only means the event aged out. Verify a fresh dump.
+
+On an alert, inspect Railway's latest `reef-backup` run and its redacted logs.
+Verify the 03:00 UTC schedule, nonempty admin DSN and all four S3 settings.
+Check the pg_dump version and bucket permissions. With the backup service's
+R2 environment, run `uv run python scripts/restore_drill.py --check-date YYYY-MM-DD`
+to check for a plausible object in that day's 03:00–04:00 UTC window. A late
+manual dump cannot satisfy that audit. If a verified object exists, also check
+Logfire ingestion and alert configuration. Fix the cause, run the backup once, verify the stored
+size and verified event, and record the uncovered interval.
+
+**Restore (RUG-185).** Monthly, after access or storage changes and before
+opening signup, run `uv run python scripts/restore_drill.py` with only the four
+backup S3 settings and Docker. Use a trusted operator machine with room for
+the archive and a 2 GiB tmpfs. The script downloads the newest plausible
+dump into memory, restores into network-isolated pgvector 18, preserves
+owners and grants, compares four table counts against COPY records and tests
+the actual restricted role. It requires two populated, unrelated spaces.
+Check that no `reef-drill-*` container remains after a host interruption.
+Run the file drill in `tests/test_file_recovery.py` against a test DB too.
+
+**22 Dec 2026 drill.** The 03:03:39 UTC dump (30,671,971 bytes) restored
+and passed all checks in 5.8 seconds including download and cleanup. The
+archive and restored tables both had 5 people, 12 memberships, 79 engrams
+and 543 attachments. Anonymous reads returned nothing. Members could read
+their own data and could not read unrelated personal memberships, engrams
+or files. This measures a scratch restore, excluding cutover. The interval
+since the previous dump at 03:00:08 UTC on 21 Dec was 24h 03m 31s. Changes
+after the last snapshot are at risk until the next successful dump, longer
+across missed nights. The bucket audit detected the missing 10 Dec run and
+passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
+Logfire recorded one notification for each isolated drill. Inbox receipt was not confirmed.
+
+**File recovery.** Original bytes are outside the dump. New uploads write
+both `attachments/` and `recovery/attachments/` in the same EU files bucket
+before becoming ready. Budget roughly double the original storage and a
+second write. Keep both prefixes unlocked. Existing files have no recovery
+copy.
+
+**Do not run the backfill yet (22 Dec 2026).** A copy in the same bucket does
+not survive a bug in Reef's delete code or a misused app credential. RUG-203
+decides whether the copies move to a place the app cannot delete from. If that
+decision keeps the same-bucket copy, wait until all old writers and deleters
+have been replaced, then run `uv run python scripts/recover_file.py --backfill`
+once with the live app's file settings and migration DSN in an operator
+process. Do not give the running server or worker additional permissions.
+Repeat until failures are resolved.
+
+For accidental loss of one primary, confirm a current ready row and run
+`uv run python scripts/recover_file.py --restore ATTACHMENT_UUID` in that
+same environment. The command locks the live row, checks size and the key's
+SHA-256 prefix, creates only a missing object and verifies readback. It
+does not overwrite damaged objects. Investigate these separately. Never
+repair from stale restored rows or resurrect deleted files. Deletion attempts
+both objects with the existing retry policy. Investigate exhausted erasure
+retries. Both copies share a failure domain. Bucket loss, loss of both
+objects, and files already missing before backfill require another source.
+
+On 22 Dec a local PostgreSQL and MinIO drill backfilled a synthetic 102,400-byte
+file, removed its primary, recovered and verified the bytes in 9 ms, then
+deleted both objects and confirmed a second recovery was refused. This timing
+excludes operator response and production network latency.
 
 ### pgvector (17 Nov 2026)
 
@@ -1574,6 +1674,40 @@ to `open`, `create_cove` points to the website) and does nothing else. The
 list is `RETIRED` in `src/reef/server.py`. Assistants must reload their tool
 list to see the new names.
 
+## First useful recall (RUG-184)
+
+After publishing the notice, enable both `REEF_CALL_LOG=1` and
+`REEF_CALL_ONBOARDING=1` on the app. No backfill. Run
+`uv run --frozen --no-dev python scripts/onboarding_report.py` inside
+`reef-app` for the latest 12 Monday-based UTC cohorts, including this week.
+Use the aggregate function only. A cohort is complete once every signup
+has had 14 days.
+
+- Each percentage uses all starts in that week. Median seconds run from
+  start to the first occurrence among people reaching that stage. Stages
+  can occur in either order, particularly saving and connecting.
+- A start is a web sign-in redirect. Retries reuse a signed, 30-minute
+  browser cookie. Successful returning sign-ins drop the provisional start.
+  Verification means first verified identity binding or joining through the
+  open door. Count one row per verified person and exclude flagged
+  `test_accounts`. Starts minus verified includes pending or abandoned
+  sign-ins. Before verification, different browsers, expired cookies,
+  abandoned returning sign-ins and staff attempts cannot be distinguished.
+  Assistant-only signups have no browser start and are outside this report.
+- Connected means a successful assistant tool call. Saved means a durable
+  note write or completed file upload. A recall hit means at least one
+  passage from recall or the optional search in load_index. Only an
+  explicit Yes on Connect counts as confirmed. No is reported separately.
+  The first vote stands. Five minutes means confirmation within 300 seconds
+  of starting, including time away from Connect.
+- A second client means successful calls from two recognized MCP client
+  families (Claude, ChatGPT, Codex, Cursor, Gemini or Copilot). Names are
+  self-reported. Unknown clients and new sessions alone cannot count.
+  Week two means a successful assistant call from day 7 up to day 14.
+- The worker purges starts after 90 days even when collection is switched
+  off. Account deletion cascades and the personal ZIP includes any linked
+  milestones. No text or session identifiers enter this measurement.
+
 ## The call log (RUG-40)
 
 **What it stores.** One row per call: the method, the reason cut to 200
@@ -1655,6 +1789,19 @@ description.
 **Off by default.** Set `REEF_FILE_TEXT=1` on both `reef-app` and
 `reef-worker`. The app queues files and searches their text. The worker reads
 them. With the variable unset, Reef behaves as before.
+
+**Thumbnails.** With file reading enabled, the HTTP app starts one background
+task named `thumbnail:<host>:<pid>`. The database reserves `make_thumbnail`
+jobs for that task. It renders one file at a time in the reading sandbox
+and writes a WebP to R2 using the app's existing key. The regular worker
+continues to read files with its read-only key.
+
+Opening Files or loading the index requests a backfill for missing previews.
+A failed job becomes eligible 24 hours after it was queued. After deployment,
+open Files, check for `make_thumbnail: ready` in the app log, then reload
+and check that the preview request returns `image/webp` and the original
+is fetched only on Open. A rollback to old app code also needs the reverse
+claim migration or thumbnail jobs will wait for an app task that no longer runs.
 
 **The worker's storage token.** The worker fetches each file from R2, so it
 needs `REEF_S3_ENDPOINT`, `REEF_S3_BUCKET`, `REEF_S3_ACCESS_KEY` and
@@ -2379,6 +2526,8 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | files | `REEF_S3_SECRET_KEY` | (none) | The bucket's secret key. Secret. |
 | files | `REEF_FILE_MAX_BYTES` | `25000000` | The largest file that may be stored. |
 | files | `REEF_SIGNED_URL_TTL_SECONDS` | `300` | How long a link to a stored file works. |
+| jumpstart | `REEF_JUMPSTART` | `0` | Show personal Jumpstart drops and enable their one-time allowances. |
+| jumpstart | `REEF_JUMPSTART_MAX_FILES` | `50` | Maximum files declared in one Jumpstart drop. |
 | web | `REEF_BASE_URL` | (none) | Where this reef is reached, without a trailing slash. |
 | web | `REEF_SESSION_SECRET` | (none) | Seals the web app's session cookie. Secret. |
 | web | `REEF_STATIC_DIR` | `frontend/dist` | The built web app. |
@@ -2399,6 +2548,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | search | `REEF_SEARCH_PRIMING` | `0` | Default for session priming; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_SPREADING` | `0` | Default for linked-match spreading; each account can override it in Memory settings. |
 | search | `REEF_SEARCH_ACTIVATION` | `0` | Let the reader's own recent and frequent use of an engram lift it a little in their searches. A server switch, with no choice per account. Not measured (RUG-155). |
+| search | `REEF_SEARCH_PARTS` | `0` | Enable bounded engram part refs in recall and open; a server-only switch, off by default (RUG-158). |
 | search | `REEF_SEARCH_CODES_FIRST` | `1` | Default for typed codes first; each account can override it in Memory settings. A word hit that holds a code typed in the question keeps its word place in the merge. On since 2 December 2026 (RUG-104). |
 | search | `REEF_SEARCH_PRIMING_LIFT` | `0.3` | The largest lift from earlier results, starting at 0.3 until the test sets decide. |
 | search | `REEF_SEARCH_SPREADING_LIFT` | `0.3` | The largest lift from links, starting at 0.3 until the test sets decide. |
@@ -2440,6 +2590,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | usage | `REEF_USAGE_WINDOW` | `50` | How many of an engram's most recent uses count. |
 | usage | `REEF_USAGE_MIN_AGE_HOURS` | `0.01667` | The youngest a use is treated as, so none dominates. |
 | usage | `REEF_USAGE_REFRESH_DELAY_SECONDS` | `300` | How long after a use the refresh runs, once per busy session. |
+| calls | `REEF_CALL_ONBOARDING` | `0` | Measure signup milestones when the call log is enabled. |
 | calls | `REEF_CALL_LOG` | `0` | Log each call and the reason the assistant gave, for 90 days. Off unless switched on: the privacy page promises that people are told first. |
 | reading | `REEF_FILE_TEXT` | `0` | Read the text inside stored files and search it. Off unless switched on: with it off, files are found by name and description only. Same value on app and worker. |
 | reading | `REEF_FILE_TEXT_DPI` | `200` | How finely a scanned page is rendered before it is read. |

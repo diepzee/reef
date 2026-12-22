@@ -84,12 +84,19 @@ def current_session_id() -> str | None:
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
-async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None:
+async def record(
+    principal: Principal,
+    engram_id: UUID,
+    via: AccessKind,
+    *,
+    weight: float | None = None,
+) -> None:
     """Record that the principal used an engram, and ask for a refresh.
 
     :param principal: the person who used the engram
     :param engram_id: the engram
     :param via: how it was used
+    :param weight: explicit share of a read, or the existing kind's weight
     """
     await arm(principal)
     # Recording must never be what makes a read or a write fail. The insert
@@ -121,7 +128,7 @@ async def record(principal: Principal, engram_id: UUID, via: AccessKind) -> None
         principal.person_id,
         engram_id,
         via.value,
-        WEIGHTS[via],
+        WEIGHTS[via] if weight is None else weight,
         current_session_id(),
     )
     if recorded:

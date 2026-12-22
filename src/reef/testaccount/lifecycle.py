@@ -23,7 +23,7 @@ from asyncpg import InsufficientPrivilegeError
 
 from reef import embedding
 from reef.access import Principal, accessible_spaces, arm
-from reef.attachments import ObjectStore, S3ObjectStore
+from reef.attachments import ObjectStore, S3ObjectStore, key_of
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.jobs import (
@@ -33,7 +33,15 @@ from reef.jobs import (
     EMBED_FILE,
     READ_FILE,
 )
-from reef.models import Attachment, Engram, Job, Promotion, Revision, TestAccount
+from reef.models import (
+    Attachment,
+    Engram,
+    Folder,
+    Job,
+    Promotion,
+    Revision,
+    TestAccount,
+)
 from reef.testaccount.fixture import load_fixture, read_fixture
 
 logger = logging.getLogger(__name__)
@@ -170,7 +178,10 @@ async def _start(principal: Principal) -> None:
     :raises SharedWithOthers: when the person shares a space with anyone
     """
     try:
-        await TestAccount.raw("SELECT reef_test_account_reset()")
+        if get_settings().jumpstart.enabled:
+            await TestAccount.raw("SELECT reef_jumpstart_test_reset()")
+        else:
+            await TestAccount.raw("SELECT reef_test_account_reset()")
     except InsufficientPrivilegeError as error:
         refusal = _REFUSALS.get(error.message)
         if refusal is None:
@@ -216,6 +227,7 @@ async def _wipe(principal: Principal) -> list[str]:
     if engram_ids:
         await Revision.delete().where(Revision.engram_id.is_in(engram_ids))
     await Attachment.delete().where(Attachment.space_id.is_in(space_ids))
+    await Folder.delete().where(Folder.space_id.is_in(space_ids))
     await Engram.delete().where(Engram.space_id.is_in(space_ids))
     return keys
 
@@ -232,11 +244,16 @@ async def _erase(keys: list[str], store: ObjectStore) -> None:
     """
     failed = 0
     for key in keys:
-        try:
-            await store.delete(key)
-        # Any failure is counted alike: the rows are gone either way.
-        except Exception:  # noqa: BLE001
-            failed += 1
+        # The file's thumbnail goes with it; erasing one never made does
+        # nothing. A file counts as failed when either stays behind.
+        left = False
+        for stored in (key, key_of(key)):
+            try:
+                await store.delete(stored)
+            # Any failure is counted alike: the rows are gone either way.
+            except Exception:  # noqa: BLE001
+                left = True
+        failed += left
     if failed:
         logger.warning(
             "test account reset: could not erase %d of %d stored files",

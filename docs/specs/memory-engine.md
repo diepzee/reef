@@ -313,8 +313,19 @@ Dreaming will later replace the choice of main engrams.
   titles in the same ranking. The ten are chosen across the requested
   spaces, apart from `meta/`. Alias and path break ties. One function,
   `rank_main_engrams`, owns the choice for dreaming to replace.
-- `load_index(space=…, folder=…)` opens one level down, within the same
-  budget. A folder requires a space and matches descendants only.
+- `load_index(space=…, folder=…)` retains child-folder navigation within
+  the same budget. A folder requires a space. Paging covers direct engrams
+  and undisplayed child-folder lines, not the whole subtree. `remaining`
+  counts those listing lines; a positive count supplies a copyable `next`.
+  This also covers omitted overview folders, spaces and root entries (RUG-162).
+- Expansions and continuations omit protocol/persona and say how to get
+  them again. Listing membership changes return `index_changed` and
+  the first page again; edits retaining paths and membership do not.
+  Losing a scoped space explicitly returns `space_unavailable` and the
+  readable overview. Small first index payloads remain unchanged and carry
+  the corrected protocol; small folder views include all descendants.
+  Oversized space details are marked as omitted on startup so protocol and
+  persona still arrive; explicit unusable pages fail clearly. See [the index guide](../memory/index.md).
 - The protocol tells the assistant that `recall` finds any engram, listed
   or not, and to `recall` a subject before `remember`, `write` or `log`,
   then add the fact to the engram that covers it. There is no server-side
@@ -324,12 +335,11 @@ This changes a decision of 17 November, that the index must never miss an
 engram. That still holds within the budget. Past it, a collapsed line
 stands for several engrams.
 
-Not in that ticket: stored groups for a large flat folder. They need
-dreaming to compute and name them. Until then a flat folder still stays
-within the budget: the answer says it cannot collapse further and points
-to `recall`. If even the overview cannot fit (many folders, long lines or
-large member lists), whole entries are omitted with the same notice.
-Paths and membership lists are never cut. The web app keeps its full index.
+Stored groups within flat folders remain deferred to dreaming. RUG-162 adds
+paging without those groups. Oversized row metadata falls back to a complete
+path and an instruction to use `open`. Paths and membership lists are never
+cut; a budget too small for either fails clearly. The web app keeps its full
+index, and other tools keep their results.
 
 Measured on 27 November 2026: Codex cuts a tool result at about 10,000
 tokens, and a memory of today's size already reaches that.

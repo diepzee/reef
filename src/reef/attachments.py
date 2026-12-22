@@ -12,15 +12,17 @@ import logging
 import re
 from hashlib import sha256
 from typing import Protocol
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import boto3
 
+from reef import onboarding
 from reef.access import Principal, arm, resolve_space, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.models import Attachment, AttachmentStatus, Engram
 from reef.reading.kinds import HEAD_BYTES
+from reef.recovery import replica
 
 logger = logging.getLogger(__name__)
 
@@ -138,13 +140,27 @@ class S3ObjectStore:
         :param data: raw bytes
         :param mime: content type
         """
-        await asyncio.to_thread(
-            self._client.put_object,
-            Bucket=self._bucket,
-            Key=key,
-            Body=data,
-            ContentType=mime,
-        )
+
+        def write():
+            try:
+                self._client.put_object(
+                    Bucket=self._bucket, Key=key, Body=data, ContentType=mime
+                )
+                if key.startswith("attachments/"):
+                    self._client.put_object(
+                        Bucket=self._bucket,
+                        Key=replica(key),
+                        Body=data,
+                        ContentType=mime,
+                    )
+            except Exception:
+                # A timeout can follow an accepted write. Attachment keys
+                # are unique to this attempt. Thumbnails may be replacements.
+                if key.startswith("attachments/"):
+                    self._delete(key)
+                raise
+
+        await asyncio.to_thread(write)
 
     async def signed_url(
         self, key: str, expires_in: int, *, mime: str = "", filename: str = ""
@@ -203,9 +219,14 @@ class S3ObjectStore:
 
         :param key: object key
         """
-        await asyncio.to_thread(
-            self._client.delete_object, Bucket=self._bucket, Key=key
-        )
+        await asyncio.to_thread(self._delete, key)
+
+    def _delete(self, key):
+        try:
+            self._client.delete_object(Bucket=self._bucket, Key=key)
+        finally:
+            if key.startswith("attachments/"):
+                self._client.delete_object(Bucket=self._bucket, Key=replica(key))
 
 
 async def add_attachment(
@@ -218,6 +239,9 @@ async def add_attachment(
     description: str,
     store: ObjectStore,
     engram_path: str | None = None,
+    folder: str | None = None,
+    jumpstart_batch: UUID | None = None,
+    jumpstart_item: int | None = None,
 ) -> Attachment:
     """Store a file: pending row committed, bytes to storage, then flip to ready.
 
@@ -242,10 +266,29 @@ async def add_attachment(
     :param description: text description, always required
     :param store: object store to write to
     :param engram_path: engram in the same space to associate with, if any
+    :param folder: optional folder path; missing folders are created
+    :param jumpstart_batch: private drop, only supplied by the Jumpstart upload
+    :param jumpstart_item: immutable manifest slot within that drop
     :returns: the stored attachment, status READY
     """
+    retired_keys = []
+    timestamp = {}
     async with transaction_scope():
+        if jumpstart_batch is not None:
+            from reef import jumpstart
+
+            if alias != "personal" or jumpstart_item is None:
+                raise jumpstart.JumpstartRefused("Drops go to the personal space only.")
+            await jumpstart.prepare(principal, jumpstart_batch, jumpstart_item)
+            retired_keys = await jumpstart.retire_upload(
+                jumpstart_batch, jumpstart_item
+            )
+            # Jumpstart expiry reads this same database clock, not the host timezone.
+            timestamp = (await Attachment.raw("SELECT LOCALTIMESTAMP AS created_at"))[0]
         space = await resolve_writable_space(principal, alias)
+        from reef.folders import ensure_folder_path
+
+        folder_id, _ = await ensure_folder_path(principal, space.id, folder)
         engram_id = None
         if engram_path is not None:
             engram = (
@@ -260,24 +303,26 @@ async def add_attachment(
         #
         # The constant "attachments/" prefix is safe for that reason too --
         # every attachment carries it, so it distinguishes nothing. It exists
-        # because R2 has no object versioning; the protection it does offer,
-        # bucket locks, is scoped by prefix, and attachments and backups need
-        # opposite policies: attachments locked indefinitely, backups only
-        # long enough to age out. Without a prefix here, any lock rule covers
-        # the whole bucket and no dump can ever be expired.
+        # to separate originals from their replaceable recovery copies.
+        # Neither prefix may be locked: forgetting a file erases both.
         key = f"attachments/{uuid4().hex}-{sha256(data).hexdigest()[:16]}"
         attachment = Attachment(
             space_id=space.id,
             engram_id=engram_id,
+            folder_id=folder_id,
             object_key=key,
             filename=filename,
             mime=mime,
             byte_size=len(data),
             description=description,
             status=AttachmentStatus.PENDING.value,
+            jumpstart_batch=jumpstart_batch,
+            jumpstart_item=jumpstart_item,
+            **timestamp,
         )
         await attachment.save()
 
+    await erase_objects(retired_keys, store)
     try:
         await store.put(key, data, mime)
     except Exception:
@@ -292,7 +337,7 @@ async def add_attachment(
             async with transaction_scope():
                 await arm(principal)
                 attachment.status = AttachmentStatus.FAILED.value
-                await attachment.save()
+                await attachment.save(columns=[Attachment.status])
         except Exception:
             logger.exception("could not mark attachment %s failed", key)
         raise
@@ -306,12 +351,45 @@ async def add_attachment(
     # reef.filetext reads the bytes through this module's object store.
     from reef.filetext import queue_reading
 
-    async with transaction_scope():
-        await arm(principal)
-        attachment.status = AttachmentStatus.READY.value
-        await attachment.save()
-        await queue_reading(principal, attachment, data[:HEAD_BYTES])
+    try:
+        async with transaction_scope():
+            await arm(principal)
+            if jumpstart_batch is not None:
+                from reef import jumpstart
+
+                await jumpstart.locked(principal, jumpstart_batch)
+                if not await Attachment.exists().where(Attachment.id == attachment.id):
+                    raise jumpstart.JumpstartRefused(
+                        "This upload expired; its replacement is kept."
+                    )
+            attachment.status = AttachmentStatus.READY.value
+            await attachment.save(columns=[Attachment.status])
+            if jumpstart_batch is not None:
+                await jumpstart.claim(principal, attachment.id)
+            await queue_reading(principal, attachment, data[:HEAD_BYTES])
+            await onboarding.saved(principal)
+    except (Exception, asyncio.CancelledError):
+        if jumpstart_batch is not None:
+            async with transaction_scope():
+                await arm(principal)
+                await Attachment.delete().where(Attachment.id == attachment.id)
+            await erase_objects([key], store)
+        raise
     return attachment
+
+
+def key_of(object_key: str) -> str:
+    """Give the key a file's thumbnail is stored under.
+
+    It follows from the file's own key, so erasing a file never needs to
+    look a thumbnail up. Under a prefix of its own, because the bucket's
+    lock rules go by prefix (see :func:`add_attachment`) and a thumbnail can
+    always be made again.
+
+    :param object_key: the file's key
+    :returns: the thumbnail's key, whether or not one is stored
+    """
+    return f"thumbnails/{object_key}"
 
 
 async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> None:
@@ -326,6 +404,9 @@ async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> No
     error here would report a failure for an operation that already succeeded.
     Cancellation still propagates.
 
+    Each file's thumbnail goes with it (:func:`key_of`); erasing one that
+    was never made does nothing.
+
     :param keys: object keys to erase
     :param store: object store; defaults to the real S3 one
     """
@@ -334,6 +415,7 @@ async def erase_objects(keys: list[str], store: ObjectStore | None = None) -> No
     store = store or S3ObjectStore()
     for key in keys:
         await _erase_object(key, store)
+        await _erase_object(key_of(key), store)
 
 
 async def _erase_object(key: str, store: ObjectStore) -> None:
@@ -419,6 +501,7 @@ async def delete_attachment(
         )
 
     await _erase_object(key, store)
+    await _erase_object(key_of(key), store)
     return True
 
 

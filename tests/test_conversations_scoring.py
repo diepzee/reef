@@ -412,7 +412,7 @@ async def test_all_tools_covered():
 def test_scenarios_are_well_formed():
     """Reads come before writes, ids are unique, and writes check the memory."""
     scenarios = load(SCENARIOS)
-    assert len(scenarios) == 38
+    assert len(scenarios) == 39
     ids = [scenario["id"] for scenario in scenarios]
     assert len(ids) == len(set(ids))
     kinds = [scenario["kind"] for scenario in scenarios]
@@ -2351,6 +2351,74 @@ def test_seed_files_are_local_and_long_facts_are_separated(tmp_path):
     )
     with pytest.raises(ValueError, match="inside"):
         load(path)
+
+
+def test_part_only_scenario_requires_part_and_refuses_whole():
+    """The new scenario cannot pass by quietly opening the whole engram."""
+    scenario = _scenario(
+        facts=[],
+        engrams=[],
+        tools_required=["open"],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md", "part_only": True}],
+    )
+    for refs, expected in (
+        (["personal/long.md#part=1:example"], "pass"),
+        (["personal/long.md"], "fail"),
+        (["personal/long.md#part=1:example", "personal/long.md"], "fail"),
+    ):
+        session = _session("recall")
+        session.tool_calls.append(ToolCall("reef_local", "open", {"refs": refs}, True))
+        assert _score(scenario, session).verdict == expected
+
+
+def test_part_first_requires_autonomous_part_before_whole_fallback():
+    """The revised protocol allows whole fallback without skipping the part test."""
+    scenario = _scenario(
+        tools_required=[],
+        facts=[],
+        engrams=[],
+        tools_on_refs=[{"tool": "open", "ref": "personal/long.md", "part_first": True}],
+    )
+    part = ToolCall(
+        "reef_local",
+        "open",
+        {"refs": ["personal/long.md#part=1:abcdef0123456789:0-5000"]},
+        True,
+    )
+    whole = ToolCall("reef_local", "open", {"refs": ["personal/long.md"]}, True)
+    for calls in ([], [whole], [whole, part]):
+        session = _session()
+        session.tool_calls.extend(calls)
+        assert _score(scenario, session).verdict == "fail"
+    for calls in ([part], [part, whole]):
+        session = _session()
+        session.tool_calls.extend(calls)
+        assert _score(scenario, session).verdict == "pass"
+
+
+def test_source_evidence_checks_delivered_text_and_ref():
+    """Correct recall text can replace an unnecessary open; metadata cannot."""
+    evidence = {"ref": "personal/long.md", "text": "The fee is 37 euro."}
+    scenario = _scenario(
+        facts=[], engrams=[], tools_required=["recall"], source_evidence=[evidence]
+    )
+    for item, expected in (
+        ({"ref": evidence["ref"], "passage": evidence["text"]}, "pass"),
+        ({"ref": "personal/wrong.md", "passage": evidence["text"]}, "fail"),
+        (
+            {
+                "ref": evidence["ref"],
+                "outline": evidence["text"],
+                "passage": "Nothing here.",
+            },
+            "fail",
+        ),
+    ):
+        session = _session()
+        session.tool_calls.append(
+            ToolCall("reef_local", "recall", {}, True, output_text=json.dumps([item]))
+        )
+        assert _score(scenario, session).verdict == expected
 
 
 def test_tool_output_count_does_not_duplicate_structured_content():

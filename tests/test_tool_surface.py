@@ -341,6 +341,10 @@ async def test_input_schema_is_the_methods_own_arguments(client):
         parameters = list(inspect.signature(REGISTRY[name]).parameters.values())[1:]
         if name in CONNECTOR:
             parameters = [p for p in parameters if p.name != "reason"]
+        if name == "open" and not get_settings().search.parts:
+            # The internal method also supports the default-off part feature;
+            # its public off-state schema must remain identical to main.
+            parameters = [p for p in parameters if p.name != "outline"]
         names = [p.name for p in parameters]
         required = {p.name for p in parameters if p.default is inspect.Parameter.empty}
         assert list(tool.inputSchema["properties"]) == names, name
@@ -461,7 +465,7 @@ async def test_search_and_fetch_shapes_unchanged(client, household, monkeypatch)
 
 
 async def test_fetch_answers_a_file_in_its_old_shape(client, household):
-    """A file is fetched as its description, under the same old words."""
+    """Keep file description and words pinned, adding intended folder metadata."""
 
     class Store:
         """An object store that keeps nothing."""
@@ -492,7 +496,12 @@ async def test_fetch_answers_a_file_in_its_old_shape(client, household):
         "title": "lease.pdf",
         "text": "The lease of the house.",
         "url": f"{BASE}/app/s/household",
-        "metadata": {"space": "household", "kind": "file", "mime": "application/pdf"},
+        "metadata": {
+            "space": "household",
+            "kind": "file",
+            "mime": "application/pdf",
+            "folder": None,
+        },
     }
 
 
@@ -748,11 +757,25 @@ async def test_load_index_expands_folders_through_mcp(client, household, monkeyp
     assert not result.is_error
     answer = json.loads("".join(block.text for block in result.content))
     assert answer == result.structured_content
-    answer.pop("operating_protocol")
+    assert "operating_protocol" not in answer
     assert len(json.dumps(answer)) <= 1_000
     assert "recall" in answer["notice"]
     assert len(answer["spaces"]) == 1
     assert all(line.startswith("notes/") for line in answer["spaces"][0]["engrams"])
+    seen = {line.split(" | ", 1)[0] for line in answer["spaces"][0]["engrams"]}
+    while "next" in answer:
+        result = await client.call_tool("load_index", answer["next"])
+        assert not result.is_error
+        answer = json.loads("".join(block.text for block in result.content))
+        assert answer == result.structured_content
+        assert "operating_protocol" not in answer
+        new = {
+            line.split(" | ", 1)[0] for s in answer["spaces"] for line in s["engrams"]
+        }
+        assert not seen & new
+        seen |= new
+        assert answer["remaining"] == 20 - len(seen)
+    assert len(seen) == 20
 
 
 # --- the call log: calls the gate refuses ----------------------------------------
@@ -921,3 +944,25 @@ async def test_an_unknown_tool_name_is_not_logged(client, monkeypatch, seed):
     monkeypatch.setattr(get_settings().calls, "log", True)
     await _error(client, PRIVATE, {})
     assert await _all_calls(seed) == []
+
+
+async def test_batched_recall_on_startup_uses_one_tool_call(
+    client, household, monkeypatch
+):
+    me = principal_for(household["wouter"])
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    async with transaction_scope():
+        await save_engram(me, "personal", "gear.md", "helmet gloves", message="x")
+    args = {"questions": ["helmet", "gloves"], "space": "personal", "limit": 1}
+    initial = await client.call_tool("load_index", args)
+    assert list(initial.structured_content) == [
+        "operating_protocol",
+        "spaces",
+        "recall",
+    ]
+    async with transaction_scope():
+        await arm(me)
+        assert [row["method"] for row in await CallLog.select()] == ["load_index"]
+    direct = await client.call_tool("recall", args)
+    assert direct.data == initial.structured_content["recall"]
+    assert direct.data[0]["question_indexes"] == [0, 1]

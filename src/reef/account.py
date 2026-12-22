@@ -7,6 +7,7 @@ from reef.access import Principal, accessible_spaces, alias_map, arm
 from reef.models import (
     Attachment,
     Engram,
+    Folder,
     MemberRole,
     Membership,
     Person,
@@ -152,6 +153,7 @@ async def delete_account_rows(principal: Principal) -> AccountDeletion:
         await Revision.delete().where(Revision.engram_id.is_in(engram_ids))
     if deleted_ids:
         await Attachment.delete().where(Attachment.space_id.is_in(deleted_ids))
+        await Folder.delete().where(Folder.space_id.is_in(deleted_ids))
         await Engram.delete().where(Engram.space_id.is_in(deleted_ids))
         await Space.delete().where(Space.id.is_in(deleted_ids))
 

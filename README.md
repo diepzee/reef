@@ -78,8 +78,13 @@ reef loads an **index first, then engrams**.
 
 1. The assistant calls `load_index` and gets a map of every engram it may see:
    path, title, tags, and a one-line description. No engram bodies.
-2. It reads the map, decides what this conversation needs, and asks
-   `recall`, which returns the passages that best answer the question.
+2. When the first question is known, `load_index(question=...)` includes
+   matching passages under `recall`. Later, call `recall` directly.
+   Both accept `questions=["boiler service", "warranty expiry"]` instead
+   of `question`. Up to five questions share a single result limit (default
+   five). Results interleave by rank. Identical passages at the same
+   reference appear once with zero-based `question_indexes`. The chosen
+   space applies to all questions. Folder and cursor calls only page the index.
 3. When passages are not enough it reads whole engrams with `open`. For
    advice or preparation it uses `brief`, which gathers everything that
    bears on a topic. Because every read runs under the same row-level
@@ -134,10 +139,10 @@ Two packages, both installing a `reef` command:
 | | Install | What you get |
 |---|---|---|
 | **Python** | `uv tool install reef-cli` | Every MCP tool as a named command |
-| **npm** | `npm install -g @haai/reef-cli` | `login`, `tools`, and `call` |
+| **npm** | `npm install -g @haai/reef-cli` | Every MCP tool as a named command |
 
-Named commands use hyphens: `load_index` becomes `load-index`. Every result is
-JSON, and an error such as `not_found` also exits non-zero.
+Named commands use hyphens: `load_index` becomes `load-index`. Tool results are JSON.
+Use `reef --version` to check the installed client.
 
 ```bash
 reef recall "when is the boiler serviced?"

@@ -113,6 +113,7 @@ async def test_index_carries_attachment_descriptions(tx, household):
         {
             "key": "k1",
             "filename": "boiler.png",
+            "folder": None,
             "mime": "image/png",
             "size": 9,
             "description": "the boiler's model plate",

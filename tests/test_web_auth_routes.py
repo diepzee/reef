@@ -9,6 +9,7 @@ import pytest_asyncio
 
 from reef.config import get_settings
 from reef.server import mcp
+from reef.web import oidc
 from reef.web.oidc import OIDCError
 from reef.web.routes_auth import register_auth_routes
 from reef.web.session import seal, unseal
@@ -347,3 +348,121 @@ async def test_logout_without_sid_has_no_logout_url(web):
     response = await client.post("/api/auth/logout", headers={"x-reef-csrf": "1"})
     assert response.status_code == 200
     assert "logout_url" not in response.json()
+
+
+PICTURE = b"\x89PNG\r\n\x1a\nprovider-picture"
+
+
+async def _sign_in(client: httpx.AsyncClient) -> httpx.Response:
+    """Run the login and callback steps with the fake provider.
+
+    :param client: the HTTP client from the ``web`` fixture
+    :returns: the callback response
+    """
+    login = await client.get("/api/auth/login")
+    state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+    return await client.get(
+        "/api/auth/callback", params={"code": "code_abc", "state": state}
+    )
+
+
+def _provider_picture(monkeypatch, result: tuple[str, bytes] | None) -> list[str]:
+    """Replace the picture download with a fixed result.
+
+    :param monkeypatch: the pytest monkeypatch fixture
+    :param result: what the download should return
+    :returns: the addresses that were asked for
+    """
+    asked: list[str] = []
+
+    async def fake_fetch(url, *, max_bytes, mimes):
+        """Record the address and return the fixed result."""
+        asked.append(url)
+        return result
+
+    monkeypatch.setattr(oidc, "fetch_picture", fake_fetch)
+    return asked
+
+
+async def _stored_picture(graph, person) -> tuple[str | None, bytes | None]:
+    """Read a person's stored picture type and bytes.
+
+    :param graph: the graph fixture, for its privileged connection
+    :param person: the person to read
+    :returns: the stored type and bytes
+    """
+    row = await graph._connection.fetchrow(
+        "SELECT avatar_mime, avatar_bytes FROM persons WHERE id = $1", person.id
+    )
+    return row["avatar_mime"], row["avatar_bytes"]
+
+
+async def test_sign_in_adopts_the_provider_picture(monkeypatch, web, graph):
+    """A person without a picture gets the one their provider names."""
+    client, fake, person = web
+    fake.claims["picture"] = "https://pictures.example/me.png"
+    asked = _provider_picture(monkeypatch, ("image/png", PICTURE))
+    assert (await _sign_in(client)).status_code == 303
+    assert asked == ["https://pictures.example/me.png"]
+    assert await _stored_picture(graph, person) == ("image/png", PICTURE)
+
+
+async def test_sign_in_keeps_an_uploaded_picture(monkeypatch, web, graph):
+    """A picture the person already has is not replaced or even downloaded."""
+    client, fake, person = web
+    await graph._connection.execute(
+        "UPDATE persons SET avatar_mime = 'image/webp', avatar_bytes = $2 WHERE id = $1",
+        person.id,
+        b"own",
+    )
+    fake.claims["picture"] = "https://pictures.example/me.png"
+    asked = _provider_picture(monkeypatch, ("image/png", PICTURE))
+    assert (await _sign_in(client)).status_code == 303
+    assert asked == []
+    assert await _stored_picture(graph, person) == ("image/webp", b"own")
+
+
+async def test_sign_in_respects_a_removed_picture(monkeypatch, web, graph):
+    """A person who removed their picture does not get the provider's back."""
+    client, fake, person = web
+    await graph._connection.execute(
+        "UPDATE persons SET avatar_mime = '' WHERE id = $1", person.id
+    )
+    fake.claims["picture"] = "https://pictures.example/me.png"
+    asked = _provider_picture(monkeypatch, ("image/png", PICTURE))
+    assert (await _sign_in(client)).status_code == 303
+    assert asked == []
+    assert await _stored_picture(graph, person) == ("", None)
+
+
+async def test_sign_in_succeeds_without_a_usable_picture(monkeypatch, web, graph):
+    """A failed download or a missing claim never blocks sign-in."""
+    client, fake, person = web
+    asked = _provider_picture(monkeypatch, None)
+    assert (await _sign_in(client)).status_code == 303
+    assert asked == []
+    fake.claims["picture"] = "https://pictures.example/me.png"
+    assert (await _sign_in(client)).status_code == 303
+    assert asked == ["https://pictures.example/me.png"]
+    assert await _stored_picture(graph, person) == (None, None)
+
+
+async def test_signup_retries_and_returning_signin(web, seed, monkeypatch):
+    """Retries share an attempt and later sign-ins leave no new start."""
+    client, _, person = web
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    monkeypatch.setattr(get_settings().calls, "onboarding", True)
+    await client.get("/api/auth/login")
+    for _ in range(2):
+        login = await client.get("/api/auth/login")
+        state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+        response = await client.get(
+            "/api/auth/callback", params={"code": "abc", "state": state}
+        )
+        assert response.status_code == 303
+        assert "reef_signup" not in client.cookies
+        rows = await seed.fetch(
+            "SELECT person_id, verified >= started AS ok FROM onboarding"
+        )
+        assert len(rows) == 1
+        assert rows[0]["person_id"] == person.id and rows[0]["ok"]

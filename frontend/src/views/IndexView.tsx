@@ -1,5 +1,6 @@
 /** Human-readable access to the same body-free index the assistant uses. */
 
+import { ResourceLink } from "../components/ResourceLink";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -82,7 +83,7 @@ export default function IndexView() {
                 </svg>
                 <h2>
                   <Link
-                    to={`/s/${space.alias}`}
+                    to={`/s/${encodeURIComponent(space.alias)}`}
                     onClick={(event) => event.stopPropagation()}
                   >
                     {space.alias}
@@ -107,12 +108,12 @@ export default function IndexView() {
                   <li key={engram.path} className="index-page">
                     <div className="index-page-row">
                       <div className="index-page-titleline">
-                        <Link
-                          to={`/s/${space.alias}/engram/${engram.path}`}
+                        <ResourceLink
+                          space={space.alias} path={engram.path}
                           className="index-page-title"
                         >
                           {engram.title || engram.path}
-                        </Link>
+                        </ResourceLink>
                         <code>{engram.path}</code>
                       </div>
                       <div className="index-page-meta muted">
@@ -135,14 +136,14 @@ export default function IndexView() {
                           <div className="index-references">
                             <span className="muted">Links:</span>
                             {engram.references.map((reference) => (
-                              <Link
+                              <ResourceLink
                                 key={`${reference.space}:${reference.path}`}
-                                to={`/s/${reference.space}/engram/${reference.path}`}
+                                space={reference.space} path={reference.path}
                               >
                                 {reference.space === space.alias
                                   ? reference.path
                                   : `${reference.space}:${reference.path}`}
-                              </Link>
+                              </ResourceLink>
                             ))}
                           </div>
                         )}
@@ -162,16 +163,13 @@ export default function IndexView() {
                 <ul>
                   {space.attachments.map((attachment) => (
                     <li key={attachment.key}>
-                      <a
-                        href={`/api/files/${encodeURIComponent(space.alias)}/${attachment.key
-                          .split("/")
-                          .map(encodeURIComponent)
-                          .join("/")}`}
+                      <ResourceLink
+                        kind="files" space={space.alias} path={attachment.key}
                         target="_blank"
                         rel="noreferrer"
                       >
                         {attachment.filename}
-                      </a>{" "}
+                      </ResourceLink>{" "}
                       <span className="muted">
                         {attachment.mime} · {attachment.size.toLocaleString()} bytes
                       </span>

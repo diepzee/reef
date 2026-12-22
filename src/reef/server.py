@@ -36,6 +36,7 @@ import logging
 import os
 import time
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as metadata_version
 from typing import TYPE_CHECKING, Annotated
@@ -211,8 +212,29 @@ def _brand_icons() -> list[Icon] | None:
     ]
 
 
+@asynccontextmanager
+async def _lifespan(server: FastMCP):
+    """Run one sandbox at a time for thumbnails in the HTTP app."""
+    if not os.environ.get("PORT") or not get_settings().reading.enabled:
+        yield {}
+        return
+
+    from reef.worker import serve, worker_name
+
+    stop = asyncio.Event()
+    task = asyncio.create_task(
+        serve("thumbnail:" + worker_name(), stop, get_settings().worker.poll_seconds)
+    )
+    try:
+        yield {}
+    finally:
+        stop.set()
+        await task
+
+
 mcp = FastMCP(
     "reef",
+    lifespan=_lifespan,
     auth=_build_auth(),
     # Pinned, not left to FASTMCP_STRICT_INPUT_VALIDATION. Strict validation
     # checks each call against the listed schema, which marks the reason
@@ -221,12 +243,14 @@ mcp = FastMCP(
     # instead, by _Gate first.
     strict_input_validation=False,
     icons=_brand_icons(),
-    website_url=get_settings().web.base_url or None,
+    version=APP_VERSION,
+    website_url=get_settings().web.base_url or "https://reefwith.me",
     instructions=(
         "Long-term memory shared between you and the people in your spaces. "
         "Start every conversation by calling load_index: it returns your "
         "operating protocol and persona (follow them) along with the index, "
-        "which lists every engram with a one-line description. Answer from "
+        "which maps your memory with one-line descriptions. Include question "
+        "or questions in load_index when known. Answer from "
         "memory with recall, open an engram only when its passages are not "
         "enough, and recall again as topics come up rather than guessing "
         "from the index alone. What you already "
@@ -270,7 +294,12 @@ _ARGUMENTS: dict[str, TypeAdapter] = {}
 
 
 def _register(
-    title: str, *, read_only: bool, destructive: bool, name: str | None = None
+    title: str,
+    *,
+    read_only: bool,
+    destructive: bool,
+    name: str | None = None,
+    parts_shell: Callable | None = None,
 ):
     """Register a shell as a tool, with the hints a client decides from.
 
@@ -278,6 +307,7 @@ def _register(
     :param read_only: whether the tool changes nothing
     :param destructive: whether it may replace, move or remove what is there
     :param name: the public tool name, when different from the function name
+    :param parts_shell: optional shell registered only when parts are enabled
     :returns: the decorator, which returns the shell unchanged
     """
     annotations = ToolAnnotations(
@@ -291,11 +321,16 @@ def _register(
         :returns: the shell
         :raises AssertionError: if validation could run a synchronous body
         """
+        public_name = name or shell.__name__
+        if parts_shell is not None and get_settings().search.parts:
+            shell = parts_shell
         assert inspect.iscoroutinefunction(shell), "tool shell must be async"
         # Expand the shared limit before FastMCP reads the tool description.
         if shell.__doc__:
             shell.__doc__ = shell.__doc__.replace("{MAX_BATCH}", str(MAX_BATCH))
-        tool = FunctionTool.from_function(shell, name=name, annotations=annotations)
+        tool = FunctionTool.from_function(
+            shell, name=public_name, annotations=annotations
+        )
         mcp.add_tool(
             tool.model_copy(update={"parameters": _reason_required(tool.parameters)})
         )
@@ -325,14 +360,19 @@ def _reason_required(schema: dict) -> dict:
     }
 
 
-def _read_only(title: str, *, name: str | None = None):
+def _read_only(
+    title: str, *, name: str | None = None, parts_shell: Callable | None = None
+):
     """Register a tool that changes nothing, so a client may run it unprompted.
 
     :param title: the tool's title, as a client shows it
     :param name: the public tool name, when different from the function name
+    :param parts_shell: optional shell registered only when parts are enabled
     :returns: the decorator
     """
-    return _register(title, read_only=True, destructive=False, name=name)
+    return _register(
+        title, read_only=True, destructive=False, name=name, parts_shell=parts_shell
+    )
 
 
 def _additive(title: str):
@@ -431,32 +471,100 @@ async def _run[**P, R: dict | list](
 
 @_read_only("Load index")
 async def load_index(
-    reason: Reason = "", *, space: str | None = None, folder: str | None = None
+    reason: Reason = "",
+    *,
+    space: str | None = None,
+    folder: str | None = None,
+    cursor: str | None = None,
+    question: str | None = None,
+    questions: list[str] | None = None,
+    limit: int = 5,
 ) -> dict:
-    """Start here, then expand folders as needed.
+    """Start here; use recall to answer questions from memory.
 
-    Returns your operating protocol and the person's persona (follow both),
-    and the index: each space with its members, its owner, the person's
-    role there (an owner or member may write, a viewer only reads), how
-    many files it holds, and the main engrams as one line each: path, title,
-    description, tags and file count. Files are not listed: find them with
-    recall and read them with open, which also gives an engram's full
-    details. The index holds no engram text: use recall to answer from
-    memory. Small indexes list every engram. Larger ones collapse folders
-    into a count, latest date and three top titles. Expand a folder with
-    space and folder; if it is still too large, use recall.
+    Returns protocol and persona (follow both), then each space's members,
+    owner, your role (owner/member may write; viewer reads), file count and
+    engram lines: path, title, description, tags and file count. Find files
+    with recall; read full details with open. The index itself contains no engram text.
+    Small views list everything; large views preview main entries and child
+    folders. Expand a folder or copy next exactly into load_index, without
+    adding space/folder. Pages list direct children and count what remains.
+    Expansions and continuations omit protocol/persona; load_index() restores
+    them. Changed paths/membership restart the listing; a changed space
+    reference returns the readable overview: discard the old traversal.
+    Edits retaining listing membership do not restart. Omitted space details
+    are marked; check members in Reef before writing there.
 
     :param reason: why, in the person's words
     :param space: one space by its name in the index
     :param folder: folder path in that space, such as notes/; requires space
-    :returns: protocol and persona, then the budgeted index
+    :param cursor: copy from next without adding space or folder
+    :param question: include a first search in recall, without folder or cursor
+    :param questions: alternatively search 1 to 5 questions as in recall
+    :param limit: total passages across the optional search
+    :returns: protocol and persona, then the budgeted index and optional recall
     """
-    return await _run(find.load_index, reason, space=space, folder=folder)
+    return await _run(
+        find.load_index,
+        reason,
+        space=space,
+        folder=folder,
+        cursor=cursor,
+        question=question,
+        questions=questions,
+        limit=limit,
+    )
 
 
-@_read_only("Recall")
+async def _recall_parts(
+    reason: Reason = "",
+    *,
+    question: str | None = None,
+    space: str | None = None,
+    limit: int = 5,
+    questions: list[str] | None = None,
+) -> list[dict]:
+    """Answer a question from memory.
+
+    Returns the passages that best answer it, best first, each with where it
+    comes from and a ref. Use it for any question about the person or their
+    spaces. Open a ref only when its passage is not enough. A passage from
+    inside a file names its page, and its ref ends in #page=N.
+    A result that moved up may say why. For engrams, engram_chars is the full
+    body length in characters. passage_is_partial=true means text is omitted.
+    For a partial long engram, copy ref to open the matching part; whole_ref
+    explicitly reads the whole engram. Other partial results have a read_more
+    whole-open call. A part is a window of at most 6,000 characters, possibly
+    cut mid-sentence; heading_path locates it. Before declaring a fact absent,
+    follow read_before or read_after (null means that end), or read the whole.
+    Use the whole ref for comparisons, complete lists, before write, or when
+    a second part would be needed. Copy supplied refs; correct needs exact text.
+
+    :param question: one question, or use questions instead
+    :param questions: 1 to 5 questions. Results interleave by rank and list
+        zero-based question_indexes for each distinct passage.
+    :param space: search one space only, by its name from load_index; leave
+        out to search them all
+    :param limit: total passages across all questions
+    """
+    return await _run(
+        find.recall,
+        reason,
+        question=question,
+        questions=questions,
+        space=space,
+        limit=limit,
+    )
+
+
+@_read_only("Recall", parts_shell=_recall_parts)
 async def recall(
-    reason: Reason = "", *, question: str, space: str | None = None, limit: int = 5
+    reason: Reason = "",
+    *,
+    question: str | None = None,
+    space: str | None = None,
+    limit: int = 5,
+    questions: list[str] | None = None,
 ) -> list[dict]:
     """Answer a question from memory.
 
@@ -472,12 +580,21 @@ async def recall(
     saying a detail is missing, or giving a complete list or comparison that
     the passages do not establish. Missing text does not mean missing facts.
 
-    :param question: the question, in the person's words
+    :param question: one question, or use questions instead
+    :param questions: 1 to 5 questions. Results interleave by rank and list
+        zero-based question_indexes for each distinct passage.
     :param space: search one space only, by its name from load_index; leave
         out to search them all
-    :param limit: how many ordinary results, at most
+    :param limit: total passages across all questions
     """
-    return await _run(find.recall, reason, question=question, space=space, limit=limit)
+    return await _run(
+        find.recall,
+        reason,
+        question=question,
+        questions=questions,
+        space=space,
+        limit=limit,
+    )
 
 
 @_read_only("Brief")
@@ -499,7 +616,47 @@ async def brief(
     return await _run(find.brief, reason, topic=topic, space=space, entries=entries)
 
 
-@_read_only("Open", name="open")
+async def _open_parts(
+    reason: Reason = "",
+    *,
+    refs: list[str],
+    as_of: str | None = None,
+    outline: bool = False,
+) -> list[dict]:
+    """Read whole engrams, versioned engram parts and stored files.
+
+    Use it when passages are not enough, or to read an engram's current
+    version before you change it. A file comes as its description, a
+    short-lived link to its bytes and, when Reef has read it, its text with
+    every page marked. A long file is cut at a page: to read on, open its ref
+    again with #page=N at the end.
+    When enabled, copy a #part= ref to read a window of at most 6,000
+    characters cut by position, possibly starting or ending mid-sentence.
+    The engram continues before and after it; engram_chars is its full length.
+    If the answer is absent here it may still be elsewhere: before saying
+    it is missing, follow read_before or read_after (null means that end),
+    or open whole_ref from recall. Use the whole ref for comparisons,
+    lists, all/every questions, before write, and whenever a second part
+    would be needed. body is literal; table_header is separate repeated context.
+    At most eight parts
+    per call. Set outline=true for a capped outline (at most 32 entries and
+    4,096 characters; dense trees show only level-two headings).
+    Outline entries include ready refs; retain the same as_of when following
+    historical refs. An engram_changed answer gives the current outline instead of different
+    text. Parts carry no edit token. A plain ref still reads the whole engram: use it before write,
+    for comparisons and for exhaustive questions. With as_of, a part must
+    match the historical body's version.
+
+    :param refs: refs as recall gives them: ``<space>/<path>`` for an engram,
+        ``<space>/file/<key>`` for a file, or ``<space>/file/<key>#page=N`` to
+        read a long file from page N; copy versioned #part= refs as supplied
+    :param as_of: a moment in ISO 8601, to read engrams as they stood then
+    :param outline: include a capped outline on part reads
+    """
+    return await _run(find.open, reason, refs=refs, as_of=as_of, outline=outline)
+
+
+@_read_only("Open", name="open", parts_shell=_open_parts)
 async def open_refs(
     reason: Reason = "", *, refs: list[str], as_of: str | None = None
 ) -> list[dict]:
@@ -616,6 +773,7 @@ async def store_file(
     mime: str,
     description: str,
     engram: str | None = None,
+    folder: str | None = None,
 ) -> dict:
     """Keep a document or an image, with a description to find it by.
 
@@ -632,6 +790,7 @@ async def store_file(
     :param description: what is in the file, concretely
     :param engram: the path of an engram in the same space that the file
         belongs to
+    :param folder: folder path such as house/contracts; missing folders are created
     """
     return await _run(
         capture.store_file,
@@ -642,6 +801,7 @@ async def store_file(
         mime=mime,
         description=description,
         engram=engram,
+        folder=folder,
     )
 
 
@@ -908,6 +1068,12 @@ def _misfit(name: str, arguments: dict) -> str | None:
         )
         return INVALID_ARGUMENTS.format(names=", ".join(names) or "arguments")
     call.close()
+    if (
+        name == "recall"
+        and arguments.get("question") is None
+        and arguments.get("questions") is None
+    ):
+        return INVALID_ARGUMENTS.format(names="question")
     return None
 
 

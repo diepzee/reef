@@ -9,10 +9,8 @@
  * The trigger is the avatar and name together — a bigger target than either
  * alone, and the whole row is what reads as "you" in the pane.
  *
- * Rendered in two places, because the desktop sidebar does not exist below
- * 900px and everything here was unreachable on a phone — including signing
- * out. In the sidebar it sits last and opens upwards; in the mobile header
- * it sits in the top corner and opens downwards, hence `placement`.
+ * Rendered once, in the top right corner of the top bar, where it opens
+ * downwards. The name shows next to the picture on wide screens only.
  */
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -109,7 +107,7 @@ export function AccountMenu({
         className={`acct-trigger ${isRail ? "acct-trigger-rail" : ""}`}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={isRail ? label : undefined}
+        aria-label={placement === "up" ? undefined : label}
         title={isRail ? label : undefined}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
       >

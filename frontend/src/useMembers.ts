@@ -21,6 +21,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, apiGet } from "./api";
+import { encodeSpace } from "./resourceUrls";
 import type { Members } from "./types";
 
 const cache = new Map<string, Members>();
@@ -34,11 +35,11 @@ function setCached(key: string, members: Members): void {
 }
 
 /** Fetch `key`'s roster, deduplicating concurrent callers onto one request. */
-function fetchMembers(key: string): Promise<Members> {
+async function fetchMembers(key: string): Promise<Members> {
   const pending = inFlight.get(key);
   if (pending) return pending;
 
-  const promise = apiGet<Members>(`/api/spaces/${key}/members`).finally(() => {
+  const promise = apiGet<Members>(`/api/spaces/${encodeSpace(key)}/members`).finally(() => {
     if (inFlight.get(key) === promise) inFlight.delete(key);
   });
   inFlight.set(key, promise);

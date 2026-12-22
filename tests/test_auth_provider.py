@@ -114,3 +114,64 @@ async def test_metadata_names_reef_as_authorization_server(proxy_env):
     servers = response.json()["authorization_servers"]
     assert any(BASE in s for s in servers)
     assert not any(DOMAIN in s for s in servers)
+
+
+async def test_chatgpt_assertion_uses_advertised_token_endpoint(proxy_env, monkeypatch):
+    """ChatGPT signs for /token. A bare origin must never become //token."""
+    import time
+    from unittest.mock import AsyncMock
+
+    from fastmcp.server.auth.cimd import CIMDDocument
+    from joserfc import jwk, jwt
+
+    provider = _build_auth()
+    key = jwk.RSAKey.generate_key()
+    client_id = "https://chatgpt.com/oauth/example/client.json"
+    document = CIMDDocument(
+        client_id=client_id,
+        redirect_uris=["https://chatgpt.com/connector/oauth_callback"],
+        token_endpoint_auth_method="private_key_jwt",
+        jwks={"keys": [key.as_dict(private=False)]},
+    )
+    monkeypatch.setattr(
+        provider._cimd_manager._fetcher, "fetch", AsyncMock(return_value=document)
+    )
+    app = FastMCP("probe", auth=provider).http_app()
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url=BASE
+    ) as client:
+        metadata = await client.get("/.well-known/oauth-authorization-server")
+        endpoint = metadata.json()["token_endpoint"]
+        assert endpoint == f"{BASE}/token"
+
+        async def exchange(audience):
+            now = int(time.time())
+            assertion = jwt.encode(
+                {"alg": "RS256"},
+                {
+                    "iss": client_id,
+                    "sub": client_id,
+                    "aud": audience,
+                    "iat": now,
+                    "exp": now + 60,
+                    "jti": audience,
+                },
+                key,
+            )
+            return await client.post(
+                endpoint,
+                data={
+                    "grant_type": "authorization_code",
+                    "code": "nonexistent",
+                    "code_verifier": "v" * 43,
+                    "client_id": client_id,
+                    "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+                    "client_assertion": assertion,
+                },
+            )
+
+        # Only an authenticated client gets as far as the code lookup.
+        accepted = await exchange(endpoint)
+        assert accepted.json()["error"] == "invalid_grant", accepted.text
+        rejected = await exchange(f"{BASE}//token")
+        assert rejected.status_code == 401

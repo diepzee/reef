@@ -3,13 +3,14 @@
  *
  * Engram bodies are untrusted author input (any space member can write one),
  * so the pipeline is fixed: markdown-it with raw HTML disabled, a rule
- * override that rewrites relative image sources to the ACL-checked image
- * endpoint, a rule that turns `[[wiki links]]` into links to other engrams,
+ * override that rewrites stored images and file links to ACL-checked
+ * endpoints, a rule that turns `[[wiki links]]` into links to other engrams,
  * then DOMPurify over the result. Every caller renders the
  * output via `dangerouslySetInnerHTML` on the strength of that sanitize
  * step — it is not optional.
  */
 
+import { engramUrl, encodePath } from "./resourceUrls";
 import DOMPurify from "dompurify";
 import MarkdownIt from "markdown-it";
 import type { MouseEvent } from "react";
@@ -63,7 +64,7 @@ function resolveImageSrc(src: string, space: string): string {
   );
   const key = hasTraversal
     ? INVALID_IMAGE_SRC
-    : segments.map(encodeURIComponent).join("/");
+    : encodePath(src);
   return `/api/images/${encodeURIComponent(space)}/${key}`;
 }
 
@@ -95,12 +96,9 @@ export interface WikiLink {
 /**
  * Whether one piece of a wiki-link target can become a URL path segment.
  *
- * The segment is percent-encoded before it is used, so on its own it could
- * never leave the `/s/<space>/engram/` prefix. But the router decodes the
- * address again and the reading view puts the decoded text into the URL of
- * its API request. There the browser would treat `%2e%2e` as `..` and a
- * backslash as `/`. So those are refused here as well, next to the plain
- * empty, `.` and `..` segments the image rule refuses.
+ * Keep the wiki-link grammar unchanged: backslashes and encoded dot segments
+ * remain plain text here. Ordinary links and index entries can address literal
+ * backslashes and percent signs through the resource URL helpers.
  *
  * :param segment: a space alias, or one `/`-separated part of an engram path
  * :returns: false when the segment must not be linked
@@ -154,9 +152,7 @@ export function parseWikiLink(inner: string, space: string): WikiLink | null {
   const fragment = heading ? `#${encodeURIComponent(slugify(heading))}` : "";
   const name = segments[segments.length - 1]!.replace(/\.md$/i, "");
   return {
-    href: `/s/${encodeURIComponent(alias)}/engram/${segments
-      .map(encodeURIComponent)
-      .join("/")}${fragment}`,
+    href: `${engramUrl(alias, path)}${fragment}`,
     otherSpace: alias === space ? null : alias,
     label: written || (heading ? `${name} › ${heading}` : name),
     title: `${alias}:${path}${heading ? `#${heading}` : ""}`,
@@ -256,6 +252,31 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   return defaultImageRule(tokens, idx, options, env, self);
 };
 
+const defaultLinkRule =
+  md.renderer.rules.link_open ??
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+
+md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+  const token = tokens[idx];
+  const href = token?.attrGet("href");
+  // Only the stored-file form belongs to this rule. Ordinary URLs and wiki
+  // links keep their destinations and browser navigation behavior.
+  if (token && href?.startsWith("attachments/")) {
+    const space = (env as RenderEnv).space;
+    // The alias is one route parameter. Dot aliases normalize away even
+    // when encoded; slashes cannot survive the server's route decoding.
+    if (!space || space === "." || space === ".." || space.includes("/")) {
+      token.attrs = token.attrs?.filter(([name]) => name !== "href") ?? null;
+    } else {
+      // Share the image rule's path validation and encoding, then select the
+      // download endpoint. The matched relative form always has this prefix.
+      const url = resolveImageSrc(href, space).replace(/^\/api\/images\//, "/api/files/");
+      token.attrSet("href", url);
+    }
+  }
+  return defaultLinkRule(tokens, idx, options, env, self);
+};
+
 /** One top-level piece of a rendered engram body. */
 export type MarkdownBlock =
   | {
@@ -285,7 +306,7 @@ export type MarkdownBlock =
  *
  * :param body: the engram's markdown body
  * :param space: the space alias the engram belongs to, used to rewrite
- *     relative image sources
+ *     relative image sources and stored-file links
  * :returns: the body's blocks in order; their HTML joined is what
  *     `renderMarkdown` returns, minus the heading tags
  */
@@ -333,7 +354,7 @@ export function renderMarkdownBlocks(body: string, space: string): MarkdownBlock
  *
  * :param body: the engram's markdown body
  * :param space: the space alias the engram belongs to, used to rewrite
- *     relative image sources
+ *     relative image sources and stored-file links
  * :returns: sanitized HTML safe to pass to `dangerouslySetInnerHTML`
  */
 export function renderMarkdown(body: string, space: string): string {

@@ -59,6 +59,7 @@ test("every space is listed", () => {
 
 test("the shortcuts to the index and export are offered", () => {
   renderHome();
+  expect(screen.getByText("Connect").getAttribute("href")).toBe("/connect");
   expect(screen.getByText("Index").getAttribute("href")).toBe("/index");
   expect(screen.getByText("Export").getAttribute("href")).toBe("/export");
 });
