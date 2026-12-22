@@ -754,11 +754,17 @@ Logfire recorded one notification for each isolated drill. Inbox receipt was not
 **File recovery.** Original bytes are outside the dump. New uploads write
 both `attachments/` and `recovery/attachments/` in the same EU files bucket
 before becoming ready. Budget roughly double the original storage and a
-second write. Keep both prefixes unlocked. After all old writers and deleters
-have been replaced, run `uv run python scripts/recover_file.py --backfill`
+second write. Keep both prefixes unlocked. Existing files have no recovery
+copy.
+
+**Do not run the backfill yet (22 Dec 2026).** A copy in the same bucket does
+not survive a bug in Reef's delete code or a misused app credential. RUG-203
+decides whether the copies move to a place the app cannot delete from. If that
+decision keeps the same-bucket copy, wait until all old writers and deleters
+have been replaced, then run `uv run python scripts/recover_file.py --backfill`
 once with the live app's file settings and migration DSN in an operator
 process. Do not give the running server or worker additional permissions.
-Repeat until failures are resolved. Existing files lack protection until copied.
+Repeat until failures are resolved.
 
 For accidental loss of one primary, confirm a current ready row and run
 `uv run python scripts/recover_file.py --restore ATTACHMENT_UUID` in that
