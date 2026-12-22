@@ -1,4 +1,5 @@
 /** The visible part of each dream, with an explicit undo choice. */
+import { ResourceLink } from "../components/ResourceLink";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet, apiSend } from "../api";
@@ -120,12 +121,12 @@ export default function DreamJournal() {
               {KINDS[action.kind] ?? "Change"}
             </span>
             {action.path ? (
-              <Link
-                to={`/s/${encodeURIComponent(action.space)}/engram/${action.path}`}
+              <ResourceLink
+                space={action.space} path={action.path}
                 className="dream-action-path"
               >
                 {action.path}
-              </Link>
+              </ResourceLink>
             ) : (
               <span className="muted">engram no longer here</span>
             )}

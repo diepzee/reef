@@ -70,12 +70,12 @@ mock.module("react-router-dom", () => ({
 
 const { EngramEditor } = await import("./Editor");
 
-function renderEditor(version: number | null = 3) {
+function renderEditor(version: number | null = 3, path = "packing.md", space = "trip") {
   render(
     <MemoryRouter>
       <EngramEditor
-        space="trip"
-        path="packing.md"
+        space={space}
+        path={path}
         mode="edit"
         initialTitle="Packing"
         initialTags={["gear"]}
@@ -106,6 +106,28 @@ beforeEach(() => {
     body: "their text",
     version: 7,
   });
+});
+
+test("save, conflict reload and navigation preserve the literal resource", async () => {
+  const space = "ploeg één?#";
+  const path = "folder/vraag?#:%2F.md";
+  renderEditor(3, path, space);
+  saveResponse = () => { throw new FakeApiError(409, "conflict"); };
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent.some((call) => call.method === "GET")).toBe(true));
+  saveResponse = () => ({});
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(navigated).toHaveLength(1));
+  for (const call of sent) {
+    const url = new URL(call.path, "http://localhost");
+    expect(decodeURIComponent(url.pathname)).toBe(`/api/engrams/${space}/${path}`);
+    expect(url.search).toBe("");
+    expect(url.hash).toBe("");
+  }
+  const url = new URL(navigated[0]!, "http://localhost");
+  expect(decodeURIComponent(url.pathname)).toBe(`/s/${space}/engram/${path}`);
+  expect(url.search).toBe("");
+  expect(url.hash).toBe("");
 });
 
 afterEach(cleanup);

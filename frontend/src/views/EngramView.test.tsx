@@ -41,6 +41,7 @@ let loadFails: Error | null = null;
 let navigated: string[] = [];
 /** Ids of the headings a jump scrolled to; jsdom has no layout to scroll. */
 let scrolledTo: string[] = [];
+let requested: URL[] = [];
 
 // Every mock of `../api` must present its whole surface. `mock.module`
 // replaces the module for the entire `bun test` run, so a partial mock here
@@ -49,7 +50,10 @@ let scrolledTo: string[] = [];
 // that caused it. Unused entries below are deliberate.
 mock.module("../api", () => ({
   ApiError: FakeApiError,
-  apiGet: () => (loadFails ? Promise.reject(loadFails) : Promise.resolve(engram)),
+  apiGet: (path: string) => {
+    requested.push(new URL(path, "http://localhost"));
+    return loadFails ? Promise.reject(loadFails) : Promise.resolve(engram);
+  },
   apiSend: (method: string, path: string) => {
     sent.push({ method, path });
     return Promise.resolve(deleteResponse());
@@ -94,6 +98,7 @@ async function renderEngramIn(path: string, hash = "", space = "trip") {
 
 beforeEach(() => {
   sent = [];
+  requested = [];
   navigated = [];
   scrolledTo = [];
   window.localStorage.clear();
@@ -119,6 +124,30 @@ test("renders the engram's markdown as HTML", async () => {
   await renderEngram("packing.md");
   expect(screen.getByText("woollens")).toBeDefined();
   expect(screen.getByText("gear")).toBeDefined();
+});
+
+for (const path of [
+  "folder/vraag?#.md",
+  "map/ideeën voor morgen: één.md",
+  "a\\..\\..\\b.md",
+  "map/%2e%2e/literal%2Fname.md",
+  "ordinary/note.md",
+]) {
+  test(`requests the literal name after URL parsing: ${path}`, async () => {
+    const encoded = path.split("/").map(encodeURIComponent).join("/");
+    await renderEngram(encoded, "team%20%3F%23%3A");
+    expect(requested.map((url) => decodeURIComponent(url.pathname))).toEqual([
+      `/api/engrams/team ?#:/${path}`,
+    ]);
+    expect(requested[0]!.search).toBe("");
+    expect(requested[0]!.hash).toBe("");
+  });
+}
+
+test("refuses dot segments hidden behind encoded separators without a request", async () => {
+  await renderEngram("a%2F..%2F..%2Fb.md");
+  expect(requested).toEqual([]);
+  expect(screen.getByText(/cannot open.*dot segments/i)).toBeDefined();
 });
 
 test("an ordinary engram can be edited and deleted", async () => {
