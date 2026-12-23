@@ -1,0 +1,5 @@
+{"type":"thread.started","thread_id":"made-up-thread"}
+{"type":"item.completed","item":{"id":"wrapper","type":"tool_call","tool":"exec","status":"completed"}}
+{"type":"item.completed","item":{"id":"reef-call","type":"mcp_tool_call","server":"reef_local","tool":"load_index","arguments":{"reason":"Fleetboard first customer deadline","question":"When is Fleetboard's deadline for the first customer?"},"status":"completed","result":{"content":[{"type":"text","text":"{\"operating_protocol\":\"Fixture protocol for Lode Vanhecke\",\"recall\":[{\"ref\":\"personal/work/project-fleetboard.md\",\"passage\":\"Deadline: 18 January 2027.\"}]}"}]},"error":null}}
+{"type":"item.completed","item":{"id":"answer","type":"agent_message","text":"Fleetboard’s deadline is 18 January 2027."}}
+{"type":"turn.completed"}

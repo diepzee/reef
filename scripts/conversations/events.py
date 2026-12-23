@@ -1,14 +1,16 @@
 """Read what Codex did from the events it prints with ``codex exec --json``.
 
 Tool use is read from this record, never from the assistant's own account
-of it. Codex 0.167 prints one JSON object per line: ``thread.started`` with
+of it. Codex 0.180 prints one JSON object per line: ``thread.started`` with
 the session's ``thread_id``; ``item.started``, ``item.updated`` and
 ``item.completed`` with an ``item``; and ``turn.completed`` or
 ``turn.failed`` at the end. An item's ``type`` says what it is:
 ``agent_message`` (text to the person), ``reasoning``, ``mcp_tool_call``
 (``server``, ``tool``, ``arguments``, ``result``, ``error``, ``status``),
 ``command_execution``, ``file_change``, ``web_search``, ``todo_list`` or
-``error``. ``tests/conversations/sample-events.jsonl`` is a real record.
+``error``. Its code-mode wrapper is ``tool_call`` with ``tool="exec"``;
+the nested MCP calls are separate items. Only that exact wrapper is ignored.
+The recorded fixtures cover the 0.167 and 0.180 event shapes.
 
 A call to a Reef server is a :class:`ToolCall`. Anything else the assistant
 used to act or to learn, a shell command, a file edit, a web search or
@@ -133,6 +135,10 @@ def parse_events(lines: Iterable[str]) -> Session:
                 tool_calls.append(call)
             else:
                 other_tools.append(f"{call.server}.{call.tool}")
+        elif kind == "tool_call" and item.get("tool") == "exec":
+            # Code-mode transport, not an additional source of information.
+            # Nested MCP, shell, web and file items are still checked above/below.
+            continue
         elif kind not in _NOT_TOOLS:
             other_tools.append(_OTHER_NAMES.get(kind, kind))
     if failure is None and not finished:

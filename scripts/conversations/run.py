@@ -57,6 +57,8 @@ from pathlib import Path
 import httpx
 import local_account
 from events import Session, combine, parse_events
+from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
 from score import Scored, load, score, write_report
 
 from reef.access import Principal
@@ -977,6 +979,61 @@ def account_problem(session: Session, persona: str) -> str | None:
     return None
 
 
+async def server_has_parts(server: Server) -> bool:
+    """Read part support from the verified server's public open schema.
+
+    Reuse the exact endpoint or command, environment and working directory
+    offered to Codex. Listing tools reads no memory. A failed discovery stops
+    the run rather than silently skipping coverage.
+
+    :param server: the server already verified by the account check
+    :returns: whether open advertises its boolean outline parameter
+    :raises RunError: when the server's tools cannot be listed
+    """
+    prefix = f"mcp_servers.{server.name}."
+    settings = {
+        key.removeprefix(prefix): json.loads(value)
+        for setting in server.settings
+        for key, _, value in [setting.partition("=")]
+    }
+    try:
+        if server.bearer:
+            token = await asyncio.to_thread(cli_token)
+            client = Client(settings["url"], auth=token)
+        else:
+            env = {
+                name: os.environ[name]
+                for name in settings.get("env_vars", [])
+                if name in os.environ
+            }
+            env.update(
+                (key.removeprefix("env."), value)
+                for key, value in settings.items()
+                if key.startswith("env.")
+            )
+            client = Client(
+                StdioTransport(
+                    command=settings["command"],
+                    args=settings["args"],
+                    cwd=settings["cwd"],
+                    env=env,
+                    keep_alive=False,
+                )
+            )
+        async with asyncio.timeout(60), client:
+            tools = await client.list_tools()
+        return any(
+            tool.name == "open"
+            and tool.inputSchema.get("properties", {}).get("outline", {}).get("type")
+            == "boolean"
+            for tool in tools
+        )
+    except Exception:  # noqa: BLE001 - transport errors can include credentials
+        raise RunError(
+            "Could not read the verified server's tool capabilities"
+        ) from None
+
+
 async def check_account(server: Server, persona: str) -> bool:
     """Stop the run unless Codex reaches the made-up person's memory.
 
@@ -986,7 +1043,7 @@ async def check_account(server: Server, persona: str) -> bool:
 
     :param server: the Reef server to check
     :param persona: the made-up person's persona, from the fixture
-    :returns: whether the verified target protocol advertises engram parts
+    :returns: whether the verified target's open schema advertises engram parts
     :raises AccountCheckFailed: when the index does not carry the persona,
         or Codex did not read it
     """
@@ -996,13 +1053,7 @@ async def check_account(server: Server, persona: str) -> bool:
         raise AccountCheckFailed(
             f"{problem}. No scenario was played. {server.advice()}"
         )
-    return any(
-        call.ok
-        and call.tool == "load_index"
-        and "Request `outline=true` on a part read"
-        in call.protocol.split("\n\n---\n\n")[0]
-        for call in session.tool_calls
-    )
+    return await server_has_parts(server)
 
 
 async def run(
