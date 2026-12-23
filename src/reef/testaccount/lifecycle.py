@@ -34,6 +34,7 @@ from reef.jobs import (
     READ_FILE,
 )
 from reef.models import (
+    Artifact,
     Attachment,
     Engram,
     Folder,
@@ -226,6 +227,8 @@ async def _wipe(principal: Principal) -> list[str]:
     )
     if engram_ids:
         await Revision.delete().where(Revision.engram_id.is_in(engram_ids))
+    # Takes its versions and their sources with it.
+    await Artifact.delete().where(Artifact.space_id.is_in(space_ids))
     await Attachment.delete().where(Attachment.space_id.is_in(space_ids))
     await Folder.delete().where(Folder.space_id.is_in(space_ids))
     await Engram.delete().where(Engram.space_id.is_in(space_ids))

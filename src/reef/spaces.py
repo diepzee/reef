@@ -31,6 +31,7 @@ from reef.invitations import (
     relay_instructions,
 )
 from reef.models import (
+    Artifact,
     Attachment,
     Engram,
     Folder,
@@ -532,6 +533,8 @@ async def delete_space(principal: Principal, slug: str) -> dict:
     )
     if engram_ids:
         await Revision.delete().where(Revision.engram_id.is_in(engram_ids))
+    # Takes its versions and their sources with it.
+    await Artifact.delete().where(Artifact.space_id == space.id)
     await Attachment.delete().where(Attachment.space_id == space.id)
     await Folder.delete().where(Folder.space_id == space.id)
     await Engram.delete().where(Engram.space_id == space.id)
