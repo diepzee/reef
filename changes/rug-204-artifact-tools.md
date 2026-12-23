@@ -2,5 +2,5 @@
 kind: added
 ---
 Your assistant can now keep a chart, diagram, web page or document it made for
-you in Reef. Any other assistant you use can open it, change it, go back to an
-earlier version or delete it. Reef keeps every version exactly as written.
+you in reef. Open it later from another assistant to read it, change it or go
+back to an earlier version. Every version stays exactly as it was written.

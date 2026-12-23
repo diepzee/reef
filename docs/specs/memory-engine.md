@@ -265,14 +265,14 @@ real use. Everything in section 3 that learns from use depends on it.
 
 ### 2.7 Tools
 
-Sixteen workflow tools since 20 November 2026 (RUG-40): `load_index`,
+Workflow tools since 20 November 2026 (RUG-40), seventeen now: `load_index`,
 `recall`, `brief`, `open`, `catch_up`, `remember`, `log`, `write`,
-`store_file`, `correct`, `undo`, `forget`, `share`, `instruct`, and
+`store_file`, `keep_artifact` (RUG-204), `correct`, `undo`, `forget`, `share`, `instruct`, and
 `search` and `fetch` for connectors.
 
 Tools follow what a person asks an assistant to do. They are not an API
 over the tables (18 November 2026). `undo` today restores an earlier
-version of one engram. It has nothing to do with dreams.
+version of one engram or artifact. It has nothing to do with dreams.
 
 ### 2.8 Measuring
 

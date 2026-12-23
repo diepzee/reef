@@ -7,9 +7,10 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from conftest import caller_for, save_as
+from conftest import caller_for, save_as, wait_for_a_lock
 
 from reef.config import get_settings
+from reef.db import transaction_scope
 from reef.methods import MethodError
 from reef.methods.artifacts import keep_artifact
 from reef.methods.find import open as open_refs
@@ -142,8 +143,9 @@ async def test_a_replacement_names_the_version_it_read(world):
         ({"source": "a\0b"}, "artifact_source"),
         ({"source": "x" * 100_001}, "artifact_too_large"),
         ({"artifact": str(uuid4())}, "artifact_version_required"),
-        ({"artifact": "x", "expected_version": 1}, "not_found"),
-        ({"based_on": [{"engram": "none.md"}]}, "not_found"),
+        ({"artifact": "x", "expected_version": 1}, "artifact_not_found"),
+        ({"based_on": [{"engram": "none.md"}]}, "artifact_source_not_found"),
+        ({"based_on": [{"engram": "team/a.md"}]}, "artifact_source_not_found"),
         ({"based_on": [{"path": "a.md"}]}, "artifact_sources"),
         ({"based_on": ["a.md"]}, "artifact_sources"),
         ({"based_on": [{"engram": "a.md", "version": "1"}]}, "artifact_sources"),
@@ -253,7 +255,7 @@ async def test_undo_goes_back_as_a_new_version(world):
     undone = await undo(
         caller_for(alice), "back", space="team", artifact=kept["artifact"]
     )
-    assert undone == {**kept, "version": 3}
+    assert undone == {**kept, "version": 3, "restored": 1}
     found = await read(bob, kept["ref"])
     assert (found["title"], found["description"], found["source"]) == (
         "Budget chart",
@@ -266,6 +268,24 @@ async def test_undo_goes_back_as_a_new_version(world):
     )
     assert forward["version"] == 4
     assert (await read(bob, kept["ref"]))["title"] == "Weekly"
+
+
+async def test_an_undo_that_waited_does_not_undo_the_other_change(world, seed):
+    """Two people take back the same mistake; the second must not restore it."""
+    alice, bob, _ = world
+    kept = await keep(alice)
+    target = {"space": "team", "artifact": kept["artifact"]}
+    await change(alice, kept["artifact"], "rent", "wrong")
+    async with transaction_scope():
+        await undo(caller_for(alice), "back", **target)
+        # An empty context, or the task would join this transaction.
+        second = asyncio.create_task(
+            undo(caller_for(bob), "back", **target), context=contextvars.Context()
+        )
+        await wait_for_a_lock(seed)
+    assert await refused(second) == "version_conflict"
+    found = await read(alice, kept["ref"])
+    assert (found["version"], found["source"]) == (3, "<p>rent</p><b>food</b>")
 
 
 async def test_undo_brings_back_no_sources(world):
@@ -312,7 +332,7 @@ async def test_engram_and_artifact_show_each_other(world):
     await save_as(caller_for(alice), "team", "a.md", "one", title="Alpha")
     kept = await keep(alice, based_on=[{"engram": "a.md", "version": 1}])
     assert (await read(bob, "team/a.md"))["artifacts"] == [
-        {"title": "Budget chart", "ref": kept["ref"]}
+        {"title": "Budget chart", "artifact": kept["artifact"], "ref": kept["ref"]}
     ]
     assert (await read(bob, kept["ref"]))["based_on"] == [
         {"path": "a.md", "title": "Alpha", "version_used": 1, "state": "unchanged"}
@@ -342,7 +362,7 @@ async def test_an_engram_without_artifacts_answers_as_before(world):
 
 
 async def test_open_as_of_gives_the_old_source(world, seed):
-    """As it stood then, without a version to base a change on."""
+    """As it stood then, with the number that undo takes to go back to it."""
     alice, _, _ = world
     kept = await keep(alice)
     await change(alice, kept["artifact"], "rent", "loan")
@@ -357,6 +377,7 @@ async def test_open_as_of_gives_the_old_source(world, seed):
     found = await read(alice, kept["ref"], as_of=moment)
     assert (found["source"], found["as_of"]) == ("<p>rent</p><b>food</b>", moment)
     assert "version" not in found
+    assert found["version_then"] == 1
     before = (first - timedelta(hours=1)).isoformat()
     assert (await read(alice, kept["ref"], as_of=before))["error"] == "not_found"
 
@@ -444,8 +465,9 @@ async def test_an_outsider_and_a_missing_one_get_the_same_answer(world, graph):
             await refused(keep(eve, artifact=artifact, expected_version=1)),
         ]
 
-    assert await answers(kept["artifact"]) == ["not_found"] * 5
-    assert await answers(str(uuid4())) == ["not_found"] * 5
+    same = ["not_found", *["artifact_not_found"] * 4]
+    assert await answers(kept["artifact"]) == same
+    assert await answers(str(uuid4())) == same
 
 
 async def test_a_viewer_reads_and_is_told_why_not_more(world, graph):

@@ -91,7 +91,7 @@ MESSAGES = {
     "invalid_as_of": (
         "This moment is not a date Reef can read. Send as_of as an ISO 8601 "
         "date and time, such as 2026-03-01T12:00:00, or leave it out to read "
-        "the engram as it is now."
+        "it as it is now."
     ),
     "invalid_since": (
         "This moment is not a date Reef can read. Send since as an ISO 8601 "
@@ -235,6 +235,16 @@ MESSAGES = {
         f"An artifact's source holds at most {ARTIFACT_SOURCE_CHARS:,} "
         "characters. Make it smaller, for example by leaving out embedded "
         "images or data."
+    ),
+    "artifact_not_found": (
+        "This person has no artifact with this id in this space. Send only "
+        "the id as artifact: the part of its ref after artifact/. Check the "
+        "space too."
+    ),
+    "artifact_source_not_found": (
+        "The artifact was not stored: an engram named in based_on is not in "
+        "the artifact's space. Give its path without the space's name, and "
+        "leave out engrams from other spaces."
     ),
     "artifact_version_required": (
         "To replace an artifact, send its id as artifact and the version you "

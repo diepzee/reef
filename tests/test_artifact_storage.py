@@ -16,7 +16,7 @@ from zipfile import ZipFile
 
 import asyncpg
 import pytest
-from conftest import MemoryStore, caller_for, save_as
+from conftest import MemoryStore, caller_for, save_as, wait_for_a_lock
 from test_migration_chain import build_by_migrating, drop_database
 
 from reef import audit
@@ -579,21 +579,6 @@ async def test_a_stale_version_is_refused(world, seed, version):
     assert await seed.fetchval("SELECT count(*) FROM artifact_versions") == 2
 
 
-async def wait_for_a_lock(seed: asyncpg.Connection) -> None:
-    """Return once some statement waits for another transaction.
-
-    :param seed: a connection that sees every session
-    """
-    for _ in range(100):
-        if await seed.fetchval(
-            "SELECT count(*) FROM pg_stat_activity "
-            "WHERE wait_event_type = 'Lock' AND datname = current_database()"
-        ):
-            return
-        await asyncio.sleep(0.05)
-    pytest.fail("nothing waited")
-
-
 async def test_two_updates_at_once_store_one(world, seed):
     """The second waits for the first, then sees that it is too late."""
     alice, bob, _ = world
@@ -681,11 +666,11 @@ async def test_a_bad_id_is_not_found(world, bad):
         assert await get_artifact(caller_for(alice).principal, "team", bad) is None
     with pytest.raises(ArtifactRefused) as error:
         await keep(alice, artifact=bad, expected_version=1)
-    assert error.value.code == "not_found"
+    assert error.value.code == "artifact_not_found"
     with pytest.raises(ArtifactRefused) as error:
         async with transaction_scope():
             await delete_artifact(caller_for(alice).principal, "team", bad)
-    assert error.value.code == "not_found"
+    assert error.value.code == "artifact_not_found"
 
 
 async def test_an_artifact_is_only_found_in_its_own_space(world):
@@ -849,10 +834,10 @@ async def test_sources_follow_the_versions(world):
 @pytest.mark.parametrize(
     ("based_on", "code"),
     [
-        ([Source("missing.md")], "not_found"),
+        ([Source("missing.md")], "artifact_source_not_found"),
         ([Source("a.md", 9)], "artifact_sources"),
         ([Source("a.md", 0)], "artifact_sources"),
-        ([Source("a\0.md")], "not_found"),
+        ([Source("a\0.md")], "artifact_source_not_found"),
         ([Source(f"{n}.md") for n in range(21)], "artifact_sources"),
     ],
 )
@@ -885,7 +870,13 @@ async def test_an_engram_names_the_artifacts_based_on_it(world, graph):
     await graph.personal_space(outsider)
     async with transaction_scope():
         assert await artifacts_from(caller_for(bob).principal, [engram.id]) == {
-            engram.id: [{"title": "Kept", "ref": f"team/artifact/{kept.id}"}]
+            engram.id: [
+                {
+                    "title": "Kept",
+                    "artifact": str(kept.id),
+                    "ref": f"team/artifact/{kept.id}",
+                }
+            ]
         }
         assert await artifacts_from(caller_for(bob).principal, []) == {}
     async with transaction_scope():

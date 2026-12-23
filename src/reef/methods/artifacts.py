@@ -131,7 +131,8 @@ async def keep_artifact(
     :raises MethodError: ``artifact_title``, ``artifact_description``,
         ``artifact_kind``, ``artifact_kind_fixed``, ``artifact_source``,
         ``artifact_too_large``, ``artifact_sources``,
-        ``artifact_version_required``, ``version_conflict``, ``not_found``,
+        ``artifact_version_required``, ``version_conflict``,
+        ``artifact_not_found``, ``artifact_source_not_found``,
         ``unknown_space``, ``read_only`` or ``private_content``
     """
     sources = _sources(based_on)
@@ -186,7 +187,12 @@ async def read_artifact(
         "title": version.title,
         "description": version.description,
         "source": version.source,
-        **({"version": version.number} if moment is None else {"as_of": as_of}),
+        **(
+            {"version": version.number}
+            if moment is None
+            # Not "version": nobody should base a change on an old one.
+            else {"as_of": as_of, "version_then": version.number}
+        ),
         "updated_at": version.created_at.isoformat(),
         **({"based_on": based_on} if based_on else {}),
     }
@@ -201,13 +207,13 @@ async def _locked(
     :param space: the caller's name for the space
     :param artifact: its id
     :returns: the artifact and its latest version
-    :raises MethodError: ``not_found``, ``unknown_space`` or ``read_only``
+    :raises MethodError: ``artifact_not_found``, ``unknown_space`` or ``read_only``
     """
     with refusals():
         current = await get_artifact(caller.principal, space, artifact, lock=True)
         version = current and await get_version(current.id, current.version)
         if not current or not version:
-            raise ArtifactRefused("not_found")
+            raise ArtifactRefused("artifact_not_found")
     return current, version
 
 
@@ -265,12 +271,20 @@ async def undo_artifact(
     :param space: the caller's name for the space
     :param artifact: its id
     :param version: the version to restore, or None for the one before this
-    :returns: what :func:`keep_artifact` returns
-    :raises MethodError: ``nothing_to_undo``, ``no_such_version``, or a
+    :returns: what :func:`keep_artifact` returns, and ``restored``, the
+        number of the version that came back
+    :raises MethodError: ``nothing_to_undo``, ``no_such_version``,
+        ``version_conflict`` when it changed during this call, or a
         refusal of :func:`keep_artifact`
     """
     async with transaction_scope():
+        with refusals():
+            seen = await get_artifact(caller.principal, space, artifact)
         current, _ = await _locked(caller, space, artifact)
+        # "The one before" counts from what the caller could have seen, not
+        # from a change this call had to wait for.
+        if version is None and seen and seen.version != current.version:
+            raise MethodError("version_conflict")
         wanted = current.version - 1 if version is None else version
         if wanted == current.version or (version is None and wanted < 1):
             raise MethodError("nothing_to_undo")
@@ -279,7 +293,7 @@ async def undo_artifact(
         old = await get_version(current.id, wanted)
         if old is None:
             raise MethodError("no_such_version")
-        return await _save(
+        saved = await _save(
             caller,
             space,
             title=old.title,
@@ -291,6 +305,7 @@ async def undo_artifact(
             expected_version=current.version,
             sources_from=old.id,
         )
+    return {**saved, "restored": wanted}
 
 
 async def forget_artifact(
@@ -303,7 +318,7 @@ async def forget_artifact(
     :param artifact: its id
     :param confirm: the token, or None to stage
     :returns: what :func:`reef.methods.maintain.forget` returns
-    :raises MethodError: ``not_found``, ``unknown_space``, ``read_only``,
+    :raises MethodError: ``artifact_not_found``, ``unknown_space``, ``read_only``,
         ``stale_token`` or ``not_configured``
     """
     try:
@@ -329,6 +344,6 @@ async def forget_artifact(
         async with transaction_scope():
             resolved = await resolve_writable_space(caller.principal, space)
             if str(resolved.id) != staged_for.get("space_id"):
-                raise ArtifactRefused("not_found")
+                raise ArtifactRefused("artifact_not_found")
             await delete_artifact(caller.principal, space, artifact)
     return {"forgotten": artifact_ref(space, UUID(artifact))}
