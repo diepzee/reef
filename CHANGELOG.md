@@ -1,3 +1,17 @@
+## [3.5.0](https://github.com/diepzee/reef/compare/v3.4.1...v3.5.0) (2026-12-23)
+
+### Features
+
+* **telemetry:** report failed tools so an alert can mail them (RUG-207) ([#355](https://github.com/diepzee/reef/issues/355)) ([ff3f80c](https://github.com/diepzee/reef/commit/ff3f80c7bf0ef9ed5522fce0d62d5733583a8c58))
+
+### Bug fixes
+
+* **conversations:** support Codex 0.180 and detect parts from tools ([#356](https://github.com/diepzee/reef/issues/356)) ([c82a78b](https://github.com/diepzee/reef/commit/c82a78b581c523c1e9a49433cb7ab0323ef316ce))
+
+### Documentation
+
+* **protocol:** first proposal for a shorter operating protocol (RUG-165) ([#353](https://github.com/diepzee/reef/issues/353)) ([691113a](https://github.com/diepzee/reef/commit/691113a9a1f25709ddaf044fa8336972f83cc977))
+
 ## [3.4.1](https://github.com/diepzee/reef/compare/v3.4.0...v3.4.1) (2026-12-23)
 
 ### Bug fixes
