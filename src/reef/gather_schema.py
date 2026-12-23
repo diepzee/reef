@@ -29,7 +29,7 @@ def gather_statements() -> list[str]:
         statements.append(
             f"CREATE POLICY gather_provenance_{action} ON gather_provenance FOR {action.upper()} {predicate}"
         )
-    for role in ("reef_app", "reef", "reef_probe"):
+    for role in ("reef_app", "reef", "reef_probe", "rif_app", "rif", "rif_probe"):
         statements.append(
             f"DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') THEN "
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON gather_provenance TO {role}; END IF; END $$"
