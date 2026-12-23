@@ -70,12 +70,12 @@ class PrivateContentLeak(Exception):
     """Raised when a space write carries text copied from the personal space."""
 
 
-async def _refuse_private_copy(
+async def refuse_private_copy(
     principal: Principal,
     alias: str,
-    path: str,
-    body: str,
-    existing: Engram | None,
+    label: str,
+    text: str,
+    existing_text: str = "",
 ) -> None:
     """Refuse a shared write that copies the caller's own personal engrams.
 
@@ -91,9 +91,9 @@ async def _refuse_private_copy(
 
     :param principal: the authenticated person
     :param alias: the destination space
-    :param path: the engram being written, for the message
-    :param body: the body about to be written
-    :param existing: the stored engram, whose text is exempt
+    :param label: what is being written, for the message
+    :param text: the text about to be written
+    :param existing_text: what is stored there now, which is exempt
     :raises PrivateContentLeak: when the write introduces private text
     """
     try:
@@ -113,11 +113,11 @@ async def _refuse_private_copy(
     # lookup, and the caller's next statement expects the same principal.
     # It is the same value, so this is belt and braces rather than a fix.
     await resolve_space(principal, alias)
-    if not overlaps(body, existing.body if existing else "", private):
+    if not overlaps(text, existing_text, private):
         return
     raise PrivateContentLeak(
         f"this would copy text from your personal space into {alias!r} "
-        f"({path!r}). Sharing is permanent, so it goes through "
+        f"({label!r}). Sharing is permanent, so it goes through "
         "share: its first call shows the user the exact text and who will be "
         "able to read it, and its second call performs the move after they "
         "agree. If the wording only coincides, rewrite it in your own words "
@@ -318,7 +318,9 @@ async def validate_save(
     refuse_stored_block(body)
     _refuse_protected(path, allow_protected)
     if not allow_private_copy and space.kind == SpaceKind.SHARED.value:
-        await _refuse_private_copy(principal, alias, path, body, existing)
+        await refuse_private_copy(
+            principal, alias, path, body, existing.body if existing else ""
+        )
     if existing is None:
         if expected_version not in (None, 0):
             raise VersionConflict(f"{path!r} does not exist yet")

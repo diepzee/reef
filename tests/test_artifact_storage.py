@@ -5,13 +5,34 @@ kept beside engrams and never becomes one: see
 ``docs/specs/2026-12-23-artifacts-design.md``.
 """
 
+import asyncio
+import contextvars
+from datetime import timedelta
 from uuid import UUID, uuid4
 
 import asyncpg
 import pytest
+from conftest import caller_for, save_as
 from test_migration_chain import build_by_migrating, drop_database
 
+from reef import audit
+from reef.access import AccessDenied, ReadOnlyMembership
+from reef.artifacts import (
+    ArtifactRefused,
+    Source,
+    artifacts_from,
+    delete_artifact,
+    get_artifact,
+    get_version,
+    get_version_as_of,
+    save_artifact,
+    sources_of,
+)
 from reef.config import get_settings
+from reef.db import transaction_scope
+from reef.engrams import PrivateContentLeak, delete_engram
+from reef.models import Artifact, ArtifactVersion, LinkKind
+from reef.relations import Relations
 
 ARTIFACT_TABLES = ("artifacts", "artifact_versions", "artifact_sources")
 
@@ -362,3 +383,460 @@ async def test_migration_and_statements_agree():
     assert migrated == built
     assert {table for table, *_ in built["security"]} == set(ARTIFACT_TABLES)
     assert built["generated"]
+
+
+EXACT = "<p>caf\u00e9 \U0001f41f </p>  \r\n<script>a = [[1,2],[3,4]]</script>\r\n\t \n"
+
+
+async def keep(person, space: str = "team", **changes) -> Artifact:
+    """Save an artifact in a transaction of its own, as a tool call would.
+
+    :param person: who saves it
+    :param space: the person's name for the space
+    :param changes: arguments that differ from a plain new HTML page
+    :returns: the saved artifact
+    """
+    arguments = {
+        "title": "Budget chart",
+        "kind": "html",
+        "source": "<p>1</p>",
+        "description": "Spending per month",
+        "message": "Kept",
+        "channel": "assistant",
+    } | changes
+    async with transaction_scope():
+        return await save_artifact(caller_for(person).principal, space, **arguments)
+
+
+async def replace(person, artifact: Artifact, version: int, **changes) -> Artifact:
+    """Save a further version of an artifact.
+
+    :param person: who saves it
+    :param artifact: the artifact
+    :param version: the version the person read
+    :param changes: arguments that differ, as in :func:`keep`
+    :returns: the saved artifact
+    """
+    return await keep(
+        person, artifact=str(artifact.id), expected_version=version, **changes
+    )
+
+
+async def version_of(person, artifact: Artifact, number: int) -> ArtifactVersion:
+    """Read one stored version.
+
+    :param person: the reader
+    :param artifact: the artifact
+    :param number: which version
+    :returns: the version
+    """
+    async with transaction_scope():
+        await get_artifact(caller_for(person).principal, "team", str(artifact.id))
+        return await get_version(artifact.id, number)
+
+
+async def sources(person, artifact: Artifact, number: int, space="team") -> list[dict]:
+    """Read what one version is based on.
+
+    :param person: the reader
+    :param artifact: the artifact
+    :param number: which version
+    :param space: the reader's name for the space
+    :returns: the sources
+    """
+    principal = caller_for(person).principal
+    async with transaction_scope():
+        await get_artifact(principal, space, str(artifact.id))
+        version = await get_version(artifact.id, number)
+        return await sources_of(principal, version.id)
+
+
+async def test_keeps_the_exact_source(world):
+    """Nothing is trimmed, repaired or escaped."""
+    alice, bob, _ = world
+    artifact = await keep(alice, source=EXACT)
+    assert (await version_of(bob, artifact, 1)).source == EXACT
+
+
+async def test_a_new_artifact_starts_at_one(world, seed):
+    """It carries its own facts, and the space notices the change."""
+    alice, _, team = world
+    artifact = await keep(alice, message="From the chat")
+    assert (artifact.version, artifact.title, artifact.kind) == (
+        1,
+        "Budget chart",
+        "html",
+    )
+    version = await version_of(alice, artifact, 1)
+    assert (version.author_id, version.channel, version.message) == (
+        alice.id,
+        "assistant",
+        "From the chat",
+    )
+    assert await seed.fetchval("SELECT version FROM spaces WHERE id=$1", team.id) == 1
+
+
+async def test_an_update_adds_a_version_and_keeps_the_old(world):
+    """The latest is on the artifact, and version 1 is as it was."""
+    alice, bob, _ = world
+    artifact = await keep(alice)
+    changed = await replace(
+        bob, artifact, 1, title="Weekly", source="<p>2</p>", description="Per week"
+    )
+    assert changed.id == artifact.id
+    assert (changed.version, changed.title, changed.description) == (
+        2,
+        "Weekly",
+        "Per week",
+    )
+    old, new = [await version_of(alice, artifact, n) for n in (1, 2)]
+    assert (old.source, old.title, old.description, old.author_id) == (
+        "<p>1</p>",
+        "Budget chart",
+        "Spending per month",
+        alice.id,
+    )
+    assert (new.source, new.title, new.author_id) == ("<p>2</p>", "Weekly", bob.id)
+
+
+async def test_the_source_at_a_moment(world, seed):
+    """The newest version made by then, or none before the first."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    await replace(alice, artifact, 1, source="<p>2</p>")
+    first = (await version_of(alice, artifact, 1)).created_at
+    await seed.execute(
+        "UPDATE artifact_versions SET created_at = $1 WHERE number = 2",
+        first + timedelta(hours=2),
+    )
+    async with transaction_scope():
+        await get_artifact(caller_for(alice).principal, "team", str(artifact.id))
+        found = [
+            await get_version_as_of(artifact.id, first + timedelta(hours=hours))
+            for hours in (-1, 1, 3)
+        ]
+        # A moment with a time zone is the same moment.
+        aware = await get_version_as_of(
+            artifact.id, (first + timedelta(hours=1)).astimezone()
+        )
+    assert [v and v.number for v in found] == [None, 1, 2]
+    assert aware.number == 1
+
+
+async def test_an_update_needs_the_version_it_read(world):
+    """Otherwise it could overwrite an edit nobody has seen."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    with pytest.raises(ArtifactRefused) as error:
+        await keep(alice, artifact=str(artifact.id))
+    assert error.value.code == "artifact_version_required"
+    with pytest.raises(ArtifactRefused) as error:
+        await keep(alice, expected_version=1)
+    assert error.value.code == "artifact_version_required"
+
+
+@pytest.mark.parametrize("version", [0, 1, 3])
+async def test_a_stale_version_is_refused(world, seed, version):
+    """Only the current version may be replaced."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    await replace(alice, artifact, 1)
+    with pytest.raises(ArtifactRefused) as error:
+        await replace(alice, artifact, version)
+    assert error.value.code == "version_conflict"
+    assert await seed.fetchval("SELECT count(*) FROM artifact_versions") == 2
+
+
+async def test_two_updates_at_once_store_one(world, seed):
+    """The second waits for the first, then sees that it is too late."""
+    alice, bob, _ = world
+    artifact = await keep(alice)
+    async with transaction_scope():
+        await save_artifact(
+            caller_for(alice).principal,
+            "team",
+            title="A",
+            kind="html",
+            source="a",
+            description="a",
+            message="a",
+            channel="assistant",
+            artifact=str(artifact.id),
+            expected_version=1,
+        )
+        # An empty context, or the task would join this transaction.
+        second = asyncio.create_task(
+            replace(bob, artifact, 1, source="b"), context=contextvars.Context()
+        )
+        for _ in range(100):
+            if await seed.fetchval(
+                "SELECT count(*) FROM pg_stat_activity "
+                "WHERE wait_event_type = 'Lock' AND datname = current_database()"
+            ):
+                break
+            await asyncio.sleep(0.05)
+        else:
+            pytest.fail("the second update did not wait for the first")
+    with pytest.raises(ArtifactRefused) as error:
+        await second
+    assert error.value.code == "version_conflict"
+    rows = await seed.fetch("SELECT number, source FROM artifact_versions ORDER BY 1")
+    assert [tuple(row) for row in rows] == [(1, "<p>1</p>"), (2, "a")]
+
+
+async def test_the_kind_is_fixed(world):
+    """A page does not turn into a diagram."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    with pytest.raises(ArtifactRefused) as error:
+        await replace(alice, artifact, 1, kind="svg")
+    assert error.value.code == "artifact_kind_fixed"
+
+
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [
+        ({"title": "x" * 201}, "artifact_title"),
+        ({"title": " "}, "artifact_title"),
+        ({"title": "a\0b"}, "artifact_title"),
+        ({"description": "x" * 2_001}, "artifact_description"),
+        ({"description": ""}, "artifact_description"),
+        ({"description": "\ud800"}, "artifact_description"),
+        ({"source": "x" * 100_001}, "artifact_too_large"),
+        ({"source": ""}, "artifact_source"),
+        ({"source": "a\0b"}, "artifact_source"),
+        ({"source": "\ud800"}, "artifact_source"),
+        ({"kind": "react"}, "artifact_kind"),
+    ],
+)
+async def test_limits(world, seed, changes, code):
+    """Each is refused by name, and nothing is stored."""
+    alice, _, _ = world
+    with pytest.raises(ArtifactRefused) as error:
+        await keep(alice, **changes)
+    assert error.value.code == code
+    assert await totals(seed) == [0, 0, 0]
+
+
+async def test_the_largest_allowed_is_kept(world):
+    """The limits themselves are inside."""
+    alice, _, _ = world
+    artifact = await keep(
+        alice, title="t" * 200, description="d" * 2_000, source="s" * 100_000
+    )
+    assert artifact.version == 1
+
+
+async def test_a_message_never_breaks_a_save(world):
+    """It is a note about the change, so odd characters are dropped."""
+    alice, _, _ = world
+    artifact = await keep(alice, message="a\0b\ud800c")
+    assert (await version_of(alice, artifact, 1)).message == "abc"
+
+
+@pytest.mark.parametrize("bad", ["budget", "../x", "", "a\0b", str(uuid4())])
+async def test_a_bad_id_is_not_found(world, bad):
+    """A title or a path in place of the id is a miss, not an error."""
+    alice, _, _ = world
+    async with transaction_scope():
+        assert await get_artifact(caller_for(alice).principal, "team", bad) is None
+    with pytest.raises(ArtifactRefused) as error:
+        await keep(alice, artifact=bad, expected_version=1)
+    assert error.value.code == "not_found"
+    with pytest.raises(ArtifactRefused) as error:
+        async with transaction_scope():
+            await delete_artifact(caller_for(alice).principal, "team", bad)
+    assert error.value.code == "not_found"
+
+
+async def test_an_artifact_is_only_found_in_its_own_space(world):
+    """The right id under another space's name is a miss."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    async with transaction_scope():
+        principal = caller_for(alice).principal
+        assert await get_artifact(principal, "personal", str(artifact.id)) is None
+        with pytest.raises(AccessDenied):
+            await get_artifact(principal, "nowhere", str(artifact.id))
+
+
+PRIVATE = (
+    "The garage door code is on the back of the blue folder in the hall "
+    "cupboard, next to the spare keys for the house in Ostend."
+)
+
+
+@pytest.mark.parametrize("field", ["description", "source"])
+async def test_private_text_is_refused_in_a_shared_space(world, seed, field):
+    """Text from a personal engram reaches a shared space only by sharing."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "personal", "house.md", f"# House\n\n{PRIVATE}")
+    with pytest.raises(PrivateContentLeak) as error:
+        await keep(alice, **{field: PRIVATE})
+    assert "Budget chart" not in str(error.value)
+    assert await totals(seed) == [0, 0, 0]
+    assert (await keep(alice, "personal", **{field: PRIVATE})).version == 1
+
+
+async def test_text_already_in_the_artifact_is_not_a_leak(world):
+    """Else nobody could edit a page whose words a member also kept privately."""
+    alice, _, _ = world
+    artifact = await keep(alice, source=PRIVATE)
+    await save_as(caller_for(alice), "personal", "house.md", f"# House\n\n{PRIVATE}")
+    changed = await replace(alice, artifact, 1, source=f"{PRIVATE} Yes.")
+    assert changed.version == 2
+
+
+async def test_an_artifact_needs_no_sources(world):
+    """A sketch made in a chat is complete without one."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    assert await sources(alice, artifact, 1) == []
+
+
+async def test_the_version_read_is_kept(world):
+    """The engram moved on between reading it and keeping the chart."""
+    alice, bob, _ = world
+    for body in ("one", "two", "three"):
+        await save_as(caller_for(alice), "team", "budget.md", body, title="Budget")
+    await save_as(caller_for(alice), "team", "rent.md", "900", title="Rent")
+    artifact = await keep(alice, based_on=[Source("budget.md", 2), Source("rent.md")])
+    assert await sources(bob, artifact, 1) == [
+        {"path": "budget.md", "title": "Budget", "version_used": 2, "state": "changed"},
+        {"path": "rent.md", "title": "Rent", "version_used": 1, "state": "unchanged"},
+    ]
+
+
+async def test_a_replaced_source_says_so(world):
+    """Its own version did not change, so only the link tells."""
+    alice, _, _ = world
+    caller = caller_for(alice)
+    await save_as(caller, "team", "old.md", "one")
+    artifact = await keep(alice, based_on=[Source("old.md")])
+    await save_as(
+        caller,
+        "team",
+        "new.md",
+        "two",
+        relations=Relations({LinkKind.SUPERSEDES: ("team:old.md",)}),
+        replacements_confirmed=True,
+    )
+    [source] = await sources(alice, artifact, 1)
+    assert (source["version_used"], source["state"]) == (1, "replaced")
+
+
+async def test_a_deleted_source_keeps_no_name(world):
+    """What was deleted for good is not remembered here, also in later versions."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "gone.md", "one")
+    artifact = await keep(alice, based_on=[Source("gone.md")])
+    async with transaction_scope():
+        await delete_engram(caller_for(alice).principal, "team", "gone.md")
+    await replace(alice, artifact, 1)
+    for number in (1, 2):
+        assert await sources(alice, artifact, number) == [
+            {"version_used": 1, "state": "deleted"}
+        ]
+
+
+async def test_sources_follow_the_versions(world):
+    """Kept unless a new list comes, and an empty list clears them."""
+    alice, _, _ = world
+    for path in ("a.md", "b.md"):
+        await save_as(caller_for(alice), "team", path, "one")
+    artifact = await keep(alice, based_on=[Source("a.md")])
+    await replace(alice, artifact, 1)
+    await replace(alice, artifact, 2, based_on=[Source("b.md")])
+    await replace(alice, artifact, 3, based_on=[])
+    found = [
+        [s["path"] for s in await sources(alice, artifact, number)]
+        for number in (1, 2, 3, 4)
+    ]
+    assert found == [["a.md"], ["a.md"], ["b.md"], []]
+
+
+@pytest.mark.parametrize(
+    ("based_on", "code"),
+    [
+        ([Source("missing.md")], "not_found"),
+        ([Source("a.md", 9)], "artifact_sources"),
+        ([Source("a.md", 0)], "artifact_sources"),
+        ([Source("a\0.md")], "not_found"),
+        ([Source(f"{n}.md") for n in range(21)], "artifact_sources"),
+    ],
+)
+async def test_a_wrong_source_stores_nothing(world, seed, based_on, code):
+    """A source that cannot be true refuses the whole save."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "a.md", "one")
+    with pytest.raises(ArtifactRefused) as error:
+        await keep(alice, based_on=based_on)
+    assert error.value.code == code
+    assert await totals(seed) == [0, 0, 0]
+
+
+async def test_a_source_named_twice_counts_once(world):
+    """An assistant that lists an engram twice is not refused for it."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "a.md", "one")
+    artifact = await keep(alice, based_on=[Source("a.md"), Source("a.md", 1)])
+    assert len(await sources(alice, artifact, 1)) == 1
+
+
+async def test_an_engram_names_the_artifacts_based_on_it(world, graph):
+    """Only by their latest version, and only to who may read them."""
+    alice, bob, _ = world
+    engram = await save_as(caller_for(alice), "team", "a.md", "one")
+    kept = await keep(alice, title="Kept", based_on=[Source("a.md")])
+    dropped = await keep(alice, title="Dropped", based_on=[Source("a.md")])
+    await replace(alice, dropped, 1, title="Dropped", based_on=[])
+    outsider = await graph.person("eve@x.com", "Eve")
+    await graph.personal_space(outsider)
+    async with transaction_scope():
+        assert await artifacts_from(caller_for(bob).principal, [engram.id]) == {
+            engram.id: [{"title": "Kept", "ref": f"team/artifact/{kept.id}"}]
+        }
+        assert await artifacts_from(caller_for(bob).principal, []) == {}
+    async with transaction_scope():
+        assert await artifacts_from(caller_for(outsider).principal, [engram.id]) == {}
+
+
+async def test_a_viewer_is_told_it_is_read_only(world, graph):
+    """For a new one, a change and a deletion, and reading still works."""
+    alice, bob, team = world
+    artifact = await keep(alice)
+    await graph.set_role(bob, team, "viewer")
+    with pytest.raises(ReadOnlyMembership):
+        await keep(bob)
+    with pytest.raises(ReadOnlyMembership):
+        await replace(bob, artifact, 1)
+    with pytest.raises(ReadOnlyMembership):
+        async with transaction_scope():
+            await delete_artifact(caller_for(bob).principal, "team", str(artifact.id))
+    assert (await version_of(bob, artifact, 1)).source == "<p>1</p>"
+
+
+async def test_deleting_takes_everything_and_leaves_a_trail(world, seed, monkeypatch):
+    """The record names ids and a count, never what the artifact said."""
+    alice, _, team = world
+    events = []
+    monkeypatch.setattr(
+        audit, "record", lambda action, actor, **fields: events.append((action, fields))
+    )
+    await save_as(caller_for(alice), "team", "a.md", "one")
+    artifact = await keep(alice, based_on=[Source("a.md")])
+    await replace(alice, artifact, 1)
+    other = await keep(alice)
+    async with transaction_scope():
+        removed = await delete_artifact(
+            caller_for(alice).principal, "team", str(artifact.id)
+        )
+    assert removed == 2
+    assert events == [
+        (
+            "space.artifact_deleted",
+            {"space_id": team.id, "artifact_id": artifact.id, "versions": 2},
+        )
+    ]
+    assert await totals(seed) == [1, 1, 0]
+    assert await seed.fetchval("SELECT id FROM artifacts") == other.id

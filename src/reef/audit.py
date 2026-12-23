@@ -25,7 +25,7 @@ different kind of access. It does **not** make reef secure from whoever can
 deploy it -- nothing here does, and the module that ships telemetry says the
 same thing at more length.
 
-Identifiers only. Never an email, a display name, an engram path or a body: a
+Identifiers only. Never an email, a display name, an engram path, a title or a body: a
 trail that carried those would be a copy of the corpus in a third party's
 database, which is the exposure the whole row-level-security effort exists to
 shrink. Who acted, on which space, to what effect -- enough to answer "what
@@ -54,6 +54,7 @@ MEMBER_LEFT = "space.member_left"
 OWNERSHIP_TRANSFERRED = "space.ownership_transferred"
 SPACE_DELETED = "space.deleted"
 ENGRAM_DELETED = "space.engram_deleted"
+ARTIFACT_DELETED = "space.artifact_deleted"
 ACCOUNT_ERASED = "account.erased"
 
 
