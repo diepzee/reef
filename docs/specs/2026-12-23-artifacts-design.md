@@ -198,57 +198,57 @@ repository; plan task numbers are in brackets.
 
 ### Keeping and changing
 
-- [ ] **A1. Exact source.** What `open` returns equals what was kept, character
+- [x] **A1. Exact source.** What `open` returns equals what was kept, character
   for character: trailing spaces, CRLF, emoji and `</script>` included. Test [2, 4]
-- [ ] **A2. Every version stays.** After a change, the old source, title and
+- [x] **A2. Every version stays.** After a change, the old source, title and
   author can still be read. Nobody can alter a stored version. Test [1, 2]
-- [ ] **A3. No lost edits.** Two replacements at once: one succeeds, the other
+- [x] **A3. No lost edits.** Two replacements at once: one succeeds, the other
   gets `version_conflict`. Two corrections of different passages at once: both
   are kept. No version number is used twice. Test [2, 4]
-- [ ] **A4. Going back works.** `undo` stores the old source, title and sources
+- [x] **A4. Going back works.** `undo` stores the old source, title and sources
   as a new version. Test [4]
-- [ ] **A5. Bad input is refused in plain words and stores nothing.** Too long,
+- [x] **A5. Bad input is refused in plain words and stores nothing.** Too long,
   empty, a NUL character, an unknown kind, a passage that occurs twice, an id
   that does not exist. Never a database error. Test [2, 4]
-- [ ] **A6. Deleting takes two calls,** and a confirmation for one artifact
+- [x] **A6. Deleting takes two calls,** and a confirmation for one artifact
   cannot delete another. Test [4]
-- [ ] **A7. Sources are optional.** Without them there is no list and no notice.
+- [x] **A7. Sources are optional.** Without them there is no list and no notice.
   With them, each says `unchanged`, `changed`, `replaced` or `deleted`. Test [2, 4]
 
 ### Finding
 
-- [ ] **F1. Found by title and description,** in English and Dutch, and through
+- [x] **F1. Found by title and description,** in English and Dutch, and through
   an engram it is based on. Test [6]
-- [ ] **F2. Memory search does not change.** The ordinary results of `recall`
+- [x] **F2. Memory search does not change.** The ordinary results of `recall`
   and `search` are the same with and without artifacts, in the same order. At
   most three artifacts follow. Test [6], and the private benchmark gives the
   same results per question before and after [8]
-- [ ] **F3. The index lists the ten latest per space** and loses no engram to
+- [x] **F3. The index lists the ten latest per space** and loses no engram to
   them. Test [7]
-- [ ] **F4. No artifacts, no difference.** `load_index`, `recall`, `search`,
+- [x] **F4. No artifacts, no difference.** `load_index`, `recall`, `search`,
   `open` and `catch_up` answer such an account exactly as today, apart from
   the protocol text. Test [4, 6, 7]
 
 ### Privacy and safety
 
-- [ ] **P1. Outsiders learn nothing.** They get the same answer for an artifact
+- [x] **P1. Outsiders learn nothing.** They get the same answer for an artifact
   they may not see as for one that does not exist. Test, through a role with
   production's rights [1, 4, 6]
-- [ ] **P2. Viewers can read and cannot write.** Test [1, 2]
-- [ ] **P3. Private text stays private.** Text copied from a personal engram is
+- [x] **P2. Viewers can read and cannot write.** Test [1, 2]
+- [x] **P3. Private text stays private.** Text copied from a personal engram is
   refused in a shared artifact's title, description and source. Test [2]
-- [ ] **P4. A source never becomes memory.** Keeping, changing and restoring
+- [x] **P4. A source never becomes memory.** Keeping, changing and restoring
   makes no engram, vector, job or usage record, and a word that is only in the
   source finds nothing. Test [4, 6]
-- [ ] **P5. No content in logs.** Title, description and source appear in no
+- [x] **P5. No content in logs.** Title, description and source appear in no
   log, trace or audit record. Test [2, 4]
 
 ### Leaving
 
-- [ ] **L1. Deleting is complete.** Deleting the space, the account or the test
+- [x] **L1. Deleting is complete.** Deleting the space, the account or the test
   account's data leaves no row behind. A shared artifact survives its author.
   Test [3]
-- [ ] **L2. The export is complete.** The full dump holds every version, byte
+- [x] **L2. The export is complete.** The full dump holds every version, byte
   for byte, under safe file names. The JSON export holds the current source.
   Nobody else's artifacts are in it. Test [3]
 
