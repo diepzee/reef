@@ -51,20 +51,26 @@ The source goes in Postgres and not in object storage. It is text, it is
 small, and one transaction then covers the artifact and its version. The
 nightly database backup covers it too.
 
-**Limits.** A source holds at most 200,000 characters. Every version is kept,
-as for engrams. Neither counts toward a storage limit, because Reef has none.
+**Limits.** A source is as long as an engram may be: 200,000 characters unless
+`REEF_ENGRAM_MAX_CHARS` says otherwise. A title holds at most 200 characters
+and a description 2,000. Every version is kept, as for engrams.
 
 ### Access
 
 - Both tables get forced row-level security, with the rules engrams have:
   members of the space read, members who may write write, viewers only read.
-  A version follows its artifact.
-- An artifact and its engram must be in the same space. The database enforces
-  this. Deleting the engram clears the link and keeps the artifact.
+  A version follows its artifact. Nobody may change a stored version.
+- An artifact and its engram must be in the same space. The write policy
+  enforces this, so the busy `engrams` table needs no new constraint. Deleting
+  the engram clears the link and keeps the artifact.
 - Deleting the space or the account removes its artifacts and all versions.
 - Grants name all six roles, `rif_app` included, and a test checks them.
 - The guard that refuses private text in a shared space also checks an
-  artifact's title, description and source.
+  artifact's title, description and source. It compares with personal
+  engrams, as today. It does not compare with personal artifacts: sharing an
+  artifact is not in this step, so keeping it again in the shared space is the
+  only way to move it, and the guard would close that way. The tool's
+  description tells the assistant to ask first.
 
 ### Tools
 
@@ -94,17 +100,20 @@ source as data, or with `as_of` the source at that moment.
 
 Search matches the title and description, never the source.
 
-**Artifacts come back in their own list**, at most three, beside the ordinary
-results of `recall`. They do not enter the ranking of engrams and files.
-RUG-77 showed what a new kind of row does there: files pushed out engrams, and
-right answers in the first five fell from 38 to 29 of 40. A separate list
-cannot do that, and it leaves the search code's ranking alone.
+**Artifacts come after the ordinary results of `recall`**, at most three, with
+`kind: artifact`. They take no place from engrams or files and never enter
+that ranking. RUG-77 showed what a new kind of row does there: files pushed
+out engrams, and right answers in the first five fell from 38 to 29 of 40.
+`recall` answers with a list, so a separate field would change its shape for
+every assistant; adding at the end does not.
 
-`search`, which ChatGPT uses, returns one flat list by contract. Artifacts
-come at its end.
+`search`, which ChatGPT uses, does the same, and `fetch` returns an artifact's
+source by its id. `brief` stays engrams only.
 
-`load_index` lists each space's most recently changed artifacts by title and
-reference, at most ten, with the total. This also covers a question in another
+The first `load_index` answer gets an `artifacts` field: per space the ten
+most recently changed, by title and reference, with the total. It is left out
+when there are none. It stays outside the index budget, so an artifact never
+pushes an engram out of the index. This also covers a question in another
 language than the description, which matching words would miss.
 
 Matching by meaning is left out. It needs its own vectors, a background job
@@ -112,8 +121,9 @@ and spending rules. Add it when real searches miss artifacts.
 
 ### Elsewhere
 
-- **Export:** each version's source as its own file, plus a JSON file with the
-  titles, descriptions, authors and dates.
+- **Export:** the full dump holds each version's source as its own file, plus a
+  JSON file with the titles, descriptions, authors and dates. The JSON export
+  holds the current source.
 - **`catch_up`:** artifacts made or changed, with who and when.
 - **Dreaming:** no change. It reads engrams, and nothing here is one.
 - **Test account:** the reset removes artifacts.
@@ -136,14 +146,17 @@ Three pull requests, each safe to release on its own.
 3. `recall`, `search`, `load_index`, `catch_up` and the operating protocol.
 
 There is no switch. Until the second one ships nobody can make an artifact,
-and an account without artifacts gets the same answers as today.
+and an account without artifacts gets the same answers as today. Between the
+second and the third an artifact can be kept but not found, so the third
+follows the second on the same day.
 
 ## Done when
 
 - Tests prove each failure above does not happen, including a read by someone
   outside the space, by a viewer who tries to write, and through `rif_app`.
 - The private benchmark gives the same results before and after the third
-  pull request.
+  pull request, and a test shows that artifacts leave the ordinary results of
+  `recall` unchanged.
 - One test conversation in Claude and one in ChatGPT keep, find, change and
   restore an artifact made by the other.
 
