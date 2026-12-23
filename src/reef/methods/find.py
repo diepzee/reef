@@ -12,8 +12,9 @@
 
 **References.** A reference names an engram or a file through the caller's
 own name for its space: ``<space>/<path>`` for an engram,
-``<space>/file/<key>`` for a file. Engram paths end in ``.md`` and file keys
-never do, which is how the two are told apart. A file reference may end in
+``<space>/file/<key>`` for a file, ``<space>/artifact/<id>`` for an artifact.
+Engram paths end in ``.md`` and file keys and artifact ids never do, which is
+how they are told apart. A file reference may end in
 ``#page=N`` (N from 1): where a passage came from, and where :func:`open`
 starts reading a long file. See :func:`_parse_ref`.
 
@@ -39,6 +40,7 @@ from uuid import UUID
 from reef import filetext, indexpages, parts, searchlog, usage
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map, arm
 from reef.activity import whats_new
+from reef.artifacts import ARTIFACT_PREFIX, artifacts_from
 from reef.attachments import S3ObjectStore, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
@@ -48,6 +50,7 @@ from reef.gather_provenance import STALE_NOTICE, markings
 from reef.indexbudget import index_chars, rank_main_engrams
 from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
+from reef.methods.artifacts import read_artifact
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
 from reef.protocol import build_instructions
 from reef.search import search_engrams
@@ -599,7 +602,9 @@ async def open(
 
     An engram comes whole, with its links. With ``as_of`` it comes as it
     stood at that moment, from its history, without a version or links:
-    the past cannot be edited. A file comes as its description and a
+    the past cannot be edited. An engram also lists the artifacts based on
+    it. An artifact comes with its complete source, as data, and what it is
+    based on; with ``as_of`` as it stood then. A file comes as its description and a
     short-lived URL to its bytes; ``as_of`` does not apply to files. With
     reading of files switched on, a file also comes with the text Reef read
     from it, every page marked with its number, cut at a page when it
@@ -612,7 +617,8 @@ async def open(
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param refs: references as :func:`recall` gives them:
-        ``<space>/<path>`` or ``<space>/file/<key>``, the latter possibly
+        ``<space>/<path>``, ``<space>/artifact/<id>`` or
+        ``<space>/file/<key>``, the last possibly
         ending in ``#page=N`` to read a long file from page N (the last
         page when N is past it; a file that fits comes whole). Any other
         anchor on a file makes the reference malformed. Copy ``#part=``
@@ -685,6 +691,10 @@ async def _open_one(
                 found = await _read_file(
                     principal, parsed.space, parsed.locator, parsed.page
                 )
+            elif parsed.kind == "artifact":
+                found = await read_artifact(
+                    principal, parsed.space, parsed.locator, moment, as_of
+                )
             elif moment is not None:
                 found = await _read_past(
                     principal, parsed.space, parsed.locator, moment, as_of
@@ -755,8 +765,8 @@ async def _part_result(
 class Ref:
     """A reference taken apart.
 
-    ``kind`` is ``engram`` or ``file``; ``locator`` is the engram's path or
-    the file's key; ``page`` is the page a file reference ends in, if any.
+    ``kind`` is ``engram``, ``file`` or ``artifact``; ``locator`` is the
+    engram's path, the file's key or the artifact's id; ``page`` is the page a file reference ends in, if any.
     ``part`` carries an engram's body digest and absolute character range.
     """
 
@@ -771,7 +781,8 @@ def _parse_ref(ref: str) -> Ref | None:
     """Take a reference apart at its first ``/``.
 
     What follows the space is a file key when it starts with ``file/`` and
-    does not end in ``.md``; otherwise it is an engram path. A file
+    does not end in ``.md``, and an artifact when it is ``artifact/`` and an
+    id; otherwise it is an engram path. A file
     reference may end in ``#page=N``, N an integer from 1; any other anchor
     on a file makes it malformed. A reference with an empty part, or a NUL
     character, which Postgres text cannot hold, is malformed.
@@ -793,6 +804,12 @@ def _parse_ref(ref: str) -> Ref | None:
         if match is None or int(match.group(1)) < 1:
             return None
         return Ref(space, "file", key, int(match.group(1)))
+    if rest.startswith(ARTIFACT_PREFIX):
+        try:
+            return Ref(space, "artifact", str(UUID(rest.removeprefix(ARTIFACT_PREFIX))))
+        # An engram in a folder of that name, which opens as before.
+        except ValueError:
+            pass
     if get_settings().search.parts and hash_ and anchor.startswith("part="):
         part = parts.parse(anchor)
         return (
@@ -823,6 +840,7 @@ async def _read_engram(
     replaced = await replacement_refs(principal, [engram.id])
     marked = await markings([engram], await alias_map(principal))
     proof = marked.get(engram.id)
+    made = {} if part else await artifacts_from(principal, [engram.id])
     return {
         "kind": "engram",
         "space": space,
@@ -837,6 +855,7 @@ async def _read_engram(
         "updated_at": engram.updated_at.isoformat(),
         **({"_engram_id": engram.id} if part else await links_of(principal, engram.id)),
         **({"replaced_by": replaced[engram.id]} if engram.id in replaced else {}),
+        **({"artifacts": made[engram.id]} if engram.id in made else {}),
     }
 
 

@@ -291,6 +291,7 @@ async def save_artifact(
     based_on: list[Source] | None = None,
     artifact: str | None = None,
     expected_version: int | None = None,
+    sources_from: UUID | None = None,
 ) -> Artifact:
     """Keep a new artifact, or a further version of one.
 
@@ -307,6 +308,8 @@ async def save_artifact(
     :param artifact: the artifact to add a version to; None makes a new one
     :param expected_version: the version the caller read; needed with
         ``artifact`` and only then
+    :param sources_from: an earlier version of this artifact whose sources to
+        take over, instead of ``based_on`` or those of the previous version
     :raises ArtifactRefused: when it cannot be stored as asked
     :raises reef.engrams.PrivateContentLeak: for personal text in a shared space
     :raises reef.access.AccessDenied: for a space they cannot reach or write
@@ -337,7 +340,7 @@ async def save_artifact(
             else "",
         )
     if based_on is None and previous is not None:
-        used = await _copied_sources(previous.id)
+        used = await _copied_sources(sources_from or previous.id)
     else:
         used = await _read_sources(space, based_on or [])
     now = TimestampNow().python()

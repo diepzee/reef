@@ -33,7 +33,12 @@ from typing import Concatenate, Literal
 from reef import calllog, onboarding
 from reef.access import Principal
 from reef.gather_provenance import read_scope
-from reef.limits import FILENAME_CHARS
+from reef.limits import (
+    ARTIFACT_DESCRIPTION_CHARS,
+    ARTIFACT_SOURCE_CHARS,
+    ARTIFACT_TITLE_CHARS,
+    FILENAME_CHARS,
+)
 from reef.rls import CALL_LOG_MAX_REASON, WRITER_KINDS
 
 type Writer = Literal["assistant", "person", "system"]
@@ -61,7 +66,7 @@ MESSAGES = {
         "Use recall for the subject, or narrow load_index to a space or "
         "child folder already listed."
     ),
-    "invalid_undo": "Name an engram and space, or a dream with an optional action.",
+    "invalid_undo": "Name a space with an engram or an artifact, or a dream with an optional action.",
     "relation_invalid": "Write each relation as wiki links, such as about: [[house.md]]. Use each key once.",
     "relation_block_in_body": "The engram's text starts with a block of relation lines. Rewrite the engram with write, which reads the block.",
     "relation_too_many": "A relation key may name at most 20 engrams. Split this list.",
@@ -102,7 +107,7 @@ MESSAGES = {
         "members can. Tell the person, and ask where to keep this instead."
     ),
     "version_conflict": (
-        "This engram changed after you read it. Open it again, then send "
+        "This changed after you read it. Open it again, then send "
         "your change based on what it says now."
     ),
     "protected_path": (
@@ -178,11 +183,11 @@ MESSAGES = {
         "key, for example with recall, and send it again."
     ),
     "one_target": (
-        "Name exactly one thing to forget: an engram, by its path, or a "
-        "file, by its key. Send one of them."
+        "Name exactly one thing: an engram, by its path, an artifact, by its "
+        "id, or, to forget one, a file, by its key."
     ),
     "passage_not_found": (
-        "The engram does not contain this passage. Open the engram, copy "
+        "This passage does not occur there. Open the engram or artifact, copy "
         "the passage exactly as it is written, and send it again."
     ),
     "passage_ambiguous": (
@@ -190,8 +195,8 @@ MESSAGES = {
         "occurs only once, with some of the words around it."
     ),
     "nothing_to_undo": (
-        "There is no earlier version to go back to. The engram is at its "
-        "first version, or you named the version it is at now."
+        "There is no earlier version to go back to. It is at its first "
+        "version, or you named the version it is at now."
     ),
     "share_to_personal": (
         "Sharing moves content out of the personal space. Name a shared "
@@ -206,8 +211,40 @@ MESSAGES = {
         "first call again with another to_path."
     ),
     "no_such_version": (
-        "The engram has no such version. Versions count from 1 up to the "
-        "current one. Open the engram to see its current version."
+        "There is no such version. Versions count from 1 up to the current "
+        "one. Open the engram or artifact to see its current version."
+    ),
+    "artifact_title": (
+        f"An artifact needs a title of at most {ARTIFACT_TITLE_CHARS} characters."
+    ),
+    "artifact_description": (
+        "An artifact needs a description of at most "
+        f"{ARTIFACT_DESCRIPTION_CHARS:,} characters: later conversations find it "
+        "by its title and description only. Say concretely what it shows."
+    ),
+    "artifact_kind": "The kind of an artifact is html, svg, mermaid or markdown.",
+    "artifact_kind_fixed": (
+        "An artifact keeps the kind it was made with. To keep this in another "
+        "kind, make a new artifact."
+    ),
+    "artifact_source": (
+        "The source is empty, or holds a character Reef cannot store. Send "
+        "the complete source as plain text."
+    ),
+    "artifact_too_large": (
+        f"An artifact's source holds at most {ARTIFACT_SOURCE_CHARS:,} "
+        "characters. Make it smaller, for example by leaving out embedded "
+        "images or data."
+    ),
+    "artifact_version_required": (
+        "To replace an artifact, send its id as artifact and the version you "
+        "read as expected_version. For a new artifact, leave both out."
+    ),
+    "artifact_sources": (
+        "Write based_on as a list of at most 20 items such as "
+        '{"engram": "budget.md", "version": 3}: the path of an engram in the '
+        "artifact's own space, without the space's name, and the version you "
+        "read. Leave the list out when you used no engram."
     ),
 }
 """The plain message for each error code that has a standard one."""

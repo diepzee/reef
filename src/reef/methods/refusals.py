@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from reef.access import AccessDenied, ReadOnlyMembership
+from reef.artifacts import ArtifactRefused
 from reef.engrams import (
     EngramTooLarge,
     InvalidPath,
@@ -52,7 +53,7 @@ def refusals(path: str | None = None) -> Iterator[None]:
         raise MethodError("read_only") from None
     except AccessDenied:
         raise MethodError("unknown_space") from None
-    except PromotionError as error:
+    except (ArtifactRefused, PromotionError) as error:
         raise MethodError(error.code) from None
     except RelationRefused as error:
         raise MethodError(

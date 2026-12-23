@@ -1,0 +1,334 @@
+"""Artifacts: keeping what an assistant made, and the artifact side of the
+methods that open, correct, undo and forget.
+
+:func:`keep_artifact` is a method of its own. The others are called by
+:func:`reef.methods.find.open` and by :mod:`reef.methods.maintain`, because a
+person says "change it" or "go back" whatever the thing is.
+
+**Not memory.** Nothing here records a use, makes a vector or queues a job.
+
+**Privacy.** Nothing an artifact says is logged. Its title appears only in
+the reply to the caller.
+"""
+
+from datetime import datetime
+from uuid import UUID
+
+from reef.access import Principal, resolve_writable_space
+from reef.artifacts import (
+    ArtifactRefused,
+    Source,
+    artifact_ref,
+    delete_artifact,
+    get_artifact,
+    get_version,
+    get_version_as_of,
+    save_artifact,
+    sources_of,
+)
+from reef.db import transaction_scope
+from reef.engrams import PrivateContentLeak
+from reef.methods import Caller, MethodError, forgetting, method
+from reef.methods.refusals import refusals
+from reef.models import Artifact, ArtifactVersion
+
+_PRIVATE = (
+    "This would copy text from the person's personal space into a shared "
+    "space. Leave that text out, or ask the person to share the engram it "
+    "comes from first, with share. If the words only match by chance, write "
+    "them differently."
+)
+
+
+def _changed(space: str, artifact: Artifact) -> dict:
+    """Shape what every change to an artifact returns.
+
+    :param space: the caller's name for the space
+    :param artifact: the artifact as saved
+    :returns: ``space``, ``artifact`` (its id), ``version`` and ``ref``
+    """
+    return {
+        "space": space,
+        "artifact": str(artifact.id),
+        "version": artifact.version,
+        "ref": artifact_ref(space, artifact.id),
+    }
+
+
+async def _save(caller: Caller, space: str, **arguments) -> dict:
+    """Save a version, with every refusal in plain words.
+
+    :param caller: who is calling
+    :param space: the caller's name for the space
+    :param arguments: the further arguments of
+        :func:`reef.artifacts.save_artifact`
+    :returns: what :func:`_changed` shapes
+    :raises MethodError: when it is refused
+    """
+    with refusals():
+        try:
+            saved = await save_artifact(
+                caller.principal, space, channel=caller.writer, **arguments
+            )
+        except PrivateContentLeak:
+            raise MethodError("private_content", _PRIVATE) from None
+    return _changed(space, saved)
+
+
+def _sources(based_on: list[dict] | None) -> list[Source] | None:
+    """Read the list of engrams an assistant says it used.
+
+    :param based_on: items with ``engram`` and possibly ``version``
+    :returns: the sources, or None when no list was given
+    :raises MethodError: ``artifact_sources`` for anything else
+    """
+    if based_on is None:
+        return None
+    sources = []
+    for item in based_on:
+        if not isinstance(item, dict) or not item.keys() <= {"engram", "version"}:
+            raise MethodError("artifact_sources")
+        path, version = item.get("engram"), item.get("version")
+        if not isinstance(path, str) or type(version) not in (int, type(None)):
+            raise MethodError("artifact_sources")
+        sources.append(Source(path, version))
+    return sources
+
+
+@method("keep_artifact")
+async def keep_artifact(
+    caller: Caller,
+    reason: str,
+    space: str,
+    title: str,
+    kind: str,
+    source: str,
+    description: str,
+    message: str | None = None,
+    based_on: list[dict] | None = None,
+    artifact: str | None = None,
+    expected_version: int | None = None,
+) -> dict:
+    """Keep something the assistant made, exactly as written.
+
+    With ``artifact`` and ``expected_version`` it becomes the next version of
+    that artifact; the earlier ones stay.
+
+    :param caller: who is calling
+    :param reason: why, in the caller's words
+    :param space: the caller's name for the space
+    :param title: its title
+    :param kind: ``html``, ``svg``, ``mermaid`` or ``markdown``
+    :param source: the complete source
+    :param description: what it shows; search reads this and the title
+    :param message: what changed and why, kept in history
+    :param based_on: the engrams it was made from, each with ``engram`` (a
+        path in the same space) and ``version`` (the one read). None keeps
+        those of the version it replaces; an empty list clears them
+    :param artifact: the id of the artifact to replace
+    :param expected_version: the version the caller read, with ``artifact``
+    :returns: ``space``, ``artifact`` (its id), ``version`` and ``ref``
+    :raises MethodError: ``artifact_title``, ``artifact_description``,
+        ``artifact_kind``, ``artifact_kind_fixed``, ``artifact_source``,
+        ``artifact_too_large``, ``artifact_sources``,
+        ``artifact_version_required``, ``version_conflict``, ``not_found``,
+        ``unknown_space``, ``read_only`` or ``private_content``
+    """
+    sources = _sources(based_on)
+    async with transaction_scope():
+        return await _save(
+            caller,
+            space,
+            title=title,
+            kind=kind,
+            source=source,
+            description=description,
+            message=message or ("Kept" if artifact is None else "Replaced"),
+            based_on=sources,
+            artifact=artifact,
+            expected_version=expected_version,
+        )
+
+
+async def read_artifact(
+    principal: Principal,
+    space: str,
+    artifact: str,
+    moment: datetime | None,
+    as_of: str | None,
+) -> dict | None:
+    """Read one artifact with its complete source.
+
+    :param principal: the caller, inside a transaction
+    :param space: the caller's name for the space
+    :param artifact: its id
+    :param moment: read it as it stood then, or None for now
+    :param as_of: that moment as the caller wrote it
+    :returns: the artifact, or None when there is none, or none yet
+    :raises reef.access.AccessDenied: when the caller has no space of that name
+    """
+    current = await get_artifact(principal, space, artifact)
+    if current is None:
+        return None
+    version = await (
+        get_version(current.id, current.version)
+        if moment is None
+        else get_version_as_of(current.id, moment)
+    )
+    if version is None:
+        return None
+    based_on = (await sources_of(principal, [version.id])).get(version.id)
+    return {
+        "kind": "artifact",
+        "space": space,
+        "artifact": str(current.id),
+        "artifact_kind": current.kind,
+        "title": version.title,
+        "description": version.description,
+        "source": version.source,
+        **({"version": version.number} if moment is None else {"as_of": as_of}),
+        "updated_at": version.created_at.isoformat(),
+        **({"based_on": based_on} if based_on else {}),
+    }
+
+
+async def _locked(
+    caller: Caller, space: str, artifact: str
+) -> tuple[Artifact, ArtifactVersion]:
+    """Hold an artifact for a change, so a second one waits for this one.
+
+    :param caller: who is calling, inside a transaction
+    :param space: the caller's name for the space
+    :param artifact: its id
+    :returns: the artifact and its latest version
+    :raises MethodError: ``not_found``, ``unknown_space`` or ``read_only``
+    """
+    with refusals():
+        current = await get_artifact(caller.principal, space, artifact, lock=True)
+        version = current and await get_version(current.id, current.version)
+        if not current or not version:
+            raise ArtifactRefused("not_found")
+    return current, version
+
+
+async def correct_artifact(
+    caller: Caller,
+    space: str,
+    artifact: str,
+    old_text: str,
+    new_text: str,
+    message: str,
+    expected_version: int | None,
+) -> dict:
+    """Replace one exact passage of an artifact's source.
+
+    :param caller: who is calling
+    :param space: the caller's name for the space
+    :param artifact: its id
+    :param old_text: the passage, which must occur exactly once
+    :param new_text: what takes its place
+    :param message: what changed and why, kept in history
+    :param expected_version: the version the caller read, or None to change
+        whatever is there now
+    :returns: what :func:`keep_artifact` returns
+    :raises MethodError: ``version_conflict``, ``passage_not_found``,
+        ``passage_ambiguous``, or a refusal of :func:`keep_artifact`
+    """
+    async with transaction_scope():
+        current, latest = await _locked(caller, space, artifact)
+        if expected_version not in (None, current.version):
+            raise MethodError("version_conflict")
+        found = latest.source.count(old_text) if old_text else 0
+        if found != 1:
+            raise MethodError("passage_ambiguous" if found else "passage_not_found")
+        return await _save(
+            caller,
+            space,
+            title=current.title,
+            kind=current.kind,
+            source=latest.source.replace(old_text, new_text),
+            description=current.description,
+            message=message,
+            artifact=artifact,
+            expected_version=current.version,
+        )
+
+
+async def undo_artifact(
+    caller: Caller, space: str, artifact: str, version: int | None
+) -> dict:
+    """Restore an earlier version of an artifact, as a new one.
+
+    Source, title, description and sources come back.
+
+    :param caller: who is calling
+    :param space: the caller's name for the space
+    :param artifact: its id
+    :param version: the version to restore, or None for the one before this
+    :returns: what :func:`keep_artifact` returns
+    :raises MethodError: ``nothing_to_undo``, ``no_such_version``, or a
+        refusal of :func:`keep_artifact`
+    """
+    async with transaction_scope():
+        current, _ = await _locked(caller, space, artifact)
+        wanted = current.version - 1 if version is None else version
+        if wanted == current.version or (version is None and wanted < 1):
+            raise MethodError("nothing_to_undo")
+        if not 1 <= wanted <= current.version:
+            raise MethodError("no_such_version")
+        old = await get_version(current.id, wanted)
+        if old is None:
+            raise MethodError("no_such_version")
+        return await _save(
+            caller,
+            space,
+            title=old.title,
+            kind=current.kind,
+            source=old.source,
+            description=old.description,
+            message=f"Undo to version {wanted}",
+            artifact=artifact,
+            expected_version=current.version,
+            sources_from=old.id,
+        )
+
+
+async def forget_artifact(
+    caller: Caller, space: str, artifact: str, confirm: str | None
+) -> dict:
+    """Stage or carry out the deletion of an artifact with all its versions.
+
+    :param caller: who is calling
+    :param space: the caller's name for the space
+    :param artifact: its id
+    :param confirm: the token, or None to stage
+    :returns: what :func:`reef.methods.maintain.forget` returns
+    :raises MethodError: ``not_found``, ``unknown_space``, ``read_only``,
+        ``stale_token`` or ``not_configured``
+    """
+    try:
+        artifact = str(UUID(artifact))
+    except ValueError:
+        pass
+    subject = {"space": space, "artifact": artifact}
+    if confirm is None:
+        async with transaction_scope():
+            current, _ = await _locked(caller, space, artifact)
+            resolved = await resolve_writable_space(caller.principal, space)
+        count = f"{current.version} version{'s' if current.version > 1 else ''}"
+        effect = (
+            f'This permanently deletes the artifact "{current.title}" and its '
+            f"{count}. It cannot be undone."
+        )
+        return {
+            "effect": forgetting.shared(effect, space, resolved.kind),
+            **forgetting.stage(caller, {**subject, "space_id": str(resolved.id)}),
+        }
+    staged_for = await forgetting.take(caller, confirm, [subject])
+    with refusals():
+        async with transaction_scope():
+            resolved = await resolve_writable_space(caller.principal, space)
+            if str(resolved.id) != staged_for.get("space_id"):
+                raise ArtifactRefused("not_found")
+            await delete_artifact(caller.principal, space, artifact)
+    return {"forgotten": artifact_ref(space, UUID(artifact))}

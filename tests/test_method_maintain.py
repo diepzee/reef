@@ -516,7 +516,7 @@ async def test_forget_file_requires_the_staged_space(household, store, with_spac
     subject = {"space": "household", "file": key}
     if with_space_id:
         subject["space_id"] = str(household["w_personal"].id)
-    staged = maintain.staged.stage(me, maintain.FORGET, subject)
+    staged = maintain.staged.stage(me, maintain.forgetting.FORGET, subject)
     with pytest.raises(MethodError) as refused:
         await maintain.forget(me, "", "household", file=key, confirm=staged["token"])
     assert refused.value.code == "not_found"
