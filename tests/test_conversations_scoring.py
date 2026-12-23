@@ -979,6 +979,16 @@ _REAL_WARM_UP = run.warm_up_cli
 
 
 @pytest.fixture(autouse=True)
+def _no_capability_connection(monkeypatch):
+    """Keep the simulated runner tests from connecting to a real MCP server."""
+
+    async def no_parts(server):
+        return False
+
+    monkeypatch.setattr(run, "server_has_parts", no_parts)
+
+
+@pytest.fixture(autouse=True)
 def _no_warm_up(monkeypatch):
     """Keep ``uv`` out of the tests: the warm-up does nothing unless a test asks.
 
