@@ -103,9 +103,10 @@ When you replace an engram, open it first and pass the version you read as
 retry blindly.
 
 **Supersede, do not accumulate.** When a fact changes, replace it and note
-what changed and when. Nothing is erased by this: `open` with `as_of` shows an
-engram as it stood at any past moment. If a change was wrong, `undo` restores
-an earlier version as a new change.
+what changed and when. Old facts left next to new ones are how memory becomes
+useless. Nothing is erased by this: `open` with `as_of` shows an engram as it
+stood at any past moment. If a change was wrong, `undo` restores an earlier
+version as a new change.
 
 **Undo a dream in two calls.** `catch_up` reports each dream's id and its
 counts by space, at most 50 dreams: when `dream_next_offset` is present, call
