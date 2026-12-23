@@ -23,6 +23,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import yaml
 
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
+from reef.artifacts import sources_of
 from reef.attachments import S3ObjectStore
 from reef.config import get_settings
 from reef.context import build_index
@@ -30,6 +31,9 @@ from reef.engrams import list_engrams
 from reef.filetext import read_by, render_text, stored_pages
 from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.models import (
+    Artifact,
+    ArtifactKind,
+    ArtifactVersion,
     Attachment,
     AttachmentStatus,
     CallLog,
@@ -50,6 +54,15 @@ _NO_TEXT = (None, "not_read")
 """The ``text_status`` values of a file that holds no pages: never looked at,
 or not read. Any other status may keep pages, even ``waiting`` and
 ``unreadable``, which keep what a paged read stored before it stopped."""
+
+
+_ARTIFACT_EXTENSIONS = {
+    ArtifactKind.HTML.value: "html",
+    ArtifactKind.SVG.value: "svg",
+    ArtifactKind.MERMAID.value: "mmd",
+    ArtifactKind.MARKDOWN.value: "md",
+}
+"""What an artifact's source file is called after the dot."""
 
 
 class FileReader(Protocol):
@@ -168,6 +181,101 @@ def _engram_payload(engram: Engram) -> dict:
     }
 
 
+async def _current_artifacts(
+    principal: Principal, space_ids: list
+) -> dict[object, list[dict]]:
+    """Render every artifact with its latest source, for JSON export.
+
+    :param principal: the person, armed
+    :param space_ids: the spaces to read
+    :returns: per space that has any, its artifacts by title
+    """
+    artifacts = (
+        await Artifact.objects()
+        .where(Artifact.space_id.is_in(space_ids))
+        .order_by(Artifact.title, Artifact.id)
+        if space_ids
+        else []
+    )
+    if not artifacts:
+        return {}
+    versions = await ArtifactVersion.raw(
+        "SELECT v.id, v.artifact_id, v.source FROM artifact_versions v "
+        "JOIN artifacts a ON a.id = v.artifact_id AND a.version = v.number "
+        "WHERE a.space_id = ANY({})",
+        space_ids,
+    )
+    latest = {version["artifact_id"]: version for version in versions}
+    sources = await sources_of(principal, [version["id"] for version in versions])
+    found: dict[object, list[dict]] = {}
+    for artifact in artifacts:
+        version = latest[artifact.id]
+        found.setdefault(artifact.space_id, []).append(
+            {
+                "id": str(artifact.id),
+                "title": artifact.title,
+                "kind": artifact.kind,
+                "description": artifact.description,
+                "based_on": sources.get(version["id"], []),
+                "version": artifact.version,
+                "source": version["source"],
+                "created": artifact.created_at.isoformat(),
+                "updated": artifact.updated_at.isoformat(),
+            }
+        )
+    return found
+
+
+async def _dump_artifacts(
+    principal: Principal, aliases: dict, archive: ZipFile
+) -> list[dict]:
+    """Write every version of every artifact as a file of its own.
+
+    One artifact's sources are held at a time. The file name is made of ids
+    and numbers only: a title is somebody's text.
+
+    :param principal: the person, armed
+    :param aliases: the person's name for each space they can read
+    :param archive: the dump being written
+    :returns: what is known of each version, with its place in the archive
+    """
+    entries = []
+    for artifact in await Artifact.objects().order_by(Artifact.created_at, Artifact.id):
+        versions = (
+            await ArtifactVersion.objects()
+            .where(ArtifactVersion.artifact_id == artifact.id)
+            .order_by(ArtifactVersion.number)
+        )
+        sources = await sources_of(principal, [version.id for version in versions])
+        authors = await display_names(
+            [version.author_id for version in versions if version.author_id]
+        )
+        space = aliases[artifact.space_id]
+        for version in versions:
+            path = (
+                f"spaces/{space}/artifacts/{artifact.id}/{version.number}."
+                f"{_ARTIFACT_EXTENSIONS[artifact.kind]}"
+            )
+            archive.writestr(path, version.source)
+            entries.append(
+                {
+                    "space": space,
+                    "id": str(artifact.id),
+                    "version": version.number,
+                    "title": version.title,
+                    "kind": artifact.kind,
+                    "description": version.description,
+                    "message": version.message,
+                    "author": authors.get(version.author_id),
+                    "channel": version.channel,
+                    "based_on": sources.get(version.id, []),
+                    "created": version.created_at.isoformat(),
+                    "archive_path": path,
+                }
+            )
+    return entries
+
+
 def render_engram(engram: Engram) -> str:
     """Render an engram as markdown with YAML frontmatter, import-compatible.
 
@@ -225,6 +333,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
     for file in files:
         files_by_space[file.space_id].append(file)
     engram_paths = {engram.id: engram.path for engram in engrams}
+    artifacts = await _current_artifacts(principal, [space.id for space in spaces])
 
     return _json_bytes(
         {
@@ -245,6 +354,11 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
                         _file_metadata(file, engram_paths)
                         for file in files_by_space[space.id]
                     ],
+                    **(
+                        {"artifacts": artifacts[space.id]}
+                        if space.id in artifacts
+                        else {}
+                    ),
                 }
                 for space in spaces
             ],
@@ -312,7 +426,8 @@ async def build_full_dump(
     """Build the complete data-portability ZIP visible to a principal.
 
     Includes current Markdown engrams, the exact index, revision bodies and
-    authors, stored file metadata and bytes, space membership display names,
+    authors, stored file metadata and bytes, every version of every artifact,
+    space membership display names,
     the principal's sharing audit rows, the links between the engrams they can
     read, and their own usage log, activation and search log. Other members' usage
     and searches are never part of it: row security does not return them. Missing object-store bytes are
@@ -347,6 +462,8 @@ async def build_full_dump(
         )
         .where(Revision.engram_id.is_in(list(engram_by_id)))
         .order_by(Revision.created_at)
+        if engram_by_id
+        else []
     )
     memberships = await Membership.objects().where(
         Membership.person_id == principal.person_id,
@@ -560,6 +677,8 @@ async def build_full_dump(
             .order_by(CallLog.called_at)
         ]
 
+        artifact_payload = await _dump_artifacts(principal, aliases, archive)
+        archive.writestr("data/artifacts.json", _json_bytes(artifact_payload))
         archive.writestr("index.json", _json_bytes(asdict(index)))
         archive.writestr("data/links.json", _json_bytes(link_payload))
         archive.writestr("data/usage.json", _json_bytes(usage_payload))
@@ -605,6 +724,8 @@ async def build_full_dump(
                         "current_engrams": len(engrams),
                         "revisions": len(revision_payload),
                         "files": len(file_metadata),
+                        "artifacts": len({entry["id"] for entry in artifact_payload}),
+                        "artifact_versions": len(artifact_payload),
                         "file_errors": len(file_errors),
                         "sharing_audits": len(share_payload),
                         "links": len(link_payload),

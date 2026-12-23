@@ -348,44 +348,47 @@ async def save_artifact(
     return saved
 
 
-async def sources_of(principal: Principal, version_id: UUID) -> list[dict]:
-    """Say what a version is based on, and how those engrams stand now.
+async def sources_of(
+    principal: Principal, version_ids: list[UUID]
+) -> dict[UUID, list[dict]]:
+    """Say what versions are based on, and how those engrams stand now.
 
     Reads no engram's text.
 
     :param principal: the reader
-    :param version_id: a version the reader may read
-    :returns: per source ``path``, ``title``, ``version_used`` and ``state``:
-        ``unchanged``, ``changed``, ``replaced`` or ``deleted``, the last
-        without path or title
+    :param version_ids: versions the reader may read
+    :returns: per version that has any, its sources: ``path``, ``title``,
+        ``version_used`` and ``state``, which is ``unchanged``, ``changed``,
+        ``replaced`` or ``deleted``, the last without path or title
     """
+    if not version_ids:
+        return {}
     rows = await ArtifactSource.raw(
-        "SELECT s.engram_version, e.id, e.path, e.title, e.version "
-        "FROM artifact_sources s "
+        "SELECT s.artifact_version_id, s.engram_version, "
+        "e.id, e.path, e.title, e.version FROM artifact_sources s "
         "JOIN artifact_versions v ON v.id = s.artifact_version_id "
         "JOIN artifacts a ON a.id = v.artifact_id "
         "LEFT JOIN engrams e ON e.id = s.engram_id AND e.space_id = a.space_id "
-        "WHERE s.artifact_version_id = {} ORDER BY e.path NULLS LAST, s.id",
-        version_id,
+        "WHERE s.artifact_version_id = ANY({}) ORDER BY e.path NULLS LAST, s.id",
+        version_ids,
     )
-    ids = [row["id"] for row in rows if row["id"]]
+    ids = list({row["id"] for row in rows if row["id"]})
     replaced = await replacement_refs(principal, ids) if ids else {}
-    found = []
+    found: dict[UUID, list[dict]] = defaultdict(list)
     for row in rows:
         used = row["engram_version"]
         if row["id"] is None:
-            found.append({"version_used": used, "state": "deleted"})
-            continue
-        state = "unchanged" if row["version"] == used else "changed"
-        found.append(
-            {
+            source = {"version_used": used, "state": "deleted"}
+        else:
+            state = "unchanged" if row["version"] == used else "changed"
+            source = {
                 "path": row["path"],
                 "title": row["title"],
                 "version_used": used,
                 "state": "replaced" if row["id"] in replaced else state,
             }
-        )
-    return found
+        found[row["artifact_version_id"]].append(source)
+    return dict(found)
 
 
 async def artifacts_from(

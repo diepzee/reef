@@ -7,16 +7,20 @@ kept beside engrams and never becomes one: see
 
 import asyncio
 import contextvars
+import json
 from datetime import timedelta
+from io import BytesIO
 from uuid import UUID, uuid4
+from zipfile import ZipFile
 
 import asyncpg
 import pytest
-from conftest import caller_for, save_as
+from conftest import MemoryStore, caller_for, save_as
 from test_migration_chain import build_by_migrating, drop_database
 
 from reef import audit
 from reef.access import AccessDenied, ReadOnlyMembership
+from reef.account import delete_account_rows
 from reef.artifacts import (
     ArtifactRefused,
     Source,
@@ -31,8 +35,11 @@ from reef.artifacts import (
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import PrivateContentLeak, delete_engram
+from reef.export import build_full_dump, build_json_export
 from reef.models import Artifact, ArtifactVersion, LinkKind
 from reef.relations import Relations
+from reef.spaces import delete_space
+from reef.testaccount import reset
 
 ARTIFACT_TABLES = ("artifacts", "artifact_versions", "artifact_sources")
 
@@ -448,7 +455,7 @@ async def sources(person, artifact: Artifact, number: int, space="team") -> list
     async with transaction_scope():
         await get_artifact(principal, space, str(artifact.id))
         version = await get_version(artifact.id, number)
-        return await sources_of(principal, version.id)
+        return (await sources_of(principal, [version.id])).get(version.id, [])
 
 
 async def test_keeps_the_exact_source(world):
@@ -840,3 +847,172 @@ async def test_deleting_takes_everything_and_leaves_a_trail(world, seed, monkeyp
     ]
     assert await totals(seed) == [1, 1, 0]
     assert await seed.fetchval("SELECT id FROM artifacts") == other.id
+
+
+async def two_versions(person, space: str) -> Artifact:
+    """Keep an artifact with two versions and a source.
+
+    :param person: who keeps it
+    :param space: their name for the space
+    :returns: the artifact, at version 2
+    """
+    await save_as(caller_for(person), space, "a.md", "one", title="Alpha")
+    artifact = await keep(person, space, source=EXACT, based_on=[Source("a.md")])
+    return await replace(person, artifact, 1, space=space, title="Weekly")
+
+
+async def test_deleting_the_space_removes_artifacts(graph, seed):
+    """Nothing of them stays behind."""
+    alone = await graph.person("alone@x.com", "Alone")
+    await graph.personal_space(alone)
+    await graph.shared_space("lab", alone)
+    await two_versions(alone, "lab")
+    async with transaction_scope():
+        await delete_space(caller_for(alone).principal, "lab")
+    assert await totals(seed) == [0, 0, 0]
+
+
+async def test_deleting_the_account_removes_them(world, seed):
+    """Those in the person's own space go with it."""
+    alice, _, _ = world
+    await two_versions(alice, "personal")
+    async with transaction_scope():
+        await delete_account_rows(caller_for(alice).principal)
+    assert await totals(seed) == [0, 0, 0]
+
+
+async def test_a_shared_artifact_survives_its_author(world, seed):
+    """The others keep it, and the name of who made it goes."""
+    alice, _, _ = world
+    await two_versions(alice, "team")
+    async with transaction_scope():
+        await delete_account_rows(caller_for(alice).principal)
+    rows = await seed.fetch(
+        "SELECT author_id, source FROM artifact_versions ORDER BY number"
+    )
+    assert [tuple(row) for row in rows] == [(None, EXACT), (None, "<p>1</p>")]
+
+
+async def test_the_test_account_reset_removes_them(graph, seed, monkeypatch):
+    """A fresh made-up person starts without the last one's artifacts."""
+    monkeypatch.setattr(get_settings().embedding, "url", "")
+    monkeypatch.setattr(get_settings().reading, "enabled", False)
+    lode = await graph.person("lode@example.test", "Lode")
+    await graph.personal_space(lode)
+    await graph.shared_space("lab", lode)
+    await seed.execute("INSERT INTO test_accounts (person_id) VALUES ($1)", lode.id)
+    await two_versions(lode, "personal")
+    await two_versions(lode, "lab")
+    await reset(caller_for(lode).principal, MemoryStore())
+    assert await totals(seed) == [0, 0, 0]
+
+
+async def dump(person) -> ZipFile:
+    """Build a person's full dump.
+
+    :param person: whose
+    :returns: the opened archive
+    """
+    async with transaction_scope():
+        data = await build_full_dump(caller_for(person).principal, store=MemoryStore())
+    return ZipFile(BytesIO(data))
+
+
+async def test_the_dump_holds_every_version(world):
+    """Each source is a file of its own, byte for byte, with its facts beside it."""
+    alice, bob, _ = world
+    artifact = await two_versions(alice, "team")
+    with await dump(bob) as archive:
+        entries = json.loads(archive.read("data/artifacts.json"))
+        manifest = json.loads(archive.read("manifest.json"))
+        sources = [archive.read(entry["archive_path"]) for entry in entries]
+    assert sources == [EXACT.encode(), b"<p>1</p>"]
+    assert [entry["archive_path"] for entry in entries] == [
+        f"spaces/team/artifacts/{artifact.id}/{number}.html" for number in (1, 2)
+    ]
+    first = entries[0]
+    assert first.pop("created")
+    assert first == {
+        "space": "team",
+        "id": str(artifact.id),
+        "version": 1,
+        "title": "Budget chart",
+        "kind": "html",
+        "description": "Spending per month",
+        "message": "Kept",
+        "author": "Alice",
+        "channel": "assistant",
+        "based_on": [
+            {
+                "path": "a.md",
+                "title": "Alpha",
+                "version_used": 1,
+                "state": "unchanged",
+            }
+        ],
+        "archive_path": f"spaces/team/artifacts/{artifact.id}/1.html",
+    }
+    assert manifest["contents"]["artifacts"] == 1
+    assert manifest["contents"]["artifact_versions"] == 2
+
+
+@pytest.mark.parametrize(
+    ("kind", "extension"),
+    [("html", "html"), ("svg", "svg"), ("mermaid", "mmd"), ("markdown", "md")],
+)
+async def test_each_kind_gets_its_own_extension(world, kind, extension):
+    """So the file opens in the right program."""
+    alice, _, _ = world
+    await keep(alice, kind=kind)
+    with await dump(alice) as archive:
+        [entry] = json.loads(archive.read("data/artifacts.json"))
+    assert entry["archive_path"].endswith(f"/1.{extension}")
+
+
+async def test_an_odd_title_is_safe_in_the_dump(world):
+    """A title never becomes part of a file name, and is kept as written."""
+    alice, _, _ = world
+    await keep(alice, title="../../<script>")
+    with await dump(alice) as archive:
+        names = archive.namelist()
+        [entry] = json.loads(archive.read("data/artifacts.json"))
+    assert not [name for name in names if ".." in name or "<" in name]
+    assert entry["title"] == "../../<script>"
+
+
+async def test_the_json_export_holds_the_current_source(world):
+    """Only the latest, and no field at all in a space without artifacts."""
+    alice, _, _ = world
+    artifact = await two_versions(alice, "team")
+    async with transaction_scope():
+        payload = json.loads(await build_json_export(caller_for(alice).principal))
+    spaces = {space["alias"]: space for space in payload["spaces"]}
+    assert "artifacts" not in spaces["personal"]
+    [entry] = spaces["team"]["artifacts"]
+    assert entry.pop("created") <= entry.pop("updated")
+    assert entry == {
+        "id": str(artifact.id),
+        "title": "Weekly",
+        "kind": "html",
+        "description": "Spending per month",
+        "version": 2,
+        "source": "<p>1</p>",
+        "based_on": [
+            {
+                "path": "a.md",
+                "title": "Alpha",
+                "version_used": 1,
+                "state": "unchanged",
+            }
+        ],
+    }
+
+
+async def test_the_export_leaves_out_other_peoples_artifacts(world):
+    """What another member keeps in their own space is not in it."""
+    alice, bob, _ = world
+    await keep(alice, "personal", source="<p>secret</p>")
+    with await dump(bob) as archive:
+        assert json.loads(archive.read("data/artifacts.json")) == []
+        assert not [name for name in archive.namelist() if "/artifacts/" in name]
+        assert "artifacts" not in archive.read("data/current.json").decode()
