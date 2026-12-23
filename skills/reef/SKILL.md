@@ -5,8 +5,8 @@ description: Read and maintain a person's private and shared long-term Reef memo
 
 # Reef
 
-Use the `reef` CLI as the command-line counterpart to Reef's sixteen MCP
-tools. Each tool is a command; underscores become hyphens. Stdout is JSON, and
+Use the `reef` CLI as the command-line counterpart to Reef's seventeen MCP
+tools. Each tool but `keep_artifact` is a command; underscores become hyphens. Stdout is JSON, and
 application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named
 command does not cover an unusual call.
@@ -244,6 +244,10 @@ reef call recall '{"reason":"asked","question":"boiler"}'
 reef call write @/tmp/call.json
 printf '%s' '{"refs":["personal/profile.md"]}' | reef call open -
 ```
+
+Artifacts (charts, diagrams and documents an assistant made, kept
+exactly as written) go through `reef call`: `keep_artifact` keeps one, and
+`correct`, `undo` and `forget` take its id as `artifact`. `reef open` reads one.
 
 Use the named commands when possible: they handle UTF-8 files, stdin, content
 types and base64 encoding without shell-escaping large payloads.

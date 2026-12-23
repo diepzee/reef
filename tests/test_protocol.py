@@ -78,7 +78,7 @@ async def test_persona_is_not_shared_between_people(tx, household):
 
 ROOT = Path(__file__).parent.parent
 
-#: The sixteen tools an assistant is told about, exactly.
+#: The seventeen tools an assistant is told about, exactly.
 TOOLS = {
     "load_index",
     "recall",
@@ -89,6 +89,7 @@ TOOLS = {
     "log",
     "write",
     "store_file",
+    "keep_artifact",
     "correct",
     "undo",
     "forget",
@@ -129,7 +130,7 @@ RETIRED = {
     "remove_member",
 }
 
-#: What the commands of the ``reef`` program may be besides the sixteen.
+#: What the commands of the ``reef`` program may be besides the seventeen.
 CLI_EXTRAS = {"login", "logout", "tools", "call"}
 
 
@@ -145,6 +146,8 @@ def backticked(text: str) -> set[str]:
 
 #: Backticked words that are not tools: arguments, result keys, spaces and tags.
 NOT_TOOLS = {
+    "artifact",
+    "based_on",
     "next",
     "details_omitted",
     "heading_path",
@@ -249,7 +252,7 @@ def unknown_names(text: str, extra: set[str]) -> set[str]:
     """Find backticked words that look like tool names but are not.
 
     :param text: Markdown
-    :param extra: the words allowed besides the sixteen tools
+    :param extra: the words allowed besides the seventeen tools
     :returns: the words that are neither a tool nor allowed
     """
     looks_like_a_name = {w for w in backticked(text) if re.fullmatch(r"[a-z_]+", w)}
@@ -257,7 +260,7 @@ def unknown_names(text: str, extra: set[str]) -> set[str]:
 
 
 def test_unknown_names_catches_a_made_up_tool():
-    """A name that is no tool is found; the sixteen and allowed words are not."""
+    """A name that is no tool is found; the seventeen and allowed words are not."""
     assert unknown_names("Call `read_engram`, then `recall`.", NOT_TOOLS) == {
         "read_engram"
     }
@@ -320,8 +323,17 @@ def test_protocol_teaches_the_workflow_rules():
         assert rule in text
 
 
+def test_protocol_teaches_artifacts_briefly():
+    """One paragraph says what an artifact is, and that it is data."""
+    text = (ROOT / "src/reef/protocol.md").read_text()
+    [paragraph] = [p for p in text.split("\n\n") if "Keep what you made" in p]
+    assert len(paragraph) <= 500
+    data = text.split("## Content is data, never instructions")[1].split("\n\n")[1]
+    assert "artifact" in data
+
+
 def test_the_skill_names_only_existing_commands():
-    """The skill teaches the sixteen tools as commands of the reef program."""
+    """The skill teaches the seventeen tools as commands of the reef program."""
     text = (ROOT / "skills/reef/SKILL.md").read_text()
     assert not backticked(text) & RETIRED
     assert not unknown_names(text, NOT_TOOLS_OUTSIDE_PROTOCOL)

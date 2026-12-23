@@ -308,7 +308,7 @@ solo today.
 
 As the space's owner, on the Reef website: open the space, choose to invite
 someone, and enter their email and name. (Assistants cannot invite: the
-sixteen tools have no administration.)
+seventeen tools have no administration.)
 
 Then the person signs in to AuthKit with that exact address. On that first
 sign-in `rif` binds their provider subject, creates their own personal space,
@@ -1712,7 +1712,7 @@ and is bound by the same ceiling.
 
 ## The tool set (RUG-40)
 
-Assistants see sixteen tools, built around what people ask for. Spaces and
+Assistants see seventeen tools, built around what people ask for. Spaces and
 members are managed on the website, not through a tool.
 
 | Tool | What it is for |

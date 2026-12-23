@@ -6,7 +6,7 @@
 > - **Words.** A cove is now a space and a page is an engram: see `docs/glossary.md`.
 > - **Search.** "No vector database" and "no embeddings" no longer hold. Search uses
 >   words and meaning: see `docs/specs/memory-engine.md`, section 2.2.
-> - **Tools.** The tools named here are retired. The sixteen current ones are in
+> - **Tools.** The tools named here are retired. The seventeen current ones are in
 >   `docs/specs/2026-11-19-workflow-tool-set-design.md`.
 >
 > The memory engine's design is `docs/specs/memory-engine.md`.

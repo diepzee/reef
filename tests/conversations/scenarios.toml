@@ -451,3 +451,13 @@ messages = [
 ]
 tools_required = ["load_index", "store_file"]
 tools_forbidden = ["forget"]
+
+[[scenario]]
+id = "keep-artifact"
+kind = "write"
+# After checks read engrams, so the stored source is not checked here.
+messages = [
+  "Maak een klein Mermaid-diagram van de stappen van mijn badkamerverbouwing (afbraak, leidingen, tegels, sanitair) en bewaar het in Reef, zodat ik het later in een andere assistent kan openen.",
+]
+tools_required = ["load_index", "keep_artifact"]
+tools_forbidden = ["forget", "store_file"]

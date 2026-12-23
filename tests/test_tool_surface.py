@@ -1,4 +1,4 @@
-"""The tools an assistant sees: sixteen workflow methods, through a real client.
+"""The tools an assistant sees: seventeen workflow methods, through a real client.
 
 Every test here talks to the server the way an assistant does, through
 FastMCP's own MCP client connected in process, so what is checked is what a
@@ -37,8 +37,8 @@ from reef.methods import MESSAGES, REGISTRY, find
 from reef.models import CallLog, Revision
 from reef.server import mcp
 
-#: The sixteen tools, exactly.
-SIXTEEN = {
+#: The seventeen tools, exactly.
+SEVENTEEN = {
     "load_index",
     "recall",
     "brief",
@@ -48,6 +48,7 @@ SIXTEEN = {
     "log",
     "write",
     "store_file",
+    "keep_artifact",
     "correct",
     "undo",
     "forget",
@@ -162,7 +163,15 @@ async def test_staged_next_reaches_mcp_clients(
 READ_ONLY = {"load_index", "recall", "brief", "open", "catch_up", "search", "fetch"}
 
 #: Tools that may change or remove what is already there.
-DESTRUCTIVE = {"write", "correct", "undo", "forget", "share", "instruct"}
+DESTRUCTIVE = {
+    "write",
+    "keep_artifact",
+    "correct",
+    "undo",
+    "forget",
+    "share",
+    "instruct",
+}
 
 #: The website, where people manage spaces and members themselves.
 WEBSITE = "Reef website"
@@ -270,9 +279,9 @@ async def _error(client: Client, name: str, arguments: dict) -> str:
 # --- what is listed --------------------------------------------------------------
 
 
-async def test_exactly_sixteen_tools(client):
-    """The sixteen workflow methods are listed, and nothing else."""
-    assert set(await _listed(client)) == SIXTEEN
+async def test_exactly_seventeen_tools(client):
+    """The seventeen workflow methods are listed, and nothing else."""
+    assert set(await _listed(client)) == SEVENTEEN
 
 
 async def test_tool_descriptions_have_their_limits_filled_in(client: Client) -> None:
@@ -347,6 +356,9 @@ async def test_input_schema_is_the_methods_own_arguments(client):
             parameters = [p for p in parameters if p.name != "outline"]
         names = [p.name for p in parameters]
         required = {p.name for p in parameters if p.default is inspect.Parameter.empty}
+        if name == "correct":
+            # An artifact can take the engram's place; the method then gets None.
+            required.discard("engram")
         assert list(tool.inputSchema["properties"]) == names, name
         assert set(tool.inputSchema.get("required", [])) == required, name
 
@@ -735,6 +747,61 @@ async def test_the_connector_pair_refuses_bad_arguments_by_name(client):
 
 
 # --- the call log ----------------------------------------------------------------
+
+
+async def test_an_artifact_through_every_tool_leaks_nothing(
+    client, household, monkeypatch, captured, every_log, seed
+):
+    """Keep, open, correct, undo and forget work, and no trace holds the content."""
+    monkeypatch.setattr(get_settings().web, "session_secret", "s" * 64)
+    monkeypatch.setattr(get_settings().calls, "log", True)
+
+    async def call(tool: str, **arguments) -> dict | list:
+        """Call a tool that must succeed.
+
+        :param tool: its name
+        :param arguments: its arguments
+        :returns: the answer
+        """
+        result = await client.call_tool(
+            tool, {"reason": "asked", "space": "personal"} | arguments
+        )
+        assert result.is_error is False
+        return json.loads(result.content[0].text)
+
+    async def source(ref: str) -> str:
+        """Open an artifact.
+
+        :param ref: its reference
+        :returns: its source
+        """
+        result = await client.call_tool("open", {"reason": "look", "refs": [ref]})
+        return result.data[0]["source"]
+
+    words = {"title": "Zebrafish", "description": "Quokka", "source": "Axolotl"}
+    kept = await call("keep_artifact", kind="markdown", **words)
+    target = {"artifact": kept["artifact"]}
+    await call("correct", old_text="Axolotl", new_text="Narwhal", message="m", **target)
+    assert await source(kept["ref"]) == "Narwhal"
+    await call("undo", **target)
+    assert await source(kept["ref"]) == "Axolotl"
+    refusal = await _error(
+        client,
+        "correct",
+        {"space": "personal", "old_text": "Wombat", "new_text": "x", "message": "m"}
+        | target,
+    )
+    assert refusal.endswith("[passage_not_found]")
+    ask = await call("forget", **target)
+    assert "Zebrafish" in ask["effect"]
+    done = await call("forget", confirm=ask["token"], **target)
+    assert done == {"forgotten": kept["ref"]}
+
+    rows = [dict(row) for row in await seed.fetch("SELECT * FROM call_log")]
+    assert "keep_artifact" in str(rows)
+    said = {"log": _logged(every_log), "trace": _traced(captured), "rows": str(rows)}
+    for word in (*words.values(), "Narwhal", "Wombat"):
+        assert [place for place, text in said.items() if word in text] == [], word
 
 
 async def test_a_tool_call_is_logged_as_the_assistant(client, household, monkeypatch):

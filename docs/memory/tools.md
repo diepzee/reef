@@ -4,7 +4,7 @@
 
 ## What it does for a person
 
-An assistant gets sixteen tools, each matching something a person asks
+An assistant gets seventeen tools, each matching something a person asks
 for: "what do I know about…", "remember this", "add to my training log",
 "undo that". Before 20 November there were 31 tools that mirrored the
 database (read, write, edit, delete, list, for each kind of thing). Weaker
@@ -21,15 +21,16 @@ interface can reuse it.
 | `load_index` | `find.py` | Start of every conversation: protocol, persona and the index. See [index.md](index.md) |
 | `recall` | `find.py` | Answer a question from the best passages |
 | `brief` | `find.py` | Everything that bears on a topic, for advice or preparation |
-| `open` | `find.py` | Read a whole engram, a versioned part, or a stored file |
+| `open` | `find.py` | Read a whole engram, a versioned part, a stored file or an artifact |
 | `catch_up` | `find.py` | What changed since the person was last here, including dreams |
 | `remember` | `capture.py` | A short fact in the space's inbox, for later filing |
 | `log` | `capture.py` | Add one entry to a journal or log |
 | `write` | `capture.py` | Create or rewrite engrams; may carry typed links |
 | `store_file` | `capture.py` | Keep a document or image |
-| `correct` | `maintain.py` | Replace one exact passage |
-| `undo` | `maintain.py` | Restore an earlier version of an engram, or undo a dream |
-| `forget` | `maintain.py` | Delete an engram or file for good. Staged |
+| `keep_artifact` | `artifacts.py` | Keep a chart, diagram, web page or document the assistant made, or replace a kept one. Not memory: only its title and description are for search |
+| `correct` | `maintain.py` | Replace one exact passage of an engram or artifact |
+| `undo` | `maintain.py` | Restore an earlier version of an engram or artifact, or undo a dream |
+| `forget` | `maintain.py` | Delete an engram, artifact or file for good. Staged |
 | `share` | `share.py` | Move a personal engram, or one section, into a shared space. Staged |
 | `instruct` | `share.py` | Replace the persona (`meta/persona.md`). Staged |
 | `search`, `fetch` | `connector.py` | The fixed pair that ChatGPT-style connectors expect |

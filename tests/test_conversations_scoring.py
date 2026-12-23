@@ -406,22 +406,23 @@ async def test_all_tools_covered():
     """Together the scenarios require every one of Reef's tools."""
     tools = {tool.name for tool in await mcp.list_tools()}
     assert coverage(load(SCENARIOS)) == tools
-    assert len(tools) == 16
+    assert len(tools) == 17
 
 
 def test_scenarios_are_well_formed():
     """Reads come before writes, ids are unique, and writes check the memory."""
     scenarios = load(SCENARIOS)
-    assert len(scenarios) == 39
+    assert len(scenarios) == 40
     ids = [scenario["id"] for scenario in scenarios]
     assert len(ids) == len(set(ids))
     kinds = [scenario["kind"] for scenario in scenarios]
     assert kinds == sorted(kinds)  # "read" sorts before "write"
     for scenario in scenarios:
-        if (
-            scenario["kind"] == "write"
-            and "store_file" not in scenario["tools_required"]
-        ):
+        # An after check reads engrams, so it cannot see a file or an artifact.
+        unseen = {"store_file", "keep_artifact"} & {
+            tool for tool in scenario["tools_required"] if isinstance(tool, str)
+        }
+        if scenario["kind"] == "write" and not unseen:
             assert scenario["after"], scenario["id"]
 
 

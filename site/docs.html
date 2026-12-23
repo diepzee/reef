@@ -404,7 +404,7 @@ footer a:hover { color: var(--ink); }
   <tr><td><code>log</code></td><td>Adds one entry to the end of a journal, training log or meeting notes. Nothing else changes.</td></tr>
   <tr><td><code>write</code></td><td>Creates or replaces whole engrams, up to 20 at once, all or nothing.</td></tr>
   <tr><td><code>correct</code></td><td>Replaces one exact passage, leaving the rest of the engram untouched.</td></tr>
-  <tr><td><code>undo</code></td><td>Restores an earlier version of an engram.</td></tr>
+  <tr><td><code>undo</code></td><td>Restores an earlier version of an engram or artifact.</td></tr>
 </table>
 
 <h2 id="memory">What <span class="reef-name">reef</span> remembers, and how it finds it</h2>
@@ -636,8 +636,9 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 
 <h2 id="tools">Tool reference</h2>
 <p>
-  These are the sixteen tools an assistant sees over MCP, and the commands the
-  CLI mirrors. Every tool but <code>search</code> and <code>fetch</code> takes a
+  These are the seventeen tools an assistant sees over MCP. The CLI has a
+  command for each, except <code>keep_artifact</code>: use
+  <code>reef call</code> for that one. Every tool but <code>search</code> and <code>fetch</code> takes a
   <code>reason</code>: a few words from your request, which
   <span class="reef-name">reef</span> logs privately for you, to improve
   <span class="reef-name">reef</span>.
@@ -648,7 +649,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
   <tr><td><code>load_index</code></td><td>Where a conversation starts: the rules an assistant follows, your persona, and the map of every engram and file you may see. No bodies.</td></tr>
   <tr><td><code>recall</code></td><td>Answers a question with the passages that fit best, and where each comes from. That includes the text inside your files, with the page.</td></tr>
   <tr><td><code>brief</code></td><td>Gathers what bears on a topic, to advise or prepare you.</td></tr>
-  <tr><td><code>open</code></td><td>Reads whole engrams, optionally as they stood at a past date, and the text of stored files, from any page.</td></tr>
+  <tr><td><code>open</code></td><td>Reads whole engrams and artifacts, optionally as they stood at a past date, and the text of stored files, from any page.</td></tr>
   <tr><td><code>catch_up</code></td><td>What has changed in your spaces, and who changed it.</td></tr>
 </table>
 <p><b>Writing</b></p>
@@ -657,15 +658,16 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
   <tr><td><code>remember</code></td><td>Stages a fact as a dated line in the space's inbox.</td></tr>
   <tr><td><code>log</code></td><td>Adds one entry to the end of a log.</td></tr>
   <tr><td><code>write</code></td><td>Creates or replaces whole engrams.</td></tr>
-  <tr><td><code>correct</code></td><td>Replaces one exact passage of an engram.</td></tr>
-  <tr><td><code>undo</code></td><td>Restores an earlier version of an engram.</td></tr>
+  <tr><td><code>correct</code></td><td>Replaces one exact passage of an engram or artifact.</td></tr>
+  <tr><td><code>undo</code></td><td>Restores an earlier version of an engram or artifact.</td></tr>
   <tr><td><code>store_file</code></td><td>Keeps a document or an image, with a description to find it by. Reef then reads the text inside it.</td></tr>
+  <tr><td><code>keep_artifact</code></td><td>Keeps a chart, diagram, web page or document your assistant made, exactly as written, so another assistant can open it and change it.</td></tr>
 </table>
 <p><b>Changes that need your yes</b></p>
 <table>
   <tr><th>Tool</th><th>What it does</th></tr>
   <tr><td><code>share</code></td><td>Moves a personal engram, or one section of it, into a shared space.</td></tr>
-  <tr><td><code>forget</code></td><td>Deletes an engram and its history, or a stored file, for good.</td></tr>
+  <tr><td><code>forget</code></td><td>Deletes an engram or artifact and its history, or a stored file, for good.</td></tr>
   <tr><td><code>instruct</code></td><td>Replaces your persona, which every assistant of yours follows.</td></tr>
 </table>
 <p>
