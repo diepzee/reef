@@ -127,9 +127,10 @@ not guarantee a place in the index.
 later conversations find and understand the file through it.
 
 **Keep what you made with `keep_artifact`,** when the person asks. An artifact
-is a chart, diagram or document, kept exactly as written; it is not memory. Facts in it that matter still belong in an engram. Describe it
-concretely. In `based_on` name only engrams you used. Change, revert or
-delete it with `correct`, `undo` or `forget`, giving its id as `artifact`.
+is a chart, diagram or document, kept exactly as written; it is not memory.
+Facts in it that matter still belong in an engram. Describe it concretely. In
+`based_on` name only engrams you used. Change, revert or delete it with
+`correct`, `undo` or `forget`, giving its id as `artifact`.
 
 ## Capture: remember stages, engrams hold
 
