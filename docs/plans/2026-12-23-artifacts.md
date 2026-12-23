@@ -175,6 +175,7 @@ async def forget_artifact(caller, space, artifact, confirm) -> dict
 Decisions:
 - Every change returns `{"space", "artifact", "version", "ref"}`. No view link yet: there is no viewer.
 - `read_artifact` returns `kind: "artifact"`, `artifact_kind`, `title`, `description`, `source`, `version`, `engram`, `updated_at`. With `as_of` it adds that and leaves `version` out, as engrams do.
+- **Locking:** `correct` and `undo` read with `lock=True`, so a second edit waits for the first and then works on its result. `correct` without `expected_version` therefore never loses an edit; with a stale one it gets `version_conflict`. Test: `test_two_corrections_at_once_keep_both`, on two different passages.
 - `message` defaults to `"Kept"` for a new one and `"Replaced"` for an update.
 - `correct`, `undo` and `forget` take `artifact: str | None = None` as last argument before `confirm`; `engram` becomes optional in `correct`. Exactly one target, else `one_target`. A dream undo with an artifact gives `invalid_undo`.
 - The forget token holds `space`, `artifact`, `space_id`; `_take` compares `artifact` too. The effect names the title and the number of versions.
