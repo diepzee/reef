@@ -2746,10 +2746,11 @@ that is why the role was created out of band in the first place, as the
 12 August migration records.
 
 **`rif_app` logs in, and its name is inside `DATABASE_URL`** on `reef-app` and
-`reef-worker`. It is the only `rif` role in production (checked 23 December
-2026, RUG-209). The switch keeps both names working until both services use the
-new one, so nobody is locked out. It was rehearsed on a restored backup, both
-ways back included. Deploy nothing else until step 4 is done.
+`reef-worker`. **Done in production on 23 December 2026 (RUG-209): no `rif`
+role is left there.** The steps stay here for the way back. The switch keeps
+both names working until both services use the new one, so nobody is locked
+out. It was rehearsed on a restored backup, both ways back included. Deploy
+nothing else until step 4 is done.
 
 1. As `postgres`, in one transaction, rename the role and add the old name back
    as a temporary login with the same password. The stored password never
