@@ -1,3 +1,11 @@
+## [3.4.1](https://github.com/diepzee/reef/compare/v3.4.0...v3.4.1) (2026-12-23)
+
+### Bug fixes
+
+* **db:** let the production role read gather history ([#354](https://github.com/diepzee/reef/issues/354)) ([733cd56](https://github.com/diepzee/reef/commit/733cd56efbc23e7d9a91ddb9e3b03b2127129724))
+* **dream:** accept a quoted outcome with ordinary symbols (RUG-167) ([#350](https://github.com/diepzee/reef/issues/350)) ([57aa8c0](https://github.com/diepzee/reef/commit/57aa8c0bdc9b8427d62506107098af67d8834671))
+* **index:** four leftovers from the paged index review (RUG-164) ([#351](https://github.com/diepzee/reef/issues/351)) ([46d5d93](https://github.com/diepzee/reef/commit/46d5d93df3dfabdd4df0d7ffb566b3fdf895283a))
+
 ## [3.4.0](https://github.com/diepzee/reef/compare/v3.3.0...v3.4.0) (2026-12-22)
 
 ### Features
