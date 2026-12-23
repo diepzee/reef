@@ -16,7 +16,7 @@
 - Limits: source 100,000; title 200; description 2,000 characters.
 - Reference: `<space>/artifact/<id>`. Connector id: `artifact:<space>/<id>`.
 - `recall` and `search` add at most 3 artifacts, `load_index` lists at most 10 per space.
-- Every grant names `reef_app, reef, reef_probe, rif_app, rif, rif_probe` (`reef.rls._EXECUTOR_ROLES`).
+- **First finish RUG-209:** production must log in as `reef_app` before task 1 merges. Every grant here then names `reef_app, reef, reef_probe` only.
 - No artifact title, description or source in a log, trace or audit record.
 - An account without artifacts gets byte-for-byte today's answers.
 - Type hints and ReST docstrings everywhere. Words: "space" and "engram".
@@ -72,7 +72,7 @@ Decisions:
   - `test_a_stored_version_cannot_be_changed`: `UPDATE artifact_versions` is refused for `reef_probe`
   - `test_deleting_the_engram_keeps_the_artifact`: `engram_id` becomes null
   - `test_migration_and_statements_agree`: a database built by `build_by_migrating` has the same policies, constraints and `search_vector` expression as the fixture's
-  - in `test_role_grants.py`, `test_the_old_app_role_can_use_artifacts`: `rif_app` selects from both tables
+  - in `test_role_grants.py`: the check that a grant also reaches `rif_app` stops at the last migration before the rename, and `test_the_app_role_can_use_artifacts` lets `reef_app` select from both tables
 - [ ] **Step 2:** run `tests/test_artifact_storage.py tests/test_role_grants.py`. Expected: import errors.
 - [ ] **Step 3:** implement.
 - [ ] **Step 4:** run the same plus `tests/test_migration_chain.py`. Expected: all pass.
@@ -146,7 +146,7 @@ Decisions:
 - [ ] **Step 4:** run them plus `tests/test_export.py tests/test_spaces.py tests/test_account.py tests/test_testaccount_reset.py`. Expected: pass.
 - [ ] **Step 5:** commit `feat(artifacts): delete and export with the space (RUG-204)`.
 
-**Gate 1:** independent review, CI green, merge, migration seen in the production log, `rif_app` can read both tables, `load_index` and `recall` work live.
+**Gate 1:** independent review, CI green, merge, migration seen in the production log, `reef_app` can read both tables, `load_index` and `recall` work live.
 
 ---
 

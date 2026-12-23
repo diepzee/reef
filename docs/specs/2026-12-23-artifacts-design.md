@@ -67,7 +67,8 @@ and a description 2,000. Every version is kept, as for engrams.
   enforces this, so the busy `engrams` table needs no new constraint. Deleting
   the engram clears the link and keeps the artifact.
 - Deleting the space or the account removes its artifacts and all versions.
-- Grants name all six roles, `rif_app` included, and a test checks them.
+- Grants name the `reef` roles only. That needs RUG-209 first: production still
+  logs in as `rif_app`.
 - The guard that refuses private text in a shared space also checks an
   artifact's title, description and source. It compares with personal
   engrams, as today. It does not compare with personal artifacts: sharing an
@@ -156,7 +157,8 @@ follows the second on the same day.
 ## Done when
 
 - Tests prove each failure above does not happen, including a read by someone
-  outside the space, by a viewer who tries to write, and through `rif_app`.
+  outside the space, by a viewer who tries to write, and through production's
+  own role.
 - The private benchmark gives the same results before and after the third
   pull request, and a test shows that artifacts leave the ordinary results of
   `recall` unchanged.
