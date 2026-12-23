@@ -502,9 +502,10 @@ async def test_no_memory_is_made(world, seed):
     assert await counts() == before
 
 
-async def test_nothing_it_says_is_logged(world, seed, caplog):
+async def test_nothing_it_says_is_logged(world, seed, caplog, monkeypatch):
     """The call log and the log lines hold no title, description or source."""
     alice, _, _ = world
+    monkeypatch.setattr(get_settings().calls, "log", True)
     caplog.set_level(logging.DEBUG)
     words = {"title": "Zebrafish", "description": "Quokka", "source": "Axolotl"}
     kept = await keep(alice, **words)
