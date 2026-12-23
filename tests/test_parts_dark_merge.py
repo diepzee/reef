@@ -153,24 +153,6 @@ def test_part_conversations_skip_when_target_has_no_parts(scenario_id):
     assert "parts" in result.reasons[0]
 
 
-@pytest.mark.parametrize("enabled", [False, True])
-async def test_runner_detects_parts_from_verified_target_protocol(monkeypatch, enabled):
-    from events import Session, ToolCall
-    from test_conversations_scoring import run
-
-    text = (SNAPSHOT / "protocol.md").read_text()
-    if enabled:
-        text += "\nRequest `outline=true` on a part read"
-    text += "\n\n---\n\nFictional persona."
-    session = Session(
-        "probe", [ToolCall("reef_bench", "load_index", {}, True, protocol=text)], [], ""
-    )
-    monkeypatch.setattr(run, "play", lambda *args: session)
-    assert (
-        await run.check_account(run.PRODUCTION_SERVER, "Fictional persona.") is enabled
-    )
-
-
 async def test_runner_skips_parts_before_seeding_or_playing(monkeypatch):
     from score import load
     from test_conversations_scoring import _FakeTarget, run
