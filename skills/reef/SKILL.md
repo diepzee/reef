@@ -6,7 +6,7 @@ description: Read and maintain a person's private and shared long-term Reef memo
 # Reef
 
 Use the `reef` CLI as the command-line counterpart to Reef's seventeen MCP
-tools. Each tool but `keep_artifact` is a command; underscores become hyphens. Stdout is JSON, and
+tools. Each tool is a command; underscores become hyphens. Stdout is JSON, and
 application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named
 command does not cover an unusual call.
@@ -187,6 +187,19 @@ reef open 'personal/file/<key>#page=3'   # from page 3 on
   shown. Open the file's ref again from the next page to read on.
 - When you quote a file, name the page.
 
+## Artifacts
+
+An artifact is a chart, diagram or document you made, kept exactly as written.
+It is not memory. Keep one when the user asks, from a file:
+
+```bash
+reef keep-artifact personal ./plan.html --kind html --title 'Moving plan' \
+  --description 'Steps and dates of the move' --reason 'asked to keep the plan'
+```
+
+Read it back with `reef open <space>/artifact/<id>`. Pass `--artifact <id>` to
+`correct`, `undo` or `forget` to change, restore or delete it.
+
 ## Maintenance: the tidy-up ritual
 
 When the user asks for a tidy-up, or grants idle time, run three passes in
@@ -244,10 +257,6 @@ reef call recall '{"reason":"asked","question":"boiler"}'
 reef call write @/tmp/call.json
 printf '%s' '{"refs":["personal/profile.md"]}' | reef call open -
 ```
-
-Artifacts (charts, diagrams and documents an assistant made, kept
-exactly as written) go through `reef call`: `keep_artifact` keeps one, and
-`correct`, `undo` and `forget` take its id as `artifact`. `reef open` reads one.
 
 Use the named commands when possible: they handle UTF-8 files, stdin, content
 types and base64 encoding without shell-escaping large payloads.

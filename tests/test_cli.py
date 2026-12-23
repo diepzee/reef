@@ -105,6 +105,11 @@ async def _call(monkeypatch, tmp_path, argv, result=None):
     return await run(build_parser().parse_args(argv), client_class=FakeClient)
 
 
+#: A source whose line ends and odd characters must arrive unchanged.
+CRLF = "<p>caf\u00e9 </p>  \r\n\n\t".encode()
+
+ARTIFACT = "00000000-0000-0000-0000-000000000003"
+
 # Command arguments only; schemas come from the server's tool list below.
 TOOL_ARGUMENT_CASES: dict[str, tuple[list[str], list[str]]] = {
     "load_index": ([], ["--space", "household", "--folder", "notes/"]),
@@ -143,6 +148,12 @@ TOOL_ARGUMENT_CASES: dict[str, tuple[list[str], list[str]]] = {
     "store_file": (
         ["personal", "{file}", "--description", "Boiler manual."],
         ["--mime", "application/pdf", "--engram", "notes.md"],
+    ),
+    "keep_artifact": (
+        ["personal", "{crlf}", "--title", "Plan", "--kind", "html"]
+        + ["--description", "The plan"],
+        ["--message", "newer", "--based-on", '[{"engram": "notes.md", "version": 1}]']
+        + ["--artifact", ARTIFACT, "--expected-version", "2"],
     ),
     "correct": (
         [
@@ -205,6 +216,10 @@ def _cli_argument_cases() -> list[list[str]]:
             "token",
         ],
         ["forget", "personal", "--file", "attachments/manual", "--confirm", "token"],
+        ["forget", "personal", "--artifact", ARTIFACT],
+        ["undo", "personal", "--artifact", ARTIFACT],
+        ["correct", "personal", "--artifact", ARTIFACT, "--old-text", "a"]
+        + ["--new-text", "b", "--message", "fix"],
         [
             "log",
             "personal",
@@ -276,7 +291,9 @@ async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, a
     file.write_bytes(b"%PDF")
     source = tmp_path / "text.txt"
     source.write_text("Text supplied from a file.")
-    paths = {"{file}": str(file), "{text}": str(source)}
+    crlf = tmp_path / "plan.html"
+    crlf.write_bytes(CRLF)
+    paths = {"{file}": str(file), "{text}": str(source), "{crlf}": str(crlf)}
     argv = [paths.get(value, value) for value in argv]
     tool = argv[0].replace("-", "_")
 
@@ -285,6 +302,8 @@ async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, a
     called, arguments = FakeClient.calls[-1]
     assert called == tool
     validate(arguments, schemas[called])
+    if tool == "keep_artifact":
+        assert arguments["source"].encode() == CRLF
     if tool == "forget" and "--file" in argv:
         assert arguments["file"] == argv[argv.index("--file") + 1]
         assert "engram" not in arguments
@@ -1015,6 +1034,26 @@ async def test_multiple_questions_use_a_single_call(monkeypatch, tmp_path, argv)
     ]
 
 
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["correct", "personal", "--old-text", "a", "--new-text", "b", "--message", "m"],
+        ["correct", "personal", "notes.md", "--artifact", ARTIFACT, "--old-text", "a"]
+        + ["--new-text", "b", "--message", "m"],
+        ["undo", "personal"],
+        ["undo", "personal", "notes.md", "--artifact", ARTIFACT],
+        ["undo", "--artifact", ARTIFACT],
+        ["undo", "--dream", ARTIFACT, "--artifact", ARTIFACT],
+    ],
+)
+def test_one_engram_or_one_artifact(argv):
+    """A command that names neither, or both, is refused before it is sent."""
+    from reef_cli.cli import tool_call
+
+    with pytest.raises(CLIError):
+        tool_call(build_parser().parse_args(argv))
+
+
 def test_node_matches_python_for_every_tool_option(tmp_path):
     """Compare actual tool names and payloads, including file bytes and defaults."""
     import subprocess
@@ -1029,7 +1068,9 @@ def test_node_matches_python_for_every_tool_option(tmp_path):
     manual.write_bytes(b"%PDF")
     text = tmp_path / "text.txt"
     text.write_text("A café.\n")
-    paths = {"{file}": str(manual), "{text}": str(text)}
+    crlf = tmp_path / "plan.html"
+    crlf.write_bytes(CRLF)
+    paths = {"{file}": str(manual), "{text}": str(text), "{crlf}": str(crlf)}
     cases = [[paths.get(arg, arg) for arg in case] for case in _cli_argument_cases()]
     parser = build_parser()
     expected = [list(tool_call(parser.parse_args(case))) for case in cases]

@@ -333,7 +333,7 @@ def _confirmable(parser: argparse.ArgumentParser) -> None:
 
 
 def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
-    """Add one subcommand for each of the sixteen tools.
+    """Add one subcommand for each of the seventeen tools.
 
     :param sub: the subparsers of the main parser
     """
@@ -405,27 +405,51 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     store.add_argument("--folder", help="destination folder, such as house/contracts")
     store.add_argument("--description", required=True)
     store.add_argument("--engram", help="path of the engram the file belongs to")
-    correct = tool("correct", "replace one exact passage of an engram")
+    keep = tool(
+        "keep_artifact",
+        "keep a chart, diagram, web page or document you made, exactly as written",
+    )
+    keep.add_argument("space")
+    keep.add_argument("file", help="the source, as a UTF-8 file; '-' reads stdin")
+    keep.add_argument("--title", required=True)
+    keep.add_argument("--kind", required=True, help="html, svg, mermaid or markdown")
+    keep.add_argument("--description", required=True, help="what it shows")
+    keep.add_argument("--message", help="what changed and why")
+    keep.add_argument(
+        "--based-on",
+        help="engrams it was made from, as a JSON array of {engram, version}, "
+        "@file, or '-' for stdin",
+    )
+    keep.add_argument("--artifact", help="id of the artifact to replace")
+    keep.add_argument(
+        "--expected-version", type=int, help="the version you read, with --artifact"
+    )
+    correct = tool("correct", "replace one exact passage of an engram or artifact")
     correct.add_argument("space")
-    correct.add_argument("engram")
+    correct.add_argument("engram", nargs="?")
+    correct.add_argument("--artifact", help="id of an artifact, instead of an engram")
     _add_text_source(correct, "old-text")
     _add_text_source(correct, "new-text")
     correct.add_argument("--message", required=True)
     correct.add_argument("--expected-version", type=int)
     undo = tool(
-        "undo", "restore an earlier version of an engram, or undo a dream in two calls"
+        "undo",
+        "restore an earlier version of an engram or artifact, or undo a dream in "
+        "two calls",
     )
     undo.add_argument("space", nargs="?")
     undo.add_argument("engram", nargs="?")
     undo.add_argument("--version", type=int)
+    undo.add_argument("--artifact", help="id of an artifact, instead of an engram")
     undo.add_argument("--dream", help="id of a dream to undo, instead of an engram")
     undo.add_argument("--action", help="undo only this action of the dream")
     _confirmable(undo)
-    forget = tool("forget", "delete an engram or a file for good, in two calls")
+    forget = tool("forget", "delete an engram, artifact or file for good, in two calls")
     forget.add_argument("space")
     target = forget.add_mutually_exclusive_group(required=True)
     target.add_argument("--engram", help="path of the engram to forget")
     target.add_argument("--file", help="key of the file to forget")
+    target.add_argument("--artifact", help="id of the artifact to forget")
     _confirmable(forget)
     share = tool("share", "move a personal engram into a shared space, in two calls")
     share.add_argument("engram")
@@ -467,6 +491,47 @@ def _file_arguments(args: argparse.Namespace) -> dict[str, Any]:
         "mime": mime or "application/octet-stream",
         "description": args.description,
         "engram": args.engram,
+    }
+
+
+def _exact_source(file: str) -> str:
+    """Read an artifact's source without changing its line ends.
+
+    :param file: a path, or ``-`` for stdin
+    :returns: the text, exactly as stored
+    :raises CLIError: when it cannot be read as UTF-8
+    """
+    try:
+        data = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
+        return data.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise CLIError(f"could not read {file}: {exc}") from exc
+
+
+def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
+    """Read the arguments of ``keep_artifact``.
+
+    :param args: the parsed ``keep-artifact`` command
+    :returns: the arguments of the tool
+    :raises CLIError: when the source or the list of engrams cannot be used
+    """
+    based_on = None
+    if args.based_on is not None:
+        if args.file == args.based_on == "-":
+            raise CLIError("only one of the source and --based-on can read stdin")
+        based_on = _json_source(args.based_on)
+        if not isinstance(based_on, list):
+            raise CLIError("--based-on must be a JSON array")
+    return {
+        "space": args.space,
+        "title": args.title,
+        "kind": args.kind,
+        "source": _exact_source(args.file),
+        "description": args.description,
+        "message": args.message,
+        "based_on": based_on,
+        "artifact": args.artifact,
+        "expected_version": args.expected_version,
     }
 
 
@@ -532,23 +597,30 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
         }
     if tool == "store_file":
         return _file_arguments(args)
+    if tool == "keep_artifact":
+        return _artifact_arguments(args)
     if tool == "correct":
+        if (args.engram is None) == (args.artifact is None):
+            raise CLIError("correct needs either an engram or --artifact")
         return {
             "space": args.space,
             "engram": args.engram,
+            "artifact": args.artifact,
             "old_text": _text_source(args.old_text, args.old_text_file, "old-text"),
             "new_text": _text_source(args.new_text, args.new_text_file, "new-text"),
             "message": args.message,
             "expected_version": args.expected_version,
         }
     if tool == "undo":
-        if args.dream is None and (args.space is None or args.engram is None):
-            raise CLIError("undo needs a space and an engram, or --dream")
-        if args.dream is not None and args.space is not None:
-            raise CLIError("use either a space and an engram, or --dream")
+        targets = [args.engram, args.artifact, args.dream]
+        if targets.count(None) != 2 or (args.dream is None) == (args.space is None):
+            raise CLIError(
+                "undo needs a space and an engram, a space and --artifact, or --dream"
+            )
         return {
             "space": args.space,
             "engram": args.engram,
+            "artifact": args.artifact,
             "version": args.version,
             "dream": args.dream,
             "action": args.action,
@@ -559,6 +631,7 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
             "space": args.space,
             "engram": args.engram,
             "file": args.file,
+            "artifact": args.artifact,
             "confirm": args.confirm,
         }
     if tool == "share":
