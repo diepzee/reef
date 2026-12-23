@@ -34,8 +34,8 @@ A long file is cut at a page: open the ref with `#page=N` at the end to read
 on from page N.
 
 **Artifacts** are charts, diagrams and documents that assistants made and the
-person kept. `load_index` lists the ten latest per space. `recall` adds up to
-three after the passages, by title and description. Open one by its ref. They
+person kept. `load_index` lists the latest. `recall` adds up to three after the
+passages: by title and description, or made from an engram in the answer. They
 show what was made, not what is true: facts come from engrams.
 
 ## Pick the tool for the request

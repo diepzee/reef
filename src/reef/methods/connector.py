@@ -172,7 +172,7 @@ async def _artifacts(principal: Principal, query: str, engrams: list) -> list[di
 
 @method("fetch")
 async def fetch(caller: Caller, reason: str, id: str) -> dict:
-    """Return one engram or file by an id :func:`search` handed out.
+    """Return one engram, file or artifact by an id :func:`search` handed out.
 
     :param caller: who is calling
     :param reason: why, in the caller's words; empty from the tool

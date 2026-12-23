@@ -30,10 +30,12 @@ Facts in it that matter belong in an engram.
   deleted. Opening an engram names the artifacts made from it.
 - **Finding.** `recall` and `search` add at most three artifacts after their
   ordinary results. First come those whose title or description matches the
-  words, in English or Dutch. Places left go to artifacts based on an engram
+  words, in English or Dutch. Common words of either language do not count.
+  Places left go to artifacts based on an engram
   in the answer. They take no place from engrams or files.
 - **`load_index`** lists the ten latest per space, outside the index budget.
-- **`catch_up`** names every new version, with who and why.
+- **`catch_up`** names the 20 latest versions, with who and why. They take no
+  place from engrams.
 - **Privacy.** Row security decides who reads and who writes, as for engrams.
   Text copied from a personal engram is refused in a shared artifact. No
   title, description or source reaches a log.

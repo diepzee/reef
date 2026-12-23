@@ -19,6 +19,9 @@ _DEFAULT_WINDOW = timedelta(days=7)
 
 _MAX_EVENTS = 100
 
+#: Apart from the rest: many small changes to a chart hide no engram.
+_MAX_ARTIFACT_EVENTS = 20
+
 
 def _naive_local(moment: datetime) -> datetime:
     """Convert a possibly-aware moment to the naive local time rows store.
@@ -45,7 +48,8 @@ async def whats_new(
 
     :param principal: the authenticated person
     :param since: include events after this moment; the last 7 days if None
-    :param limit: maximum events returned
+    :param limit: maximum events returned, apart from the latest 20 artifact
+        versions
     :returns: one dict per event, newest first
     """
     aliases = await alias_map(principal)
@@ -74,14 +78,19 @@ async def whats_new(
         Attachment.created_at > cutoff,
         Attachment.status == AttachmentStatus.READY.value,
     )
-    artifacts = await ArtifactVersion.select(
-        ArtifactVersion.artifact_id,
-        ArtifactVersion.title,
-        ArtifactVersion.message,
-        ArtifactVersion.author_id,
-        ArtifactVersion.created_at,
-        ArtifactVersion.artifact_id.space_id,
-    ).where(ArtifactVersion.created_at > cutoff)
+    artifacts = await (
+        ArtifactVersion.select(
+            ArtifactVersion.artifact_id,
+            ArtifactVersion.title,
+            ArtifactVersion.message,
+            ArtifactVersion.author_id,
+            ArtifactVersion.created_at,
+            ArtifactVersion.artifact_id.space_id,
+        )
+        .where(ArtifactVersion.created_at > cutoff)
+        .order_by(ArtifactVersion.created_at, ascending=False)
+        .limit(_MAX_ARTIFACT_EVENTS)
+    )
     # Direct person reads are RLS-scoped to the caller's own row; co-member
     # names come from the roster functions, per space, like every other
     # surface that shows who is in the room.
@@ -119,7 +128,8 @@ async def whats_new(
         }
         for f in files
     ]
-    events += [
+    events.sort(key=lambda e: e["at"], reverse=True)
+    events = events[:limit] + [
         {
             "kind": "artifact",
             "space": aliases[a["artifact_id.space_id"]],
@@ -132,4 +142,4 @@ async def whats_new(
         for a in artifacts
     ]
     events.sort(key=lambda e: e["at"], reverse=True)
-    return [{**e, "at": e["at"].isoformat()} for e in events[:limit]]
+    return [{**e, "at": e["at"].isoformat()} for e in events]

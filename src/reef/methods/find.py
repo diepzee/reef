@@ -151,9 +151,15 @@ async def load_index(
         queries = _queries(question, questions)
     result = await _index(principal, space, folder, cursor)
     if cursor is None and folder is None:
-        async with transaction_scope():
-            if latest := await latest_artifacts(principal, space):
-                result["artifacts"] = latest
+        try:
+            async with transaction_scope():
+                latest = await latest_artifacts(principal, space)
+        except Exception as error:  # noqa: BLE001
+            # An extra: without it the protocol and the index still count.
+            logger.warning("listing artifacts failed (%s)", type(error).__name__)
+            latest = []
+        if latest:
+            result["artifacts"] = latest
     # End the index transaction before waiting on search services.
     if search:
         result["recall"] = await _recall(

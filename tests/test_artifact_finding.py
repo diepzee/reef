@@ -6,9 +6,11 @@ from datetime import timedelta
 import pytest
 from conftest import caller_for, save_as, store_as
 
+from reef import activity
 from reef.config import get_settings
+from reef.db import transaction_scope
 from reef.indexbudget import index_chars
-from reef.methods import find
+from reef.methods import connector, find
 from reef.methods.artifacts import keep_artifact
 from reef.methods.connector import fetch, search
 from reef.methods.maintain import correct
@@ -172,6 +174,62 @@ async def test_several_questions_name_theirs(world):
     assert indexes == {"Boiler plan": [0, 2, 3], "Overview": [1]}
 
 
+@pytest.mark.parametrize(
+    ("question", "related"),
+    [
+        ("What did the landlord say about the rent?", ["Overview"]),
+        ("When is the dentist?", []),
+        ("Wat zei de landlord over de huur van een huis?", ["Overview"]),
+        ("Wanneer is de tandarts?", []),
+    ],
+)
+async def test_common_words_are_no_match(world, question, related):
+    """Sharing "the" or "de" says nothing, in whichever language."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "rent.md", "Landlord raised it.")
+    await keep(alice, "Overview", based_on=[{"engram": "rent.md"}])
+    for description in (
+        "Shows what the budget is for, per month",
+        "Compares the lenders when and where they differ",
+        "Plan van de verhuis, over een week",
+        "Wat er is voor de tuin",
+    ):
+        await keep(alice, "Chart", description)
+    found = await recall(alice, question)
+    assert titles(found) == related
+    listed = (await search(caller_for(alice), "", question))["results"]
+    assert [r["title"] for r in listed if r["id"].startswith("artifact:")] == related
+
+
+@pytest.mark.parametrize(
+    "question", ["\0", "?!", "the", '"budget chart"', "budget -chart", "budget\0", "'"]
+)
+async def test_an_odd_question_gets_an_ordinary_answer(world, question, caplog):
+    """No odd question makes the search for artifacts fail."""
+    alice, _, _ = world
+    await keep(alice, "Budget chart")
+    await recall(alice, question)
+    assert "artifact search failed" not in caplog.text
+
+
+async def test_quotes_and_exclusions_keep_their_meaning(world):
+    """As in the search for engrams."""
+    alice, _, _ = world
+    await keep(alice, "Budget chart")
+    await keep(alice, "Chart of the budget")
+    assert titles(await recall(alice, '"budget chart"')) == ["Budget chart"]
+    await keep(alice, "Budget table", "Rows of numbers")
+    assert titles(await recall(alice, "budget -chart")) == ["Budget table"]
+
+
+async def test_a_question_at_the_start_brings_artifacts_too(world):
+    """The passages that load_index returns are those of recall."""
+    alice, _, _ = world
+    await keep(alice, "Boiler plan")
+    answer = await find.load_index(caller_for(alice), "", question="boiler")
+    assert titles(answer["recall"]) == ["Boiler plan"]
+
+
 async def test_only_the_space_asked_for(world):
     """Naming a space leaves the artifacts of the others out."""
     alice, _, _ = world
@@ -203,9 +261,13 @@ async def test_a_failing_artifact_search_keeps_the_answer(world, monkeypatch, ca
         """Fail as a database might, quoting what was asked."""
         raise RuntimeError("boiler secret")
 
-    monkeypatch.setattr(find, "search_artifacts", fail)
+    listed = await search(caller_for(alice), "", "boiler")
+    for module in (find, connector):
+        monkeypatch.setattr(module, "search_artifacts", fail)
     assert await recall(alice, "boiler") == before
-    assert "RuntimeError" in caplog.text
+    again = await search(caller_for(alice), "", "boiler")
+    assert again["results"] == listed["results"][:-1]
+    assert caplog.text.count("RuntimeError") == 2
     assert "boiler secret" not in caplog.text
 
 
@@ -299,6 +361,22 @@ async def test_artifacts_do_not_shrink_the_index(world, monkeypatch):
     assert "remaining" not in after
 
 
+async def test_a_failing_list_keeps_the_index(world, monkeypatch, caplog):
+    """The protocol and the index come first; the list is an extra."""
+    alice, _, _ = world
+    await keep(alice, "Chart")
+
+    async def fail(*_args, **_kwargs):
+        """Fail as a database might."""
+        raise RuntimeError("Chart secret")
+
+    monkeypatch.setattr(find, "latest_artifacts", fail)
+    answer = await find.load_index(caller_for(alice), "")
+    assert list(answer) == ["operating_protocol", "spaces"]
+    assert "RuntimeError" in caplog.text
+    assert "secret" not in caplog.text
+
+
 async def test_a_folder_page_leaves_them_out(world):
     """Only the first answer of a conversation lists them."""
     alice, _, _ = world
@@ -346,6 +424,29 @@ async def test_catch_up_names_who_changed_it(world, seed):
         caller_for(alice), "", since=(await _hour_ago(seed)).isoformat()
     )
     assert [event["message"] for event in recent["events"]] == ["Newer"]
+
+
+async def test_many_changes_push_out_no_engram(world, monkeypatch):
+    """Artifacts have places of their own in what changed."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "a.md", "one")
+    monkeypatch.setattr(activity, "_MAX_ARTIFACT_EVENTS", 2)
+    kept = await keep(alice, "Chart")
+    for old, new in (("x", "y"), ("y", "z"), ("z", "q")):
+        await correct(
+            caller_for(alice),
+            "x",
+            "team",
+            None,
+            f"<p>{old}",
+            f"<p>{new}",
+            new,
+            artifact=kept["artifact"],
+        )
+    async with transaction_scope():
+        events = await activity.whats_new(caller_for(alice).principal, limit=1)
+    assert [event.get("message") for event in events] == ["q", "z", "x"]
+    assert [event["kind"] for event in events] == ["artifact", "artifact", "engram"]
 
 
 async def _hour_ago(seed):

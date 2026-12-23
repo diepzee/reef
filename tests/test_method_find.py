@@ -810,9 +810,9 @@ async def test_batch_searches_once_per_question_and_merges_by_rank(
             both.set()
         await asyncio.wait_for(both.wait(), 2)
         return [
-            {"ref": "a", "passage": question},
-            {"ref": "b", "passage": "shared"},
-            {"ref": "c", "passage": "later"},
+            {"kind": "file", "ref": "a", "passage": question},
+            {"kind": "file", "ref": "b", "passage": "shared"},
+            {"kind": "file", "ref": "c", "passage": "later"},
         ]
 
     monkeypatch.setattr(find, "_one_question", search)

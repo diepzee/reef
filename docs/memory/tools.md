@@ -18,11 +18,11 @@ interface can reuse it.
 
 | Tool | Method module | What it is for |
 |---|---|---|
-| `load_index` | `find.py` | Start of every conversation: protocol, persona and the index. See [index.md](index.md) |
-| `recall` | `find.py` | Answer a question from the best passages |
+| `load_index` | `find.py` | Start of every conversation: protocol, persona, the index and the latest artifacts. See [index.md](index.md) |
+| `recall` | `find.py` | Answer a question from the best passages, with at most three artifacts after them |
 | `brief` | `find.py` | Everything that bears on a topic, for advice or preparation |
 | `open` | `find.py` | Read a whole engram, a versioned part, a stored file or an artifact |
-| `catch_up` | `find.py` | What changed since the person was last here, including dreams |
+| `catch_up` | `find.py` | What changed since the person was last here, including artifacts and dreams |
 | `remember` | `capture.py` | A short fact in the space's inbox, for later filing |
 | `log` | `capture.py` | Add one entry to a journal or log |
 | `write` | `capture.py` | Create or rewrite engrams; may carry typed links |
