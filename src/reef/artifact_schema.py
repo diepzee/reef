@@ -1,7 +1,7 @@
 """Row security, constraints and the search column for artifacts."""
 
 from reef.models import ArtifactKind
-from reef.search import _vector
+from reef.search import _vector, open_text
 
 #: Production's role, the owner in local development, and the test stand-in.
 _ROLES = ("reef_app", "reef", "reef_probe")
@@ -25,15 +25,15 @@ def _constraint(table: str, name: str, definition: str) -> list[str]:
 
 
 def _policies(
-    table: str, read: str, write: str, insert: str, update: bool
+    table: str, read: str, insert: str, change: str | None = None
 ) -> list[str]:
     """Return DDL that arms row security on one table.
 
     :param table: the table
     :param read: which rows a person may read
-    :param write: which rows a person may update or delete
     :param insert: which rows a person may add
-    :param update: whether rows may be changed at all
+    :param change: which rows a person may update or delete; None for none,
+        whoever asks
     :returns: SQL statements to execute in order
     """
     statements = [
@@ -45,14 +45,17 @@ def _policies(
         ),
         f"CREATE POLICY {table}_select ON {table} FOR SELECT USING ({read})",
         f"CREATE POLICY {table}_insert ON {table} FOR INSERT WITH CHECK ({insert})",
-        f"CREATE POLICY {table}_delete ON {table} FOR DELETE USING ({write})",
     ]
-    if update:
-        statements.append(
-            f"CREATE POLICY {table}_update ON {table} FOR UPDATE "
-            f"USING ({write}) WITH CHECK ({write})"
-        )
-    rights = "SELECT, INSERT, UPDATE, DELETE" if update else "SELECT, INSERT, DELETE"
+    rights = "SELECT, INSERT"
+    if change is not None:
+        statements += [
+            (
+                f"CREATE POLICY {table}_update ON {table} FOR UPDATE "
+                f"USING ({change}) WITH CHECK ({change})"
+            ),
+            f"CREATE POLICY {table}_delete ON {table} FOR DELETE USING ({change})",
+        ]
+        rights += ", UPDATE, DELETE"
     statements.extend(
         f"DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') "
         f"THEN GRANT {rights} ON {table} TO {role}; END IF; END $do$"
@@ -66,17 +69,21 @@ def artifact_statements() -> list[str]:
 
     Members of the space read, members who may write write, viewers only read.
     A version follows its artifact and a source row follows its version.
-    Neither can be changed once stored: they get no update policy and no
-    ``UPDATE`` right. A source must be an engram in the artifact's own space,
+    Neither can be changed or deleted once stored: they get no such policy and
+    no such right, and go only with their artifact, through the foreign keys.
+    A source must be an engram in the artifact's own space,
     or none at all, which is what a deleted engram leaves behind.
 
     :returns: SQL statements to apply after the three tables exist
     """
     kinds = ", ".join(f"'{kind.value}'" for kind in ArtifactKind)
+    # No tag can start in either text, so a word behind one is still found.
+    words = _vector(open_text("title"), "description", tags=False)
     version = "artifact_id IN (SELECT id FROM artifacts WHERE {})"
     source = (
         "artifact_version_id IN (SELECT v.id FROM artifact_versions v "
-        "JOIN artifacts a ON a.id = v.artifact_id WHERE a.{})"
+        "JOIN artifacts a ON a.id = v.artifact_id "
+        f"WHERE a.{_READ})"
     )
     same_space = (
         "EXISTS (SELECT 1 FROM artifact_versions v "
@@ -114,21 +121,9 @@ def artifact_statements() -> list[str]:
         ),
         (
             "ALTER TABLE artifacts ADD COLUMN IF NOT EXISTS search_vector tsvector "
-            f"GENERATED ALWAYS AS ({_vector('title', 'description')}) STORED"
+            f"GENERATED ALWAYS AS ({words}) STORED"
         ),
-        *_policies("artifacts", _READ, _WRITE, _WRITE, update=True),
-        *_policies(
-            "artifact_versions",
-            version.format(_READ),
-            version.format(_WRITE),
-            version.format(_WRITE),
-            update=False,
-        ),
-        *_policies(
-            "artifact_sources",
-            source.format(_READ),
-            source.format(_WRITE),
-            same_space,
-            update=False,
-        ),
+        *_policies("artifacts", _READ, _WRITE, change=_WRITE),
+        *_policies("artifact_versions", version.format(_READ), version.format(_WRITE)),
+        *_policies("artifact_sources", source, same_space),
     ]

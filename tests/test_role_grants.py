@@ -113,7 +113,7 @@ async def test_the_app_role_can_use_artifacts(drilled: str) -> None:
             for right in ("SELECT", "INSERT", "DELETE", "UPDATE"):
                 assert await connection.fetchval(
                     "SELECT has_table_privilege('reef_app', $1, $2)", table, right
-                ) is (right != "UPDATE" or table == "artifacts")
+                ) is (right in ("SELECT", "INSERT") or table == "artifacts")
     finally:
         await transaction.rollback()
         await connection.close()

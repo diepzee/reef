@@ -190,37 +190,33 @@ async def _current_artifacts(
     :param space_ids: the spaces to read
     :returns: per space that has any, its artifacts by title
     """
-    artifacts = (
-        await Artifact.objects()
-        .where(Artifact.space_id.is_in(space_ids))
-        .order_by(Artifact.title, Artifact.id)
+    # One statement, so a change made meanwhile cannot mix two versions.
+    rows = (
+        await Artifact.raw(
+            "SELECT a.id, a.space_id, a.title, a.kind, a.description, a.version, "
+            "a.created_at, a.updated_at, v.id AS version_id, v.source "
+            "FROM artifacts a JOIN artifact_versions v "
+            "ON v.artifact_id = a.id AND v.number = a.version "
+            "WHERE a.space_id = ANY({}) ORDER BY a.title, a.id",
+            space_ids,
+        )
         if space_ids
         else []
     )
-    if not artifacts:
-        return {}
-    versions = await ArtifactVersion.raw(
-        "SELECT v.id, v.artifact_id, v.source FROM artifact_versions v "
-        "JOIN artifacts a ON a.id = v.artifact_id AND a.version = v.number "
-        "WHERE a.space_id = ANY({})",
-        space_ids,
-    )
-    latest = {version["artifact_id"]: version for version in versions}
-    sources = await sources_of(principal, [version["id"] for version in versions])
+    sources = await sources_of(principal, [row["version_id"] for row in rows])
     found: dict[object, list[dict]] = {}
-    for artifact in artifacts:
-        version = latest[artifact.id]
-        found.setdefault(artifact.space_id, []).append(
+    for row in rows:
+        found.setdefault(row["space_id"], []).append(
             {
-                "id": str(artifact.id),
-                "title": artifact.title,
-                "kind": artifact.kind,
-                "description": artifact.description,
-                "based_on": sources.get(version["id"], []),
-                "version": artifact.version,
-                "source": version["source"],
-                "created": artifact.created_at.isoformat(),
-                "updated": artifact.updated_at.isoformat(),
+                "id": str(row["id"]),
+                "title": row["title"],
+                "kind": row["kind"],
+                "description": row["description"],
+                "based_on": sources.get(row["version_id"], []),
+                "version": row["version"],
+                "source": row["source"],
+                "created": row["created_at"].isoformat(),
+                "updated": row["updated_at"].isoformat(),
             }
         )
     return found
@@ -240,7 +236,13 @@ async def _dump_artifacts(
     :returns: what is known of each version, with its place in the archive
     """
     entries = []
-    for artifact in await Artifact.objects().order_by(Artifact.created_at, Artifact.id):
+    if not aliases:
+        return entries
+    for artifact in (
+        await Artifact.objects()
+        .where(Artifact.space_id.is_in(list(aliases)))
+        .order_by(Artifact.created_at, Artifact.id)
+    ):
         versions = (
             await ArtifactVersion.objects()
             .where(ArtifactVersion.artifact_id == artifact.id)

@@ -8,6 +8,7 @@ kept beside engrams and never becomes one: see
 import asyncio
 import contextvars
 import json
+import logging
 from datetime import timedelta
 from io import BytesIO
 from uuid import UUID, uuid4
@@ -201,8 +202,7 @@ async def test_a_viewer_reads_and_cannot_write(probe, seed, world, graph):
         await arm_raw(probe, bob)
         assert await visible(probe, ids) == [1, 1, 1]
         assert await probe.execute("UPDATE artifacts SET title = 'x'") == "UPDATE 0"
-        for table in reversed(ARTIFACT_TABLES):
-            assert await probe.execute(f"DELETE FROM {table}") == "DELETE 0"
+        assert await probe.execute("DELETE FROM artifacts") == "DELETE 0"
     assert await totals(seed) == [1, 1, 1]
 
 
@@ -267,14 +267,39 @@ class _Space:
 
 @pytest.mark.parametrize("table", ["artifact_versions", "artifact_sources"])
 async def test_a_stored_version_cannot_be_changed(probe, seed, world, table):
-    """The app role has no right to update history at all."""
+    """The app role may not update history, nor delete it and write it anew."""
     alice, _, team = world
     await seed_artifact(seed, team)
     column = "source" if table == "artifact_versions" else "engram_version"
-    with pytest.raises(asyncpg.InsufficientPrivilegeError):
-        async with probe.transaction():
-            await arm_raw(probe, alice)
-            await probe.execute(f"UPDATE {table} SET {column} = {column}")
+    for statement in (
+        f"UPDATE {table} SET {column} = {column}",
+        f"DELETE FROM {table}",
+    ):
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            async with probe.transaction():
+                await arm_raw(probe, alice)
+                await probe.execute(statement)
+
+
+async def test_deleting_the_artifact_takes_its_history(probe, seed, world):
+    """The one way out for a version, and it needs no right on the version."""
+    alice, _, team = world
+    await seed_artifact(seed, team)
+    async with probe.transaction():
+        await arm_raw(probe, alice)
+        assert await probe.execute("DELETE FROM artifacts") == "DELETE 1"
+    assert await totals(seed) == [0, 0, 0]
+
+
+@pytest.mark.parametrize("field", ["title", "description"])
+async def test_a_tag_hides_no_words_from_search(seed, world, field):
+    """Postgres stops reading at an unclosed script tag unless it is opened up."""
+    _, _, team = world
+    await seed_artifact(seed, team)
+    await seed.execute(f"UPDATE artifacts SET {field} = 'How a <script> loads lions'")
+    assert await seed.fetchval(
+        "SELECT search_vector @@ to_tsquery('english', 'lions') FROM artifacts"
+    )
 
 
 async def test_deleting_the_engram_keeps_the_artifact(probe, seed, world):
@@ -554,6 +579,21 @@ async def test_a_stale_version_is_refused(world, seed, version):
     assert await seed.fetchval("SELECT count(*) FROM artifact_versions") == 2
 
 
+async def wait_for_a_lock(seed: asyncpg.Connection) -> None:
+    """Return once some statement waits for another transaction.
+
+    :param seed: a connection that sees every session
+    """
+    for _ in range(100):
+        if await seed.fetchval(
+            "SELECT count(*) FROM pg_stat_activity "
+            "WHERE wait_event_type = 'Lock' AND datname = current_database()"
+        ):
+            return
+        await asyncio.sleep(0.05)
+    pytest.fail("nothing waited")
+
+
 async def test_two_updates_at_once_store_one(world, seed):
     """The second waits for the first, then sees that it is too late."""
     alice, bob, _ = world
@@ -575,15 +615,7 @@ async def test_two_updates_at_once_store_one(world, seed):
         second = asyncio.create_task(
             replace(bob, artifact, 1, source="b"), context=contextvars.Context()
         )
-        for _ in range(100):
-            if await seed.fetchval(
-                "SELECT count(*) FROM pg_stat_activity "
-                "WHERE wait_event_type = 'Lock' AND datname = current_database()"
-            ):
-                break
-            await asyncio.sleep(0.05)
-        else:
-            pytest.fail("the second update did not wait for the first")
+        await wait_for_a_lock(seed)
     with pytest.raises(ArtifactRefused) as error:
         await second
     assert error.value.code == "version_conflict"
@@ -673,7 +705,7 @@ PRIVATE = (
 )
 
 
-@pytest.mark.parametrize("field", ["description", "source"])
+@pytest.mark.parametrize("field", ["title", "description", "source"])
 async def test_private_text_is_refused_in_a_shared_space(world, seed, field):
     """Text from a personal engram reaches a shared space only by sharing."""
     alice, _, _ = world
@@ -683,6 +715,41 @@ async def test_private_text_is_refused_in_a_shared_space(world, seed, field):
     assert "Budget chart" not in str(error.value)
     assert await totals(seed) == [0, 0, 0]
     assert (await keep(alice, "personal", **{field: PRIVATE})).version == 1
+
+
+BUDGET = "- Rent 900\n- Insurance 120\n- Food & drinks 450\n- Train 75\n- Caf\u00e9 40\n- Gym 35"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        (
+            "<ul><li>Rent 900</li><li>Insurance 120</li><li>Food &amp; drinks 450</li>"
+            "<li>Train 75</li><li>Caf&eacute; 40</li><li>Gym 35</li></ul>"
+        ),
+        (
+            '<table><tr><td class="name">Rent</td><td>900</td></tr><tr><td>Insurance'
+            "</td><td>120</td></tr><tr><td>Food &amp; drinks</td><td>450</td></tr>"
+            "<tr><td>Train</td><td>75</td></tr><tr><td>Caf\u00e9</td><td>40</td></tr>"
+            "<tr><td>Gym</td><td>35</td></tr></table>"
+        ),
+    ],
+)
+async def test_markup_does_not_hide_private_text(world, source):
+    """A page made from a personal list says the same words between its tags."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "personal", "budget.md", f"# Mine\n\n{BUDGET}")
+    with pytest.raises(PrivateContentLeak):
+        await keep(alice, source=source)
+
+
+async def test_marked_up_text_already_there_is_not_a_leak(world):
+    """An edit of a page is judged by what it adds."""
+    alice, _, _ = world
+    items = "".join(f"<li>{line[2:]}</li>" for line in BUDGET.splitlines())
+    artifact = await keep(alice, source=items)
+    await save_as(caller_for(alice), "personal", "budget.md", f"# Mine\n\n{BUDGET}")
+    assert (await replace(alice, artifact, 1, source=f"<b>!</b>{items}")).version == 2
 
 
 async def test_text_already_in_the_artifact_is_not_a_leak(world):
@@ -744,6 +811,23 @@ async def test_a_deleted_source_keeps_no_name(world):
         assert await sources(alice, artifact, number) == [
             {"version_used": 1, "state": "deleted"}
         ]
+
+
+async def test_a_source_deleted_during_a_save_carries_over_as_deleted(world, seed):
+    """The save waits for the deletion instead of failing on it."""
+    alice, bob, _ = world
+    await save_as(caller_for(alice), "team", "gone.md", "one")
+    artifact = await keep(alice, based_on=[Source("gone.md")])
+    async with transaction_scope():
+        await delete_engram(caller_for(bob).principal, "team", "gone.md")
+        saving = asyncio.create_task(
+            replace(alice, artifact, 1), context=contextvars.Context()
+        )
+        await wait_for_a_lock(seed)
+    assert (await saving).version == 2
+    assert await sources(alice, artifact, 2) == [
+        {"version_used": 1, "state": "deleted"}
+    ]
 
 
 async def test_sources_follow_the_versions(world):
@@ -1016,3 +1100,18 @@ async def test_the_export_leaves_out_other_peoples_artifacts(world):
         assert json.loads(archive.read("data/artifacts.json")) == []
         assert not [name for name in archive.namelist() if "/artifacts/" in name]
         assert "artifacts" not in archive.read("data/current.json").decode()
+
+
+async def test_nothing_it_says_is_logged(world, caplog):
+    """Not by saving, refusing, exporting or deleting."""
+    alice, _, _ = world
+    caplog.set_level(logging.DEBUG)
+    words = {"title": "Zebrafish", "description": "Quokka", "source": "Axolotl"}
+    artifact = await keep(alice, **words)
+    with pytest.raises(ArtifactRefused) as error:
+        await replace(alice, artifact, 1, **words | {"source": "Narwhal\0"})
+    (await dump(alice)).close()
+    async with transaction_scope():
+        await delete_artifact(caller_for(alice).principal, "team", str(artifact.id))
+    logged = caplog.text + repr(error.value)
+    assert not [word for word in (*words.values(), "Narwhal") if word in logged]

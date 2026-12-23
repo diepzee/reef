@@ -62,9 +62,9 @@ Decisions:
 - Read and write predicates are those of `folder_schema.py`. A version's predicate is `artifact_id IN (SELECT id FROM artifacts ...)`, as revisions do through engrams.
 - A source row is readable when its artifact version is. Its insert check needs write access to the artifact and an engram in the same space.
 - `artifact_sources` gets no update policy and no `UPDATE` grant either. Unique: `(artifact_version_id, engram_id)`. Index: `engram_id`.
-- `artifact_versions` gets no update policy and no `UPDATE` grant.
+- `artifact_versions` gets no update policy and no `UPDATE` grant. Neither table gets a delete policy or grant: rows go only with their artifact, by cascade (review, 23 December).
 - Checks: `kind` in the four values, `version >= 1`, `number >= 1`. Unique: `(artifact_id, number)`. Indexes: `artifacts(space_id, updated_at)`.
-- `artifacts.search_vector` is generated from `search._vector("title", "description")`.
+- `artifacts.search_vector` is generated from the title and the description, both without a tag that could start (`open_text`), so a word behind `<script>` is still found.
 - The migration writes its SQL out in full in `STATEMENTS`, search expression included, and does not import `artifact_statements`: later changes must not alter history. Set `lock_timeout` to 5s. Going back drops all three tables.
 
 - [ ] **Step 1: write the failing tests**, through the `probe` role where a privilege is tested:
@@ -117,7 +117,7 @@ Decisions:
 - `based_on`: `None` on a new artifact means no sources. On an update `None` copies the rows of the previous version and `[]` clears them. At most 20, else `artifact_sources`. An unknown path gives `not_found` and stores nothing. A `version` above the engram's own gives `artifact_sources`; without one the current version is used.
 - `sources_of` gives `path`, `title`, `version_used` and `state`: `unchanged`, `changed`, `replaced` or `deleted`, the last without path or title. `replaced` comes from `links.replacement_refs` and wins over `changed`. It never reads engram bodies.
 - `artifacts_from` looks at latest versions only and gives `title` and `ref`.
-- In a shared space the guard gets title, description and source joined by newlines. The existing text is the current version's, joined the same way.
+- In a shared space the guard gets title, description and source joined by newlines, and the source again without its tags: markup between words would hide copied text. The existing text is the current version's, joined the same way.
 - Each save adds one to `Space.version`, as an engram save does.
 - An id that is not a UUID gives `None`.
 - `delete_artifact` records an audit event with ids and the version count, like `ENGRAM_DELETED`.

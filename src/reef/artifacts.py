@@ -7,6 +7,8 @@ job or a usage record, and its source is never searched.
 Every function here assumes it runs inside :func:`reef.db.transaction_scope`.
 """
 
+import html
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
@@ -43,6 +45,9 @@ ARTIFACT_PREFIX = "artifact/"
 
 #: The most engrams one version may name as its sources.
 MAX_SOURCES = 20
+
+
+_TAG = re.compile(r"<[^<>]*>")
 
 
 @dataclass(frozen=True)
@@ -120,6 +125,22 @@ def _refuse_unusable(title: str, kind: str, source: str, description: str) -> No
         raise ArtifactRefused("artifact_source")
 
 
+def _words(title: str, description: str, source: str) -> str:
+    """Return everything an artifact says, for the guard on private text.
+
+    The guard looks for a run of words, and markup between them breaks the
+    run. So the source comes twice: as it is, because a script holds text
+    too, and as it reads, without tags and with entities written out.
+
+    :param title: the title
+    :param description: the description
+    :param source: the source
+    :returns: the text to compare
+    """
+    read = html.unescape(_TAG.sub(" ", source))
+    return f"{title}\n{description}\n{source}\n{read}"
+
+
 async def _find(space: Space, artifact: str, *, lock: bool) -> Artifact | None:
     """Fetch an artifact from a space that is already resolved.
 
@@ -195,7 +216,7 @@ async def get_version_as_of(
     )
 
 
-async def _read_sources(space: Space, based_on: list[Source]) -> dict[UUID, int]:
+async def _read_sources(space: Space, based_on: list[Source]) -> list[tuple[UUID, int]]:
     """Look up the engrams a new version is based on.
 
     They are locked against deletion until the version is stored.
@@ -209,7 +230,7 @@ async def _read_sources(space: Space, based_on: list[Source]) -> dict[UUID, int]
     if len(based_on) > MAX_SOURCES:
         raise ArtifactRefused("artifact_sources")
     if not based_on:
-        return {}
+        return []
     if not all(_storable(source.path) for source in based_on):
         raise ArtifactRefused("not_found")
     rows = (
@@ -231,7 +252,30 @@ async def _read_sources(space: Space, based_on: list[Source]) -> dict[UUID, int]
         if not 1 <= version <= engram["version"]:
             raise ArtifactRefused("artifact_sources")
         used.setdefault(engram["id"], version)
-    return used
+    return list(used.items())
+
+
+async def _copied_sources(version_id: UUID) -> list[tuple[UUID | None, int]]:
+    """Read the sources of a stored version, to give them to a new one.
+
+    The engrams are locked against deletion first. One that is being deleted
+    is waited for, and then counts as deleted.
+
+    :param version_id: the stored version
+    :returns: each engram's id, None for a deleted one, and the version read
+    """
+    query = ArtifactSource.select(
+        ArtifactSource.engram_id, ArtifactSource.engram_version
+    ).where(ArtifactSource.artifact_version_id == version_id)
+    ids = [row["engram_id"] for row in await query if row["engram_id"]]
+    if ids:
+        await (
+            Engram.select(Engram.id)
+            .where(Engram.id.is_in(ids))
+            .order_by(Engram.id)
+            .lock_rows("KEY SHARE")
+        )
+    return [(row["engram_id"], row["engram_version"]) for row in await query]
 
 
 async def save_artifact(
@@ -287,12 +331,15 @@ async def save_artifact(
             principal,
             alias,
             "artifact",
-            f"{title}\n{description}\n{source}",
-            f"{previous.title}\n{previous.description}\n{previous.source}"
+            _words(title, description, source),
+            _words(previous.title, previous.description, previous.source)
             if previous
             else "",
         )
-    used = await _read_sources(space, based_on or [])
+    if based_on is None and previous is not None:
+        used = await _copied_sources(previous.id)
+    else:
+        used = await _read_sources(space, based_on or [])
     now = TimestampNow().python()
     if existing is None:
         saved = Artifact(
@@ -325,15 +372,7 @@ async def save_artifact(
         created_at=now,
     )
     await version.save()
-    rows = list(used.items())
-    if based_on is None and previous is not None:
-        rows = [
-            (row["engram_id"], row["engram_version"])
-            for row in await ArtifactSource.select(
-                ArtifactSource.engram_id, ArtifactSource.engram_version
-            ).where(ArtifactSource.artifact_version_id == previous.id)
-        ]
-    if rows:
+    if used:
         await ArtifactSource.insert(
             *(
                 ArtifactSource(
@@ -341,7 +380,7 @@ async def save_artifact(
                     engram_id=engram_id,
                     engram_version=number,
                 )
-                for engram_id, number in rows
+                for engram_id, number in used
             )
         )
     await Space.update({Space.version: Space.version + 1}).where(Space.id == space.id)
