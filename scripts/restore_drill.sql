@@ -23,7 +23,11 @@ AND EXISTS (SELECT FROM attachments WHERE space_id = s.id)
 AND NOT EXISTS (SELECT FROM memberships WHERE person_id=m.person_id AND space_id=s.id)
 LIMIT 1
 \gset
-SET LOCAL ROLE rif_app;
+-- The app's login in this dump: reef_app, or rif_app before RUG-209.
+SELECT CASE WHEN has_table_privilege('reef_app', 'engrams', 'SELECT')
+            THEN 'reef_app' ELSE 'rif_app' END AS app_role
+\gset
+SET LOCAL ROLE :"app_role";
 SELECT 1 / (NOT EXISTS (SELECT FROM engrams) AND NOT EXISTS (SELECT FROM memberships)
             AND NOT EXISTS (SELECT FROM attachments))::int AS anonymous_denied;
 SET LOCAL app.person_id = :'actor';

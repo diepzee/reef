@@ -94,7 +94,11 @@ def main():
                 time.sleep(1)
         else:
             raise TimeoutError("scratch Postgres did not start")
-        sql(b"CREATE ROLE rif_app; CREATE ROLE reef_authz NOLOGIN BYPASSRLS;")
+        # Dumps from before RUG-209 grant to rif_app, later ones to reef_app.
+        sql(
+            b"CREATE ROLE rif_app; CREATE ROLE reef_app; "
+            b"CREATE ROLE reef_authz NOLOGIN BYPASSRLS;"
+        )
         docker(
             "exec",
             "-i",

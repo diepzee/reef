@@ -2745,25 +2745,48 @@ Needs a connection that may alter roles. The migration credential cannot:
 that is why the role was created out of band in the first place, as the
 12 August migration records.
 
-**`rif`, `rif_app` and `rif_probe` log in, and their names are inside
-connection strings.** Renaming one without changing the credential in the
-same window locks the application out of its own database. On Railway that
-means the role rename and `DATABASE_URL` have to move together:
+**`rif_app` logs in, and its name is inside `DATABASE_URL`** on `reef-app` and
+`reef-worker`. It is the only `rif` role in production (checked 23 December
+2026, RUG-209). The switch keeps both names working until both services use the
+new one, so nobody is locked out. It was rehearsed on a restored backup, both
+ways back included. Deploy nothing else until step 4 is done.
 
-1. Take the rename and the variable change as one window. Do not deploy
-   anything else during it.
-2. `ALTER ROLE rif_app RENAME TO reef_app;` — the password is preserved by
-   the rename, so only the username in the DSN changes.
-3. Update `DATABASE_URL` (and `REEF_MIGRATION_DATABASE_URL` if its user is
-   the renamed role) to name `reef_app`.
-4. Redeploy. Existing connections survive a rename; new ones need the new
-   name, so a deploy is what proves it rather than uptime.
+1. As `postgres`, in one transaction, rename the role and add the old name back
+   as a temporary login with the same password. The stored password never
+   leaves the database:
 
-**Rollback** is the same statement backwards, with the variable put back:
+   ```sql
+   BEGIN;
+   SET LOCAL lock_timeout = '5s';
+   DO $do$
+   DECLARE verifier text;
+   BEGIN
+       SELECT rolpassword INTO STRICT verifier FROM pg_authid WHERE rolname = 'rif_app';
+       IF verifier NOT LIKE 'SCRAM-SHA-256$%' THEN
+           RAISE EXCEPTION 'the password would not survive a rename';
+       END IF;
+       ALTER ROLE rif_app RENAME TO reef_app;
+       EXECUTE format(
+           'CREATE ROLE rif_app LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L IN ROLE reef_app',
+           verifier);
+   END $do$;
+   COMMIT;
+   ```
 
-```sql
-ALTER ROLE reef_app RENAME TO rif_app;
-```
+2. Change the user name in `DATABASE_URL` on both services from `rif_app` to
+   `reef_app`, and redeploy both. The rest of the value stays the same.
+3. Check that no connection uses the old name, and test the app:
+
+   ```sql
+   SELECT usename, count(*) FROM pg_stat_activity GROUP BY 1;
+   ```
+
+4. `DROP ROLE rif_app;`
+
+**Way back before step 4:** put the old name back in both variables, redeploy,
+then `BEGIN; DROP ROLE rif_app; ALTER ROLE reef_app RENAME TO rif_app; COMMIT;`.
+**After step 4:** repeat step 1 with the two names swapped, then put the
+variables back.
 
 Locally, `rif` and `rif_probe` are created by `docker/initdb`, which only
 runs on an empty volume. Renaming them on an existing local cluster is the
