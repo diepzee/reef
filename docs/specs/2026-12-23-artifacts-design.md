@@ -51,8 +51,11 @@ The source goes in Postgres and not in object storage. It is text, it is
 small, and one transaction then covers the artifact and its version. The
 nightly database backup covers it too.
 
-**Limits.** A source is as long as an engram may be: 200,000 characters unless
-`REEF_ENGRAM_MAX_CHARS` says otherwise. A title holds at most 200 characters
+**Limits.** A source holds at most 100,000 characters. Claude stops handing a
+tool result to a screen at about 150,000 characters, and Claude Code cuts a
+result at 25,000 tokens by default. A larger artifact could be kept but not
+shown or read back. Raising the limit later is easy; lowering it is not. A
+title holds at most 200 characters
 and a description 2,000. Every version is kept, as for engrams.
 
 ### Access
@@ -160,8 +163,57 @@ follows the second on the same day.
 - One test conversation in Claude and one in ChatGPT keep, find, change and
   restore an artifact made by the other.
 
+## Showing an artifact inside the assistant (step 4)
+
+Checked on 23 December 2026 against the MCP Apps specification (stable
+2026-01-26 and the draft), the documentation of Claude and ChatGPT, and a
+local test. None of it is built in step 1. It changes one thing there: the
+size limit above.
+
+**What the specification asks for.** A tool names one fixed screen, and the
+app may fetch it before the tool runs. The content arrives later, as the
+tool's input or result. So Reef ships one viewer and passes the source to it.
+
+**Showing needs its own tool.** The screen is tied to a tool, not to one
+result. If `open` had a screen, every engram would open one too. Step 4
+therefore adds a tool such as `show_artifact`. The source goes to the viewer in
+`_meta`, which both the specification and ChatGPT keep away from the model;
+the text part says what is shown.
+
+**The artifact runs in a locked inner frame**, never in the viewer itself. The
+viewer may call Reef's tools as the reader, and a co-member wrote the artifact.
+A local test used the policy the specification prescribes, with no inner
+frames allowed, and an inline (`srcdoc`) frame with only `allow-scripts`:
+
+| | Chromium 161 | WebKit 27.2 | Firefox 162 |
+|---|---|---|---|
+| The artifact runs | yes | yes | yes |
+| Reads the viewer's page or storage | no | no | no |
+| Sends data to another site, by request, image or navigation | no | no | no |
+| Sends a request to the viewer's own address | yes | no | yes |
+| Sends a message straight to the app around the viewer | yes | yes | yes |
+
+- The viewer must give the inner frame its own policy that also blocks the
+  viewer's address.
+- The app must ignore messages that do not come from the viewer itself. It can
+  tell them apart, but whether Claude and ChatGPT do is not documented. Test
+  this in both before building; if either accepts one, do not ship step 4 there.
+- Neither documents inline frames. A frame from Reef's own viewer domain is no
+  way out: Claude allows embedded sites in custom connectors only for a limited
+  set of organisations, and ChatGPT reviews them extra strictly.
+
+**Where it shows.** Claude: web, desktop, iOS and Android, for all users.
+Claude Code: text only. ChatGPT: custom servers on the web only, and documented
+for Business, Enterprise and Edu.
+
+**Already there:** the FastMCP version Reef uses (3.4.16) can declare screens.
+
+**The order of the steps may change.** Showing an artifact in Claude does not
+need the viewer domain of step 2. If the test in the real apps passes, step 4
+can come first. Decide after step 1.
+
 ## Left for later steps
 
 - The viewer's domain, which step 2 needs.
-- Which ChatGPT plan Wouter uses, and whether Claude on a phone shows MCP Apps
-  screens. Both only matter for step 4.
+- Which ChatGPT plan Wouter uses. It decides whether ChatGPT can change
+  artifacts and show them.

@@ -13,7 +13,7 @@
 ## Global constraints
 
 - Kinds: `html`, `svg`, `mermaid`, `markdown`. A kind never changes.
-- Limits: source `get_settings().engrams.max_chars`; title 200; description 2,000 characters.
+- Limits: source 100,000; title 200; description 2,000 characters.
 - Reference: `<space>/artifact/<id>`. Connector id: `artifact:<space>/<id>`.
 - `recall` and `search` add at most 3 artifacts, `load_index` lists at most 10 per space.
 - Every grant names `reef_app, reef, reef_probe, rif_app, rif, rif_probe` (`reef.rls._EXECUTOR_ROLES`).
@@ -50,7 +50,7 @@
 **Files:** create `artifact_schema.py`, the migration, `tests/test_artifact_storage.py`. Modify `models.py` (tables and `TABLES`), `limits.py`, `tests/conftest.py` (schema fixture, `CONTENT_TABLES`), `scripts/provision_app_role.py` (its table list), `tests/test_role_grants.py`.
 
 **Produces:**
-- `limits.ARTIFACT_TITLE_CHARS = 200`, `limits.ARTIFACT_DESCRIPTION_CHARS = 2_000`
+- `limits.ARTIFACT_SOURCE_CHARS = 100_000`, `limits.ARTIFACT_TITLE_CHARS = 200`, `limits.ARTIFACT_DESCRIPTION_CHARS = 2_000`
 - `models.ArtifactKind(StrEnum)` with the four kinds
 - `models.Artifact`: `id`, `space_id` (cascade), `engram_id` (null, set null), `title`, `kind`, `description`, `version`, `created_at`, `updated_at`
 - `models.ArtifactVersion`: `id`, `artifact_id` (cascade), `number`, `title`, `description`, `source`, `message`, `author_id` (null, set null), `channel`, `created_at`
@@ -116,7 +116,7 @@ Decisions:
   - `test_an_update_needs_the_version_it_read` and `test_a_stale_version_is_refused`
   - `test_two_updates_at_once_store_one`: two connections with `expected_version=1`; one succeeds, one gets `version_conflict`, numbers are `[1, 2]`
   - `test_the_kind_is_fixed`
-  - `test_limits`, parametrised: title 201, description 2,001, source `max_chars + 1`, empty title, empty description, empty source, NUL, kind `react`
+  - `test_limits`, parametrised: title 201, description 2,001, source 100,001, empty title, empty description, empty source, NUL, kind `react`
   - `test_a_bad_id_is_not_found`, parametrised: `"budget"`, `"../x"`, `""`, a random UUID
   - `test_private_text_is_refused_in_a_shared_space`: once in the description, once in the source; the same text is accepted in `personal`
   - `test_a_viewer_is_told_it_is_read_only`: `ReadOnlyMembership`
@@ -271,6 +271,6 @@ Decisions:
 - [ ] **Step 1:** run `just eval-private` on `main` and on the branch, on the same seeded database. Expected: the same results per question.
 - [ ] **Step 2:** independent review, CI green. Merge pull request 2, wait for the deploy, then merge 3. Check `load_index` and `recall` live.
 - [ ] **Step 3:** with the made-up test account in production, run one conversation in Claude and one in ChatGPT. Claude keeps a chart; ChatGPT finds it, changes one value and goes back; then the other way round. Expected: exact sources and version numbers.
-- [ ] **Step 4:** close RUG-204's first step with a comment (what, how, deviations and reasons). Create child tickets for the viewer, the public link and showing it inside the assistant.
+- [ ] **Step 4:** close RUG-204's first step with a comment (what, how, deviations and reasons). Create child tickets for the viewer, the public link and showing it inside the assistant. The last one starts with the test in the real apps that the design describes.
 
 If ChatGPT offers only `search` and `fetch` on the plan used, it can read an artifact but not change it. Record that in step 3 and test the change with Codex.
