@@ -23,7 +23,7 @@ The rest of this document is a proposal.
   step 3, and showing it inside the assistant step 4.
 - React, artifacts that store data, and sharing an artifact to another space.
 - A list or editor in the web app. The frontend will be redone.
-- Folders. An artifact can belong to an engram, which places it well enough.
+- Folders.
 
 ## What would make it a failure
 
@@ -37,13 +37,14 @@ The rest of this document is a proposal.
 
 ### Storage
 
-Two tables, both in Postgres.
+Three tables, all in Postgres.
 
-- `artifacts`: `id`, `space_id`, `engram_id` (optional), `title`, `kind`,
-  `description`, `version`, `created_at`, `updated_at`.
+- `artifacts`: `id`, `space_id`, `title`, `kind`, `description`, `version`,
+  `created_at`, `updated_at`.
 - `artifact_versions`: `artifact_id`, `number`, `title`, `description`,
   `source`, `message`, `author_id`, `channel`, `created_at`. The pair
   `artifact_id`, `number` is unique.
+- `artifact_sources`: the engrams a version is based on, if any. See "Sources".
 
 `kind` is `html`, `svg`, `mermaid` or `markdown`, and does not change.
 
@@ -60,12 +61,12 @@ and a description 2,000. Every version is kept, as for engrams.
 
 ### Access
 
-- Both tables get forced row-level security, with the rules engrams have:
+- All three tables get forced row-level security, with the rules engrams have:
   members of the space read, members who may write write, viewers only read.
   A version follows its artifact. Nobody may change a stored version.
-- An artifact and its engram must be in the same space. The write policy
+- A source and its artifact must be in the same space. The write policy
   enforces this, so the busy `engrams` table needs no new constraint. Deleting
-  the engram clears the link and keeps the artifact.
+  the engram empties the source row and keeps the artifact.
 - Deleting the space or the account removes its artifacts and all versions.
 - Grants name the `reef` roles only. That needs RUG-209 first: production still
   logs in as `rif_app`.
@@ -76,13 +77,44 @@ and a description 2,000. Every version is kept, as for engrams.
   only way to move it, and the guard would close that way. The tool's
   description tells the assistant to ask first.
 
+### Sources
+
+An artifact **may** be based on engrams. It does not have to be: a diagram
+sketched in a chat has no source and is complete without one. Wouter decided
+this on 23 December 2026. Astra, Neon and Claude each worked out the rest
+independently and agreed on its core.
+
+- The assistant names the engrams it used when it saves the artifact, each
+  with the version it read. It leaves them out when there are none. It does not
+  ask the person for them or look for some.
+- They belong to a version of the artifact. `correct` keeps them. A full
+  replacement keeps them unless it sends a new list; an empty list clears them.
+  `undo` brings back the list of the version it restores.
+- The version read matters: another assistant may change the engram between
+  reading and saving, and what was read cannot be worked out afterwards.
+- `open` on an artifact lists its sources and says of each whether it is
+  `unchanged`, `changed`, `replaced` or `deleted`. `replaced` is checked
+  separately, because an engram that another one replaces keeps its version. A
+  deleted source keeps no name. Without sources there is no list and no notice.
+- `open` on an engram lists the artifacts whose latest version names it.
+- Sources are what the assistant said it used, not proof. The answer calls
+  them that.
+- A source must be in the artifact's own space. Links between spaces come when
+  someone needs them; both ends must then be readable, counts included.
+- Saving an engram does no extra work. Nothing is read from the source text,
+  where `[[1,2],[3,4]]` is ordinary JavaScript.
+
+Not chosen: a link in an engram's text, such as `[[artifact/<id>]]`. It puts
+unreadable ids in notes, and the source list covers the main need. A decision
+that cites one version of a chart would need it; that can be added later.
+
 ### Tools
 
 One new tool. The others gain an `artifact` argument.
 
 | The person says | What the assistant calls |
 |---|---|
-| "Keep this in Reef" | `keep_artifact(space, title, kind, source, description, engram?)` |
+| "Keep this in Reef" | `keep_artifact(space, title, kind, source, description, based_on?)` |
 | "Make it completely different" | `keep_artifact(..., artifact, expected_version)` stores a new version |
 | "Change the chart to weekly" | `correct(space, artifact, old_text, new_text, message)` |
 | "Open my budget dashboard" | `recall` or `search`, then `open` |
@@ -108,6 +140,10 @@ Search matches the title and description, never the source.
 `kind: artifact`. They take no place from engrams or files and never enter
 that ranking. RUG-77 showed what a new kind of row does there: files pushed
 out engrams, and right answers in the first five fell from 38 to 29 of 40.
+An artifact based on an engram that `recall` returns comes along too, so a
+question about the budget leads to its chart. Artifacts found by their own words
+go first, and the limit of three covers both.
+
 `recall` answers with a list, so a separate field would change its shape for
 every assistant; adding at the end does not.
 
