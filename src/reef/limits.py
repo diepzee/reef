@@ -17,3 +17,13 @@ FOLDER_MAX_DEPTH = 8
 
 #: The shortest signing secret for session cookies and staged tokens.
 MIN_SECRET_LENGTH = 64
+
+#: The longest source of an artifact in characters. Claude stops handing a tool
+#: result to a screen at about 150,000; changing this needs no migration.
+ARTIFACT_SOURCE_CHARS = 100_000
+
+#: Artifact title column width in characters; changing it needs a migration.
+ARTIFACT_TITLE_CHARS = 200
+
+#: Artifact description column width in characters; changing it needs a migration.
+ARTIFACT_DESCRIPTION_CHARS = 2_000

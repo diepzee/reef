@@ -26,6 +26,7 @@ from opentelemetry.sdk.trace.export import (
 from piccolo.table import create_db_tables, drop_db_tables
 
 from reef.access import Principal
+from reef.artifact_schema import artifact_statements
 from reef.attachments import add_attachment
 from reef.db import DB, transaction_scope
 from reef.dream_schema import dream_statements
@@ -377,6 +378,7 @@ async def schema():
         + gather_statements()
         + jumpstart_statements()
         + folder_statements()
+        + artifact_statements()
         + ONBOARDING_STATEMENTS[2:]
     ):
         await DB._run_in_new_connection(statement)
@@ -384,9 +386,12 @@ async def schema():
         yield
     finally:
         # The suite deliberately rebuilds its test schema, so it cannot restore
-        # pre-run data. Do remove this branch-only table: older worktrees cannot
-        # know to drop it and compare their schema against their migration chain.
+        # pre-run data. Do remove these branch-only tables: older worktrees cannot
+        # know to drop them and compare their schema against their migration chain.
         await DB._run_in_new_connection("DROP TABLE IF EXISTS gather_provenance")
+        await DB._run_in_new_connection(
+            "DROP TABLE IF EXISTS artifact_sources, artifact_versions, artifacts"
+        )
         assert (
             await DB._run_in_new_connection(
                 "SELECT to_regclass('gather_provenance') AS remaining"

@@ -36,7 +36,13 @@ from piccolo.columns.defaults.timestamptz import TimestamptzNow
 from piccolo.table import Table
 
 from reef.db import DB
-from reef.limits import FILENAME_CHARS, FOLDER_NAME_CHARS, MIME_CHARS
+from reef.limits import (
+    ARTIFACT_DESCRIPTION_CHARS,
+    ARTIFACT_TITLE_CHARS,
+    FILENAME_CHARS,
+    FOLDER_NAME_CHARS,
+    MIME_CHARS,
+)
 
 
 def utc_now() -> datetime:
@@ -835,6 +841,63 @@ class GatherProvenance(Table, tablename="gather_provenance", db=DB):
     evidence = JSONB(default={})
 
 
+class ArtifactKind(StrEnum):
+    """What an artifact's source is written in. It never changes."""
+
+    HTML = "html"
+    SVG = "svg"
+    MERMAID = "mermaid"
+    MARKDOWN = "markdown"
+
+
+class Artifact(Table, tablename="artifacts", db=DB):
+    """Something an assistant made, such as a page or a chart, kept in a space.
+
+    Not an engram, and never read as memory. The row holds what its latest
+    version says of itself; the sources are in :class:`ArtifactVersion`.
+    Search reads a generated ``search_vector`` made from the title and the
+    description, see :func:`reef.artifact_schema.artifact_statements`.
+    """
+
+    id = UUID(primary_key=True, default=uuid4)
+    space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade)
+    title = Varchar(length=ARTIFACT_TITLE_CHARS)
+    kind = Varchar(length=20, choices=ArtifactKind)
+    description = Varchar(length=ARTIFACT_DESCRIPTION_CHARS)
+    version = Integer(default=1)
+    created_at = Timestamp(default=TimestampNow())
+    updated_at = Timestamp(default=TimestampNow())
+
+
+class ArtifactVersion(Table, tablename="artifact_versions", db=DB):
+    """One version of an artifact, complete. Never updated."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    artifact_id = ForeignKey(Artifact, null=False, on_delete=OnDelete.cascade)
+    number = Integer()
+    title = Varchar(length=ARTIFACT_TITLE_CHARS)
+    description = Varchar(length=ARTIFACT_DESCRIPTION_CHARS)
+    source = Varchar(length=None)
+    message = Varchar(length=None)
+    author_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.set_null)
+    channel = Varchar(null=True, default=None)
+    created_at = Timestamp(default=TimestampNow())
+
+
+class ArtifactSource(Table, tablename="artifact_sources", db=DB):
+    """An engram the assistant says it used for one version of an artifact.
+
+    ``engram_id`` is null once that engram is deleted.
+    """
+
+    id = UUID(primary_key=True, default=uuid4)
+    artifact_version_id = ForeignKey(
+        ArtifactVersion, null=False, on_delete=OnDelete.cascade
+    )
+    engram_id = ForeignKey(Engram, null=True, default=None, on_delete=OnDelete.set_null)
+    engram_version = Integer()
+
+
 TABLES = [
     Person,
     Space,
@@ -864,4 +927,7 @@ TABLES = [
     Dream,
     DreamAction,
     GatherProvenance,
+    Artifact,
+    ArtifactVersion,
+    ArtifactSource,
 ]
