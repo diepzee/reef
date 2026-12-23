@@ -1,6 +1,6 @@
 # Artifacts, step 1: keep, find, edit, go back
 
-Date: 23 December 2026. Status: draft, waiting for Wouter's approval. Ticket: RUG-204.
+Date: 23 December 2026. Status: approved by Wouter on 23 December 2026. Ticket: RUG-204.
 
 ## Why
 
@@ -190,16 +190,82 @@ and an account without artifacts gets the same answers as today. Between the
 second and the third an artifact can be kept but not found, so the third
 follows the second on the same day.
 
-## Done when
+## Acceptance criteria
 
-- Tests prove each failure above does not happen, including a read by someone
-  outside the space, by a viewer who tries to write, and through production's
-  own role.
-- The private benchmark gives the same results before and after the third
-  pull request, and a test shows that artifacts leave the ordinary results of
-  `recall` unchanged.
-- One test conversation in Claude and one in ChatGPT keep, find, change and
-  restore an artifact made by the other.
+Step 1 is done when every box is ticked. A box is ticked only after its proof
+has run and passed on the final code. "Test" means an automated test in the
+repository; plan task numbers are in brackets.
+
+### Keeping and changing
+
+- [ ] **A1. Exact source.** What `open` returns equals what was kept, character
+  for character: trailing spaces, CRLF, emoji and `</script>` included. Test [2, 4]
+- [ ] **A2. Every version stays.** After a change, the old source, title and
+  author can still be read. Nobody can alter a stored version. Test [1, 2]
+- [ ] **A3. No lost edits.** Two replacements at once: one succeeds, the other
+  gets `version_conflict`. Two corrections of different passages at once: both
+  are kept. No version number is used twice. Test [2, 4]
+- [ ] **A4. Going back works.** `undo` stores the old source, title and sources
+  as a new version. Test [4]
+- [ ] **A5. Bad input is refused in plain words and stores nothing.** Too long,
+  empty, a NUL character, an unknown kind, a passage that occurs twice, an id
+  that does not exist. Never a database error. Test [2, 4]
+- [ ] **A6. Deleting takes two calls,** and a confirmation for one artifact
+  cannot delete another. Test [4]
+- [ ] **A7. Sources are optional.** Without them there is no list and no notice.
+  With them, each says `unchanged`, `changed`, `replaced` or `deleted`. Test [2, 4]
+
+### Finding
+
+- [ ] **F1. Found by title and description,** in English and Dutch, and through
+  an engram it is based on. Test [6]
+- [ ] **F2. Memory search does not change.** The ordinary results of `recall`
+  and `search` are the same with and without artifacts, in the same order. At
+  most three artifacts follow. Test [6], and the private benchmark gives the
+  same results per question before and after [8]
+- [ ] **F3. The index lists the ten latest per space** and loses no engram to
+  them. Test [7]
+- [ ] **F4. No artifacts, no difference.** `load_index`, `recall`, `search`,
+  `open` and `catch_up` answer such an account exactly as today, apart from
+  the protocol text. Test [4, 6, 7]
+
+### Privacy and safety
+
+- [ ] **P1. Outsiders learn nothing.** They get the same answer for an artifact
+  they may not see as for one that does not exist. Test, through a role with
+  production's rights [1, 4, 6]
+- [ ] **P2. Viewers can read and cannot write.** Test [1, 2]
+- [ ] **P3. Private text stays private.** Text copied from a personal engram is
+  refused in a shared artifact's title, description and source. Test [2]
+- [ ] **P4. A source never becomes memory.** Keeping, changing and restoring
+  makes no engram, vector, job or usage record, and a word that is only in the
+  source finds nothing. Test [4, 6]
+- [ ] **P5. No content in logs.** Title, description and source appear in no
+  log, trace or audit record. Test [2, 4]
+
+### Leaving
+
+- [ ] **L1. Deleting is complete.** Deleting the space, the account or the test
+  account's data leaves no row behind. A shared artifact survives its author.
+  Test [3]
+- [ ] **L2. The export is complete.** The full dump holds every version, byte
+  for byte, under safe file names. The JSON export holds the current source.
+  Nobody else's artifacts are in it. Test [3]
+
+### In production
+
+- [ ] **R1. Each pull request** has green checks and a review by a fresh
+  reviewer with no serious finding left open. The full test suite passes, apart
+  from the nine HEIC tests that fail only on this Mac.
+- [ ] **R2. Live after each merge:** the migration is in the log, `reef_app` can
+  read the three tables, and `load_index` and `recall` work.
+- [ ] **R3. Two providers, both ways.** With the made-up test account, Claude
+  keeps a chart and ChatGPT finds it, changes one value and goes back; then the
+  other way round. Sources and version numbers are exact. If ChatGPT offers
+  only `search` and `fetch`, Codex does the changing and the ticket says so.
+
+R2 and R3 need Wouter's yes for each merge. Everything else can be reached on
+the branch.
 
 ## Showing an artifact inside the assistant (step 4)
 
