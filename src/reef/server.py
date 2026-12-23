@@ -549,6 +549,7 @@ async def _recall_parts(
     follow read_before or read_after (null means that end), or read the whole.
     Use the whole ref for comparisons, complete lists, before write, or when
     a second part would be needed. Copy supplied refs; correct needs exact text.
+    At most three artifacts, found by title and description, may come last.
 
     :param question: one question, or use questions instead
     :param questions: 1 to 5 questions. Results interleave by rank and list
@@ -584,6 +585,7 @@ async def recall(
     inside a file names its page, and its ref ends in #page=N.
     An overview written by dreaming may be added after the ordinary results;
     its linked sources are the evidence, and limit counts only ordinary results.
+    At most three artifacts, found by title and description, may come last.
     A result that moved up may say why. For engrams, engram_chars is the full
     body length in characters. passage_is_partial=true means text is omitted.
     Use the supplied read_more open call for relevant partial results before

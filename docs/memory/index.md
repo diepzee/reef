@@ -20,6 +20,9 @@ and `recall` still finds every engram, listed or not.
   `backfill_index_fields` job fills lines that are out of date.
 - `indexbudget.index_chars` measures the index as JSON, protocol and
   persona excluded.
+- A first call also gets `artifacts`: per space the ten latest, with the
+  total. It stays outside the budget, so it never costs an engram its line.
+  See [artifacts.md](artifacts.md).
 - **Within the budget** the complete filtered listing is returned in path
   order, including descendants on a folder call.
 - **Past the budget**, `indexpages.overview` reserves space for the next

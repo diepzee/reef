@@ -1,0 +1,72 @@
+# Artifacts
+
+**Status:** built in December 2026 (RUG-204, step 1).
+
+## What it does for a person
+
+An assistant makes a chart, a diagram, a web page or a document. The person
+asks to keep it. Any other assistant of theirs can then open it, change it, or
+go back to an earlier version. Members of a shared space can do the same.
+
+## How it works
+
+An artifact lives in a space, like an engram, but **it is not memory**. Its
+source is never searched, embedded, quoted by `recall` or read by a dream.
+Facts in it that matter belong in an engram.
+
+| The person says | What happens |
+|---|---|
+| "Keep this chart" | `keep_artifact` stores the exact source with a title and a description |
+| "Open my budget chart" | `recall` finds it, `open` reads it |
+| "Change the rent to 900" | `correct` replaces one exact passage |
+| "Go back to yesterday's" | `open` with `as_of` gives `version_then`; `undo` restores that number |
+| "Delete it" | `forget`, in two calls |
+
+- **Versions.** Every change adds a complete version. The app may add and read
+  versions, never alter them. Two changes at once wait for each other. A
+  replacement on an old version is refused.
+- **Sources.** A version may name the engrams it was made from, in the same
+  space. `open` then says whether each is unchanged, changed, replaced or
+  deleted. Opening an engram names the artifacts made from it.
+- **Finding.** `recall` and `search` add at most three artifacts after their
+  ordinary results. First come those whose title or description matches the
+  words, in English or Dutch. Places left go to artifacts based on an engram
+  in the answer. They take no place from engrams or files.
+- **`load_index`** lists the ten latest per space, outside the index budget.
+- **`catch_up`** names every new version, with who and why.
+- **Privacy.** Row security decides who reads and who writes, as for engrams.
+  Text copied from a personal engram is refused in a shared artifact. No
+  title, description or source reaches a log.
+- **Leaving.** Deleting a space deletes its artifacts. The full export holds
+  every version.
+
+The code is in `artifacts.py` (storage and search), `artifact_schema.py`
+(tables and rights) and `methods/artifacts.py` (what the tools do).
+
+## Limits
+
+| What | Limit |
+|---|---|
+| Source | 100,000 characters |
+| Title, description | 200 and 2,000 characters |
+| Engrams named as sources | 20 per version |
+
+## Decisions
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 22 Dec 2026 | Artifacts stay separate from engrams | Wouter | They are what was made, not what is known |
+| 23 Dec 2026 | Naming sources is optional | Wouter | Not every artifact comes from memory |
+| 23 Dec 2026 | No search by meaning | Design | It needs its own vectors and job; add it when real searches miss artifacts |
+
+## Known limits and open work
+
+- No viewer on the website, no public link and no showing inside the
+  assistant yet. The design describes these as later steps.
+- A question in another language than the description may miss an artifact.
+  The list in `load_index` covers part of that.
+- `search` and `fetch` can read an artifact, not change one.
+
+## Links
+
+- Design: [`2026-12-23-artifacts-design.md`](../specs/2026-12-23-artifacts-design.md)

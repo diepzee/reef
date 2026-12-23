@@ -21,8 +21,11 @@ resolves it again under the caller, so an id for something the caller may
 not read gets the same ``not_found`` as one for nothing at all.
 """
 
+import logging
+
 from reef import filetext, usage
 from reef.access import AccessDenied, Principal
+from reef.artifacts import search_artifacts
 from reef.attachments import get_attachment
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -31,12 +34,15 @@ from reef.gather_provenance import STALE_NOTICE, markings
 from reef.library import display_name
 from reef.links import replacement_refs
 from reef.methods import Caller, method
+from reef.methods.artifacts import read_artifact
 from reef.models import AccessKind
 from reef.protocol import build_instructions
 from reef.search import search_engrams
 
+logger = logging.getLogger(__name__)
+
 #: The kinds of thing a connector id names.
-_ID_KINDS = ("engram", "file")
+_ID_KINDS = ("engram", "file", "artifact")
 
 #: What an engram's id started with before the rename. Still accepted.
 _OLD_ENGRAM_KIND = "page"
@@ -57,9 +63,9 @@ PROTOCOL_TITLE = "How to use this memory — read before answering"
 def _connector_id(kind: str, space: str, locator: str) -> str:
     """Build the id :func:`search` hands out and :func:`fetch` takes back.
 
-    :param kind: ``engram`` or ``file``
+    :param kind: ``engram``, ``file`` or ``artifact``
     :param space: the caller's name for the space
-    :param locator: the engram's path or the file's key
+    :param locator: the engram's path, the file's key or the artifact's id
     :returns: the id
     """
     return f"{kind}:{space}/{locator}"
@@ -132,7 +138,36 @@ async def search(caller: Caller, reason: str, query: str) -> dict:
             title = hit["title"] or hit["path"]
             url = _app_url(hit["space"], hit["path"])
         results.append({"id": identifier, "title": title, "url": url})
+    engrams = [hit for hit in hits if hit["kind"] == "page"]
+    for artifact in await _artifacts(caller.principal, query, engrams):
+        results.append(
+            {
+                "id": _connector_id(
+                    "artifact", artifact["space"], artifact["artifact"]
+                ),
+                "title": artifact["title"],
+                "url": _app_url(artifact["space"], ""),
+            }
+        )
     return {"results": results}
+
+
+async def _artifacts(principal: Principal, query: str, engrams: list) -> list[dict]:
+    """Find the artifacts that go after the ordinary results.
+
+    :param principal: the caller
+    :param query: the words searched for
+    :param engrams: the engrams that were found
+    :returns: what :func:`reef.artifacts.search_artifacts` returns; nothing
+        when it fails, so the ordinary results still count
+    """
+    try:
+        async with transaction_scope():
+            return await search_artifacts(principal, [query], None, engrams)
+    except Exception as error:  # noqa: BLE001
+        # The class only: a message can quote the query.
+        logger.warning("artifact search failed (%s)", type(error).__name__)
+        return []
 
 
 @method("fetch")
@@ -167,6 +202,8 @@ async def fetch(caller: Caller, reason: str, id: str) -> dict:
         try:
             if kind == "file":
                 found = await _file(principal, id, space, locator)
+            elif kind == "artifact":
+                found = await _artifact(principal, id, space, locator)
             else:
                 found = await _engram(principal, id, space, locator)
         # A space the caller has no name for: as good as nothing there.
@@ -215,6 +252,36 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
             "kind": "file",
             "mime": attachment.mime,
             "folder": paths.get(attachment.folder_id, {}).get("path"),
+        },
+    }
+
+
+async def _artifact(
+    principal: Principal, id: str, space: str, artifact: str
+) -> dict | None:
+    """Fetch an artifact, its complete source as the text.
+
+    :param principal: the caller
+    :param id: the id asked for
+    :param space: the caller's name for the space
+    :param artifact: the artifact's own id
+    :returns: the connector payload, or None when there is no such artifact
+    :raises AccessDenied: when the caller has no space of that name
+    """
+    found = await read_artifact(principal, space, artifact, None, None)
+    if found is None:
+        return None
+    return {
+        "id": id,
+        "title": found["title"],
+        "text": found["source"],
+        "url": _app_url(space, ""),
+        "metadata": {
+            "space": space,
+            "kind": "artifact",
+            "artifact_kind": found["artifact_kind"],
+            "description": found["description"],
+            "version": found["version"],
         },
     }
 

@@ -10,8 +10,9 @@ not come back.
 from datetime import UTC, datetime, timedelta
 
 from reef.access import Principal, alias_map
+from reef.artifacts import artifact_ref
 from reef.library import display_name
-from reef.models import Attachment, AttachmentStatus, Revision
+from reef.models import ArtifactVersion, Attachment, AttachmentStatus, Revision
 from reef.spaces import member_roster
 
 _DEFAULT_WINDOW = timedelta(days=7)
@@ -35,9 +36,9 @@ async def whats_new(
     since: datetime | None = None,
     limit: int = _MAX_EVENTS,
 ) -> list[dict]:
-    """List engram writes and file arrivals since a moment, newest first.
+    """List engram writes, artifact versions and file arrivals, newest first.
 
-    Engram events carry the author's display name and the write message —
+    Engram and artifact events carry the author's display name and the write message —
     the same accountability the revision history stores. File events carry
     no author, because attachments do not record one. An author whose
     person row is no longer visible reads as None rather than a guess.
@@ -73,11 +74,21 @@ async def whats_new(
         Attachment.created_at > cutoff,
         Attachment.status == AttachmentStatus.READY.value,
     )
+    artifacts = await ArtifactVersion.select(
+        ArtifactVersion.artifact_id,
+        ArtifactVersion.title,
+        ArtifactVersion.message,
+        ArtifactVersion.author_id,
+        ArtifactVersion.created_at,
+        ArtifactVersion.artifact_id.space_id,
+    ).where(ArtifactVersion.created_at > cutoff)
     # Direct person reads are RLS-scoped to the caller's own row; co-member
     # names come from the roster functions, per space, like every other
     # surface that shows who is in the room.
     names: dict = {}
-    for space_id in {r["engram_id.space_id"] for r in revisions}:
+    for space_id in {r["engram_id.space_id"] for r in revisions} | {
+        a["artifact_id.space_id"] for a in artifacts
+    }:
         for member in await member_roster(space_id):
             names[member["person_id"]] = member["display_name"]
     from reef.folders import folder_paths
@@ -107,6 +118,18 @@ async def whats_new(
             "at": f["created_at"],
         }
         for f in files
+    ]
+    events += [
+        {
+            "kind": "artifact",
+            "space": aliases[a["artifact_id.space_id"]],
+            "ref": artifact_ref(aliases[a["artifact_id.space_id"]], a["artifact_id"]),
+            "title": a["title"],
+            "message": a["message"],
+            "author": names.get(a["author_id"]),
+            "at": a["created_at"],
+        }
+        for a in artifacts
     ]
     events.sort(key=lambda e: e["at"], reverse=True)
     return [{**e, "at": e["at"].isoformat()} for e in events[:limit]]
