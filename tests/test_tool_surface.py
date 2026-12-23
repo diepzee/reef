@@ -539,6 +539,30 @@ async def test_a_library_exception_message_never_reaches_the_client(
     assert "secret@example.test" not in caplog.text
 
 
+async def test_only_an_unexpected_failure_raises_the_alarm(client, monkeypatch):
+    """A refusal is an answer. A crash is what the production alert counts."""
+    reported = []
+    monkeypatch.setattr(
+        server.telemetry,
+        "tool_failed",
+        lambda tool, error: reported.append((tool, type(error).__name__)),
+    )
+    await _error(
+        client,
+        "open",
+        {"reason": "", "refs": ["personal/house.md"], "as_of": "last March"},
+    )
+    assert reported == []
+
+    async def denied(principal):
+        """Fail as a missing database right does."""
+        raise PermissionError
+
+    monkeypatch.setattr(find, "build_index", denied)
+    await _error(client, "load_index", {"reason": "start"})
+    assert reported == [("load_index", "PermissionError")]
+
+
 async def test_a_failure_to_know_the_caller_is_plain_too(client, monkeypatch, caplog):
     """An unknown principal is told nothing about who it was taken for."""
 

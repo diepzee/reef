@@ -173,6 +173,37 @@ def test_an_error_passing_through_a_job_span_leaves_only_its_class(live):
     assert _QUOTED not in _everything(live)
 
 
+def test_a_failed_tool_reports_its_name_and_the_error_class_only(live):
+    """The class survives even when it holds a word the scrubber looks for."""
+
+    class QueryCanceledError(Exception):
+        """Named as asyncpg names a statement that ran out of time."""
+
+    telemetry.tool_failed("load_index", QueryCanceledError(_QUOTED))
+    [span] = live.spans
+    attributes = dict(span.attributes)
+    assert span.name == "reef.tool.failed"
+    assert attributes["tool"] == "load_index"
+    assert attributes["error_type"] == "QueryCanceledError"
+    assert not span.events
+    assert _QUOTED not in _everything(live)
+
+
+def test_only_the_error_class_escapes_the_scrubber(live):
+    import logfire
+
+    logfire.info("x", error_type="QueryError", detail="the query was private")
+    [span] = live.spans
+    assert dict(span.attributes)["error_type"] == "QueryError"
+    assert "was private" not in _everything(live)
+
+
+def test_a_failed_tool_is_not_reported_without_telemetry(captured, monkeypatch):
+    monkeypatch.setattr(telemetry, "_configured", False)
+    telemetry.tool_failed("load_index", RuntimeError(_QUOTED))
+    assert captured.spans == []
+
+
 def test_a_job_span_is_inert_without_telemetry(captured, monkeypatch):
     monkeypatch.setattr(telemetry, "_configured", False)
     with telemetry.job_span(_JOB_ID, "backfill_links", 1) as result:

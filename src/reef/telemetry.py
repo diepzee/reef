@@ -24,8 +24,12 @@ never be able to fail a request.
 import logging
 import os
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
+from typing import TYPE_CHECKING
 from uuid import UUID
+
+if TYPE_CHECKING:
+    from logfire import ScrubbingOptions, ScrubMatch
 
 # Fields Logfire scrubs from spans in addition to its own defaults (which
 # already cover password, secret, token, and similar). These are the names
@@ -85,7 +89,7 @@ def configure() -> bool:
         # say which build a trace came from. Absent locally, hence the guard.
         service_version=os.environ.get("RAILWAY_GIT_COMMIT_SHA") or None,
         environment=os.environ.get("RAILWAY_ENVIRONMENT_NAME") or "local",
-        scrubbing=logfire.ScrubbingOptions(extra_patterns=SCRUB_PATTERNS),
+        scrubbing=scrubbing(),
         advanced=logfire.AdvancedOptions(base_url=_base_url()),
         # The console exporter would duplicate every span into Railway's log
         # stream, where it is neither searchable nor scrubbed.
@@ -93,6 +97,30 @@ def configure() -> bool:
     )
     _configured = True
     return True
+
+
+def keep_error_class(match: "ScrubMatch") -> str | None:
+    """Let the class of an error through the scrubber.
+
+    ``QueryCanceledError`` holds "query", so Logfire would hide the one thing
+    an alert needs to say. ``error_type`` only ever holds a class name.
+
+    :param match: what the scrubber is about to hide
+    :returns: the value to keep, or None to hide it
+    """
+    return match.value if match.path == ("attributes", "error_type") else None
+
+
+def scrubbing() -> "ScrubbingOptions":
+    """Describe what Logfire hides. The tests use it too.
+
+    :returns: the patterns, and the one exception to them
+    """
+    import logfire
+
+    return logfire.ScrubbingOptions(
+        callback=keep_error_class, extra_patterns=SCRUB_PATTERNS
+    )
 
 
 def _base_url() -> str:
@@ -204,6 +232,30 @@ def job_span(job_id: UUID, kind: str, attempt: int) -> Iterator[dict[str, str]]:
         if result.get("outcome") in {"retry", "failed", "crashed"}:
             span.set_level("warn" if result["outcome"] == "retry" else "error")
         span.__exit__(None, None, None)
+
+
+def tool_failed(tool: str, error: Exception) -> None:
+    """Report that a tool failed unexpectedly, for the alert in the runbook.
+
+    Sends the tool's name and the error's class. Never its message or
+    traceback: both can quote an engram or an address. Inert without
+    telemetry, and an error while reporting never reaches the caller.
+
+    :param tool: the method's name
+    :param error: what ended the call
+    """
+    if not _configured:
+        return
+
+    import logfire
+
+    with suppress(Exception):
+        logfire.error(
+            "reef.tool.failed",
+            tool=tool,
+            error_type=type(error).__name__,
+            _exc_info=False,
+        )
 
 
 def forward_logs(logger: logging.Logger) -> None:

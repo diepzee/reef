@@ -800,7 +800,7 @@ def captured() -> SpanCapture:
         service_name="reef-test",
         send_to_logfire=False,
         console=False,
-        scrubbing=logfire.ScrubbingOptions(extra_patterns=telemetry.SCRUB_PATTERNS),
+        scrubbing=telemetry.scrubbing(),
         additional_span_processors=[SimpleSpanProcessor(sink)],
     )
     return sink

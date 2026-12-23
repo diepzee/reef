@@ -682,6 +682,42 @@ of which alone meant no backup:**
 ---
 
 
+### Tool failure alert (RUG-207)
+
+On 22 December 2026 `load_index` failed for everyone for about 17 hours and
+nobody was told. Now each unexpected failure of a tool sends the event
+`reef.tool.failed` to Logfire, with the tool's name and the class of the
+error, and nothing else. A refusal, such as a stale version, does not count.
+
+The alert runs every ten minutes, looks back 40 minutes and mails the
+“Reef backups · Wouter” channel when one tool failed at least twice. One
+stray error stays silent. The threshold is low because few people use Reef:
+during the outage a broken tool was called only a few times an hour.
+
+```sql
+SELECT attributes->>'tool' AS tool, attributes->>'error_type' AS error_type,
+  count(*) AS failures, max(start_timestamp) AS latest
+FROM records
+WHERE service_name = 'reef' AND message = 'reef.tool.failed'
+  AND deployment_environment = 'production'
+GROUP BY 1, 2
+HAVING count(*) >= 2
+```
+
+It counts per tool and error class. It stays silent when nobody calls a tool,
+so after a production deploy also call `load_index` and `recall` once.
+
+On an alert:
+
+1. Call the tool yourself. If it fails, everybody is affected.
+2. Read `railway logs --service reef-app`: `<tool> failed (<class>)`.
+3. `InsufficientPrivilegeError` means that the app's database role lacks a
+   right on a table. Check the newest migration's grants: production connects
+   as `rif_app`, not `reef_app`.
+4. If it started with a deploy and a fix takes long, redeploy the previous
+   version in Railway. First check that its code works with the migrated
+   database.
+
 ### Backup alerts and recovery drills
 
 **Logfire alerts (RUG-107).** In the EU project `wouterdurnez/reef`, set up a

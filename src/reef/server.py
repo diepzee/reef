@@ -466,6 +466,7 @@ async def _run[**P, R: dict | list](
     except Exception as error:  # noqa: BLE001
         # The class only: a message can quote an address or an engram.
         logger.warning("%s failed (%s)", method.__name__, type(error).__name__)
+        telemetry.tool_failed(method.__name__, error)
         return _error(FAILED)
 
 
