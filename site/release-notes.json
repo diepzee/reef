@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "3.4.1",
+      "date": "2026-12-23",
+      "changes": [
+        {
+          "kind": "fixed",
+          "text": "Assistants can load and search your memory again. Since the evening of 22 December, those calls failed with \"Reef could not do that just now\"."
+        }
+      ]
+    },
+    {
       "version": "3.4.0",
       "date": "2026-12-22",
       "changes": [
