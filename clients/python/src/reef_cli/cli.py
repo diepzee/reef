@@ -179,17 +179,26 @@ def _token_store() -> JsonTokenStore:
     return JsonTokenStore(_config_dir() / "oauth.json")
 
 
+def _read_exact(file: str) -> str:
+    """Read text without changing its line ends.
+
+    :param file: a path, or ``-`` for stdin
+    :returns: the text, exactly as stored
+    :raises CLIError: when it cannot be read as UTF-8
+    """
+    try:
+        data = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
+        return data.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise CLIError(f"could not read {file}: {exc}") from exc
+
+
 def _text_source(value: str | None, file: str | None, label: str) -> str:
     if value is not None:
-        return sys.stdin.read() if value == "-" else value
+        return _read_exact("-") if value == "-" else value
     if file is None:
         raise CLIError(f"one of --{label} or --{label}-file is required")
-    if file == "-":
-        return sys.stdin.read()
-    try:
-        return Path(file).read_text(encoding="utf-8")
-    except OSError as exc:
-        raise CLIError(f"could not read {label} file {file}: {exc}") from exc
+    return _read_exact(file)
 
 
 def _json_source(source: str) -> Any:
@@ -494,20 +503,6 @@ def _file_arguments(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def _exact_source(file: str) -> str:
-    """Read an artifact's source without changing its line ends.
-
-    :param file: a path, or ``-`` for stdin
-    :returns: the text, exactly as stored
-    :raises CLIError: when it cannot be read as UTF-8
-    """
-    try:
-        data = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
-        return data.decode("utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        raise CLIError(f"could not read {file}: {exc}") from exc
-
-
 def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
     """Read the arguments of ``keep_artifact``.
 
@@ -526,7 +521,7 @@ def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
         "space": args.space,
         "title": args.title,
         "kind": args.kind,
-        "source": _exact_source(args.file),
+        "source": _read_exact(args.file),
         "description": args.description,
         "message": args.message,
         "based_on": based_on,

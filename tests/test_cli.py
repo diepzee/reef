@@ -220,6 +220,8 @@ def _cli_argument_cases() -> list[list[str]]:
         ["undo", "personal", "--artifact", ARTIFACT],
         ["correct", "personal", "--artifact", ARTIFACT, "--old-text", "a"]
         + ["--new-text", "b", "--message", "fix"],
+        ["correct", "personal", "--artifact", ARTIFACT, "--message", "fix"]
+        + ["--old-text-file", "{crlf}", "--new-text-file", "{crlf}"],
         [
             "log",
             "personal",
@@ -294,7 +296,7 @@ async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, a
     crlf = tmp_path / "plan.html"
     crlf.write_bytes(CRLF)
     paths = {"{file}": str(file), "{text}": str(source), "{crlf}": str(crlf)}
-    argv = [paths.get(value, value) for value in argv]
+    case, argv = argv, [paths.get(value, value) for value in argv]
     tool = argv[0].replace("-", "_")
 
     assert await _call(monkeypatch, tmp_path, argv) == 0
@@ -302,8 +304,9 @@ async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, a
     called, arguments = FakeClient.calls[-1]
     assert called == tool
     validate(arguments, schemas[called])
-    if tool == "keep_artifact":
-        assert arguments["source"].encode() == CRLF
+    if "{crlf}" in case:
+        [sent] = {arguments[k] for k in ("source", "old_text") if k in arguments}
+        assert sent.encode() == CRLF
     if tool == "forget" and "--file" in argv:
         assert arguments["file"] == argv[argv.index("--file") + 1]
         assert "engram" not in arguments
