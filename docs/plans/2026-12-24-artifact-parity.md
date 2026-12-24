@@ -426,6 +426,13 @@ artifacts use, as far as we know; it is not confirmed by a page.
 - **The reader stays in control:** the page says that the artifact keeps data,
   whether it is shared, and has "Erase my data" and "Stop allowing". Whoever may
   write shared data can erase that too, after a question.
+- **Erasing and "Stop allowing" need live access and no consent,** also after
+  `keeps_data` is switched off. Erasing shared data needs the right to write it.
+- **Switching `keeps_data` off** keeps the data and every share. A `contribute`
+  share then only comments. Every data call answers `not_found` until a later
+  version keeps data again.
+- **A deleted account takes the consents given to that author with it,** so the
+  version asks again.
 - **Only the version in use has data.** An older version from history runs
   without it and says so. A call names the version it belongs to; when that is
   no longer the one in use, the server answers `version_conflict` and the page
