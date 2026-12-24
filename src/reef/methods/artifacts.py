@@ -20,6 +20,7 @@ from reef.artifacts import (
     Source,
     artifact_ref,
     delete_artifact,
+    engrams_linking,
     get_artifact,
     get_version,
     get_version_as_of,
@@ -165,7 +166,8 @@ async def read_artifact(
     :param artifact: its id
     :param moment: read it as it stood then, or None for now
     :param as_of: that moment as the caller wrote it
-    :returns: the artifact, or None when there is none, or none yet
+    :returns: the artifact, or None when there is none, or none yet. Now, and
+        not in the past, with ``linked_from``: the engrams that link to it
     :raises reef.access.AccessDenied: when the caller has no space of that name
     """
     current = await get_artifact(principal, space, artifact)
@@ -179,6 +181,7 @@ async def read_artifact(
     if version is None:
         return None
     based_on = (await sources_of(principal, [version.id])).get(version.id)
+    linked = await engrams_linking(current) if moment is None else []
     return {
         "kind": "artifact",
         "space": space,
@@ -195,6 +198,11 @@ async def read_artifact(
         ),
         "updated_at": version.created_at.isoformat(),
         **({"based_on": based_on} if based_on else {}),
+        **(
+            {"linked_from": [{"space": space, **engram} for engram in linked]}
+            if linked
+            else {}
+        ),
     }
 
 
@@ -330,11 +338,15 @@ async def forget_artifact(
         async with transaction_scope():
             current, _ = await _locked(caller, space, artifact)
             resolved = await resolve_writable_space(caller.principal, space)
+            linked = [engram["path"] for engram in await engrams_linking(current)]
         count = f"{current.version} version{'s' if current.version > 1 else ''}"
         effect = (
             f'This permanently deletes the artifact "{current.title}" and its '
             f"{count}. It cannot be undone."
         )
+        if linked:
+            link = "engram links" if len(linked) == 1 else "engrams link"
+            effect += f" {len(linked)} {link} to it: {', '.join(linked)}."
         return {
             "effect": forgetting.shared(effect, space, resolved.kind),
             **forgetting.stage(caller, {**subject, "space_id": str(resolved.id)}),

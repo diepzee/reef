@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "./components/AppShell";
 import { IndexProvider } from "./IndexProvider";
+import ArtifactView from "./views/ArtifactView";
 import Editor from "./views/Editor";
 import ExportView from "./views/ExportView";
 import Files from "./views/Files";
@@ -39,6 +40,7 @@ function AuthedApp() {
           <Route path="/s/:space" element={<SpaceView />} />
           <Route path="/s/:space/new" element={<NewEngram />} />
           <Route path="/s/:space/engram/*" element={<EngramView />} />
+          <Route path="/s/:space/artifact/:artifact" element={<ArtifactView />} />
           <Route path="/s/:space/e/*" element={<Editor />} />
         </Routes>
       </AppShell>

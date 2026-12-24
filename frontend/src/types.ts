@@ -65,6 +65,23 @@ export interface Engram {
   last_editor: string | null;
 }
 
+/** `GET /api/artifacts/{space}/{id}` — what an assistant made, with its source. */
+export interface Artifact {
+  title: string;
+  description: string;
+  artifact_kind: string;
+  source: string;
+  version: number;
+  updated_at: string;
+  /** Absent when no engram links to it. */
+  linked_from?: { path: string; title: string }[];
+  /** Absent when it names no sources. */
+  based_on?: (
+    | { state: "unchanged" | "changed" | "replaced"; path: string; title: string }
+    | { state: "deleted" }
+  )[];
+}
+
 /**
  * `GET /api/me` — the logged-in person's identity.
  *

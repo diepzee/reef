@@ -31,6 +31,7 @@ from reef.access import (
     resolve_space,
     resolve_writable_space,
 )
+from reef.artifacts import linked_ids
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import (
@@ -246,6 +247,11 @@ async def _stage_share(
             else "The private original is replaced by a pointer to the shared copy."
         )
     )
+    if linked_ids(staged_share["disclosure"]):
+        effect += (
+            " The artifacts it links to stay in the personal space, so those "
+            "links will not work in the shared copy."
+        )
     return {
         "text": staged_share["disclosure"],
         "effect": effect,

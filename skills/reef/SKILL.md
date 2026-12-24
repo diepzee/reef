@@ -200,6 +200,8 @@ reef keep-artifact personal ./plan.html --kind html --title 'Moving plan' \
 Read it back with `reef open <space>/artifact/<id>`. Pass `--artifact <id>` to
 `correct`, `undo` or `forget` to change, restore or delete it.
 
+Link to it from an engram in the same space with `[Moving plan](artifact/<id>)`.
+
 ## Maintenance: the tidy-up ritual
 
 When the user asks for a tidy-up, or grants idle time, run three passes in

@@ -68,6 +68,7 @@ from reef.invitations import (
 )
 from reef.links import RelationRefused
 from reef.methods import MESSAGES
+from reef.methods.artifacts import read_artifact
 from reef.models import AccessKind, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
@@ -665,6 +666,25 @@ async def _get_engram(request: Request, principal: Principal) -> Response | dict
         return JSONResponse({"error": "not_found"}, status_code=404)
     await usage.record(principal, engram.id, AccessKind.WEB)
     return await _engram_payload(space, engram)
+
+
+async def _get_artifact(request: Request, principal: Principal) -> Response | dict:
+    """Fetch one artifact with its complete source, as data.
+
+    :param request: the incoming request, carrying ``space`` and ``artifact``
+        path params
+    :param principal: the authenticated person
+    :returns: what :func:`reef.methods.artifacts.read_artifact` returns, or a
+        404 JSON response if absent
+    """
+    found = await read_artifact(
+        principal,
+        request.path_params["space"],
+        request.path_params["artifact"],
+        None,
+        None,
+    )
+    return found or JSONResponse({"error": "not_found"}, status_code=404)
 
 
 async def _put_engram(request: Request, principal: Principal) -> dict:
@@ -1447,6 +1467,9 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/engrams/{space}/{path:path}", methods=["DELETE"])(
         api(_delete_engram)
+    )
+    mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["GET"])(
+        api(_get_artifact)
     )
     mcp.custom_route("/api/folders", methods=["GET"])(api(_list_folders))
     mcp.custom_route("/api/folders", methods=["POST"])(

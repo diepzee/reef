@@ -51,6 +51,14 @@ MAX_SOURCES = 20
 
 _TAG = re.compile(r"<[^<>]*>")
 
+#: A link's destination in an engram, as in ``[chart](artifact/<id>)``. The id
+#: is unique, so nothing here has to parse Markdown. After a slash it is part
+#: of a longer address, which is not such a link.
+_LINKED = re.compile(
+    rf"(?<![\w/]){ARTIFACT_PREFIX}([0-9a-f]{{8}}(?:-[0-9a-f]{{4}}){{3}}-[0-9a-f]{{12}})\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class Source:
@@ -657,6 +665,62 @@ async def latest_artifacts(
             ]
             found.append({"space": name, "total": mine[0]["total"], "latest": latest})
     return found
+
+
+def linked_ids(text: str) -> list[UUID]:
+    """Read which artifacts a text links to.
+
+    :param text: an engram's body, or part of one
+    :returns: the ids, each once, in the order of the text
+    """
+    return list(dict.fromkeys(UUID(found) for found in _LINKED.findall(text)))
+
+
+async def artifact_links(principal: Principal, alias: str, body: str) -> list[dict]:
+    """Look up the artifacts an engram links to, in its own space.
+
+    :param principal: the reader
+    :param alias: the reader's name for the engram's space
+    :param body: the engram's body
+    :returns: per artifact its ``ref`` and ``title``, or ``missing`` when that
+        space has none by that id
+    """
+    ids = linked_ids(body)
+    if not ids:
+        return []
+    space = await resolve_space(principal, alias)
+    rows = await Artifact.select(Artifact.id, Artifact.title).where(
+        Artifact.id.is_in(ids), Artifact.space_id == space.id
+    )
+    titles = {row["id"]: row["title"] for row in rows}
+    return [
+        {"title": titles[found], "ref": artifact_ref(alias, found)}
+        if found in titles
+        else {"ref": artifact_ref(alias, found), "missing": True}
+        for found in ids
+    ]
+
+
+async def engrams_linking(artifact: Artifact) -> list[dict]:
+    """Name the engrams that link to an artifact, in its own space.
+
+    Read from the text each time. An artifact is opened far less often than
+    an engram is saved, and this keeps nothing that can go out of date.
+
+    :param artifact: the artifact, which :func:`get_artifact` returned
+    :returns: ``path`` and ``title`` of each, by path
+    """
+    rows = await Engram.raw(
+        "SELECT path, title, body FROM engrams WHERE space_id = {} "
+        "AND position({} in lower(body)) > 0 ORDER BY path",
+        artifact.space_id,
+        f"{ARTIFACT_PREFIX}{artifact.id}",
+    )
+    return [
+        {"path": row["path"], "title": row["title"]}
+        for row in rows
+        if artifact.id in linked_ids(row["body"])
+    ]
 
 
 async def delete_artifact(principal: Principal, alias: str, artifact: str) -> int:
