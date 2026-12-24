@@ -144,14 +144,13 @@ In `html`, scripts and styles may come from `cdnjs.cloudflare.com` and
 `cdn.jsdelivr.net` only. Put images in the source, as SVG or `data:`. Nothing
 else loads, and `localStorage` does not work.
 
-**One artifact can be shared without its space.** Use `share_artifact` to make
-or stop a share, always in two calls with the person's yes between them.
-A link opens for anyone who has it and allows viewing only. A named share
-matches one verified e-mail address and allows `view`, `comment` or `edit`.
-Comments are not available yet. View and comment may be fixed to a version;
-edit follows the latest. An optional end closes the share, as does losing
-write access to its space. A link is returned once; pass it to the person,
-and do not put it in an engram, a reason or a log.
+**Share one artifact without its space.** Use `share_artifact` to make or
+stop a share in two calls, with the person's yes between them. A link is
+view-only and opens to anyone who has it. Named shares match one verified
+e-mail address and allow `view`, `comment` or `edit`. Comments come later.
+View and comment may be fixed; edit follows the latest. Shares close at
+their optional end or when their maker loses write access. Links are returned
+once; pass them to the person, never into an engram, a reason or a log.
 
 `load_index` lists up to ten in `shared_with_you`, outside the index budget.
 Open its `share:<id>` ref. This gives only the covered version, never its
