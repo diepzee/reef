@@ -254,10 +254,10 @@ repository; plan task numbers are in brackets.
 
 ### In production
 
-- [ ] **R1. Each pull request** has green checks and a review by a fresh
+- [x] **R1. Each pull request** has green checks and a review by a fresh
   reviewer with no serious finding left open. The full test suite passes, apart
   from the nine HEIC tests that fail only on this Mac.
-- [ ] **R2. Live after each merge:** the migration is in the log, `reef_app` can
+- [x] **R2. Live after each merge:** the migration is in the log, `reef_app` can
   read the three tables, and `load_index` and `recall` work.
 - [ ] **R3. Two providers, both ways.** With the made-up test account, Claude
   keeps a chart and ChatGPT finds it, changes one value and goes back; then the
@@ -266,6 +266,14 @@ repository; plan task numbers are in brackets.
 
 R2 and R3 need Wouter's yes for each merge. Everything else can be reached on
 the branch.
+
+**Result, 24 December 2026.** #361, #362 and #363 are live and checked. For R3,
+Claude Code and Codex worked on each other's artifact in production, each step
+in a new conversation. Claude kept a Mermaid chart; Codex changed one value and
+went back. Codex kept an SVG chart; Claude did the same. Both ended at version
+3 with the values of version 1. Codex limited to `search` and `fetch`, the two
+tools ChatGPT may be limited to, also found and read the chart. R3 stays open
+until the ChatGPT app itself has opened an artifact.
 
 ## Showing an artifact inside the assistant (step 4)
 
