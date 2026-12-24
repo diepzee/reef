@@ -27,6 +27,7 @@ from reef.artifacts import (
     save_artifact,
     sources_of,
 )
+from reef.comments import open_comments
 from reef.db import transaction_scope
 from reef.engrams import PrivateContentLeak
 from reef.methods import Caller, MethodError, forgetting, method
@@ -208,11 +209,13 @@ async def read_artifact(
     based_on = (await sources_of(principal, [version.id])).get(version.id)
     linked = await engrams_linking(current) if links and moment is None else []
     grants = await live_shares(principal, space, artifact) if moment is None else []
+    comments = await open_comments(principal, artifact, space=space)
     return {
         "kind": "artifact",
         "space": space,
         "artifact": str(current.id),
         "artifact_kind": current.kind,
+        **comments,
         "title": version.title,
         "description": version.description,
         "source": version.source,

@@ -172,15 +172,16 @@ async def management(request: Request, principal: Principal) -> dict | Response:
     item = await get_artifact(principal, space, artifact)
     if item is None:
         return JSONResponse({"error": "not_found"}, status_code=404)
-    may_share = True
+    may_write = True
     try:
         await resolve_writable_space(principal, space)
     except ReadOnlyMembership:
-        may_share = False
+        may_write = False
     return {
         "shares": await management_rows(await list_shares(principal, space, artifact)),
         "blocked": item.shares_blocked_at is not None,
-        "may_share": may_share and item.shares_blocked_at is None,
+        "may_share": may_write and item.shares_blocked_at is None,
+        "may_write": may_write,
     }
 
 
@@ -267,7 +268,7 @@ def safe_api(handler, *, own_transactions: bool = False):
         except ShareRefused as error:
             response = (
                 JSONResponse(
-                    {"error": "share_limit", "message": MESSAGES["share_limit"]},
+                    {"error": "share_limit", "detail": MESSAGES["share_limit"]},
                     status_code=409,
                 )
                 if error.code == "share_limit"

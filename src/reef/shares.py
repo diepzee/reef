@@ -279,6 +279,14 @@ async def shared_export(principal: Principal) -> list[dict]:
         for row in identifiers:
             found = await read_shared(principal, row["share_id"])
             if found is not None:
+                if found["level"] in {"comment", "edit"}:
+                    from reef.comments import all_comments
+
+                    comments = await all_comments(
+                        principal, "share:" + str(row["share_id"])
+                    )
+                    if comments:
+                        found["comments"] = comments
                 result.append(found)
         return result
 
