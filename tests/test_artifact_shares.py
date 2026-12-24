@@ -460,8 +460,9 @@ async def test_operator_block_covers_future_shares_and_can_be_undone(
     shared_world, seed, probe
 ):
     """An operator block cannot be bypassed by making a fresh share."""
-    from reef.shares import ShareRefused
     from block_artifact_shares import set_block
+
+    from reef.shares import ShareRefused
 
     alice, _, _, _, ids = shared_world
     assert await set_block(seed, ids["artifact"], True)
