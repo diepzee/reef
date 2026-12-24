@@ -93,7 +93,7 @@ The inner frame can send to the app directly too. The app ignores it, because
   phone. Browser test.
 - [ ] **S1.2 Locked in.** A hostile artifact cannot: read the app's page,
   cookies or storage; call Reef's API as the reader; send data out by fetch,
-  image, form, stylesheet, WebSocket, WebRTC or by navigating itself, its
+  image, form, stylesheet, WebSocket or by navigating itself, its
   parent or the top; open a window; or start a download. Tested in Chromium,
   WebKit and Firefox against a server that records every request it receives.
 - [ ] **S1.3** Messages from the inner frame, from another window or with a
@@ -107,10 +107,24 @@ The inner frame can send to the app directly too. The app ignores it, because
 - [ ] **S1.7** An assistant keeps, changes and reopens a `react` artifact
   exactly, and both clients accept the kind. Test.
 - [ ] **S1.8** A broken artifact says so in words and leaves the page usable.
-  An artifact in an endless loop does not stop the reader from leaving the
-  page. Browser test.
+  In Chromium an endless loop does not stop the reader from leaving the page.
+  In every engine, an artifact that froze the tab does not start by itself the
+  next time. Browser test.
 - [ ] **S1.9 Live:** in production Claude keeps a web page and Codex a React
   component with the test account; both show.
+
+**Known limit, for Wouter to accept: WebRTC.** Measured on 24 December 2026: an
+artifact can send network packets with WebRTC in Chromium and WebKit, and open a
+connection with `preconnect` in WebKit. No header stops this: the proposed
+`webrtc 'block'` rule is unknown to all three engines. Removing the function by
+script does not hold, because an artifact can take a fresh one from an empty
+frame. So a hostile maker can learn that somebody opened the artifact, when, and
+from which network address, and can receive what the artifact itself holds. It
+cannot reach the reader's session or anything else in Reef.
+
+**Known limit: an endless loop** freezes the tab in Firefox and Safari, because
+the viewer shares a process with the app there. The reader closes the tab. The
+next time, the app shows the source first and asks before running it again.
 
 **Known limit, accepted:** an artifact can load code from the two library
 sites, so those sites see a request from the reader's browser. Until stage 5 an
@@ -252,7 +266,9 @@ artifact holds nothing about its reader.
 - [ ] **S5.2** An artifact cannot reach another's data, or any other API,
   whatever it sends. Browser test and test.
 - [ ] **S5.3** It cannot carry data out: S1.2 again, with data and without the
-  library sites, in three engines.
+  library sites, in three engines. **WebRTC breaks this in Chromium and WebKit.**
+  Before stage 5 starts, find a way to close it, or let Wouter decide whether a
+  clear warning to the reader is enough.
 - [ ] **S5.4** Limits answer in words and never break the page. Test.
 - [ ] **S5.5** A new version of the artifact keeps its data; deleting removes
   it; the export holds it. Test.
