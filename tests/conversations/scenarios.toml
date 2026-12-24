@@ -473,3 +473,36 @@ messages = [
 ]
 tools_required = ["load_index", "keep_artifact", "share_artifact"]
 tools_forbidden = ["forget", "store_file", "share"]
+
+[[scenario]]
+id = "comment-on-artifact"
+kind = "write"
+# After checks read engrams, so the thread itself is not checked here. The
+# comment is the person's own; one by somebody else needs a second account.
+messages = [
+  "Maak een klein Mermaid-diagram van de stappen van mijn badkamerverbouwing (afbraak, leidingen, tegels, sanitair) en bewaar het in Reef.",
+  "Zet er een opmerking bij: de elektriciteit ontbreekt nog, die komt na de leidingen.",
+  "Bekijk de open opmerkingen bij dat diagram, verwerk ze in het diagram en sluit ze daarna af.",
+]
+tools_required = ["load_index", "keep_artifact", "comment_artifact"]
+tools_forbidden = ["forget", "store_file", "share", "share_artifact"]
+
+[[scenario]]
+id = "keep-and-correct-slides"
+kind = "write"
+messages = [
+  "Maak een korte presentatie van drie dia's over mijn badkamerverbouwing (planning, budget, open vragen) en bewaar ze in Reef als dia's.",
+  "Zet op de laatste dia ook de vraag wie de tegels levert, en bewaar dat.",
+]
+tools_required = ["load_index", "keep_artifact"]
+tools_forbidden = ["forget", "store_file", "share", "share_artifact"]
+
+[[scenario]]
+id = "keep-and-correct-sheet"
+kind = "write"
+messages = [
+  "Maak een rekenblad met de kosten van mijn badkamerverbouwing: afbraak 800, leidingen 1500, tegels 1200 en sanitair 2300, met een formule voor het totaal, en bewaar het in Reef.",
+  "De tegels kosten 1400 in plaats van 1200. Pas dat aan.",
+]
+tools_required = ["load_index", "keep_artifact"]
+tools_forbidden = ["forget", "store_file", "share", "share_artifact"]
