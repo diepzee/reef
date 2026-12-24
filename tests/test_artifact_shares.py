@@ -408,6 +408,9 @@ async def test_existing_discovery_does_not_change_with_a_named_share(shared_worl
             await find.load_index(caller, "look"),
             await find.catch_up(caller, "look", since="2026-01-01T00:00:00"),
         )
+    assert after[2].pop("shared_with_you") == [
+        {"title": "Later title", "ref": "share:" + share["id"]}
+    ]
     assert before == after
 
 

@@ -1,0 +1,203 @@
+"""Public sharing runs outside sessions and automatic request instrumentation."""
+
+import json
+import math
+import stat
+import time
+from pathlib import Path
+
+from starlette.requests import Request
+from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from reef.config import get_settings
+from reef.shares import read_by_token, report_share
+
+PUBLIC_READS_PER_MINUTE = 120
+PUBLIC_REPORTS_PER_MINUTE = 5
+PUBLIC_BODY_BYTES = 1024
+READ_PATH = "/api/shared/link"
+REPORT_PATH = READ_PATH + "/report"
+
+
+class Limit:
+    """One fixed window with constant memory, independent of any client input."""
+
+    def __init__(self, maximum: int) -> None:
+        """Start a process-wide endpoint budget.
+
+        :param maximum: requests accepted in one minute
+        """
+        self.maximum = maximum
+        self.start = time.monotonic()
+        self.used = 0
+
+    def take(self) -> int:
+        """Spend one request or return the seconds until this window ends.
+
+        :returns: zero when admitted, otherwise Retry-After seconds
+        """
+        now = time.monotonic()
+        if now - self.start >= 60:
+            self.start, self.used = now, 0
+        if self.used >= self.maximum:
+            return max(1, math.ceil(60 - (now - self.start)))
+        self.used += 1
+        return 0
+
+
+read_limit = Limit(PUBLIC_READS_PER_MINUTE)
+report_limit = Limit(PUBLIC_REPORTS_PER_MINUTE)
+
+
+def headers() -> dict[str, str]:
+    """Return the public page's strict policy and privacy headers.
+
+    :returns: headers used for the page, assets and public API replies
+    """
+    view = get_settings().web.view_origin or "'none'"
+    return {
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Robots-Tag": "noindex",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "; ".join(
+            [
+                "default-src 'none'",
+                "script-src 'self'",
+                "style-src 'self'",
+                "img-src 'self'",
+                "font-src 'self'",
+                "connect-src 'self'",
+                f"frame-src {view}",
+                "frame-ancestors 'none'",
+                "base-uri 'none'",
+                "form-action 'none'",
+                "object-src 'none'",
+            ]
+        ),
+    }
+
+
+async def json_body(request: Request, maximum: int) -> dict:
+    """Read bounded JSON without ever exposing decoder text or input.
+
+    :param request: the incoming request
+    :param maximum: the byte limit, also checked while streaming
+    :raises ValueError: malformed, oversized or non-object input
+    :returns: the parsed object
+    """
+    length = request.headers.get("content-length")
+    if length is not None and (not length.isdecimal() or int(length) > maximum):
+        raise ValueError("bad_request")
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > maximum:
+            raise ValueError("bad_request")
+        body.extend(chunk)
+    try:
+        value = json.loads(body)
+    except (ValueError, RecursionError):
+        raise ValueError("bad_request") from None
+    if not isinstance(value, dict):
+        raise ValueError("bad_request")  # noqa: TRY004 - one safe parse refusal
+    return value
+
+
+def missing() -> JSONResponse:
+    """Return the one public read refusal.
+
+    :returns: a fixed 404 without any request data
+    """
+    return JSONResponse({"error": "not_found"}, status_code=404, headers=headers())
+
+
+def static_response(path: str) -> Response:
+    """Serve the separate build with no traversal or fallback to the main app.
+
+    :param path: the requested public path
+    :returns: its file or a fixed 404
+    """
+    root = Path(get_settings().web.static_dir).parent / "dist-share"
+    directory = root if path == "/a" else root / "assets"
+    relative = "index.html" if path == "/a" else path.removeprefix("/a/assets/")
+    try:
+        file = (directory / relative).resolve()
+        if not file.is_relative_to(directory.resolve()):
+            return missing()
+        info = file.stat()
+        if not stat.S_ISREG(info.st_mode):
+            return missing()
+        return FileResponse(file, stat_result=info, headers=headers())
+    except (ValueError, OSError):
+        return missing()
+
+
+class PublicShares:
+    """Intercept token bodies before sessions, tracing and exception middleware."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        """Keep the ordinary app for every other request.
+
+        :param app: the signed-in app and its middleware
+        """
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Answer public sharing without reading cookies or recording input.
+
+        :param scope: the ASGI request
+        :param receive: the request stream
+        :param send: the response stream
+        """
+        path = scope.get("path", "")
+        if scope["type"] != "http" or not (
+            path in {READ_PATH, REPORT_PATH, "/a"} or path.startswith("/a/assets/")
+        ):
+            await self.app(scope, receive, send)
+            return
+        report = path == REPORT_PATH
+        response = Response(status_code=204, headers=headers()) if report else missing()
+        try:
+            if path == "/a" or path.startswith("/a/assets/"):
+                if scope["method"] in {"GET", "HEAD"}:
+                    response = static_response(path)
+            elif scope["method"] == "POST":
+                retry = (report_limit if report else read_limit).take()
+                if retry:
+                    response = JSONResponse(
+                        {"error": "rate_limited"},
+                        status_code=429,
+                        headers=headers() | {"Retry-After": str(retry)},
+                    )
+                else:
+                    payload = await json_body(
+                        Request(scope, receive), PUBLIC_BODY_BYTES
+                    )
+                    token = payload.get("token")
+                    if report:
+                        if isinstance(token, str) and isinstance(
+                            payload.get("reason"), str
+                        ):
+                            await report_share(payload["reason"], token=token)
+                    else:
+                        found = await read_by_token(token)
+                        if found is not None:
+                            response = JSONResponse(
+                                {
+                                    key: value
+                                    for key, value in found.items()
+                                    if key != "level"
+                                }
+                                | {
+                                    "view_origin": get_settings().web.view_origin
+                                    or None
+                                },
+                                headers=headers(),
+                            )
+        except Exception:  # noqa: BLE001, S110 - errors can contain credentials
+            # JSON and library errors may quote a body or token. Neither the
+            # exception nor its traceback reaches outer telemetry or logs.
+            pass
+        await response(scope, receive, send)

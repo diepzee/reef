@@ -35,6 +35,7 @@ from reef.engrams import (
     save_engram,
 )
 from reef.methods import Caller, MethodError, forgetting, method, staged
+from reef.methods.artifact_sharing import correct_shared, share_id
 from reef.methods.artifacts import correct_artifact, forget_artifact, undo_artifact
 from reef.methods.find import FILE_PREFIX
 from reef.methods.logs import LOG_TAG
@@ -103,7 +104,7 @@ def _changed(space: str, engram: Engram) -> dict:
 async def correct(
     caller: Caller,
     reason: str,
-    space: str,
+    space: str | None,
     engram: str | None,
     old_text: str,
     new_text: str,
@@ -136,6 +137,14 @@ async def correct(
     """
     if (engram is None) == (artifact is None):
         raise MethodError("one_target")
+    if share_id(artifact):
+        if space is not None:
+            raise MethodError("artifact_target")
+        return await correct_shared(
+            caller, artifact, old_text, new_text, expected_version
+        )
+    if not space:
+        raise MethodError("artifact_target")
     if artifact is not None:
         return await correct_artifact(
             caller, space, artifact, old_text, new_text, message, expected_version
