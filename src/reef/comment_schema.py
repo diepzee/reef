@@ -117,7 +117,8 @@ BEGIN
             END IF;
         ELSE
             chosen := p_version;
-            IF NOT scope.is_member AND chosen IS DISTINCT FROM COALESCE(scope.fixed_version,scope.current_version)
+            IF chosen IS NULL OR chosen<scope.first_version
+              OR (scope.fixed_version IS NOT NULL AND chosen<>scope.fixed_version)
               THEN RETURN NULL; END IF;
         END IF;
         SELECT v.source INTO source_text FROM public.artifact_versions v

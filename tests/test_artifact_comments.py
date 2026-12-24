@@ -526,8 +526,18 @@ def test_frozen_comment_migration_matches_live_rules():
     """Production receives the exact same comment boundaries as the test fixture."""
     from reef.comment_schema import comment_statements
     from reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000 import STATEMENTS
+    from reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000 import (
+        BACKWARDS,
+    )
+    from reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000 import (
+        STATEMENTS as REVIEW,
+    )
 
-    assert STATEMENTS[8:] == comment_statements()
+    combined = [
+        REVIEW[1] if statement == BACKWARDS[1] else statement
+        for statement in STATEMENTS[8:]
+    ]
+    assert combined == comment_statements()
     assert "COALESCE(s.version,a.version)" in STATEMENTS[4]
 
 
@@ -790,3 +800,94 @@ async def test_member_departure_keeps_comments_but_closes_member_access(
         await change(bob, item, row["id"], "resolve")
     retained = (await listed(alice, item))["comments"][0]
     assert retained["author_name"] == bob.display_name and not retained["from_space"]
+
+
+async def test_older_visible_version_accepts_new_thread_but_closed_share_does_not(
+    api, shared_world
+):
+    """A save does not end a review; only invisible versions or closed grants refuse."""
+    from reef.shares import edit_shared, stop_share
+
+    alice, _, guest, _, ids = shared_world
+    grant = await make(alice, ids["artifact"], email=guest.email, level="edit")
+    async with app_role():
+        await edit_shared(
+            caller_for(guest).principal,
+            grant["id"],
+            expected_version=2,
+            title="Third",
+            description="Third",
+            source="<p>3</p>",
+        )
+    _login(api, alice)
+    async with app_role():
+        member = await api.post(
+            f"/api/artifacts/team/{ids['artifact']}/comments",
+            headers=CSRF,
+            json={"version": 2, "text": "Member review of the older version"},
+        )
+        assert member.status_code == 201 and member.json()["version"] == 2
+    path = f"/api/shared/{grant['id']}/comments"
+    _login(api, guest)
+    async with app_role():
+        response = await api.post(
+            path,
+            headers=CSRF,
+            json={"version": 2, "text": "Earlier review", "quote": "<p>2</p>"},
+        )
+        assert response.status_code == 201
+        assert response.json()["version"] == 2
+        assert (
+            await api.post(path, headers=CSRF, json={"version": 1, "text": "Hidden"})
+        ).status_code == 404
+        assert (
+            await api.post(path, headers=CSRF, json={"version": 999, "text": "Future"})
+        ).status_code == 404
+        await stop_share(caller_for(alice).principal, grant["id"])
+        assert (
+            await api.post(path, headers=CSRF, json={"version": 2, "text": "Closed"})
+        ).status_code == 404
+
+
+async def test_comment_window_migration_upgrades_and_rolls_back(shared_world, seed):
+    """The actual migration changes only the new-thread rule, under app rights."""
+    from reef.comments import CommentRefused
+    from reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+    from reef.shares import edit_shared
+
+    alice, _, guest, _, ids = shared_world
+    grant = await make(alice, ids["artifact"], email=guest.email, level="edit")
+    ref = "share:" + grant["id"]
+    async with app_role():
+        await edit_shared(
+            caller_for(guest).principal,
+            grant["id"],
+            expected_version=2,
+            title="Third",
+            description="Third",
+            source="<p>3</p>",
+        )
+    try:
+        async with seed.transaction():
+            for statement in BACKWARDS:
+                await seed.execute(statement)
+        with pytest.raises(CommentRefused):
+            await add(guest, ref, space=None, version=2, text="Before upgrade")
+        async with seed.transaction():
+            for statement in STATEMENTS:
+                await seed.execute(statement)
+        assert (await add(guest, ref, space=None, version=2, text="After upgrade"))[
+            "version"
+        ] == 2
+        async with seed.transaction():
+            for statement in BACKWARDS:
+                await seed.execute(statement)
+        with pytest.raises(CommentRefused):
+            await add(guest, ref, space=None, version=2, text="After rollback")
+    finally:
+        async with seed.transaction():
+            for statement in STATEMENTS:
+                await seed.execute(statement)
