@@ -151,6 +151,7 @@ NOT_TOOLS = {
     "comment",
     "edit",
     "shared_with_you",
+    "shared_by_others",
     "html",
     "svg",
     "mermaid",

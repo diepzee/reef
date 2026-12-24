@@ -83,11 +83,28 @@ error. The app role cannot read stored hashes. Named shares match the signed-in
 person's verified address on each request. They return only the covered
 version and its level, plus the share id. They grant no space membership.
 Existing recall, search, engram index and history queries stay member-only.
-`load_index` adds at most ten titles and `share:<id>` refs in
-`shared_with_you`, outside its budget. `share_artifact` stages making or
+`load_index` names at most ten received shares from makers who currently
+share a space with the reader, in `shared_with_you`, outside its budget.
+`shared_by_others` counts every other live share without its title or ref.
+The database checks that connection on each request; leaving the common
+space hides the title on the next call. A supplied `share:<id>` still opens.
+The web list has at most 200 summaries, known makers first, then newest,
+and loads no source. The membership flag never leaves that boundary.
+Each artifact allows at most 100 live grants, including concurrent creates.
+Recipients can permanently remove their own grant with
+`DELETE /api/shared/<id>` and the usual CSRF header. Members see it as stopped.
+Exports read each covered source separately and include all live grants.
+All dates from sharing carry an explicit UTC offset.
+`share_artifact` stages making or
 stopping a grant and requires the person's yes before a matching second
 call. The private call log stores no returned link, and this tool's free-text
 reason is omitted as well.
+
+A fixed-version question names that version's title. A following share
+explicitly covers the current version and every later one. Normal refusals
+stay 404; unexpected database faults keep their error class for the operator
+and answer 500 to signed-in callers, or 503 `unavailable` to link readers.
+Only the route and error class are recorded, never exception text or tokens.
 
 View and comment grants may name a fixed version. Otherwise they show only
 the current version. Edit grants must follow the current version and require

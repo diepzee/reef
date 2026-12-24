@@ -186,6 +186,7 @@ artifact holds nothing about its reader.
 | `POST /api/shared/link/report` `{token, reason}` | anyone | 204, whether the token exists or not |
 | `GET /api/shared` | signed in | `{shared: [{share_id, title, description, kind, version, created_at, level}]}` |
 | `GET /api/shared/<share id>` | signed in | the same fields and `source`, or 404 |
+| `DELETE /api/shared/<share id>` | named recipient, with CSRF | stops their share for good; 204 or 404 |
 | `PUT /api/shared/<share id>` `{expected_version, title, description, source}` | signed in, `edit` | the new version, 404, or 409 when stale |
 | `POST /api/shared/<share id>/report` `{reason}` | signed in | 204 |
 | `GET /api/artifacts/<space>/<id>/shares` | members | `{shares: [{id, email or null, level, version or null, expires_at, created_at, created_by_name, stopped_at}], blocked, may_share}` |
