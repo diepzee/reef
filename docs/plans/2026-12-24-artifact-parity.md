@@ -159,15 +159,40 @@ artifact holds nothing about its reader.
   someone who left could keep reading through a link that only they know.
 - **A named share follows the address,** not the account: it is matched on each
   request with the verified address of the person signed in.
-- **Where:** `reefwith.me/a/<token>` for a link, and "Shared with you" on the
-  Artifacts page for named people. Their assistants reach it under the space
-  name `shared`. Reef sends no e-mail; the sharer passes the link on.
+- **A link is `reefwith.me/a#<token>`.** A browser never sends what follows `#`,
+  so the token reaches no access log, ours, Railway's or Cloudflare's, and no
+  `Referer`. The page sends it in the body of a request instead.
+- **Named people** see "Shared with you" on the Artifacts page. Their assistants
+  reach one with the ref `share:<share id>`. A pretend space called `shared` was
+  dropped: a person can already have a space with that name. Reef sends no
+  e-mail; the sharer passes the link on.
+- **A share stops for good** when its maker leaves or may no longer write.
+  Coming back does not revive it.
 - **Abuse:** each shared page has "Report this page". A report reaches the
-  operator through Logfire, and an operator script blocks an artifact's shares.
+  operator through Logfire, as a fixed reason and no free text, and an operator script blocks an artifact's shares.
   Shared pages say they were made by a Reef user, carry `noindex` and
   `no-referrer`, and are rate limited.
-- **Assistants** make or stop a share only through `share`, which stages it and
-  asks the person first, as it does for engrams.
+- **Assistants** make or stop a share only through a new tool, `share_artifact`,
+  which stages it and asks the person first. It is not `share`: that moves an
+  engram for good, and this can be stopped.
+
+### Contract between server and pages
+
+| Request | Who | Answer |
+|---|---|---|
+| `GET /a` | anyone | the public page, from `frontend/dist-share/`; its files under `/a/assets/` |
+| `POST /api/shared/link` `{token}` | anyone; cookies are ignored | `{title, description, kind, source, version, created_at, view_origin}`, or one 404 for every refusal |
+| `POST /api/shared/link/report` `{token, reason}` | anyone | 204, whether the token exists or not |
+| `GET /api/shared` | signed in | `{shared: [{share_id, title, description, kind, version, created_at, level}]}` |
+| `GET /api/shared/<share id>` | signed in | the same fields and `source`, or 404 |
+| `PUT /api/shared/<share id>` `{expected_version, title, description, source}` | signed in, `edit` | the new version, 404, or 409 when stale |
+| `POST /api/shared/<share id>/report` `{reason}` | signed in | 204 |
+| `GET /api/artifacts/<space>/<id>/shares` | members | `{shares: [{id, email or null, level, version or null, expires_at, created_at, created_by_name, stopped_at}], blocked, may_share}` |
+| `POST /api/artifacts/<space>/<id>/shares` `{email or null, level, version or null, expires_at or null}` | writers | the share, and once `url` for a link |
+| `DELETE /api/shares/<id>` | writers | 204 or 404 |
+
+`reason` is `deception`, `harmful`, `private` or `other`. Requests that change
+something as a signed-in person carry the CSRF header, as elsewhere.
 
 ### Acceptance criteria
 
