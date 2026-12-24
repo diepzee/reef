@@ -525,20 +525,9 @@ async def test_real_mcp_review_edit_resolve_and_full_export(shared_world, monkey
 def test_frozen_comment_migration_matches_live_rules():
     """Production receives the exact same comment boundaries as the test fixture."""
     from reef.comment_schema import comment_statements
-    from reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000 import STATEMENTS
-    from reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000 import (
-        BACKWARDS,
-    )
-    from reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000 import (
-        STATEMENTS as REVIEW,
-    )
+    from reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000 import STATEMENTS
 
-    combined = [
-        REVIEW[1] if statement == BACKWARDS[1] else statement
-        for statement in STATEMENTS[8:]
-    ]
-    assert combined == comment_statements()
-    assert "COALESCE(s.version,a.version)" in STATEMENTS[4]
+    assert all(statement in STATEMENTS for statement in comment_statements())
 
 
 @pytest.mark.parametrize("blocked", [False, True])

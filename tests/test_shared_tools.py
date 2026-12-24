@@ -136,6 +136,7 @@ async def test_recipient_open_and_index_are_narrow(shared_world, graph):
         "version",
         "created_at",
         "level",
+        "keeps_data",
         "notice",
     }
     assert opened["version"] == 1 and "data" in opened["notice"]

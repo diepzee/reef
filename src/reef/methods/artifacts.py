@@ -118,6 +118,7 @@ async def keep_artifact(
     based_on: list[dict] | None = None,
     artifact: str | None = None,
     expected_version: int | None = None,
+    keeps_data: bool | None = None,
 ) -> dict:
     """Keep something the assistant made, exactly as written.
 
@@ -139,6 +140,7 @@ async def keep_artifact(
         those of the version it replaces; an empty list clears them
     :param artifact: the id of the artifact to replace
     :param expected_version: the version the caller read, with ``artifact``
+    :param keeps_data: enable storage for html or react; omission preserves it
     :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and ``url``
     :raises MethodError: ``artifact_title``, ``artifact_description``,
         ``artifact_kind``, ``artifact_kind_fixed``, ``artifact_source``,
@@ -150,6 +152,8 @@ async def keep_artifact(
     if artifact and share_id(artifact):
         if space is not None:
             raise MethodError("artifact_target")
+        if keeps_data is not None:
+            raise MethodError("artifact_data_shared")
         return await replace_shared(
             caller,
             artifact,
@@ -175,6 +179,7 @@ async def keep_artifact(
             based_on=sources,
             artifact=artifact,
             expected_version=expected_version,
+            keeps_data=keeps_data,
         )
 
 
@@ -223,6 +228,7 @@ async def read_artifact(
         "title": version.title,
         "description": version.description,
         "source": version.source,
+        "keeps_data": version.keeps_data,
         **(
             {"version": version.number}
             if moment is None
@@ -359,6 +365,7 @@ async def undo_artifact(
             artifact=artifact,
             expected_version=current.version,
             sources_from=old.id,
+            keeps_data=old.keeps_data,
         )
     return {**saved, "restored": wanted}
 

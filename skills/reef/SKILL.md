@@ -141,9 +141,11 @@ reef share profile.md family --confirm TOKEN        # after the user's yes
   words that would be shared. Show them to the user as they are.
 - **Share an artifact.** `reef share-artifact <space> <artifact-id>` stages a
   view-only link for anyone who has it. Add `--email <address>` for a named
-  person and `--level view|comment|edit`. Comments arrive later. Use
+  person and `--level view|comment|edit|contribute`. Contribute allows comments
+  and shared-data changes. Use
   `--version N` to fix a view/comment share, or omit it for latest; edit
-  requires latest. `--expires-at <ISO date>` sets an end. Show the effect,
+  and contribute require latest. `--shows-data true` exposes saved shared data
+  to anyone with a link. `--expires-at <ISO date>` sets an end. Show the effect,
   ask, and only after a yes repeat with `--confirm TOKEN`. The link is
   returned once; pass it to the person, never into memory or a log. To stop
   one, give `--share <share-id>` with no new grant options, then confirm.
@@ -206,7 +208,10 @@ one JSX or TSX file with a default export. The viewer provides `react`,
 `recharts`, `lucide-react` and Tailwind classes.
 In `html`, scripts and styles may come from `cdnjs.cloudflare.com` and
 `cdn.jsdelivr.net` only. Put images in the source, as SVG or `data:`. Nothing
-else loads, and `localStorage` does not work.
+else loads, and `localStorage` does not work. For html/react, add
+`--keeps-data true` and use `window.storage.get/set/delete/list` with string
+values (personal by default, `shared=true` for shared data). This disables
+outside libraries. Stored data never becomes memory.
 It is not memory. Keep one when the user asks, from a file:
 
 ```bash

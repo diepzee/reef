@@ -723,6 +723,12 @@ async def _get_artifact(request: Request, principal: Principal) -> Response | di
         None,
         None,
     )
+    if found:
+        from reef.artifact_data import metadata
+
+        found["data"] = await metadata(
+            principal, artifact=request.path_params["artifact"]
+        )
     return found or JSONResponse({"error": "not_found"}, status_code=404)
 
 

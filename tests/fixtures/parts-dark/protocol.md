@@ -131,30 +131,32 @@ not guarantee a place in the index.
 **Keep files with `store_file`.** Write a concrete description yourself:
 later conversations find and understand the file through it.
 
-**Keep what you made unchanged with `keep_artifact` when asked.** Artifacts
-are charts, diagrams or documents, not memory. Keep useful facts in engrams.
-Describe it concretely; `based_on` names only engrams used. Give its id as
-`artifact` to `correct`, `undo` or `forget` to change, restore or delete it.
+**Use `keep_artifact` when asked to keep what you made.** Facts belong in engrams.
+Describe artifacts concretely; `based_on` names engrams used. Give the id as
+`artifact` to `correct`, `undo` or `forget`.
 
 Kinds: `html`, `svg`, `mermaid`, `markdown`, plus:
-- `slides`: Markdown with `---` on its own line between slides.
-- `sheet`: CSV with formulas as written, never computed results.
-- `react`: one JSX/TSX file with a default export; the viewer supplies
-  `react`, `recharts`, `lucide-react` and Tailwind classes.
+- `slides`: Markdown, separated by lines of `---`.
+- `sheet`: CSV with formulas, never results.
+- `react`: one JSX/TSX default export; supplied: react, recharts, lucide-react, Tailwind.
 
-HTML scripts/styles load only from `cdnjs.cloudflare.com` and
-`cdn.jsdelivr.net`. Embed images as SVG or `data:`. No other loads or
-`localStorage`.
+HTML loads scripts/styles only from cdnjs.cloudflare.com and cdn.jsdelivr.net.
+Embed images. No localStorage. For html/react, `keeps_data=true` enables
+`window.storage.get/set/delete/list`: string values, personal by default,
+`shared=true` for shared data. No outside libraries then. Data is never memory.
 
 **Share one artifact.** `share_artifact` needs two calls, with the person's yes
-between. Links let anyone view; named shares match a verified address and allow `view`, `comment` or `edit`. View/comment may be fixed;
-edit covers the current version and every later one. Shares end on expiry or lost maker write access. Pass links on once;
-never store them in an engram, reason or log.
+between. Links let anyone view; `shows_data=true` also exposes saved shared data.
+Named levels: `view`, `comment`, `edit`, `contribute` (comments and shared data).
+View/comment may be fixed; edit/contribute follow current and later versions.
+Contribute needs data enabled. Expiry or lost maker rights ends access.
+Pass links on once; never keep them in memory or logs.
 
-`shared_with_you` names up to ten shares from space connections;
-`shared_by_others` counts the rest, shown in the app. Open a supplied `share:<id>` for its covered version. With `edit`, use it as
-`artifact` in `correct` or `keep_artifact`, omit `space` and `based_on`, keep
-its kind, and give `expected_version` for a replacement. Recipients cannot delete, share on, move or restore. Deletion stops shares.
+`shared_with_you`: up to ten space connections' shares; `shared_by_others`:
+count of the rest, shown in the app. Open a supplied `share:<id>`. With `edit`,
+use it as `artifact` in `correct`/`keep_artifact`: no `space` or `based_on`,
+same kind, `expected_version` for replacement. Recipients cannot delete,
+share on, move or restore. Deletion stops shares.
 
 `comment_artifact` adds, replies, resolves, reopens or lists.
 `open` caps open comments and counts omissions. Names are shown.

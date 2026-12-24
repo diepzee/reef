@@ -45,6 +45,9 @@ COMMENTS = importlib.import_module(
 COMMENT_WINDOW = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000"
 )
+DATA = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -188,6 +191,20 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         (current,) = forwards
         assert previous in deployed
         deployed = (deployed - {previous}) | {current}
+    previous_data_helpers = {
+        statement
+        for statement in DATA.BACKWARDS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" not in statement
+    }
+    current_data_helpers = {
+        statement
+        for statement in DATA.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" not in statement
+    }
+    assert previous_data_helpers <= deployed
+    deployed = (deployed - previous_data_helpers) | current_data_helpers
     assert deployed == declared
 
 

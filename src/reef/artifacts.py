@@ -317,6 +317,7 @@ async def save_artifact(
     artifact: str | None = None,
     expected_version: int | None = None,
     sources_from: UUID | None = None,
+    keeps_data: bool | None = None,
 ) -> Artifact:
     """Keep a new artifact, or a further version of one.
 
@@ -333,6 +334,7 @@ async def save_artifact(
     :param artifact: the artifact to add a version to; None makes a new one
     :param expected_version: the version the caller read; needed with
         ``artifact`` and only then
+    :param keeps_data: allow artifact storage; omission preserves the prior version
     :param sources_from: an earlier version of this artifact whose sources to
         take over, instead of ``based_on`` or those of the previous version
     :raises ArtifactRefused: when it cannot be stored as asked
@@ -341,6 +343,10 @@ async def save_artifact(
     :returns: the artifact as it now stands
     """
     _refuse_unusable(title, kind, source, description)
+    if keeps_data is not None and type(keeps_data) is not bool:
+        raise ArtifactRefused("artifact_data_kind")
+    if keeps_data and kind not in {"html", "react"}:
+        raise ArtifactRefused("artifact_data_kind")
     if (artifact is None) != (expected_version is None):
         raise ArtifactRefused("artifact_version_required")
     space = await resolve_writable_space(principal, alias)
@@ -394,6 +400,9 @@ async def save_artifact(
         title=title,
         description=description,
         source=source,
+        keeps_data=keeps_data
+        if keeps_data is not None
+        else bool(previous and previous.keeps_data),
         message=message.replace("\0", "").encode(errors="ignore").decode(),
         author_id=principal.person_id,
         channel=channel,

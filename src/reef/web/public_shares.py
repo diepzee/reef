@@ -10,15 +10,19 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from reef.artifact_data import MESSAGES as DATA_MESSAGES
+from reef.artifact_data import DataRefused, link_data
 from reef.config import get_settings
 from reef.shares import read_by_token, report_share
 from reef.telemetry import tool_failed
 
+PUBLIC_DATA_PER_MINUTE = 60
 PUBLIC_READS_PER_MINUTE = 120
 PUBLIC_REPORTS_PER_MINUTE = 5
 PUBLIC_BODY_BYTES = 1024
 READ_PATH = "/api/shared/link"
 REPORT_PATH = READ_PATH + "/report"
+DATA_PATH = READ_PATH + "/data"
 
 
 class BadBody(ValueError):
@@ -51,6 +55,7 @@ class Limit:
         return 0
 
 
+data_limit = Limit(PUBLIC_DATA_PER_MINUTE)
 read_limit = Limit(PUBLIC_READS_PER_MINUTE)
 report_limit = Limit(PUBLIC_REPORTS_PER_MINUTE)
 
@@ -158,7 +163,8 @@ class PublicShares:
         """
         path = scope.get("path", "")
         if scope["type"] != "http" or not (
-            path in {READ_PATH, REPORT_PATH, "/a"} or path.startswith("/a/assets/")
+            path in {READ_PATH, REPORT_PATH, DATA_PATH, "/a"}
+            or path.startswith("/a/assets/")
         ):
             await self.app(scope, receive, send)
             return
@@ -169,7 +175,13 @@ class PublicShares:
                 if scope["method"] in {"GET", "HEAD"}:
                     response = static_response(path)
             elif scope["method"] == "POST":
-                retry = (report_limit if report else read_limit).take()
+                retry = (
+                    data_limit
+                    if path == DATA_PATH
+                    else report_limit
+                    if report
+                    else read_limit
+                ).take()
                 if retry:
                     response = JSONResponse(
                         {"error": "rate_limited"},
@@ -181,7 +193,10 @@ class PublicShares:
                         Request(scope, receive), PUBLIC_BODY_BYTES
                     )
                     token = payload.get("token")
-                    if report:
+                    if path == DATA_PATH:
+                        result = await link_data(token, payload.get("version"))
+                        response = JSONResponse(result, headers=headers())
+                    elif report:
                         if isinstance(token, str) and isinstance(
                             payload.get("reason"), str
                         ):
@@ -193,21 +208,33 @@ class PublicShares:
                                 {
                                     key: value
                                     for key, value in found.items()
-                                    if key != "level"
+                                    if key not in {"level", "shows_data"}
                                 }
                                 | {
+                                    "data": {"shows": found["shows_data"]}
+                                    if found["keeps_data"]
+                                    else None,
                                     "view_origin": get_settings().web.view_origin
-                                    or None
+                                    or None,
                                 },
                                 headers=headers(),
                             )
+        except DataRefused as error:
+            if error.code == "version_conflict":
+                response = JSONResponse(
+                    {"error": error.code, "detail": DATA_MESSAGES[error.code]},
+                    status_code=409,
+                    headers=headers(),
+                )
         except BadBody:
             pass
         except Exception as error:  # noqa: BLE001 - errors can contain credentials
             # Library errors may quote a body or token, so only the route and
             # the error's class are reported, never the text or traceback.
-            tool_failed(path if path in {READ_PATH, REPORT_PATH} else "/a", error)
-            if path == READ_PATH:
+            tool_failed(
+                path if path in {READ_PATH, REPORT_PATH, DATA_PATH} else "/a", error
+            )
+            if path in {READ_PATH, DATA_PATH}:
                 response = JSONResponse(
                     {"error": "unavailable"}, status_code=503, headers=headers()
                 )
