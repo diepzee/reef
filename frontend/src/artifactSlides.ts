@@ -23,7 +23,7 @@ export function splitSlides(source: string): string[] {
       continue;
     }
 
-    if (fence === null && /^-{3,}$/.test(trimmed)) {
+    if (fence === null && trimmed === "---") {
       slides.push(current.join("\n").trim());
       current = [];
       continue;

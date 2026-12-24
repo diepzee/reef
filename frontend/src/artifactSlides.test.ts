@@ -34,3 +34,11 @@ test("handles CRLF line endings and single-slide or empty input", () => {
   expect(splitSlides("# One\r\n---\r\n# Two")).toEqual(["# One", "# Two"]);
   expect(splitSlides("")).toEqual([""]);
 });
+
+test("Point 12: only exact --- splits (not ----), and empty slides are dropped", () => {
+  expect(splitSlides("# One\n\n----\n\nStill slide one\n  ---  \n# Two")).toEqual([
+    "# One\n\n----\n\nStill slide one",
+    "# Two",
+  ]);
+  expect(splitSlides("---\n\n# Only\n\n---\n\n---\n")).toEqual(["# Only"]);
+});

@@ -1,12 +1,13 @@
 /**
- * RFC 4180 CSV parser/serializer and Excel-compatible formula evaluator for
- * `sheet` artifacts.
+ * RFC 4180 CSV parser/serializer, formula reference rewriter, and
+ * Excel-compatible formula evaluator for `sheet` artifacts.
  *
  * Zero dependencies, no `eval`/`Function`, no URL or network functions, cycle
- * detection (`#CIRC!`), unknown functions (`#NAME?`), and whole-sheet step,
- * depth and wall-clock caps so a 100,000-character sheet full of formulas over
- * large ranges never hangs the browser tab. Computed results are display-only
- * and never written back into the CSV source.
+ * detection (`#CIRC!`), unknown functions (`#NAME?`), linear-time wildcards,
+ * 50,000-cell grid cap, 32,767-char string cap, and whole-sheet step, depth
+ * and wall-clock caps. Non-formula cells always display verbatim and are never
+ * hidden by budget exhaustion. Computed results are display-only and never
+ * written back into the CSV source.
  */
 
 export type ExcelError =
@@ -27,17 +28,34 @@ export type CellValue =
   | { kind: "error"; code: ExcelError };
 
 export interface SheetEvalResult {
+  tooLarge: boolean;
+  rowCount: number;
   rows: string[][];
   colCount: number;
   values: CellValue[][];
   display: string[][];
 }
 
-const MAX_TOTAL_OPS = 150_000;
-const MAX_DEPTH = 64;
-const MAX_TIME_MS = 250;
+export const MAX_GRID_CELLS = 50_000;
+export const MAX_STRING_LENGTH = 32_767;
+export const MAX_TOTAL_DISPLAY_CHARS = 2_000_000;
+
+const MAX_TOTAL_OPS = 2_000_000;
+const MAX_DEPTH = 128;
+const MAX_TIME_MS = 400;
 const MAX_COL_INDEX = 16_383; // Excel XFD
 const MAX_ROW_INDEX = 1_048_575;
+
+const EXCEL_ERRORS: ReadonlySet<string> = new Set([
+  "#DIV/0!",
+  "#VALUE!",
+  "#REF!",
+  "#NAME?",
+  "#N/A",
+  "#NUM!",
+  "#CIRC!",
+  "#CALC!",
+]);
 
 /** Convert a 0-based column index to Excel column letters (0 -> "A", 26 -> "AA"). */
 export function columnLetter(index: number): string {
@@ -51,19 +69,192 @@ export function columnLetter(index: number): string {
   return out;
 }
 
-/** Parse an Excel A1 reference (with optional `$` anchors) to 0-based `{ row, col }`. */
-export function parseCellRef(raw: string): { row: number; col: number } | null {
-  const m = /^\$?([A-Za-z]{1,3})\$?([1-9][0-9]*)$/.exec(raw);
+export interface AnchoredCellRef {
+  row: number;
+  col: number;
+  absRow: boolean;
+  absCol: boolean;
+}
+
+/** Parse an Excel A1 reference (preserving `$` anchor flags) to 0-based coordinates. */
+export function parseAnchoredCellRef(raw: string): AnchoredCellRef | null {
+  const m = /^(\$?)([A-Za-z]{1,3})(\$?)([1-9][0-9]*)$/.exec(raw);
   if (!m) return null;
-  const letters = m[1]!.toUpperCase();
+  const letters = m[2]!.toUpperCase();
   let col = 0;
   for (let i = 0; i < letters.length; i += 1) {
     col = col * 26 + (letters.charCodeAt(i) - 64);
   }
   col -= 1;
-  const row = Number.parseInt(m[2]!, 10) - 1;
+  const row = Number.parseInt(m[4]!, 10) - 1;
   if (col < 0 || col > MAX_COL_INDEX || row < 0 || row > MAX_ROW_INDEX) return null;
-  return { row, col };
+  return { row, col, absCol: m[1] === "$", absRow: m[3] === "$" };
+}
+
+/** Parse an Excel A1 reference (with optional `$` anchors) to 0-based `{ row, col }`. */
+export function parseCellRef(raw: string): { row: number; col: number } | null {
+  const parsed = parseAnchoredCellRef(raw);
+  return parsed ? { row: parsed.row, col: parsed.col } : null;
+}
+
+function formatAnchoredCellRef(ref: AnchoredCellRef): string {
+  return `${ref.absCol ? "$" : ""}${columnLetter(ref.col)}${ref.absRow ? "$" : ""}${ref.row + 1}`;
+}
+
+/**
+ * Rewrite cell references and ranges in a formula when a row or column is
+ * removed, matching Excel: later references shift, ranges shrink, references
+ * to a deleted cell or single-cell range become `#REF!`, `$` anchors stay,
+ * and quoted strings, function names and numbers such as `1e5` are untouched.
+ */
+export function rewriteFormulaOnRemove(
+  formula: string,
+  axis: "row" | "col",
+  removedIndex: number,
+): string {
+  if (!formula.startsWith("=")) return formula;
+  const expr = formula.slice(1);
+  const len = expr.length;
+  let i = 0;
+  let out = "=";
+
+  function readIdent(start: number): [string, number] {
+    let j = start + 1;
+    while (
+      j < len &&
+      ((expr[j]! >= "A" && expr[j]! <= "Z") ||
+        (expr[j]! >= "a" && expr[j]! <= "z") ||
+        (expr[j]! >= "0" && expr[j]! <= "9") ||
+        expr[j] === "$" ||
+        expr[j] === "_" ||
+        expr[j] === ".")
+    ) {
+      j += 1;
+    }
+    return [expr.slice(start, j), j];
+  }
+
+  function shiftSingle(ref: AnchoredCellRef): string {
+    const coord = axis === "row" ? ref.row : ref.col;
+    if (coord === removedIndex) return "#REF!";
+    if (coord > removedIndex) {
+      return formatAnchoredCellRef(
+        axis === "row" ? { ...ref, row: ref.row - 1 } : { ...ref, col: ref.col - 1 },
+      );
+    }
+    return formatAnchoredCellRef(ref);
+  }
+
+  function shiftRange(a: AnchoredCellRef, b: AnchoredCellRef): string {
+    const ca = axis === "row" ? a.row : a.col;
+    const cb = axis === "row" ? b.row : b.col;
+    const lo = Math.min(ca, cb);
+    const hi = Math.max(ca, cb);
+    if (lo === removedIndex && hi === removedIndex) return "#REF!";
+
+    let na = ca;
+    let nb = cb;
+    if (removedIndex < lo) {
+      na = ca - 1;
+      nb = cb - 1;
+    } else if (removedIndex >= lo && removedIndex <= hi) {
+      // Shrink the range by 1 at its upper bound while preserving endpoint order.
+      if (ca >= cb) na = ca - 1;
+      else nb = cb - 1;
+    }
+    const ra = axis === "row" ? { ...a, row: na } : { ...a, col: na };
+    const rb = axis === "row" ? { ...b, row: nb } : { ...b, col: nb };
+    return `${formatAnchoredCellRef(ra)}:${formatAnchoredCellRef(rb)}`;
+  }
+
+  while (i < len) {
+    const ch = expr[i]!;
+    // Quoted strings: copy verbatim.
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < len) {
+        if (expr[j] === '"') {
+          if (expr[j + 1] === '"') j += 2;
+          else {
+            j += 1;
+            break;
+          }
+        } else {
+          j += 1;
+        }
+      }
+      out += expr.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    // Error literals such as #REF!, #DIV/0!: copy verbatim.
+    if (ch === "#") {
+      let j = i + 1;
+      while (j < len && /[A-Za-z0-9/!?]/.test(expr[j]!)) j += 1;
+      out += expr.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    // Numbers including scientific notation (e.g. 1e5, 2.5E-3): copy verbatim.
+    if ((ch >= "0" && ch <= "9") || (ch === "." && i + 1 < len && expr[i + 1]! >= "0" && expr[i + 1]! <= "9")) {
+      let j = i;
+      while (j < len && expr[j]! >= "0" && expr[j]! <= "9") j += 1;
+      if (j < len && expr[j] === ".") {
+        j += 1;
+        while (j < len && expr[j]! >= "0" && expr[j]! <= "9") j += 1;
+      }
+      if (j < len && (expr[j] === "e" || expr[j] === "E")) {
+        const expStart = j;
+        j += 1;
+        if (j < len && (expr[j] === "+" || expr[j] === "-")) j += 1;
+        const digitsStart = j;
+        while (j < len && expr[j]! >= "0" && expr[j]! <= "9") j += 1;
+        if (j === digitsStart) j = expStart;
+      }
+      out += expr.slice(i, j);
+      i = j;
+      continue;
+    }
+
+    // Identifiers, function names, cell references, and ranges.
+    if ((ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z") || ch === "$" || ch === "_") {
+      const [ident, nextIdx] = readIdent(i);
+      // Function call (e.g. LOG10(...)) -> never rewrite.
+      if (expr[nextIdx] === "(") {
+        out += ident;
+        i = nextIdx;
+        continue;
+      }
+      const ref1 = parseAnchoredCellRef(ident);
+      if (ref1) {
+        if (expr[nextIdx] === ":" && nextIdx + 1 < len) {
+          const c2 = expr[nextIdx + 1]!;
+          if ((c2 >= "A" && c2 <= "Z") || (c2 >= "a" && c2 <= "z") || c2 === "$") {
+            const [ident2, after2] = readIdent(nextIdx + 1);
+            const ref2 = expr[after2] !== "(" ? parseAnchoredCellRef(ident2) : null;
+            if (ref2) {
+              out += shiftRange(ref1, ref2);
+              i = after2;
+              continue;
+            }
+          }
+        }
+        out += shiftSingle(ref1);
+        i = nextIdx;
+        continue;
+      }
+      out += ident;
+      i = nextIdx;
+      continue;
+    }
+
+    out += ch;
+    i += 1;
+  }
+
+  return out;
 }
 
 /** Parse RFC 4180 CSV into rows of raw strings. Formulas stay verbatim. */
@@ -72,6 +263,7 @@ export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
+  let fieldStarted = false;
   let inQuotes = false;
   let i = 0;
 
@@ -93,46 +285,58 @@ export function parseCsv(text: string): string[][] {
       continue;
     }
 
-    if (ch === '"' && field.length === 0) {
+    if (ch === '"' && field.length === 0 && !fieldStarted) {
       inQuotes = true;
+      fieldStarted = true;
       i += 1;
     } else if (ch === ",") {
       row.push(field);
       field = "";
+      fieldStarted = false;
       i += 1;
     } else if (ch === "\r" || ch === "\n") {
       row.push(field);
       rows.push(row);
       row = [];
       field = "";
+      fieldStarted = false;
       if (ch === "\r" && text[i + 1] === "\n") i += 2;
       else i += 1;
     } else {
       field += ch;
+      fieldStarted = true;
       i += 1;
     }
   }
 
-  if (field.length > 0 || row.length > 0) {
+  if (fieldStarted || field.length > 0 || row.length > 0) {
     row.push(field);
     rows.push(row);
   }
   return rows.length > 0 ? rows : [[""]];
 }
 
-/** Serialize rows of raw strings/formulas to RFC 4180 CSV. */
+/**
+ * Serialize rows of raw strings/formulas to RFC 4180 CSV.
+ *
+ * A single-column empty row is quoted as `""` so adding an empty row at the
+ * end of a one-column sheet survives round-tripping through CSV.
+ */
 export function serializeCsv(rows: string[][]): string {
   return rows
-    .map((row) =>
-      row
+    .map((row) => {
+      if (row.length === 1 && row[0] === "" && rows.length > 1) {
+        return '""';
+      }
+      return row
         .map((cell) => {
           if (/[",\r\n]/.test(cell)) {
             return `"${cell.replaceAll('"', '""')}"`;
           }
           return cell;
         })
-        .join(","),
-    )
+        .join(",");
+    })
     .join("\n");
 }
 
@@ -193,6 +397,7 @@ type TokenType =
   | "number"
   | "string"
   | "ident"
+  | "error"
   | "op"
   | "lparen"
   | "rparen"
@@ -240,8 +445,19 @@ function tokenize(expr: string): Token[] | null {
       tokens.push({ type: "string", value: s });
       continue;
     }
+    if (ch === "#") {
+      const start = i;
+      i += 1;
+      while (i < len && /[A-Za-z0-9/!?]/.test(expr[i]!)) i += 1;
+      const upper = expr.slice(start, i).toUpperCase();
+      if (EXCEL_ERRORS.has(upper)) {
+        tokens.push({ type: "error", value: upper });
+        continue;
+      }
+      return null;
+    }
     if ((ch >= "0" && ch <= "9") || (ch === "." && i + 1 < len && expr[i + 1]! >= "0" && expr[i + 1]! <= "9")) {
-      let start = i;
+      const start = i;
       while (i < len && expr[i]! >= "0" && expr[i]! <= "9") i += 1;
       if (i < len && expr[i] === ".") {
         i += 1;
@@ -337,6 +553,7 @@ class Parser {
 
   parse(): AstNode {
     const node = this.parseComparison();
+    if (node.type === "error" && node.code === "#CALC!") return node;
     if (this.peek().type !== "eof") return { type: "error", code: "#VALUE!" };
     return node;
   }
@@ -435,6 +652,11 @@ class Parser {
     if (this.depth > MAX_DEPTH) return { type: "error", code: "#CALC!" };
     const tok = this.peek();
 
+    if (tok.type === "error") {
+      this.next();
+      return { type: "error", code: tok.value as ExcelError };
+    }
+
     if (tok.type === "number") {
       this.next();
       const n = Number(tok.value);
@@ -451,6 +673,7 @@ class Parser {
       this.depth += 1;
       const inner = this.parseComparison();
       this.depth -= 1;
+      if (inner.type === "error" && inner.code === "#CALC!") return inner;
       if (this.peek().type !== "rparen") return { type: "error", code: "#VALUE!" };
       this.next();
       return inner;
@@ -510,7 +733,7 @@ class Parser {
 }
 
 // ---------------------------------------------------------------------------
-// Evaluator
+// Evaluator helpers
 // ---------------------------------------------------------------------------
 
 function err(code: ExcelError): CellValue {
@@ -522,19 +745,38 @@ function num(value: number): CellValue {
   return { kind: "number", value: Object.is(value, -0) ? 0 : value };
 }
 
+function strVal(value: string): CellValue {
+  if (value.length > MAX_STRING_LENGTH) return err("#VALUE!");
+  return { kind: "string", value };
+}
+
+/**
+ * Parse a trimmed string as a spreadsheet numeric literal.
+ *
+ * A value with a leading zero (like `0470123456`, not `0` or `0.5`) or a
+ * whole number of more than 15 digits is treated as text, not a number.
+ */
+function parseStrictNumber(trimmed: string): number | null {
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(trimmed)) return null;
+  const unsigned = trimmed[0] === "+" || trimmed[0] === "-" ? trimmed.slice(1) : trimmed;
+  // Leading zero before another digit (e.g. phone/postal code `0470123456`).
+  if (/^0\d/.test(unsigned)) return null;
+  // Whole number of more than 15 digits (e.g. account/card ID).
+  if (/^\d{16,}$/.test(unsigned)) return null;
+  const isPct = trimmed.endsWith("%");
+  const parsed = Number(isPct ? trimmed.slice(0, -1) : trimmed);
+  if (!Number.isFinite(parsed)) return null;
+  return isPct ? parsed / 100 : parsed;
+}
+
 function parseLiteralCell(raw: string): CellValue {
   const trimmed = raw.trim();
   if (trimmed === "") return { kind: "empty" };
   const upper = trimmed.toUpperCase();
   if (upper === "TRUE") return { kind: "boolean", value: true };
   if (upper === "FALSE") return { kind: "boolean", value: false };
-  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(trimmed)) {
-    const isPct = trimmed.endsWith("%");
-    const parsed = Number(isPct ? trimmed.slice(0, -1) : trimmed);
-    if (Number.isFinite(parsed)) {
-      return num(isPct ? parsed / 100 : parsed);
-    }
-  }
+  const parsed = parseStrictNumber(trimmed);
+  if (parsed !== null) return num(parsed);
   return { kind: "string", value: raw };
 }
 
@@ -545,12 +787,8 @@ function toNumber(v: CellValue): number | ExcelError {
   if (v.kind === "boolean") return v.value ? 1 : 0;
   const trimmed = v.value.trim();
   if (trimmed === "") return 0;
-  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(trimmed)) {
-    const isPct = trimmed.endsWith("%");
-    const parsed = Number(isPct ? trimmed.slice(0, -1) : trimmed);
-    if (Number.isFinite(parsed)) return isPct ? parsed / 100 : parsed;
-  }
-  return "#VALUE!";
+  const parsed = parseStrictNumber(trimmed);
+  return parsed !== null ? parsed : "#VALUE!";
 }
 
 function toStringVal(v: CellValue): string | ExcelError {
@@ -636,48 +874,181 @@ function excelRoundAway(x: number, digits: number, up: boolean): number {
   return res === 0 ? 0 : sign * res;
 }
 
-function matchesCriteria(cell: CellValue, criteria: CellValue): boolean {
-  if (criteria.kind === "error") return cell.kind === "error" && cell.code === criteria.code;
-  if (cell.kind === "error") return false;
-  if (criteria.kind === "string") {
-    const raw = criteria.value;
-    const opMatch = /^(<=|>=|<>|=|<|>)(.*)$/.exec(raw);
-    if (opMatch) {
-      const op = opMatch[1]!;
-      const rest = opMatch[2]!;
-      const target = rest === "" ? ({ kind: "empty" } as const) : parseLiteralCell(rest);
-      const cmp = compareValues(cell, target);
-      if (typeof cmp !== "number") return false;
-      if (op === "=") return cmp === 0;
-      if (op === "<>") return cmp !== 0;
-      if (op === "<") return cmp < 0;
-      if (op === "<=") return cmp <= 0;
-      if (op === ">") return cmp > 0;
-      if (op === ">=") return cmp >= 0;
+/**
+ * Linear-time Excel wildcard matcher (`*`, `?`, and escapes `~*`, `~?`, `~~`).
+ *
+ * Case-insensitive and counts every comparison against the whole-sheet step
+ * budget so adversarial patterns like `*a*a*...*b` never backtrack or freeze.
+ */
+function matchWildcard(pattern: string, text: string, tick: (cost?: number) => boolean): boolean | "#CALC!" {
+  // Compile pattern into flat atoms: { kind: "star" | "any" | "char", ch?: string }.
+  const pLower = pattern.toLowerCase();
+  const tLower = text.toLowerCase();
+  const atoms: Array<{ kind: "star" | "any" | "char"; ch: string }> = [];
+  for (let i = 0; i < pLower.length; i += 1) {
+    if (!tick()) return "#CALC!";
+    const ch = pLower[i]!;
+    if (ch === "~" && i + 1 < pLower.length) {
+      const next = pLower[i + 1]!;
+      if (next === "*" || next === "?" || next === "~") {
+        atoms.push({ kind: "char", ch: next });
+        i += 1;
+        continue;
+      }
     }
-    if (raw.includes("*") || raw.includes("?")) {
-      const s = cell.kind === "string" ? cell.value : cell.kind === "empty" ? "" : formatCellValue(cell);
-      const regex = new RegExp(
-        "^" +
-          raw
-            .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-            .replaceAll("*", ".*")
-            .replaceAll("?", ".") +
-          "$",
-        "i",
-      );
-      return regex.test(s);
+    if (ch === "*") {
+      if (atoms.length === 0 || atoms[atoms.length - 1]!.kind !== "star") {
+        atoms.push({ kind: "star", ch: "*" });
+      }
+    } else if (ch === "?") {
+      atoms.push({ kind: "any", ch: "?" });
+    } else {
+      atoms.push({ kind: "char", ch });
     }
   }
-  const cmp = compareValues(cell, criteria);
-  return cmp === 0;
+
+  let pi = 0;
+  let ti = 0;
+  let starPi = -1;
+  let starTi = 0;
+
+  while (ti < tLower.length) {
+    if (!tick()) return "#CALC!";
+    if (pi < atoms.length && (atoms[pi]!.kind === "any" || (atoms[pi]!.kind === "char" && atoms[pi]!.ch === tLower[ti]))) {
+      pi += 1;
+      ti += 1;
+    } else if (pi < atoms.length && atoms[pi]!.kind === "star") {
+      starPi = pi;
+      starTi = ti;
+      pi += 1;
+    } else if (starPi !== -1) {
+      pi = starPi + 1;
+      starTi += 1;
+      ti = starTi;
+    } else {
+      return false;
+    }
+  }
+
+  while (pi < atoms.length && atoms[pi]!.kind === "star") {
+    pi += 1;
+  }
+  return pi === atoms.length;
 }
 
+type CriteriaMatcher = (cell: CellValue) => boolean | "#CALC!";
+
+/**
+ * Compile a COUNTIF/SUMIF/AVERAGEIF criterion following Excel rules:
+ * - An empty criterion cell means 0.
+ * - Numeric criteria with `< <= > >= =` match only numbers.
+ * - Text criteria compare only with text (wildcards `*`, `?`, `~*`, `~?`).
+ * - Blanks match only `""`, `"="`, and `"<>something"`.
+ */
+function compileCriteria(
+  rawCriteria: CellValue,
+  tick: (cost?: number) => boolean,
+): CriteriaMatcher {
+  // An empty criterion cell in Excel means 0.
+  const criteria: CellValue =
+    rawCriteria.kind === "empty" ? { kind: "number", value: 0 } : rawCriteria;
+
+  if (criteria.kind === "error") {
+    return (cell) => cell.kind === "error" && cell.code === criteria.code;
+  }
+  if (criteria.kind === "number") {
+    return (cell) => cell.kind === "number" && cell.value === criteria.value;
+  }
+  if (criteria.kind === "boolean") {
+    return (cell) => cell.kind === "boolean" && cell.value === criteria.value;
+  }
+
+  const raw = criteria.value;
+  if (raw === "") {
+    return (cell) => cell.kind === "empty" || (cell.kind === "string" && cell.value === "");
+  }
+
+  const opMatch = /^(<=|>=|<>|=|<|>)(.*)$/s.exec(raw);
+  if (opMatch) {
+    const op = opMatch[1]!;
+    const rest = opMatch[2]!;
+    if (rest === "") {
+      if (op === "=") return (cell) => cell.kind === "empty";
+      if (op === "<>") return (cell) => cell.kind !== "empty";
+      return () => false;
+    }
+
+    const trimmedRest = rest.trim();
+    const numTarget = parseStrictNumber(trimmedRest);
+    const upperRest = trimmedRest.toUpperCase();
+    const boolTarget = upperRest === "TRUE" ? true : upperRest === "FALSE" ? false : null;
+
+    if (numTarget !== null) {
+      if (op === "<>") return (cell) => !(cell.kind === "number" && cell.value === numTarget);
+      return (cell) => {
+        if (cell.kind !== "number") return false;
+        if (op === "=") return cell.value === numTarget;
+        if (op === "<") return cell.value < numTarget;
+        if (op === "<=") return cell.value <= numTarget;
+        if (op === ">") return cell.value > numTarget;
+        return cell.value >= numTarget;
+      };
+    }
+
+    if (boolTarget !== null) {
+      if (op === "<>") return (cell) => !(cell.kind === "boolean" && cell.value === boolTarget);
+      return (cell) => {
+        if (cell.kind !== "boolean") return false;
+        const cmp = cell.value === boolTarget ? 0 : cell.value ? 1 : -1;
+        if (op === "=") return cmp === 0;
+        if (op === "<") return cmp < 0;
+        if (op === "<=") return cmp <= 0;
+        if (op === ">") return cmp > 0;
+        return cmp >= 0;
+      };
+    }
+
+    // Text target: compares only with text (except `<>text`, where blanks/numbers/booleans also count).
+    const restLower = rest.toLowerCase();
+    if (op === "=") {
+      return (cell) => (cell.kind === "string" ? matchWildcard(rest, cell.value, tick) : false);
+    }
+    if (op === "<>") {
+      return (cell) => {
+        if (cell.kind !== "string") return cell.kind !== "error";
+        const matched = matchWildcard(rest, cell.value, tick);
+        return matched === "#CALC!" ? "#CALC!" : !matched;
+      };
+    }
+    return (cell) => {
+      if (cell.kind !== "string") return false;
+      const cs = cell.value.toLowerCase();
+      if (op === "<") return cs < restLower;
+      if (op === "<=") return cs <= restLower;
+      if (op === ">") return cs > restLower;
+      return cs >= restLower;
+    };
+  }
+
+  // Plain string criterion without leading operator.
+  const trimmed = raw.trim();
+  const numTarget = parseStrictNumber(trimmed);
+  if (numTarget !== null) {
+    return (cell) => cell.kind === "number" && cell.value === numTarget;
+  }
+  const upper = trimmed.toUpperCase();
+  if (upper === "TRUE" || upper === "FALSE") {
+    const b = upper === "TRUE";
+    return (cell) => cell.kind === "boolean" && cell.value === b;
+  }
+  return (cell) => (cell.kind === "string" ? matchWildcard(raw, cell.value, tick) : false);
+}
+
+/** Format a computed number keeping 15 significant digits (matching Excel). */
 export function formatNumber(n: number): string {
   if (!Number.isFinite(n)) return "#NUM!";
   if (Object.is(n, -0)) return "0";
-  // Clean floating-point noise such as 0.1 + 0.2 = 0.30000000000000004.
-  const rounded = Number(n.toPrecision(12));
+  const rounded = Number(n.toPrecision(15));
   return String(rounded);
 }
 
@@ -689,19 +1060,62 @@ export function formatCellValue(value: CellValue): string {
   return value.code;
 }
 
-/** Evaluate every cell of a grid under shared whole-sheet ops, depth and time caps. */
-export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
-  const colCount = Math.max(1, ...rawRows.map((r) => r.length));
-  const rows = rawRows.map((r) => {
-    const padded = r.slice();
-    while (padded.length < colCount) padded.push("");
-    return padded;
-  });
+/** Extract single-cell `ref` children from an AST node for iterative dependency priming. */
+function collectDirectRefs(node: AstNode, out: Array<{ row: number; col: number }>): void {
+  switch (node.type) {
+    case "ref":
+      out.push({ row: node.row, col: node.col });
+      return;
+    case "unary":
+      collectDirectRefs(node.arg, out);
+      return;
+    case "binary":
+      collectDirectRefs(node.left, out);
+      collectDirectRefs(node.right, out);
+      return;
+    case "call":
+      for (const arg of node.args) collectDirectRefs(arg, out);
+      return;
+    default:
+      return;
+  }
+}
 
-  const rowCount = rows.length;
-  const cache = new Map<string, CellValue>();
-  const astCache = new Map<string, AstNode>();
-  const visiting = new Set<string>();
+/** Evaluate every cell of a grid under shared whole-sheet caps and array caches. */
+export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
+  let colCount = 1;
+  for (let r = 0; r < rawRows.length; r += 1) {
+    const len = rawRows[r]!.length;
+    if (len > colCount) colCount = len;
+  }
+
+  const rowCount = rawRows.length;
+  const totalCells = rowCount * colCount;
+  if (totalCells > MAX_GRID_CELLS) {
+    return {
+      tooLarge: true,
+      rowCount,
+      colCount,
+      rows: [],
+      values: [],
+      display: [],
+    };
+  }
+
+  const rows: string[][] = new Array(rowCount);
+  for (let r = 0; r < rowCount; r += 1) {
+    const src = rawRows[r]!;
+    const padded = new Array<string>(colCount);
+    for (let c = 0; c < colCount; c += 1) {
+      padded[c] = c < src.length ? src[c]! : "";
+    }
+    rows[r] = padded;
+  }
+
+  // Flat array caches indexed by `r * colCount + c` (no string-keyed Map overhead).
+  const cache: Array<CellValue | undefined> = new Array(totalCells);
+  const astCache: Array<AstNode | undefined> = new Array(totalCells);
+  const visiting = new Uint8Array(totalCells);
   const startedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
   let ops = 0;
   let budgetExceeded = false;
@@ -722,41 +1136,101 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
     return true;
   }
 
-  function cellKey(r: number, c: number): string {
-    return `${r},${c}`;
+  function getAst(r: number, c: number, idx: number): AstNode {
+    let ast = astCache[idx];
+    if (!ast) {
+      const raw = rows[r]![c]!;
+      const tokens = tokenize(raw.slice(1));
+      ast = tokens ? new Parser(tokens).parse() : { type: "error", code: "#VALUE!" };
+      astCache[idx] = ast;
+    }
+    return ast;
+  }
+
+  /**
+   * Iteratively prime long direct-reference chains (such as 200+ rows referring
+   * to the row below) on an explicit heap stack so leaves are cached first and
+   * deep chains never hit JS recursion or depth limits.
+   */
+  function primeDirectChain(startR: number, startC: number): void {
+    const startIdx = startR * colCount + startC;
+    if (cache[startIdx] !== undefined || budgetExceeded) return;
+    if (!rows[startR]![startC]!.startsWith("=")) return;
+
+    const stack: Array<{ r: number; c: number; expanded: boolean }> = [
+      { r: startR, c: startC, expanded: false },
+    ];
+    const inStack = new Uint8Array(totalCells);
+    inStack[startIdx] = 1;
+
+    while (stack.length > 0 && !budgetExceeded) {
+      if (!tick()) return;
+      const top = stack[stack.length - 1]!;
+      const idx = top.r * colCount + top.c;
+      if (cache[idx] !== undefined) {
+        inStack[idx] = 0;
+        stack.pop();
+        continue;
+      }
+      if (!top.expanded) {
+        top.expanded = true;
+        const ast = getAst(top.r, top.c, idx);
+        const refs: Array<{ row: number; col: number }> = [];
+        collectDirectRefs(ast, refs);
+        for (let k = refs.length - 1; k >= 0; k -= 1) {
+          const ref = refs[k]!;
+          if (ref.row < 0 || ref.row >= rowCount || ref.col < 0 || ref.col >= colCount) continue;
+          const rIdx = ref.row * colCount + ref.col;
+          if (cache[rIdx] !== undefined || inStack[rIdx] === 1) continue;
+          if (!rows[ref.row]![ref.col]!.startsWith("=")) continue;
+          inStack[rIdx] = 1;
+          stack.push({ r: ref.row, c: ref.col, expanded: false });
+        }
+      } else {
+        stack.pop();
+        inStack[idx] = 0;
+        // All non-cyclic direct dependencies are now cached; evaluate at depth 0.
+        evalCell(top.r, top.c, 0);
+      }
+    }
   }
 
   function evalCell(r: number, c: number, depth: number): CellValue {
-    if (budgetExceeded || !tick()) return err("#CALC!");
-    if (depth > MAX_DEPTH) return err("#CALC!");
     if (r < 0 || r >= rowCount || c < 0 || c >= colCount) {
       return { kind: "empty" };
     }
-    const key = cellKey(r, c);
-    const cached = cache.get(key);
-    if (cached) return cached;
-    if (visiting.has(key)) return err("#CIRC!");
+    const idx = r * colCount + c;
+    const cached = cache[idx];
+    if (cached !== undefined) return cached;
 
-    const raw = rows[r]![c] ?? "";
+    // Non-formula cells are ALWAYS read and never hidden by the formula budget.
+    const raw = rows[r]![c]!;
     if (!raw.startsWith("=")) {
       const literal = parseLiteralCell(raw);
-      cache.set(key, literal);
+      cache[idx] = literal;
       return literal;
     }
 
-    visiting.add(key);
-    let ast = astCache.get(key);
-    if (!ast) {
-      const tokens = tokenize(raw.slice(1));
-      ast = tokens ? new Parser(tokens).parse() : { type: "error", code: "#VALUE!" };
-      astCache.set(key, ast);
-    }
+    if (budgetExceeded || !tick()) return err("#CALC!");
+    if (depth > MAX_DEPTH) return err("#CALC!");
+    if (visiting[idx] === 1) return err("#CIRC!");
+
+    visiting[idx] = 1;
+    const ast = getAst(r, c, idx);
     const result = evalNode(ast, depth + 1);
-    visiting.delete(key);
-    if (!budgetExceeded) {
-      cache.set(key, result);
+    visiting[idx] = 0;
+
+    // Never cache an answer cut off by depth or budget so later evaluation can still resolve it.
+    if (!budgetExceeded && !(result.kind === "error" && result.code === "#CALC!")) {
+      cache[idx] = result;
     }
     return result;
+  }
+
+  function toBounds(node: AstNode): { r1: number; c1: number; r2: number; c2: number } | null {
+    if (node.type === "range") return node;
+    if (node.type === "ref") return { r1: node.row, c1: node.col, r2: node.row, c2: node.col };
+    return null;
   }
 
   function readRangeCells(
@@ -766,7 +1240,6 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
     c2: number,
     depth: number,
   ): CellValue[] | ExcelError {
-    // Clamp to populated sheet bounds so e.g. A1:A100000 scans only real rows.
     const maxR = Math.min(r2, rowCount - 1);
     const maxC = Math.min(c2, colCount - 1);
     const out: CellValue[] = [];
@@ -793,7 +1266,6 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         for (const cell of cells) {
           if (cell.kind === "error") return cell.code;
           if (cell.kind === "number") nums.push(cell.value);
-          // Excel skips empty cells, strings and booleans inside ranges for SUM/AVERAGE/etc.
         }
       } else {
         const val = evalNode(arg, depth + 1);
@@ -802,7 +1274,6 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
           if (!skipEmptyScalar) nums.push(0);
           continue;
         }
-        // Single cell reference to text in SUM/AVERAGE skips text, direct literal coerces.
         if (arg.type === "ref") {
           if (val.kind === "number") nums.push(val.value);
           continue;
@@ -939,33 +1410,75 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         return typeof b === "string" ? err(b) : { kind: "boolean", value: !b };
       }
       case "COUNTIF": {
-        if (args.length !== 2 || args[0]!.type !== "range") return err("#VALUE!");
-        const cells = readRangeCells(args[0]!.r1, args[0]!.c1, args[0]!.r2, args[0]!.c2, depth);
-        if (typeof cells === "string") return err(cells);
+        if (args.length !== 2) return err("#VALUE!");
+        const bounds = toBounds(args[0]!);
+        if (!bounds) return err("#VALUE!");
         const crit = evalNode(args[1]!, depth + 1);
+        const matcher = compileCriteria(crit, tick);
+        const maxR = Math.min(bounds.r2, rowCount - 1);
+        const maxC = Math.min(bounds.c2, colCount - 1);
         let count = 0;
-        for (const c of cells) {
-          if (matchesCriteria(c, crit)) count += 1;
+        let visitedInside = 0;
+        if (bounds.r1 <= maxR && bounds.c1 <= maxC) {
+          for (let r = bounds.r1; r <= maxR; r += 1) {
+            for (let c = bounds.c1; c <= maxC; c += 1) {
+              if (budgetExceeded || !tick()) return err("#CALC!");
+              visitedInside += 1;
+              const matched = matcher(evalCell(r, c, depth + 1));
+              if (matched === "#CALC!") return err("#CALC!");
+              if (matched) count += 1;
+            }
+          }
+        }
+        // Account for blank cells of the range lying outside the filled grid in O(1).
+        const totalInRange = (bounds.r2 - bounds.r1 + 1) * (bounds.c2 - bounds.c1 + 1);
+        const outsideCount = totalInRange - visitedInside;
+        if (outsideCount > 0) {
+          const blankMatch = matcher({ kind: "empty" });
+          if (blankMatch === "#CALC!") return err("#CALC!");
+          if (blankMatch) count += outsideCount;
         }
         return num(count);
       }
       case "SUMIF":
       case "AVERAGEIF": {
-        if (args.length < 2 || args.length > 3 || args[0]!.type !== "range") return err("#VALUE!");
-        const r = args[0]!;
-        const sumRange = args[2] && args[2].type === "range" ? args[2] : r;
+        if (args.length < 2 || args.length > 3) return err("#VALUE!");
+        const r = toBounds(args[0]!);
+        if (!r) return err("#VALUE!");
+        const sumAnchor = args[2] ? toBounds(args[2]) : r;
+        if (!sumAnchor) return err("#VALUE!");
         const crit = evalNode(args[1]!, depth + 1);
-        const maxR = Math.min(r.r2, rowCount - 1);
-        const maxC = Math.min(r.c2, colCount - 1);
+        const matcher = compileCriteria(crit, tick);
+        const blankMatches = matcher({ kind: "empty" });
+        if (blankMatches === "#CALC!") return err("#CALC!");
+
+        // Scan up to the filled extent of either criteria or sum range.
+        const spanR = r.r2 - r.r1;
+        const spanC = r.c2 - r.c1;
+        const maxOffsetR = Math.min(
+          spanR,
+          Math.max(rowCount - 1 - r.r1, rowCount - 1 - sumAnchor.r1),
+        );
+        const maxOffsetC = Math.min(
+          spanC,
+          Math.max(colCount - 1 - r.c1, colCount - 1 - sumAnchor.c1),
+        );
         let total = 0;
         let count = 0;
-        for (let rr = r.r1; rr <= maxR; rr += 1) {
-          for (let cc = r.c1; cc <= maxC; cc += 1) {
+        for (let dr = 0; dr <= maxOffsetR; dr += 1) {
+          for (let dc = 0; dc <= maxOffsetC; dc += 1) {
             if (budgetExceeded || !tick()) return err("#CALC!");
-            const cell = evalCell(rr, cc, depth + 1);
-            if (matchesCriteria(cell, crit)) {
-              const sr = sumRange.r1 + (rr - r.r1);
-              const sc = sumRange.c1 + (cc - r.c1);
+            const cr = r.r1 + dr;
+            const cc = r.c1 + dc;
+            const matched =
+              cr < rowCount && cc < colCount
+                ? matcher(evalCell(cr, cc, depth + 1))
+                : blankMatches;
+            if (matched === "#CALC!") return err("#CALC!");
+            if (matched) {
+              const sr = sumAnchor.r1 + dr;
+              const sc = sumAnchor.c1 + dc;
+              if (sr >= rowCount || sc >= colCount) continue;
               const target = evalCell(sr, sc, depth + 1);
               if (target.kind === "error") return target;
               if (target.kind === "number") {
@@ -1028,8 +1541,8 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         if (args.length < 3 || args.length > 4) return err("#VALUE!");
         const lookup = evalNode(args[0]!, depth + 1);
         if (lookup.kind === "error") return lookup;
-        if (args[1]!.type !== "range") return err("#VALUE!");
-        const tbl = args[1]!;
+        const tbl = toBounds(args[1]!);
+        if (!tbl) return err("#VALUE!");
         const colIdxNum = toNumber(evalNode(args[2]!, depth + 1));
         if (typeof colIdxNum === "string") return err(colIdxNum);
         const colIdx = Math.trunc(colIdxNum);
@@ -1052,7 +1565,6 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
           }
           return err("#N/A");
         }
-        // Approximate match (sorted ascending): last row of same type with key <= lookup.
         const target =
           lookup.kind === "empty" ? ({ kind: "number", value: 0 } as const) : lookup;
         let bestRow = -1;
@@ -1069,10 +1581,11 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         return bestRow >= 0 ? evalCell(bestRow, tbl.c1 + colIdx - 1, depth + 1) : err("#N/A");
       }
       case "MATCH": {
-        if (args.length < 2 || args.length > 3 || args[1]!.type !== "range") return err("#VALUE!");
+        if (args.length < 2 || args.length > 3) return err("#VALUE!");
+        const rng = toBounds(args[1]!);
+        if (!rng) return err("#VALUE!");
         const lookup = evalNode(args[0]!, depth + 1);
         if (lookup.kind === "error") return lookup;
-        const rng = args[1]!;
         const isRow = rng.r1 === rng.r2;
         const isCol = rng.c1 === rng.c2;
         if (!isRow && !isCol) return err("#N/A");
@@ -1109,14 +1622,23 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         return best >= 0 ? num(best + 1) : err("#N/A");
       }
       case "INDEX": {
-        if (args.length < 2 || args.length > 3 || args[0]!.type !== "range") return err("#VALUE!");
-        const rng = args[0]!;
-        const rowNum = toNumber(evalNode(args[1]!, depth + 1));
-        if (typeof rowNum === "string") return err(rowNum);
-        const colNum = args[2] ? toNumber(evalNode(args[2], depth + 1)) : 1;
-        if (typeof colNum === "string") return err(colNum);
-        const r = rng.r1 + Math.trunc(rowNum) - 1;
-        const c = rng.c1 + Math.trunc(colNum) - 1;
+        if (args.length < 2 || args.length > 3) return err("#VALUE!");
+        const rng = toBounds(args[0]!);
+        if (!rng) return err("#VALUE!");
+        const firstNum = toNumber(evalNode(args[1]!, depth + 1));
+        if (typeof firstNum === "string") return err(firstNum);
+        let r: number;
+        let c: number;
+        if (args.length === 2 && rng.r1 === rng.r2) {
+          // One-row range with a single index selects the column (Excel behavior).
+          r = rng.r1;
+          c = rng.c1 + Math.trunc(firstNum) - 1;
+        } else {
+          const colNum = args[2] ? toNumber(evalNode(args[2], depth + 1)) : 1;
+          if (typeof colNum === "string") return err(colNum);
+          r = rng.r1 + Math.trunc(firstNum) - 1;
+          c = rng.c1 + Math.trunc(colNum) - 1;
+        }
         if (r < rng.r1 || r > rng.r2 || c < rng.c1 || c > rng.c2) return err("#REF!");
         return evalCell(r, c, depth + 1);
       }
@@ -1130,22 +1652,19 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         if (args.length !== 1) return err("#VALUE!");
         const v = evalNode(args[0]!, depth + 1);
         if (v.kind === "error") return v;
-        const s = toStringVal(v);
-        return { kind: "string", value: (s as string).toLowerCase() };
+        return strVal((toStringVal(v) as string).toLowerCase());
       }
       case "UPPER": {
         if (args.length !== 1) return err("#VALUE!");
         const v = evalNode(args[0]!, depth + 1);
         if (v.kind === "error") return v;
-        const s = toStringVal(v);
-        return { kind: "string", value: (s as string).toUpperCase() };
+        return strVal((toStringVal(v) as string).toUpperCase());
       }
       case "TRIM": {
         if (args.length !== 1) return err("#VALUE!");
         const v = evalNode(args[0]!, depth + 1);
         if (v.kind === "error") return v;
-        const s = toStringVal(v);
-        return { kind: "string", value: (s as string).trim().replace(/ +/g, " ") };
+        return strVal((toStringVal(v) as string).trim().replace(/ +/g, " "));
       }
       case "LEFT":
       case "RIGHT": {
@@ -1157,10 +1676,7 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         if (typeof count === "string") return err(count);
         const n = Math.trunc(count);
         if (n < 0) return err("#VALUE!");
-        return {
-          kind: "string",
-          value: name === "LEFT" ? s.slice(0, n) : n === 0 ? "" : s.slice(-n),
-        };
+        return strVal(name === "LEFT" ? s.slice(0, n) : n === 0 ? "" : s.slice(-n));
       }
       case "MID": {
         if (args.length !== 3) return err("#VALUE!");
@@ -1174,7 +1690,7 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         const st = Math.trunc(start);
         const ct = Math.trunc(count);
         if (st < 1 || ct < 0) return err("#VALUE!");
-        return { kind: "string", value: s.slice(st - 1, st - 1 + ct) };
+        return strVal(s.slice(st - 1, st - 1 + ct));
       }
       case "CONCAT":
       case "CONCATENATE": {
@@ -1185,15 +1701,19 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
             if (typeof cells === "string") return err(cells);
             for (const c of cells) {
               if (c.kind === "error") return c;
-              out += toStringVal(c);
+              const piece = toStringVal(c) as string;
+              if (out.length + piece.length > MAX_STRING_LENGTH) return err("#VALUE!");
+              out += piece;
             }
           } else {
             const v = evalNode(arg, depth + 1);
             if (v.kind === "error") return v;
-            out += toStringVal(v);
+            const piece = toStringVal(v) as string;
+            if (out.length + piece.length > MAX_STRING_LENGTH) return err("#VALUE!");
+            out += piece;
           }
         }
-        return { kind: "string", value: out };
+        return strVal(out);
       }
       default:
         return err("#NAME?");
@@ -1208,7 +1728,7 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
       case "number":
         return num(node.value);
       case "string":
-        return { kind: "string", value: node.value };
+        return strVal(node.value);
       case "boolean":
         return { kind: "boolean", value: node.value };
       case "error":
@@ -1232,7 +1752,10 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
         if (r.kind === "error") return r;
 
         if (node.op === "&") {
-          return { kind: "string", value: `${toStringVal(l)}${toStringVal(r)}` };
+          const ls = toStringVal(l) as string;
+          const rs = toStringVal(r) as string;
+          if (ls.length + rs.length > MAX_STRING_LENGTH) return err("#VALUE!");
+          return strVal(ls + rs);
         }
         if (
           node.op === "=" ||
@@ -1268,19 +1791,44 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
     }
   }
 
-  const values: CellValue[][] = [];
-  const display: string[][] = [];
+  const values: CellValue[][] = new Array(rowCount);
+  const display: string[][] = new Array(rowCount);
+  let totalDisplayChars = 0;
+
   for (let r = 0; r < rowCount; r += 1) {
-    const valRow: CellValue[] = [];
-    const dispRow: string[] = [];
+    const valRow = new Array<CellValue>(colCount);
+    const dispRow = new Array<string>(colCount);
     for (let c = 0; c < colCount; c += 1) {
+      const raw = rows[r]![c]!;
+      if (!raw.startsWith("=")) {
+        // Non-formula cells always display verbatim and are never hidden by caps.
+        const val = evalCell(r, c, 0);
+        valRow[c] = val;
+        dispRow[c] = raw;
+        continue;
+      }
+
+      if (totalDisplayChars > MAX_TOTAL_DISPLAY_CHARS) {
+        valRow[c] = err("#CALC!");
+        dispRow[c] = "#CALC!";
+        continue;
+      }
+
+      primeDirectChain(r, c);
       const val = evalCell(r, c, 0);
-      valRow.push(val);
-      dispRow.push(formatCellValue(val));
+      const formatted = formatCellValue(val);
+      if (totalDisplayChars + formatted.length > MAX_TOTAL_DISPLAY_CHARS) {
+        valRow[c] = err("#CALC!");
+        dispRow[c] = "#CALC!";
+      } else {
+        totalDisplayChars += formatted.length;
+        valRow[c] = val;
+        dispRow[c] = formatted;
+      }
     }
-    values.push(valRow);
-    display.push(dispRow);
+    values[r] = valRow;
+    display[r] = dispRow;
   }
 
-  return { rows, colCount, values, display };
+  return { tooLarge: false, rowCount, rows, colCount, values, display };
 }

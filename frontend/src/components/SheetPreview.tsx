@@ -10,6 +10,14 @@ import { columnLetter, evaluateSheet, parseCsv } from "../sheet";
 export function SheetPreview({ source }: { source: string }) {
   const sheet = useMemo(() => evaluateSheet(parseCsv(source)), [source]);
 
+  if (sheet.tooLarge) {
+    return (
+      <p className="disclosure">
+        This sheet is too large to show as a table. Open the Source tab to read or copy it.
+      </p>
+    );
+  }
+
   return (
     <div className="artifact-sheet-scroll" tabIndex={0}>
       <table className="artifact-sheet">

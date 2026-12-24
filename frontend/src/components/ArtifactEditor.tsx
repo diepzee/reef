@@ -94,6 +94,12 @@ export function ArtifactEditor({
 
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
+  const titleRef = useRef(title);
+  titleRef.current = title;
+  const descRef = useRef(description);
+  descRef.current = description;
+  const sourceRef = useRef(source);
+  sourceRef.current = source;
 
   // Follow updates from outside (e.g. restoring an earlier version in History)
   // when the person has no unsaved draft.
@@ -127,23 +133,32 @@ export function ArtifactEditor({
 
   async function handleSave(event: FormEvent) {
     event.preventDefault();
+    const sentTitle = title;
+    const sentDesc = description;
+    const sentSource = source;
     setSaving(true);
     setError(null);
     setSavedNotice(null);
     try {
       const updated = await apiSend<SavedArtifactSnapshot>("PUT", saveUrl, {
         expected_version: expectedVersion,
-        title,
-        description,
-        source,
+        title: sentTitle,
+        description: sentDesc,
+        source: sentSource,
       });
-      const nextTitle = updated?.title ?? title;
-      const nextDesc = updated?.description ?? description;
-      const nextSource = updated?.source ?? source;
+      const nextTitle = updated?.title ?? sentTitle;
+      const nextDesc = updated?.description ?? sentDesc;
+      const nextSource = updated?.source ?? sentSource;
       const nextVersion = updated?.version ?? expectedVersion + 1;
-      setTitle(nextTitle);
-      setDescription(nextDesc);
-      setSource(nextSource);
+      // Only overwrite fields that still hold what was sent; keep any edits typed in flight.
+      const stillDirty =
+        titleRef.current !== sentTitle ||
+        descRef.current !== sentDesc ||
+        sourceRef.current !== sentSource;
+      dirtyRef.current = stillDirty;
+      setTitle((cur) => (cur === sentTitle ? nextTitle : cur));
+      setDescription((cur) => (cur === sentDesc ? nextDesc : cur));
+      setSource((cur) => (cur === sentSource ? nextSource : cur));
       setExpectedVersion(nextVersion);
       setBaseline({ title: nextTitle, description: nextDesc, source: nextSource });
       setConflict(null);

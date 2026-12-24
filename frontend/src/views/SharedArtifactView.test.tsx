@@ -40,6 +40,8 @@ mock.module("../api", () => ({
     return sendFails ? Promise.reject(sendFails) : Promise.resolve(sendResult);
   },
   apiDownload: () => Promise.resolve(),
+  apiGetDownload: () => Promise.resolve(),
+  saveBlob: () => {},
 }));
 
 const { default: SharedArtifactView } = await import("./SharedArtifactView");

@@ -35,6 +35,8 @@ mock.module("../api", () => ({
     return sendHandler(method, path, body);
   },
   apiDownload: () => Promise.resolve(),
+  apiGetDownload: () => Promise.resolve(),
+  saveBlob: () => {},
 }));
 
 const { ArtifactComments } = await import("./ArtifactComments");
@@ -269,4 +271,87 @@ test("a load fault offers Try again and is not shown as an ended share", async (
   getHandler = () => Promise.resolve({ comments: [makeComment({ text: "Recovered" })], next: null, remaining: 0 });
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Recovered")).toBeTruthy();
+});
+
+test("Point 3: typing more into a comment or reply while posting removes only the sent part", async () => {
+  getHandler = () =>
+    Promise.resolve({
+      comments: [makeComment({ id: "c1", thread_id: "c1", text: "Root" })],
+      next: null,
+      remaining: 0,
+    });
+  let resolvePost!: (val: ArtifactComment) => void;
+  sendHandler = () =>
+    new Promise<ArtifactComment>((resolve) => {
+      resolvePost = resolve;
+    });
+
+  render(
+    <ArtifactComments
+      commentsUrl="/api/artifacts/personal/a1/comments"
+      currentVersion={2}
+      currentSource="Hi"
+      mayComment={true}
+      pendingQuote={null}
+      onClearPendingQuote={() => {}}
+    />,
+  );
+
+  const box = (await screen.findByLabelText("Add a comment")) as HTMLTextAreaElement;
+  fireEvent.change(box, { target: { value: "First thought" } });
+  fireEvent.click(screen.getByRole("button", { name: "Comment" }));
+  // User keeps typing while the POST is in flight.
+  fireEvent.change(box, { target: { value: "First thought and more" } });
+  resolvePost(makeComment({ id: "c2", thread_id: "c2", text: "First thought" }));
+
+  await waitFor(() => expect(screen.getByText("First thought")).toBeTruthy());
+  expect(box.value).toBe("and more");
+
+  // Same for a reply in flight.
+  fireEvent.click(screen.getAllByRole("button", { name: "Reply" })[0]!);
+  const replyBox = screen.getByLabelText(/Reply to/) as HTMLTextAreaElement;
+  fireEvent.change(replyBox, { target: { value: "Reply part 1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Post reply" }));
+  fireEvent.change(replyBox, { target: { value: "Reply part 1 extra" } });
+  resolvePost(makeComment({ id: "c3", thread_id: "c1", reply_to: "c1", text: "Reply part 1" }));
+
+  await waitFor(() => expect(screen.getByText("Reply part 1")).toBeTruthy());
+  expect(replyBox.value).toBe("extra");
+});
+
+test("Point 8: 409 version_conflict on comment reloads latest version, keeps text, and does not say share ended", async () => {
+  let reloaded = 0;
+  getHandler = () => Promise.resolve({ comments: [], next: null, remaining: 0 });
+  sendHandler = () =>
+    Promise.reject(
+      new FakeApiError(
+        409,
+        "version_conflict",
+        "Someone saved a newer version while you were writing.",
+      ),
+    );
+
+  render(
+    <ArtifactComments
+      commentsUrl="/api/shared/sh-1/comments"
+      currentVersion={1}
+      currentSource="Old"
+      mayComment={true}
+      isShared={true}
+      pendingQuote={null}
+      onClearPendingQuote={() => {}}
+      onVersionConflict={() => {
+        reloaded += 1;
+      }}
+    />,
+  );
+
+  const box = (await screen.findByLabelText("Add a comment")) as HTMLTextAreaElement;
+  fireEvent.change(box, { target: { value: "My note" } });
+  fireEvent.click(screen.getByRole("button", { name: "Comment" }));
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain("Someone saved a newer version");
+  expect(alert.textContent).not.toContain("stopped");
+  expect(box.value).toBe("My note");
+  expect(reloaded).toBe(1);
 });

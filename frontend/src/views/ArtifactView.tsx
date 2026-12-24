@@ -326,6 +326,10 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           onClearPendingQuote={() => setPendingQuote(null)}
           focusRequest={focusComment}
           onDirtyChange={setUnsavedComment}
+          onVersionConflict={() => {
+            void load();
+            void shares.reload();
+          }}
         />
 
         <div className="page-body">

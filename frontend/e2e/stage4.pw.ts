@@ -507,4 +507,94 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     expect(harness.artifactEditBodies[0]?.expected_version).toBe(1);
     expect(harness.artifactEditBodies[1]?.expected_version).toBe(2);
   });
+
+  test("review fixes: Enter/Escape cell focus, Back button guard, Download menu without prompt, and >50k-cell public sheet", async ({
+    page,
+  }) => {
+    harness.setArtifact({
+      id: "sheet-keys",
+      space: "personal",
+      title: "Keyboard Sheet",
+      description: "Focus and download check",
+      artifact_kind: "sheet",
+      source: "Item,Val\nRent,=10+5\nDouble,=B2*2",
+      version: 1,
+      updated_at: "2026-12-24T10:00:00Z",
+    });
+
+    // Navigate from /app/artifacts so browser Back has a real previous history entry.
+    await page.goto(`${harness.appOrigin}/app/artifacts`);
+    await page.getByRole("link", { name: /Keyboard Sheet/ }).click();
+    await expect(page).toHaveURL(/\/artifact\/sheet-keys$/);
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+
+    // Point 1: Enter moves real focus to cell below; last row stays editing; Escape blurs; formula bar Enter moves below without submitting.
+    const b2 = page.getByLabel("Cell B2");
+    const b3 = page.getByLabel("Cell B3");
+    await b2.focus();
+    await expect(b2).toHaveValue("=10+5");
+    await page.keyboard.press("Enter");
+    await expect(b3).toBeFocused();
+    await expect(b3).toHaveValue("=B2*2");
+    await page.keyboard.press("Enter");
+    await expect(b3).toBeFocused();
+    await expect(b3).toHaveValue("=B2*2");
+    await page.keyboard.press("Escape");
+    await expect(b3).not.toBeFocused();
+    await expect(b3).toHaveValue("30");
+
+    await b2.focus();
+    const formulaBar = page.getByLabel("Formula or value");
+    await formulaBar.focus();
+    await page.keyboard.press("Enter");
+    await expect(b3).toBeFocused();
+    expect(harness.artifactEditBodies.length).toBe(0);
+
+    // Make the draft dirty so Points 9 and 10 exercise the unsaved guard.
+    await page.getByLabel("Cell A2").fill("Changed");
+
+    // Point 10: Download menu starts download without triggering the unsaved confirm prompt.
+    let unexpectedDialogs = 0;
+    const onDialog = async (dialog: { dismiss: () => Promise<void> }) => {
+      unexpectedDialogs += 1;
+      await dialog.dismiss();
+    };
+    page.on("dialog", onDialog);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator(".artifact-download summary").click();
+    await page.getByRole("button", { name: "Source text" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toContain(".txt");
+    expect(unexpectedDialogs).toBe(0);
+    page.off("dialog", onDialog);
+
+    // Point 9: Browser Back button warns when dirty; cancelling keeps the person on the page with draft intact.
+    const backDialogPromise = page.waitForEvent("dialog");
+    const backNav = page.goBack();
+    const backDialog = await backDialogPromise;
+    expect(backDialog.message()).toContain("unsaved changes");
+    await backDialog.dismiss();
+    await backNav;
+    await expect(page).toHaveURL(/\/artifact\/sheet-keys$/);
+    await expect(page.getByLabel("Cell A2")).toHaveValue("Changed");
+
+    // Point 4: >50,000 padded cells on public /a link page shows too-large note without hanging.
+    const wideCsv = Array.from({ length: 100 }, (_, r) =>
+      r === 0 ? Array.from({ length: 600 }, () => "1").join(",") : "x",
+    ).join("\n");
+    harness.shareLinks.set("tok_wide_sheet", {
+      token: "tok_wide_sheet",
+      title: "Wide Sheet",
+      description: "60k padded cells",
+      kind: "sheet",
+      source: wideCsv,
+      version: 1,
+      created_at: "2026-12-24T10:00:00Z",
+    });
+    page.once("dialog", async (dialog) => {
+      await dialog.accept();
+    });
+    await page.goto(`${harness.appOrigin}/a#tok_wide_sheet`);
+    await expect(page.getByText(/too large to show as a table/i)).toBeVisible();
+  });
 });

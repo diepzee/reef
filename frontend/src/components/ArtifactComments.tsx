@@ -26,6 +26,7 @@ export interface ArtifactCommentsProps {
   onClearPendingQuote: () => void;
   focusRequest?: number;
   onDirtyChange?: (dirty: boolean) => void;
+  onVersionConflict?: () => void;
 }
 
 export interface CommentThread {
@@ -89,6 +90,18 @@ function mergeComments(existing: ArtifactComment[], incoming: ArtifactComment[])
   return next;
 }
 
+function stripSentText(current: string, sentRaw: string, sentTrimmed: string): string {
+  if (current === sentRaw) return "";
+  if (current.startsWith(sentRaw)) {
+    return current.slice(sentRaw.length).replace(/^\s+/, "");
+  }
+  const idx = current.indexOf(sentTrimmed);
+  if (idx >= 0 && current.slice(0, idx).trim() === "") {
+    return (current.slice(0, idx) + current.slice(idx + sentTrimmed.length)).replace(/^\s+/, "");
+  }
+  return current;
+}
+
 function describeLoadError(failure: unknown, isShared: boolean): string {
   if (failure instanceof ApiError && failure.status === 404) {
     return isShared
@@ -114,6 +127,12 @@ function describeWriteError(
       return `${failure.detail || "You have posted too many comments on this artifact right now. Try again later."}${keepNote}`;
     }
     if (failure.status === 409) {
+      if (failure.code === "version_conflict") {
+        return (
+          failure.detail ||
+          "A newer version of this artifact was saved. The page has been updated; your comment is still here."
+        );
+      }
       return `${failure.detail || "This artifact has reached its comment limit."}${keepNote}`;
     }
     if (failure.status === 400) {
@@ -137,6 +156,7 @@ export function ArtifactComments({
   onClearPendingQuote,
   focusRequest = 0,
   onDirtyChange,
+  onVersionConflict,
 }: ArtifactCommentsProps) {
   const [comments, setComments] = useState<ArtifactComment[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -157,6 +177,10 @@ export function ArtifactComments({
   const [stateBusy, setStateBusy] = useState<Record<string, boolean>>({});
 
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const pendingQuoteRef = useRef(pendingQuote);
+  pendingQuoteRef.current = pendingQuote;
+  const replyDraftsRef = useRef(replyDrafts);
+  replyDraftsRef.current = replyDrafts;
 
   const loadInitial = useCallback(() => {
     setLoadError(null);
@@ -224,7 +248,9 @@ export function ArtifactComments({
 
   async function submitNew(event: FormEvent) {
     event.preventDefault();
-    const text = draft.trim();
+    const sentRaw = draft;
+    const text = sentRaw.trim();
+    const sentQuote = pendingQuote;
     if (!text) return;
     if (text.length > MAX_COMMENT_LENGTH) {
       setPostError(`Comments can be at most ${MAX_COMMENT_LENGTH} characters. Your text is still here.`);
@@ -236,15 +262,20 @@ export function ArtifactComments({
       const created = await apiSend<ArtifactComment>("POST", commentsUrl, {
         version: currentVersion,
         text,
-        quote: pendingQuote,
+        quote: sentQuote,
         reply_to: null,
       });
       if (created && created.id) {
         setComments((prev) => mergeComments(prev, [created]));
       }
-      setDraft("");
-      onClearPendingQuote();
+      setDraft((cur) => stripSentText(cur, sentRaw, text));
+      if (pendingQuoteRef.current === sentQuote) {
+        onClearPendingQuote();
+      }
     } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 409 && failure.code === "version_conflict") {
+        onVersionConflict?.();
+      }
       setPostError(describeWriteError(failure, isShared, "post"));
     } finally {
       setPosting(false);
@@ -253,8 +284,8 @@ export function ArtifactComments({
 
   async function submitReply(event: FormEvent, thread: CommentThread) {
     event.preventDefault();
-    const raw = replyDrafts[thread.threadId] ?? "";
-    const text = raw.trim();
+    const sentRaw = replyDrafts[thread.threadId] ?? "";
+    const text = sentRaw.trim();
     if (!text) return;
     if (text.length > MAX_COMMENT_LENGTH) {
       setThreadErrors((prev) => ({
@@ -275,9 +306,22 @@ export function ArtifactComments({
       if (created && created.id) {
         setComments((prev) => mergeComments(prev, [created]));
       }
-      setReplyDrafts((prev) => ({ ...prev, [thread.threadId]: "" }));
-      setOpenReplyFor((prev) => ({ ...prev, [thread.threadId]: false }));
+      const remainingReply = stripSentText(
+        replyDraftsRef.current[thread.threadId] ?? "",
+        sentRaw,
+        text,
+      );
+      setReplyDrafts((prev) => ({
+        ...prev,
+        [thread.threadId]: stripSentText(prev[thread.threadId] ?? "", sentRaw, text),
+      }));
+      if (!remainingReply) {
+        setOpenReplyFor((prev) => ({ ...prev, [thread.threadId]: false }));
+      }
     } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 409 && failure.code === "version_conflict") {
+        onVersionConflict?.();
+      }
       setThreadErrors((prev) => ({
         ...prev,
         [thread.threadId]: describeWriteError(failure, isShared, "post"),

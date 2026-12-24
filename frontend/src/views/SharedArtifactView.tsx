@@ -318,6 +318,9 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             onClearPendingQuote={() => setPendingQuote(null)}
             focusRequest={focusComment}
             onDirtyChange={setUnsavedComment}
+            onVersionConflict={() => {
+              void load();
+            }}
           />
         )}
 

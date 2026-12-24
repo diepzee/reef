@@ -3,18 +3,21 @@
  *
  * Each cell shows its computed result at rest and its raw formula while edited;
  * a formula bar at the top shows and edits the active cell's raw text too.
- * Supports adding/removing rows and columns and pasting a rectangular block
- * from a spreadsheet. Only raw cell strings/formulas are serialized to CSV;
- * computed results are never written to the source.
+ * Supports adding/removing rows and columns (rewriting formulas like Excel),
+ * real focus movement on Enter/Escape, and pasting a rectangular block from a
+ * spreadsheet. Sheets above 50,000 padded cells fall back to editing raw CSV.
+ * Only raw cell strings/formulas are serialized to CSV; computed results are
+ * never written to the source.
  */
 
-import { useMemo, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 
 import {
   columnLetter,
   evaluateSheet,
   parseCsv,
   parsePastedGrid,
+  rewriteFormulaOnRemove,
   serializeCsv,
 } from "../sheet";
 
@@ -28,6 +31,25 @@ export function SheetEditor({
   const sheet = useMemo(() => evaluateSheet(parseCsv(source)), [source]);
   const [active, setActive] = useState<{ r: number; c: number }>({ r: 0, c: 0 });
   const [editingCell, setEditingCell] = useState<{ r: number; c: number } | null>(null);
+  const cellRefs = useRef<Map<string, HTMLInputElement>>(new Map());
+
+  if (sheet.tooLarge) {
+    return (
+      <div className="sheet-editor">
+        <p className="disclosure">
+          This sheet is too large to edit as a grid. Edit the CSV text below.
+        </p>
+        <textarea
+          aria-label="Sheet CSV source"
+          className="shared-source-input"
+          rows={16}
+          value={source}
+          onChange={(event) => onChange(event.target.value)}
+          spellCheck={false}
+        />
+      </div>
+    );
+  }
 
   const safeR = Math.min(active.r, sheet.rows.length - 1);
   const safeC = Math.min(active.c, sheet.colCount - 1);
@@ -35,6 +57,16 @@ export function SheetEditor({
 
   function commit(nextRows: string[][]) {
     onChange(serializeCsv(nextRows));
+  }
+
+  function focusCell(r: number, c: number) {
+    const target = cellRefs.current.get(`${r},${c}`);
+    if (target) {
+      target.focus();
+    } else {
+      setActive({ r, c });
+      setEditingCell({ r, c });
+    }
   }
 
   function updateCell(r: number, c: number, value: string) {
@@ -45,13 +77,15 @@ export function SheetEditor({
   }
 
   function addRow() {
-    const next = [...sheet.rows.map((r) => r.slice()), Array(sheet.colCount).fill("")];
+    const next = [...sheet.rows.map((r) => r.slice()), Array<string>(sheet.colCount).fill("")];
     commit(next);
   }
 
   function removeRow() {
     if (sheet.rows.length <= 1) return;
-    const next = sheet.rows.filter((_, ri) => ri !== safeR).map((r) => r.slice());
+    const next = sheet.rows
+      .filter((_, ri) => ri !== safeR)
+      .map((row) => row.map((cell) => rewriteFormulaOnRemove(cell, "row", safeR)));
     setActive({ r: Math.min(safeR, next.length - 1), c: safeC });
     commit(next);
   }
@@ -63,7 +97,11 @@ export function SheetEditor({
 
   function removeColumn() {
     if (sheet.colCount <= 1) return;
-    const next = sheet.rows.map((r) => r.filter((_, ci) => ci !== safeC));
+    const next = sheet.rows.map((row) =>
+      row
+        .filter((_, ci) => ci !== safeC)
+        .map((cell) => rewriteFormulaOnRemove(cell, "col", safeC)),
+    );
     setActive({ r: safeR, c: Math.min(safeC, sheet.colCount - 2) });
     commit(next);
   }
@@ -73,7 +111,10 @@ export function SheetEditor({
     if (!text.includes("\t") && !text.includes("\n")) return;
     event.preventDefault();
     const block = parsePastedGrid(text);
-    const blockCols = Math.max(1, ...block.map((row) => row.length));
+    let blockCols = 1;
+    for (let i = 0; i < block.length; i += 1) {
+      if (block[i]!.length > blockCols) blockCols = block[i]!.length;
+    }
     const neededRows = Math.max(sheet.rows.length, startR + block.length);
     const neededCols = Math.max(sheet.colCount, startC + blockCols);
 
@@ -95,11 +136,25 @@ export function SheetEditor({
   function handleCellKeyDown(event: KeyboardEvent<HTMLInputElement>, r: number, c: number) {
     if (event.key === "Enter") {
       event.preventDefault();
-      setEditingCell(null);
-      const nextR = Math.min(sheet.rows.length - 1, r + 1);
-      setActive({ r: nextR, c });
+      if (r < sheet.rows.length - 1) {
+        focusCell(r + 1, c);
+      }
+      // On the last row: stay in the cell, still editing.
     } else if (event.key === "Escape") {
+      event.preventDefault();
       setEditingCell(null);
+      event.currentTarget.blur();
+    }
+  }
+
+  function handleFormulaBarKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const targetR = Math.min(sheet.rows.length - 1, safeR + 1);
+      focusCell(targetR, safeC);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.currentTarget.blur();
     }
   }
 
@@ -117,6 +172,7 @@ export function SheetEditor({
           value={activeRaw}
           onChange={(event) => updateCell(safeR, safeC, event.target.value)}
           onPaste={(event) => handlePaste(event, safeR, safeC)}
+          onKeyDown={handleFormulaBarKeyDown}
           spellCheck={false}
         />
         <div className="sheet-editor-controls">
@@ -159,6 +215,7 @@ export function SheetEditor({
                   const value = sheet.values[r]![c]!;
                   const shown = isFocused ? raw : (sheet.display[r]![c] ?? "");
                   const cellName = `${columnLetter(c)}${r + 1}`;
+                  const cellKey = `${r},${c}`;
                   const kindClass =
                     !isFocused && value.kind === "number"
                       ? "sheet-cell-num"
@@ -171,6 +228,10 @@ export function SheetEditor({
                       className={`sheet-cell sheet-cell-edit ${isActive ? "sheet-cell-active" : ""}`}
                     >
                       <input
+                        ref={(el) => {
+                          if (el) cellRefs.current.set(cellKey, el);
+                          else cellRefs.current.delete(cellKey);
+                        }}
                         type="text"
                         aria-label={`Cell ${cellName}`}
                         className={`sheet-cell-input ${kindClass}`}

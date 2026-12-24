@@ -55,6 +55,8 @@ mock.module("../api", () => ({
     return Promise.resolve({});
   },
   apiDownload: () => Promise.resolve(),
+  apiGetDownload: () => Promise.resolve(),
+  saveBlob: () => {},
 }));
 mock.module("../useMembersSheet", () => ({
   MembersSheetContext: createContext<unknown>(null),
@@ -642,4 +644,37 @@ test("may_write enables Edit and commenting even when sharing is blocked; viewer
   await screen.findByRole("heading", { name: "Comments" });
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByLabelText("Add a comment")).toBeNull();
+});
+
+test("Point 3: typing into the editor while Save is in flight keeps the new text and stays unsaved", async () => {
+  sharesPayload = { shares: [], blocked: false, may_share: true, may_write: true };
+  artifact.artifact_kind = "markdown";
+  artifact.source = "# Start";
+  let resolvePut!: (val: Record<string, unknown>) => void;
+  putResponse = new Promise((resolve) => {
+    resolvePut = resolve;
+  }) as unknown as Record<string, unknown>;
+
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  const textarea = screen.getByLabelText("Source") as HTMLTextAreaElement;
+  fireEvent.change(textarea, { target: { value: "# First edit" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  // Keep typing while the PUT is still in flight.
+  fireEvent.change(textarea, { target: { value: "# First edit + more" } });
+  resolvePut({
+    title: "Monthly costs",
+    description: "Rent and food",
+    kind: "markdown",
+    source: "# First edit",
+    version: 4,
+    created_at: "2026-12-24T09:10:00Z",
+  });
+
+  expect(await screen.findByText("Saved version 4.")).toBeTruthy();
+  expect(textarea.value).toBe("# First edit + more");
+  // Still unsaved: switching to Preview shows the unsaved disclosure.
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  expect(screen.getByText(/Your changes are not saved yet/)).toBeTruthy();
 });
