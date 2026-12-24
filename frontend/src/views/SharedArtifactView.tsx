@@ -19,6 +19,7 @@ import {
   type ReportReason,
 } from "../artifactSvg";
 import { ArtifactComments } from "../components/ArtifactComments";
+import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
@@ -180,6 +181,13 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
               </button>
             ))}
           </div>
+          <ArtifactDownload
+            exportUrl={(format) => `${address}/export?format=${format}`}
+            kind={artifact.kind}
+            source={artifact.source}
+            version={artifact.version}
+            viewOrigin={viewOrigin}
+          />
           {shown === "preview" && (
             <button
               type="button"

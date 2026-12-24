@@ -193,6 +193,9 @@ export class ViewerTestHarness {
   public shareCreateBodies: Array<Record<string, unknown>> = [];
   public sharedEditBodies: Array<Record<string, unknown>> = [];
   public artifactEditBodies: Array<Record<string, unknown>> = [];
+  /** The query of each file asked for, and the refusal to answer with. */
+  public exportQueries: string[] = [];
+  public exportRefusal: string | null = null;
   public commentPostBodies: Array<Record<string, unknown>> = [];
 
   get appOrigin(): string {
@@ -220,6 +223,8 @@ export class ViewerTestHarness {
     this.shareCreateBodies = [];
     this.sharedEditBodies = [];
     this.artifactEditBodies = [];
+    this.exportQueries = [];
+    this.exportRefusal = null;
     this.commentPostBodies = [];
   }
 
@@ -810,6 +815,24 @@ export class ViewerTestHarness {
           },
         ],
       });
+      return;
+    }
+
+    const exportMatch =
+      /^\/api\/(?:artifacts\/([^/]+)\/([^/]+)|shared\/([^/]+))\/export$/.exec(pathname);
+    if (exportMatch) {
+      this.exportQueries.push(url.search);
+      if (this.exportRefusal) {
+        sendJson(res, 400, { error: this.exportRefusal });
+        return;
+      }
+      const format = url.searchParams.get("format") ?? "";
+      const extension = format === "source" ? "txt" : format;
+      res.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename="artifact-v7.${extension}"`,
+      });
+      res.end("file");
       return;
     }
 

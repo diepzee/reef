@@ -1597,6 +1597,35 @@ a.topbar-crumb:hover {
   margin: 0;
 }
 
+.artifact-download {
+  position: relative;
+  margin-left: auto;
+  font-size: var(--text-sm);
+}
+
+.artifact-download summary {
+  cursor: pointer;
+}
+
+.artifact-download-menu {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  min-width: 190px;
+  margin-top: 6px;
+  padding: 8px;
+  background: var(--elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  box-shadow: var(--lift-hi);
+}
+
+.artifact-download-menu button {
+  text-align: left;
+}
+
 .artifact-expand {
   font-size: var(--text-sm);
 }

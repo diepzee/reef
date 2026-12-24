@@ -276,12 +276,13 @@ window.addEventListener("message", function(ev) {
   }
   var mTheme = data.theme === "dark" ? "dark" : "default";
   try {
-    window.mermaid.initialize({
+    // A picture with HTML labels cannot be turned into a PNG in Safari.
+    window.mermaid.initialize(Object.assign(data.image === true ? { htmlLabels: false } : {}, {
       startOnLoad: false,
       securityLevel: "strict",
       theme: mTheme,
       suppressErrorRendering: true,
-    });
+    }));
   } catch (err) {
     reportError("Could not start diagram renderer: " + errText(err));
     return;
@@ -293,6 +294,15 @@ window.addEventListener("message", function(ev) {
       if (!root) return;
       root.innerHTML = res.svg;
       if (typeof res.bindFunctions === "function") res.bindFunctions(root);
+      if (data.image === true) {
+        var drawn = root.querySelector("svg");
+        post({
+          type: "reef:inner:image",
+          token: token,
+          svg: drawn ? new XMLSerializer().serializeToString(drawn) : "",
+        }, "*");
+        return;
+      }
       if (typeof ResizeObserver === "function") new ResizeObserver(measure).observe(root);
       measure();
       setTimeout(measure, 50);

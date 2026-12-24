@@ -143,15 +143,34 @@ export async function apiDownload(
   if (!response.ok) {
     await handleError(response);
   }
-  const filename = dispositionFilename(
-    response.headers.get("Content-Disposition"),
+  saveBlob(
+    await response.blob(),
+    dispositionFilename(response.headers.get("Content-Disposition")) ?? fallbackName,
   );
-  const blob = await response.blob();
+}
+
+/**
+ * Download a file from a GET endpoint, so a refusal can be explained in the page.
+ *
+ * :param path: the API path
+ * :param fallbackName: filename to use if the response doesn't name one
+ */
+export async function apiGetDownload(path: string, fallbackName: string): Promise<void> {
+  const response = await fetch(path, { credentials: "same-origin" });
+  if (!response.ok) await handleError(response);
+  saveBlob(
+    await response.blob(),
+    dispositionFilename(response.headers.get("Content-Disposition")) ?? fallbackName,
+  );
+}
+
+/** Hand a blob to the browser as a file. */
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   try {
     const link = document.createElement("a");
     link.href = url;
-    link.download = filename ?? fallbackName;
+    link.download = name;
     document.body.append(link);
     link.click();
     link.remove();

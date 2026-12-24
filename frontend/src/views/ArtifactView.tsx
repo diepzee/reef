@@ -23,6 +23,7 @@ import {
   svgImage,
 } from "../artifactSvg";
 import { ArtifactComments } from "../components/ArtifactComments";
+import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor, UNSAVED_WARNING } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
@@ -180,6 +181,15 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
               </button>
             ))}
           </div>
+          <ArtifactDownload
+            exportUrl={(format) =>
+              `${address}/export?format=${format}&version=${artifact.version}`
+            }
+            kind={artifact.artifact_kind}
+            source={artifact.source}
+            version={artifact.version}
+            viewOrigin={viewOrigin}
+          />
           {shown === "preview" && (
             <button
               type="button"
