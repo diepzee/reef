@@ -144,6 +144,8 @@ def test_every_variable_reaches_its_setting(
     raw, expected = _sample(default)
     if variable == "REEF_DREAM_THINKING":
         raw = expected = "HIGH"
+    if variable == "REEF_VIEW_ORIGIN":
+        raw = expected = "https://view.example"
     spelled = (
         config.LEGACY_PREFIX + variable[len(config.PREFIX) :] if legacy else variable
     )
