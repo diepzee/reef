@@ -30,7 +30,7 @@ export interface TestArtifact {
   space: string;
   title: string;
   description: string;
-  artifact_kind: "html" | "react" | "mermaid" | "svg" | "markdown";
+  artifact_kind: "html" | "react" | "mermaid" | "svg" | "markdown" | "slides" | "sheet";
   source: string;
   version: number;
   updated_at: string;
@@ -77,6 +77,24 @@ export interface TestSharedWithMe {
   version: number;
   created_at: string;
   level: "view" | "comment" | "edit";
+}
+
+export interface TestArtifactComment {
+  id: string;
+  thread_id: string;
+  version: number;
+  text: string;
+  quote: string | null;
+  reply_to: string | null;
+  created_at: string;
+  resolved_at: string | null;
+  state_changed_at: string | null;
+  is_mine: boolean;
+  from_space: boolean;
+  author_name: string | null;
+  author_email?: string | null;
+  state_changed_by_name?: string | null;
+  state_changed_by_email?: string | null;
 }
 
 const MIME_TYPES: Record<string, string> = {
@@ -151,9 +169,17 @@ export class ViewerTestHarness {
   public artifactShares = new Map<string, TestArtifactShareRow[]>();
   public sharesBlocked = false;
   public mayShare = true;
+  public mayWrite: boolean | null = null;
   public rateLimitLinks = false;
   public sharedWithMe = new Map<string, TestSharedWithMe>();
   public nextShareSeq = 1;
+  public artifactComments = new Map<string, TestArtifactComment[]>();
+  public sharedComments = new Map<string, TestArtifactComment[]>();
+  public nextCommentSeq = 1;
+  public commentsPageSize = 100;
+  public commentsLoadError: { status: number; error: string; detail?: string } | null = null;
+  public commentsPostError: { status: number; error: string; detail?: string } | null = null;
+  public commentsStateError: { status: number; error: string; detail?: string } | null = null;
 
   public sinkRequests: RecordedRequest[] = [];
   public sinkWsUpgrades: RecordedRequest[] = [];
@@ -166,6 +192,11 @@ export class ViewerTestHarness {
   public sharedReports: Array<{ shareId: string; reason: string }> = [];
   public shareCreateBodies: Array<Record<string, unknown>> = [];
   public sharedEditBodies: Array<Record<string, unknown>> = [];
+  public artifactEditBodies: Array<Record<string, unknown>> = [];
+  /** The query of each file asked for, and the refusal to answer with. */
+  public exportQueries: string[] = [];
+  public exportRefusal: string | null = null;
+  public commentPostBodies: Array<Record<string, unknown>> = [];
 
   get appOrigin(): string {
     return `http://localhost:${this.port}`;
@@ -191,16 +222,28 @@ export class ViewerTestHarness {
     this.sharedReports = [];
     this.shareCreateBodies = [];
     this.sharedEditBodies = [];
+    this.artifactEditBodies = [];
+    this.exportQueries = [];
+    this.exportRefusal = null;
+    this.commentPostBodies = [];
   }
 
   resetShares(): void {
     this.shareLinks.clear();
     this.artifactShares.clear();
     this.sharedWithMe.clear();
+    this.artifactComments.clear();
+    this.sharedComments.clear();
     this.sharesBlocked = false;
     this.mayShare = true;
+    this.mayWrite = null;
     this.rateLimitLinks = false;
     this.nextShareSeq = 1;
+    this.nextCommentSeq = 1;
+    this.commentsPageSize = 100;
+    this.commentsLoadError = null;
+    this.commentsPostError = null;
+    this.commentsStateError = null;
   }
 
   setArtifact(artifact: TestArtifact): void {
@@ -390,6 +433,89 @@ export class ViewerTestHarness {
       return;
     }
 
+    const sharedCommentStateMatch =
+      /^\/api\/shared\/([^/]+)\/comments\/([^/]+)\/(resolve|reopen)$/.exec(pathname);
+    if (sharedCommentStateMatch && method === "POST") {
+      const shareId = decodeURIComponent(sharedCommentStateMatch[1]!);
+      const commentId = decodeURIComponent(sharedCommentStateMatch[2]!);
+      const action = sharedCommentStateMatch[3] as "resolve" | "reopen";
+      const found = this.sharedWithMe.get(shareId);
+      if (!found || found.level === "view") {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (this.commentsStateError) {
+        sendJson(res, this.commentsStateError.status, {
+          error: this.commentsStateError.error,
+          detail: this.commentsStateError.detail,
+        });
+        return;
+      }
+      const list = this.sharedComments.get(shareId) ?? [];
+      const target = list.find((c) => c.id === commentId);
+      if (!target) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      const now = "2026-12-24T12:15:00Z";
+      const resolvedAt = action === "resolve" ? now : null;
+      for (const item of list) {
+        if (item.thread_id === target.thread_id) {
+          item.resolved_at = resolvedAt;
+          item.state_changed_at = now;
+        }
+      }
+      sendJson(res, 200, {
+        thread_id: target.thread_id,
+        resolved_at: resolvedAt,
+        state_changed_at: now,
+      });
+      return;
+    }
+
+    const sharedCommentsMatch = /^\/api\/shared\/([^/]+)\/comments$/.exec(pathname);
+    if (sharedCommentsMatch) {
+      const shareId = decodeURIComponent(sharedCommentsMatch[1]!);
+      const found = this.sharedWithMe.get(shareId);
+      if (!found || found.level === "view") {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "GET") {
+        if (this.commentsLoadError) {
+          sendJson(res, this.commentsLoadError.status, {
+            error: this.commentsLoadError.error,
+            detail: this.commentsLoadError.detail,
+          });
+          return;
+        }
+        const list = this.sharedComments.get(shareId) ?? [];
+        this.sendCommentPage(url, list, res);
+        return;
+      }
+      if (method === "POST") {
+        if (this.commentsPostError) {
+          sendJson(res, this.commentsPostError.status, {
+            error: this.commentsPostError.error,
+            detail: this.commentsPostError.detail,
+          });
+          return;
+        }
+        const body = await readJsonBody(req);
+        this.commentPostBodies.push(body);
+        const list = this.sharedComments.get(shareId) ?? [];
+        const created = this.createCommentRecord(body, found.source, found.version, list, false);
+        if ("error" in created) {
+          sendJson(res, 400, created);
+          return;
+        }
+        list.push(created);
+        this.sharedComments.set(shareId, list);
+        sendJson(res, 201, created);
+        return;
+      }
+    }
+
     const sharedReportMatch = /^\/api\/shared\/([^/]+)\/report$/.exec(pathname);
     if (sharedReportMatch && method === "POST") {
       const shareId = decodeURIComponent(sharedReportMatch[1]!);
@@ -468,6 +594,100 @@ export class ViewerTestHarness {
       return;
     }
 
+    const artifactCommentStateMatch =
+      /^\/api\/artifacts\/([^/]+)\/([^/]+)\/comments\/([^/]+)\/(resolve|reopen)$/.exec(pathname);
+    if (artifactCommentStateMatch && method === "POST") {
+      const space = decodeURIComponent(artifactCommentStateMatch[1]!);
+      const id = decodeURIComponent(artifactCommentStateMatch[2]!);
+      const commentId = decodeURIComponent(artifactCommentStateMatch[3]!);
+      const action = artifactCommentStateMatch[4] as "resolve" | "reopen";
+      const key = `${space}/${id}`;
+      const effectiveWrite = this.mayWrite ?? this.mayShare;
+      if (!this.artifacts.has(key) || !effectiveWrite) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (this.commentsStateError) {
+        sendJson(res, this.commentsStateError.status, {
+          error: this.commentsStateError.error,
+          detail: this.commentsStateError.detail,
+        });
+        return;
+      }
+      const list = this.artifactComments.get(key) ?? [];
+      const target = list.find((c) => c.id === commentId);
+      if (!target) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      const now = "2026-12-24T12:15:00Z";
+      const resolvedAt = action === "resolve" ? now : null;
+      for (const item of list) {
+        if (item.thread_id === target.thread_id) {
+          item.resolved_at = resolvedAt;
+          item.state_changed_at = now;
+          item.state_changed_by_name = "Test Reader";
+        }
+      }
+      sendJson(res, 200, {
+        thread_id: target.thread_id,
+        resolved_at: resolvedAt,
+        state_changed_at: now,
+        state_changed_by_name: "Test Reader",
+      });
+      return;
+    }
+
+    const artifactCommentsMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/comments$/.exec(pathname);
+    if (artifactCommentsMatch) {
+      const space = decodeURIComponent(artifactCommentsMatch[1]!);
+      const id = decodeURIComponent(artifactCommentsMatch[2]!);
+      const key = `${space}/${id}`;
+      const found = this.artifacts.get(key);
+      if (!found) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "GET") {
+        if (this.commentsLoadError) {
+          sendJson(res, this.commentsLoadError.status, {
+            error: this.commentsLoadError.error,
+            detail: this.commentsLoadError.detail,
+          });
+          return;
+        }
+        const list = this.artifactComments.get(key) ?? [];
+        this.sendCommentPage(url, list, res);
+        return;
+      }
+      if (method === "POST") {
+        const effectiveWrite = this.mayWrite ?? this.mayShare;
+        if (!effectiveWrite) {
+          sendJson(res, 403, { error: "read_only", detail: "You can read this space, but not comment." });
+          return;
+        }
+        if (this.commentsPostError) {
+          sendJson(res, this.commentsPostError.status, {
+            error: this.commentsPostError.error,
+            detail: this.commentsPostError.detail,
+          });
+          return;
+        }
+        const body = await readJsonBody(req);
+        this.commentPostBodies.push(body);
+        const list = this.artifactComments.get(key) ?? [];
+        const created = this.createCommentRecord(body, found.source, found.version, list, true);
+        if ("error" in created) {
+          sendJson(res, 400, created);
+          return;
+        }
+        list.push(created);
+        this.artifactComments.set(key, list);
+        sendJson(res, 201, created);
+        return;
+      }
+    }
+
     const artifactSharesMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/shares$/.exec(pathname);
     if (artifactSharesMatch) {
       const space = decodeURIComponent(artifactSharesMatch[1]!);
@@ -478,7 +698,8 @@ export class ViewerTestHarness {
         sendJson(res, 200, {
           shares: rows,
           blocked: this.sharesBlocked,
-          may_share: this.mayShare,
+          may_share: this.mayShare && !this.sharesBlocked,
+          may_write: this.mayWrite ?? this.mayShare,
         });
         return;
       }
@@ -597,13 +818,65 @@ export class ViewerTestHarness {
       return;
     }
 
+    const exportMatch =
+      /^\/api\/(?:artifacts\/([^/]+)\/([^/]+)|shared\/([^/]+))\/export$/.exec(pathname);
+    if (exportMatch) {
+      this.exportQueries.push(url.search);
+      if (this.exportRefusal) {
+        sendJson(res, 400, { error: this.exportRefusal });
+        return;
+      }
+      const format = url.searchParams.get("format") ?? "";
+      const extension = format === "source" ? "txt" : format;
+      res.writeHead(200, {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename="artifact-v7.${extension}"`,
+      });
+      res.end("file");
+      return;
+    }
+
     const artifactMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)$/.exec(pathname);
     if (artifactMatch) {
       const space = decodeURIComponent(artifactMatch[1]!);
       const id = decodeURIComponent(artifactMatch[2]!);
-      const found = this.artifacts.get(`${space}/${id}`);
+      const key = `${space}/${id}`;
+      const found = this.artifacts.get(key);
       if (!found) {
         sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "PUT") {
+        if (!(this.mayWrite ?? this.mayShare)) {
+          sendJson(res, 403, { error: "read_only", detail: "You can read this space, but not change it." });
+          return;
+        }
+        const body = await readJsonBody(req);
+        this.artifactEditBodies.push(body);
+        if (body.expected_version !== found.version) {
+          sendJson(res, 409, {
+            error: "version_conflict",
+            detail: "This was just changed. Reload and try again.",
+          });
+          return;
+        }
+        const updated: TestArtifact = {
+          ...found,
+          title: typeof body.title === "string" ? body.title : found.title,
+          description: typeof body.description === "string" ? body.description : found.description,
+          source: typeof body.source === "string" ? body.source : found.source,
+          version: found.version + 1,
+          updated_at: "2026-12-24T12:30:00Z",
+        };
+        this.artifacts.set(key, updated);
+        sendJson(res, 200, {
+          title: updated.title,
+          description: updated.description,
+          kind: updated.artifact_kind,
+          source: updated.source,
+          version: updated.version,
+          created_at: updated.updated_at,
+        });
         return;
       }
       sendJson(res, 200, {
@@ -652,6 +925,72 @@ export class ViewerTestHarness {
 
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Not Found");
+  }
+
+  private sendCommentPage(url: URL, list: TestArtifactComment[], res: ServerResponse): void {
+    const afterParam = url.searchParams.get("after");
+    let offset = 0;
+    if (afterParam !== null) {
+      if (!/^\d+$/.test(afterParam)) {
+        sendJson(res, 400, { error: "invalid_cursor", detail: "Invalid cursor." });
+        return;
+      }
+      offset = Number.parseInt(afterParam, 10);
+    }
+    const page = list.slice(offset, offset + this.commentsPageSize);
+    const nextOffset = offset + page.length;
+    const remaining = Math.max(0, list.length - nextOffset);
+    sendJson(res, 200, {
+      comments: page,
+      next: remaining > 0 ? String(nextOffset) : null,
+      remaining,
+    });
+  }
+
+  private createCommentRecord(
+    body: Record<string, unknown>,
+    source: string,
+    currentVersion: number,
+    existing: TestArtifactComment[],
+    fromSpace: boolean,
+  ): TestArtifactComment | { error: string; detail: string } {
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text || text.length > 2000) {
+      return { error: "invalid_comment", detail: "Comment text must be between 1 and 2,000 characters." };
+    }
+    const quote = typeof body.quote === "string" ? body.quote : null;
+    if (quote !== null && (quote.length > 2000 || !source.includes(quote))) {
+      return { error: "invalid_quote", detail: "Quoted passage was not found in this version." };
+    }
+    const replyTo = typeof body.reply_to === "string" ? body.reply_to : null;
+    let threadId = "";
+    let version = typeof body.version === "number" ? body.version : currentVersion;
+    let resolvedAt: string | null = null;
+    if (replyTo) {
+      const parent = existing.find((c) => c.id === replyTo);
+      if (!parent) {
+        return { error: "not_found", detail: "Comment not found." };
+      }
+      threadId = parent.thread_id;
+      version = parent.version;
+      resolvedAt = parent.resolved_at;
+    }
+    const id = `cm-${this.nextCommentSeq++}`;
+    if (!threadId) threadId = id;
+    return {
+      id,
+      thread_id: threadId,
+      version,
+      text,
+      quote,
+      reply_to: replyTo,
+      created_at: "2026-12-24T12:10:00Z",
+      resolved_at: resolvedAt,
+      state_changed_at: null,
+      is_mine: true,
+      from_space: fromSpace,
+      author_name: "Test Reader",
+    };
   }
 }
 

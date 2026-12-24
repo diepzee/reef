@@ -63,6 +63,8 @@ _ARTIFACT_EXTENSIONS = {
     ArtifactKind.MERMAID.value: "mmd",
     ArtifactKind.MARKDOWN.value: "md",
     ArtifactKind.REACT.value: "tsx",
+    ArtifactKind.SLIDES.value: "md",
+    ArtifactKind.SHEET.value: "txt",
 }
 """What an artifact's source file is called after the dot."""
 
@@ -319,6 +321,35 @@ async def export_space(principal: Principal, alias: str, target: Path) -> int:
     return len(engrams)
 
 
+async def _comment_export(principal: Principal, aliases: dict) -> list[dict]:
+    """Export all member-readable comments without changing artifact source files.
+
+    :param principal: the authenticated exporter
+    :param aliases: the member spaces and their aliases
+    :returns: comment lists grouped by artifact
+    """
+    from reef.comments import all_comments
+
+    result = []
+    if not aliases:
+        return result
+    for item in (
+        await Artifact.objects()
+        .where(Artifact.space_id.is_in(list(aliases)))
+        .order_by(Artifact.id)
+    ):
+        rows = await all_comments(principal, str(item.id), space=aliases[item.space_id])
+        if rows:
+            result.append(
+                {
+                    "space": aliases[item.space_id],
+                    "artifact": str(item.id),
+                    "comments": rows,
+                }
+            )
+    return result
+
+
 @read_request
 async def build_json_export(principal: Principal, alias: str | None = None) -> bytes:
     """Build a current-content JSON export for one space or all spaces.
@@ -340,10 +371,12 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
     artifacts = await _current_artifacts(principal, [space.id for space in spaces])
     grants = await export_shares(principal, [space.id for space in spaces])
     received = await shared_export(principal) if alias is None else []
+    comments = await _comment_export(principal, aliases)
 
     return _json_bytes(
         {
             "schema_version": 2,
+            **({"artifact_comments": comments} if comments else {}),
             **({"artifact_shares": grants} if grants else {}),
             **({"shared_artifacts": received} if received else {}),
             "exported_at": datetime.now(UTC).isoformat(),
@@ -688,6 +721,9 @@ async def build_full_dump(
         artifact_payload = await _dump_artifacts(principal, aliases, archive)
         grants = await export_shares(principal, list(space_by_id))
         received = await shared_export(principal)
+        comments = await _comment_export(principal, aliases)
+        if comments:
+            archive.writestr("data/artifact-comments.json", _json_bytes(comments))
         if grants:
             archive.writestr("data/artifact-shares.json", _json_bytes(grants))
         if received:

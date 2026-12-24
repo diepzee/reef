@@ -9,7 +9,8 @@
  * `event.source === window.parent` and `event.origin === appOrigin`, mounts the
  * artifact inside an inner `srcdoc` iframe with only `allow-scripts` and
  * `allow-forms` (a form's own handler needs it; `form-action` stops sending), and
- * forwards validated height and failure messages back to `appOrigin`.
+ * forwards validated height and failure messages back to `appOrigin`. With
+ * `image: true` a diagram is also sent back as SVG text, for a download.
  */
 
 import { buildSrcdoc, canvasTheme, type Theme, type ViewerKind } from "./srcdoc";
@@ -17,6 +18,8 @@ import { buildSrcdoc, canvasTheme, type Theme, type ViewerKind } from "./srcdoc"
 const PLACEHOLDER = "__REEF_APP_ORIGIN__";
 const MAX_HEIGHT = 20_000;
 const MAX_MESSAGE_LENGTH = 500;
+/** A drawing larger than this is refused rather than copied between windows. */
+const MAX_IMAGE_LENGTH = 5_000_000;
 const VALID_KINDS = new Set<string>(["html", "mermaid", "react"]);
 
 /** Read and validate the app origin stamped by the server into `<meta>`. */
@@ -66,7 +69,7 @@ export function startViewer(): void {
 
   let currentFrame: HTMLIFrameElement | null = null;
   let currentToken: string | null = null;
-  let pendingRender: { source: string; theme: Theme } | null = null;
+  let pendingRender: { source: string; theme: Theme; image: boolean } | null = null;
 
   function sendToApp(message: Record<string, unknown>) {
     window.parent.postMessage(message, appOrigin!);
@@ -81,11 +84,11 @@ export function startViewer(): void {
     pendingRender = null;
   }
 
-  function show(kind: ViewerKind, source: string, theme: Theme) {
+  function show(kind: ViewerKind, source: string, theme: Theme, image: boolean) {
     clearFrame();
     const token = randomToken();
     currentToken = token;
-    pendingRender = kind === "html" ? null : { source, theme };
+    pendingRender = kind === "html" ? null : { source, theme, image };
 
     const iframe = document.createElement("iframe");
     iframe.setAttribute("sandbox", "allow-scripts allow-forms");
@@ -111,7 +114,7 @@ export function startViewer(): void {
         sendToApp({ type: "reef:failed", message: "Reef cannot show this kind of artifact." });
         return;
       }
-      show(msg.kind as ViewerKind, msg.source, msg.theme);
+      show(msg.kind as ViewerKind, msg.source, msg.theme, msg.image === true);
       return;
     }
 
@@ -127,6 +130,7 @@ export function startViewer(): void {
             token: currentToken,
             source: payload.source,
             theme: payload.theme,
+            image: payload.image,
           },
           "*",
         );
@@ -135,6 +139,14 @@ export function startViewer(): void {
       if (msg.type === "reef:inner:height") {
         const height = clampHeight(msg.height);
         if (height !== null) sendToApp({ type: "reef:height", height });
+        return;
+      }
+      if (msg.type === "reef:inner:image") {
+        if (typeof msg.svg === "string" && msg.svg.length <= MAX_IMAGE_LENGTH) {
+          sendToApp({ type: "reef:image", svg: msg.svg });
+        } else {
+          sendToApp({ type: "reef:failed", message: "This diagram is too large to download." });
+        }
         return;
       }
       if (msg.type === "reef:inner:failed") {

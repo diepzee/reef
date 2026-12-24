@@ -70,7 +70,10 @@ https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
 # that is expected.
 RUN groupadd --system --gid 48271 reader \
     && useradd --system --uid 48271 --gid 48271 --no-create-home \
-        --shell /usr/sbin/nologin reader
+        --shell /usr/sbin/nologin reader \
+    && groupadd --system --gid 48272 exporter \
+    && useradd --system --uid 48272 --gid 48272 --no-create-home \
+        --shell /usr/sbin/nologin exporter
 COPY --from=ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 /uv /usr/local/bin/uv
 WORKDIR /app
 # LICENSE travels with pyproject.toml because the metadata names it:

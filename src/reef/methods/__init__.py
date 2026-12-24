@@ -225,7 +225,7 @@ MESSAGES = {
         f"{ARTIFACT_DESCRIPTION_CHARS:,} characters: later conversations find it "
         "by its title and description only. Say concretely what it shows."
     ),
-    "artifact_kind": "The kind of an artifact is html, svg, mermaid, markdown or react. React needs one JSX or TSX file with a default export.",
+    "artifact_kind": "The kind of an artifact is html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React needs one JSX or TSX file with a default export.",
     "artifact_kind_fixed": (
         "An artifact keeps the kind it was made with. To keep this in another "
         "kind, make a new artifact."

@@ -1863,7 +1863,8 @@ members are managed on the website, not through a tool.
 | `log` | Add one entry to a journal, training log or meeting notes. |
 | `write` | Create an engram or rewrite one completely. |
 | `store_file` | Keep a document or an image. |
-| `keep_artifact` | Keep a chart, diagram, web page or document the assistant made, exactly as written. |
+| `keep_artifact` | Keep a chart, diagram, web page, document, slides or sheet the assistant made, exactly as written. |
+| `comment_artifact` | List, add, answer, resolve or reopen comments on an artifact. |
 | `correct` | Replace one exact passage of an engram or artifact. |
 | `undo` | Revert a change. |
 | `forget` | Delete an engram, an artifact or a file for good. Staged. |
@@ -3016,3 +3017,125 @@ Rollback drops provenance and suppression history while retaining text; keep the
 job off. For a local dedicated database that ran the earlier unmerged column
 migration, reverse that old migration before applying this replacement. Details
 and limits are in [memory/dreaming.md](memory/dreaming.md).
+
+### Edit and export an artifact
+
+The app saves all seven kinds through
+`PUT /api/artifacts/<space>/<id>` with `expected_version`, `title`,
+`description` and `source`. It keeps the kind and checks writer rights and the
+personal-copy guard again. A stale save returns 409. The response holds those
+editable fields, the kind, the new version and its UTC date. Received edit
+shares use the same body at `PUT /api/shared/<share id>`.
+
+`slides` is Markdown with `---` on its own line between slides. `sheet` is CSV:
+formulas stay as written, never as calculated results. Both work with the
+existing keep, correct, open, search and sharing tools.
+
+Members download `GET /api/artifacts/<space>/<id>/export?format=<format>`;
+`version` may name an earlier version. Named recipients use
+`GET /api/shared/<share id>/export?format=<format>`, which always checks and
+exports their covered version. Link visitors have no export route.
+
+| Kind | Export formats |
+| --- | --- |
+| markdown | docx, pdf, source |
+| slides | pptx, pdf, source |
+| sheet | xlsx, csv, source |
+| html, svg, mermaid, react | source |
+
+Every download is an attachment with `no-store` and `nosniff`. `source` is
+unchanged UTF-8 in a `.txt` file, including for a sheet. Account exports keep
+slides as `.md` and sheets as `.txt`, also unchanged. This avoids opening a
+source CSV as an active spreadsheet by accident.
+
+CSV exports keep plain numbers such as `-5`, `+5`, `1e3` and `10%` unchanged.
+Other cells whose first meaningful character is `=`, `+`, `-` or `@` get an
+apostrophe. This makes formulas inert text in CSV; use XLSX for formulas,
+or source for the exact text. Decimal commas such as `-1,5` are text.
+XLSX uses the same numeric syntax as the app. Leading-zero identifiers and
+whole numbers longer than 15 digits remain text to avoid losing their value.
+
+XLSX permits local arithmetic and every pure function supported by the app:
+SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, COUNTIF, SUMIF, AVERAGEIF, PRODUCT,
+MEDIAN, ROUND, ROUNDUP, ROUNDDOWN, ABS, IF, IFERROR, AND, OR, NOT, MOD, INT,
+SQRT, POWER, VLOOKUP, INDEX, MATCH, CONCAT, CONCATENATE, LEFT, RIGHT, MID,
+LEN, TRIM, UPPER and LOWER. CONCAT uses Excel's `_xlfn.` prefix in the file.
+Quoted text and the local `#REF!` error literal are allowed. Malformed local
+formulas become text; external, named or dynamic references and unsupported
+functions are refused with `export_formula`.
+
+No format fetches images or other URLs. Links and image labels become plain
+text. Exports contain no macros, embedded programs or active links. PDF uses
+bundled Noto Sans Regular and Bold (SIL Open Font License 1.1, about 1.1 MiB,
+no system package). Latin, Greek and Cyrillic letters are embedded. Missing
+glyphs appear as visible Unicode labels, for example `[U+4E2D]` or
+`[U+1F600]`, so that an unsupported character never silently disappears.
+The font files and their licence are in `src/reef/export_fonts/`.
+
+Numbered lists keep their start, count, restart and indentation. Slides split
+at a line containing exactly `---`, with optional spaces, outside a code
+fence; empty slides are dropped. PowerPoint wraps text and continues long
+blocks on extra slides, still subject to the 500-slide limit. Titles that
+cannot fit two lines are refused with `export_complex`.
+
+One export runs at a time per server process, with no waiting queue. Further
+exports return 429 `export_busy` and `Retry-After: 1`; ordinary requests keep
+running. The source limit is 100,000 characters, output is at most 8 MiB, and
+the wall-clock limit is 19 seconds. The child has a 17-second CPU limit and a
+256 MiB address-space limit on Linux. macOS does not enforce that memory
+limit; tests measure peak resident memory there. Tables allow at most 10,000
+cells, CSV at most 256 columns, Markdown tables at most 64 columns, Markdown
+at most 20,000 tokens and 32 nesting levels, and decks at most 500 slides.
+Excessive structures return `export_complex`; timeouts return 503
+`export_timeout`. Unexpected failures return 503 `export_unavailable`.
+
+The image runs the child as `exporter` (uid/gid 48272), separate from the
+uploaded-file `reader`. It gets no credentials, cannot fork, and receives no
+source through command-line arguments. A timeout or cancellation kills and
+collects the child. No database transaction stays open while rendering.
+The only added Python dependency is ReportLab; it needs no new system package.
+Do not enable its optional URL/image handling in these writers.
+
+### Artifact comments
+
+Apply the comment migration after the sharing and artifact-kind migrations.
+It adds `artifact_comments` and captures `comment_from_version` on every new
+share under the artifact lock. Existing following shares start at the version
+current when the migration runs. Earlier threads stay hidden from them.
+Rollback removes comments and their history; it retains artifacts and shares.
+
+Members read all threads. Writers add, reply, resolve and reopen; read-only
+members only read. Live named comment/edit recipients use the narrow comment
+routes. A fixed share sees only its version; a following share keeps threads
+from its initial version onward. Replies keep the thread version. Revocation,
+expiry, blocking or loss of the maker's writer rights closes access on the
+next request. Links and named view recipients get no comments.
+
+Every reader sees a commenter's display name, up to 200 characters. Named
+recipients see no e-mail address, person id, resolver name or silent member
+name. Members also see the captured share address for an outsider and who
+last resolved or reopened the thread. Names and comments are untrusted text.
+The confirmation for a comment/edit share discloses that names will be shown.
+Deleting an account keeps the discussion with its author and address cleared;
+the app shows “Someone who left”. Deleting its artifact or space removes it.
+
+The database limits each artifact to 1,000 open comments, including replies,
+and 5,000 total. Each person may add 60 per artifact per hour. Text and quotes
+are limited to 2,000 characters; a quote must occur exactly in its version.
+Lists return 100 rows and a continuation. A cap refusal gives its reason in
+`detail`; the hourly refusal returns 429 with `Retry-After: 3600`. Resolving
+frees open slots; reopening checks that cap again. It does not reset other caps.
+
+`comment_artifact` handles add, list, resolve and reopen. Explicit `open`
+includes at most 100 open comments, a notice that they are data and a count
+of those left out. Nothing from comments enters `load_index`, recall, search,
+embeddings or dreams. The personal-engram copy guard checks both text and
+quotes. Comment text and free-form reasons stay out of call logs and failure
+telemetry. Unexpected faults use `tool_failed`, with route and error class.
+
+Account JSON exports include `artifact_comments`; full exports put member
+threads in `data/artifact-comments.json` and eligible received threads in
+`data/shared-artifacts.json`. Both include resolved threads. Artifact-format
+downloads still export source only. The share-management response includes
+`may_write` separately from `may_share`: an operator sharing block does not
+remove a member's ability to edit or comment.

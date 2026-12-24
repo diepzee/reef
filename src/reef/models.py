@@ -849,6 +849,8 @@ class ArtifactKind(StrEnum):
     MERMAID = "mermaid"
     MARKDOWN = "markdown"
     REACT = "react"
+    SLIDES = "slides"
+    SHEET = "sheet"
 
 
 class Artifact(Table, tablename="artifacts", db=DB):
@@ -914,6 +916,29 @@ class ArtifactShare(Table, tablename="artifact_shares", db=DB):
     created_at = Timestamp(default=TimestampNow())
     stopped_at = Timestamp(null=True, default=None)
 
+    comment_from_version = Integer(default=1)
+
+
+class ArtifactComment(Table, tablename="artifact_comments", db=DB):
+    """One immutable comment; state changes live on the thread's root."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    artifact_id = ForeignKey(Artifact, null=False, on_delete=OnDelete.cascade)
+    version = Integer()
+    author_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.set_null)
+    author_email = Varchar(length=254, null=True, default=None)
+    text = Varchar(length=None)
+    quote = Varchar(length=None, null=True, default=None)
+    root_id = UUID(null=True, default=None)
+    reply_to = UUID(null=True, default=None)
+    created_at = Timestamp(default=TimestampNow())
+    resolved_at = Timestamp(null=True, default=None)
+    state_changed_at = Timestamp(null=True, default=None)
+    state_changed_by = ForeignKey(
+        Person, null=True, default=None, on_delete=OnDelete.set_null
+    )
+    state_changed_email = Varchar(length=254, null=True, default=None)
+
 
 TABLES = [
     Person,
@@ -948,4 +973,5 @@ TABLES = [
     ArtifactVersion,
     ArtifactSource,
     ArtifactShare,
+    ArtifactComment,
 ]

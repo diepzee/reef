@@ -12,13 +12,15 @@ const KINDS: Record<string, string> = {
   svg: "Image",
   mermaid: "Diagram",
   markdown: "Document",
+  slides: "Slides",
+  sheet: "Sheet",
 };
 
 export function kindName(kind: string): string {
   return KINDS[kind] ?? kind;
 }
 
-export const INLINE_PREVIEWED = ["svg", "markdown"];
+export const INLINE_PREVIEWED = ["svg", "markdown", "slides", "sheet"];
 export const FRAME_PREVIEWED: readonly FrameArtifactKind[] = ["html", "mermaid", "react"];
 
 export const UNSHOWN_PLURALS: Record<string, string> = {
@@ -49,10 +51,13 @@ const SVG_ROOT = /^((?:\s|<\?[^]*?\?>|<!--[^]*?-->|<![^-][^>]*>)*<svg)(?=[\s/>])
  * assistants leave out because a web page does not need it.
  */
 export function svgImage(source: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(namedSvg(source))}`;
+}
+
+/** The same SVG with its namespace, which a file or image of its own needs. */
+export function namedSvg(source: string): string {
   const root = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
-  const named =
-    root.localName === "svg" && !root.namespaceURI
-      ? source.replace(SVG_ROOT, '$1 xmlns="http://www.w3.org/2000/svg"')
-      : source;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(named)}`;
+  return root.localName === "svg" && !root.namespaceURI
+    ? source.replace(SVG_ROOT, '$1 xmlns="http://www.w3.org/2000/svg"')
+    : source;
 }

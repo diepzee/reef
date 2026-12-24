@@ -54,6 +54,7 @@ WORKFLOW_TOOLS = {
     "forget",
     "share",
     "share_artifact",
+    "comment_artifact",
     "instruct",
     "search",
     "fetch",
@@ -172,6 +173,7 @@ DESTRUCTIVE = {
     "forget",
     "share",
     "share_artifact",
+    "comment_artifact",
     "instruct",
 }
 

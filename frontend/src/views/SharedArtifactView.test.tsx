@@ -24,15 +24,24 @@ let getFails: Error | null = null;
 let sendFails: Error | null = null;
 let sendResult: Record<string, unknown> = {};
 let sent: unknown[][] = [];
+let fetched: string[] = [];
 
 mock.module("../api", () => ({
   ApiError: FakeApiError,
-  apiGet: () => (getFails ? Promise.reject(getFails) : Promise.resolve(sharedArtifact)),
+  apiGet: (path: string) => {
+    fetched.push(path);
+    if (path.includes("/comments")) {
+      return Promise.resolve({ comments: [], next: null, remaining: 0 });
+    }
+    return getFails ? Promise.reject(getFails) : Promise.resolve(sharedArtifact);
+  },
   apiSend: (...call: unknown[]) => {
     sent.push(call);
     return sendFails ? Promise.reject(sendFails) : Promise.resolve(sendResult);
   },
   apiDownload: () => Promise.resolve(),
+  apiGetDownload: () => Promise.resolve(),
+  saveBlob: () => {},
 }));
 
 const { default: SharedArtifactView } = await import("./SharedArtifactView");
@@ -60,6 +69,7 @@ beforeEach(() => {
   getFails = null;
   sendFails = null;
   sent = [];
+  fetched = [];
   sharedArtifact = {
     share_id: "sh-1",
     title: "Budget",
@@ -75,12 +85,14 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-test("view share shows preview and source, no edit tab, no history, and can report", async () => {
+test("view share shows preview and source, no edit tab, no history, no comments, and can report", async () => {
   const { container } = show();
   await waitFor(() => expect(container.querySelector("h1.reading-title")?.textContent).toBe("Budget"));
   expect(screen.getByText("Made by somebody who uses Reef. Reef did not check it.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "History" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Comments" })).toBeNull();
+  expect(fetched.some((u) => u.includes("/comments"))).toBe(false);
 
   fireEvent.click(screen.getByRole("button", { name: "Report this page" }));
   fireEvent.click(screen.getByLabelText("Harmful or dangerous content"));
@@ -175,4 +187,20 @@ test("a fault is not shown as a share that ended", async () => {
   getFails = null;
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect((await screen.findAllByRole("heading", { name: "Budget" })).length).toBe(2);
+});
+
+test("comment share shows comments without Edit, and draft comment survives switching tabs and warns on leave", async () => {
+  sharedArtifact.level = "comment";
+  show();
+  expect(await screen.findByRole("heading", { name: "Comments" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(fetched).toContain("/api/shared/sh-1/comments");
+
+  const box = screen.getByLabelText("Add a comment") as HTMLTextAreaElement;
+  fireEvent.change(box, { target: { value: "Check rent figure" } });
+  fireEvent.click(screen.getByRole("button", { name: "Source" }));
+  expect(box.value).toBe("Check rent figure");
+  const leaving = new window.Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leaving);
+  expect(leaving.defaultPrevented).toBe(true);
 });

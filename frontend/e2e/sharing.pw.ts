@@ -284,11 +284,17 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
       expires_at: "2027-01-16T04:59:59.000Z",
     });
 
-    // Switch to e-mail share with Edit: comment is not offered, version locks to latest.
+    // Switch to e-mail share with Edit: comment and edit disclose comment author names, and Edit locks version to latest.
     await page.getByLabel("One e-mail address").check();
-    await expect(page.getByLabel("Comment")).toHaveCount(0);
+    await page.getByLabel("Comment", { exact: true }).check();
+    await expect(
+      page.getByText("This person will see the names of people who comment."),
+    ).toBeVisible();
     await page.getByLabel("E-mail address", { exact: true }).fill("colleague@example.com");
     await page.getByLabel("Edit").check();
+    await expect(
+      page.getByText("This person will see the names of people who comment."),
+    ).toBeVisible();
     await expect(page.getByText("Edit always follows the latest version.")).toBeVisible();
     await page.getByLabel("No end date").check();
     await page.locator(".share-form").getByRole("button", { name: "Share" }).click();

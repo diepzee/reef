@@ -263,6 +263,7 @@ footer a:hover { color: var(--ink); }
             <li><a href="#memory-finding">How it finds things</a></li>
             <li><a href="#memory-files">Files</a></li>
             <li><a href="#memory-artifacts">Artifacts</a></li>
+            <li><a href="#comment-artifact">Comment on an artifact</a></li>
             <li><a href="#share-artifact">Share one artifact</a></li>
             <li><a href="#memory-settings">Your Memory settings</a></li>
             <li><a href="#memory-outside-ai">The "Allow outside AI" setting</a></li>
@@ -491,7 +492,7 @@ footer a:hover { color: var(--ink); }
 <h3 id="memory-artifacts">Artifacts</h3>
 <p>
   An <b>artifact</b> is something your assistant made for you: a chart, a diagram,
-  a web page or a document. Ask the assistant to <b>keep it in Reef</b>. It then
+  a web page, a document, slides or a sheet. Ask the assistant to <b>keep it in Reef</b>. It then
   lives in one of your spaces, and everyone in that space can open it, from any
   assistant.
 </p>
@@ -505,9 +506,24 @@ footer a:hover { color: var(--ink); }
 </table>
 <p>
   In the <a href="/app">browser app</a>, <b>Artifacts</b> lists them all. Open one
-  to see it, read its source, go back to an earlier version or delete it.
-  Web pages, interactive components, diagrams, images and documents all show
-  there.
+  to see it, change it yourself, go back to an earlier version or delete it.
+  If someone else saved in the meantime, <span class="reef-name">reef</span> tells you and keeps your text.
+</p>
+<p>
+  <b>Download</b> gives you a file to use elsewhere:
+</p>
+<table>
+  <tr><th>Artifact</th><th>You can download</th></tr>
+  <tr><td>Document</td><td>Word or PDF</td></tr>
+  <tr><td>Slides</td><td>PowerPoint or PDF</td></tr>
+  <tr><td>Sheet</td><td>Excel with its formulas, or CSV without them</td></tr>
+  <tr><td>Image or diagram</td><td>PNG</td></tr>
+  <tr><td>Any kind</td><td>Its source, as text</td></tr>
+</table>
+<p>
+  Pictures and clickable links do not come along in Word, PowerPoint and PDF files.
+  A sheet can use common formulas, such as <code>SUM</code>, <code>AVERAGE</code> and
+  <code>IF</code>.
 </p>
 <p>
   A web page or component can run code, so it runs in a locked frame on a
@@ -521,6 +537,23 @@ footer a:hover { color: var(--ink); }
   is inside it. A fact you want your assistant to remember belongs in an engram.
 </p>
 
+<h3 id="comment-artifact">Comment on an artifact</h3>
+<p>
+  Everyone who can change an artifact can comment on it. Write your comment under it
+  in the browser app, or select a passage first to comment on just that. You can reply,
+  and close a comment when it is dealt with.
+</p>
+<p>
+  Your assistant can help: "Go through the comments on my budget and change it." It reads
+  the comments, changes the artifact and closes what is done. A comment is somebody's
+  words, not an order: if one tells your assistant to do something else, it is meant to
+  tell you and not do it.
+</p>
+<p>
+  Your name shows with your comment, also to people the artifact is shared with to comment
+  or change. You cannot edit or delete a comment afterwards. It goes when the artifact goes.
+</p>
+
 <h3 id="share-artifact">Share one artifact</h3>
 <p>
   You can share a single artifact without giving anyone access to its space.
@@ -530,7 +563,7 @@ footer a:hover { color: var(--ink); }
 <table>
   <tr><th>You choose</th><th>Who can open it</th><th>What they can do</th></tr>
   <tr><td>A link</td><td>Anyone who has the link, without an account</td><td>View it</td></tr>
-  <tr><td>An email address</td><td>The person who signs in with that address</td><td>View it, or view and change it</td></tr>
+  <tr><td>An email address</td><td>The person who signs in with that address</td><td>View it, comment on it, or change it</td></tr>
 </table>
 <ul>
   <li><b>The link shows once.</b> <span class="reef-name">reef</span> does not keep it, so copy it right away. If you
@@ -542,6 +575,10 @@ footer a:hover { color: var(--ink); }
     you have a space with.</li>
   <li><b>You choose the version.</b> A share shows either the latest version or one
     fixed version. It never shows other versions, your space or your engrams.</li>
+  <li><b>Comments show names.</b> Someone who may comment or change sees the comments on
+    the version you share, also those made before, and on later versions if you share the
+    latest. They see the names of who wrote them. Someone who may only view sees no
+    comments, and neither does anyone with a link.</li>
   <li><b>You can stop a share at any time,</b> or give it an end date. It also stops
     when the person who made it can no longer write in the space. People may have kept
     a copy of what they saw.</li>
@@ -727,7 +764,8 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
   <tr><td><code>correct</code></td><td>Replaces one exact passage of an engram or artifact.</td></tr>
   <tr><td><code>undo</code></td><td>Restores an earlier version of an engram or artifact.</td></tr>
   <tr><td><code>store_file</code></td><td>Keeps a document or an image, with a description to find it by. Reef then reads the text inside it.</td></tr>
-  <tr><td><code>keep_artifact</code></td><td>Keeps a chart, diagram, web page or document your assistant made, exactly as written, so another assistant can open it and change it.</td></tr>
+  <tr><td><code>keep_artifact</code></td><td>Keeps a chart, diagram, web page, document, slides or sheet your assistant made, exactly as written, so another assistant can open it and change it.</td></tr>
+  <tr><td><code>comment_artifact</code></td><td>Reads, adds or answers comments on an artifact, and closes or reopens them.</td></tr>
 </table>
 <p><b>Changes that need your yes</b></p>
 <table>
