@@ -81,6 +81,10 @@ export function SlidesPreview({
   }
 
   const current = slides[clamped] ?? "";
+  const slideHtml = useMemo(
+    () => ({ __html: renderMarkdown(current, space, true) }),
+    [current, space],
+  );
 
   return (
     <div className={`artifact-slides ${fullWindow ? "artifact-slides-full" : ""}`}>
@@ -88,7 +92,7 @@ export function SlidesPreview({
         className="page-body artifact-slide-card"
         onClick={follow}
         // Safe: renderMarkdown runs through DOMPurify with raw HTML disabled.
-        dangerouslySetInnerHTML={{ __html: renderMarkdown(current, space, true) }}
+        dangerouslySetInnerHTML={slideHtml}
       />
       <div className="artifact-slides-nav" role="group" aria-label="Slide navigation">
         <button

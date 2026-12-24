@@ -8,7 +8,7 @@
  * share bundle stays small and free of session logic.
  */
 
-import { useState, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 
 import { isFrameKind, svgImage } from "../artifactSvg";
 import { slugify } from "../engramOutline";
@@ -43,6 +43,10 @@ export function ArtifactPreview({
   onWikiNavigate,
 }: ArtifactPreviewProps) {
   const [broken, setBroken] = useState(false);
+  const markdownHtml = useMemo(
+    () => (kind === "markdown" ? { __html: renderMarkdown(source, space, true) } : null),
+    [kind, source, space],
+  );
 
   function follow(event: MouseEvent<HTMLElement>) {
     // A link within the document jumps by itself: the page's own `#` holds the
@@ -69,13 +73,13 @@ export function ArtifactPreview({
     onWikiNavigate(to);
   }
 
-  if (kind === "markdown") {
+  if (kind === "markdown" && markdownHtml) {
     return (
       <div
         className="page-body artifact-document"
         onClick={follow}
         // Safe: renderMarkdown runs it through DOMPurify.
-        dangerouslySetInnerHTML={{ __html: renderMarkdown(source, space, true) }}
+        dangerouslySetInnerHTML={markdownHtml}
       />
     );
   }

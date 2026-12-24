@@ -6,7 +6,7 @@
  * text on a 409 conflict. Shows no history and no space name.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
@@ -18,12 +18,15 @@ import {
   kindName,
   type ReportReason,
 } from "../artifactSvg";
+import { ArtifactComments } from "../components/ArtifactComments";
 import { ArtifactEditor } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
 import { ReportArtifact } from "../components/ReportArtifact";
 import type { SharedArtifact } from "../types";
 import { useMe } from "../useMe";
+import { usePassageSelection } from "../usePassageSelection";
+import { useUnsavedGuard } from "../useUnsavedGuard";
 
 type Tab = "preview" | "source" | "edit";
 
@@ -41,9 +44,15 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
   const [editMounted, setEditMounted] = useState(false);
-  const [unsaved, setUnsaved] = useState(false);
+  const [unsavedEdit, setUnsavedEdit] = useState(false);
+  const [unsavedComment, setUnsavedComment] = useState(false);
+  const [pendingQuote, setPendingQuote] = useState<string | null>(null);
+  const [focusComment, setFocusComment] = useState(0);
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
+  const selectableRef = useRef<HTMLDivElement | null>(null);
+
+  useUnsavedGuard(unsavedEdit || unsavedComment);
 
   const address = `/api/shared/${encodeURIComponent(shareId)}`;
 
@@ -78,6 +87,28 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [fullWindow]);
 
+  const previewed =
+    artifact !== null &&
+    (INLINE_PREVIEWED.includes(artifact.kind) ||
+      (isFrameKind(artifact.kind) && viewOrigin !== null));
+  const mayComment = artifact !== null && (artifact.level === "comment" || artifact.level === "edit");
+  const tabs: Tab[] = [
+    ...(previewed ? (["preview"] as const) : []),
+    "source",
+    ...(artifact?.level === "edit" ? (["edit"] as const) : []),
+  ];
+  const shown = tab && tabs.includes(tab) ? tab : tabs[0]!;
+  const canSelectPassage =
+    artifact !== null &&
+    mayComment &&
+    (shown === "source" ||
+      (shown === "preview" && (artifact.kind === "markdown" || artifact.kind === "slides")));
+  const { selectedQuote, selectionTooLong } = usePassageSelection(
+    selectableRef,
+    artifact?.source ?? "",
+    canSelectPassage,
+  );
+
   if (error && artifact === null) {
     return (
       <div>
@@ -96,16 +127,6 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
     );
   }
   if (artifact === null) return <p className="muted">Loading…</p>;
-
-  const previewed =
-    INLINE_PREVIEWED.includes(artifact.kind) ||
-    (isFrameKind(artifact.kind) && viewOrigin !== null);
-  const tabs: Tab[] = [
-    ...(previewed ? (["preview"] as const) : []),
-    "source",
-    ...(artifact.level === "edit" ? (["edit"] as const) : []),
-  ];
-  const shown = tab && tabs.includes(tab) ? tab : tabs[0]!;
 
   async function report(reason: ReportReason): Promise<void> {
     await apiSend("POST", `${address}/report`, { reason });
@@ -170,14 +191,41 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
           )}
         </div>
 
-        {unsaved && shown !== "edit" && (
+        {unsavedEdit && shown !== "edit" && (
           <p className="disclosure">
             This is the saved version. Your changes are not saved yet; they are under Edit.
           </p>
         )}
 
+        {selectedQuote && (
+          <div className="comment-selection-bar" role="region" aria-label="Selected passage">
+            <span className="comment-selection-snippet">
+              “{selectedQuote.length > 90 ? `${selectedQuote.slice(0, 90)}…` : selectedQuote}”
+            </span>
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setPendingQuote(selectedQuote);
+                setFocusComment((n) => n + 1);
+                window.getSelection()?.removeAllRanges();
+              }}
+            >
+              Comment on selected text
+            </button>
+          </div>
+        )}
+        {selectionTooLong && (
+          <p className="muted">Select up to 2,000 characters to quote a passage.</p>
+        )}
+
         {shown === "preview" && (
           <div
+            ref={
+              artifact.kind === "markdown" || artifact.kind === "slides"
+                ? selectableRef
+                : undefined
+            }
             className={fullWindow ? "artifact-fullscreen" : "artifact-stage"}
             role={fullWindow ? "dialog" : undefined}
             aria-modal={fullWindow ? true : undefined}
@@ -207,7 +255,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
         )}
 
         {shown === "source" && (
-          <div className="page-body">
+          <div ref={selectableRef} className="page-body">
             {!previewed && (
               <p className="disclosure">
                 Reef cannot show {UNSHOWN_PLURALS[artifact.kind] ?? "this kind"} yet. Copy the
@@ -245,9 +293,24 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
                     : prev,
                 )
               }
-              onDirtyChange={setUnsaved}
+              onDirtyChange={setUnsavedEdit}
             />
           </div>
+        )}
+
+        {/* A view share sees no comments at all and makes no /comments request. */}
+        {mayComment && (
+          <ArtifactComments
+            commentsUrl={`${address}/comments`}
+            currentVersion={artifact.version}
+            currentSource={artifact.source}
+            mayComment={true}
+            isShared={true}
+            pendingQuote={pendingQuote}
+            onClearPendingQuote={() => setPendingQuote(null)}
+            focusRequest={focusComment}
+            onDirtyChange={setUnsavedComment}
+          />
         )}
 
         <div className="shared-report-section">

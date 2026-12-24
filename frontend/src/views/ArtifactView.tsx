@@ -10,7 +10,7 @@
  * when `view_origin` is configured; when it is null they stay source-only.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
@@ -22,6 +22,7 @@ import {
   kindName,
   svgImage,
 } from "../artifactSvg";
+import { ArtifactComments } from "../components/ArtifactComments";
 import { ArtifactEditor, UNSAVED_WARNING } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
@@ -30,6 +31,8 @@ import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
 import { useMe } from "../useMe";
+import { usePassageSelection } from "../usePassageSelection";
+import { useUnsavedGuard } from "../useUnsavedGuard";
 
 export { svgImage };
 
@@ -57,10 +60,17 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
   const [editMounted, setEditMounted] = useState(false);
-  const [unsaved, setUnsaved] = useState(false);
+  const [unsavedEdit, setUnsavedEdit] = useState(false);
+  const [unsavedComment, setUnsavedComment] = useState(false);
+  const [pendingQuote, setPendingQuote] = useState<string | null>(null);
+  const [focusComment, setFocusComment] = useState(0);
   const [fullWindow, setFullWindow] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const shares = useArtifactShares(space, id);
+  const selectableRef = useRef<HTMLDivElement | null>(null);
+
+  const anyUnsaved = unsavedEdit || unsavedComment;
+  useUnsavedGuard(anyUnsaved);
 
   const load = useCallback(
     () =>
@@ -94,20 +104,33 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [fullWindow]);
 
-  if (error && artifact === null) return <div className="notice">{error}</div>;
-  if (artifact === null) return <p className="muted">Loading…</p>;
-
+  const mayWrite = Boolean(shares.data?.may_write ?? shares.data?.may_share);
   const previewed =
-    INLINE_PREVIEWED.includes(artifact.artifact_kind) ||
-    (isFrameKind(artifact.artifact_kind) && viewOrigin !== null);
-  const mayEdit = Boolean(shares.data?.may_share);
+    artifact !== null &&
+    (INLINE_PREVIEWED.includes(artifact.artifact_kind) ||
+      (isFrameKind(artifact.artifact_kind) && viewOrigin !== null));
   const tabs: Tab[] = [
     ...(previewed ? (["preview"] as const) : []),
     "source",
-    ...(mayEdit ? (["edit"] as const) : []),
+    ...(mayWrite ? (["edit"] as const) : []),
     "history",
   ];
   const shown = tab && tabs.includes(tab) ? tab : tabs[0]!;
+  const canSelectPassage =
+    artifact !== null &&
+    mayWrite &&
+    (shown === "source" ||
+      (shown === "preview" &&
+        (artifact.artifact_kind === "markdown" || artifact.artifact_kind === "slides")));
+  const { selectedQuote, selectionTooLong } = usePassageSelection(
+    selectableRef,
+    artifact?.source ?? "",
+    canSelectPassage,
+  );
+
+  if (error && artifact === null) return <div className="notice">{error}</div>;
+  if (artifact === null) return <p className="muted">Loading…</p>;
+
   const address = resourceApiUrl("artifacts", space, id);
 
   return (
@@ -168,14 +191,41 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           )}
         </div>
 
-        {unsaved && shown !== "edit" && (
+        {unsavedEdit && shown !== "edit" && (
           <p className="disclosure">
             This is the saved version. Your changes are not saved yet; they are under Edit.
           </p>
         )}
 
+        {selectedQuote && (
+          <div className="comment-selection-bar" role="region" aria-label="Selected passage">
+            <span className="comment-selection-snippet">
+              “{selectedQuote.length > 90 ? `${selectedQuote.slice(0, 90)}…` : selectedQuote}”
+            </span>
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setPendingQuote(selectedQuote);
+                setFocusComment((n) => n + 1);
+                window.getSelection()?.removeAllRanges();
+              }}
+            >
+              Comment on selected text
+            </button>
+          </div>
+        )}
+        {selectionTooLong && (
+          <p className="muted">Select up to 2,000 characters to quote a passage.</p>
+        )}
+
         {shown === "preview" && (
           <div
+            ref={
+              artifact.artifact_kind === "markdown" || artifact.artifact_kind === "slides"
+                ? selectableRef
+                : undefined
+            }
             className={fullWindow ? "artifact-fullscreen" : "artifact-stage"}
             role={fullWindow ? "dialog" : undefined}
             aria-modal={fullWindow ? true : undefined}
@@ -201,7 +251,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
                 fullWindow={fullWindow}
                 guardKey={freezeKey(space, id, artifact.version)}
                 onWikiNavigate={(to) => {
-                  if (unsaved && !window.confirm(UNSAVED_WARNING)) return;
+                  if (anyUnsaved && !window.confirm(UNSAVED_WARNING)) return;
                   navigate(to);
                 }}
               />
@@ -209,7 +259,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           </div>
         )}
         {shown === "source" && (
-          <div className="page-body">
+          <div ref={selectableRef} className="page-body">
             {!previewed && (
               <p className="disclosure">
                 Reef cannot show {UNSHOWN_PLURALS[artifact.artifact_kind] ?? "this kind"} yet.
@@ -222,7 +272,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           </div>
         )}
         {/* Mounts on first Edit click, then stays mounted across tabs so drafts survive. */}
-        {mayEdit && (editMounted || shown === "edit") && (
+        {mayWrite && (editMounted || shown === "edit") && (
           <div hidden={shown !== "edit"}>
             <ArtifactEditor
               kind={artifact.artifact_kind}
@@ -249,13 +299,24 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
                 void load();
                 void shares.reload();
               }}
-              onDirtyChange={setUnsaved}
+              onDirtyChange={setUnsavedEdit}
             />
           </div>
         )}
         {shown === "history" && (
           <History space={space} id={id} shown={artifact.version} reload={load} />
         )}
+
+        <ArtifactComments
+          commentsUrl={`${address}/comments`}
+          currentVersion={artifact.version}
+          currentSource={artifact.source}
+          mayComment={mayWrite}
+          pendingQuote={pendingQuote}
+          onClearPendingQuote={() => setPendingQuote(null)}
+          focusRequest={focusComment}
+          onDirtyChange={setUnsavedComment}
+        />
 
         <div className="page-body">
           {artifact.linked_from && (

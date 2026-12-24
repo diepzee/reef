@@ -40,6 +40,7 @@ mock.module("../api", () => ({
     if (fails) return Promise.reject(fails);
     if (path.endsWith("/versions")) return Promise.resolve({ versions });
     if (path.endsWith("/shares")) return Promise.resolve(sharesPayload);
+    if (path.includes("/comments")) return Promise.resolve({ comments: [], next: null, remaining: 0 });
     return Promise.resolve(artifact);
   },
   apiSend: (...call: unknown[]) => {
@@ -295,7 +296,7 @@ test("a refused change says why and keeps the page", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Monthly costs");
 });
 
-test("writers can create link and email shares and stop active ones; comment is not offered yet", async () => {
+test("writers can create link and email shares (including comment with name disclosure) and stop active ones", async () => {
   sharesPayload = {
     shares: [
       {
@@ -334,13 +335,15 @@ test("writers can create link and email shares and stop active ones; comment is 
     { email: null, level: "view", version: null, expires_at: null },
   ]);
 
-  // Switch to e-mail: View and Edit are offered, Comment is not offered yet, and Edit locks version to latest.
+  // Switch to e-mail: View, Comment, and Edit are offered; Comment and Edit disclose comment author names, and Edit locks version to latest.
   fireEvent.click(screen.getByLabelText("One e-mail address"));
-  expect(screen.queryByLabelText("Comment")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Comment"));
+  expect(screen.getByText("This person will see the names of people who comment.")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("E-mail address"), {
     target: { value: "ada@example.com" },
   });
   fireEvent.click(screen.getByLabelText("Edit"));
+  expect(screen.getByText("This person will see the names of people who comment.")).toBeTruthy();
   expect(screen.getByText(/Edit always follows the latest version/)).toBeTruthy();
   shareCreateResponse = {
     id: "s3",
@@ -623,4 +626,20 @@ test("sheet grid editor shows results at rest, formulas on focus, supports add/r
   const savedBody = sent[0]![2] as { source: string };
   expect(savedBody.source).toContain("=B2*2");
   expect(savedBody.source).not.toContain("100");
+});
+
+test("may_write enables Edit and commenting even when sharing is blocked; viewers see comments read-only", async () => {
+  sharesPayload = { shares: [], blocked: true, may_share: false, may_write: true };
+  show();
+  expect(await screen.findByText("Sharing is blocked for this artifact.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy();
+  expect(screen.getByLabelText("Add a comment")).toBeTruthy();
+  cleanup();
+
+  sharesPayload = { shares: [], blocked: false, may_share: false, may_write: false };
+  show();
+  await screen.findByRole("heading", { name: "Comments" });
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByLabelText("Add a comment")).toBeNull();
 });
