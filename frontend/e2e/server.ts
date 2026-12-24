@@ -23,6 +23,7 @@ const DIST_APP = join(FRONTEND_ROOT, "dist");
 const DIST_VIEW = join(FRONTEND_ROOT, "dist-view");
 const DIST_SHARE = join(FRONTEND_ROOT, "dist-share");
 const FRAME_HEADERS_PATH = join(import.meta.dirname, "frame-headers.json");
+const SHARE_HEADERS_PATH = join(import.meta.dirname, "share-headers.json");
 
 export interface TestArtifact {
   id: string;
@@ -121,6 +122,17 @@ export function loadFrameHeaders(appOrigin: string, viewOrigin: string): Record<
   return resolved;
 }
 
+/** Load `GET /a` headers from `share-headers.json`, with `{view_origin}` slot. */
+export function loadShareHeaders(viewOrigin: string | null): Record<string, string> {
+  const template = JSON.parse(readFileSync(SHARE_HEADERS_PATH, "utf8")) as Record<string, string>;
+  const slot = viewOrigin ?? "'none'";
+  const resolved: Record<string, string> = {};
+  for (const [name, value] of Object.entries(template)) {
+    resolved[name] = value.replaceAll("{view_origin}", slot);
+  }
+  return resolved;
+}
+
 export class ViewerTestHarness {
   private mainServer!: http.Server;
   private sinkServer!: http.Server;
@@ -139,6 +151,7 @@ export class ViewerTestHarness {
   public artifactShares = new Map<string, TestArtifactShareRow[]>();
   public sharesBlocked = false;
   public mayShare = true;
+  public rateLimitLinks = false;
   public sharedWithMe = new Map<string, TestSharedWithMe>();
   public nextShareSeq = 1;
 
@@ -186,6 +199,7 @@ export class ViewerTestHarness {
     this.sharedWithMe.clear();
     this.sharesBlocked = false;
     this.mayShare = true;
+    this.rateLimitLinks = false;
     this.nextShareSeq = 1;
   }
 
@@ -306,24 +320,11 @@ export class ViewerTestHarness {
 
     // Public share page (`GET /a`) and its assets (`GET /a/assets/<file>`).
     if (pathname === "/a" && method === "GET") {
-      const frameSrc = this.viewOriginEnabled ? this.viewOrigin : "'none'";
-      sendFile(res, join(DIST_SHARE, "index.html"), {
-        "Cache-Control": "no-cache",
-        "Referrer-Policy": "no-referrer",
-        "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": [
-          "default-src 'none'",
-          "script-src 'self'",
-          "style-src 'self'",
-          "font-src 'self'",
-          "img-src 'self' data:",
-          "connect-src 'self'",
-          `frame-src ${frameSrc}`,
-          "form-action 'none'",
-          "base-uri 'none'",
-          "frame-ancestors 'none'",
-        ].join("; "),
-      });
+      sendFile(
+        res,
+        join(DIST_SHARE, "index.html"),
+        loadShareHeaders(this.viewOriginEnabled ? this.viewOrigin : null),
+      );
       return;
     }
 
@@ -341,6 +342,10 @@ export class ViewerTestHarness {
     }
 
     if (pathname === "/api/shared/link" && method === "POST") {
+      if (this.rateLimitLinks) {
+        sendJson(res, 429, { error: "rate_limited" });
+        return;
+      }
       const body = await readJsonBody(req);
       const token = typeof body.token === "string" ? body.token : "";
       const link = this.shareLinks.get(token);

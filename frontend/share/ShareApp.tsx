@@ -30,10 +30,13 @@ export interface PublicSharedArtifact {
 
 export const REFUSAL_TEXT =
   "This link does not work. It may have been stopped, or it has ended.";
+export const RATE_LIMITED_TEXT =
+  "Many people are opening shared pages right now. Try again in a minute.";
 export const VISITOR_DISCLAIMER =
   "Made by somebody who uses Reef. Reef did not check it.";
 
 type Tab = "preview" | "source";
+type LoadState = "loading" | "ready" | "refused" | "rate_limited";
 
 function readHashToken(): string {
   const raw = window.location.hash.replace(/^#/, "").trim();
@@ -43,7 +46,9 @@ function readHashToken(): string {
 export function ShareApp() {
   const [token, setToken] = useState<string>(() => readHashToken());
   const [artifact, setArtifact] = useState<PublicSharedArtifact | null>(null);
-  const [refused, setRefused] = useState<boolean>(() => token === "");
+  const [loadState, setLoadState] = useState<LoadState>(() =>
+    token === "" ? "refused" : "loading",
+  );
   const [tab, setTab] = useState<Tab | null>(null);
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
@@ -57,7 +62,7 @@ export function ShareApp() {
         setTab(null);
         setFullWindow(false);
         setCopied("Copy source");
-        setRefused(next === "");
+        setLoadState(next === "" ? "refused" : "loading");
         return next;
       });
     }
@@ -67,12 +72,12 @@ export function ShareApp() {
 
   useEffect(() => {
     if (!token) {
-      setRefused(true);
+      setLoadState("refused");
       return;
     }
     let cancelled = false;
     setArtifact(null);
-    setRefused(false);
+    setLoadState("loading");
     fetch("/api/shared/link", {
       method: "POST",
       credentials: "omit",
@@ -81,17 +86,24 @@ export function ShareApp() {
       body: JSON.stringify({ token }),
     })
       .then((response) => {
-        if (!response.ok) throw new Error("unavailable");
+        if (response.status === 429) {
+          if (!cancelled) setLoadState("rate_limited");
+          return null;
+        }
+        if (!response.ok) {
+          if (!cancelled) setLoadState("refused");
+          return null;
+        }
         return response.json() as Promise<PublicSharedArtifact>;
       })
       .then((loaded) => {
-        if (cancelled) return;
+        if (cancelled || loaded === null) return;
         setArtifact(loaded);
-        setRefused(false);
+        setLoadState("ready");
         document.title = loaded.title ? `${loaded.title} — Reef` : "Reef";
       })
       .catch(() => {
-        if (!cancelled) setRefused(true);
+        if (!cancelled) setLoadState("refused");
       });
     return () => {
       cancelled = true;
@@ -134,7 +146,11 @@ export function ShareApp() {
       </header>
 
       <main className="share-main">
-        {refused ? (
+        {loadState === "rate_limited" ? (
+          <div className="notice" role="status">
+            {RATE_LIMITED_TEXT}
+          </div>
+        ) : loadState === "refused" ? (
           <div className="notice" role="status">
             {REFUSAL_TEXT}
           </div>

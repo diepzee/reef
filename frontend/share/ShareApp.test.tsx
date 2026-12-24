@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { REFUSAL_TEXT, ShareApp, VISITOR_DISCLAIMER } from "./ShareApp";
+import { RATE_LIMITED_TEXT, REFUSAL_TEXT, ShareApp, VISITOR_DISCLAIMER } from "./ShareApp";
 
 const realFetch = globalThis.fetch;
 let calls: Array<{ url: string; init?: RequestInit }> = [];
@@ -80,11 +80,17 @@ test("sends token in POST body only, renders content, and keeps token out of tit
   );
 });
 
-test("every refusal (missing hash, 404, 500) shows the exact same text", async () => {
+test("429 answers with the rate-limit message while every other refusal keeps one text", async () => {
+  window.location.hash = "#tok_busy";
+  nextResponse = () => new Response(null, { status: 429 });
+  render(<ShareApp />);
+  expect(await screen.findByText(RATE_LIMITED_TEXT)).toBeTruthy();
+  cleanup();
+
   window.location.hash = "";
   render(<ShareApp />);
   expect(await screen.findByText(REFUSAL_TEXT)).toBeTruthy();
-  expect(calls.length).toBe(0);
+  expect(calls.length).toBe(1);
   cleanup();
 
   for (const status of [404, 410, 500]) {
