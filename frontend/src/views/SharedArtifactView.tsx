@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { freezeKey } from "../artifactFreezeGuard";
@@ -46,6 +46,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   const [artifact, setArtifact] = useState<SharedArtifact | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
+  const [unsaved, setUnsaved] = useState(false);
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
 
@@ -63,9 +64,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
           setError(
             failure instanceof ApiError && failure.status === 404
               ? "This shared artifact is no longer available. The share may have been stopped, or it has ended."
-              : failure instanceof Error
-                ? failure.message
-                : "could not load this shared artifact",
+              : "Reef could not open this right now. Check your connection and try again.",
           ),
         ),
     [address],
@@ -74,6 +73,15 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!unsaved) return;
+    function onLeave(event: BeforeUnloadEvent) {
+      event.preventDefault();
+    }
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, [unsaved]);
 
   useEffect(() => {
     if (!fullWindow) return;
@@ -92,7 +100,12 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             ‹ <b>Artifacts</b>
           </Link>
         </div>
-        <div className="notice">{error}</div>
+        <div className="notice">
+          <p>{error}</p>
+          <button type="button" onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
       </div>
     );
   }
@@ -170,6 +183,12 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
           )}
         </div>
 
+        {unsaved && shown !== "edit" && (
+          <p className="disclosure">
+            This is the saved version. Your changes are not saved yet; they are under Edit.
+          </p>
+        )}
+
         {shown === "preview" && (
           <div
             className={fullWindow ? "artifact-fullscreen" : "artifact-stage"}
@@ -214,19 +233,69 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
           </div>
         )}
 
-        {shown === "edit" && artifact.level === "edit" && (
-          <SharedSourceEditor
-            address={address}
-            artifact={artifact}
-            onSaved={(saved) => setArtifact(saved)}
-          />
+        {/* Stays mounted on the other tabs, so that a draft is never lost. */}
+        {artifact.level === "edit" && (
+          <div hidden={shown !== "edit"}>
+            <SharedSourceEditor
+              address={address}
+              artifact={artifact}
+              onSaved={(saved) => setArtifact(saved)}
+              onUnsaved={setUnsaved}
+            />
+          </div>
         )}
 
         <div className="shared-report-section">
           <ReportArtifact onSubmit={report} />
         </div>
+        <RemoveShare address={address} title={artifact.title} />
       </div>
     </div>
+  );
+}
+
+function RemoveShare({ address, title }: { address: string; title: string }) {
+  const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  async function remove() {
+    setRemoving(true);
+    setError(null);
+    try {
+      await apiSend("DELETE", address);
+      navigate("/artifacts");
+    } catch {
+      setRemoving(false);
+      setError("Could not remove this. Try again.");
+    }
+  }
+
+  return (
+    <section className="page-danger">
+      {error && <div className="notice">{error}</div>}
+      {confirming ? (
+        <>
+          <p className="muted">
+            You can no longer open <b>{title}</b> after this, unless somebody shares it with you
+            again. The artifact itself stays.
+          </p>
+          <div className="ed-toolbar">
+            <button type="button" className="danger" disabled={removing} onClick={remove}>
+              {removing ? "Removing…" : "Remove"}
+            </button>
+            <button type="button" disabled={removing} onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" className="page-delete" onClick={() => setConfirming(true)}>
+          Remove from my list…
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -234,10 +303,12 @@ function SharedSourceEditor({
   address,
   artifact,
   onSaved,
+  onUnsaved,
 }: {
   address: string;
   artifact: SharedArtifact;
   onSaved: (saved: SharedArtifact) => void;
+  onUnsaved: (unsaved: boolean) => void;
 }) {
   const [title, setTitle] = useState(artifact.title);
   const [description, setDescription] = useState(artifact.description);
@@ -247,6 +318,14 @@ function SharedSourceEditor({
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<Conflict | null>(null);
+
+  const unsaved =
+    title !== artifact.title ||
+    description !== artifact.description ||
+    source !== artifact.source;
+  useEffect(() => {
+    onUnsaved(unsaved);
+  }, [unsaved, onUnsaved]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -327,6 +406,10 @@ function SharedSourceEditor({
             Someone saved version {conflict.version} while you were editing. Your text is still
             here. Save again to replace it with your text, or load the latest version.
           </p>
+          {conflict.title !== title && <p>Latest title: {conflict.title}</p>}
+          {conflict.description !== description && (
+            <p>Latest description: {conflict.description}</p>
+          )}
           <details open>
             <summary>Latest saved source (v{conflict.version})</summary>
             <pre>

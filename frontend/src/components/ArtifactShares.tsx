@@ -28,7 +28,8 @@ export const SHARE_LEVEL_LABELS: Record<ShareLevel, string> = {
 function formatDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toISOString().slice(0, 10);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
 function isEnded(share: ArtifactShare): boolean {
@@ -95,13 +96,13 @@ export function ArtifactShares({
   const [busy, setBusy] = useState(false);
   const [stoppingId, setStoppingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [created, setCreated] = useState<CreatedArtifactShare | null>(null);
+  const [created, setCreated] = useState<CreatedArtifactShare[]>([]);
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
   // Closing the share form hides any one-time link box left on screen.
   useEffect(() => {
     if (!formOpen) {
-      setCreated(null);
+      setCreated([]);
       setCopiedText(null);
     }
   }, [formOpen]);
@@ -114,7 +115,7 @@ export function ArtifactShares({
   const liveShares = shares.filter((share) => share.stopped_at === null && !isEnded(share));
   const earlierShares = shares.filter((share) => share.stopped_at !== null || isEnded(share));
 
-  const showSection = formOpen || blocked || shares.length > 0 || created !== null || loadError !== null;
+  const showSection = formOpen || blocked || shares.length > 0 || created.length > 0 || loadError !== null;
   if (!showSection) return null;
 
   const effectiveLevel: ShareLevel = target === "link" ? "view" : level;
@@ -136,7 +137,8 @@ export function ArtifactShares({
         setActionError("Choose an end date.");
         return;
       }
-      expiresAt = `${endDate}T23:59:59Z`;
+      // The end of that day where the person is.
+      expiresAt = new Date(`${endDate}T23:59:59`).toISOString();
     }
     setBusy(true);
     try {
@@ -146,7 +148,7 @@ export function ArtifactShares({
         version: fixedVersionAllowed && versionMode === "fixed" ? currentVersion : null,
         expires_at: expiresAt,
       });
-      setCreated(made);
+      setCreated((earlier) => [made, ...earlier]);
       setCopiedText(null);
       setEmail("");
       await reload();
@@ -162,10 +164,7 @@ export function ArtifactShares({
     setActionError(null);
     try {
       await apiSend("DELETE", `/api/shares/${encodeURIComponent(share.id)}`);
-      if (created?.id === share.id) {
-        setCreated(null);
-        setCopiedText(null);
-      }
+      setCreated((earlier) => earlier.filter((made) => made.id !== share.id));
       await reload();
     } catch (failure) {
       setActionError(shareErrorText(failure, "Could not stop that share."));
@@ -340,17 +339,17 @@ export function ArtifactShares({
         </form>
       )}
 
-      {created && (
-        <div className="share-created" role="status">
-          {created.url ? (
+      {created.map((made) => (
+        <div key={made.id} className="share-created" role="status">
+          {made.url ? (
             <>
               <p>
                 This link cannot be shown again. Anyone who has it can open this artifact.
               </p>
               <div className="share-created-row">
-                <code>{created.url}</code>
-                <button type="button" onClick={() => copyValue(created.url!, "Link copied")}>
-                  {copiedText === "Link copied" ? "Copied" : "Copy link"}
+                <code>{made.url}</code>
+                <button type="button" onClick={() => copyValue(made.url!, made.id)}>
+                  {copiedText === made.id ? "Copied" : "Copy link"}
                 </button>
               </div>
             </>
@@ -358,21 +357,21 @@ export function ArtifactShares({
             <>
               <p>
                 Reef sends no e-mail. Pass on the address of the Artifacts page so{" "}
-                <b>{created.email}</b> can open it under Shared with you:
+                <b>{made.email}</b> can open it under Shared with you:
               </p>
               <div className="share-created-row">
                 <code>{artifactsPageUrl}</code>
                 <button
                   type="button"
-                  onClick={() => copyValue(artifactsPageUrl, "Address copied")}
+                  onClick={() => copyValue(artifactsPageUrl, made.id)}
                 >
-                  {copiedText === "Address copied" ? "Copied" : "Copy address"}
+                  {copiedText === made.id ? "Copied" : "Copy address"}
                 </button>
               </div>
             </>
           )}
         </div>
-      )}
+      ))}
 
       {!formOpen && actionError && <div className="notice">{actionError}</div>}
 

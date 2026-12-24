@@ -410,6 +410,12 @@ export class ViewerTestHarness {
         sendJson(res, 404, { error: "not_found" });
         return;
       }
+      if (method === "DELETE") {
+        this.sharedWithMe.delete(shareId);
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       if (method === "GET") {
         sendJson(res, 200, found);
         return;

@@ -132,3 +132,47 @@ test("edit share sends expected_version and preserves the person's text on 409",
     },
   ]);
 });
+
+test("switching tabs keeps what the person typed, and says the preview is the saved version", async () => {
+  sharedArtifact.level = "edit";
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByLabelText("Source"), { target: { value: "Rent: 950" } });
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  expect(screen.getByText(/Your changes are not saved yet/)).toBeTruthy();
+  const leaving = new window.Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leaving);
+  expect(leaving.defaultPrevented).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  expect((screen.getByLabelText("Source") as HTMLTextAreaElement).value).toBe("Rent: 950");
+});
+
+test("a conflict shows a title and description that somebody else changed", async () => {
+  sharedArtifact.level = "edit";
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByLabelText("Source"), { target: { value: "Rent: 950" } });
+  sendFails = new FakeApiError(409, "version_conflict", "stale");
+  sharedArtifact = { ...sharedArtifact, version: 3, title: "Budget 2027" };
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  const notice = await screen.findByRole("alert");
+  expect(notice.textContent).toContain("Latest title: Budget 2027");
+  expect(notice.textContent).not.toContain("Latest description");
+});
+
+test("a recipient removes a share after confirming", async () => {
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Remove from my list…" }));
+  expect(sent).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+  await waitFor(() => expect(sent).toEqual([["DELETE", "/api/shared/sh-1"]]));
+});
+
+test("a fault is not shown as a share that ended", async () => {
+  getFails = new FakeApiError(500, "unavailable");
+  show();
+  expect(await screen.findByText(/Reef could not open this right now/)).toBeTruthy();
+  getFails = null;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect((await screen.findAllByRole("heading", { name: "Budget" })).length).toBe(2);
+});

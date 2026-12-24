@@ -206,6 +206,17 @@ export default function SharedCard() {
     ).toBeVisible();
   });
 
+  test("a table of contents jumps to its heading and keeps the page", async ({ page }) => {
+    const long = "Text.\n\n".repeat(80);
+    addLink({ token: "tok_toc", title: "Plan", description: "Demo", kind: "markdown", source: `[Costs](#costs)\n\n${long}## Costs\n\nMuch.`, version: 1, created_at: "2026-12-24T10:00:00Z" });
+    await page.goto(`${harness.appOrigin}/a#tok_toc`);
+    await page.getByRole("link", { name: "Costs" }).click();
+    await expect(page.getByRole("heading", { name: "Costs" })).toBeInViewport();
+    expect(new URL(page.url()).hash).toBe("#tok_toc");
+    await page.reload();
+    await expect(page.locator("h1.share-title")).toHaveText("Plan");
+  });
+
   test("public page falls back to source when view_origin is null", async ({ page }) => {
     harness.viewOriginEnabled = false;
     addLink({
@@ -230,6 +241,9 @@ export default function SharedCard() {
 // ---------------------------------------------------------------------------
 
 test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 409", () => {
+  // West of UTC, so that a mix-up of time zones shows another day.
+  test.use({ timezoneId: "America/New_York" });
+
   function seedOwnArtifact(id = "art-share-1"): TestArtifact {
     const artifact: TestArtifact = {
       id,
@@ -267,7 +281,7 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
       email: null,
       level: "view",
       version: 3,
-      expires_at: "2027-01-15T23:59:59Z",
+      expires_at: "2027-01-16T04:59:59.000Z",
     });
 
     // Switch to e-mail share with Edit: comment is not offered, version locks to latest.
@@ -280,7 +294,7 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
     await page.locator(".share-form").getByRole("button", { name: "Share" }).click();
 
     await expect(page.getByText(/Reef sends no e-mail/)).toBeVisible();
-    await expect(page.locator(".share-created code")).toContainText("/app/artifacts");
+    await expect(page.locator(".share-created code").first()).toContainText("/app/artifacts");
     expect(harness.shareCreateBodies[1]).toEqual({
       email: "colleague@example.com",
       level: "edit",

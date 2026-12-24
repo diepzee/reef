@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { RATE_LIMITED_TEXT, REFUSAL_TEXT, ShareApp, VISITOR_DISCLAIMER } from "./ShareApp";
+import { FAULT_TEXT, RATE_LIMITED_TEXT, REFUSAL_TEXT, ShareApp, VISITOR_DISCLAIMER } from "./ShareApp";
 
 const realFetch = globalThis.fetch;
 let calls: Array<{ url: string; init?: RequestInit }> = [];
@@ -93,7 +93,7 @@ test("429 answers with the rate-limit message while every other refusal keeps on
   expect(calls.length).toBe(1);
   cleanup();
 
-  for (const status of [404, 410, 500]) {
+  for (const status of [404, 410]) {
     window.location.hash = "#tok_bad";
     nextResponse = () => new Response(null, { status });
     render(<ShareApp />);
@@ -121,4 +121,46 @@ test("while view_origin is null, frame kinds show their source", async () => {
   expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("No viewer yet");
   expect(container.querySelector("iframe")).toBeNull();
   expect(container.querySelector("pre code")!.textContent).toBe("export default () => <div/>");
+});
+
+function markdownResponse(source: string): Response {
+  return new Response(
+    JSON.stringify({
+      title: "Plan",
+      description: "Demo",
+      kind: "markdown",
+      source,
+      version: 1,
+      created_at: "2026-12-24T10:00:00Z",
+      view_origin: null,
+    }),
+    { status: 200, headers: { "Content-Type": "application/json" } },
+  );
+}
+
+test("a table of contents jumps to its heading and leaves the token alone", async () => {
+  nextResponse = () => markdownResponse("[Go](#de-kosten)\n\n## De kosten\n\nVeel.");
+  render(<ShareApp />);
+  const heading = await screen.findByRole("heading", { name: "De kosten" });
+  let jumped = 0;
+  heading.scrollIntoView = () => void jumped++;
+  expect(fireEvent.click(screen.getByRole("link", { name: "Go" }))).toBe(false);
+  expect(jumped).toBe(1);
+  expect(window.location.hash).toBe("#tok_secret_value_1234567890");
+  expect(calls.length).toBe(1);
+});
+
+test("offline or a server fault offers to try again instead of calling the link dead", async () => {
+  nextResponse = () => {
+    throw new TypeError("offline");
+  };
+  render(<ShareApp />);
+  expect(await screen.findByText(FAULT_TEXT)).toBeTruthy();
+  nextResponse = () => new Response(null, { status: 503 });
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(calls.length).toBe(2));
+  expect(await screen.findByText(FAULT_TEXT)).toBeTruthy();
+  nextResponse = () => markdownResponse("Hello");
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("Hello")).toBeTruthy();
 });

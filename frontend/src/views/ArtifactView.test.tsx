@@ -449,3 +449,33 @@ test("ended and stopped shares sit in a closed Earlier shares section, and stopp
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   await waitFor(() => expect(screen.queryByText("https://reefwith.me/a#once-only")).toBeNull());
 });
+
+test("a second link leaves the first one-time link on screen, and an end date is the end of that day here", async () => {
+  const link = {
+    email: null,
+    level: "view",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T12:00:00+00:00",
+    created_by_name: "Wouter",
+    stopped_at: null,
+  };
+  sharesPayload = { shares: [], blocked: false, may_share: true };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  shareCreateResponse = { ...link, id: "one", url: "https://reefwith.me/a#first" };
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#first")).toBeTruthy();
+
+  fireEvent.click(screen.getByLabelText("Ends on a date"));
+  fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2099-12-31" } });
+  const end = new Date(2099, 11, 31, 23, 59, 59).toISOString();
+  const ending = { ...link, id: "two", expires_at: end };
+  sharesPayload = { ...sharesPayload, shares: [ending] };
+  shareCreateResponse = { ...ending, url: "https://reefwith.me/a#second" };
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#second")).toBeTruthy();
+  expect(screen.getByText("https://reefwith.me/a#first")).toBeTruthy();
+  expect((sent[1]![2] as { expires_at: string }).expires_at).toBe(end);
+  expect(await screen.findByText(/Ends 2099-12-31/)).toBeTruthy();
+});

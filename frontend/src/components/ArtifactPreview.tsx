@@ -11,6 +11,7 @@
 import { useState, type MouseEvent } from "react";
 
 import { isFrameKind, svgImage } from "../artifactSvg";
+import { slugify } from "../engramOutline";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { ArtifactFrame } from "./ArtifactFrame";
 
@@ -42,6 +43,23 @@ export function ArtifactPreview({
   const [broken, setBroken] = useState(false);
 
   function follow(event: MouseEvent<HTMLElement>) {
+    // A link within the document jumps by itself: the page's own `#` holds the
+    // token of a public link, so it must not change.
+    const href = (event.target as Element).closest("a")?.getAttribute("href");
+    if (href?.startsWith("#")) {
+      event.preventDefault();
+      let part = href.slice(1);
+      try {
+        part = decodeURIComponent(part);
+      } catch {
+        // Not encoded text; use it as written.
+      }
+      const headings = event.currentTarget.querySelectorAll("h1, h2, h3, h4, h5, h6");
+      Array.from(headings)
+        .find((heading) => slugify(heading.textContent ?? "") === slugify(part))
+        ?.scrollIntoView();
+      return;
+    }
     if (!onWikiNavigate) return;
     const to = wikiLinkClickTarget(event);
     if (to === null) return;
@@ -53,7 +71,7 @@ export function ArtifactPreview({
     return (
       <div
         className="page-body artifact-document"
-        onClick={onWikiNavigate ? follow : undefined}
+        onClick={follow}
         // Safe: renderMarkdown runs it through DOMPurify.
         dangerouslySetInnerHTML={{ __html: renderMarkdown(source, space, true) }}
       />

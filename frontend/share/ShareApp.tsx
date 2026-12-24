@@ -30,13 +30,15 @@ export interface PublicSharedArtifact {
 
 export const REFUSAL_TEXT =
   "This link does not work. It may have been stopped, or it has ended.";
+export const FAULT_TEXT =
+  "Reef could not open this page right now. Check your connection and try again.";
 export const RATE_LIMITED_TEXT =
   "Many people are opening shared pages right now. Try again in a minute.";
 export const VISITOR_DISCLAIMER =
   "Made by somebody who uses Reef. Reef did not check it.";
 
 type Tab = "preview" | "source";
-type LoadState = "loading" | "ready" | "refused" | "rate_limited";
+type LoadState = "loading" | "ready" | "refused" | "rate_limited" | "fault";
 
 function readHashToken(): string {
   const raw = window.location.hash.replace(/^#/, "").trim();
@@ -49,6 +51,7 @@ export function ShareApp() {
   const [loadState, setLoadState] = useState<LoadState>(() =>
     token === "" ? "refused" : "loading",
   );
+  const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab | null>(null);
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
@@ -91,7 +94,7 @@ export function ShareApp() {
           return null;
         }
         if (!response.ok) {
-          if (!cancelled) setLoadState("refused");
+          if (!cancelled) setLoadState(response.status >= 500 ? "fault" : "refused");
           return null;
         }
         return response.json() as Promise<PublicSharedArtifact>;
@@ -103,12 +106,12 @@ export function ShareApp() {
         document.title = loaded.title ? `${loaded.title} — Reef` : "Reef";
       })
       .catch(() => {
-        if (!cancelled) setLoadState("refused");
+        if (!cancelled) setLoadState("fault");
       });
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, attempt]);
 
   useEffect(() => {
     if (!fullWindow) return;
@@ -149,6 +152,13 @@ export function ShareApp() {
         {loadState === "rate_limited" ? (
           <div className="notice" role="status">
             {RATE_LIMITED_TEXT}
+          </div>
+        ) : loadState === "fault" ? (
+          <div className="notice" role="status">
+            <p>{FAULT_TEXT}</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
           </div>
         ) : loadState === "refused" ? (
           <div className="notice" role="status">
