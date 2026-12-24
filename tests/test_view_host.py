@@ -149,6 +149,8 @@ async def test_frame_policy_and_origin_ignore_proxy_scheme(viewer, host):
         == "camera=(), microphone=(), geolocation=(), clipboard-read=(), payment=()"
     )
     assert response.headers["cache-control"] == "no-cache"
+    # Gives the viewer its own process, so an endless loop leaves the app usable.
+    assert response.headers["origin-agent-cluster"] == "?1"
     assert "set-cookie" not in response.headers
 
 
@@ -193,6 +195,15 @@ async def test_only_viewer_files_are_served(viewer, path):
     ) as client:
         assert (await client.get(path)).status_code == 404
         assert (await client.post("/frame")).status_code == 404
+
+
+async def test_a_malformed_host_is_not_the_view_host(viewer):
+    """A broken Host header gets the main app's answer, not a server error."""
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=mcp.http_app()), base_url="http://upstream"
+    ) as client:
+        response = await client.get("/frame", headers={"host": "[broken"})
+    assert response.status_code == 404
 
 
 async def test_main_host_never_serves_frame(viewer):

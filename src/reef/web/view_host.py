@@ -35,7 +35,7 @@ def frame_headers() -> dict[str, str]:
     :returns: security and cache headers for the outer frame
     """
     libraries = "https://cdnjs.cloudflare.com https://cdn.jsdelivr.net"
-    view_origin = get_settings().web.view_origin.rstrip("/")
+    view_origin = get_settings().web.view_origin
     return {
         "Content-Security-Policy": "; ".join(
             [
@@ -56,7 +56,21 @@ def frame_headers() -> dict[str, str]:
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=(), clipboard-read=(), payment=()",
         "Cache-Control": "no-cache",
+        # Its own process where the browser can: a loop there spares the app.
+        "Origin-Agent-Cluster": "?1",
     }
+
+
+def _requested_host(scope: Scope) -> str | None:
+    """Read the host name a request asks for.
+
+    :param scope: the HTTP request
+    :returns: the name, or None when the header is missing or malformed
+    """
+    try:
+        return urlsplit("//" + Headers(scope=scope).get("host", "")).hostname
+    except ValueError:
+        return None
 
 
 def _response(scope: Scope) -> Response:
@@ -120,7 +134,7 @@ class ViewHost:
         """
         origin = get_settings().web.view_origin
         if origin and scope["type"] == "http":
-            host = urlsplit("//" + Headers(scope=scope).get("host", "")).hostname
+            host = _requested_host(scope)
             view_host = urlsplit(origin).hostname
             if host and view_host and host.rstrip(".") == view_host.rstrip("."):
                 response = _response(scope)

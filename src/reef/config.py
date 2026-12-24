@@ -1,6 +1,7 @@
 import os
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, BaseModel, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -158,6 +159,21 @@ class WebSettings(BaseSettings):
             "honest answer for a deployment nobody has claimed."
         ),
     )
+
+    @field_validator("view_origin")
+    @classmethod
+    def _bare_origin(cls, value: str) -> str:
+        """Accept an origin only, because the app compares messages with it.
+
+        :param value: the configured value
+        :returns: the origin without a trailing slash, or empty
+        :raises ValueError: when it lacks a scheme or host, or holds a path
+        """
+        origin = value.strip().rstrip("/")
+        url = urlsplit(origin)
+        if origin and origin != f"{url.scheme}://{url.netloc}":
+            raise ValueError("use only a scheme and a host, as in https://view.example")
+        return origin
 
 
 class DoorSettings(BaseSettings):

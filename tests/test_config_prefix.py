@@ -12,6 +12,7 @@ removing the fallback an evidenced decision rather than a guess.
 """
 
 import pytest
+from pydantic import ValidationError
 
 from reef import config
 
@@ -101,3 +102,17 @@ def test_view_origin_reads_the_documented_setting(monkeypatch):
     """The operator setting reaches the web configuration."""
     monkeypatch.setenv("REEF_VIEW_ORIGIN", "https://view.reef.test")
     assert config.get_settings().web.view_origin == "https://view.reef.test"
+
+
+def test_view_origin_loses_its_trailing_slash(monkeypatch):
+    """The app compares it with an origin, which never ends in a slash."""
+    monkeypatch.setenv("REEF_VIEW_ORIGIN", "https://view.reef.test/")
+    assert config.get_settings().web.view_origin == "https://view.reef.test"
+
+
+@pytest.mark.parametrize("value", ["view.reef.test", "https://view.reef.test/frame"])
+def test_view_origin_refuses_what_is_not_an_origin(monkeypatch, value):
+    """A half-right value would switch previews on without the host gate."""
+    monkeypatch.setenv("REEF_VIEW_ORIGIN", value)
+    with pytest.raises(ValidationError, match="view_origin"):
+        _ = config.get_settings().web

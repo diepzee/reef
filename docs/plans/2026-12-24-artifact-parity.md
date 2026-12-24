@@ -50,7 +50,9 @@ at the start of each stage.
   `frame-src 'none'`; `form-action 'none'`; `base-uri 'none'`;
   `frame-ancestors` the app's origin only. Also `nosniff`,
   `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that denies
-  camera, microphone, location, clipboard reading and payment.
+  camera, microphone, location, clipboard reading and payment. And
+  `Origin-Agent-Cluster: ?1`, which asks the browser to run the viewer in its
+  own process, so that an endless loop there leaves the app usable (S1.8).
 - **A new kind, `react`:** one JSX or TSX file with a default export. The
   viewer brings React, Recharts, Lucide icons and Tailwind from `/lib`. Mermaid
   comes from `/lib` too, with `securityLevel: "strict"`.
@@ -132,6 +134,10 @@ artifact holds nothing about its reader.
   history before the shared version, or the engrams linked or used.
 - **Who may share:** whoever may write in the space. Each member sees which
   shares exist and any writer may stop one.
+- **A share lives only as long as its maker may write in the space.** Otherwise
+  someone who left could keep reading through a link that only they know.
+- **A named share follows the address,** not the account: it is matched on each
+  request with the verified address of the person signed in.
 - **Where:** `reefwith.me/a/<token>` for a link, and "Shared with you" on the
   Artifacts page for named people. Their assistants reach it under the space
   name `shared`. Reef sends no e-mail; the sharer passes the link on.
