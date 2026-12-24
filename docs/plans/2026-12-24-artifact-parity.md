@@ -353,35 +353,160 @@ text, never as HTML.
 
 ## Stage 5: artifacts that keep data
 
+**Decided by Wouter on 24 December 2026: ask first.** An artifact made by the
+reader just works. For one made by somebody else, Reef asks before it may keep
+anything. Reason: WebRTC lets a hostile artifact send data to its maker in
+Chromium and WebKit, and no header stops it.
+
+Claude's help pages, read again on 24 December 2026: storage is personal or
+shared, the maker picks; a Contributor may change the data and not the
+artifact; somebody who is not signed in sees no stored data. The JavaScript
+calls are not documented publicly. The form below is the one Claude-made
+artifacts use, as far as we know; it is not confirmed by a page.
+
 ### Design
 
-- **`artifact_data`:** the artifact, `person` or `shared`, the person for the
-  first, a key and a JSON value. Limits: 1,000 keys, 100 KB per value, 5 MB per
-  artifact and person. Smaller than Claude's; raise it when someone needs it.
-- The artifact calls `reef.storage.get`, `set`, `delete` and `list`. The call
-  goes to the viewer and on to the app, which checks its shape and calls the
-  API as the reader. The artifact never holds a token and cannot name another
-  artifact.
-- **An artifact that keeps data may load nothing from outside,** the two
-  library sites included. Whether it does is a property of the artifact, set
-  when it is kept, not something its code can decide.
-- `contribute` lets a named person change shared data and not the artifact.
-- The reader sees that an artifact keeps data, and can erase their own.
+- **`keeps_data` belongs to a version.** `artifact_versions.keeps_data`, false
+  by default, only for `html` and `react`. `keep_artifact` gets the argument
+  `keeps_data`; left out on a replacement, it stays as it was. `correct`,
+  `undo`, editing by hand and editing through a share carry it over.
+  A share's payload and `open` return it.
+- **An artifact that keeps data loads nothing from outside,** the two library
+  sites included. The app opens it at `<view origin>/frame/data`, whose response
+  header leaves both sites out. A tag inside the page is not enough: the source
+  can hide it. Libraries from `/lib` still work for `react`.
+- **The calls inside the artifact,** all promises, only when `keeps_data`:
+
+  | Call | Answer |
+  |---|---|
+  | `window.storage.get(key, shared = false)` | `{key, value, shared}`, or `null` when there is none |
+  | `window.storage.set(key, value, shared = false)` | `{key, value, shared}` |
+  | `window.storage.delete(key, shared = false)` | `{key, deleted, shared}` |
+  | `window.storage.list(prefix = "", shared = false)` | `{keys, prefix, shared}` |
+
+  A key is 1 to 200 characters without white space, `/`, `\` or quotes. A value
+  is a string. A refusal rejects with an `Error` whose message says in words
+  what is wrong. The last write wins.
+- **`artifact_data`:** the artifact, the person (null for shared data), key,
+  value, when, and who wrote it last. Unique per artifact, person and key.
+  Limits: 1,000 keys and 5 MB per artifact and person, the same again for its
+  shared data, 100 KB per value, 120 calls per minute and person. The database
+  enforces the first three, also when two writes meet.
+- **Who may do what:**
+
+  | Reader | Own data | Shared data |
+  |---|---|---|
+  | Writer in the space | read, write | read, write |
+  | Reader in the space | read, write | read |
+  | Named, `edit` or `contribute` | read, write | read, write |
+  | Named, `view` or `comment` | read, write | read |
+  | Link, with "show saved data" | none | read |
+  | Link, without it | none | none |
+
+- **`contribute`,** a new level for a named person: everything `comment` may do,
+  and changing the shared data. Always the latest version, like `edit`, and only
+  for an artifact that keeps data.
+- **A link shows no shared data unless its maker says so.** Teammates enter the
+  data; a link should not publish it by accident. `artifact_shares.shows_data`,
+  false by default, only for links. The effect that an assistant shows before
+  it makes the link names it.
+- **Asking first.** `artifact_data_consents`: the reader, the artifact and the
+  author they accepted. The server allows a call only when the version in use
+  was written by the reader, or by an author the reader accepted for this
+  artifact. So a new version by somebody else asks again. An unknown author
+  (a deleted account) counts as somebody else and can be accepted only for that
+  one version. The check is on the server, for reading and writing, personal and
+  shared. A link visitor is not asked: they enter nothing.
+- **The question,** in the app and never in the frame, before the artifact runs:
+  "This artifact can remember what you enter. *Name* made this version. In
+  Chrome and Safari, a dishonest maker could receive what you enter. Allow it?"
+  Buttons "Allow" and "Show without saving". A named recipient reads "The maker"
+  instead of a name. After "Show without saving" the artifact runs, every call
+  rejects, and a line says: "Nothing is saved. Do not enter anything private."
+- **The reader stays in control:** the page says that the artifact keeps data,
+  whether it is shared, and has "Erase my data" and "Stop allowing". Whoever may
+  write shared data can erase that too, after a question.
+- **Only the version in use has data.** An older version from history runs
+  without it and says so. A call names the version it belongs to; when that is
+  no longer the one in use, the server answers `version_conflict` and the page
+  offers to reload.
+- **Never memory.** Data is not searched, indexed, counted as use or given to an
+  assistant. Nothing of it is logged, no key either.
+- **Leaving.** Deleting the artifact removes its data. Deleting an account
+  removes that person's own data and consents; shared data stays without a name.
+  Losing access closes the data at once. The export holds the person's own data
+  everywhere, and the shared data of their spaces.
+
+### Contract between server and pages
+
+| Request | Who | Answer |
+|---|---|---|
+| `POST /api/artifacts/<space>/<id>/data` `{version, op, key, value, prefix, shared}` | members | `{result}`: the answer of the matching call above |
+| `POST /api/shared/<share id>/data`, same body | named | the same |
+| `POST /api/shared/link/data` `{token, version, op, key, prefix}` | link with `shows_data` | `get` and `list` of shared data only; otherwise the one 404 |
+| `PUT .../data/consent` `{version}` and `DELETE .../data/consent` | members and named | 204 |
+| `DELETE .../data?shared=true or false` | members and named | 204; erases own or shared data |
+
+`op` is `get`, `set`, `delete` or `list`. Everything that names a person carries
+the CSRF header, reading included. Refusals are `{error, detail}`:
+`data_consent` (403), `data_read_only` (403), `data_key`, `data_value`,
+`data_full` (400), `rate_limited` (429), `version_conflict` (409), `not_found`
+(404). `detail` is the sentence the artifact receives.
+
+`GET` of an artifact, a member's or a named one, adds
+`data: null` when it keeps none, else
+`{consent: "own" or "allowed" or "ask", may_write_shared, author_name}`;
+`author_name` is null for a named recipient. A link's payload adds
+`data: null` or `{shows: true or false}`.
+
+**Messages,** beside those of stage 1:
+
+| Direction | Message |
+|---|---|
+| app to viewer | `reef:show` gets `data: true` when the artifact keeps data |
+| viewer to app | `{type: "reef:storage", show, id, op, key, value, prefix, shared}` |
+| app to viewer | `{type: "reef:storage:result", show, id, ok, result or message}` |
+
+`reef:show` carries `show`, a number the app raises each time. The app ignores a
+call of an earlier one, and the viewer an answer to one, so that a slow answer
+never reaches another version. Both check the shape and size before passing it on.
+At most 20 calls wait at a time; the next one is refused in words.
+
+### Who builds what
+
+- **Astra:** tables, migration, rules and limits in the database, `keeps_data`
+  through every method, both clients and the protocol, `contribute`,
+  `shows_data`, the endpoints, `/frame/data` in `view_host.py`, export, account
+  deletion, the test account's reset, and the Python tests.
+- **Neon:** `window.storage` in `frontend/viewer/`, the bridge and the question
+  in the app and on both share pages, erasing, the share form (`contribute`,
+  "show saved data"), and the browser tests in three engines.
+- **Lead:** website, privacy page, `docs/memory/artifacts.md`, changelog,
+  conversations, integration and the review.
 
 ### Acceptance criteria
 
-- [ ] **S5.1** Personal data is readable by its person only, shared data by the
-  people who may see the artifact. Test through a role with production's rights.
+- [ ] **S5.1** Each row of the table of rights holds, for each call. Personal data is
+  readable by its person only. Test through a role with production's rights.
 - [ ] **S5.2** An artifact cannot reach another's data, or any other API,
   whatever it sends. Browser test and test.
-- [ ] **S5.3** It cannot carry data out: S1.2 again, with data and without the
-  library sites, in three engines. **WebRTC breaks this in Chromium and WebKit.**
-  Before stage 5 starts, find a way to close it, or let Wouter decide whether a
-  clear warning to the reader is enough.
-- [ ] **S5.4** Limits answer in words and never break the page. Test.
+- [ ] **S5.3** S1.2 again with data and without the library sites, in three
+  engines: no request leaves. WebRTC is the known exception (see S5.7).
+- [ ] **S5.4** Limits answer in words and never break the page, also when two
+  writes meet. Test.
 - [ ] **S5.5** A new version of the artifact keeps its data; deleting removes
   it; the export holds it. Test.
-- [ ] **S5.6** Link visitors read shared data and write none. Test.
+- [ ] **S5.6** Link visitors read shared data when the link allows it, never
+  otherwise, and write none. Test.
+- [ ] **S5.7 Ask first.** Without the reader's yes, no call of an artifact
+  version by somebody else is answered by the server, and nothing is stored. A
+  version by a further author asks again. The answer can be taken back. Test
+  and browser test.
+- [ ] **S5.8** An artifact without `keeps_data` works exactly as before. Test.
+- [ ] **S5.9** No key or value appears in a log, an index, `recall` or an
+  assistant's answer. Test.
+- [ ] **S5.10 Live:** an assistant makes a tracker that keeps data; an entry is
+  there after a reload, and a second made-up person sees the shared entry.
 
 ## Stage 6: artifacts that use AI or connected apps
 
