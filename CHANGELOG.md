@@ -1,3 +1,15 @@
+## [3.8.0](https://github.com/diepzee/reef/compare/v3.7.0...v3.8.0) (2026-12-24)
+
+### Features
+
+* **artifacts:** comment, edit by hand and download (RUG-210) ([#372](https://github.com/diepzee/reef/issues/372)) ([77eae3a](https://github.com/diepzee/reef/commit/77eae3aeb4ad9cb45cb75e783aaed0c556e59c29))
+* **artifacts:** share one artifact with a link or an address (RUG-210) ([#370](https://github.com/diepzee/reef/issues/370)) ([f910f4d](https://github.com/diepzee/reef/commit/f910f4d785b26c68771c52c1a2aa7b73f2fce3c2))
+* **artifacts:** show web pages, React components and diagrams in the app (RUG-210) ([#368](https://github.com/diepzee/reef/issues/368)) ([dfc9189](https://github.com/diepzee/reef/commit/dfc918920ed7df696f70cb24c56ccf89c4960a3e))
+
+### Bug fixes
+
+* **artifacts:** give assistants the artifact's web address (RUG-210) ([#373](https://github.com/diepzee/reef/issues/373)) ([2d86da1](https://github.com/diepzee/reef/commit/2d86da12ed3bca79cf3d44a2fdaa08ca5c71392f))
+
 ## [3.7.0](https://github.com/diepzee/reef/compare/v3.6.0...v3.7.0) (2026-12-24)
 
 ### Features
