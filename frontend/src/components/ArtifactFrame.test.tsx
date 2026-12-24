@@ -149,6 +149,43 @@ test("freeze guard writes mark before reef:show and clears it on unmount and pag
   expect(window.localStorage.getItem(key)).toBeNull();
 });
 
+test("a pause the page recovered from leaves no mark, a freeze it is in does", () => {
+  const realNow = performance.now;
+  const start = realNow.call(performance);
+  let clock = start;
+  performance.now = () => clock;
+  const realInterval = window.setInterval;
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  let beat = () => {};
+  window.setInterval = ((run: () => void) => {
+    beat = run;
+    return 0;
+  }) as unknown as typeof window.setInterval;
+  try {
+    const key = freezeKey("personal", "a4", 1);
+    const slow = renderFrame({ guardKey: key });
+    sendFrom(slow.container.querySelector("iframe")!.contentWindow, { type: "reef:ready" });
+    clock += 60_000; // The laptop slept.
+    beat();
+    for (let i = 0; i < 3; i++) {
+      clock += 1_000;
+      beat();
+    }
+    slow.unmount();
+    expect(window.localStorage.getItem(key)).toBeNull();
+
+    const frozen = renderFrame({ guardKey: key });
+    sendFrom(frozen.container.querySelector("iframe")!.contentWindow, { type: "reef:ready" });
+    clock += 5_000;
+    frozen.unmount();
+    expect(window.localStorage.getItem(key)).toBe("1");
+  } finally {
+    performance.now = realNow;
+    window.setInterval = realInterval;
+    Reflect.deleteProperty(document, "visibilityState");
+  }
+});
+
 test("existing freeze mark skips loading the frame until Show it anyway is clicked", () => {
   const key = freezeKey("personal", "a2", 1);
   window.localStorage.setItem(key, "1");

@@ -953,6 +953,8 @@ test.describe("Freeze guard — frozen artifact does not auto-run on reopen", ()
     }
 
     // Firefox and WebKit: the tab is genuinely frozen; close it and reopen in the same context.
+    // The guard counts two seconds of standstill as frozen, less than a person waits.
+    await page.waitForTimeout(2_500);
     await page.close();
     const reopened = await context.newPage();
     await reopened.goto(`${harness.appOrigin}/app/s/personal/artifact/fg-loop`);

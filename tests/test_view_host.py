@@ -1,5 +1,6 @@
 """The artifact host stays outside every main-host route and middleware."""
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +15,7 @@ from test_auth_provider import proxy_env  # noqa: F401
 
 from reef.config import get_settings
 from reef.server import _build_auth, mcp
+from reef.web.view_host import frame_headers
 
 
 @pytest.fixture
@@ -241,6 +243,18 @@ async def test_empty_setting_preserves_existing_routes(viewer, monkeypatch):
     ) as client:
         assert (await client.get("/api/me")).status_code == 401
         assert (await client.get("/frame")).status_code == 404
+
+
+def test_browser_tests_use_the_real_policy(viewer):
+    """The escape tests prove something only under the headers we really send."""
+    slots = {
+        "{app_origin}": "https://reef.test",
+        "{view_origin}": "https://view.reef.test",
+    }
+    text = Path("frontend/e2e/frame-headers.json").read_text()
+    for slot, origin in slots.items():
+        text = text.replace(slot, origin)
+    assert json.loads(text) == frame_headers()
 
 
 def test_real_viewer_origin_slot():

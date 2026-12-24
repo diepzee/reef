@@ -29,6 +29,8 @@ export interface ArtifactFrameProps {
 
 const MAX_HEIGHT = 20_000;
 const MAX_FAILURE_LENGTH = 500;
+/** How long the page must stand still, and how recently, to count as frozen. */
+const FREEZE_MS = 2_000;
 
 function resolvedTheme(): "light" | "dark" {
   const choice = currentTheme();
@@ -91,17 +93,18 @@ export function ArtifactFrame({
   }, [frameUrl, guardKey]);
 
   // Clear the freeze mark on preview unmount (synchronously in layout cleanup)
-  // and on pagehide, only if this mount wrote it and the main thread was not
-  // stalled (Firefox interrupts a spinning script on tab close and still fires
-  // pagehide, which would otherwise erase the mark of a frozen tab).
+  // and on pagehide, only if this mount wrote it and the page is not only just
+  // coming out of a freeze: Firefox interrupts a spinning script on tab close
+  // and still fires pagehide, which would erase the mark of a frozen tab. A
+  // page that stood still and went on, such as after sleep, is not frozen.
   useLayoutEffect(() => {
     if (blocked || !guardKey) return;
     let lastBeat = performance.now();
-    let stalled = false;
+    let stalledUntil = 0;
     const heartbeat = window.setInterval(() => {
       const now = performance.now();
-      if (markedRef.current && document.visibilityState === "visible" && now - lastBeat >= 500) {
-        stalled = true;
+      if (document.visibilityState === "visible" && now - lastBeat >= FREEZE_MS) {
+        stalledUntil = now + FREEZE_MS;
       }
       lastBeat = now;
     }, 100);
@@ -110,9 +113,9 @@ export function ArtifactFrame({
     }
     function clearIfHealthy() {
       if (!markedRef.current || !guardKey) return;
-      const stalledNow =
-        document.visibilityState === "visible" && performance.now() - lastBeat >= 500;
-      if (stalled || stalledNow) return;
+      const now = performance.now();
+      const stalledNow = document.visibilityState === "visible" && now - lastBeat >= FREEZE_MS;
+      if (stalledNow || now < stalledUntil) return;
       clearFreezeMark(guardKey);
       markedRef.current = false;
     }
