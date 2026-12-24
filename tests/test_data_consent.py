@@ -384,3 +384,40 @@ async def test_http_edit_cannot_hide_previous_authors(
             headers=CSRF,
         )
         assert response.status_code == 403
+
+
+@pytest.mark.parametrize("call", ["operate", "control"])
+async def test_a_deadlock_with_account_deletion_is_retried(
+    shared_world, tracker, monkeypatch, call
+):
+    """A save or an answer that meets a deletion runs again, and counts once."""
+    import asyncpg
+
+    from reef import artifact_data
+
+    alice, _, _, _, _ = shared_world
+    principal = caller_for(alice).principal
+    real = artifact_data._query
+    tries = 0
+
+    async def flaky(sql, *values):
+        """Run the statement, then lose the first attempt as a victim does."""
+        nonlocal tries
+        tries += 1
+        answer = await real(sql, *values)
+        if tries == 1:
+            raise asyncpg.DeadlockDetectedError("forced deadlock")
+        return answer
+
+    monkeypatch.setattr(artifact_data, "_query", flaky)
+    async with app_role():
+        if call == "operate":
+            saved = await operate(
+                principal, artifact=tracker, version=1, op="set", key="k", value="v"
+            )
+            assert saved == {"key": "k", "value": "v", "shared": False}
+        else:
+            await artifact_data.control(
+                principal, artifact=tracker, action="erase", shared=False
+            )
+    assert tries == 2

@@ -91,7 +91,7 @@ export function ArtifactDataQuestion({
 export function ArtifactDataBar({
   data,
   withoutSaving,
-  versionConflict,
+  outOfDate,
   onAllow,
   onStopAllowing,
   onEraseMine,
@@ -100,7 +100,7 @@ export function ArtifactDataBar({
 }: {
   data: ArtifactDataState;
   withoutSaving: boolean;
-  versionConflict: boolean;
+  outOfDate: boolean;
   onAllow: () => Promise<void>;
   onStopAllowing: () => Promise<void>;
   onEraseMine: () => Promise<void>;
@@ -141,9 +141,9 @@ export function ArtifactDataBar({
 
   return (
     <section className="artifact-data-controls" aria-label="Saved data controls">
-      {versionConflict && !isOff && (
+      {outOfDate && !isOff && (
         <div className="notice artifact-data-conflict" role="alert">
-          <span>A newer version of this artifact was saved. Reload to use saved data.</span>
+          <span>Something changed since you opened this artifact. Reload to use saved data.</span>
           <button type="button" onClick={onReload}>
             Reload
           </button>

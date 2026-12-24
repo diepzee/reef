@@ -492,11 +492,11 @@ that is there: the page shows only the controls. A link's payload adds
 call of an earlier one, and the viewer an answer to one, so that a slow answer
 never reaches another version. Both check the shape and size before passing it on.
 **The queue is in the app,** one per artifact page and outside the frame, so that
-a theme change or leaving the page loses nothing. Writes run one at a time, in
+a theme change, or leaving the page and coming back, loses nothing. Writes run one at a time, in
 order; reads between two writes run up to six at once. While a `set` waits, a
 newer `set` of the same key takes its place and both promises get the newer
 answer. On leaving, the last waiting write of each key is sent with `keepalive`.
-A new `show` waits for the writes of the one before. At most 200 calls wait; the
+The reads of a new `show` come after the writes of the one before. At most 200 calls wait; the
 next one is refused in words. Erasing stops the artifact, waits for running
 writes, erases and shows it again.
 

@@ -34,7 +34,11 @@ export const MAX_STORAGE_KEY = 200;
 export const MAX_STORAGE_VALUE_BYTES = 100_000;
 export const MAX_QUEUE_WAITING = 200;
 export const MAX_CONCURRENT_READS = 6;
+/** Browsers refuse a `keepalive` request once all of them together pass 64 KiB. */
 const KEEPALIVE_MAX_BYTES = 60_000;
+let keepaliveBytes = 0;
+/** After this long a call counts as failed, so that nothing waits for it forever. */
+const CALL_TIMEOUT_MS = 30_000;
 const VALID_OPS = new Set<string>(["get", "set", "delete", "list"]);
 const BAD_KEY_CHARS = /[\s/\\'"]/;
 const encoder = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
@@ -108,8 +112,7 @@ interface QueueEntry {
  *   replaces it (unless blocked by a waiting read/delete/list on that key) and
  *   all coalesced callers receive the newer answer.
  * - Caps waiting entries at 200 and refuses the 201st in words.
- * - `drainWritesForNextShow()` drops stale waiting reads and waits for running
- *   and waiting writes to finish before a new `show` runs.
+ * - Order holds across a new `show`: its reads wait behind earlier writes.
  * - `prepareErase(shared)` refuses new calls, drops waiting calls for that
  *   bucket, and waits for any currently running write to finish before `DELETE`.
  * - `flushForLeave()` sends the last waiting write of each key immediately with
@@ -121,7 +124,6 @@ export class AppStorageQueue {
   private runningReads = 0;
   private paused = false;
   private waiting: QueueEntry[] = [];
-  private writeDoneWaiters: Array<() => void> = [];
   private runningWriteWaiters: Array<() => void> = [];
 
   constructor(bridge: StorageBridge) {
@@ -130,11 +132,6 @@ export class AppStorageQueue {
 
   setBridge(bridge: StorageBridge): void {
     this.bridge = bridge;
-  }
-
-  hasPendingWrites(): boolean {
-    if (this.runningWrites > 0) return true;
-    return this.waiting.some((entry) => isWriteOp(entry.call.op));
   }
 
   enqueue(call: StorageCallRequest): Promise<StorageCallOutcome> {
@@ -174,27 +171,6 @@ export class AppStorageQueue {
     return new Promise<StorageCallOutcome>((resolve) => {
       this.waiting.push({ bridge: this.bridge, call, resolvers: [resolve] });
       this.pump();
-    });
-  }
-
-  /** Wait for all running and waiting writes before starting a new `show`. */
-  drainWritesForNextShow(): Promise<void> {
-    // Waiting reads belonged to the old frame and will never be delivered.
-    const kept: QueueEntry[] = [];
-    for (const entry of this.waiting) {
-      if (isWriteOp(entry.call.op)) {
-        kept.push(entry);
-      } else {
-        for (const resolve of entry.resolvers) {
-          resolve({ ok: false, message: "The preview reloaded." });
-        }
-      }
-    }
-    this.waiting = kept;
-    this.pump();
-    if (!this.hasPendingWrites()) return Promise.resolve();
-    return new Promise<void>((resolve) => {
-      this.writeDoneWaiters.push(resolve);
     });
   }
 
@@ -330,11 +306,27 @@ export class AppStorageQueue {
       const list = this.runningWriteWaiters.splice(0);
       for (const fn of list) fn();
     }
-    if (!this.hasPendingWrites() && this.writeDoneWaiters.length > 0) {
-      const list = this.writeDoneWaiters.splice(0);
-      for (const fn of list) fn();
-    }
   }
+}
+
+const queues = new Map<string, AppStorageQueue>();
+
+/**
+ * The one queue of an artifact, kept while the app is open. A reader who leaves
+ * the artifact and comes back reads behind the saves that still run, and a save
+ * that still waits when the site closes is sent from any page.
+ */
+export function storageQueueFor(address: string): AppStorageQueue {
+  let queue = queues.get(address);
+  if (!queue) {
+    const made = new AppStorageQueue(
+      createRejectedStorageBridge("This artifact does not keep data."),
+    );
+    window.addEventListener("pagehide", () => made.flushForLeave());
+    queues.set(address, made);
+    queue = made;
+  }
+  return queue;
 }
 
 function fallbackErrorMessage(status: number, code: string): string {
@@ -358,16 +350,18 @@ function fallbackErrorMessage(status: number, code: string): string {
  * `POST /api/shared/<share_id>/data` with the CSRF header.
  *
  * Uses `keepalive: true` on `set`/`delete` payloads under 60 KB so a save
- * already under way when the reader leaves the page still arrives.
+ * already under way when the reader leaves the page still arrives. Calls
+ * `onOutOfDate` when the version, the data or the consent the page was loaded
+ * with is no longer there.
  */
 export function createApiStorageBridge({
   dataUrl,
   version,
-  onVersionConflict,
+  onOutOfDate,
 }: {
   dataUrl: string;
   version: number;
-  onVersionConflict?: () => void;
+  onOutOfDate?: () => void;
 }): StorageBridge {
   return async (
     call: StorageCallRequest,
@@ -381,9 +375,11 @@ export function createApiStorageBridge({
       prefix: call.prefix ?? "",
       shared: call.shared,
     });
-    const isWrite = isWriteOp(call.op);
+    const size = byteLength(body);
     const useKeepalive =
-      (options?.keepalive === true || isWrite) && byteLength(body) <= KEEPALIVE_MAX_BYTES;
+      (options?.keepalive === true || isWriteOp(call.op)) &&
+      keepaliveBytes + size <= KEEPALIVE_MAX_BYTES;
+    if (useKeepalive) keepaliveBytes += size;
 
     let response: Response;
     try {
@@ -395,6 +391,7 @@ export function createApiStorageBridge({
           "X-Reef-Csrf": "1",
         },
         body,
+        signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
         ...(useKeepalive ? { keepalive: true } : {}),
       });
     } catch {
@@ -402,6 +399,8 @@ export function createApiStorageBridge({
         ok: false,
         message: "Reef could not reach saved data right now. Check your connection and try again.",
       };
+    } finally {
+      if (useKeepalive) keepaliveBytes -= size;
     }
 
     let payload: Record<string, unknown> = {};
@@ -419,8 +418,8 @@ export function createApiStorageBridge({
     const code = typeof payload.error === "string" ? payload.error : "";
     const detail =
       typeof payload.detail === "string" && payload.detail.trim() ? payload.detail.trim() : "";
-    if (response.status === 409 || code === "version_conflict") {
-      onVersionConflict?.();
+    if (["version_conflict", "data_consent", "not_found"].includes(code)) {
+      onOutOfDate?.();
     }
     return {
       ok: false,

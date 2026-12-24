@@ -109,7 +109,7 @@ describe("ArtifactDataBar", () => {
       <ArtifactDataBar
         data={baseData}
         withoutSaving={false}
-        versionConflict={false}
+        outOfDate={false}
         onAllow={async () => {}}
         onStopAllowing={onStopAllowing}
         onEraseMine={onEraseMine}
@@ -142,7 +142,7 @@ describe("ArtifactDataBar", () => {
       <ArtifactDataBar
         data={{ consent: "own", may_write_shared: false, authors: [] }}
         withoutSaving={false}
-        versionConflict={false}
+        outOfDate={false}
         onAllow={async () => {}}
         onStopAllowing={async () => {}}
         onEraseMine={async () => {}}
@@ -160,7 +160,7 @@ describe("ArtifactDataBar", () => {
       <ArtifactDataBar
         data={{ consent: "off", may_write_shared: true, authors: [] }}
         withoutSaving={false}
-        versionConflict={false}
+        outOfDate={false}
         onAllow={async () => {}}
         onStopAllowing={async () => {}}
         onEraseMine={async () => {}}
@@ -182,7 +182,7 @@ describe("ArtifactDataBar", () => {
       <ArtifactDataBar
         data={{ consent: "ask", may_write_shared: false, authors: ["Alice"] }}
         withoutSaving={true}
-        versionConflict={true}
+        outOfDate={true}
         onAllow={onAllow}
         onStopAllowing={async () => {}}
         onEraseMine={async () => {}}

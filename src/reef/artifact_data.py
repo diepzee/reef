@@ -6,7 +6,7 @@ import re
 from uuid import UUID
 
 from reef.access import Principal, arm
-from reef.db import transaction_scope
+from reef.db import retry_deadlock, transaction_scope
 from reef.models import ArtifactData
 
 MESSAGES = {
@@ -108,21 +108,30 @@ async def operate(
     :param shared: whether to use the shared bucket
     :returns: the storage call's answer
     """
-    async with transaction_scope():
-        await arm(principal)
-        result = await _query(
-            "SELECT reef_data_operation({}, {}, {}, {}, {}, {}, {}, {}) AS result",
-            _id(artifact),
-            _id(share),
-            version if type(version) is int and 0 < version < 2**31 else None,
-            _text(op),
-            _text(key),
-            _text(value),
-            _text(prefix)
-            if _text(prefix) is not None
-            else (None if prefix is None else " "),
-            shared if type(shared) is bool else None,
-        )
+
+    async def run() -> dict | None:
+        """Make one attempt, which holds every lock and nothing else.
+
+        :returns: the database result
+        """
+        async with transaction_scope():
+            await arm(principal)
+            return await _query(
+                "SELECT reef_data_operation({}, {}, {}, {}, {}, {}, {}, {}) AS result",
+                _id(artifact),
+                _id(share),
+                version if type(version) is int and 0 < version < 2**31 else None,
+                _text(op),
+                _text(key),
+                _text(value),
+                _text(prefix)
+                if _text(prefix) is not None
+                else (None if prefix is None else " "),
+                shared if type(shared) is bool else None,
+            )
+
+    # Deleting an account takes the same locks from the other side.
+    result = await retry_deadlock(run)
     return _answer(result)["result"]
 
 
@@ -144,16 +153,25 @@ async def control(
     :param action: allow, revoke or erase
     :param shared: whether erasing the shared bucket
     """
-    async with transaction_scope():
-        await arm(principal)
-        result = await _query(
-            "SELECT reef_data_control({}, {}, {}, {}, {}) AS result",
-            _id(artifact),
-            _id(share),
-            version if type(version) is int and 0 < version < 2**31 else None,
-            action,
-            shared,
-        )
+
+    async def run() -> dict | None:
+        """Make one attempt, which holds every lock and nothing else.
+
+        :returns: the database result
+        """
+        async with transaction_scope():
+            await arm(principal)
+            return await _query(
+                "SELECT reef_data_control({}, {}, {}, {}, {}) AS result",
+                _id(artifact),
+                _id(share),
+                version if type(version) is int and 0 < version < 2**31 else None,
+                action,
+                shared,
+            )
+
+    # Deleting an account takes the same locks from the other side.
+    result = await retry_deadlock(run)
     _answer(result)
 
 

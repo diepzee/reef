@@ -220,7 +220,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
           <ArtifactDataBar
             data={artifact.data}
             withoutSaving={data.withoutSaving}
-            versionConflict={data.versionConflict}
+            outOfDate={data.outOfDate}
             onAllow={data.allow}
             onStopAllowing={data.stopAllowing}
             onEraseMine={() => data.erase(false)}

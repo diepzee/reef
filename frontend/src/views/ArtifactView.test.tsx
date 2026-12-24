@@ -924,3 +924,20 @@ test("Stage 5: Show without saving counts for one version, so a newer one does n
   expect(mounted).toBe(0);
   expect(container.querySelector("iframe")).toBeNull();
 });
+
+test("Stage 5: Allow loads again when the newest version no longer keeps data", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  artifact.artifact_kind = "html";
+  artifact.data = { consent: "ask", may_write_shared: true, authors: ["Alice"] };
+  const { container } = show();
+  await screen.findByRole("button", { name: "Allow" });
+  sendFails = new FakeApiError("not_found", "gone", 404);
+  artifact = { ...artifact, version: 4, data: null };
+  fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+  await waitFor(() =>
+    expect(container.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://view.reefwith.me/frame",
+    ),
+  );
+  expect(screen.queryByText(/Could not save your choice/)).toBeNull();
+});

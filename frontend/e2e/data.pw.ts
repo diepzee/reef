@@ -363,6 +363,38 @@ export default function Counter() {
     expect(harness.personalData.get("personal/two-saves")?.get("note")).toBe("ab");
   });
 
+  test("reopening the artifact while a save still runs shows the last value", async ({ page }) => {
+    makeDataArtifact("two-saves", "html", TWO_SAVES, OWN_DATA, "Two saves");
+    await openArtifact(page, "two-saves");
+    const inner = innerArtifactFrame(page);
+    await expect(inner.locator("#out")).toHaveText("empty");
+    harness.dataCallDelayMs = 600;
+    await inner.locator("#type").click();
+    await expect
+      .poll(() => harness.dataRequests.filter((r) => r.body.value === "a").length)
+      .toBe(1);
+    await page.getByRole("link", { name: /Personal/ }).first().click();
+    await expect(page.locator("iframe.artifact-frame")).toHaveCount(0);
+    await page.goBack();
+    await expect(inner.locator("#out")).toHaveText("ab");
+  });
+
+  test("when a maker's account is deleted, the open page offers to load again and asks", async ({
+    page,
+  }) => {
+    const data: TestArtifactData = { makers: ["Alice"], may_write_shared: true };
+    makeDataArtifact("withdrawn", "html", TWO_SAVES, data, "Withdrawn");
+    harness.accepted.set("personal/withdrawn", new Set(["Alice"]));
+    await openArtifact(page, "withdrawn");
+    const inner = innerArtifactFrame(page);
+    await expect(inner.locator("#out")).toHaveText("empty");
+    data.makers = [null];
+    await inner.locator("#type").click();
+    await page.locator(".artifact-data-conflict").getByRole("button", { name: "Reload" }).click();
+    await expect(page.getByText(/made or changed by someone who left\./)).toBeVisible();
+    expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
+  });
+
   test("an artifact that keeps saving does not bring erased data back", async ({ page }) => {
     const source = `<!doctype html><html><body>
       <pre id="out">pending</pre>

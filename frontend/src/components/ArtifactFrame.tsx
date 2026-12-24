@@ -115,43 +115,21 @@ export function ArtifactFrame({
   payloadRef.current = { kind, source, theme, guardKey, dataEnabled, activeQueue };
 
   function postShow(target: Window) {
-    const {
+    const { kind: k, source: s, theme: t, guardKey: gk, dataEnabled: de } = payloadRef.current;
+    showRef.current += 1;
+    if (gk) {
+      setFreezeMark(gk);
+      markedRef.current = true;
+    }
+    const message: Record<string, unknown> = {
+      type: "reef:show",
+      show: showRef.current,
       kind: k,
       source: s,
       theme: t,
-      guardKey: gk,
-      dataEnabled: de,
-      activeQueue: queue,
-    } = payloadRef.current;
-    const nextShow = showRef.current + 1;
-    showRef.current = nextShow;
-
-    const sendNow = () => {
-      if (!mountedRef.current || showRef.current !== nextShow) return;
-      const liveTarget = iframeRef.current?.contentWindow;
-      if (!liveTarget || liveTarget !== target) return;
-      if (gk) {
-        setFreezeMark(gk);
-        markedRef.current = true;
-      }
-      const message: Record<string, unknown> = {
-        type: "reef:show",
-        show: nextShow,
-        kind: k,
-        source: s,
-        theme: t,
-      };
-      if (de) message.data = true;
-      liveTarget.postMessage(message, "*");
     };
-
-    // A new `show` waits for any running or waiting writes of the previous `show`
-    // so theme changes never lose a save or read stale data before it lands.
-    if (de && queue && queue.hasPendingWrites()) {
-      void queue.drainWritesForNextShow().then(sendNow);
-    } else {
-      sendNow();
-    }
+    if (de) message.data = true;
+    target.postMessage(message, "*");
   }
 
   // Layout effects throughout: the viewer says "ready" once, and on a slow device

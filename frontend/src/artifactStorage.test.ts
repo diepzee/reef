@@ -11,6 +11,7 @@ import {
   createApiStorageBridge,
   createPublicLinkStorageBridge,
   createRejectedStorageBridge,
+  storageQueueFor,
   type StorageCallOutcome,
   type StorageCallRequest,
 } from "./artifactStorage";
@@ -33,12 +34,12 @@ afterEach(() => {
 
 describe("createApiStorageBridge", () => {
   test("sends CSRF header, version, op, and keepalive for writes, and maps every refusal cleanly", async () => {
-    let conflicts = 0;
+    let changes = 0;
     const bridge = createApiStorageBridge({
       dataUrl: "/api/artifacts/personal/a1/data",
       version: 3,
-      onVersionConflict: () => {
-        conflicts += 1;
+      onOutOfDate: () => {
+        changes += 1;
       },
     });
 
@@ -70,7 +71,7 @@ describe("createApiStorageBridge", () => {
       );
     const conflictRes = await bridge({ op: "get", key: "k", shared: false });
     expect(conflictRes).toEqual({ ok: false, message: "A newer version is active." });
-    expect(conflicts).toBe(1);
+    expect(changes).toBe(1);
 
     // Every other server error code passes its detail message through.
     for (const [status, error, detail] of [
@@ -85,10 +86,39 @@ describe("createApiStorageBridge", () => {
           status,
           headers: { "Content-Type": "application/json" },
         });
+      changes = 0;
       const res = await bridge({ op: "delete", key: "k", shared: true });
       expect(res).toEqual({ ok: false, message: detail });
+      // Consent or saved data that is gone means that the page is out of date.
+      expect(changes).toBe(error === "data_consent" || error === "not_found" ? 1 : 0);
     }
   });
+});
+
+test("saves under way together never ask for more keepalive than a browser allows", async () => {
+  const waiting: Array<(response: Response) => void> = [];
+  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ url: String(input), init });
+    return new Promise<Response>((resolve) => waiting.push(resolve));
+  }) as typeof fetch;
+  const bridge = createApiStorageBridge({ dataUrl: "/data", version: 1 });
+  const save = (key: string, size: number) =>
+    bridge({ op: "set", key, value: "x".repeat(size), shared: false });
+  const all = [save("a", 50_000), save("b", 20_000), save("c", 5_000)];
+  expect(calls.map((call) => call.init?.keepalive === true)).toEqual([true, false, true]);
+  for (const finish of waiting) finish(new Response('{"result":null}'));
+  await Promise.all(all);
+  // Finished saves give their room back.
+  const last = save("d", 50_000);
+  expect(calls[3]!.init?.keepalive).toBe(true);
+  waiting[3]!(new Response('{"result":null}'));
+  await last;
+});
+
+test("an artifact that is opened again gets the queue whose saves still run", () => {
+  const first = storageQueueFor("/api/artifacts/personal/q1");
+  expect(storageQueueFor("/api/artifacts/personal/q1")).toBe(first);
+  expect(storageQueueFor("/api/artifacts/personal/q2")).not.toBe(first);
 });
 
 describe("createPublicLinkStorageBridge", () => {

@@ -7,13 +7,13 @@
  * may have changed either of them loads the artifact again.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ApiError, apiSend } from "./api";
 import {
-  AppStorageQueue,
   createApiStorageBridge,
   createRejectedStorageBridge,
+  storageQueueFor,
 } from "./artifactStorage";
 import type { ArtifactDataState } from "./types";
 
@@ -28,7 +28,7 @@ export function useArtifactData(
   load: () => Promise<void>,
 ) {
   // Holds the loaded copy itself, so that loading again clears it.
-  const [conflictCopy, setConflictCopy] = useState<LoadedArtifact | null>(null);
+  const [outOfDateCopy, setOutOfDateCopy] = useState<LoadedArtifact | null>(null);
   const [unsavedVersion, setUnsavedVersion] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [erasing, setErasing] = useState(false);
@@ -48,26 +48,12 @@ export function useArtifactData(
     return createApiStorageBridge({
       dataUrl: `${address}/data`,
       version: artifact.version,
-      onVersionConflict: () => setConflictCopy(artifact),
+      onOutOfDate: () => setOutOfDateCopy(artifact),
     });
   }, [keepsData, allowed, address, artifact]);
 
-  const queueRef = useRef<AppStorageQueue | null>(null);
-  if (!queueRef.current) queueRef.current = new AppStorageQueue(bridge);
-  const queue = queueRef.current;
+  const queue = storageQueueFor(address);
   queue.setBridge(bridge);
-
-  useEffect(() => {
-    const flush = () => queue.flushForLeave();
-    window.addEventListener("pagehide", flush);
-    // Saves still waiting when the reader opens another page in the app keep
-    // running; hold on to the listener until they are done.
-    return () => {
-      void queue
-        .drainWritesForNextShow()
-        .then(() => window.removeEventListener("pagehide", flush));
-    };
-  }, [queue]);
 
   async function allow() {
     if (!artifact) return;
@@ -75,7 +61,8 @@ export function useArtifactData(
     try {
       await apiSend("PUT", `${address}/data/consent`, { version: artifact.version });
     } catch (failure) {
-      if (!(failure instanceof ApiError && failure.status === 409)) throw failure;
+      // 409: a newer version. 404: the newest one keeps no data, or access ended.
+      if (!(failure instanceof ApiError && [404, 409].includes(failure.status))) throw failure;
       setNotice("A newer version was saved. Review this version before allowing it.");
     }
     setUnsavedVersion(null);
@@ -112,7 +99,7 @@ export function useArtifactData(
     keepsData,
     needsConsent: consent === "ask" && !withoutSaving,
     withoutSaving,
-    versionConflict: artifact !== null && conflictCopy === artifact,
+    outOfDate: artifact !== null && outOfDateCopy === artifact,
     notice,
     erasing,
     queue: keepsData ? queue : undefined,
