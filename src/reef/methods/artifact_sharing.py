@@ -5,7 +5,12 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from reef.access import Principal, resolve_writable_space
-from reef.artifacts import ArtifactRefused, get_artifact, get_version
+from reef.artifacts import (
+    ArtifactRefused,
+    artifact_address,
+    get_artifact,
+    get_version,
+)
 from reef.comments import open_comments
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -52,6 +57,7 @@ async def open_shared(principal: Principal, ref: str) -> dict | None:
     return (
         {key: value for key, value in row.items() if key not in {"share_id", "kind"}}
         | {"kind": "artifact", "artifact_kind": row["kind"], "notice": NOTICE}
+        | artifact_address(ref)
         | await open_comments(principal, ref)
     )
 
@@ -77,7 +83,7 @@ async def replace_shared(
     :param description: the new description
     :param expected_version: the version read, required for replacement
     :param based_on: must be absent; recipients cannot name hidden sources
-    :returns: the share ref and new version number
+    :returns: the share ref, new version number and web address
     """
     identifier = share_id(ref)
     row = await read_shared(caller.principal, identifier) if identifier else None
@@ -104,7 +110,8 @@ async def replace_shared(
         raise MethodError("private_content") from None
     if saved is None:
         raise MethodError("not_found")
-    return {"ref": "share:" + identifier, "version": saved["version"]}
+    ref = "share:" + identifier
+    return {"ref": ref, "version": saved["version"], **artifact_address(ref)}
 
 
 async def correct_shared(

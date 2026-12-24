@@ -18,6 +18,7 @@ from reef.access import Principal, resolve_writable_space
 from reef.artifacts import (
     ArtifactRefused,
     Source,
+    artifact_address,
     artifact_ref,
     delete_artifact,
     engrams_linking,
@@ -52,13 +53,15 @@ def _changed(space: str, artifact: Artifact) -> dict:
 
     :param space: the caller's name for the space
     :param artifact: the artifact as saved
-    :returns: ``space``, ``artifact`` (its id), ``version`` and ``ref``
+    :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and ``url``
     """
+    ref = artifact_ref(space, artifact.id)
     return {
         "space": space,
         "artifact": str(artifact.id),
         "version": artifact.version,
-        "ref": artifact_ref(space, artifact.id),
+        "ref": ref,
+        **artifact_address(ref),
     }
 
 
@@ -136,7 +139,7 @@ async def keep_artifact(
         those of the version it replaces; an empty list clears them
     :param artifact: the id of the artifact to replace
     :param expected_version: the version the caller read, with ``artifact``
-    :returns: ``space``, ``artifact`` (its id), ``version`` and ``ref``
+    :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and ``url``
     :raises MethodError: ``artifact_title``, ``artifact_description``,
         ``artifact_kind``, ``artifact_kind_fixed``, ``artifact_source``,
         ``artifact_too_large``, ``artifact_sources``,
@@ -215,6 +218,7 @@ async def read_artifact(
         "space": space,
         "artifact": str(current.id),
         "artifact_kind": current.kind,
+        **artifact_address(artifact_ref(space, current.id)),
         **comments,
         "title": version.title,
         "description": version.description,

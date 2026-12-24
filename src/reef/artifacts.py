@@ -23,6 +23,7 @@ from reef.access import (
     resolve_space,
     resolve_writable_space,
 )
+from reef.config import get_settings
 from reef.engrams import refuse_private_copy
 from reef.limits import (
     ARTIFACT_DESCRIPTION_CHARS,
@@ -95,6 +96,20 @@ def artifact_ref(alias: str, artifact_id: UUID) -> str:
     :returns: ``<space>/artifact/<id>``
     """
     return f"{alias}/{ARTIFACT_PREFIX}{artifact_id}"
+
+
+def artifact_address(ref: str) -> dict[str, str]:
+    """Return where a person sees an artifact on the website.
+
+    :param ref: ``<space>/artifact/<id>`` or ``share:<share id>``
+    :returns: ``url``, or nothing on a server without a web address
+    """
+    base = get_settings().web.base_url.rstrip("/")
+    if not base:
+        return {}
+    if ref.startswith("share:"):
+        return {"url": f"{base}/app/shared/{ref.removeprefix('share:')}"}
+    return {"url": f"{base}/app/s/{ref}"}
 
 
 def _storable(text: str) -> bool:

@@ -278,6 +278,28 @@ async def test_operator_block_cannot_be_set_or_cleared_by_the_app(
                 )
 
 
+async def test_a_recipients_assistant_gets_the_address_of_the_shared_page(
+    shared_world, monkeypatch
+):
+    """Opening and changing a share both name a page the recipient can open."""
+    from reef.config import get_settings
+    from reef.methods.artifact_sharing import correct_shared, open_shared
+
+    monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example")
+    alice, _, guest, _, ids = shared_world
+    share = await make(alice, ids["artifact"], email=guest.email, level="edit")
+    ref, address = (
+        f"share:{share['id']}",
+        f"https://reef.example/app/shared/{share['id']}",
+    )
+    async with app_role():
+        found = await open_shared(caller_for(guest).principal, ref)
+        changed = await correct_shared(
+            caller_for(guest), ref, found["source"], "<b>new</b>", None
+        )
+    assert found["url"] == changed["url"] == address
+
+
 @pytest.mark.parametrize("level", ["view", "comment", "edit"])
 async def test_named_edit_requires_edit_and_keeps_history_private(
     shared_world, probe, seed, level
