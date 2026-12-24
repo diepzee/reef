@@ -25,7 +25,7 @@ import logging
 
 from reef import filetext, usage
 from reef.access import AccessDenied, Principal
-from reef.artifacts import search_artifacts
+from reef.artifacts import ARTIFACT_PREFIX, search_artifacts
 from reef.attachments import get_attachment
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -105,6 +105,16 @@ def _app_url(space: str, path: str) -> str:
     return f"{base}/app/s/{space}/engram/{path}"
 
 
+def _artifact_url(space: str, artifact: str) -> str:
+    """Return where a person sees this artifact on the website.
+
+    :param space: the caller's name for the space
+    :param artifact: the artifact's id
+    :returns: the URL
+    """
+    return f"{_app_url(space, '')}/{ARTIFACT_PREFIX}{artifact}"
+
+
 def _docs_url() -> str:
     """Return where a person reads about Reef itself.
 
@@ -146,7 +156,7 @@ async def search(caller: Caller, reason: str, query: str) -> dict:
                     "artifact", artifact["space"], artifact["artifact"]
                 ),
                 "title": artifact["title"],
-                "url": _app_url(artifact["space"], ""),
+                "url": _artifact_url(artifact["space"], artifact["artifact"]),
             }
         )
     return {"results": results}
@@ -268,14 +278,14 @@ async def _artifact(
     :returns: the connector payload, or None when there is no such artifact
     :raises AccessDenied: when the caller has no space of that name
     """
-    found = await read_artifact(principal, space, artifact, None, None)
+    found = await read_artifact(principal, space, artifact, None, None, links=False)
     if found is None:
         return None
     return {
         "id": id,
         "title": found["title"],
         "text": found["source"],
-        "url": _app_url(space, ""),
+        "url": _artifact_url(space, found["artifact"]),
         "metadata": {
             "space": space,
             "kind": "artifact",

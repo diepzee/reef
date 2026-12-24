@@ -20,6 +20,7 @@ from reef.artifacts import (
     Source,
     artifact_ref,
     delete_artifact,
+    engrams_linking,
     get_artifact,
     get_version,
     get_version_as_of,
@@ -31,6 +32,9 @@ from reef.engrams import PrivateContentLeak
 from reef.methods import Caller, MethodError, forgetting, method
 from reef.methods.refusals import refusals
 from reef.models import Artifact, ArtifactVersion
+
+#: How many linking engrams the question before a deletion names.
+_NAMED = 5
 
 _PRIVATE = (
     "This would copy text from the person's personal space into a shared "
@@ -157,6 +161,8 @@ async def read_artifact(
     artifact: str,
     moment: datetime | None,
     as_of: str | None,
+    *,
+    links: bool = True,
 ) -> dict | None:
     """Read one artifact with its complete source.
 
@@ -165,7 +171,9 @@ async def read_artifact(
     :param artifact: its id
     :param moment: read it as it stood then, or None for now
     :param as_of: that moment as the caller wrote it
-    :returns: the artifact, or None when there is none, or none yet
+    :param links: also find the engrams that link to it
+    :returns: the artifact, or None when there is none, or none yet. Now, and
+        not in the past, with ``linked_from``: the engrams that link to it
     :raises reef.access.AccessDenied: when the caller has no space of that name
     """
     current = await get_artifact(principal, space, artifact)
@@ -179,6 +187,7 @@ async def read_artifact(
     if version is None:
         return None
     based_on = (await sources_of(principal, [version.id])).get(version.id)
+    linked = await engrams_linking(current) if links and moment is None else []
     return {
         "kind": "artifact",
         "space": space,
@@ -195,6 +204,11 @@ async def read_artifact(
         ),
         "updated_at": version.created_at.isoformat(),
         **({"based_on": based_on} if based_on else {}),
+        **(
+            {"linked_from": [{"space": space, **engram} for engram in linked]}
+            if linked
+            else {}
+        ),
     }
 
 
@@ -330,13 +344,21 @@ async def forget_artifact(
         async with transaction_scope():
             current, _ = await _locked(caller, space, artifact)
             resolved = await resolve_writable_space(caller.principal, space)
+            linked = [engram["path"] for engram in await engrams_linking(current)]
         count = f"{current.version} version{'s' if current.version > 1 else ''}"
         effect = (
             f'This permanently deletes the artifact "{current.title}" and its '
             f"{count}. It cannot be undone."
         )
+        effect = forgetting.shared(effect, space, resolved.kind)
+        if linked:
+            link = "engram links" if len(linked) == 1 else "engrams link"
+            names = ", ".join(linked[:_NAMED])
+            more = len(linked) - _NAMED
+            effect += f" {len(linked)} {link} to this artifact: {names}"
+            effect += f" and {more} more." if more > 0 else "."
         return {
-            "effect": forgetting.shared(effect, space, resolved.kind),
+            "effect": effect,
             **forgetting.stage(caller, {**subject, "space_id": str(resolved.id)}),
         }
     staged_for = await forgetting.take(caller, confirm, [subject])

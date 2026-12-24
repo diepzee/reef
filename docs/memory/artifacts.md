@@ -28,6 +28,15 @@ Facts in it that matter belong in an engram.
 - **Sources.** A version may name the engrams it was made from, in the same
   space. `open` then says whether each is unchanged, changed, replaced or
   deleted. Opening an engram names the artifacts made from it.
+- **Links.** An engram links to an artifact in its own space with
+  `[title](artifact/<id>)`, as it links to a file. `open` on the engram lists
+  them in `artifact_links`, with `missing` for one that is not there. `open` on
+  the artifact names the engrams that link to it. That is read from the text
+  each time, so nothing is stored and nothing can go out of date. `forget`
+  names the engrams that link to it; `share` warns that the artifact stays
+  behind.
+- **On the website** a link opens `/app/s/<space>/artifact/<id>`: title,
+  description, links and the source as text. The source never runs there.
 - **Finding.** `recall` and `search` add at most three artifacts after their
   ordinary results. First come those whose title or description matches the
   words, in English or Dutch. Common words of either language do not count.
@@ -60,13 +69,16 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 | 22 Dec 2026 | Artifacts stay separate from engrams | Wouter | They are what was made, not what is known |
 | 23 Dec 2026 | Naming sources is optional | Wouter | Not every artifact comes from memory |
 | 23 Dec 2026 | No search by meaning | Design | It needs its own vectors and job; add it when real searches miss artifacts |
+| 24 Dec 2026 | Engrams link to artifacts with ordinary Markdown links | Wouter | A link with a title keeps ids out of sight. The first design left links out because of those ids |
 
 ## Known limits and open work
 
-- No viewer on the website, no public link and no showing inside the
-  assistant yet. The design describes these as later steps.
+- The website shows the source, not the chart itself. There is no public link
+  and no showing inside the assistant yet. The design describes these as later
+  steps.
 - A question in another language than the description may miss an artifact.
   The list in `load_index` covers part of that.
+- A link always opens the latest version, and only within one space.
 - `search` and `fetch` can read an artifact, not change one.
 
 ## Links

@@ -18,7 +18,7 @@ export function encodeSpace(space: string): string {
   return encodePath(space);
 }
 
-export function resourceApiUrl(kind: "engrams" | "files" | "images", space: string, path: string): string {
+export function resourceApiUrl(kind: "engrams" | "files" | "images" | "artifacts", space: string, path: string): string {
   return `/api/${kind}/${encodeSpace(space)}/${encodePath(path)}`;
 }
 

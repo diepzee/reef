@@ -369,7 +369,7 @@ test("a click on a wiki link navigates inside the app", async () => {
   engram = { ...engram, body: "See [[family:plan.md|the plan]]." };
   await renderEngram("packing.md");
   const link = screen.getByText("the plan").closest("a")!;
-  expect(link.getAttribute("href")).toBe("/s/family/engram/plan.md");
+  expect(link.getAttribute("href")).toBe("/app/s/family/engram/plan.md");
   // Not prevented means the browser would load the address: a full reload.
   expect(fireEvent.click(link)).toBe(false);
   expect(navigated).toEqual(["/s/family/engram/plan.md"]);

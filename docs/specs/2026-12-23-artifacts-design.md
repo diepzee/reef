@@ -108,6 +108,10 @@ Not chosen: a link in an engram's text, such as `[[artifact/<id>]]`. It puts
 unreadable ids in notes, and the source list covers the main need. A decision
 that cites one version of a chart would need it; that can be added later.
 
+**Changed on 24 December 2026.** Wouter asked for links that work like Markdown
+links. `[title](artifact/<id>)` shows a title and hides the id, which takes
+away the objection. See `docs/memory/artifacts.md`.
+
 ### Tools
 
 One new tool. The others gain an `artifact` argument.

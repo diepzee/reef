@@ -4,8 +4,9 @@
  * Engram bodies are untrusted author input (any space member can write one),
  * so the pipeline is fixed: markdown-it with raw HTML disabled, a rule
  * override that rewrites stored images and file links to ACL-checked
- * endpoints, a rule that turns `[[wiki links]]` into links to other engrams,
- * then DOMPurify over the result. Every caller renders the
+ * endpoints and artifact links to the artifact's page, a rule that turns
+ * `[[wiki links]]` into links to other engrams, then DOMPurify over the
+ * result. Every caller renders the
  * output via `dangerouslySetInnerHTML` on the strength of that sanitize
  * step — it is not optional.
  */
@@ -68,8 +69,20 @@ function resolveImageSrc(src: string, space: string): string {
   return `/api/images/${encodeURIComponent(space)}/${key}`;
 }
 
-/** Class on every rendered wiki link; app.css styles it and clicks look for it. */
+/** `artifact/<id>`: how an engram links to an artifact in its own space. */
+const ARTIFACT_LINK = /^artifact\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+
+/**
+ * Class on every rendered link to an engram or an artifact; app.css styles it
+ * and clicks look for it.
+ */
 const WIKI_LINK_CLASS = "wikilink";
+
+/**
+ * Where the app lives on the site; the router's basename in App.tsx. A plain
+ * anchor needs it, or opening it in a new tab leaves the app.
+ */
+export const APP_BASE = "/app";
 
 /**
  * `[[target]]` at the current position. The same shape as the server's
@@ -185,7 +198,7 @@ export function wikiLinkClickTarget(event: MouseEvent<HTMLElement>): string | nu
   }
   const anchor = (event.target as Element).closest(`a.${WIKI_LINK_CLASS}`);
   const href = anchor?.getAttribute("href");
-  return href?.startsWith("/s/") ? href : null;
+  return href?.startsWith(`${APP_BASE}/s/`) ? href.slice(APP_BASE.length) : null;
 }
 
 const md: MarkdownIt = new MarkdownIt({ html: false, linkify: true });
@@ -208,7 +221,7 @@ md.inline.ruler.before("link", "wikilink", (state, silent) => {
   if (!silent) {
     const open = state.push("link_open", "a", 1);
     open.attrs = [
-      ["href", link.href],
+      ["href", APP_BASE + link.href],
       ["class", WIKI_LINK_CLASS],
       ["title", link.title],
     ];
@@ -259,18 +272,23 @@ const defaultLinkRule =
 md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   const token = tokens[idx];
   const href = token?.attrGet("href");
-  // Only the stored-file form belongs to this rule. Ordinary URLs and wiki
-  // links keep their destinations and browser navigation behavior.
-  if (token && href?.startsWith("attachments/")) {
+  const artifact = href && ARTIFACT_LINK.exec(href);
+  // Only the stored-file and artifact forms belong to this rule. Ordinary URLs
+  // and wiki links keep their destinations and browser navigation behavior.
+  if (token && (artifact || href?.startsWith("attachments/"))) {
     const space = (env as RenderEnv).space;
     // The alias is one route parameter. Dot aliases normalize away even
     // when encoded; slashes cannot survive the server's route decoding.
     if (!space || space === "." || space === ".." || space.includes("/")) {
       token.attrs = token.attrs?.filter(([name]) => name !== "href") ?? null;
+    } else if (artifact) {
+      const id = artifact[1]!.toLowerCase();
+      token.attrSet("href", `${APP_BASE}/s/${encodeURIComponent(space)}/artifact/${id}`);
+      token.attrJoin("class", WIKI_LINK_CLASS);
     } else {
       // Share the image rule's path validation and encoding, then select the
       // download endpoint. The matched relative form always has this prefix.
-      const url = resolveImageSrc(href, space).replace(/^\/api\/images\//, "/api/files/");
+      const url = resolveImageSrc(href!, space).replace(/^\/api\/images\//, "/api/files/");
       token.attrSet("href", url);
     }
   }

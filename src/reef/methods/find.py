@@ -42,6 +42,7 @@ from reef.access import AccessDenied, Principal, accessible_spaces, alias_map, a
 from reef.activity import whats_new
 from reef.artifacts import (
     ARTIFACT_PREFIX,
+    artifact_links,
     artifacts_from,
     latest_artifacts,
     search_artifacts,
@@ -675,8 +676,9 @@ async def open(
     An engram comes whole, with its links. With ``as_of`` it comes as it
     stood at that moment, from its history, without a version or links:
     the past cannot be edited. An engram also lists the artifacts based on
-    it. An artifact comes with its complete source, as data, and what it is
-    based on; with ``as_of`` as it stood then. A file comes as its description and a
+    it (``artifacts``) and those its text links to (``artifact_links``). An
+    artifact comes with its complete source, as data, what it is based on and
+    which engrams link to it; with ``as_of`` as it stood then. A file comes as its description and a
     short-lived URL to its bytes; ``as_of`` does not apply to files. With
     reading of files switched on, a file also comes with the text Reef read
     from it, every page marked with its number, cut at a page when it
@@ -913,6 +915,10 @@ async def _read_engram(
     marked = await markings([engram], await alias_map(principal))
     proof = marked.get(engram.id)
     made = {} if part else await artifacts_from(principal, [engram.id])
+    stale = bool(proof and proof["out_of_date"])
+    linked = (
+        [] if part or stale else await artifact_links(principal, space, engram.body)
+    )
     return {
         "kind": "engram",
         "space": space,
@@ -928,6 +934,7 @@ async def _read_engram(
         **({"_engram_id": engram.id} if part else await links_of(principal, engram.id)),
         **({"replaced_by": replaced[engram.id]} if engram.id in replaced else {}),
         **({"artifacts": made[engram.id]} if engram.id in made else {}),
+        **({"artifact_links": linked} if linked else {}),
     }
 
 

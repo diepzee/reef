@@ -162,7 +162,7 @@ function wikiLinks(html: string) {
 test("a wiki link to an engram in the same space becomes a link to it", () => {
   const html = renderMarkdown("See [[finances.md]] first.", "personal");
   expect(html).toBe(
-    '<p>See <a href="/s/personal/engram/finances.md" class="wikilink" ' +
+    '<p>See <a href="/app/s/personal/engram/finances.md" class="wikilink" ' +
       'title="personal:finances.md">finances</a> first.</p>\n',
   );
 });
@@ -170,22 +170,22 @@ test("a wiki link to an engram in the same space becomes a link to it", () => {
 test("a wiki link to another space goes there and shows the space quietly", () => {
   const html = renderMarkdown("[[family:plan.md]]", "personal");
   expect(wikiLinks(html)).toEqual([
-    { href: "/s/family/engram/plan.md", text: "family plan", space: "family" },
+    { href: "/app/s/family/engram/plan.md", text: "family plan", space: "family" },
   ]);
 });
 
 test("naming the engram's own space is the same as leaving it out", () => {
   expect(wikiLinks(renderMarkdown("[[personal:plan.md]]", "personal"))).toEqual([
-    { href: "/s/personal/engram/plan.md", text: "plan", space: null },
+    { href: "/app/s/personal/engram/plan.md", text: "plan", space: null },
   ]);
 });
 
 test("a label after a pipe is what the link shows", () => {
   const html = renderMarkdown("[[household:roof.md|the roof]] [[garden.md|]]", "personal");
   expect(wikiLinks(html)).toEqual([
-    { href: "/s/household/engram/roof.md", text: "household the roof", space: "household" },
+    { href: "/app/s/household/engram/roof.md", text: "household the roof", space: "household" },
     // An empty label falls back to the engram's name.
-    { href: "/s/personal/engram/garden.md", text: "garden", space: null },
+    { href: "/app/s/personal/engram/garden.md", text: "garden", space: null },
   ]);
 });
 
@@ -193,18 +193,18 @@ test("a heading after the path becomes the fragment the reading view jumps to", 
   const html = renderMarkdown("[[boiler.md#Yearly service]] [[ boiler.md#x ]]", "personal");
   expect(wikiLinks(html)).toEqual([
     {
-      href: "/s/personal/engram/boiler.md#yearly-service",
+      href: "/app/s/personal/engram/boiler.md#yearly-service",
       text: "boiler › Yearly service",
       space: null,
     },
-    { href: "/s/personal/engram/boiler.md#x", text: "boiler › x", space: null },
+    { href: "/app/s/personal/engram/boiler.md#x", text: "boiler › x", space: null },
   ]);
 });
 
 test("a path with folders links to the full path and shows only the name", () => {
   const html = renderMarkdown("[[projects/reef/plan.md]]", "personal");
   expect(wikiLinks(html)).toEqual([
-    { href: "/s/personal/engram/projects/reef/plan.md", text: "plan", space: null },
+    { href: "/app/s/personal/engram/projects/reef/plan.md", text: "plan", space: null },
   ]);
   expect(html).toContain('title="personal:projects/reef/plan.md"');
 });
@@ -213,12 +213,12 @@ test("Dutch characters and spaces in a path are percent-encoded per segment", ()
   const html = renderMarkdown("[[één map/Mijn financiën.md]] [[a:b?c.md#d.md]]", "personal");
   expect(wikiLinks(html)).toEqual([
     {
-      href: "/s/personal/engram/%C3%A9%C3%A9n%20map/Mijn%20financi%C3%ABn.md",
+      href: "/app/s/personal/engram/%C3%A9%C3%A9n%20map/Mijn%20financi%C3%ABn.md",
       text: "Mijn financiën",
       space: null,
     },
     // "?" cannot start a query and ":" cannot start a scheme.
-    { href: "/s/a/engram/b%3Fc.md#d-md", text: "a b?c › d.md", space: "a" },
+    { href: "/app/s/a/engram/b%3Fc.md#d-md", text: "a b?c › d.md", space: "a" },
   ]);
 });
 
@@ -307,11 +307,11 @@ test("a target shaped like another scheme or host stays inside the app", () => {
   // "scheme:" is read as a space alias, so the address still starts at /s/.
   expect(wikiLinks(html)).toEqual([
     {
-      href: "/s/javascript/engram/alert(1).md",
+      href: "/app/s/javascript/engram/alert(1).md",
       text: "javascript alert(1)",
       space: "javascript",
     },
-    { href: "/s/data/engram/text/html%2Cx.md", text: "data html,x", space: "data" },
+    { href: "/app/s/data/engram/text/html%2Cx.md", text: "data html,x", space: "data" },
   ]);
   // The two with "//" have an empty segment: not wiki links. What linkify
   // makes of the bare URL inside is an ordinary web link, as it always was.
@@ -319,7 +319,7 @@ test("a target shaped like another scheme or host stays inside the app", () => {
   holder.innerHTML = html;
   for (const anchor of holder.querySelectorAll("a")) {
     const href = anchor.getAttribute("href")!;
-    expect(href.startsWith("/s/") !== anchor.classList.contains("wikilink")).toBe(false);
+    expect(href.startsWith("/app/s/") !== anchor.classList.contains("wikilink")).toBe(false);
   }
 });
 
@@ -341,7 +341,7 @@ test("a wiki link inside a markdown link's text does not nest anchors", () => {
   holder.innerHTML = html;
   expect(holder.querySelectorAll("a a").length).toBe(0);
   expect(wikiLinks(html)).toEqual([
-    { href: "/s/personal/engram/a.md", text: "a", space: null },
+    { href: "/app/s/personal/engram/a.md", text: "a", space: null },
   ]);
 });
 
@@ -357,13 +357,13 @@ test("wiki links render in headings and content of the split body too", () => {
       // The plain text feeds the table of contents and the fold button.
       text: "About family plan",
       html:
-        'About <a href="/s/family/engram/plan.md" class="wikilink" title="family:plan.md">' +
+        'About <a href="/app/s/family/engram/plan.md" class="wikilink" title="family:plan.md">' +
         '<span class="wikilink-space">family</span> plan</a>',
     },
     {
       kind: "content",
       html:
-        '<p>See <a href="/s/personal/engram/boiler.md#service" class="wikilink" ' +
+        '<p>See <a href="/app/s/personal/engram/boiler.md#service" class="wikilink" ' +
         'title="personal:boiler.md#service">the boiler</a>.</p>\n',
     },
   ]);
