@@ -1,0 +1,318 @@
+"""Share one artifact without exposing the space it belongs to.
+
+Each public function opens a transaction and binds the authenticated person.
+Link tokens are returned only when made; stored hashes never leave this module.
+"""
+
+import hashlib
+import re
+import secrets
+from datetime import UTC, datetime
+from uuid import UUID
+
+from asyncpg import PostgresError
+
+from reef.access import (
+    AccessDenied,
+    Principal,
+    arm,
+    resolve_space,
+    resolve_writable_space,
+)
+from reef.artifacts import ArtifactRefused, _refuse_unusable, _words, get_artifact
+from reef.db import transaction_scope
+from reef.engrams import PrivateContentLeak
+from reef.leakguard import overlaps
+from reef.models import ArtifactShare, Engram
+from reef.share_schema import SHARE_COLUMNS
+
+
+class ShareRefused(Exception):
+    """A fixed error code with no token, address or database error text."""
+
+    def __init__(self, code: str = "share_unavailable") -> None:
+        """Store only the safe code.
+
+        :param code: the reason that can be shown to the caller
+        """
+        super().__init__(code)
+        self.code = code
+
+
+def _id(value: str | UUID) -> UUID | None:
+    """Read an opaque identifier without echoing invalid input.
+
+    :param value: the supplied identifier
+    :returns: a UUID or None
+    """
+    try:
+        return UUID(str(value))
+    except ValueError:
+        return None
+
+
+def _payload(row: dict) -> dict:
+    """Convert safe database fields for a response or export.
+
+    :param row: a row from an explicit safe projection
+    :returns: JSON-compatible fields
+    """
+    return {
+        key: value.isoformat()
+        if isinstance(value, datetime)
+        else str(value)
+        if isinstance(value, UUID)
+        else value
+        for key, value in row.items()
+    }
+
+
+async def _query(sql: str, *values) -> list[dict]:
+    """Run a parameterized query without exposing database error details.
+
+    :param sql: the fixed query
+    :param values: values bound separately, never logged
+    :raises ShareRefused: a fixed refusal code
+    :returns: database rows
+    """
+    try:
+        return await ArtifactShare.raw(sql, *values)
+    except PostgresError as error:
+        if error.sqlstate == "P0001" and error.message in {
+            "version_conflict",
+            "artifact_title",
+            "artifact_description",
+            "artifact_source",
+        }:
+            raise ArtifactRefused(error.message) from None
+        raise ShareRefused() from None
+
+
+async def make_share(
+    principal: Principal,
+    alias: str,
+    artifact: str,
+    *,
+    email: str | None = None,
+    level: str = "view",
+    version: int | None = None,
+    expires_at: datetime | None = None,
+) -> dict:
+    """Make a named grant or a view-only link as a space writer.
+
+    :param principal: the authenticated writer
+    :param alias: their space name
+    :param artifact: the artifact id
+    :param email: a verified address to match later; None makes a link
+    :param level: view, comment or edit; links can only view
+    :param version: a fixed version, or None for current-only access
+    :param expires_at: an optional UTC end time
+    :raises ShareRefused: invalid arguments or an unavailable artifact
+    :returns: safe share fields, plus the token once for a link
+    """
+    if (
+        level not in {"view", "comment", "edit"}
+        or (email is None and level != "view")
+        or (level == "edit" and version is not None)
+    ):
+        raise ShareRefused("share_level")
+    if version is not None and (type(version) is not int or version < 1):
+        raise ShareRefused("share_version")
+    if email is not None:
+        email = email.strip().lower()
+        if len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+", email):
+            raise ShareRefused("share_address")
+    if expires_at is not None:
+        if expires_at.tzinfo is not None:
+            expires_at = expires_at.astimezone(UTC).replace(tzinfo=None)
+        if expires_at <= datetime.now(UTC).replace(tzinfo=None):
+            raise ShareRefused("share_end")
+    async with transaction_scope():
+        await resolve_writable_space(principal, alias)
+        item = await get_artifact(principal, alias, artifact)
+        if item is None or item.shares_blocked_at is not None:
+            raise ShareRefused()
+        token = secrets.token_urlsafe(32) if email is None else None
+        digest = hashlib.sha256(token.encode()).hexdigest() if token else None
+        rows = await _query(
+            f"INSERT INTO artifact_shares (id, artifact_id, recipient_email, token_hash, level, version, expires_at, created_by) VALUES (gen_random_uuid(), {{}}, {{}}, {{}}, {{}}, {{}}, {{}}, {{}}) RETURNING {SHARE_COLUMNS}",
+            item.id,
+            email,
+            digest,
+            level,
+            version,
+            expires_at,
+            principal.person_id,
+        )
+        result = _payload(rows[0])
+        if token:
+            result["token"] = token
+        return result
+
+
+async def list_shares(principal: Principal, alias: str, artifact: str) -> list[dict]:
+    """List a space's grants without any token or token hash.
+
+    :param principal: the authenticated member
+    :param alias: their space name
+    :param artifact: the artifact id
+    :returns: safe management fields, including the operator block
+    """
+    async with transaction_scope():
+        item = await get_artifact(principal, alias, artifact)
+        if item is None:
+            return []
+        rows = await _query(
+            f"SELECT {SHARE_COLUMNS} FROM artifact_shares WHERE artifact_id = {{}} ORDER BY created_at, id",
+            item.id,
+        )
+        return [_payload(row | {"blocked_at": item.shares_blocked_at}) for row in rows]
+
+
+async def stop_share(principal: Principal, share: str | UUID) -> bool:
+    """Stop a grant as any current writer of its space.
+
+    :param principal: the authenticated writer
+    :param share: the share id
+    :returns: whether this caller could stop the share
+    """
+    identifier = _id(share)
+    if identifier is None:
+        return False
+    async with transaction_scope():
+        await arm(principal)
+        rows = await _query(
+            "UPDATE artifact_shares SET stopped_at = COALESCE(stopped_at, clock_timestamp() AT TIME ZONE 'UTC') WHERE id = {} RETURNING id",
+            identifier,
+        )
+        return bool(rows)
+
+
+async def read_by_token(token: str) -> dict | None:
+    """Read exactly one covered version, or the same empty answer for any denial.
+
+    :param token: the link token, never logged
+    :returns: visitor-safe fields or None
+    """
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        return None
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    async with transaction_scope():
+        rows = await _query("SELECT * FROM reef_link_artifact({})", digest)
+    return _payload(rows[0]) if rows else None
+
+
+async def read_shared(principal: Principal, share: str | UUID) -> dict | None:
+    """Read a named share by its opaque id, rechecking the verified address.
+
+    :param principal: the authenticated reader; the database reads their address
+    :param share: the share id, never authority by itself
+    :returns: visitor-safe fields or None
+    """
+    identifier = _id(share)
+    if identifier is None:
+        return None
+    async with transaction_scope():
+        await arm(principal)
+        rows = await _query("SELECT * FROM reef_shared_artifact({})", identifier)
+    return _payload(rows[0]) if rows else None
+
+
+async def shared_with(principal: Principal) -> list[dict]:
+    """List only the versions currently shared with this verified address.
+
+    :param principal: the authenticated reader
+    :returns: visitor-safe projections with opaque share ids
+    """
+    async with transaction_scope():
+        await arm(principal)
+        return [
+            _payload(row)
+            for row in await _query("SELECT * FROM reef_shared_artifacts()")
+        ]
+
+
+async def export_shares(principal: Principal, space_ids: list[UUID]) -> list[dict]:
+    """Export grants from the requested member spaces, without credentials.
+
+    :param principal: the authenticated member
+    :param space_ids: the spaces included in this export
+    :returns: safe management fields, including any operator block
+    """
+    if not space_ids:
+        return []
+    columns = ", ".join(f"s.{column}" for column in SHARE_COLUMNS.split(", "))
+    async with transaction_scope():
+        await arm(principal)
+        rows = await _query(
+            f"SELECT {columns}, a.shares_blocked_at AS blocked_at FROM artifact_shares s JOIN artifacts a ON a.id=s.artifact_id WHERE a.space_id = ANY({{}}) ORDER BY s.created_at, s.id",
+            space_ids,
+        )
+        return [_payload(row) for row in rows]
+
+
+async def _private_guard(principal: Principal, text: str, previous: str) -> None:
+    """Apply the existing personal-copy check without resolving a foreign space.
+
+    :param principal: the authenticated editor
+    :param text: the proposed artifact's words
+    :param previous: the visible version's words, exempt from the check
+    :raises PrivateContentLeak: when the new text copies a personal engram
+    """
+    try:
+        personal = await resolve_space(principal, "personal")
+    except AccessDenied:
+        return
+    private = (
+        await Engram.select(Engram.body)
+        .where(Engram.space_id == personal.id, Engram.path != "meta/persona.md")
+        .output(as_list=True)
+    )
+    if overlaps(text, previous, private):
+        raise PrivateContentLeak(
+            "This would copy a personal engram into a shared artifact. Share the engram with the person's approval first."
+        )
+
+
+async def edit_shared(
+    principal: Principal,
+    share: str | UUID,
+    *,
+    expected_version: int,
+    title: str,
+    description: str,
+    source: str,
+) -> dict | None:
+    """Replace the visible current version through a live edit grant.
+
+    :param principal: the authenticated editor
+    :param share: the share id
+    :param expected_version: the version the editor read
+    :param title: the new title
+    :param description: the new description
+    :param source: the complete source, stored exactly
+    :raises ArtifactRefused: invalid text or a stale version
+    :returns: the new safe projection, or None for a missing edit grant
+    """
+    identifier = _id(share)
+    if identifier is None:
+        return None
+    async with transaction_scope():
+        current = await read_shared(principal, identifier)
+        if current is None or current["level"] != "edit":
+            return None
+        _refuse_unusable(title, current["kind"], source, description)
+        await _private_guard(
+            principal,
+            _words(title, description, source),
+            _words(current["title"], current["description"], current["source"]),
+        )
+        rows = await _query(
+            "SELECT * FROM reef_edit_shared_artifact({}, {}, {}, {}, {})",
+            identifier,
+            expected_version,
+            title,
+            description,
+            source,
+        )
+        return _payload(rows[0]) if rows else None
