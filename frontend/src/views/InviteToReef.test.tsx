@@ -16,6 +16,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {
   status: number;
@@ -38,9 +39,8 @@ let respond: () => unknown = () => ({
   invites_left: 2,
 });
 
-// Every mock of `../api` must present its whole surface — see the note in
-// src/views/NewEngram.test.tsx.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: () => Promise.resolve(budget),
   apiSend: (method: string, path: string, body?: unknown) => {

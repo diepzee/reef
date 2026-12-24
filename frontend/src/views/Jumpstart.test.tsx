@@ -1,6 +1,7 @@
 /** Progress polling and independent upload failures on the small drop area. */
 import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { wholeApi } from "../testApi";
 
 const originalFetch = globalThis.fetch;
 let state: any;
@@ -8,9 +9,8 @@ let polls: number;
 let scheduled: Array<() => void>;
 let timer: ReturnType<typeof spyOn>;
 
-// Other test files replace ../api for the whole Bun run. Own the complete
-// mock before importing this component, as the other view tests do.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiDownload: async () => {},
   apiGet: async () => {

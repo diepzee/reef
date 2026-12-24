@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 let dreams: object[] = [];
 let sent: object[] = [];
@@ -10,6 +11,7 @@ let nextOffset: number | null = null;
 let requested: string[] = [];
 let dreaming: object | undefined;
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiDownload: () => Promise.resolve(),
   apiGet: async (path: string) => { requested.push(path); if (fail) throw new Error("offline"); return { dreams, next_offset: nextOffset, dreaming }; },

@@ -11,6 +11,7 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {
   status: number;
@@ -28,9 +29,8 @@ let gets: string[] = [];
 /** Every `apiSend` call, in order — so a test can assert what was posted. */
 let sends: Array<{ method: string; path: string }> = [];
 
-// Every mock of `../api` must present its whole surface — see the note in
-// src/views/NewEngram.test.tsx.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     gets.push(path);
