@@ -193,6 +193,9 @@ An artifact is a chart, diagram or document you made, kept exactly as written.
 Kinds are `html`, `svg`, `mermaid`, `markdown` and `react`. For `react`, send
 one JSX or TSX file with a default export. The viewer provides `react`,
 `recharts`, `lucide-react` and Tailwind classes.
+In `html`, scripts and styles may come from `cdnjs.cloudflare.com` and
+`cdn.jsdelivr.net` only. Put images in the source, as SVG or `data:`. Nothing
+else loads, and `localStorage` does not work.
 It is not memory. Keep one when the user asks, from a file:
 
 ```bash

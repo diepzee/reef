@@ -29,6 +29,18 @@ const HTML_META_CSP = [
   "base-uri 'none'",
 ].join("; ");
 
+/**
+ * Choose the canvas an artifact is drawn on.
+ *
+ * Most pages set some colours and trust a white canvas for the rest, so they
+ * get one, whatever theme the reader uses. Only a source that says something
+ * about dark mode follows the reader. Diagrams take their colours from us.
+ */
+export function canvasTheme(kind: ViewerKind, source: string, theme: Theme): Theme {
+  if (kind === "mermaid") return theme;
+  return /color-scheme|data-theme|\bdark:|\.dark\b/.test(source) ? theme : "light";
+}
+
 /** Escape a string for safe embedding inside an inline `<script>` string literal. */
 function jsString(value: string): string {
   return JSON.stringify(value)
@@ -50,45 +62,71 @@ function errText(e) {
 }
 
 /**
- * Shared height-reporting logic for `html` and `react` inner frames.
+ * What both `html` and `react` frames do beside drawing: report their height,
+ * handle links, and name what was blocked.
  *
- * Rule: if the viewport height changed at the same viewport width and the
- * measured content height moved in the same direction, the layout is following
- * the viewport (such as `min-height: 100vh` or `min-h-screen`) rather than
- * having a fixed height of its own — skip posting that height so the frame and
- * content do not chase each other forever.
+ * Height: content that moves together with a resize of the frame follows the
+ * frame (`min-height: 100vh`), so that height is noted and not reported, or the
+ * two would chase each other forever. It is measured in the resize event itself,
+ * so that a later change of the content is never mistaken for it.
+ *
+ * Forms: one that nobody handles would blank the artifact in Chromium.
+ *
+ * Links: `#part` would leave `srcdoc`, and another site is blocked and would
+ * replace the artifact with an error page.
  */
-function heightReporterSnippet(): string {
+function sharedFrameSnippet(): string {
   return `
 var lastPosted = -1;
-var prevInnerH = null;
-var prevInnerW = null;
-var prevContent = null;
+var seenHeight = null;
+var frameHeight = window.innerHeight;
+var frameWidth = window.innerWidth;
 function reportHeight(h) {
-  if (!Number.isFinite(h) || h < 0) return;
-  var curH = window.innerHeight;
-  var curW = window.innerWidth;
-  if (prevInnerH !== null) {
-    var dv = curH - prevInnerH;
-    var dc = h - prevContent;
-    var sameWidth = curW === prevInnerW;
-    prevInnerH = curH;
-    prevInnerW = curW;
-    prevContent = h;
-    if (sameWidth && dv !== 0 && ((dv > 0 && dc > 0) || (dv < 0 && dc < 0))) {
-      return;
-    }
-  } else {
-    prevInnerH = curH;
-    prevInnerW = curW;
-    prevContent = h;
-  }
+  if (!Number.isFinite(h) || h < 0 || h === seenHeight) return;
+  seenHeight = h;
   var clamped = Math.min(20000, Math.ceil(h));
   if (clamped !== lastPosted) {
     lastPosted = clamped;
     post({ type: "reef:inner:height", token: token, height: clamped }, "*");
   }
-}`;
+}
+window.addEventListener("resize", function() {
+  var grown = window.innerHeight - frameHeight;
+  var sameWidth = window.innerWidth === frameWidth;
+  frameHeight = window.innerHeight;
+  frameWidth = window.innerWidth;
+  var h = contentHeight();
+  if (h === null || seenHeight === null) return;
+  if (sameWidth && grown * (h - seenHeight) > 0) seenHeight = h;
+  else reportHeight(h);
+});
+function isHarmless(msg) {
+  return /^ResizeObserver loop/.test(String(msg || ""));
+}
+document.addEventListener("securitypolicyviolation", function(ev) {
+  if (!/^(script|style)-src/.test(ev.effectiveDirective) || !/^https?:/.test(ev.blockedURI)) return;
+  reportError("Reef does not load " + ev.blockedURI + ". Scripts and styles may come from cdnjs.cloudflare.com and cdn.jsdelivr.net.");
+});
+window.addEventListener("submit", function(ev) {
+  if (ev.defaultPrevented) return;
+  ev.preventDefault();
+  reportError("This form cannot send anything from here.");
+});
+window.addEventListener("click", function(ev) {
+  var link = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+  if (ev.defaultPrevented || !link) return;
+  var href = link.getAttribute("href");
+  if (href.charAt(0) === "#") {
+    ev.preventDefault();
+    var id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch (_) {}
+    var part = id ? document.getElementById(id) : document.documentElement;
+    if (part) part.scrollIntoView();
+  } else if (/^https?:/i.test(href)) {
+    ev.preventDefault();
+    reportError("This link goes to another site. Copy it to open it: " + href);
+  }
+});`;
 }
 
 function buildHtmlSrcdoc(source: string, theme: Theme, token: string): string {
@@ -98,26 +136,29 @@ var post = window.parent.postMessage.bind(window.parent);
 var token = ${jsString(token)};
 var scheduled = false;
 ${formatErrorSnippet()}
-${heightReporterSnippet()}
+${sharedFrameSnippet()}
 function reportError(msg) {
   post({ type: "reef:inner:failed", token: token, message: String(msg || "An error occurred.").slice(0, 500) }, "*");
 }
 window.addEventListener("error", function(ev) {
   var msg = (ev && (ev.message || (ev.error && errText(ev.error)))) || "Script error.";
-  reportError(msg);
+  if (!isHarmless(msg)) reportError(msg);
 });
 window.addEventListener("unhandledrejection", function(ev) {
   reportError(errText(ev && ev.reason));
 });
-function measure() {
-  scheduled = false;
+function contentHeight() {
   var body = document.body;
-  if (!body) return;
+  if (!body) return null;
   var style = window.getComputedStyle ? getComputedStyle(body) : null;
   var mt = style ? parseFloat(style.marginTop) || 0 : 0;
   var mb = style ? parseFloat(style.marginBottom) || 0 : 0;
-  var h = Math.ceil(Math.max(body.offsetHeight + mt + mb, body.scrollHeight));
-  reportHeight(h);
+  return Math.ceil(Math.max(body.offsetHeight + mt + mb, body.scrollHeight));
+}
+function measure() {
+  scheduled = false;
+  var h = contentHeight();
+  if (h !== null) reportHeight(h);
 }
 function queueMeasure() {
   if (scheduled) return;
@@ -310,16 +351,18 @@ var OPTIONAL_LIBS = {
   "lucide-react": viewOrigin + "/lib/lucide-react.js",
 };
 ${formatErrorSnippet()}
-${heightReporterSnippet()}
+${sharedFrameSnippet()}
 function reportError(msg) {
   post({ type: "reef:inner:failed", token: token, message: String(msg || "Could not run this component.").slice(0, 500) }, "*");
 }
+function contentHeight() {
+  var root = document.getElementById("root");
+  return root ? Math.ceil(Math.max(root.getBoundingClientRect().height, root.scrollHeight)) : null;
+}
 function measure() {
   scheduled = false;
-  var root = document.getElementById("root");
-  if (!root) return;
-  var h = Math.ceil(Math.max(root.getBoundingClientRect().height, root.scrollHeight));
-  reportHeight(h);
+  var h = contentHeight();
+  if (h !== null) reportHeight(h);
 }
 function queueMeasure() {
   if (scheduled) return;
@@ -327,7 +370,8 @@ function queueMeasure() {
   (window.requestAnimationFrame || setTimeout)(measure, 0);
 }
 window.addEventListener("error", function(ev) {
-  reportError((ev && (ev.message || (ev.error && errText(ev.error)))) || "Could not run this component.");
+  var msg = (ev && (ev.message || (ev.error && errText(ev.error)))) || "Could not run this component.";
+  if (!isHarmless(msg)) reportError(msg);
 });
 window.addEventListener("unhandledrejection", function(ev) {
   reportError(errText(ev && ev.reason));
@@ -463,7 +507,8 @@ export function buildSrcdoc(
   viewOrigin: string,
   token: string,
 ): string {
-  if (kind === "html") return buildHtmlSrcdoc(source, theme, token);
-  if (kind === "mermaid") return buildMermaidSrcdoc(theme, viewOrigin, token);
-  return buildReactSrcdoc(theme, viewOrigin, token);
+  const canvas = canvasTheme(kind, source, theme);
+  if (kind === "html") return buildHtmlSrcdoc(source, canvas, token);
+  if (kind === "mermaid") return buildMermaidSrcdoc(canvas, viewOrigin, token);
+  return buildReactSrcdoc(canvas, viewOrigin, token);
 }

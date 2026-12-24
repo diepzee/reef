@@ -2,7 +2,7 @@
  * Isolated frame that shows an `html`, `mermaid` or `react` artifact from the
  * viewer origin (`<view origin>/frame`).
  *
- * The iframe is locked with `sandbox="allow-scripts"` (no `allow-same-origin`),
+ * The iframe is locked with `sandbox="allow-scripts allow-forms"` (no `allow-same-origin`),
  * so its origin is opaque (`"null"`). Because of that, every message from the
  * viewer arrives with `event.origin === "null"`, and the app identifies the
  * viewer strictly by `event.source === iframe.contentWindow`. Messages from the
@@ -108,14 +108,21 @@ export function ArtifactFrame({
       }
       lastBeat = now;
     }, 100);
+    // A phone may drop a background tab without a word, so only a tab in view
+    // holds the mark.
     function onVisibility() {
+      if (document.visibilityState === "hidden") {
+        clearIfHealthy();
+      } else if (readyRef.current && guardKey && !markedRef.current) {
+        setFreezeMark(guardKey);
+        markedRef.current = true;
+      }
       lastBeat = performance.now();
     }
     function clearIfHealthy() {
       if (!markedRef.current || !guardKey) return;
       const now = performance.now();
-      const stalledNow = document.visibilityState === "visible" && now - lastBeat >= FREEZE_MS;
-      if (stalledNow || now < stalledUntil) return;
+      if (now - lastBeat >= FREEZE_MS || now < stalledUntil) return;
       clearFreezeMark(guardKey);
       markedRef.current = false;
     }
@@ -226,7 +233,7 @@ export function ArtifactFrame({
           ref={iframeRef}
           className={`artifact-frame ${hidden ? "artifact-frame-hidden" : ""}`}
           src={frameUrl}
-          sandbox="allow-scripts"
+          sandbox="allow-scripts allow-forms"
           title={title}
           style={inlineStyle}
         />

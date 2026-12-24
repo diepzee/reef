@@ -38,9 +38,10 @@ at the start of each stage.
 - **The viewer has no session and fetches no artifact.** The app reads the
   source with its own session and hands it over in a message. No source, id or
   token appears in an address.
-- **Two frames.** The app embeds `/frame` with `sandbox="allow-scripts"`. That
-  page puts the artifact in an inner `srcdoc` frame, also with only
-  `allow-scripts`. The inner frame inherits the policy of `/frame`; and because
+- **Two frames.** The app embeds `/frame` with `sandbox="allow-scripts allow-forms"`. That
+  page puts the artifact in an inner `srcdoc` frame, with the same
+  two. Without `allow-forms` a form's own handler never runs; `form-action 'none'`
+  still stops it from sending. The inner frame inherits the policy of `/frame`; and because
   `/frame` allows no frames from elsewhere, the artifact cannot navigate itself
   to another site to carry data out.
 - **Policy of `/frame`, as a response header:** `default-src 'none'`; scripts

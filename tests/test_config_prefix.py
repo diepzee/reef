@@ -116,3 +116,11 @@ def test_view_origin_refuses_what_is_not_an_origin(monkeypatch, value):
     monkeypatch.setenv("REEF_VIEW_ORIGIN", value)
     with pytest.raises(ValidationError, match="view_origin"):
         _ = config.get_settings().web
+
+
+def test_view_origin_refuses_the_main_site(monkeypatch):
+    """The view host answers 404 to the whole app, so it must be another host."""
+    monkeypatch.setenv("REEF_BASE_URL", "https://reef.test")
+    monkeypatch.setenv("REEF_VIEW_ORIGIN", "https://REEF.test")
+    with pytest.raises(ValidationError, match="view_origin"):
+        _ = config.get_settings().web
