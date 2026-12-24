@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "version": "3.6.0",
+      "date": "2026-12-24",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Ask about something you kept, such as a chart or a plan, and your assistant now finds it. It also points you to charts made from the notes it answers with."
+        },
+        {
+          "kind": "added",
+          "text": "Your assistant can now keep a chart, diagram, web page or document it made for you in reef. Open it later from another assistant to read it, change it or go back to an earlier version. Every version stays exactly as it was written."
+        },
+        {
+          "kind": "fixed",
+          "text": "The section on how reef works like a memory now follows light and dark mode on the website, instead of always being black."
+        }
+      ]
+    },
+    {
       "version": "3.4.1",
       "date": "2026-12-23",
       "changes": [
