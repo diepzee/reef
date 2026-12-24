@@ -182,7 +182,7 @@ async def test_public_page_headers_and_no_traversal(api, monkeypatch, tmp_path):
     for rule in (
         "script-src 'self'",
         "style-src 'self'",
-        "img-src 'self'",
+        "img-src 'self' data:",
         "frame-src https://view.example",
         "frame-ancestors 'none'",
     ):

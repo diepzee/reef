@@ -67,7 +67,7 @@ def headers() -> dict[str, str]:
                 "default-src 'none'",
                 "script-src 'self'",
                 "style-src 'self'",
-                "img-src 'self'",
+                "img-src 'self' data:",
                 "font-src 'self'",
                 "connect-src 'self'",
                 f"frame-src {view}",

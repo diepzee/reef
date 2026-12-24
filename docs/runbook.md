@@ -73,8 +73,9 @@ the report lookup. Public links use `<REEF_BASE_URL>/a#<token>`. The fragment
 stays in the browser; the page sends the token in a POST body, never in the
 path or query. Deploy `frontend/dist-share/index.html` and its `assets/`
 directory beside the main build. A missing build answers 404. The public
-page forbids framing and third-party scripts, styles and images; it frames
-only `REEF_VIEW_ORIGIN`, and sends no-store, no-referrer and noindex.
+page forbids framing and third-party scripts, styles and images. SVG previews
+may use data images. It frames only `REEF_VIEW_ORIGIN`, and sends no-store,
+no-referrer and noindex.
 
 A link allows viewing only. Its 256-bit token is returned once; only its
 hash is stored. Never put a token or hash in a log, report, tracing field or
