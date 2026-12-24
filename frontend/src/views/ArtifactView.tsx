@@ -23,6 +23,7 @@ import {
   svgImage,
 } from "../artifactSvg";
 import { ArtifactComments } from "../components/ArtifactComments";
+import { ArtifactDataBar, ArtifactDataQuestion } from "../components/ArtifactDataPanel";
 import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor, UNSAVED_WARNING } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
@@ -31,6 +32,7 @@ import { engramMetaSentence } from "../components/engramMeta";
 import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
+import { useArtifactData } from "../useArtifactData";
 import { useMe } from "../useMe";
 import { usePassageSelection } from "../usePassageSelection";
 import { useUnsavedGuard } from "../useUnsavedGuard";
@@ -69,32 +71,43 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
   const [shareOpen, setShareOpen] = useState(false);
   const shares = useArtifactShares(space, id);
   const selectableRef = useRef<HTMLDivElement | null>(null);
+  const loadSeqRef = useRef(0);
 
   const anyUnsaved = unsavedEdit || unsavedComment;
   useUnsavedGuard(anyUnsaved);
 
   const load = useCallback(
-    () =>
-      Promise.resolve()
+    () => {
+      const seq = ++loadSeqRef.current;
+      return Promise.resolve()
         .then(() => apiGet<Artifact>(resourceApiUrl("artifacts", space, id)))
         .then((loaded) => {
+          if (seq !== loadSeqRef.current) return;
           setArtifact(loaded);
           setError(null);
         })
-        .catch((failure: unknown) =>
+        .catch((failure: unknown) => {
+          if (seq !== loadSeqRef.current) return;
           setError(
             failure instanceof ApiError && failure.code === "not_found"
               ? "There is no artifact here. It may have been deleted, or it is in another space."
               : failure instanceof Error
                 ? failure.message
                 : "could not load the artifact",
-          ),
-        ),
+          );
+        });
+    },
     [space, id],
   );
   useEffect(() => {
     void load();
   }, [load]);
+
+  const address = resourceApiUrl("artifacts", space, id);
+  const data = useArtifactData(address, artifact, load);
+  useEffect(() => {
+    if (data.needsConsent) setFullWindow(false);
+  }, [data.needsConsent]);
 
   useEffect(() => {
     if (!fullWindow) return;
@@ -131,8 +144,6 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
 
   if (error && artifact === null) return <div className="notice">{error}</div>;
   if (artifact === null) return <p className="muted">Loading…</p>;
-
-  const address = resourceApiUrl("artifacts", space, id);
 
   return (
     <div>
@@ -190,7 +201,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
             version={artifact.version}
             viewOrigin={viewOrigin}
           />
-          {shown === "preview" && (
+          {shown === "preview" && !data.needsConsent && !data.erasing && (
             <button
               type="button"
               className="artifact-expand"
@@ -200,6 +211,19 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
             </button>
           )}
         </div>
+
+        {artifact.data && (
+          <ArtifactDataBar
+            data={artifact.data}
+            withoutSaving={data.withoutSaving}
+            outOfDate={data.outOfDate}
+            onAllow={data.allow}
+            onStopAllowing={data.stopAllowing}
+            onEraseMine={() => data.erase(false)}
+            onEraseShared={() => data.erase(true)}
+            onReload={() => void load()}
+          />
+        )}
 
         {unsavedEdit && shown !== "edit" && (
           <p className="disclosure">
@@ -250,21 +274,36 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
               </div>
             )}
             <div className={fullWindow ? "artifact-fullscreen-body" : undefined}>
-              <ArtifactPreview
-                key={artifact.version}
-                kind={artifact.artifact_kind}
-                source={artifact.source}
-                title={artifact.title}
-                description={artifact.description}
-                space={space}
-                viewOrigin={viewOrigin}
-                fullWindow={fullWindow}
-                guardKey={freezeKey(space, id, artifact.version)}
-                onWikiNavigate={(to) => {
-                  if (anyUnsaved && !window.confirm(UNSAVED_WARNING)) return;
-                  navigate(to);
-                }}
-              />
+              {data.erasing ? (
+                <p className="muted">Erasing saved data…</p>
+              ) : data.needsConsent ? (
+                <ArtifactDataQuestion
+                  authors={artifact.data?.authors ?? null}
+                  isShared={false}
+                  notice={data.notice}
+                  onAllow={data.allow}
+                  onWithoutSaving={data.showWithoutSaving}
+                />
+              ) : (
+                <ArtifactPreview
+                  key={artifact.version}
+                  kind={artifact.artifact_kind}
+                  source={artifact.source}
+                  title={artifact.title}
+                  description={artifact.description}
+                  space={space}
+                  viewOrigin={viewOrigin}
+                  fullWindow={fullWindow}
+                  guardKey={freezeKey(space, id, artifact.version)}
+                  keepsData={data.keepsData}
+                  dataEnabled={data.keepsData}
+                  storageQueue={data.queue}
+                  onWikiNavigate={(to) => {
+                    if (anyUnsaved && !window.confirm(UNSAVED_WARNING)) return;
+                    navigate(to);
+                  }}
+                />
+              )}
             </div>
           </div>
         )}
@@ -288,24 +327,15 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
               kind={artifact.artifact_kind}
               space={space}
               viewOrigin={viewOrigin}
+              keepsData={data.keepsData}
               initialTitle={artifact.title}
               initialDescription={artifact.description}
               initialSource={artifact.source}
               initialVersion={artifact.version}
               saveUrl={address}
               reloadUrl={address}
-              onSaved={(saved) => {
-                setArtifact((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        title: saved.title,
-                        description: saved.description,
-                        source: saved.source,
-                        version: saved.version,
-                      }
-                    : prev,
-                );
+              onSaved={() => {
+                // Load the version together with the reader's answer about it.
                 void load();
                 void shares.reload();
               }}
@@ -314,7 +344,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           </div>
         )}
         {shown === "history" && (
-          <History space={space} id={id} shown={artifact.version} reload={load} />
+          <History space={space} id={id} shown={artifact.version} keepsData={data.keepsData} reload={load} />
         )}
 
         <ArtifactComments
@@ -367,6 +397,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           space={space}
           id={id}
           currentVersion={artifact.version}
+          keepsData={data.keepsData}
           data={shares.data}
           loadError={shares.error}
           reload={shares.reload}
@@ -398,11 +429,12 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function History({ space, id, shown, reload }: {
+function History({ space, id, shown, keepsData, reload }: {
   space: string;
   id: string;
   /** The version on the page, which a change elsewhere may have overtaken. */
   shown: number;
+  keepsData: boolean;
   reload: () => Promise<void>;
 }) {
   const [versions, setVersions] = useState<ArtifactVersion[] | null>(null);
@@ -445,6 +477,11 @@ function History({ space, id, shown, reload }: {
 
   return (
     <>
+      {keepsData && (
+        <p className="disclosure">
+          Only the current version uses saved data. Earlier versions run without it.
+        </p>
+      )}
       {error && <div className="notice">{error}</div>}
       {!error && versions === null && <p className="muted">Loading…</p>}
       {versions && (

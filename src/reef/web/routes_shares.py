@@ -55,6 +55,7 @@ async def management_rows(rows: list[dict]) -> list[dict]:
                 "expires_at",
                 "created_at",
                 "stopped_at",
+                "shows_data",
             )
         }
         | {
@@ -100,9 +101,12 @@ async def read(request: Request, principal: Principal) -> dict | Response:
     :param principal: the authenticated person
     :returns: the safe version or 404
     """
-    return await read_shared(principal, request.path_params["share"]) or JSONResponse(
-        {"error": "not_found"}, status_code=404
-    )
+    found = await read_shared(principal, request.path_params["share"])
+    if found:
+        from reef.artifact_data import metadata
+
+        found["data"] = await metadata(principal, share=request.path_params["share"])
+    return found or JSONResponse({"error": "not_found"}, status_code=404)
 
 
 async def edit(request: Request, principal: Principal) -> dict | Response:
@@ -217,6 +221,7 @@ async def create(request: Request, principal: Principal) -> dict:
         level=level,
         version=version,
         expires_at=expires,
+        shows_data=data.get("shows_data", False),
     )
     [result] = await management_rows([row])
     if row.get("token"):
@@ -268,10 +273,10 @@ def safe_api(handler, *, own_transactions: bool = False):
         except ShareRefused as error:
             response = (
                 JSONResponse(
-                    {"error": "share_limit", "detail": MESSAGES["share_limit"]},
+                    {"error": error.code, "detail": MESSAGES[error.code]},
                     status_code=409,
                 )
-                if error.code == "share_limit"
+                if error.code in {"share_limit", "share_data"}
                 else JSONResponse({"error": "not_found"}, status_code=404)
             )
         except Exception as error:  # noqa: BLE001 - traces could hold content

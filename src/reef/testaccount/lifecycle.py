@@ -153,6 +153,7 @@ async def reset(principal: Principal, store: ObjectStore | None) -> ResetResult:
         )
         await arm(principal)
         await _start(principal)
+        await TestAccount.raw("SELECT reef_data_reset()")
         # Read only once the flag is checked: a refused reset reads nothing.
         fixture = read_fixture()
         keys = await _wipe(principal)

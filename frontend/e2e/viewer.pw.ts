@@ -1175,6 +1175,21 @@ test.describe("Ordinary artifacts work as their maker meant", () => {
     await expect(page.getByRole("alert")).toContainText('no icon "Github"');
   });
 
+  // A development build of React starts every page twice. The second start can
+  // come after the viewer said "ready", and then the artifact never loads.
+  test("the app is a production build: it asks for each thing once", async ({ page }) => {
+    makeArtifact("o-once", "html", `<p id="ok">Fine</p>`);
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith("/api/")) asked.push(path);
+    });
+    await openArtifact(page, "o-once");
+    await expect(innerArtifactFrame(page).locator("#ok")).toBeVisible();
+    expect(asked).toContain("/api/artifacts/personal/o-once");
+    expect(asked.filter((path, at) => asked.indexOf(path) !== at)).toEqual([]);
+  });
+
   test("a tab in the background leaves no freeze mark", async ({ page }) => {
     makeArtifact("o-hidden", "html", `<p id="ok">Fine</p>`);
     await openArtifact(page, "o-hidden");

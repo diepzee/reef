@@ -1656,6 +1656,80 @@ a.topbar-crumb:hover {
   margin: 0;
 }
 
+/* Stage 5: consent question and saved-data controls (plain, light + dark). */
+.artifact-data-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.artifact-data-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--subtle);
+  font-size: var(--text-sm);
+}
+
+.artifact-data-summary {
+  margin: 0;
+  color: var(--ink-secondary);
+  flex: 1 1 240px;
+}
+
+.artifact-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.artifact-data-notice,
+.artifact-data-conflict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.artifact-data-confirm {
+  padding: 10px 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.artifact-data-confirm p {
+  margin: 0 0 8px;
+}
+
+.artifact-data-status {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.artifact-data-question {
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.artifact-data-question-text {
+  margin: 0 0 14px;
+  font-size: var(--text-md);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 /* Border sits on the wrapper rather than the iframe so `iframe.style.height`
    equals the iframe's exact inner viewport height (no 2px border-box shrink). */
 .artifact-frame-shell {

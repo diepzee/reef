@@ -86,6 +86,22 @@ export interface ArtifactVersion {
   created_at: string;
 }
 
+/** Consent state for an artifact that keeps data (or still has data/consent after keeps_data was turned off). */
+export type ArtifactDataConsent = "own" | "allowed" | "ask" | "off";
+
+/** `data` block on `GET /api/artifacts/{space}/{id}` and `GET /api/shared/{share_id}`. */
+export interface ArtifactDataState {
+  consent: ArtifactDataConsent;
+  may_write_shared: boolean;
+  /** Unaccepted author names (null entry = deleted account); null for named shares. */
+  authors: (string | null)[] | null;
+}
+
+/** `data` block on `POST /api/shared/link`. */
+export interface PublicArtifactDataState {
+  shows: boolean;
+}
+
 /** `GET /api/artifacts/{space}/{id}` — what an assistant made, with its source. */
 export interface Artifact {
   title: string;
@@ -94,6 +110,8 @@ export interface Artifact {
   source: string;
   version: number;
   updated_at: string;
+  /** Non-null when this version keeps data (`html` and `react` only). */
+  data?: ArtifactDataState | null;
   /** Absent when no engram links to it. */
   linked_from?: { path: string; title: string }[];
   /** Absent when it names no sources. */
@@ -103,8 +121,8 @@ export interface Artifact {
   )[];
 }
 
-/** What a share lets someone do. `comment` is wired in the type for stage 3. */
-export type ShareLevel = "view" | "comment" | "edit";
+/** What a share lets someone do. */
+export type ShareLevel = "view" | "comment" | "contribute" | "edit";
 
 /** One share in `GET /api/artifacts/{space}/{id}/shares`. */
 export interface ArtifactShare {
@@ -116,6 +134,8 @@ export interface ArtifactShare {
   created_at: string;
   created_by_name: string | null;
   stopped_at: string | null;
+  /** Only for public links on artifacts that keep data. */
+  shows_data?: boolean;
 }
 
 /** `GET /api/artifacts/{space}/{id}/shares`. */
@@ -174,6 +194,8 @@ export interface SharedArtifactMeta {
 /** `GET /api/shared/{share_id}` and `PUT /api/shared/{share_id}`. */
 export interface SharedArtifact extends SharedArtifactMeta {
   source: string;
+  /** Non-null when this version keeps data (`html` and `react` only). */
+  data?: ArtifactDataState | null;
 }
 
 /**

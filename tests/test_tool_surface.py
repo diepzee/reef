@@ -299,7 +299,11 @@ async def test_tool_descriptions_have_their_limits_filled_in(client: Client) -> 
     )
     assert "A result that moved up may say why." in listed["recall"].description
     for name, tool in listed.items():
-        assert "{" not in tool.description, name
+        description = tool.description
+        if name == "keep_artifact":
+            # This is the documented storage result, not a formatting placeholder.
+            description = description.replace("{key, value, shared}", "")
+        assert "{" not in description, name
 
 
 async def test_writing_tool_shell_records_assistant_on_the_revision(client, household):

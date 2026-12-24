@@ -1008,6 +1008,7 @@ async def test_the_dump_holds_every_version(world):
     first = entries[0]
     assert first.pop("created")
     assert first == {
+        "keeps_data": False,
         "space": "team",
         "id": str(artifact.id),
         "version": 1,
@@ -1074,6 +1075,7 @@ async def test_the_json_export_holds_the_current_source(world):
     [entry] = spaces["team"]["artifacts"]
     assert entry.pop("created") <= entry.pop("updated")
     assert entry == {
+        "keeps_data": False,
         "id": str(artifact.id),
         "title": "Weekly",
         "kind": "html",

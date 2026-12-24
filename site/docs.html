@@ -263,6 +263,7 @@ footer a:hover { color: var(--ink); }
             <li><a href="#memory-finding">How it finds things</a></li>
             <li><a href="#memory-files">Files</a></li>
             <li><a href="#memory-artifacts">Artifacts</a></li>
+            <li><a href="#artifact-data">Artifacts that remember what you enter</a></li>
             <li><a href="#comment-artifact">Comment on an artifact</a></li>
             <li><a href="#share-artifact">Share one artifact</a></li>
             <li><a href="#memory-settings">Your Memory settings</a></li>
@@ -537,6 +538,34 @@ footer a:hover { color: var(--ink); }
   is inside it. A fact you want your assistant to remember belongs in an engram.
 </p>
 
+<h3 id="artifact-data">Artifacts that remember what you enter</h3>
+<p>
+  A tracker, a checklist or a poll is only useful if it keeps what you enter. Ask
+  your assistant: "Make a chore list that remembers what is done, and keep it in Reef."
+  What you enter is still there the next time you open it.
+</p>
+<table>
+  <tr><th>Kind of data</th><th>Who sees it</th></tr>
+  <tr><td>Your own</td><td>Only you</td></tr>
+  <tr><td>Shared</td><td>Everyone who can open the artifact. People with a link see it only if the link was made that way.</td></tr>
+</table>
+<p>
+  The artifact decides which of the two it uses. Ask your assistant if you want the other one.
+</p>
+<p>
+  <b><span class="reef-name">reef</span> asks first when somebody else made or changed it.</b> In Chrome and Safari, a dishonest maker
+  could receive what you enter. No setting in the browser stops that. Choose <b>Allow</b> if
+  you trust the people who worked on it. Choose <b>Show without saving</b> to look around first,
+  and enter nothing private. <span class="reef-name">reef</span> asks again when somebody new changes the artifact.
+</p>
+<ul>
+  <li><b>You can take it back.</b> Choose <b>Stop allowing</b>, or <b>Erase my data</b>.</li>
+  <li><b>It is not memory.</b> Your assistant does not see this data, and
+    <span class="reef-name">reef</span> does not search it.</li>
+  <li><b>It uses only what <span class="reef-name">reef</span> brings.</b> An artifact that remembers things loads no code
+    from other sites.</li>
+</ul>
+
 <h3 id="comment-artifact">Comment on an artifact</h3>
 <p>
   Everyone who can change an artifact can comment on it. Write your comment under it
@@ -563,7 +592,7 @@ footer a:hover { color: var(--ink); }
 <table>
   <tr><th>You choose</th><th>Who can open it</th><th>What they can do</th></tr>
   <tr><td>A link</td><td>Anyone who has the link, without an account</td><td>View it</td></tr>
-  <tr><td>An email address</td><td>The person who signs in with that address</td><td>View it, comment on it, or change it</td></tr>
+  <tr><td>An email address</td><td>The person who signs in with that address</td><td>View it, comment on it, fill in its shared data, or change it</td></tr>
 </table>
 <ul>
   <li><b>The link shows once.</b> <span class="reef-name">reef</span> does not keep it, so copy it right away. If you
@@ -575,6 +604,8 @@ footer a:hover { color: var(--ink); }
     you have a space with.</li>
   <li><b>You choose the version.</b> A share shows either the latest version or one
     fixed version. It never shows other versions, your space or your engrams.</li>
+  <li><b>A link hides what people entered.</b> If the artifact keeps shared data, a link
+    shows it only when you turn that on.</li>
   <li><b>Comments show names.</b> Someone who may comment or change sees the comments on
     the version you share, also those made before, and on later versions if you share the
     latest. They see the names of who wrote them. Someone who may only view sees no

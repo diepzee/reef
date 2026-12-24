@@ -37,6 +37,9 @@ SHARES = importlib.import_module(
 COMMENTS = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000"
 )
+DATA = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000"
+)
 DATABASE = "reef_trigger_schema_drill"
 PREVIOUS = "2026-12-13T16:00:00:000000"
 NEW_PATH = ["search_path=pg_catalog, pg_temp"]
@@ -247,9 +250,21 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         if statement.startswith("CREATE OR REPLACE FUNCTION")
         and " RETURNS trigger" in statement
     }
-    assert (
-        set(MIGRATION.STATEMENTS[1:]) | share_triggers | comment_functions == declared
-    )
+    deployed = set(MIGRATION.STATEMENTS[1:]) | share_triggers | comment_functions
+    previous_data_triggers = {
+        statement
+        for statement in DATA.BACKWARDS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" in statement
+    }
+    current_data_triggers = {
+        statement
+        for statement in DATA.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" in statement
+    }
+    assert previous_data_triggers <= deployed
+    assert (deployed - previous_data_triggers) | current_data_triggers == declared
     text = " ".join(MIGRATION.STATEMENTS + MIGRATION.BACKWARDS)
     assert "DROP" not in text and "CREATE TRIGGER" not in text
 

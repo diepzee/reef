@@ -158,6 +158,7 @@ async def share_artifact(
     expires_at: str | None = None,
     share: str | None = None,
     confirm: str | None = None,
+    shows_data: bool = False,
 ) -> dict:
     """Stage making or stopping a grant, then act only on matching confirmation.
 
@@ -166,7 +167,8 @@ async def share_artifact(
     :param space: the member's space name
     :param artifact: the artifact id
     :param email: one recipient address, or None for a public link
-    :param level: view, comment or edit; links can only view
+    :param level: view, comment, edit or contribute; links can only view
+    :param shows_data: let a link read saved shared data
     :param version: a fixed version, or None for current-only access
     :param expires_at: the optional ISO 8601 end, interpreted as UTC if naive
     :param share: a share id to stop instead of making one
@@ -183,9 +185,11 @@ async def share_artifact(
         end = end.replace(tzinfo=UTC) if end.tzinfo is None else end.astimezone(UTC)
     email = email.strip().lower() if email is not None else None
     if (
-        level not in {"view", "comment", "edit"}
+        level not in {"view", "comment", "edit", "contribute"}
         or (email is None and level != "view")
-        or (level == "edit" and version is not None)
+        or (level in {"edit", "contribute"} and version is not None)
+        or type(shows_data) is not bool
+        or (shows_data and email is not None)
         or (version is not None and (type(version) is not int or version < 1))
         or (
             email is not None
@@ -199,6 +203,7 @@ async def share_artifact(
                 or level != "view"
                 or version is not None
                 or end is not None
+                or shows_data
             )
         )
     ):
@@ -211,6 +216,7 @@ async def share_artifact(
         "version": version,
         "expires_at": end.isoformat() if end else None,
         "share": stop_id,
+        "shows_data": shows_data,
     }
     async with transaction_scope():
         with refusals():
@@ -218,6 +224,10 @@ async def share_artifact(
             item = await get_artifact(caller.principal, space, identifier)
         if item is None or (not stop_id and item.shares_blocked_at is not None):
             raise MethodError("not_found")
+        if not stop_id and level == "contribute":
+            current = await get_version(item.id, item.version)
+            if not current.keeps_data:
+                raise MethodError("share_data")
         stopping = None
         if stop_id:
             stopping = next(
@@ -267,10 +277,21 @@ async def share_artifact(
                     "view": "view",
                     "comment": "view and comment on",
                     "edit": "view and edit",
+                    "contribute": "view, comment on and change the shared data of",
                 }[level]
                 effect = f'{who} will be able to {action} "{title}", {covered}, until {until}. This shares the artifact, not its space or engrams.'
-                if level in {"comment", "edit"}:
+                if level in {"comment", "edit", "contribute"}:
                     effect += " This person will see the names of people who comment."
+                if email is not None:
+                    revision = await get_version(item.id, version or item.version)
+                    if revision.keeps_data:
+                        effect += " This person can read its saved shared data."
+                        if level in {"edit", "contribute"}:
+                            effect += " They can also change that data."
+                if shows_data:
+                    effect += (
+                        " Anyone with the link will also see its saved shared data."
+                    )
             return {"effect": effect, **staged.stage(caller, "share_artifact", subject)}
         if await staged.take(caller, "share_artifact", confirm) != subject:
             raise MethodError("stale_token")
@@ -288,11 +309,12 @@ async def share_artifact(
                 level=level,
                 version=version,
                 expires_at=end,
+                shows_data=shows_data,
             )
         except ShareRefused as error:
             raise MethodError(
-                "share_limit"
-                if error.code == "share_limit"
+                error.code
+                if error.code in {"share_limit", "share_data"}
                 else "invalid_artifact_share"
             ) from None
         result = {
@@ -301,6 +323,7 @@ async def share_artifact(
             "level": row["level"],
             "version": row["version"],
             "expires_at": row["expires_at"],
+            "shows_data": row["shows_data"],
         }
         if row.get("token"):
             result["url"] = (

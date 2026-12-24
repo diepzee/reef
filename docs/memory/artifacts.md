@@ -68,6 +68,14 @@ Facts in it that matter belong in an engram.
   `load_index` names a share only when its maker and the reader are in a same
   space; of the others it gives a number, `shared_by_others`. A recipient can
   remove a share. An artifact can have 100 live shares.
+- **Keeping data.** A version with `keeps_data` can save what a reader enters,
+  with `window.storage`: for that reader only, or shared with everyone who may
+  see the artifact. It opens at `/frame/data`, which allows nothing from
+  outside. The server answers no call until the reader allowed everybody who
+  wrote a version up to the one in use, so that a small correction does not hide
+  whose code it is. A link shows shared data only when its maker
+  chose so. The level `contribute` may change shared data and not the artifact.
+  The data is never searched, logged or given to an assistant.
 - **Reports and blocking.** "Report this page" raises `reef.artifact.reported`
   in Logfire. `scripts/block_artifact_shares.py` blocks every share of an
   artifact. See the runbook.
@@ -99,6 +107,8 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 | Source | 100,000 characters |
 | Title, description | 200 and 2,000 characters |
 | Engrams named as sources | 20 per version |
+| Data per artifact and person, and shared per artifact | 1,000 keys and 5,000,000 bytes each; 100,000 bytes per value |
+| Data calls | 300 per minute and person |
 | Opening links, reporting | 120 and 5 per minute, for all visitors together, per server process |
 
 ## Decisions
@@ -113,6 +123,8 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 | 24 Dec 2026 | Web pages will be shown from `view.reefwith.me`, in a locked frame | Wouter | A subdomain is enough once the session cookie is a `__Host-` cookie, which a subdomain cannot set. The host serves artifacts only |
 | 24 Dec 2026 | Artifacts can be shared one by one, with levels | Wouter | Parity with Claude |
 | 24 Dec 2026 | Anyone with a link may only view | Design | A link can travel; changing needs a known person |
+| 24 Dec 2026 | Ask before somebody else's artifact may keep data | Wouter | WebRTC can carry data to its maker in Chromium and Safari, and no browser rule stops it |
+| 24 Dec 2026 | A link hides shared data unless its maker turns it on | Design | Teammates enter the data; a link should not publish it by accident |
 | 24 Dec 2026 | A share stops when its maker leaves | Design | Somebody who left could otherwise keep reading through a link only they know |
 
 ## Known limits and open work

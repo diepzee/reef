@@ -277,9 +277,12 @@ def _cli_argument_cases() -> list[list[str]]:
             "token",
         ],
         ["open", "share:" + ARTIFACT],
+        ["share-artifact", "household", ARTIFACT, "--shows-data", "true"],
         [
             "keep-artifact",
             "{crlf}",
+            "--keeps-data",
+            "false",
             "--artifact",
             "share:" + ARTIFACT,
             "--title",

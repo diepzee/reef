@@ -118,6 +118,7 @@ async def test_another_caller_gets_the_exact_source(world):
         "title": "Budget chart",
         "description": "Spending per month",
         "source": EXACT,
+        "keeps_data": False,
         "version": 1,
     }
 

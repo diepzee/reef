@@ -161,3 +161,11 @@ test("explicit comments preserve text and thread actions", () => {
     "comment_artifact", { reason: "", artifact: "share:abc", action: "resolve", comment: "thread" },
   ]);
 });
+
+test("storage flags are booleans and contribute is a named level", () => {
+  const [, grant] = call("share-artifact", "team", "id", "--shows-data", "true");
+  assert.equal(grant.shows_data, true);
+  const [, recipient] = call("share-artifact", "team", "id", "--email", "reader@example.test", "--level", "contribute");
+  assert.equal(recipient.level, "contribute");
+  assert.throws(() => call("share-artifact", "team", "id", "--shows-data", "yes"), /true or false/);
+});

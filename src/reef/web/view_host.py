@@ -29,20 +29,23 @@ def app_origin() -> str:
     return f"{url.scheme}://{host}"
 
 
-def frame_headers() -> dict[str, str]:
+def frame_headers(*, keeps_data: bool = False) -> dict[str, str]:
     """Build the viewer policy from configured origins, never proxy headers.
 
+    :param keeps_data: exclude all external libraries for stored-data artifacts
     :returns: security and cache headers for the outer frame
     """
-    libraries = "https://cdnjs.cloudflare.com https://cdn.jsdelivr.net"
+    libraries = (
+        "" if keeps_data else " https://cdnjs.cloudflare.com https://cdn.jsdelivr.net"
+    )
     view_origin = get_settings().web.view_origin
     return {
         "Content-Security-Policy": "; ".join(
             [
                 "default-src 'none'",
-                f"script-src 'unsafe-inline' 'unsafe-eval' blob: {view_origin}/lib/ {libraries}",
-                f"style-src 'unsafe-inline' {libraries}",
-                f"font-src data: {libraries}",
+                f"script-src 'unsafe-inline' 'unsafe-eval' blob: {view_origin}/lib/{libraries}",
+                f"style-src 'unsafe-inline'{libraries}",
+                f"font-src data:{libraries}",
                 "img-src data: blob:",
                 "media-src data: blob:",
                 "connect-src 'none'",
@@ -83,14 +86,14 @@ def _response(scope: Scope) -> Response:
         return Response(status_code=404)
     root = Path(get_settings().web.static_dir).parent / "dist-view"
     path = scope["path"]
-    if path == "/frame":
+    if path in {"/frame", "/frame/data"}:
         try:
             template = (root / "index.html").read_text(encoding="utf-8")
         except OSError:
             return Response(status_code=404)
         return HTMLResponse(
             template.replace("__REEF_APP_ORIGIN__", escape(app_origin(), quote=True)),
-            headers=frame_headers(),
+            headers=frame_headers(keeps_data=path == "/frame/data"),
         )
     if path.startswith("/lib/"):
         library = (root / "lib").resolve()

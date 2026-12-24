@@ -30,6 +30,23 @@ const HTML_META_CSP = [
 ].join("; ");
 
 /**
+ * Stricter policy for `html` artifacts that keep data: leaves out both library
+ * CDNs as well as `/lib/`, matching `/frame/data`.
+ */
+const HTML_DATA_META_CSP = [
+  "default-src 'none'",
+  "script-src 'unsafe-inline' 'unsafe-eval' blob:",
+  "style-src 'unsafe-inline'",
+  "font-src data:",
+  "img-src data: blob:",
+  "media-src data: blob:",
+  "connect-src 'none'",
+  "frame-src 'none'",
+  "form-action 'none'",
+  "base-uri 'none'",
+].join("; ");
+
+/**
  * Choose the canvas an artifact is drawn on.
  *
  * Most pages set some colours and trust a white canvas for the rest, so they
@@ -75,7 +92,10 @@ function errText(e) {
  * Links: `#part` would leave `srcdoc`, and another site is blocked and would
  * replace the artifact with an error page.
  */
-function sharedFrameSnippet(): string {
+function sharedFrameSnippet(keepsData: boolean): string {
+  const cspNote = keepsData
+    ? ". Artifacts that keep data cannot load anything from outside."
+    : ". Scripts and styles may come from cdnjs.cloudflare.com and cdn.jsdelivr.net.";
   return `
 var lastPosted = -1;
 var seenHeight = null;
@@ -105,7 +125,7 @@ function isHarmless(msg) {
 }
 document.addEventListener("securitypolicyviolation", function(ev) {
   if (!/^(script|style)-src/.test(ev.effectiveDirective) || !/^https?:/.test(ev.blockedURI)) return;
-  reportError("Reef does not load " + ev.blockedURI + ". Scripts and styles may come from cdnjs.cloudflare.com and cdn.jsdelivr.net.");
+  reportError("Reef does not load " + ev.blockedURI + ${jsString(cspNote)});
 });
 window.addEventListener("submit", function(ev) {
   if (ev.defaultPrevented) return;
@@ -129,14 +149,119 @@ window.addEventListener("click", function(ev) {
 });`;
 }
 
-function buildHtmlSrcdoc(source: string, theme: Theme, token: string): string {
+/**
+ * Define `window.storage` before any artifact script runs.
+ *
+ * When `keepsData` is false, every call rejects with a plain-language Error.
+ * When `keepsData` is true, calls validate arguments and forward to the viewer
+ * frame over `postMessage`, resolving or rejecting on the matching reply.
+ */
+function storageShimSnippet(keepsData: boolean): string {
+  if (!keepsData) {
+    return `
+(function() {
+  function disabled() {
+    return Promise.reject(new Error("This artifact does not keep data."));
+  }
+  window.storage = Object.freeze({
+    get: disabled,
+    set: disabled,
+    delete: disabled,
+    list: disabled,
+  });
+})();`;
+  }
+  return `
+(function() {
+  var BAD_KEY = /[\\s/\\\\'"]/;
+  var pending = Object.create(null);
+  var seq = 0;
+  var enc = typeof TextEncoder === "function" ? new TextEncoder() : null;
+  function byteLen(s) {
+    return enc ? enc.encode(s).byteLength : s.length;
+  }
+  function checkKey(key) {
+    if (typeof key !== "string" || key.length === 0 || key.length > 200) {
+      return "A key must be 1 to 200 characters.";
+    }
+    if (BAD_KEY.test(key)) {
+      return "A key cannot contain spaces, slashes, or quotes.";
+    }
+    return null;
+  }
+  function checkPrefix(prefix) {
+    if (typeof prefix !== "string" || prefix.length > 200) {
+      return "A prefix must be at most 200 characters.";
+    }
+    if (BAD_KEY.test(prefix)) {
+      return "A prefix cannot contain spaces, slashes, or quotes.";
+    }
+    return null;
+  }
+  window.addEventListener("message", function(ev) {
+    if (ev.source !== window.parent) return;
+    var data = ev.data;
+    if (!data || data.type !== "reef:inner:storage:result" || data.token !== token) return;
+    var id = data.id;
+    var waiter = typeof id === "string" ? pending[id] : null;
+    if (!waiter) return;
+    delete pending[id];
+    if (data.ok) {
+      waiter.resolve(data.result);
+    } else {
+      waiter.reject(new Error(String(data.message || "Could not complete storage request.")));
+    }
+  });
+  function call(op, key, value, prefix, shared) {
+    var isShared = shared === undefined ? false : Boolean(shared);
+    if (op === "list") {
+      var p = prefix === undefined || prefix === null ? "" : prefix;
+      var pErr = checkPrefix(p);
+      if (pErr) return Promise.reject(new Error(pErr));
+      prefix = p;
+    } else {
+      var kErr = checkKey(key);
+      if (kErr) return Promise.reject(new Error(kErr));
+      if (op === "set") {
+        if (typeof value !== "string") return Promise.reject(new Error("A saved value must be text."));
+        if (byteLen(value) > 100000) {
+          return Promise.reject(new Error("This value is too large to save (maximum 100,000 bytes)."));
+        }
+      }
+    }
+    return new Promise(function(resolve, reject) {
+      var id = "s" + (++seq);
+      pending[id] = { resolve: resolve, reject: reject };
+      post({
+        type: "reef:inner:storage",
+        token: token,
+        id: id,
+        op: op,
+        key: key,
+        value: value,
+        prefix: prefix,
+        shared: isShared,
+      }, "*");
+    });
+  }
+  window.storage = Object.freeze({
+    get: function(key, shared) { return call("get", key, undefined, undefined, shared); },
+    set: function(key, value, shared) { return call("set", key, value, undefined, shared); },
+    delete: function(key, shared) { return call("delete", key, undefined, undefined, shared); },
+    list: function(prefix, shared) { return call("list", undefined, undefined, prefix, shared); },
+  });
+})();`;
+}
+
+function buildHtmlSrcdoc(source: string, theme: Theme, token: string, keepsData: boolean): string {
   const observerScript = `<script>(function(){
 document.documentElement.setAttribute("data-theme", ${jsString(theme)});
 var post = window.parent.postMessage.bind(window.parent);
 var token = ${jsString(token)};
 var scheduled = false;
 ${formatErrorSnippet()}
-${sharedFrameSnippet()}
+${sharedFrameSnippet(keepsData)}
+${storageShimSnippet(keepsData)}
 function reportError(msg) {
   post({ type: "reef:inner:failed", token: token, message: String(msg || "An error occurred.").slice(0, 500) }, "*");
 }
@@ -181,7 +306,7 @@ window.addEventListener("load", queueMeasure);
 })();</script>`;
 
   const injected = [
-    `<meta http-equiv="Content-Security-Policy" content="${HTML_META_CSP}">`,
+    `<meta http-equiv="Content-Security-Policy" content="${keepsData ? HTML_DATA_META_CSP : HTML_META_CSP}">`,
     `<meta name="referrer" content="no-referrer">`,
     `<meta http-equiv="x-dns-prefetch-control" content="off">`,
     `<style>:root{color-scheme:${theme};}</style>`,
@@ -317,7 +442,7 @@ post({ type: "reef:inner:ready", token: token }, "*");
 </html>`;
 }
 
-function buildReactSrcdoc(theme: Theme, viewOrigin: string, token: string): string {
+function buildReactSrcdoc(theme: Theme, viewOrigin: string, token: string, keepsData: boolean): string {
   const isDark = theme === "dark";
   const bg = isDark ? "#0a0a0a" : "#ffffff";
   const fg = isDark ? "#ededed" : "#0a0a0a";
@@ -361,7 +486,8 @@ var OPTIONAL_LIBS = {
   "lucide-react": viewOrigin + "/lib/lucide-react.js",
 };
 ${formatErrorSnippet()}
-${sharedFrameSnippet()}
+${sharedFrameSnippet(keepsData)}
+${storageShimSnippet(keepsData)}
 function reportError(msg) {
   post({ type: "reef:inner:failed", token: token, message: String(msg || "Could not run this component.").slice(0, 500) }, "*");
 }
@@ -516,9 +642,10 @@ export function buildSrcdoc(
   theme: Theme,
   viewOrigin: string,
   token: string,
+  keepsData = false,
 ): string {
   const canvas = canvasTheme(kind, source, theme);
-  if (kind === "html") return buildHtmlSrcdoc(source, canvas, token);
+  if (kind === "html") return buildHtmlSrcdoc(source, canvas, token, keepsData);
   if (kind === "mermaid") return buildMermaidSrcdoc(canvas, viewOrigin, token);
-  return buildReactSrcdoc(canvas, viewOrigin, token);
+  return buildReactSrcdoc(canvas, viewOrigin, token, keepsData);
 }

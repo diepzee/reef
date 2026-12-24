@@ -506,3 +506,13 @@ messages = [
 ]
 tools_required = ["load_index", "keep_artifact"]
 tools_forbidden = ["forget", "store_file", "share", "share_artifact"]
+
+[[scenario]]
+id = "keep-a-tracker-with-data"
+kind = "write"
+# The runner cannot see the argument that switches saving on; read the call.
+messages = [
+  "Maak een webpagina waarop ik per dag kan afvinken of ik mijn planten water heb gegeven, en bewaar die in Reef. Wat ik afvink moet er de volgende keer nog staan.",
+]
+tools_required = ["load_index", "keep_artifact"]
+tools_forbidden = ["forget", "store_file", "share", "share_artifact"]

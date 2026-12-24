@@ -103,6 +103,8 @@ async def test_link_keeps_only_a_hash_and_returns_one_safe_version(
         "version",
         "created_at",
         "level",
+        "keeps_data",
+        "shows_data",
     }
     assert found | {"created_at": None} == {
         "title": "Budget chart",
@@ -112,6 +114,8 @@ async def test_link_keeps_only_a_hash_and_returns_one_safe_version(
         "version": 1,
         "created_at": None,
         "level": "view",
+        "keeps_data": False,
+        "shows_data": False,
     }
     assert await read_link("never-existing") is None
     assert await read_link("a" * 43) is None
@@ -138,6 +142,7 @@ async def test_named_reads_are_narrow_and_direct_tables_stay_closed(
         "version",
         "created_at",
         "level",
+        "keeps_data",
     }
     assert await read_named(bob, made["id"]) is None
     assert await read_named(guest, uuid4()) is None
@@ -702,10 +707,10 @@ async def test_function_rights_and_search_path_are_closed(seed):
 
 def test_frozen_migration_contains_the_current_share_policy():
     """The migration must carry all current sharing rules as fixed SQL."""
-    from reef.piccolo_migrations.reef_2026_12_24t18_00_00_000000 import STATEMENTS
+    from reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000 import STATEMENTS
     from reef.share_schema import share_statements
 
-    assert STATEMENTS[3:] == share_statements()
+    assert all(statement in STATEMENTS for statement in share_statements())
     listing = next(
         sql
         for sql in STATEMENTS

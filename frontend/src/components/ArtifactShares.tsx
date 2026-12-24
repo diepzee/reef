@@ -21,6 +21,7 @@ import type {
 export const SHARE_LEVEL_LABELS: Record<ShareLevel, string> = {
   view: "View",
   comment: "Comment",
+  contribute: "Contribute",
   edit: "Edit",
 };
 
@@ -71,6 +72,7 @@ export function ArtifactShares({
   space,
   id,
   currentVersion,
+  keepsData = false,
   data,
   loadError,
   reload,
@@ -80,6 +82,7 @@ export function ArtifactShares({
   space: string;
   id: string;
   currentVersion: number;
+  keepsData?: boolean;
   data: ArtifactSharesResponse | null;
   loadError: string | null;
   reload: () => Promise<void>;
@@ -89,6 +92,7 @@ export function ArtifactShares({
   const [target, setTarget] = useState<"link" | "email">("link");
   const [email, setEmail] = useState("");
   const [level, setLevel] = useState<ShareLevel>("view");
+  const [showsData, setShowsData] = useState(false);
   const [versionMode, setVersionMode] = useState<"latest" | "fixed">("latest");
   const [endMode, setEndMode] = useState<"none" | "date">("none");
   const [endDate, setEndDate] = useState("");
@@ -103,8 +107,16 @@ export function ArtifactShares({
     if (!formOpen) {
       setCreated([]);
       setCopiedText(null);
+      setShowsData(false);
     }
   }, [formOpen]);
+
+  useEffect(() => {
+    if (!keepsData) {
+      setShowsData(false);
+      setLevel((cur) => (cur === "contribute" ? "comment" : cur));
+    }
+  }, [keepsData]);
 
   if (!data && !loadError) return null;
 
@@ -118,7 +130,7 @@ export function ArtifactShares({
   if (!showSection) return null;
 
   const effectiveLevel: ShareLevel = target === "link" ? "view" : level;
-  const fixedVersionAllowed = effectiveLevel !== "edit";
+  const fixedVersionAllowed = effectiveLevel !== "edit" && effectiveLevel !== "contribute";
   const address = `${resourceApiUrl("artifacts", space, id)}/shares`;
   const artifactsPageUrl = `${window.location.origin}/app/artifacts`;
 
@@ -141,12 +153,16 @@ export function ArtifactShares({
     }
     setBusy(true);
     try {
-      const made = await apiSend<CreatedArtifactShare>("POST", address, {
+      const payload: Record<string, unknown> = {
         email: trimmedEmail,
         level: effectiveLevel,
         version: fixedVersionAllowed && versionMode === "fixed" ? currentVersion : null,
         expires_at: expiresAt,
-      });
+      };
+      if (target === "link" && keepsData) {
+        payload.shows_data = showsData;
+      }
+      const made = await apiSend<CreatedArtifactShare>("POST", address, payload);
       setCreated((earlier) => [made, ...earlier]);
       setCopiedText(null);
       setEmail("");
@@ -220,6 +236,22 @@ export function ArtifactShares({
             </label>
           </fieldset>
 
+          {target === "link" && keepsData && (
+            <div className="share-field-group">
+              <label className="share-radio">
+                <input
+                  type="checkbox"
+                  checked={showsData}
+                  onChange={(event) => setShowsData(event.target.checked)}
+                />
+                <span>Show saved shared data</span>
+              </label>
+              <p className="muted share-note">
+                Off by default. People with the link can read shared data, never change it.
+              </p>
+            </div>
+          )}
+
           {target === "email" && (
             <div className="share-field-group">
               <label className="share-label">
@@ -255,6 +287,21 @@ export function ArtifactShares({
                   />
                   <span>Comment</span>
                 </label>
+                {keepsData && (
+                  <label className="share-radio">
+                    <input
+                      type="radio"
+                      name="share-level"
+                      value="contribute"
+                      checked={level === "contribute"}
+                      onChange={() => {
+                        setLevel("contribute");
+                        setVersionMode("latest");
+                      }}
+                    />
+                    <span>Contribute</span>
+                  </label>
+                )}
                 <label className="share-radio">
                   <input
                     type="radio"
@@ -268,10 +315,22 @@ export function ArtifactShares({
                   />
                   <span>Edit</span>
                 </label>
-                {(level === "comment" || level === "edit") && (
+                {keepsData ? (
                   <p className="muted share-note">
-                    This person will see the names of people who comment.
+                    {level === "view" && "This person can read the saved shared data."}
+                    {level === "comment" &&
+                      "This person will see the names of people who comment, and can read the saved shared data."}
+                    {level === "contribute" &&
+                      "This person will see the names of people who comment, and can read and change the saved shared data (not the artifact itself)."}
+                    {level === "edit" &&
+                      "This person will see the names of people who comment, and can read and change the saved shared data."}
                   </p>
+                ) : (
+                  (level === "comment" || level === "edit") && (
+                    <p className="muted share-note">
+                      This person will see the names of people who comment.
+                    </p>
+                  )
                 )}
               </fieldset>
             </div>
@@ -303,7 +362,11 @@ export function ArtifactShares({
                 </label>
               </>
             ) : (
-              <p className="muted share-note">Edit always follows the latest version.</p>
+              <p className="muted share-note">
+                {effectiveLevel === "contribute"
+                  ? "Contribute always follows the latest version."
+                  : "Edit always follows the latest version."}
+              </p>
             )}
           </fieldset>
 
@@ -452,6 +515,7 @@ function ShareRow({
           {SHARE_LEVEL_LABELS[share.level]} ·{" "}
           {share.version === null ? "Latest version" : `Version ${share.version}`} ·{" "}
           {share.expires_at ? `Ends ${formatDate(share.expires_at)}` : "No end date"}
+          {share.email === null && share.shows_data ? " · Shows saved data" : ""}
         </span>
       </span>
       <span className="page-row-when">

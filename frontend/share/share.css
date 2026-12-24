@@ -118,6 +118,14 @@ button:disabled {
   font-size: var(--text-base);
 }
 
+.artifact-data-conflict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
 .disclosure {
   padding: 10px 12px;
   margin: 0 0 12px;

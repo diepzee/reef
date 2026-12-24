@@ -57,4 +57,17 @@ test("each kind loads only the libraries it needs", () => {
   expect(reactDoc).toContain(`${origin}/lib/sucrase.js`);
   expect(reactDoc).not.toContain(`${origin}/lib/mermaid.js`);
   expect(reactDoc).not.toContain("export default");
+  expect(reactDoc).toContain("window.storage");
+});
+
+test("keepsData=true tightens HTML meta CSP to drop CDN sites and enables window.storage", () => {
+  const origin = "https://view.reefwith.me";
+  const htmlData = buildSrcdoc("html", "<script>window.storage.get('a')</script>", "light", origin, "tok4", true);
+  expect(htmlData).not.toContain("cdnjs.cloudflare.com");
+  expect(htmlData).not.toContain("cdn.jsdelivr.net");
+  expect(htmlData).toContain("window.storage");
+  // window.storage shim must appear BEFORE the artifact's own first script.
+  expect(htmlData.indexOf("window.storage")).toBeLessThan(
+    htmlData.indexOf("window.storage.get('a')"),
+  );
 });

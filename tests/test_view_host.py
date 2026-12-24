@@ -245,16 +245,20 @@ async def test_empty_setting_preserves_existing_routes(viewer, monkeypatch):
         assert (await client.get("/frame")).status_code == 404
 
 
-def test_browser_tests_use_the_real_policy(viewer):
+@pytest.mark.parametrize(
+    ("name", "keeps_data"),
+    [("frame-headers.json", False), ("frame-data-headers.json", True)],
+)
+def test_browser_tests_use_the_real_policy(viewer, name, keeps_data):
     """The escape tests prove something only under the headers we really send."""
     slots = {
         "{app_origin}": "https://reef.test",
         "{view_origin}": "https://view.reef.test",
     }
-    text = Path("frontend/e2e/frame-headers.json").read_text()
+    text = (Path("frontend/e2e") / name).read_text()
     for slot, origin in slots.items():
         text = text.replace(slot, origin)
-    assert json.loads(text) == frame_headers()
+    assert json.loads(text) == frame_headers(keeps_data=keeps_data)
 
 
 def test_real_viewer_origin_slot():
@@ -265,3 +269,24 @@ def test_real_viewer_origin_slot():
     assert (
         '<meta name="reef-app-origin" content="__REEF_APP_ORIGIN__"' in path.read_text()
     )
+
+
+async def test_data_frame_excludes_external_libraries(viewer):
+    """A response header, not source markup, removes the two external library hosts."""
+    app = mcp.http_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        response = await client.get("http://view.reef.test/frame/data")
+        assert response.status_code == 200
+        policy = response.headers["content-security-policy"]
+        assert "cdnjs.cloudflare.com" not in policy
+        assert "cdn.jsdelivr.net" not in policy
+        assert "https://view.reef.test/lib/" in policy
+        assert "connect-src 'none'" in policy
+        assert "frame-src 'none'" in policy
+        assert (await client.get("http://reef.test/frame/data")).status_code == 404
+        assert (
+            "cdnjs.cloudflare.com"
+            in (await client.get("http://view.reef.test/frame")).headers[
+                "content-security-policy"
+            ]
+        )

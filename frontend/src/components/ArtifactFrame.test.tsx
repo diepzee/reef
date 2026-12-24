@@ -56,21 +56,21 @@ test("embeds <view origin>/frame with scripts and forms only, and waits for reef
   sendFrom(window, { type: "reef:ready" });
   expect(posted).toEqual([]);
 
-  // Ready from the frame itself triggers reef:show.
+  // Ready from the frame itself triggers reef:show with an incrementing show number.
   sendFrom(win, { type: "reef:ready" });
   expect(posted).toEqual([
     {
-      data: { type: "reef:show", kind: "html", source: "<h1>Hello</h1>", theme: "light" },
+      data: { type: "reef:show", show: 1, kind: "html", source: "<h1>Hello</h1>", theme: "light" },
       origin: "*",
     },
   ]);
 
-  // Changing theme re-sends reef:show with the new theme.
+  // Changing theme re-sends reef:show with the new theme and next show number.
   act(() => {
     setTheme("dark");
   });
   expect(posted[1]).toEqual({
-    data: { type: "reef:show", kind: "html", source: "<h1>Hello</h1>", theme: "dark" },
+    data: { type: "reef:show", show: 2, kind: "html", source: "<h1>Hello</h1>", theme: "dark" },
     origin: "*",
   });
 });
@@ -171,14 +171,23 @@ test("a pause the page recovered from leaves no mark, a freeze it is in does", (
       clock += 1_000;
       beat();
     }
-    slow.unmount();
+    act(() => {
+      window.dispatchEvent(new window.Event("pagehide"));
+    });
     expect(window.localStorage.getItem(key)).toBeNull();
+    slow.unmount();
 
     const frozen = renderFrame({ guardKey: key });
     sendFrom(frozen.container.querySelector("iframe")!.contentWindow, { type: "reef:ready" });
     clock += 5_000;
-    frozen.unmount();
+    act(() => {
+      window.dispatchEvent(new window.Event("pagehide"));
+    });
     expect(window.localStorage.getItem(key)).toBe("1");
+
+    // The app takes the preview away itself: the page works again.
+    frozen.unmount();
+    expect(window.localStorage.getItem(key)).toBeNull();
   } finally {
     performance.now = realNow;
     window.setInterval = realInterval;
@@ -228,4 +237,62 @@ test("unavailable localStorage leaves the frame behaving normally without throwi
   } finally {
     if (realStorage) Object.defineProperty(window, "localStorage", realStorage);
   }
+});
+
+test("keepsData uses /frame/data, forwards validated storage calls, and drops stale show answers", async () => {
+  const seenCalls: unknown[] = [];
+  let resolveSlow!: (v: { ok: true; result: unknown }) => void;
+  const storageBridge = (call: unknown) => {
+    seenCalls.push(call);
+    return new Promise<{ ok: true; result: unknown }>((resolve) => {
+      resolveSlow = resolve;
+    });
+  };
+  const { container } = renderFrame({
+    keepsData: true,
+    dataEnabled: true,
+    storageBridge,
+  } as Partial<Parameters<typeof ArtifactFrame>[0]>);
+  const iframe = container.querySelector("iframe")!;
+  expect(iframe.getAttribute("src")).toBe("https://view.reefwith.me/frame/data");
+
+  const posted: unknown[] = [];
+  const win = iframe.contentWindow!;
+  win.postMessage = ((data: unknown) => {
+    posted.push(data);
+  }) as typeof win.postMessage;
+
+  sendFrom(win, { type: "reef:ready" });
+  expect(posted[0]).toEqual({
+    type: "reef:show",
+    show: 1,
+    kind: "html",
+    source: "<h1>Hello</h1>",
+    theme: "light",
+    data: true,
+  });
+
+  // Valid storage call for show 1 reaches bridge; wrong show is ignored.
+  sendFrom(win, { type: "reef:storage", show: 99, id: "bad", op: "get", key: "k", shared: false });
+  expect(seenCalls.length).toBe(0);
+
+  sendFrom(win, { type: "reef:storage", show: 1, id: "c1", op: "get", key: "k", shared: false });
+  expect(seenCalls.length).toBe(1);
+
+  // Theme change bumps show to 2 BEFORE slow call resolves -> stale answer is never sent back!
+  act(() => {
+    setTheme("dark");
+  });
+  expect(posted[1]).toEqual({
+    type: "reef:show",
+    show: 2,
+    kind: "html",
+    source: "<h1>Hello</h1>",
+    theme: "dark",
+    data: true,
+  });
+  resolveSlow({ ok: true, result: { key: "k", value: "v", shared: false } });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(posted.length).toBe(2);
 });

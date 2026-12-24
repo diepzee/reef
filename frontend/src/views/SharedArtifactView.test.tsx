@@ -194,7 +194,7 @@ test("comment share shows comments without Edit, and draft comment survives swit
   show();
   expect(await screen.findByRole("heading", { name: "Comments" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-  expect(fetched).toContain("/api/shared/sh-1/comments");
+  await waitFor(() => expect(fetched).toContain("/api/shared/sh-1/comments"));
 
   const box = screen.getByLabelText("Add a comment") as HTMLTextAreaElement;
   fireEvent.change(box, { target: { value: "Check rent figure" } });
@@ -203,4 +203,106 @@ test("comment share shows comments without Edit, and draft comment survives swit
   const leaving = new window.Event("beforeunload", { cancelable: true });
   window.dispatchEvent(leaving);
   expect(leaving.defaultPrevented).toBe(true);
+});
+
+test("Stage 5: named share consent asks with somebody else, contribute allows commenting, and 409 reloads consent", async () => {
+  sharedArtifact = {
+    ...sharedArtifact,
+    kind: "html",
+    source: "<p>Tracker</p>",
+    level: "contribute",
+    data: { consent: "ask", may_write_shared: true, authors: null },
+  };
+  const { container } = show();
+
+  expect(
+    await screen.findByText(
+      "This artifact can remember what you enter. It was made or changed by somebody else. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+    ),
+  ).toBeTruthy();
+  expect(container.querySelector("iframe")).toBeNull();
+  // Contribute can comment, cannot edit.
+  expect(screen.getByRole("heading", { name: "Comments" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Erase shared data" })).toBeTruthy();
+
+  // Allow 409 reloads the new version and keeps asking.
+  sendFails = new FakeApiError(409, "version_conflict", "stale");
+  sharedArtifact = { ...sharedArtifact, version: 3, data: { consent: "ask", may_write_shared: true, authors: null } };
+  fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+  await waitFor(() =>
+    expect(sent[0]).toEqual(["PUT", "/api/shared/sh-1/data/consent", { version: 2 }]),
+  );
+  await waitFor(() => expect(container.textContent).toContain("v3"));
+  expect(container.querySelector("iframe")).toBeNull();
+
+  // Allow on v3 succeeds.
+  sendFails = null;
+  sharedArtifact = { ...sharedArtifact, version: 3, data: { consent: "allowed", may_write_shared: true, authors: null } };
+  fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+  await waitFor(() =>
+    expect(sent[1]).toEqual(["PUT", "/api/shared/sh-1/data/consent", { version: 3 }]),
+  );
+  await waitFor(() =>
+    expect(container.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://view.reefwith.me/frame/data",
+    ),
+  );
+  cleanup();
+
+  // Edit share hitting a 409 conflict reloads from the server before showing Preview (never runs new source under old consent).
+  sent = [];
+  fetched = [];
+  sharedArtifact = {
+    ...sharedArtifact,
+    kind: "html",
+    source: "<p>v2</p>",
+    version: 2,
+    level: "edit",
+    data: { consent: "allowed", may_write_shared: true, authors: null },
+  };
+  const editView = show();
+  await waitFor(() =>
+    expect(editView.container.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://view.reefwith.me/frame/data",
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByLabelText("Source"), { target: { value: "<p>my edit</p>" } });
+  sendFails = new FakeApiError(409, "version_conflict", "stale");
+  sharedArtifact = {
+    ...sharedArtifact,
+    version: 3,
+    source: "<p>someone else</p>",
+    data: { consent: "ask", may_write_shared: true, authors: null },
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText(/Someone saved version 3/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  expect(editView.container.querySelector("iframe")).toBeNull();
+  expect(await screen.findByText(/It was made or changed by somebody else\./)).toBeTruthy();
+});
+
+test("Stage 5: when loading again fails, the page says so and Allow works later", async () => {
+  sharedArtifact = {
+    ...sharedArtifact,
+    kind: "html",
+    source: "<p>Tracker</p>",
+    data: { consent: "ask", may_write_shared: false, authors: null },
+  };
+  const { container } = show();
+  await screen.findByRole("button", { name: "Allow" });
+  getFails = new Error("offline");
+  fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+  expect(await screen.findByText(/Reef could not open this right now/)).toBeTruthy();
+  expect(container.querySelector("iframe")).toBeNull();
+
+  getFails = null;
+  sharedArtifact = {
+    ...sharedArtifact,
+    data: { consent: "allowed", may_write_shared: false, authors: null },
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+  await waitFor(() => expect(container.querySelector("iframe")).not.toBeNull());
+  expect(screen.queryByText(/Reef could not open this right now/)).toBeNull();
 });

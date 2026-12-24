@@ -23,6 +23,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import yaml
 
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map
+from reef.artifact_data import export_data
 from reef.artifacts import sources_of
 from reef.attachments import S3ObjectStore
 from reef.config import get_settings
@@ -198,7 +199,7 @@ async def _current_artifacts(
     rows = (
         await Artifact.raw(
             "SELECT a.id, a.space_id, a.title, a.kind, a.description, a.version, "
-            "a.created_at, a.updated_at, v.id AS version_id, v.source "
+            "a.created_at, a.updated_at, v.id AS version_id, v.source, v.keeps_data "
             "FROM artifacts a JOIN artifact_versions v "
             "ON v.artifact_id = a.id AND v.number = a.version "
             "WHERE a.space_id = ANY({}) ORDER BY a.title, a.id",
@@ -219,6 +220,7 @@ async def _current_artifacts(
                 "based_on": sources.get(row["version_id"], []),
                 "version": row["version"],
                 "source": row["source"],
+                "keeps_data": row["keeps_data"],
                 "created": row["created_at"].isoformat(),
                 "updated": row["updated_at"].isoformat(),
             }
@@ -268,6 +270,7 @@ async def _dump_artifacts(
                     "space": space,
                     "id": str(artifact.id),
                     "version": version.number,
+                    "keeps_data": version.keeps_data,
                     "title": version.title,
                     "kind": artifact.kind,
                     "description": version.description,
@@ -372,10 +375,12 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
     grants = await export_shares(principal, [space.id for space in spaces])
     received = await shared_export(principal) if alias is None else []
     comments = await _comment_export(principal, aliases)
+    data = await export_data(principal, list(aliases), personal=alias is None)
 
     return _json_bytes(
         {
             "schema_version": 2,
+            **({"artifact_data": data} if data else {}),
             **({"artifact_comments": comments} if comments else {}),
             **({"artifact_shares": grants} if grants else {}),
             **({"shared_artifacts": received} if received else {}),
@@ -718,6 +723,9 @@ async def build_full_dump(
             .order_by(CallLog.called_at)
         ]
 
+        data = await export_data(principal, list(aliases))
+        if data:
+            archive.writestr("data/artifact-data.json", _json_bytes(data))
         artifact_payload = await _dump_artifacts(principal, aliases, archive)
         grants = await export_shares(principal, list(space_by_id))
         received = await shared_export(principal)

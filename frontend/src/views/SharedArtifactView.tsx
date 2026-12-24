@@ -19,12 +19,14 @@ import {
   type ReportReason,
 } from "../artifactSvg";
 import { ArtifactComments } from "../components/ArtifactComments";
+import { ArtifactDataBar, ArtifactDataQuestion } from "../components/ArtifactDataPanel";
 import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
 import { ReportArtifact } from "../components/ReportArtifact";
 import type { SharedArtifact } from "../types";
+import { useArtifactData } from "../useArtifactData";
 import { useMe } from "../useMe";
 import { usePassageSelection } from "../usePassageSelection";
 import { useUnsavedGuard } from "../useUnsavedGuard";
@@ -52,32 +54,42 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
   const selectableRef = useRef<HTMLDivElement | null>(null);
+  const loadSeqRef = useRef(0);
 
   useUnsavedGuard(unsavedEdit || unsavedComment);
 
   const address = `/api/shared/${encodeURIComponent(shareId)}`;
 
   const load = useCallback(
-    () =>
-      Promise.resolve()
+    () => {
+      const seq = ++loadSeqRef.current;
+      return Promise.resolve()
         .then(() => apiGet<SharedArtifact>(address))
         .then((loaded) => {
+          if (seq !== loadSeqRef.current) return;
           setArtifact(loaded);
           setError(null);
         })
-        .catch((failure: unknown) =>
+        .catch((failure: unknown) => {
+          if (seq !== loadSeqRef.current) return;
           setError(
             failure instanceof ApiError && failure.status === 404
               ? "This shared artifact is no longer available. The share may have been stopped, or it has ended."
               : "Reef could not open this right now. Check your connection and try again.",
-          ),
-        ),
+          );
+        });
+    },
     [address],
   );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const data = useArtifactData(address, artifact, load);
+  useEffect(() => {
+    if (data.needsConsent) setFullWindow(false);
+  }, [data.needsConsent]);
 
   useEffect(() => {
     if (!fullWindow) return;
@@ -92,7 +104,11 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
     artifact !== null &&
     (INLINE_PREVIEWED.includes(artifact.kind) ||
       (isFrameKind(artifact.kind) && viewOrigin !== null));
-  const mayComment = artifact !== null && (artifact.level === "comment" || artifact.level === "edit");
+  const mayComment =
+    artifact !== null &&
+    (artifact.level === "comment" ||
+      artifact.level === "contribute" ||
+      artifact.level === "edit");
   const tabs: Tab[] = [
     ...(previewed ? (["preview"] as const) : []),
     "source",
@@ -155,6 +171,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
         </button>
       </div>
 
+      {error && <div className="notice">{error}</div>}
       <div className="reading">
         <p className="disclosure">{VISITOR_DISCLAIMER}</p>
         <h1 className="reading-title">{artifact.title}</h1>
@@ -188,7 +205,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             version={artifact.version}
             viewOrigin={viewOrigin}
           />
-          {shown === "preview" && (
+          {shown === "preview" && !data.needsConsent && !data.erasing && (
             <button
               type="button"
               className="artifact-expand"
@@ -198,6 +215,19 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             </button>
           )}
         </div>
+
+        {artifact.data && (
+          <ArtifactDataBar
+            data={artifact.data}
+            withoutSaving={data.withoutSaving}
+            outOfDate={data.outOfDate}
+            onAllow={data.allow}
+            onStopAllowing={data.stopAllowing}
+            onEraseMine={() => data.erase(false)}
+            onEraseShared={() => data.erase(true)}
+            onReload={() => void load()}
+          />
+        )}
 
         {unsavedEdit && shown !== "edit" && (
           <p className="disclosure">
@@ -248,16 +278,31 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
               </div>
             )}
             <div className={fullWindow ? "artifact-fullscreen-body" : undefined}>
-              <ArtifactPreview
-                key={artifact.version}
-                kind={artifact.kind}
-                source={artifact.source}
-                title={artifact.title}
-                description={artifact.description}
-                viewOrigin={viewOrigin}
-                fullWindow={fullWindow}
-                guardKey={freezeKey("shared", shareId, artifact.version)}
-              />
+              {data.erasing ? (
+                <p className="muted">Erasing saved data…</p>
+              ) : data.needsConsent ? (
+                <ArtifactDataQuestion
+                  authors={null}
+                  isShared={true}
+                  notice={data.notice}
+                  onAllow={data.allow}
+                  onWithoutSaving={data.showWithoutSaving}
+                />
+              ) : (
+                <ArtifactPreview
+                  key={artifact.version}
+                  kind={artifact.kind}
+                  source={artifact.source}
+                  title={artifact.title}
+                  description={artifact.description}
+                  viewOrigin={viewOrigin}
+                  fullWindow={fullWindow}
+                  guardKey={freezeKey("shared", shareId, artifact.version)}
+                  keepsData={data.keepsData}
+                  dataEnabled={data.keepsData}
+                  storageQueue={data.queue}
+                />
+              )}
             </div>
           </div>
         )}
@@ -282,25 +327,17 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             <ArtifactEditor
               kind={artifact.kind}
               viewOrigin={viewOrigin}
+              keepsData={data.keepsData}
               initialTitle={artifact.title}
               initialDescription={artifact.description}
               initialSource={artifact.source}
               initialVersion={artifact.version}
               saveUrl={address}
               reloadUrl={address}
-              onSaved={(saved) =>
-                setArtifact((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        title: saved.title,
-                        description: saved.description,
-                        source: saved.source,
-                        version: saved.version,
-                      }
-                    : prev,
-                )
-              }
+              onSaved={() => {
+                // Load the version together with the reader's answer about it.
+                void load();
+              }}
               onDirtyChange={setUnsavedEdit}
             />
           </div>

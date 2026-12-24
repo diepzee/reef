@@ -412,7 +412,7 @@ async def test_all_tools_covered():
 def test_scenarios_are_well_formed():
     """Reads come before writes, ids are unique, and writes check the memory."""
     scenarios = load(SCENARIOS)
-    assert len(scenarios) == 44
+    assert len(scenarios) == 45
     ids = [scenario["id"] for scenario in scenarios]
     assert len(ids) == len(set(ids))
     kinds = [scenario["kind"] for scenario in scenarios]

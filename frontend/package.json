@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run dev.ts",
-    "build": "bun build ./index.html --outdir dist --minify && cp public/reef.svg public/reef-icon.png public/reef-touch-icon.png dist/ && bun run scripts/build-viewer.ts && bun run scripts/build-share.ts",
+    "build": "bun build ./index.html --outdir dist --production && cp public/reef.svg public/reef-icon.png public/reef-touch-icon.png dist/ && bun run scripts/build-viewer.ts && bun run scripts/build-share.ts",
     "build:viewer": "bun run scripts/build-viewer.ts",
     "build:share": "bun run scripts/build-share.ts",
     "test": "bun test"

@@ -1,0 +1,8 @@
+{
+  "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: {view_origin}/lib/; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors {app_origin}",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), clipboard-read=(), payment=()",
+  "Cache-Control": "no-cache",
+  "Origin-Agent-Cluster": "?1"
+}
