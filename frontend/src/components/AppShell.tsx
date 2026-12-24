@@ -181,6 +181,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (p === "/") return [{ label: "Spaces" }];
     if (p === "/index") return [{ label: "Index" }];
     if (p === "/artifacts") return [{ label: "Artifacts" }];
+    if (p.startsWith("/shared/")) {
+      return [
+        { label: "Artifacts", to: "/artifacts" },
+        { label: "Shared artifact" },
+      ];
+    }
     if (p === "/files") return [{ label: "Files" }];
     if (p === "/dreams") return [{ label: "Dream journal" }];
     if (p === "/memory") return [{ label: "Memory settings" }];

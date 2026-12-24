@@ -1,0 +1,134 @@
+/** Signed-in view of an artifact shared with you: preview, source, edit + 409, report. */
+
+import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+
+import type { Me } from "../types";
+import { MeContext } from "../useMe";
+
+class FakeApiError extends Error {
+  status: number;
+  code: string;
+  detail?: string;
+  constructor(status: number, code: string, detail?: string) {
+    super(detail || code);
+    this.status = status;
+    this.code = code;
+    this.detail = detail;
+  }
+}
+
+let sharedArtifact: Record<string, unknown> = {};
+let getFails: Error | null = null;
+let sendFails: Error | null = null;
+let sendResult: Record<string, unknown> = {};
+let sent: unknown[][] = [];
+
+mock.module("../api", () => ({
+  ApiError: FakeApiError,
+  apiGet: () => (getFails ? Promise.reject(getFails) : Promise.resolve(sharedArtifact)),
+  apiSend: (...call: unknown[]) => {
+    sent.push(call);
+    return sendFails ? Promise.reject(sendFails) : Promise.resolve(sendResult);
+  },
+  apiDownload: () => Promise.resolve(),
+}));
+
+const { default: SharedArtifactView } = await import("./SharedArtifactView");
+
+function show(viewOrigin: string | null = "https://view.reefwith.me") {
+  const me: Me = {
+    person_id: "p1",
+    email: "ada@example.com",
+    display_name: "Ada",
+    avatar: null,
+    view_origin: viewOrigin,
+  };
+  return render(
+    <MeContext.Provider value={{ me, setAvatar: () => {} }}>
+      <MemoryRouter initialEntries={["/shared/sh-1"]}>
+        <Routes>
+          <Route path="/shared/:shareId" element={<SharedArtifactView />} />
+        </Routes>
+      </MemoryRouter>
+    </MeContext.Provider>,
+  );
+}
+
+beforeEach(() => {
+  getFails = null;
+  sendFails = null;
+  sent = [];
+  sharedArtifact = {
+    share_id: "sh-1",
+    title: "Budget",
+    description: "Monthly numbers",
+    kind: "markdown",
+    source: "# Budget\n\nRent: 900",
+    version: 2,
+    created_at: "2026-12-24T09:00:00Z",
+    level: "view",
+  };
+  sendResult = { ...sharedArtifact, version: 3 };
+});
+
+afterEach(cleanup);
+
+test("view share shows preview and source, no edit tab, no history, and can report", async () => {
+  const { container } = show();
+  await waitFor(() => expect(container.querySelector("h1.reading-title")?.textContent).toBe("Budget"));
+  expect(screen.getByText("Made by somebody who uses Reef. Reef did not check it.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "History" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Report this page" }));
+  fireEvent.click(screen.getByLabelText("Harmful or dangerous content"));
+  fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+  expect(await screen.findByText(/Your report has been sent/)).toBeTruthy();
+  expect(sent).toEqual([["POST", "/api/shared/sh-1/report", { reason: "harmful" }]]);
+});
+
+test("edit share sends expected_version and preserves the person's text on 409", async () => {
+  sharedArtifact.level = "edit";
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  const textarea = screen.getByLabelText("Source") as HTMLTextAreaElement;
+  fireEvent.change(textarea, { target: { value: "# Budget\n\nRent: 950" } });
+
+  // Simulate a 409 conflict while someone else saved v3.
+  sendFails = new FakeApiError(409, "version_conflict", "stale");
+  sharedArtifact = { ...sharedArtifact, version: 3, source: "# Budget\n\nRent: 920" };
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(await screen.findByText(/Someone saved version 3/)).toBeTruthy();
+  // The person's draft is never overwritten.
+  expect(textarea.value).toBe("# Budget\n\nRent: 950");
+  expect(screen.getByText(/Rent: 920/)).toBeTruthy();
+  expect(sent[0]).toEqual([
+    "PUT",
+    "/api/shared/sh-1",
+    {
+      expected_version: 2,
+      title: "Budget",
+      description: "Monthly numbers",
+      source: "# Budget\n\nRent: 950",
+    },
+  ]);
+
+  // Saving again sends the advanced expected_version (3) and succeeds.
+  sendFails = null;
+  sendResult = { ...sharedArtifact, version: 4, source: "# Budget\n\nRent: 950" };
+  fireEvent.click(screen.getByRole("button", { name: "Save my version" }));
+  await waitFor(() => expect(screen.getByText("Saved version 4.")).toBeTruthy());
+  expect(sent[1]).toEqual([
+    "PUT",
+    "/api/shared/sh-1",
+    {
+      expected_version: 3,
+      title: "Budget",
+      description: "Monthly numbers",
+      source: "# Budget\n\nRent: 950",
+    },
+  ]);
+});

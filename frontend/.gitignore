@@ -1,5 +1,6 @@
 node_modules/
 dist/
 dist-view/
+dist-share/
 test-results/
 playwright-report/

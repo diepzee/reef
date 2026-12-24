@@ -2,22 +2,12 @@
 
 import { Link } from "react-router-dom";
 
+import { kindName } from "../artifactSvg";
 import { relativeTime } from "../relativeTime";
 import { artifactUrl } from "../resourceUrls";
 import type { ArtifactMeta } from "../types";
 
-/** What a person calls each kind. */
-const KINDS: Record<string, string> = {
-  html: "Web page",
-  react: "Interactive",
-  svg: "Image",
-  mermaid: "Diagram",
-  markdown: "Document",
-};
-
-export function kindName(kind: string): string {
-  return KINDS[kind] ?? kind;
-}
+export { kindName };
 
 export function ArtifactRows({ artifacts, showSpace = false }: {
   artifacts: ArtifactMeta[];
