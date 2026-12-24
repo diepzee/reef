@@ -5,10 +5,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 let artifacts: Record<string, unknown>[] = [];
+let shared: Record<string, unknown>[] = [];
 
 mock.module("../api", () => ({
   ApiError: class extends Error {},
-  apiGet: () => Promise.resolve({ artifacts }),
+  apiGet: (path: string) =>
+    Promise.resolve(path === "/api/shared" ? { shared } : { artifacts }),
   apiSend: () => Promise.resolve({}),
   apiDownload: () => Promise.resolve(),
 }));
@@ -30,7 +32,10 @@ function titles() {
   return [...document.querySelectorAll(".page-row-title")].map((title) => title.textContent);
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  shared = [];
+  cleanup();
+});
 
 test("lists each with a link and what kind it is", async () => {
   artifacts = [made("a1", "my team", "Costs", "html")];
@@ -59,4 +64,25 @@ test("without artifacts it says how to get one", async () => {
   artifacts = [];
   show();
   expect(await screen.findByText(/keep this in Reef/)).toBeTruthy();
+});
+
+test("lists artifacts shared with you without any space name", async () => {
+  artifacts = [];
+  shared = [
+    {
+      share_id: "sh-1",
+      title: "Team roadmap",
+      description: "Q1 milestones",
+      kind: "react",
+      version: 2,
+      created_at: "2026-12-24T07:08:29Z",
+      level: "edit",
+    },
+  ];
+  show();
+  expect(await screen.findByRole("heading", { name: "Shared with you" })).toBeTruthy();
+  const link = screen.getByRole("link", { name: /Team roadmap/ });
+  expect(link.getAttribute("href")).toBe("/shared/sh-1");
+  expect(link.textContent).toContain("Interactive");
+  expect(link.textContent).toContain("Edit");
 });
