@@ -264,7 +264,7 @@ def unknown_names(text: str, extra: set[str]) -> set[str]:
     """Find backticked words that look like tool names but are not.
 
     :param text: Markdown
-    :param extra: the words allowed besides the seventeen tools
+    :param extra: the words allowed besides the tools
     :returns: the words that are neither a tool nor allowed
     """
     looks_like_a_name = {w for w in backticked(text) if re.fullmatch(r"[a-z_]+", w)}

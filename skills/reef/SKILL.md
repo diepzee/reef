@@ -5,7 +5,7 @@ description: Read and maintain a person's private and shared long-term Reef memo
 
 # Reef
 
-Use the `reef` CLI as the command-line counterpart to Reef's seventeen MCP
+Use the `reef` CLI as the command-line counterpart to Reef's MCP
 tools. Each tool is a command; underscores become hyphens. Stdout is JSON, and
 application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named

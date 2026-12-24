@@ -342,7 +342,7 @@ def _confirmable(parser: argparse.ArgumentParser) -> None:
 
 
 def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
-    """Add one subcommand for each of the seventeen tools.
+    """Add one subcommand for each of the tools.
 
     :param sub: the subparsers of the main parser
     """

@@ -4,7 +4,7 @@
 
 ## What it does for a person
 
-An assistant gets seventeen tools, each matching something a person asks
+An assistant gets a small set of tools, each matching something a person asks
 for: "what do I know about…", "remember this", "add to my training log",
 "undo that". Before 20 November there were 31 tools that mirrored the
 database (read, write, edit, delete, list, for each kind of thing). Weaker
@@ -32,10 +32,11 @@ interface can reuse it.
 | `undo` | `maintain.py` | Restore an earlier version of an engram or artifact, or undo a dream |
 | `forget` | `maintain.py` | Delete an engram, artifact or file for good. Staged |
 | `share` | `share.py` | Move a personal engram, or one section, into a shared space. Staged |
+| `share_artifact` | `artifact_sharing.py` | Share one artifact with a link or an address, or stop that. Staged. See [artifacts.md](artifacts.md) |
 | `instruct` | `share.py` | Replace the persona (`meta/persona.md`). Staged |
 | `search`, `fetch` | `connector.py` | The fixed pair that ChatGPT-style connectors expect |
 
-**Staged tools** (`share`, `forget`, `instruct`, and `write` with
+**Staged tools** (`share`, `share_artifact`, `forget`, `instruct`, and `write` with
 "replaces", and `undo` of a dream) take two calls. The first changes
 nothing and returns the effect in plain words and a token. The assistant
 shows the person, waits for a yes, then calls again with the token as
@@ -44,7 +45,8 @@ and once (`used_write_tokens`, RUG-97). See `methods/staged.py`.
 
 **The reason.** Every tool except `search` and `fetch` takes a `reason`:
 the assistant's own words for why it called. It is kept only in the call
-log (see [usage-and-logs.md](usage-and-logs.md)).
+log (see [usage-and-logs.md](usage-and-logs.md)). `share_artifact` leaves it
+out, so that a link repeated there is never kept.
 
 **Parts of long engrams.** `REEF_SEARCH_PARTS` is off by default. When enabled,
 copy `recall.read_more` to open a positional window around a passage, possibly

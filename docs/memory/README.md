@@ -39,7 +39,7 @@ Two layers were planned on top of that (RUG-20):
 | Page | What it covers |
 |---|---|
 | [search.md](search.md) | Words, meaning, the merge of the two, reranking, passages, typed codes, files beside engrams, per-account Memory settings |
-| [tools.md](tools.md) | The seventeen workflow tools that assistants call |
+| [tools.md](tools.md) | The workflow tools that assistants call |
 | [spaces-and-sharing.md](spaces-and-sharing.md) | Personal and shared spaces, members, `share`, the "Allow outside AI" setting |
 | [links.md](links.md) | Wiki links, typed links, replaced engrams |
 | [usage-and-logs.md](usage-and-logs.md) | The usage log and activation, the search log, the call log, totals across people |
