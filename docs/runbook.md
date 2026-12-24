@@ -788,6 +788,11 @@ across missed nights. The bucket audit detected the missing 10 Dec run and
 passed for 22 Dec. A forced pg_dump failure reached the initial local HTTP receiver before the switch to Logfire.
 Logfire recorded one notification for each isolated drill. Inbox receipt was not confirmed.
 
+**24 Dec 2026 drill.** The first nightly dump after the login was renamed to
+`reef_app` (RUG-209), from 03:01:20 UTC (30,979,952 bytes), restored and passed
+all checks in 5.8 seconds. Counts were again 5 people, 12 memberships, 79
+engrams and 543 attachments.
+
 **File recovery (RUG-203).** Original bytes are outside the dump. After each
 nightly dump, `scripts/backup.py` copies every ready file that has no copy yet
 from `reef` to `files/` in `reef-backups`. It checks size and the key's
