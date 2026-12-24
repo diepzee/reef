@@ -6,8 +6,12 @@
  * nowhere else: never in storage, `document.title`, any link, or the console.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import {
+  createPublicLinkStorageBridge,
+  createRejectedStorageBridge,
+} from "../src/artifactStorage";
 import {
   INLINE_PREVIEWED,
   UNSHOWN_PLURALS,
@@ -17,6 +21,7 @@ import {
 } from "../src/artifactSvg";
 import { ArtifactPreview } from "../src/components/ArtifactPreview";
 import { ReportArtifact } from "../src/components/ReportArtifact";
+import type { PublicArtifactDataState } from "../src/types";
 
 export interface PublicSharedArtifact {
   title: string;
@@ -26,6 +31,7 @@ export interface PublicSharedArtifact {
   version: number;
   created_at: string;
   view_origin: string | null;
+  data?: PublicArtifactDataState | null;
 }
 
 export const REFUSAL_TEXT =
@@ -134,6 +140,17 @@ export function ShareApp() {
   }
 
   const viewOrigin = artifact?.view_origin || null;
+  const keepsData = artifact?.data != null;
+  const showsData = artifact?.data?.shows === true;
+  const artifactVersion = artifact?.version ?? 0;
+  const storageBridge = useMemo(() => {
+    if (!keepsData) return undefined;
+    if (showsData) {
+      return createPublicLinkStorageBridge({ token, version: artifactVersion });
+    }
+    return createRejectedStorageBridge("Saved data is not shared on this link.");
+  }, [keepsData, showsData, token, artifactVersion]);
+
   const previewed =
     artifact !== null &&
     (INLINE_PREVIEWED.includes(artifact.kind) ||
@@ -215,6 +232,14 @@ export function ShareApp() {
               )}
             </div>
 
+            {keepsData && (
+              <p className="disclosure">
+                {showsData
+                  ? "This page shows saved shared data. Nothing you enter here is saved."
+                  : "Saved data is not shared on this link. Nothing you enter here is saved."}
+              </p>
+            )}
+
             {shown === "preview" && (
               <div
                 className={fullWindow ? "artifact-fullscreen" : "artifact-stage"}
@@ -239,6 +264,9 @@ export function ShareApp() {
                     description={artifact.description}
                     viewOrigin={viewOrigin}
                     fullWindow={fullWindow}
+                    keepsData={keepsData}
+                    dataEnabled={keepsData}
+                    storageBridge={storageBridge}
                   />
                 </div>
               </div>

@@ -10,9 +10,10 @@
  * computed results at rest and raw formulas while edited.
  */
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { ApiError, apiGet, apiSend } from "../api";
+import { createRejectedStorageBridge } from "../artifactStorage";
 import { isFrameKind } from "../artifactSvg";
 import { APP_BASE } from "../markdown";
 import { ArtifactPreview } from "./ArtifactPreview";
@@ -29,6 +30,7 @@ export interface ArtifactEditorProps {
   kind: string;
   space?: string;
   viewOrigin: string | null;
+  keepsData?: boolean;
   initialTitle: string;
   initialDescription: string;
   initialSource: string;
@@ -60,6 +62,7 @@ export function ArtifactEditor({
   kind,
   space = "",
   viewOrigin,
+  keepsData = false,
   initialTitle,
   initialDescription,
   initialSource,
@@ -69,6 +72,13 @@ export function ArtifactEditor({
   onSaved,
   onDirtyChange,
 }: ArtifactEditorProps) {
+  const previewStorageBridge = useMemo(
+    () =>
+      keepsData
+        ? createRejectedStorageBridge("This preview does not read or save data.")
+        : undefined,
+    [keepsData],
+  );
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [source, setSource] = useState(initialSource);
@@ -313,6 +323,9 @@ export function ArtifactEditor({
           <SheetEditor source={source} onChange={setSource} />
         ) : preview && canPreview ? (
           <div className="artifact-editor-preview">
+            {keepsData && isFrameKind(kind) && (
+              <p className="disclosure">This preview runs without saved data.</p>
+            )}
             <ArtifactPreview
               kind={kind}
               source={source}
@@ -320,6 +333,9 @@ export function ArtifactEditor({
               description={description}
               space={space}
               viewOrigin={viewOrigin}
+              keepsData={keepsData}
+              dataEnabled={keepsData}
+              storageBridge={previewStorageBridge}
               onWikiNavigate={
                 space ? (to) => window.open(APP_BASE + to, "_blank", "noopener") : undefined
               }

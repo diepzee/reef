@@ -194,7 +194,7 @@ test("comment share shows comments without Edit, and draft comment survives swit
   show();
   expect(await screen.findByRole("heading", { name: "Comments" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-  expect(fetched).toContain("/api/shared/sh-1/comments");
+  await waitFor(() => expect(fetched).toContain("/api/shared/sh-1/comments"));
 
   const box = screen.getByLabelText("Add a comment") as HTMLTextAreaElement;
   fireEvent.change(box, { target: { value: "Check rent figure" } });
@@ -203,4 +203,36 @@ test("comment share shows comments without Edit, and draft comment survives swit
   const leaving = new window.Event("beforeunload", { cancelable: true });
   window.dispatchEvent(leaving);
   expect(leaving.defaultPrevented).toBe(true);
+});
+
+test("Stage 5: named share consent asks with The maker and contribute level allows commenting", async () => {
+  sharedArtifact = {
+    ...sharedArtifact,
+    kind: "html",
+    source: "<p>Tracker</p>",
+    level: "contribute",
+    data: { consent: "ask", may_write_shared: true, author_name: null },
+  };
+  const { container } = show();
+
+  expect(
+    await screen.findByText(
+      "This artifact can remember what you enter. The maker made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+    ),
+  ).toBeTruthy();
+  expect(container.querySelector("iframe")).toBeNull();
+  // Contribute can comment, cannot edit.
+  expect(screen.getByRole("heading", { name: "Comments" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Erase shared data" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+  await waitFor(() =>
+    expect(sent[0]).toEqual(["PUT", "/api/shared/sh-1/data/consent", { version: 2 }]),
+  );
+  await waitFor(() =>
+    expect(container.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://view.reefwith.me/frame/data",
+    ),
+  );
 });

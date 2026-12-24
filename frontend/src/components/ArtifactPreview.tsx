@@ -10,6 +10,7 @@
 
 import { useMemo, useState, type MouseEvent } from "react";
 
+import type { StorageBridge } from "../artifactStorage";
 import { isFrameKind, svgImage } from "../artifactSvg";
 import { slugify } from "../engramOutline";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
@@ -28,6 +29,14 @@ export interface ArtifactPreviewProps {
   fullWindow?: boolean;
   /** Per-artifact-and-version freeze-guard key; omit on public link pages. */
   guardKey?: string;
+  /** True when this version keeps data: opens `/frame/data` with no outside CDN sites. */
+  keepsData?: boolean;
+  /** True when `reef:show` bridges `window.storage` calls to the app. */
+  dataEnabled?: boolean;
+  /** App-side bridge answering validated `reef:storage` calls. */
+  storageBridge?: StorageBridge;
+  /** Incrementing counter to force a fresh `reef:show` (e.g. after erasing data). */
+  showResetKey?: number;
   onWikiNavigate?: (to: string) => void;
 }
 
@@ -40,6 +49,10 @@ export function ArtifactPreview({
   viewOrigin,
   fullWindow = false,
   guardKey,
+  keepsData = false,
+  dataEnabled = false,
+  storageBridge,
+  showResetKey = 0,
   onWikiNavigate,
 }: ArtifactPreviewProps) {
   const [broken, setBroken] = useState(false);
@@ -105,6 +118,10 @@ export function ArtifactPreview({
         title={title}
         fullWindow={fullWindow}
         guardKey={guardKey}
+        keepsData={keepsData}
+        dataEnabled={dataEnabled}
+        storageBridge={storageBridge}
+        showResetKey={showResetKey}
       />
     );
   }

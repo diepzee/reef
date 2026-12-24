@@ -207,3 +207,50 @@ test("public page renders slides with hash-safe jump links and sheets with evalu
   expect(await screen.findByText("30")).toBeTruthy();
   expect(screen.getByText("Sheet · v1")).toBeTruthy();
 });
+
+test("Stage 5: public link with keeps_data uses /frame/data and shows read-only notice", async () => {
+  nextResponse = () =>
+    new Response(
+      JSON.stringify({
+        title: "Shared tracker",
+        description: "Team entries",
+        kind: "html",
+        source: "<p>Tracker</p>",
+        version: 2,
+        created_at: "2026-12-24T10:00:00Z",
+        view_origin: "https://view.reefwith.me",
+        data: { shows: true },
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  const { container } = render(<ShareApp />);
+  expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Shared tracker");
+  expect(container.querySelector("iframe")!.getAttribute("src")).toBe(
+    "https://view.reefwith.me/frame/data",
+  );
+  expect(screen.getByText(/shows saved shared data/i)).toBeTruthy();
+  // Link visitor is never asked for consent.
+  expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+  cleanup();
+
+  nextResponse = () =>
+    new Response(
+      JSON.stringify({
+        title: "Hidden data tracker",
+        description: "Team entries",
+        kind: "html",
+        source: "<p>Tracker</p>",
+        version: 2,
+        created_at: "2026-12-24T10:00:00Z",
+        view_origin: "https://view.reefwith.me",
+        data: { shows: false },
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  const res2 = render(<ShareApp />);
+  expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Hidden data tracker");
+  expect(res2.container.querySelector("iframe")!.getAttribute("src")).toBe(
+    "https://view.reefwith.me/frame/data",
+  );
+  expect(screen.getByText(/Saved data is not shared on this link/i)).toBeTruthy();
+});

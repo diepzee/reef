@@ -678,3 +678,132 @@ test("Point 3: typing into the editor while Save is in flight keeps the new text
   fireEvent.click(screen.getByRole("button", { name: "Preview" }));
   expect(screen.getByText(/Your changes are not saved yet/)).toBeTruthy();
 });
+
+test("Stage 5: consent question appears before the frame mounts; Allow and Show without saving work", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  artifact.artifact_kind = "html";
+  artifact.data = { consent: "ask", may_write_shared: true, author_name: "Alice" };
+  const { container } = show();
+
+  expect(
+    await screen.findByText(
+      "This artifact can remember what you enter. Alice made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+    ),
+  ).toBeTruthy();
+  // Frame must NOT exist before the reader answers the question.
+  expect(container.querySelector("iframe")).toBeNull();
+  // Erase my data is still reachable without granting consent.
+  expect(screen.getByRole("button", { name: "Erase my data" })).toBeTruthy();
+
+  // Choosing "Show without saving" mounts /frame/data without calling consent API, and shows the exact notice.
+  fireEvent.click(screen.getByRole("button", { name: "Show without saving" }));
+  expect(screen.getByText("Nothing is saved. Do not enter anything private.")).toBeTruthy();
+  expect(container.querySelector("iframe")?.getAttribute("src")).toBe(
+    "https://view.reefwith.me/frame/data",
+  );
+  expect(sent).toEqual([]);
+
+  // Clicking "Allow saving" sends PUT .../data/consent with version, then Stop allowing sends DELETE .../data/consent.
+  fireEvent.click(screen.getByRole("button", { name: "Allow saving" }));
+  await waitFor(() =>
+    expect(sent[0]).toEqual([
+      "PUT",
+      `/api/artifacts/my%20team/${ID}/data/consent`,
+      { version: 3 },
+    ]),
+  );
+  expect(await screen.findByRole("button", { name: "Stop allowing" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Stop allowing" }));
+  await waitFor(() =>
+    expect(sent[1]).toEqual(["DELETE", `/api/artifacts/my%20team/${ID}/data/consent`]),
+  );
+  // Taking consent back unmounts the frame and asks again.
+  await waitFor(() => expect(container.querySelector("iframe")).toBeNull());
+  expect(
+    screen.getByText(/This artifact can remember what you enter\. Alice made this version\./),
+  ).toBeTruthy();
+});
+
+test("Stage 5: share form offers Contribute and Show saved shared data only when keeps_data is true", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  sharesPayload = { shares: [], blocked: false, may_share: true, may_write: true };
+  artifact.artifact_kind = "html";
+  artifact.data = null;
+
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  expect(screen.queryByLabelText("Show saved shared data")).toBeNull();
+  fireEvent.click(screen.getByLabelText("One e-mail address"));
+  expect(screen.queryByLabelText("Contribute")).toBeNull();
+  cleanup();
+
+  artifact.data = { consent: "own", may_write_shared: true, author_name: "Wouter" };
+  shareCreateResponse = {
+    id: "s-data-link",
+    email: null,
+    level: "view",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T12:00:00Z",
+    created_by_name: "Wouter",
+    stopped_at: null,
+    shows_data: true,
+    url: "https://reefwith.me/a#tok-data",
+  };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  const showDataCheckbox = screen.getByLabelText("Show saved shared data") as HTMLInputElement;
+  expect(showDataCheckbox.checked).toBe(false);
+  fireEvent.click(showDataCheckbox);
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  await waitFor(() =>
+    expect(sent[0]).toEqual([
+      "POST",
+      `/api/artifacts/my%20team/${ID}/shares`,
+      { email: null, level: "view", version: null, expires_at: null, shows_data: true },
+    ]),
+  );
+
+  // Switch to e-mail: Contribute is offered, locks to latest version, and discloses comment author names.
+  fireEvent.click(screen.getByLabelText("One e-mail address"));
+  fireEvent.click(screen.getByLabelText("Contribute"));
+  expect(screen.getByText(/will see the names of people who comment/)).toBeTruthy();
+  expect(screen.getByText(/Contribute always follows the latest version/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("E-mail address"), {
+    target: { value: "sam@example.com" },
+  });
+  shareCreateResponse = {
+    id: "s-contrib",
+    email: "sam@example.com",
+    level: "contribute",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T12:01:00Z",
+    created_by_name: "Wouter",
+    stopped_at: null,
+  };
+  fireEvent.click(screen.getAllByRole("button", { name: "Share" })[1]!);
+  await waitFor(() =>
+    expect(sent[1]).toEqual([
+      "POST",
+      `/api/artifacts/my%20team/${ID}/shares`,
+      { email: "sam@example.com", level: "contribute", version: null, expires_at: null },
+    ]),
+  );
+});
+
+test("Stage 5: editor draft preview for keeps_data artifact runs without saved data and says so", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  sharesPayload = { shares: [], blocked: false, may_share: true, may_write: true };
+  artifact.artifact_kind = "html";
+  artifact.data = { consent: "own", may_write_shared: true, author_name: "Wouter" };
+
+  const { container } = show();
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  fireEvent.click(screen.getByRole("button", { name: "Preview draft" }));
+  expect(screen.getByText("This preview runs without saved data.")).toBeTruthy();
+  const frames = container.querySelectorAll("iframe");
+  expect(frames.length).toBe(1);
+  expect(frames[0]!.getAttribute("src")).toBe("https://view.reefwith.me/frame/data");
+});
