@@ -41,7 +41,10 @@ export const MAX_STRING_LENGTH = 32_767;
 export const MAX_TOTAL_DISPLAY_CHARS = 2_000_000;
 
 const MAX_TOTAL_OPS = 2_000_000;
+/** How deep one formula may nest. */
 const MAX_DEPTH = 128;
+/** How deep an answer may go, over long sums and cells that refer to each other. */
+const MAX_EVAL_DEPTH = 512;
 const MAX_TIME_MS = 400;
 const MAX_COL_INDEX = 16_383; // Excel XFD
 const MAX_ROW_INDEX = 1_048_575;
@@ -1061,23 +1064,17 @@ export function formatCellValue(value: CellValue): string {
 }
 
 /** Extract single-cell `ref` children from an AST node for iterative dependency priming. */
-function collectDirectRefs(node: AstNode, out: Array<{ row: number; col: number }>): void {
-  switch (node.type) {
-    case "ref":
-      out.push({ row: node.row, col: node.col });
-      return;
-    case "unary":
-      collectDirectRefs(node.arg, out);
-      return;
-    case "binary":
-      collectDirectRefs(node.left, out);
-      collectDirectRefs(node.right, out);
-      return;
-    case "call":
-      for (const arg of node.args) collectDirectRefs(arg, out);
-      return;
-    default:
-      return;
+function collectDirectRefs(root: AstNode, out: Array<{ row: number; col: number }>): void {
+  // A stack of its own: `=1+1+1…` nests as deep as the formula is long.
+  const pending: AstNode[] = [root];
+  while (pending.length > 0) {
+    const node = pending.pop()!;
+    if (node.type === "ref") out.push({ row: node.row, col: node.col });
+    else if (node.type === "unary") pending.push(node.arg);
+    else if (node.type === "binary") pending.push(node.right, node.left);
+    else if (node.type === "call") {
+      for (let i = node.args.length - 1; i >= 0; i -= 1) pending.push(node.args[i]!);
+    }
   }
 }
 
@@ -1212,7 +1209,7 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
     }
 
     if (budgetExceeded || !tick()) return err("#CALC!");
-    if (depth > MAX_DEPTH) return err("#CALC!");
+    if (depth > MAX_EVAL_DEPTH) return err("#CALC!");
     if (visiting[idx] === 1) return err("#CIRC!");
 
     visiting[idx] = 1;
@@ -1722,7 +1719,7 @@ export function evaluateSheet(rawRows: string[][]): SheetEvalResult {
 
   function evalNode(node: AstNode, depth: number): CellValue {
     if (budgetExceeded || !tick()) return err("#CALC!");
-    if (depth > MAX_DEPTH) return err("#CALC!");
+    if (depth > MAX_EVAL_DEPTH) return err("#CALC!");
 
     switch (node.type) {
       case "number":

@@ -410,3 +410,11 @@ describe("whole-sheet safety caps", () => {
     expect(res.display[0]![0]).toBe("#CALC!");
   });
 });
+
+test("a formula as long as a sheet may be never overflows the stack", () => {
+  for (const operator of ["+1", "&1", "=1", "^1", "%"]) {
+    const shown = evaluateSheet(parseCsv(`=1${operator.repeat(49_000)},still here`)).display[0]!;
+    expect(shown).toEqual(["#CALC!", "still here"]);
+  }
+  expect(evaluateSheet(parseCsv(`=1${"+1".repeat(300)}`)).display[0]).toEqual(["301"]);
+});
