@@ -126,12 +126,19 @@ artifact holds nothing about its reader.
   256-bit token only the hash is stored, so a link is shown once.
 - **Anyone with a link gets `view`, never more.** Changing needs a named person
   who is signed in with that verified address.
-- **The database decides.** Named shares go through row security on
-  `artifacts` and `artifact_versions`. A link is read by one
-  `SECURITY DEFINER` function that takes the token's hash and returns one
-  version of one artifact, or nothing.
-- **A share reveals the artifact only:** not the space's name, its members, the
-  history before the shared version, or the engrams linked or used.
+- **The database decides.** Outsiders get no row access to `artifacts` or
+  `artifact_versions`: a row also holds the space, the author and later titles,
+  and existing searches would start to return it. Named people and links go
+  through narrow `SECURITY DEFINER` functions, which return only the version the
+  share covers. A link's function takes the token's hash; a named person's takes
+  the person from the session. Members of the space keep row security.
+- **A share shows one version:** the fixed one, with the title it had then, or
+  the current one. `edit` always follows the current one, so that editors see
+  what they saved.
+- **Deleting an account removes** the shares that person made and those to their
+  address.
+- **A share reveals the artifact only:** not the space's name, its members, any
+  other version, or the engrams linked or used.
 - **Who may share:** whoever may write in the space. Each member sees which
   shares exist and any writer may stop one.
 - **A share lives only as long as its maker may write in the space.** Otherwise
@@ -157,7 +164,7 @@ artifact holds nothing about its reader.
   the space each close it on the next request. Test.
 - [ ] **S2.4** A wrong, stopped, expired and never-existing token get the same
   answer. Test.
-- [ ] **S2.5** No answer to a visitor holds the space, a member, an earlier
+- [ ] **S2.5** No answer to a visitor holds the space, a member, another
   version or an engram's name. Test on the complete answer.
 - [ ] **S2.6** A share fixed to a version keeps showing it after a change; one
   on the latest follows. Test.
