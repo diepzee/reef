@@ -251,6 +251,11 @@ something as a signed-in person carry the CSRF header, as elsewhere.
 - **Export, made on Reef's own servers:** document to Word and PDF, slides to
   PowerPoint and PDF, sheet to Excel and CSV; an image or diagram to PNG in the
   browser; every kind as its source.
+- **The app saves** with `PUT /api/artifacts/<space>/<id>` and `{expected_version,
+  title, description, source}`, the same shape as for a shared artifact. It
+  answers with the new version, 404, or 409 when stale.
+- **A sheet's formulas** are kept as written, such as `=B2*12`. The app works
+  them out to show results; the source never holds a result.
 - **Whiteboards, animation and 3D** are web pages from stage 1. They get no
   editor of their own; that is a deliberate gap with Claude.
 
