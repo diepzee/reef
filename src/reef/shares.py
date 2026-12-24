@@ -58,7 +58,9 @@ def _payload(row: dict) -> dict:
     :returns: JSON-compatible fields
     """
     return {
-        key: value.isoformat()
+        key: (
+            value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+        ).isoformat()
         if isinstance(value, datetime)
         else str(value)
         if isinstance(value, UUID)
@@ -85,7 +87,19 @@ async def _query(sql: str, *values) -> list[dict]:
             "artifact_source",
         }:
             raise ArtifactRefused(error.message) from None
-        raise ShareRefused() from None
+        if error.sqlstate == "P0001" and error.message == "share_limit":
+            raise ShareRefused("share_limit") from None
+        if (
+            error.sqlstate == "23503"
+            and error.constraint_name == "artifact_share_version"
+        ) or (
+            error.sqlstate == "42501"
+            and sql.startswith("INSERT INTO artifact_shares")
+            and error.message
+            == 'new row violates row-level security policy for table "artifact_shares"'
+        ):
+            raise ShareRefused() from None
+        raise
 
 
 async def make_share(
@@ -219,7 +233,7 @@ async def read_shared(principal: Principal, share: str | UUID) -> dict | None:
 
 
 async def shared_with(principal: Principal) -> list[dict]:
-    """List only the versions currently shared with this verified address.
+    """List at most 200 source-free summaries, with known makers first.
 
     :param principal: the authenticated reader
     :returns: visitor-safe projections with opaque share ids
@@ -227,9 +241,63 @@ async def shared_with(principal: Principal) -> list[dict]:
     async with transaction_scope():
         await arm(principal)
         return [
-            _payload(row)
+            _payload({key: value for key, value in row.items() if key != "known_maker"})
             for row in await _query("SELECT * FROM reef_shared_artifacts()")
         ]
+
+
+async def shared_index(principal: Principal) -> dict:
+    """Name only shares from current space connections; count every other one.
+
+    :param principal: the authenticated reader
+    :returns: up to ten titles and refs, and an optional count without identities
+    """
+    async with transaction_scope():
+        await arm(principal)
+        rows = await _query("SELECT * FROM reef_shared_index()")
+    known = [
+        {"title": row["title"], "ref": "share:" + str(row["share_id"])}
+        for row in rows
+        if row["share_id"]
+    ]
+    others = rows[0]["other_count"] if rows else 0
+    return ({"shared_with_you": known} if known else {}) | (
+        {"shared_by_others": others} if others else {}
+    )
+
+
+async def shared_export(principal: Principal) -> list[dict]:
+    """Export all covered versions, reading each source through its narrow grant.
+
+    :param principal: the authenticated reader
+    :returns: safe version projections, without the web list's cap
+    """
+    async with transaction_scope():
+        await arm(principal)
+        identifiers = await _query("SELECT * FROM reef_shared_export_ids()")
+        result = []
+        for row in identifiers:
+            found = await read_shared(principal, row["share_id"])
+            if found is not None:
+                result.append(found)
+        return result
+
+
+async def dismiss_share(principal: Principal, share: str) -> bool:
+    """Permanently stop a named grant as its recipient, including while blocked.
+
+    :param principal: the authenticated recipient
+    :param share: the opaque share id
+    :returns: whether this person's share was stopped
+    """
+    identifier = _id(share)
+    if identifier is None:
+        return False
+    async with transaction_scope():
+        await arm(principal)
+        return bool(
+            await _query("SELECT * FROM reef_dismiss_shared_artifact({})", identifier)
+        )
 
 
 async def export_shares(principal: Principal, space_ids: list[UUID]) -> list[dict]:

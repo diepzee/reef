@@ -320,7 +320,7 @@ async def test_public_exception_and_json_text_never_reach_tracing(
         for body in (f'{{"token":"{token}"', f'{{"token":"{token}","reason":"other"}}'):
             assert (
                 await client.post(public_shares.READ_PATH, content=body)
-            ).status_code == 404
+            ).status_code == (404 if body.endswith('"') else 503)
             assert (
                 await client.post(public_shares.REPORT_PATH, content=body)
             ).status_code == 204
@@ -354,7 +354,7 @@ async def test_unexpected_failures_name_only_the_route_and_error_class(
     monkeypatch.setattr(routes_shares, "shared_with", failure)
     _login(api, shared_world[0])
     body = {"token": token, "reason": "other"}
-    assert (await api.post("/api/shared/link", json=body)).status_code == 404
+    assert (await api.post("/api/shared/link", json=body)).status_code == 503
     assert (await api.post("/api/shared/link/report", json=body)).status_code == 204
     assert (await api.get("/api/shared")).status_code == 500
     named = await api.post(f"/api/shared/{uuid4()}/report", json=body, headers=CSRF)

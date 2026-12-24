@@ -48,7 +48,7 @@ from reef.models import (
     Revision,
     SearchLog,
 )
-from reef.shares import export_shares, shared_with
+from reef.shares import export_shares, shared_export
 from reef.spaces import display_names, member_names
 
 _NO_TEXT = (None, "not_read")
@@ -339,7 +339,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
     engram_paths = {engram.id: engram.path for engram in engrams}
     artifacts = await _current_artifacts(principal, [space.id for space in spaces])
     grants = await export_shares(principal, [space.id for space in spaces])
-    received = await shared_with(principal) if alias is None else []
+    received = await shared_export(principal) if alias is None else []
 
     return _json_bytes(
         {
@@ -687,7 +687,7 @@ async def build_full_dump(
 
         artifact_payload = await _dump_artifacts(principal, aliases, archive)
         grants = await export_shares(principal, list(space_by_id))
-        received = await shared_with(principal)
+        received = await shared_export(principal)
         if grants:
             archive.writestr("data/artifact-shares.json", _json_bytes(grants))
         if received:

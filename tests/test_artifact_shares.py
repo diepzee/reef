@@ -408,9 +408,7 @@ async def test_existing_discovery_does_not_change_with_a_named_share(shared_worl
             await find.load_index(caller, "look"),
             await find.catch_up(caller, "look", since="2026-01-01T00:00:00"),
         )
-    assert after[2].pop("shared_with_you") == [
-        {"title": "Later title", "ref": "share:" + share["id"]}
-    ]
+    assert after[2].pop("shared_by_others") == 1
     assert before == after
 
 
@@ -681,6 +679,12 @@ def test_frozen_migration_contains_the_current_share_policy():
     from reef.share_schema import share_statements
 
     assert STATEMENTS[3:] == share_statements()
+    listing = next(
+        sql
+        for sql in STATEMENTS
+        if sql.startswith("CREATE OR REPLACE FUNCTION public.reef_shared_artifacts()")
+    )
+    assert "known_maker boolean" in listing
 
 
 async def test_database_errors_do_not_expose_link_credentials(

@@ -208,8 +208,6 @@ async def share_artifact(
             item = await get_artifact(caller.principal, space, identifier)
         if item is None or (not stop_id and item.shares_blocked_at is not None):
             raise MethodError("not_found")
-        if version is not None and await get_version(item.id, version) is None:
-            raise MethodError("no_such_version")
         stopping = None
         if stop_id:
             stopping = next(
@@ -222,6 +220,13 @@ async def share_artifact(
             )
             if stopping is None:
                 raise MethodError("not_found")
+        covered_version = stopping["version"] if stopping else version
+        title = item.title
+        if covered_version is not None:
+            fixed = await get_version(item.id, covered_version)
+            if fixed is None:
+                raise MethodError("no_such_version")
+            title = fixed.title
         subject["space_id"] = str(resolved.id)
         if confirm is None:
             if stop_id:
@@ -229,19 +234,19 @@ async def share_artifact(
                 covered = (
                     f"version {stopping['version']}"
                     if stopping["version"]
-                    else "the latest version only"
+                    else "the current version and every later one"
                 )
                 until = (
                     stopping["expires_at"]
                     or "it is stopped or its maker loses write access"
                 )
-                effect = f'This stops the share of "{item.title}" that lets {who} {stopping["level"]} {covered}, until {until}. Access through this share ends now.'
+                effect = f'This stops the share of "{title}" that lets {who} {stopping["level"]} {covered}, until {until}. Access through this share ends now.'
             else:
                 who = email or "Anyone who has the link"
                 covered = (
                     f"version {version}"
                     if version is not None
-                    else "the latest version only"
+                    else "the current version and every later one"
                 )
                 until = (
                     end.isoformat()
@@ -253,7 +258,7 @@ async def share_artifact(
                     "comment": "view and later comment on",
                     "edit": "view and edit",
                 }[level]
-                effect = f'{who} will be able to {action} "{item.title}", {covered}, until {until}. This shares the artifact, not its space or engrams.'
+                effect = f'{who} will be able to {action} "{title}", {covered}, until {until}. This shares the artifact, not its space or engrams.'
             return {"effect": effect, **staged.stage(caller, "share_artifact", subject)}
         if await staged.take(caller, "share_artifact", confirm) != subject:
             raise MethodError("stale_token")
@@ -272,8 +277,12 @@ async def share_artifact(
                 version=version,
                 expires_at=end,
             )
-        except ShareRefused:
-            raise MethodError("invalid_artifact_share") from None
+        except ShareRefused as error:
+            raise MethodError(
+                "share_limit"
+                if error.code == "share_limit"
+                else "invalid_artifact_share"
+            ) from None
         result = {
             "share_id": row["id"],
             "email": row["recipient_email"],
