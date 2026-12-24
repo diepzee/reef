@@ -1863,7 +1863,8 @@ members are managed on the website, not through a tool.
 | `log` | Add one entry to a journal, training log or meeting notes. |
 | `write` | Create an engram or rewrite one completely. |
 | `store_file` | Keep a document or an image. |
-| `keep_artifact` | Keep a chart, diagram, web page or document the assistant made, exactly as written. |
+| `keep_artifact` | Keep a chart, diagram, web page, document, slides or sheet the assistant made, exactly as written. |
+| `comment_artifact` | List, add, answer, resolve or reopen comments on an artifact. |
 | `correct` | Replace one exact passage of an engram or artifact. |
 | `undo` | Revert a change. |
 | `forget` | Delete an engram, an artifact or a file for good. Staged. |
