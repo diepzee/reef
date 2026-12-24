@@ -225,6 +225,7 @@ def drop_share_functions() -> list[str]:
     return [
         f"DROP FUNCTION IF EXISTS public.{name} CASCADE"
         for name in (
+            "reef_report_artifact(text, uuid)",
             "reef_link_artifact(text)",
             "reef_shared_artifact(uuid)",
             "reef_shared_artifacts()",
@@ -235,3 +236,16 @@ def drop_share_functions() -> list[str]:
             "reef_stop_departed_shares()",
         )
     ]
+
+
+def report_statements() -> list[str]:
+    """Resolve live grants for the operator event, never for a visitor response.
+
+    :returns: the fixed-path reporting helper and its narrow execute grants
+    """
+    return _function_ddl(
+        "reef_report_artifact(p_hash text, p_share uuid)",
+        f"SELECT a.id, CASE WHEN s.token_hash IS NULL THEN 'named' ELSE 'link' END::text FROM public.artifact_shares s JOIN public.artifacts a ON a.id=s.artifact_id WHERE {ACTIVE} AND ((p_hash IS NOT NULL AND p_share IS NULL AND s.token_hash=p_hash) OR (p_hash IS NULL AND p_share=s.id AND {NAMED}))",
+        returns="TABLE (artifact_id uuid, share_kind text)",
+        volatility="VOLATILE",
+    )

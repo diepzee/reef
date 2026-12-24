@@ -24,7 +24,7 @@ from reef.db import transaction_scope
 from reef.engrams import PrivateContentLeak
 from reef.leakguard import overlaps
 from reef.models import ArtifactShare, Engram
-from reef.share_schema import SHARE_COLUMNS
+from reef.share_schema import ACTIVE, SHARE_COLUMNS
 
 
 class ShareRefused(Exception):
@@ -249,6 +249,71 @@ async def export_shares(principal: Principal, space_ids: list[UUID]) -> list[dic
             space_ids,
         )
         return [_payload(row) for row in rows]
+
+
+async def live_shares(principal: Principal, alias: str, artifact: str) -> list[dict]:
+    """List live grants only for someone who belongs to the artifact's space.
+
+    :param principal: the authenticated member
+    :param alias: their space name
+    :param artifact: the artifact id
+    :returns: safe management fields without link credentials
+    """
+    async with transaction_scope():
+        item = await get_artifact(principal, alias, artifact)
+        if item is None:
+            return []
+        columns = ", ".join(f"s.{column}" for column in SHARE_COLUMNS.split(", "))
+        return [
+            _payload(row)
+            for row in await _query(
+                f"SELECT {columns} FROM artifact_shares s JOIN artifacts a ON a.id=s.artifact_id WHERE a.id={{}} AND {ACTIVE} ORDER BY s.created_at, s.id",
+                item.id,
+            )
+        ]
+
+
+async def report_share(
+    reason: str,
+    *,
+    token: str | None = None,
+    principal: Principal | None = None,
+    share: str | None = None,
+) -> None:
+    """Emit one fixed operator event for a live grant, without credential data.
+
+    :param reason: deception, harmful, private or other
+    :param token: a public link token, used only to compute its hash
+    :param principal: the signed-in person for a named grant
+    :param share: a named share id
+    """
+    from reef.telemetry import artifact_reported
+
+    if reason not in {"deception", "harmful", "private", "other"}:
+        return
+    digest, identifier = None, None
+    if token is not None:
+        if (
+            principal is not None
+            or not isinstance(token, str)
+            or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token)
+        ):
+            return
+        digest = hashlib.sha256(token.encode()).hexdigest()
+    elif principal is not None and share is not None:
+        identifier = _id(share)
+        if identifier is None:
+            return
+    else:
+        return
+    async with transaction_scope():
+        if principal is not None:
+            await arm(principal)
+        rows = await _query(
+            "SELECT * FROM reef_report_artifact({}, {})", digest, identifier
+        )
+    if rows:
+        artifact_reported(rows[0]["artifact_id"], rows[0]["share_kind"], reason)
 
 
 async def _private_guard(principal: Principal, text: str, previous: str) -> None:

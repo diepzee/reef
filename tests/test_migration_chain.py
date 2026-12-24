@@ -403,7 +403,7 @@ def _declared(pattern: str) -> set[str]:
         usage_statements,
         write_token_statements,
     )
-    from reef.share_schema import share_statements
+    from reef.share_schema import report_statements, share_statements
 
     everything = " ".join(
         enable_statements()
@@ -426,6 +426,7 @@ def _declared(pattern: str) -> set[str]:
         + folder_statements()
         + artifact_statements()
         + share_statements()
+        + report_statements()
     )
     return set(re.findall(pattern, everything))
 

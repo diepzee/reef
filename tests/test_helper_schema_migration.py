@@ -36,6 +36,9 @@ THUMBNAILS = importlib.import_module(
 SHARES = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_24t18_00_00_000000"
 )
+REPORTS = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_24t20_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -157,11 +160,11 @@ def test_fixed_text_matches_every_current_declaration() -> None:
     # restore the exact definition deployed by the earlier migration.
     share_helpers = {
         statement
-        for statement in SHARES.STATEMENTS
+        for statement in [*SHARES.STATEMENTS, *REPORTS.STATEMENTS]
         if statement.startswith("CREATE OR REPLACE FUNCTION")
         and " RETURNS trigger" not in statement
     }
-    assert len(share_helpers) == 4
+    assert len(share_helpers) == 5
     deployed = set(MIGRATION.STATEMENTS[1:]) | jumpstart | share_helpers
     (previous_claim,) = THUMBNAILS.BACKWARDS
     (current_claim,) = THUMBNAILS.STATEMENTS
