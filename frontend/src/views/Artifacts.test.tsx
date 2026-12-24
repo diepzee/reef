@@ -3,11 +3,13 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 let artifacts: Record<string, unknown>[] = [];
 let shared: Record<string, unknown>[] = [];
 
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiGet: (path: string) =>
     Promise.resolve(path === "/api/shared" ? { shared } : { artifacts }),

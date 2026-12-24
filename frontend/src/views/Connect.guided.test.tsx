@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {
   status: number;
@@ -19,9 +20,8 @@ const send = mock(async (method: string, path: string, body: unknown) => method 
   ? { ...(body as object), path: path.split("/").pop()! } : { recorded: true });
 let status: { tracked: boolean; connected: boolean; started: boolean; feedback?: string } = { tracked: false, connected: false, started: false };
 
-// Other test files replace ../api for the whole Bun run. Own the complete
-// mock before importing the view, as the other view tests do.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiDownload: async () => {},
   apiSend: send,

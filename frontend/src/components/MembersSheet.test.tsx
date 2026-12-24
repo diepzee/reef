@@ -23,6 +23,7 @@ import {
 import { MemoryRouter } from "react-router-dom";
 
 import { MeContext } from "../useMe";
+import { wholeApi } from "../testApi";
 
 /** The signed-in person, so the roster can mark which row is theirs. */
 const ME = {
@@ -50,9 +51,8 @@ let respond: () => unknown = () => ({ disclosure: "" });
 let members: unknown = null;
 let navigated: string[] = [];
 
-// Every mock of `../api` must present its whole surface — see the note in
-// src/views/NewEngram.test.tsx.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: () => Promise.resolve({}),
   apiSend: (method: string, path: string, body?: unknown) => {
