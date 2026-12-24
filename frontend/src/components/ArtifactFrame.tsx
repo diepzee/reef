@@ -10,8 +10,9 @@
  * ignored.
  */
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { clearFreezeMark, hasFreezeMark, setFreezeMark } from "../artifactFreezeGuard";
 import { currentTheme, subscribeTheme } from "../theme";
 
 export type FrameArtifactKind = "html" | "mermaid" | "react";
@@ -22,6 +23,8 @@ export interface ArtifactFrameProps {
   source: string;
   title: string;
   fullWindow?: boolean;
+  /** Per-artifact-and-version localStorage key for the freeze guard. */
+  guardKey?: string;
 }
 
 const MAX_HEIGHT = 20_000;
@@ -63,26 +66,69 @@ export function ArtifactFrame({
   source,
   title,
   fullWindow = false,
+  guardKey,
 }: ArtifactFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const readyRef = useRef(false);
+  const markedRef = useRef(false);
   const theme = useResolvedTheme();
+  const [blocked, setBlocked] = useState<boolean>(() =>
+    guardKey ? hasFreezeMark(guardKey) : false,
+  );
   const [height, setHeight] = useState<number | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
   const frameUrl = `${normalizeOrigin(viewOrigin)}/frame`;
-  const payloadRef = useRef({ kind, source, theme });
-  payloadRef.current = { kind, source, theme };
+  const payloadRef = useRef({ kind, source, theme, guardKey });
+  payloadRef.current = { kind, source, theme, guardKey };
 
-  // Reset handshake state whenever the viewer URL itself changes.
+  // Reset handshake state whenever the viewer URL or guard key changes.
   useEffect(() => {
     readyRef.current = false;
     setHeight(null);
     setFailed(null);
-  }, [frameUrl]);
+    setBlocked(guardKey ? hasFreezeMark(guardKey) : false);
+  }, [frameUrl, guardKey]);
+
+  // Clear the freeze mark on preview unmount (synchronously in layout cleanup)
+  // and on pagehide, only if this mount wrote it and the main thread was not
+  // stalled (Firefox interrupts a spinning script on tab close and still fires
+  // pagehide, which would otherwise erase the mark of a frozen tab).
+  useLayoutEffect(() => {
+    if (blocked || !guardKey) return;
+    let lastBeat = performance.now();
+    let stalled = false;
+    const heartbeat = window.setInterval(() => {
+      const now = performance.now();
+      if (markedRef.current && document.visibilityState === "visible" && now - lastBeat >= 500) {
+        stalled = true;
+      }
+      lastBeat = now;
+    }, 100);
+    function onVisibility() {
+      lastBeat = performance.now();
+    }
+    function clearIfHealthy() {
+      if (!markedRef.current || !guardKey) return;
+      const stalledNow =
+        document.visibilityState === "visible" && performance.now() - lastBeat >= 500;
+      if (stalled || stalledNow) return;
+      clearFreezeMark(guardKey);
+      markedRef.current = false;
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", clearIfHealthy);
+    return () => {
+      window.clearInterval(heartbeat);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", clearIfHealthy);
+      clearIfHealthy();
+    };
+  }, [blocked, guardKey]);
 
   // Listen for viewer messages strictly from this iframe's window.
   useEffect(() => {
+    if (blocked) return;
     function onMessage(event: MessageEvent) {
       const target = iframeRef.current?.contentWindow;
       if (!target || event.source !== target) return;
@@ -94,7 +140,11 @@ export function ArtifactFrame({
       if (msg.type === "reef:ready") {
         readyRef.current = true;
         setFailed(null);
-        const { kind: k, source: s, theme: t } = payloadRef.current;
+        const { kind: k, source: s, theme: t, guardKey: gk } = payloadRef.current;
+        if (gk) {
+          setFreezeMark(gk);
+          markedRef.current = true;
+        }
         target.postMessage({ type: "reef:show", kind: k, source: s, theme: t }, "*");
         return;
       }
@@ -116,17 +166,40 @@ export function ArtifactFrame({
 
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [blocked]);
 
   // Re-send when the artifact source, kind, or theme changes after `reef:ready`.
   useEffect(() => {
-    if (!readyRef.current) return;
+    if (blocked || !readyRef.current) return;
     const target = iframeRef.current?.contentWindow;
     if (!target) return;
     setFailed(null);
     setHeight(null);
+    if (guardKey) {
+      setFreezeMark(guardKey);
+      markedRef.current = true;
+    }
     target.postMessage({ type: "reef:show", kind, source, theme }, "*");
-  }, [kind, source, theme]);
+  }, [blocked, kind, source, theme, guardKey]);
+
+  if (blocked) {
+    return (
+      <div className="artifact-frame-wrap">
+        <div className="notice artifact-frame-guard" role="alert">
+          <p>This artifact may have stopped the page from responding last time.</p>
+          <button
+            type="button"
+            onClick={() => {
+              if (guardKey) clearFreezeMark(guardKey);
+              setBlocked(false);
+            }}
+          >
+            Show it anyway
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const inlineStyle = fullWindow
     ? undefined
@@ -136,6 +209,8 @@ export function ArtifactFrame({
         ? { height: "0px" }
         : undefined;
 
+  const hidden = failed !== null && height === null && !fullWindow;
+
   return (
     <div className={`artifact-frame-wrap ${fullWindow ? "artifact-frame-wrap-full" : ""}`}>
       {failed !== null && (
@@ -143,14 +218,16 @@ export function ArtifactFrame({
           {failed}
         </div>
       )}
-      <iframe
-        ref={iframeRef}
-        className={`artifact-frame ${failed !== null && height === null && !fullWindow ? "artifact-frame-hidden" : ""}`}
-        src={frameUrl}
-        sandbox="allow-scripts"
-        title={title}
-        style={inlineStyle}
-      />
+      <div className={`artifact-frame-shell ${hidden ? "artifact-frame-shell-hidden" : ""}`}>
+        <iframe
+          ref={iframeRef}
+          className={`artifact-frame ${hidden ? "artifact-frame-hidden" : ""}`}
+          src={frameUrl}
+          sandbox="allow-scripts"
+          title={title}
+          style={inlineStyle}
+        />
+      </div>
     </div>
   );
 }

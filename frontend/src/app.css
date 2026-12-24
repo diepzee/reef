@@ -1616,17 +1616,39 @@ a.topbar-crumb:hover {
   margin-bottom: 10px;
 }
 
+.artifact-frame-guard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.artifact-frame-guard p {
+  margin: 0;
+}
+
+/* Border sits on the wrapper rather than the iframe so `iframe.style.height`
+   equals the iframe's exact inner viewport height (no 2px border-box shrink). */
+.artifact-frame-shell {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.artifact-frame-shell-hidden {
+  border: 0;
+}
+
 .artifact-frame {
   display: block;
   width: 100%;
-  height: 240px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
+  height: 480px;
+  border: 0;
   background: var(--panel);
 }
 
 .artifact-frame-hidden {
-  border: 0;
   height: 0;
 }
 
@@ -1662,6 +1684,13 @@ a.topbar-crumb:hover {
   min-height: 0;
   overflow: auto;
   padding: 16px;
+}
+
+.artifact-fullscreen-body .artifact-frame-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 .artifact-fullscreen-body .artifact-frame {

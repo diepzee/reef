@@ -49,14 +49,56 @@ function errText(e) {
 }`;
 }
 
+/**
+ * Shared height-reporting logic for `html` and `react` inner frames.
+ *
+ * Rule: if the viewport height changed at the same viewport width and the
+ * measured content height moved in the same direction, the layout is following
+ * the viewport (such as `min-height: 100vh` or `min-h-screen`) rather than
+ * having a fixed height of its own — skip posting that height so the frame and
+ * content do not chase each other forever.
+ */
+function heightReporterSnippet(): string {
+  return `
+var lastPosted = -1;
+var prevInnerH = null;
+var prevInnerW = null;
+var prevContent = null;
+function reportHeight(h) {
+  if (!Number.isFinite(h) || h < 0) return;
+  var curH = window.innerHeight;
+  var curW = window.innerWidth;
+  if (prevInnerH !== null) {
+    var dv = curH - prevInnerH;
+    var dc = h - prevContent;
+    var sameWidth = curW === prevInnerW;
+    prevInnerH = curH;
+    prevInnerW = curW;
+    prevContent = h;
+    if (sameWidth && dv !== 0 && ((dv > 0 && dc > 0) || (dv < 0 && dc < 0))) {
+      return;
+    }
+  } else {
+    prevInnerH = curH;
+    prevInnerW = curW;
+    prevContent = h;
+  }
+  var clamped = Math.min(20000, Math.ceil(h));
+  if (clamped !== lastPosted) {
+    lastPosted = clamped;
+    post({ type: "reef:inner:height", token: token, height: clamped }, "*");
+  }
+}`;
+}
+
 function buildHtmlSrcdoc(source: string, theme: Theme, token: string): string {
   const observerScript = `<script>(function(){
 document.documentElement.setAttribute("data-theme", ${jsString(theme)});
 var post = window.parent.postMessage.bind(window.parent);
 var token = ${jsString(token)};
-var lastHeight = -1;
 var scheduled = false;
 ${formatErrorSnippet()}
+${heightReporterSnippet()}
 function reportError(msg) {
   post({ type: "reef:inner:failed", token: token, message: String(msg || "An error occurred.").slice(0, 500) }, "*");
 }
@@ -75,10 +117,7 @@ function measure() {
   var mt = style ? parseFloat(style.marginTop) || 0 : 0;
   var mb = style ? parseFloat(style.marginBottom) || 0 : 0;
   var h = Math.ceil(Math.max(body.offsetHeight + mt + mb, body.scrollHeight));
-  if (Number.isFinite(h) && h >= 0 && h !== lastHeight) {
-    lastHeight = h;
-    post({ type: "reef:inner:height", token: token, height: Math.min(20000, h) }, "*");
-  }
+  reportHeight(h);
 }
 function queueMeasure() {
   if (scheduled) return;
@@ -250,6 +289,7 @@ function buildReactSrcdoc(theme: Theme, viewOrigin: string, token: string): stri
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   #root {
+    display: flow-root;
     min-height: 1px;
   }
 </style>
@@ -264,13 +304,13 @@ var post = window.parent.postMessage.bind(window.parent);
 var token = ${jsString(token)};
 var viewOrigin = ${jsString(viewOrigin)};
 var handled = false;
-var lastHeight = -1;
 var scheduled = false;
 var OPTIONAL_LIBS = {
   "recharts": viewOrigin + "/lib/recharts.js",
   "lucide-react": viewOrigin + "/lib/lucide-react.js",
 };
 ${formatErrorSnippet()}
+${heightReporterSnippet()}
 function reportError(msg) {
   post({ type: "reef:inner:failed", token: token, message: String(msg || "Could not run this component.").slice(0, 500) }, "*");
 }
@@ -279,10 +319,7 @@ function measure() {
   var root = document.getElementById("root");
   if (!root) return;
   var h = Math.ceil(Math.max(root.getBoundingClientRect().height, root.scrollHeight));
-  if (Number.isFinite(h) && h >= 0 && h !== lastHeight) {
-    lastHeight = h;
-    post({ type: "reef:inner:height", token: token, height: Math.min(20000, h) }, "*");
-  }
+  reportHeight(h);
 }
 function queueMeasure() {
   if (scheduled) return;
@@ -375,15 +412,32 @@ function runComponent(source) {
       };
       var root = document.getElementById("root");
       if (!root) return;
-      if (typeof ResizeObserver === "function") {
-        new ResizeObserver(queueMeasure).observe(root);
-      }
       ReactDOMClient.createRoot(root).render(
         React.createElement(ErrorBoundary, null, React.createElement(Component))
       );
-      queueMeasure();
-      setTimeout(queueMeasure, 80);
-      setTimeout(queueMeasure, 250);
+      // Wait for Tailwind's runtime to inject styles for the mounted classes before
+      // starting ResizeObserver, so a min-h-screen component does not shrink to its
+      // unstyled text height on the first frame.
+      var started = false;
+      var styleObs = null;
+      function startMeasuring() {
+        if (started) return;
+        started = true;
+        if (styleObs) styleObs.disconnect();
+        if (typeof ResizeObserver === "function") {
+          new ResizeObserver(queueMeasure).observe(root);
+        }
+        queueMeasure();
+      }
+      var styles = document.head.querySelectorAll("style");
+      var twStyle = styles.length ? styles[styles.length - 1] : null;
+      if (twStyle && typeof MutationObserver === "function") {
+        styleObs = new MutationObserver(function() {
+          if (twStyle.textContent && twStyle.textContent.length > 0) startMeasuring();
+        });
+        styleObs.observe(twStyle, { childList: true, characterData: true, subtree: true });
+      }
+      setTimeout(startMeasuring, 120);
     })
     .catch(function(err) {
       reportError(errText(err));

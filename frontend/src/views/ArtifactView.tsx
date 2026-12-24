@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
+import { freezeKey } from "../artifactFreezeGuard";
 import { ArtifactFrame, type FrameArtifactKind } from "../components/ArtifactFrame";
 import { kindName } from "../components/ArtifactRows";
 import { engramMetaSentence } from "../components/engramMeta";
@@ -189,6 +190,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
                 key={artifact.version}
                 artifact={artifact}
                 space={space}
+                id={id}
                 viewOrigin={viewOrigin}
                 fullWindow={fullWindow}
               />
@@ -271,11 +273,13 @@ function CopyButton({ text }: { text: string }) {
 function Preview({
   artifact,
   space,
+  id,
   viewOrigin,
   fullWindow,
 }: {
   artifact: Artifact;
   space: string;
+  id: string;
   viewOrigin: string | null;
   fullWindow: boolean;
 }) {
@@ -308,6 +312,7 @@ function Preview({
         source={artifact.source}
         title={artifact.title}
         fullWindow={fullWindow}
+        guardKey={freezeKey(space, id, artifact.version)}
       />
     );
   }
