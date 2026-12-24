@@ -42,6 +42,9 @@ REPORTS = importlib.import_module(
 COMMENTS = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000"
 )
+COMMENT_WINDOW = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_25t00_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -177,10 +180,15 @@ def test_fixed_text_matches_every_current_declaration() -> None:
     deployed = (
         set(MIGRATION.STATEMENTS[1:]) | jumpstart | share_helpers | comment_functions
     )
-    (previous_claim,) = THUMBNAILS.BACKWARDS
-    (current_claim,) = THUMBNAILS.STATEMENTS
-    assert previous_claim in deployed
-    assert (deployed - {previous_claim}) | {current_claim} == declared
+    for backwards, forwards in (
+        (THUMBNAILS.BACKWARDS, THUMBNAILS.STATEMENTS),
+        (COMMENT_WINDOW.BACKWARDS[1:], COMMENT_WINDOW.STATEMENTS[1:]),
+    ):
+        (previous,) = backwards
+        (current,) = forwards
+        assert previous in deployed
+        deployed = (deployed - {previous}) | {current}
+    assert deployed == declared
 
 
 async def test_every_helper_looks_only_in_the_system_catalog(migrated) -> None:

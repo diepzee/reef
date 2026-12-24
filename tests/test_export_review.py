@@ -130,7 +130,7 @@ async def test_pdf_embeds_letters_and_marks_missing_glyphs():
     )
 
 
-LISTS = "# Lists\n\n3. Three\n4. Four\n\n   7. Seven\n   8. Eight\n\nBreak.\n\n1. Restart\n2. Next\n"
+LISTS = "# Lists\n\n3. Three\n4. Four\n\n   7. Seven\n   8. Eight\n\nBreak.\n\n1. Restart\n2. Next\n\nAnother list.\n\n0. Zero\n1. One\n"
 
 
 @pytest.mark.parametrize("format", ["pdf", "pptx", "docx"])
@@ -151,6 +151,8 @@ async def test_numbered_lists_keep_start_restart_count_and_nesting(format):
             "8. Eight",
             "1. Restart",
             "2. Next",
+            "0. Zero",
+            "1. One",
         ]:
             assert item in text
     elif format == "pptx":
@@ -169,6 +171,8 @@ async def test_numbered_lists_keep_start_restart_count_and_nesting(format):
             "8. Eight",
             "1. Restart",
             "2. Next",
+            "0. Zero",
+            "1. One",
         ]:
             assert any(item in shape.text for shape in shapes)
         assert next(s.left for s in shapes if "7. Seven" in s.text) > next(
@@ -181,7 +185,16 @@ async def test_numbered_lists_keep_start_restart_count_and_nesting(format):
         doc = Document(io.BytesIO(data))
         paragraphs = {p.text: p for p in doc.paragraphs}
         numbers = {}
-        for text in ["Three", "Four", "Seven", "Eight", "Restart", "Next"]:
+        for text in [
+            "Three",
+            "Four",
+            "Seven",
+            "Eight",
+            "Restart",
+            "Next",
+            "Zero",
+            "One",
+        ]:
             properties = paragraphs[text]._p.pPr
             assert properties.numPr is not None
             numbers[text] = properties.numPr.numId.val
@@ -193,7 +206,12 @@ async def test_numbered_lists_keep_start_restart_count_and_nesting(format):
         )
         with ZipFile(io.BytesIO(data)) as archive:
             numbering = etree.fromstring(archive.read("word/numbering.xml"))
-        for word, start in [("Three", "3"), ("Seven", "7"), ("Restart", "1")]:
+        for word, start in [
+            ("Three", "3"),
+            ("Seven", "7"),
+            ("Restart", "1"),
+            ("Zero", "0"),
+        ]:
             node = numbering.find(f"{qn('w:num')}[@{qn('w:numId')}='{numbers[word]}']")
             assert node.find(f".//{qn('w:startOverride')}").get(qn("w:val")) == start
             abstract_id = node.find(qn("w:abstractNumId")).get(qn("w:val"))

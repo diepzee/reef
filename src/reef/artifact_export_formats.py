@@ -57,7 +57,7 @@ def blocks(source: str) -> list[Block]:
                 {
                     "kind": "bullet" if token.type == "bullet_list_open" else "number",
                     "id": list_id,
-                    "number": int(token.attrGet("start") or 1) - 1,
+                    "number": int(token.attrs.get("start", 1)) - 1,
                     "first": False,
                 }
             )
