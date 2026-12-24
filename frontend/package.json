@@ -4,17 +4,24 @@
   "type": "module",
   "scripts": {
     "dev": "bun run dev.ts",
-    "build": "bun build ./index.html --outdir dist --minify && cp public/reef.svg public/reef-icon.png public/reef-touch-icon.png dist/",
+    "build": "bun build ./index.html --outdir dist --minify && cp public/reef.svg public/reef-icon.png public/reef-touch-icon.png dist/ && bun run scripts/build-viewer.ts",
+    "build:viewer": "bun run scripts/build-viewer.ts",
     "test": "bun test"
   },
   "dependencies": {
+    "@tailwindcss/browser": "4.3.5",
+    "dompurify": "^3",
+    "lucide-react": "1.96.0",
+    "markdown-it": "^14",
+    "mermaid": "13.0.0",
     "react": "^19",
     "react-dom": "^19",
     "react-router-dom": "^7",
-    "markdown-it": "^14",
-    "dompurify": "^3"
+    "recharts": "3.11.3",
+    "sucrase": "3.35.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.4",

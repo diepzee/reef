@@ -5,6 +5,9 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
+import type { Me } from "../types";
+import { MeContext } from "../useMe";
+
 class FakeApiError extends Error {
   code: string;
   detail?: string;
@@ -50,17 +53,29 @@ mock.module("react-router-dom", () => ({
 
 const { default: ArtifactView, svgImage } = await import("./ArtifactView");
 
+let viewOrigin: string | null = null;
+
 function show(space = "my%20team") {
+  const me: Me = {
+    person_id: "p1",
+    email: "reader@example.com",
+    display_name: "Wouter",
+    avatar: null,
+    view_origin: viewOrigin,
+  };
   return render(
-    <MemoryRouter initialEntries={[`/s/${space}/artifact/${ID}`]}>
-      <Routes>
-        <Route path="/s/:space/artifact/:artifact" element={<ArtifactView />} />
-      </Routes>
-    </MemoryRouter>,
+    <MeContext.Provider value={{ me, setAvatar: () => {} }}>
+      <MemoryRouter initialEntries={[`/s/${space}/artifact/${ID}`]}>
+        <Routes>
+          <Route path="/s/:space/artifact/:artifact" element={<ArtifactView />} />
+        </Routes>
+      </MemoryRouter>
+    </MeContext.Provider>,
   );
 }
 
 beforeEach(() => {
+  viewOrigin = null;
   fails = null;
   requested = [];
   sent = [];
@@ -112,8 +127,8 @@ test("a deleted artifact says so in words", async () => {
   expect(await screen.findByText(/no artifact here/)).toBeTruthy();
 });
 
-test("web pages and diagrams have no preview", async () => {
-  for (const kind of ["html", "mermaid"]) {
+test("web pages, diagrams and interactive components have no preview when view_origin is null", async () => {
+  for (const kind of ["html", "mermaid", "react"]) {
     artifact.artifact_kind = kind;
     const { container } = show();
     expect(await screen.findByText(/Reef cannot show/)).toBeTruthy();
@@ -121,6 +136,39 @@ test("web pages and diagrams have no preview", async () => {
     expect(container.querySelector("iframe, img")).toBeNull();
     cleanup();
   }
+});
+
+test("with view_origin set, html, mermaid and react open in the locked viewer frame", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  for (const [kind, label] of [
+    ["html", "Web page"],
+    ["mermaid", "Diagram"],
+    ["react", "Interactive"],
+  ] as const) {
+    artifact.artifact_kind = kind;
+    const { container } = show();
+    expect(await screen.findByRole("button", { name: "Preview" })).toBeTruthy();
+    expect(container.textContent).toContain(label);
+    const iframe = container.querySelector("iframe")!;
+    expect(iframe.getAttribute("src")).toBe("https://view.reefwith.me/frame");
+    expect(iframe.getAttribute("sandbox")).toBe("allow-scripts");
+    cleanup();
+  }
+});
+
+test("full-window mode opens for previews and closes via button or Escape", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  artifact.artifact_kind = "html";
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Full window" }));
+  expect(screen.getByRole("dialog", { name: "Monthly costs" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Full window" }));
+  expect(screen.getByRole("dialog", { name: "Monthly costs" })).toBeTruthy();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("an SVG is an image, never part of the page", async () => {
