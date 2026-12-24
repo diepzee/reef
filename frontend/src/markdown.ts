@@ -21,6 +21,8 @@ import { slugify } from "./engramOutline";
 /** Render-time context threaded through markdown-it's renderer rules. */
 interface RenderEnv {
   space: string;
+  /** Show an image from another site as a link, so nothing is fetched. */
+  linkRemoteImages?: boolean;
 }
 
 /** Matches an absolute URL (has a scheme, e.g. `https://`) or a protocol-relative one. */
@@ -258,6 +260,10 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   if (token) {
     const srcIndex = token.attrIndex("src");
     const attr = srcIndex >= 0 ? token.attrs?.[srcIndex] : undefined;
+    if (attr && (env as RenderEnv).linkRemoteImages && ABSOLUTE_URL.test(attr[1])) {
+      const { escapeHtml } = md.utils;
+      return `<a href="${escapeHtml(attr[1])}">Image: ${escapeHtml(token.content || attr[1])}</a>`;
+    }
     if (attr) {
       attr[1] = resolveImageSrc(attr[1], (env as RenderEnv).space);
     }
@@ -373,9 +379,11 @@ export function renderMarkdownBlocks(body: string, space: string): MarkdownBlock
  * :param body: the engram's markdown body
  * :param space: the space alias the engram belongs to, used to rewrite
  *     relative image sources and stored-file links
+ * :param linkRemoteImages: show images from other sites as links, so that
+ *     opening the text does not tell those sites who reads it
  * :returns: sanitized HTML safe to pass to `dangerouslySetInnerHTML`
  */
-export function renderMarkdown(body: string, space: string): string {
-  const html = md.render(body, { space } satisfies RenderEnv);
+export function renderMarkdown(body: string, space: string, linkRemoteImages = false): string {
+  const html = md.render(body, { space, linkRemoteImages } satisfies RenderEnv);
   return DOMPurify.sanitize(html);
 }

@@ -95,9 +95,10 @@ async def test_history_names_each_version_newest_first(api, world, graph):
     assert missing.json() == refused.json()
 
 
-async def test_going_back_adds_a_version(api, world):
-    """The old source returns as a new version, written by the person."""
+async def test_going_back_adds_a_version(api, world, graph):
+    """The old source returns as a new version; an outsider learns nothing."""
     alice, _, _ = world
+    carol = await graph.person("carol@x.com", "Carol")
     artifact = await keep(alice)
     await change(alice, artifact)
     address = f"/api/artifacts/team/{artifact}"
@@ -114,7 +115,23 @@ async def test_going_back_adds_a_version(api, world):
     gone = await api.post(
         f"/api/artifacts/team/{uuid4()}/restore", json={"version": 1}, headers=CSRF
     )
-    assert gone.status_code == 404
+    _login(api, carol)
+    refused = await api.post(f"{address}/restore", json={"version": 1}, headers=CSRF)
+    assert (gone.status_code, refused.status_code) == (404, 404)
+    assert gone.json() == refused.json()
+
+
+async def test_a_refusal_speaks_to_the_person(api, world):
+    """The words an assistant gets would make no sense on the website."""
+    alice, _, _ = world
+    artifact = await keep(alice)
+    await change(alice, artifact)
+    _login(api, alice)
+    same = await api.post(
+        f"/api/artifacts/team/{artifact}/restore", json={"version": 2}, headers=CSRF
+    )
+    assert same.status_code == 400
+    assert same.json()["detail"] == "This is already the current version."
 
 
 async def test_deleting_removes_it(api, world, graph):
@@ -144,6 +161,7 @@ async def test_a_viewer_reads_and_cannot_write(api, world, graph):
     assert (await api.get(f"{address}/versions")).status_code == 200
     back = await api.post(f"{address}/restore", json={"version": 1}, headers=CSRF)
     assert (back.status_code, back.json()["error"]) == (403, "read_only")
+    assert back.json()["detail"] == "You can read this space, but not change it."
     assert (await api.delete(address, headers=CSRF)).status_code == 403
 
 

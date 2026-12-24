@@ -2,19 +2,21 @@
  * A single artifact: a preview where that is safe, its source and its history.
  *
  * The source is somebody else's HTML, SVG or script, so it never becomes part
- * of this page. An SVG is shown as an image, where browsers run no script and
- * load nothing from outside. Markdown takes the sanitized route engrams take.
+ * of this page as it is. An SVG is shown as an image, where browsers run no
+ * script and load nothing from outside. Markdown takes the sanitized route
+ * engrams take, and an image from another site becomes a link: loading it
+ * would tell that site who opened the artifact, and when.
  * HTML and Mermaid show their source only: the viewer that runs them needs an
  * address of its own.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { kindName } from "../components/ArtifactRows";
 import { engramMetaSentence } from "../components/engramMeta";
-import { renderMarkdown } from "../markdown";
+import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
@@ -26,9 +28,19 @@ const PREVIEWED = ["svg", "markdown"];
 
 type Tab = "preview" | "source" | "history";
 
-/** An SVG as an image address; standing alone, it must name its namespace. */
+/** Where the root element starts, past an XML declaration, comments and doctype. */
+const SVG_ROOT = /^((?:\s|<\?[^]*?\?>|<!--[^]*?-->|<![^-][^>]*>)*<svg)(?=[\s/>])/;
+
+/**
+ * An SVG as an image address. Standing alone it must name its namespace, which
+ * assistants leave out because a web page does not need it.
+ */
 export function svgImage(source: string): string {
-  const named = source.replace(/<svg(?![^>]*\sxmlns=)/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const root = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
+  const named =
+    root.localName === "svg" && !root.namespaceURI
+      ? source.replace(SVG_ROOT, '$1 xmlns="http://www.w3.org/2000/svg"')
+      : source;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(named)}`;
 }
 
@@ -52,7 +64,10 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
     () =>
       Promise.resolve()
         .then(() => apiGet<Artifact>(resourceApiUrl("artifacts", space, id)))
-        .then(setArtifact)
+        .then((loaded) => {
+          setArtifact(loaded);
+          setError(null);
+        })
         .catch((failure: unknown) =>
           setError(
             failure instanceof ApiError && failure.code === "not_found"
@@ -68,7 +83,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
     void load();
   }, [load]);
 
-  if (error) return <div className="notice">{error}</div>;
+  if (error && artifact === null) return <div className="notice">{error}</div>;
   if (artifact === null) return <p className="muted">Loading…</p>;
 
   const previewed = PREVIEWED.includes(artifact.artifact_kind);
@@ -84,6 +99,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
         <span className="page-bar-cover" />
         <CopyButton text={artifact.source} />
       </div>
+      {error && <div className="notice">This page may be out of date: {error}</div>}
       <div className="reading">
         <h1 className="reading-title">{artifact.title}</h1>
         <p className="reading-meta">
@@ -127,7 +143,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           </div>
         )}
         {shown === "history" && (
-          <History space={space} id={id} current={artifact.version} onRestored={load} />
+          <History space={space} id={id} shown={artifact.version} reload={load} />
         )}
 
         <div className="page-body">
@@ -188,11 +204,23 @@ function CopyButton({ text }: { text: string }) {
 
 function Preview({ artifact, space }: { artifact: Artifact; space: string }) {
   const [broken, setBroken] = useState(false);
+  const navigate = useNavigate();
+
+  // As in an engram: a link inside the app does not reload it.
+  function follow(event: MouseEvent<HTMLElement>) {
+    const to = wikiLinkClickTarget(event);
+    if (to === null) return;
+    event.preventDefault();
+    navigate(to);
+  }
+
   if (artifact.artifact_kind === "markdown") {
     return (
       <div
         className="page-body artifact-document"
-        dangerouslySetInnerHTML={{ __html: renderMarkdown(artifact.source, space) }}
+        onClick={follow}
+        // Safe: renderMarkdown runs it through DOMPurify.
+        dangerouslySetInnerHTML={{ __html: renderMarkdown(artifact.source, space, true) }}
       />
     );
   }
@@ -206,16 +234,18 @@ function Preview({ artifact, space }: { artifact: Artifact; space: string }) {
   );
 }
 
-function History({ space, id, current, onRestored }: {
+function History({ space, id, shown, reload }: {
   space: string;
   id: string;
-  current: number;
-  onRestored: () => Promise<void>;
+  /** The version on the page, which a change elsewhere may have overtaken. */
+  shown: number;
+  reload: () => Promise<void>;
 }) {
   const [versions, setVersions] = useState<ArtifactVersion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const address = resourceApiUrl("artifacts", space, id);
+  const current = versions?.[0]?.number;
 
   useEffect(() => {
     let cancelled = false;
@@ -230,14 +260,18 @@ function History({ space, id, current, onRestored }: {
     return () => {
       cancelled = true;
     };
-  }, [address, current]);
+  }, [address, shown]);
+
+  useEffect(() => {
+    if (current !== undefined && current > shown) void reload();
+  }, [current, shown, reload]);
 
   async function restore(version: number) {
     setBusy(true);
     setError(null);
     try {
       await apiSend("POST", `${address}/restore`, { version });
-      await onRestored();
+      await reload();
     } catch (failure) {
       setError(reasonOf(failure, "could not go back to that version"));
     } finally {

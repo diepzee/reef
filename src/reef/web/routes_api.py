@@ -186,6 +186,20 @@ def _optional_tags(payload: dict) -> list[str] | None:
     return tags
 
 
+#: Refusals of a method in words for a person. The method's own messages speak
+#: to an assistant, about "the person" and about tools.
+_FOR_PEOPLE = {
+    "read_only": "You can read this space, but not change it.",
+    "nothing_to_undo": "This is already the current version.",
+    "no_such_version": "This version does not exist.",
+    "version_conflict": "This was just changed. Reload the page and try again.",
+    "private_content": (
+        "That version holds text from your personal space, so it cannot come "
+        "back in a shared one."
+    ),
+}
+
+
 def _optional_int(payload: dict, key: str) -> int | None:
     """Fetch an optional, nullable integer field from a parsed JSON body.
 
@@ -314,7 +328,10 @@ def api(
                 return JSONResponse({"error": "not_found"}, status_code=404)
             status = {"read_only": 403, "version_conflict": 409, "private_content": 409}
             return JSONResponse(
-                {"error": error.code, "detail": error.message},
+                {
+                    "error": error.code,
+                    "detail": _FOR_PEOPLE.get(error.code, error.message),
+                },
                 status_code=status.get(error.code, 400),
             )
         except VersionConflict:

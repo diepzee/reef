@@ -500,7 +500,7 @@ footer a:hover { color: var(--ink); }
   <tr><td>"Open my budget chart"</td><td>Your assistant finds it and reads its source.</td></tr>
   <tr><td>"Change the rent to 900"</td><td>The chart gets a new version. The earlier ones stay.</td></tr>
   <tr><td>"Go back to the version before"</td><td>The earlier version comes back as a new one.</td></tr>
-  <tr><td>"Link the chart in my budget note"</td><td>The engram gets a link you can click.</td></tr>
+  <tr><td>"Link the chart in my budget note"</td><td>The engram gets a link you can click. Both must be in the same space.</td></tr>
 </table>
 <p>
   In the <a href="/app">browser app</a>, <b>Artifacts</b> lists them all. Open one
@@ -749,8 +749,8 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 </p>
 <ul>
   <li><b>Current content</b>, as a Markdown archive or JSON.</li>
-  <li><b>Everything</b>, as one download with full revision history and your
-    stored file bytes.</li>
+  <li><b>Everything</b>, as one download with full revision history, your
+    artifacts in every version, and your stored file bytes.</li>
 </ul>
 <p>
   Both are plain files that outlive this deployment. Export is one-way, out of

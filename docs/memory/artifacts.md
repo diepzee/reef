@@ -42,8 +42,8 @@ Facts in it that matter belong in an engram.
   delete the artifact.
 - **What the preview shows.** An SVG is loaded as an image, where a browser runs
   no script and fetches nothing. Markdown takes the sanitized route engrams
-  take. HTML and Mermaid show their source only. No source ever becomes part
-  of the page itself.
+  take, but an image from another site becomes a link: loading it would tell
+  that site who opened the artifact. HTML and Mermaid show their source only.
 - **Finding.** `recall` and `search` add at most three artifacts after their
   ordinary results. First come those whose title or description matches the
   words, in English or Dutch. Common words of either language do not count.
