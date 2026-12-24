@@ -3,8 +3,10 @@
 import asyncio
 import hashlib
 import json
+import sys
 from contextlib import asynccontextmanager
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID, uuid4
 from zipfile import ZipFile
@@ -15,6 +17,8 @@ from conftest import caller_for, probe_dsn, save_as, wait_for_a_lock
 from test_artifact_storage import PRIVATE, arm_raw, seed_artifact
 
 from reef.db import DB, transaction_scope
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 
 @asynccontextmanager
@@ -457,7 +461,7 @@ async def test_operator_block_covers_future_shares_and_can_be_undone(
 ):
     """An operator block cannot be bypassed by making a fresh share."""
     from reef.shares import ShareRefused
-    from scripts.block_artifact_shares import set_block
+    from block_artifact_shares import set_block
 
     alice, _, _, _, ids = shared_world
     assert await set_block(seed, ids["artifact"], True)
