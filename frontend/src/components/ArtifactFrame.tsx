@@ -151,11 +151,12 @@ export function ArtifactFrame({
     setBlocked(guardKey ? hasFreezeMark(guardKey) : false);
   }, [frameUrl, guardKey]);
 
-  // Clear the freeze mark on preview unmount (synchronously in layout cleanup)
-  // and on pagehide, only if this mount wrote it and the page is not only just
-  // coming out of a freeze: Firefox interrupts a spinning script on tab close
-  // and still fires pagehide, which would erase the mark of a frozen tab. A
-  // page that stood still and went on, such as after sleep, is not frozen.
+  // Clear the freeze mark, only if this mount wrote it. When the app takes the
+  // preview away the page works, so the mark always goes. On pagehide it stays
+  // if the page is only just coming out of a freeze: Firefox interrupts a
+  // spinning script on tab close and still fires pagehide, which would erase the
+  // mark of a frozen tab. A page that stood still and went on, such as after
+  // sleep, is not frozen.
   useLayoutEffect(() => {
     if (blocked || !guardKey) return;
     let lastBeat = performance.now();
@@ -179,9 +180,12 @@ export function ArtifactFrame({
       lastBeat = performance.now();
     }
     function clearIfHealthy() {
-      if (!markedRef.current || !guardKey) return;
       const now = performance.now();
       if (now - lastBeat >= FREEZE_MS || now < stalledUntil) return;
+      clearMark();
+    }
+    function clearMark() {
+      if (!markedRef.current || !guardKey) return;
       clearFreezeMark(guardKey);
       markedRef.current = false;
     }
@@ -191,7 +195,7 @@ export function ArtifactFrame({
       window.clearInterval(heartbeat);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", clearIfHealthy);
-      clearIfHealthy();
+      clearMark();
     };
   }, [blocked, guardKey]);
 

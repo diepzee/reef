@@ -171,14 +171,23 @@ test("a pause the page recovered from leaves no mark, a freeze it is in does", (
       clock += 1_000;
       beat();
     }
-    slow.unmount();
+    act(() => {
+      window.dispatchEvent(new window.Event("pagehide"));
+    });
     expect(window.localStorage.getItem(key)).toBeNull();
+    slow.unmount();
 
     const frozen = renderFrame({ guardKey: key });
     sendFrom(frozen.container.querySelector("iframe")!.contentWindow, { type: "reef:ready" });
     clock += 5_000;
-    frozen.unmount();
+    act(() => {
+      window.dispatchEvent(new window.Event("pagehide"));
+    });
     expect(window.localStorage.getItem(key)).toBe("1");
+
+    // The app takes the preview away itself: the page works again.
+    frozen.unmount();
+    expect(window.localStorage.getItem(key)).toBeNull();
   } finally {
     performance.now = realNow;
     window.setInterval = realInterval;

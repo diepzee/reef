@@ -395,6 +395,21 @@ export default function Counter() {
     expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
   });
 
+  test("erasing right after the page stood still shows the artifact again", async ({ page }) => {
+    makeDataArtifact("slow-erase", "html", TWO_SAVES, OWN_DATA, "Slow erase");
+    await openArtifact(page, "slow-erase");
+    const inner = innerArtifactFrame(page);
+    await expect(inner.locator("#out")).toHaveText("empty");
+    await page.getByRole("button", { name: "Erase my data" }).click();
+    await page.evaluate(() => {
+      const until = performance.now() + 2_200;
+      while (performance.now() < until);
+    });
+    await page.getByRole("button", { name: "Erase my data now" }).click();
+    await expect(page.getByText("Your saved data has been erased.")).toBeVisible();
+    await expect(inner.locator("#out")).toHaveText("empty");
+  });
+
   test("an artifact that keeps saving does not bring erased data back", async ({ page }) => {
     const source = `<!doctype html><html><body>
       <pre id="out">pending</pre>
