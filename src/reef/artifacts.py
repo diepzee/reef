@@ -39,6 +39,8 @@ from reef.models import (
     Space,
     SpaceKind,
 )
+from reef.search import _QUERY_SQL, _RANK_NORMALIZATION
+from reef.spaces import display_names
 
 #: What stands between the space and the id in an artifact's reference.
 ARTIFACT_PREFIX = "artifact/"
@@ -433,6 +435,15 @@ async def sources_of(
     return dict(found)
 
 
+#: The artifacts whose latest version names these engrams as a source.
+_BASED_ON_SQL = (
+    "SELECT s.engram_id, a.id, a.space_id, a.title FROM artifact_sources s "
+    "JOIN artifact_versions v ON v.id = s.artifact_version_id "
+    "JOIN artifacts a ON a.id = v.artifact_id AND a.version = v.number "
+    "WHERE s.engram_id = ANY({}) ORDER BY a.updated_at DESC, a.id"
+)
+
+
 async def artifacts_from(
     principal: Principal, engram_ids: list[UUID]
 ) -> dict[UUID, list[dict]]:
@@ -447,13 +458,7 @@ async def artifacts_from(
     if not engram_ids:
         return {}
     aliases = await alias_map(principal)
-    rows = await ArtifactSource.raw(
-        "SELECT s.engram_id, a.id, a.space_id, a.title FROM artifact_sources s "
-        "JOIN artifact_versions v ON v.id = s.artifact_version_id "
-        "JOIN artifacts a ON a.id = v.artifact_id AND a.version = v.number "
-        "WHERE s.engram_id = ANY({}) ORDER BY a.updated_at DESC, a.id",
-        engram_ids,
-    )
+    rows = await ArtifactSource.raw(_BASED_ON_SQL, engram_ids)
     found: dict[UUID, list[dict]] = defaultdict(list)
     for row in rows:
         found[row["engram_id"]].append(
@@ -464,6 +469,194 @@ async def artifacts_from(
             }
         )
     return dict(found)
+
+
+#: Artifacts whose title or description matches a question, read as engrams
+#: are: in English and Dutch, any word counts and every word counts more.
+_MATCHES_SQL = f"""
+    {_QUERY_SQL.rstrip().rstrip(",")}
+    SELECT artifacts.id,
+        search_vector @@ (query.english || query.dutch) AS every_word,
+        ts_rank(search_vector, query.english_any || query.dutch_any,
+            {_RANK_NORMALIZATION}) AS rank,
+        updated_at
+    FROM artifacts, query
+    WHERE search_vector @@ (query.english_any || query.dutch_any)
+        AND space_id = ANY({{}})
+    ORDER BY every_word DESC, rank DESC, updated_at DESC, artifacts.id
+    LIMIT {{}}
+"""
+
+
+#: The words that either language leaves out of a search. Both languages read
+#: every text, so "the" counts as a word in Dutch and "de" in English. Ranking
+#: by meaning makes up for that among engrams; here nothing would.
+_COMMON_SQL = (
+    "SELECT word FROM unnest({}::text[]) AS word "
+    "WHERE ts_lexize('english_stem', word) = '{{}}' "
+    "OR ts_lexize('dutch_stem', word) = '{{}}'"
+)
+
+_WORD = re.compile(r"\w+")
+
+
+async def _without_common_words(questions: list[str]) -> list[str]:
+    """Take the common words of both languages out of questions.
+
+    :param questions: the questions as asked
+    :returns: each with only the words that can point at an artifact, and
+        with its quotes and minus signs
+    """
+    questions = [question.replace("\0", " ") for question in questions]
+    words = {word.lower() for question in questions for word in _WORD.findall(question)}
+    rows = await Artifact.raw(_COMMON_SQL, sorted(words))
+    common = {row["word"] for row in rows}
+    return [
+        _WORD.sub(lambda m: "" if m[0].lower() in common else m[0], question)
+        for question in questions
+    ]
+
+
+async def search_artifacts(
+    principal: Principal,
+    questions: list[str],
+    alias: str | None,
+    beside: list[dict],
+    limit: int = 3,
+) -> list[dict]:
+    """Find the artifacts to show after the ordinary results of a search.
+
+    First those whose own title or description matches, best first. Places
+    left go to artifacts based on the engrams that were found.
+
+    :param principal: who asks
+    :param questions: what they ask; an artifact counts once, by its best match
+    :param alias: stay inside this space, by the caller's name for it
+    :param beside: the engrams that were found, in order: ``space`` and
+        ``path``, and possibly ``question_indexes``
+    :param limit: the most artifacts
+    :returns: per artifact ``space``, ``artifact`` (its id), ``title``,
+        ``description``, ``author``, ``updated_at``, ``ref`` and
+        ``question_indexes``, the questions it was found for
+    """
+    aliases = await alias_map(principal)
+    space_ids = {name: space_id for space_id, name in aliases.items()}
+    if alias is not None:
+        space_ids = {alias: space_ids[alias]} if alias in space_ids else {}
+    if not space_ids:
+        return []
+    asked: dict[str, list[int]] = defaultdict(list)
+    for index, question in enumerate(await _without_common_words(questions)):
+        asked[question].append(index)
+    ranks: dict[UUID, tuple] = {}
+    found_for: dict[UUID, set[int]] = defaultdict(set)
+    for question, indexes in asked.items():
+        for row in await Artifact.raw(
+            _MATCHES_SQL, question, question, list(space_ids.values()), limit
+        ):
+            rank = (row["every_word"], row["rank"], row["updated_at"])
+            ranks[row["id"]] = max(rank, ranks.get(row["id"], rank))
+            found_for[row["id"]].update(indexes)
+    chosen = sorted(ranks, key=lambda found: ranks[found], reverse=True)[:limit]
+    if len(chosen) < limit and beside:
+        for artifact_id, indexes in await _based_on(space_ids, beside):
+            if artifact_id in ranks:
+                continue
+            if artifact_id not in chosen:
+                if len(chosen) == limit:
+                    continue
+                chosen.append(artifact_id)
+            found_for[artifact_id].update(indexes)
+    if not chosen:
+        return []
+    rows = await Artifact.raw(
+        "SELECT a.id, a.space_id, a.title, a.description, a.updated_at, "
+        "v.author_id FROM artifacts a JOIN artifact_versions v "
+        "ON v.artifact_id = a.id AND v.number = a.version WHERE a.id = ANY({})",
+        chosen,
+    )
+    names = await display_names([row["author_id"] for row in rows if row["author_id"]])
+    details = {row["id"]: row for row in rows}
+    return [
+        {
+            "space": aliases[row["space_id"]],
+            "artifact": str(row["id"]),
+            "title": row["title"],
+            "description": row["description"],
+            "author": names.get(row["author_id"]),
+            "updated_at": row["updated_at"].isoformat(),
+            "ref": artifact_ref(aliases[row["space_id"]], row["id"]),
+            "question_indexes": sorted(found_for[row["id"]]),
+        }
+        for row in (details[found] for found in chosen if found in details)
+    ]
+
+
+async def _based_on(
+    space_ids: dict[str, UUID], engrams: list[dict]
+) -> list[tuple[UUID, list[int]]]:
+    """Name the artifacts based on engrams, in the order of those engrams.
+
+    :param space_ids: the spaces to look in, by the reader's names for them
+    :param engrams: ``space`` and ``path`` of each, and possibly
+        ``question_indexes``
+    :returns: artifact ids, each with the questions its engram was found for;
+        an artifact comes once per engram
+    """
+    wanted = [engram for engram in engrams if engram["space"] in space_ids]
+    if not wanted:
+        return []
+    ids = {
+        (row["space_id"], row["path"]): row["id"]
+        for row in await Engram.select(Engram.id, Engram.space_id, Engram.path).where(
+            Engram.space_id.is_in([space_ids[engram["space"]] for engram in wanted]),
+            Engram.path.is_in([engram["path"] for engram in wanted]),
+        )
+    }
+    rows = await ArtifactSource.raw(_BASED_ON_SQL, list(ids.values()))
+    found = []
+    for engram in wanted:
+        engram_id = ids.get((space_ids[engram["space"]], engram["path"]))
+        found += [
+            (row["id"], engram.get("question_indexes", [0]))
+            for row in rows
+            if row["engram_id"] == engram_id
+        ]
+    return found
+
+
+async def latest_artifacts(
+    principal: Principal, alias: str | None, limit: int = 10
+) -> list[dict]:
+    """List the most recently changed artifacts of each space.
+
+    :param principal: the reader
+    :param alias: one space, by the reader's name for it; all of them when None
+    :param limit: how many to name per space
+    :returns: per space that has any: ``space``, ``total`` and ``latest``, the
+        ``title`` and ``ref`` of each, newest first
+    """
+    aliases = await alias_map(principal)
+    rows = await Artifact.raw(
+        "SELECT * FROM (SELECT id, space_id, title, "
+        "count(*) OVER (PARTITION BY space_id) AS total, "
+        "row_number() OVER (PARTITION BY space_id "
+        "ORDER BY updated_at DESC, id) AS place "
+        "FROM artifacts WHERE space_id = ANY({})) ranked "
+        "WHERE place <= {} ORDER BY place",
+        [space for space, name in aliases.items() if alias in (None, name)],
+        limit,
+    )
+    found = []
+    for space_id, name in aliases.items():
+        mine = [row for row in rows if row["space_id"] == space_id]
+        if mine:
+            latest = [
+                {"title": row["title"], "ref": artifact_ref(name, row["id"])}
+                for row in mine
+            ]
+            found.append({"space": name, "total": mine[0]["total"], "latest": latest})
+    return found
 
 
 async def delete_artifact(principal: Principal, alias: str, artifact: str) -> int:

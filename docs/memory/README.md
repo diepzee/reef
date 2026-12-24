@@ -46,6 +46,7 @@ Two layers were planned on top of that (RUG-20):
 | [index.md](index.md) | The budgeted `load_index` |
 | [priming-spreading.md](priming-spreading.md) | Priming, spreading and the recall path |
 | [files.md](files.md) | Reading the text inside files: phase 1 live, phase 2 dropped |
+| [artifacts.md](artifacts.md) | Charts, diagrams and documents an assistant made: kept beside memory, never part of it |
 | [dreaming.md](dreaming.md) | Journal, undo, checks, job 1 (parked), job 2 (parked before build) |
 | [engine-redesign.md](engine-redesign.md) | The self-organising redesign (RUG-20) and why it is frozen |
 | [measurement.md](measurement.md) | The benchmark, the private set, the eval world, the dream world, test conversations, scripts |

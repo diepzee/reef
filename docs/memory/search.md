@@ -77,6 +77,12 @@ reranker, or when either is slow or down, search answers in the order it
 had without them. After `REST_AFTER_FAILURES` (3) failures in a row,
 searches leave that service alone for `REST_SECONDS` (60 s).
 
+### Artifacts
+
+Artifacts never enter this ranking. `recall` and `search` ask for them
+separately and put at most three after the ordinary results. See
+[artifacts.md](artifacts.md).
+
 ### Data
 
 | Table | Holds |

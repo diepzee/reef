@@ -40,7 +40,12 @@ from uuid import UUID
 from reef import filetext, indexpages, parts, searchlog, usage
 from reef.access import AccessDenied, Principal, accessible_spaces, alias_map, arm
 from reef.activity import whats_new
-from reef.artifacts import ARTIFACT_PREFIX, artifacts_from
+from reef.artifacts import (
+    ARTIFACT_PREFIX,
+    artifacts_from,
+    latest_artifacts,
+    search_artifacts,
+)
 from reef.attachments import S3ObjectStore, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
@@ -130,7 +135,9 @@ async def load_index(
         ``files`` (how many ready files it holds) and ``engrams``, one line
         each (see :func:`_engram_line`). A collapsed index adds ``folders``
         to each space. Pages add ``remaining``, ``notice`` and, only when
-        needed, ``next``; explicit restarts add an ``error`` code
+        needed, ``next``; explicit restarts add an ``error`` code. A first
+        call adds ``artifacts`` for spaces that have any, outside the budget:
+        see :func:`reef.artifacts.latest_artifacts`
     :raises MethodError: unknown_space for an inaccessible space, or
         invalid_path for a malformed folder, invalid_index_cursor for a bad
         continuation, or index_budget_too_small when no useful page fits
@@ -143,6 +150,16 @@ async def load_index(
             raise MethodError("index_search_scope")
         queries = _queries(question, questions)
     result = await _index(principal, space, folder, cursor)
+    if cursor is None and folder is None:
+        try:
+            async with transaction_scope():
+                latest = await latest_artifacts(principal, space)
+        except Exception as error:  # noqa: BLE001
+            # An extra: without it the protocol and the index still count.
+            logger.warning("listing artifacts failed (%s)", type(error).__name__)
+            latest = []
+        if latest:
+            result["artifacts"] = latest
     # End the index transaction before waiting on search services.
     if search:
         result["recall"] = await _recall(
@@ -330,7 +347,10 @@ async def recall(
     :param questions: alternatively, one to five questions sharing the limit
     :param space: search one space, by the caller's name for it; all when None
     :param limit: how many passages, at most
-    :returns: one dict per hit: ``kind`` (``engram`` or ``file``), ``space``,
+    :returns: one dict per hit, then at most three artifacts, outside
+        ``limit``: those that match by title or description, then those based
+        on an engram in the answer. Per hit: ``kind`` (``engram``, ``file`` or
+        ``artifact``), ``space``,
         ``engram`` (its path; None for a file), ``title``, ``passage``,
         ``author`` (who changed it last; None for a file), ``updated_at`` and
         ``ref``, the reference :func:`open` takes. With reading of files
@@ -369,12 +389,16 @@ def _queries(question: str | None, questions: list[str] | None) -> list[str]:
 async def _recall(
     principal: Principal, queries: list[str], space: str | None, limit: int, batch: bool
 ) -> list[dict]:
-    """Search once per distinct question, preserving the original positions."""
+    """Search once per distinct question, preserving the original positions.
+
+    Artifacts that belong to the answer follow the passages, outside ``limit``.
+    """
     if not batch:
         try:
-            return await _one_question(principal, queries[0], space, limit)
+            found = await _one_question(principal, queries[0], space, limit)
         except AccessDenied:
             raise MethodError("unknown_space") from None
+        return found + await _artifacts_beside(principal, queries, space, found)
 
     limit = max(1, min(limit, get_settings().search.max_results))
     positions: dict[str, list[int]] = {}
@@ -420,7 +444,55 @@ async def _recall(
             merged[key]["question_indexes"].extend(indexes)
     for hit in merged.values():
         hit["question_indexes"] = sorted(set(hit["question_indexes"]))
-    return list(merged.values())
+    found = list(merged.values())
+    return found + await _artifacts_beside(
+        principal, queries, space, found, indexed=True
+    )
+
+
+async def _artifacts_beside(
+    principal: Principal,
+    queries: list[str],
+    space: str | None,
+    found: list[dict],
+    *,
+    indexed: bool = False,
+) -> list[dict]:
+    """Find the artifacts that go after the passages of an answer.
+
+    They are an extra: if finding them fails, the passages still count.
+
+    :param principal: who asks
+    :param queries: the questions
+    :param space: the one space searched, or None
+    :param found: the passages
+    :param indexed: whether to say which questions each one answers
+    :returns: at most three items, shaped as passages
+    """
+    beside = [
+        {**hit, "path": hit["engram"]} for hit in found if hit["kind"] == "engram"
+    ]
+    try:
+        async with transaction_scope():
+            hits = await search_artifacts(principal, queries, space, beside)
+    except Exception as error:  # noqa: BLE001
+        # The class only: a message can quote the question.
+        logger.warning("artifact search failed (%s)", type(error).__name__)
+        return []
+    return [
+        {
+            "kind": "artifact",
+            "space": hit["space"],
+            "engram": None,
+            "title": hit["title"],
+            "passage": hit["description"],
+            "author": hit["author"],
+            "updated_at": hit["updated_at"],
+            "ref": hit["ref"],
+            **({"question_indexes": hit["question_indexes"]} if indexed else {}),
+        }
+        for hit in hits
+    ]
 
 
 async def _one_question(
