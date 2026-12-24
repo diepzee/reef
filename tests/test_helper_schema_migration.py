@@ -33,6 +33,12 @@ JUMPSTART = importlib.import_module(
 THUMBNAILS = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_19t12_00_00_000000"
 )
+SHARES = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_24t18_00_00_000000"
+)
+REPORTS = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_24t20_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -152,7 +158,14 @@ def test_fixed_text_matches_every_current_declaration() -> None:
     assert len(jumpstart) == 2
     # Thumbnail routing replaces the claim helper. Its rollback must
     # restore the exact definition deployed by the earlier migration.
-    deployed = set(MIGRATION.STATEMENTS[1:]) | jumpstart
+    share_helpers = {
+        statement
+        for statement in [*SHARES.STATEMENTS, *REPORTS.STATEMENTS]
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" not in statement
+    }
+    assert len(share_helpers) == 8
+    deployed = set(MIGRATION.STATEMENTS[1:]) | jumpstart | share_helpers
     (previous_claim,) = THUMBNAILS.BACKWARDS
     (current_claim,) = THUMBNAILS.STATEMENTS
     assert previous_claim in deployed

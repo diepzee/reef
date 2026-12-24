@@ -1,4 +1,4 @@
-"""The tools an assistant sees: seventeen workflow methods, through a real client.
+"""The tools an assistant sees: workflow methods, through a real client.
 
 Every test here talks to the server the way an assistant does, through
 FastMCP's own MCP client connected in process, so what is checked is what a
@@ -37,8 +37,8 @@ from reef.methods import MESSAGES, REGISTRY, find
 from reef.models import CallLog, Revision
 from reef.server import mcp
 
-#: The seventeen tools, exactly.
-SEVENTEEN = {
+#: The workflow tools, exactly.
+WORKFLOW_TOOLS = {
     "load_index",
     "recall",
     "brief",
@@ -53,6 +53,7 @@ SEVENTEEN = {
     "undo",
     "forget",
     "share",
+    "share_artifact",
     "instruct",
     "search",
     "fetch",
@@ -170,6 +171,7 @@ DESTRUCTIVE = {
     "undo",
     "forget",
     "share",
+    "share_artifact",
     "instruct",
 }
 
@@ -279,9 +281,9 @@ async def _error(client: Client, name: str, arguments: dict) -> str:
 # --- what is listed --------------------------------------------------------------
 
 
-async def test_exactly_seventeen_tools(client):
-    """The seventeen workflow methods are listed, and nothing else."""
-    assert set(await _listed(client)) == SEVENTEEN
+async def test_exactly_the_workflow_tools(client):
+    """The workflow methods are listed, and nothing else."""
+    assert set(await _listed(client)) == WORKFLOW_TOOLS
 
 
 async def test_tool_descriptions_have_their_limits_filled_in(client: Client) -> None:
@@ -359,6 +361,8 @@ async def test_input_schema_is_the_methods_own_arguments(client):
         if name == "correct":
             # An artifact can take the engram's place; the method then gets None.
             required.discard("engram")
+        if name in {"correct", "keep_artifact"}:
+            required.discard("space")  # A share ref carries no space.
         assert list(tool.inputSchema["properties"]) == names, name
         assert set(tool.inputSchema.get("required", [])) == required, name
 

@@ -65,6 +65,7 @@ from reef.rls import (
     write_token_statements,
 )
 from reef.search import search_statements
+from reef.share_schema import drop_share_functions, report_statements, share_statements
 
 
 @pytest.fixture
@@ -380,6 +381,8 @@ async def schema():
         + jumpstart_statements()
         + folder_statements()
         + artifact_statements()
+        + share_statements()
+        + report_statements()
         + ONBOARDING_STATEMENTS[2:]
     ):
         await DB._run_in_new_connection(statement)
@@ -391,8 +394,10 @@ async def schema():
         # know to drop them and compare their schema against their migration chain.
         await DB._run_in_new_connection("DROP TABLE IF EXISTS gather_provenance")
         await DB._run_in_new_connection(
-            "DROP TABLE IF EXISTS artifact_sources, artifact_versions, artifacts"
+            "DROP TABLE IF EXISTS artifact_shares, artifact_sources, artifact_versions, artifacts"
         )
+        for statement in drop_share_functions():
+            await DB._run_in_new_connection(statement)
         assert (
             await DB._run_in_new_connection(
                 "SELECT to_regclass('gather_provenance') AS remaining"

@@ -263,6 +263,7 @@ footer a:hover { color: var(--ink); }
             <li><a href="#memory-finding">How it finds things</a></li>
             <li><a href="#memory-files">Files</a></li>
             <li><a href="#memory-artifacts">Artifacts</a></li>
+            <li><a href="#share-artifact">Share one artifact</a></li>
             <li><a href="#memory-settings">Your Memory settings</a></li>
             <li><a href="#memory-outside-ai">The "Allow outside AI" setting</a></li>
             <li><a href="#memory-undo">Undo and forget</a></li>
@@ -520,6 +521,35 @@ footer a:hover { color: var(--ink); }
   is inside it. A fact you want your assistant to remember belongs in an engram.
 </p>
 
+<h3 id="share-artifact">Share one artifact</h3>
+<p>
+  You can share a single artifact without giving anyone access to its space.
+  Open it in the <a href="/app">browser app</a>, or ask your assistant. The
+  assistant first tells you who will be able to see what, and waits for your yes.
+</p>
+<table>
+  <tr><th>You choose</th><th>Who can open it</th><th>What they can do</th></tr>
+  <tr><td>A link</td><td>Anyone who has the link, without an account</td><td>View it</td></tr>
+  <tr><td>An email address</td><td>The person who signs in with that address</td><td>View it, or view and change it</td></tr>
+</table>
+<ul>
+  <li><b>The link shows once.</b> <span class="reef-name">reef</span> does not keep it, so copy it right away. If you
+    lose it, stop that share and make a new link.</li>
+  <li><b><span class="reef-name">reef</span> sends no email.</b> Pass the link on yourself. Someone you shared with
+    by address finds the artifact under <b>Artifacts</b>, in <b>Shared with you</b>.</li>
+  <li><b>You can remove what others shared with you.</b> Open it and choose <b>Remove
+    from my list</b>. Your assistant sees the titles only of artifacts shared by people
+    you have a space with.</li>
+  <li><b>You choose the version.</b> A share shows either the latest version or one
+    fixed version. It never shows other versions, your space or your engrams.</li>
+  <li><b>You can stop a share at any time,</b> or give it an end date. It also stops
+    when the person who made it can no longer write in the space. People may have kept
+    a copy of what they saw.</li>
+</ul>
+<p>
+  Is a shared page misleading or harmful? Choose <b>Report this page</b> on it.
+</p>
+
 <h3 id="memory-settings">Your Memory settings</h3>
 <p>
   Open <b>Memory</b> from the account menu in the <a href="/app">browser app</a>.
@@ -673,7 +703,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 
 <h2 id="tools">Tool reference</h2>
 <p>
-  These are the seventeen tools an assistant sees over MCP, and the commands the
+  These are the tools an assistant sees over MCP, and the commands the
   CLI mirrors. Every tool but <code>search</code> and <code>fetch</code> takes a
   <code>reason</code>: a few words from your request, which
   <span class="reef-name">reef</span> logs privately for you, to improve
@@ -703,6 +733,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 <table>
   <tr><th>Tool</th><th>What it does</th></tr>
   <tr><td><code>share</code></td><td>Moves a personal engram, or one section of it, into a shared space.</td></tr>
+  <tr><td><code>share_artifact</code></td><td>Shares one artifact with a link or an email address, or stops such a share.</td></tr>
   <tr><td><code>forget</code></td><td>Deletes an engram or artifact and its history, or a stored file, for good.</td></tr>
   <tr><td><code>instruct</code></td><td>Replaces your persona, which every assistant of yours follows.</td></tr>
 </table>
@@ -733,7 +764,8 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 <p>
   Writing private content into a shared space any other way is refused — not
   discouraged, refused. And there is no un-sharing: once other people can read
-  something, treat it as read.
+  something, treat it as read. <a href="#share-artifact">Sharing one artifact</a>
+  is different: it stays in its space, and you can stop the share.
 </p>
 <div class="aside">
   <p>

@@ -10,53 +10,32 @@
  * when `view_origin` is configured; when it is null they stay source-only.
  */
 
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { freezeKey } from "../artifactFreezeGuard";
-import { ArtifactFrame, type FrameArtifactKind } from "../components/ArtifactFrame";
-import { kindName } from "../components/ArtifactRows";
+import {
+  INLINE_PREVIEWED,
+  UNSHOWN_PLURALS,
+  isFrameKind,
+  kindName,
+  svgImage,
+} from "../artifactSvg";
+import { ArtifactPreview } from "../components/ArtifactPreview";
+import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
 import { engramMetaSentence } from "../components/engramMeta";
-import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
 import { useMe } from "../useMe";
 
+export { svgImage };
+
 /** What to say about a source that is no longer what it was. */
 const STATE_NOTES = { unchanged: "", changed: " (changed since)", replaced: " (replaced)" };
 
-const INLINE_PREVIEWED = ["svg", "markdown"];
-const FRAME_PREVIEWED: readonly FrameArtifactKind[] = ["html", "mermaid", "react"];
-
-const UNSHOWN_PLURALS: Record<string, string> = {
-  html: "web pages",
-  mermaid: "diagrams",
-  react: "interactive pages",
-};
-
 type Tab = "preview" | "source" | "history";
-
-function isFrameKind(kind: string): kind is FrameArtifactKind {
-  return (FRAME_PREVIEWED as readonly string[]).includes(kind);
-}
-
-/** Where the root element starts, past an XML declaration, comments and doctype. */
-const SVG_ROOT = /^((?:\s|<\?[^]*?\?>|<!--[^]*?-->|<![^-][^>]*>)*<svg)(?=[\s/>])/;
-
-/**
- * An SVG as an image address. Standing alone it must name its namespace, which
- * assistants leave out because a web page does not need it.
- */
-export function svgImage(source: string): string {
-  const root = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
-  const named =
-    root.localName === "svg" && !root.namespaceURI
-      ? source.replace(SVG_ROOT, '$1 xmlns="http://www.w3.org/2000/svg"')
-      : source;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(named)}`;
-}
 
 function reasonOf(failure: unknown, fallback: string): string {
   return failure instanceof ApiError ? failure.detail || fallback : fallback;
@@ -71,11 +50,14 @@ export default function ArtifactView() {
 function ArtifactPage({ space, id }: { space: string; id: string }) {
   const isPersonal = space === "personal";
   const { me } = useMe();
+  const navigate = useNavigate();
   const viewOrigin = me?.view_origin || null;
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
   const [fullWindow, setFullWindow] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shares = useArtifactShares(space, id);
 
   const load = useCallback(
     () =>
@@ -125,6 +107,11 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           ‹ <b>{isPersonal ? "Personal" : space}</b>
         </Link>
         <span className="page-bar-cover" />
+        {shares.data?.may_share && !shares.data.blocked && (
+          <button type="button" onClick={() => setShareOpen((was) => !was)}>
+            Share
+          </button>
+        )}
         <CopyButton text={artifact.source} />
       </div>
       {error && <div className="notice">This page may be out of date: {error}</div>}
@@ -186,13 +173,17 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
               </div>
             )}
             <div className={fullWindow ? "artifact-fullscreen-body" : undefined}>
-              <Preview
+              <ArtifactPreview
                 key={artifact.version}
-                artifact={artifact}
+                kind={artifact.artifact_kind}
+                source={artifact.source}
+                title={artifact.title}
+                description={artifact.description}
                 space={space}
-                id={id}
                 viewOrigin={viewOrigin}
                 fullWindow={fullWindow}
+                guardKey={freezeKey(space, id, artifact.version)}
+                onWikiNavigate={(to) => navigate(to)}
               />
             </div>
           </div>
@@ -245,6 +236,16 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
             </>
           )}
         </div>
+        <ArtifactShares
+          space={space}
+          id={id}
+          currentVersion={artifact.version}
+          data={shares.data}
+          loadError={shares.error}
+          reload={shares.reload}
+          formOpen={shareOpen}
+          onCloseForm={() => setShareOpen(false)}
+        />
       </div>
       <DeleteArtifact space={space} id={id} title={artifact.title} />
     </div>
@@ -267,62 +268,6 @@ function CopyButton({ text }: { text: string }) {
     >
       {said}
     </button>
-  );
-}
-
-function Preview({
-  artifact,
-  space,
-  id,
-  viewOrigin,
-  fullWindow,
-}: {
-  artifact: Artifact;
-  space: string;
-  id: string;
-  viewOrigin: string | null;
-  fullWindow: boolean;
-}) {
-  const [broken, setBroken] = useState(false);
-  const navigate = useNavigate();
-
-  // As in an engram: a link inside the app does not reload it.
-  function follow(event: MouseEvent<HTMLElement>) {
-    const to = wikiLinkClickTarget(event);
-    if (to === null) return;
-    event.preventDefault();
-    navigate(to);
-  }
-
-  if (artifact.artifact_kind === "markdown") {
-    return (
-      <div
-        className="page-body artifact-document"
-        onClick={follow}
-        // Safe: renderMarkdown runs it through DOMPurify.
-        dangerouslySetInnerHTML={{ __html: renderMarkdown(artifact.source, space, true) }}
-      />
-    );
-  }
-  if (isFrameKind(artifact.artifact_kind) && viewOrigin !== null) {
-    return (
-      <ArtifactFrame
-        viewOrigin={viewOrigin}
-        kind={artifact.artifact_kind}
-        source={artifact.source}
-        title={artifact.title}
-        fullWindow={fullWindow}
-        guardKey={freezeKey(space, id, artifact.version)}
-      />
-    );
-  }
-  if (broken) {
-    return <p className="disclosure">This image cannot be shown. Its source may hold a mistake.</p>;
-  }
-  return (
-    <div className="artifact-image">
-      <img src={svgImage(artifact.source)} alt={artifact.description} onError={() => setBroken(true)} />
-    </div>
   );
 }
 

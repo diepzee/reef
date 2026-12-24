@@ -100,7 +100,7 @@ def configure() -> bool:
 
 
 def keep_error_class(match: "ScrubMatch") -> str | None:
-    """Let the class of an error through the scrubber.
+    """Let error classes and fixed report categories through the scrubber.
 
     ``QueryCanceledError`` holds "query", so Logfire would hide the one thing
     an alert needs to say. ``error_type`` only ever holds a class name.
@@ -108,7 +108,16 @@ def keep_error_class(match: "ScrubMatch") -> str | None:
     :param match: what the scrubber is about to hide
     :returns: the value to keep, or None to hide it
     """
-    return match.value if match.path == ("attributes", "error_type") else None
+    if match.path == ("attributes", "error_type"):
+        return match.value
+    if match.path == ("attributes", "report_reason") and match.value in {
+        "deception",
+        "harmful",
+        "private",
+        "other",
+    }:
+        return match.value
+    return None
 
 
 def scrubbing() -> "ScrubbingOptions":
@@ -281,3 +290,24 @@ def forward_logs(logger: logging.Logger) -> None:
     if any(isinstance(h, logfire.LogfireLoggingHandler) for h in logger.handlers):
         return
     logger.addHandler(logfire.LogfireLoggingHandler())
+
+
+def artifact_reported(artifact_id: UUID, share_kind: str, reason: str) -> None:
+    """Emit the operator's fixed artifact-report event without visitor data.
+
+    :param artifact_id: the artifact resolved by the reporting helper
+    :param share_kind: link or named
+    :param reason: the fixed report category
+    """
+    if not _configured:
+        return
+    import logfire
+
+    with suppress(Exception):
+        logfire.warn(
+            "reef.artifact.reported",
+            artifact_id=str(artifact_id),
+            share_kind=share_kind,
+            report_reason=reason,
+            _exc_info=False,
+        )

@@ -130,6 +130,8 @@ footer a:hover { color: var(--ink); }
     <tr><th>What</th><th>Why</th></tr>
     <tr><td>The engrams you write — text, titles, tags</td><td>This is the product. It is the memory itself.</td></tr>
     <tr><td>Artifacts — charts, diagrams, web pages and documents your assistant made and you asked it to keep, in every version, with who made each one, when and why, and the engrams it used</td><td>So another assistant can open it, change it or go back to an earlier version. Everyone in its space can see it. <span class="reef-name">reef</span> searches only its title and description. When you open a web page or component that someone made, your browser runs its code in a locked frame. That code cannot reach your account or your engrams. It may load public code libraries from cdnjs.cloudflare.com and cdn.jsdelivr.net, which then see your network address. A page made to do so can also tell its maker that it was opened, when, and from which network address.</td></tr>
+    <tr><td>Shares of an artifact — who made each one, the email address it is for, what it allows, which version, when it was made and when it ends or ended. Of a link, only a scrambled form that cannot be turned back into the link</td><td>To let exactly those people in, and to let you see and stop a share. Every member of the space sees its shares.</td></tr>
+    <tr><td>Reports of a shared page — the artifact, the kind of share and the reason chosen from a list. Not who reported it</td><td>So we can look at the page and block its shares.</td></tr>
     <tr><td>Files and images you add</td><td>To keep documents and pictures with your memory, on their own or attached to an engram.</td></tr>
     <tr><td>The text inside those files — PDFs, scans and photos, Word, Excel and PowerPoint files, web pages and text files</td><td>So your assistant can find what is written inside a file and tell you the page. <span class="reef-name">reef</span> reads each file itself, on its own servers. The text is as private as its file: only people who can open the file can find it. See below.</td></tr>
     <tr><td>Your email address and display name</td><td>To let you in, and to show members who else is in a space.</td></tr>
@@ -189,6 +191,15 @@ footer a:hover { color: var(--ink); }
     removing someone stops future access, but it cannot unsee what they read.
   </p>
   <p>
+    A single artifact can also be shared outside its space, by anyone who may
+    write there. With a link, anyone who has it can view that artifact without
+    an account. With an email address, only the person who signs in with it can. They
+    see the title, the description and one version of the artifact. They do not
+    see the space, its members or your engrams. <span class="reef-name">reef</span> uses no cookies to show an
+    artifact through a link. When we look into a report, we may open the
+    reported artifact.
+  </p>
+  <p>
     Separation between spaces is enforced by the database itself, not only by
     application code, so a bug in the app cannot quietly leak one space into
     another.
@@ -243,7 +254,10 @@ footer a:hover { color: var(--ink); }
   <h2>How long it is kept</h2>
   <p>
     Your engrams and artifacts stay until someone who may edit them deletes them,
-    or their space is deleted. Deleting one deletes all its versions. If you want your
+    or their space is deleted. Deleting one deletes all its versions and stops its
+    shares. A share that was stopped stays in the list of its artifact until the
+    artifact is deleted. When your account goes, the shares you made and those made
+    to your address go too. If you want your
     account and everything in your personal space removed, ask and it will be
     done. Content you contributed to a shared space may remain visible to that
     space, because it forms part of a shared record other people rely on — tell

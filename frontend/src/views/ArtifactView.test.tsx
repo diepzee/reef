@@ -26,6 +26,8 @@ let sent: unknown[][] = [];
 let navigated: string[] = [];
 let sendFails: Error | null = null;
 let versions: Record<string, unknown>[] = [];
+let sharesPayload: Record<string, unknown> = { shares: [], blocked: false, may_share: false };
+let shareCreateResponse: Record<string, unknown> = {};
 
 // Every mock of `../api` must present its whole surface; see EngramView.test.tsx.
 mock.module("../api", () => ({
@@ -33,11 +35,17 @@ mock.module("../api", () => ({
   apiGet: (path: string) => {
     requested.push(path);
     if (fails) return Promise.reject(fails);
-    return Promise.resolve(path.endsWith("/versions") ? { versions } : artifact);
+    if (path.endsWith("/versions")) return Promise.resolve({ versions });
+    if (path.endsWith("/shares")) return Promise.resolve(sharesPayload);
+    return Promise.resolve(artifact);
   },
   apiSend: (...call: unknown[]) => {
     sent.push(call);
-    return sendFails ? Promise.reject(sendFails) : Promise.resolve({});
+    if (sendFails) return Promise.reject(sendFails);
+    if (call[0] === "POST" && String(call[1]).endsWith("/shares")) {
+      return Promise.resolve(shareCreateResponse);
+    }
+    return Promise.resolve({});
   },
   apiDownload: () => Promise.resolve(),
 }));
@@ -82,6 +90,8 @@ beforeEach(() => {
   navigated = [];
   sendFails = null;
   versions = [];
+  sharesPayload = { shares: [], blocked: false, may_share: false };
+  shareCreateResponse = {};
   artifact = {
     space: "my team",
     artifact: ID,
@@ -98,7 +108,7 @@ afterEach(cleanup);
 test("shows title, description and the source as plain text", async () => {
   const { container } = show();
   expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Monthly costs");
-  expect(requested).toEqual([`/api/artifacts/my%20team/${ID}`]);
+  expect(requested).toContain(`/api/artifacts/my%20team/${ID}`);
   expect(screen.getByText("Rent and food")).toBeTruthy();
   expect(container.querySelector("pre")!.textContent).toBe(artifact.source as string);
   expect(container.querySelector("pre script, pre b")).toBeNull();
@@ -276,4 +286,196 @@ test("a refused change says why and keeps the page", async () => {
   await waitFor(() => expect(document.querySelectorAll(".notice").length).toBe(2));
   expect(navigated).toEqual([]);
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Monthly costs");
+});
+
+test("writers can create link and email shares and stop active ones; comment is not offered yet", async () => {
+  sharesPayload = {
+    shares: [
+      {
+        id: "s1",
+        email: null,
+        level: "view",
+        version: 3,
+        expires_at: null,
+        created_at: "2026-12-24T08:00:00Z",
+        created_by_name: "Wouter",
+        stopped_at: null,
+      },
+    ],
+    blocked: false,
+    may_share: true,
+  };
+  shareCreateResponse = {
+    id: "s2",
+    email: null,
+    level: "view",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T09:00:00Z",
+    created_by_name: "Wouter",
+    stopped_at: null,
+    url: "https://reefwith.me/a#secret-token",
+  };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText(/cannot be shown again/)).toBeTruthy();
+  expect(screen.getByText("https://reefwith.me/a#secret-token")).toBeTruthy();
+  expect(sent[0]).toEqual([
+    "POST",
+    `/api/artifacts/my%20team/${ID}/shares`,
+    { email: null, level: "view", version: null, expires_at: null },
+  ]);
+
+  // Switch to e-mail: View and Edit are offered, Comment is not offered yet, and Edit locks version to latest.
+  fireEvent.click(screen.getByLabelText("One e-mail address"));
+  expect(screen.queryByLabelText("Comment")).toBeNull();
+  fireEvent.change(screen.getByLabelText("E-mail address"), {
+    target: { value: "ada@example.com" },
+  });
+  fireEvent.click(screen.getByLabelText("Edit"));
+  expect(screen.getByText(/Edit always follows the latest version/)).toBeTruthy();
+  shareCreateResponse = {
+    id: "s3",
+    email: "ada@example.com",
+    level: "edit",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T09:01:00Z",
+    created_by_name: "Wouter",
+    stopped_at: null,
+  };
+  fireEvent.click(screen.getAllByRole("button", { name: "Share" })[1]!);
+  expect(await screen.findByText(/Reef sends no e-mail/)).toBeTruthy();
+  expect(sent[1]).toEqual([
+    "POST",
+    `/api/artifacts/my%20team/${ID}/shares`,
+    { email: "ada@example.com", level: "edit", version: null, expires_at: null },
+  ]);
+
+  // Stop an existing share.
+  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+  await waitFor(() => expect(sent[2]).toEqual(["DELETE", "/api/shares/s1"]));
+});
+
+test("non-writing members see the share list only, and blocked artifacts say so", async () => {
+  sharesPayload = {
+    shares: [
+      {
+        id: "s1",
+        email: "bob@example.com",
+        level: "comment",
+        version: null,
+        expires_at: null,
+        created_at: "2026-12-24T08:00:00Z",
+        created_by_name: "Wouter",
+        stopped_at: null,
+      },
+    ],
+    blocked: true,
+    may_share: false,
+  };
+  show();
+  expect(await screen.findByText("Sharing is blocked for this artifact.")).toBeTruthy();
+  expect(screen.getByText("bob@example.com")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+});
+
+test("ended and stopped shares sit in a closed Earlier shares section, and stopping or closing hides a new link", async () => {
+  const newLink = {
+    id: "s-new",
+    email: null,
+    level: "view",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T12:00:00Z",
+    created_by_name: "Wouter",
+    stopped_at: null,
+  };
+  sharesPayload = {
+    shares: [
+      {
+        id: "s-ended",
+        email: "past@example.com",
+        level: "view",
+        version: null,
+        expires_at: "2020-01-01T00:00:00Z",
+        created_at: "2019-12-01T00:00:00Z",
+        created_by_name: "Wouter",
+        stopped_at: null,
+      },
+      {
+        id: "s-stopped",
+        email: "old@example.com",
+        level: "edit",
+        version: null,
+        expires_at: null,
+        created_at: "2026-12-20T00:00:00Z",
+        created_by_name: "Wouter",
+        stopped_at: "2026-12-21T00:00:00Z",
+      },
+    ],
+    blocked: false,
+    may_share: true,
+  };
+  shareCreateResponse = { ...newLink, url: "https://reefwith.me/a#once-only" };
+
+  const { container } = show();
+  await screen.findByRole("button", { name: "Share" });
+  const details = container.querySelector("details.earlier-shares") as HTMLDetailsElement;
+  expect(details).not.toBeNull();
+  expect(details.open).toBe(false);
+  expect(details.textContent).toContain("Earlier shares (2)");
+  expect(details.textContent).toContain("past@example.com (ended)");
+  expect(details.textContent).toContain("old@example.com (stopped)");
+  expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+
+  // Create a new link, then stop it: the one-time link box disappears.
+  fireEvent.click(screen.getByRole("button", { name: "Share" }));
+  sharesPayload = {
+    ...sharesPayload,
+    shares: [...(sharesPayload.shares as unknown[]), newLink],
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#once-only")).toBeTruthy();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Stop" }));
+  await waitFor(() => expect(screen.queryByText("https://reefwith.me/a#once-only")).toBeNull());
+
+  // Creating another link and closing the form also hides the box.
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#once-only")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(screen.queryByText("https://reefwith.me/a#once-only")).toBeNull());
+});
+
+test("a second link leaves the first one-time link on screen, and an end date is the end of that day here", async () => {
+  const link = {
+    email: null,
+    level: "view",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T12:00:00+00:00",
+    created_by_name: "Wouter",
+    stopped_at: null,
+  };
+  sharesPayload = { shares: [], blocked: false, may_share: true };
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  shareCreateResponse = { ...link, id: "one", url: "https://reefwith.me/a#first" };
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#first")).toBeTruthy();
+
+  fireEvent.click(screen.getByLabelText("Ends on a date"));
+  fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2099-12-31" } });
+  const end = new Date(2099, 11, 31, 23, 59, 59).toISOString();
+  const ending = { ...link, id: "two", expires_at: end };
+  sharesPayload = { ...sharesPayload, shares: [ending] };
+  shareCreateResponse = { ...ending, url: "https://reefwith.me/a#second" };
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#second")).toBeTruthy();
+  expect(screen.getByText("https://reefwith.me/a#first")).toBeTruthy();
+  expect((sent[1]![2] as { expires_at: string }).expires_at).toBe(end);
+  expect(await screen.findByText(/Ends 2099-12-31/)).toBeTruthy();
 });

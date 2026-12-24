@@ -52,6 +52,25 @@ Facts in it that matter belong in an engram.
   asks before it runs that version again.
 - **React** is one JSX or TSX file with a default export. The viewer brings
   React, Recharts, Lucide icons and Tailwind.
+- **Sharing one artifact** gives nobody access to its space. A link allows
+  viewing only and needs no account. A named share follows a verified e-mail
+  address and allows `view`, `comment` (used from stage 3) or `edit`. Each
+  covers one version: a fixed one or the current one. `share_artifact` asks
+  first, as `share` does; the app has a panel for it on the artifact's page.
+  A recipient finds it under "Shared with you", and an assistant opens it with
+  `share:<share id>`.
+- **How a share is guarded.** Outsiders have no row access to artifacts.
+  `SECURITY DEFINER` functions return only the covered version. A link is
+  `reefwith.me/a#<token>`: browsers do not send what follows `#`, the page posts
+  it, and the database keeps only its hash. A share ends when somebody stops
+  it, at its end date, or for good when its maker may no longer write.
+- **Strangers.** Anyone with an account can share with any address. So
+  `load_index` names a share only when its maker and the reader are in a same
+  space; of the others it gives a number, `shared_by_others`. A recipient can
+  remove a share. An artifact can have 100 live shares.
+- **Reports and blocking.** "Report this page" raises `reef.artifact.reported`
+  in Logfire. `scripts/block_artifact_shares.py` blocks every share of an
+  artifact. See the runbook.
 - **Finding.** `recall` and `search` add at most three artifacts after their
   ordinary results. First come those whose title or description matches the
   words, in English or Dutch. Common words of either language do not count.
@@ -68,8 +87,10 @@ Facts in it that matter belong in an engram.
 
 The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 (tables and rights), `methods/artifacts.py` (what the tools do),
-`web/view_host.py` (the viewer's host and its policy) and `frontend/viewer/`
-(the viewer). `just test-viewer` tries to break out of it in three browsers.
+`web/view_host.py` (the viewer's host and its policy), `shares.py` and
+`share_schema.py` (sharing), `web/public_shares.py` (what anyone may call),
+`web/routes_shares.py`, `frontend/share/` (the public page) and
+`frontend/viewer/` (the viewer). `just test-viewer` tries to break out of it in three browsers.
 
 ## Limits
 
@@ -78,6 +99,7 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 | Source | 100,000 characters |
 | Title, description | 200 and 2,000 characters |
 | Engrams named as sources | 20 per version |
+| Opening links, reporting | 120 and 5 per minute, for all visitors together, per server process |
 
 ## Decisions
 
@@ -89,11 +111,16 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 | 24 Dec 2026 | Engrams link to artifacts with ordinary Markdown links | Wouter | A link with a title keeps ids out of sight. The first design left links out because of those ids |
 | 24 Dec 2026 | Artifacts stand beside Files on the website, not among the spaces | Design, after Wouter's question | A space decides who sees something; an artifact is something in a space |
 | 24 Dec 2026 | Web pages will be shown from `view.reefwith.me`, in a locked frame | Wouter | A subdomain is enough once the session cookie is a `__Host-` cookie, which a subdomain cannot set. The host serves artifacts only |
+| 24 Dec 2026 | Artifacts can be shared one by one, with levels | Wouter | Parity with Claude |
+| 24 Dec 2026 | Anyone with a link may only view | Design | A link can travel; changing needs a known person |
+| 24 Dec 2026 | A share stops when its maker leaves | Design | Somebody who left could otherwise keep reading through a link only they know |
 
 ## Known limits and open work
 
-- There is no public link and no showing inside the assistant yet. The plan
-  describes these as later stages.
+- An artifact does not show inside the assistant yet. The plan describes that as
+  a later stage.
+- The request limits count all visitors together, because no header with a
+  visitor's address can be trusted. A limit per visitor belongs in Cloudflare.
 - A hostile artifact can use WebRTC in Chromium and Safari to tell its maker
   that it was opened, and from which network address. No browser rule stops
   that. It cannot reach the reader's session or anything else in Reef.

@@ -30,8 +30,10 @@ from reef.artifacts import (
 from reef.db import transaction_scope
 from reef.engrams import PrivateContentLeak
 from reef.methods import Caller, MethodError, forgetting, method
+from reef.methods.artifact_sharing import replace_shared, share_id
 from reef.methods.refusals import refusals
 from reef.models import Artifact, ArtifactVersion
+from reef.shares import live_shares
 
 #: How many linking engrams the question before a deletion names.
 _NAMED = 5
@@ -103,7 +105,7 @@ def _sources(based_on: list[dict] | None) -> list[Source] | None:
 async def keep_artifact(
     caller: Caller,
     reason: str,
-    space: str,
+    space: str | None,
     title: str,
     kind: str,
     source: str,
@@ -141,6 +143,21 @@ async def keep_artifact(
         ``artifact_not_found``, ``artifact_source_not_found``,
         ``unknown_space``, ``read_only`` or ``private_content``
     """
+    if artifact and share_id(artifact):
+        if space is not None:
+            raise MethodError("artifact_target")
+        return await replace_shared(
+            caller,
+            artifact,
+            title=title,
+            kind=kind,
+            source=source,
+            description=description,
+            expected_version=expected_version,
+            based_on=based_on,
+        )
+    if not space:
+        raise MethodError("artifact_target")
     sources = _sources(based_on)
     async with transaction_scope():
         return await _save(
@@ -190,6 +207,7 @@ async def read_artifact(
         return None
     based_on = (await sources_of(principal, [version.id])).get(version.id)
     linked = await engrams_linking(current) if links and moment is None else []
+    grants = await live_shares(principal, space, artifact) if moment is None else []
     return {
         "kind": "artifact",
         "space": space,
@@ -205,6 +223,20 @@ async def read_artifact(
             else {"as_of": as_of, "version_then": version.number}
         ),
         "updated_at": version.created_at.isoformat(),
+        **(
+            {
+                "shares": [
+                    {
+                        key: value
+                        for key, value in row.items()
+                        if key not in {"artifact_id", "created_by"}
+                    }
+                    for row in grants
+                ]
+            }
+            if grants
+            else {}
+        ),
         **({"based_on": based_on} if based_on else {}),
         **(
             {"linked_from": [{"space": space, **engram} for engram in linked]}
@@ -347,12 +379,15 @@ async def forget_artifact(
             current, _ = await _locked(caller, space, artifact)
             resolved = await resolve_writable_space(caller.principal, space)
             linked = [engram["path"] for engram in await engrams_linking(current)]
+            grants = await live_shares(caller.principal, space, artifact)
         count = f"{current.version} version{'s' if current.version > 1 else ''}"
         effect = (
             f'This permanently deletes the artifact "{current.title}" and its '
             f"{count}. It cannot be undone."
         )
         effect = forgetting.shared(effect, space, resolved.kind)
+        if grants:
+            effect += f" Its {len(grants)} live shares stop too."
         if linked:
             link = "engram links" if len(linked) == 1 else "engrams link"
             names = ", ".join(linked[:_NAMED])

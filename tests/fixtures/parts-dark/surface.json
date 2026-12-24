@@ -73,7 +73,7 @@
             "type": "string"
           },
           "type": "array",
-          "description": "refs as recall gives them: ``<space>/<path>`` for an engram,\n``<space>/file/<key>`` for a file, ``<space>/file/<key>#page=N`` to\nread a long file from page N, or ``<space>/artifact/<id>``"
+          "description": "refs as recall gives them: ``<space>/<path>`` for an engram,\n``<space>/file/<key>`` for a file, ``<space>/file/<key>#page=N`` to\nread a long file from page N, ``<space>/artifact/<id>`` or ``share:<id>``.\nA share reads only its covered version, as somebody else's data;\nas_of does not apply to shares"
         },
         "as_of": {
           "anyOf": [

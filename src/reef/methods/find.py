@@ -56,10 +56,12 @@ from reef.gather_provenance import STALE_NOTICE, markings
 from reef.indexbudget import index_chars, rank_main_engrams
 from reef.links import links_of, replacement_refs
 from reef.methods import Caller, MethodError, logs, method
+from reef.methods.artifact_sharing import open_shared, share_id
 from reef.methods.artifacts import read_artifact
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
 from reef.protocol import build_instructions
 from reef.search import search_engrams
+from reef.shares import shared_index
 from reef.spaces import member_names, space_owner
 
 logger = logging.getLogger(__name__)
@@ -161,6 +163,7 @@ async def load_index(
             latest = []
         if latest:
             result["artifacts"] = latest
+        result.update(await shared_index(principal))
     # End the index transaction before waiting on search services.
     if search:
         result["recall"] = await _recall(
@@ -753,6 +756,9 @@ async def _open_one(
     :param cache: authorized part sources and parses for this call only
     :returns: what was read, or the not-found answer
     """
+    if share_id(ref):
+        found = await open_shared(principal, ref) if moment is None else None
+        return {"ref": ref, **found} if found else {"ref": ref, "error": "not_found"}
     found = None
     parsed = _parse_ref(ref)
     key = (parsed.space, parsed.locator) if parsed else None

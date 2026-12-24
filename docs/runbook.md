@@ -66,6 +66,100 @@ its rollback refuses while React artifacts exist so no source is lost.
 Rolling the code back to 3.7.0 or older has two effects: people signed in since
 must sign in again, and an export fails for a space that holds a React artifact.
 
+## Artifact sharing storage
+
+The sharing migrations add `artifact_shares`, narrow database functions and
+the report lookup. Public links use `<REEF_BASE_URL>/a#<token>`. The fragment
+stays in the browser; the page sends the token in a POST body, never in the
+path or query. Deploy `frontend/dist-share/index.html` and its `assets/`
+directory beside the main build. A missing build answers 404. The public
+page forbids framing and third-party scripts, styles and images. SVG previews
+may use data images. It frames only `REEF_VIEW_ORIGIN`, and sends no-store,
+no-referrer and noindex.
+
+A link allows viewing only. Its 256-bit token is returned once; only its
+hash is stored. Never put a token or hash in a log, report, tracing field or
+error. The app role cannot read stored hashes. Named shares match the signed-in
+person's verified address on each request. They return only the covered
+version and its level, plus the share id. They grant no space membership.
+Existing recall, search, engram index and history queries stay member-only.
+`load_index` names at most ten received shares from makers who currently
+share a space with the reader, in `shared_with_you`, outside its budget.
+`shared_by_others` counts every other live share without its title or ref.
+The database checks that connection on each request; leaving the common
+space hides the title on the next call. A supplied `share:<id>` still opens.
+The web list has at most 200 summaries, known makers first, then newest,
+and loads no source. The membership flag never leaves that boundary.
+Each artifact allows at most 100 live grants, including concurrent creates.
+Recipients can permanently remove their own grant with
+`DELETE /api/shared/<id>` and the usual CSRF header. Members see it as stopped.
+Exports read each covered source separately and include all live grants.
+All dates from sharing carry an explicit UTC offset.
+`share_artifact` stages making or
+stopping a grant and requires the person's yes before a matching second
+call. The private call log stores no returned link, and this tool's free-text
+reason is omitted as well.
+
+A fixed-version question names that version's title. A following share
+explicitly covers the current version and every later one. Normal refusals
+stay 404; unexpected database faults keep their error class for the operator
+and answer 500 to signed-in callers, or 503 `unavailable` to link readers.
+Only the route and error class are recorded, never exception text or tokens.
+
+View and comment grants may name a fixed version. Otherwise they show only
+the current version. Edit grants must follow the current version and require
+the expected version when saving. Editing through a share cannot delete,
+move, share on, or read earlier versions. Comment storage comes later.
+
+Stopping, expiry, an operator block, deletion of the artifact or space, or
+loss of the maker's write access closes a share on the next request. Leaving
+or losing write access also stops the maker's grants permanently; rejoining
+does not revive them. Account deletion removes grants made by that person
+and named grants to their verified address. A later account at that address
+inherits none. Exports include safe grant metadata for members and only the
+covered versions for named recipients, without tokens or hashes.
+
+**Public request limits.** The server trusts no client-address header:
+neither `CF-Connecting-IP`, `X-Real-IP` nor `X-Forwarded-For`. The socket peer
+is Railway's proxy, not the visitor. Two constant-memory windows in
+`web/public_shares.py` admit 120 link reads and five reports per minute per
+process. Each endpoint has its own budget. A full window answers 429 with
+`Retry-After`, for every token, before reading its body or using the
+database. Public JSON bodies are capped at 1,024 bytes. These limits do not
+gate the signed-in app, named-share routes or MCP. They limit load, not who
+may read an artifact. Limits per visitor belong in a Cloudflare rule on
+`/api/shared/link` and its report path; direct traffic to the Railway
+hostname bypasses that rule. No proxy setting is changed by this feature.
+
+**Reports.** In Logfire, match the message template `reef.artifact.reported`
+for an alert. The event has `artifact_id`, `share_kind` (`link` or `named`)
+and `report_reason` (`deception`, `harmful`, `private` or `other`). It holds
+no token, hash, address or free text. Inspect the artifact by its id, then
+block it with the script below if needed. Unknown, closed and malformed
+public reports return the same empty 204 without an event; only the load
+limit returns 429. Public endpoints bypass session and automatic request
+tracing middleware, and contain parse and unexpected errors without logging
+their message or body. Configure the alert in Logfire separately.
+
+To block all shares of an artifact, use an operator environment with
+`REEF_MIGRATION_DATABASE_URL`, then run:
+
+```sh
+uv run --frozen python scripts/block_artifact_shares.py <artifact-id> block
+```
+
+The connection must have row-security bypass rights. The app role cannot
+change the block, including when inserting an artifact. The block lives on
+the artifact, so making another share cannot get around it. Members may see
+that sharing is blocked. To lift the block, run the same command with
+`unblock`. This restores only grants that are otherwise still valid; stopped
+or expired grants stay closed. The script prints the artifact id and the
+result, never a link or credential.
+
+The migration rollback removes all grants and sharing functions, but keeps
+the artifacts and their versions. Roll back only if discarding those grants
+is intended.
+
 ## Open items
 
 The single list. Grouped by what each one is waiting on, because that is what
@@ -346,7 +440,7 @@ solo today.
 
 As the space's owner, on the Reef website: open the space, choose to invite
 someone, and enter their email and name. (Assistants cannot invite: the
-seventeen tools have no administration.)
+tools have no administration.)
 
 Then the person signs in to AuthKit with that exact address. On that first
 sign-in `rif` binds their provider subject, creates their own personal space,
@@ -1755,7 +1849,7 @@ and is bound by the same ceiling.
 
 ## The tool set (RUG-40)
 
-Assistants see seventeen tools, built around what people ask for. Spaces and
+Assistants see tools built around what people ask for. Spaces and
 members are managed on the website, not through a tool.
 
 | Tool | What it is for |
@@ -1774,11 +1868,12 @@ members are managed on the website, not through a tool.
 | `undo` | Revert a change. |
 | `forget` | Delete an engram, an artifact or a file for good. Staged. |
 | `share` | Move a personal engram, or one section of it, into a shared space. Staged. |
+| `share_artifact` | Make or stop a link or named share of one artifact. Staged. |
 | `instruct` | Replace the persona (`meta/persona.md`). It takes no space. Staged. |
 | `search` | Search for connectors that expect this fixed pair (ChatGPT style). |
 | `fetch` | Fetch a result of `search` by its id. |
 
-**Staged actions.** `share`, `forget` and `instruct` take two calls. The first
+**Staged actions.** `share`, `share_artifact`, `forget` and `instruct` take two calls. The first
 changes nothing: it returns the effect in plain words and a token. `share`
 also returns `text`: the exact words that would be shared. The assistant
 shows the person the effect, waits for a yes, then calls again with
@@ -1787,7 +1882,8 @@ action.
 
 **The reason.** Every tool except `search` and `fetch` takes a `reason`: the
 assistant's own account, in a few words, of why it made the call. The call log
-(below) is the only place it is kept.
+(below) is the only place it is kept. `share_artifact` leaves its reason blank
+in that log, so a link repeated there cannot be retained.
 
 **Retired names.** The earlier tool names still answer. A call to one of them
 returns a message that names its replacement (for example `read_page` points

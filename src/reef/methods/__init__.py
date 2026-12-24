@@ -55,6 +55,9 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "share_limit": "This artifact already has 100 live shares. Stop one before making another.",
+    "invalid_artifact_share": "Name an artifact in a space you can write, a valid address or a view-only link, and a valid version and end date. Edit shares must follow the latest version. To stop one, give its share id without new grant options.",
+    "artifact_target": "Give a space for an artifact in a space, or give artifact as share:<id> without a space.",
     "invalid_questions": "Supply either question or a list of one to five nonempty questions.",
     "index_search_scope": "Search on the first load_index call only. Omit folder and cursor.",
     "invalid_index_cursor": (
@@ -306,6 +309,8 @@ class MethodError(Exception):
 
 def method[**P, R: dict | list](
     name: str,
+    *,
+    private_reason: bool = False,
 ) -> Callable[[Method[P, R]], Method[P, R]]:
     """Make an async function a method: registered, timed and logged.
 
@@ -318,6 +323,7 @@ def method[**P, R: dict | list](
     afterwards can be relied on to finish.
 
     :param name: the method's name, as assistants see it
+    :param private_reason: omit free text from this sensitive operation's call log
     :returns: the decorator
     :raises ValueError: when a method of that name is already registered
     """
@@ -343,7 +349,7 @@ def method[**P, R: dict | list](
             :param kwargs: the method's own keyword arguments
             :returns: what the method returned
             """
-            reason = reason[:CALL_LOG_MAX_REASON]
+            reason = "" if private_reason else reason[:CALL_LOG_MAX_REASON]
             started = time.perf_counter()
             try:
                 async with read_scope():

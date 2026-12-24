@@ -1735,6 +1735,198 @@ a.topbar-crumb:hover {
   padding: 11px 14px;
 }
 
+.artifact-shares {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.artifact-shares h2,
+.shared-with-you h2 {
+  font-size: var(--text-md);
+  margin: 0 0 12px;
+}
+
+.shared-with-you {
+  margin-top: 28px;
+}
+
+.share-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.share-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.share-fieldset legend {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.share-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.share-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.share-label input,
+.share-label textarea {
+  font-weight: 400;
+}
+
+.share-note {
+  margin: 0;
+}
+
+.share-created {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--ok-border);
+  border-radius: var(--r-md);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  font-size: var(--text-base);
+}
+
+.share-created p {
+  margin: 0 0 8px;
+}
+
+.share-created-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-created-row code {
+  padding: 4px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  word-break: break-all;
+}
+
+.artifact-share-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 11px 14px;
+}
+
+.earlier-shares {
+  margin-top: 14px;
+}
+
+.earlier-shares summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.shared-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.shared-source-input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  background: var(--field);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.shared-conflict pre {
+  max-height: 240px;
+  overflow: auto;
+  margin: 8px 0;
+}
+
+.shared-report-section {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.report-panel {
+  max-width: 440px;
+  padding: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.report-reasons {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-reasons legend {
+  font-weight: 500;
+  margin-bottom: 8px;
+  font-size: var(--text-base);
+}
+
+.report-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.report-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .page-new {
   display: inline-flex;
   align-items: center;

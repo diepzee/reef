@@ -15,6 +15,23 @@ function call(...argv: string[]) {
   return [command.tool, JSON.parse(command.args)];
 }
 
+test("artifact grants stage and shared edits omit the space", (t) => {
+  const ref = "share:00000000-0000-0000-0000-000000000003";
+  assert.deepEqual(call("share-artifact", "team", "artifact", "--email", "reader@example.test", "--level", "edit", "--confirm", "yes"),
+    ["share_artifact", { reason: "", space: "team", artifact: "artifact", email: "reader@example.test", level: "edit", confirm: "yes" }]);
+  assert.deepEqual(call("correct", "--artifact", ref, "--old-text", "one", "--new-text", "two", "--message", "change"),
+    ["correct", { reason: "", artifact: ref, old_text: "one", new_text: "two", message: "change" }]);
+  assert.throws(() => call("correct", "team", "--artifact", ref, "--old-text", "one", "--new-text", "two", "--message", "change"), /without a space/);
+  const dir = mkdtempSync(join(tmpdir(), "reef-share-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "chart.html");
+  writeFileSync(file, "<p>New</p>");
+  const [tool, args] = call("keep-artifact", file, "--artifact", ref, "--kind", "html", "--title", "Chart", "--description", "New", "--expected-version", "2");
+  assert.equal(tool, "keep_artifact");
+  assert.equal(args.space, undefined);
+  assert.equal(args.source, "<p>New</p>");
+});
+
 test("react artifacts keep exact source and explain the file contract", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "reef-react-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

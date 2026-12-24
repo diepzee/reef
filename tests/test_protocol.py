@@ -78,7 +78,7 @@ async def test_persona_is_not_shared_between_people(tx, household):
 
 ROOT = Path(__file__).parent.parent
 
-#: The seventeen tools an assistant is told about, exactly.
+#: The tools an assistant is told about, exactly.
 TOOLS = {
     "load_index",
     "recall",
@@ -94,6 +94,7 @@ TOOLS = {
     "undo",
     "forget",
     "share",
+    "share_artifact",
     "instruct",
     "search",
     "fetch",
@@ -130,7 +131,7 @@ RETIRED = {
     "remove_member",
 }
 
-#: What the commands of the ``reef`` program may be besides the seventeen.
+#: What the commands of the ``reef`` program may be besides the tools.
 CLI_EXTRAS = {"login", "logout", "tools", "call"}
 
 
@@ -146,6 +147,11 @@ def backticked(text: str) -> set[str]:
 
 #: Backticked words that are not tools: arguments, result keys, spaces and tags.
 NOT_TOOLS = {
+    "view",
+    "comment",
+    "edit",
+    "shared_with_you",
+    "shared_by_others",
     "html",
     "svg",
     "mermaid",
@@ -259,7 +265,7 @@ def unknown_names(text: str, extra: set[str]) -> set[str]:
     """Find backticked words that look like tool names but are not.
 
     :param text: Markdown
-    :param extra: the words allowed besides the seventeen tools
+    :param extra: the words allowed besides the tools
     :returns: the words that are neither a tool nor allowed
     """
     looks_like_a_name = {w for w in backticked(text) if re.fullmatch(r"[a-z_]+", w)}
@@ -267,7 +273,7 @@ def unknown_names(text: str, extra: set[str]) -> set[str]:
 
 
 def test_unknown_names_catches_a_made_up_tool():
-    """A name that is no tool is found; the seventeen and allowed words are not."""
+    """A name that is no tool is found; tools and allowed words are not."""
     assert unknown_names("Call `read_engram`, then `recall`.", NOT_TOOLS) == {
         "read_engram"
     }
@@ -340,7 +346,7 @@ def test_protocol_teaches_artifacts_briefly():
 
 
 def test_the_skill_names_only_existing_commands():
-    """The skill teaches the seventeen tools as commands of the reef program."""
+    """The skill teaches the tools as commands of the reef program."""
     text = (ROOT / "skills/reef/SKILL.md").read_text()
     assert not backticked(text) & RETIRED
     assert not unknown_names(text, NOT_TOOLS_OUTSIDE_PROTOCOL)
@@ -381,7 +387,7 @@ def test_protocol_explains_relations_and_the_persons_yes() -> None:
     assert "Add new facts there." in plain
     assert "Only `write` reads a relation block among the tools." in plain
     assert (
-        "Four tools act in two steps: `share`, `forget`, `instruct` and `write`."
+        "Five tools act in two steps: `share`, `share_artifact`, `forget`, `instruct` and `write`."
         in plain
     )
 

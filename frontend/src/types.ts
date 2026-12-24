@@ -103,6 +103,49 @@ export interface Artifact {
   )[];
 }
 
+/** What a share lets someone do. `comment` is wired in the type for stage 3. */
+export type ShareLevel = "view" | "comment" | "edit";
+
+/** One share in `GET /api/artifacts/{space}/{id}/shares`. */
+export interface ArtifactShare {
+  id: string;
+  email: string | null;
+  level: ShareLevel;
+  version: number | null;
+  expires_at: string | null;
+  created_at: string;
+  created_by_name: string | null;
+  stopped_at: string | null;
+}
+
+/** `GET /api/artifacts/{space}/{id}/shares`. */
+export interface ArtifactSharesResponse {
+  shares: ArtifactShare[];
+  blocked: boolean;
+  may_share: boolean;
+}
+
+/** `POST /api/artifacts/{space}/{id}/shares` — includes `url` once for a link. */
+export interface CreatedArtifactShare extends ArtifactShare {
+  url?: string;
+}
+
+/** One item in `GET /api/shared` — an artifact shared with the signed-in person. */
+export interface SharedArtifactMeta {
+  share_id: string;
+  title: string;
+  description: string;
+  kind: string;
+  version: number;
+  created_at: string;
+  level: ShareLevel;
+}
+
+/** `GET /api/shared/{share_id}` and `PUT /api/shared/{share_id}`. */
+export interface SharedArtifact extends SharedArtifactMeta {
+  source: string;
+}
+
 /**
  * `GET /api/me` — the logged-in person's identity.
  *
