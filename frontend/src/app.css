@@ -1848,6 +1848,17 @@ a.topbar-crumb:hover {
   padding: 11px 14px;
 }
 
+.earlier-shares {
+  margin-top: 14px;
+}
+
+.earlier-shares summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
 .shared-editor {
   display: flex;
   flex-direction: column;

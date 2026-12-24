@@ -31,6 +31,12 @@ function formatDate(iso: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+function isEnded(share: ArtifactShare): boolean {
+  if (!share.expires_at) return false;
+  const at = Date.parse(share.expires_at);
+  return !Number.isNaN(at) && at <= Date.now();
+}
+
 function shareErrorText(failure: unknown, fallback: string): string {
   return failure instanceof ApiError ? failure.detail || fallback : fallback;
 }
@@ -92,11 +98,21 @@ export function ArtifactShares({
   const [created, setCreated] = useState<CreatedArtifactShare | null>(null);
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
+  // Closing the share form hides any one-time link box left on screen.
+  useEffect(() => {
+    if (!formOpen) {
+      setCreated(null);
+      setCopiedText(null);
+    }
+  }, [formOpen]);
+
   if (!data && !loadError) return null;
 
   const shares = data?.shares ?? [];
   const blocked = data?.blocked ?? false;
   const mayShare = data?.may_share ?? false;
+  const liveShares = shares.filter((share) => share.stopped_at === null && !isEnded(share));
+  const earlierShares = shares.filter((share) => share.stopped_at !== null || isEnded(share));
 
   const showSection = formOpen || blocked || shares.length > 0 || created !== null || loadError !== null;
   if (!showSection) return null;
@@ -146,6 +162,10 @@ export function ArtifactShares({
     setActionError(null);
     try {
       await apiSend("DELETE", `/api/shares/${encodeURIComponent(share.id)}`);
+      if (created?.id === share.id) {
+        setCreated(null);
+        setCopiedText(null);
+      }
       await reload();
     } catch (failure) {
       setActionError(shareErrorText(failure, "Could not stop that share."));
@@ -356,40 +376,80 @@ export function ArtifactShares({
 
       {!formOpen && actionError && <div className="notice">{actionError}</div>}
 
-      {shares.length > 0 ? (
+      {liveShares.length > 0 ? (
         <ul className="page-rows">
-          {shares.map((share) => (
-            <li key={share.id} className="page-row artifact-share-row">
-              <span className="page-row-text">
-                <span className="page-row-title">
-                  {share.email ?? "Anyone with the link"}
-                  {share.stopped_at !== null && " (stopped)"}
-                </span>
-                <span className="page-row-desc">
-                  {SHARE_LEVEL_LABELS[share.level]} ·{" "}
-                  {share.version === null ? "Latest version" : `Version ${share.version}`} ·{" "}
-                  {share.expires_at ? `Ends ${formatDate(share.expires_at)}` : "No end date"}
-                </span>
-              </span>
-              <span className="page-row-when">
-                {relativeTime(share.created_at)}
-                {share.created_by_name && ` · ${share.created_by_name}`}
-              </span>
-              {mayShare && share.stopped_at === null && (
-                <button
-                  type="button"
-                  disabled={stoppingId === share.id}
-                  onClick={() => stop(share)}
-                >
-                  {stoppingId === share.id ? "Stopping…" : "Stop"}
-                </button>
-              )}
-            </li>
+          {liveShares.map((share) => (
+            <ShareRow
+              key={share.id}
+              share={share}
+              mayShare={mayShare}
+              stoppingId={stoppingId}
+              onStop={stop}
+            />
           ))}
         </ul>
       ) : (
-        formOpen && <p className="muted">No shares yet.</p>
+        formOpen && earlierShares.length === 0 && <p className="muted">No shares yet.</p>
+      )}
+
+      {earlierShares.length > 0 && (
+        <details className="earlier-shares">
+          <summary>Earlier shares ({earlierShares.length})</summary>
+          <ul className="page-rows">
+            {earlierShares.map((share) => (
+              <ShareRow
+                key={share.id}
+                share={share}
+                mayShare={false}
+                stoppingId={stoppingId}
+                onStop={stop}
+              />
+            ))}
+          </ul>
+        </details>
       )}
     </section>
+  );
+}
+
+function ShareRow({
+  share,
+  mayShare,
+  stoppingId,
+  onStop,
+}: {
+  share: ArtifactShare;
+  mayShare: boolean;
+  stoppingId: string | null;
+  onStop: (share: ArtifactShare) => void;
+}) {
+  const ended = isEnded(share);
+  const stopped = share.stopped_at !== null;
+  const live = !stopped && !ended;
+  const suffix = stopped ? " (stopped)" : ended ? " (ended)" : "";
+
+  return (
+    <li className="page-row artifact-share-row">
+      <span className="page-row-text">
+        <span className="page-row-title">
+          {share.email ?? "Anyone with the link"}
+          {suffix}
+        </span>
+        <span className="page-row-desc">
+          {SHARE_LEVEL_LABELS[share.level]} ·{" "}
+          {share.version === null ? "Latest version" : `Version ${share.version}`} ·{" "}
+          {share.expires_at ? `Ends ${formatDate(share.expires_at)}` : "No end date"}
+        </span>
+      </span>
+      <span className="page-row-when">
+        {relativeTime(share.created_at)}
+        {share.created_by_name && ` · ${share.created_by_name}`}
+      </span>
+      {mayShare && live && (
+        <button type="button" disabled={stoppingId === share.id} onClick={() => onStop(share)}>
+          {stoppingId === share.id ? "Stopping…" : "Stop"}
+        </button>
+      )}
+    </li>
   );
 }

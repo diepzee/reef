@@ -381,3 +381,71 @@ test("non-writing members see the share list only, and blocked artifacts say so"
   expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
 });
+
+test("ended and stopped shares sit in a closed Earlier shares section, and stopping or closing hides a new link", async () => {
+  const newLink = {
+    id: "s-new",
+    email: null,
+    level: "view",
+    version: null,
+    expires_at: null,
+    created_at: "2026-12-24T12:00:00Z",
+    created_by_name: "Wouter",
+    stopped_at: null,
+  };
+  sharesPayload = {
+    shares: [
+      {
+        id: "s-ended",
+        email: "past@example.com",
+        level: "view",
+        version: null,
+        expires_at: "2020-01-01T00:00:00Z",
+        created_at: "2019-12-01T00:00:00Z",
+        created_by_name: "Wouter",
+        stopped_at: null,
+      },
+      {
+        id: "s-stopped",
+        email: "old@example.com",
+        level: "edit",
+        version: null,
+        expires_at: null,
+        created_at: "2026-12-20T00:00:00Z",
+        created_by_name: "Wouter",
+        stopped_at: "2026-12-21T00:00:00Z",
+      },
+    ],
+    blocked: false,
+    may_share: true,
+  };
+  shareCreateResponse = { ...newLink, url: "https://reefwith.me/a#once-only" };
+
+  const { container } = show();
+  await screen.findByRole("button", { name: "Share" });
+  const details = container.querySelector("details.earlier-shares") as HTMLDetailsElement;
+  expect(details).not.toBeNull();
+  expect(details.open).toBe(false);
+  expect(details.textContent).toContain("Earlier shares (2)");
+  expect(details.textContent).toContain("past@example.com (ended)");
+  expect(details.textContent).toContain("old@example.com (stopped)");
+  expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+
+  // Create a new link, then stop it: the one-time link box disappears.
+  fireEvent.click(screen.getByRole("button", { name: "Share" }));
+  sharesPayload = {
+    ...sharesPayload,
+    shares: [...(sharesPayload.shares as unknown[]), newLink],
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#once-only")).toBeTruthy();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Stop" }));
+  await waitFor(() => expect(screen.queryByText("https://reefwith.me/a#once-only")).toBeNull());
+
+  // Creating another link and closing the form also hides the box.
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  expect(await screen.findByText("https://reefwith.me/a#once-only")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(screen.queryByText("https://reefwith.me/a#once-only")).toBeNull());
+});

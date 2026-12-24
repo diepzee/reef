@@ -197,6 +197,13 @@ export default function SharedCard() {
       expect(await page.locator("iframe").count()).toBe(0);
     }
     expect(seen).toEqual([EXPECTED, EXPECTED, EXPECTED, EXPECTED]);
+
+    // 429 uses the rate-limit wording instead of the refusal text.
+    harness.rateLimitLinks = true;
+    await page.goto(`${harness.appOrigin}/a#tok_anything`);
+    await expect(
+      page.getByText("Many people are opening shared pages right now. Try again in a minute."),
+    ).toBeVisible();
   });
 
   test("public page falls back to source when view_origin is null", async ({ page }) => {
@@ -281,15 +288,37 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
       expires_at: null,
     });
 
-    // Both shares appear in the list; stopping the first marks it stopped.
+    // Both live shares appear first; stopping the link moves it into closed Earlier shares and hides any new-link box.
     await expect(page.locator(".artifact-share-row")).toHaveCount(2);
     await page.locator(".artifact-share-row").first().getByRole("button", { name: "Stop" }).click();
-    await expect(page.locator(".artifact-share-row").first()).toContainText("(stopped)");
+    const earlier = page.locator("details.earlier-shares");
+    await expect(earlier).toBeVisible();
+    expect(await earlier.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
+    await earlier.locator("summary").click();
+    await expect(earlier).toContainText("(stopped)");
+    await expect(earlier.getByRole("button", { name: "Stop" })).toHaveCount(0);
+
+    // An ended share also lands in Earlier shares marked "(ended)" with no Stop button.
+    harness.artifactShares.get("personal/art-share-1")!.push({
+      id: "share-ended",
+      email: "ended@example.com",
+      level: "view",
+      version: null,
+      expires_at: "2020-01-01T00:00:00Z",
+      created_at: "2019-12-01T00:00:00Z",
+      created_by_name: "Test Reader",
+      stopped_at: null,
+    });
+    await page.reload();
+    await expect(page.locator("details.earlier-shares summary")).toContainText("Earlier shares (2)");
+    await page.locator("details.earlier-shares summary").click();
+    await expect(page.locator("details.earlier-shares")).toContainText("ended@example.com (ended)");
+    await expect(page.locator("details.earlier-shares").getByRole("button", { name: "Stop" })).toHaveCount(0);
 
     // Non-writing member sees the list only (no Share or Stop buttons).
     harness.mayShare = false;
     await page.reload();
-    await expect(page.locator(".artifact-share-row")).toHaveCount(2);
+    await expect(page.locator(".artifact-share-row")).toHaveCount(3);
     await expect(page.getByRole("button", { name: "Share", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Stop" })).toHaveCount(0);
 
