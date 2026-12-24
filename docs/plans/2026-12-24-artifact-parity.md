@@ -369,7 +369,8 @@ artifacts use, as far as we know; it is not confirmed by a page.
 - **`keeps_data` belongs to a version.** `artifact_versions.keeps_data`, false
   by default, only for `html` and `react`. `keep_artifact` gets the argument
   `keeps_data`; left out on a replacement, it stays as it was. `correct`,
-  `undo`, editing by hand and editing through a share carry it over.
+  editing by hand and editing through a share carry it over; `undo` restores it
+  from the version it goes back to.
   A share's payload and `open` return it.
 - **An artifact that keeps data loads nothing from outside,** the two library
   sites included. The app opens it at `<view origin>/frame/data`, whose response
@@ -389,9 +390,10 @@ artifacts use, as far as we know; it is not confirmed by a page.
   what is wrong. The last write wins.
 - **`artifact_data`:** the artifact, the person (null for shared data), key,
   value, when, and who wrote it last. Unique per artifact, person and key.
-  Limits: 1,000 keys and 5 MB per artifact and person, the same again for its
-  shared data, 100 KB per value, 120 calls per minute and person. The database
-  enforces the first three, also when two writes meet.
+  Limits: 1,000 keys and 5,000,000 bytes (keys and values) per artifact and
+  person, the same again for its shared data, 100,000 bytes per value, 300 calls
+  per minute and person over all artifacts. Consent and erasing do not count.
+  The database enforces the first three, also when two writes meet.
 - **Who may do what:**
 
   | Reader | Own data | Shared data |
@@ -450,9 +452,13 @@ artifacts use, as far as we know; it is not confirmed by a page.
 |---|---|---|
 | `POST /api/artifacts/<space>/<id>/data` `{version, op, key, value, prefix, shared}` | members | `{result}`: the answer of the matching call above |
 | `POST /api/shared/<share id>/data`, same body | named | the same |
-| `POST /api/shared/link/data` `{token, version, op, key, prefix}` | link with `shows_data` | `get` and `list` of shared data only; otherwise the one 404 |
+| `POST /api/shared/link/data` `{token, version}` | link with `shows_data` | `{items: {key: value}}`, all shared data at once; otherwise the one 404 |
 | `PUT .../data/consent` `{version}` and `DELETE .../data/consent` | members and named | 204 |
 | `DELETE .../data?shared=true or false` | members and named | 204; erases own or shared data |
+
+A link page asks once and answers `get` and `list` from that copy: Cloudflare
+allows a visitor 10 requests per 10 seconds under `/api/shared/link`. This
+request has its own budget, 60 per minute and process.
 
 `op` is `get`, `set`, `delete` or `list`. Everything that names a person carries
 the CSRF header, reading included. Refusals are `{error, detail}`:
@@ -477,7 +483,9 @@ the CSRF header, reading included. Refusals are `{error, detail}`:
 `reef:show` carries `show`, a number the app raises each time. The app ignores a
 call of an earlier one, and the viewer an answer to one, so that a slow answer
 never reaches another version. Both check the shape and size before passing it on.
-At most 20 calls wait at a time; the next one is refused in words.
+At most 20 calls wait at a time; the next one is refused in words. While a `set`
+waits, a newer `set` of the same key takes its place and both promises get the
+newer answer, so that typing does not fill the queue.
 
 ### Who builds what
 
