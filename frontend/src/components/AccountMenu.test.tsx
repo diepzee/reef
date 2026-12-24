@@ -13,12 +13,12 @@ import { MemoryRouter } from "react-router-dom";
 
 import type { Me } from "../types";
 import { ReleaseNotesContext } from "../useReleaseNotes";
+import { wholeApi } from "../testApi";
 
 let sent: Array<{ method: string; path: string }> = [];
 
-// Every mock of `../api` must present its whole surface — see the note in
-// src/views/NewEngram.test.tsx.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiGet: () => Promise.resolve({}),
   apiSend: (method: string, path: string) => {

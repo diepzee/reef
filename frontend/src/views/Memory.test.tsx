@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { MemorySettings } from "../types";
+import { wholeApi } from "../testApi";
 
 const DEFAULTS = { priming: false, spreading: false, semantic: true, rerank: true, file_text: true, codes_first: false };
 let stored: MemorySettings;
@@ -10,6 +11,7 @@ let failLoad = false;
 let failSave = false;
 
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiDownload: () => Promise.resolve(),
   apiGet: async () => {

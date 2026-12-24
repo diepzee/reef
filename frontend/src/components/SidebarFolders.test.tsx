@@ -6,15 +6,15 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let asked = 0;
 let writable = true;
 let household = false;
 
-// A mock of `../api` replaces the module for the whole run, so it carries
-// the whole surface.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiGet: () => {
     asked += 1;

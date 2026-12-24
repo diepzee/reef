@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import type { Me } from "../types";
 import { MeContext } from "../useMe";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {
   status: number;
@@ -27,6 +28,7 @@ let sent: unknown[][] = [];
 let fetched: string[] = [];
 
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     fetched.push(path);

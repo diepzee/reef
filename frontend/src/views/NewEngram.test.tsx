@@ -25,6 +25,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let rejectSave = false;
@@ -34,12 +35,8 @@ class FakeApiError extends Error {
   code = "version_conflict";
 }
 
-// Every mock of `../api` must present its whole surface. `mock.module`
-// replaces the module for the entire `bun test` run, so a partial mock here
-// becomes the module some *other* view imports, and it fails at import time
-// with "Export named 'apiDownload' not found" — a long way from the file
-// that caused it. Unused entries below are deliberate.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     sent.push({ method: "GET", path });

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import type { ArtifactComment, ArtifactCommentsResponse } from "../types";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {
   status: number;
@@ -28,6 +29,7 @@ let sendHandler: (method: string, path: string, body?: unknown) => Promise<unkno
 let sentCalls: Array<{ method: string; path: string; body?: unknown }> = [];
 
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => getHandler(path),
   apiSend: (method: string, path: string, body?: unknown) => {

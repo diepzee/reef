@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {}
 
@@ -15,9 +16,8 @@ let folderAnswer: { spaces: import("../useFolders").FolderSpace[] } = { spaces: 
 let sent: { method: string; path: string; body: unknown }[] = [];
 let answer: (path: string) => unknown = () => ({ total: 0, spaces: [], files: [] });
 
-// A mock of `../api` replaces the module for the whole run, so it carries
-// the whole surface even though this view only reads.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     if (path === "/api/folders") return Promise.resolve(folderAnswer);

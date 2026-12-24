@@ -13,6 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import { MeContext } from "../useMe";
+import { wholeApi } from "../testApi";
 
 const SPACE_ID = "0b9c1a4e-6d1f-4a57-9a43-2f1f6f3f9d10";
 
@@ -40,9 +41,8 @@ let asked: string[] = [];
 let navigated: Array<{ to: string; replace?: boolean }> = [];
 let answer: () => unknown = () => ({ space: "trip" });
 
-// Every mock of `../api` must present its whole surface — see the note in
-// src/views/NewEngram.test.tsx.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     asked.push(path);

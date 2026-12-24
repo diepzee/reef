@@ -1,11 +1,13 @@
 /** Outside-provider consent belongs to the owner and persists only after saving. */
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { wholeApi } from "../testApi";
 
 let stored = { allow_outside_model: false, is_owner: true };
 let fail = false;
 let sent: unknown[] = [];
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: class extends Error {},
   apiDownload: () => Promise.resolve(),
   apiGet: async () => ({ ...stored }),

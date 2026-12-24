@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import type { Me } from "../types";
 import { MeContext } from "../useMe";
+import { wholeApi } from "../testApi";
 
 class FakeApiError extends Error {
   status: number;
@@ -32,8 +33,8 @@ let sharesPayload: Record<string, unknown> = { shares: [], blocked: false, may_s
 let shareCreateResponse: Record<string, unknown> = {};
 let putResponse: Record<string, unknown> | null = null;
 
-// Every mock of `../api` must present its whole surface; see EngramView.test.tsx.
 mock.module("../api", () => ({
+  ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     requested.push(path);
