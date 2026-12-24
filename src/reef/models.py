@@ -868,6 +868,7 @@ class Artifact(Table, tablename="artifacts", db=DB):
     version = Integer(default=1)
     created_at = Timestamp(default=TimestampNow())
     updated_at = Timestamp(default=TimestampNow())
+    shares_blocked_at = Timestamp(null=True, default=None)
 
 
 class ArtifactVersion(Table, tablename="artifact_versions", db=DB):
@@ -897,6 +898,21 @@ class ArtifactSource(Table, tablename="artifact_sources", db=DB):
     )
     engram_id = ForeignKey(Engram, null=True, default=None, on_delete=OnDelete.set_null)
     engram_version = Integer()
+
+
+class ArtifactShare(Table, tablename="artifact_shares", db=DB):
+    """One revocable grant to a verified address or a bearer link."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    artifact_id = ForeignKey(Artifact, null=False, on_delete=OnDelete.cascade)
+    recipient_email = Varchar(length=254, null=True, default=None)
+    token_hash = Varchar(length=64, null=True, default=None)
+    level = Varchar(length=20, default="view")
+    version = Integer(null=True, default=None)
+    expires_at = Timestamp(null=True, default=None)
+    created_by = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    created_at = Timestamp(default=TimestampNow())
+    stopped_at = Timestamp(null=True, default=None)
 
 
 TABLES = [
@@ -931,4 +947,5 @@ TABLES = [
     Artifact,
     ArtifactVersion,
     ArtifactSource,
+    ArtifactShare,
 ]
