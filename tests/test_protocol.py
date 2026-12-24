@@ -160,6 +160,7 @@ NOT_TOOLS = {
     "react",
     "slides",
     "sheet",
+    "url",
     "recharts",
     "lucide-react",
     "artifact",

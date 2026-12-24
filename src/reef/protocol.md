@@ -246,10 +246,10 @@ An engram's `path` is its permanent name. Link to it by path:
 - `[[family:recipes.md]]`: an engram in a shared space, by its name.
 - `[[personal:journal.md]]`: an engram in the private space.
 
-Link to an artifact with its title and id: `[Monthly costs](artifact/<id>)`.
-Use a link, not an image, and leave the space out: the artifact must be in the
-engram's own space. When you open a whole engram, the answer gives a ref for
-each artifact it links to, or says that it is missing.
+In an engram, link to an artifact with its title and id, without the space:
+`[Monthly costs](artifact/<id>)`. It must be in the engram's own space. Use a
+link, not an image. A whole engram you open gives a ref for each artifact it
+links to, or says that it is missing. To the person, link with the `url`.
 
 Check the index or `recall` before you link. Do not invent paths. If `recall`
 cannot find the target either, write it or leave the reference out.

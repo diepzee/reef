@@ -262,7 +262,11 @@ async def test_mcp_share_round_trip_and_revocation(
         result = await client.call_tool("correct", correction, raise_on_error=False)
         assert result.is_error == (level != "edit")
         if level == "edit":
-            assert result.data == {"ref": ref, "version": 3}
+            assert result.data == {
+                "ref": ref,
+                "version": 3,
+                "url": f"https://reef.example/app/shared/{ref.removeprefix('share:')}",
+            }
             assert (
                 await client.call_tool(
                     "keep_artifact",

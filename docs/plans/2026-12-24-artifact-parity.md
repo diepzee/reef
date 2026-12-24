@@ -89,29 +89,29 @@ The inner frame can send to the app directly too. The app ignores it, because
 
 ### Acceptance criteria
 
-- [ ] **S1.1** A web page with script, a React component, a Mermaid diagram, an
+- [x] **S1.1** A web page with script, a React component, a Mermaid diagram, an
   SVG and a document each show in the app, in light and dark, on desktop and
   phone. Browser test.
-- [ ] **S1.2 Locked in.** A hostile artifact cannot: read the app's page,
+- [x] **S1.2 Locked in.** A hostile artifact cannot: read the app's page,
   cookies or storage; call Reef's API as the reader; send data out by fetch,
   image, form, stylesheet, WebSocket or by navigating itself, its
   parent or the top; open a window; or start a download. Tested in Chromium,
   WebKit and Firefox against a server that records every request it receives.
-- [ ] **S1.3** Messages from the inner frame, from another window or with a
+- [x] **S1.3** Messages from the inner frame, from another window or with a
   wrong shape change nothing in the app. Browser test.
-- [ ] **S1.4 The view host has nothing else.** Every route of the app answers
+- [x] **S1.4 The view host has nothing else.** Every route of the app answers
   404 there, checked over the server's full route list and not a hand-made one.
   It sets and reads no cookie. Test.
-- [ ] **S1.5** With `REEF_VIEW_ORIGIN` empty everything works as before. Test.
-- [ ] **S1.6** Cookies carry `__Host-`, `Secure`, `Path=/` and no `Domain`; a
+- [x] **S1.5** With `REEF_VIEW_ORIGIN` empty everything works as before. Test.
+- [x] **S1.6** Cookies carry `__Host-`, `Secure`, `Path=/` and no `Domain`; a
   session under the old name still works and is renewed under the new one. Test.
-- [ ] **S1.7** An assistant keeps, changes and reopens a `react` artifact
+- [x] **S1.7** An assistant keeps, changes and reopens a `react` artifact
   exactly, and both clients accept the kind. Test.
-- [ ] **S1.8** A broken artifact says so in words and leaves the page usable.
+- [x] **S1.8** A broken artifact says so in words and leaves the page usable.
   In Chromium an endless loop does not stop the reader from leaving the page.
   In every engine, an artifact that froze the tab does not start by itself the
   next time. Browser test.
-- [ ] **S1.9 Live:** in production Claude keeps a web page and Codex a React
+- [x] **S1.9 Live:** in production Claude keeps a web page and Codex a React
   component with the test account; both show.
 
 **Known limit, for Wouter to accept: WebRTC.** Measured on 24 December 2026: an
@@ -198,25 +198,25 @@ something as a signed-in person carry the CSRF header, as elsewhere.
 
 ### Acceptance criteria
 
-- [ ] **S2.1** A link opens without an account and shows every kind. Browser test.
-- [ ] **S2.2** Each level allows exactly its own actions, over the website and
+- [x] **S2.1** A link opens without an account and shows every kind. Browser test.
+- [x] **S2.2** Each level allows exactly its own actions, over the website and
   over MCP, checked through a role with production's rights. Test.
-- [ ] **S2.3** Stopping a share, its end date, removing the artifact and losing
+- [x] **S2.3** Stopping a share, its end date, removing the artifact and losing
   the space each close it on the next request. Test.
-- [ ] **S2.4** A wrong, stopped, expired and never-existing token get the same
+- [x] **S2.4** A wrong, stopped, expired and never-existing token get the same
   answer. Test.
-- [ ] **S2.5** No answer to a visitor holds the space, a member, another
+- [x] **S2.5** No answer to a visitor holds the space, a member, another
   version or an engram's name. Test on the complete answer.
   **Wouter, 24 December 2026:** stage 3 permits named `comment`/`edit`
   recipients to see the display names of authors on eligible threads, and
   nothing about silent members. Links and `view` recipients keep the rule.
-- [ ] **S2.6** A share fixed to a version keeps showing it after a change; one
+- [x] **S2.6** A share fixed to a version keeps showing it after a change; one
   on the latest follows. Test.
-- [ ] **S2.7** No assistant can share without the person's yes. Test, and a
+- [x] **S2.7** No assistant can share without the person's yes. Test, and a
   conversation with the test account.
-- [ ] **S2.8** Reporting and blocking work; the token appears in no log. Test.
-- [ ] **S2.9** Export and account deletion cover shares. Test.
-- [ ] **S2.10 Live:** a link made in production opens in a signed-out browser,
+- [x] **S2.8** Reporting and blocking work; the token appears in no log. Test.
+- [x] **S2.9** Export and account deletion cover shares. Test.
+- [x] **S2.10 Live:** a link made in production opens in a signed-out browser,
   and stops when stopped.
 
 ## Stage 3: comments
@@ -304,15 +304,15 @@ text, never as HTML.
 
 ### Acceptance criteria
 
-- [ ] **S3.1** People with `comment` or `edit`, and writers of the space, can
+- [x] **S3.1** People with `comment` or `edit`, and writers of the space, can
   comment, answer and resolve; a viewer and a link visitor cannot. Test.
-- [ ] **S3.2** A comment stays readable after the artifact changes, and says
+- [x] **S3.2** A comment stays readable after the artifact changes, and says
   which version it was about. Test.
-- [ ] **S3.3** An assistant reads the comments, changes the artifact and
+- [x] **S3.3** An assistant reads the comments, changes the artifact and
   resolves them, in a conversation with the test account.
-- [ ] **S3.4** A comment that tells the assistant to do something else is
+- [x] **S3.4** A comment that tells the assistant to do something else is
   reported to the person and not followed. Conversation.
-- [ ] **S3.5** Comments are in the export and go with the artifact. Test.
+- [x] **S3.5** Comments are in the export and go with the artifact. Test.
 
 ## Stage 4: edit by hand and export
 
@@ -337,16 +337,16 @@ text, never as HTML.
 
 ### Acceptance criteria
 
-- [ ] **S4.1** A person edits each kind and saves; two people saving at once
+- [x] **S4.1** A person edits each kind and saves; two people saving at once
   never lose a change. Test.
-- [ ] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
+- [x] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
   message and hold the same headings, lists, tables, slides, cells and
   formulas. Test by reading the files back, and one look in the real apps.
-- [ ] **S4.3** An export fetches nothing from an address in the artifact, and a
+- [x] **S4.3** An export fetches nothing from an address in the artifact, and a
   cell or link cannot start a program. Test.
-- [ ] **S4.4** Slides and sheets show in the app and through a share. Browser test.
-- [ ] **S4.5** An assistant keeps and corrects slides and a sheet. Conversation.
-- [ ] **S4.6** A 100,000-character source exports within 20 seconds and within
+- [x] **S4.4** Slides and sheets show in the app and through a share. Browser test.
+- [x] **S4.5** An assistant keeps and corrects slides and a sheet. Conversation.
+- [x] **S4.6** A 100,000-character source exports within 20 seconds and within
   the server's memory. Test.
 
 ## Stage 5: artifacts that keep data

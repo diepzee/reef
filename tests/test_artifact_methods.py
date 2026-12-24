@@ -122,6 +122,16 @@ async def test_another_caller_gets_the_exact_source(world):
     }
 
 
+async def test_the_answer_holds_a_working_web_address(world, monkeypatch):
+    """Without one, an assistant makes up a link that leads nowhere."""
+    monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example/")
+    alice, _, _ = world
+    kept = await keep(alice)
+    address = f"https://reef.example/app/s/team/artifact/{kept['artifact']}"
+    assert kept["url"] == address
+    assert (await read(alice, kept["ref"]))["url"] == address
+
+
 async def test_a_replacement_names_the_version_it_read(world):
     """And gets the next number."""
     alice, bob, _ = world
