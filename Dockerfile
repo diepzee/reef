@@ -86,6 +86,7 @@ COPY src ./src
 COPY clients/python ./clients/python
 COPY --from=frontend /fe/dist ./frontend/dist
 COPY --from=frontend /fe/dist-view ./frontend/dist-view
+COPY --from=frontend /fe/dist-share ./frontend/dist-share
 COPY scripts ./scripts
 COPY site ./site
 COPY piccolo_conf.py ./

@@ -3,7 +3,14 @@ from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import AliasChoices, BaseModel, Field, field_validator, model_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: What settings are spelled with now.
@@ -162,17 +169,21 @@ class WebSettings(BaseSettings):
 
     @field_validator("view_origin")
     @classmethod
-    def _bare_origin(cls, value: str) -> str:
+    def _bare_origin(cls, value: str, info: ValidationInfo) -> str:
         """Accept an origin only, because the app compares messages with it.
 
         :param value: the configured value
+        :param info: the settings read before it, among them the main address
         :returns: the origin without a trailing slash, or empty
-        :raises ValueError: when it lacks a scheme or host, or holds a path
+        :raises ValueError: when it lacks a scheme or host, holds a path, or
+            names the main site, which would then answer 404 to everything
         """
         origin = value.strip().rstrip("/")
         url = urlsplit(origin)
         if origin and origin != f"{url.scheme}://{url.netloc}":
             raise ValueError("use only a scheme and a host, as in https://view.example")
+        if origin and url.hostname == urlsplit(info.data.get("base_url", "")).hostname:
+            raise ValueError("use another host than REEF_BASE_URL")
         return origin
 
 

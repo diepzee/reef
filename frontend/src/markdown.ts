@@ -213,6 +213,7 @@ const md: MarkdownIt = new MarkdownIt({ html: false, linkify: true });
  * whose text holds another link, so there the wiki link wins.
  */
 md.inline.ruler.before("link", "wikilink", (state, silent) => {
+  if (!(state.env as RenderEnv).space) return false;
   if (!state.src.startsWith("[[", state.pos)) return false;
   WIKI_LINK.lastIndex = state.pos;
   const match = WIKI_LINK.exec(state.src);
@@ -263,6 +264,10 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
     if (attr && (env as RenderEnv).linkRemoteImages && ABSOLUTE_URL.test(attr[1])) {
       const { escapeHtml } = md.utils;
       return `<a href="${escapeHtml(attr[1])}">Image: ${escapeHtml(token.content || attr[1])}</a>`;
+    }
+    if (attr && !(env as RenderEnv).space && !ABSOLUTE_URL.test(attr[1])) {
+      const { escapeHtml } = md.utils;
+      return `<span>Image: ${escapeHtml(token.content || attr[1])}</span>`;
     }
     if (attr) {
       attr[1] = resolveImageSrc(attr[1], (env as RenderEnv).space);

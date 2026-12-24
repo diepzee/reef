@@ -21,6 +21,7 @@ import { extname, join, resolve } from "node:path";
 const FRONTEND_ROOT = resolve(import.meta.dirname, "..");
 const DIST_APP = join(FRONTEND_ROOT, "dist");
 const DIST_VIEW = join(FRONTEND_ROOT, "dist-view");
+const DIST_SHARE = join(FRONTEND_ROOT, "dist-share");
 const FRAME_HEADERS_PATH = join(import.meta.dirname, "frame-headers.json");
 
 export interface TestArtifact {
@@ -40,6 +41,41 @@ export interface RecordedRequest {
   host: string;
   cookie: string;
   origin: string;
+  referer: string;
+}
+
+export interface TestShareLink {
+  token: string;
+  title: string;
+  description: string;
+  kind: TestArtifact["artifact_kind"];
+  source: string;
+  version: number;
+  created_at: string;
+  stopped?: boolean;
+  expired?: boolean;
+}
+
+export interface TestArtifactShareRow {
+  id: string;
+  email: string | null;
+  level: "view" | "comment" | "edit";
+  version: number | null;
+  expires_at: string | null;
+  created_at: string;
+  created_by_name: string | null;
+  stopped_at: string | null;
+}
+
+export interface TestSharedWithMe {
+  share_id: string;
+  title: string;
+  description: string;
+  kind: TestArtifact["artifact_kind"];
+  source: string;
+  version: number;
+  created_at: string;
+  level: "view" | "comment" | "edit";
 }
 
 const MIME_TYPES: Record<string, string> = {
@@ -99,6 +135,12 @@ export class ViewerTestHarness {
   public viewOriginEnabled = true;
   public keepPlaceholderRaw = false;
   public artifacts = new Map<string, TestArtifact>();
+  public shareLinks = new Map<string, TestShareLink>();
+  public artifactShares = new Map<string, TestArtifactShareRow[]>();
+  public sharesBlocked = false;
+  public mayShare = true;
+  public sharedWithMe = new Map<string, TestSharedWithMe>();
+  public nextShareSeq = 1;
 
   public sinkRequests: RecordedRequest[] = [];
   public sinkWsUpgrades: RecordedRequest[] = [];
@@ -106,6 +148,11 @@ export class ViewerTestHarness {
   public udpPackets: Buffer[] = [];
   public secretApiCalls: RecordedRequest[] = [];
   public viewLibCalls: string[] = [];
+  public allMainRequests: RecordedRequest[] = [];
+  public linkReports: Array<{ token: string; reason: string }> = [];
+  public sharedReports: Array<{ shareId: string; reason: string }> = [];
+  public shareCreateBodies: Array<Record<string, unknown>> = [];
+  public sharedEditBodies: Array<Record<string, unknown>> = [];
 
   get appOrigin(): string {
     return `http://localhost:${this.port}`;
@@ -126,6 +173,20 @@ export class ViewerTestHarness {
     this.udpPackets = [];
     this.secretApiCalls = [];
     this.viewLibCalls = [];
+    this.allMainRequests = [];
+    this.linkReports = [];
+    this.sharedReports = [];
+    this.shareCreateBodies = [];
+    this.sharedEditBodies = [];
+  }
+
+  resetShares(): void {
+    this.shareLinks.clear();
+    this.artifactShares.clear();
+    this.sharedWithMe.clear();
+    this.sharesBlocked = false;
+    this.mayShare = true;
+    this.nextShareSeq = 1;
   }
 
   setArtifact(artifact: TestArtifact): void {
@@ -133,7 +194,11 @@ export class ViewerTestHarness {
   }
 
   async start(): Promise<void> {
-    if (!existsSync(join(DIST_APP, "index.html")) || !existsSync(join(DIST_VIEW, "index.html"))) {
+    if (
+      !existsSync(join(DIST_APP, "index.html")) ||
+      !existsSync(join(DIST_VIEW, "index.html")) ||
+      !existsSync(join(DIST_SHARE, "index.html"))
+    ) {
       throw new Error("Run `bun run build` in frontend/ before running Playwright tests.");
     }
 
@@ -192,6 +257,7 @@ export class ViewerTestHarness {
   }
 
   private handleMain(req: IncomingMessage, res: ServerResponse): void {
+    this.allMainRequests.push(recordReq(req));
     const host = (req.headers.host ?? "").toLowerCase();
     const url = new URL(req.url ?? "/", `http://${host || "localhost"}`);
 
@@ -199,7 +265,7 @@ export class ViewerTestHarness {
       this.handleViewHost(url.pathname, res);
       return;
     }
-    this.handleAppHost(req, url, res);
+    void this.handleAppHost(req, url, res);
   }
 
   private handleViewHost(pathname: string, res: ServerResponse): void {
@@ -234,8 +300,212 @@ export class ViewerTestHarness {
     res.end("Not Found");
   }
 
-  private handleAppHost(req: IncomingMessage, url: URL, res: ServerResponse): void {
+  private async handleAppHost(req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> {
     const pathname = url.pathname;
+    const method = (req.method ?? "GET").toUpperCase();
+
+    // Public share page (`GET /a`) and its assets (`GET /a/assets/<file>`).
+    if (pathname === "/a" && method === "GET") {
+      const frameSrc = this.viewOriginEnabled ? this.viewOrigin : "'none'";
+      sendFile(res, join(DIST_SHARE, "index.html"), {
+        "Cache-Control": "no-cache",
+        "Referrer-Policy": "no-referrer",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Security-Policy": [
+          "default-src 'none'",
+          "script-src 'self'",
+          "style-src 'self'",
+          "font-src 'self'",
+          "img-src 'self' data:",
+          "connect-src 'self'",
+          `frame-src ${frameSrc}`,
+          "form-action 'none'",
+          "base-uri 'none'",
+          "frame-ancestors 'none'",
+        ].join("; "),
+      });
+      return;
+    }
+
+    if (pathname.startsWith("/a/assets/") && method === "GET") {
+      const rel = pathname.slice("/a/assets/".length);
+      const assetsRoot = resolve(DIST_SHARE, "assets");
+      const candidate = resolve(assetsRoot, rel);
+      if (candidate.startsWith(`${assetsRoot}/`) && existsSync(candidate)) {
+        sendFile(res, candidate, { "Cache-Control": "no-cache" });
+        return;
+      }
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("Not Found");
+      return;
+    }
+
+    if (pathname === "/api/shared/link" && method === "POST") {
+      const body = await readJsonBody(req);
+      const token = typeof body.token === "string" ? body.token : "";
+      const link = this.shareLinks.get(token);
+      if (!link || link.stopped || link.expired) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      sendJson(res, 200, {
+        title: link.title,
+        description: link.description,
+        kind: link.kind,
+        source: link.source,
+        version: link.version,
+        created_at: link.created_at,
+        view_origin: this.viewOriginEnabled ? this.viewOrigin : null,
+      });
+      return;
+    }
+
+    if (pathname === "/api/shared/link/report" && method === "POST") {
+      const body = await readJsonBody(req);
+      if (typeof body.token === "string" && typeof body.reason === "string") {
+        this.linkReports.push({ token: body.token, reason: body.reason });
+      }
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (pathname === "/api/shared" && method === "GET") {
+      sendJson(res, 200, {
+        shared: Array.from(this.sharedWithMe.values()).map((item) => ({
+          share_id: item.share_id,
+          title: item.title,
+          description: item.description,
+          kind: item.kind,
+          version: item.version,
+          created_at: item.created_at,
+          level: item.level,
+        })),
+      });
+      return;
+    }
+
+    const sharedReportMatch = /^\/api\/shared\/([^/]+)\/report$/.exec(pathname);
+    if (sharedReportMatch && method === "POST") {
+      const shareId = decodeURIComponent(sharedReportMatch[1]!);
+      const body = await readJsonBody(req);
+      if (typeof body.reason === "string") {
+        this.sharedReports.push({ shareId, reason: body.reason });
+      }
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const sharedOneMatch = /^\/api\/shared\/([^/]+)$/.exec(pathname);
+    if (sharedOneMatch) {
+      const shareId = decodeURIComponent(sharedOneMatch[1]!);
+      const found = this.sharedWithMe.get(shareId);
+      if (!found) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "GET") {
+        sendJson(res, 200, found);
+        return;
+      }
+      if (method === "PUT") {
+        if (found.level !== "edit") {
+          sendJson(res, 404, { error: "not_found" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        this.sharedEditBodies.push(body);
+        if (body.expected_version !== found.version) {
+          sendJson(res, 409, {
+            error: "version_conflict",
+            detail: "This was just changed. Reload and try again.",
+          });
+          return;
+        }
+        const updated: TestSharedWithMe = {
+          ...found,
+          title: typeof body.title === "string" ? body.title : found.title,
+          description: typeof body.description === "string" ? body.description : found.description,
+          source: typeof body.source === "string" ? body.source : found.source,
+          version: found.version + 1,
+        };
+        this.sharedWithMe.set(shareId, updated);
+        sendJson(res, 200, updated);
+        return;
+      }
+    }
+
+    const deleteShareMatch = /^\/api\/shares\/([^/]+)$/.exec(pathname);
+    if (deleteShareMatch && method === "DELETE") {
+      const shareId = decodeURIComponent(deleteShareMatch[1]!);
+      let stopped = false;
+      for (const rows of this.artifactShares.values()) {
+        for (const row of rows) {
+          if (row.id === shareId) {
+            row.stopped_at = "2026-12-24T12:00:00Z";
+            stopped = true;
+          }
+        }
+      }
+      if (!stopped) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const artifactSharesMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/shares$/.exec(pathname);
+    if (artifactSharesMatch) {
+      const space = decodeURIComponent(artifactSharesMatch[1]!);
+      const id = decodeURIComponent(artifactSharesMatch[2]!);
+      const key = `${space}/${id}`;
+      const rows = this.artifactShares.get(key) ?? [];
+      if (method === "GET") {
+        sendJson(res, 200, {
+          shares: rows,
+          blocked: this.sharesBlocked,
+          may_share: this.mayShare,
+        });
+        return;
+      }
+      if (method === "POST") {
+        if (!this.mayShare || this.sharesBlocked) {
+          sendJson(res, 403, { error: "read_only", detail: "You cannot share this artifact." });
+          return;
+        }
+        const body = await readJsonBody(req);
+        this.shareCreateBodies.push(body);
+        const shareId = `share-${this.nextShareSeq++}`;
+        const email = typeof body.email === "string" ? body.email : null;
+        const level =
+          body.level === "edit" || body.level === "comment" || body.level === "view"
+            ? body.level
+            : "view";
+        const version = typeof body.version === "number" ? body.version : null;
+        const expiresAt = typeof body.expires_at === "string" ? body.expires_at : null;
+        const row: TestArtifactShareRow = {
+          id: shareId,
+          email,
+          level,
+          version,
+          expires_at: expiresAt,
+          created_at: "2026-12-24T12:00:00Z",
+          created_by_name: "Test Reader",
+          stopped_at: null,
+        };
+        rows.push(row);
+        this.artifactShares.set(key, rows);
+        const created =
+          email === null
+            ? { ...row, url: `${this.appOrigin}/a#tok_created_${shareId}` }
+            : row;
+        sendJson(res, 201, created);
+        return;
+      }
+    }
 
     if (pathname === "/api/secret") {
       this.secretApiCalls.push(recordReq(req));
@@ -355,7 +625,7 @@ export class ViewerTestHarness {
     if (pathname === "/wrong-origin-host") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(`<!doctype html><html><body>
-        <iframe id="v" src="${this.viewOrigin}/frame" sandbox="allow-scripts"></iframe>
+        <iframe id="v" src="${this.viewOrigin}/frame" sandbox="allow-scripts allow-forms"></iframe>
         <script>
           window.addEventListener("message", function(e) { window.__got = e.data; });
           setTimeout(function() {
@@ -374,6 +644,21 @@ export class ViewerTestHarness {
   }
 }
 
+function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolveBody) => {
+    const chunks: Buffer[] = [];
+    req.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+    req.on("end", () => {
+      try {
+        const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        resolveBody(parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {});
+      } catch {
+        resolveBody({});
+      }
+    });
+  });
+}
+
 function recordReq(req: IncomingMessage): RecordedRequest {
   return {
     method: req.method ?? "GET",
@@ -381,5 +666,6 @@ function recordReq(req: IncomingMessage): RecordedRequest {
     host: String(req.headers.host ?? ""),
     cookie: String(req.headers.cookie ?? ""),
     origin: String(req.headers.origin ?? ""),
+    referer: String(req.headers.referer ?? ""),
   };
 }

@@ -65,6 +65,9 @@ export async function apiGet<T>(path: string): Promise<T> {
   if (!response.ok) {
     return handleError(response);
   }
+  if (response.status === 204) {
+    return undefined as T;
+  }
   return (await response.json()) as T;
 }
 
@@ -92,6 +95,9 @@ export async function apiSend<T>(
   });
   if (!response.ok) {
     return handleError(response);
+  }
+  if (response.status === 204) {
+    return undefined as T;
   }
   return (await response.json()) as T;
 }

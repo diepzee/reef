@@ -165,7 +165,7 @@ test-py-ordered *args:
 test-js *args:
     cd frontend && bun test {{args}}
 
-# Build the app and viewer, then run the Playwright viewer tests in three engines.
+# Build the app, viewer and public share page, then run the Playwright tests in three engines.
 test-viewer *args:
     cd frontend && bun run build && ./node_modules/.bin/playwright test {{args}}
 

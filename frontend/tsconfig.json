@@ -20,5 +20,5 @@
     "allowImportingTsExtensions": true,
     "types": ["bun"]
   },
-  "include": ["src", "viewer", "scripts/build-viewer.ts", "e2e", "playwright.config.ts", "dev.ts"]
+  "include": ["src", "viewer", "share", "scripts/build-viewer.ts", "scripts/build-share.ts", "e2e", "playwright.config.ts", "dev.ts"]
 }
