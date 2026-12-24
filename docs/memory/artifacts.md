@@ -64,6 +64,10 @@ Facts in it that matter belong in an engram.
   `reefwith.me/a#<token>`: browsers do not send what follows `#`, the page posts
   it, and the database keeps only its hash. A share ends when somebody stops
   it, at its end date, or for good when its maker may no longer write.
+- **Strangers.** Anyone with an account can share with any address. So
+  `load_index` names a share only when its maker and the reader are in a same
+  space; of the others it gives a number, `shared_by_others`. A recipient can
+  remove a share. An artifact can have 100 live shares.
 - **Reports and blocking.** "Report this page" raises `reef.artifact.reported`
   in Logfire. `scripts/block_artifact_shares.py` blocks every share of an
   artifact. See the runbook.

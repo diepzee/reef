@@ -257,7 +257,7 @@ async def test_artifact_has_at_most_one_hundred_live_grants(
             json={"email": guest.email, "level": "view"},
         )
         assert (
-            denied.status_code == 409 and "100 live shares" in denied.json()["message"]
+            denied.status_code == 409 and "100 live shares" in denied.json()["detail"]
         )
     async with app_role():
         assert await stop_share(caller_for(alice).principal, made["id"])

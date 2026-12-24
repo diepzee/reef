@@ -256,7 +256,7 @@ def safe_api(handler):
         except ShareRefused as error:
             response = (
                 JSONResponse(
-                    {"error": "share_limit", "message": MESSAGES["share_limit"]},
+                    {"error": "share_limit", "detail": MESSAGES["share_limit"]},
                     status_code=409,
                 )
                 if error.code == "share_limit"
