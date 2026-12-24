@@ -1,6 +1,32 @@
 {
   "entries": [
     {
+      "version": "3.8.0",
+      "date": "2026-12-24",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Comment on an artifact or on one passage of it, reply, and close what is dealt with. Your assistant can go through the comments and make the changes."
+        },
+        {
+          "kind": "added",
+          "text": "Change an artifact yourself in the app, keep slides and sheets, and download your work as Word, PowerPoint, Excel, PDF or an image."
+        },
+        {
+          "kind": "added",
+          "text": "Share one artifact without sharing its space: with a link that anyone can open, or with one email address, to view or to change. Choose the version and an end date, and stop a share when you want. Your assistant can do it too, after your yes."
+        },
+        {
+          "kind": "added",
+          "text": "Web pages, interactive components and diagrams your assistants made now show in the app, under Artifacts. They run in a locked frame, away from your account."
+        },
+        {
+          "kind": "fixed",
+          "text": "When your assistant keeps or changes an artifact, the link it gives you opens the artifact in Reef."
+        }
+      ]
+    },
+    {
       "version": "3.7.0",
       "date": "2026-12-24",
       "changes": [

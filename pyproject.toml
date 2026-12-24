@@ -1,6 +1,6 @@
 [project]
 name = "reef"
-version = "3.7.0"
+version = "3.8.0"
 description = "Shared, living memory for people and their AI assistants"
 readme = "README.md"
 authors = [
