@@ -112,23 +112,33 @@ async def edit(request: Request, principal: Principal) -> dict | Response:
     :param principal: the authenticated person
     :returns: the new safe version or a fixed refusal
     """
+    data = await edit_values(request)
+    try:
+        found = await edit_shared(
+            principal,
+            request.path_params["share"],
+            **data,
+        )
+    except ArtifactRefused as error:
+        raise MethodError(error.code) from None
+    return found or JSONResponse({"error": "not_found"}, status_code=404)
+
+
+async def edit_values(request: Request) -> dict:
+    """Read the common member and named-share edit body.
+
+    :param request: the incoming bounded request
+    :returns: the four required edit values
+    :raises BadRequest: missing values or wrong types
+    """
     data = await payload(request)
     if type(data.get("expected_version")) is not int or any(
         not isinstance(data.get(key), str) for key in ("title", "description", "source")
     ):
         raise BadRequest("Send expected_version, title, description and source.")
-    try:
-        found = await edit_shared(
-            principal,
-            request.path_params["share"],
-            **{
-                key: data[key]
-                for key in ("expected_version", "title", "description", "source")
-            },
-        )
-    except ArtifactRefused as error:
-        raise MethodError(error.code) from None
-    return found or JSONResponse({"error": "not_found"}, status_code=404)
+    return {
+        key: data[key] for key in ("expected_version", "title", "description", "source")
+    }
 
 
 async def report(request: Request, principal: Principal) -> Response:
@@ -237,13 +247,14 @@ async def dismiss(request: Request, principal: Principal) -> Response:
     return JSONResponse({"error": "not_found"}, status_code=404)
 
 
-def safe_api(handler):
+def safe_api(handler, *, own_transactions: bool = False):
     """Contain unexpected errors before automatic request tracing sees them.
 
     :param handler: the signed-in sharing handler
+    :param own_transactions: let long-running handlers close their reads first
     :returns: an endpoint with standard auth/CSRF and safe failures
     """
-    endpoint = api(handler)
+    endpoint = api(handler, own_transactions=own_transactions)
 
     async def run(request: Request) -> Response:
         """Answer without logging request content or library exception text.

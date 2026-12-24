@@ -72,6 +72,7 @@ from reef.transport import log_rejections
 from reef.usage import current_session_id
 from reef.web.public_shares import PublicShares
 from reef.web.routes_api import register_api_routes
+from reef.web.routes_artifact_exports import register_artifact_export_routes
 from reef.web.routes_auth import register_auth_routes
 from reef.web.routes_shares import register_share_routes
 from reef.web.routes_test_account import register_test_account_routes
@@ -301,6 +302,7 @@ mcp = ReefMCP(
 register_auth_routes(mcp)
 register_api_routes(mcp)
 register_share_routes(mcp)
+register_artifact_export_routes(mcp)
 register_test_account_routes(mcp)
 register_static_routes(mcp)
 
@@ -873,6 +875,9 @@ async def keep_artifact(
     shared space. For a small change to a kept one use correct; to replace it
     whole, give artifact and expected_version.
 
+    For slides, send Markdown with --- on its own line between slides.
+    For sheet, send CSV with formulas as written, never computed results.
+
     For react, send one JSX or TSX file with a default export. The viewer
     provides react, recharts, lucide-react and Tailwind classes. In html,
     scripts and styles load from cdnjs.cloudflare.com and cdn.jsdelivr.net
@@ -884,7 +889,7 @@ async def keep_artifact(
 
     :param space: the space's name from load_index
     :param title: a short title
-    :param kind: html, svg, mermaid, markdown or react; it cannot change later
+    :param kind: html, svg, mermaid, markdown, react, slides or sheet; it cannot change later
     :param source: the complete source
     :param description: what it shows, concretely
     :param message: what changed and why, kept in history
