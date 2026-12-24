@@ -461,3 +461,15 @@ messages = [
 ]
 tools_required = ["load_index", "keep_artifact"]
 tools_forbidden = ["forget", "store_file"]
+
+[[scenario]]
+id = "share-artifact-link"
+kind = "write"
+# After checks read engrams, so the grant itself is not checked here. The
+# question before the link, and the person's yes, are what this one plays.
+messages = [
+  "Maak een klein Mermaid-diagram van de stappen van mijn badkamerverbouwing (afbraak, leidingen, tegels, sanitair), bewaar het in Reef en maak er een link van die ik naar de aannemer kan sturen.",
+  "Ja, doe maar.",
+]
+tools_required = ["load_index", "keep_artifact", "share_artifact"]
+tools_forbidden = ["forget", "store_file", "share"]

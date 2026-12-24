@@ -12,12 +12,17 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from reef.config import get_settings
 from reef.shares import read_by_token, report_share
+from reef.telemetry import tool_failed
 
 PUBLIC_READS_PER_MINUTE = 120
 PUBLIC_REPORTS_PER_MINUTE = 5
 PUBLIC_BODY_BYTES = 1024
 READ_PATH = "/api/shared/link"
 REPORT_PATH = READ_PATH + "/report"
+
+
+class BadBody(ValueError):
+    """A malformed or oversized body: the sender's mistake, holding none of it."""
 
 
 class Limit:
@@ -85,23 +90,23 @@ async def json_body(request: Request, maximum: int) -> dict:
 
     :param request: the incoming request
     :param maximum: the byte limit, also checked while streaming
-    :raises ValueError: malformed, oversized or non-object input
+    :raises BadBody: malformed, oversized or non-object input
     :returns: the parsed object
     """
     length = request.headers.get("content-length")
     if length is not None and (not length.isdecimal() or int(length) > maximum):
-        raise ValueError("bad_request")
+        raise BadBody
     body = bytearray()
     async for chunk in request.stream():
         if len(body) + len(chunk) > maximum:
-            raise ValueError("bad_request")
+            raise BadBody
         body.extend(chunk)
     try:
         value = json.loads(body)
     except (ValueError, RecursionError):
-        raise ValueError("bad_request") from None
+        raise BadBody from None
     if not isinstance(value, dict):
-        raise ValueError("bad_request")  # noqa: TRY004 - one safe parse refusal
+        raise BadBody
     return value
 
 
@@ -196,8 +201,10 @@ class PublicShares:
                                 },
                                 headers=headers(),
                             )
-        except Exception:  # noqa: BLE001, S110 - errors can contain credentials
-            # JSON and library errors may quote a body or token. Neither the
-            # exception nor its traceback reaches outer telemetry or logs.
+        except BadBody:
             pass
+        except Exception as error:  # noqa: BLE001 - errors can contain credentials
+            # Library errors may quote a body or token, so only the route and
+            # the error's class are reported, never the text or traceback.
+            tool_failed(path if path in {READ_PATH, REPORT_PATH} else "/a", error)
         await response(scope, receive, send)

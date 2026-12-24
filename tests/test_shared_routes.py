@@ -3,6 +3,8 @@
 # ruff: noqa: F811
 
 import hashlib
+import json
+from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -326,6 +328,55 @@ async def test_public_exception_and_json_text_never_reach_tracing(
         [(s.name, s.attributes, s.events) for s in captured.spans]
     )
     assert token not in records and digest not in records
+
+
+async def test_unexpected_failures_name_only_the_route_and_error_class(
+    api, shared_world, monkeypatch
+):
+    """A database failure answers safely, but the operator can see that it happened."""
+    from reef.web import routes_shares
+
+    token = "Z" * 43
+    failed = []
+
+    async def failure(*args, **kwargs):
+        """Fail as a database would, quoting the credential."""
+        raise RuntimeError(token)
+
+    def record(name, error):
+        """Keep what the alert helper receives."""
+        failed.append((name, type(error).__name__))
+
+    for module in (public_shares, routes_shares):
+        monkeypatch.setattr(module, "report_share", failure)
+        monkeypatch.setattr(module, "tool_failed", record)
+    monkeypatch.setattr(public_shares, "read_by_token", failure)
+    monkeypatch.setattr(routes_shares, "shared_with", failure)
+    _login(api, shared_world[0])
+    body = {"token": token, "reason": "other"}
+    assert (await api.post("/api/shared/link", json=body)).status_code == 404
+    assert (await api.post("/api/shared/link/report", json=body)).status_code == 204
+    assert (await api.get("/api/shared")).status_code == 500
+    named = await api.post(f"/api/shared/{uuid4()}/report", json=body, headers=CSRF)
+    assert named.status_code == 204
+    assert failed == [
+        ("/api/shared/link", "RuntimeError"),
+        ("/api/shared/link/report", "RuntimeError"),
+        ("shares.listed", "RuntimeError"),
+        ("shares.report", "RuntimeError"),
+    ]
+    failed.clear()
+    # A visitor's malformed body is not a fault of ours.
+    assert (await api.post("/api/shared/link", content="{")).status_code == 404
+    assert failed == []
+
+
+def test_browser_tests_use_the_real_page_policy(monkeypatch):
+    """The page is tested under exactly the headers the server really sends."""
+    monkeypatch.setattr(get_settings().web, "view_origin", "https://view.reef.test")
+    text = Path("frontend/e2e/share-headers.json").read_text()
+    text = text.replace("{view_origin}", "https://view.reef.test")
+    assert json.loads(text) == public_shares.headers()
 
 
 @pytest.mark.parametrize(

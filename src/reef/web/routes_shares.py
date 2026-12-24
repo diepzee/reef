@@ -21,6 +21,7 @@ from reef.shares import (
     stop_share,
 )
 from reef.spaces import display_names
+from reef.telemetry import tool_failed
 from reef.web.public_shares import json_body
 from reef.web.routes_api import BadRequest, api
 
@@ -142,8 +143,10 @@ async def report(request: Request, principal: Principal) -> Response:
             await report_share(
                 data["reason"], principal=principal, share=request.path_params["share"]
             )
-    except Exception:  # noqa: BLE001, S110 - report acknowledgements never expose errors
+    except BadRequest:
         pass
+    except Exception as error:  # noqa: BLE001 - acknowledgements never expose errors
+        tool_failed("shares.report", error)
     return Response(status_code=204)
 
 
@@ -239,7 +242,8 @@ def safe_api(handler):
             response = await endpoint(request)
         except ShareRefused:
             response = JSONResponse({"error": "not_found"}, status_code=404)
-        except Exception:  # noqa: BLE001 - prevent content-bearing exception traces
+        except Exception as error:  # noqa: BLE001 - traces could hold content
+            tool_failed(f"shares.{handler.__name__}", error)
             response = JSONResponse({"error": "unavailable"}, status_code=500)
         response.headers["Cache-Control"] = "no-store"
         return response
