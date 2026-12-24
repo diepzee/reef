@@ -418,7 +418,7 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         "keep_artifact",
         "keep a chart, diagram, web page or document you made, exactly as written",
     )
-    keep.add_argument("space")
+    keep.add_argument("space", nargs="?", help="omit with --artifact share:<id>")
     keep.add_argument("file", help="the source, as a UTF-8 file; '-' reads stdin")
     keep.add_argument("--title", required=True)
     keep.add_argument(
@@ -438,7 +438,7 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         "--expected-version", type=int, help="the version you read, with --artifact"
     )
     correct = tool("correct", "replace one exact passage of an engram or artifact")
-    correct.add_argument("space")
+    correct.add_argument("space", nargs="?", help="omit with --artifact share:<id>")
     correct.add_argument("engram", nargs="?")
     correct.add_argument("--artifact", help="id of an artifact, instead of an engram")
     _add_text_source(correct, "old-text")
@@ -473,6 +473,25 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         "--to-path", help="path of the shared engram; needed with a section"
     )
     _confirmable(share)
+    artifact_share = tool(
+        "share_artifact", "make or stop one artifact share after the person's yes"
+    )
+    artifact_share.add_argument("space")
+    artifact_share.add_argument("artifact")
+    artifact_share.add_argument(
+        "--email", help="one recipient; omit for a view-only link"
+    )
+    artifact_share.add_argument("--level", choices=("view", "comment", "edit"))
+    artifact_share.add_argument(
+        "--version", type=int, help="fixed version; omit for latest"
+    )
+    artifact_share.add_argument(
+        "--expires-at", help="ISO 8601 end; omit for no scheduled end"
+    )
+    artifact_share.add_argument(
+        "--share", help="id of a share to stop instead of making one"
+    )
+    _confirmable(artifact_share)
     instruct = tool("instruct", "replace the persona, in two calls")
     _add_text_source(instruct, "body")
     _confirmable(instruct)
@@ -514,6 +533,7 @@ def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
     :returns: the arguments of the tool
     :raises CLIError: when the source or the list of engrams cannot be used
     """
+    _artifact_space(args.space, args.artifact)
     based_on = None
     if args.based_on is not None:
         if args.file == args.based_on == "-":
@@ -532,6 +552,18 @@ def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
         "artifact": args.artifact,
         "expected_version": args.expected_version,
     }
+
+
+def _artifact_space(space: str | None, artifact: str | None) -> None:
+    """Require a space for ordinary artifacts and omit it for a share ref.
+
+    :param space: the optional space argument
+    :param artifact: the artifact id or share ref
+    :raises CLIError: when the two forms are mixed or no target is given
+    """
+    shared = bool(artifact and artifact.startswith("share:"))
+    if shared == bool(space):
+        raise CLIError("give a space, or --artifact share:<id> without a space")
 
 
 def _arguments(args: argparse.Namespace) -> dict[str, Any]:
@@ -598,7 +630,22 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
         return _file_arguments(args)
     if tool == "keep_artifact":
         return _artifact_arguments(args)
+    if tool == "share_artifact":
+        return {
+            key: getattr(args, key)
+            for key in (
+                "space",
+                "artifact",
+                "email",
+                "level",
+                "version",
+                "expires_at",
+                "share",
+                "confirm",
+            )
+        }
     if tool == "correct":
+        _artifact_space(args.space, args.artifact)
         if (args.engram is None) == (args.artifact is None):
             raise CLIError("correct needs either an engram or --artifact")
         return {

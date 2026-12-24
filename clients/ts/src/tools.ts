@@ -24,7 +24,7 @@ const tools = new Map<string, [string, string, string]>([
   [
     "keep-artifact",
     [
-      "space file",
+      "space? file",
       "title! kind! description! message based-on artifact expected-version",
       "Keep a chart, diagram, web page or document exactly as written. Kinds: html, svg, mermaid, markdown or react. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     ],
@@ -32,13 +32,14 @@ const tools = new Map<string, [string, string, string]>([
   [
     "correct",
     [
-      "space engram?",
+      "space? engram?",
       "artifact old-text old-text-file new-text new-text-file message! expected-version",
       "Replace an exact passage",
     ],
   ],
   ["undo", ["space? engram?", "version artifact dream action confirm", "Restore an engram or artifact, or undo a dream"]],
   ["forget", ["space", "engram file artifact confirm", "Delete an engram, artifact or file after confirmation"]],
+  ["share-artifact", ["space artifact", "email level version expires-at share confirm", "Make or stop an artifact share only after the person agrees; omit email for a view-only link"]],
   [
     "share",
     ["engram to_space", "section section-file to-path confirm", "Move a personal engram into a shared space"],
@@ -122,6 +123,7 @@ export function namedCall(name: string, args: string[]) {
     (positionals.length > fields.length && !positional.endsWith("+"))
   )
     throw new UsageError(usage);
+  if (name === "keep-artifact" && positionals.length === 1) fields.shift();
   fields.forEach((field, i) => {
     if (i < positionals.length)
       out[field.replace(/[?+]$/, "")] = field.endsWith("+") ? positionals.slice(i) : positionals[i];
@@ -149,6 +151,11 @@ export function namedCall(name: string, args: string[]) {
     if (file in out) out[field] = read(String(out[file]));
     else if (out[field] === "-") out[field] = read("-");
     delete out[file];
+  }
+  if (name === "keep-artifact" || name === "correct") {
+    const shared = typeof out.artifact === "string" && out.artifact.startsWith("share:");
+    if (shared === Boolean(out.space))
+      throw new UsageError("give a space, or --artifact share:<id> without a space");
   }
   switch (name) {
     case "load-index":
