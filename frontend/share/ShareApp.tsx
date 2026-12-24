@@ -1,0 +1,240 @@
+/**
+ * Public shared-artifact page served at `GET /a#<token>`.
+ *
+ * Reads the token only from `location.hash`, sends it in the JSON body of
+ * `POST /api/shared/link` (and `POST /api/shared/link/report`), and keeps it
+ * nowhere else: never in storage, `document.title`, any link, or the console.
+ */
+
+import { useEffect, useState } from "react";
+
+import {
+  INLINE_PREVIEWED,
+  UNSHOWN_PLURALS,
+  isFrameKind,
+  kindName,
+  type ReportReason,
+} from "../src/artifactSvg";
+import { ArtifactPreview } from "../src/components/ArtifactPreview";
+import { ReportArtifact } from "../src/components/ReportArtifact";
+
+export interface PublicSharedArtifact {
+  title: string;
+  description: string;
+  kind: string;
+  source: string;
+  version: number;
+  created_at: string;
+  view_origin: string | null;
+}
+
+export const REFUSAL_TEXT =
+  "This link does not work. It may have been stopped, or it has ended.";
+export const VISITOR_DISCLAIMER =
+  "Made by somebody who uses Reef. Reef did not check it.";
+
+type Tab = "preview" | "source";
+
+function readHashToken(): string {
+  const raw = window.location.hash.replace(/^#/, "").trim();
+  return raw;
+}
+
+export function ShareApp() {
+  const [token, setToken] = useState<string>(() => readHashToken());
+  const [artifact, setArtifact] = useState<PublicSharedArtifact | null>(null);
+  const [refused, setRefused] = useState<boolean>(() => token === "");
+  const [tab, setTab] = useState<Tab | null>(null);
+  const [fullWindow, setFullWindow] = useState(false);
+  const [copied, setCopied] = useState("Copy source");
+
+  useEffect(() => {
+    function onHashChange() {
+      const next = readHashToken();
+      setToken(next);
+      setArtifact(null);
+      setTab(null);
+      setFullWindow(false);
+      setCopied("Copy source");
+      setRefused(next === "");
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!token) {
+      setRefused(true);
+      return;
+    }
+    let cancelled = false;
+    setArtifact(null);
+    setRefused(false);
+    fetch("/api/shared/link", {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("unavailable");
+        return response.json() as Promise<PublicSharedArtifact>;
+      })
+      .then((loaded) => {
+        if (cancelled) return;
+        setArtifact(loaded);
+        setRefused(false);
+        document.title = loaded.title ? `${loaded.title} — Reef` : "Reef";
+      })
+      .catch(() => {
+        if (!cancelled) setRefused(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  useEffect(() => {
+    if (!fullWindow) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setFullWindow(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [fullWindow]);
+
+  async function report(reason: ReportReason): Promise<void> {
+    const response = await fetch("/api/shared/link/report", {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, reason }),
+    });
+    if (!response.ok) throw new Error("report failed");
+  }
+
+  const viewOrigin = artifact?.view_origin || null;
+  const previewed =
+    artifact !== null &&
+    (INLINE_PREVIEWED.includes(artifact.kind) ||
+      (isFrameKind(artifact.kind) && viewOrigin !== null));
+  const tabs: Tab[] = previewed ? ["preview", "source"] : ["source"];
+  const shown = tab && tabs.includes(tab) ? tab : tabs[0]!;
+
+  return (
+    <div className="share-page">
+      <header className="share-topbar">
+        <span className="share-brand">reef</span>
+        <p className="share-disclaimer">{VISITOR_DISCLAIMER}</p>
+      </header>
+
+      <main className="share-main">
+        {refused ? (
+          <div className="notice" role="status">
+            {REFUSAL_TEXT}
+          </div>
+        ) : artifact === null ? (
+          <p className="muted">Loading…</p>
+        ) : (
+          <>
+            <div className="share-head">
+              <div>
+                <h1 className="share-title">{artifact.title}</h1>
+                <p className="share-meta">
+                  {kindName(artifact.kind)} · v{artifact.version}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  Promise.resolve()
+                    .then(() => navigator.clipboard.writeText(artifact.source))
+                    .then(
+                      () => setCopied("Copied"),
+                      () => setCopied("Could not copy"),
+                    )
+                }
+              >
+                {copied}
+              </button>
+            </div>
+            {artifact.description && <p className="share-desc">{artifact.description}</p>}
+
+            <div className="artifact-tabs-row">
+              <div className="segview" role="group" aria-label="Show">
+                {tabs.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={`seg ${shown === name ? "seg-active" : ""}`}
+                    aria-pressed={shown === name}
+                    onClick={() => {
+                      setTab(name);
+                      if (name !== "preview") setFullWindow(false);
+                    }}
+                  >
+                    {name[0]!.toUpperCase() + name.slice(1)}
+                  </button>
+                ))}
+              </div>
+              {shown === "preview" && (
+                <button type="button" onClick={() => setFullWindow(true)}>
+                  Full window
+                </button>
+              )}
+            </div>
+
+            {shown === "preview" && (
+              <div
+                className={fullWindow ? "artifact-fullscreen" : "artifact-stage"}
+                role={fullWindow ? "dialog" : undefined}
+                aria-modal={fullWindow ? true : undefined}
+                aria-label={fullWindow ? artifact.title : undefined}
+              >
+                {fullWindow && (
+                  <div className="artifact-fullscreen-bar">
+                    <span className="artifact-fullscreen-title">{artifact.title}</span>
+                    <button type="button" onClick={() => setFullWindow(false)}>
+                      Close
+                    </button>
+                  </div>
+                )}
+                <div className={fullWindow ? "artifact-fullscreen-body" : undefined}>
+                  <ArtifactPreview
+                    key={artifact.version}
+                    kind={artifact.kind}
+                    source={artifact.source}
+                    title={artifact.title}
+                    description={artifact.description}
+                    viewOrigin={viewOrigin}
+                    fullWindow={fullWindow}
+                  />
+                </div>
+              </div>
+            )}
+
+            {shown === "source" && (
+              <div className="page-body">
+                {!previewed && (
+                  <p className="disclosure">
+                    Reef cannot show {UNSHOWN_PLURALS[artifact.kind] ?? "this kind"} yet. Copy the
+                    source to read or run it yourself.
+                  </p>
+                )}
+                <pre>
+                  <code>{artifact.source}</code>
+                </pre>
+              </div>
+            )}
+
+            <footer className="share-footer">
+              <ReportArtifact onSubmit={report} />
+            </footer>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
