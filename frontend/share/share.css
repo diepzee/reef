@@ -220,6 +220,114 @@ button:disabled {
   background: var(--panel);
 }
 
+.artifact-slides {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.artifact-slides-full {
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.artifact-slide-card {
+  min-height: 300px;
+  padding: 24px 28px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.artifact-slides-full .artifact-slide-card {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.artifact-slides-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.artifact-slides-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.artifact-sheet-scroll {
+  overflow: auto;
+  max-height: 70vh;
+  margin-bottom: 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.artifact-sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.artifact-sheet th,
+.artifact-sheet td {
+  border-bottom: 1px solid var(--hairline);
+  border-right: 1px solid var(--hairline);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.artifact-sheet th:last-child,
+.artifact-sheet td:last-child {
+  border-right: 0;
+}
+
+.artifact-sheet tbody tr:last-child th,
+.artifact-sheet tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sheet-corner,
+.sheet-col-head,
+.sheet-row-head {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--ground);
+  text-align: center;
+  user-select: none;
+}
+
+.sheet-row-head {
+  min-width: 36px;
+}
+
+.sheet-cell {
+  min-width: 88px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--panel);
+}
+
+.sheet-cell-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-cell-err {
+  color: var(--danger);
+  font-family: var(--font-mono);
+}
+
 .page-body pre {
   margin: 0;
   padding: 14px 16px;

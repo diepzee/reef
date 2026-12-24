@@ -123,6 +123,36 @@ export interface ArtifactSharesResponse {
   shares: ArtifactShare[];
   blocked: boolean;
   may_share: boolean;
+  /** True for space writers even when sharing is blocked. */
+  may_write?: boolean;
+}
+
+/** One comment row returned by `GET /api/artifacts/{space}/{id}/comments` or `/api/shared/{share_id}/comments`. */
+export interface ArtifactComment {
+  id: string;
+  thread_id: string;
+  version: number;
+  text: string;
+  quote: string | null;
+  reply_to: string | null;
+  created_at: string;
+  resolved_at: string | null;
+  state_changed_at: string | null;
+  is_mine: boolean;
+  from_space: boolean;
+  author_name: string | null;
+  /** Present for space members when the author is an outsider. */
+  author_email?: string | null;
+  /** Present for space members on state changes. */
+  state_changed_by_name?: string | null;
+  state_changed_by_email?: string | null;
+}
+
+/** Paginated list of artifact comments (`after` cursor, oldest first). */
+export interface ArtifactCommentsResponse {
+  comments: ArtifactComment[];
+  next: string | null;
+  remaining: number;
 }
 
 /** `POST /api/artifacts/{space}/{id}/shares` — includes `url` once for a link. */

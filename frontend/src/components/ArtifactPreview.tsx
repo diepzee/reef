@@ -8,12 +8,14 @@
  * share bundle stays small and free of session logic.
  */
 
-import { useState, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 
 import { isFrameKind, svgImage } from "../artifactSvg";
 import { slugify } from "../engramOutline";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { ArtifactFrame } from "./ArtifactFrame";
+import { SheetPreview } from "./SheetPreview";
+import { SlidesPreview } from "./SlidesPreview";
 
 export interface ArtifactPreviewProps {
   kind: string;
@@ -41,6 +43,10 @@ export function ArtifactPreview({
   onWikiNavigate,
 }: ArtifactPreviewProps) {
   const [broken, setBroken] = useState(false);
+  const markdownHtml = useMemo(
+    () => (kind === "markdown" ? { __html: renderMarkdown(source, space, true) } : null),
+    [kind, source, space],
+  );
 
   function follow(event: MouseEvent<HTMLElement>) {
     // A link within the document jumps by itself: the page's own `#` holds the
@@ -67,15 +73,28 @@ export function ArtifactPreview({
     onWikiNavigate(to);
   }
 
-  if (kind === "markdown") {
+  if (kind === "markdown" && markdownHtml) {
     return (
       <div
         className="page-body artifact-document"
         onClick={follow}
         // Safe: renderMarkdown runs it through DOMPurify.
-        dangerouslySetInnerHTML={{ __html: renderMarkdown(source, space, true) }}
+        dangerouslySetInnerHTML={markdownHtml}
       />
     );
+  }
+  if (kind === "slides") {
+    return (
+      <SlidesPreview
+        source={source}
+        space={space}
+        fullWindow={fullWindow}
+        onWikiNavigate={onWikiNavigate}
+      />
+    );
+  }
+  if (kind === "sheet") {
+    return <SheetPreview source={source} />;
   }
   if (isFrameKind(kind) && viewOrigin !== null) {
     return (

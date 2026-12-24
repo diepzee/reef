@@ -1,9 +1,8 @@
 /**
  * Share creation form and active share list on an artifact page.
  *
- * Writers can create a view-only link or a named e-mail share (`view` or
- * `edit`; `comment` stays in the type and labels for stage 3 without being
- * offered as a choice yet) and stop active shares. Non-writing members see
+ * Writers can create a view-only link or a named e-mail share (`view`,
+ * `comment`, or `edit`) and stop active shares. Non-writing members see
  * the list only.
  */
 
@@ -250,6 +249,16 @@ export function ArtifactShares({
                   <input
                     type="radio"
                     name="share-level"
+                    value="comment"
+                    checked={level === "comment"}
+                    onChange={() => setLevel("comment")}
+                  />
+                  <span>Comment</span>
+                </label>
+                <label className="share-radio">
+                  <input
+                    type="radio"
+                    name="share-level"
                     value="edit"
                     checked={level === "edit"}
                     onChange={() => {
@@ -259,6 +268,11 @@ export function ArtifactShares({
                   />
                   <span>Edit</span>
                 </label>
+                {(level === "comment" || level === "edit") && (
+                  <p className="muted share-note">
+                    This person will see the names of people who comment.
+                  </p>
+                )}
               </fieldset>
             </div>
           )}

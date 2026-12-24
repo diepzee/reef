@@ -9,10 +9,12 @@ import type { Me } from "../types";
 import { MeContext } from "../useMe";
 
 class FakeApiError extends Error {
+  status: number;
   code: string;
   detail?: string;
-  constructor(code: string, detail?: string) {
+  constructor(code: string, detail?: string, status = 400) {
     super(code);
+    this.status = status;
     this.code = code;
     this.detail = detail;
   }
@@ -28,6 +30,7 @@ let sendFails: Error | null = null;
 let versions: Record<string, unknown>[] = [];
 let sharesPayload: Record<string, unknown> = { shares: [], blocked: false, may_share: false };
 let shareCreateResponse: Record<string, unknown> = {};
+let putResponse: Record<string, unknown> | null = null;
 
 // Every mock of `../api` must present its whole surface; see EngramView.test.tsx.
 mock.module("../api", () => ({
@@ -37,6 +40,7 @@ mock.module("../api", () => ({
     if (fails) return Promise.reject(fails);
     if (path.endsWith("/versions")) return Promise.resolve({ versions });
     if (path.endsWith("/shares")) return Promise.resolve(sharesPayload);
+    if (path.includes("/comments")) return Promise.resolve({ comments: [], next: null, remaining: 0 });
     return Promise.resolve(artifact);
   },
   apiSend: (...call: unknown[]) => {
@@ -44,6 +48,9 @@ mock.module("../api", () => ({
     if (sendFails) return Promise.reject(sendFails);
     if (call[0] === "POST" && String(call[1]).endsWith("/shares")) {
       return Promise.resolve(shareCreateResponse);
+    }
+    if (call[0] === "PUT" && putResponse) {
+      return Promise.resolve(putResponse);
     }
     return Promise.resolve({});
   },
@@ -92,6 +99,7 @@ beforeEach(() => {
   versions = [];
   sharesPayload = { shares: [], blocked: false, may_share: false };
   shareCreateResponse = {};
+  putResponse = null;
   artifact = {
     space: "my team",
     artifact: ID,
@@ -288,7 +296,7 @@ test("a refused change says why and keeps the page", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Monthly costs");
 });
 
-test("writers can create link and email shares and stop active ones; comment is not offered yet", async () => {
+test("writers can create link and email shares (including comment with name disclosure) and stop active ones", async () => {
   sharesPayload = {
     shares: [
       {
@@ -327,13 +335,15 @@ test("writers can create link and email shares and stop active ones; comment is 
     { email: null, level: "view", version: null, expires_at: null },
   ]);
 
-  // Switch to e-mail: View and Edit are offered, Comment is not offered yet, and Edit locks version to latest.
+  // Switch to e-mail: View, Comment, and Edit are offered; Comment and Edit disclose comment author names, and Edit locks version to latest.
   fireEvent.click(screen.getByLabelText("One e-mail address"));
-  expect(screen.queryByLabelText("Comment")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Comment"));
+  expect(screen.getByText("This person will see the names of people who comment.")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("E-mail address"), {
     target: { value: "ada@example.com" },
   });
   fireEvent.click(screen.getByLabelText("Edit"));
+  expect(screen.getByText("This person will see the names of people who comment.")).toBeTruthy();
   expect(screen.getByText(/Edit always follows the latest version/)).toBeTruthy();
   shareCreateResponse = {
     id: "s3",
@@ -478,4 +488,158 @@ test("a second link leaves the first one-time link on screen, and an end date is
   expect(screen.getByText("https://reefwith.me/a#first")).toBeTruthy();
   expect((sent[1]![2] as { expires_at: string }).expires_at).toBe(end);
   expect(await screen.findByText(/Ends 2099-12-31/)).toBeTruthy();
+});
+
+test("slides render one at a time with Previous/Next, keyboard arrows, and no scripts", async () => {
+  artifact.artifact_kind = "slides";
+  artifact.source = "# Slide One\n\n<script>window.ran = true</script>\n---\n# Slide Two\n\nSecond body";
+  const { container } = show();
+  expect(await screen.findByRole("heading", { name: "Slide One" })).toBeTruthy();
+  expect(screen.getByText("Slide 1 of 2")).toBeTruthy();
+  expect(container.querySelector("script")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(await screen.findByRole("heading", { name: "Slide Two" })).toBeTruthy();
+  expect(screen.getByText("Slide 2 of 2")).toBeTruthy();
+
+  fireEvent.keyDown(window, { key: "ArrowLeft" });
+  expect(await screen.findByRole("heading", { name: "Slide One" })).toBeTruthy();
+});
+
+test("sheets show column letters, row numbers, evaluated formulas, and keep HTML cells inert", async () => {
+  artifact.artifact_kind = "sheet";
+  artifact.source = 'Item,Cost,Safe\nRent,100,<script>window.ran = true</script>\nTotal,=B2*12,<img src=x onerror=alert(1)>';
+  const { container } = show();
+  expect(await screen.findByText("1200")).toBeTruthy();
+  expect(screen.getByText("A")).toBeTruthy();
+  expect(screen.getByText("B")).toBeTruthy();
+  expect(screen.getByText("C")).toBeTruthy();
+  expect(screen.getByText("<script>window.ran = true</script>")).toBeTruthy();
+  expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeTruthy();
+  expect(container.querySelector("script, img[onerror]")).toBeNull();
+});
+
+test("writers edit and save via PUT /api/artifacts with expected_version, draft survives tabs, and 409 preserves text", async () => {
+  sharesPayload = { shares: [], blocked: false, may_share: true };
+  artifact.artifact_kind = "markdown";
+  artifact.source = "# Draft";
+  show();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  const textarea = screen.getByLabelText("Source") as HTMLTextAreaElement;
+  fireEvent.change(textarea, { target: { value: "# Updated draft" } });
+
+  // Draft survives switching tabs and shows disclosure on preview.
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  expect(screen.getByText(/Your changes are not saved yet/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  expect(textarea.value).toBe("# Updated draft");
+
+  // 409 preserves text and shows every differing field.
+  sendFails = new FakeApiError("version_conflict", "stale", 409);
+  artifact = {
+    ...artifact,
+    version: 4,
+    title: "Changed title",
+    description: "Changed description",
+    source: "# Someone else",
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain("Someone saved version 4");
+  expect(alert.textContent).toContain("Latest title: Changed title");
+  expect(alert.textContent).toContain("Latest description: Changed description");
+  expect(alert.textContent).toContain("# Someone else");
+  expect(textarea.value).toBe("# Updated draft");
+
+  // Saving again sends expected_version 4 and succeeds.
+  sendFails = null;
+  putResponse = {
+    title: "Monthly costs",
+    description: "Rent and food",
+    kind: "markdown",
+    source: "# Updated draft",
+    version: 5,
+    created_at: "2026-12-24T09:00:00Z",
+  };
+  artifact = {
+    ...artifact,
+    title: "Monthly costs",
+    description: "Rent and food",
+    source: "# Updated draft",
+    version: 5,
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Save my version" }));
+  expect(await screen.findByText("Saved version 5.")).toBeTruthy();
+  expect(sent[1]).toEqual([
+    "PUT",
+    `/api/artifacts/my%20team/${ID}`,
+    {
+      expected_version: 4,
+      title: "Monthly costs",
+      description: "Rent and food",
+      source: "# Updated draft",
+    },
+  ]);
+});
+
+test("sheet grid editor shows results at rest, formulas on focus, supports add/remove/paste, and saves raw formulas", async () => {
+  sharesPayload = { shares: [], blocked: false, may_share: true };
+  artifact.artifact_kind = "sheet";
+  artifact.source = "Item,Amount\nRent,100\nYear,=B2*12";
+  show();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  const b3 = screen.getByLabelText("Cell B3") as HTMLInputElement;
+  expect(b3.value).toBe("1200");
+  fireEvent.focus(b3);
+  expect(b3.value).toBe("=B2*12");
+  fireEvent.blur(b3);
+  expect(b3.value).toBe("1200");
+
+  // Paste a 2x2 block into A2.
+  const a2 = screen.getByLabelText("Cell A2") as HTMLInputElement;
+  fireEvent.paste(a2, {
+    clipboardData: {
+      getData: () => "Food\t50\nGas\t=B2*2",
+    },
+  });
+  expect((screen.getByLabelText("Cell B3") as HTMLInputElement).value).toBe("100");
+
+  // Add a row and a column.
+  fireEvent.click(screen.getByRole("button", { name: "Add row" }));
+  expect(screen.getByLabelText("Cell A4")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Add column" }));
+  expect(screen.getByLabelText("Cell C1")).toBeTruthy();
+
+  // Saving sends raw formulas, never computed results.
+  putResponse = {
+    title: "Monthly costs",
+    description: "Rent and food",
+    kind: "sheet",
+    source: "Item,Amount,\nFood,50,\nGas,=B2*2,\n,,",
+    version: 4,
+    created_at: "2026-12-24T09:05:00Z",
+  };
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(screen.getByText("Saved version 4.")).toBeTruthy());
+  const savedBody = sent[0]![2] as { source: string };
+  expect(savedBody.source).toContain("=B2*2");
+  expect(savedBody.source).not.toContain("100");
+});
+
+test("may_write enables Edit and commenting even when sharing is blocked; viewers see comments read-only", async () => {
+  sharesPayload = { shares: [], blocked: true, may_share: false, may_write: true };
+  show();
+  expect(await screen.findByText("Sharing is blocked for this artifact.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy();
+  expect(screen.getByLabelText("Add a comment")).toBeTruthy();
+  cleanup();
+
+  sharesPayload = { shares: [], blocked: false, may_share: false, may_write: false };
+  show();
+  await screen.findByRole("heading", { name: "Comments" });
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByLabelText("Add a comment")).toBeNull();
 });
