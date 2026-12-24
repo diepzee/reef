@@ -64,6 +64,51 @@ release moves. Keep plain names for local HTTP development. Clearing a
 cookie clears both names. The React migration widens the kind constraint;
 its rollback refuses while React artifacts exist so no source is lost.
 
+## Artifact sharing storage
+
+The sharing migration adds `artifact_shares` and narrow database functions.
+This step supplies storage and service functions. It does not expose public
+links, web routes or assistant tools yet.
+
+A link allows viewing only. Its 256-bit token is returned once; only its
+hash is stored. Never put a token or hash in a log, report, tracing field or
+error. The app role cannot read stored hashes. Named shares match the signed-in
+person's verified address on each request. They return only the covered
+version and its level, plus the share id. They grant no space membership.
+Existing recall, search, index and history queries stay member-only.
+
+View and comment grants may name a fixed version. Otherwise they show only
+the current version. Edit grants must follow the current version and require
+the expected version when saving. Editing through a share cannot delete,
+move, share on, or read earlier versions. Comment storage comes later.
+
+Stopping, expiry, an operator block, deletion of the artifact or space, or
+loss of the maker's write access closes a share on the next request. Leaving
+or losing write access also stops the maker's grants permanently; rejoining
+does not revive them. Account deletion removes grants made by that person
+and named grants to their verified address. A later account at that address
+inherits none. Exports include safe grant metadata for members and only the
+covered versions for named recipients, without tokens or hashes.
+
+To block all shares of an artifact, use an operator environment with
+`REEF_MIGRATION_DATABASE_URL`, then run:
+
+```sh
+uv run --frozen python scripts/block_artifact_shares.py <artifact-id> block
+```
+
+The connection must have row-security bypass rights. The app role cannot
+change the block, including when inserting an artifact. The block lives on
+the artifact, so making another share cannot get around it. Members may see
+that sharing is blocked. To lift the block, run the same command with
+`unblock`. This restores only grants that are otherwise still valid; stopped
+or expired grants stay closed. The script prints the artifact id and the
+result, never a link or credential.
+
+The migration rollback removes all grants and sharing functions, but keeps
+the artifacts and their versions. Roll back only if discarding those grants
+is intended.
+
 ## Open items
 
 The single list. Grouped by what each one is waiting on, because that is what
