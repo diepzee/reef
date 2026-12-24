@@ -248,6 +248,7 @@ def docx_file(content: list[Block]) -> bytes:
         if block.kind == "table":
             table = document.add_table(rows=0, cols=len(block.rows[0]))
             table.style = "Table Grid"
+            table.style = "Table Grid"
             for row in block.rows:
                 for cell, text in zip(table.add_row().cells, row, strict=True):
                     cell.text = text
@@ -318,6 +319,7 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
     :returns: a PowerPoint presentation
     """
     from pptx import Presentation
+    from pptx.enum.text import PP_ALIGN
     from pptx.util import Inches, Pt
 
     deck = Presentation()
@@ -332,13 +334,17 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
         if len(deck.slides) >= MAX_SLIDES:
             raise ExportRefused("export_complex")
         slide = deck.slides.add_slide(deck.slide_layouts[5])
-        frame = slide.shapes.title.text_frame
+        # The template is 4:3, so its title box is too narrow for these slides.
+        box = slide.shapes.title
+        box.left, box.top, box.width, box.height = map(Pt, (50.4, 20, 864, 72))
+        frame = box.text_frame
         lines = wrapped(heading, 840, 24)
         if len(lines) > 2:
             raise ExportRefused("export_complex")
         frame.text = "\n".join(lines)
         for paragraph in frame.paragraphs:
             paragraph.font.size = Pt(24)
+            paragraph.alignment = PP_ALIGN.LEFT
         return slide, 96.0
 
     for page in pages:
