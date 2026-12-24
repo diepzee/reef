@@ -51,12 +51,15 @@ export function ShareApp() {
   useEffect(() => {
     function onHashChange() {
       const next = readHashToken();
-      setToken(next);
-      setArtifact(null);
-      setTab(null);
-      setFullWindow(false);
-      setCopied("Copy source");
-      setRefused(next === "");
+      setToken((prev) => {
+        if (next === prev) return prev;
+        setArtifact(null);
+        setTab(null);
+        setFullWindow(false);
+        setCopied("Copy source");
+        setRefused(next === "");
+        return next;
+      });
     }
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
