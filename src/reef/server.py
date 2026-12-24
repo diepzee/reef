@@ -861,7 +861,9 @@ async def keep_artifact(
     whole, give artifact and expected_version.
 
     For react, send one JSX or TSX file with a default export. The viewer
-    provides react, recharts, lucide-react and Tailwind classes.
+    provides react, recharts, lucide-react and Tailwind classes. In html,
+    scripts and styles load from cdnjs.cloudflare.com and cdn.jsdelivr.net
+    only; put images in the source. localStorage does not work.
 
     :param space: the space's name from load_index
     :param title: a short title

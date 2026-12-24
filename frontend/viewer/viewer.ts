@@ -7,11 +7,12 @@
  *
  * It accepts `{ type: "reef:show", kind, source, theme }` only when
  * `event.source === window.parent` and `event.origin === appOrigin`, mounts the
- * artifact inside an inner `srcdoc` iframe with only `allow-scripts`, and
+ * artifact inside an inner `srcdoc` iframe with only `allow-scripts` and
+ * `allow-forms` (a form's own handler needs it; `form-action` stops sending), and
  * forwards validated height and failure messages back to `appOrigin`.
  */
 
-import { buildSrcdoc, type Theme, type ViewerKind } from "./srcdoc";
+import { buildSrcdoc, canvasTheme, type Theme, type ViewerKind } from "./srcdoc";
 
 const PLACEHOLDER = "__REEF_APP_ORIGIN__";
 const MAX_HEIGHT = 20_000;
@@ -54,7 +55,7 @@ export function startViewer(): void {
   const appOrigin = readAppOrigin(document);
   if (appOrigin === null) return;
 
-  // In a `sandbox="allow-scripts"` iframe, `window.origin` is opaque ("null"),
+  // In a sandboxed iframe, `window.origin` is opaque ("null"),
   // while `window.location.href` still holds `<view origin>/frame`.
   let viewOrigin: string;
   try {
@@ -87,8 +88,10 @@ export function startViewer(): void {
     pendingRender = kind === "html" ? null : { source, theme };
 
     const iframe = document.createElement("iframe");
-    iframe.setAttribute("sandbox", "allow-scripts");
+    iframe.setAttribute("sandbox", "allow-scripts allow-forms");
     iframe.setAttribute("title", "Artifact preview");
+    iframe.style.backgroundColor =
+      canvasTheme(kind, source, theme) === "dark" ? "#0a0a0a" : "#ffffff";
     iframe.srcdoc = buildSrcdoc(kind, source, theme, viewOrigin, token);
     document.body.appendChild(iframe);
     currentFrame = iframe;

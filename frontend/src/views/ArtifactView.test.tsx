@@ -151,7 +151,7 @@ test("with view_origin set, html, mermaid and react open in the locked viewer fr
     expect(container.textContent).toContain(label);
     const iframe = container.querySelector("iframe")!;
     expect(iframe.getAttribute("src")).toBe("https://view.reefwith.me/frame");
-    expect(iframe.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(iframe.getAttribute("sandbox")).toBe("allow-scripts allow-forms");
     cleanup();
   }
 });

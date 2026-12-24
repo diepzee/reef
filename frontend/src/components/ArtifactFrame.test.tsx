@@ -38,11 +38,11 @@ afterEach(() => {
   setTheme("system");
 });
 
-test("embeds <view origin>/frame with only allow-scripts and waits for reef:ready", () => {
+test("embeds <view origin>/frame with scripts and forms only, and waits for reef:ready", () => {
   const { container } = renderFrame();
   const iframe = container.querySelector("iframe")!;
   expect(iframe.getAttribute("src")).toBe("https://view.reefwith.me/frame");
-  expect(iframe.getAttribute("sandbox")).toBe("allow-scripts");
+  expect(iframe.getAttribute("sandbox")).toBe("allow-scripts allow-forms");
 
   const posted: Array<{ data: unknown; origin: string }> = [];
   const win = iframe.contentWindow!;

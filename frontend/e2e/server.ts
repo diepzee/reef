@@ -355,7 +355,7 @@ export class ViewerTestHarness {
     if (pathname === "/wrong-origin-host") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(`<!doctype html><html><body>
-        <iframe id="v" src="${this.viewOrigin}/frame" sandbox="allow-scripts"></iframe>
+        <iframe id="v" src="${this.viewOrigin}/frame" sandbox="allow-scripts allow-forms"></iframe>
         <script>
           window.addEventListener("message", function(e) { window.__got = e.data; });
           setTimeout(function() {

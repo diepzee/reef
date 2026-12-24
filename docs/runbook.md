@@ -63,6 +63,8 @@ ticket: 31 December 2026 for a 24 December release; move that date if the
 release moves. Keep plain names for local HTTP development. Clearing a
 cookie clears both names. The React migration widens the kind constraint;
 its rollback refuses while React artifacts exist so no source is lost.
+Rolling the code back to 3.7.0 or older has two effects: people signed in since
+must sign in again, and an export fails for a space that holds a React artifact.
 
 ## Open items
 
