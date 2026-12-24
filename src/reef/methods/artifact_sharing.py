@@ -282,6 +282,12 @@ async def share_artifact(
                 effect = f'{who} will be able to {action} "{title}", {covered}, until {until}. This shares the artifact, not its space or engrams.'
                 if level in {"comment", "edit", "contribute"}:
                     effect += " This person will see the names of people who comment."
+                if email is not None:
+                    revision = await get_version(item.id, version or item.version)
+                    if revision.keeps_data:
+                        effect += " This person can read its saved shared data."
+                        if level in {"edit", "contribute"}:
+                            effect += " They can also change that data."
                 if shows_data:
                     effect += (
                         " Anyone with the link will also see its saved shared data."

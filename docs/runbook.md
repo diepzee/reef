@@ -3149,9 +3149,16 @@ it. Switching it off keeps the saved data and grants, but closes every data call
 
 The viewer uses `/frame/data`, without outside library hosts. A version by
 another person requires consent before any personal or shared read or write.
-Consent covers that author for this artifact; a new author asks again. Deleting
-an author removes those consents. An unknown author is accepted for one version
-only. Erase and Stop allowing need live access but no consent, even with data off.
+Every author through the version in use must be accepted, even after a typo fix,
+undo or shared edit. Fixed shares check only through their covered version.
+Allow accepts them together. Unknown-author consent at version N covers unknown
+versions through N. Deleting an author clears earlier unknown-author consents
+in the same transaction, with artifact locks taken in id order.
+
+Member metadata lists unaccepted names in `authors`; named recipients get null.
+When saving is off but the reader has data or consent, or can erase shared data,
+`consent: off` keeps the controls visible. Erase and Stop allowing need live
+access but no consent, even with data off.
 
 A named `contribute` grant allows comments and shared-data changes, but cannot
 edit the source. It follows current and later versions. New contribute grants

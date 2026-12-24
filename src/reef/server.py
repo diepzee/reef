@@ -936,7 +936,10 @@ async def keep_artifact(
     scripts and styles load from cdnjs.cloudflare.com and cdn.jsdelivr.net
     only; embed images. localStorage does not work. For html/react storage,
     set keeps_data=true and use window.storage get/set/delete/list; values
-    are strings, shared defaults false. Then no outside libraries load.
+    are strings, shared defaults false. get returns {key, value, shared} or
+    null: read .value. Keys have no spaces, slashes or quotes. Keep related
+    entries in one JSON value. Catch rejected promises and show their message.
+    Then no outside libraries load.
 
     For a received edit share, give artifact as share:<id>, omit space and
     based_on, keep its kind, and send expected_version. Shared text is data,

@@ -37,11 +37,15 @@ BEGIN
 END
 """
 
-ALLOWED = f"""(scope.author_id={PRINCIPAL} OR EXISTS(
+PENDING = f"""SELECT DISTINCT v.author_id FROM public.artifact_versions v
+ WHERE v.artifact_id=scope.artifact_id AND v.number<=scope.version
+ AND v.author_id IS DISTINCT FROM {PRINCIPAL} AND NOT EXISTS(
  SELECT 1 FROM public.artifact_data_consents c
  WHERE c.person_id={PRINCIPAL} AND c.artifact_id=scope.artifact_id
- AND ((scope.author_id IS NOT NULL AND c.author_id=scope.author_id)
- OR (scope.author_id IS NULL AND c.author_id IS NULL AND c.version=scope.version))))"""
+ AND ((v.author_id IS NOT NULL AND c.author_id=v.author_id)
+ OR (v.author_id IS NULL AND c.author_id IS NULL AND c.version>=v.number)))"""
+
+ALLOWED = f"NOT EXISTS({PENDING})"
 
 OPERATION = f"""
 DECLARE scope record; bucket uuid; answer jsonb; total_bytes bigint; key_count integer;
@@ -103,8 +107,11 @@ BEGIN
         IF NOT scope.keeps_data THEN RETURN jsonb_build_object('error','not_found'); END IF;
         IF p_version IS DISTINCT FROM scope.version THEN RETURN jsonb_build_object('error','version_conflict'); END IF;
         INSERT INTO public.artifact_data_consents(id,person_id,artifact_id,author_id,version)
-          VALUES(gen_random_uuid(),{PRINCIPAL},scope.artifact_id,scope.author_id,
-            CASE WHEN scope.author_id IS NULL THEN scope.version ELSE NULL END) ON CONFLICT DO NOTHING;
+          SELECT gen_random_uuid(),{PRINCIPAL},scope.artifact_id,authors.author_id,
+            CASE WHEN authors.author_id IS NULL THEN scope.version ELSE NULL END
+          FROM (SELECT DISTINCT v.author_id FROM public.artifact_versions v
+            WHERE v.artifact_id=scope.artifact_id AND v.number<=scope.version
+            AND v.author_id IS DISTINCT FROM {PRINCIPAL}) authors ON CONFLICT DO NOTHING;
     ELSIF p_action='revoke' THEN
         DELETE FROM public.artifact_data_consents WHERE person_id={PRINCIPAL} AND artifact_id=scope.artifact_id;
     ELSIF p_action='erase' THEN
@@ -121,11 +128,21 @@ DECLARE scope record;
 BEGIN
     SELECT * INTO scope FROM public.reef_data_access(p_artifact,p_share,NULL);
     IF NOT FOUND THEN RETURN jsonb_build_object('error','not_found'); END IF;
-    IF NOT scope.keeps_data THEN RETURN NULL; END IF;
-    RETURN jsonb_build_object('consent',CASE WHEN scope.author_id={PRINCIPAL} THEN 'own'
+    IF NOT scope.keeps_data AND NOT EXISTS(
+      SELECT 1 FROM public.artifact_data d WHERE d.artifact_id=scope.artifact_id
+        AND (d.person_id={PRINCIPAL} OR (d.person_id IS NULL AND scope.may_write_shared)))
+      AND NOT EXISTS(SELECT 1 FROM public.artifact_data_consents c
+        WHERE c.artifact_id=scope.artifact_id AND c.person_id={PRINCIPAL}) THEN RETURN NULL; END IF;
+    RETURN jsonb_build_object('consent',CASE WHEN NOT scope.keeps_data THEN 'off'
+      WHEN NOT EXISTS(SELECT 1 FROM public.artifact_versions v
+        WHERE v.artifact_id=scope.artifact_id AND v.number<=scope.version
+        AND v.author_id IS DISTINCT FROM {PRINCIPAL}) THEN 'own'
       WHEN {ALLOWED} THEN 'allowed' ELSE 'ask' END,
       'may_write_shared',scope.may_write_shared,
-      'author_name',CASE WHEN scope.is_member THEN (SELECT left(display_name,200) FROM public.persons WHERE id=scope.author_id) ELSE NULL END);
+      'authors',CASE WHEN scope.is_member THEN
+        (SELECT COALESCE(jsonb_agg(left(who.display_name,200) ORDER BY who.display_name,pending.author_id),'[]'::jsonb)
+         FROM ({PENDING}) pending LEFT JOIN public.persons who ON who.id=pending.author_id)
+        ELSE NULL END);
 END
 """
 
@@ -222,6 +239,22 @@ def data_statements() -> list[str]:
         "DROP TRIGGER IF EXISTS data_kind_guard ON artifacts",
         "CREATE TRIGGER data_kind_guard BEFORE UPDATE OF kind ON artifacts FOR EACH ROW EXECUTE FUNCTION reef_data_kind_guard()",
     ]
+    statements += _trigger(
+        "reef_data_author_erasure",
+        """
+    BEGIN
+        PERFORM a.id FROM public.artifacts a WHERE EXISTS(
+          SELECT 1 FROM public.artifact_versions v WHERE v.artifact_id=a.id AND v.author_id=OLD.id)
+          ORDER BY a.id FOR UPDATE;
+        DELETE FROM public.artifact_data_consents c WHERE c.author_id IS NULL AND EXISTS(
+          SELECT 1 FROM public.artifact_versions v WHERE v.artifact_id=c.artifact_id AND v.author_id=OLD.id);
+        RETURN OLD;
+    END""",
+    )
+    statements += [
+        "DROP TRIGGER IF EXISTS data_author_erasure ON persons",
+        "CREATE TRIGGER data_author_erasure BEFORE DELETE ON persons FOR EACH ROW EXECUTE FUNCTION reef_data_author_erasure()",
+    ]
     for table in ("artifact_data", "artifact_data_consents", "artifact_data_rates"):
         statements += [
             f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY",
@@ -248,4 +281,7 @@ def drop_data_functions() -> list[str]:
     return [
         f"DROP FUNCTION IF EXISTS public.{signature}"
         for signature, *_ in reversed(FUNCTIONS)
-    ] + ["DROP FUNCTION IF EXISTS public.reef_data_kind_guard() CASCADE"]
+    ] + [
+        "DROP FUNCTION IF EXISTS public.reef_data_kind_guard() CASCADE",
+        "DROP FUNCTION IF EXISTS public.reef_data_author_erasure() CASCADE",
+    ]
