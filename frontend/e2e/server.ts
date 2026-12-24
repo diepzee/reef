@@ -21,6 +21,7 @@ import { extname, join, resolve } from "node:path";
 const FRONTEND_ROOT = resolve(import.meta.dirname, "..");
 const DIST_APP = join(FRONTEND_ROOT, "dist");
 const DIST_VIEW = join(FRONTEND_ROOT, "dist-view");
+const FRAME_HEADERS_PATH = join(import.meta.dirname, "frame-headers.json");
 
 export interface TestArtifact {
   id: string;
@@ -72,21 +73,16 @@ function sendFile(res: ServerResponse, filePath: string, extraHeaders: Record<st
   res.end(data);
 }
 
-/** Build the exact `/frame` CSP header specified in docs/plans/2026-12-24-artifact-parity.md. */
-export function framePolicyHeader(appOrigin: string, viewOrigin: string): string {
-  return [
-    "default-src 'none'",
-    `script-src 'unsafe-inline' 'unsafe-eval' blob: ${viewOrigin}/lib/ https://cdnjs.cloudflare.com https://cdn.jsdelivr.net`,
-    "style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
-    "font-src data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
-    "img-src data: blob:",
-    "media-src data: blob:",
-    "connect-src 'none'",
-    "frame-src 'none'",
-    "form-action 'none'",
-    "base-uri 'none'",
-    `frame-ancestors ${appOrigin}`,
-  ].join("; ");
+/** Load `/frame` headers from `frame-headers.json`, matching `src/reef/web/view_host.py`. */
+export function loadFrameHeaders(appOrigin: string, viewOrigin: string): Record<string, string> {
+  const template = JSON.parse(readFileSync(FRAME_HEADERS_PATH, "utf8")) as Record<string, string>;
+  const resolved: Record<string, string> = {};
+  for (const [name, value] of Object.entries(template)) {
+    resolved[name] = value
+      .replaceAll("{app_origin}", appOrigin)
+      .replaceAll("{view_origin}", viewOrigin);
+  }
+  return resolved;
 }
 
 export class ViewerTestHarness {
@@ -214,13 +210,7 @@ export class ViewerTestHarness {
         : rawHtml.replace("__REEF_APP_ORIGIN__", this.appOrigin);
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache",
-        "Content-Security-Policy": framePolicyHeader(this.appOrigin, this.viewOrigin),
-        "Origin-Agent-Cluster": "?1",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "no-referrer",
-        "Permissions-Policy":
-          "camera=(), microphone=(), geolocation=(), clipboard-read=(), payment=()",
+        ...loadFrameHeaders(this.appOrigin, this.viewOrigin),
       });
       res.end(html);
       return;
