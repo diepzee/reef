@@ -40,6 +40,14 @@ from reef.access import (
 )
 from reef.account import delete_account_rows
 from reef.appearance import AppearanceError, get_appearances, set_appearance
+from reef.artifacts import (
+    ArtifactRefused,
+    artifacts_from,
+    delete_artifact,
+    get_artifact,
+    list_artifacts,
+    versions_of,
+)
 from reef.attachments import S3ObjectStore, erase_objects, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
@@ -67,8 +75,8 @@ from reef.invitations import (
     invites_left,
 )
 from reef.links import RelationRefused
-from reef.methods import MESSAGES
-from reef.methods.artifacts import read_artifact
+from reef.methods import MESSAGES, Caller, MethodError
+from reef.methods.artifacts import read_artifact, undo_artifact
 from reef.models import AccessKind, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
@@ -297,6 +305,17 @@ def api(
                 detail = f"{error.target}: {detail}"
             return JSONResponse(
                 {"error": error.code, "detail": detail}, status_code=400
+            )
+        except ArtifactRefused:
+            # Only a deletion raises it here, for an artifact that is not there.
+            return JSONResponse({"error": "not_found"}, status_code=404)
+        except MethodError as error:
+            if error.code in ("artifact_not_found", "unknown_space"):
+                return JSONResponse({"error": "not_found"}, status_code=404)
+            status = {"read_only": 403, "version_conflict": 409, "private_content": 409}
+            return JSONResponse(
+                {"error": error.code, "detail": error.message},
+                status_code=status.get(error.code, 400),
             )
         except VersionConflict:
             return JSONResponse({"error": "version_conflict"}, status_code=409)
@@ -665,7 +684,9 @@ async def _get_engram(request: Request, principal: Principal) -> Response | dict
     if engram is None:
         return JSONResponse({"error": "not_found"}, status_code=404)
     await usage.record(principal, engram.id, AccessKind.WEB)
-    return await _engram_payload(space, engram)
+    made = (await artifacts_from(principal, [engram.id])).get(engram.id)
+    payload = await _engram_payload(space, engram)
+    return {**payload, **({"artifacts": made} if made else {})}
 
 
 async def _get_artifact(request: Request, principal: Principal) -> Response | dict:
@@ -685,6 +706,64 @@ async def _get_artifact(request: Request, principal: Principal) -> Response | di
         None,
     )
     return found or JSONResponse({"error": "not_found"}, status_code=404)
+
+
+async def _list_artifacts(request: Request, principal: Principal) -> dict:
+    """List the artifacts of every space the person may read.
+
+    :param request: the incoming request, unused
+    :param principal: the authenticated person
+    :returns: ``artifacts``, as :func:`reef.artifacts.list_artifacts` shapes them
+    """
+    return {"artifacts": await list_artifacts(principal)}
+
+
+async def _artifact_versions(request: Request, principal: Principal) -> Response | dict:
+    """List one artifact's versions, without their sources.
+
+    :param request: the incoming request, carrying ``space`` and ``artifact``
+        path params
+    :param principal: the authenticated person
+    :returns: ``versions``, newest first, or a 404 JSON response if absent
+    """
+    params = request.path_params
+    found = await get_artifact(principal, params["space"], params["artifact"])
+    if found is None:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    return {"versions": await versions_of(found)}
+
+
+async def _restore_artifact(request: Request, principal: Principal) -> dict:
+    """Go back to an earlier version, which adds a new one.
+
+    :param request: the incoming request, carrying ``space`` and ``artifact``
+        path params and a JSON body with ``version``
+    :param principal: the authenticated person
+    :raises BadRequest: when ``version`` is missing or not a whole number
+    :returns: what :func:`reef.methods.artifacts.undo_artifact` returns
+    """
+    version = _optional_int(await _json_body(request), "version")
+    if version is None:
+        raise BadRequest("version is required")
+    return await undo_artifact(
+        Caller(principal=principal, writer="person", session_id=None),
+        request.path_params["space"],
+        request.path_params["artifact"],
+        version,
+    )
+
+
+async def _delete_artifact(request: Request, principal: Principal) -> dict:
+    """Delete an artifact with all its versions.
+
+    :param request: the incoming request, carrying ``space`` and ``artifact``
+        path params
+    :param principal: the authenticated person
+    :returns: ``versions``, how many went with it
+    """
+    params = request.path_params
+    deleted = await delete_artifact(principal, params["space"], params["artifact"])
+    return {"versions": deleted}
 
 
 async def _put_engram(request: Request, principal: Principal) -> dict:
@@ -1470,6 +1549,16 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["GET"])(
         api(_get_artifact)
+    )
+    mcp.custom_route("/api/artifacts", methods=["GET"])(api(_list_artifacts))
+    mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["DELETE"])(
+        api(_delete_artifact)
+    )
+    mcp.custom_route("/api/artifacts/{space}/{artifact}/versions", methods=["GET"])(
+        api(_artifact_versions)
+    )
+    mcp.custom_route("/api/artifacts/{space}/{artifact}/restore", methods=["POST"])(
+        api(_restore_artifact)
     )
     mcp.custom_route("/api/folders", methods=["GET"])(api(_list_folders))
     mcp.custom_route("/api/folders", methods=["POST"])(
