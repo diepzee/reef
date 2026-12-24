@@ -6,6 +6,10 @@ ROLES = ("reef_app", "reef_probe")
 SHARE_COLUMNS = "id, artifact_id, recipient_email, level, version, expires_at, created_by, created_at, stopped_at"
 PAYLOAD = "title text, description text, kind text, source text, version integer, created_at timestamp, level text"
 NAMED_PAYLOAD = "share_id uuid, " + PAYLOAD
+SUMMARY_PAYLOAD = NAMED_PAYLOAD.replace("source text, ", "")
+KNOWN_MAKER = f"""EXISTS (SELECT 1 FROM public.memberships maker
+    JOIN public.memberships reader ON reader.space_id = maker.space_id
+    WHERE maker.person_id = s.created_by AND reader.person_id = {PRINCIPAL})"""
 ACTIVE = """
     s.stopped_at IS NULL
     AND (s.expires_at IS NULL OR s.expires_at > clock_timestamp() AT TIME ZONE 'UTC')
@@ -21,6 +25,7 @@ FROM_VERSION = """FROM public.artifact_shares s
     JOIN public.artifact_versions v ON v.artifact_id = a.id
         AND v.number = COALESCE(s.version, a.version)"""
 FIELDS = "v.title::text, v.description::text, a.kind::text, v.source::text, v.number, v.created_at, s.level::text"
+SUMMARY_FIELDS = FIELDS.replace("v.source::text, ", "")
 # The characters removed by Python's str.strip, also enforced by the SQL editor.
 WHITESPACE = r"U&'\0009\000a\000b\000c\000d\001c\001d\001e\001f\0020\0085\00a0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200a\2028\2029\202f\205f\3000'"
 
@@ -100,10 +105,37 @@ def share_statements() -> list[str]:
             returns=f"TABLE ({NAMED_PAYLOAD})",
             volatility="VOLATILE",
         ),
+        "DROP FUNCTION IF EXISTS public.reef_shared_artifacts()",
         *_function_ddl(
             "reef_shared_artifacts()",
-            f"SELECT s.id, {FIELDS} {FROM_VERSION} WHERE {NAMED} AND {ACTIVE} ORDER BY v.created_at DESC, s.id",
-            returns=f"TABLE ({NAMED_PAYLOAD})",
+            f"SELECT s.id, {SUMMARY_FIELDS}, {KNOWN_MAKER} AS known_maker {FROM_VERSION} WHERE {NAMED} AND {ACTIVE} ORDER BY known_maker DESC, s.created_at DESC, s.id LIMIT 200",
+            returns=f"TABLE ({SUMMARY_PAYLOAD}, known_maker boolean)",
+            volatility="VOLATILE",
+        ),
+        *_function_ddl(
+            "reef_shared_index()",
+            f"""WITH live AS MATERIALIZED (
+                SELECT s.id, v.title, s.created_at, {KNOWN_MAKER} AS known_maker
+                {FROM_VERSION} WHERE {NAMED} AND {ACTIVE}
+            ), known AS (
+                SELECT id, title, created_at FROM live WHERE known_maker
+                ORDER BY created_at DESC, id LIMIT 10
+            ) SELECT known.id, known.title::text, others.total
+                FROM (SELECT count(*) AS total FROM live WHERE NOT known_maker) others
+                LEFT JOIN known ON true ORDER BY known.created_at DESC, known.id""",
+            returns="TABLE (share_id uuid, title text, other_count bigint)",
+            volatility="VOLATILE",
+        ),
+        *_function_ddl(
+            "reef_shared_export_ids()",
+            f"SELECT s.id FROM public.artifact_shares s JOIN public.artifacts a ON a.id=s.artifact_id WHERE {NAMED} AND {ACTIVE} ORDER BY s.created_at, s.id",
+            returns="TABLE (share_id uuid)",
+            volatility="VOLATILE",
+        ),
+        *_function_ddl(
+            "reef_dismiss_shared_artifact(p_share uuid)",
+            f"UPDATE public.artifact_shares s SET stopped_at=clock_timestamp() AT TIME ZONE 'UTC' WHERE s.id=p_share AND {NAMED} AND s.stopped_at IS NULL RETURNING s.id",
+            returns="TABLE (share_id uuid)",
             volatility="VOLATILE",
         ),
         *_function_ddl(
@@ -113,6 +145,23 @@ def share_statements() -> list[str]:
             volatility="VOLATILE",
             language="plpgsql",
         ),
+        *_trigger(
+            "reef_share_limit",
+            f"""BEGIN
+                IF NEW.created_by IS DISTINCT FROM {PRINCIPAL} OR NOT EXISTS (
+                    SELECT 1 FROM public.memberships m JOIN public.artifacts a ON a.space_id=m.space_id
+                    WHERE a.id=NEW.artifact_id AND m.person_id={PRINCIPAL} AND m.role='member'
+                ) THEN RETURN NEW; END IF;
+                PERFORM 1 FROM public.artifacts WHERE id=NEW.artifact_id FOR UPDATE;
+                IF (SELECT count(*) FROM public.artifact_shares s JOIN public.artifacts a ON a.id=s.artifact_id
+                    WHERE s.artifact_id=NEW.artifact_id AND {ACTIVE}) >= 100 THEN
+                    RAISE EXCEPTION 'share_limit' USING ERRCODE='P0001';
+                END IF;
+                RETURN NEW;
+            END""",
+        ),
+        "DROP TRIGGER IF EXISTS share_limit ON artifact_shares",
+        "CREATE TRIGGER share_limit BEFORE INSERT ON artifact_shares FOR EACH ROW EXECUTE FUNCTION reef_share_limit()",
         *_trigger(
             "reef_artifact_block_guard",
             """
@@ -229,9 +278,13 @@ def drop_share_functions() -> list[str]:
             "reef_link_artifact(text)",
             "reef_shared_artifact(uuid)",
             "reef_shared_artifacts()",
+            "reef_shared_index()",
+            "reef_shared_export_ids()",
+            "reef_dismiss_shared_artifact(uuid)",
             "reef_edit_shared_artifact(uuid, integer, text, text, text)",
             "reef_artifact_block_guard()",
             "reef_share_stop_guard()",
+            "reef_share_limit()",
             "reef_erase_person_shares()",
             "reef_stop_departed_shares()",
         )

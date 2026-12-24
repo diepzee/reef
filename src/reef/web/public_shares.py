@@ -207,4 +207,8 @@ class PublicShares:
             # Library errors may quote a body or token, so only the route and
             # the error's class are reported, never the text or traceback.
             tool_failed(path if path in {READ_PATH, REPORT_PATH} else "/a", error)
+            if path == READ_PATH:
+                response = JSONResponse(
+                    {"error": "unavailable"}, status_code=503, headers=headers()
+                )
         await response(scope, receive, send)

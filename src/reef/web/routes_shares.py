@@ -9,9 +9,10 @@ from starlette.responses import JSONResponse, Response
 from reef.access import Principal, ReadOnlyMembership, resolve_writable_space
 from reef.artifacts import ArtifactRefused, get_artifact
 from reef.config import get_settings
-from reef.methods import MethodError
+from reef.methods import MESSAGES, MethodError
 from reef.shares import (
     ShareRefused,
+    dismiss_share,
     edit_shared,
     list_shares,
     make_share,
@@ -224,6 +225,18 @@ async def stop(request: Request, principal: Principal) -> Response:
     return JSONResponse({"error": "not_found"}, status_code=404)
 
 
+async def dismiss(request: Request, principal: Principal) -> Response:
+    """Let a named recipient remove only their own share.
+
+    :param request: the incoming request
+    :param principal: the authenticated recipient
+    :returns: 204 when stopped, otherwise the fixed 404
+    """
+    if await dismiss_share(principal, request.path_params["share"]):
+        return Response(status_code=204)
+    return JSONResponse({"error": "not_found"}, status_code=404)
+
+
 def safe_api(handler):
     """Contain unexpected errors before automatic request tracing sees them.
 
@@ -240,8 +253,15 @@ def safe_api(handler):
         """
         try:
             response = await endpoint(request)
-        except ShareRefused:
-            response = JSONResponse({"error": "not_found"}, status_code=404)
+        except ShareRefused as error:
+            response = (
+                JSONResponse(
+                    {"error": "share_limit", "message": MESSAGES["share_limit"]},
+                    status_code=409,
+                )
+                if error.code == "share_limit"
+                else JSONResponse({"error": "not_found"}, status_code=404)
+            )
         except Exception as error:  # noqa: BLE001 - traces could hold content
             tool_failed(f"shares.{handler.__name__}", error)
             response = JSONResponse({"error": "unavailable"}, status_code=500)
@@ -263,6 +283,7 @@ def register_share_routes(mcp) -> None:
         ("/api/shared", "GET", listed),
         ("/api/shared/{share}", "GET", read),
         ("/api/shared/{share}", "PUT", edit),
+        ("/api/shared/{share}", "DELETE", dismiss),
         ("/api/shared/{share}/report", "POST", report),
         ("/api/artifacts/{space}/{artifact}/shares", "GET", management),
         ("/api/artifacts/{space}/{artifact}/shares", "POST", create),

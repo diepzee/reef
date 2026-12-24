@@ -144,21 +144,21 @@ In `html`, scripts and styles may come from `cdnjs.cloudflare.com` and
 `cdn.jsdelivr.net` only. Put images in the source, as SVG or `data:`. Nothing
 else loads, and `localStorage` does not work.
 
-**Share one artifact without its space.** Use `share_artifact` to make or
-stop a share in two calls, with the person's yes between them. A link is
-view-only and opens to anyone who has it. Named shares match one verified
+**Share one artifact.** `share_artifact` makes or stops a share in two calls,
+with the person's yes between them. Links let anyone who has them view.
+Named shares match one verified
 e-mail address and allow `view`, `comment` or `edit`. Comments come later.
-View and comment may be fixed; edit follows the latest. Shares close at
-their optional end or when their maker loses write access. Links are returned
-once; pass them to the person, never into an engram, a reason or a log.
+View and comment may be fixed; edit covers the current version and every
+later one. Shares close at their end or when their maker loses write access.
+Links appear once: pass them to the person, never into an engram, reason or log.
 
-`load_index` lists up to ten in `shared_with_you`, outside the index budget.
-Open its `share:<id>` ref. This gives only the covered version, never its
-space or history. With `edit`, use that ref as `artifact` in `correct` or
+`shared_with_you` lists ten titles at most, from people who currently share
+a space with the reader. `shared_by_others` counts the rest; the app shows them.
+Open any `share:<id>` the person gives you: only its covered version is read.
+With `edit`, use that ref as `artifact` in `correct` or
 `keep_artifact`, and omit `space`. A replacement needs `expected_version`.
 Keep its kind and omit `based_on`. A recipient cannot delete, share on,
-move or restore it. Members opening an artifact see its live shares;
-deleting the artifact stops them.
+move or restore it. Members see its live shares; deleting it stops them.
 
 ## Capture: remember stages, engrams hold
 

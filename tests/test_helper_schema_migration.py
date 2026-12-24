@@ -164,7 +164,7 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         if statement.startswith("CREATE OR REPLACE FUNCTION")
         and " RETURNS trigger" not in statement
     }
-    assert len(share_helpers) == 5
+    assert len(share_helpers) == 8
     deployed = set(MIGRATION.STATEMENTS[1:]) | jumpstart | share_helpers
     (previous_claim,) = THUMBNAILS.BACKWARDS
     (current_claim,) = THUMBNAILS.STATEMENTS

@@ -61,7 +61,7 @@ from reef.methods.artifacts import read_artifact
 from reef.models import AccessKind, Attachment, Engram, MemberRole, Membership, Space
 from reef.protocol import build_instructions
 from reef.search import search_engrams
-from reef.shares import shared_with
+from reef.shares import shared_index
 from reef.spaces import member_names, space_owner
 
 logger = logging.getLogger(__name__)
@@ -163,12 +163,7 @@ async def load_index(
             latest = []
         if latest:
             result["artifacts"] = latest
-        received = await shared_with(principal)
-        if received:
-            result["shared_with_you"] = [
-                {"title": row["title"], "ref": "share:" + row["share_id"]}
-                for row in received[:10]
-            ]
+        result.update(await shared_index(principal))
     # End the index transaction before waiting on search services.
     if search:
         result["recall"] = await _recall(

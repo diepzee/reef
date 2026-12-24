@@ -55,6 +55,7 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "share_limit": "This artifact already has 100 live shares. Stop one before making another.",
     "invalid_artifact_share": "Name an artifact in a space you can write, a valid address or a view-only link, and a valid version and end date. Edit shares must follow the latest version. To stop one, give its share id without new grant options.",
     "artifact_target": "Give a space for an artifact in a space, or give artifact as share:<id> without a space.",
     "invalid_questions": "Supply either question or a list of one to five nonempty questions.",
