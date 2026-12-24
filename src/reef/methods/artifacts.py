@@ -33,6 +33,9 @@ from reef.methods import Caller, MethodError, forgetting, method
 from reef.methods.refusals import refusals
 from reef.models import Artifact, ArtifactVersion
 
+#: How many linking engrams the question before a deletion names.
+_NAMED = 5
+
 _PRIVATE = (
     "This would copy text from the person's personal space into a shared "
     "space. Leave that text out, or ask the person to share the engram it "
@@ -158,6 +161,8 @@ async def read_artifact(
     artifact: str,
     moment: datetime | None,
     as_of: str | None,
+    *,
+    links: bool = True,
 ) -> dict | None:
     """Read one artifact with its complete source.
 
@@ -166,6 +171,7 @@ async def read_artifact(
     :param artifact: its id
     :param moment: read it as it stood then, or None for now
     :param as_of: that moment as the caller wrote it
+    :param links: also find the engrams that link to it
     :returns: the artifact, or None when there is none, or none yet. Now, and
         not in the past, with ``linked_from``: the engrams that link to it
     :raises reef.access.AccessDenied: when the caller has no space of that name
@@ -181,7 +187,7 @@ async def read_artifact(
     if version is None:
         return None
     based_on = (await sources_of(principal, [version.id])).get(version.id)
-    linked = await engrams_linking(current) if moment is None else []
+    linked = await engrams_linking(current) if links and moment is None else []
     return {
         "kind": "artifact",
         "space": space,
@@ -344,11 +350,15 @@ async def forget_artifact(
             f'This permanently deletes the artifact "{current.title}" and its '
             f"{count}. It cannot be undone."
         )
+        effect = forgetting.shared(effect, space, resolved.kind)
         if linked:
             link = "engram links" if len(linked) == 1 else "engrams link"
-            effect += f" {len(linked)} {link} to it: {', '.join(linked)}."
+            names = ", ".join(linked[:_NAMED])
+            more = len(linked) - _NAMED
+            effect += f" {len(linked)} {link} to this artifact: {names}"
+            effect += f" and {more} more." if more > 0 else "."
         return {
-            "effect": forgetting.shared(effect, space, resolved.kind),
+            "effect": effect,
             **forgetting.stage(caller, {**subject, "space_id": str(resolved.id)}),
         }
     staged_for = await forgetting.take(caller, confirm, [subject])

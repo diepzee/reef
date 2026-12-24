@@ -6,6 +6,7 @@ import pytest
 from conftest import _login, caller_for, save_as
 
 from reef.config import get_settings
+from reef.methods import find
 from reef.methods.artifacts import keep_artifact
 from reef.methods.connector import fetch, search
 from reef.methods.find import open as open_refs
@@ -89,6 +90,7 @@ async def test_a_link_to_nothing_says_so(world):
         "No link here.",
         "[a](artifact/not-an-id)",
         "[a](https://example.com/artifact/{id})",
+        "[a](artifact/{id}?x) [b](artifact/{id}/..) [c](artifact/{id}#d)",
     ],
 )
 async def test_other_text_is_not_a_link(world, text):
@@ -100,6 +102,24 @@ async def test_other_text_is_not_a_link(world, text):
     assert "linked_from" not in await read(alice, f"team/artifact/{artifact}")
 
 
+async def test_only_a_whole_current_engram_lists_its_links(world, monkeypatch):
+    """Not one from the past, and not one whose text is withheld."""
+    alice, *_ = world
+    body = f"[chart](artifact/{await keep(alice)})"
+    await save_as(caller_for(alice), "team", "a.md", body)
+    assert "artifact_links" in await read(alice, "team/a.md")
+    then = await read(alice, "team/a.md", as_of="2999-01-01T00:00:00")
+    assert then["body"] == body and "artifact_links" not in then
+
+    async def out_of_date(engrams, aliases) -> dict:
+        """Mark every engram as an overview that is out of date."""
+        return {engram.id: {"out_of_date": True} for engram in engrams}
+
+    monkeypatch.setattr(find, "markings", out_of_date)
+    withheld = await read(alice, "team/a.md")
+    assert withheld["body"] != body and "artifact_links" not in withheld
+
+
 async def test_an_artifact_names_the_engrams_that_link_to_it(world):
     """Those in its own space; the past has no links."""
     alice, bob, _ = world
@@ -109,11 +129,13 @@ async def test_an_artifact_names_the_engrams_that_link_to_it(world):
     await save_as(caller_for(alice), "team", "a.md", f"See {link}", title="A")
     await save_as(caller_for(alice), "team", "c.md", "Nothing")
     await save_as(caller_for(alice), "personal", "mine.md", link)
-    found = await read(bob, f"team/artifact/{artifact}")
-    assert found["linked_from"] == [
-        {"space": "team", "path": "a.md", "title": "A"},
-        {"space": "team", "path": "b.md", "title": "B"},
-    ]
+    # Alice can also read her private engram; it still is not in this space.
+    for reader in (alice, bob):
+        found = await read(reader, f"team/artifact/{artifact}")
+        assert found["linked_from"] == [
+            {"space": "team", "path": "a.md", "title": "A"},
+            {"space": "team", "path": "b.md", "title": "B"},
+        ]
     then = await read(bob, f"team/artifact/{artifact}", as_of="2999-01-01T00:00:00")
     assert "linked_from" not in then
 
@@ -131,9 +153,12 @@ async def test_forget_says_what_links_to_it(world):
     assert "link" not in await effect()
     link = f"[chart](artifact/{artifact})"
     await save_as(caller_for(alice), "team", "a.md", link)
-    assert "1 engram links to it: a.md." in await effect()
+    assert "1 engram links to this artifact: a.md." in await effect()
     await save_as(caller_for(alice), "team", "b.md", link)
-    assert "2 engrams link to it: a.md, b.md." in await effect()
+    assert "2 engrams link to this artifact: a.md, b.md." in await effect()
+    for name in "cdefg":
+        await save_as(caller_for(alice), "team", f"{name}.md", link)
+    assert (await effect()).endswith("a.md, b.md, c.md, d.md, e.md and 2 more.")
 
 
 async def test_share_warns_that_artifacts_stay_behind(world):
@@ -153,6 +178,14 @@ async def test_share_warns_that_artifacts_stay_behind(world):
         to_path="words.md",
     )
     assert "artifact" not in part["effect"]
+    # A link that already leads nowhere loses nothing, and one to an artifact
+    # in the shared space starts to work there.
+    for name, other in (("gone", str(uuid4())), ("there", await keep(alice))):
+        await save_as(
+            caller_for(alice), "personal", f"{name}.md", f"[a](artifact/{other})"
+        )
+        staged = await share(caller_for(alice), "share", f"{name}.md", "team")
+        assert "artifact" not in staged["effect"]
 
 
 async def test_search_and_fetch_point_at_the_page_of_the_artifact(world):

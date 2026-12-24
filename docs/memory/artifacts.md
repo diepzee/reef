@@ -68,8 +68,8 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 |---|---|---|---|
 | 22 Dec 2026 | Artifacts stay separate from engrams | Wouter | They are what was made, not what is known |
 | 23 Dec 2026 | Naming sources is optional | Wouter | Not every artifact comes from memory |
-| 24 Dec 2026 | Engrams link to artifacts with ordinary Markdown links | Wouter | A link with a title keeps ids out of sight. The first design left links out because of those ids |
 | 23 Dec 2026 | No search by meaning | Design | It needs its own vectors and job; add it when real searches miss artifacts |
+| 24 Dec 2026 | Engrams link to artifacts with ordinary Markdown links | Wouter | A link with a title keeps ids out of sight. The first design left links out because of those ids |
 
 ## Known limits and open work
 

@@ -278,7 +278,7 @@ async def _artifact(
     :returns: the connector payload, or None when there is no such artifact
     :raises AccessDenied: when the caller has no space of that name
     """
-    found = await read_artifact(principal, space, artifact, None, None)
+    found = await read_artifact(principal, space, artifact, None, None, links=False)
     if found is None:
         return None
     return {

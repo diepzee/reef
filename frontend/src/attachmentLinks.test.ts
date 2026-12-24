@@ -63,7 +63,7 @@ test("ordinary links and wiki links keep their destinations", () => {
     expect(link(`[link](${href})`)!.getAttribute("href")).toBe(href);
   }
   expect(link("[[attachments/note.md]]")!.getAttribute("href")).toBe(
-    "/s/team/engram/attachments/note.md",
+    "/app/s/team/engram/attachments/note.md",
   );
   expect(link("[unsafe](javascript:alert(1))")).toBeNull();
   expect(link("`[code](attachments/key)`")).toBeNull();

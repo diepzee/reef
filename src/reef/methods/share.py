@@ -31,7 +31,7 @@ from reef.access import (
     resolve_space,
     resolve_writable_space,
 )
-from reef.artifacts import linked_ids
+from reef.artifacts import artifact_links
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import (
@@ -235,6 +235,9 @@ async def _stage_share(
             staged_share = await prepare_promotion(
                 caller.principal, engram, to_space, section=section, dest_path=to_path
             )
+            linked = await artifact_links(
+                caller.principal, PERSONAL_ALIAS, staged_share["disclosure"]
+            )
     what = f"the section you named of {engram}" if section else f"the engram {engram}"
     people = ", ".join(staged_share["members"])
     effect = (
@@ -247,7 +250,7 @@ async def _stage_share(
             else "The private original is replaced by a pointer to the shared copy."
         )
     )
-    if linked_ids(staged_share["disclosure"]):
+    if any("missing" not in link for link in linked):
         effect += (
             " The artifacts it links to stay in the personal space, so those "
             "links will not work in the shared copy."

@@ -243,9 +243,9 @@ test("a wiki link in the preview opens in a new tab, so the draft survives", asy
     fireEvent.change(bodyBox(), { target: { value: "See [[family:plan.md]]." } });
     fireEvent.click(screen.getByText("Preview"));
     const link = screen.getByText("plan").closest("a")!;
-    expect(link.getAttribute("href")).toBe("/s/family/engram/plan.md");
+    expect(link.getAttribute("href")).toBe("/app/s/family/engram/plan.md");
     expect(fireEvent.click(link)).toBe(false);
-    expect(opened).toEqual([["/s/family/engram/plan.md", "_blank", "noopener"]]);
+    expect(opened).toEqual([["/app/s/family/engram/plan.md", "_blank", "noopener"]]);
     expect(navigated).toEqual([]);
     fireEvent.click(screen.getByText("Edit"));
     expect(bodyBox().value).toBe("See [[family:plan.md]].");

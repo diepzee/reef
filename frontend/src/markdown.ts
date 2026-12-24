@@ -4,8 +4,9 @@
  * Engram bodies are untrusted author input (any space member can write one),
  * so the pipeline is fixed: markdown-it with raw HTML disabled, a rule
  * override that rewrites stored images and file links to ACL-checked
- * endpoints and artifact links to the artifact's page, a rule that turns `[[wiki links]]` into links to other engrams,
- * then DOMPurify over the result. Every caller renders the
+ * endpoints and artifact links to the artifact's page, a rule that turns
+ * `[[wiki links]]` into links to other engrams, then DOMPurify over the
+ * result. Every caller renders the
  * output via `dangerouslySetInnerHTML` on the strength of that sanitize
  * step — it is not optional.
  */
@@ -76,6 +77,12 @@ const ARTIFACT_LINK = /^artifact\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$
  * and clicks look for it.
  */
 const WIKI_LINK_CLASS = "wikilink";
+
+/**
+ * Where the app lives on the site; the router's basename in App.tsx. A plain
+ * anchor needs it, or opening it in a new tab leaves the app.
+ */
+export const APP_BASE = "/app";
 
 /**
  * `[[target]]` at the current position. The same shape as the server's
@@ -191,7 +198,7 @@ export function wikiLinkClickTarget(event: MouseEvent<HTMLElement>): string | nu
   }
   const anchor = (event.target as Element).closest(`a.${WIKI_LINK_CLASS}`);
   const href = anchor?.getAttribute("href");
-  return href?.startsWith("/s/") ? href : null;
+  return href?.startsWith(`${APP_BASE}/s/`) ? href.slice(APP_BASE.length) : null;
 }
 
 const md: MarkdownIt = new MarkdownIt({ html: false, linkify: true });
@@ -214,7 +221,7 @@ md.inline.ruler.before("link", "wikilink", (state, silent) => {
   if (!silent) {
     const open = state.push("link_open", "a", 1);
     open.attrs = [
-      ["href", link.href],
+      ["href", APP_BASE + link.href],
       ["class", WIKI_LINK_CLASS],
       ["title", link.title],
     ];
@@ -276,7 +283,7 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
       token.attrs = token.attrs?.filter(([name]) => name !== "href") ?? null;
     } else if (artifact) {
       const id = artifact[1]!.toLowerCase();
-      token.attrSet("href", `/s/${encodeURIComponent(space)}/artifact/${id}`);
+      token.attrSet("href", `${APP_BASE}/s/${encodeURIComponent(space)}/artifact/${id}`);
       token.attrJoin("class", WIKI_LINK_CLASS);
     } else {
       // Share the image rule's path validation and encoding, then select the

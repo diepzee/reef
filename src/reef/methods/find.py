@@ -676,8 +676,9 @@ async def open(
     An engram comes whole, with its links. With ``as_of`` it comes as it
     stood at that moment, from its history, without a version or links:
     the past cannot be edited. An engram also lists the artifacts based on
-    it (``artifacts``) and those its text links to (``artifact_links``). An artifact comes with its complete source, as data, and what it is
-    based on; with ``as_of`` as it stood then. A file comes as its description and a
+    it (``artifacts``) and those its text links to (``artifact_links``). An
+    artifact comes with its complete source, as data, what it is based on and
+    which engrams link to it; with ``as_of`` as it stood then. A file comes as its description and a
     short-lived URL to its bytes; ``as_of`` does not apply to files. With
     reading of files switched on, a file also comes with the text Reef read
     from it, every page marked with its number, cut at a page when it

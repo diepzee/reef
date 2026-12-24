@@ -12,7 +12,7 @@ function link(body: string, space = "team"): HTMLAnchorElement | null {
 
 test("an artifact link opens the artifact's page in the engram's own space", () => {
   const anchor = link(`[Monthly costs](artifact/${ID} "The chart")`, "my team")!;
-  expect(anchor.getAttribute("href")).toBe(`/s/my%20team/artifact/${ID}`);
+  expect(anchor.getAttribute("href")).toBe(`/app/s/my%20team/artifact/${ID}`);
   expect(anchor.textContent).toBe("Monthly costs");
   expect(anchor.title).toBe("The chart");
   // The class makes a click stay inside the app.
@@ -24,7 +24,7 @@ test("reference links, capitals and headings work too", () => {
   const blocks = renderMarkdownBlocks(body, "team");
   expect(blocks).toHaveLength(2);
   for (const block of blocks) {
-    expect(block.html).toContain(`href="/s/team/artifact/${ID}"`);
+    expect(block.html).toContain(`href="/app/s/team/artifact/${ID}"`);
   }
 });
 

@@ -12,7 +12,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiGet, apiSend } from "../api";
 import { engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
 import { useIndex } from "../IndexProvider";
-import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
+import { APP_BASE, renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { indexDescription } from "../summary";
 import type { Engram } from "../types";
 
@@ -307,7 +307,7 @@ export function EngramEditor({
                 const to = wikiLinkClickTarget(event);
                 if (to === null) return;
                 event.preventDefault();
-                window.open(to, "_blank", "noopener");
+                window.open(APP_BASE + to, "_blank", "noopener");
               }}
               // Safe: renderMarkdown always runs its output through DOMPurify.
               dangerouslySetInnerHTML={{ __html: renderMarkdown(body, space) }}

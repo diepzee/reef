@@ -221,8 +221,9 @@ An engram's `path` is its permanent name. Link to it by path:
 - `[[personal:journal.md]]`: an engram in the private space.
 
 Link to an artifact with its title and id: `[Monthly costs](artifact/<id>)`.
-Leave the space out: the artifact must be in the engram's own space. When you
-open an engram, the answer gives a ref for each artifact it links to.
+Use a link, not an image, and leave the space out: the artifact must be in the
+engram's own space. When you open a whole engram, the answer gives a ref for
+each artifact it links to, or says that it is missing.
 
 Check the index or `recall` before you link. Do not invent paths. If `recall`
 cannot find the target either, write it or leave the reference out.
