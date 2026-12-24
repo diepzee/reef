@@ -1098,8 +1098,12 @@ test.describe("Ordinary artifacts work as their maker meant", () => {
     const inner = innerArtifactFrame(page);
     await inner.locator("#toc").click();
     await expect(inner.locator("#end")).toBeVisible();
-    await inner.locator("#own").click();
-    await expect(inner.locator("#own")).toHaveText("handled");
+    // Chromium drops a click made within a few frames of a scroll, faster than
+    // a person can click, so this one tries again.
+    await expect(async () => {
+      await inner.locator("#own").click();
+      await expect(inner.locator("#own")).toHaveText("handled", { timeout: 500 });
+    }).toPass();
     await inner.locator("#out").click();
     await expect(page.getByRole("alert")).toContainText(`${harness.sinkOrigin}/out`);
     await expect(inner.locator("#end")).toBeVisible();
