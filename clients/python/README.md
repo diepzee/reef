@@ -31,6 +31,11 @@ Continue an index with its `next` cursor, or upload directly into a folder.
     reef load-index --cursor "$NEXT"
     reef store-file personal ./lease.pdf --description "Lease" --folder house
 
+Keep a chart, diagram, web page or document exactly as written. To replace it
+later, add `--artifact` with its id and `--expected-version`.
+
+    reef keep-artifact personal ./plan.html --kind html --title "Plan" --description "Plan of the move"
+
 Use `reef write personal @notes.json --message "Import notes"` for a JSON array
 or replace `@notes.json` with `-` to read stdin. For staged changes, show the
 preview first and pass `--confirm` only after approval.

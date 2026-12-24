@@ -224,7 +224,7 @@ async def _read_sources(space: Space, based_on: list[Source]) -> list[tuple[UUID
     :param space: the artifact's space, which must hold them all
     :param based_on: the engrams, by path
     :raises ArtifactRefused: ``artifact_sources`` for too many, or a version
-        the engram never had; ``not_found`` for an unknown path
+        the engram never had; ``artifact_source_not_found`` for an unknown path
     :returns: each engram's id and the version that was read
     """
     if len(based_on) > MAX_SOURCES:
@@ -232,7 +232,7 @@ async def _read_sources(space: Space, based_on: list[Source]) -> list[tuple[UUID
     if not based_on:
         return []
     if not all(_storable(source.path) for source in based_on):
-        raise ArtifactRefused("not_found")
+        raise ArtifactRefused("artifact_source_not_found")
     rows = (
         await Engram.select(Engram.id, Engram.path, Engram.version)
         .where(
@@ -247,7 +247,7 @@ async def _read_sources(space: Space, based_on: list[Source]) -> list[tuple[UUID
     for source in based_on:
         engram = known.get(source.path)
         if engram is None:
-            raise ArtifactRefused("not_found")
+            raise ArtifactRefused("artifact_source_not_found")
         version = engram["version"] if source.version is None else source.version
         if not 1 <= version <= engram["version"]:
             raise ArtifactRefused("artifact_sources")
@@ -291,6 +291,7 @@ async def save_artifact(
     based_on: list[Source] | None = None,
     artifact: str | None = None,
     expected_version: int | None = None,
+    sources_from: UUID | None = None,
 ) -> Artifact:
     """Keep a new artifact, or a further version of one.
 
@@ -307,6 +308,8 @@ async def save_artifact(
     :param artifact: the artifact to add a version to; None makes a new one
     :param expected_version: the version the caller read; needed with
         ``artifact`` and only then
+    :param sources_from: an earlier version of this artifact whose sources to
+        take over, instead of ``based_on`` or those of the previous version
     :raises ArtifactRefused: when it cannot be stored as asked
     :raises reef.engrams.PrivateContentLeak: for personal text in a shared space
     :raises reef.access.AccessDenied: for a space they cannot reach or write
@@ -320,7 +323,7 @@ async def save_artifact(
     if artifact is not None:
         existing = await _find(space, artifact, lock=True)
         if existing is None:
-            raise ArtifactRefused("not_found")
+            raise ArtifactRefused("artifact_not_found")
         if existing.kind != kind:
             raise ArtifactRefused("artifact_kind_fixed")
         if existing.version != expected_version:
@@ -337,7 +340,7 @@ async def save_artifact(
             else "",
         )
     if based_on is None and previous is not None:
-        used = await _copied_sources(previous.id)
+        used = await _copied_sources(sources_from or previous.id)
     else:
         used = await _read_sources(space, based_on or [])
     now = TimestampNow().python()
@@ -437,7 +440,8 @@ async def artifacts_from(
 
     :param principal: the reader
     :param engram_ids: the engrams
-    :returns: per engram that has any, the ``title`` and ``ref`` of each,
+    :returns: per engram that has any, the ``title``, ``artifact`` (its
+        id) and ``ref`` of each,
         most recently changed first
     """
     if not engram_ids:
@@ -455,6 +459,7 @@ async def artifacts_from(
         found[row["engram_id"]].append(
             {
                 "title": row["title"],
+                "artifact": str(row["id"]),
                 "ref": artifact_ref(aliases[row["space_id"]], row["id"]),
             }
         )
@@ -467,13 +472,13 @@ async def delete_artifact(principal: Principal, alias: str, artifact: str) -> in
     :param principal: who deletes it
     :param alias: their name for the space
     :param artifact: the artifact's id
-    :raises ArtifactRefused: ``not_found``
+    :raises ArtifactRefused: ``artifact_not_found``
     :raises reef.access.AccessDenied: for a space they cannot reach or write
     :returns: how many versions went with it
     """
     found = await get_artifact(principal, alias, artifact, lock=True)
     if found is None:
-        raise ArtifactRefused("not_found")
+        raise ArtifactRefused("artifact_not_found")
     versions = await ArtifactVersion.count().where(
         ArtifactVersion.artifact_id == found.id
     )

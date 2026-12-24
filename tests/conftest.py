@@ -5,6 +5,7 @@ its engine at module scope; pointing it at ``reef_test`` afterwards would be
 too late.
 """
 
+import asyncio
 import os
 from pathlib import Path
 from typing import ClassVar
@@ -944,3 +945,18 @@ async def attach_file(caller: Caller, space: str, description: str) -> str:
         store=Store(),
     )
     return attachment.object_key
+
+
+async def wait_for_a_lock(seed: asyncpg.Connection) -> None:
+    """Return once some statement waits for another transaction.
+
+    :param seed: a connection that sees every session
+    """
+    for _ in range(100):
+        if await seed.fetchval(
+            "SELECT count(*) FROM pg_stat_activity "
+            "WHERE wait_event_type = 'Lock' AND datname = current_database()"
+        ):
+            return
+        await asyncio.sleep(0.05)
+    pytest.fail("nothing waited")

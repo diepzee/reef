@@ -5,7 +5,7 @@ description: Read and maintain a person's private and shared long-term Reef memo
 
 # Reef
 
-Use the `reef` CLI as the command-line counterpart to Reef's sixteen MCP
+Use the `reef` CLI as the command-line counterpart to Reef's seventeen MCP
 tools. Each tool is a command; underscores become hyphens. Stdout is JSON, and
 application-level error payloads exit nonzero. Run `reef <command> --help` for
 exact flags. Use `reef call <tool_name> '<json-object>'` only when a named
@@ -186,6 +186,19 @@ reef open 'personal/file/<key>#page=3'   # from page 3 on
 - A long file is cut at a page, and `text_cut_after_page` names the last page
   shown. Open the file's ref again from the next page to read on.
 - When you quote a file, name the page.
+
+## Artifacts
+
+An artifact is a chart, diagram or document you made, kept exactly as written.
+It is not memory. Keep one when the user asks, from a file:
+
+```bash
+reef keep-artifact personal ./plan.html --kind html --title 'Moving plan' \
+  --description 'Steps and dates of the move' --reason 'asked to keep the plan'
+```
+
+Read it back with `reef open <space>/artifact/<id>`. Pass `--artifact <id>` to
+`correct`, `undo` or `forget` to change, restore or delete it.
 
 ## Maintenance: the tidy-up ritual
 

@@ -22,15 +22,23 @@ const tools = new Map<string, [string, string, string]>([
   ["write", ["space engrams", "message! confirm", "Write a JSON array of engrams atomically"]],
   ["store-file", ["space file", "description! mime engram folder", "Upload a file with its description"]],
   [
+    "keep-artifact",
+    [
+      "space file",
+      "title! kind! description! message based-on artifact expected-version",
+      "Keep a chart, diagram, web page or document exactly as written",
+    ],
+  ],
+  [
     "correct",
     [
-      "space engram",
-      "old-text old-text-file new-text new-text-file message! expected-version",
+      "space engram?",
+      "artifact old-text old-text-file new-text new-text-file message! expected-version",
       "Replace an exact passage",
     ],
   ],
-  ["undo", ["space? engram?", "version dream action confirm", "Restore an engram or undo a dream"]],
-  ["forget", ["space", "engram file confirm", "Delete an engram or file after confirmation"]],
+  ["undo", ["space? engram?", "version artifact dream action confirm", "Restore an engram or artifact, or undo a dream"]],
+  ["forget", ["space", "engram file artifact confirm", "Delete an engram, artifact or file after confirmation"]],
   [
     "share",
     ["engram to_space", "section section-file to-path confirm", "Move a personal engram into a shared space"],
@@ -46,6 +54,15 @@ export const toolList = [...tools]
 
 function read(source: string): string {
   return readFileSync(source === "-" ? 0 : source, "utf8");
+}
+
+/** Read an artifact's source, refusing bytes that are not UTF-8 instead of replacing them. */
+function exactSource(file: string): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(file === "-" ? 0 : file));
+  } catch (error) {
+    throw new UsageError("could not read " + file + ": " + (error as Error).message);
+  }
 }
 
 export function jsonSource(source: string): unknown {
@@ -162,7 +179,21 @@ export function namedCall(name: string, args: string[]) {
     case "instruct":
       text("body");
       break;
+    case "keep-artifact": {
+      const file = String(out.file);
+      delete out.file;
+      if ("based_on" in out) {
+        if (file === "-" && out.based_on === "-")
+          throw new UsageError("only one of the source and --based-on can read stdin");
+        out.based_on = jsonSource(String(out.based_on));
+        if (!Array.isArray(out.based_on)) throw new UsageError("--based-on must be a JSON array");
+      }
+      out.source = exactSource(file);
+      break;
+    }
     case "correct":
+      if ("engram" in out === "artifact" in out)
+        throw new UsageError("correct needs either an engram or --artifact");
       text("old_text");
       text("new_text");
       break;
@@ -179,11 +210,15 @@ export function namedCall(name: string, args: string[]) {
       break;
     }
     case "forget":
-      if ("file" in out === "engram" in out) throw new UsageError("use either --file or --engram");
+      if (["file", "engram", "artifact"].filter((target) => target in out).length !== 1)
+        throw new UsageError("use one of --engram, --file and --artifact");
       break;
     case "undo":
-      if (positionals.length !== ("dream" in out ? 0 : 2))
-        throw new UsageError("undo needs a space and an engram, or --dream");
+      if (
+        ("dream" in out && "artifact" in out) ||
+        positionals.length !== ("dream" in out ? 0 : "artifact" in out ? 1 : 2)
+      )
+        throw new UsageError("undo needs a space and an engram, a space and --artifact, or --dream");
   }
   return { kind: "call" as const, tool: name.replaceAll("-", "_"), args: JSON.stringify(out) };
 }

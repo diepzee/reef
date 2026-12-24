@@ -308,7 +308,7 @@ solo today.
 
 As the space's owner, on the Reef website: open the space, choose to invite
 someone, and enter their email and name. (Assistants cannot invite: the
-sixteen tools have no administration.)
+seventeen tools have no administration.)
 
 Then the person signs in to AuthKit with that exact address. On that first
 sign-in `rif` binds their provider subject, creates their own personal space,
@@ -1712,7 +1712,7 @@ and is bound by the same ceiling.
 
 ## The tool set (RUG-40)
 
-Assistants see sixteen tools, built around what people ask for. Spaces and
+Assistants see seventeen tools, built around what people ask for. Spaces and
 members are managed on the website, not through a tool.
 
 | Tool | What it is for |
@@ -1720,15 +1720,16 @@ members are managed on the website, not through a tool.
 | `load_index` | Start of every conversation: the operating protocol, the persona and the index of every engram. |
 | `recall` | Answer a question from the passages of memory that fit it best. |
 | `brief` | Prepare for a session or a decision: the engrams that bear on a topic. |
-| `open` | Read one engram, file or image in full. |
+| `open` | Read one engram, file, image or artifact in full. |
 | `catch_up` | Show what changed since the person was last here, including other members' changes. |
 | `remember` | Keep a short fact in the space's inbox for later filing. |
 | `log` | Add one entry to a journal, training log or meeting notes. |
 | `write` | Create an engram or rewrite one completely. |
 | `store_file` | Keep a document or an image. |
-| `correct` | Replace one exact passage of an engram. |
+| `keep_artifact` | Keep a chart, diagram, web page or document the assistant made, exactly as written. |
+| `correct` | Replace one exact passage of an engram or artifact. |
 | `undo` | Revert a change. |
-| `forget` | Delete an engram or a file for good. Staged. |
+| `forget` | Delete an engram, an artifact or a file for good. Staged. |
 | `share` | Move a personal engram, or one section of it, into a shared space. Staged. |
 | `instruct` | Replace the persona (`meta/persona.md`). It takes no space. Staged. |
 | `search` | Search for connectors that expect this fixed pair (ChatGPT style). |

@@ -60,7 +60,7 @@
     }
   },
   "open": {
-    "description": "Read whole engrams and stored files.\n\nUse it when passages are not enough, or to read an engram's current\nversion before you change it. A file comes as its description, a\nshort-lived link to its bytes and, when Reef has read it, its text with\nevery page marked. A long file is cut at a page: to read on, open its ref\nagain with #page=N at the end.",
+    "description": "Read whole engrams, stored files and artifacts.\n\nUse it when passages are not enough, or to read an engram's current\nversion before you change it. A file comes as its description, a\nshort-lived link to its bytes and, when Reef has read it, its text with\nevery page marked. A long file is cut at a page: to read on, open its ref\nagain with #page=N at the end. An artifact comes with its complete source.",
     "parameters": {
       "additionalProperties": false,
       "properties": {
@@ -73,7 +73,7 @@
             "type": "string"
           },
           "type": "array",
-          "description": "refs as recall gives them: ``<space>/<path>`` for an engram,\n``<space>/file/<key>`` for a file, or ``<space>/file/<key>#page=N`` to\nread a long file from page N"
+          "description": "refs as recall gives them: ``<space>/<path>`` for an engram,\n``<space>/file/<key>`` for a file, ``<space>/file/<key>#page=N`` to\nread a long file from page N, or ``<space>/artifact/<id>``"
         },
         "as_of": {
           "anyOf": [
@@ -85,7 +85,7 @@
             }
           ],
           "default": null,
-          "description": "a moment in ISO 8601, to read engrams as they stood then"
+          "description": "a moment in ISO 8601, to read engrams and artifacts as they\nstood then"
         }
       },
       "required": [

@@ -1,5 +1,8 @@
 """Maintain: ``correct``, ``undo`` and ``forget``.
 
+Each takes an artifact in place of an engram and hands it to
+:mod:`reef.methods.artifacts`.
+
 - :func:`correct` replaces one exact passage of an engram.
 - :func:`undo` restores an earlier version of an engram, as a new change.
 - :func:`forget` deletes an engram or a file for good, in two calls: the
@@ -31,14 +34,12 @@ from reef.engrams import (
     normalize_path,
     save_engram,
 )
-from reef.methods import Caller, MethodError, method, staged
+from reef.methods import Caller, MethodError, forgetting, method, staged
+from reef.methods.artifacts import correct_artifact, forget_artifact, undo_artifact
 from reef.methods.find import FILE_PREFIX
 from reef.methods.logs import LOG_TAG
 from reef.methods.refusals import refusals
-from reef.models import AccessKind, Engram, Revision, SpaceKind
-
-#: The action staged tokens for :func:`forget` are bound to.
-FORGET = "forget"
+from reef.models import AccessKind, Engram, Revision
 
 
 def _refuse_meta(path: str) -> None:
@@ -103,13 +104,14 @@ async def correct(
     caller: Caller,
     reason: str,
     space: str,
-    engram: str,
+    engram: str | None,
     old_text: str,
     new_text: str,
     message: str,
     expected_version: int | None = None,
+    artifact: str | None = None,
 ) -> dict:
-    """Replace one exact passage of an engram, and change nothing else.
+    """Replace one exact passage of an engram or artifact, and nothing else.
 
     The passage must occur exactly once. History keeps the old text and who
     changed it. A changed passage records a correction in the caller's
@@ -124,12 +126,20 @@ async def correct(
     :param message: what changed and why, kept in history
     :param expected_version: the version the change is based on; the one
         now, when None
-    :returns: ``space``, ``engram`` and the new ``version``
-    :raises MethodError: ``use_instruct``, ``protected_path``,
+    :param artifact: an artifact's id instead of ``engram``
+    :returns: ``space``, ``engram`` and the new ``version``; for an artifact
+        what :func:`reef.methods.artifacts.keep_artifact` returns
+    :raises MethodError: ``one_target``, ``use_instruct``, ``protected_path``,
         ``unknown_space``, ``read_only``, ``not_found``,
         ``passage_not_found``, ``passage_ambiguous``, ``version_conflict``,
         ``engram_too_large`` or ``private_content``
     """
+    if (engram is None) == (artifact is None):
+        raise MethodError("one_target")
+    if artifact is not None:
+        return await correct_artifact(
+            caller, space, artifact, old_text, new_text, message, expected_version
+        )
     _refuse_meta(engram)
     async with transaction_scope():
         current = await _find(caller, space, engram)
@@ -163,6 +173,7 @@ async def undo(
     version: int | None = None,
     dream: str | None = None,
     action: str | None = None,
+    artifact: str | None = None,
     confirm: str | None = None,
 ) -> dict:
     """Restore an earlier version of an engram, as a new change.
@@ -180,17 +191,23 @@ async def undo(
     :param version: the version to restore, or None for the one before this
     :param dream: a dream id instead of an engram; takes two calls
     :param action: undo just this action of the dream
+    :param artifact: an artifact's id instead of an engram
     :param confirm: the staged token after the person's yes
-    :returns: ``space``, ``engram`` and the new ``version``
-    :raises MethodError: ``use_instruct``, ``protected_path``,
+    :returns: ``space``, ``engram`` and the new ``version``; for an artifact
+        what :func:`reef.methods.artifacts.keep_artifact` returns
+    :raises MethodError: ``one_target``, ``invalid_undo``, ``use_instruct``, ``protected_path``,
         ``unknown_space``, ``read_only``, ``not_found``,
         ``nothing_to_undo``, ``no_such_version``, ``version_conflict``,
         ``engram_too_large`` or ``private_content``
     """
     if dream is not None:
-        if space is not None or engram is not None or version is not None:
+        if any(given is not None for given in (space, engram, version, artifact)):
             raise MethodError("invalid_undo")
         return await _undo_dream(caller, dream, action, confirm)
+    if engram is not None and artifact is not None:
+        raise MethodError("one_target")
+    if space and artifact and action is None and confirm is None:
+        return await undo_artifact(caller, space, artifact, version)
     if not space or not engram or action is not None or confirm is not None:
         raise MethodError("invalid_undo")
     _refuse_meta(engram)
@@ -329,9 +346,10 @@ async def forget(
     space: str,
     engram: str | None = None,
     file: str | None = None,
+    artifact: str | None = None,
     confirm: str | None = None,
 ) -> dict:
-    """Delete an engram, with its history, or a stored file, for good.
+    """Delete an engram or artifact, with its history, or a file, for good.
 
     Two calls. The first changes nothing: it says what would go, and gives a
     token. Show the person the effect and wait for a yes. The second call
@@ -341,8 +359,9 @@ async def forget(
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param space: the caller's name for the space
-    :param engram: the path of the engram to forget; or ``file``
-    :param file: the key of the file to forget; or ``engram``
+    :param engram: the path of the engram to forget; or one of the others
+    :param file: the key of the file to forget
+    :param artifact: the id of the artifact to forget
     :param confirm: the token from the first call
     :returns: without ``confirm``, ``effect`` (plain text), ``token`` and
         ``expires_in``, plus ``next``, how to confirm; with it, ``forgotten``,
@@ -352,52 +371,15 @@ async def forget(
         ``not_found`` for a target that is missing or that the caller may
         not read, ``stale_token`` or ``not_configured``
     """
-    if (engram is None) == (file is None):
+    if [engram, file, artifact].count(None) != 2:
         raise MethodError("one_target")
+    if artifact is not None:
+        return await forget_artifact(caller, space, artifact, confirm)
     if engram is not None:
         _refuse_meta(engram)
         return await _forget_engram(caller, space, engram, confirm)
     assert file is not None
     return await _forget_file(caller, space, file, confirm)
-
-
-def _shared(effect: str, space: str, kind: str) -> str:
-    """Add to an effect that, in a shared space, every member loses it.
-
-    :param effect: what goes
-    :param space: the caller's name for the space
-    :param kind: the space's kind
-    :returns: the effect, with the sentence about members when shared
-    """
-    if kind != SpaceKind.SHARED.value:
-        return effect
-    return f"{effect} Every member of the space {space} loses it."
-
-
-def _stage(caller: Caller, subject: dict) -> dict:
-    """Issue the token for a forget.
-
-    :param caller: who is staging
-    :param subject: the target
-    :returns: ``token``, ``expires_in`` and ``next``, how to confirm
-    """
-    return staged.stage(caller, FORGET, subject)
-
-
-async def _take(caller: Caller, token: str, accepted: list[dict]) -> dict:
-    """Take a token, and require what it was staged for to be this call's target.
-
-    :param caller: who is confirming
-    :param token: the token from the first call
-    :param accepted: the subjects that name this call's own target
-    :returns: the subject staged
-    :raises MethodError: ``stale_token`` when it is staged for another target
-    """
-    subject = await staged.take(caller, FORGET, token)
-    own = {k: subject.get(k) for k in ("space", "engram", "file") if k in subject}
-    if own not in accepted:
-        raise MethodError("stale_token")
-    return subject
 
 
 async def _forget_engram(
@@ -422,8 +404,8 @@ async def _forget_engram(
             f"({current.path}) and its whole history. It cannot be undone."
         )
         return {
-            "effect": _shared(effect, space, resolved.kind),
-            **_stage(
+            "effect": forgetting.shared(effect, space, resolved.kind),
+            **forgetting.stage(
                 caller,
                 {
                     "space": space,
@@ -438,7 +420,7 @@ async def _forget_engram(
         names.add(normalize_path(path))
     except InvalidPath:
         pass
-    subject = await _take(
+    subject = await forgetting.take(
         caller, confirm, [{"space": space, "engram": n} for n in names]
     )
     try:
@@ -493,10 +475,10 @@ async def _forget_file(
             f"({attachment.byte_size:,} bytes){gone}. It cannot be undone."
         )
         return {
-            "effect": _shared(effect, space, resolved.kind),
-            **_stage(caller, {**subject, "space_id": str(resolved.id)}),
+            "effect": forgetting.shared(effect, space, resolved.kind),
+            **forgetting.stage(caller, {**subject, "space_id": str(resolved.id)}),
         }
-    staged_for = await _take(caller, confirm, [subject])
+    staged_for = await forgetting.take(caller, confirm, [subject])
     with refusals():
         removed = await delete_attachment(
             caller.principal,
