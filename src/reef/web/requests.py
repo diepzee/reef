@@ -12,7 +12,8 @@ SESSION_COOKIE = "reef_session"
 #: What the session cookie was called before the rename. Still read, so that
 #: nobody is signed out by the deploy that renames it: the next response
 #: reissues the session under the new name and clears this one. Removable
-#: once SESSION_TTL_SECONDS has passed since that deploy.
+#: with the plain reef_session fallback on 2026-12-31, or seven days after
+#: release if the planned 2026-12-24 release moves.
 FORMER_SESSION_COOKIE = "rif_session"
 CSRF_HEADER = "x-reef-csrf"
 
@@ -39,9 +40,9 @@ def session_from_request(request: Request) -> SessionData | None:
     :param request: the incoming request
     :returns: the session data, or None when absent or invalid
     """
-    token = request.cookies.get(SESSION_COOKIE) or request.cookies.get(
-        FORMER_SESSION_COOKIE
-    )
+    token = cookie_from_request(request, SESSION_COOKIE)
+    if token is None:
+        token = request.cookies.get(FORMER_SESSION_COOKIE)
     if not token:
         return None
     return unseal(token, secret=get_settings().web.session_secret)
@@ -110,6 +111,45 @@ def cookie_secure() -> bool:
     return not get_settings().dev.insecure
 
 
+def cookie_name(name: str, *, secure: bool | None = None) -> str:
+    """Use a host-only name for each secure session-family cookie.
+
+    :param name: the plain cookie name
+    :param secure: the Secure flag; omitted uses the deployment setting
+    :returns: the name to set
+    """
+    if secure is None:
+        secure = cookie_secure()
+    return f"__Host-{name}" if secure else name
+
+
+def cookie_from_request(request: Request, name: str) -> str | None:
+    """Read the host-only cookie first, including an empty or invalid value.
+
+    Legacy reads may go on 2026-12-31, seven days after the planned
+    2026-12-24 release. Move that date if the release is later. Plain names
+    must remain readable in local development after the migration ends.
+
+    :param request: the incoming request
+    :param name: the plain cookie name
+    :returns: the preferred value, or None when neither name is present
+    """
+    preferred = f"__Host-{name}"
+    if preferred in request.cookies:
+        return request.cookies[preferred]
+    return request.cookies.get(name)
+
+
+def clear_cookie(response: Response, name: str) -> None:
+    """Clear both names, keeping the host-prefix requirements on deletion.
+
+    :param response: the response that clears the cookies
+    :param name: the plain cookie name
+    """
+    response.delete_cookie(f"__Host-{name}", path="/", secure=True, httponly=True)
+    response.delete_cookie(name, path="/")
+
+
 def session_sid(request: Request) -> str | None:
     """Read the upstream AuthKit session id off the request's session cookie.
 
@@ -154,13 +194,16 @@ def set_session_cookie(
         epoch=epoch,
     )
     response.set_cookie(
-        SESSION_COOKIE,
+        cookie_name(SESSION_COOKIE, secure=secure),
         token,
         max_age=SESSION_TTL_SECONDS,
         httponly=True,
         samesite="lax",
         secure=secure,
+        path="/",
     )
+    if secure:
+        response.delete_cookie(SESSION_COOKIE, path="/")
     response.delete_cookie(FORMER_SESSION_COOKIE)
 
 
@@ -169,5 +212,5 @@ def clear_session_cookie(response: Response) -> None:
 
     :param response: the response to clear the cookies on
     """
-    response.delete_cookie(SESSION_COOKIE)
+    clear_cookie(response, SESSION_COOKIE)
     response.delete_cookie(FORMER_SESSION_COOKIE)

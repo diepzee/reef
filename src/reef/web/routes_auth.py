@@ -44,7 +44,10 @@ from reef.web.oidc import (
 )
 from reef.web.requests import (
     CsrfRejected,
+    clear_cookie,
     clear_session_cookie,
+    cookie_from_request,
+    cookie_name,
     cookie_secure,
     require_csrf,
     session_from_request,
@@ -111,7 +114,7 @@ def _wall(claims: dict) -> Response:
         return HTMLResponse(_denied_page(email), status_code=403)
     response = HTMLResponse(_open_door_page(email))
     response.set_cookie(
-        OPEN_DOOR_COOKIE,
+        cookie_name(OPEN_DOOR_COOKIE),
         seal_join(
             email,
             subject,
@@ -202,7 +205,7 @@ _factories: dict[int, Callable[[], OIDCClient]] = {}
 
 def _signup_attempt(request: Request) -> str | None:
     """Validate the retry cookie independently of the OAuth session."""
-    token = request.cookies.get(onboarding.COOKIE, "")
+    token = cookie_from_request(request, onboarding.COOKIE) or ""
     key, _, signature = token.partition(".")
     if len(key) != 36 or not token.isascii():
         return None
@@ -274,7 +277,7 @@ def register_auth_routes(
             return_to=safe_return_path(request.query_params.get("return_to")),
         )
         response.set_cookie(
-            OAUTH_COOKIE,
+            cookie_name(OAUTH_COOKIE),
             token,
             max_age=OAUTH_COOKIE_TTL_SECONDS,
             httponly=True,
@@ -287,7 +290,7 @@ def register_auth_routes(
                 f"signup:{key}".encode(), get_settings().web.session_secret
             )
             response.set_cookie(
-                onboarding.COOKIE,
+                cookie_name(onboarding.COOKIE),
                 f"{key}.{signature}",
                 max_age=1800,
                 httponly=True,
@@ -308,7 +311,7 @@ def register_auth_routes(
         """
         code = request.query_params.get("code")
         state = request.query_params.get("state")
-        oauth_token = request.cookies.get(OAUTH_COOKIE)
+        oauth_token = cookie_from_request(request, OAUTH_COOKIE)
         unsealed = (
             _unseal_oauth(oauth_token, secret=get_settings().web.session_secret)
             if oauth_token
@@ -359,9 +362,8 @@ def register_auth_routes(
             sid=token_sid(access_token),
             epoch=epoch,
         )
-        response.delete_cookie(OAUTH_COOKIE)
-        if onboarding.COOKIE in request.cookies:
-            response.delete_cookie(onboarding.COOKIE)
+        clear_cookie(response, OAUTH_COOKIE)
+        clear_cookie(response, onboarding.COOKIE)
         return response
 
     async def logout(request: Request) -> Response:
@@ -434,7 +436,7 @@ def register_auth_routes(
             require_csrf(request)
         except CsrfRejected:
             return JSONResponse({"error": "csrf"}, status_code=403)
-        sealed = request.cookies.get(OPEN_DOOR_COOKIE)
+        sealed = cookie_from_request(request, OPEN_DOOR_COOKIE)
         unsealed = (
             unseal_join(sealed, secret=get_settings().web.session_secret)
             if sealed
@@ -465,9 +467,8 @@ def register_auth_routes(
         # POST run the whole admission again, which the unique index on
         # email would refuse -- as a 403 rather than anything worse, but a
         # spent credential should not outlive its use.
-        response.delete_cookie(OPEN_DOOR_COOKIE)
-        if onboarding.COOKIE in request.cookies:
-            response.delete_cookie(onboarding.COOKIE)
+        clear_cookie(response, OPEN_DOOR_COOKIE)
+        clear_cookie(response, onboarding.COOKIE)
         return response
 
     mcp.custom_route("/api/auth/login", methods=["GET"])(login)
