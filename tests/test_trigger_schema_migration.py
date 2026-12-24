@@ -31,6 +31,9 @@ from test_migration_chain import (
 MIGRATION = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_13t18_00_00_000000"
 )
+SHARES = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_24t18_00_00_000000"
+)
 DATABASE = "reef_trigger_schema_drill"
 PREVIOUS = "2026-12-13T16:00:00:000000"
 NEW_PATH = ["search_path=pg_catalog, pg_temp"]
@@ -228,7 +231,14 @@ def test_fixed_text_matches_every_current_declaration() -> None:
     assert len(MIGRATION.STATEMENTS) == len(MIGRATION.BACKWARDS) == 4
     assert MIGRATION.STATEMENTS[0] == MIGRATION.BACKWARDS[0]
     assert "lock_timeout" in MIGRATION.STATEMENTS[0]
-    assert set(MIGRATION.STATEMENTS[1:]) == declared
+    share_triggers = {
+        statement
+        for statement in SHARES.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" in statement
+    }
+    assert len(share_triggers) == 4
+    assert set(MIGRATION.STATEMENTS[1:]) | share_triggers == declared
     text = " ".join(MIGRATION.STATEMENTS + MIGRATION.BACKWARDS)
     assert "DROP" not in text and "CREATE TRIGGER" not in text
 

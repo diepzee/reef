@@ -48,6 +48,7 @@ from reef.models import (
     Revision,
     SearchLog,
 )
+from reef.shares import export_shares, shared_with
 from reef.spaces import display_names, member_names
 
 _NO_TEXT = (None, "not_read")
@@ -337,10 +338,14 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
         files_by_space[file.space_id].append(file)
     engram_paths = {engram.id: engram.path for engram in engrams}
     artifacts = await _current_artifacts(principal, [space.id for space in spaces])
+    grants = await export_shares(principal, [space.id for space in spaces])
+    received = await shared_with(principal) if alias is None else []
 
     return _json_bytes(
         {
             "schema_version": 2,
+            **({"artifact_shares": grants} if grants else {}),
+            **({"shared_artifacts": received} if received else {}),
             "exported_at": datetime.now(UTC).isoformat(),
             "profile": {
                 "email": person.email,
@@ -681,6 +686,12 @@ async def build_full_dump(
         ]
 
         artifact_payload = await _dump_artifacts(principal, aliases, archive)
+        grants = await export_shares(principal, list(space_by_id))
+        received = await shared_with(principal)
+        if grants:
+            archive.writestr("data/artifact-shares.json", _json_bytes(grants))
+        if received:
+            archive.writestr("data/shared-artifacts.json", _json_bytes(received))
         archive.writestr("data/artifacts.json", _json_bytes(artifact_payload))
         archive.writestr("index.json", _json_bytes(asdict(index)))
         archive.writestr("data/links.json", _json_bytes(link_payload))
@@ -729,6 +740,8 @@ async def build_full_dump(
                         "files": len(file_metadata),
                         "artifacts": len({entry["id"] for entry in artifact_payload}),
                         "artifact_versions": len(artifact_payload),
+                        **({"artifact_shares": len(grants)} if grants else {}),
+                        **({"shared_artifacts": len(received)} if received else {}),
                         "file_errors": len(file_errors),
                         "sharing_audits": len(share_payload),
                         "links": len(link_payload),

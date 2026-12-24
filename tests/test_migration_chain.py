@@ -257,6 +257,59 @@ async def test_the_chain_runs_against_a_database_created_empty(drilled):
     assert drilled
 
 
+async def _share_shape(dsn: str) -> dict[str, set]:
+    """Describe sharing constraints, functions, triggers and app privileges.
+
+    :param dsn: the test database to inspect
+    :returns: the security details both builds must reproduce
+    """
+    queries = {
+        "constraints": "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='artifact_shares'::regclass AND contype <> 'n'",
+        "indexes": "SELECT indexname, indexdef FROM pg_indexes WHERE tablename='artifact_shares'",
+        "rights": "SELECT grantee, column_name, privilege_type FROM information_schema.column_privileges WHERE table_name='artifact_shares' AND grantee IN ('reef_app','reef_probe')",
+        "functions": "SELECT proname, pg_get_functiondef(oid), pg_get_userbyid(proowner) FROM pg_proc WHERE proname IN ('reef_link_artifact','reef_shared_artifact','reef_shared_artifacts','reef_edit_shared_artifact','reef_artifact_block_guard','reef_share_stop_guard','reef_erase_person_shares','reef_stop_departed_shares')",
+        "triggers": "SELECT tgname, pg_get_triggerdef(oid) FROM pg_trigger WHERE tgname IN ('artifact_block_guard','share_stop_guard','erase_person_shares','stop_departed_shares')",
+        "security": "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid='artifact_shares'::regclass",
+    }
+    connection = await asyncpg.connect(dsn)
+    try:
+        return {
+            name: {tuple(row) for row in await connection.fetch(sql)}
+            for name, sql in queries.items()
+        }
+    finally:
+        await connection.close()
+
+
+async def test_sharing_migration_matches_live_rules_and_can_roll_back(drilled):
+    """The real chain installs every sharing guard and can remove it cleanly."""
+    from reef.piccolo_migrations.reef_2026_12_24t18_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    expected = await _share_shape(get_settings().database.test_url)
+    assert await _share_shape(drilled) == expected
+    connection = await asyncpg.connect(drilled)
+    try:
+        async with connection.transaction():
+            for statement in BACKWARDS:
+                await connection.execute(statement)
+            assert (
+                await connection.fetchval("SELECT to_regclass('artifact_shares')")
+                is None
+            )
+            assert (
+                await connection.fetchval("SELECT to_regclass('artifacts')")
+                == "artifacts"
+            )
+            for statement in STATEMENTS:
+                await connection.execute(statement)
+    finally:
+        await connection.close()
+    assert await _share_shape(drilled) == expected
+
+
 async def test_typed_link_migration_can_run_twice(drilled) -> None:
     """Reapplying the fixed SQL preserves the policy and helper definition.
 
@@ -350,6 +403,7 @@ def _declared(pattern: str) -> set[str]:
         usage_statements,
         write_token_statements,
     )
+    from reef.share_schema import share_statements
 
     everything = " ".join(
         enable_statements()
@@ -371,6 +425,7 @@ def _declared(pattern: str) -> set[str]:
         + jumpstart_statements()
         + folder_statements()
         + artifact_statements()
+        + share_statements()
     )
     return set(re.findall(pattern, everything))
 
