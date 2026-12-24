@@ -245,16 +245,20 @@ async def test_empty_setting_preserves_existing_routes(viewer, monkeypatch):
         assert (await client.get("/frame")).status_code == 404
 
 
-def test_browser_tests_use_the_real_policy(viewer):
+@pytest.mark.parametrize(
+    ("name", "keeps_data"),
+    [("frame-headers.json", False), ("frame-data-headers.json", True)],
+)
+def test_browser_tests_use_the_real_policy(viewer, name, keeps_data):
     """The escape tests prove something only under the headers we really send."""
     slots = {
         "{app_origin}": "https://reef.test",
         "{view_origin}": "https://view.reef.test",
     }
-    text = Path("frontend/e2e/frame-headers.json").read_text()
+    text = (Path("frontend/e2e") / name).read_text()
     for slot, origin in slots.items():
         text = text.replace(slot, origin)
-    assert json.loads(text) == frame_headers()
+    assert json.loads(text) == frame_headers(keeps_data=keeps_data)
 
 
 def test_real_viewer_origin_slot():

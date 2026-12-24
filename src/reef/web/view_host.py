@@ -36,16 +36,16 @@ def frame_headers(*, keeps_data: bool = False) -> dict[str, str]:
     :returns: security and cache headers for the outer frame
     """
     libraries = (
-        "" if keeps_data else "https://cdnjs.cloudflare.com https://cdn.jsdelivr.net"
+        "" if keeps_data else " https://cdnjs.cloudflare.com https://cdn.jsdelivr.net"
     )
     view_origin = get_settings().web.view_origin
     return {
         "Content-Security-Policy": "; ".join(
             [
                 "default-src 'none'",
-                f"script-src 'unsafe-inline' 'unsafe-eval' blob: {view_origin}/lib/ {libraries}",
-                f"style-src 'unsafe-inline' {libraries}",
-                f"font-src data: {libraries}",
+                f"script-src 'unsafe-inline' 'unsafe-eval' blob: {view_origin}/lib/{libraries}",
+                f"style-src 'unsafe-inline'{libraries}",
+                f"font-src data:{libraries}",
                 "img-src data: blob:",
                 "media-src data: blob:",
                 "connect-src 'none'",
