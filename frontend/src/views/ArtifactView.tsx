@@ -27,6 +27,7 @@ import { ArtifactDataBar, ArtifactDataQuestion } from "../components/ArtifactDat
 import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor, UNSAVED_WARNING } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
+import { CopySourceButton } from "../components/CopySourceButton";
 import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
 import { engramMetaSentence } from "../components/engramMeta";
 import { relativeTime } from "../relativeTime";
@@ -153,11 +154,22 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
         </Link>
         <span className="page-bar-cover" />
         {shares.data?.may_share && !shares.data.blocked && (
-          <button type="button" onClick={() => setShareOpen((was) => !was)}>
-            Share
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Share"
+            title="Share"
+            onClick={() => setShareOpen(true)}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" />
+            </svg>
           </button>
         )}
-        <CopyButton text={artifact.source} />
+        <CopySourceButton source={artifact.source} />
       </div>
       {error && <div className="notice">This page may be out of date: {error}</div>}
       <div className="reading">
@@ -407,25 +419,6 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
       </div>
       <DeleteArtifact space={space} id={id} title={artifact.title} />
     </div>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [said, setSaid] = useState("Copy source");
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        Promise.resolve()
-          .then(() => navigator.clipboard.writeText(text))
-          .then(
-            () => setSaid("Copied"),
-            () => setSaid("Could not copy"),
-          )
-      }
-    >
-      {said}
-    </button>
   );
 }
 
