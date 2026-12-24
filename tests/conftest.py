@@ -741,7 +741,7 @@ def _login(client: httpx.AsyncClient, person) -> None:
     from reef.web.session import seal
 
     for cookie in list(client.cookies.jar):
-        if cookie.name == "reef_session":
+        if cookie.name in {"reef_session", "__Host-reef_session", "rif_session"}:
             client.cookies.jar.clear(cookie.domain, cookie.path, cookie.name)
     token = seal(person.id, person.email, secret="test-secret")
     client.cookies.set("reef_session", token)

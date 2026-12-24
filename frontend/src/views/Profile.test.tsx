@@ -27,6 +27,7 @@ const PERSON: Me = {
   email: "reader@example.com",
   display_name: "Wouter",
   avatar: null,
+  view_origin: null,
 };
 
 /** Calls the API client recorded during a test. */

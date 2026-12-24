@@ -200,7 +200,7 @@ async def test_the_invited_person_lands_in_the_space_after_signing_in(site, worl
     callback = await _open_link(client, fake, link, INVITED)
     assert callback.status_code == 303
     assert callback.headers["location"] == f"/app/invited/{team.id}"
-    assert "reef_session" in callback.cookies
+    assert "__Host-reef_session" in callback.cookies
 
     landed = await client.get(f"/api/invited/{team.id}")
     assert landed.json() == {"space": "team"}
@@ -247,7 +247,7 @@ async def test_a_stranger_with_another_address_meets_the_usual_wall(site, world)
     assert callback.status_code == 403
     assert "stranger@example.com" in callback.text
     assert INVITED not in callback.text
-    assert "reef_session" not in callback.cookies
+    assert "__Host-reef_session" not in callback.cookies
     assert (await client.get(f"/api/invited/{team.id}")).status_code == 401
 
 

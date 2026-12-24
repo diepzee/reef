@@ -15,6 +15,19 @@ function call(...argv: string[]) {
   return [command.tool, JSON.parse(command.args)];
 }
 
+test("react artifacts keep exact source and explain the file contract", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "reef-react-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "chart.tsx");
+  const source = 'export default () => <b>café 🐟</b>;  \r\n';
+  writeFileSync(file, source);
+  const [tool, args] = call("keep-artifact", "personal", file, "--kind", "react", "--title", "Chart", "--description", "A fish");
+  assert.equal(tool, "keep_artifact");
+  assert.equal(args.kind, "react");
+  assert.equal(args.source, source);
+  assert.throws(() => parseArgs(["keep-artifact", "--help"], {}), /react.*default export/s);
+});
+
 test("search, continuation and staged writes", () => {
   assert.deepEqual(call("load-index", "--question", "a", "--question", "b"), [
     "load_index",

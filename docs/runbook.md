@@ -28,6 +28,44 @@ to stand the service up again.
 | 6 — Protocol and personas | **Redesigned 9 Aug 2026** — the protocol ships with the product (`src/reef/protocol.md`), no longer an engram; `meta/persona.md` is still the smoke-test placeholder |
 | 7 — Measure the context ceiling | **Open** |
 
+## Artifact viewer host
+
+`REEF_VIEW_ORIGIN` is empty by default. In that state the app shows artifact
+source. To turn previews on, the operator:
+
+1. Deploys the server and viewer build together. The image must hold
+   `frontend/dist-view/index.html` and `frontend/dist-view/lib/`, beside the
+   main app build. With a custom `REEF_STATIC_DIR`, keep `dist-view` beside it.
+   The viewer's meta tag keeps `__REEF_APP_ORIGIN__` until `/frame` replaces it
+   with the origin of `REEF_BASE_URL`.
+2. Adds `view.reefwith.me` to the same Railway service and configures its
+   Cloudflare DNS record and TLS. Keep the main site's host unchanged.
+3. Sets `REEF_VIEW_ORIGIN=https://view.reefwith.me` and checks that
+   `REEF_BASE_URL` names the main site. Use a separate hostname. Keep
+   `REEF_DEV_INSECURE` off: session-family cookies then use `__Host-` names,
+   `Secure`, `Path=/` and no `Domain`.
+4. Checks that `/frame` and `/lib/<file>` work on the view host, with the
+   frame policy and no cookies. `/api/me`, `/mcp`, `/app`, `/` and
+   `/.well-known/oauth-authorization-server` must answer 404 there. `/frame`
+   must answer 404 on the main host. `/api/me` on the main host reports
+   `view_origin` to the app.
+5. Checks the viewer in the browser in light and dark. Clearing
+   `REEF_VIEW_ORIGIN` returns the app to source only.
+
+The host check uses `Host`, never the upstream request scheme: Railway
+terminates TLS before the app. `/frame` has `Cache-Control: no-cache`.
+Library files allow `Access-Control-Allow-Origin: *` for the opaque inner
+frame and revalidate with ETag or Last-Modified.
+
+Old session names are still read and renewed under `__Host-reef_session`.
+Remove the production fallback seven days after release in a follow-up
+ticket: 31 December 2026 for a 24 December release; move that date if the
+release moves. Keep plain names for local HTTP development. Clearing a
+cookie clears both names. The React migration widens the kind constraint;
+its rollback refuses while React artifacts exist so no source is lost.
+Rolling the code back to 3.7.0 or older has two effects: people signed in since
+must sign in again, and an export fails for a space that holds a React artifact.
+
 ## Open items
 
 The single list. Grouped by what each one is waiting on, because that is what
@@ -2612,6 +2650,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | jumpstart | `REEF_JUMPSTART` | `0` | Show personal Jumpstart drops and enable their one-time allowances. |
 | jumpstart | `REEF_JUMPSTART_MAX_FILES` | `50` | Maximum files declared in one Jumpstart drop. |
 | web | `REEF_BASE_URL` | (none) | Where this reef is reached, without a trailing slash. |
+| web | `REEF_VIEW_ORIGIN` | (none) | The separate artifact viewer origin, such as https://view.reefwith.me. Empty: show source only. |
 | web | `REEF_SESSION_SECRET` | (none) | Seals the web app's session cookie. Secret. |
 | web | `REEF_STATIC_DIR` | `frontend/dist` | The built web app. |
 | web | `REEF_SITE_DIR` | `site` | The public pages. |

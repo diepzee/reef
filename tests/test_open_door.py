@@ -296,19 +296,31 @@ async def test_a_closed_door_still_shows_the_invite_only_wall(monkeypatch, door)
     response = await _walk_to_the_wall(client)
     assert response.status_code == 403
     assert "stranger@example.test" in response.text
-    assert "reef_join" not in response.cookies
+    assert "__Host-reef_join" not in response.cookies
 
 
-async def test_an_open_door_offers_the_button_instead_of_the_wall(monkeypatch, door):
+@pytest.mark.parametrize("secure", [True, False])
+async def test_an_open_door_offers_the_button_instead_of_the_wall(
+    monkeypatch, door, secure
+):
     """The launch path: the dead end becomes a way in."""
     client, _ = door
     _open(monkeypatch)
+    monkeypatch.setattr(get_settings().dev, "insecure", not secure)
     response = await _walk_to_the_wall(client)
     assert response.status_code == 200
     assert "/api/auth/join" in response.text
     # The claims have to survive the click, and this cookie is the only
     # place they can: the person has no session yet, by definition.
-    assert "reef_join" in response.cookies
+    name = "__Host-reef_join" if secure else "reef_join"
+    assert name in response.cookies
+    header = next(
+        header
+        for header in response.headers.get_list("set-cookie")
+        if header.startswith(name + "=")
+    )
+    assert ("Secure" in header) is secure
+    assert "Path=/" in header and "Domain=" not in header
 
 
 async def test_the_button_admits_and_opens_a_session(monkeypatch, door, seed):
@@ -320,7 +332,12 @@ async def test_the_button_admits_and_opens_a_session(monkeypatch, door, seed):
     response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
     assert response.status_code == 200
     assert response.json()["ok"] is True
-    assert "reef_session" in response.cookies
+    assert "__Host-reef_session" in response.cookies
+    for name in ("reef_join", "__Host-reef_join"):
+        assert any(
+            header.startswith(name + "=") and "Max-Age=0" in header
+            for header in response.headers.get_list("set-cookie")
+        )
 
     row = await _row(seed, "stranger@example.test")
     assert row["joined_open_door"] is True
@@ -356,7 +373,10 @@ async def test_tampered_claims_are_refused(monkeypatch, door, seed):
     client, _ = door
     _open(monkeypatch)
     await _walk_to_the_wall(client)
-    client.cookies.set("reef_join", "eyJlbSI6ICJhZG1pbkBleGFtcGxlLnRlc3QifQ.forged")
+    client.cookies.clear()
+    client.cookies.set(
+        "__Host-reef_join", "eyJlbSI6ICJhZG1pbkBleGFtcGxlLnRlc3QifQ.forged"
+    )
 
     response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
     assert response.status_code == 403

@@ -416,6 +416,7 @@ async def _me(request: Request, principal: Principal) -> dict:
         "email": principal.email,
         "display_name": person.display_name if person else "",
         "avatar": avatar,
+        "view_origin": get_settings().web.view_origin or None,
     }
 
 

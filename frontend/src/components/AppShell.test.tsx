@@ -81,6 +81,7 @@ beforeEach(() => {
       email: "reader@example.com",
       display_name: "Wouter",
       avatar: null,
+      view_origin: null,
     }),
     "/api/appearance": () => ({ spaces: {} }),
     "/api/release-notes": () => ({ entries: [], unread: false }),

@@ -1,0 +1,246 @@
+/**
+ * Isolated frame that shows an `html`, `mermaid` or `react` artifact from the
+ * viewer origin (`<view origin>/frame`).
+ *
+ * The iframe is locked with `sandbox="allow-scripts allow-forms"` (no `allow-same-origin`),
+ * so its origin is opaque (`"null"`). Because of that, every message from the
+ * viewer arrives with `event.origin === "null"`, and the app identifies the
+ * viewer strictly by `event.source === iframe.contentWindow`. Messages from the
+ * inner `srcdoc` frame, from another window, or with an unexpected shape are
+ * ignored.
+ */
+
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { clearFreezeMark, hasFreezeMark, setFreezeMark } from "../artifactFreezeGuard";
+import { currentTheme, subscribeTheme } from "../theme";
+
+export type FrameArtifactKind = "html" | "mermaid" | "react";
+
+export interface ArtifactFrameProps {
+  viewOrigin: string;
+  kind: FrameArtifactKind;
+  source: string;
+  title: string;
+  fullWindow?: boolean;
+  /** Per-artifact-and-version localStorage key for the freeze guard. */
+  guardKey?: string;
+}
+
+const MAX_HEIGHT = 20_000;
+const MAX_FAILURE_LENGTH = 500;
+/** How long the page must stand still, and how recently, to count as frozen. */
+const FREEZE_MS = 2_000;
+
+function resolvedTheme(): "light" | "dark" {
+  const choice = currentTheme();
+  if (choice === "light" || choice === "dark") return choice;
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return "light";
+}
+
+function subscribeResolvedTheme(notify: () => void): () => void {
+  const stopTheme = subscribeTheme(notify);
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return stopTheme;
+  }
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", notify);
+  return () => {
+    stopTheme();
+    media.removeEventListener("change", notify);
+  };
+}
+
+function useResolvedTheme(): "light" | "dark" {
+  return useSyncExternalStore(subscribeResolvedTheme, resolvedTheme, () => "light");
+}
+
+function normalizeOrigin(origin: string): string {
+  return origin.replace(/\/+$/, "");
+}
+
+export function ArtifactFrame({
+  viewOrigin,
+  kind,
+  source,
+  title,
+  fullWindow = false,
+  guardKey,
+}: ArtifactFrameProps) {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const readyRef = useRef(false);
+  const markedRef = useRef(false);
+  const theme = useResolvedTheme();
+  const [blocked, setBlocked] = useState<boolean>(() =>
+    guardKey ? hasFreezeMark(guardKey) : false,
+  );
+  const [height, setHeight] = useState<number | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const frameUrl = `${normalizeOrigin(viewOrigin)}/frame`;
+  const payloadRef = useRef({ kind, source, theme, guardKey });
+  payloadRef.current = { kind, source, theme, guardKey };
+
+  // Layout effects throughout: the viewer says "ready" once, and on a slow device
+  // it can do so before ordinary effects run. These run before any message can.
+
+  // Reset handshake state whenever the viewer URL or guard key changes.
+  useLayoutEffect(() => {
+    readyRef.current = false;
+    setHeight(null);
+    setFailed(null);
+    setBlocked(guardKey ? hasFreezeMark(guardKey) : false);
+  }, [frameUrl, guardKey]);
+
+  // Clear the freeze mark on preview unmount (synchronously in layout cleanup)
+  // and on pagehide, only if this mount wrote it and the page is not only just
+  // coming out of a freeze: Firefox interrupts a spinning script on tab close
+  // and still fires pagehide, which would erase the mark of a frozen tab. A
+  // page that stood still and went on, such as after sleep, is not frozen.
+  useLayoutEffect(() => {
+    if (blocked || !guardKey) return;
+    let lastBeat = performance.now();
+    let stalledUntil = 0;
+    const heartbeat = window.setInterval(() => {
+      const now = performance.now();
+      if (document.visibilityState === "visible" && now - lastBeat >= FREEZE_MS) {
+        stalledUntil = now + FREEZE_MS;
+      }
+      lastBeat = now;
+    }, 100);
+    // A phone may drop a background tab without a word, so only a tab in view
+    // holds the mark.
+    function onVisibility() {
+      if (document.visibilityState === "hidden") {
+        clearIfHealthy();
+      } else if (readyRef.current && guardKey && !markedRef.current) {
+        setFreezeMark(guardKey);
+        markedRef.current = true;
+      }
+      lastBeat = performance.now();
+    }
+    function clearIfHealthy() {
+      if (!markedRef.current || !guardKey) return;
+      const now = performance.now();
+      if (now - lastBeat >= FREEZE_MS || now < stalledUntil) return;
+      clearFreezeMark(guardKey);
+      markedRef.current = false;
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", clearIfHealthy);
+    return () => {
+      window.clearInterval(heartbeat);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", clearIfHealthy);
+      clearIfHealthy();
+    };
+  }, [blocked, guardKey]);
+
+  // Listen for viewer messages strictly from this iframe's window.
+  useLayoutEffect(() => {
+    if (blocked) return;
+    function onMessage(event: MessageEvent) {
+      const target = iframeRef.current?.contentWindow;
+      if (!target || event.source !== target) return;
+      if (event.origin !== "null") return;
+      const data = event.data;
+      if (typeof data !== "object" || data === null) return;
+      const msg = data as Record<string, unknown>;
+
+      if (msg.type === "reef:ready") {
+        readyRef.current = true;
+        setFailed(null);
+        const { kind: k, source: s, theme: t, guardKey: gk } = payloadRef.current;
+        if (gk) {
+          setFreezeMark(gk);
+          markedRef.current = true;
+        }
+        target.postMessage({ type: "reef:show", kind: k, source: s, theme: t }, "*");
+        return;
+      }
+
+      if (msg.type === "reef:height") {
+        const next = msg.height;
+        if (typeof next === "number" && Number.isFinite(next) && next >= 0 && next <= MAX_HEIGHT) {
+          setHeight(next);
+        }
+        return;
+      }
+
+      if (msg.type === "reef:failed") {
+        if (typeof msg.message !== "string") return;
+        const text = msg.message.trim().slice(0, MAX_FAILURE_LENGTH);
+        setFailed(text || "Could not show this artifact.");
+      }
+    }
+
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [blocked]);
+
+  // Re-send when the artifact source, kind, or theme changes after `reef:ready`.
+  useLayoutEffect(() => {
+    if (blocked || !readyRef.current) return;
+    const target = iframeRef.current?.contentWindow;
+    if (!target) return;
+    setFailed(null);
+    setHeight(null);
+    if (guardKey) {
+      setFreezeMark(guardKey);
+      markedRef.current = true;
+    }
+    target.postMessage({ type: "reef:show", kind, source, theme }, "*");
+  }, [blocked, kind, source, theme, guardKey]);
+
+  if (blocked) {
+    return (
+      <div className="artifact-frame-wrap">
+        <div className="notice artifact-frame-guard" role="alert">
+          <p>This artifact may have stopped the page from responding last time.</p>
+          <button
+            type="button"
+            onClick={() => {
+              if (guardKey) clearFreezeMark(guardKey);
+              setBlocked(false);
+            }}
+          >
+            Show it anyway
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const inlineStyle = fullWindow
+    ? undefined
+    : height !== null
+      ? { height: `${height}px` }
+      : failed !== null
+        ? { height: "0px" }
+        : undefined;
+
+  const hidden = failed !== null && height === null && !fullWindow;
+
+  return (
+    <div className={`artifact-frame-wrap ${fullWindow ? "artifact-frame-wrap-full" : ""}`}>
+      {failed !== null && (
+        <div className="notice artifact-frame-error" role="alert">
+          {failed}
+        </div>
+      )}
+      <div className={`artifact-frame-shell ${hidden ? "artifact-frame-shell-hidden" : ""}`}>
+        <iframe
+          ref={iframeRef}
+          className={`artifact-frame ${hidden ? "artifact-frame-hidden" : ""}`}
+          src={frameUrl}
+          sandbox="allow-scripts allow-forms"
+          title={title}
+          style={inlineStyle}
+        />
+      </div>
+    </div>
+  );
+}

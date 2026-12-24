@@ -35,6 +35,7 @@ const ME: Me = {
   email: "reader@example.com",
   display_name: "Wouter",
   avatar: null,
+  view_origin: null,
 };
 
 function renderMenu(me: Me | null = ME) {

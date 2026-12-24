@@ -85,6 +85,7 @@ COPY src ./src
 # missing member aborts the run before Python even starts.
 COPY clients/python ./clients/python
 COPY --from=frontend /fe/dist ./frontend/dist
+COPY --from=frontend /fe/dist-view ./frontend/dist-view
 COPY scripts ./scripts
 COPY site ./site
 COPY piccolo_conf.py ./

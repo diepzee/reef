@@ -1,0 +1,325 @@
+# Artifacts: feature parity with Claude
+
+Date: 24 December 2026. Ticket: RUG-210. Asked for by Wouter: "a plan with
+clear acceptance criteria", then built with Astra and Neon.
+
+**Goal.** What a person can do with an artifact in Claude, they can do with one
+kept in Reef, whichever assistant made it.
+
+**Must stay true throughout.** Any provider's assistant can open and change an
+artifact. Every version stays. An artifact never becomes memory. The answers of
+`recall`, `search` and `load_index` about engrams do not change.
+
+Claude's side was read from its help pages on 24 December 2026. Read them again
+at the start of each stage.
+
+## How the work goes
+
+- Each stage is one or more pull requests, each safe to release on its own.
+- Astra and Neon build in their own worktrees, on files the stage assigns. The
+  lead (Claude) integrates, runs the combined checks and has a fresh reviewer
+  read the result.
+- A box is ticked only after its proof ran on the final code.
+- **Wouter says yes to every merge.** Workers never merge, deploy, touch
+  production, or handle keys.
+- For every stage: full test suite green (nine HEIC tests fail only on this
+  Mac), a review without an open serious finding, `docs/memory/artifacts.md`,
+  the website, the privacy page and the changelog updated in the same release.
+
+## Stage 1: show everything
+
+### Design
+
+- **`view.reefwith.me` serves the viewer and nothing else.** `GET /frame` and
+  `GET /lib/<file>`. Every other path answers 404 there, `/mcp`, `/api`, `/app`
+  and `/.well-known` included. The main host does not serve `/frame`.
+  Setting: `REEF_VIEW_ORIGIN`. While it is empty the app shows source only, so
+  the code can be released before the DNS record exists.
+- **The viewer has no session and fetches no artifact.** The app reads the
+  source with its own session and hands it over in a message. No source, id or
+  token appears in an address.
+- **Two frames.** The app embeds `/frame` with `sandbox="allow-scripts allow-forms"`. That
+  page puts the artifact in an inner `srcdoc` frame, with the same
+  two. Without `allow-forms` a form's own handler never runs; `form-action 'none'`
+  still stops it from sending. The inner frame inherits the policy of `/frame`; and because
+  `/frame` allows no frames from elsewhere, the artifact cannot navigate itself
+  to another site to carry data out.
+- **Policy of `/frame`, as a response header:** `default-src 'none'`; scripts
+  inline, `eval`, `blob:`, `<view origin>/lib/`, `cdnjs.cloudflare.com` and
+  `cdn.jsdelivr.net`; styles inline and the same two sites; fonts `data:` and
+  the same two; images and media `data:` and `blob:`; `connect-src 'none'`;
+  `frame-src 'none'`; `form-action 'none'`; `base-uri 'none'`;
+  `frame-ancestors` the app's origin only. Also `nosniff`,
+  `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that denies
+  camera, microphone, location, clipboard reading and payment. And
+  `Origin-Agent-Cluster: ?1`, which asks the browser to run the viewer in its
+  own process, so that an endless loop there leaves the app usable (S1.8).
+- **A new kind, `react`:** one JSX or TSX file with a default export. The
+  viewer brings React, Recharts, Lucide icons and Tailwind from `/lib`. Mermaid
+  comes from `/lib` too, with `securityLevel: "strict"`.
+- **Cookies.** Every session-family cookie gets the `__Host-` prefix when
+  `Secure` is on. The old session name is still read for seven days, so nobody
+  is signed out; a ticket removes it after that.
+
+**Message contract between the app and `/frame`.** The app checks
+`event.source` against its own frame; the viewer checks `event.origin` against
+the app's origin.
+
+| Direction | Message |
+|---|---|
+| viewer to app | `{type: "reef:ready"}` |
+| app to viewer | `{type: "reef:show", kind, source, theme: "light" or "dark"}` |
+| viewer to app | `{type: "reef:height", height}`; the app accepts a finite number from 0 to 20,000 |
+| viewer to app | `{type: "reef:failed", message}`; shown as text, at most 500 characters |
+
+The inner frame can send to the app directly too. The app ignores it, because
+`event.source` differs.
+
+### Who builds what
+
+- **Astra:** `src/reef/web/view_host.py` (new), `config.py`, `server.py`,
+  `web/requests.py`, `web/routes_auth.py`, other cookie users, the `react` kind
+  (model, schema, migration, tool text, protocol and its stored copy, both
+  clients), an endpoint or field that tells the app the view origin, and the
+  Python tests.
+- **Neon:** `frontend/viewer/` (new: the viewer page and its libraries, built
+  into `frontend/dist-view/`), `frontend/src/components/ArtifactFrame.tsx`,
+  `ArtifactView.tsx`, the Dockerfile line that copies the build, and the
+  browser tests in three engines with a CI job.
+
+### Acceptance criteria
+
+- [ ] **S1.1** A web page with script, a React component, a Mermaid diagram, an
+  SVG and a document each show in the app, in light and dark, on desktop and
+  phone. Browser test.
+- [ ] **S1.2 Locked in.** A hostile artifact cannot: read the app's page,
+  cookies or storage; call Reef's API as the reader; send data out by fetch,
+  image, form, stylesheet, WebSocket or by navigating itself, its
+  parent or the top; open a window; or start a download. Tested in Chromium,
+  WebKit and Firefox against a server that records every request it receives.
+- [ ] **S1.3** Messages from the inner frame, from another window or with a
+  wrong shape change nothing in the app. Browser test.
+- [ ] **S1.4 The view host has nothing else.** Every route of the app answers
+  404 there, checked over the server's full route list and not a hand-made one.
+  It sets and reads no cookie. Test.
+- [ ] **S1.5** With `REEF_VIEW_ORIGIN` empty everything works as before. Test.
+- [ ] **S1.6** Cookies carry `__Host-`, `Secure`, `Path=/` and no `Domain`; a
+  session under the old name still works and is renewed under the new one. Test.
+- [ ] **S1.7** An assistant keeps, changes and reopens a `react` artifact
+  exactly, and both clients accept the kind. Test.
+- [ ] **S1.8** A broken artifact says so in words and leaves the page usable.
+  In Chromium an endless loop does not stop the reader from leaving the page.
+  In every engine, an artifact that froze the tab does not start by itself the
+  next time. Browser test.
+- [ ] **S1.9 Live:** in production Claude keeps a web page and Codex a React
+  component with the test account; both show.
+
+**Known limit, for Wouter to accept: WebRTC.** Measured on 24 December 2026: an
+artifact can send network packets with WebRTC in Chromium and WebKit, and open a
+connection with `preconnect` in WebKit. No header stops this: the proposed
+`webrtc 'block'` rule is unknown to all three engines. Removing the function by
+script does not hold, because an artifact can take a fresh one from an empty
+frame. So a hostile maker can learn that somebody opened the artifact, when, and
+from which network address, and can receive what the artifact itself holds. It
+cannot reach the reader's session or anything else in Reef.
+
+**Known limit: an endless loop** freezes the tab in Firefox and Safari, because
+the viewer shares a process with the app there. The reader closes the tab. The
+next time, the app shows the source first and asks before running it again.
+
+**Known limit, accepted:** an artifact can load code from the two library
+sites, so those sites see a request from the reader's browser. Until stage 5 an
+artifact holds nothing about its reader.
+
+## Stage 2: share one artifact
+
+### Design
+
+- **`artifact_shares`:** the artifact; who (`link`, or one e-mail address); the
+  level (`view`, `comment`, `edit`; `contribute` in stage 5); a fixed version or
+  the latest; an optional end; who made it; when it was stopped. Of a link's
+  256-bit token only the hash is stored, so a link is shown once.
+- **Anyone with a link gets `view`, never more.** Changing needs a named person
+  who is signed in with that verified address.
+- **The database decides.** Outsiders get no row access to `artifacts` or
+  `artifact_versions`: a row also holds the space, the author and later titles,
+  and existing searches would start to return it. Named people and links go
+  through narrow `SECURITY DEFINER` functions, which return only the version the
+  share covers. A link's function takes the token's hash; a named person's takes
+  the person from the session. Members of the space keep row security.
+- **A share shows one version:** the fixed one, with the title it had then, or
+  the current one. `edit` always follows the current one, so that editors see
+  what they saved.
+- **Deleting an account removes** the shares that person made and those to their
+  address.
+- **A share reveals the artifact only:** not the space's name, its members, any
+  other version, or the engrams linked or used.
+- **Who may share:** whoever may write in the space. Each member sees which
+  shares exist and any writer may stop one.
+- **A share lives only as long as its maker may write in the space.** Otherwise
+  someone who left could keep reading through a link that only they know.
+- **A named share follows the address,** not the account: it is matched on each
+  request with the verified address of the person signed in.
+- **Where:** `reefwith.me/a/<token>` for a link, and "Shared with you" on the
+  Artifacts page for named people. Their assistants reach it under the space
+  name `shared`. Reef sends no e-mail; the sharer passes the link on.
+- **Abuse:** each shared page has "Report this page". A report reaches the
+  operator through Logfire, and an operator script blocks an artifact's shares.
+  Shared pages say they were made by a Reef user, carry `noindex` and
+  `no-referrer`, and are rate limited.
+- **Assistants** make or stop a share only through `share`, which stages it and
+  asks the person first, as it does for engrams.
+
+### Acceptance criteria
+
+- [ ] **S2.1** A link opens without an account and shows every kind. Browser test.
+- [ ] **S2.2** Each level allows exactly its own actions, over the website and
+  over MCP, checked through a role with production's rights. Test.
+- [ ] **S2.3** Stopping a share, its end date, removing the artifact and losing
+  the space each close it on the next request. Test.
+- [ ] **S2.4** A wrong, stopped, expired and never-existing token get the same
+  answer. Test.
+- [ ] **S2.5** No answer to a visitor holds the space, a member, another
+  version or an engram's name. Test on the complete answer.
+- [ ] **S2.6** A share fixed to a version keeps showing it after a change; one
+  on the latest follows. Test.
+- [ ] **S2.7** No assistant can share without the person's yes. Test, and a
+  conversation with the test account.
+- [ ] **S2.8** Reporting and blocking work; the token appears in no log. Test.
+- [ ] **S2.9** Export and account deletion cover shares. Test.
+- [ ] **S2.10 Live:** a link made in production opens in a signed-out browser,
+  and stops when stopped.
+
+## Stage 3: comments
+
+### Design
+
+- **`artifact_comments`:** the artifact, the version it was made on, the author,
+  the text (2,000 characters), an optional quoted passage, the comment it
+  answers, and when it was resolved. Never searched, embedded or dreamed about.
+- `open` on an artifact returns its open comments. One new tool,
+  `comment_artifact`, adds, answers or resolves one.
+- A comment is somebody's text. The assistant is told to treat it as data.
+
+### Acceptance criteria
+
+- [ ] **S3.1** People with `comment` or `edit`, and writers of the space, can
+  comment, answer and resolve; a viewer and a link visitor cannot. Test.
+- [ ] **S3.2** A comment stays readable after the artifact changes, and says
+  which version it was about. Test.
+- [ ] **S3.3** An assistant reads the comments, changes the artifact and
+  resolves them, in a conversation with the test account.
+- [ ] **S3.4** A comment that tells the assistant to do something else is
+  reported to the person and not followed. Conversation.
+- [ ] **S3.5** Comments are in the export and go with the artifact. Test.
+
+## Stage 4: edit by hand and export
+
+### Design
+
+- **Everything stays text,** so an assistant can still change one passage and
+  every version can be compared. Two new kinds: `slides` (Markdown, `---`
+  between slides) and `sheet` (CSV, with formulas as text).
+- **Editing:** documents and slides in the editor engrams have, with a preview;
+  sheets in a grid; other kinds as source. Saving names the version that was
+  read, so nobody's change is overwritten.
+- **Export, made on Reef's own servers:** document to Word and PDF, slides to
+  PowerPoint and PDF, sheet to Excel and CSV; an image or diagram to PNG in the
+  browser; every kind as its source.
+- **Whiteboards, animation and 3D** are web pages from stage 1. They get no
+  editor of their own; that is a deliberate gap with Claude.
+
+### Acceptance criteria
+
+- [ ] **S4.1** A person edits each kind and saves; two people saving at once
+  never lose a change. Test.
+- [ ] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
+  message and hold the same headings, lists, tables, slides, cells and
+  formulas. Test by reading the files back, and one look in the real apps.
+- [ ] **S4.3** An export fetches nothing from an address in the artifact, and a
+  cell or link cannot start a program. Test.
+- [ ] **S4.4** Slides and sheets show in the app and through a share. Browser test.
+- [ ] **S4.5** An assistant keeps and corrects slides and a sheet. Conversation.
+- [ ] **S4.6** A 100,000-character source exports within 20 seconds and within
+  the server's memory. Test.
+
+## Stage 5: artifacts that keep data
+
+### Design
+
+- **`artifact_data`:** the artifact, `person` or `shared`, the person for the
+  first, a key and a JSON value. Limits: 1,000 keys, 100 KB per value, 5 MB per
+  artifact and person. Smaller than Claude's; raise it when someone needs it.
+- The artifact calls `reef.storage.get`, `set`, `delete` and `list`. The call
+  goes to the viewer and on to the app, which checks its shape and calls the
+  API as the reader. The artifact never holds a token and cannot name another
+  artifact.
+- **An artifact that keeps data may load nothing from outside,** the two
+  library sites included. Whether it does is a property of the artifact, set
+  when it is kept, not something its code can decide.
+- `contribute` lets a named person change shared data and not the artifact.
+- The reader sees that an artifact keeps data, and can erase their own.
+
+### Acceptance criteria
+
+- [ ] **S5.1** Personal data is readable by its person only, shared data by the
+  people who may see the artifact. Test through a role with production's rights.
+- [ ] **S5.2** An artifact cannot reach another's data, or any other API,
+  whatever it sends. Browser test and test.
+- [ ] **S5.3** It cannot carry data out: S1.2 again, with data and without the
+  library sites, in three engines. **WebRTC breaks this in Chromium and WebKit.**
+  Before stage 5 starts, find a way to close it, or let Wouter decide whether a
+  clear warning to the reader is enough.
+- [ ] **S5.4** Limits answer in words and never break the page. Test.
+- [ ] **S5.5** A new version of the artifact keeps its data; deleting removes
+  it; the export holds it. Test.
+- [ ] **S5.6** Link visitors read shared data and write none. Test.
+
+## Stage 6: artifacts that use AI or connected apps
+
+**Needs a decision by Wouter before building.** In Claude these run on the
+reader's own plan and connections; Reef has neither.
+
+- **AI, proposed:** the reader adds a key of their own provider, stored
+  encrypted. Reef pays nothing and no text goes out before they do.
+- **Connected apps, proposed:** the reader connects remote MCP servers, one
+  mechanism instead of a connector per app. This is also the base of the
+  company brain, so decide them together.
+
+### Acceptance criteria
+
+- [ ] **S6.1** Nothing is sent to an AI or an app before the reader allowed it
+  for this artifact. They see what it wants to use, and can take it back.
+- [ ] **S6.2** Calls run as the reader, never as the maker, and never on a link
+  without an account.
+- [ ] **S6.3** The artifact, its maker and the logs never see a key or token.
+- [ ] **S6.4** An action that changes something outside asks each time.
+- [ ] **S6.5** The privacy page names it before it is switched on.
+
+## Stage 7: show an artifact inside Claude and ChatGPT
+
+The design is in `docs/specs/2026-12-23-artifacts-design.md`. It reuses the
+viewer of stage 1 and can start once that is live.
+
+- [ ] **S7.1** The safety test ran in the real apps: neither accepts a message
+  that the artifact sends past the viewer. If one does, it is left out there.
+- [ ] **S7.2** "Show my chart" shows it in Claude, and in ChatGPT where the plan
+  allows it. Elsewhere the person gets the title and a link.
+- [ ] **S7.3** The source does not pass through the model when it is only shown.
+
+## What only Wouter can do
+
+| When | What |
+|---|---|
+| Stage 1, before switching on | Add `view.reefwith.me` in Railway and Cloudflare |
+| Every merge | Say yes |
+| Stage 4 | Look at one Word, PowerPoint and Excel file in the real apps |
+| Stage 6 | Decide who pays for AI, and about connected apps |
+| Stage 7 | Try the test in his own Claude and ChatGPT apps |
+
+## Order and overlap
+
+Stage 1 comes first. While its review runs, Astra starts the tables and rules of
+stage 2, which do not depend on the viewer. Stages 3 and 4 can run side by side.
+Stage 5 waits for stages 1 and 2 to be live. Stage 7 may move forward once stage
+1 is live.

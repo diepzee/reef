@@ -56,7 +56,10 @@ def test_renewal_moves_the_session_to_the_new_cookie_name():
         response, Principal(person_id=uuid4(), email="a@b.com"), secure=True
     )
     headers = response.headers.getlist("set-cookie")
-    assert any(h.startswith("reef_session=") and "Max-Age=0" not in h for h in headers)
+    assert any(
+        h.startswith("__Host-reef_session=") and "Max-Age=0" not in h for h in headers
+    )
+    assert any(h.startswith("reef_session=") and "Max-Age=0" in h for h in headers)
     assert any(h.startswith("rif_session=") and "Max-Age=0" in h for h in headers)
 
 
@@ -107,3 +110,54 @@ def test_set_session_cookie():
     assert "HttpOnly" in header
     assert "SameSite=lax" in header.lower() or "samesite=lax" in header.lower()
     assert "Secure" in header
+
+
+def test_host_cookie_wins_over_plain_and_former_names():
+    """The host-only session wins even when an older cookie appears first."""
+    pid = uuid4()
+    token = seal(pid, "new@b.com", secret="test-secret")
+    old = seal(uuid4(), "old@b.com", secret="test-secret")
+    request = _request(
+        {
+            "cookie": f"reef_session={old}; rif_session={old}; __Host-reef_session={token}"
+        }
+    )
+    assert principal_from_request(request).person_id == pid
+
+
+def test_invalid_host_cookie_does_not_fall_back():
+    """An invalid preferred name never selects a lower-trust cookie."""
+    token = seal(uuid4(), "old@b.com", secret="test-secret")
+    for bad in ("", "broken"):
+        with pytest.raises(Unauthenticated):
+            principal_from_request(
+                _request({"cookie": f"__Host-reef_session={bad}; reef_session={token}"})
+            )
+
+
+@pytest.mark.parametrize("secure", [True, False])
+def test_session_names_and_clearing(secure):
+    """New secure sessions use host-only names; clearing removes all names."""
+    from http.cookies import SimpleCookie
+
+    from reef.web.requests import clear_session_cookie
+
+    response = Response()
+    set_session_cookie(
+        response, Principal(person_id=uuid4(), email="a@b.com"), secure=secure
+    )
+    active = SimpleCookie(response.headers.getlist("set-cookie")[0])
+    [name] = active
+    assert name == ("__Host-reef_session" if secure else "reef_session")
+    assert bool(active[name]["secure"]) is secure
+    assert active[name]["path"] == "/"
+    assert not active[name]["domain"]
+    cleared = Response()
+    clear_session_cookie(cleared)
+    names = {
+        header.split("=", 1)[0] for header in cleared.headers.getlist("set-cookie")
+    }
+    assert names == {"__Host-reef_session", "reef_session", "rif_session"}
+    assert all(
+        "Max-Age=0" in header for header in cleared.headers.getlist("set-cookie")
+    )

@@ -89,6 +89,44 @@ async def test_named_command_calls_exact_mcp_tool(monkeypatch, tmp_path, capsys)
     assert json.loads(capsys.readouterr().out) == {"spaces": []}
 
 
+async def test_keep_react_source_exactly(monkeypatch, tmp_path):
+    """The Python client accepts react and preserves its source bytes."""
+    source = "export default () => <b>café 🐟</b>;  \r\n"
+    path = tmp_path / "chart.tsx"
+    path.write_bytes(source.encode())
+    assert (
+        await _call(
+            monkeypatch,
+            tmp_path,
+            [
+                "keep-artifact",
+                "personal",
+                str(path),
+                "--kind",
+                "react",
+                "--title",
+                "Chart",
+                "--description",
+                "A fish",
+            ],
+        )
+        == 0
+    )
+    name, arguments = FakeClient.calls[-1]
+    assert name == "keep_artifact"
+    assert arguments["kind"] == "react"
+    assert arguments["source"] == source
+
+
+def test_react_is_explained_in_python_client_help(capsys):
+    """An assistant sees the supported kind before preparing its file."""
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["keep-artifact", "--help"])
+    help_text = capsys.readouterr().out
+    assert "react" in help_text
+    assert "default export" in help_text
+
+
 async def _call(monkeypatch, tmp_path, argv, result=None):
     """Run one named command against the fake client.
 

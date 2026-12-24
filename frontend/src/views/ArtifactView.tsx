@@ -1,32 +1,46 @@
 /**
  * A single artifact: a preview where that is safe, its source and its history.
  *
- * The source is somebody else's HTML, SVG or script, so it never becomes part
- * of this page as it is. An SVG is shown as an image, where browsers run no
- * script and load nothing from outside. Markdown takes the sanitized route
- * engrams take, and an image from another site becomes a link: loading it
- * would tell that site who opened the artifact, and when.
- * HTML and Mermaid show their source only: the viewer that runs them needs an
- * address of its own.
+ * The source is somebody else's HTML, SVG, React or diagram, so it never
+ * becomes part of this page as it is. An SVG is shown as an image, where
+ * browsers run no script and load nothing from outside. Markdown takes the
+ * sanitized route engrams take, and an image from another site becomes a link:
+ * loading it would tell that site who opened the artifact, and when.
+ * HTML, Mermaid and React run in a locked frame served from the viewer origin
+ * when `view_origin` is configured; when it is null they stay source-only.
  */
 
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
+import { freezeKey } from "../artifactFreezeGuard";
+import { ArtifactFrame, type FrameArtifactKind } from "../components/ArtifactFrame";
 import { kindName } from "../components/ArtifactRows";
 import { engramMetaSentence } from "../components/engramMeta";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
+import { useMe } from "../useMe";
 
 /** What to say about a source that is no longer what it was. */
 const STATE_NOTES = { unchanged: "", changed: " (changed since)", replaced: " (replaced)" };
 
-const PREVIEWED = ["svg", "markdown"];
+const INLINE_PREVIEWED = ["svg", "markdown"];
+const FRAME_PREVIEWED: readonly FrameArtifactKind[] = ["html", "mermaid", "react"];
+
+const UNSHOWN_PLURALS: Record<string, string> = {
+  html: "web pages",
+  mermaid: "diagrams",
+  react: "interactive pages",
+};
 
 type Tab = "preview" | "source" | "history";
+
+function isFrameKind(kind: string): kind is FrameArtifactKind {
+  return (FRAME_PREVIEWED as readonly string[]).includes(kind);
+}
 
 /** Where the root element starts, past an XML declaration, comments and doctype. */
 const SVG_ROOT = /^((?:\s|<\?[^]*?\?>|<!--[^]*?-->|<![^-][^>]*>)*<svg)(?=[\s/>])/;
@@ -56,9 +70,12 @@ export default function ArtifactView() {
 
 function ArtifactPage({ space, id }: { space: string; id: string }) {
   const isPersonal = space === "personal";
+  const { me } = useMe();
+  const viewOrigin = me?.view_origin || null;
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
+  const [fullWindow, setFullWindow] = useState(false);
 
   const load = useCallback(
     () =>
@@ -83,12 +100,23 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (!fullWindow) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setFullWindow(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [fullWindow]);
+
   if (error && artifact === null) return <div className="notice">{error}</div>;
   if (artifact === null) return <p className="muted">Loading…</p>;
 
-  const previewed = PREVIEWED.includes(artifact.artifact_kind);
+  const previewed =
+    INLINE_PREVIEWED.includes(artifact.artifact_kind) ||
+    (isFrameKind(artifact.artifact_kind) && viewOrigin !== null);
   const tabs: Tab[] = previewed ? ["preview", "source", "history"] : ["source", "history"];
-  const shown = tab ?? tabs[0];
+  const shown = tab && tabs.includes(tab) ? tab : tabs[0]!;
 
   return (
     <div>
@@ -114,26 +142,66 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
         </p>
         <p>{artifact.description}</p>
 
-        <div className="segview artifact-tabs" role="group" aria-label="Show">
-          {tabs.map((name) => (
+        <div className="artifact-tabs-row">
+          <div className="segview artifact-tabs" role="group" aria-label="Show">
+            {tabs.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={`seg ${shown === name ? "seg-active" : ""}`}
+                aria-pressed={shown === name}
+                onClick={() => {
+                  setTab(name);
+                  if (name !== "preview") setFullWindow(false);
+                }}
+              >
+                {name[0]!.toUpperCase() + name.slice(1)}
+              </button>
+            ))}
+          </div>
+          {shown === "preview" && (
             <button
-              key={name}
               type="button"
-              className={`seg ${shown === name ? "seg-active" : ""}`}
-              aria-pressed={shown === name}
-              onClick={() => setTab(name)}
+              className="artifact-expand"
+              onClick={() => setFullWindow(true)}
             >
-              {name[0]!.toUpperCase() + name.slice(1)}
+              Full window
             </button>
-          ))}
+          )}
         </div>
 
-        {shown === "preview" && <Preview key={artifact.version} artifact={artifact} space={space} />}
+        {shown === "preview" && (
+          <div
+            className={fullWindow ? "artifact-fullscreen" : "artifact-stage"}
+            role={fullWindow ? "dialog" : undefined}
+            aria-modal={fullWindow ? true : undefined}
+            aria-label={fullWindow ? artifact.title : undefined}
+          >
+            {fullWindow && (
+              <div className="artifact-fullscreen-bar">
+                <span className="artifact-fullscreen-title">{artifact.title}</span>
+                <button type="button" onClick={() => setFullWindow(false)}>
+                  Close
+                </button>
+              </div>
+            )}
+            <div className={fullWindow ? "artifact-fullscreen-body" : undefined}>
+              <Preview
+                key={artifact.version}
+                artifact={artifact}
+                space={space}
+                id={id}
+                viewOrigin={viewOrigin}
+                fullWindow={fullWindow}
+              />
+            </div>
+          </div>
+        )}
         {shown === "source" && (
           <div className="page-body">
             {!previewed && (
               <p className="disclosure">
-                Reef cannot show {artifact.artifact_kind === "html" ? "web pages" : "diagrams"} yet.
+                Reef cannot show {UNSHOWN_PLURALS[artifact.artifact_kind] ?? "this kind"} yet.
                 Ask your assistant to open this one, or copy the source.
               </p>
             )}
@@ -202,7 +270,19 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function Preview({ artifact, space }: { artifact: Artifact; space: string }) {
+function Preview({
+  artifact,
+  space,
+  id,
+  viewOrigin,
+  fullWindow,
+}: {
+  artifact: Artifact;
+  space: string;
+  id: string;
+  viewOrigin: string | null;
+  fullWindow: boolean;
+}) {
   const [broken, setBroken] = useState(false);
   const navigate = useNavigate();
 
@@ -221,6 +301,18 @@ function Preview({ artifact, space }: { artifact: Artifact; space: string }) {
         onClick={follow}
         // Safe: renderMarkdown runs it through DOMPurify.
         dangerouslySetInnerHTML={{ __html: renderMarkdown(artifact.source, space, true) }}
+      />
+    );
+  }
+  if (isFrameKind(artifact.artifact_kind) && viewOrigin !== null) {
+    return (
+      <ArtifactFrame
+        viewOrigin={viewOrigin}
+        kind={artifact.artifact_kind}
+        source={artifact.source}
+        title={artifact.title}
+        fullWindow={fullWindow}
+        guardKey={freezeKey(space, id, artifact.version)}
       />
     );
   }

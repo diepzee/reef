@@ -9,6 +9,7 @@ import type { ArtifactMeta } from "../types";
 /** What a person calls each kind. */
 const KINDS: Record<string, string> = {
   html: "Web page",
+  react: "Interactive",
   svg: "Image",
   mermaid: "Diagram",
   markdown: "Document",

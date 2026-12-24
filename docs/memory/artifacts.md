@@ -43,7 +43,15 @@ Facts in it that matter belong in an engram.
 - **What the preview shows.** An SVG is loaded as an image, where a browser runs
   no script and fetches nothing. Markdown takes the sanitized route engrams
   take, but an image from another site becomes a link: loading it would tell
-  that site who opened the artifact. HTML and Mermaid show their source only.
+  that site who opened the artifact.
+- **Web pages, React components and Mermaid diagrams** run in two locked frames
+  from `view.reefwith.me`, a host that serves the viewer and answers 404 to
+  everything else. The app hands the source over in a message, so the viewer has
+  no session and no address holds a source or an id. While `REEF_VIEW_ORIGIN` is
+  empty the app shows their source only. If an artifact froze the page, the app
+  asks before it runs that version again.
+- **React** is one JSX or TSX file with a default export. The viewer brings
+  React, Recharts, Lucide icons and Tailwind.
 - **Finding.** `recall` and `search` add at most three artifacts after their
   ordinary results. First come those whose title or description matches the
   words, in English or Dutch. Common words of either language do not count.
@@ -59,7 +67,9 @@ Facts in it that matter belong in an engram.
   every version.
 
 The code is in `artifacts.py` (storage and search), `artifact_schema.py`
-(tables and rights) and `methods/artifacts.py` (what the tools do).
+(tables and rights), `methods/artifacts.py` (what the tools do),
+`web/view_host.py` (the viewer's host and its policy) and `frontend/viewer/`
+(the viewer). `just test-viewer` tries to break out of it in three browsers.
 
 ## Limits
 
@@ -82,9 +92,13 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 
 ## Known limits and open work
 
-- The website does not show web pages and Mermaid diagrams yet. There is no
-  public link and no showing inside the assistant yet. The design describes these as later
-  steps.
+- There is no public link and no showing inside the assistant yet. The plan
+  describes these as later stages.
+- A hostile artifact can use WebRTC in Chromium and Safari to tell its maker
+  that it was opened, and from which network address. No browser rule stops
+  that. It cannot reach the reader's session or anything else in Reef.
+- An endless loop freezes the tab in Firefox and Safari. In Chromium the app
+  stays usable.
 - A question in another language than the description may miss an artifact.
   The list in `load_index` covers part of that.
 - A link always opens the latest version, and only within one space.
@@ -92,4 +106,5 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 
 ## Links
 
+- Plan for parity with Claude: [`2026-12-24-artifact-parity.md`](../plans/2026-12-24-artifact-parity.md)
 - Design: [`2026-12-23-artifacts-design.md`](../specs/2026-12-23-artifacts-design.md)
