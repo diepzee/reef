@@ -1,3 +1,10 @@
+## [3.7.0](https://github.com/diepzee/reef/compare/v3.6.0...v3.7.0) (2026-12-24)
+
+### Features
+
+* **app:** show artifacts in the app, and describe them on the website (RUG-204) ([#367](https://github.com/diepzee/reef/issues/367)) ([b58affe](https://github.com/diepzee/reef/commit/b58affe5320ea7c6ad537ba43e47e2703bd6b775))
+* **artifacts:** link to them from engrams, and give them a page (RUG-204) ([#365](https://github.com/diepzee/reef/issues/365)) ([c4c7a40](https://github.com/diepzee/reef/commit/c4c7a4034b0c954a78b02eec55681a8704d3c257))
+
 ## [3.6.0](https://github.com/diepzee/reef/compare/v3.5.0...v3.6.0) (2026-12-24)
 
 ### Features

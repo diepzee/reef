@@ -237,7 +237,7 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         if statement.startswith("CREATE OR REPLACE FUNCTION")
         and " RETURNS trigger" in statement
     }
-    assert len(share_triggers) == 4
+    assert len(share_triggers) == 5  # Includes the serialized live-share cap.
     assert set(MIGRATION.STATEMENTS[1:]) | share_triggers == declared
     text = " ".join(MIGRATION.STATEMENTS + MIGRATION.BACKWARDS)
     assert "DROP" not in text and "CREATE TRIGGER" not in text
