@@ -26,10 +26,16 @@ const FRAME_HEADERS_PATH = join(import.meta.dirname, "frame-headers.json");
 const FRAME_DATA_HEADERS_PATH = join(import.meta.dirname, "frame-data-headers.json");
 const SHARE_HEADERS_PATH = join(import.meta.dirname, "share-headers.json");
 
-export interface TestArtifactDataState {
-  consent: "own" | "allowed" | "ask";
+/**
+ * What the server knows about an artifact's saved data. The reader's consent is
+ * worked out from it, as in `src/reef/data_schema.py`, and never set by hand.
+ */
+export interface TestArtifactData {
+  /** Everybody but the reader who wrote a version up to this one; null for a deleted account. */
+  makers: (string | null)[];
   may_write_shared: boolean;
-  author_name: string | null;
+  /** False when the version in use keeps no data. */
+  keeps?: boolean;
 }
 
 export interface TestArtifact {
@@ -41,7 +47,7 @@ export interface TestArtifact {
   source: string;
   version: number;
   updated_at: string;
-  data?: TestArtifactDataState | null;
+  data?: TestArtifactData | null;
 }
 
 export interface RecordedRequest {
@@ -88,7 +94,7 @@ export interface TestSharedWithMe {
   version: number;
   created_at: string;
   level: "view" | "comment" | "contribute" | "edit";
-  data?: TestArtifactDataState | null;
+  data?: TestArtifactData | null;
 }
 
 export interface TestArtifactComment {
@@ -207,6 +213,8 @@ export class ViewerTestHarness {
 
   public personalData = new Map<string, Map<string, string>>();
   public sharedData = new Map<string, Map<string, string>>();
+  /** The makers the reader accepted, per artifact or share. */
+  public accepted = new Map<string, Set<string | null>>();
   public dataCallDelayMs = 0;
   public nextDataError: { status: number; error: string; detail: string } | null = null;
 
@@ -276,6 +284,7 @@ export class ViewerTestHarness {
   resetData(): void {
     this.personalData.clear();
     this.sharedData.clear();
+    this.accepted.clear();
     this.dataCallDelayMs = 0;
     this.nextDataError = null;
   }
@@ -485,6 +494,16 @@ export class ViewerTestHarness {
         sendJson(res, 404, { error: "not_found" });
         return;
       }
+      if (version !== link.version) {
+        sendJson(res, 409, { error: "version_conflict" });
+        return;
+      }
+      if (this.nextDataError) {
+        const err = this.nextDataError;
+        this.nextDataError = null;
+        sendJson(res, err.status, { error: err.error });
+        return;
+      }
       sendJson(res, 200, { items: link.sharedItems ?? {} });
       return;
     }
@@ -601,35 +620,12 @@ export class ViewerTestHarness {
     if (sharedDataConsentMatch) {
       const shareId = decodeURIComponent(sharedDataConsentMatch[1]!);
       const found = this.sharedWithMe.get(shareId);
-      if (!found || !found.data) {
+      if (!found) {
         sendJson(res, 404, { error: "not_found" });
         return;
       }
-      if (method === "PUT") {
-        const body = await readJsonBody(req);
-        this.dataRequests.push({
-          path: pathname,
-          method,
-          csrf: String(req.headers["x-reef-csrf"] ?? ""),
-          body,
-        });
-        found.data = { ...found.data, consent: "allowed" };
-        res.writeHead(204);
-        res.end();
-        return;
-      }
-      if (method === "DELETE") {
-        this.dataRequests.push({
-          path: pathname,
-          method,
-          csrf: String(req.headers["x-reef-csrf"] ?? ""),
-          body: {},
-        });
-        found.data = { ...found.data, consent: "ask" };
-        res.writeHead(204);
-        res.end();
-        return;
-      }
+      await this.handleConsent(req, pathname, res, `shared:${shareId}`, found.version, found.data ?? null);
+      return;
     }
 
     const sharedDataMatch = /^\/api\/shared\/([^/]+)\/data$/.exec(pathname);
@@ -671,7 +667,10 @@ export class ViewerTestHarness {
         return;
       }
       if (method === "GET") {
-        sendJson(res, 200, found);
+        sendJson(res, 200, {
+          ...found,
+          data: this.dataPayload(`shared:${shareId}`, found.data ?? null, true),
+        });
         return;
       }
       if (method === "PUT") {
@@ -821,35 +820,12 @@ export class ViewerTestHarness {
       const space = decodeURIComponent(artifactDataConsentMatch[1]!);
       const id = decodeURIComponent(artifactDataConsentMatch[2]!);
       const found = this.artifacts.get(`${space}/${id}`);
-      if (!found || !found.data) {
+      if (!found) {
         sendJson(res, 404, { error: "not_found" });
         return;
       }
-      if (method === "PUT") {
-        const body = await readJsonBody(req);
-        this.dataRequests.push({
-          path: pathname,
-          method,
-          csrf: String(req.headers["x-reef-csrf"] ?? ""),
-          body,
-        });
-        found.data = { ...found.data, consent: "allowed" };
-        res.writeHead(204);
-        res.end();
-        return;
-      }
-      if (method === "DELETE") {
-        this.dataRequests.push({
-          path: pathname,
-          method,
-          csrf: String(req.headers["x-reef-csrf"] ?? ""),
-          body: {},
-        });
-        found.data = { ...found.data, consent: "ask" };
-        res.writeHead(204);
-        res.end();
-        return;
-      }
+      await this.handleConsent(req, pathname, res, `${space}/${id}`, found.version, found.data ?? null);
+      return;
     }
 
     const artifactDataMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/data$/.exec(pathname);
@@ -1069,7 +1045,7 @@ export class ViewerTestHarness {
         source: found.source,
         version: found.version,
         updated_at: found.updated_at,
-        data: found.data ?? null,
+        data: this.dataPayload(key, found.data ?? null, false),
       });
       return;
     }
@@ -1111,13 +1087,75 @@ export class ViewerTestHarness {
     res.end("Not Found");
   }
 
+  private consentOf(storeKey: string, data: TestArtifactData): "own" | "allowed" | "ask" | "off" {
+    if (data.keeps === false) return "off";
+    if (data.makers.length === 0) return "own";
+    const accepted = this.accepted.get(storeKey);
+    return data.makers.every((maker) => accepted?.has(maker)) ? "allowed" : "ask";
+  }
+
+  /** The `data` field of an artifact answer, like `reef_data_metadata`. */
+  private dataPayload(storeKey: string, data: TestArtifactData | null, named: boolean) {
+    if (!data) return null;
+    const consent = this.consentOf(storeKey, data);
+    const accepted = this.accepted.get(storeKey) ?? new Set();
+    if (
+      consent === "off" &&
+      !this.personalData.has(storeKey) &&
+      !(data.may_write_shared && this.sharedData.has(storeKey)) &&
+      accepted.size === 0
+    ) {
+      return null;
+    }
+    return {
+      consent,
+      may_write_shared: data.may_write_shared,
+      authors: named ? null : data.makers.filter((maker) => !accepted.has(maker)),
+    };
+  }
+
+  private async handleConsent(
+    req: IncomingMessage,
+    path: string,
+    res: ServerResponse,
+    storeKey: string,
+    currentVersion: number,
+    data: TestArtifactData | null,
+  ): Promise<void> {
+    const method = req.method ?? "GET";
+    const csrf = String(req.headers["x-reef-csrf"] ?? "");
+    const body = method === "PUT" ? await readJsonBody(req) : {};
+    this.dataRequests.push({ path, method, csrf, body });
+    if (method === "PUT") {
+      if (!data || data.keeps === false) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (body.version !== currentVersion) {
+        sendJson(res, 409, {
+          error: "version_conflict",
+          detail: "The artifact version changed. Reload before using saved data.",
+        });
+        return;
+      }
+      this.accepted.set(
+        storeKey,
+        new Set([...(this.accepted.get(storeKey) ?? []), ...data.makers]),
+      );
+    } else {
+      this.accepted.delete(storeKey);
+    }
+    res.writeHead(204);
+    res.end();
+  }
+
   private async handleDataEndpoint(
     req: IncomingMessage,
     url: URL,
     res: ServerResponse,
     storeKey: string,
     currentVersion: number,
-    dataState: TestArtifactDataState | null,
+    dataState: TestArtifactData | null,
   ): Promise<void> {
     const method = (req.method ?? "GET").toUpperCase();
     const csrf = String(req.headers["x-reef-csrf"] ?? "");
@@ -1159,19 +1197,25 @@ export class ViewerTestHarness {
       return;
     }
 
-    if (!dataState) {
-      sendJson(res, 404, { error: "not_found", detail: "This artifact does not keep data." });
+    if (!dataState || dataState.keeps === false) {
+      sendJson(res, 404, {
+        error: "not_found",
+        detail: "Saved data is not available for this artifact.",
+      });
       return;
     }
     if (body.version !== currentVersion) {
       sendJson(res, 409, {
         error: "version_conflict",
-        detail: "A newer version of this artifact was saved. Reload to keep saving.",
+        detail: "The artifact version changed. Reload before using saved data.",
       });
       return;
     }
-    if (dataState.consent !== "own" && dataState.consent !== "allowed") {
-      sendJson(res, 403, { error: "data_consent", detail: "Allow this artifact to save data first." });
+    if (this.consentOf(storeKey, dataState) === "ask") {
+      sendJson(res, 403, {
+        error: "data_consent",
+        detail: "Allow the people who made or changed this artifact before reading or saving data.",
+      });
       return;
     }
 
@@ -1183,7 +1227,7 @@ export class ViewerTestHarness {
     if (shared && (op === "set" || op === "delete") && !dataState.may_write_shared) {
       sendJson(res, 403, {
         error: "data_read_only",
-        detail: "You can read shared data here, not change it.",
+        detail: "You may read shared data but may not change it.",
       });
       return;
     }

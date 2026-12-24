@@ -10,7 +10,7 @@
 
 import { useMemo, useState, type MouseEvent } from "react";
 
-import type { StorageBridge } from "../artifactStorage";
+import type { AppStorageQueue, StorageBridge } from "../artifactStorage";
 import { isFrameKind, svgImage } from "../artifactSvg";
 import { slugify } from "../engramOutline";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
@@ -35,8 +35,8 @@ export interface ArtifactPreviewProps {
   dataEnabled?: boolean;
   /** App-side bridge answering validated `reef:storage` calls. */
   storageBridge?: StorageBridge;
-  /** Incrementing counter to force a fresh `reef:show` (e.g. after erasing data). */
-  showResetKey?: number;
+  /** Per-artifact queue kept outside the frame. */
+  storageQueue?: AppStorageQueue;
   onWikiNavigate?: (to: string) => void;
 }
 
@@ -52,7 +52,7 @@ export function ArtifactPreview({
   keepsData = false,
   dataEnabled = false,
   storageBridge,
-  showResetKey = 0,
+  storageQueue,
   onWikiNavigate,
 }: ArtifactPreviewProps) {
   const [broken, setBroken] = useState(false);
@@ -121,7 +121,7 @@ export function ArtifactPreview({
         keepsData={keepsData}
         dataEnabled={dataEnabled}
         storageBridge={storageBridge}
-        showResetKey={showResetKey}
+        storageQueue={storageQueue}
       />
     );
   }

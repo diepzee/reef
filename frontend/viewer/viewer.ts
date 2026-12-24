@@ -14,7 +14,7 @@
  */
 
 import { buildSrcdoc, canvasTheme, type Theme, type ViewerKind } from "./srcdoc";
-import { StorageQueue, validateStorageCall } from "./storage";
+import { validateStorageCall } from "./storage";
 
 const PLACEHOLDER = "__REEF_APP_ORIGIN__";
 const MAX_HEIGHT = 20_000;
@@ -93,24 +93,6 @@ export function startViewer(): void {
     );
   }
 
-  const storageQueue = new StorageQueue(
-    (show, id, call) => {
-      sendToApp({
-        type: "reef:storage",
-        show,
-        id,
-        op: call.op,
-        key: call.key ?? null,
-        value: call.value ?? null,
-        prefix: call.prefix ?? "",
-        shared: call.shared,
-      });
-    },
-    (id, ok, result, message) => {
-      replyStorageToInner(id, ok, result, message);
-    },
-  );
-
   function clearFrame() {
     if (currentFrame) {
       currentFrame.remove();
@@ -119,7 +101,6 @@ export function startViewer(): void {
     currentToken = null;
     currentDataEnabled = false;
     pendingRender = null;
-    storageQueue.reset(currentShow);
   }
 
   function show(
@@ -181,8 +162,7 @@ export function startViewer(): void {
           return;
         }
         if (typeof msg.ok !== "boolean") return;
-        storageQueue.complete(
-          msg.show,
+        replyStorageToInner(
           msg.id,
           msg.ok,
           msg.result,
@@ -241,7 +221,16 @@ export function startViewer(): void {
           replyStorageToInner(msg.id, false, undefined, validated.message);
           return;
         }
-        storageQueue.enqueue(msg.id, validated.call);
+        sendToApp({
+          type: "reef:storage",
+          show: currentShow,
+          id: msg.id,
+          op: validated.call.op,
+          key: validated.call.key ?? null,
+          value: validated.call.value ?? null,
+          prefix: validated.call.prefix ?? "",
+          shared: validated.call.shared,
+        });
       }
     }
   });

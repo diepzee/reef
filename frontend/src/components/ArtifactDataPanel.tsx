@@ -13,19 +13,38 @@ import type { ArtifactDataState } from "../types";
 
 export const WITHOUT_SAVING_NOTICE = "Nothing is saved. Do not enter anything private.";
 
-export function consentQuestionText(authorName: string | null, isShared: boolean): string {
-  const maker = isShared ? "The maker" : authorName || "Someone who left";
-  return `This artifact can remember what you enter. ${maker} made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?`;
+export function formatConsentAuthors(authors: (string | null)[] | null, isShared: boolean): string {
+  if (isShared || authors === null) return "somebody else";
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const author of authors) {
+    const label = author && author.trim() ? author : "someone who left";
+    if (!seen.has(label)) {
+      seen.add(label);
+      names.push(label);
+    }
+  }
+  if (names.length === 0) return "somebody else";
+  if (names.length === 1) return names[0]!;
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+export function consentQuestionText(authors: (string | null)[] | null, isShared: boolean): string {
+  const who = formatConsentAuthors(authors, isShared);
+  return `This artifact can remember what you enter. It was made or changed by ${who}. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?`;
 }
 
 export function ArtifactDataQuestion({
-  authorName,
+  authors,
   isShared,
+  notice = null,
   onAllow,
   onWithoutSaving,
 }: {
-  authorName: string | null;
+  authors: (string | null)[] | null;
   isShared: boolean;
+  notice?: string | null;
   onAllow: () => Promise<void>;
   onWithoutSaving: () => void;
 }) {
@@ -46,7 +65,12 @@ export function ArtifactDataQuestion({
 
   return (
     <section className="artifact-data-question" aria-label="Allow saved data">
-      <p className="artifact-data-question-text">{consentQuestionText(authorName, isShared)}</p>
+      <p className="artifact-data-question-text">{consentQuestionText(authors, isShared)}</p>
+      {notice && (
+        <div className="notice" role="status">
+          {notice}
+        </div>
+      )}
       {error && (
         <div className="notice" role="alert">
           {error}
@@ -108,13 +132,16 @@ export function ArtifactDataBar({
     }
   }
 
-  const summaryText = data.may_write_shared
-    ? "This artifact keeps data. It can save entries for you, or shared entries that everyone with access sees."
-    : "This artifact keeps data. It can save entries for you and read shared entries.";
+  const isOff = data.consent === "off";
+  const summaryText = isOff
+    ? "This version does not keep data, but saved data or permission from an earlier version is still here."
+    : data.may_write_shared
+      ? "This artifact keeps data. It can save entries for you, or shared entries that everyone with access sees."
+      : "This artifact keeps data. It can save entries for you and read shared entries.";
 
   return (
     <section className="artifact-data-controls" aria-label="Saved data controls">
-      {versionConflict && (
+      {versionConflict && !isOff && (
         <div className="notice artifact-data-conflict" role="alert">
           <span>A newer version of this artifact was saved. Reload to use saved data.</span>
           <button type="button" onClick={onReload}>
@@ -123,7 +150,7 @@ export function ArtifactDataBar({
         </div>
       )}
 
-      {withoutSaving && (
+      {withoutSaving && !isOff && (
         <div className="notice artifact-data-notice" role="status">
           <span>{WITHOUT_SAVING_NOTICE}</span>
           <button
@@ -170,7 +197,7 @@ export function ArtifactDataBar({
               Erase shared data
             </button>
           )}
-          {data.consent === "allowed" && (
+          {(data.consent === "allowed" || isOff) && (
             <button
               type="button"
               disabled={busy !== null}
@@ -178,7 +205,7 @@ export function ArtifactDataBar({
                 void runAction(
                   "stop",
                   onStopAllowing,
-                  null,
+                  isOff ? "Permission has been removed." : null,
                   "Could not stop allowing saved data right now. Try again.",
                 )
               }

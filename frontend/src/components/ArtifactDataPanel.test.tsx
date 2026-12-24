@@ -9,13 +9,13 @@ import { ArtifactDataBar, ArtifactDataQuestion } from "./ArtifactDataPanel";
 afterEach(cleanup);
 
 describe("ArtifactDataQuestion", () => {
-  test("shows exact member wording with author name and calls Allow / Show without saving", async () => {
+  test("shows exact member wording with authors list and calls Allow / Show without saving", async () => {
     const onAllow = mock(() => Promise.resolve());
     const onWithoutSaving = mock(() => {});
 
     render(
       <ArtifactDataQuestion
-        authorName="Alice"
+        authors={["Alice"]}
         isShared={false}
         onAllow={onAllow}
         onWithoutSaving={onWithoutSaving}
@@ -24,7 +24,7 @@ describe("ArtifactDataQuestion", () => {
 
     expect(
       screen.getByText(
-        "This artifact can remember what you enter. Alice made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+        "This artifact can remember what you enter. It was made or changed by Alice. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
       ),
     ).toBeTruthy();
 
@@ -35,10 +35,10 @@ describe("ArtifactDataQuestion", () => {
     await waitFor(() => expect(onAllow).toHaveBeenCalledTimes(1));
   });
 
-  test("falls back to Someone who left for a deleted member author and The maker for named shares", () => {
+  test("formats multiple authors, deleted accounts as someone who left, and named shares as somebody else", () => {
     const { rerender } = render(
       <ArtifactDataQuestion
-        authorName={null}
+        authors={["Alice", "Bob", null]}
         isShared={false}
         onAllow={async () => {}}
         onWithoutSaving={() => {}}
@@ -46,13 +46,27 @@ describe("ArtifactDataQuestion", () => {
     );
     expect(
       screen.getByText(
-        "This artifact can remember what you enter. Someone who left made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+        "This artifact can remember what you enter. It was made or changed by Alice, Bob and someone who left. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
       ),
     ).toBeTruthy();
 
     rerender(
       <ArtifactDataQuestion
-        authorName="Should Not Appear"
+        authors={[null]}
+        isShared={false}
+        onAllow={async () => {}}
+        onWithoutSaving={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText(
+        "This artifact can remember what you enter. It was made or changed by someone who left. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+      ),
+    ).toBeTruthy();
+
+    rerender(
+      <ArtifactDataQuestion
+        authors={null}
         isShared={true}
         onAllow={async () => {}}
         onWithoutSaving={() => {}}
@@ -60,22 +74,22 @@ describe("ArtifactDataQuestion", () => {
     );
     expect(
       screen.getByText(
-        "This artifact can remember what you enter. The maker made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+        "This artifact can remember what you enter. It was made or changed by somebody else. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
       ),
     ).toBeTruthy();
   });
 
-  test("renders author name as plain text, never HTML", () => {
+  test("renders author names as plain text, never HTML", () => {
     const { container } = render(
       <ArtifactDataQuestion
-        authorName="<img src=x onerror=alert(1)>"
+        authors={["<img src=x onerror=alert(1)>"]}
         isShared={false}
         onAllow={async () => {}}
         onWithoutSaving={() => {}}
       />,
     );
     expect(container.querySelector("img")).toBeNull();
-    expect(container.textContent).toContain("<img src=x onerror=alert(1)> made this version.");
+    expect(container.textContent).toContain("made or changed by <img src=x onerror=alert(1)>.");
   });
 });
 
@@ -83,7 +97,7 @@ describe("ArtifactDataBar", () => {
   const baseData: ArtifactDataState = {
     consent: "allowed",
     may_write_shared: true,
-    author_name: "Alice",
+    authors: [],
   };
 
   test("shows data status, Erase my data, Erase shared data (with confirm), and Stop allowing", async () => {
@@ -126,7 +140,7 @@ describe("ArtifactDataBar", () => {
   test("hides Erase shared data when may_write_shared is false and hides Stop allowing for own", () => {
     render(
       <ArtifactDataBar
-        data={{ consent: "own", may_write_shared: false, author_name: "Wouter" }}
+        data={{ consent: "own", may_write_shared: false, authors: [] }}
         withoutSaving={false}
         versionConflict={false}
         onAllow={async () => {}}
@@ -141,13 +155,32 @@ describe("ArtifactDataBar", () => {
     expect(screen.queryByRole("button", { name: "Stop allowing" })).toBeNull();
   });
 
+  test("consent off shows only the controls and says this version does not keep data", () => {
+    render(
+      <ArtifactDataBar
+        data={{ consent: "off", may_write_shared: true, authors: [] }}
+        withoutSaving={false}
+        versionConflict={false}
+        onAllow={async () => {}}
+        onStopAllowing={async () => {}}
+        onEraseMine={async () => {}}
+        onEraseShared={async () => {}}
+        onReload={() => {}}
+      />,
+    );
+    expect(screen.getByText(/This version does not keep data/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Erase my data" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Erase shared data" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Stop allowing" })).toBeTruthy();
+  });
+
   test("shows exact notice when showing without saving and offers Reload on version conflict", async () => {
     const onReload = mock(() => {});
     const onAllow = mock(() => Promise.resolve());
 
     render(
       <ArtifactDataBar
-        data={{ consent: "ask", may_write_shared: false, author_name: "Alice" }}
+        data={{ consent: "ask", may_write_shared: false, authors: ["Alice"] }}
         withoutSaving={true}
         versionConflict={true}
         onAllow={onAllow}

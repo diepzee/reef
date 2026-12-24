@@ -7,9 +7,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import {
+  AppStorageQueue,
   createApiStorageBridge,
   createPublicLinkStorageBridge,
   createRejectedStorageBridge,
+  type StorageCallOutcome,
+  type StorageCallRequest,
 } from "./artifactStorage";
 
 const realFetch = globalThis.fetch;
@@ -128,6 +131,194 @@ describe("createPublicLinkStorageBridge", () => {
     const del = await bridge({ op: "delete", key: "item:a", shared: true });
     expect(del.ok).toBe(false);
     expect(calls.length).toBe(1);
+  });
+
+  test("does not cache failed fetches, handles 409 with reload callback, and preserves __proto__ key", async () => {
+    let conflicts = 0;
+    const bridge = createPublicLinkStorageBridge({
+      token: "tok_retry",
+      version: 1,
+      onVersionConflict: () => {
+        conflicts += 1;
+      },
+    });
+
+    // 1. Transient failure is NOT cached; a later call tries again.
+    nextResponse = () => new Response(null, { status: 503 });
+    const first = await bridge({ op: "get", key: "__proto__", shared: true });
+    expect(first.ok).toBe(false);
+    expect(calls.length).toBe(1);
+
+    // 2. 409 version_conflict triggers callback, says to reload, and is NOT cached.
+    nextResponse = () =>
+      new Response(JSON.stringify({ error: "version_conflict" }), {
+        status: 409,
+        headers: { "Content-Type": "application/json" },
+      });
+    const conflictRes = await bridge({ op: "get", key: "__proto__", shared: true });
+    expect(conflictRes.ok).toBe(false);
+    if (!conflictRes.ok) expect(conflictRes.message).toMatch(/newer version.*reload/i);
+    expect(conflicts).toBe(1);
+    expect(calls.length).toBe(2);
+
+    // 3. Subsequent success caches and preserves a key literally named "__proto__".
+    nextResponse = () =>
+      new Response('{"items":{"__proto__":"kept","normal":"ok"}}', {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    expect(await bridge({ op: "get", key: "__proto__", shared: true })).toEqual({
+      ok: true,
+      result: { key: "__proto__", value: "kept", shared: true },
+    });
+    expect(await bridge({ op: "list", prefix: "", shared: true })).toEqual({
+      ok: true,
+      result: { keys: ["__proto__", "normal"], prefix: "", shared: true },
+    });
+    expect(calls.length).toBe(3);
+  });
+});
+
+describe("AppStorageQueue", () => {
+  test("serializes writes in order, coalesces waiting sets, runs up to 6 reads concurrently, and caps waiting at 200", async () => {
+    const started: Array<{ call: StorageCallRequest; resolve: (o: StorageCallOutcome) => void }> = [];
+    const queue = new AppStorageQueue((call) => {
+      return new Promise<StorageCallOutcome>((resolve) => {
+        started.push({ call, resolve });
+      });
+    });
+
+    // 1. Slow write "a", then "ab", then "abc" while first is in flight:
+    // "ab" and "abc" coalesce into one waiting write, neither runs until "a" finishes.
+    const p1 = queue.enqueue({ op: "set", key: "note", value: "a", shared: false });
+    const p2 = queue.enqueue({ op: "set", key: "note", value: "ab", shared: false });
+    const p3 = queue.enqueue({ op: "set", key: "note", value: "abc", shared: false });
+    expect(started.length).toBe(1);
+    expect(started[0]!.call.value).toBe("a");
+
+    started[0]!.resolve({ ok: true, result: { key: "note", value: "a", shared: false } });
+    expect(await p1).toEqual({ ok: true, result: { key: "note", value: "a", shared: false } });
+    await Promise.resolve();
+    expect(started.length).toBe(2);
+    expect(started[1]!.call.value).toBe("abc");
+
+    started[1]!.resolve({ ok: true, result: { key: "note", value: "abc", shared: false } });
+    expect(await p2).toEqual({ ok: true, result: { key: "note", value: "abc", shared: false } });
+    expect(await p3).toEqual({ ok: true, result: { key: "note", value: "abc", shared: false } });
+
+    // 2. Up to 6 reads run concurrently; a 7th waits, and a write waits until all reads finish.
+    const readPromises = [];
+    for (let i = 0; i < 7; i += 1) {
+      readPromises.push(queue.enqueue({ op: "get", key: `r${i}`, shared: false }));
+    }
+    const writeAfterReads = queue.enqueue({ op: "set", key: "w", value: "1", shared: false });
+    expect(started.length).toBe(2 + 6); // 6 reads started at once
+
+    for (let i = 2; i < 8; i += 1) {
+      started[i]!.resolve({ ok: true, result: null });
+    }
+    await Promise.resolve();
+    await Promise.resolve();
+    // 7th read starts next, write still waits for 7th read.
+    expect(started.length).toBe(2 + 7);
+    expect(started[8]!.call.op).toBe("get");
+    started[8]!.resolve({ ok: true, result: null });
+    await Promise.all(readPromises);
+    await Promise.resolve();
+    expect(started.length).toBe(2 + 8);
+    expect(started[9]!.call.op).toBe("set");
+
+    // 3. While write w is running, 200 distinct calls can wait; the 201st is refused in words.
+    const waiting = [];
+    for (let i = 0; i < 200; i += 1) {
+      waiting.push(queue.enqueue({ op: "get", key: `k${i}`, shared: false }));
+    }
+    const overflow = await queue.enqueue({ op: "get", key: "k200", shared: false });
+    expect(overflow.ok).toBe(false);
+    if (!overflow.ok) expect(overflow.message).toMatch(/too many/i);
+
+    started[9]!.resolve({ ok: true, result: { key: "w", value: "1", shared: false } });
+    await writeAfterReads;
+  });
+
+  test("flushForLeave sends the last waiting write of each key with keepalive, and prepareErase drops waiting writes and waits for running ones", async () => {
+    const started: Array<{
+      call: StorageCallRequest;
+      keepalive?: boolean;
+      resolve: (o: StorageCallOutcome) => void;
+    }> = [];
+    const queue = new AppStorageQueue((call, opts) => {
+      return new Promise<StorageCallOutcome>((resolve) => {
+        started.push({ call, keepalive: opts?.keepalive, resolve });
+      });
+    });
+
+    // Write 1 running, writes to note and title waiting.
+    void queue.enqueue({ op: "set", key: "note", value: "a", shared: false });
+    void queue.enqueue({ op: "set", key: "note", value: "ab", shared: false });
+    void queue.enqueue({ op: "set", key: "__proto__", value: "p1", shared: true });
+    expect(started.length).toBe(1);
+
+    // flushForLeave immediately dispatches the last waiting write per (shared, key) with keepalive.
+    queue.flushForLeave();
+    expect(started.length).toBe(3);
+    expect(started[1]!.call).toEqual({ op: "set", key: "note", value: "ab", shared: false });
+    expect(started[1]!.keepalive).toBe(true);
+    expect(started[2]!.call).toEqual({ op: "set", key: "__proto__", value: "p1", shared: true });
+    expect(started[2]!.keepalive).toBe(true);
+
+    for (const s of started) s.resolve({ ok: true, result: null });
+    await Promise.resolve();
+
+    // prepareErase waits for running writes and drops waiting writes for that bucket.
+    const wRun = queue.enqueue({ op: "set", key: "k", value: "old", shared: false });
+    const wWait = queue.enqueue({ op: "set", key: "k2", value: "drop-me", shared: false });
+    let eraseReady = false;
+    const eraseWait = queue.prepareErase(false).then(() => {
+      eraseReady = true;
+    });
+    await Promise.resolve();
+    expect(eraseReady).toBe(false);
+    expect((await wWait).ok).toBe(false);
+
+    started[started.length - 1]!.resolve({ ok: true, result: null });
+    await wRun;
+    await eraseWait;
+    expect(eraseReady).toBe(true);
+  });
+});
+
+describe("AppStorageQueue across versions and erasing", () => {
+  test("a waiting save goes out under the version it was made for", async () => {
+    const sent: string[] = [];
+    let finishFirst: (o: StorageCallOutcome) => void = () => {};
+    const bridgeFor = (version: string) => (call: StorageCallRequest) => {
+      sent.push(`${version}:${call.value}`);
+      return new Promise<StorageCallOutcome>((resolve) => {
+        if (sent.length === 1) finishFirst = resolve;
+        else resolve({ ok: true, result: null });
+      });
+    };
+    const queue = new AppStorageQueue(bridgeFor("v1"));
+    void queue.enqueue({ op: "set", key: "a", value: "1", shared: false });
+    const waiting = queue.enqueue({ op: "set", key: "b", value: "2", shared: false });
+    queue.setBridge(bridgeFor("v2"));
+    finishFirst({ ok: true, result: null });
+    await waiting;
+    expect(sent).toEqual(["v1:1", "v1:2"]);
+  });
+
+  test("a call that arrives while erasing is refused and never runs afterwards", async () => {
+    const sent: StorageCallRequest[] = [];
+    const queue = new AppStorageQueue(async (call) => {
+      sent.push(call);
+      return { ok: true, result: null };
+    });
+    await queue.prepareErase(false);
+    const late = queue.enqueue({ op: "set", key: "a", value: "back again", shared: false });
+    queue.resumeAfterErase();
+    expect((await late).ok).toBe(false);
+    expect(sent).toEqual([]);
   });
 });
 

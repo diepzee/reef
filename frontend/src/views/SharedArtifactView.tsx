@@ -6,15 +6,11 @@
  * text on a 409 conflict. Shows no history and no space name.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { freezeKey } from "../artifactFreezeGuard";
-import {
-  createApiStorageBridge,
-  createRejectedStorageBridge,
-} from "../artifactStorage";
 import {
   INLINE_PREVIEWED,
   UNSHOWN_PLURALS,
@@ -30,6 +26,7 @@ import { ArtifactPreview } from "../components/ArtifactPreview";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
 import { ReportArtifact } from "../components/ReportArtifact";
 import type { SharedArtifact } from "../types";
+import { useArtifactData } from "../useArtifactData";
 import { useMe } from "../useMe";
 import { usePassageSelection } from "../usePassageSelection";
 import { useUnsavedGuard } from "../useUnsavedGuard";
@@ -56,34 +53,32 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   const [focusComment, setFocusComment] = useState(0);
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
-  const [withoutSaving, setWithoutSaving] = useState(false);
-  const [versionConflict, setVersionConflict] = useState(false);
-  const [showResetKey, setShowResetKey] = useState(0);
   const selectableRef = useRef<HTMLDivElement | null>(null);
+  const loadSeqRef = useRef(0);
 
   useUnsavedGuard(unsavedEdit || unsavedComment);
 
   const address = `/api/shared/${encodeURIComponent(shareId)}`;
 
   const load = useCallback(
-    () =>
-      Promise.resolve()
+    () => {
+      const seq = ++loadSeqRef.current;
+      return Promise.resolve()
         .then(() => apiGet<SharedArtifact>(address))
         .then((loaded) => {
+          if (seq !== loadSeqRef.current) return;
           setArtifact(loaded);
-          setVersionConflict(false);
-          if (loaded.data?.consent !== "ask") {
-            setWithoutSaving(false);
-          }
           setError(null);
         })
-        .catch((failure: unknown) =>
+        .catch((failure: unknown) => {
+          if (seq !== loadSeqRef.current) return;
           setError(
             failure instanceof ApiError && failure.status === 404
               ? "This shared artifact is no longer available. The share may have been stopped, or it has ended."
               : "Reef could not open this right now. Check your connection and try again.",
-          ),
-        ),
+          );
+        });
+    },
     [address],
   );
 
@@ -91,30 +86,10 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
     void load();
   }, [load]);
 
+  const data = useArtifactData(address, artifact, load);
   useEffect(() => {
-    setWithoutSaving(false);
-    setVersionConflict(false);
-  }, [artifact?.version]);
-
-  const keepsData = artifact?.data != null;
-  const dataConsent = artifact?.data?.consent ?? null;
-  const dataAllowed = keepsData && (dataConsent === "own" || dataConsent === "allowed");
-  const needsConsent = keepsData && dataConsent === "ask" && !withoutSaving;
-  const artifactVersion = artifact?.version ?? 0;
-
-  const storageBridge = useMemo(() => {
-    if (!keepsData) return undefined;
-    if (dataAllowed) {
-      return createApiStorageBridge({
-        dataUrl: `${address}/data`,
-        version: artifactVersion,
-        onVersionConflict: () => setVersionConflict(true),
-      });
-    }
-    return createRejectedStorageBridge(
-      "Nothing is saved. You chose to show this artifact without saving.",
-    );
-  }, [keepsData, dataAllowed, address, artifactVersion]);
+    if (data.needsConsent) setFullWindow(false);
+  }, [data.needsConsent]);
 
   useEffect(() => {
     if (!fullWindow) return;
@@ -174,32 +149,6 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
     await apiSend("POST", `${address}/report`, { reason });
   }
 
-  async function allowData() {
-    if (!artifact) return;
-    await apiSend("PUT", `${address}/data/consent`, { version: artifact.version });
-    const wasWithoutSaving = withoutSaving;
-    setWithoutSaving(false);
-    setVersionConflict(false);
-    setArtifact((prev) =>
-      prev && prev.data ? { ...prev, data: { ...prev.data, consent: "allowed" } } : prev,
-    );
-    if (wasWithoutSaving) setShowResetKey((n) => n + 1);
-  }
-
-  async function stopAllowing() {
-    await apiSend("DELETE", `${address}/data/consent`);
-    setWithoutSaving(false);
-    setFullWindow(false);
-    setArtifact((prev) =>
-      prev && prev.data ? { ...prev, data: { ...prev.data, consent: "ask" } } : prev,
-    );
-  }
-
-  async function eraseData(shared: boolean) {
-    await apiSend("DELETE", `${address}/data?shared=${shared ? "true" : "false"}`);
-    setShowResetKey((n) => n + 1);
-  }
-
   return (
     <div>
       <div className="page-bar">
@@ -222,6 +171,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
         </button>
       </div>
 
+      {error && <div className="notice">{error}</div>}
       <div className="reading">
         <p className="disclosure">{VISITOR_DISCLAIMER}</p>
         <h1 className="reading-title">{artifact.title}</h1>
@@ -255,7 +205,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             version={artifact.version}
             viewOrigin={viewOrigin}
           />
-          {shown === "preview" && !needsConsent && (
+          {shown === "preview" && !data.needsConsent && !data.erasing && (
             <button
               type="button"
               className="artifact-expand"
@@ -269,12 +219,12 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
         {artifact.data && (
           <ArtifactDataBar
             data={artifact.data}
-            withoutSaving={withoutSaving}
-            versionConflict={versionConflict}
-            onAllow={allowData}
-            onStopAllowing={stopAllowing}
-            onEraseMine={() => eraseData(false)}
-            onEraseShared={() => eraseData(true)}
+            withoutSaving={data.withoutSaving}
+            versionConflict={data.versionConflict}
+            onAllow={data.allow}
+            onStopAllowing={data.stopAllowing}
+            onEraseMine={() => data.erase(false)}
+            onEraseShared={() => data.erase(true)}
             onReload={() => void load()}
           />
         )}
@@ -328,12 +278,15 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
               </div>
             )}
             <div className={fullWindow ? "artifact-fullscreen-body" : undefined}>
-              {needsConsent ? (
+              {data.erasing ? (
+                <p className="muted">Erasing saved data…</p>
+              ) : data.needsConsent ? (
                 <ArtifactDataQuestion
-                  authorName={null}
+                  authors={null}
                   isShared={true}
-                  onAllow={allowData}
-                  onWithoutSaving={() => setWithoutSaving(true)}
+                  notice={data.notice}
+                  onAllow={data.allow}
+                  onWithoutSaving={data.showWithoutSaving}
                 />
               ) : (
                 <ArtifactPreview
@@ -345,10 +298,9 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
                   viewOrigin={viewOrigin}
                   fullWindow={fullWindow}
                   guardKey={freezeKey("shared", shareId, artifact.version)}
-                  keepsData={keepsData}
-                  dataEnabled={keepsData}
-                  storageBridge={storageBridge}
-                  showResetKey={showResetKey}
+                  keepsData={data.keepsData}
+                  dataEnabled={data.keepsData}
+                  storageQueue={data.queue}
                 />
               )}
             </div>
@@ -375,26 +327,17 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
             <ArtifactEditor
               kind={artifact.kind}
               viewOrigin={viewOrigin}
-              keepsData={keepsData}
+              keepsData={data.keepsData}
               initialTitle={artifact.title}
               initialDescription={artifact.description}
               initialSource={artifact.source}
               initialVersion={artifact.version}
               saveUrl={address}
               reloadUrl={address}
-              onSaved={(saved) =>
-                setArtifact((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        title: saved.title,
-                        description: saved.description,
-                        source: saved.source,
-                        version: saved.version,
-                      }
-                    : prev,
-                )
-              }
+              onSaved={() => {
+                // Load the version together with the reader's answer about it.
+                void load();
+              }}
               onDirtyChange={setUnsavedEdit}
             />
           </div>

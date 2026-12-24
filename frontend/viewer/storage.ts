@@ -1,11 +1,10 @@
 /**
- * Validation and per-show serialized queuing for `window.storage` calls inside
- * the isolated artifact viewer.
+ * Validation for `window.storage` calls inside the isolated artifact viewer.
  *
  * Enforces key/prefix/value shape and size rules before any message leaves the
- * viewer, caps waiting calls at 20, and coalesces consecutive waiting `set`
- * calls on the same `(shared, key)` so saving on every keystroke never fills
- * the queue while still preserving strict causal order.
+ * viewer. Queuing, coalescing, and write serialization live in the app outside
+ * the frame (`AppStorageQueue` in `src/artifactStorage.ts`) so theme changes
+ * and leaving the page lose nothing.
  */
 
 export type StorageOp = "get" | "set" | "delete" | "list";
@@ -20,7 +19,6 @@ export interface ValidStorageCall {
 
 export const MAX_STORAGE_KEY = 200;
 export const MAX_STORAGE_VALUE_BYTES = 100_000;
-export const MAX_STORAGE_PENDING = 20;
 
 const VALID_OPS = new Set<string>(["get", "set", "delete", "list"]);
 const BAD_KEY_CHARS = /[\s/\\'"]/;
@@ -91,83 +89,4 @@ export function validateStorageCall(
   }
 
   return { ok: true, call: { op: op as "get" | "delete", key, shared } };
-}
-
-interface QueueEntry {
-  dispatchId: string;
-  waiterIds: string[];
-  call: ValidStorageCall;
-}
-
-export class StorageQueue {
-  private show = 0;
-  private inFlight: QueueEntry | null = null;
-  private waiting: QueueEntry[] = [];
-
-  constructor(
-    private readonly dispatch: (show: number, id: string, call: ValidStorageCall) => void,
-    private readonly reply: (id: string, ok: boolean, result?: unknown, message?: string) => void,
-  ) {}
-
-  reset(nextShow: number): void {
-    this.show = nextShow;
-    this.inFlight = null;
-    this.waiting = [];
-  }
-
-  enqueue(waiterId: string, call: ValidStorageCall): void {
-    if (this.inFlight === null) {
-      const entry: QueueEntry = { dispatchId: waiterId, waiterIds: [waiterId], call };
-      this.inFlight = entry;
-      this.dispatch(this.show, entry.dispatchId, entry.call);
-      return;
-    }
-
-    // While a `set` waits in the queue, a newer `set` for the same `(shared, key)`
-    // replaces it as long as no later read/delete/list depends on the earlier value.
-    if (call.op === "set") {
-      for (let i = this.waiting.length - 1; i >= 0; i -= 1) {
-        const entry = this.waiting[i]!;
-        if (entry.call.shared !== call.shared) continue;
-        if (entry.call.op === "set" && entry.call.key === call.key) {
-          entry.call = call;
-          entry.waiterIds.push(waiterId);
-          return;
-        }
-        // An intervening list or same-key get/delete blocks coalescing past it.
-        if (entry.call.op === "list" || entry.call.key === call.key) {
-          break;
-        }
-      }
-    }
-
-    if (this.waiting.length >= MAX_STORAGE_PENDING) {
-      this.reply(
-        waiterId,
-        false,
-        undefined,
-        "Too many storage calls are already waiting. Try again in a moment.",
-      );
-      return;
-    }
-
-    this.waiting.push({ dispatchId: waiterId, waiterIds: [waiterId], call });
-  }
-
-  complete(show: number, dispatchId: string, ok: boolean, result?: unknown, message?: string): void {
-    if (show !== this.show) return;
-    if (!this.inFlight || this.inFlight.dispatchId !== dispatchId) return;
-    const finished = this.inFlight;
-    this.inFlight = null;
-
-    for (const id of finished.waiterIds) {
-      this.reply(id, ok, result, message);
-    }
-
-    if (this.waiting.length > 0) {
-      const next = this.waiting.shift()!;
-      this.inFlight = next;
-      this.dispatch(this.show, next.dispatchId, next.call);
-    }
-  }
 }

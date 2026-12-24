@@ -315,12 +315,22 @@ export function ArtifactShares({
                   />
                   <span>Edit</span>
                 </label>
-                {(level === "comment" || level === "contribute" || level === "edit") && (
+                {keepsData ? (
                   <p className="muted share-note">
-                    This person will see the names of people who comment.
+                    {level === "view" && "This person can read the saved shared data."}
+                    {level === "comment" &&
+                      "This person will see the names of people who comment, and can read the saved shared data."}
                     {level === "contribute" &&
-                      " They can also change shared data, not the artifact itself."}
+                      "This person will see the names of people who comment, and can read and change the saved shared data (not the artifact itself)."}
+                    {level === "edit" &&
+                      "This person will see the names of people who comment, and can read and change the saved shared data."}
                   </p>
+                ) : (
+                  (level === "comment" || level === "edit") && (
+                    <p className="muted share-note">
+                      This person will see the names of people who comment.
+                    </p>
+                  )
                 )}
               </fieldset>
             </div>

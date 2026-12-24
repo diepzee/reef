@@ -61,6 +61,7 @@ export function ShareApp() {
   const [tab, setTab] = useState<Tab | null>(null);
   const [fullWindow, setFullWindow] = useState(false);
   const [copied, setCopied] = useState("Copy source");
+  const [versionConflict, setVersionConflict] = useState(false);
 
   useEffect(() => {
     function onHashChange() {
@@ -86,6 +87,7 @@ export function ShareApp() {
     }
     let cancelled = false;
     setArtifact(null);
+    setVersionConflict(false);
     setLoadState("loading");
     fetch("/api/shared/link", {
       method: "POST",
@@ -146,7 +148,11 @@ export function ShareApp() {
   const storageBridge = useMemo(() => {
     if (!keepsData) return undefined;
     if (showsData) {
-      return createPublicLinkStorageBridge({ token, version: artifactVersion });
+      return createPublicLinkStorageBridge({
+        token,
+        version: artifactVersion,
+        onVersionConflict: () => setVersionConflict(true),
+      });
     }
     return createRejectedStorageBridge("Saved data is not shared on this link.");
   }, [keepsData, showsData, token, artifactVersion]);
@@ -231,6 +237,21 @@ export function ShareApp() {
                 </button>
               )}
             </div>
+
+            {versionConflict && (
+              <div className="notice artifact-data-conflict" role="alert">
+                <span>A newer version of this artifact was saved. Reload to view its saved data.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVersionConflict(false);
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  Reload
+                </button>
+              </div>
+            )}
 
             {keepsData && (
               <p className="disclosure">

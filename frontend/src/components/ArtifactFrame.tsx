@@ -14,7 +14,11 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { clearFreezeMark, hasFreezeMark, setFreezeMark } from "../artifactFreezeGuard";
-import { validateAppStorageCall, type StorageBridge } from "../artifactStorage";
+import {
+  AppStorageQueue,
+  validateAppStorageCall,
+  type StorageBridge,
+} from "../artifactStorage";
 import { currentTheme, subscribeTheme } from "../theme";
 
 export type FrameArtifactKind = "html" | "mermaid" | "react";
@@ -33,14 +37,13 @@ export interface ArtifactFrameProps {
   dataEnabled?: boolean;
   /** App-side bridge answering validated `reef:storage` calls. */
   storageBridge?: StorageBridge;
-  /** Incrementing counter to force a fresh `reef:show` (e.g. after erasing data). */
-  showResetKey?: number;
+  /** Per-artifact queue kept in the app outside this frame (survives theme switches and leaves). */
+  storageQueue?: AppStorageQueue;
 }
 
 const MAX_HEIGHT = 20_000;
 const MAX_FAILURE_LENGTH = 500;
 const MAX_ID_LENGTH = 64;
-const MAX_APP_WAITING = 20;
 /** How long the page must stand still, and how recently, to count as frozen. */
 const FREEZE_MS = 2_000;
 
@@ -84,14 +87,22 @@ export function ArtifactFrame({
   keepsData = false,
   dataEnabled = false,
   storageBridge,
-  showResetKey = 0,
+  storageQueue,
 }: ArtifactFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const readyRef = useRef(false);
   const markedRef = useRef(false);
   const showRef = useRef(0);
-  const inFlightRef = useRef(0);
   const mountedRef = useRef(true);
+  const fallbackQueueRef = useRef<AppStorageQueue | null>(null);
+  if (!storageQueue && storageBridge) {
+    if (!fallbackQueueRef.current) {
+      fallbackQueueRef.current = new AppStorageQueue(storageBridge);
+    } else {
+      fallbackQueueRef.current.setBridge(storageBridge);
+    }
+  }
+  const activeQueue = storageQueue ?? (storageBridge ? fallbackQueueRef.current : null);
   const theme = useResolvedTheme();
   const [blocked, setBlocked] = useState<boolean>(() =>
     guardKey ? hasFreezeMark(guardKey) : false,
@@ -100,26 +111,47 @@ export function ArtifactFrame({
   const [failed, setFailed] = useState<string | null>(null);
 
   const frameUrl = `${normalizeOrigin(viewOrigin)}${keepsData ? "/frame/data" : "/frame"}`;
-  const payloadRef = useRef({ kind, source, theme, guardKey, dataEnabled, storageBridge });
-  payloadRef.current = { kind, source, theme, guardKey, dataEnabled, storageBridge };
+  const payloadRef = useRef({ kind, source, theme, guardKey, dataEnabled, activeQueue });
+  payloadRef.current = { kind, source, theme, guardKey, dataEnabled, activeQueue };
 
   function postShow(target: Window) {
-    const { kind: k, source: s, theme: t, guardKey: gk, dataEnabled: de } = payloadRef.current;
-    showRef.current += 1;
-    inFlightRef.current = 0;
-    if (gk) {
-      setFreezeMark(gk);
-      markedRef.current = true;
-    }
-    const message: Record<string, unknown> = {
-      type: "reef:show",
-      show: showRef.current,
+    const {
       kind: k,
       source: s,
       theme: t,
+      guardKey: gk,
+      dataEnabled: de,
+      activeQueue: queue,
+    } = payloadRef.current;
+    const nextShow = showRef.current + 1;
+    showRef.current = nextShow;
+
+    const sendNow = () => {
+      if (!mountedRef.current || showRef.current !== nextShow) return;
+      const liveTarget = iframeRef.current?.contentWindow;
+      if (!liveTarget || liveTarget !== target) return;
+      if (gk) {
+        setFreezeMark(gk);
+        markedRef.current = true;
+      }
+      const message: Record<string, unknown> = {
+        type: "reef:show",
+        show: nextShow,
+        kind: k,
+        source: s,
+        theme: t,
+      };
+      if (de) message.data = true;
+      liveTarget.postMessage(message, "*");
     };
-    if (de) message.data = true;
-    target.postMessage(message, "*");
+
+    // A new `show` waits for any running or waiting writes of the previous `show`
+    // so theme changes never lose a save or read stale data before it lands.
+    if (de && queue && queue.hasPendingWrites()) {
+      void queue.drainWritesForNextShow().then(sendNow);
+    } else {
+      sendNow();
+    }
   }
 
   // Layout effects throughout: the viewer says "ready" once, and on a slow device
@@ -136,7 +168,6 @@ export function ArtifactFrame({
   useLayoutEffect(() => {
     readyRef.current = false;
     if (showRef.current > 0) showRef.current += 1;
-    inFlightRef.current = 0;
     setHeight(null);
     setFailed(null);
     setBlocked(guardKey ? hasFreezeMark(guardKey) : false);
@@ -244,8 +275,8 @@ export function ArtifactFrame({
           );
         };
 
-        const bridge = payloadRef.current.storageBridge;
-        if (!payloadRef.current.dataEnabled || !bridge) {
+        const queue = payloadRef.current.activeQueue;
+        if (!payloadRef.current.dataEnabled || !queue) {
           reply(false, undefined, "This artifact does not keep data.");
           return;
         }
@@ -254,27 +285,17 @@ export function ArtifactFrame({
           reply(false, undefined, validated.message);
           return;
         }
-        if (inFlightRef.current >= MAX_APP_WAITING) {
-          reply(false, undefined, "Too many storage calls are already waiting. Try again in a moment.");
-          return;
-        }
 
-        inFlightRef.current += 1;
-        // Let the request run to completion even if the frame unmounts (so a
-        // save under way when the reader leaves still arrives), and only post
-        // the answer back if this exact `show` is still active.
-        void bridge(validated.call)
+        // The queue lives outside the frame so writes run to completion in
+        // strict order even across theme switches or page unmounts; answers
+        // are only posted back if this exact `show` is still active.
+        void queue
+          .enqueue(validated.call)
           .then((outcome) => {
-            if (reqShow === showRef.current) {
-              inFlightRef.current = Math.max(0, inFlightRef.current - 1);
-            }
             if (outcome.ok) reply(true, outcome.result);
             else reply(false, undefined, outcome.message);
           })
           .catch(() => {
-            if (reqShow === showRef.current) {
-              inFlightRef.current = Math.max(0, inFlightRef.current - 1);
-            }
             reply(false, undefined, "Reef could not reach saved data right now.");
           });
       }
@@ -284,7 +305,7 @@ export function ArtifactFrame({
     return () => window.removeEventListener("message", onMessage);
   }, [blocked]);
 
-  // Re-send when the artifact source, kind, theme, data mode, or reset key changes after `reef:ready`.
+  // Re-send when the artifact source, kind, theme, or data mode changes after `reef:ready`.
   useLayoutEffect(() => {
     if (blocked || !readyRef.current) return;
     const target = iframeRef.current?.contentWindow;
@@ -292,7 +313,7 @@ export function ArtifactFrame({
     setFailed(null);
     setHeight(null);
     postShow(target);
-  }, [blocked, kind, source, theme, guardKey, dataEnabled, showResetKey]);
+  }, [blocked, kind, source, theme, guardKey, dataEnabled]);
 
   if (blocked) {
     return (

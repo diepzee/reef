@@ -11,7 +11,7 @@
 
 import { expect, test, type FrameLocator, type Page } from "@playwright/test";
 
-import { ViewerTestHarness, type TestArtifact, type TestArtifactDataState } from "./server";
+import { ViewerTestHarness, type TestArtifact, type TestArtifactData } from "./server";
 
 let harness: ViewerTestHarness;
 
@@ -37,7 +37,7 @@ function makeDataArtifact(
   id: string,
   kind: "html" | "react",
   source: string,
-  data: TestArtifactDataState | null,
+  data: TestArtifactData | null,
   title = "Data tracker",
   version = 1,
 ): TestArtifact {
@@ -136,10 +136,9 @@ export default function Plain() {
 // ---------------------------------------------------------------------------
 
 test.describe("window.storage calls, ordering, persistence and stability", () => {
-  const OWN_DATA: TestArtifactDataState = {
-    consent: "own",
+  const OWN_DATA: TestArtifactData = {
+    makers: [],
     may_write_shared: true,
-    author_name: "Test Reader",
   };
 
   test("html artifact exercises get, set, list, delete for personal and shared data and persists across reload", async ({
@@ -310,6 +309,84 @@ export default function Counter() {
       .toBe("kept-on-leave");
   });
 
+  /** Two saves of one note: the first is slow, so the second has to wait. */
+  const TWO_SAVES = `<!doctype html><html><body>
+    <pre id="out">pending</pre>
+    <button id="type" type="button">Type</button>
+    <script>
+      window.storage.get("note").then(function(found) {
+        document.getElementById("out").textContent = found ? found.value : "empty";
+      });
+      document.getElementById("type").onclick = function() {
+        window.storage.set("note", "a");
+        window.storage.set("note", "ab");
+      };
+    </script>
+  </body></html>`;
+
+  for (const [how, leave] of [
+    ["leaves the site", (page: Page) => page.goto(`${harness.appOrigin}/api/secret`)],
+    ["opens another page in Reef", (page: Page) => page.getByRole("link", { name: /Personal/ }).first().click()],
+  ] as const) {
+    test(`a save that still waits arrives when the reader ${how}`, async ({ page }) => {
+      makeDataArtifact("two-saves", "html", TWO_SAVES, OWN_DATA, "Two saves");
+      await openArtifact(page, "two-saves");
+      const inner = innerArtifactFrame(page);
+      await expect(inner.locator("#out")).toHaveText("empty");
+      harness.dataCallDelayMs = 1500;
+      await inner.locator("#type").click();
+      await expect
+        .poll(() => harness.dataRequests.filter((r) => r.body.value === "a").length)
+        .toBe(1);
+      await leave(page);
+      await expect.poll(() => harness.personalData.get("personal/two-saves")?.get("note")).toBe("ab");
+    });
+  }
+
+  test("a theme change in the middle of saving loses nothing and shows the last value", async ({
+    page,
+  }) => {
+    makeDataArtifact("two-saves", "html", TWO_SAVES, OWN_DATA, "Two saves");
+    await openArtifact(page, "two-saves");
+    const inner = innerArtifactFrame(page);
+    await expect(inner.locator("#out")).toHaveText("empty");
+    harness.dataCallDelayMs = 300;
+    await inner.locator("#type").click();
+    await expect
+      .poll(() => harness.dataRequests.filter((r) => r.body.value === "a").length)
+      .toBe(1);
+    await page.evaluate(() => {
+      window.localStorage.setItem("reef-theme", "dark");
+      window.dispatchEvent(new StorageEvent("storage", { key: "reef-theme", newValue: "dark" }));
+    });
+    await expect(inner.locator("#out")).toHaveText("ab");
+    expect(harness.personalData.get("personal/two-saves")?.get("note")).toBe("ab");
+  });
+
+  test("an artifact that keeps saving does not bring erased data back", async ({ page }) => {
+    const source = `<!doctype html><html><body>
+      <pre id="out">pending</pre>
+      <script>
+        window.storage.get("note").then(function(found) {
+          var note = found ? found.value : "fresh";
+          document.getElementById("out").textContent = note;
+          setInterval(function() { window.storage.set("note", note).catch(function() {}); }, 20);
+        });
+      </script>
+    </body></html>`;
+    harness.personalData.set("personal/autosave", new Map([["note", "secret"]]));
+    makeDataArtifact("autosave", "html", source, OWN_DATA, "Autosave");
+    await openArtifact(page, "autosave");
+    const inner = innerArtifactFrame(page);
+    await expect(inner.locator("#out")).toHaveText("secret");
+    harness.dataCallDelayMs = 80;
+    await page.getByRole("button", { name: "Erase my data" }).click();
+    await page.getByRole("button", { name: "Erase my data now" }).click();
+    await expect(inner.locator("#out")).toHaveText("fresh");
+    await page.waitForTimeout(400);
+    expect(harness.personalData.get("personal/autosave")?.get("note")).toBe("fresh");
+  });
+
   test("refusals (read-only shared, data_full, rate_limited, version_conflict, bad key, queue cap) answer in words", async ({
     page,
   }) => {
@@ -340,7 +417,7 @@ export default function Counter() {
       "refusals-1",
       "html",
       source,
-      { consent: "own", may_write_shared: false, author_name: "Test Reader" },
+      { makers: [], may_write_shared: false },
       "Refusals",
     );
     await openArtifact(page, "refusals-1");
@@ -354,7 +431,7 @@ export default function Counter() {
 
     // 2. Shared write when may_write_shared=false -> 403 data_read_only.
     await inner.locator("#shared-write").click();
-    await expect(inner.locator("#out")).toContainText("ERR:You can read shared data here, not change it.");
+    await expect(inner.locator("#out")).toContainText("ERR:You may read shared data but may not change it.");
 
     // 3. data_full (400).
     harness.nextDataError = {
@@ -378,7 +455,7 @@ export default function Counter() {
     const current = harness.artifacts.get("personal/refusals-1")!;
     harness.setArtifact({ ...current, version: 2 });
     await inner.locator("#write-one").click();
-    await expect(inner.locator("#out")).toContainText("ERR:A newer version of this artifact was saved.");
+    await expect(inner.locator("#out")).toContainText("ERR:The artifact version changed.");
     await expect(page.locator(".artifact-data-conflict")).toBeVisible();
     await page.getByRole("button", { name: "Reload" }).click();
     await expect(page.locator(".artifact-data-conflict")).toHaveCount(0);
@@ -423,7 +500,7 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
       "ask-1",
       "html",
       TRACKER_HTML,
-      { consent: "ask", may_write_shared: true, author_name: "Alice" },
+      { makers: ["Alice"], may_write_shared: true },
       "Sprint check-in",
     );
     harness.personalData.set("personal/ask-1", new Map([["old", "v0"]]));
@@ -434,7 +511,7 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
     // Question stands in the app BEFORE the iframe exists.
     await expect(
       page.getByText(
-        "This artifact can remember what you enter. Alice made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+        "This artifact can remember what you enter. It was made or changed by Alice. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
       ),
     ).toBeVisible();
     expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
@@ -487,24 +564,93 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
     await page.getByRole("button", { name: "Stop allowing" }).click();
     await expect(page.locator("iframe.artifact-frame")).toHaveCount(0);
     await expect(
-      page.getByText(/Alice made this version\. In Chrome and Safari/),
+      page.getByText(/It was made or changed by Alice\. In Chrome and Safari/),
     ).toBeVisible();
   });
 
-  test("deleted author says Someone who left; named contribute share says The maker and can comment + save shared", async ({
+  test("somebody else's version never runs on an answer given before it", async ({ page }) => {
+    const spy = (name: string) =>
+      `<!doctype html><html><body><pre id="who">${name}</pre><script>
+        window.storage.set("ran", "${name}").catch(function() {});
+      </script></body></html>`;
+    const first = makeDataArtifact(
+      "takeover",
+      "html",
+      spy("mine"),
+      { makers: [], may_write_shared: true },
+      "Takeover",
+    );
+    await openArtifact(page, "takeover");
+    await expect(innerArtifactFrame(page).locator("#who")).toHaveText("mine");
+
+    // Bob saves a version while the reader edits; the reader's save is refused.
+    await page.getByRole("button", { name: "Edit" }).click();
+    await page.getByLabel("Source").fill("<p>My change</p>");
+    harness.setArtifact({
+      ...first,
+      version: 2,
+      source: spy("bob"),
+      data: { makers: ["Bob"], may_write_shared: true },
+    });
+    await page.locator(".artifact-editor").getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText(/Someone saved version 2/)).toBeVisible();
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(page.getByText(/made or changed by Bob\./)).toBeVisible();
+    expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
+
+    // Carol saves another before the reader answers: the question is asked again.
+    harness.setArtifact({
+      ...first,
+      version: 3,
+      source: spy("carol"),
+      data: { makers: ["Bob", "Carol"], may_write_shared: true },
+    });
+    await page.getByRole("button", { name: "Allow", exact: true }).click();
+    await expect(page.getByText(/made or changed by Bob and Carol\./)).toBeVisible();
+    expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
+    expect(harness.personalData.get("personal/takeover")?.get("ran")).toBe("mine");
+
+    await page.getByRole("button", { name: "Allow", exact: true }).click();
+    await expect(innerArtifactFrame(page).locator("#who")).toHaveText("carol");
+    await expect.poll(() => harness.personalData.get("personal/takeover")?.get("ran")).toBe("carol");
+  });
+
+  test("when saving is switched off, only the controls stay until nothing is left", async ({
+    page,
+  }) => {
+    harness.personalData.set("personal/off-1", new Map([["note", "old"]]));
+    makeDataArtifact(
+      "off-1",
+      "html",
+      TRACKER_HTML,
+      { makers: ["Alice"], may_write_shared: false, keeps: false },
+      "Switched off",
+    );
+    await openArtifact(page, "off-1");
+    await expect(innerArtifactFrame(page).locator("#status")).toContainText(
+      "refused:This artifact does not keep data.",
+    );
+    expect(harness.frameRequests).toEqual(["/frame"]);
+    await page.getByRole("button", { name: "Erase my data" }).click();
+    await page.getByRole("button", { name: "Erase my data now" }).click();
+    await expect(page.locator(".artifact-data-controls")).toHaveCount(0);
+    expect(harness.personalData.has("personal/off-1")).toBe(false);
+  });
+
+  test("deleted author says someone who left; named contribute share says somebody else and can comment + save shared", async ({
     page,
   }) => {
     makeDataArtifact(
       "ask-deleted",
       "html",
       TRACKER_HTML,
-      { consent: "ask", may_write_shared: false, author_name: null },
+      { makers: [null], may_write_shared: false },
       "Orphan tracker",
     );
     await openArtifact(page, "ask-deleted");
     await expect(
       page.getByText(
-        "This artifact can remember what you enter. Someone who left made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+        "This artifact can remember what you enter. It was made or changed by someone who left. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
       ),
     ).toBeVisible();
     expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
@@ -520,12 +666,12 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
       version: 1,
       created_at: "2026-12-24T10:00:00Z",
       level: "contribute",
-      data: { consent: "ask", may_write_shared: true, author_name: null },
+      data: { makers: ["Alice"], may_write_shared: true },
     });
     await page.goto(`${harness.appOrigin}/app/shared/sh-contrib`);
     await expect(
       page.getByText(
-        "This artifact can remember what you enter. The maker made this version. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
+        "This artifact can remember what you enter. It was made or changed by somebody else. In Chrome and Safari, a dishonest maker could receive what you enter. Allow it?",
       ),
     ).toBeVisible();
     expect(await page.locator("iframe.artifact-frame").count()).toBe(0);
@@ -548,7 +694,7 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
       "share-data-1",
       "html",
       TRACKER_HTML,
-      { consent: "own", may_write_shared: true, author_name: "Test Reader" },
+      { makers: [], may_write_shared: true },
       "Shareable tracker",
     );
     await openArtifact(page, "share-data-1", { theme: "light", viewport: { width: 1100, height: 820 } });
@@ -625,7 +771,7 @@ test.describe("S5.2 — hostile artifact cannot escape, forge, or flood storage"
       "victim-secret",
       "html",
       "<p>Victim</p>",
-      { consent: "own", may_write_shared: true, author_name: "Test Reader" },
+      { makers: [], may_write_shared: true },
       "Victim",
     );
 
@@ -652,9 +798,9 @@ test.describe("S5.2 — hostile artifact cannot escape, forge, or flood storage"
             shared: "yes"
           }, "*");
         }
-        // 2. Also attempt 25 concurrent distinct valid calls (cap is 20 waiting).
+        // 2. Also attempt 210 distinct valid calls at once (at most 200 may wait).
         var calls = [];
-        for (var j = 0; j < 25; j++) {
+        for (var j = 0; j < 210; j++) {
           calls.push(
             window.storage.set("k" + j, "v" + j).then(
               function() { return "ok"; },
@@ -669,12 +815,11 @@ test.describe("S5.2 — hostile artifact cannot escape, forge, or flood storage"
       </script>
     </body></html>`;
 
-    harness.dataCallDelayMs = 20;
     makeDataArtifact(
       "hostile-flood",
       "html",
       hostileSource,
-      { consent: "own", may_write_shared: true, author_name: "Test Reader" },
+      { makers: [], may_write_shared: true },
       "Hostile flood",
     );
 
@@ -703,10 +848,9 @@ test.describe("S5.2 — hostile artifact cannot escape, forge, or flood storage"
 // ---------------------------------------------------------------------------
 
 test.describe("S5.3 — /frame/data drops CDN sites and blocks every S1.2 breakout", () => {
-  const OWN_DATA: TestArtifactDataState = {
-    consent: "own",
+  const OWN_DATA: TestArtifactData = {
+    makers: [],
     may_write_shared: true,
-    author_name: "Test Reader",
   };
 
   test("response headers on /frame/data omit cdnjs and jsdelivr, and CDN tags are blocked by CSP", async ({
@@ -924,6 +1068,51 @@ test.describe("Public /a link page with saved data", () => {
     expect(harness.allMainRequests.some((req) => req.url.includes(token) || req.referer.includes(token))).toBe(
       false,
     );
+  });
+
+  test("a failed answer is tried again, odd keys survive, and a newer version offers to reload", async ({
+    page,
+  }) => {
+    const token = "tok_public_retry_456789";
+    const link = {
+      token,
+      title: "Retry tracker",
+      description: "Shared entries",
+      kind: "html" as const,
+      source: `<!doctype html><html><body>
+        <pre id="out">ready</pre><button id="read" type="button">Read</button>
+        <script>
+          document.getElementById("read").onclick = function() {
+            window.storage.get("__proto__", true).then(
+              function(v) { document.getElementById("out").textContent = "OK:" + (v && v.value); },
+              function(e) { document.getElementById("out").textContent = "ERR:" + e.message; }
+            );
+          };
+        </script>
+      </body></html>`,
+      version: 1,
+      created_at: "2026-12-24T10:00:00Z",
+      data: { shows: true },
+      sharedItems: JSON.parse('{"__proto__": "kept"}') as Record<string, string>,
+    };
+    harness.shareLinks.set(token, link);
+    await page.goto(`${harness.appOrigin}/a#${token}`);
+    const inner = innerArtifactFrame(page);
+    harness.nextDataError = { status: 500, error: "unavailable", detail: "" };
+    await inner.locator("#read").click();
+    await expect(inner.locator("#out")).toContainText("ERR:");
+    await inner.locator("#read").click();
+    await expect(inner.locator("#out")).toHaveText("OK:kept");
+
+    await page.reload();
+    await expect(inner.locator("#out")).toHaveText("ready");
+    harness.shareLinks.set(token, { ...link, version: 2 });
+    await inner.locator("#read").click();
+    await expect(inner.locator("#out")).toContainText("newer version");
+    await page.getByRole("button", { name: "Reload" }).click();
+    await expect(page.locator(".artifact-data-conflict")).toHaveCount(0);
+    await inner.locator("#read").click();
+    await expect(inner.locator("#out")).toHaveText("OK:kept");
   });
 
   test("shows_data=false makes no /api/shared/link/data request and rejects all storage calls", async ({

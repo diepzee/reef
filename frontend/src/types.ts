@@ -86,14 +86,15 @@ export interface ArtifactVersion {
   created_at: string;
 }
 
-/** Consent state for an artifact that keeps data. */
-export type ArtifactDataConsent = "own" | "allowed" | "ask";
+/** Consent state for an artifact that keeps data (or still has data/consent after keeps_data was turned off). */
+export type ArtifactDataConsent = "own" | "allowed" | "ask" | "off";
 
 /** `data` block on `GET /api/artifacts/{space}/{id}` and `GET /api/shared/{share_id}`. */
 export interface ArtifactDataState {
   consent: ArtifactDataConsent;
   may_write_shared: boolean;
-  author_name: string | null;
+  /** Unaccepted author names (null entry = deleted account); null for named shares. */
+  authors: (string | null)[] | null;
 }
 
 /** `data` block on `POST /api/shared/link`. */
