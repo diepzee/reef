@@ -2,12 +2,13 @@
 
 import csv
 import io
-import math
 import re
 from dataclasses import dataclass
 from xml.sax.saxutils import escape
 
 from reef.artifact_exports import ExportRefused
+from reef.export_sheet import formula, number
+from reef.export_text import fonts, printable, wrapped
 
 MAX_CELLS = 10_000
 MAX_SLIDES = 500
@@ -21,6 +22,9 @@ class Block:
     text: str = ""
     level: int = 0
     rows: list[list[str]] | None = None
+    depth: int = 0
+    list_id: int = 0
+    number: int = 0
 
 
 def blocks(source: str) -> list[Block]:
@@ -43,12 +47,23 @@ def blocks(source: str) -> list[Block]:
         raise ExportRefused("export_complex")
     result = []
     mode, level, lists, rows = "paragraph", 0, [], None
-    cells = 0
+    cells, list_id = 0, 0
     for token in tokens:
         if token.type == "heading_open":
             mode, level = "heading", int(token.tag[1:])
         elif token.type in {"bullet_list_open", "ordered_list_open"}:
-            lists.append("bullet" if token.type == "bullet_list_open" else "number")
+            list_id += 1
+            lists.append(
+                {
+                    "kind": "bullet" if token.type == "bullet_list_open" else "number",
+                    "id": list_id,
+                    "number": int(token.attrGet("start") or 1) - 1,
+                    "first": False,
+                }
+            )
+        elif token.type == "list_item_open":
+            lists[-1]["number"] += 1
+            lists[-1]["first"] = True
         elif token.type in {"bullet_list_close", "ordered_list_close"}:
             lists.pop()
         elif token.type == "table_open":
@@ -81,7 +96,19 @@ def blocks(source: str) -> list[Block]:
                 if cells > MAX_CELLS:
                     raise ExportRefused("export_complex")
             else:
-                result.append(Block(lists[-1] if lists else mode, text, level))
+                entry = lists[-1] if lists else None
+                result.append(
+                    Block(
+                        entry["kind"] if entry and entry["first"] else mode,
+                        text,
+                        level,
+                        depth=max(0, len(lists) - 1),
+                        list_id=entry["id"] if entry else 0,
+                        number=entry["number"] if entry else 0,
+                    )
+                )
+                if entry:
+                    entry["first"] = False
             mode, level = "paragraph", 0
         elif token.type in {"fence", "code_block"}:
             result.append(Block("code", token.content))
@@ -101,16 +128,24 @@ def slides(source: str) -> list[list[Block]]:
             run = marker[1]
             if not fence:
                 fence = run
-            elif run[0] == fence[0] and len(run) >= len(fence):
+            elif (
+                run[0] == fence[0]
+                and len(run) >= len(fence)
+                and not line[marker.end() :].strip()
+            ):
                 fence = ""
         if not fence and line.strip() == "---":
-            parts.append(blocks("".join(lines)))
+            if "".join(lines).strip():
+                parts.append(blocks("".join(lines)))
             lines = []
-            if len(parts) >= MAX_SLIDES:
+            if len(parts) > MAX_SLIDES:
                 raise ExportRefused("export_complex")
         else:
             lines.append(line)
-    parts.append(blocks("".join(lines)))
+    if "".join(lines).strip():
+        parts.append(blocks("".join(lines)))
+    if len(parts) > MAX_SLIDES:
+        raise ExportRefused("export_complex")
     return parts
 
 
@@ -133,70 +168,14 @@ def cells(source: str) -> list[list[str]]:
     return rows
 
 
-def formula(value: str) -> str:
-    """Allow only local cell arithmetic and a small set of pure functions.
-
-    :param value: a formula, including its initial equals sign
-    :returns: the unchanged formula
-    :raises ExportRefused: external, dynamic or unsupported operations
-    """
-    from openpyxl.formula.tokenizer import Tokenizer, TokenizerError
-
-    functions = {
-        "SUM",
-        "AVERAGE",
-        "MIN",
-        "MAX",
-        "COUNT",
-        "COUNTA",
-        "COUNTIF",
-        "SUMIF",
-        "ROUND",
-        "ROUNDUP",
-        "ROUNDDOWN",
-        "ABS",
-        "IF",
-        "IFERROR",
-        "AND",
-        "OR",
-        "NOT",
-        "MOD",
-        "INT",
-        "SQRT",
-        "POWER",
-        "MEDIAN",
-    }
-    if any(char in value for char in "![]|\\") or len(value) > 8192:
-        raise ExportRefused("export_formula")
-    try:
-        tokens = Tokenizer(value).items
-    except TokenizerError:
-        raise ExportRefused("export_formula") from None
-    for token in tokens:
-        if (
-            token.type == "FUNC"
-            and token.subtype == "OPEN"
-            and token.value[:-1].upper() not in functions
-        ):
-            raise ExportRefused("export_formula")
-        if (
-            token.type == "OPERAND"
-            and token.subtype == "RANGE"
-            and not re.fullmatch(
-                r"\$?[A-Za-z]{1,3}\$?[1-9][0-9]{0,6}(?::\$?[A-Za-z]{1,3}\$?[1-9][0-9]{0,6})?",
-                token.value,
-            )
-        ):
-            raise ExportRefused("export_formula")
-    return value
-
-
 def inert_cell(value: str) -> str:
     """Quote cells whose first meaningful character could start a formula.
 
     :param value: the exact stored CSV cell
     :returns: the unchanged cell or an apostrophe-prefixed cell
     """
+    if number(value) is not None:
+        return value
     first = next(
         (
             char
@@ -227,20 +206,18 @@ def sheet_file(source: str, format: str) -> bytes:
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Sheet"
-    for row in rows:
-        converted = []
-        for value in row:
-            if value.startswith("="):
-                converted.append(formula(value))
-            elif (
-                re.fullmatch(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", value)
-                and len(value) <= 15
-            ):
-                number = float(value) if "." in value else int(value)
-                converted.append(number if math.isfinite(number) else value)
+    for row_index, row in enumerate(rows, 1):
+        for column, value in enumerate(row, 1):
+            expression = formula(value) if value.startswith("=") else None
+            numeric = number(value)
+            cell = sheet.cell(row_index, column)
+            if expression is not None:
+                cell.value = expression
+            elif numeric is not None:
+                cell.value = numeric
             else:
-                converted.append(value)
-        sheet.append(converted)
+                cell.value = value
+                cell.data_type = "s"
     output = io.BytesIO()
     workbook.save(output)
     return output.getvalue()
@@ -253,8 +230,20 @@ def docx_file(content: list[Block]) -> bytes:
     :returns: a Word document
     """
     from docx import Document
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches
 
     document = Document()
+    numbering = document.part.numbering_part.element
+    abstract_id = (
+        max(
+            int(node.get(qn("w:abstractNumId")))
+            for node in numbering.findall(qn("w:abstractNum"))
+        )
+        + 1
+    )
+    lists = {}
     for block in content:
         if block.kind == "table":
             table = document.add_table(rows=0, cols=len(block.rows[0]))
@@ -265,22 +254,67 @@ def docx_file(content: list[Block]) -> bytes:
         elif block.kind == "heading":
             document.add_heading(block.text, level=block.level)
         else:
-            document.add_paragraph(
+            paragraph = document.add_paragraph(
                 block.text,
-                style={"bullet": "List Bullet", "number": "List Number"}.get(
+                style={"bullet": "List Bullet", "number": "List Paragraph"}.get(
                     block.kind
                 ),
             )
+            if block.list_id:
+                paragraph.paragraph_format.left_indent = Inches(0.3 * (block.depth + 1))
+            if block.kind == "number":
+                depth = min(block.depth, 8)
+                if block.list_id not in lists:
+                    abstract = OxmlElement("w:abstractNum")
+                    abstract.set(qn("w:abstractNumId"), str(abstract_id))
+                    for index in range(9):
+                        level = OxmlElement("w:lvl")
+                        level.set(qn("w:ilvl"), str(index))
+                        for name, value in (
+                            ("start", str(block.number) if index == depth else "1"),
+                            ("numFmt", "decimal"),
+                            ("lvlText", f"%{index + 1}."),
+                        ):
+                            child = OxmlElement("w:" + name)
+                            child.set(qn("w:val"), value)
+                            level.append(child)
+                        abstract.append(level)
+                    # Definitions must precede numbering instances in OOXML.
+                    # A separate definition also preserves restarts in previews
+                    # that ignore startOverride on a reused definition.
+                    numbering.insert(0, abstract)
+                    num = numbering.add_num(abstract_id)
+                    abstract_id += 1
+                    num.add_lvlOverride(depth).add_startOverride(block.number)
+                    lists[block.list_id] = num.numId
+                properties = paragraph._p.get_or_add_pPr().get_or_add_numPr()
+                properties.get_or_add_numId().val = lists[block.list_id]
+                properties.get_or_add_ilvl().val = depth
     output = io.BytesIO()
     document.save(output)
     return output.getvalue()
 
 
-def pptx_file(pages: list[list[Block]], title: str) -> bytes:
-    """Write one slide per source boundary, using real titles and tables.
+def label(block: Block) -> str:
+    """Prefix a list item with its source number or bullet.
 
-    :param pages: inert slide blocks
-    :param title: fallback title for slides without a heading
+    :param block: an inert block
+    :returns: visible text with any list marker
+    """
+    return (
+        "• "
+        if block.kind == "bullet"
+        else f"{block.number}. "
+        if block.kind == "number"
+        else ""
+    ) + block.text
+
+
+def pptx_file(pages: list[list[Block]], title: str) -> bytes:
+    """Lay out measured blocks and continue long text onto bounded extra slides.
+
+    :param pages: inert source slides
+    :param title: fallback heading
     :returns: a PowerPoint presentation
     """
     from pptx import Presentation
@@ -288,40 +322,108 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
 
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
-    for page in pages:
+
+    def new_slide(heading: str):
+        """Start a slide with a bounded title and room for body text.
+
+        :param heading: the title of the source slide
+        :returns: the slide and the body's top coordinate
+        """
+        if len(deck.slides) >= MAX_SLIDES:
+            raise ExportRefused("export_complex")
         slide = deck.slides.add_slide(deck.slide_layouts[5])
+        frame = slide.shapes.title.text_frame
+        lines = wrapped(heading, 840, 24)
+        if len(lines) > 2:
+            raise ExportRefused("export_complex")
+        frame.text = "\n".join(lines)
+        for paragraph in frame.paragraphs:
+            paragraph.font.size = Pt(24)
+        return slide, 96.0
+
+    for page in pages:
         heading = next((block for block in page if block.kind == "heading"), None)
-        slide.shapes.title.text = heading.text if heading else title
-        body = [block for block in page if block is not heading]
-        height = 5.7 / max(1, len(body))
-        for index, block in enumerate(body):
-            top = Inches(1.3 + index * height)
+        heading_text = heading.text if heading else title
+        slide, top = new_slide(heading_text)
+        for block in page:
+            if block is heading:
+                continue
             if block.kind == "table":
-                table = slide.shapes.add_table(
-                    len(block.rows),
-                    len(block.rows[0]),
-                    Inches(0.7),
-                    top,
-                    Inches(12),
-                    Inches(height),
-                ).table
-                for r, row in enumerate(block.rows):
-                    for c, text in enumerate(row):
-                        table.cell(r, c).text = text
+                width = 864 / len(block.rows[0])
+                measured = [
+                    [wrapped(text, width - 16, 14) for text in row]
+                    for row in block.rows
+                ]
+                heights = [max(map(len, row)) * 20 + 12 for row in measured]
+                if sum(heights) <= 408:
+                    if top + sum(heights) > 504:
+                        slide, top = new_slide(heading_text)
+                    table = slide.shapes.add_table(
+                        len(measured),
+                        len(block.rows[0]),
+                        Inches(0.7),
+                        Pt(top),
+                        Pt(864),
+                        Pt(sum(heights)),
+                    ).table
+                    for row_index, row in enumerate(measured):
+                        table.rows[row_index].height = Pt(heights[row_index])
+                        for column, lines in enumerate(row):
+                            cell = table.cell(row_index, column)
+                            cell.text = "\n".join(lines)
+                            for paragraph in cell.text_frame.paragraphs:
+                                paragraph.font.size = Pt(14)
+                                paragraph.font.bold = row_index == 0
+                                paragraph.line_spacing = Pt(20)
+                                paragraph.space_after = Pt(0)
+                    top += sum(heights) + 8
+                    continue
+                for row_index, row in enumerate(block.rows):
+                    lines = [wrapped(text, width - 16, 14) for text in row]
+                    offset = 0
+                    while offset < max(map(len, lines)):
+                        available = int((504 - top - 12) // 20)
+                        if available < 1:
+                            slide, top = new_slide(heading_text)
+                            continue
+                        count = min(available, max(map(len, lines)) - offset)
+                        height = count * 20 + 12
+                        table = slide.shapes.add_table(
+                            1, len(row), Inches(0.7), Pt(top), Pt(864), Pt(height)
+                        ).table
+                        for column, cell_lines in enumerate(lines):
+                            cell = table.cell(0, column)
+                            cell.text = "\n".join(cell_lines[offset : offset + count])
+                            for paragraph in cell.text_frame.paragraphs:
+                                paragraph.font.size = Pt(14)
+                                paragraph.font.bold = row_index == 0
+                                paragraph.line_spacing = Pt(20)
+                                paragraph.space_after = Pt(0)
+                        top += height
+                        offset += count
+                top += 8
             else:
-                frame = slide.shapes.add_textbox(
-                    Inches(0.7), top, Inches(12), Inches(height)
-                ).text_frame
-                frame.word_wrap = True
-                frame.text = (
-                    "• "
-                    if block.kind == "bullet"
-                    else "1. "
-                    if block.kind == "number"
-                    else ""
-                ) + block.text
-                for paragraph in frame.paragraphs:
-                    paragraph.font.size = Pt(18)
+                indent = min(block.depth * 22, 350)
+                lines = wrapped(label(block), 864 - indent)
+                while lines:
+                    available = int((504 - top - 12) // 26)
+                    if available < 1:
+                        slide, top = new_slide(heading_text)
+                        continue
+                    chunk, lines = lines[:available], lines[available:]
+                    height = len(chunk) * 26 + 12
+                    frame = slide.shapes.add_textbox(
+                        Pt(50.4 + indent), Pt(top), Pt(864 - indent), Pt(height)
+                    ).text_frame
+                    frame.word_wrap = False
+                    frame.text = "\n".join(chunk)
+                    for paragraph in frame.paragraphs:
+                        paragraph.font.size = Pt(18)
+                        paragraph.font.name = "Noto Sans"
+                        paragraph.line_spacing = Pt(26)
+                        paragraph.space_after = Pt(0)
+                        paragraph.space_before = Pt(0)
+                    top += height + 8
     output = io.BytesIO()
     deck.save(output)
     return output.getvalue()
@@ -356,7 +458,12 @@ def pdf_file(pages: list[list[Block]], is_slides: bool, title: str) -> bytes:
         topMargin=36,
         bottomMargin=36,
     )
+    fonts()
     styles = getSampleStyleSheet()
+    for style in styles.byName.values():
+        style.fontName = (
+            "ReefBold" if style.name.startswith(("Heading", "Title")) else "ReefRegular"
+        )
     story = []
     for index, page in enumerate(pages):
         if index:
@@ -364,7 +471,10 @@ def pdf_file(pages: list[list[Block]], is_slides: bool, title: str) -> bytes:
         for block in page:
             if block.kind == "table":
                 rows = [
-                    [Paragraph(escape(cell), styles["BodyText"]) for cell in row]
+                    [
+                        Paragraph(escape(printable(cell)), styles["BodyText"])
+                        for cell in row
+                    ]
                     for row in block.rows
                 ]
                 table = Table(
@@ -389,15 +499,14 @@ def pdf_file(pages: list[list[Block]], is_slides: bool, title: str) -> bytes:
                     if block.kind == "heading"
                     else styles["BodyText"]
                 )
-                prefix = (
-                    "• "
-                    if block.kind == "bullet"
-                    else "1. "
-                    if block.kind == "number"
-                    else ""
-                )
+                if block.list_id:
+                    style = style.clone(
+                        "nested", leftIndent=18 * (block.depth + 1), firstLineIndent=-12
+                    )
                 story.append(
-                    Paragraph(escape(prefix + block.text).replace("\n", "<br/>"), style)
+                    Paragraph(
+                        escape(printable(label(block))).replace("\n", "<br/>"), style
+                    )
                 )
     document.build(story)
     return output.getvalue()

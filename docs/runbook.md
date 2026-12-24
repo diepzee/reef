@@ -3048,15 +3048,35 @@ unchanged UTF-8 in a `.txt` file, including for a sheet. Account exports keep
 slides as `.md` and sheets as `.txt`, also unchanged. This avoids opening a
 source CSV as an active spreadsheet by accident.
 
-CSV exports prefix a cell with an apostrophe when its first meaningful
-character is `=`, `+`, `-` or `@`. This makes formulas inert text in CSV;
-use XLSX for formulas, or source for the exact text. XLSX permits local cell
-arithmetic and a small set of pure functions: SUM, AVERAGE, MIN, MAX, COUNT,
-COUNTA, COUNTIF, SUMIF, ROUND, ROUNDUP, ROUNDDOWN, ABS, IF, IFERROR, AND, OR,
-NOT, MOD, INT, SQRT, POWER and MEDIAN. External references, named references,
-dynamic references and other functions are refused with `export_formula`.
+CSV exports keep plain numbers such as `-5`, `+5`, `1e3` and `10%` unchanged.
+Other cells whose first meaningful character is `=`, `+`, `-` or `@` get an
+apostrophe. This makes formulas inert text in CSV; use XLSX for formulas,
+or source for the exact text. Decimal commas such as `-1,5` are text.
+XLSX uses the same numeric syntax as the app. Leading-zero identifiers and
+whole numbers longer than 15 digits remain text to avoid losing their value.
+
+XLSX permits local arithmetic and every pure function supported by the app:
+SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, COUNTIF, SUMIF, AVERAGEIF, PRODUCT,
+MEDIAN, ROUND, ROUNDUP, ROUNDDOWN, ABS, IF, IFERROR, AND, OR, NOT, MOD, INT,
+SQRT, POWER, VLOOKUP, INDEX, MATCH, CONCAT, CONCATENATE, LEFT, RIGHT, MID,
+LEN, TRIM, UPPER and LOWER. CONCAT uses Excel's `_xlfn.` prefix in the file.
+Quoted text and the local `#REF!` error literal are allowed. Malformed local
+formulas become text; external, named or dynamic references and unsupported
+functions are refused with `export_formula`.
+
 No format fetches images or other URLs. Links and image labels become plain
-text. Exports contain no macros, embedded programs or active links.
+text. Exports contain no macros, embedded programs or active links. PDF uses
+bundled Noto Sans Regular and Bold (SIL Open Font License 1.1, about 1.1 MiB,
+no system package). Latin, Greek and Cyrillic letters are embedded. Missing
+glyphs appear as visible Unicode labels, for example `[U+4E2D]` or
+`[U+1F600]`, so that an unsupported character never silently disappears.
+The font files and their licence are in `src/reef/export_fonts/`.
+
+Numbered lists keep their start, count, restart and indentation. Slides split
+at a line containing exactly `---`, with optional spaces, outside a code
+fence; empty slides are dropped. PowerPoint wraps text and continues long
+blocks on extra slides, still subject to the 500-slide limit. Titles that
+cannot fit two lines are refused with `export_complex`.
 
 One export runs at a time per server process, with no waiting queue. Further
 exports return 429 `export_busy` and `Retry-After: 1`; ordinary requests keep
