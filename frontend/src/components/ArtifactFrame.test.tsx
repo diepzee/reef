@@ -4,8 +4,9 @@
  */
 
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+import { freezeKey } from "../artifactFreezeGuard";
 import { setTheme } from "../theme";
 import { ArtifactFrame } from "./ArtifactFrame";
 
@@ -28,6 +29,7 @@ function sendFrom(source: Window | null, data: unknown, origin = "null") {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   setTheme("light");
 });
 
@@ -116,4 +118,77 @@ test("shows reef:failed as plain text capped at 500 characters and ignores bad s
   // Long messages are truncated to 500 characters.
   sendFrom(win, { type: "reef:failed", message: "x".repeat(800) });
   expect(screen.getByRole("alert").textContent!.length).toBe(500);
+});
+
+test("freeze guard writes mark before reef:show and clears it on unmount and pagehide", () => {
+  const key = freezeKey("personal", "a1", 2);
+  const { container, unmount } = renderFrame({ guardKey: key });
+  const iframe = container.querySelector("iframe")!;
+  const win = iframe.contentWindow!;
+  const marksWhenSent: Array<string | null> = [];
+  win.postMessage = (() => {
+    marksWhenSent.push(window.localStorage.getItem(key));
+  }) as typeof win.postMessage;
+
+  // Mark is written before reef:show is posted, not before reef:ready.
+  expect(window.localStorage.getItem(key)).toBeNull();
+  sendFrom(win, { type: "reef:ready" });
+  expect(marksWhenSent).toEqual(["1"]);
+  expect(window.localStorage.getItem(key)).toBe("1");
+
+  // pagehide clears the mark.
+  act(() => {
+    window.dispatchEvent(new window.Event("pagehide"));
+  });
+  expect(window.localStorage.getItem(key)).toBeNull();
+
+  // Re-sending writes the mark again; unmounting clears it.
+  sendFrom(win, { type: "reef:ready" });
+  expect(window.localStorage.getItem(key)).toBe("1");
+  unmount();
+  expect(window.localStorage.getItem(key)).toBeNull();
+});
+
+test("existing freeze mark skips loading the frame until Show it anyway is clicked", () => {
+  const key = freezeKey("personal", "a2", 1);
+  window.localStorage.setItem(key, "1");
+  const { container, unmount } = renderFrame({ guardKey: key });
+
+  expect(container.querySelector("iframe")).toBeNull();
+  expect(
+    screen.getByText("This artifact may have stopped the page from responding last time."),
+  ).toBeTruthy();
+
+  // Unmounting while blocked must not clear the existing mark.
+  unmount();
+  expect(window.localStorage.getItem(key)).toBe("1");
+
+  const second = renderFrame({ guardKey: key });
+  expect(second.container.querySelector("iframe")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Show it anyway" }));
+  expect(second.container.querySelector("iframe")).not.toBeNull();
+});
+
+test("unavailable localStorage leaves the frame behaving normally without throwing", () => {
+  const realStorage = Object.getOwnPropertyDescriptor(window, "localStorage");
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
+      throw new Error("storage disabled");
+    },
+  });
+  try {
+    const key = freezeKey("personal", "a3", 1);
+    const { container, unmount } = renderFrame({ guardKey: key });
+    const iframe = container.querySelector("iframe")!;
+    const win = iframe.contentWindow!;
+    const posted: unknown[] = [];
+    win.postMessage = ((data: unknown) => posted.push(data)) as typeof win.postMessage;
+
+    expect(() => sendFrom(win, { type: "reef:ready" })).not.toThrow();
+    expect(posted.length).toBe(1);
+    expect(() => unmount()).not.toThrow();
+  } finally {
+    if (realStorage) Object.defineProperty(window, "localStorage", realStorage);
+  }
 });

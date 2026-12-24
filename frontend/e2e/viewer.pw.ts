@@ -765,3 +765,229 @@ test.describe("S1.8 — broken artifacts and endless loops", () => {
     expect(leftPage).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Height settling: viewport-dependent layouts must settle; real sizes stay exact
+// ---------------------------------------------------------------------------
+
+test.describe("Height settling — 100vh layouts settle and real heights track", () => {
+  async function sampleFrameHeights(page: Page, samples = 3, gapMs = 400): Promise<number[]> {
+    const heights: number[] = [];
+    for (let i = 0; i < samples; i++) {
+      if (i > 0) await page.waitForTimeout(gapMs);
+      const h = await page
+        .locator("iframe.artifact-frame")
+        .evaluate((el) => Math.round(el.getBoundingClientRect().height));
+      heights.push(h);
+    }
+    return heights;
+  }
+
+  test("html body{min-height:100vh;padding:20px;margin:0} settles near 480px and stays put", async ({ page }) => {
+    makeArtifact(
+      "h-body-vh",
+      "html",
+      `<!doctype html><html><head><style>body{min-height:100vh;padding:20px;margin:0}</style></head><body><p id="ok">Hi</p></body></html>`,
+      "Body 100vh",
+    );
+    await openArtifact(page, "h-body-vh", { viewport: { width: 1280, height: 800 } });
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Hi");
+    await page.waitForTimeout(900);
+    const heights = await sampleFrameHeights(page);
+    expect(heights[0]!).toBeGreaterThanOrEqual(460);
+    expect(heights[0]!).toBeLessThanOrEqual(650);
+    expect(heights[1]).toBe(heights[0]);
+    expect(heights[2]).toBe(heights[0]);
+  });
+
+  test("html <div style=min-height:100vh> with default body margin settles near 480px", async ({ page }) => {
+    makeArtifact(
+      "h-div-vh",
+      "html",
+      `<!doctype html><html><body><div id="ok" style="min-height:100vh">Hi</div></body></html>`,
+      "Div 100vh",
+    );
+    await openArtifact(page, "h-div-vh", { viewport: { width: 1280, height: 800 } });
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Hi");
+    await page.waitForTimeout(900);
+    const heights = await sampleFrameHeights(page);
+    expect(heights[0]!).toBeGreaterThanOrEqual(460);
+    expect(heights[0]!).toBeLessThanOrEqual(650);
+    expect(heights[1]).toBe(heights[0]);
+    expect(heights[2]).toBe(heights[0]);
+  });
+
+  test("react min-h-screen p-8 m-4 settles near 480px instead of shrinking", async ({ page }) => {
+    makeArtifact(
+      "h-react-vh",
+      "react",
+      `export default function Full() { return <div id="ok" className="min-h-screen p-8 m-4 bg-white">Hi</div>; }`,
+      "React min-h-screen",
+    );
+    await openArtifact(page, "h-react-vh", { viewport: { width: 1280, height: 800 } });
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Hi");
+    await page.waitForTimeout(900);
+    const heights = await sampleFrameHeights(page);
+    expect(heights[0]!).toBeGreaterThanOrEqual(460);
+    expect(heights[0]!).toBeLessThanOrEqual(650);
+    expect(heights[1]).toBe(heights[0]);
+    expect(heights[2]).toBe(heights[0]);
+  });
+
+  test("content with a real 900px height gets exactly 900px", async ({ page }) => {
+    makeArtifact(
+      "h-real-900",
+      "html",
+      `<!doctype html><html><body style="margin:0"><div id="ok" style="height:900px">Tall</div></body></html>`,
+      "Real 900px",
+    );
+    await openArtifact(page, "h-real-900", { viewport: { width: 1280, height: 800 } });
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Tall");
+    await expect
+      .poll(async () =>
+        page.locator("iframe.artifact-frame").evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      )
+      .toBe(900);
+    const heights = await sampleFrameHeights(page, 2, 400);
+    expect(heights).toEqual([900, 900]);
+  });
+
+  test("content that grows and shrinks later changes the frame both ways", async ({ page }) => {
+    makeArtifact(
+      "h-toggle",
+      "html",
+      `<!doctype html><html><body style="margin:0">
+        <div style="height:200px"><button id="toggle" type="button">Toggle</button></div>
+        <div id="extra" style="display:none;height:400px">More</div>
+        <script>
+          document.getElementById("toggle").addEventListener("click", function() {
+            var el = document.getElementById("extra");
+            el.style.display = el.style.display === "none" ? "block" : "none";
+          });
+        </script>
+      </body></html>`,
+      "Collapsible",
+    );
+    await openArtifact(page, "h-toggle", { viewport: { width: 1280, height: 800 } });
+    const inner = innerArtifactFrame(page);
+    await expect(inner.locator("#toggle")).toBeVisible();
+    await expect
+      .poll(async () =>
+        page.locator("iframe.artifact-frame").evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      )
+      .toBe(200);
+
+    await inner.locator("#toggle").click();
+    await expect
+      .poll(async () =>
+        page.locator("iframe.artifact-frame").evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      )
+      .toBe(600);
+
+    await inner.locator("#toggle").click();
+    await expect
+      .poll(async () =>
+        page.locator("iframe.artifact-frame").evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      )
+      .toBe(200);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Freeze guard: a tab that froze must not auto-run the same version again
+// ---------------------------------------------------------------------------
+
+test.describe("Freeze guard — frozen artifact does not auto-run on reopen", () => {
+  async function runningMarks(page: Page): Promise<string[]> {
+    return page.evaluate(() =>
+      Object.keys(window.localStorage).filter((k) => k.startsWith("reef.artifact-running:")),
+    );
+  }
+
+  test("normal visit, reload, and leaving leave no mark behind", async ({ page }) => {
+    makeArtifact("fg-ok", "html", `<p id="ok">Healthy</p>`, "Healthy page");
+    await openArtifact(page, "fg-ok");
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Healthy");
+
+    // Reload: pagehide clears the mark so the reloaded page opens normally.
+    await page.reload();
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Healthy");
+    await expect(page.getByText(/may have stopped the page from responding/)).toHaveCount(0);
+
+    // Leaving via client-side navigation clears the mark.
+    await page.locator(".page-bar-crumb").click();
+    await expect(page).toHaveURL(/\/app\/s\/personal$/);
+    await expect.poll(() => runningMarks(page)).toEqual([]);
+  });
+
+  test("reopening after a frozen tab skips the frame until Show it anyway is clicked", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const loopSource = `<!doctype html><html><body><p>Spinning</p><script>setTimeout(function(){ while (true) {} }, 50);</script></body></html>`;
+    makeArtifact("fg-loop", "html", loopSource, "Looping page");
+    await openArtifact(page, "fg-loop");
+    // Wait until the viewer script has actually been served and the inner loop has stalled the tab.
+    await expect.poll(() => harness.viewLibCalls).toContain("viewer.js");
+    await page.waitForTimeout(800);
+
+    if (testInfo.project.name === "chromium") {
+      // Chromium isolates the viewer frame, so closing the tab cleanly would fire
+      // pagehide; verify the mark was written while open and simulate a killed tab
+      // by inspecting the mark on a second page while the first is still open.
+      const second = await context.newPage();
+      await second.goto(`${harness.appOrigin}/app/s/personal/artifact/fg-loop`);
+      await expect(second.locator("h1.reading-title")).toBeVisible();
+      await expect(
+        second.getByText("This artifact may have stopped the page from responding last time."),
+      ).toBeVisible();
+      await expect(second.getByRole("button", { name: "Show it anyway" })).toBeVisible();
+      await expect(second.locator("iframe.artifact-frame")).toHaveCount(0);
+      // Source and history still work without running the frame.
+      await second.getByRole("button", { name: "Source", exact: true }).click();
+      await expect(second.locator("pre code")).toHaveText(loopSource);
+      await second.getByRole("button", { name: "History", exact: true }).click();
+      await expect(second.getByText("Version 1 (current)")).toBeVisible();
+      await second.close();
+      return;
+    }
+
+    // Firefox and WebKit: the tab is genuinely frozen; close it and reopen in the same context.
+    await page.close();
+    const reopened = await context.newPage();
+    await reopened.goto(`${harness.appOrigin}/app/s/personal/artifact/fg-loop`);
+    await expect(reopened.locator("h1.reading-title")).toBeVisible();
+    await expect(
+      reopened.getByText("This artifact may have stopped the page from responding last time."),
+    ).toBeVisible();
+    await expect(reopened.getByRole("button", { name: "Show it anyway" })).toBeVisible();
+    await expect(reopened.locator("iframe.artifact-frame")).toHaveCount(0);
+
+    // Source, history, and delete controls stay usable.
+    await reopened.getByRole("button", { name: "Source", exact: true }).click();
+    await expect(reopened.locator("pre code")).toHaveText(loopSource);
+    await reopened.getByRole("button", { name: "History", exact: true }).click();
+    await expect(reopened.getByText("Version 1 (current)")).toBeVisible();
+    await expect(reopened.getByRole("button", { name: "Delete this artifact…" })).toBeVisible();
+    await reopened.close();
+  });
+
+  test("Show it anyway loads the frame and clears the mark when leaving", async ({ page }) => {
+    makeArtifact("fg-anyway", "html", `<p id="ok">Safe now</p>`, "Recovered page");
+    await page.addInitScript(() => {
+      window.localStorage.setItem("reef.artifact-running:personal/fg-anyway@1", "1");
+    });
+    await page.goto(`${harness.appOrigin}/app/s/personal/artifact/fg-anyway`);
+    await expect(
+      page.getByText("This artifact may have stopped the page from responding last time."),
+    ).toBeVisible();
+    await expect(page.locator("iframe.artifact-frame")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Show it anyway" }).click();
+    await expect(innerArtifactFrame(page).locator("#ok")).toHaveText("Safe now");
+
+    await page.locator(".page-bar-crumb").click();
+    await expect(page).toHaveURL(/\/app\/s\/personal$/);
+    await expect.poll(() => runningMarks(page)).toEqual([]);
+  });
+});
