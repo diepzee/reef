@@ -79,7 +79,7 @@ test.describe("S3.1 & S3.2 — comments, passages, roles, and layout safety", ()
     await page.getByRole("button", { name: "Comment", exact: true }).click();
 
     // Server received exact raw substring present in Markdown source.
-    expect(harness.commentPostBodies[0]).toEqual({
+    await expect.poll(() => harness.commentPostBodies[0]).toEqual({
       version: 2,
       text: "Double-check this rent figure.",
       quote: "Rent is **900** per month.",
