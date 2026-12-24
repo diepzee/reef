@@ -146,6 +146,13 @@ def backticked(text: str) -> set[str]:
 
 #: Backticked words that are not tools: arguments, result keys, spaces and tags.
 NOT_TOOLS = {
+    "html",
+    "svg",
+    "mermaid",
+    "markdown",
+    "react",
+    "recharts",
+    "lucide-react",
     "artifact",
     "based_on",
     "next",

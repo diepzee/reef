@@ -61,6 +61,7 @@ _ARTIFACT_EXTENSIONS = {
     ArtifactKind.SVG.value: "svg",
     ArtifactKind.MERMAID.value: "mmd",
     ArtifactKind.MARKDOWN.value: "md",
+    ArtifactKind.REACT.value: "tsx",
 }
 """What an artifact's source file is called after the dot."""
 

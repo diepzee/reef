@@ -26,7 +26,7 @@ const tools = new Map<string, [string, string, string]>([
     [
       "space file",
       "title! kind! description! message based-on artifact expected-version",
-      "Keep a chart, diagram, web page or document exactly as written",
+      "Keep a chart, diagram, web page or document exactly as written. Kinds: html, svg, mermaid, markdown or react. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     ],
   ],
   [
