@@ -453,3 +453,14 @@ button:disabled {
     font-size: var(--text-xl);
   }
 }
+
+/* A square button that holds only an icon; it needs an aria-label and a title. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+}

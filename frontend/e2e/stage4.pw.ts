@@ -260,7 +260,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     harness.mayShare = true;
     await page.reload();
     await page.getByRole("button", { name: "Edit", exact: true }).click();
-    await page.getByLabel("Source").fill("# Revised notes\n\nSaved by hand.");
+    await page.getByLabel("Source", { exact: true }).fill("# Revised notes\n\nSaved by hand.");
     await page.getByRole("button", { name: "Preview draft" }).click();
     await expect(page.locator(".artifact-editor-preview")).toContainText("Revised notes");
     await page.getByRole("button", { name: "Edit draft" }).click();
@@ -269,7 +269,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     await page.getByRole("button", { name: "Preview", exact: true }).click();
     await expect(page.getByText(/Your changes are not saved yet/)).toBeVisible();
     await page.getByRole("button", { name: "Edit", exact: true }).click();
-    await expect(page.getByLabel("Source")).toHaveValue("# Revised notes\n\nSaved by hand.");
+    await expect(page.getByLabel("Source", { exact: true })).toHaveValue("# Revised notes\n\nSaved by hand.");
 
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Saved version 2.")).toBeVisible();
@@ -293,7 +293,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     });
     await page.goto(`${harness.appOrigin}/app/s/personal/artifact/html-1`);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
-    await page.getByLabel("Source").fill("<h2 id='w'>After edit</h2>");
+    await page.getByLabel("Source", { exact: true }).fill("<h2 id='w'>After edit</h2>");
     await page.getByRole("button", { name: "Preview draft" }).click();
     await expect(
       page.frameLocator(".artifact-editor-preview iframe.artifact-frame").frameLocator("iframe").locator("#w"),
@@ -315,7 +315,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     await page.goto(`${harness.appOrigin}/app/s/personal/artifact/svg-1`);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     await page
-      .getByLabel("Source")
+      .getByLabel("Source", { exact: true })
       .fill('<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="blue"/></svg>');
     await page.getByRole("button", { name: "Preview draft" }).click();
     await expect(page.locator(".artifact-editor-preview .artifact-image img")).toBeVisible();
@@ -335,7 +335,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     });
     await page.goto(`${harness.appOrigin}/app/s/personal/artifact/mermaid-1`);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
-    await page.getByLabel("Source").fill("graph TD\n  A[Start] --> B[EditedNode]");
+    await page.getByLabel("Source", { exact: true }).fill("graph TD\n  A[Start] --> B[EditedNode]");
     await page.getByRole("button", { name: "Preview draft" }).click();
     await expect(
       page.frameLocator(".artifact-editor-preview iframe.artifact-frame").frameLocator("iframe").locator("#root"),
@@ -357,7 +357,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
     await page.goto(`${harness.appOrigin}/app/s/personal/artifact/react-1`);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     await page
-      .getByLabel("Source")
+      .getByLabel("Source", { exact: true })
       .fill("export default function App() { return <div id='r'>Edited React</div>; }");
     await page.getByRole("button", { name: "Preview draft" }).click();
     await expect(
@@ -466,7 +466,7 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
 
     await page.goto(`${harness.appOrigin}/app/s/personal/artifact/conflict-1`);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
-    const textarea = page.getByLabel("Source");
+    const textarea = page.getByLabel("Source", { exact: true });
     await textarea.fill("# One\n---\n# My edit");
 
     // Leaving with unsaved changes asks first; cancelling keeps the person on the page.

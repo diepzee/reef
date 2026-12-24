@@ -23,6 +23,7 @@ import { ArtifactDataBar, ArtifactDataQuestion } from "../components/ArtifactDat
 import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
+import { CopySourceButton } from "../components/CopySourceButton";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
 import { ReportArtifact } from "../components/ReportArtifact";
 import type { SharedArtifact } from "../types";
@@ -52,7 +53,6 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [focusComment, setFocusComment] = useState(0);
   const [fullWindow, setFullWindow] = useState(false);
-  const [copied, setCopied] = useState("Copy source");
   const selectableRef = useRef<HTMLDivElement | null>(null);
   const loadSeqRef = useRef(0);
 
@@ -156,19 +156,7 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
           ‹ <b>Artifacts</b>
         </Link>
         <span className="page-bar-cover" />
-        <button
-          type="button"
-          onClick={() =>
-            Promise.resolve()
-              .then(() => navigator.clipboard.writeText(artifact.source))
-              .then(
-                () => setCopied("Copied"),
-                () => setCopied("Could not copy"),
-              )
-          }
-        >
-          {copied}
-        </button>
+        <CopySourceButton source={artifact.source} />
       </div>
 
       {error && <div className="notice">{error}</div>}

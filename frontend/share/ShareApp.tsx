@@ -20,6 +20,7 @@ import {
   type ReportReason,
 } from "../src/artifactSvg";
 import { ArtifactPreview } from "../src/components/ArtifactPreview";
+import { CopySourceButton } from "../src/components/CopySourceButton";
 import { ReportArtifact } from "../src/components/ReportArtifact";
 import type { PublicArtifactDataState } from "../src/types";
 
@@ -60,7 +61,6 @@ export function ShareApp() {
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab | null>(null);
   const [fullWindow, setFullWindow] = useState(false);
-  const [copied, setCopied] = useState("Copy source");
   const [versionConflict, setVersionConflict] = useState(false);
 
   useEffect(() => {
@@ -71,7 +71,6 @@ export function ShareApp() {
         setArtifact(null);
         setTab(null);
         setFullWindow(false);
-        setCopied("Copy source");
         setLoadState(next === "" ? "refused" : "loading");
         return next;
       });
@@ -198,19 +197,7 @@ export function ShareApp() {
                   {kindName(artifact.kind)} · v{artifact.version}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  Promise.resolve()
-                    .then(() => navigator.clipboard.writeText(artifact.source))
-                    .then(
-                      () => setCopied("Copied"),
-                      () => setCopied("Could not copy"),
-                    )
-                }
-              >
-                {copied}
-              </button>
+              <CopySourceButton source={artifact.source} />
             </div>
             {artifact.description && <p className="share-desc">{artifact.description}</p>}
 

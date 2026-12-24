@@ -632,7 +632,7 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
 
     // Bob saves a version while the reader edits; the reader's save is refused.
     await page.getByRole("button", { name: "Edit" }).click();
-    await page.getByLabel("Source").fill("<p>My change</p>");
+    await page.getByLabel("Source", { exact: true }).fill("<p>My change</p>");
     harness.setArtifact({
       ...first,
       version: 2,
@@ -788,6 +788,7 @@ test.describe("S5.7 — ask first, consent controls, erase, share form and edito
     });
 
     // History says only current version uses saved data.
+    await page.locator(".share-form").getByRole("button", { name: "Close" }).click();
     await page.getByRole("button", { name: "History" }).click();
     await expect(page.getByText(/Only the current version uses saved data/)).toBeVisible();
 

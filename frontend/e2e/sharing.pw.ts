@@ -259,6 +259,29 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
     return artifact;
   }
 
+  test("Share opens in view on a long page, and Escape gives the page back", async ({ page }) => {
+    seedOwnArtifact("art-share-view");
+    await page.goto(`${harness.appOrigin}/app/s/personal/artifact/art-share-view`);
+    const share = page.getByRole("button", { name: "Share", exact: true });
+    await share.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Sharing" });
+    await expect(sheet.getByLabel("Anyone with a link (view only)")).toBeInViewport();
+    await expect(sheet.getByLabel("Anyone with a link (view only)")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(share).toBeFocused();
+
+    // A new link is shown once: it must be in view, and Escape must not throw it away.
+    await page.setViewportSize({ width: 390, height: 600 });
+    await share.click();
+    await page.getByRole("button", { name: "Create link" }).click();
+    await expect(page.getByRole("button", { name: "Copy link" })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(sheet).toHaveCount(0);
+  });
+
   test("writer creates link and email shares, sees list, stops a share, and blocked hides creation", async ({
     page,
   }) => {
@@ -375,7 +398,7 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
 
     // Edit the source, then simulate another person saving version 2 on the server.
     await page.getByRole("button", { name: "Edit", exact: true }).click();
-    const textarea = page.getByLabel("Source");
+    const textarea = page.getByLabel("Source", { exact: true });
     await textarea.fill("# Budget\n\nRent: 950");
 
     harness.sharedWithMe.set("sh-edit-1", {
