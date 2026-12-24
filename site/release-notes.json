@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "3.7.0",
+      "date": "2026-12-24",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Your notes can now link to a chart, diagram or document you kept. Click the link to see what it is, where it is used and its source."
+        },
+        {
+          "kind": "added",
+          "text": "See everything your assistants made for you under Artifacts in the app. Images and documents show right there, and you can go back to an earlier version or delete one."
+        }
+      ]
+    },
+    {
       "version": "3.6.0",
       "date": "2026-12-24",
       "changes": [
