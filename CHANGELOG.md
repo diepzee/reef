@@ -1,3 +1,23 @@
+## [3.6.0](https://github.com/diepzee/reef/compare/v3.5.0...v3.6.0) (2026-12-24)
+
+### Features
+
+* **artifacts:** find them beside memory (RUG-204) ([#363](https://github.com/diepzee/reef/issues/363)) ([44529b5](https://github.com/diepzee/reef/commit/44529b5b3bb68a6725df766bccd30c2603e6b297))
+* **artifacts:** keep, open, change and undo what an assistant made (RUG-204) ([#362](https://github.com/diepzee/reef/issues/362)) ([6575510](https://github.com/diepzee/reef/commit/6575510d25bd0e607cb6d4eab377756ea18459f0))
+* **artifacts:** storage for what an assistant made (RUG-204) ([#361](https://github.com/diepzee/reef/issues/361)) ([4f6e856](https://github.com/diepzee/reef/commit/4f6e856b12659647fe30e01a3fd896f9e79be5b0))
+
+### Bug fixes
+
+* **site:** let the memory section follow light and dark mode ([#360](https://github.com/diepzee/reef/issues/360)) ([947a334](https://github.com/diepzee/reef/commit/947a334ca09e7cf2cf17dc62d3596ab4e90e0ded))
+
+### Documentation
+
+* **artifacts:** record the live results and the restore drill (RUG-204, RUG-209) ([#364](https://github.com/diepzee/reef/issues/364)) ([82a73b3](https://github.com/diepzee/reef/commit/82a73b39624adf6d71c67632076277473f957537))
+
+### Chores
+
+* **ops:** switch the app login to reef_app without an outage (RUG-209) ([#358](https://github.com/diepzee/reef/issues/358)) ([7e84757](https://github.com/diepzee/reef/commit/7e84757255d9a861db3e69288800070c3fdbd7e2))
+
 ## [3.5.0](https://github.com/diepzee/reef/compare/v3.4.1...v3.5.0) (2026-12-23)
 
 ### Features
