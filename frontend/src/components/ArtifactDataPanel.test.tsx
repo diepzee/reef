@@ -194,7 +194,7 @@ describe("ArtifactDataBar", () => {
     expect(
       screen.getByText("Nothing is saved. Do not enter anything private."),
     ).toBeTruthy();
-    expect(screen.getByText(/newer version/i)).toBeTruthy();
+    expect(screen.getByText(/something changed/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
     expect(onReload).toHaveBeenCalledTimes(1);
