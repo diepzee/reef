@@ -339,9 +339,11 @@ text, never as HTML.
 
 - [x] **S4.1** A person edits each kind and saves; two people saving at once
   never lose a change. Test.
-- [x] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
+- [ ] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
   message and hold the same headings, lists, tables, slides, cells and
   formulas. Test by reading the files back, and one look in the real apps.
+  **Open:** Word and Excel were looked at, and the slides in Keynote. PowerPoint
+  itself was not.
 - [x] **S4.3** An export fetches nothing from an address in the artifact, and a
   cell or link cannot start a program. Test.
 - [x] **S4.4** Slides and sheets show in the app and through a share. Browser test.
