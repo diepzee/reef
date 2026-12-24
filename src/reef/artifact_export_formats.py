@@ -215,6 +215,12 @@ def sheet_file(source: str, format: str) -> bytes:
                 cell.value = expression
             elif numeric is not None:
                 cell.value = numeric
+                if value.strip().endswith("%"):
+                    # Keep the percent sign, with the decimals that were typed.
+                    decimals = len(value.strip(" %").partition(".")[2])
+                    cell.number_format = (
+                        f"0.{'0' * decimals}%" if 0 < decimals <= 10 else "0%"
+                    )
             else:
                 cell.value = value
                 cell.data_type = "s"

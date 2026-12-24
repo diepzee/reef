@@ -290,3 +290,16 @@ async def test_long_single_paragraph_stays_within_export_budget():
         )
         == 100_000
     )
+
+
+def test_a_percentage_keeps_its_sign_in_excel() -> None:
+    """The cell holds the number to calculate with, and shows what was typed."""
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    from reef.artifact_export_formats import sheet_file
+
+    row = load_workbook(BytesIO(sheet_file("10%,2.5%,-3%,0.1", "xlsx"))).active[1]
+    assert [cell.value for cell in row] == [0.1, 0.025, -0.03, 0.1]
+    assert [cell.number_format for cell in row] == ["0%", "0.0%", "0%", "General"]
