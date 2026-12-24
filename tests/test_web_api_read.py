@@ -5,6 +5,7 @@ import uuid
 from io import BytesIO
 from zipfile import ZipFile
 
+import pytest
 from conftest import _login
 
 from reef.config import get_settings
@@ -142,6 +143,29 @@ async def test_me(api, world):
     assert body["display_name"] == "Alice"
 
 
+@pytest.mark.parametrize("origin", ["", "https://view.reef.test"])
+async def test_me_tells_the_app_the_view_origin(api, world, monkeypatch, origin):
+    """The app learns whether artifact previews are available."""
+    monkeypatch.setattr(get_settings().web, "view_origin", origin)
+    alice, _, _ = world
+    _login(api, alice)
+    response = await api.get("/api/me")
+    assert response.status_code == 200
+    assert response.json()["view_origin"] == (origin or None)
+
+
+async def test_old_session_is_renewed_under_host_name(api, world, monkeypatch):
+    """S1.6: a pre-release session works and migrates on its next request."""
+    monkeypatch.setattr(get_settings().dev, "insecure", False)
+    alice, _, _ = world
+    _login(api, alice)
+    response = await api.get("/api/me")
+    assert response.status_code == 200
+    assert response.json()["email"] == alice.email
+    assert "__Host-reef_session" in response.cookies
+    assert (await api.get("/api/me")).json()["email"] == alice.email
+
+
 async def test_sliding_renewal_preserves_sid(api, world):
     """The per-request cookie renewal carries the AuthKit sid forward."""
     from reef.web.session import unseal
@@ -151,7 +175,7 @@ async def test_sliding_renewal_preserves_sid(api, world):
     api.cookies.set("reef_session", token)
     response = await api.get("/api/me")
     assert response.status_code == 200
-    renewed = unseal(response.cookies["reef_session"], secret="test-secret")
+    renewed = unseal(response.cookies["__Host-reef_session"], secret="test-secret")
     assert renewed is not None
     assert renewed.sid == "ses_abc"
 
@@ -194,7 +218,7 @@ async def test_me_sets_secure_session_cookie_by_default(api, world):
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("reef_session=")
+        if h.startswith("__Host-reef_session=")
     )
     assert "Secure" in set_cookie
 
@@ -351,7 +375,7 @@ async def test_a_surviving_session_is_renewed_without_resetting_its_chain(api, w
     assert response.status_code == 200
     # Off the response, not the jar: the jar accumulates same-name cookies
     # across requests and refuses to pick one.
-    after = unseal(response.cookies["reef_session"], secret="test-secret")
+    after = unseal(response.cookies["__Host-reef_session"], secret="test-secret")
 
     assert after is not None
     assert after.issued_at == before.issued_at
