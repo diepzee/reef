@@ -14,6 +14,8 @@ import { isFrameKind, svgImage } from "../artifactSvg";
 import { slugify } from "../engramOutline";
 import { renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { ArtifactFrame } from "./ArtifactFrame";
+import { SheetPreview } from "./SheetPreview";
+import { SlidesPreview } from "./SlidesPreview";
 
 export interface ArtifactPreviewProps {
   kind: string;
@@ -76,6 +78,19 @@ export function ArtifactPreview({
         dangerouslySetInnerHTML={{ __html: renderMarkdown(source, space, true) }}
       />
     );
+  }
+  if (kind === "slides") {
+    return (
+      <SlidesPreview
+        source={source}
+        space={space}
+        fullWindow={fullWindow}
+        onWikiNavigate={onWikiNavigate}
+      />
+    );
+  }
+  if (kind === "sheet") {
+    return <SheetPreview source={source} />;
   }
   if (isFrameKind(kind) && viewOrigin !== null) {
     return (

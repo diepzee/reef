@@ -22,6 +22,7 @@ import {
   kindName,
   svgImage,
 } from "../artifactSvg";
+import { ArtifactEditor, UNSAVED_WARNING } from "../components/ArtifactEditor";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
 import { engramMetaSentence } from "../components/engramMeta";
@@ -35,7 +36,7 @@ export { svgImage };
 /** What to say about a source that is no longer what it was. */
 const STATE_NOTES = { unchanged: "", changed: " (changed since)", replaced: " (replaced)" };
 
-type Tab = "preview" | "source" | "history";
+type Tab = "preview" | "source" | "edit" | "history";
 
 function reasonOf(failure: unknown, fallback: string): string {
   return failure instanceof ApiError ? failure.detail || fallback : fallback;
@@ -55,6 +56,8 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
+  const [editMounted, setEditMounted] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
   const [fullWindow, setFullWindow] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const shares = useArtifactShares(space, id);
@@ -97,8 +100,15 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
   const previewed =
     INLINE_PREVIEWED.includes(artifact.artifact_kind) ||
     (isFrameKind(artifact.artifact_kind) && viewOrigin !== null);
-  const tabs: Tab[] = previewed ? ["preview", "source", "history"] : ["source", "history"];
+  const mayEdit = Boolean(shares.data?.may_share);
+  const tabs: Tab[] = [
+    ...(previewed ? (["preview"] as const) : []),
+    "source",
+    ...(mayEdit ? (["edit"] as const) : []),
+    "history",
+  ];
   const shown = tab && tabs.includes(tab) ? tab : tabs[0]!;
+  const address = resourceApiUrl("artifacts", space, id);
 
   return (
     <div>
@@ -139,6 +149,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
                 aria-pressed={shown === name}
                 onClick={() => {
                   setTab(name);
+                  if (name === "edit") setEditMounted(true);
                   if (name !== "preview") setFullWindow(false);
                 }}
               >
@@ -156,6 +167,12 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
             </button>
           )}
         </div>
+
+        {unsaved && shown !== "edit" && (
+          <p className="disclosure">
+            This is the saved version. Your changes are not saved yet; they are under Edit.
+          </p>
+        )}
 
         {shown === "preview" && (
           <div
@@ -183,7 +200,10 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
                 viewOrigin={viewOrigin}
                 fullWindow={fullWindow}
                 guardKey={freezeKey(space, id, artifact.version)}
-                onWikiNavigate={(to) => navigate(to)}
+                onWikiNavigate={(to) => {
+                  if (unsaved && !window.confirm(UNSAVED_WARNING)) return;
+                  navigate(to);
+                }}
               />
             </div>
           </div>
@@ -199,6 +219,38 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
             <pre>
               <code>{artifact.source}</code>
             </pre>
+          </div>
+        )}
+        {/* Mounts on first Edit click, then stays mounted across tabs so drafts survive. */}
+        {mayEdit && (editMounted || shown === "edit") && (
+          <div hidden={shown !== "edit"}>
+            <ArtifactEditor
+              kind={artifact.artifact_kind}
+              space={space}
+              viewOrigin={viewOrigin}
+              initialTitle={artifact.title}
+              initialDescription={artifact.description}
+              initialSource={artifact.source}
+              initialVersion={artifact.version}
+              saveUrl={address}
+              reloadUrl={address}
+              onSaved={(saved) => {
+                setArtifact((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        title: saved.title,
+                        description: saved.description,
+                        source: saved.source,
+                        version: saved.version,
+                      }
+                    : prev,
+                );
+                void load();
+                void shares.reload();
+              }}
+              onDirtyChange={setUnsaved}
+            />
           </div>
         )}
         {shown === "history" && (

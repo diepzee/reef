@@ -12,13 +12,15 @@ const KINDS: Record<string, string> = {
   svg: "Image",
   mermaid: "Diagram",
   markdown: "Document",
+  slides: "Slides",
+  sheet: "Sheet",
 };
 
 export function kindName(kind: string): string {
   return KINDS[kind] ?? kind;
 }
 
-export const INLINE_PREVIEWED = ["svg", "markdown"];
+export const INLINE_PREVIEWED = ["svg", "markdown", "slides", "sheet"];
 export const FRAME_PREVIEWED: readonly FrameArtifactKind[] = ["html", "mermaid", "react"];
 
 export const UNSHOWN_PLURALS: Record<string, string> = {

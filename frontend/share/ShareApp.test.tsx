@@ -164,3 +164,46 @@ test("offline or a server fault offers to try again instead of calling the link 
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Hello")).toBeTruthy();
 });
+
+test("public page renders slides with hash-safe jump links and sheets with evaluated formulas", async () => {
+  nextResponse = () =>
+    new Response(
+      JSON.stringify({
+        title: "Deck",
+        description: "Two slides",
+        kind: "slides",
+        source: "[Jump](#topic)\n\n## Topic\n---\n# Slide 2",
+        version: 1,
+        created_at: "2026-12-24T10:00:00Z",
+        view_origin: null,
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  render(<ShareApp />);
+  const heading = await screen.findByRole("heading", { name: "Topic" });
+  let jumped = 0;
+  heading.scrollIntoView = () => void jumped++;
+  expect(fireEvent.click(screen.getByRole("link", { name: "Jump" }))).toBe(false);
+  expect(jumped).toBe(1);
+  expect(window.location.hash).toBe("#tok_secret_value_1234567890");
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(await screen.findByRole("heading", { name: "Slide 2" })).toBeTruthy();
+  cleanup();
+
+  nextResponse = () =>
+    new Response(
+      JSON.stringify({
+        title: "Numbers",
+        description: "Quarterly",
+        kind: "sheet",
+        source: "A,B\n10,=A2*3",
+        version: 1,
+        created_at: "2026-12-24T10:00:00Z",
+        view_origin: null,
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  render(<ShareApp />);
+  expect(await screen.findByText("30")).toBeTruthy();
+  expect(screen.getByText("Sheet · v1")).toBeTruthy();
+});

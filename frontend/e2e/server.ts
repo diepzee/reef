@@ -30,7 +30,7 @@ export interface TestArtifact {
   space: string;
   title: string;
   description: string;
-  artifact_kind: "html" | "react" | "mermaid" | "svg" | "markdown";
+  artifact_kind: "html" | "react" | "mermaid" | "svg" | "markdown" | "slides" | "sheet";
   source: string;
   version: number;
   updated_at: string;
@@ -166,6 +166,7 @@ export class ViewerTestHarness {
   public sharedReports: Array<{ shareId: string; reason: string }> = [];
   public shareCreateBodies: Array<Record<string, unknown>> = [];
   public sharedEditBodies: Array<Record<string, unknown>> = [];
+  public artifactEditBodies: Array<Record<string, unknown>> = [];
 
   get appOrigin(): string {
     return `http://localhost:${this.port}`;
@@ -191,6 +192,7 @@ export class ViewerTestHarness {
     this.sharedReports = [];
     this.shareCreateBodies = [];
     this.sharedEditBodies = [];
+    this.artifactEditBodies = [];
   }
 
   resetShares(): void {
@@ -601,9 +603,43 @@ export class ViewerTestHarness {
     if (artifactMatch) {
       const space = decodeURIComponent(artifactMatch[1]!);
       const id = decodeURIComponent(artifactMatch[2]!);
-      const found = this.artifacts.get(`${space}/${id}`);
+      const key = `${space}/${id}`;
+      const found = this.artifacts.get(key);
       if (!found) {
         sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "PUT") {
+        if (!this.mayShare) {
+          sendJson(res, 403, { error: "read_only", detail: "You can read this space, but not change it." });
+          return;
+        }
+        const body = await readJsonBody(req);
+        this.artifactEditBodies.push(body);
+        if (body.expected_version !== found.version) {
+          sendJson(res, 409, {
+            error: "version_conflict",
+            detail: "This was just changed. Reload and try again.",
+          });
+          return;
+        }
+        const updated: TestArtifact = {
+          ...found,
+          title: typeof body.title === "string" ? body.title : found.title,
+          description: typeof body.description === "string" ? body.description : found.description,
+          source: typeof body.source === "string" ? body.source : found.source,
+          version: found.version + 1,
+          updated_at: "2026-12-24T12:30:00Z",
+        };
+        this.artifacts.set(key, updated);
+        sendJson(res, 200, {
+          title: updated.title,
+          description: updated.description,
+          kind: updated.artifact_kind,
+          source: updated.source,
+          version: updated.version,
+          created_at: updated.updated_at,
+        });
         return;
       }
       sendJson(res, 200, {
