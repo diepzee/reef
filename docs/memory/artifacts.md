@@ -71,8 +71,9 @@ Facts in it that matter belong in an engram.
 - **Keeping data.** A version with `keeps_data` can save what a reader enters,
   with `window.storage`: for that reader only, or shared with everyone who may
   see the artifact. It opens at `/frame/data`, which allows nothing from
-  outside. For a version somebody else wrote, the server answers no call until
-  the reader allowed that author. A link shows shared data only when its maker
+  outside. The server answers no call until the reader allowed everybody who
+  wrote a version up to the one in use, so that a small correction does not hide
+  whose code it is. A link shows shared data only when its maker
   chose so. The level `contribute` may change shared data and not the artifact.
   The data is never searched, logged or given to an assistant.
 - **Reports and blocking.** "Report this page" raises `reef.artifact.reported`
