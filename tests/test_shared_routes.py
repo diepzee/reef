@@ -57,6 +57,8 @@ async def test_public_link_ignores_cookies_and_returns_only_contract(
         "version",
         "created_at",
         "view_origin",
+        "keeps_data",
+        "data",
     }
     assert response.json()["version"] == 1
     assert response.json()["view_origin"] == "https://view.example"
@@ -109,9 +111,10 @@ async def test_named_contract_and_edit_level(api, shared_world, level):
             "version",
             "created_at",
             "level",
+            "keeps_data",
         }
         read = await api.get(path)
-        assert set(read.json()) == set(row) | {"source"}
+        assert set(read.json()) == set(row) | {"source", "data"}
         data = {
             "expected_version": 2,
             "title": "New",
@@ -157,6 +160,7 @@ async def test_member_management_contract_and_fragment_url(
             "expires_at",
             "created_at",
             "created_by_name",
+            "shows_data",
             "stopped_at",
         }
         assert (

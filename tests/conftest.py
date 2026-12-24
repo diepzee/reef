@@ -30,6 +30,7 @@ from reef.access import Principal
 from reef.artifact_schema import artifact_statements
 from reef.attachments import add_attachment
 from reef.comment_schema import comment_statements, drop_comment_functions
+from reef.data_schema import data_statements, drop_data_functions
 from reef.db import DB, transaction_scope
 from reef.dream_schema import dream_statements
 from reef.engrams import save_engram
@@ -385,6 +386,7 @@ async def schema():
         + share_statements()
         + report_statements()
         + comment_statements()
+        + data_statements()
         + ONBOARDING_STATEMENTS[2:]
     ):
         await DB._run_in_new_connection(statement)
@@ -396,9 +398,11 @@ async def schema():
         # know to drop them and compare their schema against their migration chain.
         await DB._run_in_new_connection("DROP TABLE IF EXISTS gather_provenance")
         await DB._run_in_new_connection(
-            "DROP TABLE IF EXISTS artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
+            "DROP TABLE IF EXISTS artifact_data_rates, artifact_data_consents, artifact_data, artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
         )
-        for statement in drop_comment_functions() + drop_share_functions():
+        for statement in (
+            drop_data_functions() + drop_comment_functions() + drop_share_functions()
+        ):
             await DB._run_in_new_connection(statement)
         assert (
             await DB._run_in_new_connection(

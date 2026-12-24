@@ -3105,7 +3105,7 @@ current when the migration runs. Earlier threads stay hidden from them.
 Rollback removes comments and their history; it retains artifacts and shares.
 
 Members read all threads. Writers add, reply, resolve and reopen; read-only
-members only read. Live named comment/edit recipients use the narrow comment
+members only read. Live named comment/edit/contribute recipients use the narrow comment
 routes. A fixed share sees only its version; a following share keeps threads
 from its initial version onward. Replies keep the thread version. Revocation,
 expiry, blocking or loss of the maker's writer rights closes access on the
@@ -3115,7 +3115,7 @@ Every reader sees a commenter's display name, up to 200 characters. Named
 recipients see no e-mail address, person id, resolver name or silent member
 name. Members also see the captured share address for an outsider and who
 last resolved or reopened the thread. Names and comments are untrusted text.
-The confirmation for a comment/edit share discloses that names will be shown.
+The confirmation for a comment/edit/contribute share discloses that names will be shown.
 Deleting an account keeps the discussion with its author and address cleared;
 the app shows “Someone who left”. Deleting its artifact or space removes it.
 
@@ -3139,3 +3139,39 @@ threads in `data/artifact-comments.json` and eligible received threads in
 downloads still export source only. The share-management response includes
 `may_write` separately from `may_share`: an operator sharing block does not
 remove a member's ability to edit or comment.
+
+### Saved artifact data
+
+Apply the artifact-data migration after comments. Only html and react versions
+may set `keeps_data`. Replacing, correcting and hand editing preserve it when
+omitted; undo restores the chosen version's flag. A shared editor cannot change
+it. Switching it off keeps the saved data and grants, but closes every data call.
+
+The viewer uses `/frame/data`, without outside library hosts. A version by
+another person requires consent before any personal or shared read or write.
+Consent covers that author for this artifact; a new author asks again. Deleting
+an author removes those consents. An unknown author is accepted for one version
+only. Erase and Stop allowing need live access but no consent, even with data off.
+
+A named `contribute` grant allows comments and shared-data changes, but cannot
+edit the source. It follows current and later versions. New contribute grants
+require data enabled; existing grants keep comment access while data is off.
+A link never exposes saved data unless `shows_data` was explicitly selected.
+The confirmation names that exposure. Link data is one read-only shared snapshot,
+with its own process budget of 60 requests per minute. It uses no session.
+
+Each personal or shared bucket allows 1,000 keys and 5,000,000 UTF-8 bytes,
+including keys; one value allows 100,000 UTF-8 bytes. The database locks the
+artifact before checking consent, version, rights and bucket limits. Signed-in
+people have 300 get/set/delete/list calls per minute across artifacts, refusals
+included. Consent and erasing are exempt. Requests that hit the budget get 429
+and Retry-After; these limits do not consume app, MCP or link-opening budgets.
+
+Keys and values are never logged or sent to memory tools. Unexpected route
+failures report only the route and exception class. Account JSON exports include
+`artifact_data`; full exports use `data/artifact-data.json`. They include personal
+data even after access ends, plus shared data of current spaces. Account deletion
+removes personal data and consents; shared values keep no writer identity.
+Artifact deletion cascades to its data. Test-account reset clears personal data,
+consents and counters everywhere. Rolling back this migration discards saved data
+and consent, and stops contribute grants before removing that level.

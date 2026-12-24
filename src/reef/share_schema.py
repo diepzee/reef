@@ -3,8 +3,8 @@
 from reef.rls import HELPER_SEARCH_PATH, PRINCIPAL, _for_authz, _function_ddl
 
 ROLES = ("reef_app", "reef_probe")
-SHARE_COLUMNS = "id, artifact_id, recipient_email, level, version, expires_at, created_by, created_at, stopped_at"
-PAYLOAD = "title text, description text, kind text, source text, version integer, created_at timestamp, level text"
+SHARE_COLUMNS = "id, artifact_id, recipient_email, level, version, expires_at, created_by, created_at, stopped_at, shows_data"
+PAYLOAD = "title text, description text, kind text, source text, version integer, created_at timestamp, level text, keeps_data boolean"
 NAMED_PAYLOAD = "share_id uuid, " + PAYLOAD
 SUMMARY_PAYLOAD = NAMED_PAYLOAD.replace("source text, ", "")
 KNOWN_MAKER = f"""EXISTS (SELECT 1 FROM public.memberships maker
@@ -24,7 +24,7 @@ FROM_VERSION = """FROM public.artifact_shares s
     JOIN public.artifacts a ON a.id = s.artifact_id
     JOIN public.artifact_versions v ON v.artifact_id = a.id
         AND v.number = COALESCE(s.version, a.version)"""
-FIELDS = "v.title::text, v.description::text, a.kind::text, v.source::text, v.number, v.created_at, s.level::text"
+FIELDS = "v.title::text, v.description::text, a.kind::text, v.source::text, v.number, v.created_at, s.level::text, v.keeps_data"
 SUMMARY_FIELDS = FIELDS.replace("v.source::text, ", "")
 # The characters removed by Python's str.strip, also enforced by the SQL editor.
 WHITESPACE = r"U&'\0009\000a\000b\000c\000d\001c\001d\001e\001f\0020\0085\00a0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200a\2028\2029\202f\205f\3000'"
@@ -66,7 +66,7 @@ def share_statements() -> list[str]:
         "CREATE INDEX IF NOT EXISTS artifact_shares_recipient ON artifact_shares (recipient_email) WHERE recipient_email IS NOT NULL",
         "CREATE INDEX IF NOT EXISTS artifact_shares_artifact ON artifact_shares (artifact_id)",
         "ALTER TABLE artifact_shares DROP CONSTRAINT IF EXISTS artifact_share_level",
-        "ALTER TABLE artifact_shares ADD CONSTRAINT artifact_share_level CHECK (level IN ('view', 'comment', 'edit') AND (token_hash IS NULL OR level = 'view') AND (level <> 'edit' OR version IS NULL))",
+        "ALTER TABLE artifact_shares ADD CONSTRAINT artifact_share_level CHECK (level IN ('view', 'comment', 'edit', 'contribute') AND (token_hash IS NULL OR level = 'view') AND (level NOT IN ('edit','contribute') OR version IS NULL) AND (NOT shows_data OR token_hash IS NOT NULL))",
         "ALTER TABLE artifact_shares DROP CONSTRAINT IF EXISTS artifact_share_version",
         "ALTER TABLE artifact_shares ADD CONSTRAINT artifact_share_version FOREIGN KEY (artifact_id, version) REFERENCES artifact_versions (artifact_id, number) ON DELETE CASCADE",
         "DROP POLICY IF EXISTS artifact_shares_select ON artifact_shares",
@@ -95,8 +95,8 @@ def share_statements() -> list[str]:
         _for_authz("GRANT UPDATE (version) ON spaces TO %I"),
         *_function_ddl(
             "reef_link_artifact(p_hash text)",
-            f"SELECT {FIELDS} {FROM_VERSION} WHERE s.token_hash = p_hash AND {ACTIVE}",
-            returns=f"TABLE ({PAYLOAD})",
+            f"SELECT {FIELDS}, s.shows_data {FROM_VERSION} WHERE s.token_hash = p_hash AND {ACTIVE}",
+            returns=f"TABLE ({PAYLOAD}, shows_data boolean)",
             volatility="VOLATILE",
         ),
         *_function_ddl(
@@ -153,6 +153,11 @@ def share_statements() -> list[str]:
                     WHERE a.id=NEW.artifact_id AND m.person_id={PRINCIPAL} AND m.role='member'
                 ) THEN RETURN NEW; END IF;
                 PERFORM 1 FROM public.artifacts WHERE id=NEW.artifact_id FOR UPDATE;
+                IF NEW.level='contribute' AND NOT EXISTS(SELECT 1 FROM public.artifacts a
+                    JOIN public.artifact_versions v ON v.artifact_id=a.id AND v.number=a.version
+                    WHERE a.id=NEW.artifact_id AND v.keeps_data) THEN
+                    RAISE EXCEPTION 'share_data' USING ERRCODE='P0001';
+                END IF;
                 IF (SELECT count(*) FROM public.artifact_shares s JOIN public.artifacts a ON a.id=s.artifact_id
                     WHERE s.artifact_id=NEW.artifact_id AND {ACTIVE}) >= 100 THEN
                     RAISE EXCEPTION 'share_limit' USING ERRCODE='P0001';
@@ -256,8 +261,8 @@ BEGIN
     SELECT v.id INTO previous_id FROM public.artifact_versions v WHERE v.artifact_id = item.id AND v.number = item.version;
     at_time := clock_timestamp() AT TIME ZONE 'UTC';
     UPDATE public.artifacts SET title=p_title, description=p_description, version=item.version+1, updated_at=at_time WHERE id=item.id;
-    INSERT INTO public.artifact_versions (id, artifact_id, number, title, description, source, message, author_id, channel, created_at)
-        VALUES (next_id, item.id, item.version+1, p_title, p_description, p_source, 'Edited through a share', {PRINCIPAL}, 'share', at_time);
+    INSERT INTO public.artifact_versions (id, artifact_id, number, title, description, source, message, author_id, channel, created_at, keeps_data)
+        VALUES (next_id, item.id, item.version+1, p_title, p_description, p_source, 'Edited through a share', {PRINCIPAL}, 'share', at_time, (SELECT v.keeps_data FROM public.artifact_versions v WHERE v.id=previous_id));
     INSERT INTO public.artifact_sources (id, artifact_version_id, engram_id, engram_version)
         SELECT gen_random_uuid(), next_id, engram_id, engram_version FROM public.artifact_sources WHERE artifact_version_id = previous_id;
     UPDATE public.spaces SET version = public.spaces.version + 1 WHERE id = item.space_id;

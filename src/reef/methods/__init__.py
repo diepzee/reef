@@ -55,8 +55,9 @@ OK = "ok"
 """The outcome recorded for a call that returned."""
 
 MESSAGES = {
+    "share_data": "Only an artifact that keeps data can receive a new contribute share.",
     "share_limit": "This artifact already has 100 live shares. Stop one before making another.",
-    "invalid_artifact_share": "Name an artifact in a space you can write, a valid address or a view-only link, and a valid version and end date. Edit shares must follow the latest version. To stop one, give its share id without new grant options.",
+    "invalid_artifact_share": "Name an artifact in a space you can write, a valid address or a view-only link, and a valid version and end date. Edit and contribute shares must follow the current version and every later one. Only links may show saved shared data. To stop one, give its share id without new grant options.",
     "artifact_target": "Give a space for an artifact in a space, or give artifact as share:<id> without a space.",
     "invalid_questions": "Supply either question or a list of one to five nonempty questions.",
     "index_search_scope": "Search on the first load_index call only. Omit folder and cursor.",
@@ -226,6 +227,8 @@ MESSAGES = {
         "by its title and description only. Say concretely what it shows."
     ),
     "artifact_kind": "The kind of an artifact is html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React needs one JSX or TSX file with a default export.",
+    "artifact_data_kind": "Only html and react artifacts can keep data; use a boolean keeps_data.",
+    "artifact_data_shared": "Editing through a share cannot change whether an artifact keeps data.",
     "artifact_kind_fixed": (
         "An artifact keeps the kind it was made with. To keep this in another "
         "kind, make a new artifact."

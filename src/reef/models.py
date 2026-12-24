@@ -882,6 +882,7 @@ class ArtifactVersion(Table, tablename="artifact_versions", db=DB):
     title = Varchar(length=ARTIFACT_TITLE_CHARS)
     description = Varchar(length=ARTIFACT_DESCRIPTION_CHARS)
     source = Varchar(length=None)
+    keeps_data = Boolean(default=False)
     message = Varchar(length=None)
     author_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.set_null)
     channel = Varchar(null=True, default=None)
@@ -916,6 +917,7 @@ class ArtifactShare(Table, tablename="artifact_shares", db=DB):
     created_at = Timestamp(default=TimestampNow())
     stopped_at = Timestamp(null=True, default=None)
 
+    shows_data = Boolean(default=False)
     comment_from_version = Integer(default=1)
 
 
@@ -938,6 +940,40 @@ class ArtifactComment(Table, tablename="artifact_comments", db=DB):
         Person, null=True, default=None, on_delete=OnDelete.set_null
     )
     state_changed_email = Varchar(length=254, null=True, default=None)
+
+
+class ArtifactData(Table, tablename="artifact_data", db=DB):
+    """One private or shared value, accessible only through storage functions."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    artifact_id = ForeignKey(Artifact, null=False, on_delete=OnDelete.cascade)
+    person_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.cascade)
+    key = Varchar(length=200)
+    value = Varchar(length=None)
+    updated_at = Timestamp(default=TimestampNow())
+    written_by = ForeignKey(
+        Person, null=True, default=None, on_delete=OnDelete.set_null
+    )
+
+
+class ArtifactDataConsent(Table, tablename="artifact_data_consents", db=DB):
+    """Permission for one version author, or one version whose author left."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    artifact_id = ForeignKey(Artifact, null=False, on_delete=OnDelete.cascade)
+    author_id = ForeignKey(Person, null=True, default=None, on_delete=OnDelete.cascade)
+    version = Integer(null=True, default=None)
+
+
+class ArtifactDataRate(Table, tablename="artifact_data_rates", db=DB):
+    """A bounded request counter per existing person, shared by every artifact."""
+
+    person_id = ForeignKey(
+        Person, primary_key=True, null=False, on_delete=OnDelete.cascade
+    )
+    started_at = Timestamp(default=TimestampNow())
+    calls = Integer(default=0)
 
 
 TABLES = [
@@ -974,4 +1010,7 @@ TABLES = [
     ArtifactSource,
     ArtifactShare,
     ArtifactComment,
+    ArtifactData,
+    ArtifactDataConsent,
+    ArtifactDataRate,
 ]

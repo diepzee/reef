@@ -24,11 +24,11 @@ BEGIN
             SELECT s.* INTO grant_row FROM public.artifact_shares s
               JOIN public.artifacts a ON a.id=s.artifact_id
               WHERE s.id=p_share AND {NAMED} AND {ACTIVE}
-                AND s.level IN ('comment','edit') FOR UPDATE OF s;
+                AND s.level IN ('comment','edit','contribute') FOR UPDATE OF s;
         ELSE
             SELECT s.* INTO grant_row FROM public.artifact_shares s
               JOIN public.artifacts a ON a.id=s.artifact_id
-              WHERE s.id=p_share AND {NAMED} AND {ACTIVE} AND s.level IN ('comment','edit');
+              WHERE s.id=p_share AND {NAMED} AND {ACTIVE} AND s.level IN ('comment','edit','contribute');
         END IF;
         IF NOT FOUND THEN RETURN; END IF;
         IF p_write THEN
@@ -38,7 +38,7 @@ BEGIN
         END IF;
         IF NOT FOUND OR NOT EXISTS (SELECT 1 FROM public.artifact_shares s
           JOIN public.artifacts a ON a.id=s.artifact_id
-          WHERE s.id=p_share AND {NAMED} AND {ACTIVE} AND s.level IN ('comment','edit'))
+          WHERE s.id=p_share AND {NAMED} AND {ACTIVE} AND s.level IN ('comment','edit','contribute'))
         THEN RETURN; END IF;
         RETURN QUERY SELECT item.id, COALESCE(grant_row.version, grant_row.comment_from_version),
           grant_row.version, false, grant_row.recipient_email::text, item.version;

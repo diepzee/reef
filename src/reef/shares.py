@@ -87,8 +87,8 @@ async def _query(sql: str, *values) -> list[dict]:
             "artifact_source",
         }:
             raise ArtifactRefused(error.message) from None
-        if error.sqlstate == "P0001" and error.message == "share_limit":
-            raise ShareRefused("share_limit") from None
+        if error.sqlstate == "P0001" and error.message in {"share_limit", "share_data"}:
+            raise ShareRefused(error.message) from None
         if (
             error.sqlstate == "23503"
             and error.constraint_name == "artifact_share_version"
@@ -111,6 +111,7 @@ async def make_share(
     level: str = "view",
     version: int | None = None,
     expires_at: datetime | None = None,
+    shows_data: bool = False,
 ) -> dict:
     """Make a named grant or a view-only link as a space writer.
 
@@ -118,16 +119,19 @@ async def make_share(
     :param alias: their space name
     :param artifact: the artifact id
     :param email: a verified address to match later; None makes a link
-    :param level: view, comment or edit; links can only view
+    :param level: view, comment, edit or contribute; links can only view
     :param version: a fixed version, or None for current-only access
+    :param shows_data: whether a link exposes saved shared data
     :param expires_at: an optional UTC end time
     :raises ShareRefused: invalid arguments or an unavailable artifact
     :returns: safe share fields, plus the token once for a link
     """
     if (
-        level not in {"view", "comment", "edit"}
+        level not in {"view", "comment", "edit", "contribute"}
         or (email is None and level != "view")
-        or (level == "edit" and version is not None)
+        or (level in {"edit", "contribute"} and version is not None)
+        or type(shows_data) is not bool
+        or (shows_data and email is not None)
     ):
         raise ShareRefused("share_level")
     if version is not None and (type(version) is not int or version < 1):
@@ -149,7 +153,7 @@ async def make_share(
         token = secrets.token_urlsafe(32) if email is None else None
         digest = hashlib.sha256(token.encode()).hexdigest() if token else None
         rows = await _query(
-            f"INSERT INTO artifact_shares (id, artifact_id, recipient_email, token_hash, level, version, expires_at, created_by) VALUES (gen_random_uuid(), {{}}, {{}}, {{}}, {{}}, {{}}, {{}}, {{}}) RETURNING {SHARE_COLUMNS}",
+            f"INSERT INTO artifact_shares (id, artifact_id, recipient_email, token_hash, level, version, expires_at, created_by, shows_data) VALUES (gen_random_uuid(), {{}}, {{}}, {{}}, {{}}, {{}}, {{}}, {{}}, {{}}) RETURNING {SHARE_COLUMNS}",
             item.id,
             email,
             digest,
@@ -157,6 +161,7 @@ async def make_share(
             version,
             expires_at,
             principal.person_id,
+            shows_data,
         )
         result = _payload(rows[0])
         if token:
@@ -279,7 +284,7 @@ async def shared_export(principal: Principal) -> list[dict]:
         for row in identifiers:
             found = await read_shared(principal, row["share_id"])
             if found is not None:
-                if found["level"] in {"comment", "edit"}:
+                if found["level"] in {"comment", "edit", "contribute"}:
                     from reef.comments import all_comments
 
                     comments = await all_comments(

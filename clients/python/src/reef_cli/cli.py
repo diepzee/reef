@@ -426,6 +426,7 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         required=True,
         help="html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     )
+    keep.add_argument("--keeps-data", choices=("true", "false"), help="enable html/react window.storage; disables outside libraries")
     keep.add_argument("--description", required=True, help="what it shows")
     keep.add_argument("--message", help="what changed and why")
     keep.add_argument(
@@ -501,7 +502,8 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     artifact_share.add_argument(
         "--email", help="one recipient; omit for a view-only link"
     )
-    artifact_share.add_argument("--level", choices=("view", "comment", "edit"))
+    artifact_share.add_argument("--level", choices=("view", "comment", "edit", "contribute"))
+    artifact_share.add_argument("--shows-data", choices=("true", "false"), help="expose saved shared data to anyone with the link")
     artifact_share.add_argument(
         "--version", type=int, help="fixed version; omit for latest"
     )
@@ -566,6 +568,7 @@ def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
         "title": args.title,
         "kind": args.kind,
         "source": _read_exact(args.file),
+        "keeps_data": None if args.keeps_data is None else args.keeps_data == "true",
         "description": args.description,
         "message": args.message,
         "based_on": based_on,
@@ -674,7 +677,7 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
             )
         }
     if tool == "share_artifact":
-        return {
+        return {"shows_data": None if args.shows_data is None else args.shows_data == "true"} | {
             key: getattr(args, key)
             for key in (
                 "space",

@@ -293,13 +293,19 @@ async def test_sharing_migration_matches_live_rules_and_can_roll_back(drilled):
     from reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000 import (
         STATEMENTS as COMMENT_STATEMENTS,
     )
+    from reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000 import (
+        BACKWARDS as DATA_BACKWARDS,
+    )
+    from reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000 import (
+        STATEMENTS as DATA_STATEMENTS,
+    )
 
     expected = await _share_shape(get_settings().database.test_url)
     assert await _share_shape(drilled) == expected
     connection = await asyncpg.connect(drilled)
     try:
         async with connection.transaction():
-            for statement in [*COMMENT_BACKWARDS, *BACKWARDS]:
+            for statement in [*DATA_BACKWARDS, *COMMENT_BACKWARDS, *BACKWARDS]:
                 await connection.execute(statement)
             assert (
                 await connection.fetchval("SELECT to_regclass('artifact_shares')")
@@ -309,7 +315,7 @@ async def test_sharing_migration_matches_live_rules_and_can_roll_back(drilled):
                 await connection.fetchval("SELECT to_regclass('artifacts')")
                 == "artifacts"
             )
-            for statement in [*STATEMENTS, *COMMENT_STATEMENTS]:
+            for statement in [*STATEMENTS, *COMMENT_STATEMENTS, *DATA_STATEMENTS]:
                 await connection.execute(statement)
     finally:
         await connection.close()
@@ -390,6 +396,7 @@ def _declared(pattern: str) -> set[str]:
 
     from reef.artifact_schema import artifact_statements
     from reef.comment_schema import comment_statements
+    from reef.data_schema import data_statements
     from reef.dream_schema import dream_statements
     from reef.folder_schema import statements as folder_statements
     from reef.jumpstart_schema import statements as jumpstart_statements
@@ -435,6 +442,7 @@ def _declared(pattern: str) -> set[str]:
         + share_statements()
         + report_statements()
         + comment_statements()
+        + data_statements()
     )
     return set(re.findall(pattern, everything))
 
