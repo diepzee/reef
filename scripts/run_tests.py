@@ -1,80 +1,143 @@
-"""Run pytest, one worktree at a time.
+"""Run pytest with one session lock on the database the suite rebuilds.
 
-Every checkout of this repository points at the same Postgres and the same
-``reef_test`` database, and ``tests/conftest.py``'s session-scoped ``schema``
-fixture drops and recreates the RLS helper functions *globally*. Two suites
-running at once therefore rebuild the schema under each other, and the second
-one reports failures that have nothing to do with the code under test:
-``UndefinedFunctionError: function reef_person_bind(text, text) does not
-exist``, duplicate keys on ``persons_email_key``, foreign-key violations on
-``spaces_owner_person_id_fkey``, deadlocks, connection timeouts. Dozens at
-once, in tests nobody touched, and green again on the next run.
+Every worktree using the same ``REEF_TEST_DATABASE_URL`` must wait for the
+previous suite. Postgres advisory locks belong to the database, so another
+TMPDIR, checkout, connection alias or login cannot create a separate lock.
+Different databases do not contend; CI's own database remains independent.
 
-That failure is indistinguishable from a real regression until you notice it
-is *wholesale* rather than one assertion, which costs an investigation every
-time. A lock is cheaper: the second suite waits a few seconds and then runs
-against a schema nobody else is rebuilding.
+A dedicated connection holds the lock for the whole run. Pytest runs in this
+process, on the main thread: SIGKILL closes the connection and releases the
+lock without leaving a test child running. A background event loop watches
+that connection; losing it stops the process rather than continuing unlocked.
+An unreachable database refuses to start tests after a five-second connection
+timeout. Only the error class is printed, never connection credentials.
 
-The lock is a file, held for as long as this process lives and released by
-the kernel however it dies -- including a ``kill -9``, which a lock stored in
-the database or in a sentinel file would survive. It is advisory and applies
-only to runs started through here; a bare ``pytest`` still races, which is
-why the Justfile routes ``just test-py`` through this.
-
-CI is unaffected: one runner, its own database, and the lock is uncontended.
+This is advisory: bare pytest and worktrees with the old file-lock runner do
+not honour it. Those worktrees must update before running alongside this one.
 """
 
-import fcntl
+import asyncio
 import os
-import subprocess
 import sys
-import tempfile
+import threading
 import time
-from pathlib import Path
+from collections.abc import Iterator
+from concurrent.futures import Future
+from contextlib import contextmanager, suppress
 
-#: One lock for every worktree on this machine. In the temp directory rather
-#: than the repository, because each worktree has its own checkout and a
-#: repository-local path would give each of them a private lock -- which is
-#: exactly the thing that does not work.
-LOCK_PATH = Path(tempfile.gettempdir()) / "reef-test-suite.lock"
+import asyncpg
+
+from reef.config import get_settings
+
+#: "REEFTEST": one session-level key, scoped by Postgres to the database.
+LOCK_KEY = 0x5245454654455354
+CONNECT_TIMEOUT = 5
+
+
+class LockUnavailable(Exception):
+    """The test database could not be locked; the message is an error class."""
+
+
+def connection_lost(connection: asyncpg.Connection) -> None:
+    """Stop the entire suite when its database lock is no longer held.
+
+    :param connection: the unexpectedly closed lock connection
+    """
+    print("Lost the test database lock; stopping tests.", file=sys.stderr, flush=True)
+    os._exit(1)
+
+
+async def hold_lock(ready: Future[None]) -> None:
+    """Keep a dedicated connection alive until the main thread cancels this task.
+
+    :param ready: signals acquisition or a safe connection error
+    """
+    connection = None
+    try:
+        connection = await asyncpg.connect(
+            get_settings().database.test_url, timeout=CONNECT_TIMEOUT
+        )
+        started = time.monotonic()
+        if not await connection.fetchval("SELECT pg_try_advisory_lock($1)", LOCK_KEY):
+            print(
+                "Another worktree is running the suite against this test database; "
+                "waiting for it to finish.",
+                file=sys.stderr,
+                flush=True,
+            )
+            await connection.execute("SELECT pg_advisory_lock($1)", LOCK_KEY)
+            print(
+                f"Waited {time.monotonic() - started:.0f}s; starting.",
+                file=sys.stderr,
+                flush=True,
+            )
+        connection.add_termination_listener(connection_lost)
+        ready.set_result(None)
+        await asyncio.Future()
+    except Exception as error:  # noqa: BLE001 - never print a connection string
+        if not ready.done():
+            ready.set_exception(LockUnavailable(type(error).__name__))
+    finally:
+        if connection is not None:
+            connection.remove_termination_listener(connection_lost)
+            await connection.close(timeout=CONNECT_TIMEOUT)
+
+
+def serve(loop: asyncio.AbstractEventLoop, task: asyncio.Task) -> None:
+    """Run the lock connection's event loop without moving pytest off its thread.
+
+    :param loop: the dedicated event loop
+    :param task: the task that owns the connection
+    """
+    try:
+        loop.run_until_complete(task)
+    except asyncio.CancelledError:
+        pass
+    finally:
+        loop.close()
+
+
+@contextmanager
+def database_lock() -> Iterator[None]:
+    """Wait for the database and release its session lock when pytest finishes.
+
+    :yields: after the database lock is held
+    :raises LockUnavailable: the connection or acquisition failed
+    """
+    ready: Future[None] = Future()
+    loop = asyncio.new_event_loop()
+    task = loop.create_task(hold_lock(ready))
+    thread = threading.Thread(target=serve, args=(loop, task), daemon=True)
+    thread.start()
+    try:
+        ready.result()
+        yield
+    finally:
+        # Acquisition may already have failed and closed its event loop.
+        with suppress(RuntimeError):
+            loop.call_soon_threadsafe(task.cancel)
+        thread.join()
 
 
 def main() -> int:
-    """Wait for the test database to be free, then run pytest.
+    """Run pytest in this process only while its database lock is held.
 
-    :returns: pytest's exit code
+    :returns: pytest's exit code, or failure without starting tests
     """
-    # Opened, never truncated: another process may be holding a lock on this
-    # same inode right now, and "w" would empty it under them.
-    handle = os.open(LOCK_PATH, os.O_RDWR | os.O_CREAT, 0o644)
-    started = time.monotonic()
     try:
-        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        # Said out loud, and on stderr so it cannot be mistaken for pytest's
-        # own output: an unexplained pause here reads as a hang, and the next
-        # move would be to kill it and run the bare pytest that races.
-        print(
-            f"Another worktree is running the suite against {LOCK_PATH.name}; "
-            "waiting for it to finish.",
-            file=sys.stderr,
-            flush=True,
-        )
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        print(
-            f"Waited {time.monotonic() - started:.0f}s; starting.",
-            file=sys.stderr,
-            flush=True,
-        )
+        with database_lock():
+            import pytest
 
-    try:
-        return subprocess.call([sys.executable, "-m", "pytest", *sys.argv[1:]])
-    finally:
-        # Explicit, though closing the descriptor would do it: the lock must
-        # outlive pytest and nothing else in this file may be tempted to
-        # release it earlier.
-        fcntl.flock(handle, fcntl.LOCK_UN)
-        os.close(handle)
+            return int(pytest.main(sys.argv[1:]))
+    except LockUnavailable as error:
+        print(
+            f"Cannot lock the test database ({error}); tests were not started.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 1
+    except KeyboardInterrupt:
+        return 130
 
 
 if __name__ == "__main__":
