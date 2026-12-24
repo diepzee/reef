@@ -11,12 +11,12 @@ from reef.models import ArtifactData
 
 MESSAGES = {
     "not_found": "Saved data is not available for this artifact.",
-    "data_consent": "Allow this version's maker before reading or saving data.",
+    "data_consent": "Allow the people who made or changed this artifact before reading or saving data.",
     "data_read_only": "You may read shared data but may not change it.",
     "data_key": "Use a key of 1 to 200 characters without whitespace, slashes or quotes.",
     "data_value": "A value must be text of at most 100,000 UTF-8 bytes.",
-    "data_full": "This bucket has reached 1,000 keys or 5,000,000 UTF-8 bytes. Erase some data first.",
-    "rate_limited": "You have made 300 data calls in a minute. Wait before trying again.",
+    "data_full": "Saved data has reached 1,000 entries or 5 MB. Erase some entries first.",
+    "rate_limited": "You have tried to read or change saved data 300 times in a minute. Wait before trying again.",
     "version_conflict": "The artifact version changed. Reload before using saved data.",
 }
 

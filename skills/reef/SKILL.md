@@ -211,8 +211,10 @@ In `html`, scripts and styles may come from `cdnjs.cloudflare.com` and
 else loads, and `localStorage` does not work. For html/react, add
 `--keeps-data true` and use `window.storage.get/set/delete/list` with string
 values (personal by default, `shared=true` for shared data). This disables
-outside libraries. Stored data never becomes memory.
-It is not memory. Keep one when the user asks, from a file:
+outside libraries. get returns {key, value, shared} or null: read `.value`.
+Keys have no spaces, slashes or quotes. Keep related entries in one JSON value.
+Catch rejected promises and show their message. Stored data never becomes memory.
+Keep one when the user asks, from a file:
 
 ```bash
 reef keep-artifact personal ./plan.html --kind html --title 'Moving plan' \

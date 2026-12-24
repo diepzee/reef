@@ -226,7 +226,7 @@ async def test_named_data_rights_and_shared_edits(shared_world, tracker, level):
     async with app_role():
         found = await read_shared(person, grant["id"])
         assert found["keeps_data"] is True
-        assert (await metadata(person, share=grant["id"]))["author_name"] is None
+        assert (await metadata(person, share=grant["id"]))["authors"] is None
         await consent(person, share=grant["id"], version=1)
         for shared in (False, True):
             args = {
@@ -255,7 +255,7 @@ async def test_named_data_rights_and_shared_edits(shared_world, tracker, level):
                 source="<p>New author</p>",
             )
             assert revised["keeps_data"] is True
-            assert (await metadata(person, share=grant["id"]))["consent"] == "own"
+            assert (await metadata(person, share=grant["id"]))["consent"] == "allowed"
 
 
 async def test_link_snapshot_requires_explicit_opt_in(shared_world, tracker):
@@ -313,7 +313,7 @@ async def test_controls_and_version_author_changes(shared_world, tracker, seed):
             channel="web",
         )
         assert (await metadata(a, artifact=tracker))["consent"] == "ask"
-        assert (await metadata(b, artifact=tracker))["consent"] == "own"
+        assert (await metadata(b, artifact=tracker))["consent"] == "allowed"
         assert (await operate(b, artifact=tracker, version=2, op="get", key="entry"))[
             "value"
         ] == "kept"
@@ -333,7 +333,7 @@ async def test_controls_and_version_author_changes(shared_world, tracker, seed):
             channel="web",
             keeps_data=False,
         )
-        assert await metadata(b, artifact=tracker) is None
+        assert (await metadata(b, artifact=tracker))["consent"] == "off"
         await control(b, artifact=tracker, action="revoke")
         await control(b, artifact=tracker, action="erase")
     assert (
@@ -597,11 +597,9 @@ async def test_fixed_share_stays_on_its_author_and_controls_close(
         assert refused.value.code == "not_found"
 
 
-async def test_deleted_author_requires_version_specific_consent(
-    shared_world, tracker, seed
-):
-    """Deleting an author removes prior consent; each unknown version asks anew."""
-    from reef.artifact_data import DataRefused, consent, metadata, operate
+async def test_deleted_author_requires_new_consent(shared_world, tracker, seed):
+    """Deleting an author asks again; consent covers earlier unknown versions."""
+    from reef.artifact_data import consent, metadata, operate
     from reef.artifacts import save_artifact
 
     alice, bob, _, _, _ = shared_world
@@ -637,9 +635,9 @@ async def test_deleted_author_requires_version_specific_consent(
         assert (await metadata(a, artifact=tracker))["consent"] == "allowed"
     await seed.execute("UPDATE artifacts SET version=2 WHERE id=$1", tracker)
     async with app_role():
-        with pytest.raises(DataRefused) as refused:
-            await operate(a, artifact=tracker, version=2, op="get", key="entry")
-        assert refused.value.code == "data_consent"
+        assert (
+            await operate(a, artifact=tracker, version=2, op="get", key="entry") is None
+        )
 
 
 async def test_data_never_reaches_assistant_discovery(
@@ -782,7 +780,7 @@ async def test_storage_helpers_are_closed_and_fixed_path(seed, probe):
     rows = await seed.fetch(
         "SELECT oid,proname,prosecdef,proconfig,pg_get_userbyid(proowner) AS owner FROM pg_proc WHERE proname LIKE 'reef_data_%' OR proname='reef_link_data'"
     )
-    assert len(rows) == 8
+    assert len(rows) == 9
     for row in rows:
         assert row["prosecdef"] and row["owner"] == "reef_authz"
         assert row["proconfig"] == ["search_path=pg_catalog, pg_temp"]
@@ -916,7 +914,7 @@ async def test_shared_method_replacements_preserve_data_and_cannot_toggle_it(
             expected_version=2,
         )
         assert (await read_shared(caller.principal, grant["id"]))["keeps_data"] is True
-        assert (await metadata(caller.principal, share=grant["id"]))["consent"] == "own"
+        assert (await metadata(caller.principal, share=grant["id"]))["consent"] == "ask"
         with pytest.raises(MethodError) as refused:
             await keep_artifact(
                 caller,

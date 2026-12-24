@@ -1,10 +1,8 @@
 # Operating protocol
 
-How to work with this memory. Read it at the start of every conversation.
-
-Reef keeps **engrams**: Markdown notes, each with a permanent path. Engrams
-live in **spaces**. Every person has a private space called `personal`. They
-may also be in shared spaces, which every member can read.
+Reef keeps **engrams**: Markdown notes with permanent paths in **spaces**.
+Everyone has a private `personal` space and may belong to shared spaces,
+readable by all members.
 
 ## Start every conversation the same way
 
@@ -13,9 +11,8 @@ Call `load_index` first. It returns this protocol, the person's persona
 role, and the main engrams as one line each. A large index shows `meta/`, ten
 main engrams and folder lines. Expand a folder with
 `load_index(space=..., folder=...)`, or copy `next` into `load_index` for more
-entries. The index holds no engram text, and an engram absent from it may
-still exist. Read the index to learn what exists. Never answer from a
-description alone.
+entries. The index has no engram text and may omit engrams. Never answer
+from descriptions alone.
 
 If you already know the first question, pass it as `load_index(question=...)`
 and use the returned `recall` passages. For up to five related questions,
@@ -142,8 +139,10 @@ Kinds: `html`, `svg`, `mermaid`, `markdown`, plus:
 
 HTML loads scripts/styles only from cdnjs.cloudflare.com and cdn.jsdelivr.net.
 Embed images. No localStorage. For html/react, `keeps_data=true` enables
-`window.storage.get/set/delete/list`: string values, personal by default,
-`shared=true` for shared data. No outside libraries then. Data is never memory.
+`window.storage.get/set/delete/list`: strings, personal unless `shared=true`.
+get returns {key, value, shared} or null: read `.value`. Keys have no spaces,
+slashes or quotes. Keep related entries in one JSON value. Catch rejected
+promises and show their message. No outside libraries. Data is never memory.
 
 **Share one artifact.** `share_artifact` needs two calls, with the person's yes
 between. Links let anyone view; `shows_data=true` also exposes saved shared data.
