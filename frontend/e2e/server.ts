@@ -23,7 +23,14 @@ const DIST_APP = join(FRONTEND_ROOT, "dist");
 const DIST_VIEW = join(FRONTEND_ROOT, "dist-view");
 const DIST_SHARE = join(FRONTEND_ROOT, "dist-share");
 const FRAME_HEADERS_PATH = join(import.meta.dirname, "frame-headers.json");
+const FRAME_DATA_HEADERS_PATH = join(import.meta.dirname, "frame-data-headers.json");
 const SHARE_HEADERS_PATH = join(import.meta.dirname, "share-headers.json");
+
+export interface TestArtifactDataState {
+  consent: "own" | "allowed" | "ask";
+  may_write_shared: boolean;
+  author_name: string | null;
+}
 
 export interface TestArtifact {
   id: string;
@@ -34,6 +41,7 @@ export interface TestArtifact {
   source: string;
   version: number;
   updated_at: string;
+  data?: TestArtifactDataState | null;
 }
 
 export interface RecordedRequest {
@@ -55,17 +63,20 @@ export interface TestShareLink {
   created_at: string;
   stopped?: boolean;
   expired?: boolean;
+  data?: { shows: boolean } | null;
+  sharedItems?: Record<string, string>;
 }
 
 export interface TestArtifactShareRow {
   id: string;
   email: string | null;
-  level: "view" | "comment" | "edit";
+  level: "view" | "comment" | "contribute" | "edit";
   version: number | null;
   expires_at: string | null;
   created_at: string;
   created_by_name: string | null;
   stopped_at: string | null;
+  shows_data?: boolean;
 }
 
 export interface TestSharedWithMe {
@@ -76,7 +87,8 @@ export interface TestSharedWithMe {
   source: string;
   version: number;
   created_at: string;
-  level: "view" | "comment" | "edit";
+  level: "view" | "comment" | "contribute" | "edit";
+  data?: TestArtifactDataState | null;
 }
 
 export interface TestArtifactComment {
@@ -140,6 +152,18 @@ export function loadFrameHeaders(appOrigin: string, viewOrigin: string): Record<
   return resolved;
 }
 
+/** Load `/frame/data` headers from `frame-data-headers.json` (no outside CDN sites). */
+export function loadFrameDataHeaders(appOrigin: string, viewOrigin: string): Record<string, string> {
+  const template = JSON.parse(readFileSync(FRAME_DATA_HEADERS_PATH, "utf8")) as Record<string, string>;
+  const resolved: Record<string, string> = {};
+  for (const [name, value] of Object.entries(template)) {
+    resolved[name] = value
+      .replaceAll("{app_origin}", appOrigin)
+      .replaceAll("{view_origin}", viewOrigin);
+  }
+  return resolved;
+}
+
 /** Load `GET /a` headers from `share-headers.json`, with `{view_origin}` slot. */
 export function loadShareHeaders(viewOrigin: string | null): Record<string, string> {
   const template = JSON.parse(readFileSync(SHARE_HEADERS_PATH, "utf8")) as Record<string, string>;
@@ -181,12 +205,18 @@ export class ViewerTestHarness {
   public commentsPostError: { status: number; error: string; detail?: string } | null = null;
   public commentsStateError: { status: number; error: string; detail?: string } | null = null;
 
+  public personalData = new Map<string, Map<string, string>>();
+  public sharedData = new Map<string, Map<string, string>>();
+  public dataCallDelayMs = 0;
+  public nextDataError: { status: number; error: string; detail: string } | null = null;
+
   public sinkRequests: RecordedRequest[] = [];
   public sinkWsUpgrades: RecordedRequest[] = [];
   public tcpProbeConnections = 0;
   public udpPackets: Buffer[] = [];
   public secretApiCalls: RecordedRequest[] = [];
   public viewLibCalls: string[] = [];
+  public frameRequests: string[] = [];
   public allMainRequests: RecordedRequest[] = [];
   public linkReports: Array<{ token: string; reason: string }> = [];
   public sharedReports: Array<{ shareId: string; reason: string }> = [];
@@ -197,6 +227,18 @@ export class ViewerTestHarness {
   public exportQueries: string[] = [];
   public exportRefusal: string | null = null;
   public commentPostBodies: Array<Record<string, unknown>> = [];
+  public dataRequests: Array<{
+    path: string;
+    method: string;
+    csrf: string;
+    body: Record<string, unknown>;
+  }> = [];
+  public linkDataRequests: Array<{
+    token: string;
+    version: number;
+    cookie: string;
+    referer: string;
+  }> = [];
 
   get appOrigin(): string {
     return `http://localhost:${this.port}`;
@@ -217,6 +259,7 @@ export class ViewerTestHarness {
     this.udpPackets = [];
     this.secretApiCalls = [];
     this.viewLibCalls = [];
+    this.frameRequests = [];
     this.allMainRequests = [];
     this.linkReports = [];
     this.sharedReports = [];
@@ -226,6 +269,15 @@ export class ViewerTestHarness {
     this.exportQueries = [];
     this.exportRefusal = null;
     this.commentPostBodies = [];
+    this.dataRequests = [];
+    this.linkDataRequests = [];
+  }
+
+  resetData(): void {
+    this.personalData.clear();
+    this.sharedData.clear();
+    this.dataCallDelayMs = 0;
+    this.nextDataError = null;
   }
 
   resetShares(): void {
@@ -326,14 +378,19 @@ export class ViewerTestHarness {
   }
 
   private handleViewHost(pathname: string, res: ServerResponse): void {
-    if (pathname === "/frame") {
+    if (pathname === "/frame" || pathname === "/frame/data") {
+      this.frameRequests.push(pathname);
       const rawHtml = readFileSync(join(DIST_VIEW, "index.html"), "utf8");
       const html = this.keepPlaceholderRaw
         ? rawHtml
         : rawHtml.replace("__REEF_APP_ORIGIN__", this.appOrigin);
+      const headers =
+        pathname === "/frame/data"
+          ? loadFrameDataHeaders(this.appOrigin, this.viewOrigin)
+          : loadFrameHeaders(this.appOrigin, this.viewOrigin);
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
-        ...loadFrameHeaders(this.appOrigin, this.viewOrigin),
+        ...headers,
       });
       res.end(html);
       return;
@@ -355,6 +412,142 @@ export class ViewerTestHarness {
 
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Not Found");
+  }
+
+  private async handleDataEndpoint(
+    req: IncomingMessage,
+    url: URL,
+    res: ServerResponse,
+    storeKey: string,
+    currentVersion: number,
+    dataState: TestArtifactDataState | null,
+  ): Promise<void> {
+    const method = (req.method ?? "GET").toUpperCase();
+    const csrf = String(req.headers["x-reef-csrf"] ?? "");
+    if (csrf !== "1") {
+      sendJson(res, 403, { error: "csrf", detail: "Missing CSRF header." });
+      return;
+    }
+
+    if (method === "DELETE") {
+      const shared = url.searchParams.get("shared") === "true";
+      this.dataRequests.push({ path: url.pathname + url.search, method, csrf, body: { shared } });
+      if (shared && !dataState?.may_write_shared) {
+        sendJson(res, 403, { error: "data_read_only", detail: "You cannot erase shared data here." });
+        return;
+      }
+      if (shared) this.sharedData.delete(storeKey);
+      else this.personalData.delete(storeKey);
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (method !== "POST") {
+      sendJson(res, 405, { error: "method_not_allowed" });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    this.dataRequests.push({ path: url.pathname, method, csrf, body });
+
+    if (this.dataCallDelayMs > 0) {
+      await new Promise((r) => setTimeout(r, this.dataCallDelayMs));
+    }
+
+    if (this.nextDataError) {
+      const err = this.nextDataError;
+      this.nextDataError = null;
+      sendJson(res, err.status, { error: err.error, detail: err.detail });
+      return;
+    }
+
+    if (!dataState) {
+      sendJson(res, 404, { error: "not_found", detail: "This artifact does not keep data." });
+      return;
+    }
+    if (body.version !== currentVersion) {
+      sendJson(res, 409, {
+        error: "version_conflict",
+        detail: "A newer version of this artifact was saved. Reload to keep saving.",
+      });
+      return;
+    }
+    if (dataState.consent !== "own" && dataState.consent !== "allowed") {
+      sendJson(res, 403, { error: "data_consent", detail: "Allow this artifact to save data first." });
+      return;
+    }
+
+    const op = typeof body.op === "string" ? body.op : "";
+    const shared = body.shared === true;
+    const key = typeof body.key === "string" ? body.key : "";
+    const prefix = typeof body.prefix === "string" ? body.prefix : "";
+
+    if (shared && (op === "set" || op === "delete") && !dataState.may_write_shared) {
+      sendJson(res, 403, {
+        error: "data_read_only",
+        detail: "You can read shared data here, not change it.",
+      });
+      return;
+    }
+
+    const bucketMap = shared ? this.sharedData : this.personalData;
+    let bucket = bucketMap.get(storeKey);
+    if (!bucket) {
+      bucket = new Map<string, string>();
+      bucketMap.set(storeKey, bucket);
+    }
+
+    if (op === "get") {
+      if (!key || key.length > 200 || /[\s/\\'"]/.test(key)) {
+        sendJson(res, 400, { error: "data_key", detail: "That key cannot be used." });
+        return;
+      }
+      if (!bucket.has(key)) {
+        sendJson(res, 200, { result: null });
+        return;
+      }
+      sendJson(res, 200, { result: { key, value: bucket.get(key)!, shared } });
+      return;
+    }
+
+    if (op === "set") {
+      if (!key || key.length > 200 || /[\s/\\'"]/.test(key)) {
+        sendJson(res, 400, { error: "data_key", detail: "That key cannot be used." });
+        return;
+      }
+      if (typeof body.value !== "string" || Buffer.byteLength(body.value, "utf8") > 100_000) {
+        sendJson(res, 400, { error: "data_value", detail: "That value is too large to save." });
+        return;
+      }
+      bucket.set(key, body.value);
+      sendJson(res, 200, { result: { key, value: body.value, shared } });
+      return;
+    }
+
+    if (op === "delete") {
+      if (!key || key.length > 200 || /[\s/\\'"]/.test(key)) {
+        sendJson(res, 400, { error: "data_key", detail: "That key cannot be used." });
+        return;
+      }
+      const existed = bucket.delete(key);
+      sendJson(res, 200, { result: { key, deleted: existed, shared } });
+      return;
+    }
+
+    if (op === "list") {
+      if (prefix.length > 200 || /[\s/\\'"]/.test(prefix)) {
+        sendJson(res, 400, { error: "data_key", detail: "That prefix cannot be used." });
+        return;
+      }
+      const keys = Array.from(bucket.keys())
+        .filter((k) => k.startsWith(prefix))
+        .sort();
+      sendJson(res, 200, { result: { keys, prefix, shared } });
+      return;
+    }
+
+    sendJson(res, 400, { error: "data_key", detail: "Unknown storage operation." });
   }
 
   private async handleAppHost(req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> {
@@ -404,7 +597,31 @@ export class ViewerTestHarness {
         version: link.version,
         created_at: link.created_at,
         view_origin: this.viewOriginEnabled ? this.viewOrigin : null,
+        data: link.data ?? null,
       });
+      return;
+    }
+
+    if (pathname === "/api/shared/link/data" && method === "POST") {
+      if (this.rateLimitLinks) {
+        sendJson(res, 429, { error: "rate_limited" });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const token = typeof body.token === "string" ? body.token : "";
+      const version = typeof body.version === "number" ? body.version : 0;
+      this.linkDataRequests.push({
+        token,
+        version,
+        cookie: String(req.headers.cookie ?? ""),
+        referer: String(req.headers.referer ?? ""),
+      });
+      const link = this.shareLinks.get(token);
+      if (!link || link.stopped || link.expired || !link.data?.shows) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      sendJson(res, 200, { items: link.sharedItems ?? {} });
       return;
     }
 
@@ -514,6 +731,53 @@ export class ViewerTestHarness {
         sendJson(res, 201, created);
         return;
       }
+    }
+
+    const sharedDataConsentMatch = /^\/api\/shared\/([^/]+)\/data\/consent$/.exec(pathname);
+    if (sharedDataConsentMatch) {
+      const shareId = decodeURIComponent(sharedDataConsentMatch[1]!);
+      const found = this.sharedWithMe.get(shareId);
+      if (!found || !found.data) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "PUT") {
+        const body = await readJsonBody(req);
+        this.dataRequests.push({
+          path: pathname,
+          method,
+          csrf: String(req.headers["x-reef-csrf"] ?? ""),
+          body,
+        });
+        found.data = { ...found.data, consent: "allowed" };
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (method === "DELETE") {
+        this.dataRequests.push({
+          path: pathname,
+          method,
+          csrf: String(req.headers["x-reef-csrf"] ?? ""),
+          body: {},
+        });
+        found.data = { ...found.data, consent: "ask" };
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+    }
+
+    const sharedDataMatch = /^\/api\/shared\/([^/]+)\/data$/.exec(pathname);
+    if (sharedDataMatch) {
+      const shareId = decodeURIComponent(sharedDataMatch[1]!);
+      const found = this.sharedWithMe.get(shareId);
+      if (!found) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      await this.handleDataEndpoint(req, url, res, `shared:${shareId}`, found.version, found.data ?? null);
+      return;
     }
 
     const sharedReportMatch = /^\/api\/shared\/([^/]+)\/report$/.exec(pathname);
@@ -688,6 +952,56 @@ export class ViewerTestHarness {
       }
     }
 
+    const artifactDataConsentMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/data\/consent$/.exec(pathname);
+    if (artifactDataConsentMatch) {
+      const space = decodeURIComponent(artifactDataConsentMatch[1]!);
+      const id = decodeURIComponent(artifactDataConsentMatch[2]!);
+      const found = this.artifacts.get(`${space}/${id}`);
+      if (!found || !found.data) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      if (method === "PUT") {
+        const body = await readJsonBody(req);
+        this.dataRequests.push({
+          path: pathname,
+          method,
+          csrf: String(req.headers["x-reef-csrf"] ?? ""),
+          body,
+        });
+        found.data = { ...found.data, consent: "allowed" };
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (method === "DELETE") {
+        this.dataRequests.push({
+          path: pathname,
+          method,
+          csrf: String(req.headers["x-reef-csrf"] ?? ""),
+          body: {},
+        });
+        found.data = { ...found.data, consent: "ask" };
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+    }
+
+    const artifactDataMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/data$/.exec(pathname);
+    if (artifactDataMatch) {
+      const space = decodeURIComponent(artifactDataMatch[1]!);
+      const id = decodeURIComponent(artifactDataMatch[2]!);
+      const key = `${space}/${id}`;
+      const found = this.artifacts.get(key);
+      if (!found) {
+        sendJson(res, 404, { error: "not_found" });
+        return;
+      }
+      await this.handleDataEndpoint(req, url, res, key, found.version, found.data ?? null);
+      return;
+    }
+
     const artifactSharesMatch = /^\/api\/artifacts\/([^/]+)\/([^/]+)\/shares$/.exec(pathname);
     if (artifactSharesMatch) {
       const space = decodeURIComponent(artifactSharesMatch[1]!);
@@ -713,11 +1027,15 @@ export class ViewerTestHarness {
         const shareId = `share-${this.nextShareSeq++}`;
         const email = typeof body.email === "string" ? body.email : null;
         const level =
-          body.level === "edit" || body.level === "comment" || body.level === "view"
+          body.level === "edit" ||
+          body.level === "contribute" ||
+          body.level === "comment" ||
+          body.level === "view"
             ? body.level
             : "view";
         const version = typeof body.version === "number" ? body.version : null;
         const expiresAt = typeof body.expires_at === "string" ? body.expires_at : null;
+        const showsData = typeof body.shows_data === "boolean" ? body.shows_data : undefined;
         const row: TestArtifactShareRow = {
           id: shareId,
           email,
@@ -727,6 +1045,7 @@ export class ViewerTestHarness {
           created_at: "2026-12-24T12:00:00Z",
           created_by_name: "Test Reader",
           stopped_at: null,
+          ...(showsData !== undefined ? { shows_data: showsData } : {}),
         };
         rows.push(row);
         this.artifactShares.set(key, rows);
@@ -886,6 +1205,7 @@ export class ViewerTestHarness {
         source: found.source,
         version: found.version,
         updated_at: found.updated_at,
+        data: found.data ?? null,
       });
       return;
     }
@@ -925,6 +1245,142 @@ export class ViewerTestHarness {
 
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Not Found");
+  }
+
+  private async handleDataEndpoint(
+    req: IncomingMessage,
+    url: URL,
+    res: ServerResponse,
+    storeKey: string,
+    currentVersion: number,
+    dataState: TestArtifactDataState | null,
+  ): Promise<void> {
+    const method = (req.method ?? "GET").toUpperCase();
+    const csrf = String(req.headers["x-reef-csrf"] ?? "");
+    if (csrf !== "1") {
+      sendJson(res, 403, { error: "csrf", detail: "Missing CSRF header." });
+      return;
+    }
+
+    if (method === "DELETE") {
+      const shared = url.searchParams.get("shared") === "true";
+      this.dataRequests.push({ path: url.pathname + url.search, method, csrf, body: { shared } });
+      if (shared && !dataState?.may_write_shared) {
+        sendJson(res, 403, { error: "data_read_only", detail: "You cannot erase shared data here." });
+        return;
+      }
+      if (shared) this.sharedData.delete(storeKey);
+      else this.personalData.delete(storeKey);
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (method !== "POST") {
+      sendJson(res, 405, { error: "method_not_allowed" });
+      return;
+    }
+
+    const body = await readJsonBody(req);
+    this.dataRequests.push({ path: url.pathname, method, csrf, body });
+
+    if (this.dataCallDelayMs > 0) {
+      await new Promise((r) => setTimeout(r, this.dataCallDelayMs));
+    }
+
+    if (this.nextDataError) {
+      const err = this.nextDataError;
+      this.nextDataError = null;
+      sendJson(res, err.status, { error: err.error, detail: err.detail });
+      return;
+    }
+
+    if (!dataState) {
+      sendJson(res, 404, { error: "not_found", detail: "This artifact does not keep data." });
+      return;
+    }
+    if (body.version !== currentVersion) {
+      sendJson(res, 409, {
+        error: "version_conflict",
+        detail: "A newer version of this artifact was saved. Reload to keep saving.",
+      });
+      return;
+    }
+    if (dataState.consent !== "own" && dataState.consent !== "allowed") {
+      sendJson(res, 403, { error: "data_consent", detail: "Allow this artifact to save data first." });
+      return;
+    }
+
+    const op = typeof body.op === "string" ? body.op : "";
+    const shared = body.shared === true;
+    const key = typeof body.key === "string" ? body.key : "";
+    const prefix = typeof body.prefix === "string" ? body.prefix : "";
+
+    if (shared && (op === "set" || op === "delete") && !dataState.may_write_shared) {
+      sendJson(res, 403, {
+        error: "data_read_only",
+        detail: "You can read shared data here, not change it.",
+      });
+      return;
+    }
+
+    const bucketMap = shared ? this.sharedData : this.personalData;
+    let bucket = bucketMap.get(storeKey);
+    if (!bucket) {
+      bucket = new Map<string, string>();
+      bucketMap.set(storeKey, bucket);
+    }
+
+    if (op === "get") {
+      if (!key || key.length > 200 || /[\s/\\'"]/.test(key)) {
+        sendJson(res, 400, { error: "data_key", detail: "That key cannot be used." });
+        return;
+      }
+      if (!bucket.has(key)) {
+        sendJson(res, 200, { result: null });
+        return;
+      }
+      sendJson(res, 200, { result: { key, value: bucket.get(key)!, shared } });
+      return;
+    }
+
+    if (op === "set") {
+      if (!key || key.length > 200 || /[\s/\\'"]/.test(key)) {
+        sendJson(res, 400, { error: "data_key", detail: "That key cannot be used." });
+        return;
+      }
+      if (typeof body.value !== "string" || Buffer.byteLength(body.value, "utf8") > 100_000) {
+        sendJson(res, 400, { error: "data_value", detail: "That value is too large to save." });
+        return;
+      }
+      bucket.set(key, body.value);
+      sendJson(res, 200, { result: { key, value: body.value, shared } });
+      return;
+    }
+
+    if (op === "delete") {
+      if (!key || key.length > 200 || /[\s/\\'"]/.test(key)) {
+        sendJson(res, 400, { error: "data_key", detail: "That key cannot be used." });
+        return;
+      }
+      const existed = bucket.delete(key);
+      sendJson(res, 200, { result: { key, deleted: existed, shared } });
+      return;
+    }
+
+    if (op === "list") {
+      if (prefix.length > 200 || /[\s/\\'"]/.test(prefix)) {
+        sendJson(res, 400, { error: "data_key", detail: "That prefix cannot be used." });
+        return;
+      }
+      const keys = Array.from(bucket.keys())
+        .filter((k) => k.startsWith(prefix))
+        .sort();
+      sendJson(res, 200, { result: { keys, prefix, shared } });
+      return;
+    }
+
+    sendJson(res, 400, { error: "data_key", detail: "Unknown storage operation." });
   }
 
   private sendCommentPage(url: URL, list: TestArtifactComment[], res: ServerResponse): void {
