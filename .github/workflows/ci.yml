@@ -131,7 +131,7 @@ jobs:
         run: bun run build
 
   viewer:
-    name: Viewer (Playwright in Chromium, Firefox, WebKit)
+    name: Viewer and sharing (Playwright in Chromium, Firefox, WebKit)
     runs-on: ubuntu-latest
     defaults:
       run:
