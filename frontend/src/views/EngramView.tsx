@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
-import { encodeSpace, engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
+import { artifactUrl, encodeSpace, engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
 import { AvatarStack } from "../components/Avatar";
 import {
   EngramBody,
@@ -125,6 +125,18 @@ export default function EngramView() {
         </p>
       )}
       <EngramBody reading={reading} />
+      {engram.artifacts && (
+        <div className="page-body">
+          <h2>Artifacts made from this engram</h2>
+          <ul>
+            {engram.artifacts.map((made) => (
+              <li key={made.artifact}>
+                <Link to={artifactUrl(space, made.artifact)}>{made.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {engram.tags.length > 0 && (
         <div className="reading-tags">
           {engram.tags.map((tag) => (

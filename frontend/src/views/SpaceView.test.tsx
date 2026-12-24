@@ -35,6 +35,7 @@ class FakeApiError extends Error {
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let response: () => unknown = () => ({});
 let navigated: string[] = [];
+let artifacts: unknown[] = [];
 let members: { members: Array<{ display_name: string }>; is_owner: boolean } | null;
 
 // Every mock of `../api` must present its whole surface. `mock.module`
@@ -48,7 +49,7 @@ mock.module("../api", () => ({
     sent.push({ method, path, body });
     return Promise.resolve(response());
   },
-  apiGet: () => Promise.resolve({}),
+  apiGet: () => Promise.resolve({ artifacts }),
   apiDownload: () => Promise.resolve(),
 }));
 
@@ -104,6 +105,7 @@ function roster(n: number, is_owner = true) {
 beforeEach(() => {
   sent = [];
   navigated = [];
+  artifacts = [];
   response = () => ({});
   members = roster(3);
 });
@@ -127,4 +129,16 @@ test("no colour or sea-creature picker is shown on personal or shared spaces", (
   renderSpace("trip");
   expect(screen.queryByText("Colour")).toBeNull();
   expect(screen.queryByText("Icon")).toBeNull();
+});
+
+test("a space lists its own artifacts, and only those", async () => {
+  const made = { artifact_kind: "svg", description: "", version: 1, updated_at: "2026-12-24T07:08:29" };
+  artifacts = [
+    { ...made, artifact: "a1", space: "trip", title: "Route" },
+    { ...made, artifact: "a2", space: "personal", title: "Costs" },
+  ];
+  renderSpace("trip");
+  const link = await screen.findByRole("link", { name: /Route/ });
+  expect(link.getAttribute("href")).toBe("/s/trip/artifact/a1");
+  expect(screen.queryByText("Costs")).toBeNull();
 });

@@ -63,6 +63,27 @@ export interface Engram {
   version: number;
   updated: string;
   last_editor: string | null;
+  /** The artifacts made from it; absent when there are none, and after a save. */
+  artifacts?: { title: string; artifact: string }[];
+}
+
+/** One artifact in `GET /api/artifacts`, without its source. */
+export interface ArtifactMeta {
+  space: string;
+  artifact: string;
+  artifact_kind: string;
+  title: string;
+  description: string;
+  version: number;
+  updated_at: string;
+}
+
+/** One version in `GET /api/artifacts/{space}/{id}/versions`. */
+export interface ArtifactVersion {
+  number: number;
+  message: string;
+  author: string | null;
+  created_at: string;
 }
 
 /** `GET /api/artifacts/{space}/{id}` — what an assistant made, with its source. */

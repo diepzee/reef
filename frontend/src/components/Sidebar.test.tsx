@@ -83,9 +83,10 @@ test("the index, new space, and invite are all reachable", () => {
   // The heading itself leads to all files: no row repeats it.
   expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
   expect(screen.queryByText("All files")).toBeNull();
-  // Files is a section of its own, below the spaces.
+  expect(screen.getByRole("link", { name: "Artifacts" }).getAttribute("href")).toBe("/artifacts");
+  // Artifacts and Files are sections of their own, below the spaces.
   const labels = [...document.querySelectorAll(".side-label")].map((label) => label.textContent);
-  expect(labels).toEqual(["Workspace", "Spaces", "Files"]);
+  expect(labels).toEqual(["Workspace", "Spaces", "Artifacts", "Files"]);
   expect(screen.getByText(/New space/).getAttribute("href")).toBe("/spaces/new");
   expect(screen.getByText(/Invite someone/).getAttribute("href")).toBe(
     "/invite",

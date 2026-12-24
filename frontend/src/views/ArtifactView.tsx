@@ -1,53 +1,79 @@
 /**
- * A single artifact: what it is, and its source as plain text.
+ * A single artifact: a preview where that is safe, its source and its history.
  *
- * The source is somebody else's HTML, SVG or script. It is shown as text and
- * never rendered here: the viewer that runs it needs a domain of its own.
+ * The source is somebody else's HTML, SVG or script, so it never becomes part
+ * of this page. An SVG is shown as an image, where browsers run no script and
+ * load nothing from outside. Markdown takes the sanitized route engrams take.
+ * HTML and Mermaid show their source only: the viewer that runs them needs an
+ * address of its own.
  */
 
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { ApiError, apiGet } from "../api";
+import { ApiError, apiGet, apiSend } from "../api";
+import { kindName } from "../components/ArtifactRows";
 import { engramMetaSentence } from "../components/engramMeta";
+import { renderMarkdown } from "../markdown";
+import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
-import type { Artifact } from "../types";
+import type { Artifact, ArtifactVersion } from "../types";
 
 /** What to say about a source that is no longer what it was. */
 const STATE_NOTES = { unchanged: "", changed: " (changed since)", replaced: " (replaced)" };
 
+const PREVIEWED = ["svg", "markdown"];
+
+type Tab = "preview" | "source" | "history";
+
+/** An SVG as an image address; standing alone, it must name its namespace. */
+export function svgImage(source: string): string {
+  const named = source.replace(/<svg(?![^>]*\sxmlns=)/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(named)}`;
+}
+
+function reasonOf(failure: unknown, fallback: string): string {
+  return failure instanceof ApiError ? failure.detail || fallback : fallback;
+}
+
 export default function ArtifactView() {
   const { space = "", artifact: id = "" } = useParams<{ space: string; artifact: string }>();
+  // A different artifact starts afresh: tab, history and a half-made deletion.
+  return <ArtifactPage key={`${space}/${id}`} space={space} id={id} />;
+}
+
+function ArtifactPage({ space, id }: { space: string; id: string }) {
   const isPersonal = space === "personal";
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab | null>(null);
 
+  const load = useCallback(
+    () =>
+      Promise.resolve()
+        .then(() => apiGet<Artifact>(resourceApiUrl("artifacts", space, id)))
+        .then(setArtifact)
+        .catch((failure: unknown) =>
+          setError(
+            failure instanceof ApiError && failure.code === "not_found"
+              ? "There is no artifact here. It may have been deleted, or it is in another space."
+              : failure instanceof Error
+                ? failure.message
+                : "could not load the artifact",
+          ),
+        ),
+    [space, id],
+  );
   useEffect(() => {
-    let cancelled = false;
-    setArtifact(null);
-    setError(null);
-    Promise.resolve()
-      .then(() => apiGet<Artifact>(resourceApiUrl("artifacts", space, id)))
-      .then((loaded) => {
-        if (!cancelled) setArtifact(loaded);
-      })
-      .catch((failure: unknown) => {
-        if (cancelled) return;
-        setError(
-          failure instanceof ApiError && failure.code === "not_found"
-            ? "There is no artifact here. It may have been deleted, or it is in another space."
-            : failure instanceof Error
-              ? failure.message
-              : "could not load the artifact",
-        );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [space, id]);
+    void load();
+  }, [load]);
 
   if (error) return <div className="notice">{error}</div>;
   if (artifact === null) return <p className="muted">Loading…</p>;
+
+  const previewed = PREVIEWED.includes(artifact.artifact_kind);
+  const tabs: Tab[] = previewed ? ["preview", "source", "history"] : ["source", "history"];
+  const shown = tab ?? tabs[0];
 
   return (
     <div>
@@ -55,10 +81,13 @@ export default function ArtifactView() {
         <Link to={`/s/${encodeSpace(space)}`} className="page-bar-crumb">
           ‹ <b>{isPersonal ? "Personal" : space}</b>
         </Link>
+        <span className="page-bar-cover" />
+        <CopyButton text={artifact.source} />
       </div>
       <div className="reading">
         <h1 className="reading-title">{artifact.title}</h1>
         <p className="reading-meta">
+          {kindName(artifact.artifact_kind)} ·{" "}
           {engramMetaSentence({
             space,
             personal: isPersonal,
@@ -67,8 +96,41 @@ export default function ArtifactView() {
             version: artifact.version,
           })}
         </p>
+        <p>{artifact.description}</p>
+
+        <div className="segview artifact-tabs" role="group" aria-label="Show">
+          {tabs.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={`seg ${shown === name ? "seg-active" : ""}`}
+              aria-pressed={shown === name}
+              onClick={() => setTab(name)}
+            >
+              {name[0]!.toUpperCase() + name.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        {shown === "preview" && <Preview key={artifact.version} artifact={artifact} space={space} />}
+        {shown === "source" && (
+          <div className="page-body">
+            {!previewed && (
+              <p className="disclosure">
+                Reef cannot show {artifact.artifact_kind === "html" ? "web pages" : "diagrams"} yet.
+                Ask your assistant to open this one, or copy the source.
+              </p>
+            )}
+            <pre>
+              <code>{artifact.source}</code>
+            </pre>
+          </div>
+        )}
+        {shown === "history" && (
+          <History space={space} id={id} current={artifact.version} onRestored={load} />
+        )}
+
         <div className="page-body">
-          <p>{artifact.description}</p>
           {artifact.linked_from && (
             <>
               <h2>Linked from</h2>
@@ -98,12 +160,163 @@ export default function ArtifactView() {
               </ul>
             </>
           )}
-          <h2>Source ({artifact.artifact_kind})</h2>
-          <pre>
-            <code>{artifact.source}</code>
-          </pre>
         </div>
       </div>
+      <DeleteArtifact space={space} id={id} title={artifact.title} />
     </div>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [said, setSaid] = useState("Copy source");
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        Promise.resolve()
+          .then(() => navigator.clipboard.writeText(text))
+          .then(
+            () => setSaid("Copied"),
+            () => setSaid("Could not copy"),
+          )
+      }
+    >
+      {said}
+    </button>
+  );
+}
+
+function Preview({ artifact, space }: { artifact: Artifact; space: string }) {
+  const [broken, setBroken] = useState(false);
+  if (artifact.artifact_kind === "markdown") {
+    return (
+      <div
+        className="page-body artifact-document"
+        dangerouslySetInnerHTML={{ __html: renderMarkdown(artifact.source, space) }}
+      />
+    );
+  }
+  if (broken) {
+    return <p className="disclosure">This image cannot be shown. Its source may hold a mistake.</p>;
+  }
+  return (
+    <div className="artifact-image">
+      <img src={svgImage(artifact.source)} alt={artifact.description} onError={() => setBroken(true)} />
+    </div>
+  );
+}
+
+function History({ space, id, current, onRestored }: {
+  space: string;
+  id: string;
+  current: number;
+  onRestored: () => Promise<void>;
+}) {
+  const [versions, setVersions] = useState<ArtifactVersion[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const address = resourceApiUrl("artifacts", space, id);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiGet<{ versions: ArtifactVersion[] }>(`${address}/versions`).then(
+      (found) => {
+        if (!cancelled) setVersions(found.versions);
+      },
+      () => {
+        if (!cancelled) setError("could not load the history");
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [address, current]);
+
+  async function restore(version: number) {
+    setBusy(true);
+    setError(null);
+    try {
+      await apiSend("POST", `${address}/restore`, { version });
+      await onRestored();
+    } catch (failure) {
+      setError(reasonOf(failure, "could not go back to that version"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      {error && <div className="notice">{error}</div>}
+      {!error && versions === null && <p className="muted">Loading…</p>}
+      {versions && (
+        <ul className="page-rows">
+          {versions.map((version) => (
+            <li key={version.number} className="page-row artifact-version">
+              <span className="page-row-text">
+                <span className="page-row-title">
+                  Version {version.number}
+                  {version.number === current && " (current)"}
+                </span>
+                <span className="page-row-desc">{version.message}</span>
+              </span>
+              <span className="page-row-when">
+                {relativeTime(version.created_at)}
+                {version.author && ` · ${version.author}`}
+              </span>
+              {version.number !== current && (
+                <button type="button" disabled={busy} onClick={() => restore(version.number)}>
+                  Go back to {version.number}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function DeleteArtifact({ space, id, title }: { space: string; id: string; title: string }) {
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  async function remove() {
+    setDeleting(true);
+    setError(null);
+    try {
+      await apiSend("DELETE", resourceApiUrl("artifacts", space, id));
+      navigate("/artifacts");
+    } catch (failure) {
+      setDeleting(false);
+      setError(reasonOf(failure, "could not delete that artifact"));
+    }
+  }
+
+  return (
+    <section className="page-danger">
+      {error && <div className="notice">{error}</div>}
+      {confirming ? (
+        <>
+          <p className="muted">
+            This deletes <b>{title}</b> and its whole history, permanently. Links to it stop working.
+          </p>
+          <div className="ed-toolbar">
+            <button type="button" className="danger" disabled={deleting} onClick={remove}>
+              {deleting ? "Deleting…" : "Delete permanently"}
+            </button>
+            <button type="button" disabled={deleting} onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" className="page-delete" onClick={() => setConfirming(true)}>
+          Delete this artifact…
+        </button>
+      )}
+    </section>
   );
 }
