@@ -1110,6 +1110,25 @@ test.describe("Ordinary artifacts work as their maker meant", () => {
     expect(harness.sinkRequests).toEqual([]);
   });
 
+  test("a slow device still shows the artifact", async ({ page }) => {
+    makeArtifact("o-slow", "html", "<!doctype html><html><body><p id='ok'>Shown</p></body></html>");
+    // The page stands still just after it creates the frame, long enough for
+    // the frame to say it is ready before the page goes on.
+    await page.addInitScript(() => {
+      if (window !== window.top) return;
+      new MutationObserver((changes) => {
+        for (const node of changes.flatMap((change) => Array.from(change.addedNodes))) {
+          if (!(node instanceof Element)) continue;
+          if (!node.matches("iframe") && !node.querySelector("iframe")) continue;
+          const end = performance.now() + 300;
+          while (performance.now() < end);
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await openArtifact(page, "o-slow");
+    await expect(innerArtifactFrame(page).locator("#ok")).toBeVisible();
+  });
+
   test("an early error does not hide a page that otherwise shows", async ({ page }) => {
     makeArtifact(
       "o-early",

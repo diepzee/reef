@@ -10,7 +10,7 @@
  * ignored.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { clearFreezeMark, hasFreezeMark, setFreezeMark } from "../artifactFreezeGuard";
 import { currentTheme, subscribeTheme } from "../theme";
@@ -84,8 +84,11 @@ export function ArtifactFrame({
   const payloadRef = useRef({ kind, source, theme, guardKey });
   payloadRef.current = { kind, source, theme, guardKey };
 
+  // Layout effects throughout: the viewer says "ready" once, and on a slow device
+  // it can do so before ordinary effects run. These run before any message can.
+
   // Reset handshake state whenever the viewer URL or guard key changes.
-  useEffect(() => {
+  useLayoutEffect(() => {
     readyRef.current = false;
     setHeight(null);
     setFailed(null);
@@ -137,7 +140,7 @@ export function ArtifactFrame({
   }, [blocked, guardKey]);
 
   // Listen for viewer messages strictly from this iframe's window.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (blocked) return;
     function onMessage(event: MessageEvent) {
       const target = iframeRef.current?.contentWindow;
@@ -179,7 +182,7 @@ export function ArtifactFrame({
   }, [blocked]);
 
   // Re-send when the artifact source, kind, or theme changes after `reef:ready`.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (blocked || !readyRef.current) return;
     const target = iframeRef.current?.contentWindow;
     if (!target) return;
