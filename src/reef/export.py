@@ -63,6 +63,8 @@ _ARTIFACT_EXTENSIONS = {
     ArtifactKind.MERMAID.value: "mmd",
     ArtifactKind.MARKDOWN.value: "md",
     ArtifactKind.REACT.value: "tsx",
+    ArtifactKind.SLIDES.value: "md",
+    ArtifactKind.SHEET.value: "txt",
 }
 """What an artifact's source file is called after the dot."""
 

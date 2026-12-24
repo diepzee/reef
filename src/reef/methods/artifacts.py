@@ -124,7 +124,7 @@ async def keep_artifact(
     :param reason: why, in the caller's words
     :param space: the caller's name for the space
     :param title: its title
-    :param kind: ``html``, ``svg``, ``mermaid``, ``markdown`` or ``react``;
+    :param kind: ``html``, ``svg``, ``mermaid``, ``markdown``, ``react``, ``slides`` or ``sheet``;
         React is one JSX or TSX file with a default export. The viewer
         provides react, recharts, lucide-react and Tailwind classes
     :param source: the complete source

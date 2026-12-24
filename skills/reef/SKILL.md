@@ -198,7 +198,10 @@ reef open 'personal/file/<key>#page=3'   # from page 3 on
 ## Artifacts
 
 An artifact is a chart, diagram or document you made, kept exactly as written.
-Kinds are `html`, `svg`, `mermaid`, `markdown` and `react`. For `react`, send
+For `slides`, send Markdown with `---` on its own line between slides.
+For `sheet`, send CSV with formulas as written, never their computed results.
+
+Kinds are `html`, `svg`, `mermaid`, `markdown`, `react`, `slides` and `sheet`. For `react`, send
 one JSX or TSX file with a default export. The viewer provides `react`,
 `recharts`, `lucide-react` and Tailwind classes.
 In `html`, scripts and styles may come from `cdnjs.cloudflare.com` and

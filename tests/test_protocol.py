@@ -157,6 +157,8 @@ NOT_TOOLS = {
     "mermaid",
     "markdown",
     "react",
+    "slides",
+    "sheet",
     "recharts",
     "lucide-react",
     "artifact",

@@ -424,7 +424,7 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     keep.add_argument(
         "--kind",
         required=True,
-        help="html, svg, mermaid, markdown or react. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
+        help="html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     )
     keep.add_argument("--description", required=True, help="what it shows")
     keep.add_argument("--message", help="what changed and why")

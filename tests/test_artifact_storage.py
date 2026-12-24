@@ -1039,6 +1039,8 @@ async def test_the_dump_holds_every_version(world):
         ("mermaid", "mmd"),
         ("markdown", "md"),
         ("react", "tsx"),
+        ("slides", "md"),
+        ("sheet", "txt"),
     ],
 )
 async def test_each_kind_gets_its_own_extension(world, kind, extension):

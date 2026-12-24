@@ -849,6 +849,8 @@ class ArtifactKind(StrEnum):
     MERMAID = "mermaid"
     MARKDOWN = "markdown"
     REACT = "react"
+    SLIDES = "slides"
+    SHEET = "sheet"
 
 
 class Artifact(Table, tablename="artifacts", db=DB):
