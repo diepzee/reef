@@ -147,7 +147,8 @@ test: lint test-py test-js
 # Every worktree shares one reef_test, and the schema fixture rebuilds the
 # helper functions globally — so two suites at once clobber each other and
 # the second reports a screenful of failures that are not about the code.
-# scripts/run_tests.py holds a machine-wide lock so the second one waits.
+# scripts/run_tests.py holds a Postgres session lock on the test database.
+# Another TMPDIR does not bypass it; different test databases do not wait.
 
 # Rewrite the runbook's table of every setting from src/reef/config.py.
 settings-table:
