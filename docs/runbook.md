@@ -3016,3 +3016,61 @@ Rollback drops provenance and suppression history while retaining text; keep the
 job off. For a local dedicated database that ran the earlier unmerged column
 migration, reverse that old migration before applying this replacement. Details
 and limits are in [memory/dreaming.md](memory/dreaming.md).
+
+### Edit and export an artifact
+
+The app saves all seven kinds through
+`PUT /api/artifacts/<space>/<id>` with `expected_version`, `title`,
+`description` and `source`. It keeps the kind and checks writer rights and the
+personal-copy guard again. A stale save returns 409. The response holds those
+editable fields, the kind, the new version and its UTC date. Received edit
+shares use the same body at `PUT /api/shared/<share id>`.
+
+`slides` is Markdown with `---` on its own line between slides. `sheet` is CSV:
+formulas stay as written, never as calculated results. Both work with the
+existing keep, correct, open, search and sharing tools.
+
+Members download `GET /api/artifacts/<space>/<id>/export?format=<format>`;
+`version` may name an earlier version. Named recipients use
+`GET /api/shared/<share id>/export?format=<format>`, which always checks and
+exports their covered version. Link visitors have no export route.
+
+| Kind | Export formats |
+| --- | --- |
+| markdown | docx, pdf, source |
+| slides | pptx, pdf, source |
+| sheet | xlsx, csv, source |
+| html, svg, mermaid, react | source |
+
+Every download is an attachment with `no-store` and `nosniff`. `source` is
+unchanged UTF-8 in a `.txt` file, including for a sheet. Account exports keep
+slides as `.md` and sheets as `.txt`, also unchanged. This avoids opening a
+source CSV as an active spreadsheet by accident.
+
+CSV exports prefix a cell with an apostrophe when its first meaningful
+character is `=`, `+`, `-` or `@`. This makes formulas inert text in CSV;
+use XLSX for formulas, or source for the exact text. XLSX permits local cell
+arithmetic and a small set of pure functions: SUM, AVERAGE, MIN, MAX, COUNT,
+COUNTA, COUNTIF, SUMIF, ROUND, ROUNDUP, ROUNDDOWN, ABS, IF, IFERROR, AND, OR,
+NOT, MOD, INT, SQRT, POWER and MEDIAN. External references, named references,
+dynamic references and other functions are refused with `export_formula`.
+No format fetches images or other URLs. Links and image labels become plain
+text. Exports contain no macros, embedded programs or active links.
+
+One export runs at a time per server process, with no waiting queue. Further
+exports return 429 `export_busy` and `Retry-After: 1`; ordinary requests keep
+running. The source limit is 100,000 characters, output is at most 8 MiB, and
+the wall-clock limit is 19 seconds. The child has a 17-second CPU limit and a
+256 MiB address-space limit on Linux. macOS does not enforce that memory
+limit; tests measure peak resident memory there. Tables allow at most 10,000
+cells, CSV at most 256 columns, Markdown tables at most 64 columns, Markdown
+at most 20,000 tokens and 32 nesting levels, and decks at most 500 slides.
+Excessive structures return `export_complex`; timeouts return 503
+`export_timeout`. Unexpected failures return 503 `export_unavailable`.
+
+The image runs the child as `exporter` (uid/gid 48272), separate from the
+uploaded-file `reader`. It gets no credentials, cannot fork, and receives no
+source through command-line arguments. A timeout or cancellation kills and
+collects the child. No database transaction stays open while rendering.
+The only added Python dependency is ReportLab; it needs no new system package.
+Do not enable its optional URL/image handling in these writers.
