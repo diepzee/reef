@@ -12,6 +12,8 @@ from reef.export_text import fonts, printable, wrapped
 
 MAX_CELLS = 10_000
 MAX_SLIDES = 500
+#: On every computer, unlike Noto Sans, and narrower: measured lines still fit.
+SLIDE_FONT = "Arial"
 
 
 @dataclass
@@ -350,6 +352,7 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
         frame.text = "\n".join(lines)
         for paragraph in frame.paragraphs:
             paragraph.font.size = Pt(24)
+            paragraph.font.name = SLIDE_FONT
             paragraph.alignment = PP_ALIGN.LEFT
         return slide, 96.0
 
@@ -385,6 +388,7 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
                             cell.text = "\n".join(lines)
                             for paragraph in cell.text_frame.paragraphs:
                                 paragraph.font.size = Pt(14)
+                                paragraph.font.name = SLIDE_FONT
                                 paragraph.font.bold = row_index == 0
                                 paragraph.line_spacing = Pt(20)
                                 paragraph.space_after = Pt(0)
@@ -408,6 +412,7 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
                             cell.text = "\n".join(cell_lines[offset : offset + count])
                             for paragraph in cell.text_frame.paragraphs:
                                 paragraph.font.size = Pt(14)
+                                paragraph.font.name = SLIDE_FONT
                                 paragraph.font.bold = row_index == 0
                                 paragraph.line_spacing = Pt(20)
                                 paragraph.space_after = Pt(0)
@@ -431,7 +436,7 @@ def pptx_file(pages: list[list[Block]], title: str) -> bytes:
                     frame.text = "\n".join(chunk)
                     for paragraph in frame.paragraphs:
                         paragraph.font.size = Pt(18)
-                        paragraph.font.name = "Noto Sans"
+                        paragraph.font.name = SLIDE_FONT
                         paragraph.line_spacing = Pt(26)
                         paragraph.space_after = Pt(0)
                         paragraph.space_before = Pt(0)

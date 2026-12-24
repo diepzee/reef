@@ -303,3 +303,23 @@ def test_a_percentage_keeps_its_sign_in_excel() -> None:
     row = load_workbook(BytesIO(sheet_file("10%,2.5%,-3%,0.1", "xlsx"))).active[1]
     assert [cell.value for cell in row] == [0.1, 0.025, -0.03, 0.1]
     assert [cell.number_format for cell in row] == ["0%", "0.0%", "0%", "General"]
+
+
+def test_slides_ask_only_for_a_font_every_computer_has() -> None:
+    """A font that is missing gives a warning in Keynote and other line breaks."""
+    from io import BytesIO
+
+    from pptx import Presentation
+
+    from reef.artifact_export_formats import pptx_file, slides
+
+    source = "# Title\n\nText\n\n1. One\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+    deck = Presentation(BytesIO(pptx_file(slides(source), "Deck")))
+    frames = []
+    for shape in deck.slides[0].shapes:
+        if shape.has_table:
+            frames += [cell.text_frame for cell in shape.table.iter_cells()]
+        else:
+            frames.append(shape.text_frame)
+    assert len(frames) == 7
+    assert {p.font.name for frame in frames for p in frame.paragraphs} == {"Arial"}
