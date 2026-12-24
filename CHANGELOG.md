@@ -1,3 +1,17 @@
+## [3.9.0](https://github.com/diepzee/reef/compare/v3.8.0...v3.9.0) (2026-12-24)
+
+### Features
+
+* **artifacts:** artifacts that keep data (RUG-210) ([#374](https://github.com/diepzee/reef/issues/374)) ([2969530](https://github.com/diepzee/reef/commit/2969530d94b6907c4a8b4afd4f17db15522ad45f))
+
+### Bug fixes
+
+* **artifacts:** open Share in view, and make Share and Copy source icons (RUG-210) ([#377](https://github.com/diepzee/reef/issues/377)) ([93dbb15](https://github.com/diepzee/reef/commit/93dbb15e4285d7753e883b3eceeda0926e0ab9b9))
+
+### Tests
+
+* **frontend:** give every api mock the whole module ([#376](https://github.com/diepzee/reef/issues/376)) ([a5d291f](https://github.com/diepzee/reef/commit/a5d291f8d72fe60cb524b6d0c4463bfada96e3c4))
+
 ## [3.8.0](https://github.com/diepzee/reef/compare/v3.7.0...v3.8.0) (2026-12-24)
 
 ### Features

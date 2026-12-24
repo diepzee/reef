@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "version": "3.9.0",
+      "date": "2026-12-24",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Artifacts can remember what you enter, for you alone or shared with everyone who can open them: a tracker, a checklist, a poll. If somebody else made it, Reef asks you first."
+        },
+        {
+          "kind": "fixed",
+          "text": "The app loads faster. Each page asked the server for everything twice, and on a slow device an artifact could stay empty."
+        },
+        {
+          "kind": "fixed",
+          "text": "Share on an artifact now opens beside the page. It used to open at the very bottom, where you could not see it. Share and Copy source are now icons."
+        }
+      ]
+    },
+    {
       "version": "3.8.0",
       "date": "2026-12-24",
       "changes": [
