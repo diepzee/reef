@@ -6,6 +6,7 @@ from uuid import UUID
 
 from reef.access import Principal, resolve_writable_space
 from reef.artifacts import ArtifactRefused, get_artifact, get_version
+from reef.comments import open_comments
 from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.engrams import PrivateContentLeak
@@ -48,9 +49,11 @@ async def open_shared(principal: Principal, ref: str) -> dict | None:
     row = await read_shared(principal, identifier) if identifier else None
     if row is None:
         return None
-    return {
-        key: value for key, value in row.items() if key not in {"share_id", "kind"}
-    } | {"kind": "artifact", "artifact_kind": row["kind"], "notice": NOTICE}
+    return (
+        {key: value for key, value in row.items() if key not in {"share_id", "kind"}}
+        | {"kind": "artifact", "artifact_kind": row["kind"], "notice": NOTICE}
+        | await open_comments(principal, ref)
+    )
 
 
 async def replace_shared(
@@ -255,10 +258,12 @@ async def share_artifact(
                 )
                 action = {
                     "view": "view",
-                    "comment": "view and later comment on",
+                    "comment": "view and comment on",
                     "edit": "view and edit",
                 }[level]
                 effect = f'{who} will be able to {action} "{title}", {covered}, until {until}. This shares the artifact, not its space or engrams.'
+                if level in {"comment", "edit"}:
+                    effect += " This person will see the names of people who comment."
             return {"effect": effect, **staged.stage(caller, "share_artifact", subject)}
         if await staged.take(caller, "share_artifact", confirm) != subject:
             raise MethodError("stale_token")

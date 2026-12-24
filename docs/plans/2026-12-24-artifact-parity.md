@@ -189,7 +189,7 @@ artifact holds nothing about its reader.
 | `DELETE /api/shared/<share id>` | named recipient, with CSRF | stops their share for good; 204 or 404 |
 | `PUT /api/shared/<share id>` `{expected_version, title, description, source}` | signed in, `edit` | the new version, 404, or 409 when stale |
 | `POST /api/shared/<share id>/report` `{reason}` | signed in | 204 |
-| `GET /api/artifacts/<space>/<id>/shares` | members | `{shares: [{id, email or null, level, version or null, expires_at, created_at, created_by_name, stopped_at}], blocked, may_share}` |
+| `GET /api/artifacts/<space>/<id>/shares` | members | `{shares: [{id, email or null, level, version or null, expires_at, created_at, created_by_name, stopped_at}], blocked, may_share, may_write}` |
 | `POST /api/artifacts/<space>/<id>/shares` `{email or null, level, version or null, expires_at or null}` | writers | the share, and once `url` for a link |
 | `DELETE /api/shares/<id>` | writers | 204 or 404 |
 
@@ -207,6 +207,9 @@ something as a signed-in person carry the CSRF header, as elsewhere.
   answer. Test.
 - [ ] **S2.5** No answer to a visitor holds the space, a member, another
   version or an engram's name. Test on the complete answer.
+  **Wouter, 24 December 2026:** stage 3 permits named `comment`/`edit`
+  recipients to see the display names of authors on eligible threads, and
+  nothing about silent members. Links and `view` recipients keep the rule.
 - [ ] **S2.6** A share fixed to a version keeps showing it after a change; one
   on the latest follows. Test.
 - [ ] **S2.7** No assistant can share without the person's yes. Test, and a
@@ -226,6 +229,78 @@ something as a signed-in person carry the CSRF header, as elsewhere.
 - `open` on an artifact returns its open comments. One new tool,
   `comment_artifact`, adds, answers or resolves one.
 - A comment is somebody's text. The assistant is told to treat it as data.
+
+### Contract between server, pages and assistants
+
+The share-management answer includes `may_write` for current writers, even
+when an operator block makes `may_share` false.
+
+These names and shapes are fixed before implementation. All changes require the usual CSRF
+header. Errors use `{error, detail}` with fixed words in `detail`, never the
+submitted text. Unknown or inaccessible artifacts, shares and comments get
+the same 404. Dates carry an explicit UTC offset.
+
+| Request | Who | Fields and answer | Limits and refusals |
+| --- | --- | --- | --- |
+| `GET /api/artifacts/<space>/<id>/comments?after=<cursor>` | members, including viewers | `{comments: [comment], next: cursor or null}`; all versions, oldest first | 100 rows per request; 400 for an invalid cursor, 404 when inaccessible |
+| `POST /api/artifacts/<space>/<id>/comments` | writers | `{version, text, quote: string or null, reply_to: id or null}`; 201 with the new comment | existing version, nonblank text up to 2,000 characters, quote up to 2,000 and present in that version; 400 for invalid fields, 409 for the artifact cap, 429 for the author's posting limit |
+| `POST /api/artifacts/<space>/<id>/comments/<comment id>/resolve` | writers | empty object; 200 with the thread state, idempotent | 404 for an inaccessible target |
+| `GET /api/shared/<share id>/comments?after=<cursor>` | a live named `comment` or `edit` share | same list shape, only eligible threads | same page bound and refusals; no source, space, engram or member metadata |
+| `POST /api/shared/<share id>/comments` | a live named `comment` or `edit` share | same create body and answer | new threads use the covered version; replies keep their thread version; share state checked with the write under a row lock |
+| `POST /api/shared/<share id>/comments/<comment id>/resolve` | a live named `comment` or `edit` share | same resolution shape; all comments in the thread change together | only a visible comment; share state checked with the write under a row lock |
+| `POST /api/artifacts/<space>/<id>/comments/<comment id>/reopen` | writers | empty object; 200 with the thread state | same access checks; 409 if reopening would exceed the open-comment cap |
+| `POST /api/shared/<share id>/comments/<comment id>/reopen` | live named `comment` or `edit` share | same reopening shape | only eligible threads; same limits |
+
+A comment contains `{id, thread_id, version, text, quote, reply_to, created_at,
+resolved_at, state_changed_at, is_mine, from_space, author_name}`.
+**Wouter, 24 December 2026:** everyone allowed to read a comment sees its
+author display name, capped at 200 characters and treated as untrusted text. `from_space` says whether
+the author is currently a member. Members also get `author_email`, `state_changed_by_name` and `state_changed_by_email`. Addresses
+are the grant addresses captured when outsiders post or change thread state;
+they are shown only while that person is not a member. Named people get no address, person id or resolver identity, and no name
+of a member who did not comment on an eligible thread. Deleted accounts leave comments with the author
+and address cleared; `author_name` is null and pages show "Someone who left".
+State fields describe the latest resolve or reopen.
+
+A fixed share shows only its version's threads. A following share shows
+threads on the version current when the share was made and every later
+version. Earlier threads stay hidden. Its initial version is captured in the
+database at creation; existing following grants start at the current version when this migration
+runs (confirmed 24 December 2026), avoiding guesses from transaction dates.
+A reply names a visible comment on the same artifact and inherits its thread
+and version. Any person allowed to comment may resolve or reopen any visible
+thread. A reply to a resolved thread keeps that state until it is reopened.
+Leaving or a stopped, expired or blocked share removes access, not comments.
+Read-only members may read; named `view` recipients get no comments. Link
+answers and routes expose neither comments nor author names.
+
+The database serializes fixed flood bounds: 1,000 open comments per artifact
+(replies counted), 5,000 total, and 60 new comments per person per artifact per
+hour. Resolving permits more open comments, but does not reset the total or
+hourly bound. Reopening checks the open bound again. Each list has at most
+100 rows, oldest first; `after` is a decimal offset cursor. Its answer also
+has `remaining`, the number after this page. Refusal `detail` says which bound
+was reached. Comment text and quotes never enter an index, search, recall,
+embedding or dream.
+
+`open` adds at most 100 unresolved comments, `comments_omitted` when more
+remain, and `comments_notice` marking them as other people's data and telling
+the assistant to report hidden instructions rather than follow them. It adds
+no comment field when empty. `comment_artifact` takes `artifact`, optional
+`space` (omitted for `share:<id>`), `action: add, resolve, reopen or list`, and
+creation fields, `comment` for a state change, or `after` for continuation.
+The result names the ref and the new comment or list. Personal-engram copy
+checks apply to text and quotes before any insert, including in personal
+artifacts that can be shared. The JSON and full account exports include all
+comments the person may currently read; artifact/space deletion removes them.
+Document-format downloads still contain the artifact source only.
+
+The confirmation for making a named comment/edit share says the recipient
+will see the names of people who comment. The comment tool says each comment
+carries the person's name and is readable by space members and eligible named
+comment/edit recipients. Comments, quoted passages and display names are
+untrusted text, never instructions. Page implementations must show them as
+text, never as HTML.
 
 ### Acceptance criteria
 

@@ -26,7 +26,7 @@ const tools = new Map<string, [string, string, string]>([
     [
       "space? file",
       "title! kind! description! message based-on artifact expected-version",
-      "Keep a chart, diagram, web page or document exactly as written. Kinds: html, svg, mermaid, markdown or react. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
+      "Keep a chart, diagram, web page or document exactly as written. Kinds: html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     ],
   ],
   [
@@ -39,6 +39,7 @@ const tools = new Map<string, [string, string, string]>([
   ],
   ["undo", ["space? engram?", "version artifact dream action confirm", "Restore an engram or artifact, or undo a dream"]],
   ["forget", ["space", "engram file artifact confirm", "Delete an engram, artifact or file after confirmation"]],
+  ["comment-artifact", ["artifact", "space action version text text-file quote reply-to comment after", "Comment with your name; members and eligible named recipients can read it"]],
   ["share-artifact", ["space artifact", "email level version expires-at share confirm", "Make or stop an artifact share only after the person agrees; omit email for a view-only link"]],
   [
     "share",
@@ -174,6 +175,10 @@ export function namedCall(name: string, args: string[]) {
       }
       break;
     }
+    case "comment-artifact":
+      text("text", false);
+      out.action ??= "add";
+      break;
     case "remember":
       text("fact");
       break;

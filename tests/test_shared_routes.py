@@ -147,7 +147,7 @@ async def test_member_management_contract_and_fragment_url(
         row = made.json()
         assert row["url"].startswith("https://reef.example/a#")
         listed = (await api.get(path)).json()
-        assert set(listed) == {"shares", "blocked", "may_share"}
+        assert set(listed) == {"shares", "blocked", "may_share", "may_write"}
         assert listed["may_share"] and not listed["blocked"]
         assert set(listed["shares"][0]) == {
             "id",

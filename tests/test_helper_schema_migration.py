@@ -39,6 +39,9 @@ SHARES = importlib.import_module(
 REPORTS = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_24t20_00_00_000000"
 )
+COMMENTS = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000"
+)
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -165,7 +168,15 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         and " RETURNS trigger" not in statement
     }
     assert len(share_helpers) == 8
-    deployed = set(MIGRATION.STATEMENTS[1:]) | jumpstart | share_helpers
+    comment_functions = {
+        statement
+        for statement in COMMENTS.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" not in statement
+    }
+    deployed = (
+        set(MIGRATION.STATEMENTS[1:]) | jumpstart | share_helpers | comment_functions
+    )
     (previous_claim,) = THUMBNAILS.BACKWARDS
     (current_claim,) = THUMBNAILS.STATEMENTS
     assert previous_claim in deployed
