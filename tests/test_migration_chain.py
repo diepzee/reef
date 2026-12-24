@@ -287,13 +287,19 @@ async def test_sharing_migration_matches_live_rules_and_can_roll_back(drilled):
         BACKWARDS,
         STATEMENTS,
     )
+    from reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000 import (
+        BACKWARDS as COMMENT_BACKWARDS,
+    )
+    from reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000 import (
+        STATEMENTS as COMMENT_STATEMENTS,
+    )
 
     expected = await _share_shape(get_settings().database.test_url)
     assert await _share_shape(drilled) == expected
     connection = await asyncpg.connect(drilled)
     try:
         async with connection.transaction():
-            for statement in BACKWARDS:
+            for statement in [*COMMENT_BACKWARDS, *BACKWARDS]:
                 await connection.execute(statement)
             assert (
                 await connection.fetchval("SELECT to_regclass('artifact_shares')")
@@ -303,7 +309,7 @@ async def test_sharing_migration_matches_live_rules_and_can_roll_back(drilled):
                 await connection.fetchval("SELECT to_regclass('artifacts')")
                 == "artifacts"
             )
-            for statement in STATEMENTS:
+            for statement in [*STATEMENTS, *COMMENT_STATEMENTS]:
                 await connection.execute(statement)
     finally:
         await connection.close()
@@ -383,6 +389,7 @@ def _declared(pattern: str) -> set[str]:
     import re
 
     from reef.artifact_schema import artifact_statements
+    from reef.comment_schema import comment_statements
     from reef.dream_schema import dream_statements
     from reef.folder_schema import statements as folder_statements
     from reef.jumpstart_schema import statements as jumpstart_statements
@@ -427,6 +434,7 @@ def _declared(pattern: str) -> set[str]:
         + artifact_statements()
         + share_statements()
         + report_statements()
+        + comment_statements()
     )
     return set(re.findall(pattern, everything))
 
@@ -631,4 +639,94 @@ async def test_gather_migration_up_down_and_old_content_queries(drilled):
             await connection.fetch("SELECT * FROM engrams LIMIT 0")
             await connection.fetch("SELECT * FROM revisions LIMIT 0")
     finally:
+        await connection.close()
+
+
+async def test_comment_migration_backfills_existing_grants_and_restores_rights(drilled):
+    """Existing shares start conservatively and the migrated app gets narrow rights."""
+    from uuid import uuid4
+
+    from reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    owner, recipient, space, artifact = (uuid4() for _ in range(4))
+    connection = await asyncpg.connect(_admin_dsn(DRILL_DATABASE))
+    transaction = connection.transaction()
+    await transaction.start()
+    try:
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        for person in (owner, recipient):
+            await connection.execute(
+                "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Reader')",
+                person,
+                f"{person}@example.test",
+            )
+        await connection.execute(
+            "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,'review','shared',$2)",
+            space,
+            owner,
+        )
+        await connection.execute(
+            "INSERT INTO memberships(person_id,space_id,role,alias) VALUES($1,$2,'member','review')",
+            owner,
+            space,
+        )
+        await connection.execute(
+            "INSERT INTO artifacts(id,space_id,title,kind,description,version) VALUES($1,$2,'Review','markdown','Review',2)",
+            artifact,
+            space,
+        )
+        await connection.execute(
+            "INSERT INTO artifact_versions(artifact_id,number,title,description,source,message) SELECT $1,n,'Review','Review','Source','Made' FROM generate_series(1,2) n",
+            artifact,
+        )
+        await connection.execute(
+            "SELECT set_config('app.person_id',$1,true)", str(owner)
+        )
+        for version in (None, 1):
+            await connection.execute(
+                "INSERT INTO artifact_shares(artifact_id,recipient_email,created_by,level,version) VALUES($1,$2,$3,'comment',$4)",
+                artifact,
+                f"{recipient}@example.test",
+                owner,
+                version,
+            )
+        await connection.execute("SELECT set_config('app.person_id','',true)")
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in STATEMENTS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        assert await connection.fetchval(
+            "SELECT bool_and(relforcerowsecurity) FROM pg_class WHERE relname IN ('artifacts','artifact_shares','artifact_comments')"
+        )
+        grants = await connection.fetch(
+            "SELECT id,version,comment_from_version FROM artifact_shares WHERE artifact_id=$1 ORDER BY version NULLS LAST",
+            artifact,
+        )
+        assert [(r["version"], r["comment_from_version"]) for r in grants] == [
+            (1, 1),
+            (None, 2),
+        ]
+        await connection.execute("SET LOCAL ROLE reef_probe")
+        await connection.execute(
+            "SELECT set_config('app.person_id',$1,true)", str(recipient)
+        )
+        assert await connection.fetchval(
+            "SELECT reef_comment_change(NULL,$1,'add',2,'Review',NULL,NULL,NULL)",
+            grants[1]["id"],
+        )
+        assert await connection.fetchval("SELECT count(*) FROM artifact_comments") == 0
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            async with connection.transaction():
+                await connection.execute(
+                    "SELECT reef_comment_row(gen_random_uuid(),true)"
+                )
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            async with connection.transaction():
+                await connection.execute("UPDATE artifact_comments SET text='Forged'")
+    finally:
+        await transaction.rollback()
         await connection.close()

@@ -34,6 +34,9 @@ MIGRATION = importlib.import_module(
 SHARES = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_24t18_00_00_000000"
 )
+COMMENTS = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_24t23_00_00_000000"
+)
 DATABASE = "reef_trigger_schema_drill"
 PREVIOUS = "2026-12-13T16:00:00:000000"
 NEW_PATH = ["search_path=pg_catalog, pg_temp"]
@@ -238,7 +241,15 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         and " RETURNS trigger" in statement
     }
     assert len(share_triggers) == 5  # Includes the serialized live-share cap.
-    assert set(MIGRATION.STATEMENTS[1:]) | share_triggers == declared
+    comment_functions = {
+        statement
+        for statement in COMMENTS.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" in statement
+    }
+    assert (
+        set(MIGRATION.STATEMENTS[1:]) | share_triggers | comment_functions == declared
+    )
     text = " ".join(MIGRATION.STATEMENTS + MIGRATION.BACKWARDS)
     assert "DROP" not in text and "CREATE TRIGGER" not in text
 
