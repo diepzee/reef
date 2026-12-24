@@ -413,17 +413,22 @@ artifacts use, as far as we know; it is not confirmed by a page.
   false by default, only for links. The effect that an assistant shows before
   it makes the link names it.
 - **Asking first.** `artifact_data_consents`: the reader, the artifact and the
-  author they accepted. The server allows a call only when the version in use
-  was written by the reader, or by an author the reader accepted for this
-  artifact. So a new version by somebody else asks again. An unknown author
-  (a deleted account) counts as somebody else and can be accepted only for that
-  one version. The check is on the server, for reading and writing, personal and
-  shared. A link visitor is not asked: they enter nothing.
+  author they accepted. The server allows a call only when **every** author of
+  the versions up to the one in use is the reader or somebody the reader
+  accepted for this artifact. The last author alone is not enough: whoever
+  corrects a typo, or goes back to an older version, saves the other person's
+  code under their own name. So a version by a further author asks again. An
+  unknown author (a deleted account) is accepted with the number of the version
+  in use, and that covers unknown authors up to that version. The check is on
+  the server, for reading and writing, personal and shared. A link visitor is
+  not asked: they enter nothing.
 - **The question,** in the app and never in the frame, before the artifact runs:
-  "This artifact can remember what you enter. *Name* made this version. In
+  "This artifact can remember what you enter. It was made or changed by *names*. In
   Chrome and Safari, a dishonest maker could receive what you enter. Allow it?"
-  Buttons "Allow" and "Show without saving". A named recipient reads "The maker"
-  instead of a name. After "Show without saving" the artifact runs, every call
+  Buttons "Allow" and "Show without saving". The names are those not accepted
+  yet; an unknown one is "someone who left". A named recipient reads "somebody
+  else" instead of names. Source by somebody else never runs on an old answer:
+  after any change of version the page asks the server first. After "Show without saving" the artifact runs, every call
   rejects, and a line says: "Nothing is saved. Do not enter anything private."
 - **The reader stays in control:** the page says that the artifact keeps data,
   whether it is shared, and has "Erase my data" and "Stop allowing". Whoever may
@@ -468,8 +473,11 @@ the CSRF header, reading included. Refusals are `{error, detail}`:
 
 `GET` of an artifact, a member's or a named one, adds
 `data: null` when it keeps none, else
-`{consent: "own" or "allowed" or "ask", may_write_shared, author_name}`;
-`author_name` is null for a named recipient. A link's payload adds
+`{consent: "own" or "allowed" or "ask" or "off", may_write_shared, authors}`.
+`authors` lists the names not accepted yet, null for an unknown one; for a named
+recipient `authors` itself is null. `off` means that the version in use keeps no
+data, but the reader still has data or a consent here, or may erase shared data
+that is there: the page shows only the controls. A link's payload adds
 `data: null` or `{shows: true or false}`.
 
 **Messages,** beside those of stage 1:
@@ -483,9 +491,14 @@ the CSRF header, reading included. Refusals are `{error, detail}`:
 `reef:show` carries `show`, a number the app raises each time. The app ignores a
 call of an earlier one, and the viewer an answer to one, so that a slow answer
 never reaches another version. Both check the shape and size before passing it on.
-At most 20 calls wait at a time; the next one is refused in words. While a `set`
-waits, a newer `set` of the same key takes its place and both promises get the
-newer answer, so that typing does not fill the queue.
+**The queue is in the app,** one per artifact page and outside the frame, so that
+a theme change or leaving the page loses nothing. Writes run one at a time, in
+order; reads between two writes run up to six at once. While a `set` waits, a
+newer `set` of the same key takes its place and both promises get the newer
+answer. On leaving, the last waiting write of each key is sent with `keepalive`.
+A new `show` waits for the writes of the one before. At most 200 calls wait; the
+next one is refused in words. Erasing stops the artifact, waits for running
+writes, erases and shows it again.
 
 ### Who builds what
 
