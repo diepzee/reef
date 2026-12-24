@@ -24,6 +24,7 @@ One term per concept. The "Replaces" column lists words the documents used for t
 | **Gist** | An engram the system wrote by consolidating others. It links to its sources and never replaces them | summary, topic page, abstraction | Gist memory: the meaning kept after detail fades |
 | **Section** | A part of an engram under one heading | block | none |
 | **File** | An uploaded document, stored unchanged | attachment | none |
+| **Artifact** | Something an assistant made for a person, such as a chart or a document, kept with every version. Not memory: only its title and description are searched | attachment, canvas | none |
 | **Revision** | One saved state of an engram. Never deleted | version | none |
 
 ## Connections

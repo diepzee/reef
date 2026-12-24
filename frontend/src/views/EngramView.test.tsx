@@ -406,3 +406,11 @@ test("a web link in the body is not taken over", async () => {
   expect(fireEvent.click(screen.getByText("inside"))).toBe(true);
   expect(navigated).toEqual([]);
 });
+
+test("names the artifacts made from this engram", async () => {
+  engram.artifacts = [{ title: "Bag chart", artifact: "a1", ref: "trip/artifact/a1" }];
+  await renderEngram("packing.md");
+  expect(screen.getByRole("link", { name: "Bag chart" }).getAttribute("href")).toBe(
+    "/s/trip/artifact/a1",
+  );
+});

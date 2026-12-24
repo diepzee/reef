@@ -118,6 +118,17 @@ export function Sidebar({
           </Link>
 
           <Link
+            to="/artifacts"
+            className={`side-rail-item ${location.pathname === "/artifacts" ? "active" : ""}`}
+            aria-label="Artifacts"
+            title="Artifacts"
+          >
+            <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v16h16M9 16v-5M14 16V7M19 16v-3" />
+            </svg>
+          </Link>
+
+          <Link
             to="/files"
             className={`side-rail-item ${location.pathname === "/files" ? "active" : ""}`}
             aria-label="Files"
@@ -305,6 +316,16 @@ export function Sidebar({
         <Link to="/spaces/new" className="side-newspace" onClick={onNavigate}>
           + New space
         </Link>
+
+        <div className="side-label side-label-files">
+          <Link
+            to="/artifacts"
+            className={location.pathname === "/artifacts" ? "active" : ""}
+            onClick={onNavigate}
+          >
+            Artifacts
+          </Link>
+        </div>
 
         {/* The heading is the way to all files; its arrow folds the folders. */}
         <div className="side-label side-label-files">

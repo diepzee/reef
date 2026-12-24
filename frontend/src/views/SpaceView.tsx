@@ -14,10 +14,12 @@
 import { ResourceLink } from "../components/ResourceLink";
 import { Link, useParams } from "react-router-dom";
 
+import { ArtifactRows } from "../components/ArtifactRows";
 import { AvatarStack } from "../components/Avatar";
 import { OutsideModelSetting } from "../components/OutsideModelSetting";
 import { useIndex } from "../IndexProvider";
 import { relativeTime } from "../relativeTime";
+import { useArtifacts } from "../useArtifacts";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
 
@@ -27,9 +29,12 @@ export default function SpaceView() {
 
   const { index, error: indexError } = useIndex();
   const { members, error: membersError } = useMembers(space);
+  const { artifacts, error: artifactsError } = useArtifacts();
   const { openMembers } = useMembersSheet();
 
   const thisSpace = index?.spaces.find((entry) => entry.alias === space);
+
+  const made = artifacts?.filter((artifact) => artifact.space === space) ?? [];
 
   return (
     <div>
@@ -113,6 +118,14 @@ export default function SpaceView() {
               </li>
             ))}
           </ul>
+        </>
+      )}
+
+      {artifactsError && <div className="notice">{artifactsError}</div>}
+      {made.length > 0 && (
+        <>
+          <div className="section-label">Artifacts</div>
+          <ArtifactRows artifacts={made} />
         </>
       )}
 

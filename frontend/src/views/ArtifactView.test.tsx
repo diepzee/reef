@@ -2,14 +2,16 @@
 
 import { createContext } from "react";
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 class FakeApiError extends Error {
   code: string;
-  constructor(code: string) {
+  detail?: string;
+  constructor(code: string, detail?: string) {
     super(code);
     this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -17,15 +19,23 @@ const ID = "96b5e839-0810-4f0d-9a8b-022c690728bb";
 let artifact: Record<string, unknown> = {};
 let fails: Error | null = null;
 let requested: string[] = [];
+let sent: unknown[][] = [];
+let navigated: string[] = [];
+let sendFails: Error | null = null;
+let versions: Record<string, unknown>[] = [];
 
 // Every mock of `../api` must present its whole surface; see EngramView.test.tsx.
 mock.module("../api", () => ({
   ApiError: FakeApiError,
   apiGet: (path: string) => {
     requested.push(path);
-    return fails ? Promise.reject(fails) : Promise.resolve(artifact);
+    if (fails) return Promise.reject(fails);
+    return Promise.resolve(path.endsWith("/versions") ? { versions } : artifact);
   },
-  apiSend: () => Promise.resolve({}),
+  apiSend: (...call: unknown[]) => {
+    sent.push(call);
+    return sendFails ? Promise.reject(sendFails) : Promise.resolve({});
+  },
   apiDownload: () => Promise.resolve(),
 }));
 mock.module("../useMembersSheet", () => ({
@@ -33,7 +43,12 @@ mock.module("../useMembersSheet", () => ({
   useMembersSheet: () => ({ openMembers: () => {} }),
 }));
 
-const { default: ArtifactView } = await import("./ArtifactView");
+mock.module("react-router-dom", () => ({
+  ...require("react-router-dom"),
+  useNavigate: () => (to: string) => navigated.push(to),
+}));
+
+const { default: ArtifactView, svgImage } = await import("./ArtifactView");
 
 function show(space = "my%20team") {
   return render(
@@ -48,6 +63,10 @@ function show(space = "my%20team") {
 beforeEach(() => {
   fails = null;
   requested = [];
+  sent = [];
+  navigated = [];
+  sendFails = null;
+  versions = [];
   artifact = {
     space: "my team",
     artifact: ID,
@@ -91,4 +110,122 @@ test("a deleted artifact says so in words", async () => {
   fails = new FakeApiError("not_found");
   show();
   expect(await screen.findByText(/no artifact here/)).toBeTruthy();
+});
+
+test("web pages and diagrams have no preview", async () => {
+  for (const kind of ["html", "mermaid"]) {
+    artifact.artifact_kind = kind;
+    const { container } = show();
+    expect(await screen.findByText(/Reef cannot show/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
+    expect(container.querySelector("iframe, img")).toBeNull();
+    cleanup();
+  }
+});
+
+test("an SVG is an image, never part of the page", async () => {
+  artifact.artifact_kind = "svg";
+  artifact.source = "<svg viewBox='0 0 1 1'><script>window.ran = true</script></svg>";
+  const { container } = show();
+  const image = await screen.findByRole("img", { name: "Rent and food" });
+  const [kind, body] = image.getAttribute("src")!.split(",");
+  expect(kind).toBe("data:image/svg+xml;charset=utf-8");
+  expect(decodeURIComponent(body!)).toBe(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox='0 0 1 1'><script>window.ran = true</script></svg>`,
+  );
+  expect(container.querySelector(".artifact-image svg, script")).toBeNull();
+  fireEvent.error(image);
+  expect(screen.getByText(/cannot be shown/)).toBeTruthy();
+});
+
+test("an SVG that names its namespace is left as it is", () => {
+  for (const source of [
+    '<svg width="1" xmlns="http://www.w3.org/2000/svg"/>',
+    '<svg aria-label="a > b" xmlns = "http://www.w3.org/2000/svg"/>',
+    '<s:svg xmlns:s="http://www.w3.org/2000/svg"/>',
+  ]) {
+    expect(decodeURIComponent(svgImage(source).slice(svgImage(source).indexOf(",") + 1))).toBe(source);
+  }
+});
+
+test("a document is rendered without its scripts", async () => {
+  artifact.artifact_kind = "markdown";
+  artifact.source = "# Plan\n\n<img src=x onerror=alert(1)><script>window.ran = true</script>";
+  const { container } = show();
+  expect(await screen.findByRole("heading", { name: "Plan" })).toBeTruthy();
+  expect(container.querySelector("script, [onerror]")).toBeNull();
+});
+
+test("history goes back to an earlier version and shows the result", async () => {
+  versions = [
+    { number: 3, message: "Rent to 900", author: "Bob", created_at: "2026-12-24T07:08:29" },
+    { number: 2, message: "Kept", author: null, created_at: "2026-12-23T07:08:29" },
+  ];
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "History" }));
+  expect(await screen.findByText("Version 3 (current)")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Go back to 3" })).toBeNull();
+  artifact = { ...artifact, version: 4 };
+  fireEvent.click(screen.getByRole("button", { name: "Go back to 2" }));
+  await waitFor(() => expect(document.body.textContent).toContain("v4"));
+  expect(sent).toEqual([["POST", `/api/artifacts/my%20team/${ID}/restore`, { version: 2 }]]);
+});
+
+test("deleting asks first and then returns to the list", async () => {
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Delete this artifact…" }));
+  expect(sent).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+  await waitFor(() => expect(navigated).toEqual(["/artifacts"]));
+  expect(sent).toEqual([["DELETE", `/api/artifacts/my%20team/${ID}`]]);
+});
+
+test("the namespace goes on the root, not in a comment before it", () => {
+  const address = svgImage("<!-- an <svg > here --><svg width='1'/>");
+  expect(decodeURIComponent(address.slice(address.indexOf(",") + 1))).toBe(
+    `<!-- an <svg > here --><svg xmlns="http://www.w3.org/2000/svg" width='1'/>`,
+  );
+});
+
+test("a document fetches nothing from another site", async () => {
+  artifact.artifact_kind = "markdown";
+  artifact.source =
+    "![who <b>](https://elsewhere.example/p.png?id=bob) ![](//elsewhere.example/q.png) ![own](attachments/a.png)";
+  const { container } = show();
+  const link = await screen.findByRole("link", { name: "Image: who <b>" });
+  expect(link.getAttribute("href")).toBe("https://elsewhere.example/p.png?id=bob");
+  const images = [...container.querySelectorAll("img")].map((image) => image.getAttribute("src"));
+  expect(images).toEqual(["/api/images/my%20team/attachments/a.png"]);
+});
+
+test("history notices a version saved elsewhere since the page opened", async () => {
+  versions = [
+    { number: 4, message: "Elsewhere", author: "Bob", created_at: "2026-12-24T08:08:29" },
+    { number: 3, message: "Kept", author: null, created_at: "2026-12-23T07:08:29" },
+  ];
+  show();
+  const history = await screen.findByRole("button", { name: "History" });
+  artifact = { ...artifact, version: 4 };
+  fireEvent.click(history);
+  expect(await screen.findByText("Version 4 (current)")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Go back to 4" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Go back to 3" })).toBeTruthy();
+  await waitFor(() => expect(document.body.textContent).toContain("v4"));
+});
+
+test("a refused change says why and keeps the page", async () => {
+  versions = [
+    { number: 3, message: "Rent", author: null, created_at: "2026-12-24T07:08:29" },
+    { number: 2, message: "Kept", author: null, created_at: "2026-12-23T07:08:29" },
+  ];
+  sendFails = new FakeApiError("read_only", "You can read this space, but not change it.");
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "History" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Go back to 2" }));
+  expect(await screen.findByText("You can read this space, but not change it.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Delete this artifact…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+  await waitFor(() => expect(document.querySelectorAll(".notice").length).toBe(2));
+  expect(navigated).toEqual([]);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Monthly costs");
 });

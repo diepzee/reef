@@ -180,6 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     if (p === "/") return [{ label: "Spaces" }];
     if (p === "/index") return [{ label: "Index" }];
+    if (p === "/artifacts") return [{ label: "Artifacts" }];
     if (p === "/files") return [{ label: "Files" }];
     if (p === "/dreams") return [{ label: "Dream journal" }];
     if (p === "/memory") return [{ label: "Memory settings" }];
@@ -194,6 +195,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       return [
         { label: engramMatch[1]!, to: `/s/${encodeURIComponent(engramMatch[1]!)}` },
         { label: engramMatch[2]!, mono: true },
+      ];
+    }
+    const artifactMatch = p.match(/^\/s\/([^/]+)\/artifact\/[^/]+$/);
+    if (artifactMatch) {
+      return [
+        { label: artifactMatch[1]!, to: `/s/${encodeURIComponent(artifactMatch[1]!)}` },
+        { label: "Artifact" },
       ];
     }
     const newMatch = p.match(/^\/s\/([^/]+)\/new$/);

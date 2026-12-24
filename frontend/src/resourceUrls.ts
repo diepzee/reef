@@ -22,6 +22,10 @@ export function resourceApiUrl(kind: "engrams" | "files" | "images" | "artifacts
   return `/api/${kind}/${encodeSpace(space)}/${encodePath(path)}`;
 }
 
+export function artifactUrl(space: string, id: string): string {
+  return `/s/${encodeSpace(space)}/artifact/${encodePath(id)}`;
+}
+
 export function engramUrl(space: string, path: string, view: "engram" | "e" = "engram"): string {
   const encoded = encodePath(path);
   // React Router collapses repeated slashes in Link destinations. Protect empty

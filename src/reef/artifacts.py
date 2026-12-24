@@ -667,6 +667,66 @@ async def latest_artifacts(
     return found
 
 
+async def list_artifacts(principal: Principal) -> list[dict]:
+    """List every artifact a person may read, for the website.
+
+    :param principal: the reader
+    :returns: per artifact its ``space``, ``artifact`` (the id),
+        ``artifact_kind``, ``title``, ``description``, ``version`` and
+        ``updated_at``, most recently changed first; never its source
+    """
+    aliases = await alias_map(principal)
+    if not aliases:
+        return []
+    rows = (
+        await Artifact.select()
+        .where(Artifact.space_id.is_in(list(aliases)))
+        .order_by(Artifact.updated_at, ascending=False)
+        .order_by(Artifact.id)
+    )
+    return [
+        {
+            "space": aliases[row["space_id"]],
+            "artifact": str(row["id"]),
+            "artifact_kind": row["kind"],
+            "title": row["title"],
+            "description": row["description"],
+            "version": row["version"],
+            "updated_at": row["updated_at"].isoformat(),
+        }
+        for row in rows
+    ]
+
+
+async def versions_of(artifact: Artifact) -> list[dict]:
+    """List an artifact's versions, without their sources.
+
+    :param artifact: the artifact, which :func:`get_artifact` returned
+    :returns: per version its ``number``, ``message``, ``author`` (None when
+        that person is gone) and ``created_at``, newest first
+    """
+    rows = (
+        await ArtifactVersion.select(
+            ArtifactVersion.number,
+            ArtifactVersion.message,
+            ArtifactVersion.author_id,
+            ArtifactVersion.created_at,
+        )
+        .where(ArtifactVersion.artifact_id == artifact.id)
+        .order_by(ArtifactVersion.number, ascending=False)
+    )
+    names = await display_names([row["author_id"] for row in rows if row["author_id"]])
+    return [
+        {
+            "number": row["number"],
+            "message": row["message"],
+            "author": names.get(row["author_id"]),
+            "created_at": row["created_at"].isoformat(),
+        }
+        for row in rows
+    ]
+
+
 def linked_ids(text: str) -> list[UUID]:
     """Read which artifacts a text links to.
 

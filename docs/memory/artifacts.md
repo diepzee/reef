@@ -35,8 +35,15 @@ Facts in it that matter belong in an engram.
   each time, so nothing is stored and nothing can go out of date. `forget`
   names the engrams that link to it; `share` warns that the artifact stays
   behind.
-- **On the website** a link opens `/app/s/<space>/artifact/<id>`: title,
-  description, links and the source as text. The source never runs there.
+- **On the website** Artifacts has a heading of its own beside Files, with a
+  search and a filter by space. A space lists its artifacts, and an engram the
+  ones made from it. The page of one artifact, `/app/s/<space>/artifact/<id>`,
+  shows a preview, the source and the history, and can go back to a version or
+  delete the artifact.
+- **What the preview shows.** An SVG is loaded as an image, where a browser runs
+  no script and fetches nothing. Markdown takes the sanitized route engrams
+  take, but an image from another site becomes a link: loading it would tell
+  that site who opened the artifact. HTML and Mermaid show their source only.
 - **Finding.** `recall` and `search` add at most three artifacts after their
   ordinary results. First come those whose title or description matches the
   words, in English or Dutch. Common words of either language do not count.
@@ -70,11 +77,13 @@ The code is in `artifacts.py` (storage and search), `artifact_schema.py`
 | 23 Dec 2026 | Naming sources is optional | Wouter | Not every artifact comes from memory |
 | 23 Dec 2026 | No search by meaning | Design | It needs its own vectors and job; add it when real searches miss artifacts |
 | 24 Dec 2026 | Engrams link to artifacts with ordinary Markdown links | Wouter | A link with a title keeps ids out of sight. The first design left links out because of those ids |
+| 24 Dec 2026 | Artifacts stand beside Files on the website, not among the spaces | Design, after Wouter's question | A space decides who sees something; an artifact is something in a space |
+| 24 Dec 2026 | Web pages will be shown from `view.reefwith.me`, in a locked frame | Wouter | A subdomain is enough once the session cookie is a `__Host-` cookie, which a subdomain cannot set. The host serves artifacts only |
 
 ## Known limits and open work
 
-- The website shows the source, not the chart itself. There is no public link
-  and no showing inside the assistant yet. The design describes these as later
+- The website does not show web pages and Mermaid diagrams yet. There is no
+  public link and no showing inside the assistant yet. The design describes these as later
   steps.
 - A question in another language than the description may miss an artifact.
   The list in `load_index` covers part of that.

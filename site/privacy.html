@@ -123,12 +123,13 @@ footer a:hover { color: var(--ink); }
     This page says plainly what it stores, where that lives, who can read it,
     and how to get it back or delete it.
   </p>
-  <p class="updated">Last updated 26 November 2026.</p>
+  <p class="updated">Last updated 24 December 2026.</p>
 
   <h2>What <span class="reef-name">reef</span> stores</h2>
   <table>
     <tr><th>What</th><th>Why</th></tr>
     <tr><td>The engrams you write — text, titles, tags</td><td>This is the product. It is the memory itself.</td></tr>
+    <tr><td>Artifacts — charts, diagrams, web pages and documents your assistant made and you asked it to keep, in every version, with who made each one, when and why, and the engrams it used</td><td>So another assistant can open it, change it or go back to an earlier version. Everyone in its space can see it. <span class="reef-name">reef</span> searches only its title and description.</td></tr>
     <tr><td>Files and images you add</td><td>To keep documents and pictures with your memory, on their own or attached to an engram.</td></tr>
     <tr><td>The text inside those files — PDFs, scans and photos, Word, Excel and PowerPoint files, web pages and text files</td><td>So your assistant can find what is written inside a file and tell you the page. <span class="reef-name">reef</span> reads each file itself, on its own servers. The text is as private as its file: only people who can open the file can find it. See below.</td></tr>
     <tr><td>Your email address and display name</td><td>To let you in, and to show members who else is in a space.</td></tr>
@@ -201,7 +202,7 @@ footer a:hover { color: var(--ink); }
   <h2>Your AI assistant</h2>
   <p>
     <span class="reef-name">reef</span> is built to be read and written by an AI assistant you connect to it,
-    such as Claude. When you do that, the engrams your assistant reads are sent
+    such as Claude. When you do that, the engrams, artifacts and files your assistant reads are sent
     to whoever runs it, and their privacy terms apply to that exchange — not
     <span class="reef-name">reef</span>'s. <span class="reef-name">reef</span> does not choose your assistant.
   </p>
@@ -225,7 +226,7 @@ footer a:hover { color: var(--ink); }
 
   <h2>Where it lives</h2>
   <ul>
-    <li><strong>Engrams, accounts and history</strong> — a PostgreSQL database hosted by Railway, in the United States.</li>
+    <li><strong>Engrams, artifacts, accounts and history</strong> — a PostgreSQL database hosted by Railway, in the United States.</li>
     <li><strong>Dream rewrites, when enabled</strong> — Google (Gemini API), paid tier, with global processing including the United States; not restricted to the EU. The whole engram, its title and path, and short passages from related engrams in the same space are sent for each rewrite.</li>
     <li><strong>Search vectors</strong> — in the same database as your engrams. The two models that read your engrams for search run on <span class="reef-name">reef</span>'s own servers at Railway, on a private network. They also read your file descriptions and the text read from your files.</li>
     <li><strong>Text read from your files</strong> — in the same database as your engrams, at Railway in the United States. The files themselves stay in Cloudflare R2, in the European Union.</li>
@@ -241,7 +242,8 @@ footer a:hover { color: var(--ink); }
 
   <h2>How long it is kept</h2>
   <p>
-    Your engrams stay until you or a space owner delete them. If you want your
+    Your engrams and artifacts stay until someone who may edit them deletes them,
+    or their space is deleted. Deleting one deletes all its versions. If you want your
     account and everything in your personal space removed, ask and it will be
     done. Content you contributed to a shared space may remain visible to that
     space, because it forms part of a shared record other people rely on — tell

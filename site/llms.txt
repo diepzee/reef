@@ -17,6 +17,9 @@ What makes it different from an assistant's built-in memory:
   reorganise, not an opaque store you have to trust.
 - **Map before memory.** An assistant loads an index of what exists first,
   then fetches only the engrams the conversation actually needs.
+- **Keeps what an assistant makes.** Charts, diagrams, web pages and documents
+  stay in a space with every version, so another assistant can open and change
+  them.
 - **Yours to leave with.** Everything exports, and deleting means deleted.
 
 reef is free for now. While sign-up is open, anyone can join without an
@@ -27,8 +30,8 @@ someone already inside invites them to a space.
 
 - [Home](https://reefwith.me/): what reef is, how spaces work, and how to
   connect Claude, ChatGPT, Codex or the CLI to it.
-- [Documentation](https://reefwith.me/docs): spaces and engrams, how an assistant
-  reads and writes memory, connection steps for each client, and the full tool
+- [Documentation](https://reefwith.me/docs): spaces, engrams and artifacts, how an
+  assistant reads and writes memory, connection steps for each client, and the full tool
   reference.
 - [What's new](https://reefwith.me/changelog): release notes, newest first.
 - [Privacy](https://reefwith.me/privacy): what is stored, where it lives, who

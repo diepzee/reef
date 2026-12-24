@@ -1562,6 +1562,64 @@ a.topbar-crumb:hover {
   white-space: nowrap;
 }
 
+/* Artifacts: the kind in a row, and the page of one artifact. */
+.artifact-kind {
+  flex: none;
+  width: 72px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* On a phone the words take the whole width; kind and age go below them. */
+@media (max-width: 560px) {
+  .page-row-link:has(> .artifact-kind) {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .artifact-kind + .page-row-text {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
+.artifact-tabs {
+  margin: 4px 0 14px;
+}
+
+/* Always white: most images are drawn for a light page. */
+.artifact-image {
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: #ffffff;
+}
+
+.artifact-image img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.artifact-document {
+  margin-bottom: 18px;
+  padding: 4px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.artifact-version {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 11px 14px;
+}
+
 .page-new {
   display: inline-flex;
   align-items: center;
