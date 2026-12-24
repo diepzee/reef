@@ -88,3 +88,16 @@ def test_an_unset_base_url_is_empty(monkeypatch):
     monkeypatch.delenv("REEF_BASE_URL", raising=False)
     monkeypatch.delenv("RIF_BASE_URL", raising=False)
     assert config.get_settings().web.base_url == ""
+
+
+def test_view_origin_is_off_by_default(monkeypatch):
+    """The viewer can ship before its host exists."""
+    monkeypatch.delenv("REEF_VIEW_ORIGIN", raising=False)
+    monkeypatch.delenv("RIF_VIEW_ORIGIN", raising=False)
+    assert config.get_settings().web.view_origin == ""
+
+
+def test_view_origin_reads_the_documented_setting(monkeypatch):
+    """The operator setting reaches the web configuration."""
+    monkeypatch.setenv("REEF_VIEW_ORIGIN", "https://view.reef.test")
+    assert config.get_settings().web.view_origin == "https://view.reef.test"

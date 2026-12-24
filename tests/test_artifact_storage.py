@@ -320,7 +320,7 @@ async def test_deleting_the_engram_keeps_the_artifact(probe, seed, world):
 @pytest.mark.parametrize(
     "statement",
     [
-        "UPDATE artifacts SET kind = 'react'",
+        "UPDATE artifacts SET kind = 'unknown'",
         "UPDATE artifacts SET version = 0",
         "UPDATE artifact_versions SET number = 0",
         (
@@ -630,7 +630,7 @@ async def test_the_kind_is_fixed(world):
         ({"source": ""}, "artifact_source"),
         ({"source": "a\0b"}, "artifact_source"),
         ({"source": "\ud800"}, "artifact_source"),
-        ({"kind": "react"}, "artifact_kind"),
+        ({"kind": "unknown"}, "artifact_kind"),
     ],
 )
 async def test_limits(world, seed, changes, code):
@@ -1033,7 +1033,13 @@ async def test_the_dump_holds_every_version(world):
 
 @pytest.mark.parametrize(
     ("kind", "extension"),
-    [("html", "html"), ("svg", "svg"), ("mermaid", "mmd"), ("markdown", "md")],
+    [
+        ("html", "html"),
+        ("svg", "svg"),
+        ("mermaid", "mmd"),
+        ("markdown", "md"),
+        ("react", "tsx"),
+    ],
 )
 async def test_each_kind_gets_its_own_extension(world, kind, extension):
     """So the file opens in the right program."""

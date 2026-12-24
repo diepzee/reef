@@ -848,6 +848,7 @@ class ArtifactKind(StrEnum):
     SVG = "svg"
     MERMAID = "mermaid"
     MARKDOWN = "markdown"
+    REACT = "react"
 
 
 class Artifact(Table, tablename="artifacts", db=DB):

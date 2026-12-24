@@ -141,6 +141,10 @@ class WebSettings(BaseSettings):
     base_url: str = Field(
         "", description="Where this reef is reached, without a trailing slash."
     )
+    view_origin: str = Field(
+        "",
+        description="The separate artifact viewer origin, such as https://view.reefwith.me. Empty: show source only.",
+    )
     session_secret: str = Field(
         "", description="Seals the web app's session cookie. Secret."
     )

@@ -308,7 +308,7 @@ async def save_artifact(
     :param principal: who saves it
     :param alias: their name for the space
     :param title: its title
-    :param kind: ``html``, ``svg``, ``mermaid`` or ``markdown``
+    :param kind: ``html``, ``svg``, ``mermaid``, ``markdown`` or ``react``
     :param source: the complete source, stored exactly as given
     :param description: what it shows, which is what search reads
     :param message: why this version was made

@@ -749,8 +749,9 @@ async def test_the_connector_pair_refuses_bad_arguments_by_name(client):
 # --- the call log ----------------------------------------------------------------
 
 
+@pytest.mark.parametrize("kind", ["markdown", "react"])
 async def test_an_artifact_through_every_tool_leaks_nothing(
-    client, household, monkeypatch, captured, every_log, seed
+    client, household, monkeypatch, captured, every_log, seed, kind
 ):
     """Keep, open, correct, undo and forget work, and no trace holds the content."""
     monkeypatch.setattr(get_settings().web, "session_secret", "s" * 64)
@@ -779,7 +780,7 @@ async def test_an_artifact_through_every_tool_leaks_nothing(
         return result.data[0]["source"]
 
     words = {"title": "Zebrafish", "description": "Quokka", "source": "Axolotl"}
-    kept = await call("keep_artifact", kind="markdown", **words)
+    kept = await call("keep_artifact", kind=kind, **words)
     target = {"artifact": kept["artifact"]}
     await call("correct", old_text="Axolotl", new_text="Narwhal", message="m", **target)
     assert await source(kept["ref"]) == "Narwhal"

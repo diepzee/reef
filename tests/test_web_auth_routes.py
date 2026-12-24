@@ -5,6 +5,7 @@ import json
 from urllib.parse import parse_qs, urlparse
 
 import httpx
+import pytest
 import pytest_asyncio
 
 from reef.config import get_settings
@@ -117,7 +118,7 @@ async def test_login_redirects_to_authkit(web):
     assert query["client_id"] == ["client_123"]
     assert query["code_challenge_method"] == ["S256"]
     assert query["redirect_uri"] == ["https://reef.example/api/auth/callback"]
-    assert "reef_oauth" in response.cookies
+    assert "__Host-reef_oauth" in response.cookies
 
 
 async def test_callback_binds_and_sets_session(web):
@@ -130,7 +131,7 @@ async def test_callback_binds_and_sets_session(web):
     )
     assert response.status_code == 303
     assert response.headers["location"] == "/app"
-    assert "reef_session" in response.cookies
+    assert "__Host-reef_session" in response.cookies
     assert fake.exchanged[0][0] == "code_abc"
 
 
@@ -193,7 +194,7 @@ async def test_login_sets_secure_oauth_cookie_by_default(web):
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("reef_oauth=")
+        if h.startswith("__Host-reef_oauth=")
     )
     assert "Secure" in set_cookie
 
@@ -222,7 +223,7 @@ async def test_callback_sets_secure_session_cookie_by_default(web):
     set_cookie = next(
         h
         for h in response.headers.get_list("set-cookie")
-        if h.startswith("reef_session=")
+        if h.startswith("__Host-reef_session=")
     )
     assert "Secure" in set_cookie
 
@@ -291,7 +292,7 @@ async def test_callback_stores_sid_in_session(web):
         "/api/auth/callback", params={"code": "code_abc", "state": state}
     )
     assert response.status_code == 303
-    data = unseal(response.cookies["reef_session"], secret="test-secret")
+    data = unseal(response.cookies["__Host-reef_session"], secret="test-secret")
     assert data is not None
     assert data.sid == "ses_abc"
 
@@ -461,8 +462,46 @@ async def test_signup_retries_and_returning_signin(web, seed, monkeypatch):
         )
         assert response.status_code == 303
         assert "reef_signup" not in client.cookies
+        assert "__Host-reef_signup" not in client.cookies
         rows = await seed.fetch(
             "SELECT person_id, verified >= started AS ok FROM onboarding"
         )
         assert len(rows) == 1
         assert rows[0]["person_id"] == person.id and rows[0]["ok"]
+
+
+@pytest.mark.parametrize("secure", [True, False])
+async def test_login_cookie_family_flags_and_clearing(web, monkeypatch, secure):
+    """OAuth and signup cookies share session naming and clearing rules."""
+    from http.cookies import SimpleCookie
+
+    client, _, _ = web
+    monkeypatch.setattr(get_settings().dev, "insecure", not secure)
+    monkeypatch.setattr(get_settings().calls, "log", True)
+    monkeypatch.setattr(get_settings().calls, "onboarding", True)
+    response = await client.get("/api/auth/login")
+    prefix = "__Host-" if secure else ""
+    cookies = SimpleCookie()
+    for header in response.headers.get_list("set-cookie"):
+        cookies.load(header)
+    assert set(cookies) == {prefix + "reef_oauth", prefix + "reef_signup"}
+    for cookie in cookies.values():
+        assert bool(cookie["secure"]) is secure
+        assert cookie["path"] == "/"
+        assert not cookie["domain"]
+        assert cookie["httponly"]
+    state = parse_qs(urlparse(response.headers["location"]).query)["state"][0]
+    callback = await client.get(
+        "/api/auth/callback", params={"code": "c", "state": state}
+    )
+    assert callback.status_code == 303
+    for name in (
+        "reef_oauth",
+        "reef_signup",
+        "__Host-reef_oauth",
+        "__Host-reef_signup",
+    ):
+        assert any(
+            header.startswith(name + "=") and "Max-Age=0" in header
+            for header in callback.headers.get_list("set-cookie")
+        )

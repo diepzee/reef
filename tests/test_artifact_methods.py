@@ -134,12 +134,32 @@ async def test_a_replacement_names_the_version_it_read(world):
     assert code == "version_conflict"
 
 
+async def test_react_is_kept_changed_and_reopened_exactly(world):
+    """S1.7: assistants keep JSX and TSX as exact source across versions."""
+    alice, bob, _ = world
+    source = 'import React from "react";\r\nexport default function Chart() { return <p>café 🐟 1</p>; }  \r\n'
+    kept = await keep(alice, kind="react", source=source)
+    found = await read(bob, kept["ref"])
+    assert found["source"] == source
+    assert found["artifact_kind"] == "react"
+    changed = await change(bob, kept["artifact"], "🐟 1", "🐟 2")
+    assert changed["version"] == 2
+    assert (await read(alice, kept["ref"]))["source"] == source.replace("🐟 1", "🐟 2")
+    tsx = "export default function Chart(): React.ReactNode { return <b>3</b>; }\r\n"
+    await keep(
+        alice, kind="react", artifact=kept["artifact"], expected_version=2, source=tsx
+    )
+    assert (await read(bob, kept["ref"]))["source"] == tsx
+    await undo(caller_for(bob), "restore", "team", artifact=kept["artifact"], version=1)
+    assert (await read(alice, kept["ref"]))["source"] == source
+
+
 @pytest.mark.parametrize(
     ("changes", "code"),
     [
         ({"title": ""}, "artifact_title"),
         ({"description": "x" * 2_001}, "artifact_description"),
-        ({"kind": "react"}, "artifact_kind"),
+        ({"kind": "unknown"}, "artifact_kind"),
         ({"source": "a\0b"}, "artifact_source"),
         ({"source": "x" * 100_001}, "artifact_too_large"),
         ({"artifact": str(uuid4())}, "artifact_version_required"),

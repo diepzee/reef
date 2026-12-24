@@ -39,7 +39,7 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as metadata_version
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 
 from fastmcp import FastMCP
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
@@ -49,6 +49,7 @@ from pydantic import BeforeValidator, Field, TypeAdapter, ValidationError
 
 if TYPE_CHECKING:
     from fastmcp.server.auth.auth import AuthProvider
+    from fastmcp.server.http import StarletteWithLifespan
 
 from reef import calllog, telemetry
 from reef.auth import current_principal
@@ -72,6 +73,7 @@ from reef.web.routes_api import register_api_routes
 from reef.web.routes_auth import register_auth_routes
 from reef.web.routes_test_account import register_test_account_routes
 from reef.web.static import register_static_routes
+from reef.web.view_host import ViewHost
 
 logger = logging.getLogger("reef.server")
 
@@ -241,7 +243,22 @@ async def _lifespan(server: FastMCP):
         await task
 
 
-mcp = FastMCP(
+class ReefMCP(FastMCP):
+    """Add the viewer gate outside FastMCP's auth and transport middleware."""
+
+    def http_app(self, *args: Any, **kwargs: Any) -> "StarletteWithLifespan":
+        """Build the HTTP app with host dispatch first, also in tests.
+
+        :param args: FastMCP's HTTP app arguments
+        :param kwargs: FastMCP's HTTP app options
+        :returns: the HTTP app with the viewer boundary installed
+        """
+        app = super().http_app(*args, **kwargs)
+        app.add_middleware(ViewHost)
+        return app
+
+
+mcp = ReefMCP(
     "reef",
     lifespan=_lifespan,
     auth=_build_auth(),
@@ -843,9 +860,12 @@ async def keep_artifact(
     shared space. For a small change to a kept one use correct; to replace it
     whole, give artifact and expected_version.
 
+    For react, send one JSX or TSX file with a default export. The viewer
+    provides react, recharts, lucide-react and Tailwind classes.
+
     :param space: the space's name from load_index
     :param title: a short title
-    :param kind: html, svg, mermaid or markdown; it cannot change later
+    :param kind: html, svg, mermaid, markdown or react; it cannot change later
     :param source: the complete source
     :param description: what it shows, concretely
     :param message: what changed and why, kept in history

@@ -137,6 +137,10 @@ Facts in it that matter still belong in an engram. Describe it concretely. In
 `based_on` name only engrams you used. Change, revert or delete it with
 `correct`, `undo` or `forget`, giving its id as `artifact`.
 
+Kinds are `html`, `svg`, `mermaid`, `markdown` and `react`. For `react`, send
+one JSX or TSX file with a default export. The viewer provides `react`,
+`recharts`, `lucide-react` and Tailwind classes.
+
 ## Capture: remember stages, engrams hold
 
 `remember` adds a dated line to the space's `inbox.md`. The inbox is a staging
