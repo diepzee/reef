@@ -107,13 +107,16 @@ export interface Artifact {
  * `GET /api/me` — the logged-in person's identity.
  *
  * `avatar` is a URL to fetch the picture from, or null when they have not
- * chosen one and the UI should fall back to their initials.
+ * chosen one and the UI should fall back to their initials. `view_origin` is
+ * the origin serving the isolated artifact viewer, or null when the viewer is
+ * off and web pages, diagrams and React components stay source-only.
  */
 export interface Me {
   person_id: string;
   email: string;
   display_name: string;
   avatar: string | null;
+  view_origin: string | null;
 }
 
 /** Account search controls returned by GET/PATCH /api/me/memory. */

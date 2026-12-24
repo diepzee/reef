@@ -30,6 +30,7 @@ const ME = {
   email: "own@example.com",
   display_name: "Ada",
   avatar: null,
+  view_origin: null,
 };
 
 class FakeApiError extends Error {

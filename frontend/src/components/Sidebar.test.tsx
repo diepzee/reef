@@ -38,6 +38,7 @@ const ME: Me = {
   email: "reader@example.com",
   display_name: "Wouter",
   avatar: null,
+  view_origin: null,
 };
 
 /** Render the sidebar as seen from `path`. */
