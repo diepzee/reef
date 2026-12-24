@@ -22,7 +22,9 @@ The rest of this document is a proposal.
 - Showing an artifact. The viewer on its own domain is step 2, a public link
   step 3, and showing it inside the assistant step 4.
 - React, artifacts that store data, and sharing an artifact to another space.
-- A list or editor in the web app. The frontend will be redone.
+- A list or editor in the web app. The frontend will be redone. **Changed on
+  24 December 2026:** Wouter asked for the app to show artifacts. The list,
+  previews, history and deletion are described in `docs/memory/artifacts.md`.
 - Folders.
 
 ## What would make it a failure

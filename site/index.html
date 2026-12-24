@@ -332,6 +332,10 @@ main > .hero {
   padding: 22px 24px; border: 1px solid var(--hairline); border-radius: 16px;
   background: var(--panel); box-shadow: var(--lift);
 }
+.kept { margin: 0; padding: 22px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--panel); box-shadow: var(--lift); }
+.kept svg { display: block; width: 100%; height: auto; }
+.kept figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 0.875rem; }
+.kept figcaption span { color: var(--muted); }
 .space-card:nth-child(2) { margin-left: clamp(0px, 3vw, 36px); }
 .space-card:nth-child(3) { margin-left: clamp(0px, 6vw, 72px); }
 .space-name { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
@@ -646,7 +650,25 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point point-tinted slide" id="memory">
+<section class="point point-tinted slide" id="artifacts">
+  <div class="wrap point-split">
+    <div>
+      <h2>Keep what it makes, too.</h2>
+      <p class="lead">Your assistant made you a chart, a page or a document? Ask it to keep it in <span class="reef-name">reef</span>. Open it later from another assistant, change one number, or go back to the version before.</p>
+      <p class="lead">It lives in one of your spaces, so your people can open it as well.</p>
+    </div>
+    <figure class="kept">
+      <svg viewBox="0 0 360 170" role="img" aria-label="A bar chart of rowing sessions: Monday 4, Wednesday 7, Saturday 9">
+        <line x1="10" y1="140" x2="350" y2="140" stroke="var(--hairline)"/>
+        <g fill="var(--accent)"><rect x="40" y="84" width="60" height="56"/><rect x="150" y="42" width="60" height="98"/><rect x="260" y="14" width="60" height="126"/></g>
+        <g fill="var(--muted)" font-size="13" text-anchor="middle"><text x="70" y="160">Mon</text><text x="180" y="160">Wed</text><text x="290" y="160">Sat</text></g>
+      </svg>
+      <figcaption><b>Rowing sessions</b><span>Version 3, made in Claude and changed in Codex</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="point slide" id="memory">
   <div class="wrap">
     <h2>Built like a memory, not a database.</h2>
     <p class="lead">The pages are called engrams, after the word neuroscience uses for the trace a memory leaves behind. The rest of <span class="reef-name">reef</span> follows the same model.</p>
@@ -675,7 +697,7 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point slide" id="yours">
+<section class="point point-tinted slide" id="yours">
   <div class="wrap">
     <h2>Yours, on your terms.</h2>
     <div class="promises">
@@ -692,7 +714,7 @@ footer a:hover { color: var(--ink); }
       <div>
         <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
         <h3>Leave with everything</h3>
-        <p>One export downloads every engram and file as ordinary files. Your memory outlives any service, including this one.</p>
+        <p>One export downloads every engram, artifact and file as ordinary files. Your memory outlives any service, including this one.</p>
       </div>
     </div>
   </div>

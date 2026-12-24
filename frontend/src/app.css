@@ -1571,6 +1571,19 @@ a.topbar-crumb:hover {
   color: var(--muted);
 }
 
+/* On a phone the words take the whole width; kind and age go below them. */
+@media (max-width: 560px) {
+  .page-row-link:has(> .artifact-kind) {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .artifact-kind + .page-row-text {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
 .artifact-tabs {
   margin: 4px 0 14px;
 }

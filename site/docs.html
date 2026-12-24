@@ -262,6 +262,7 @@ footer a:hover { color: var(--ink); }
             <li><a href="#memory-kept">What is kept</a></li>
             <li><a href="#memory-finding">How it finds things</a></li>
             <li><a href="#memory-files">Files</a></li>
+            <li><a href="#memory-artifacts">Artifacts</a></li>
             <li><a href="#memory-settings">Your Memory settings</a></li>
             <li><a href="#memory-outside-ai">The "Allow outside AI" setting</a></li>
             <li><a href="#memory-undo">Undo and forget</a></li>
@@ -325,8 +326,9 @@ footer a:hover { color: var(--ink); }
 </table>
 <div class="aside">
   <p>
-    <span class="reef-name">reef</span> is invitation-only. There is no public
-    sign-up: you get in because someone already inside adds you to a space.
+    While sign-up is open, you can join without an invitation. The
+    <a href="/">home page</a> says whether it is. Someone already in <span class="reef-name">reef</span> can
+    also invite you to a space.
   </p>
 </div>
 
@@ -421,6 +423,8 @@ footer a:hover { color: var(--ink); }
     one.</li>
   <li><b>Files and images,</b> and the text <span class="reef-name">reef</span> reads
     inside them.</li>
+  <li><b><a href="#memory-artifacts">Artifacts</a>:</b> charts, diagrams, web pages and
+    documents your assistant made, in every version.</li>
   <li><b>Links between engrams.</b> A <code>[[link]]</code> in an engram connects it
     to another. When a new engram replaces an old one, for example a new
     contract, <span class="reef-name">reef</span> shows the new one first. The old
@@ -483,6 +487,32 @@ footer a:hover { color: var(--ink); }
   so a large collection takes a few days.
 </p>
 
+<h3 id="memory-artifacts">Artifacts</h3>
+<p>
+  An <b>artifact</b> is something your assistant made for you: a chart, a diagram,
+  a web page or a document. Ask the assistant to <b>keep it in Reef</b>. It then
+  lives in one of your spaces, and everyone in that space can open it, from any
+  assistant.
+</p>
+<table>
+  <tr><th>You say</th><th>What happens</th></tr>
+  <tr><td>"Keep this chart in Reef"</td><td><span class="reef-name">reef</span> stores it exactly as it was made, with a title and a description.</td></tr>
+  <tr><td>"Open my budget chart"</td><td>Your assistant finds it and reads its source.</td></tr>
+  <tr><td>"Change the rent to 900"</td><td>The chart gets a new version. The earlier ones stay.</td></tr>
+  <tr><td>"Go back to the version before"</td><td>The earlier version comes back as a new one.</td></tr>
+  <tr><td>"Link the chart in my budget note"</td><td>The engram gets a link you can click.</td></tr>
+</table>
+<p>
+  In the <a href="/app">browser app</a>, <b>Artifacts</b> lists them all. Open one
+  to see it, read its source, go back to an earlier version or delete it.
+  Images and documents are shown there. Web pages and diagrams show their
+  source only, for now.
+</p>
+<p>
+  An artifact is not memory. <span class="reef-name">reef</span> searches its title and description, not what
+  is inside it. A fact you want your assistant to remember belongs in an engram.
+</p>
+
 <h3 id="memory-settings">Your Memory settings</h3>
 <p>
   Open <b>Memory</b> from the account menu in the <a href="/app">browser app</a>.
@@ -516,13 +546,13 @@ footer a:hover { color: var(--ink); }
 <h3 id="memory-undo">Undo and forget</h3>
 <table>
   <tr><th>You want to</th><th>Ask your assistant to</th><th>What happens</th></tr>
-  <tr><td>Go back to an earlier version of an engram</td><td><code>undo</code></td><td>The earlier text comes back as a new version. Nothing in the history is lost.</td></tr>
+  <tr><td>Go back to an earlier version of an engram or artifact</td><td><code>undo</code></td><td>The earlier version comes back as a new one. Nothing in the history is lost.</td></tr>
   <tr><td>Fix one passage</td><td><code>correct</code></td><td>Only that passage changes. The old text stays in the history.</td></tr>
-  <tr><td>Delete an engram or a file for good</td><td><code>forget</code></td><td>Your assistant first tells you what will go and waits for your yes. Then the engram and its whole history, or the file with its text, go.</td></tr>
+  <tr><td>Delete an engram, an artifact or a file for good</td><td><code>forget</code></td><td>Your assistant first tells you what will go and waits for your yes. Then the engram or artifact and its whole history, or the file with its text, go.</td></tr>
 </table>
 <p>
   To leave with everything, export it from the <a href="#your-data">browser app</a>.
-  The download holds your engrams, history, files, the text read from them,
+  The download holds your engrams, artifacts, history, files, the text read from them,
   and your own records of use.
 </p>
 
@@ -729,7 +759,7 @@ reef call open '{"refs":["personal/plans.md"]}'</code></pre>
 </p>
 <p>
   Privacy is enforced by the database, not by application code. Every engram,
-  file and membership is guarded by PostgreSQL row-level security, so a query
+  artifact, file and membership is guarded by PostgreSQL row-level security, so a query
   with a forgotten filter returns <b>nothing</b> rather than somebody else's
   data. Getting it wrong fails closed.
 </p>
