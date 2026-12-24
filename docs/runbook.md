@@ -3074,3 +3074,47 @@ source through command-line arguments. A timeout or cancellation kills and
 collects the child. No database transaction stays open while rendering.
 The only added Python dependency is ReportLab; it needs no new system package.
 Do not enable its optional URL/image handling in these writers.
+
+### Artifact comments
+
+Apply the comment migration after the sharing and artifact-kind migrations.
+It adds `artifact_comments` and captures `comment_from_version` on every new
+share under the artifact lock. Existing following shares start at the version
+current when the migration runs. Earlier threads stay hidden from them.
+Rollback removes comments and their history; it retains artifacts and shares.
+
+Members read all threads. Writers add, reply, resolve and reopen; read-only
+members only read. Live named comment/edit recipients use the narrow comment
+routes. A fixed share sees only its version; a following share keeps threads
+from its initial version onward. Replies keep the thread version. Revocation,
+expiry, blocking or loss of the maker's writer rights closes access on the
+next request. Links and named view recipients get no comments.
+
+Every reader sees a commenter's display name, up to 200 characters. Named
+recipients see no e-mail address, person id, resolver name or silent member
+name. Members also see the captured share address for an outsider and who
+last resolved or reopened the thread. Names and comments are untrusted text.
+The confirmation for a comment/edit share discloses that names will be shown.
+Deleting an account keeps the discussion with its author and address cleared;
+the app shows “Someone who left”. Deleting its artifact or space removes it.
+
+The database limits each artifact to 1,000 open comments, including replies,
+and 5,000 total. Each person may add 60 per artifact per hour. Text and quotes
+are limited to 2,000 characters; a quote must occur exactly in its version.
+Lists return 100 rows and a continuation. A cap refusal gives its reason in
+`detail`; the hourly refusal returns 429 with `Retry-After: 3600`. Resolving
+frees open slots; reopening checks that cap again. It does not reset other caps.
+
+`comment_artifact` handles add, list, resolve and reopen. Explicit `open`
+includes at most 100 open comments, a notice that they are data and a count
+of those left out. Nothing from comments enters `load_index`, recall, search,
+embeddings or dreams. The personal-engram copy guard checks both text and
+quotes. Comment text and free-form reasons stay out of call logs and failure
+telemetry. Unexpected faults use `tool_failed`, with route and error class.
+
+Account JSON exports include `artifact_comments`; full exports put member
+threads in `data/artifact-comments.json` and eligible received threads in
+`data/shared-artifacts.json`. Both include resolved threads. Artifact-format
+downloads still export source only. The share-management response includes
+`may_write` separately from `may_share`: an operator sharing block does not
+remove a member's ability to edit or comment.

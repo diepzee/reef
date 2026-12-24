@@ -212,6 +212,10 @@ TOOL_ARGUMENT_CASES: dict[str, tuple[list[str], list[str]]] = {
         ["notes.md", "household"],
         ["--section", "Boiler notes.", "--to-path", "shared.md", "--confirm", "token"],
     ),
+    "comment_artifact": (
+        [ARTIFACT, "--space", "household", "--version", "2", "--text", "Review"],
+        ["--quote", "Passage"],
+    ),
     "share_artifact": (
         ["household", ARTIFACT],
         [
@@ -246,6 +250,23 @@ def _cli_argument_cases() -> list[list[str]]:
         )
         cases.extend([[command, *required], [command, *required, *optional, *reason]])
     return cases + [
+        [
+            "comment-artifact",
+            "share:" + ARTIFACT,
+            "--text-file",
+            "{crlf}",
+            "--reply-to",
+            ARTIFACT,
+        ],
+        [
+            "comment-artifact",
+            "share:" + ARTIFACT,
+            "--action",
+            "resolve",
+            "--comment",
+            ARTIFACT,
+        ],
+        ["comment-artifact", "share:" + ARTIFACT, "--action", "list", "--after", "100"],
         [
             "share-artifact",
             "household",
@@ -393,7 +414,9 @@ async def test_cli_arguments_fit_the_listed_tool_schema(monkeypatch, tmp_path, a
     assert called == tool
     validate(arguments, schemas[called])
     if "{crlf}" in case:
-        [sent] = {arguments[k] for k in ("source", "old_text") if k in arguments}
+        [sent] = {
+            arguments[k] for k in ("source", "old_text", "text") if k in arguments
+        }
         assert sent.encode() == CRLF
     if tool == "forget" and "--file" in argv:
         assert arguments["file"] == argv[argv.index("--file") + 1]

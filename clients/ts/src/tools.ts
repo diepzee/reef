@@ -39,6 +39,7 @@ const tools = new Map<string, [string, string, string]>([
   ],
   ["undo", ["space? engram?", "version artifact dream action confirm", "Restore an engram or artifact, or undo a dream"]],
   ["forget", ["space", "engram file artifact confirm", "Delete an engram, artifact or file after confirmation"]],
+  ["comment-artifact", ["artifact", "space action version text text-file quote reply-to comment after", "Comment with your name; members and eligible named recipients can read it"]],
   ["share-artifact", ["space artifact", "email level version expires-at share confirm", "Make or stop an artifact share only after the person agrees; omit email for a view-only link"]],
   [
     "share",
@@ -174,6 +175,10 @@ export function namedCall(name: string, args: string[]) {
       }
       break;
     }
+    case "comment-artifact":
+      text("text", false);
+      out.action ??= "add";
+      break;
     case "remember":
       text("fact");
       break;

@@ -152,3 +152,12 @@ test("reset once, poll readiness and surface only safe fields", async (t) => {
   mock.mock.mockImplementation(async () => Response.json({ error: "details" }, { status: 500 }));
   assert.deepEqual(await reset(), { error: "server_error" });
 });
+
+test("explicit comments preserve text and thread actions", () => {
+  assert.deepEqual(call("comment-artifact", "share:abc", "--version", "2", "--text", "Review", "--quote", "Passage"), [
+    "comment_artifact", { reason: "", artifact: "share:abc", version: 2, text: "Review", quote: "Passage", action: "add" },
+  ]);
+  assert.deepEqual(call("comment-artifact", "share:abc", "--action", "resolve", "--comment", "thread"), [
+    "comment_artifact", { reason: "", artifact: "share:abc", action: "resolve", comment: "thread" },
+  ]);
+});

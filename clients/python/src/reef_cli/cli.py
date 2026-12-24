@@ -473,6 +473,26 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         "--to-path", help="path of the shared engram; needed with a section"
     )
     _confirmable(share)
+    comment = tool(
+        "comment_artifact",
+        "comment with your name; members and eligible named recipients can read it",
+    )
+    comment.add_argument("artifact", help="artifact id or share:<id>")
+    comment.add_argument(
+        "--space", help="required for a member artifact; omit for a share ref"
+    )
+    comment.add_argument(
+        "--action", choices=("add", "resolve", "reopen", "list"), default="add"
+    )
+    comment.add_argument("--version", type=int)
+    comment.add_argument("--text", help="comment text; '-' reads stdin")
+    comment.add_argument("--text-file", metavar="PATH")
+    comment.add_argument("--quote", help="an exact source passage")
+    comment.add_argument("--reply-to")
+    comment.add_argument(
+        "--comment", help="a comment in the thread to resolve or reopen"
+    )
+    comment.add_argument("--after", help="next cursor from a comment list")
     artifact_share = tool(
         "share_artifact", "make or stop one artifact share after the person's yes"
     )
@@ -630,6 +650,29 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
         return _file_arguments(args)
     if tool == "keep_artifact":
         return _artifact_arguments(args)
+    if tool == "comment_artifact":
+        return {
+            key: (
+                (
+                    _text_source(args.text, args.text_file, "text")
+                    if args.text is not None or args.text_file is not None
+                    else None
+                )
+                if key == "text"
+                else getattr(args, key)
+            )
+            for key in (
+                "artifact",
+                "space",
+                "action",
+                "version",
+                "text",
+                "quote",
+                "reply_to",
+                "comment",
+                "after",
+            )
+        }
     if tool == "share_artifact":
         return {
             key: getattr(args, key)
