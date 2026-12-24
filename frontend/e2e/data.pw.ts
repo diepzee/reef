@@ -1158,6 +1158,8 @@ test.describe("Public /a link page with saved data", () => {
     await expect(inner.locator("#out")).toContainText("newer version");
     await page.getByRole("button", { name: "Reload" }).click();
     await expect(page.locator(".artifact-data-conflict")).toHaveCount(0);
+    // The old frame still says "newer version"; wait for the new one.
+    await expect(inner.locator("#out")).toHaveText("ready");
     await inner.locator("#read").click();
     await expect(inner.locator("#out")).toHaveText("OK:kept");
   });
