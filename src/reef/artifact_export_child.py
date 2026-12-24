@@ -8,6 +8,21 @@ from reef.artifact_exports import MAX_OUTPUT, MEMORY_MB, ExportRefused
 from reef.reading.child import apply_limits
 
 
+def peak_bytes() -> int:
+    """Measure the most memory this process itself has held.
+
+    On Linux ``ru_maxrss`` starts at what the parent held when it started this
+    process, so a large server would be reported instead of the export.
+
+    :returns: the peak resident memory in bytes
+    """
+    if sys.platform == "darwin":
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    with open("/proc/self/status") as status:
+        line = next(line for line in status if line.startswith("VmHWM:"))
+    return int(line.split()[1]) * 1024
+
+
 def main() -> None:
     """Read bounded input, render it, and emit a small header and raw bytes."""
     apply_limits(MEMORY_MB, 17)
@@ -21,11 +36,7 @@ def main() -> None:
         data = render(**payload)
         if len(data) > MAX_OUTPUT:
             raise ExportRefused("export_complex")
-        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        header = {
-            "length": len(data),
-            "peak_bytes": peak if sys.platform == "darwin" else peak * 1024,
-        }
+        header = {"length": len(data), "peak_bytes": peak_bytes()}
     except (MemoryError, RecursionError):
         header = {"error": "export_complex"}
         data = b""

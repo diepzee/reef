@@ -323,3 +323,12 @@ def test_slides_ask_only_for_a_font_every_computer_has() -> None:
             frames.append(shape.text_frame)
     assert len(frames) == 7
     assert {p.font.name for frame in frames for p in frame.paragraphs} == {"Arial"}
+
+
+async def test_export_memory_is_its_own_and_not_the_servers() -> None:
+    """On Linux a new process starts with its parent's peak in ``ru_maxrss``."""
+    held = bytearray(b"x") * (300 * 1024 * 1024)
+    result = await render_export(
+        kind="markdown", source="# Small", title="Small", format="docx"
+    )
+    assert len(held) > 256 * 1024 * 1024 > result.peak_bytes > 0
