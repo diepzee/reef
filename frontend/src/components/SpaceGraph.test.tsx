@@ -442,3 +442,68 @@ test("zooming in shows labels that have room, in a dense graph", () => {
   fireEvent.keyDown(svg, { key: "0" });
   expect(container.querySelectorAll(".graph-node-label")).toHaveLength(0);
 });
+
+// --- Crowded spaces --------------------------------------------------------
+
+/** A space where every engram links to the last one, and `far` links out. */
+function hub(alias: string, count: number, far?: string) {
+  const made = space(alias, count);
+  made.engrams.forEach((engram, i) => {
+    const last = { space: alias, path: `p${count - 1}.md` };
+    Object.assign(engram, {
+      references: i === count - 1 ? [] : [last, ...(far && i === 3 ? [{ space: far, path: "p0.md" }] : [])],
+    });
+  });
+  return made;
+}
+
+test("a space of 32 draws every engram and every link, and says 32", () => {
+  const { container } = renderGraph([hub("personal", 32)]);
+  expect(container.querySelectorAll(".graph-node-dot")).toHaveLength(32);
+  expect(container.querySelectorAll(".graph-edge-internal")).toHaveLength(31);
+  expect(screen.getByText("32 engrams")).toBeTruthy();
+});
+
+test("dots stay apart and inside their ring, also with many spaces", () => {
+  for (const sizes of [[25], [150], [400], [150, 40], [150, 150, 150], [150, 60, 5, 30], Array(8).fill(150)]) {
+    const spaces = sizes.map((count: number, i: number) => hub(`s${i}`, count, `s${(i + 1) % sizes.length}`));
+    const clusters = layoutClusters(spaces as never);
+    clusters.forEach((a, i) =>
+      clusters.slice(i + 1).forEach((b) =>
+        expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(a.radius + b.radius),
+      ),
+    );
+    renderGraph(spaces);
+    const dots = [...document.querySelectorAll(".graph-draggable > g")].map((group) => {
+      const [x, y] = group.getAttribute("transform")!.match(/-?[\d.]+/g)!.map(Number);
+      return { x: x!, y: y!, r: Number(group.querySelector(".graph-node-dot")!.getAttribute("r")) };
+    });
+    expect(dots).toHaveLength(sizes.reduce((sum: number, n: number) => sum + Math.min(n, 150), 0));
+    dots.forEach((a, i) => {
+      expect(clusters.some((c) => Math.hypot(a.x - c.cx, a.y - c.cy) + a.r <= c.radius)).toBe(true);
+      dots.slice(i + 1).forEach((b) => {
+        if (Math.hypot(a.x - b.x, a.y - b.y) <= a.r + b.r) throw new Error(`overlap in ${sizes}`);
+      });
+    });
+    cleanup();
+  }
+});
+
+test("a very large space keeps the best-connected engrams, wherever their path sorts", () => {
+  const { container } = renderGraph([hub("work", 400)]);
+  expect(screen.getByText("150 best-connected of 400 engrams")).toBeTruthy();
+  expect(container.querySelectorAll(".graph-node-dot")).toHaveLength(150);
+  // p399 is last in the index and linked by all others.
+  expect(screen.getByText("work/p399.md")).toBeTruthy();
+});
+
+test("a crowded space names its best-connected engrams, and what the pointed one links to", () => {
+  const { container } = renderGraph([hub("personal", 60)]);
+  const names = () => [...container.querySelectorAll(".graph-node-label")].map((label) => label.textContent);
+  expect(names()).toContain("P59");
+  expect(names().length).toBeLessThanOrEqual(8);
+  const node = screen.getByText("personal/p20.md").closest(".graph-draggable")!;
+  fireEvent.mouseEnter(node);
+  expect(names()).toEqual(["P59"]);
+  expect(container.querySelector(".graph-node-pill-text")!.textContent).toBe("P20");
+});
