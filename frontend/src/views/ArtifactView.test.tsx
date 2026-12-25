@@ -683,6 +683,29 @@ test("Point 3: typing into the editor while Save is in flight keeps the new text
   expect(screen.getByText(/Your changes are not saved yet/)).toBeTruthy();
 });
 
+test("Escape pressed the moment a new link appears does not throw it away", async () => {
+  sharesPayload = { shares: [], blocked: false, may_share: true };
+  shareCreateResponse = {
+    id: "s2", email: null, level: "view", version: null, expires_at: null, stopped_at: null,
+    created_at: "2026-12-24T09:00:00Z", created_by_name: "Wouter", url: "https://reefwith.me/a#once",
+  };
+  const { container } = show();
+  fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+  // A MutationObserver hears of the link before the browser does anything else.
+  let pressed = false;
+  const watcher = new MutationObserver(() => {
+    if (pressed || !container.querySelector(".share-created")) return;
+    pressed = true;
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+  watcher.observe(container, { childList: true, subtree: true });
+  fireEvent.click(screen.getByRole("button", { name: "Create link" }));
+  await waitFor(() => expect(pressed).toBe(true));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  watcher.disconnect();
+  expect(screen.getByText("https://reefwith.me/a#once")).toBeTruthy();
+});
+
 test("Stage 5: consent question appears before the frame mounts; Allow and Show without saving work", async () => {
   viewOrigin = "https://view.reefwith.me";
   artifact.artifact_kind = "html";
