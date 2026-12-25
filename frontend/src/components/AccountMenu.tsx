@@ -153,6 +153,14 @@ export function AccountMenu({
             Memory
           </Link>
           <Link
+            to="/connect"
+            role="menuitem"
+            className="acct-item"
+            onClick={handlePick}
+          >
+            Connect
+          </Link>
+          <Link
             to="/export"
             role="menuitem"
             className="acct-item"

@@ -76,11 +76,12 @@ test("opening reveals the menu and updates the announcement", () => {
   expect(screen.getByRole("menu")).toBeDefined();
 });
 
-test("the menu holds profile, export, and sign-out", () => {
+test("the menu holds profile, connect, export, and sign-out", () => {
   renderMenu();
   fireEvent.click(trigger());
   expect(screen.getByText("Profile").getAttribute("href")).toBe("/profile");
   expect(screen.getByText("Memory").getAttribute("href")).toBe("/memory");
+  expect(screen.getByText("Connect").getAttribute("href")).toBe("/connect");
   expect(screen.getByText("Export").getAttribute("href")).toBe("/export");
   expect(screen.getByText("Sign out")).toBeDefined();
   // Sign out is separated from the navigation items rather than sitting
