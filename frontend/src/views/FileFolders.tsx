@@ -1,7 +1,8 @@
 /**
- * The folder bar above the files or the artifacts: a picker and the actions on one folder.
+ * The head of the Files and the Artifacts page: the open folder is the title,
+ * the title is the folder picker, and "⋯" holds what can be done with folders.
  *
- * The tree itself lives in the sidebar, under "Files". This bar is what
+ * The tree itself also lives in the sidebar, under "Files". This one is what
  * remains usable on a phone and when the sidebar is folded away.
  *
  * A folder is a record only: filing, moving or renaming never touches a
@@ -9,13 +10,14 @@
  * hides controls a viewer could not use anyway.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { apiSend } from "../api";
+import { Menu, MenuCaret, MenuGroup, MenuItem } from "../components/Menu";
 import type { FileFolder, FolderSpace } from "../useFolders";
 
-/** What the person is typing or confirming right now. */
-type Draft = "create" | "rename" | "delete" | null;
+/** What the person is typing or confirming right now; a new folder needs its space. */
+type Draft = { kind: "create"; space: string } | { kind: "rename" | "move" | "delete" } | null;
 
 /** One line to type a folder name in; Enter saves, Escape cancels. */
 function NameField({
@@ -62,7 +64,12 @@ function NameField({
   );
 }
 
-/** Choose a folder and manage it, at every width. */
+/** Say a number of things in words, such as "1 file" or "3 artifacts". */
+function counted(count: number, one: string): string {
+  return `${count} ${count === 1 ? one : `${one}s`}`;
+}
+
+/** The title of the page, and everything a person does with folders. */
 export function FileFolders({
   what,
   spaces,
@@ -71,6 +78,7 @@ export function FileFolders({
   choose,
   run,
   busy,
+  shown,
 }: {
   /** The page it is on: a folder on Files shows and counts both kinds. */
   what: "files" | "artifacts";
@@ -80,171 +88,223 @@ export function FileFolders({
   choose: (space: string, folder: string) => void;
   run: (action: () => Promise<unknown>) => Promise<void>;
   busy: boolean;
+  /** How many of each the list has; null while it loads. */
+  shown: { files?: number; artifacts?: number } | null;
 }) {
   const [draft, setDraft] = useState<Draft>(null);
+  const [parent, setParent] = useState("");
+  const more = useRef<HTMLButtonElement | null>(null);
 
   // With one space there is nothing to choose: folders go in that space.
   const activeSpace =
     spaces.find((item) => item.space === space) ?? (spaces.length === 1 ? spaces[0] : undefined);
-  const home = activeSpace?.space ?? space;
   const active = activeSpace?.folders.find((item) => item.id === folder);
+  const title =
+    folder === "unsorted" ? "Unsorted" : folder ? (active?.name ?? "Folder") : `All ${what}`;
 
-  const everything = (item: FolderSpace) =>
-    what === "files" ? item.total_files : item.total_artifacts;
-  const unsorted = (item: FolderSpace) =>
-    item.unsorted_artifacts + (what === "files" ? item.unsorted_files : 0);
+  // A folder brings its space along. Leaving the folder lets go of that space;
+  // a space the person chose by itself stays.
+  const kept = active ? "" : space;
+  const scope = kept && activeSpace ? [activeSpace] : spaces;
+  const everything = scope.reduce(
+    (sum, item) => sum + (what === "files" ? item.total_files : item.total_artifacts),
+    0,
+  );
+  const unsorted = scope.reduce(
+    (sum, item) => sum + item.unsorted_artifacts + (what === "files" ? item.unsorted_files : 0),
+    0,
+  );
   const inside = (entry: FileFolder) =>
     entry.total_artifact_count + (what === "files" ? entry.total_file_count : 0);
+
+  // Without a space to go by, a new folder can go in any the person may change.
+  const targets = activeSpace ? [activeSpace] : spaces;
+  const writable = targets.filter((item) => item.writable);
+  const destinations =
+    activeSpace?.folders.filter(
+      (entry) => active && entry.id !== active.id && !entry.path.startsWith(`${active.path}/`),
+    ) ?? [];
 
   // A half-typed name belongs to the place it was started in.
   useEffect(() => setDraft(null), [space, folder]);
 
   /** Send a change and close whatever was being typed. */
   function save(action: () => Promise<unknown>) {
-    setDraft(null);
+    cancel();
     void run(action);
   }
 
-  return (
-    <div className="files-folders" role="group" aria-label="Folders">
-      <div className="files-folder-picker">
-        <select
-          aria-label="Choose folder"
-          value={JSON.stringify([space, folder])}
-          onChange={(event) => {
-            const [alias, id] = JSON.parse(event.target.value) as [string, string];
-            choose(alias, id);
-          }}
-        >
-          <option value={JSON.stringify(["", ""])}>All {what}</option>
-          {spaces.length > 1 && (
-            <option value={JSON.stringify(["", "unsorted"])}>
-              Unsorted, all spaces ({spaces.reduce((sum, item) => sum + unsorted(item), 0)})
-            </option>
-          )}
-          {spaces.map((item) => (
-            <optgroup key={item.space} label={item.space}>
-              <option value={JSON.stringify([item.space, ""])}>
-                Everything in {item.space} ({everything(item)})
-              </option>
-              <option value={JSON.stringify([item.space, "unsorted"])}>
-                Unsorted ({unsorted(item)})
-              </option>
-              {item.folders.map((entry) => (
-                <option key={entry.id} value={JSON.stringify([item.space, entry.id])}>
-                  {entry.path} ({inside(entry)})
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </div>
+  function cancel() {
+    setDraft(null);
+    more.current?.focus();
+  }
 
-      {activeSpace?.writable && (
-        <div
-          className="files-folder-actions"
-          role="group"
-          aria-label={active ? `Folder ${active.path}` : `Folders in ${home}`}
-        >
-          {draft === null && (
+  const said = shown && [
+    ...(shown.files === undefined ? [] : [counted(shown.files, "file")]),
+    ...(shown.artifacts === undefined ? [] : [counted(shown.artifacts, "artifact")]),
+  ].join(", ");
+
+  return (
+    <div className="list-head">
+      <div className="list-title">
+        <h1 title={active?.path}>
+          <Menu
+            name={`${title}, choose folder`}
+            label={<><span className="menu-button-text">{title}</span><MenuCaret /></>}
+          >
+            <MenuItem
+              label={`All ${what}`}
+              count={everything}
+              checked={folder === ""}
+              onSelect={() => choose(kept, "")}
+            />
+            <MenuItem
+              label="Unsorted"
+              count={unsorted}
+              checked={folder === "unsorted"}
+              onSelect={() => choose(kept, "unsorted")}
+            />
+            {spaces.filter((item) => item.folders.length > 0).map((item) => (
+              <MenuGroup key={item.space} label={item.space}>
+                {item.folders.map((entry) => (
+                  <MenuItem
+                    key={entry.id}
+                    label={entry.name}
+                    name={entry.path}
+                    count={inside(entry)}
+                    depth={entry.depth}
+                    checked={folder === entry.id}
+                    onSelect={() => choose(item.space, entry.id)}
+                  />
+                ))}
+              </MenuGroup>
+            ))}
+          </Menu>
+        </h1>
+        <span className="list-total" aria-live="polite" title={said || undefined}>
+          {shown && (
             <>
-              <button type="button" disabled={busy} onClick={() => setDraft("create")}>
-                {active ? "New subfolder" : "New folder"}
-              </button>
-              {active && (
-                <>
-                  <button type="button" disabled={busy} onClick={() => setDraft("rename")}>
-                    Rename
-                  </button>
-                  <button
-                    type="button"
-                    className="files-folder-danger"
-                    disabled={busy}
-                    onClick={() => setDraft("delete")}
-                  >
-                    Delete folder
-                  </button>
-                  {activeSpace.folders.length > 1 && (
-                    <label className="files-folder-move">
-                      <span>Move this folder into</span>
-                      <select
-                        disabled={busy}
-                        aria-label="Move this folder into"
-                        value={active.parent_id ?? ""}
-                        onChange={(event) =>
-                          void run(() =>
-                            apiSend("PATCH", `/api/folders/${active.id}`, {
-                              parent_id: event.target.value || null,
-                            }),
-                          )
-                        }
-                      >
-                        <option value="">Top level</option>
-                        {activeSpace.folders
-                          .filter(
-                            (entry) => entry.id !== active.id && !entry.path.startsWith(`${active.path}/`),
-                          )
-                          .map((entry) => (
-                            <option key={entry.id} value={entry.id}>
-                              {entry.path}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                  )}
-                </>
-              )}
+              <span aria-hidden="true">{(shown.files ?? 0) + (shown.artifacts ?? 0)}</span>
+              <span className="sr-only">{said}</span>
             </>
           )}
-
-          {draft === "create" && (
-            <NameField
-              label={active ? `New folder in ${active.name}` : `New folder in ${home}`}
-              initial=""
-              onSave={(name) =>
-                save(() => apiSend("POST", "/api/folders", { space: home, name, parent_id: active?.id ?? null }))
-              }
-              onCancel={() => setDraft(null)}
-            />
-          )}
-
-          {draft === "rename" && active && (
-            <NameField
-              label={`New name for ${active.name}`}
-              initial={active.name}
-              onSave={(name) => save(() => apiSend("PATCH", `/api/folders/${active.id}`, { name }))}
-              onCancel={() => setDraft(null)}
-            />
-          )}
-
-          {draft === "delete" && active && (
-            <div className="files-folder-confirm" role="alertdialog" aria-label="Delete folder">
-              <p>
-                Delete <strong>{active.path}</strong> and its subfolders? The files and
-                artifacts in them go to Unsorted. Nothing in them is deleted.
-              </p>
-              <div className="files-folder-buttons">
-                <button
-                  type="button"
-                  className="danger"
+        </span>
+        {writable.length > 0 && (
+          <Menu name="Folder actions" label="⋯" className="list-more" trigger={more}>
+            {writable.map((item) => (
+              <MenuItem
+                key={item.space}
+                label={
+                  active ? "New subfolder" : writable.length > 1 ? `New folder in ${item.space}` : "New folder"
+                }
+                disabled={busy}
+                onSelect={() => setDraft({ kind: "create", space: item.space })}
+              />
+            ))}
+            {active && (
+              <>
+                <MenuItem label="Rename" disabled={busy} onSelect={() => setDraft({ kind: "rename" })} />
+                {(destinations.length > 0 || active.parent_id) && (
+                  <MenuItem
+                    label="Move"
+                    disabled={busy}
+                    onSelect={() => {
+                      setParent(active.parent_id ?? "");
+                      setDraft({ kind: "move" });
+                    }}
+                  />
+                )}
+                <MenuItem
+                  label="Delete folder"
+                  danger
                   disabled={busy}
-                  onClick={() =>
-                    save(() =>
-                      apiSend("DELETE", `/api/folders/${active.id}`).then(() => choose(home, "unsorted")),
-                    )
-                  }
-                >
-                  Yes, delete folder
-                </button>
-                <button type="button" onClick={() => setDraft(null)}>
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+                  onSelect={() => setDraft({ kind: "delete" })}
+                />
+              </>
+            )}
+          </Menu>
+        )}
+      </div>
+
+      {draft?.kind === "create" && (
+        <NameField
+          label={`New folder in ${active ? active.name : draft.space}`}
+          initial=""
+          onSave={(name) =>
+            save(() =>
+              apiSend("POST", "/api/folders", { space: draft.space, name, parent_id: active?.id ?? null }),
+            )
+          }
+          onCancel={cancel}
+        />
       )}
 
+      {draft?.kind === "rename" && active && (
+        <NameField
+          label={`New name for ${active.name}`}
+          initial={active.name}
+          onSave={(name) => save(() => apiSend("PATCH", `/api/folders/${active.id}`, { name }))}
+          onCancel={cancel}
+        />
+      )}
+
+      {draft?.kind === "move" && active && (
+        <form
+          className="files-folder-name"
+          onSubmit={(event) => {
+            event.preventDefault();
+            save(() => apiSend("PATCH", `/api/folders/${active.id}`, { parent_id: parent || null }));
+          }}
+        >
+          <label>
+            <span>Move {active.name} into</span>
+            <select autoFocus value={parent} onChange={(event) => setParent(event.target.value)}>
+              <option value="">Top level</option>
+              {destinations.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.path}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="files-folder-buttons">
+            <button type="submit" className="primary" disabled={parent === (active.parent_id ?? "")}>
+              Move
+            </button>
+            <button type="button" onClick={cancel}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {draft?.kind === "delete" && active && (
+        <div className="files-folder-confirm" role="alertdialog" aria-label="Delete folder">
+          <p>
+            Delete <strong>{active.path}</strong> and its subfolders? The files and
+            artifacts in them go to Unsorted. Nothing in them is deleted.
+          </p>
+          <div className="files-folder-buttons">
+            <button
+              type="button"
+              className="danger"
+              disabled={busy}
+              onClick={() =>
+                save(() =>
+                  apiSend("DELETE", `/api/folders/${active.id}`).then(() =>
+                    choose(activeSpace?.space ?? space, "unsorted"),
+                  ),
+                )
+              }
+            >
+              Yes, delete folder
+            </button>
+            <button type="button" autoFocus onClick={cancel}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

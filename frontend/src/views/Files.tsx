@@ -12,6 +12,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { ArtifactRows } from "../components/ArtifactRows";
+import { ListGroup, ListToolbar } from "../components/ListToolbar";
 import { MoveTo } from "../components/MoveTo";
 import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
 import { FileFolders } from "./FileFolders";
@@ -90,7 +91,7 @@ const UNTITLED_LABEL: Record<FileKind, string> = {
 const SORT_OPTIONS: ReadonlyArray<{ value: FileSort; label: string }> = [
   { value: "newest", label: "Newest" },
   { value: "oldest", label: "Oldest" },
-  { value: "name", label: "Name (A–Z)" },
+  { value: "name", label: "Name" },
   { value: "largest", label: "Largest" },
 ];
 
@@ -443,68 +444,12 @@ function rowKeyOf(file: LibraryFile): string {
   return `${file.space}/${file.key}`;
 }
 
-/** Fold chevron shared by groups and file detail disclosures. */
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      className={`files-chevron ${open ? "files-chevron-open" : ""}`}
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      aria-hidden="true"
-    >
-      <path d="M4.5 2.5 8 6l-3.5 3.5" />
-    </svg>
-  );
-}
-
-/** Small geometric icon representing a coarse file kind. */
-function KindIcon({ kind }: { kind: FileKind }) {
-  switch (kind) {
-    case "pdf":
-      return (
-        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M9.5 2H4.25A1.25 1.25 0 0 0 3 3.25v9.5A1.25 1.25 0 0 0 4.25 14h7.5A1.25 1.25 0 0 0 13 12.75V5.5L9.5 2Z" />
-          <path d="M9.5 2v3.5H13" />
-          <path d="M5.5 9.5h5M5.5 11.75h3" />
-        </svg>
-      );
-    case "image":
-      return (
-        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5" />
-          <circle cx="6" cy="6.25" r="1.1" />
-          <path d="M2.5 11.25 6 8l2.5 2.25L10.75 8.5 13.5 11.25" />
-        </svg>
-      );
-    case "document":
-      return (
-        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="2.5" y="2.25" width="11" height="11.5" rx="1.5" />
-          <path d="M5.25 5.75h5.5M5.25 8.25h5.5M5.25 10.75h3.5" />
-        </svg>
-      );
-    case "text":
-      return (
-        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 4.5h10M3 8h10M3 11.5h6.5" />
-        </svg>
-      );
-    default:
-      return (
-        <svg className="files-kind-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M9.5 2H4.25A1.25 1.25 0 0 0 3 3.25v9.5A1.25 1.25 0 0 0 4.25 14h7.5A1.25 1.25 0 0 0 13 12.75V5.5L9.5 2Z" />
-          <path d="M9.5 2v3.5H13" />
-        </svg>
-      );
-  }
-}
-
-/** One compact file row; clicking it opens the preview panel. */
+/** One file as a line of plain text; clicking it opens the preview panel. */
 function FileRow({
   file,
   open,
   showSpace,
+  showSize,
   inFolder,
   noteMatch,
   onToggle,
@@ -515,6 +460,8 @@ function FileRow({
   file: LibraryFile;
   open: boolean;
   showSpace: boolean;
+  /** Say the size instead of the age, for a list sorted by size. */
+  showSize: boolean;
   /** The file's folder, as seen from the folder that is open; null to hide it. */
   inFolder: string | null;
   noteMatch: string | null;
@@ -523,75 +470,61 @@ function FileRow({
   onSelect?: () => void;
   onDrag: (event: React.DragEvent) => void;
 }) {
-  const kind = kindOf(file);
   const name = displayNameOf(file);
-  const badge = formatBadgeOf(file);
   const attention = readingAttentionOf(file);
 
   /** Open the preview when clicking non-interactive space on the row. */
-  function handleRowClick(event: React.MouseEvent<HTMLDivElement>) {
+  function handleRowClick(event: React.MouseEvent<HTMLLIElement>) {
     if ((event.target as HTMLElement).closest("a, button, input, select")) return;
     onToggle();
   }
 
   return (
-    <li className={`files-item ${open ? "files-item-open" : ""}`} draggable={Boolean(onSelect)} onDragStart={onDrag}>
-      <div className={`files-row ${onSelect ? "files-row-pick" : ""}`} onClick={handleRowClick}>
-        {onSelect && (
-          <input
-            type="checkbox"
-            className="files-pick"
-            aria-label={`Select ${name.text}`}
-            checked={selected}
-            onChange={onSelect}
-          />
+    <li
+      className={`files-row ${open ? "files-row-open" : ""}`}
+      draggable={Boolean(onSelect)}
+      onDragStart={onDrag}
+      onClick={handleRowClick}
+    >
+      {onSelect && (
+        <input
+          type="checkbox"
+          className="files-pick"
+          aria-label={`Select ${name.text}`}
+          checked={selected}
+          onChange={onSelect}
+        />
+      )}
+      <span className="files-type" aria-hidden="true">
+        {formatBadgeOf(file)}
+      </span>
+      <button
+        type="button"
+        title={name.text}
+        className={`files-name ${name.untitled ? "files-name-untitled" : ""}`}
+        aria-expanded={open}
+        aria-controls="file-preview"
+        onClick={onToggle}
+      >
+        {name.text}
+      </button>
+      <div className="files-row-meta">
+        {noteMatch && <span>{noteMatch}</span>}
+        {attention && <span className={`files-attention-${attention.tone}`}>{attention.label}</span>}
+        {inFolder && (
+          <span className="files-row-folder" title={file.folder?.path}>
+            {inFolder}
+          </span>
         )}
-        <span className={`files-badge files-badge-${kind}`} aria-hidden="true">
-          {badge}
-        </span>
-
-        <div className="files-row-main">
-          <button
-            type="button"
-            title={name.text}
-            className={`files-name ${name.untitled ? "files-name-untitled" : ""}`}
-            aria-expanded={open}
-            aria-controls="file-preview"
-            onClick={onToggle}
-          >
-            {name.text}
-          </button>
-          {file.engram && (
-            <Link
-              to={`/s/${encodeURIComponent(file.space)}/engram/${file.engram.path}`}
-              className="files-engram-chip"
-              title={`Engram: ${file.engram.title}`}
-            >
-              {file.engram.title}
-            </Link>
-          )}
-          {noteMatch && <span className="files-match-hint">{noteMatch}</span>}
-        </div>
-
-        <div className="files-row-meta">
-          {showSpace && <span className="files-space-chip">{file.space}</span>}
-          {inFolder && (
-            <span className="files-space-chip files-folder-chip" title={file.folder?.path}>
-              {inFolder}
-            </span>
-          )}
-          {attention && (
-            <span className={`files-status-chip files-status-${attention.tone}`}>
-              {attention.label}
-            </span>
-          )}
-          <span className="files-size">{sizeOf(file.size)}</span>
-          <time className="files-when" dateTime={file.added} title={fullDateOf(file.added)}>
+        {showSpace && <span>{file.space}</span>}
+        {showSize ? (
+          <span>{sizeOf(file.size)}</span>
+        ) : (
+          <time dateTime={file.added} title={fullDateOf(file.added)}>
             {relativeTime(file.added)}
           </time>
-        </div>
+        )}
       </div>
-
     </li>
   );
 }
@@ -682,7 +615,7 @@ function FilePreview({
   return (
     <aside id="file-preview" className="files-preview" aria-label={`Preview of ${name.text}`}>
       <div className="files-preview-head">
-        <span className={`files-badge files-badge-${kind}`} aria-hidden="true">
+        <span className="files-type" aria-hidden="true">
           {formatBadgeOf(file)}
         </span>
         <h2 className="files-preview-name" title={name.text}>
@@ -947,55 +880,34 @@ export default function Files() {
     setCollapsedGroups(new Set());
   }
 
-  /** Reset search text, space filter and kind filter. */
+  /** Drop the search and the filters. An open folder stays open. */
   function clearFilters() {
     setQuery("");
     setKind("");
-    setParams({});
+    if (!inOneFolder && space) chooseFolder("", folder);
     setSelected(new Set());
   }
 
+  // "Unsorted" is not a place in one space, so it goes together with a space filter.
+  const inOneFolder = folder !== "" && folder !== "unsorted";
   const spaces = listing?.spaces ?? [];
   const hasMultipleSpaces = spaces.length > 1;
   const canGroupBySpace = hasMultipleSpaces && space === "";
+  // Dates only make tidy groups while the files are in the order of their dates.
+  const usualGroup: FileGroup = sort === "newest" || sort === "oldest" ? "date" : "none";
   const effectiveGroup: FileGroup =
-    groupChoice === null
-      ? canGroupBySpace
-        ? "space"
-        : "kind"
-      : groupChoice === "space" && !canGroupBySpace
-        ? "kind"
-        : groupChoice;
+    groupChoice === null || (groupChoice === "space" && !canGroupBySpace) ? usualGroup : groupChoice;
 
-  const groupChoices: ReadonlyArray<{ value: FileGroup; label: string }> = canGroupBySpace
-    ? [
-        { value: "space", label: "Space" },
-        { value: "kind", label: "Type" },
-        { value: "date", label: "Date" },
-        { value: "none", label: "None" },
-      ]
-    : [
-        { value: "kind", label: "Type" },
-        { value: "date", label: "Date" },
-        { value: "none", label: "None" },
-      ];
-
+  /** Add up the counts the server gave for the types, or for the spaces. */
+  const totalOf = (counts?: Record<string, number>) =>
+    counts && Object.values(counts).reduce((sum, count) => sum + count, 0);
   const spaceCounts = listing?.space_counts;
-  const allSpacesCount = spaceCounts
-    ? Object.values(spaceCounts).reduce((sum, count) => sum + count, 0)
-    : (listing?.total ?? 0);
-
   const kindCounts = listing?.kind_counts;
-  const allKindsCount = kindCounts
-    ? Object.values(kindCounts).reduce((sum, count) => sum + count, 0)
-    : (listing?.total ?? 0);
-
   const visibleKinds = KIND_ORDER.filter(
     (entry) => (kindCounts?.[entry] ?? 0) > 0 || kind === entry,
   );
-  const showKindBar = visibleKinds.length > 1 || kind !== "";
 
-  const filtering = query.trim() !== "" || space !== "" || kind !== "" || folder !== "";
+  const filtering = query.trim() !== "" || kind !== "" || (space !== "" && !inOneFolder);
 
   const groups = useMemo(
     () => (listing ? groupFiles(listing.files, effectiveGroup, spaces) : []),
@@ -1057,33 +969,19 @@ export default function Files() {
   const showSpaceOnRows = hasMultipleSpaces && space === "" && effectiveGroup !== "space";
 
   return (
-    <div className={`files-page ${previewing ? "files-previewing" : ""}`}>
-      <div className="files-head">
-        <div>
-          <h1>Files</h1>
-          <p className="muted">
-            Stored files across your spaces. Click a file to preview it.
-          </p>
-        </div>
-        {listing && (
-          <div className="files-summary" aria-live="polite">
-            <span>
-              {listing.total} {listing.total === 1 ? "file" : "files"}
-            </span>
-            {artifactsHere.length > 0 && (
-              <span>
-                {" "}
-                · {artifactsHere.length} {artifactsHere.length === 1 ? "artifact" : "artifacts"}
-              </span>
-            )}
-            {hasMultipleSpaces && space === "" && (
-              <span> · {spaces.length} spaces</span>
-            )}
-          </div>
-        )}
-      </div>
-
-      <FileFolders what="files" spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} busy={busy} />
+    <div
+      className={`files-page ${previewing ? "files-previewing" : ""} ${selected.size > 0 ? "files-picking" : ""}`}
+    >
+      <FileFolders
+        what="files"
+        spaces={folderSpaces}
+        space={space}
+        folder={folder}
+        choose={chooseFolder}
+        run={change}
+        busy={busy}
+        shown={listing && { files: listing.total, ...(artifactsHere.length > 0 && { artifacts: artifactsHere.length }) }}
+      />
       {foldersFailed && <div className="notice">Could not load folders.</div>}
       {selected.size > 0 && !moveKeys && (
         <div className="files-move">
@@ -1112,140 +1010,54 @@ export default function Files() {
           onCancel={() => setMoveKeys(null)}
         />
       )}
-      <div className="files-toolbar">
-        {hasMultipleSpaces && (
-          <div className="files-chips" role="group" aria-label="Filter by space">
-            <button
-              type="button"
-              className={`files-chip ${space === "" ? "files-chip-active" : ""}`}
-              aria-pressed={space === ""}
-              onClick={() => chooseFolder("", "")}
-            >
-              <span>All spaces</span>
-              {spaceCounts && <span className="files-chip-count">{allSpacesCount}</span>}
-            </button>
-            {spaces.map((name) => (
-              <button
-                key={name}
-                type="button"
-                className={`files-chip ${space === name ? "files-chip-active" : ""}`}
-                aria-pressed={space === name}
-                onClick={() => chooseFolder(name, "")}
-              >
-                <span>{name}</span>
-                {spaceCounts && <span className="files-chip-count">{spaceCounts[name] ?? 0}</span>}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="files-controls">
-          <div className="files-search">
-            <svg
-              className="files-search-icon"
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <circle cx="7" cy="7" r="4.75" />
-              <path d="m10.75 10.75 3 3" />
-            </svg>
-            <input
-              type="search"
-              aria-label="Search files"
-              placeholder="Search names and descriptions"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="files-search-clear"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          <div className="files-control-pair">
-            <select
-              className="files-sort"
-              aria-label="Sort files"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as FileSort)}
-            >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-
-            <div className="segview files-group-seg" role="group" aria-label="Group files by">
-              {groupChoices.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={`seg ${effectiveGroup === option.value ? "seg-active" : ""}`}
-                  aria-pressed={effectiveGroup === option.value}
-                  onClick={() => chooseGroup(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {(showKindBar || filtering || (groups.length > 1 && effectiveGroup !== "none")) && (
-          <div className="files-subbar">
-            {showKindBar && (
-              <div className="files-chips" role="group" aria-label="Filter by type">
-                <button
-                  type="button"
-                  className={`files-chip files-chip-sm ${kind === "" ? "files-chip-active" : ""}`}
-                  aria-pressed={kind === ""}
-                  onClick={() => setKind("")}
-                >
-                  <span>All types</span>
-                  {kindCounts && <span className="files-chip-count">{allKindsCount}</span>}
-                </button>
-                {visibleKinds.map((entry) => (
-                  <button
-                    key={entry}
-                    type="button"
-                    className={`files-chip files-chip-sm ${kind === entry ? "files-chip-active" : ""}`}
-                    aria-pressed={kind === entry}
-                    onClick={() => setKind(entry)}
-                  >
-                    <KindIcon kind={entry} />
-                    <span>{KIND_PLURAL[entry]}</span>
-                    {kindCounts && (
-                      <span className="files-chip-count">{kindCounts[entry] ?? 0}</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="files-subbar-actions">
-              {filtering && (
-                <button type="button" className="files-clear" onClick={clearFilters}>
-                  Clear filters
-                </button>
-              )}
-              {groups.length > 1 && effectiveGroup !== "none" && (
-                <button type="button" className="files-clear" onClick={toggleAllGroups}>
-                  {allCollapsed ? "Expand all" : "Collapse all"}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      <ListToolbar
+        what="files"
+        query={query}
+        search={setQuery}
+        type={
+          visibleKinds.length > 1 || kind !== ""
+            ? {
+                value: kind,
+                choices: [
+                  { value: "", label: "All types", count: totalOf(kindCounts) },
+                  ...visibleKinds.map((entry) => ({
+                    value: entry,
+                    label: KIND_PLURAL[entry],
+                    count: kindCounts?.[entry],
+                  })),
+                ],
+                choose: (value) => setKind(value as FileKind | ""),
+              }
+            : undefined
+        }
+        space={
+          hasMultipleSpaces
+            ? {
+                value: space,
+                choices: [
+                  { value: "", label: "All spaces", count: totalOf(spaceCounts) },
+                  ...spaces.map((name) => ({ value: name, label: name, count: spaceCounts?.[name] })),
+                ],
+                choose: (name) => chooseFolder(name, inOneFolder ? "" : folder),
+              }
+            : undefined
+        }
+        sort={{ value: sort, choices: SORT_OPTIONS, choose: (value) => setSort(value as FileSort) }}
+        group={{
+          value: effectiveGroup,
+          choices: [
+            { value: "date", label: "Date" },
+            ...(canGroupBySpace ? [{ value: "space", label: "Space" }] : []),
+            { value: "kind", label: "Type" },
+            { value: "none", label: "Nothing" },
+          ],
+          choose: (value) => chooseGroup(value as FileGroup),
+        }}
+        folding={
+          groups.length > 1 ? { folded: allCollapsed, toggle: toggleAllGroups } : undefined
+        }
+        clear={filtering ? clearFilters : undefined}
+      />
 
       {error && (
         <div role="alert" className="notice">
@@ -1272,14 +1084,11 @@ export default function Files() {
       )}
 
       {listing && listing.files.length === 0 && artifactsHere.length === 0 && (
-        <div className="empty-card files-empty">
+        <div className="files-empty">
           {filtering ? (
-            <>
-              <p>No files match.</p>
-              <button type="button" onClick={clearFilters}>
-                Clear filters
-              </button>
-            </>
+            <p>No files match.</p>
+          ) : folder ? (
+            <p>Nothing here yet.</p>
           ) : (
             <p>
               No files yet. Add some on the <Link to="/connect">Connect</Link> page, or ask your
@@ -1293,64 +1102,45 @@ export default function Files() {
         <div className={`files-body ${loading ? "files-body-loading" : ""}`} aria-busy={loading}>
           {groups.map((group) => {
             const collapsed = effectiveGroup !== "none" && collapsedGroups.has(group.id);
-            const listId = `files-group-${group.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
             return (
-              <section key={group.id} className="files-group">
-                {effectiveGroup !== "none" && (
-                  <div className={`files-group-head ${collapsed ? "files-group-head-collapsed" : ""}`}>
-                    <button
-                      type="button"
-                      className="files-group-toggle"
-                      aria-expanded={!collapsed}
-                      aria-controls={listId}
-                      onClick={() => toggleGroup(group.id)}
-                    >
-                      <Chevron open={!collapsed} />
-                      {group.kind && <KindIcon kind={group.kind} />}
-                      <span className="files-group-title">{group.label}</span>
-                    </button>
-                    <div className="files-group-meta">
-                      <span className="files-group-count">
-                        {group.files.length} {group.files.length === 1 ? "file" : "files"}
-                      </span>
-                      {group.space && (
-                        <Link
-                          to={`/s/${encodeURIComponent(group.space)}`}
-                          className="files-group-link"
-                        >
-                          Open space
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {!collapsed && (
-                  <ul id={listId} className="files-list">
-                    {group.files.map((file) => {
-                      const key = rowKeyOf(file);
-                      return (
-                        <FileRow
-                          key={key}
-                          file={file}
-                          open={previewKey === key}
-                          showSpace={showSpaceOnRows}
-                          inFolder={folderSeenFrom(file, folder, openedPath)}
-                          noteMatch={matchHint(file)}
-                          onToggle={() => toggleRow(key)}
-                          selected={selected.has(file.key)}
-                          onSelect={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => setSelected((previous) => {
-                            const next = new Set(previous);
-                            if (next.has(file.key)) next.delete(file.key); else next.add(file.key);
-                            return next;
-                          }) : undefined}
-                          onDrag={(event) => event.dataTransfer.setData("application/reef-files", JSON.stringify(selected.has(file.key) ? [...selected] : [file.key]))}
-                        />
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
+              <ListGroup
+                key={group.id}
+                label={group.label}
+                folded={collapsed}
+                toggle={() => toggleGroup(group.id)}
+                aside={
+                  group.space && (
+                    <Link to={`/s/${encodeURIComponent(group.space)}`} className="list-group-link">
+                      Open space
+                    </Link>
+                  )
+                }
+              >
+                <ul className="files-list">
+                  {group.files.map((file) => {
+                    const key = rowKeyOf(file);
+                    return (
+                      <FileRow
+                        key={key}
+                        file={file}
+                        open={previewKey === key}
+                        showSpace={showSpaceOnRows}
+                        showSize={sort === "largest"}
+                        inFolder={folderSeenFrom(file, folder, openedPath)}
+                        noteMatch={matchHint(file)}
+                        onToggle={() => toggleRow(key)}
+                        selected={selected.has(file.key)}
+                        onSelect={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => setSelected((previous) => {
+                          const next = new Set(previous);
+                          if (next.has(file.key)) next.delete(file.key); else next.add(file.key);
+                          return next;
+                        }) : undefined}
+                        onDrag={(event) => event.dataTransfer.setData("application/reef-files", JSON.stringify(selected.has(file.key) ? [...selected] : [file.key]))}
+                      />
+                    );
+                  })}
+                </ul>
+              </ListGroup>
             );
           })}
 
