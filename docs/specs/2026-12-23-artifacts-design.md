@@ -265,7 +265,7 @@ repository; plan task numbers are in brackets.
   from the nine HEIC tests that fail only on this Mac.
 - [x] **R2. Live after each merge:** the migration is in the log, `reef_app` can
   read the three tables, and `load_index` and `recall` work.
-- [ ] **R3. Two providers, both ways.** With the made-up test account, Claude
+- [x] **R3. Two providers, both ways.** With the made-up test account, Claude
   keeps a chart and ChatGPT finds it, changes one value and goes back; then the
   other way round. Sources and version numbers are exact. If ChatGPT offers
   only `search` and `fetch`, Codex does the changing and the ticket says so.
@@ -278,8 +278,10 @@ Claude Code and Codex worked on each other's artifact in production, each step
 in a new conversation. Claude kept a Mermaid chart; Codex changed one value and
 went back. Codex kept an SVG chart; Claude did the same. Both ended at version
 3 with the values of version 1. Codex limited to `search` and `fetch`, the two
-tools ChatGPT may be limited to, also found and read the chart. R3 stays open
-until the ChatGPT app itself has opened an artifact.
+tools ChatGPT may be limited to, also found and read the chart. On 25
+December Codex also kept a chart and changed it from a new conversation, and it
+opened in Reef. Wouter accepted Codex as the proof for R3. The ChatGPT app
+itself was not tested; the safety test of step 4 opens one there.
 
 ## Showing an artifact inside the assistant (step 4)
 

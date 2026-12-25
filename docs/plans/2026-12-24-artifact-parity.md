@@ -533,6 +533,8 @@ writes, erases and shows it again.
   assistant's answer. Test.
 - [ ] **S5.10 Live:** an assistant makes a tracker that keeps data; an entry is
   there after a reload, and a second made-up person sees the shared entry.
+  **Open:** checked live on 25 December 2026 that a personal and a shared entry
+  survive a reload. The second person needs a second made-up account.
 
 ## Stage 6: artifacts that use AI or connected apps
 
