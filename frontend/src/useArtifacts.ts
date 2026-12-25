@@ -50,7 +50,7 @@ export function useArtifacts(enabled = true): { artifacts: ArtifactMeta[] | null
 }
 
 /**
- * Pick the artifacts in a folder and its subfolders, or in Unsorted.
+ * Pick the artifacts in a folder and its subfolders, or those in no folder.
  *
  * @param space the space to look in; empty for all of them
  * @param folder a folder id, `unsorted`, or empty for everything

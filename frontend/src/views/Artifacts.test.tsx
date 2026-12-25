@@ -153,9 +153,9 @@ test("the folder in the address decides what is listed, subfolders included", as
   fireEvent.click(screen.getByRole("button", { name: "Trips, choose folder" }));
   // Counts of artifacts, not of the files beside them.
   expect(screen.getAllByRole("menuitemradio").map((item) => item.getAttribute("aria-label"))).toEqual([
-    "All artifacts (3)", "Unsorted (1)", "Trips (2)", "Trips/Rome (1)",
+    "All artifacts (3)", "Trips (2)", "Trips/Rome (1)", "Not in a folder (1)",
   ]);
-  fireEvent.click(screen.getByLabelText("Unsorted (1)"));
+  fireEvent.click(screen.getByLabelText("Not in a folder (1)"));
   expect(titles()).toEqual(["Budget"]);
 });
 
@@ -179,10 +179,27 @@ test("several move at once, and only those on screen", async () => {
   await waitFor(() => expect(screen.queryByText(/selected/)).toBeNull());
 });
 
+test("a dragged row carries its artifact, or every ticked one", async () => {
+  filed();
+  show();
+  const row = (await screen.findByText("Budget")).closest("li")!;
+  const carried: string[][] = [];
+  const dataTransfer = { setData: (type: string, value: string) => carried.push([type, value]) };
+  fireEvent.dragStart(row, { dataTransfer });
+  fireEvent.click(screen.getByLabelText("Select Budget"));
+  fireEvent.click(screen.getByLabelText("Select Route"));
+  fireEvent.dragStart(row, { dataTransfer });
+  expect(carried).toEqual([
+    ["application/reef-artifacts", '["a"]'],
+    ["application/reef-artifacts", '["a","c"]'],
+  ]);
+});
+
 test("a viewer sees the folders but selects and changes nothing", async () => {
   filed(false);
   show("/artifacts?space=home&folder=trips");
   await waitFor(() => expect(titles()).toEqual(["Packing", "Route"]));
   expect(screen.queryByRole("checkbox")).toBeNull();
+  expect(document.querySelector("[draggable=true]")).toBeNull();
   expect(screen.queryByRole("button", { name: "Folder actions" })).toBeNull();
 });

@@ -2,7 +2,7 @@
  * The head of the Files and the Artifacts page: the open folder is the title,
  * the title is the folder picker, and "⋯" holds what can be done with folders.
  *
- * The tree itself also lives in the sidebar, under "Files". This one is what
+ * The tree itself also lives in the sidebar, under "Files" and "Artifacts". This one is what
  * remains usable on a phone and when the sidebar is folded away.
  *
  * A folder is a record only: filing, moving or renaming never touches a
@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { apiSend } from "../api";
 import { Menu, MenuCaret, MenuGroup, MenuItem } from "../components/Menu";
-import type { FileFolder, FolderSpace } from "../useFolders";
+import type { FileFolder, FolderPage, FolderSpace } from "../useFolders";
 
 /** What the person is typing or confirming right now; a new folder needs its space. */
 type Draft = { kind: "create"; space: string } | { kind: "rename" | "move" | "delete" } | null;
@@ -64,11 +64,6 @@ function NameField({
   );
 }
 
-/** Say a number of things in words, such as "1 file" or "3 artifacts". */
-function counted(count: number, one: string): string {
-  return `${count} ${count === 1 ? one : `${one}s`}`;
-}
-
 /** The title of the page, and everything a person does with folders. */
 export function FileFolders({
   what,
@@ -80,16 +75,16 @@ export function FileFolders({
   busy,
   shown,
 }: {
-  /** The page it is on: a folder on Files shows and counts both kinds. */
-  what: "files" | "artifacts";
+  /** The page it is on; it counts only that kind. */
+  what: FolderPage;
   spaces: FolderSpace[];
   space: string;
   folder: string;
   choose: (space: string, folder: string) => void;
   run: (action: () => Promise<unknown>) => Promise<void>;
   busy: boolean;
-  /** How many of each the list has; null while it loads. */
-  shown: { files?: number; artifacts?: number } | null;
+  /** How many the list has; null while it loads. */
+  shown: number | null;
 }) {
   const [draft, setDraft] = useState<Draft>(null);
   const [parent, setParent] = useState("");
@@ -100,7 +95,7 @@ export function FileFolders({
     spaces.find((item) => item.space === space) ?? (spaces.length === 1 ? spaces[0] : undefined);
   const active = activeSpace?.folders.find((item) => item.id === folder);
   const title =
-    folder === "unsorted" ? "Unsorted" : folder ? (active?.name ?? "Folder") : `All ${what}`;
+    folder === "unsorted" ? "Not in a folder" : folder ? (active?.name ?? "Folder") : `All ${what}`;
 
   // A folder brings its space along. Leaving the folder lets go of that space;
   // a space the person chose by itself stays.
@@ -111,11 +106,11 @@ export function FileFolders({
     0,
   );
   const unsorted = scope.reduce(
-    (sum, item) => sum + item.unsorted_artifacts + (what === "files" ? item.unsorted_files : 0),
+    (sum, item) => sum + (what === "files" ? item.unsorted_files : item.unsorted_artifacts),
     0,
   );
   const inside = (entry: FileFolder) =>
-    entry.total_artifact_count + (what === "files" ? entry.total_file_count : 0);
+    what === "files" ? entry.total_file_count : entry.total_artifact_count;
 
   // Without a space to go by, a new folder can go in any the person may change.
   const targets = activeSpace ? [activeSpace] : spaces;
@@ -139,10 +134,8 @@ export function FileFolders({
     more.current?.focus();
   }
 
-  const said = shown && [
-    ...(shown.files === undefined ? [] : [counted(shown.files, "file")]),
-    ...(shown.artifacts === undefined ? [] : [counted(shown.artifacts, "artifact")]),
-  ].join(", ");
+  const said =
+    shown === null ? "" : `${shown} ${what === "files" ? "file" : "artifact"}${shown === 1 ? "" : "s"}`;
 
   return (
     <div className="list-head">
@@ -157,12 +150,6 @@ export function FileFolders({
               count={everything}
               checked={folder === ""}
               onSelect={() => choose(kept, "")}
-            />
-            <MenuItem
-              label="Unsorted"
-              count={unsorted}
-              checked={folder === "unsorted"}
-              onSelect={() => choose(kept, "unsorted")}
             />
             {spaces.filter((item) => item.folders.length > 0).map((item) => (
               <MenuGroup key={item.space} label={item.space}>
@@ -179,12 +166,18 @@ export function FileFolders({
                 ))}
               </MenuGroup>
             ))}
+            <MenuItem
+              label="Not in a folder"
+              count={unsorted}
+              checked={folder === "unsorted"}
+              onSelect={() => choose(kept, "unsorted")}
+            />
           </Menu>
         </h1>
         <span className="list-total" aria-live="polite" title={said || undefined}>
-          {shown && (
+          {shown !== null && (
             <>
-              <span aria-hidden="true">{(shown.files ?? 0) + (shown.artifacts ?? 0)}</span>
+              <span aria-hidden="true">{shown}</span>
               <span className="sr-only">{said}</span>
             </>
           )}
@@ -281,8 +274,8 @@ export function FileFolders({
       {draft?.kind === "delete" && active && (
         <div className="files-folder-confirm" role="alertdialog" aria-label="Delete folder">
           <p>
-            Delete <strong>{active.path}</strong> and its subfolders? The files and
-            artifacts in them go to Unsorted. Nothing in them is deleted.
+            Delete <strong>{active.path}</strong> and its subfolders? Nothing in them is
+            deleted: the files and artifacts are then not in a folder.
           </p>
           <div className="files-folder-buttons">
             <button

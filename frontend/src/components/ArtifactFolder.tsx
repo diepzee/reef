@@ -8,7 +8,7 @@ import { announceFoldersChanged, useFolders } from "../useFolders";
 export function ArtifactFolder({ space, id, folder }: {
   space: string;
   id: string;
-  /** The folder's path as the page loaded it; empty for Unsorted. */
+  /** The folder's path as the page loaded it; empty when it is in none. */
   folder: string;
 }) {
   const { spaces } = useFolders(true);
@@ -43,7 +43,7 @@ export function ArtifactFolder({ space, id, folder }: {
       <label className="artifact-folder">
         Folder
         <select value={path} disabled={busy} onChange={(event) => void move(event.target.value)}>
-          <option value="">Unsorted</option>
+          <option value="">Not in a folder</option>
           {home.folders.map((entry) => (
             <option key={entry.id} value={entry.path}>
               {entry.path}

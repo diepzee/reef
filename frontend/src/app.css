@@ -5523,16 +5523,9 @@ button.jumpstart-remove:hover:not(:disabled) {
   margin-top: 8px;
 }
 
-/* Folders unfolded under "Files" in the sidebar. */
+/* Spaces and folders unfolded under "Files" or "Artifacts" in the sidebar. */
 .side-folders {
   margin-bottom: 4px;
-}
-
-.side-page.side-folder {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid transparent;
 }
 
 .side-folder-name {
@@ -5540,17 +5533,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.side-folder-space {
-  color: var(--ink-secondary);
-  font-weight: 500;
-}
-
-.side-page.side-folder-over {
-  border-color: var(--accent);
-  background: var(--accent-ring);
-  color: var(--ink);
 }
 
 .page-row-pick {
@@ -5716,6 +5698,12 @@ button.jumpstart-remove:hover:not(:disabled) {
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.side-folder-link.side-folder-space {
+  padding-inline-start: 8px;
+  color: var(--ink-secondary);
+  font-weight: 500;
 }
 
 .side-folder-line:hover .side-folder-link,

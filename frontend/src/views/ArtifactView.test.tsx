@@ -993,7 +993,7 @@ function teamFolders(writable: boolean) {
   return [{ space: "my team", writable, folders: [{ id: "rome", name: "Rome", path: "Trips/Rome" }] }];
 }
 
-test("a member moves it to a folder of its space, and back to Unsorted", async () => {
+test("a member moves it to a folder of its space, and out of it again", async () => {
   folderSpaces = teamFolders(true);
   show();
   const choice = (await screen.findByLabelText("Folder")) as HTMLSelectElement;

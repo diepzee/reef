@@ -79,7 +79,7 @@ export default function Artifacts() {
   const sharedAll = shared ?? [];
   const openedPath =
     folderSpaces.flatMap((item) => item.folders).find((entry) => entry.id === folder)?.path ?? "";
-  // "Unsorted" is not a place in one space, so it goes together with a space filter.
+  // "Not in a folder" is not a place in one space, so it goes together with a space filter.
   const inOneFolder = folder !== "" && folder !== "unsorted";
 
   const spaces = counts(all.map((item) => item.space));
@@ -171,7 +171,7 @@ export default function Artifacts() {
         choose={choose}
         run={change}
         busy={busy}
-        shown={artifacts && { artifacts: shown.length + sharedShown.length }}
+        shown={artifacts && shown.length + sharedShown.length}
       />
       {error && <div className="notice">{error}</div>}
       {sharedError && <div className="notice">{sharedError}</div>}
@@ -288,7 +288,7 @@ export default function Artifacts() {
                   folderMark={(each) => folderSeenFrom(each, folder, openedPath)}
                   pick={
                     writable.size > 0
-                      ? { selected, may: (each) => writable.has(each.space) && !busy, toggle }
+                      ? { selected: new Set(chosen.map((each) => each.artifact)), may: (each) => writable.has(each.space) && !busy, toggle }
                       : undefined
                   }
                 />
