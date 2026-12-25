@@ -935,6 +935,23 @@ function computeEngramLabels(
   return result;
 }
 
+/** The ids of the engrams with every word of a search in their name, text, tags or space. */
+function findEngrams(spaces: SpaceIndex[], search: string): Set<string> {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  return new Set(
+    spaces.flatMap((space) =>
+      space.engrams
+        .filter((engram) => {
+          const text = [space.alias, engram.path, engram.title, engram.description, ...engram.tags]
+            .join(" ")
+            .toLowerCase();
+          return words.every((word) => text.includes(word));
+        })
+        .map((engram) => nodeKey(space.alias, engram.path)),
+    ),
+  );
+}
+
 /**
  * Constrain a dragged node inside its space ring; if pushed past the inner wall,
  * nudge the space ring along while keeping the ring inside the canvas.
@@ -1158,6 +1175,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const [view, setView] = useState<GraphView>(FIT_VIEW);
   const viewRef = useRef<GraphView>(FIT_VIEW);
   const [panning, setPanning] = useState(false);
+  const [search, setSearch] = useState("");
   const touchPointsRef = useRef(new Map<number, { x: number; y: number }>());
   const animationRef = useRef<{ frame: number; target: GraphView } | null>(null);
   const labelScale = counterScale(view.k);
@@ -1315,6 +1333,41 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
       linked,
     );
   }, [connectedNodeIds, hoveredNodeId, draggingId, nodes, edges, nodeMap, clusters, slotScale, dotScales, crowded]);
+
+  // What a search found stays bright and gets its name; without a search, null.
+  const found = useMemo(() => (search.trim() ? findEngrams(spaces, search) : null), [spaces, search]);
+  const foundLabels = useMemo(
+    () =>
+      found &&
+      computeEngramLabels(
+        nodes,
+        edges,
+        nodeMap,
+        clusters.map((c) => computeClusterLabel(c, clusters.length, slotScale).rect),
+        slotScale,
+        dotScales,
+        // Names of found engrams never lie over each other, in any space.
+        new Set(clusters.map((c) => c.space.alias)),
+        Infinity,
+        found,
+      ),
+    [found, nodes, edges, nodeMap, clusters, slotScale, dotScales],
+  );
+  const foundNodes = found ? nodes.filter((node) => found.has(node.id)) : [];
+  const notDrawn = (found?.size ?? 0) - foundNodes.length;
+
+  /** Escape empties the search; Enter goes to the best-connected engram it found. */
+  function handleSearchKey(event: React.KeyboardEvent) {
+    if (event.key === "Escape") setSearch("");
+    if (event.key !== "Enter") return;
+    const best = foundNodes.reduce<EngramNode | null>(
+      (most, node) => (most && most.degree >= node.degree ? most : node),
+      null,
+    );
+    if (!best) return;
+    // The dots are drawn in the order of `nodes`.
+    svgRef.current?.querySelectorAll<SVGElement>(".graph-draggable")[nodes.indexOf(best)]?.focus();
+  }
 
   const stopAnimation = useCallback(() => {
     if (!animationRef.current) return;
@@ -1700,10 +1753,15 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     setClusterOffsets({});
   }, []);
 
+  // Pointing at one engram comes first, then a search, then pointing at a space.
   const isNodeDimmed = (node: EngramNode): boolean =>
     hoveredNodeId !== null
       ? !connectedNodeIds?.has(node.id)
-      : activeSpace !== null && activeSpace !== node.space;
+      : found
+        ? !found.has(node.id)
+        : activeSpace !== null && activeSpace !== node.space;
+  const isSpaceDimmed = (alias: string): boolean =>
+    activeSpace !== null && activeSpace !== alias && !(found && hoveredNodeId === null);
 
   const activePillLabel = activeNode
     ? shortLabel(activeNode.engram.title || activeNode.engram.path, 20)
@@ -1711,6 +1769,23 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
 
   return (
     <div className="graph-wrap">
+      <div className="graph-find">
+        <input
+          type="search"
+          aria-label="Find engrams"
+          placeholder="Find engrams"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={handleSearchKey}
+        />
+        <span role="status">
+          {found &&
+            (found.size === 0
+              ? "No engrams found"
+              : `${found.size} ${found.size === 1 ? "engram" : "engrams"} found`) +
+              (notDrawn > 0 ? `, ${notDrawn} not in the graph` : "")}
+        </span>
+      </div>
       <div className="graph-scroll" onKeyDown={handleKeyDown}>
         <svg
           ref={svgRef}
@@ -1745,7 +1820,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           {/* 1. Space cluster rings */}
           {clusters.map((cluster) => {
             const isClusterActive = activeSpace === cluster.space.alias;
-            const isDimmed = activeSpace !== null && !isClusterActive;
+            const isDimmed = isSpaceDimmed(cluster.space.alias);
             return (
               <g
                 key={cluster.space.alias}
@@ -1781,6 +1856,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
               const isHighlighted =
                 hoveredNodeId !== null
                   ? edge.from === hoveredNodeId || edge.to === hoveredNodeId
+                  : found
+                    ? found.has(edge.from) || found.has(edge.to)
                   : activeSpace !== null
                     ? from.space === activeSpace || to.space === activeSpace
                     : true;
@@ -1802,7 +1879,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           {/* 3. Space cluster headers (rendered above edges, positioned outward) */}
           {clusters.map((cluster) => {
             const isClusterActive = activeSpace === cluster.space.alias;
-            const isDimmed = activeSpace !== null && !isClusterActive;
+            const isDimmed = isSpaceDimmed(cluster.space.alias);
             const pos = clusterLabels.get(cluster.space.alias)!;
             const total = cluster.space.engrams.length;
             const subtitle =
@@ -1921,11 +1998,12 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           {/* 5. Names, above every dot so that no dot covers a name */}
           <g aria-hidden="true">
             {nodes.map((node) => {
-              const placed = (pointedLabels ?? engramLabels).get(node.id);
+              const searching = found !== null && hoveredNodeId === null;
+              const placed = (searching ? foundLabels : (pointedLabels ?? engramLabels))?.get(node.id);
               if (!placed || hoveredNodeId === node.id) return null;
               // Zoomed in, every label that found a free spot is shown.
               const foundRoom = labelStep > 1 && !placed.overlaps;
-              const showLabel = crowded.has(node.space)
+              const showLabel = searching || crowded.has(node.space)
                 ? placed.named || foundRoom
                 : connectedNodeIds?.has(node.id) ||
                   activeSpace === node.space ||

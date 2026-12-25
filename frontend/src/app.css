@@ -1312,6 +1312,23 @@ a.topbar-crumb:hover {
   opacity: 0.22;
 }
 
+.graph-find {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.graph-wrap .graph-find input[type="search"] {
+  width: 280px;
+  max-width: 100%;
+}
+
+.graph-find span {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
 .graph-zoom {
   display: flex;
   align-items: center;
