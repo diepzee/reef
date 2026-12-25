@@ -32,6 +32,7 @@ let versions: Record<string, unknown>[] = [];
 let sharesPayload: Record<string, unknown> = { shares: [], blocked: false, may_share: false };
 let shareCreateResponse: Record<string, unknown> = {};
 let putResponse: Record<string, unknown> | null = null;
+let folderSpaces: Record<string, unknown>[] = [];
 
 mock.module("../api", () => ({
   ...wholeApi,
@@ -39,6 +40,7 @@ mock.module("../api", () => ({
   apiGet: (path: string) => {
     requested.push(path);
     if (fails) return Promise.reject(fails);
+    if (path === "/api/folders") return Promise.resolve({ spaces: folderSpaces });
     if (path.endsWith("/versions")) return Promise.resolve({ versions });
     if (path.endsWith("/shares")) return Promise.resolve(sharesPayload);
     if (path.includes("/comments")) return Promise.resolve({ comments: [], next: null, remaining: 0 });
@@ -103,6 +105,7 @@ beforeEach(() => {
   sharesPayload = { shares: [], blocked: false, may_share: false };
   shareCreateResponse = {};
   putResponse = null;
+  folderSpaces = [];
   artifact = {
     space: "my team",
     artifact: ID,
@@ -941,4 +944,41 @@ test("Stage 5: Allow loads again when the newest version no longer keeps data", 
     ),
   );
   expect(screen.queryByText(/Could not save your choice/)).toBeNull();
+});
+
+function teamFolders(writable: boolean) {
+  return [{ space: "my team", writable, folders: [{ id: "rome", name: "Rome", path: "Trips/Rome" }] }];
+}
+
+test("a member moves it to a folder of its space, and back to Unsorted", async () => {
+  folderSpaces = teamFolders(true);
+  show();
+  const choice = (await screen.findByLabelText("Folder")) as HTMLSelectElement;
+  expect(choice.value).toBe("");
+  fireEvent.change(choice, { target: { value: "Trips/Rome" } });
+  await waitFor(() => expect(choice.value).toBe("Trips/Rome"));
+  expect(sent).toEqual([["POST", "/api/artifacts/move", { artifacts: [ID], folder_id: "rome" }]]);
+  await waitFor(() => expect(choice.disabled).toBe(false));
+  fireEvent.change(choice, { target: { value: "" } });
+  await waitFor(() => expect(choice.value).toBe(""));
+  expect(sent[1]).toEqual(["POST", "/api/artifacts/move", { artifacts: [ID], folder_id: null }]);
+});
+
+test("a refused move says so and keeps the folder", async () => {
+  folderSpaces = teamFolders(true);
+  artifact.folder = "Trips/Rome";
+  sendFails = new Error("That folder is gone.");
+  show();
+  const choice = (await screen.findByLabelText("Folder")) as HTMLSelectElement;
+  fireEvent.change(choice, { target: { value: "" } });
+  expect((await screen.findByRole("alert")).textContent).toBe("That folder is gone.");
+  expect(choice.value).toBe("Trips/Rome");
+});
+
+test("a viewer reads the folder and cannot change it", async () => {
+  folderSpaces = teamFolders(false);
+  artifact.folder = "Trips/Rome";
+  show();
+  expect(await screen.findByText("Folder: Trips/Rome")).toBeTruthy();
+  expect(screen.queryByLabelText("Folder")).toBeNull();
 });

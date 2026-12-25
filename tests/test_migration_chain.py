@@ -738,3 +738,67 @@ async def test_comment_migration_backfills_existing_grants_and_restores_rights(d
     finally:
         await transaction.rollback()
         await connection.close()
+
+
+async def test_artifact_folder_migration_keeps_artifacts_both_ways(drilled):
+    """An existing artifact starts in Unsorted, and a rollback leaves it whole."""
+    from uuid import uuid4
+
+    from reef.piccolo_migrations.reef_2026_12_25t12_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    owner, space, other, artifact, folder = (uuid4() for _ in range(5))
+    connection = await asyncpg.connect(
+        _admin_dsn(DRILL_DATABASE), statement_cache_size=0
+    )
+    transaction = connection.transaction()
+    await transaction.start()
+    try:
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        await connection.execute(
+            "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
+            owner,
+            f"{owner}@example.test",
+        )
+        for space_id, slug in ((space, "filing"), (other, "elsewhere")):
+            await connection.execute(
+                "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,$2,'shared',$3)",
+                space_id,
+                slug,
+                owner,
+            )
+        await connection.execute(
+            "INSERT INTO artifacts(id,space_id,title,kind,description,version) VALUES($1,$2,'Kept','markdown','Kept',1)",
+            artifact,
+            space,
+        )
+        before = await connection.fetchrow("SELECT * FROM artifacts")
+        for statement in STATEMENTS:
+            await connection.execute(statement)
+        after = dict(await connection.fetchrow("SELECT * FROM artifacts"))
+        assert after.pop("folder_id") is None
+        assert after == dict(before)
+
+        file_it = "UPDATE artifacts SET folder_id=$1"
+        await connection.execute(
+            "INSERT INTO folders(id,space_id,name) VALUES($1,$2,'House')", folder, other
+        )
+        with pytest.raises(asyncpg.ForeignKeyViolationError):
+            async with connection.transaction():
+                await connection.execute(file_it, folder)
+        await connection.execute("UPDATE folders SET space_id=$1", space)
+        await connection.execute(file_it, folder)
+        await connection.execute("DELETE FROM folders")
+        assert dict(await connection.fetchrow("SELECT * FROM artifacts")) == {
+            **after,
+            "folder_id": None,
+        }
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        assert await connection.fetchrow("SELECT * FROM artifacts") == before
+    finally:
+        await transaction.rollback()
+        await connection.close()

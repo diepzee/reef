@@ -25,6 +25,7 @@ from reef.access import (
 )
 from reef.config import get_settings
 from reef.engrams import refuse_private_copy
+from reef.folders import ensure_folder_path, folder_paths
 from reef.limits import (
     ARTIFACT_DESCRIPTION_CHARS,
     ARTIFACT_SOURCE_CHARS,
@@ -318,6 +319,7 @@ async def save_artifact(
     expected_version: int | None = None,
     sources_from: UUID | None = None,
     keeps_data: bool | None = None,
+    folder: str | None = None,
 ) -> Artifact:
     """Keep a new artifact, or a further version of one.
 
@@ -337,7 +339,10 @@ async def save_artifact(
     :param keeps_data: allow artifact storage; omission preserves the prior version
     :param sources_from: an earlier version of this artifact whose sources to
         take over, instead of ``based_on`` or those of the previous version
+    :param folder: the path of its folder, whose missing parts are made; empty
+        means Unsorted. None leaves an existing artifact where it is
     :raises ArtifactRefused: when it cannot be stored as asked
+    :raises reef.folders.FolderError: for a folder path that is not one
     :raises reef.engrams.PrivateContentLeak: for personal text in a shared space
     :raises reef.access.AccessDenied: for a space they cannot reach or write
     :returns: the artifact as it now stands
@@ -350,6 +355,8 @@ async def save_artifact(
     if (artifact is None) != (expected_version is None):
         raise ArtifactRefused("artifact_version_required")
     space = await resolve_writable_space(principal, alias)
+    # Before the artifact is locked: deleting a folder holds the tree first too.
+    folder_id, _ = await ensure_folder_path(principal, space.id, folder)
     existing = previous = None
     if artifact is not None:
         existing = await _find(space, artifact, lock=True)
@@ -392,6 +399,8 @@ async def save_artifact(
         saved.description = description
         saved.version += 1
         saved.updated_at = now
+    if folder is not None:
+        saved.folder_id = folder_id
     await saved.save()
     version = ArtifactVersion(
         id=uuid4(),
@@ -422,6 +431,18 @@ async def save_artifact(
         )
     await Space.update({Space.version: Space.version + 1}).where(Space.id == space.id)
     return saved
+
+
+async def folder_of(artifact: Artifact) -> str | None:
+    """Say which folder an artifact is in.
+
+    :param artifact: the artifact, which :func:`get_artifact` returned
+    :returns: the folder's path, or None for Unsorted
+    """
+    if artifact.folder_id is None:
+        return None
+    paths = await folder_paths([artifact.space_id])
+    return paths.get(artifact.folder_id, {}).get("path")
 
 
 async def sources_of(
@@ -696,8 +717,9 @@ async def list_artifacts(principal: Principal) -> list[dict]:
 
     :param principal: the reader
     :returns: per artifact its ``space``, ``artifact`` (the id),
-        ``artifact_kind``, ``title``, ``description``, ``version`` and
-        ``updated_at``, most recently changed first; never its source
+        ``artifact_kind``, ``title``, ``description``, ``version``,
+        ``updated_at`` and ``folder`` (``id``, ``name`` and ``path``, or None
+        for Unsorted), most recently changed first; never its source
     """
     aliases = await alias_map(principal)
     if not aliases:
@@ -708,6 +730,7 @@ async def list_artifacts(principal: Principal) -> list[dict]:
         .order_by(Artifact.updated_at, ascending=False)
         .order_by(Artifact.id)
     )
+    paths = await folder_paths(list(aliases))
     return [
         {
             "space": aliases[row["space_id"]],
@@ -717,6 +740,11 @@ async def list_artifacts(principal: Principal) -> list[dict]:
             "description": row["description"],
             "version": row["version"],
             "updated_at": row["updated_at"].isoformat(),
+            "folder": (
+                {key: found[key] for key in ("id", "name", "path")}
+                if (found := paths.get(row["folder_id"]))
+                else None
+            ),
         }
         for row in rows
     ]

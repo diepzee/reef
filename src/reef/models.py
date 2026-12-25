@@ -266,10 +266,10 @@ class JumpstartEmbeddingSlot(Table, tablename="jumpstart_embedding_slots", db=DB
 
 
 class Folder(Table, tablename="folders", db=DB):
-    """A named folder for organizing stored files inside one space.
+    """A named folder for organizing files and artifacts inside one space.
 
     Database metadata only: filing, moving or renaming never changes an
-    attachment's storage key or download address. Sibling names are unique
+    attachment's storage key or the address of a file or an artifact. Sibling names are unique
     within a parent without regard to case, and parent folders belong to
     the same space: see :func:`reef.folder_schema.statements`.
     """
@@ -864,6 +864,9 @@ class Artifact(Table, tablename="artifacts", db=DB):
 
     id = UUID(primary_key=True, default=uuid4)
     space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade)
+    folder_id = ForeignKey(
+        Folder, null=True, default=None, on_delete=OnDelete.set_null, index=True
+    )
     title = Varchar(length=ARTIFACT_TITLE_CHARS)
     kind = Varchar(length=20, choices=ArtifactKind)
     description = Varchar(length=ARTIFACT_DESCRIPTION_CHARS)

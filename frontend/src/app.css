@@ -5756,6 +5756,52 @@ button.jumpstart-remove:hover:not(:disabled) {
   margin: 0 0 0 4px;
 }
 
+.page-row-pick {
+  display: flex;
+  align-items: center;
+}
+
+.page-row-pick > .page-row-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-row-pick > .files-pick {
+  margin: 0 0 0 14px;
+}
+
+/* A path can be long; the whole of it is in the tooltip. */
+.artifact-folder-mark {
+  display: inline-block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.files-artifacts {
+  margin-bottom: 20px;
+}
+
+.files-artifacts h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-md);
+}
+
+.artifact-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.artifact-folder select {
+  width: auto;
+  max-width: 260px;
+}
+
 .files-move {
   display: flex;
   flex-wrap: wrap;

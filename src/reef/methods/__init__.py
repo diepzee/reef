@@ -228,6 +228,9 @@ MESSAGES = {
     ),
     "artifact_kind": "The kind of an artifact is html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React needs one JSX or TSX file with a default export.",
     "artifact_data_kind": "Only html and react artifacts can keep data; use a boolean keeps_data.",
+    "artifact_folder_shared": (
+        "An artifact shared with you stays in its owner's folder. Leave folder out."
+    ),
     "artifact_data_shared": "Editing through a share cannot change whether an artifact keeps data.",
     "artifact_kind_fixed": (
         "An artifact keeps the kind it was made with. To keep this in another "

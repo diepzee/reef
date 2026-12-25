@@ -69,6 +69,7 @@ async def test_the_list_holds_what_a_person_may_read_newest_first(api, world, gr
         "title": "First",
         "description": "Spending",
         "version": 2,
+        "folder": None,
     }
     _login(api, carol)
     assert (await api.get("/api/artifacts")).json() == {"artifacts": []}

@@ -1,5 +1,5 @@
 /**
- * The folders of stored files, unfolded under "Files" in the sidebar.
+ * The folders of files and artifacts, unfolded under "Files" in the sidebar.
  *
  * It mirrors how a space unfolds into its engrams. Each row is a link to
  * the Files page showing that folder, and a place to drop files on.
@@ -95,7 +95,7 @@ export function SidebarFolders({ onNavigate }: { onNavigate?: () => void }) {
               <path d="M1.75 9.25 3.6 3.9a1 1 0 0 1 .95-.65h6.9a1 1 0 0 1 .95.65l1.85 5.35v2.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-2.5Zm0 0h3.5l.75 1.5h4l.75-1.5h3.5" />
             </svg>
             <span className="side-folder-name">Unsorted</span>
-            <span className="side-count">{spaces.reduce((sum, item) => sum + item.unsorted_files, 0)}</span>
+            <span className="side-count">{spaces.reduce((sum, item) => sum + item.unsorted_files + item.unsorted_artifacts, 0)}</span>
           </Link>
         </div>
       )}
@@ -154,7 +154,7 @@ export function SidebarFolders({ onNavigate }: { onNavigate?: () => void }) {
                     <path d="M1.75 4.25a1 1 0 0 1 1-1h3.1l1.4 1.5h6a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-8Z" />
                   </svg>
                   <span className="side-folder-name">{entry.name}</span>
-                  <span className="side-count">{entry.total_file_count}</span>
+                  <span className="side-count">{entry.total_file_count + entry.total_artifact_count}</span>
                 </Link>
               </div>
             );

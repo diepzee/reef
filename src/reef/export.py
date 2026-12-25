@@ -30,6 +30,7 @@ from reef.config import get_settings
 from reef.context import build_index
 from reef.engrams import list_engrams
 from reef.filetext import read_by, render_text, stored_pages
+from reef.folders import folder_paths
 from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.models import (
     Artifact,
@@ -153,8 +154,16 @@ async def _export_rows(
     return person, spaces, engrams, files, aliases
 
 
-def _file_metadata(file: Attachment, engram_paths: dict[object, str]) -> dict:
-    """Render portable metadata for one stored file."""
+def _file_metadata(
+    file: Attachment, engram_paths: dict[object, str], folders: dict[object, dict]
+) -> dict:
+    """Render portable metadata for one stored file.
+
+    :param file: the file
+    :param engram_paths: the path of each engram, by id
+    :param folders: what :func:`reef.folders.folder_paths` returns
+    :returns: its metadata; ``folder`` is None for Unsorted
+    """
     return {
         "key": file.object_key,
         "filename": file.filename or file.object_key.rsplit("/", 1)[-1],
@@ -162,6 +171,7 @@ def _file_metadata(file: Attachment, engram_paths: dict[object, str]) -> dict:
         "size": file.byte_size,
         "description": file.description,
         "engram_path": engram_paths.get(file.engram_id),
+        "folder": folders.get(file.folder_id, {}).get("path"),
         "status": file.status,
         "text_status": file.text_status,
         "created": file.created_at.isoformat(),
@@ -198,7 +208,7 @@ async def _current_artifacts(
     # One statement, so a change made meanwhile cannot mix two versions.
     rows = (
         await Artifact.raw(
-            "SELECT a.id, a.space_id, a.title, a.kind, a.description, a.version, "
+            "SELECT a.id, a.space_id, a.folder_id, a.title, a.kind, a.description, a.version, "
             "a.created_at, a.updated_at, v.id AS version_id, v.source, v.keeps_data "
             "FROM artifacts a JOIN artifact_versions v "
             "ON v.artifact_id = a.id AND v.number = a.version "
@@ -209,6 +219,7 @@ async def _current_artifacts(
         else []
     )
     sources = await sources_of(principal, [row["version_id"] for row in rows])
+    folders = await folder_paths(space_ids)
     found: dict[object, list[dict]] = {}
     for row in rows:
         found.setdefault(row["space_id"], []).append(
@@ -216,6 +227,7 @@ async def _current_artifacts(
                 "id": str(row["id"]),
                 "title": row["title"],
                 "kind": row["kind"],
+                "folder": folders.get(row["folder_id"], {}).get("path"),
                 "description": row["description"],
                 "based_on": sources.get(row["version_id"], []),
                 "version": row["version"],
@@ -244,6 +256,7 @@ async def _dump_artifacts(
     entries = []
     if not aliases:
         return entries
+    folders = await folder_paths(list(aliases))
     for artifact in (
         await Artifact.objects()
         .where(Artifact.space_id.is_in(list(aliases)))
@@ -273,6 +286,7 @@ async def _dump_artifacts(
                     "keeps_data": version.keeps_data,
                     "title": version.title,
                     "kind": artifact.kind,
+                    "folder": folders.get(artifact.folder_id, {}).get("path"),
                     "description": version.description,
                     "message": version.message,
                     "author": authors.get(version.author_id),
@@ -371,6 +385,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
     for file in files:
         files_by_space[file.space_id].append(file)
     engram_paths = {engram.id: engram.path for engram in engrams}
+    folders = await folder_paths([space.id for space in spaces])
     artifacts = await _current_artifacts(principal, [space.id for space in spaces])
     grants = await export_shares(principal, [space.id for space in spaces])
     received = await shared_export(principal) if alias is None else []
@@ -397,7 +412,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
                         _engram_payload(engram) for engram in engrams_by_space[space.id]
                     ],
                     "files": [
-                        _file_metadata(file, engram_paths)
+                        _file_metadata(file, engram_paths, folders)
                         for file in files_by_space[space.id]
                     ],
                     **(
@@ -425,6 +440,7 @@ async def build_markdown_archive(
     person, spaces, engrams, files, aliases = await _export_rows(principal, alias)
     alias_by_space = aliases
     engram_paths = {engram.id: engram.path for engram in engrams}
+    folders = await folder_paths([space.id for space in spaces])
     output = BytesIO()
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
         archive.writestr(
@@ -456,7 +472,7 @@ async def build_markdown_archive(
                     [
                         {
                             "space": alias_by_space[file.space_id],
-                            **_file_metadata(file, engram_paths),
+                            **_file_metadata(file, engram_paths, folders),
                         }
                         for file in files
                     ]
@@ -493,6 +509,7 @@ async def build_full_dump(
     space_by_id = {space.id: space for space in spaces}
     engram_by_id = {engram.id: engram for engram in engrams}
     engram_paths = {engram.id: engram.path for engram in engrams}
+    folders = await folder_paths([space.id for space in spaces])
 
     revisions = (
         await Revision.select(
@@ -605,7 +622,7 @@ async def build_full_dump(
         for file in files:
             metadata = {
                 "space": alias_by_space[file.space_id],
-                **_file_metadata(file, engram_paths),
+                **_file_metadata(file, engram_paths, folders),
             }
             # One file's pages at a time, so the text of every file is never
             # held at once. The principal is armed, so only pages of a
