@@ -16,7 +16,7 @@
     }
   ],
   "repository": { "url": "https://github.com/diepzee/reef", "source": "github" },
-  "version": "3.9.0",
+  "version": "3.10.0",
   "remotes": [
     { "type": "streamable-http", "url": "https://reefwith.me/mcp" }
   ]

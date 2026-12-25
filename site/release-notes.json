@@ -1,6 +1,48 @@
 {
   "entries": [
     {
+      "version": "3.10.0",
+      "date": "2026-12-25",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Artifacts can go in folders, the same ones your files use. Move them on the website, or ask your assistant to keep one in a folder. Opening a folder shows the files and the artifacts in it."
+        },
+        {
+          "kind": "added",
+          "text": "Find engrams in the graph: type a word above it. The engrams with that word stay bright and show their names, and the rest fades. Enter goes to the best-connected one, Escape clears the search."
+        },
+        {
+          "kind": "added",
+          "text": "Fold the whole list of spaces away in the sidebar, with the new arrow next to \"Spaces\". This browser remembers your choice."
+        },
+        {
+          "kind": "changed",
+          "text": "The first page is now called Home everywhere, and its top row is shorter. Connect and Export are in the menu behind your name; Index is in the sidebar."
+        },
+        {
+          "kind": "changed",
+          "text": "Under \"Files\" in the sidebar you now see all your spaces, with their folders below them. \"Artifacts\" has the same tree, and you can drag artifacts onto a folder there. Each tree counts its own kind: files or artifacts. \"Unsorted\" is now called \"Not in a folder\", because those files are in a space too."
+        },
+        {
+          "kind": "changed",
+          "text": "The Files and Artifacts pages are calmer. The title is now the folder you are in: click it to go to another one. Search, type, space and view sit in one row, and what you do with a folder is behind \"⋯\". Files are listed by date, and the engram a file belongs to is in its preview. You can now also filter, sort and group artifacts."
+        },
+        {
+          "kind": "fixed",
+          "text": "When you allow an artifact to save after first showing it without saving, it now always starts again with your saved data. Sometimes it kept saying that nothing is saved until you reloaded the page."
+        },
+        {
+          "kind": "fixed",
+          "text": "The graph on the Home page now shows every engram in a space, up to 150. It used to stop at 24. In a larger space it shows the 150 best-connected engrams and says so. A full space names only its best-connected engrams; point at an engram or zoom in to see the others."
+        },
+        {
+          "kind": "fixed",
+          "text": "Pressing Escape right after you make a link to an artifact no longer closes the panel. The link is shown only once, so you could lose it."
+        }
+      ]
+    },
+    {
       "version": "3.9.0",
       "date": "2026-12-24",
       "changes": [
