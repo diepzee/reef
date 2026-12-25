@@ -2,7 +2,7 @@
 
 import { createContext } from "react";
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import type { Me } from "../types";
@@ -735,6 +735,26 @@ test("Stage 5: consent question appears before the frame mounts; Allow and Show 
   expect(
     screen.getByText(/It was made or changed by Alice\./),
   ).toBeTruthy();
+});
+
+test("Stage 5: allowing saving starts the artifact again, however fast the answer comes", async () => {
+  viewOrigin = "https://view.reefwith.me";
+  artifact.artifact_kind = "html";
+  artifact.data = { consent: "ask", may_write_shared: true, authors: ["Alice"] };
+  const { container } = show();
+  fireEvent.click(await screen.findByRole("button", { name: "Show without saving" }));
+  const refused = container.querySelector("iframe")!;
+  artifact = { ...artifact, data: { consent: "allowed", may_write_shared: true, authors: [] } };
+  // Inside one `act`, everything up to the new answer is drawn in one go, so
+  // the question never comes back in between.
+  await act(async () => {
+    screen.getByRole("button", { name: "Allow saving" }).click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+  expect(screen.getByRole("button", { name: "Stop allowing" })).toBeTruthy();
+  // The old frame was told "nothing is saved" and would not ask again.
+  expect(container.querySelector("iframe")).not.toBeNull();
+  expect(container.contains(refused)).toBe(false);
 });
 
 test("Stage 5: share form offers Contribute, Show saved shared data, and named shared-data disclosures only when keeps_data is true", async () => {

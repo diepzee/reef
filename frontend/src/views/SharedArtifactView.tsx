@@ -278,7 +278,8 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
                 />
               ) : (
                 <ArtifactPreview
-                  key={artifact.version}
+                  // A new answer about saving starts the artifact again, as a new version does.
+                  key={`${artifact.version} ${data.withoutSaving}`}
                   kind={artifact.kind}
                   source={artifact.source}
                   title={artifact.title}
