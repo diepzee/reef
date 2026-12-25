@@ -161,7 +161,9 @@ def test_fixed_helper_matches_current_declaration(name: str) -> None:
     prefix = f"CREATE OR REPLACE FUNCTION public.{name}("
     # Both were replaced later; compare each one's latest frozen replacement.
     latest = importlib.import_module(
-        "reef.piccolo_migrations.reef_2026_12_13t16_00_00_000000"
+        "reef.piccolo_migrations.reef_2026_12_25t14_00_00_000000"
+        if name == "reef_remove_member"
+        else "reef.piccolo_migrations.reef_2026_12_13t16_00_00_000000"
     )
     assert next(
         statement for statement in latest.STATEMENTS if statement.startswith(prefix)

@@ -15,8 +15,8 @@ Only a server variable switches it on; there is no choice per account.
   that earlier searches of the same conversation returned get a small
   lift.
 - **Spreading:** engrams linked from good matches get a small lift.
-- **Activation:** engrams the person opened or wrote often and recently
-  get a small lift in their own searches.
+- **Activation:** engrams, files and artifacts the person opened or wrote
+  often and recently get a small lift in their own searches.
 - **Recall path:** an engram that rose says why (`why`: its place by
   match, whether it was primed, whether the person's own use helped
   (`used_before`), and up to three linked neighbours that passed it
@@ -26,7 +26,8 @@ Only a server variable switches it on; there is no choice per account.
 
 - After the merge, the reranker and the file spread, `search._lift_order`
   takes the first `lifting.CANDIDATES` (50) matches and reorders the
-  engrams among them with `lifting.lift`. Files keep their slots; nothing
+  engrams among them with `lifting.lift`. With activation off, files keep
+  their slots. With it on, files take part like engrams (RUG-216). Nothing
   new enters.
 - **Priming weight** (`lifting.primed_weights`): the best
   `PRIMED_PER_SEARCH` (3) engrams of each earlier search in the session,
@@ -41,7 +42,7 @@ Only a server variable switches it on; there is no choice per account.
 - **Activation share** (`usage.current_activations`,
   `lifting.used_share`): with `REEF_SEARCH_ACTIVATION` on, one query
   inside the stage's savepoint computes the reader's activation of the
-  candidate engrams from `engram_access`, at search time. It uses the same
+  candidate engrams and files from `engram_access`, at search time. It uses the same
   SQL and settings as the `refresh_activation` job (see
   [usage-and-logs.md](usage-and-logs.md)), not the stored snapshot in
   `engram_heat`, so a use counts at once and an old use has faded. The
@@ -58,6 +59,10 @@ Only a server variable switches it on; there is no choice per account.
   with all three switches on and three full shares, the factor is
   1.3³ ≈ 2.2. An engram that does not match cannot enter on links or use
   alone.
+- **Artifacts** come back as a list of their own (`artifacts.search_artifacts`).
+  There the same share and bound multiply the word score, among the best 50
+  matches. An artifact that holds every word asked still comes before one
+  that does not.
 - A question with a quoted phrase or exclusion is never lifted. A failure
   in the stage keeps the match order (savepoint).
 - `brief` is never primed and never lifted by activation: it records what

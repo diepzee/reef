@@ -536,7 +536,6 @@ async def test_no_memory_is_made(world, seed):
         "revisions",
         "jobs",
         "engram_embeddings",
-        "engram_access",
         "links",
     )
 

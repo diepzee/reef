@@ -228,9 +228,9 @@ async def test_activation_lift_survives_paired_overview_search(
     monkeypatch.setattr(get_settings().search, "spreading", False)
     calls = []
 
-    async def activated(principal, ids):
+    async def activated(principal, ids, kind="engram"):
         calls.append(ids)
-        return {rows[5].id: 1.0}
+        return {rows[5].id: 1.0} if kind == "engram" else {}
 
     monkeypatch.setattr(usage, "current_activations", activated)
     options = {

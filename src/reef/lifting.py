@@ -1,4 +1,4 @@
-"""Lift matching engrams using this session, readable links and the reader's use.
+"""Lift matching engrams and files using this session, readable links and the reader's use.
 
 All inputs are plain values. Nothing is read or stored here.
 """
@@ -116,7 +116,10 @@ def lift(
     activation: dict[UUID, float] | None = None,
     activation_lift: float = 0.0,
 ) -> tuple[list[tuple[str, UUID]], dict[UUID, Why]]:
-    """Sort engrams by a bounded lift while keeping every file in its slot.
+    """Sort engrams by a bounded lift, and files too when use counts.
+
+    Without ``activation`` every file keeps its slot: neither earlier results
+    nor links say anything about a file. With it, a file competes like an engram.
 
     :param candidates: matching rows, best first
     :param primed: weight from earlier searches
@@ -124,21 +127,24 @@ def lift(
     :param origins: contributions by the direct sender
     :param priming_lift: maximum factor added by priming
     :param spreading_lift: maximum factor added by spreading
-    :param activation: the reader's activation of the engrams they have used
+    :param activation: the reader's activation of what they have used, or None
+        when use does not count
     :param activation_lift: maximum factor added by the reader's own use
-    :returns: the new order and notes only for engrams that rose
+    :returns: the new order and notes only for engrams and files that rose
     """
+    moving = {"page"} if activation is None else {"page", "file"}
+    kinds = {row_id: kind for kind, row_id in candidates}
     places = {
         row_id: place
         for place, (kind, row_id) in enumerate(candidates, 1)
-        if kind == "page"
+        if kind in moving
     }
     used = {row_id: used_share(value) for row_id, value in (activation or {}).items()}
 
     def score(row_id: UUID) -> float:
         """Return a candidate's score from its place and its three shares.
 
-        :param row_id: the engram
+        :param row_id: the engram or file
         :returns: the score used for a stable sort
         """
         primed_share = min(1.0, primed.get(row_id, 0.0) / NEWEST_WEIGHT)
@@ -152,12 +158,12 @@ def lift(
 
     ordered = iter(sorted(places, key=score, reverse=True))
     ranking = [
-        (kind, next(ordered)) if kind == "page" else (kind, row_id)
-        for kind, row_id in candidates
+        (kinds[row_id := next(ordered)], row_id) if kind in moving else (kind, slot)
+        for kind, slot in candidates
     ]
     notes: dict[UUID, Why] = {}
     for place, (kind, row_id) in enumerate(ranking, 1):
-        if kind != "page" or place >= places[row_id]:
+        if kind not in moving or place >= places[row_id]:
             continue
         if not (primed.get(row_id, 0.0) or linked.get(row_id, 0.0) or row_id in used):
             continue

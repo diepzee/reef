@@ -69,6 +69,12 @@ scan page with no words, or only low-confidence noise, is stored empty.
 Space and account deletion take them by cascade. The full export puts
 each file's text beside it as `<filename>.txt`.
 
+### Use
+
+Opening or storing a file is logged for that person only, and lifts it a little
+in their searches. The lift fades, and nothing is deleted. See
+[usage-and-logs.md](usage-and-logs.md).
+
 ### What is logged
 
 Counts, page numbers, durations, file kind, error class. Never text,

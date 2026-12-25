@@ -45,7 +45,7 @@ One term per concept. The "Replaces" column lists words the documents used for t
 | **Cue** | Anything that starts a recall: the question itself, or a **learned cue** | seed, starting point | Retrieval cue |
 | **Learned cue** | Wording that Reef remembers as leading to an engram, learned from a failed search | cue row, miss | Cue-dependent recall |
 | **Priming** | Engrams used earlier in the session make related engrams easier to recall | session priming, session context | Priming |
-| **Activation** | How readily an engram comes to mind for one person, from how often and how recently they used it | heat, usage score, hot path | Activation |
+| **Activation** | How readily an engram, file or artifact comes to mind for one person, from how often and how recently they used it | heat, usage score, hot path | Activation |
 | **Spreading** | Activation passing from an engram to the engrams connected to it | graph expansion, spread | Spreading activation |
 | **Salience** | How much one event counts. A correction or explicit "remember this" counts three times a routine read or write | weight (of an access) | Salience |
 | **Active, resting, dormant** | The three states of an engram for one person. A dormant engram stays findable but drops to the end of the index | hot, warm, cold, tier, forgetting | Dormancy |

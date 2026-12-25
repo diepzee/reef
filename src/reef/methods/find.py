@@ -612,7 +612,7 @@ def _passage(hit: dict, author: str | None, updated_at: str) -> dict:
             item["page"] = page
             if page is not None:
                 item["ref"] += f"#page={page}"
-        return item
+        return item | _recall_path(hit)
     item = {
         "kind": "engram",
         "space": space,
@@ -984,7 +984,7 @@ async def _read_file(
     principal: Principal, space: str, key: str, page: int | None = None
 ) -> dict | None:
     """Read one stored file's description, a short-lived URL to its bytes and,
-    with reading switched on, the text Reef read from it.
+    with reading switched on, the text Reef read from it. Records the read.
 
     The text is read only once the file itself has been opened, so a file the
     caller may not open gives no text, and the same answer as no file.
@@ -999,6 +999,7 @@ async def _read_file(
     attachment = await get_attachment(principal, space, key)
     if attachment is None:
         return None
+    await usage.record(principal, attachment.id, AccessKind.READ, kind="file")
     ttl = get_settings().files.signed_url_ttl_seconds
     filename = attachment.filename or key.rsplit("/", 1)[-1]
     from reef.folders import folder_paths

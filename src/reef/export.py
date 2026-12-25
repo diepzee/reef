@@ -5,7 +5,8 @@ The original hand-run Markdown directory export remains available as
 same rendering with scoped Markdown/JSON downloads, plus a comprehensive ZIP
 which includes revision history and stored file bytes.
 
-``data/usage.json`` carries the stored kind and weight of each use, including
+``data/usage.json`` carries the stored kind and weight of each use of an
+engram, a file or an artifact, including
 ``correct`` and ``remember`` at weight 3. It contains only the requesting
 person's usage, also in shared spaces.
 """
@@ -687,9 +688,32 @@ async def build_full_dump(
             }
             for row in await Link.select().order_by(Link.recorded_at)
         ]
+        file_by_id = {file.id: file for file in files}
+        artifact_by_id = {row.id: row for row in await Artifact.objects()}
+
+        def subject(row: dict) -> dict:
+            """Name what a use was of, the way the rest of the dump does.
+
+            :param row: a row of the usage log
+            :returns: one of ``engram``, ``file`` and ``artifact``, as its key
+            """
+            if row["attachment_id"]:
+                file = file_by_id.get(row["attachment_id"])
+                return {
+                    "file": file
+                    and {"space": alias_by_space[file.space_id], "key": file.object_key}
+                }
+            if row["artifact_id"]:
+                kept = artifact_by_id.get(row["artifact_id"])
+                return {
+                    "artifact": kept
+                    and {"space": alias_by_space[kept.space_id], "artifact": kept.id}
+                }
+            return {"engram": named(row["engram_id"])}
+
         usage_payload = [
             {
-                "engram": named(row["engram_id"]),
+                **subject(row),
                 "via": row["via"],
                 "weight": row["weight"],
                 "session": row["session_id"],

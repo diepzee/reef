@@ -186,6 +186,7 @@ async def misses(principal: Principal) -> list[dict]:
         "ON a.person_id = s.person_id AND a.session_id = s.session_id "
         "AND a.via = 'read' AND a.accessed_at >= s.searched_at "
         "AND a.accessed_at < s.searched_at + interval '1 hour' "
-        "WHERE NOT (a.engram_id = ANY (s.engram_ids)) "
+        "WHERE a.engram_id IS NOT NULL "
+        "AND NOT (a.engram_id = ANY (s.engram_ids)) "
         "ORDER BY s.searched_at DESC, a.accessed_at"
     )

@@ -1,8 +1,9 @@
 """Artifacts in storage: what an assistant made, kept with every version.
 
 An artifact is a page, a chart, a diagram or a document. It lives in a space
-like an engram does, but it is never memory: nothing here makes a vector, a
-job or a usage record, and its source is never searched.
+like an engram does, but it is never memory: nothing here makes a vector or
+a job, and its source is never searched. The reader's own use of it is logged
+and lifts it a little among artifacts, see :mod:`reef.usage`.
 
 Every function here assumes it runs inside :func:`reef.db.transaction_scope`.
 """
@@ -16,7 +17,7 @@ from uuid import UUID, uuid4
 
 from piccolo.columns.defaults.timestamp import TimestampNow
 
-from reef import audit
+from reef import audit, lifting, usage
 from reef.access import (
     Principal,
     alias_map,
@@ -33,6 +34,7 @@ from reef.limits import (
 )
 from reef.links import replacement_refs
 from reef.models import (
+    AccessKind,
     Artifact,
     ArtifactKind,
     ArtifactSource,
@@ -320,6 +322,7 @@ async def save_artifact(
     sources_from: UUID | None = None,
     keeps_data: bool | None = None,
     folder: str | None = None,
+    via: AccessKind = AccessKind.WRITE,
 ) -> Artifact:
     """Keep a new artifact, or a further version of one.
 
@@ -341,6 +344,7 @@ async def save_artifact(
         take over, instead of ``based_on`` or those of the previous version
     :param folder: the path of its folder, whose missing parts are made; empty
         means Unsorted. None leaves an existing artifact where it is
+    :param via: how the save counts as a use by this person
     :raises ArtifactRefused: when it cannot be stored as asked
     :raises reef.folders.FolderError: for a folder path that is not one
     :raises reef.engrams.PrivateContentLeak: for personal text in a shared space
@@ -430,6 +434,7 @@ async def save_artifact(
             )
         )
     await Space.update({Space.version: Space.version + 1}).where(Space.id == space.id)
+    await usage.record(principal, saved.id, via, kind="artifact")
     return saved
 
 
@@ -579,7 +584,9 @@ async def search_artifacts(
 ) -> list[dict]:
     """Find the artifacts to show after the ordinary results of a search.
 
-    First those whose own title or description matches, best first. Places
+    First those whose own title or description matches, best first. With
+    ``REEF_SEARCH_ACTIVATION`` on, the reader's own use lifts a match as it
+    does an engram, but never past one that holds more of the words. Places
     left go to artifacts based on the engrams that were found.
 
     :param principal: who asks
@@ -601,15 +608,29 @@ async def search_artifacts(
     asked: dict[str, list[int]] = defaultdict(list)
     for index, question in enumerate(await _without_common_words(questions)):
         asked[question].append(index)
+    settings = get_settings().search
+    depth = max(limit, lifting.CANDIDATES) if settings.activation else limit
     ranks: dict[UUID, tuple] = {}
     found_for: dict[UUID, set[int]] = defaultdict(set)
     for question, indexes in asked.items():
-        for row in await Artifact.raw(
-            _MATCHES_SQL, question, question, list(space_ids.values()), limit
-        ):
-            rank = (row["every_word"], row["rank"], row["updated_at"])
-            ranks[row["id"]] = max(rank, ranks.get(row["id"], rank))
-            found_for[row["id"]].update(indexes)
+        rows = await Artifact.raw(
+            _MATCHES_SQL, question, question, list(space_ids.values()), depth
+        )
+        used = (
+            await usage.current_activations(
+                principal, [row["id"] for row in rows], "artifact"
+            )
+            if settings.activation
+            else {}
+        )
+        lifted = {}
+        for row in rows:
+            share = lifting.used_share(used[row["id"]]) if row["id"] in used else 0.0
+            rank = row["rank"] * (1 + settings.activation_lift * share)
+            lifted[row["id"]] = (row["every_word"], rank, row["updated_at"])
+        for found in sorted(lifted, key=lifted.get, reverse=True)[:limit]:
+            ranks[found] = max(lifted[found], ranks.get(found, lifted[found]))
+            found_for[found].update(indexes)
     chosen = sorted(ranks, key=lambda found: ranks[found], reverse=True)[:limit]
     if len(chosen) < limit and beside:
         for artifact_id, indexes in await _based_on(space_ids, beside):

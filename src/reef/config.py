@@ -319,7 +319,7 @@ class SearchSettings(BaseSettings):
     activation: bool = Field(
         False,
         description=(
-            "Let the reader's own recent and frequent use of an engram lift it "
+            "Let the reader's own recent and frequent use of an engram, file or artifact lift it "
             "a little in their searches. A server switch, with no choice per "
             "account. Not measured (RUG-155)."
         ),
@@ -349,7 +349,7 @@ class SearchSettings(BaseSettings):
     activation_lift: float = Field(
         0.3,
         ge=0,
-        description="The largest lift from the reader's own use of an engram. Not measured.",
+        description="The largest lift from the reader's own use. Not measured.",
     )
     log: bool = Field(
         False,

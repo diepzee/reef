@@ -193,6 +193,7 @@ async def load_fixture(
                 description=item.description,
                 store=store,
                 engram_path=item.engram,
+                via=None,
             )
             files += 1
     return len(fixture.engrams), files
