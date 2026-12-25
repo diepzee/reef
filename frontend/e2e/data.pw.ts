@@ -1159,7 +1159,9 @@ test.describe("Public /a link page with saved data", () => {
     await expect(inner.locator("#out")).toContainText("newer version");
     await page.getByRole("button", { name: "Reload" }).click();
     await expect(page.locator(".artifact-data-conflict")).toHaveCount(0);
-    // The old frame still says "newer version"; wait for the new one.
+    // Wait for the new version before looking inside: Chromium ends a read of the
+    // old frame with "page closed" when the page takes that frame away.
+    await expect(page.locator(".share-meta")).toContainText("v2");
     await expect(inner.locator("#out")).toHaveText("ready");
     await inner.locator("#read").click();
     await expect(inner.locator("#out")).toHaveText("OK:kept");
