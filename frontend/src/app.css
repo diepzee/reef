@@ -5287,12 +5287,31 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 }
 
-.files-type {
+.files-mark {
   flex: none;
-  width: 36px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   color: var(--muted);
+}
+
+.files-mark svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* On white in both themes: many images have a see-through background. */
+.files-mark img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  background: #fff;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
 }
 
 .files-name {
@@ -5657,11 +5676,11 @@ button.jumpstart-remove:hover:not(:disabled) {
     flex: 1 1 100%;
     flex-wrap: wrap;
     max-width: none;
-    margin-left: 46px;
+    margin-left: 38px;
   }
 
   .files-pick ~ .files-row-meta {
-    margin-left: 70px;
+    margin-left: 62px;
   }
 }
 
