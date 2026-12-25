@@ -127,16 +127,17 @@ function rows() {
   return screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
 }
 
-test("every space is listed with its folders under it, and what is in no folder comes last", async () => {
+test("what is in no folder is a line inside its own space, not a group beside the spaces", async () => {
   household = true;
-  show("/files?folder=unsorted");
+  show("/files?space=personal&folder=unsorted");
   await screen.findByText("household");
   expect(rows()).toEqual([
     ["personal3", "/files?space=personal"],
     ["House2", "/files?space=personal&folder=house"],
     ["Contracts2", "/files?space=personal&folder=contracts"],
+    ["Not in a folder1", "/files?space=personal&folder=unsorted"],
+    // No folders here, so no line that would repeat the 5.
     ["household5", "/files?space=household"],
-    ["Not in a folder6", "/files?folder=unsorted"],
   ]);
   expect(screen.getByText("Not in a folder").closest(".side-folder-line")!.className).toContain("active");
 });
@@ -149,10 +150,32 @@ test("the Artifacts tree leads to the Artifacts page and counts artifacts", asyn
     ["personal6", "/artifacts?space=personal"],
     ["House2", "/artifacts?space=personal&folder=house"],
     ["Contracts0", "/artifacts?space=personal&folder=contracts"],
+    ["Not in a folder4", "/artifacts?space=personal&folder=unsorted"],
     ["household0", "/artifacts?space=household"],
-    ["Not in a folder4", "/artifacts?folder=unsorted"],
   ]);
-  expect(screen.getByText("household").closest(".side-folder-line")!.className).toContain("active");
+  expect(screen.getByText("household").closest(".side-row")!.className).toContain("active");
+});
+
+test("the only space is listed too, in the row a space has under Spaces", async () => {
+  show();
+  const link = (await screen.findByText("personal")).closest("a")!;
+  expect(link.className).toBe("side-item");
+  expect(link.parentElement!.className).toContain("side-row");
+});
+
+test("a space folds its folders away, and one without folders has no arrow", async () => {
+  household = true;
+  show();
+  await screen.findByText("household");
+  expect(screen.queryByRole("button", { name: "Collapse household" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse personal" }));
+  expect(rows().map(([text]) => text)).toEqual(["personal3", "household5"]);
+  cleanup();
+  show();
+  await screen.findByText("household");
+  expect(screen.queryByTitle("House")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Expand personal" }));
+  expect(screen.getByTitle("House")).toBeDefined();
 });
 
 test("a tree marks nothing while the other page is open", async () => {

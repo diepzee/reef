@@ -645,9 +645,8 @@ a.topbar-crumb:hover {
 .side-newspace {
   display: block;
   /* Starts where a space's name starts, past the fold arrow's column. */
-  padding: 6px 8px 6px 23px;
-  margin-top: 4px;
-  font-size: var(--text-sm);
+  padding: 7px 8px 7px 23px;
+  font-size: var(--text-base);
   color: var(--muted);
   text-decoration: none;
   border-radius: var(--r-sm);
@@ -5523,9 +5522,11 @@ button.jumpstart-remove:hover:not(:disabled) {
   margin-top: 8px;
 }
 
-/* Spaces and folders unfolded under "Files" or "Artifacts" in the sidebar. */
+/* The spaces and their folders under "Files" or "Artifacts" in the sidebar. */
 .side-folders {
-  margin-bottom: 4px;
+  display: grid;
+  /* As far apart as the spaces under "Spaces". */
+  gap: 2px;
 }
 
 .side-folder-name {
@@ -5664,10 +5665,12 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 }
 
-/* One folder in the sidebar: fold arrow, icon, name, count. */
+/* One folder in the sidebar: fold arrow, icon, name, count. Its icon starts
+   where the name of an engram starts under a space. */
 .side-folder-line {
   display: flex;
   align-items: center;
+  padding-inline-start: 5px;
   border: 1px solid transparent;
   border-radius: var(--r-sm);
 }
@@ -5698,12 +5701,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
-}
-
-.side-folder-link.side-folder-space {
-  padding-inline-start: 8px;
-  color: var(--ink-secondary);
-  font-weight: 500;
 }
 
 .side-folder-line:hover .side-folder-link,

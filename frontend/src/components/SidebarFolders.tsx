@@ -2,21 +2,23 @@
  * The spaces and their folders, unfolded under "Files" or "Artifacts" in the
  * sidebar.
  *
- * It mirrors how a space unfolds into its engrams. Each row is a link to the
- * page showing that place. A folder is also a place to drop things on. Files
- * and artifacts share their folders, but each tree counts only its own kind.
+ * A space has the same row here as under "Spaces", and unfolds into its folders
+ * as it does there into its engrams. Each row is a link to the page showing that
+ * place. A folder is also a place to drop things on. Files and artifacts share
+ * their folders, but each tree counts only its own kind.
  */
 
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { apiSend } from "../api";
+import { FoldArrow } from "./FoldArrow";
 import { announceFoldersChanged, folderHref, useFolders, type FolderPage } from "../useFolders";
 
-/** Where the folded-shut folders of a tree are remembered, per browser. */
+/** Where the folded-shut spaces and folders of a tree are remembered, per browser. */
 const shutKey = (what: FolderPage) => `reef.${what}.foldersShut`;
 
-/** Read the remembered folded-shut folders. */
+/** Read them. */
 function readShut(what: FolderPage): Set<string> {
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(shutKey(what)) ?? "[]");
@@ -32,7 +34,7 @@ export function SidebarFolders({ what, onNavigate }: { what: FolderPage; onNavig
   const [over, setOver] = useState<string | null>(null);
   const [shut, setShut] = useState(() => readShut(what));
 
-  /** Fold a folder shut or open, and remember it. */
+  /** Fold a space or folder shut or open, and remember it. */
   function toggle(id: string) {
     setShut((previous) => {
       const next = new Set(previous);
@@ -43,11 +45,13 @@ export function SidebarFolders({ what, onNavigate }: { what: FolderPage; onNavig
     });
   }
 
+  /** Whether a space shows its folders. */
+  const unfolded = (name: string) => !shut.has(`space:${name}`);
+
   const params = new URLSearchParams(location.search);
   const here = location.pathname === `/${what}`;
   const space = here ? (params.get("space") ?? "") : "";
   const folder = here ? (params.get("folder") ?? "") : "";
-  const several = spaces.length > 1;
 
   /** Move what was dropped; the server refuses what the person may not do. */
   function drop(event: React.DragEvent, destination: string | null) {
@@ -82,20 +86,18 @@ export function SidebarFolders({ what, onNavigate }: { what: FolderPage; onNavig
     <div className="side-folders" role="group" aria-label={what === "files" ? "File folders" : "Artifact folders"}>
       {spaces.map((item) => (
         <div key={item.space}>
-          {/* The heading above already stands for the only space there is. */}
-          {several && (
-            <div className={`side-folder-line ${space === item.space && !folder ? "active" : ""}`}>
-              <Link
-                to={folderHref(what, item.space, "")}
-                className="side-folder-link side-folder-space"
-                onClick={onNavigate}
-              >
-                <span className="side-folder-name">{item.space}</span>
-                <span className="side-count">{what === "files" ? item.total_files : item.total_artifacts}</span>
-              </Link>
-            </div>
-          )}
-          {item.folders.map((entry) => {
+          <div className={`side-row ${space === item.space && !folder ? "active" : ""}`}>
+            {item.folders.length > 0 ? (
+              <FoldArrow name={item.space} open={unfolded(item.space)} toggle={() => toggle(`space:${item.space}`)} />
+            ) : (
+              <span className="side-twist side-twist-blank" aria-hidden="true" />
+            )}
+            <Link to={folderHref(what, item.space, "")} className="side-item" onClick={onNavigate}>
+              <span className="side-space-name">{item.space}</span>
+              <span className="side-count">{what === "files" ? item.total_files : item.total_artifacts}</span>
+            </Link>
+          </div>
+          {unfolded(item.space) && item.folders.map((entry) => {
             // Folders come parent first, so one pass knows every ancestor.
             const parents = new Map(item.folders.map((each) => [each.id, each.parent_id]));
             let above = entry.parent_id;
@@ -109,21 +111,11 @@ export function SidebarFolders({ what, onNavigate }: { what: FolderPage; onNavig
               <div
                 key={entry.id}
                 className={`side-folder-line ${folder === entry.id ? "active" : ""} ${over === entry.id ? "side-folder-over" : ""}`}
-                style={{ paddingInlineStart: `${6 + (entry.depth - 1) * 12}px` }}
+                style={{ paddingInlineStart: `${5 + (entry.depth - 1) * 12}px` }}
                 {...target(item.writable, entry.id, entry.id)}
               >
                 {hasChildren ? (
-                  <button
-                    type="button"
-                    className="side-twist"
-                    aria-expanded={open}
-                    aria-label={`${open ? "Collapse" : "Expand"} ${entry.name}`}
-                    onClick={() => toggle(entry.id)}
-                  >
-                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M4.5 2.5 8 6l-3.5 3.5" />
-                    </svg>
-                  </button>
+                  <FoldArrow name={entry.name} open={open} toggle={() => toggle(entry.id)} />
                 ) : (
                   <span className="side-twist side-twist-blank" aria-hidden="true" />
                 )}
@@ -142,36 +134,25 @@ export function SidebarFolders({ what, onNavigate }: { what: FolderPage; onNavig
               </div>
             );
           })}
+          {/* Only beside folders: without them it would repeat the space's own count. */}
+          {unfolded(item.space) && item.folders.length > 0 && (
+            <div
+              className={`side-folder-line ${space === item.space && folder === "unsorted" ? "active" : ""} ${over === `unsorted:${item.space}` ? "side-folder-over" : ""}`}
+              {...target(item.writable, `unsorted:${item.space}`, null)}
+            >
+              <span className="side-twist side-twist-blank" aria-hidden="true" />
+              <Link to={folderHref(what, item.space, "unsorted")} className="side-folder-link" onClick={onNavigate}>
+                {/* A tray: where things wait until they are filed. */}
+                <svg className="side-index-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M1.75 9.25 3.6 3.9a1 1 0 0 1 .95-.65h6.9a1 1 0 0 1 .95.65l1.85 5.35v2.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-2.5Zm0 0h3.5l.75 1.5h4l.75-1.5h3.5" />
+                </svg>
+                <span className="side-folder-name">Not in a folder</span>
+                <span className="side-count">{what === "files" ? item.unsorted_files : item.unsorted_artifacts}</span>
+              </Link>
+            </div>
+          )}
         </div>
       ))}
-      {/* One line for everything outside a folder, whatever its space. */}
-      {spaces.length > 0 && (
-        <div
-          className={`side-folder-line ${folder === "unsorted" ? "active" : ""} ${over === "unsorted" ? "side-folder-over" : ""}`}
-          style={{ paddingInlineStart: "6px" }}
-          {...target(spaces.some((item) => item.writable), "unsorted", null)}
-        >
-          {/* In line with the folders of one space, or with the names of several. */}
-          {!several && <span className="side-twist side-twist-blank" aria-hidden="true" />}
-          <Link
-            to={folderHref(what, several ? "" : (spaces[0]?.space ?? ""), "unsorted")}
-            className="side-folder-link"
-            onClick={onNavigate}
-          >
-            {/* A tray: where things wait until they are filed. */}
-            <svg className="side-index-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M1.75 9.25 3.6 3.9a1 1 0 0 1 .95-.65h6.9a1 1 0 0 1 .95.65l1.85 5.35v2.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1v-2.5Zm0 0h3.5l.75 1.5h4l.75-1.5h3.5" />
-            </svg>
-            <span className="side-folder-name">Not in a folder</span>
-            <span className="side-count">
-              {spaces.reduce(
-                (sum, item) => sum + (what === "files" ? item.unsorted_files : item.unsorted_artifacts),
-                0,
-              )}
-            </span>
-          </Link>
-        </div>
-      )}
     </div>
   );
 }
