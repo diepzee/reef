@@ -1,4 +1,17 @@
 /**
+ * Read a timestamp from the API.
+ *
+ * The server keeps UTC and mostly sends it without a zone. A browser would
+ * read that as local time, one or two hours off in Belgium.
+ *
+ * :param iso: an ISO 8601 timestamp, with or without a zone
+ * :returns: the moment, or an invalid date when the text is not a timestamp
+ */
+export function readTime(iso: string): Date {
+  return new Date(/T[\d:.]+$/.test(iso) ? `${iso}Z` : iso);
+}
+
+/**
  * Format an ISO timestamp as a short relative age, e.g. "3 h ago".
  *
  * Space and engram lists show "updated" times far more often than exact
@@ -11,7 +24,7 @@
  * :returns: a short relative-age string
  */
 export function relativeTime(iso: string): string {
-  const then = new Date(iso).getTime();
+  const then = readTime(iso).getTime();
   if (Number.isNaN(then)) {
     return iso;
   }
@@ -31,5 +44,5 @@ export function relativeTime(iso: string): string {
   if (days < 30) {
     return `${days} d ago`;
   }
-  return new Date(iso).toLocaleDateString();
+  return readTime(iso).toLocaleDateString();
 }

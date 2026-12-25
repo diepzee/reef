@@ -17,7 +17,7 @@ import { MoveTo } from "../components/MoveTo";
 import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
 import { FileFolders } from "./FileFolders";
 import { FOLDERS_CHANGED, announceFoldersChanged, useFolders } from "../useFolders";
-import { relativeTime } from "../relativeTime";
+import { readTime, relativeTime } from "../relativeTime";
 
 export type FileKind = "pdf" | "image" | "document" | "text" | "other";
 export type FileSort = "newest" | "oldest" | "name" | "largest";
@@ -351,7 +351,7 @@ function thumbnailOf(file: LibraryFile): string {
 
 /** Format an ISO timestamp as a readable local date and time for tooltips and details. */
 function fullDateOf(iso: string): string {
-  const parsed = new Date(iso);
+  const parsed = readTime(iso);
   if (Number.isNaN(parsed.getTime())) return iso;
   return parsed.toLocaleString(undefined, {
     year: "numeric",
@@ -367,7 +367,7 @@ export function dateBucketOf(
   iso: string,
   now: Date = new Date(),
 ): { id: string; label: string } {
-  const date = new Date(iso);
+  const date = readTime(iso);
   if (Number.isNaN(date.getTime())) return { id: "unknown", label: "Earlier" };
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();

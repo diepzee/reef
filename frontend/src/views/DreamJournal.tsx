@@ -3,6 +3,7 @@ import { ResourceLink } from "../components/ResourceLink";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet, apiSend } from "../api";
+import { readTime } from "../relativeTime";
 
 type Action = { action: string; kind: string; space: string; path?: string | null; undone: boolean; undo_note: string | null; can_undo: boolean };
 type Dream = { dream: string; at: string; status: string; reason_code?: string | null; spaces: Record<string, Record<string, number>>; actions: Action[]; can_undo: boolean };
@@ -100,7 +101,7 @@ export default function DreamJournal() {
     {dreams?.map((dream) => <section key={dream.dream} className="dream-card">
       <div className="dream-card-head">
         <div className="dream-card-meta">
-          <h2>{new Date(dream.at).toLocaleString()}</h2>
+          <h2>{readTime(dream.at).toLocaleString()}</h2>
           {dream.status && (
             <span className={`dream-status dream-status-${dream.status}`}>
               {STATUS_LABELS[dream.status] ?? dream.status}
