@@ -984,20 +984,6 @@ a.topbar-crumb:hover {
   color: var(--muted);
 }
 
-.index-shortcut {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-decoration: none;
-  padding: 4px 8px;
-  border-radius: var(--r-sm);
-}
-
-.index-shortcut:hover {
-  color: var(--ink);
-  background: var(--subtle);
-}
-
 .segview {
   display: inline-flex;
   gap: 2px;

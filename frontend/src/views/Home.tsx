@@ -98,20 +98,13 @@ export default function Home() {
   return (
     <div>
       <div className="spaces-head">
-        <h1>Spaces</h1>
+        <h1>Home</h1>
         {spaces && (
           <span className="spaces-meta">
             {spaces.length} {spaces.length === 1 ? "space" : "spaces"} ·{" "}
             {totalEngrams} {totalEngrams === 1 ? "engram" : "engrams"}
           </span>
         )}
-        <Link to="/connect" className="index-shortcut">Connect</Link>
-        <Link to="/index" className="index-shortcut">
-          Index
-        </Link>
-        <Link to="/export" className="index-shortcut">
-          Export
-        </Link>
         <div className="segview" role="tablist" aria-label="View">
           <button
             type="button"
