@@ -507,3 +507,54 @@ test("a crowded space names its best-connected engrams, and what the pointed one
   expect(names()).toEqual(["P59"]);
   expect(container.querySelector(".graph-node-pill-text")!.textContent).toBe("P20");
 });
+
+// --- Finding engrams -------------------------------------------------------
+
+test("a search lights the engrams it finds, names them, and says how many", () => {
+  const { container } = renderGraph([hub("personal", 60), space("home", 20)]);
+  const lit = () =>
+    [...container.querySelectorAll(".graph-draggable:not(.graph-dimmed) title")].map((title) => title.textContent);
+  const names = () => [...container.querySelectorAll(".graph-node-label")].map((label) => label.textContent);
+  const field = screen.getByRole("searchbox", { name: "Find engrams" });
+  const before = names();
+
+  fireEvent.change(field, { target: { value: "p12" } });
+  expect(lit()).toEqual(["personal/p12.md", "home/p12.md"]);
+  expect(names().sort()).toEqual(["P12", "P12"]);
+  expect(screen.getByRole("status").textContent).toBe("2 engrams found");
+  // The link of a found engram stays bright, so its place in the whole shows.
+  expect(container.querySelectorAll(".graph-edge-internal:not(.graph-dimmed)")).toHaveLength(1);
+
+  // Every word must be there, in any order; the name of the space counts too.
+  fireEvent.change(field, { target: { value: "HOME p12" } });
+  expect(lit()).toEqual(["home/p12.md"]);
+  expect(screen.getByRole("status").textContent).toBe("1 engram found");
+
+  fireEvent.change(field, { target: { value: "nowhere" } });
+  expect(lit()).toEqual([]);
+  expect(screen.getByRole("status").textContent).toBe("No engrams found");
+
+  fireEvent.keyDown(field, { key: "Escape" });
+  expect(lit()).toHaveLength(80);
+  expect(names()).toEqual(before);
+  expect(screen.getByRole("status").textContent).toBe("");
+});
+
+test("Enter in the search goes to the best-connected engram it found", () => {
+  renderGraph([hub("personal", 60)]);
+  const field = screen.getByRole("searchbox", { name: "Find engrams" });
+  fireEvent.change(field, { target: { value: "p5" } });
+  fireEvent.keyDown(field, { key: "Enter" });
+  // p5 and p50 to p59 match; all others link to p59.
+  expect(document.activeElement?.textContent).toContain("personal/p59.md");
+});
+
+test("a search says when an engram it found is too many to draw", () => {
+  renderGraph([hub("work", 400)]);
+  fireEvent.change(screen.getByRole("searchbox", { name: "Find engrams" }), { target: { value: "p399" } });
+  expect(screen.getByRole("status").textContent).toBe("1 engram found");
+  const hidden = Array.from({ length: 400 }, (_, i) => `work/p${i}.md`).find((name) => !screen.queryByText(name))!;
+  const word = hidden.slice(5);
+  fireEvent.change(screen.getByRole("searchbox", { name: "Find engrams" }), { target: { value: word } });
+  expect(screen.getByRole("status").textContent).toMatch(/not in the graph/);
+});
