@@ -49,8 +49,8 @@ export function ArtifactRows({ artifacts, showSpace = false, folderMark, pick }:
                   {" · "}
                 </>
               )}
+              {showSpace && `${artifact.space} · `}
               {relativeTime(artifact.updated_at)}
-              {showSpace && ` · ${artifact.space}`}
             </span>
           </Link>
         </li>

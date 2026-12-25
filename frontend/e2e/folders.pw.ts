@@ -71,8 +71,20 @@ async function serve(page: Page): Promise<void> {
 /** Nothing sticks out sideways, however long a folder's name is. */
 async function noOverflow(page: Page): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  for (const row of await page.locator(".page-row").all()) {
+  for (const row of await page.locator(".page-row, .files-row").all()) {
     expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+}
+
+/** Open every menu in turn; each must fit on the screen. */
+async function menusFit(page: Page): Promise<void> {
+  for (const button of await page.locator(".files-page .menu-button[aria-haspopup]").all()) {
+    await button.click();
+    const box = (await page.getByRole("menu").boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
   }
 }
 
@@ -87,11 +99,15 @@ for (const width of [1280, 390]) {
     await page.getByLabel("Destination folder").selectOption({ label: PATHS.rome! });
     await page.getByRole("button", { name: "Move", exact: true }).click();
     await expect(page.locator(".page-row-when").first()).toContainText("Trips/Rome");
-    await expect(page.getByLabel("Choose folder")).toContainText("Unsorted (0)");
     await noOverflow(page);
+    await menusFit(page);
+    const title = page.locator("h1 .menu-button-text");
+    expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath("artifacts.png") });
 
-    await page.getByLabel("Choose folder").selectOption({ label: "Trips (2)" });
+    await page.getByRole("button", { name: "All artifacts, choose folder" }).click();
+    await expect(page.getByRole("menuitemradio", { name: "Unsorted (0)" })).toBeVisible();
+    await page.getByRole("menuitemradio", { name: "Trips (2)" }).click();
     await expect(page).toHaveURL(/folder=trips/);
     await page.reload();
     await expect(page.getByRole("link", { name: /Travel budget/ })).toBeVisible();
@@ -102,5 +118,25 @@ for (const width of [1280, 390]) {
     await expect(page.getByText("tickets.pdf").first()).toBeVisible();
     await page.screenshot({ path: info.outputPath("files.png") });
     await noOverflow(page);
+    await menusFit(page);
   });
 }
+
+test("a tick box waits for the pointer, the keyboard, or another tick", async ({ page, browserName }) => {
+  await serve(page);
+  await page.goto(`${harness.appOrigin}/app/artifacts`);
+  const [first, second] = [page.getByLabel("Select Route through Rome"), page.getByLabel("Select Travel budget")];
+  await expect(first).toHaveCSS("opacity", "0");
+  await page.getByRole("link", { name: /Route through Rome/ }).hover();
+  await expect(first).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(first).toHaveCSS("opacity", "0");
+  // From the last control before the list, Tab reaches the fold button and then the box.
+  await page.locator(".list-group-head button").first().focus();
+  // Safari only stops at tick boxes with Option held, unless its settings say otherwise.
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Space");
+  await expect(second).toHaveCSS("opacity", "1");
+});

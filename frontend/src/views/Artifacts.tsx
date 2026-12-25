@@ -1,4 +1,4 @@
-/** Every artifact from every space, plus those shared with you. */
+/** Every artifact from every space, plus those shared with you; laid out as the Files page. */
 
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -7,18 +7,64 @@ import { apiSend } from "../api";
 import { kindName } from "../artifactSvg";
 import { ArtifactRows } from "../components/ArtifactRows";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
+import { ListGroup, ListToolbar } from "../components/ListToolbar";
 import { MoveTo } from "../components/MoveTo";
 import { relativeTime } from "../relativeTime";
+import type { ArtifactMeta } from "../types";
 import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
 import { announceFoldersChanged, useFolders } from "../useFolders";
 import { useSharedArtifacts } from "../useSharedArtifacts";
 import { FileFolders } from "./FileFolders";
-import { folderSeenFrom } from "./Files";
+import { dateBucketOf, folderSeenFrom } from "./Files";
+
+type Sort = "newest" | "oldest" | "name";
+type Group = "date" | "space" | "kind" | "none";
+
+const SORTS: ReadonlyArray<{ value: Sort; label: string }> = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "name", label: "Name" },
+];
+
+/** Put artifacts in order; the server sends them newest first. */
+function sorted(artifacts: ArtifactMeta[], sort: Sort): ArtifactMeta[] {
+  if (sort === "newest") return artifacts;
+  if (sort === "oldest") return [...artifacts].reverse();
+  return [...artifacts].sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/** Divide artifacts over headings. Spaces and types go by name; dates keep the order of the list. */
+function grouped(artifacts: ArtifactMeta[], group: Group): { label: string; artifacts: ArtifactMeta[] }[] {
+  if (group === "none") return [{ label: "", artifacts }];
+  const groups = new Map<string, ArtifactMeta[]>();
+  for (const item of artifacts) {
+    const label =
+      group === "date"
+        ? dateBucketOf(item.updated_at).label
+        : group === "space"
+          ? item.space
+          : kindName(item.artifact_kind);
+    groups.set(label, [...(groups.get(label) ?? []), item]);
+  }
+  const found = [...groups].map(([label, items]) => ({ label, artifacts: items }));
+  return group === "date" ? found : found.sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** How many there are of each, by name. */
+function counts(names: string[]): { value: string; label: string; count: number }[] {
+  return [...new Set(names)]
+    .sort()
+    .map((name) => ({ value: name, label: name, count: names.filter((each) => each === name).length }));
+}
 
 export default function Artifacts() {
   const { artifacts, error } = useArtifacts();
   const { shared, error: sharedError } = useSharedArtifacts();
   const [search, setSearch] = useState("");
+  const [kind, setKind] = useState("");
+  const [sort, setSort] = useState<Sort>("newest");
+  const [groupChoice, setGroupChoice] = useState<Group | null>(null);
+  const [folded, setFolded] = useState<Set<string>>(new Set());
   // In the address, as on the Files page, so a link and the back button work.
   const [params, setParams] = useSearchParams();
   const space = params.get("space") ?? "";
@@ -31,11 +77,35 @@ export default function Artifacts() {
 
   const all = artifacts ?? [];
   const sharedAll = shared ?? [];
-  const spaces = [...new Set(all.map((artifact) => artifact.space))].sort();
   const openedPath =
     folderSpaces.flatMap((item) => item.folders).find((entry) => entry.id === folder)?.path ?? "";
-  const shown = inFolder(all, space, folder, openedPath).filter((item) => matchesWords(item, search));
-  const sharedShown = sharedAll.filter((item) => matchesWords(item, search));
+  // "Unsorted" is not a place in one space, so it goes together with a space filter.
+  const inOneFolder = folder !== "" && folder !== "unsorted";
+
+  const spaces = counts(all.map((item) => item.space));
+  const here = inFolder(all, space, folder, openedPath);
+  const sharedHere = space || folder ? [] : sharedAll;
+  const kinds = counts([
+    ...here.map((item) => kindName(item.artifact_kind)),
+    ...sharedHere.map((item) => kindName(item.kind)),
+  ]);
+  const shown = sorted(
+    here.filter((item) => matchesWords(item, search) && (!kind || kindName(item.artifact_kind) === kind)),
+    sort,
+  );
+  const sharedShown = sharedHere.filter(
+    (item) => matchesWords(item, search) && (!kind || kindName(item.kind) === kind),
+  );
+  const canGroupBySpace = spaces.length > 1 && !space;
+  const group: Group =
+    groupChoice === null || (groupChoice === "space" && !canGroupBySpace)
+      ? sort === "name"
+        ? "none"
+        : "date"
+      : groupChoice;
+  const groups = grouped(shown, group);
+  const allFolded = groups.length > 1 && groups.every((item) => folded.has(item.label));
+  const filtering = search.trim() !== "" || kind !== "" || (space !== "" && !inOneFolder);
   const hasAny = all.length > 0 || sharedAll.length > 0;
   const writable = new Set(folderSpaces.filter((item) => item.writable).map((item) => item.space));
   // Only what is on screen can be moved: a search must not hide a choice.
@@ -60,6 +130,21 @@ export default function Artifacts() {
     });
   }
 
+  function toggleGroup(label: string) {
+    setFolded((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(label)) next.add(label);
+      return next;
+    });
+  }
+
+  /** Drop the search and the filters. An open folder stays open. */
+  function clearFilters() {
+    setSearch("");
+    setKind("");
+    if (space && !inOneFolder) choose("", folder);
+  }
+
   /** Make a change to the folders; both lists then load again. */
   async function change(action: () => Promise<unknown>) {
     if (busy) return;
@@ -77,19 +162,17 @@ export default function Artifacts() {
   }
 
   return (
-    <div>
-      <div className="files-head">
-        <div>
-          <h1>Artifacts</h1>
-          <p className="muted">Charts, diagrams, pages and documents your assistants made for you.</p>
-        </div>
-        {artifacts && (
-          <span className="files-summary">
-            {all.length} {all.length === 1 ? "artifact" : "artifacts"}
-          </span>
-        )}
-      </div>
-
+    <div className={`files-page ${chosen.length > 0 ? "files-picking" : ""}`}>
+      <FileFolders
+        what="artifacts"
+        spaces={folderSpaces}
+        space={space}
+        folder={folder}
+        choose={choose}
+        run={change}
+        busy={busy}
+        shown={artifacts && { artifacts: shown.length + sharedShown.length }}
+      />
       {error && <div className="notice">{error}</div>}
       {sharedError && <div className="notice">{sharedError}</div>}
       {!error && artifacts === null && <p className="muted">Loading…</p>}
@@ -102,15 +185,6 @@ export default function Artifacts() {
 
       {hasAny && (
         <>
-          <FileFolders
-            what="artifacts"
-            spaces={folderSpaces}
-            space={space}
-            folder={folder}
-            choose={choose}
-            run={change}
-            busy={busy}
-          />
           {foldersFailed && <div className="notice">Could not load folders.</div>}
           {problem && (
             <div role="alert" className="notice">
@@ -147,79 +221,107 @@ export default function Artifacts() {
               onCancel={() => setMoving(false)}
             />
           )}
-          <div className="files-toolbar">
-            <input
-              type="search"
-              aria-label="Search artifacts"
-              placeholder="Search by title or description"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            {spaces.length > 1 && (
-              <div className="files-chips" role="group" aria-label="Filter by space">
-                {["", ...spaces].map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className={`files-chip ${space === name ? "files-chip-active" : ""}`}
-                    aria-pressed={space === name}
-                    onClick={() => choose(name, "")}
-                  >
-                    {name || "All spaces"}
-                    <span className="files-chip-count">
-                      {name ? all.filter((artifact) => artifact.space === name).length : all.length}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          {all.length > 0 &&
-            (shown.length > 0 ? (
-              <ArtifactRows
-                artifacts={shown}
-                showSpace
-                folderMark={(item) => folderSeenFrom(item, folder, openedPath)}
-                pick={
-                  writable.size > 0
-                    ? { selected, may: (item) => writable.has(item.space) && !busy, toggle }
-                    : undefined
-                }
-              />
-            ) : (
-              (folder || sharedShown.length === 0) && (
-                <p className="muted">
-                  {folder && !search.trim() ? "No artifacts in this folder." : "No artifact matches this."}
-                </p>
-              )
+          <ListToolbar
+            what="artifacts"
+            query={search}
+            search={setSearch}
+            type={
+              kinds.length > 1 || kind
+                ? {
+                    value: kind,
+                    choices: [
+                      { value: "", label: "All types", count: here.length + sharedHere.length },
+                      ...kinds,
+                      // A chosen type stays in the list where there are none of it.
+                      ...(kind && !kinds.some((item) => item.value === kind)
+                        ? [{ value: kind, label: kind, count: 0 }]
+                        : []),
+                    ],
+                    choose: setKind,
+                  }
+                : undefined
+            }
+            space={
+              spaces.length > 1
+                ? {
+                    value: space,
+                    choices: [{ value: "", label: "All spaces", count: all.length }, ...spaces],
+                    choose: (name) => choose(name, inOneFolder ? "" : folder),
+                  }
+                : undefined
+            }
+            sort={{ value: sort, choices: SORTS, choose: (value) => setSort(value as Sort) }}
+            group={{
+              value: group,
+              choices: [
+                { value: "date", label: "Date" },
+                ...(canGroupBySpace ? [{ value: "space", label: "Space" }] : []),
+                { value: "kind", label: "Type" },
+                { value: "none", label: "Nothing" },
+              ],
+              choose: (value) => {
+                setGroupChoice(value as Group);
+                setFolded(new Set());
+              },
+            }}
+            folding={
+              groups.length > 1
+                ? {
+                    folded: allFolded,
+                    toggle: () => setFolded(new Set(allFolded ? [] : groups.map((item) => item.label))),
+                  }
+                : undefined
+            }
+            clear={filtering ? clearFilters : undefined}
+          />
+          {shown.length > 0 &&
+            groups.map((item) => (
+              <ListGroup
+                key={item.label}
+                label={item.label}
+                folded={folded.has(item.label)}
+                toggle={() => toggleGroup(item.label)}
+              >
+                <ArtifactRows
+                  artifacts={item.artifacts}
+                  showSpace={spaces.length > 1 && !space && group !== "space"}
+                  folderMark={(each) => folderSeenFrom(each, folder, openedPath)}
+                  pick={
+                    writable.size > 0
+                      ? { selected, may: (each) => writable.has(each.space) && !busy, toggle }
+                      : undefined
+                  }
+                />
+              </ListGroup>
             ))}
+          {shown.length === 0 && sharedShown.length === 0 && (
+            <p className="muted">
+              {filtering ? "No artifact matches this." : "No artifacts in this folder."}
+            </p>
+          )}
 
-          {sharedAll.length > 0 && !space && !folder && (
+          {sharedShown.length > 0 && (
             <section className="shared-with-you" aria-label="Shared with you">
               <h2>Shared with you</h2>
-              {sharedShown.length > 0 ? (
-                <ul className="page-rows">
-                  {sharedShown.map((item) => (
-                    <li key={item.share_id} className="page-row">
-                      <Link
-                        to={`/shared/${encodeURIComponent(item.share_id)}`}
-                        className="page-row-link"
-                      >
-                        <span className="artifact-kind">{kindName(item.kind)}</span>
-                        <span className="page-row-text">
-                          <span className="page-row-title">{item.title}</span>
-                          <span className="page-row-desc">{item.description}</span>
-                        </span>
-                        <span className="page-row-when">
-                          {SHARE_LEVEL_LABELS[item.level]} · {relativeTime(item.created_at)}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">No shared artifact matches this.</p>
-              )}
+              <ul className="page-rows">
+                {sharedShown.map((item) => (
+                  <li key={item.share_id} className="page-row">
+                    <Link
+                      to={`/shared/${encodeURIComponent(item.share_id)}`}
+                      className="page-row-link"
+                    >
+                      <span className="artifact-kind">{kindName(item.kind)}</span>
+                      <span className="page-row-text">
+                        <span className="page-row-title">{item.title}</span>
+                        <span className="page-row-desc">{item.description}</span>
+                      </span>
+                      <span className="page-row-when">
+                        {SHARE_LEVEL_LABELS[item.level]} · {relativeTime(item.created_at)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </>
