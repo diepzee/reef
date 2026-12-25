@@ -874,10 +874,16 @@ async def test_usage_migration_keeps_engram_use_both_ways(drilled):
             with pytest.raises(asyncpg.CheckViolationError):
                 async with connection.transaction():
                     await connection.execute(add, owner, *wrong)
+        # As the role that migrates: a superuser would not notice row security.
+        await connection.execute("SET LOCAL ROLE reef")
         for statement in BACKWARDS:
             await connection.execute(statement)
+        await connection.execute("RESET ROLE")
         rows = await connection.fetch("SELECT * FROM engram_access")
         assert [dict(row) for row in rows] == [old]
+        assert await connection.fetchval(
+            "SELECT relforcerowsecurity FROM pg_class WHERE relname = 'engram_access'"
+        )
     finally:
         await transaction.rollback()
         await connection.close()

@@ -1,8 +1,9 @@
 """The usage log, and the activation computed from it.
 
 **What is recorded.** Real use only: an engram, a file or an artifact was
-opened, or written. One that merely appeared in a search result or in the index was not used, and
-recording it would teach the system that whatever it shows is what matters.
+opened, or written. One that merely appeared in a search result or in the
+index was not used, and recording it would teach the system that whatever it
+shows is what matters.
 
 **Whose it is.** One person's. The log and the activation are private to
 the person they describe, also for engrams in a shared space. Row security
@@ -31,13 +32,17 @@ Everything here assumes it runs inside :func:`reef.db.transaction_scope`.
 """
 
 import hashlib
+import logging
 from datetime import timedelta
 from uuid import UUID, uuid4
 
 from reef.access import Principal, arm
 from reef.config import get_settings
+from reef.db import DB
 from reef.jobs import REFRESH_ACTIVATION, enqueue
 from reef.models import AccessKind, EngramAccess
+
+log = logging.getLogger(__name__)
 
 #: How much each kind of use counts. A correction or something a person
 #: explicitly asked to have remembered counts three times a routine read or write.
@@ -136,23 +141,35 @@ async def record(
     # a read never waits: if the membership is being removed right now,
     # nothing is recorded. The lock is shared, so a person's other reads do
     # not wait for each other either.
+    #
+    # What can still go wrong is that the thing itself is being deleted. The
+    # insert then waits for that and is refused, so it runs in a savepoint:
+    # the use is dropped and the caller goes on.
     column, table = SUBJECTS[kind]
-    recorded = await EngramAccess.raw(
-        "WITH member AS MATERIALIZED ("
-        f"SELECT 1 FROM memberships m JOIN {table} e ON e.space_id = m.space_id "
-        "WHERE e.id = {} AND m.person_id = {} FOR KEY SHARE OF m SKIP LOCKED) "
-        f"INSERT INTO engram_access (id, person_id, {column}, via, weight, session_id) "
-        "SELECT {}, {}, {}, {}, {}, {} "
-        "WHERE EXISTS (SELECT 1 FROM member) RETURNING id",
-        subject_id,
-        principal.person_id,
-        uuid4(),
-        principal.person_id,
-        subject_id,
-        via.value,
-        WEIGHTS[via] if weight is None else weight,
-        current_session_id(),
-    )
+    savepoint = await DB.current_transaction.get().savepoint()
+    try:
+        recorded = await EngramAccess.raw(
+            "WITH member AS MATERIALIZED ("
+            f"SELECT 1 FROM memberships m JOIN {table} e ON e.space_id = m.space_id "
+            "WHERE e.id = {} AND m.person_id = {} FOR KEY SHARE OF m SKIP LOCKED) "
+            f"INSERT INTO engram_access (id, person_id, {column}, via, weight, session_id) "
+            "SELECT {}, {}, {}, {}, {}, {} "
+            "WHERE EXISTS (SELECT 1 FROM member) RETURNING id",
+            subject_id,
+            principal.person_id,
+            uuid4(),
+            principal.person_id,
+            subject_id,
+            via.value,
+            WEIGHTS[via] if weight is None else weight,
+            current_session_id(),
+        )
+    # Broad on purpose: whatever went wrong, the read or write must go on.
+    except Exception as error:  # noqa: BLE001
+        await savepoint.rollback_to()
+        log.warning("usage: a use was not recorded (%s)", type(error).__name__)
+        return
+    await savepoint.release()
     # Dreams and the stored snapshot are about engrams only.
     if recorded and kind == "engram":
         settings = get_settings().dream

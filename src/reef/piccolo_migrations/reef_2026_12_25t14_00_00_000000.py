@@ -2,7 +2,8 @@
 
 A row in ``engram_access`` is now about exactly one engram, file or artifact.
 Existing rows and their activation stay as they are. Leaving a space also
-erases the person's uses of its files and artifacts.
+erases the person's uses of its files and artifacts. A search is still only
+missed when an *engram* was opened after it.
 
 The previous release keeps working: it writes and reads rows about engrams only.
 Its activation job fails while there are rows about anything else, and runs
@@ -124,6 +125,29 @@ BEGIN
   END IF;
 END
 $reef$""",
+    """CREATE OR REPLACE FUNCTION public.reef_search_log_totals(p_days integer) RETURNS TABLE(searches bigint, misses bigint) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $reef$
+BEGIN
+    IF p_days IS NULL
+       OR p_days NOT BETWEEN 7 AND 89 THEN
+        RAISE EXCEPTION 'search log totals take 7 to 89 days'
+            USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    RETURN QUERY
+    SELECT count(*), count(*) FILTER (WHERE EXISTS (
+        SELECT 1 FROM public.engram_access a
+        WHERE a.person_id = s.person_id AND a.session_id = s.session_id
+          AND a.via = 'read' AND a.accessed_at >= s.searched_at
+          AND a.accessed_at < s.searched_at + interval '1 hour'
+          AND a.accessed_at < date_trunc('day', now() AT TIME ZONE 'UTC')
+          AND a.engram_id IS NOT NULL
+          AND NOT (a.engram_id = ANY (s.engram_ids))
+    ))
+    FROM public.search_log s
+    WHERE s.searched_at >= date_trunc('day', now() AT TIME ZONE 'UTC') - make_interval(days => p_days)
+      AND s.searched_at < date_trunc('day', now() AT TIME ZONE 'UTC')
+      AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.person_id = s.person_id);
+END
+$reef$""",
 ]
 
 BACKWARDS = [
@@ -173,9 +197,33 @@ BEGIN
   END IF;
 END
 $reef$""",
+    """CREATE OR REPLACE FUNCTION public.reef_search_log_totals(p_days integer) RETURNS TABLE(searches bigint, misses bigint) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $reef$
+BEGIN
+    IF p_days IS NULL
+       OR p_days NOT BETWEEN 7 AND 89 THEN
+        RAISE EXCEPTION 'search log totals take 7 to 89 days'
+            USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    RETURN QUERY
+    SELECT count(*), count(*) FILTER (WHERE EXISTS (
+        SELECT 1 FROM public.engram_access a
+        WHERE a.person_id = s.person_id AND a.session_id = s.session_id
+          AND a.via = 'read' AND a.accessed_at >= s.searched_at
+          AND a.accessed_at < s.searched_at + interval '1 hour'
+          AND a.accessed_at < date_trunc('day', now() AT TIME ZONE 'UTC')
+          AND NOT (a.engram_id = ANY (s.engram_ids))
+    ))
+    FROM public.search_log s
+    WHERE s.searched_at >= date_trunc('day', now() AT TIME ZONE 'UTC') - make_interval(days => p_days)
+      AND s.searched_at < date_trunc('day', now() AT TIME ZONE 'UTC')
+      AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.person_id = s.person_id);
+END
+$reef$""",
     ("DROP POLICY engram_access_select ON engram_access"),
     ("DROP POLICY engram_access_insert ON engram_access"),
+    ("ALTER TABLE engram_access NO FORCE ROW LEVEL SECURITY"),
     ("DELETE FROM engram_access WHERE engram_id IS NULL"),
+    ("ALTER TABLE engram_access FORCE ROW LEVEL SECURITY"),
     ("ALTER TABLE engram_access DROP COLUMN attachment_id, DROP COLUMN artifact_id"),
     ("ALTER TABLE engram_access ALTER COLUMN engram_id SET NOT NULL"),
     (

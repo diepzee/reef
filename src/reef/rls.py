@@ -1736,6 +1736,7 @@ BEGIN
           AND a.via = 'read' AND a.accessed_at >= s.searched_at
           AND a.accessed_at < s.searched_at + interval '1 hour'
           AND a.accessed_at < {_TODAY_UTC}
+          AND a.engram_id IS NOT NULL
           AND NOT (a.engram_id = ANY (s.engram_ids))
     ))
     FROM public.search_log s

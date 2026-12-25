@@ -1,14 +1,15 @@
 """Use of files and artifacts: logged, lifted and faded like that of engrams."""
 
+import asyncio
 import json
 from io import BytesIO
 from uuid import UUID
 from zipfile import ZipFile
 
 import pytest
-from conftest import MemoryStore, _login, caller_for, save_as, store_as
+from conftest import MemoryStore, _login, caller_for, save_as, store_as, wait_for_a_lock
 
-from reef import usage
+from reef import searchlog, usage
 from reef.access import arm
 from reef.attachments import S3ObjectStore, delete_attachment
 from reef.config import get_settings
@@ -425,3 +426,53 @@ async def test_the_download_names_used_files_and_artifacts(world, monkeypatch):
         {"file": {"space": "team", "key": file.object_key}},
         {"artifact": {"space": "team", "artifact": kept["artifact"]}},
     ]
+
+
+async def test_opening_a_file_is_never_a_missed_search(world, seed, monkeypatch):
+    """A miss is about engrams: a search that found only this file did well."""
+    alice, _, _ = world
+    [file] = await files(alice, 1)
+    kept = UUID((await keep(alice, "Tram chart"))["artifact"])
+    await forget_use(seed)
+    monkeypatch.setattr(usage, "current_session_id", lambda: "s")
+    await use(alice, "file", file.id)
+    await use(alice, "artifact", kept)
+    # Yesterday, because the totals count whole days.
+    await age(seed, 1)
+    await seed.execute(
+        "INSERT INTO search_log (id, person_id, query, engram_ids, session_id, searched_at) "
+        "SELECT gen_random_uuid(), $1, 'tram', '{}', 's', min(accessed_at) - interval '1 second' "
+        "FROM engram_access",
+        alice.id,
+    )
+    async with transaction_scope():
+        assert await searchlog.misses(caller_for(alice).principal) == []
+        [totals] = await Attachment.raw("SELECT * FROM reef_search_log_totals(7)")
+    assert totals["misses"] == 0
+
+
+@pytest.mark.parametrize("kind", ["file", "artifact"])
+async def test_opening_what_is_being_deleted_does_not_fail(world, seed, kind):
+    """The use is dropped, and the reader's own transaction goes on."""
+    alice, bob, _ = world
+    [file] = await files(alice, 1)
+    kept = UUID((await keep(alice, "Tram chart"))["artifact"])
+    table, item = {"file": ("attachments", file.id), "artifact": ("artifacts", kept)}[
+        kind
+    ]
+    deleting = seed.transaction()
+    await deleting.start()
+    await seed.execute(f"DELETE FROM {table} WHERE id = $1", item)
+
+    async def read() -> int:
+        """Record a use, and show that the transaction still works."""
+        async with transaction_scope():
+            principal = caller_for(bob).principal
+            await usage.record(principal, item, AccessKind.READ, kind=kind)
+            return (await Attachment.raw("SELECT 1 AS alive"))[0]["alive"]
+
+    reading = asyncio.create_task(read())
+    await wait_for_a_lock(seed)
+    await deleting.commit()
+    assert await reading == 1
+    assert await log(seed, bob) == []

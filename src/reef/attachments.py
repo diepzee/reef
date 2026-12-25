@@ -240,6 +240,7 @@ async def add_attachment(
     folder: str | None = None,
     jumpstart_batch: UUID | None = None,
     jumpstart_item: int | None = None,
+    via: AccessKind | None = AccessKind.WRITE,
 ) -> Attachment:
     """Store a file: pending row committed, bytes to storage, then flip to ready.
 
@@ -267,6 +268,7 @@ async def add_attachment(
     :param folder: optional folder path; missing folders are created
     :param jumpstart_batch: private drop, only supplied by the Jumpstart upload
     :param jumpstart_item: immutable manifest slot within that drop
+    :param via: how to record this as use, or None when no person did it
     :returns: the stored attachment, status READY
     """
     retired_keys = []
@@ -365,10 +367,8 @@ async def add_attachment(
             if jumpstart_batch is not None:
                 await jumpstart.claim(principal, attachment.id)
             await queue_reading(principal, attachment, data[:HEAD_BYTES])
-            if jumpstart_batch is None:
-                await usage.record(
-                    principal, attachment.id, AccessKind.WRITE, kind="file"
-                )
+            if via is not None and jumpstart_batch is None:
+                await usage.record(principal, attachment.id, via, kind="file")
             await onboarding.saved(principal)
     except (Exception, asyncio.CancelledError):
         if jumpstart_batch is not None:
