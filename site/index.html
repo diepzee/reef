@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reef — shared AI memory for you and your people</title>
-<meta name="description" content="reef is a shared, living memory for you and your people — one your AI assistant can read and write. Works with Claude, ChatGPT and Codex, over MCP or the CLI.">
+<title>reef — shared AI memory, files and artifacts</title>
+<meta name="description" content="Preserve what you grow: one place for what you know, the files you need and what your AI assistant makes. Share it with your people. Works with Claude, ChatGPT and Codex.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="180x180" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -15,12 +15,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="reef">
 <meta property="og:url" content="https://reefwith.me/">
-<meta property="og:title" content="reef — shared AI memory for you and your people">
-<meta property="og:description" content="reef is a shared, living memory for you and your people — one your AI assistant can read and write. Works with Claude, ChatGPT and Codex, over MCP or the CLI.">
+<meta property="og:title" content="reef — shared AI memory, files and artifacts">
+<meta property="og:description" content="Preserve what you grow: one place for what you know, the files you need and what your AI assistant makes. Share it with your people. Works with Claude, ChatGPT and Codex.">
 <meta property="og:image" content="https://reefwith.me/site/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The reef share card: the Single Fold graph mark beside &quot;Shared memory for you and your AI&quot;, on obsidian dark.">
+<meta property="og:image:alt" content="The reef share card: the Single Fold graph mark beside &quot;Preserve what you grow&quot;, on obsidian dark.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -42,9 +42,12 @@
       "url": "https://reefwith.me/",
       "applicationCategory": "ProductivityApplication",
       "operatingSystem": "Web, macOS, Linux, Windows",
-      "description": "A shared, living memory for a group of people and the AI assistants they talk to. Each circle of your life gets a space: a small wiki your assistant reads before it answers and writes back to as things change.",
+      "description": "One shared place for a group of people and the AI assistants they talk to. Each circle of your life gets a space. It holds a small wiki your assistant reads and updates, your files, and the charts, pages and documents your assistant makes.",
       "featureList": [
         "Shared memory across a household or team",
+        "Keeps charts, web pages and documents an assistant makes, with every version",
+        "Share one artifact with a link or an email address, and comment on it",
+        "Finds passages inside stored files, with the page",
         "Readable, editable wiki engrams rather than an opaque memory blob",
         "Connects over the Model Context Protocol (MCP)",
         "Works with Claude, ChatGPT and Codex",
@@ -336,6 +339,8 @@ main > .hero {
 .kept svg { display: block; width: 100%; height: auto; }
 .kept figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 0.875rem; }
 .kept figcaption span { color: var(--muted); }
+.chat-source { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13.5px; font-weight: 500; color: var(--accent); }
+.chat-source svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .space-card:nth-child(2) { margin-left: clamp(0px, 3vw, 36px); }
 .space-card:nth-child(3) { margin-left: clamp(0px, 6vw, 72px); }
 .space-name { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
@@ -444,6 +449,7 @@ footer a:hover { color: var(--ink); }
   .relay-link { width: 2px; height: 36px; transform-origin: center top; }
   .relay-link::after { right: -4px; top: auto; bottom: -5px; }
   .point-split, .promises, .steps, .traits { grid-template-columns: 1fr; }
+  #files .point-split > div { order: -1; }
   .nav-link { display: none; }
   footer { justify-content: center; text-align: center; }
 }
@@ -466,7 +472,7 @@ footer a:hover { color: var(--ink); }
   }
   main > #app .shot { margin-top: clamp(24px, 4vh, 56px); max-width: min(62rem, calc((100svh - 64px - 330px) * 1.6)); }
   main > #memory .traits { margin-top: clamp(28px, 5vh, 72px); gap: clamp(24px, 4vh, 56px) clamp(40px, 7vw, 104px); }
-  main > #yours .promises, main > #add .steps { margin-top: clamp(28px, 5vh, 64px); }
+  main > #yours .promises, main > #together .promises, main > #add .steps { margin-top: clamp(28px, 5vh, 64px); }
   main > .closing { padding-bottom: 28px; }
   main > .closing > .wrap { flex: 1; display: flex; flex-direction: column; }
   main > .closing h2 { margin-top: auto; }
@@ -566,8 +572,8 @@ footer a:hover { color: var(--ink); }
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg>
       </button>
     </div>
-    <h1>Preserve your memory.</h1>
-    <p class="lead"><span class="reef-name">reef</span> is one memory for you, your people and every assistant you use. <span class="promise">Grow it. Nurture it. Never start over.</span></p>
+    <h1>Preserve what you grow.</h1>
+    <p class="lead"><span class="reef-name">reef</span> keeps what you know, the files you need and what your assistants make. One place for you, your people and every assistant you use. <span class="promise">Nurture it. Share it. Never start over.</span></p>
     <div class="hero-actions">
       <a class="btn" href="#add">Connect your assistant</a>
       <a class="btn btn-secondary" href="/docs">Read the docs</a>
@@ -615,11 +621,69 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point point-tinted slide" id="spaces">
+<section class="point point-tinted slide" id="artifacts">
   <div class="wrap point-split">
     <div>
-      <h2>A memory you share with your people.</h2>
-      <p class="lead">Give every &ldquo;we&rdquo; in your life a space: your household, your team, the trip you are planning. Everyone you invite starts from the same picture, and so do their assistants.</p>
+      <h2>Keep what your assistant makes.</h2>
+      <p class="lead">A chart, a web page, a document or slides: ask your assistant to keep it in <span class="reef-name">reef</span>. We call that an artifact.</p>
+      <p class="lead">Open it later from another assistant and change one number. Or fix a word yourself. Every version is kept, so you can always go back.</p>
+    </div>
+    <figure class="kept">
+      <svg viewBox="0 0 360 170" role="img" aria-label="A bar chart of rowing sessions: Monday 4, Wednesday 7, Saturday 9">
+        <line x1="10" y1="140" x2="350" y2="140" stroke="var(--hairline)"/>
+        <g fill="var(--accent)"><rect x="40" y="84" width="60" height="56"/><rect x="150" y="42" width="60" height="98"/><rect x="260" y="14" width="60" height="126"/></g>
+        <g fill="var(--muted)" font-size="13" text-anchor="middle"><text x="70" y="160">Mon</text><text x="180" y="160">Wed</text><text x="290" y="160">Sat</text></g>
+      </svg>
+      <figcaption><b>Rowing sessions</b><span>Version 3, made in Claude and changed in Codex</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="point slide" id="together">
+  <div class="wrap">
+    <h2>Not a file you send around.</h2>
+    <p class="lead">What your assistant makes stays alive. Your people can use it, comment on it and make it better.</p>
+    <div class="promises">
+      <div>
+        <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg></div>
+        <h3>Share just that one</h3>
+        <p>Send a link that anyone can open, without an account. Or invite one person by email address to view, comment or change it. The rest of your space stays closed.</p>
+      </div>
+      <div>
+        <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></div>
+        <h3>Say what should change</h3>
+        <p>Select a sentence and leave a comment. Then ask your assistant to go through the comments. It makes the changes and closes what is done.</p>
+      </div>
+      <div>
+        <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 13l1.5 1.5L8 12M4 20l1.5 1.5L8 19"/><path d="M12 6h8M12 13h8M12 20h8"/></svg></div>
+        <h3>Let it remember</h3>
+        <p>Ask for a chore list, a poll or a tracker that keeps what you enter. Tick something off, and it is still ticked off for everyone tomorrow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="point point-tinted slide" id="files">
+  <div class="wrap point-split">
+    <figure class="chat">
+      <figcaption class="chat-who"><b>You</b>, in any assistant</figcaption>
+      <p class="bubble bubble-said">Does the boiler warranty cover the pump?</p>
+      <p class="bubble bubble-reply">Yes, for five years, if it is serviced every year.</p>
+      <p class="chat-source"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>boiler-warranty.pdf, page 3</p>
+    </figure>
+    <div>
+      <h2>Ask your files, too.</h2>
+      <p class="lead">Store the contract, the manual or a photo of the letter. <span class="reef-name">reef</span> reads the text inside, so your assistant finds the passage and tells you the page.</p>
+      <p class="lead">It reads PDF, Word, Excel, PowerPoint and scans of printed text, all on <span class="reef-name">reef</span>&rsquo;s own servers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="point slide" id="spaces">
+  <div class="wrap point-split">
+    <div>
+      <h2>A place you share with your people.</h2>
+      <p class="lead">Give every &ldquo;we&rdquo; in your life a space: your household, your team, the trip you are planning. It holds what you know together, your files and what your assistants made. Everyone you invite starts from the same picture, and so do their assistants.</p>
       <p class="lead">Your personal space stays yours alone.</p>
     </div>
     <div class="space-stack" aria-hidden="true">
@@ -639,32 +703,14 @@ footer a:hover { color: var(--ink); }
   </div>
 </section>
 
-<section class="point point-centered slide" id="app">
+<section class="point point-tinted point-centered slide" id="app">
   <div class="wrap">
-    <h2>Read everything it knows.</h2>
-    <p class="lead">No hidden memory. Each thing <span class="reef-name">reef</span> remembers is an engram: a plain page you can open, correct and roll back. What your assistant knows is exactly what you see.</p>
+    <h2>See everything it holds.</h2>
+    <p class="lead">No hidden memory. Each thing <span class="reef-name">reef</span> remembers is an engram: a plain page you can open, correct and roll back. Your files and artifacts sit right beside them.</p>
     <div class="shot">
-      <img class="shot-light" src="/site/app-light.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
-      <img class="shot-dark" src="/site/app-dark.png" alt="The reef web app: four spaces, with their engrams shown as a linked graph" width="1280" height="800" loading="lazy">
+      <img class="shot-light" src="/site/app-light.png" alt="The reef web app: four spaces with their engrams shown as a linked graph, and files and artifacts in the sidebar" width="1280" height="800" loading="lazy">
+      <img class="shot-dark" src="/site/app-dark.png" alt="The reef web app: four spaces with their engrams shown as a linked graph, and files and artifacts in the sidebar" width="1280" height="800" loading="lazy">
     </div>
-  </div>
-</section>
-
-<section class="point point-tinted slide" id="artifacts">
-  <div class="wrap point-split">
-    <div>
-      <h2>Keep what it makes, too.</h2>
-      <p class="lead">Your assistant made you a chart, a page or a document? Ask it to keep it in <span class="reef-name">reef</span>. Open it later from another assistant, change one number, or go back to the version before.</p>
-      <p class="lead">It lives in one of your spaces, so your people can open it as well.</p>
-    </div>
-    <figure class="kept">
-      <svg viewBox="0 0 360 170" role="img" aria-label="A bar chart of rowing sessions: Monday 4, Wednesday 7, Saturday 9">
-        <line x1="10" y1="140" x2="350" y2="140" stroke="var(--hairline)"/>
-        <g fill="var(--accent)"><rect x="40" y="84" width="60" height="56"/><rect x="150" y="42" width="60" height="98"/><rect x="260" y="14" width="60" height="126"/></g>
-        <g fill="var(--muted)" font-size="13" text-anchor="middle"><text x="70" y="160">Mon</text><text x="180" y="160">Wed</text><text x="290" y="160">Sat</text></g>
-      </svg>
-      <figcaption><b>Rowing sessions</b><span>Version 3, made in Claude and changed in Codex</span></figcaption>
-    </figure>
   </div>
 </section>
 
@@ -681,7 +727,7 @@ footer a:hover { color: var(--ink); }
       <div>
         <p class="trait-term">Recall</p>
         <h3>It starts from the gist</h3>
-        <p>Your assistant first gets a map of everything it may see, then pulls up only what this conversation needs.</p>
+        <p>Your assistant first gets a map of everything it may see, then pulls up only what this conversation needs. What you use often comes up sooner.</p>
       </div>
       <div>
         <p class="trait-term">Consolidation</p>
@@ -714,7 +760,7 @@ footer a:hover { color: var(--ink); }
       <div>
         <div class="promise-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
         <h3>Leave with everything</h3>
-        <p>The full export downloads every engram, artifact and file as ordinary files. Your memory outlives any service, including this one.</p>
+        <p>The full export downloads every engram, artifact and file as ordinary files. What you keep outlives any service, including this one.</p>
       </div>
     </div>
   </div>
