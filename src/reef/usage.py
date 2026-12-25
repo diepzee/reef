@@ -1,7 +1,7 @@
 """The usage log, and the activation computed from it.
 
-**What is recorded.** Real use only: an engram was opened, or written. An engram
-that merely appeared in a search result or in the index was not used, and
+**What is recorded.** Real use only: an engram, a file or an artifact was
+opened, or written. One that merely appeared in a search result or in the index was not used, and
 recording it would teach the system that whatever it shows is what matters.
 
 **Whose it is.** One person's. The log and the activation are private to
@@ -22,6 +22,10 @@ Activation changes as time passes, without any new use. The stored value
 is therefore a snapshot, refreshed by a job a little after each use. It is
 good for ordering one person's engrams against each other, which is what it
 is for. It is not comparable between people.
+
+Files and artifacts have the same log, weights and formula as engrams. Only
+their stored snapshot is left out, because search computes activation from the
+log and nothing else reads the snapshot.
 
 Everything here assumes it runs inside :func:`reef.db.transaction_scope`.
 """
@@ -45,6 +49,13 @@ WEIGHTS: dict[AccessKind, float] = {
     AccessKind.REMEMBER: 3.0,
 }
 
+#: What a use can be of: its column in the log and its table.
+SUBJECTS: dict[str, tuple[str, str]] = {
+    "engram": ("engram_id", "engrams"),
+    "file": ("attachment_id", "attachments"),
+    "artifact": ("artifact_id", "artifacts"),
+}
+
 #: The formula of the module docstring, over the rows of :data:`_USES_SQL`.
 #: Takes the youngest age in hours, minus the decay, and the window.
 _ACTIVATION_SQL = (
@@ -53,13 +64,21 @@ _ACTIVATION_SQL = (
     "FILTER (WHERE recency <= {}))"
 )
 
-#: One person's uses, each numbered from the engram's most recent one. Takes
-#: the person; a caller may add a condition before closing the subquery.
-_USES_SQL = (
-    "(SELECT engram_id, weight, accessed_at, row_number() OVER "
-    "(PARTITION BY engram_id ORDER BY accessed_at DESC) AS recency "
-    "FROM engram_access WHERE person_id = {}"
-)
+
+def _uses_sql(column: str) -> str:
+    """Select one person's uses, each numbered from its subject's latest one.
+
+    The SQL takes the person; a caller may add a condition before closing the
+    subquery.
+
+    :param column: a column of :data:`SUBJECTS`, never a caller's text
+    :returns: an open subquery with the subject as ``subject_id``
+    """
+    return (
+        f"(SELECT {column} AS subject_id, weight, accessed_at, row_number() OVER "
+        f"(PARTITION BY {column} ORDER BY accessed_at DESC) AS recency "
+        f"FROM engram_access WHERE {column} IS NOT NULL AND person_id = {{}}"
+    )
 
 
 def current_session_id() -> str | None:
@@ -86,16 +105,18 @@ def current_session_id() -> str | None:
 
 async def record(
     principal: Principal,
-    engram_id: UUID,
+    subject_id: UUID,
     via: AccessKind,
     *,
+    kind: str = "engram",
     weight: float | None = None,
 ) -> None:
-    """Record that the principal used an engram, and ask for a refresh.
+    """Record that the principal used something, and for an engram ask for a refresh.
 
-    :param principal: the person who used the engram
-    :param engram_id: the engram
+    :param principal: the person who used it
+    :param subject_id: the engram, file or artifact
     :param via: how it was used
+    :param kind: which of the three, a key of :data:`SUBJECTS`
     :param weight: explicit share of a read, or the existing kind's weight
     """
     await arm(principal)
@@ -115,34 +136,36 @@ async def record(
     # a read never waits: if the membership is being removed right now,
     # nothing is recorded. The lock is shared, so a person's other reads do
     # not wait for each other either.
+    column, table = SUBJECTS[kind]
     recorded = await EngramAccess.raw(
         "WITH member AS MATERIALIZED ("
-        "SELECT 1 FROM memberships m JOIN engrams e ON e.space_id = m.space_id "
+        f"SELECT 1 FROM memberships m JOIN {table} e ON e.space_id = m.space_id "
         "WHERE e.id = {} AND m.person_id = {} FOR KEY SHARE OF m SKIP LOCKED) "
-        "INSERT INTO engram_access (id, person_id, engram_id, via, weight, session_id) "
+        f"INSERT INTO engram_access (id, person_id, {column}, via, weight, session_id) "
         "SELECT {}, {}, {}, {}, {}, {} "
         "WHERE EXISTS (SELECT 1 FROM member) RETURNING id",
-        engram_id,
+        subject_id,
         principal.person_id,
         uuid4(),
         principal.person_id,
-        engram_id,
+        subject_id,
         via.value,
         WEIGHTS[via] if weight is None else weight,
         current_session_id(),
     )
-    if recorded:
+    # Dreams and the stored snapshot are about engrams only.
+    if recorded and kind == "engram":
         settings = get_settings().dream
         if settings.can_run:
             from reef.jobs import DREAM_GATHER, DREAM_TIME
 
-            for kind, enabled in (
+            for job, enabled in (
                 (DREAM_TIME, settings.time),
                 (DREAM_GATHER, settings.gather),
             ):
                 if enabled:
                     await enqueue(
-                        principal, kind, delay=timedelta(seconds=settings.delay_seconds)
+                        principal, job, delay=timedelta(seconds=settings.delay_seconds)
                     )
         await enqueue(
             principal,
@@ -175,11 +198,11 @@ async def refresh_activation(principal: Principal) -> int:
     stored = await EngramAccess.raw(
         "INSERT INTO engram_heat "
         "(id, person_id, engram_id, activation, accesses, last_access) "
-        "SELECT gen_random_uuid(), {}, engram_id, "
+        "SELECT gen_random_uuid(), {}, subject_id, "
         + _ACTIVATION_SQL
         + ", count(*), max(accessed_at) FROM "
-        + _USES_SQL
-        + ") AS uses GROUP BY engram_id RETURNING engram_id",
+        + _uses_sql("engram_id")
+        + ") AS uses GROUP BY subject_id RETURNING engram_id",
         principal.person_id,
         get_settings().usage.min_age_hours,
         -get_settings().usage.decay,
@@ -204,9 +227,9 @@ async def activations(principal: Principal) -> dict[UUID, float]:
 
 
 async def current_activations(
-    principal: Principal, engram_ids: list[UUID]
+    principal: Principal, subject_ids: list[UUID], kind: str = "engram"
 ) -> dict[UUID, float]:
-    """Compute the principal's activation of some engrams as it is now.
+    """Compute the principal's activation of some things as it is now.
 
     The same formula and settings as :func:`refresh_activation`, read from
     the usage log rather than from the stored snapshot, so a use counts at
@@ -214,21 +237,23 @@ async def current_activations(
     row security leaves only the person's own rows.
 
     :param principal: the person whose use counts
-    :param engram_ids: the engrams to compute for
-    :returns: engram id to activation; engrams the person never used are absent
+    :param subject_ids: the engrams, files or artifacts to compute for
+    :param kind: which of the three, a key of :data:`SUBJECTS`
+    :returns: id to activation; what the person never used is absent
     """
-    if not engram_ids:
+    if not subject_ids:
         return {}
+    column, _ = SUBJECTS[kind]
     rows = await EngramAccess.raw(
-        "SELECT engram_id, "
+        "SELECT subject_id, "
         + _ACTIVATION_SQL
         + " AS activation FROM "
-        + _USES_SQL
-        + " AND engram_id = ANY({}::uuid[])) AS uses GROUP BY engram_id",
+        + _uses_sql(column)
+        + f" AND {column} = ANY({{}}::uuid[])) AS uses GROUP BY subject_id",
         get_settings().usage.min_age_hours,
         -get_settings().usage.decay,
         get_settings().usage.window,
         principal.person_id,
-        engram_ids,
+        subject_ids,
     )
-    return {row["engram_id"]: float(row["activation"]) for row in rows}
+    return {row["subject_id"]: float(row["activation"]) for row in rows}

@@ -16,11 +16,11 @@ from uuid import UUID, uuid4
 
 import boto3
 
-from reef import onboarding
+from reef import onboarding, usage
 from reef.access import Principal, arm, resolve_space, resolve_writable_space
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.models import Attachment, AttachmentStatus, Engram
+from reef.models import AccessKind, Attachment, AttachmentStatus, Engram
 from reef.reading.kinds import HEAD_BYTES
 
 logger = logging.getLogger(__name__)
@@ -365,6 +365,10 @@ async def add_attachment(
             if jumpstart_batch is not None:
                 await jumpstart.claim(principal, attachment.id)
             await queue_reading(principal, attachment, data[:HEAD_BYTES])
+            if jumpstart_batch is None:
+                await usage.record(
+                    principal, attachment.id, AccessKind.WRITE, kind="file"
+                )
             await onboarding.saved(principal)
     except (Exception, asyncio.CancelledError):
         if jumpstart_batch is not None:

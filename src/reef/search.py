@@ -772,6 +772,7 @@ def _row_payload(
             "key": row["key"],
             "filename": display_name(row["filename"] or "", row["key"]),
             "page": page,
+            **({"why": row["why"]} if row.get("why") else {}),
         }
     else:
         payload = {**common, "path": row["path"], "title": row["title"]}
@@ -2335,11 +2336,15 @@ async def _lift_order(
                 else await links.neighbourhood(list(sources))
             )
             linked, origins = lifting.linked_weights(sources, neighbours, closed)
-        used: dict[UUID, float] = {}
+        used: dict[UUID, float] | None = None
         if activation and settings.activation:
-            used = await usage.current_activations(
-                principal, [row_id for kind, row_id in ranking if kind == "page"]
-            )
+            used = {}
+            for subject, wanted in (("engram", "page"), ("file", "file")):
+                used |= await usage.current_activations(
+                    principal,
+                    [row_id for kind, row_id in ranking if kind == wanted],
+                    subject,
+                )
         ordered, reasons = lifting.lift(
             ranking,
             primed,
@@ -2735,11 +2740,7 @@ async def _search_engrams(
                 row["dreaming"] = gather_notes[row["id"]]
             if row["kind"] == "page" and row["id"] in notes:
                 row.update(notes[row["id"]])
-            if (
-                row["kind"] == "page"
-                and row["id"] in why
-                and place < why[row["id"]]["place_by_match"]
-            ):
+            if row["id"] in why and place < why[row["id"]]["place_by_match"]:
                 row["why"] = why[row["id"]]
         await _record(log, principal, query, rows)
         if passages:
@@ -3125,8 +3126,7 @@ async def _paired_recall(
             if row["kind"] == "page" and row["id"] in baseline.notes:
                 row.update(baseline.notes[row["id"]])
             if (
-                row["kind"] == "page"
-                and row["id"] in baseline.why
+                row["id"] in baseline.why
                 and place < baseline.why[row["id"]]["place_by_match"]
             ):
                 row["why"] = baseline.why[row["id"]]

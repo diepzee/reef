@@ -398,7 +398,7 @@ async def schema():
         # know to drop them and compare their schema against their migration chain.
         await DB._run_in_new_connection("DROP TABLE IF EXISTS gather_provenance")
         await DB._run_in_new_connection(
-            "DROP TABLE IF EXISTS artifact_data_rates, artifact_data_consents, artifact_data, artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
+            "DROP TABLE IF EXISTS engram_access, artifact_data_rates, artifact_data_consents, artifact_data, artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
         )
         for statement in (
             drop_data_functions() + drop_comment_functions() + drop_share_functions()

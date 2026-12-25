@@ -22,6 +22,9 @@ Facts in it that matter belong in an engram.
 | "Go back to yesterday's" | `open` with `as_of` gives `version_then`; `undo` restores that number |
 | "Delete it" | `forget`, in two calls |
 
+- **Use.** Opening or changing an artifact is logged for that person only, and
+  lifts it a little among the artifacts they search. The lift fades. See
+  [usage-and-logs.md](usage-and-logs.md).
 - **Versions.** Every change adds a complete version. The app may add and read
   versions, never alter them. Two changes at once wait for each other. A
   replacement on an old version is refused.

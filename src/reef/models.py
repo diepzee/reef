@@ -33,6 +33,7 @@ from piccolo.columns import (
 )
 from piccolo.columns.defaults.timestamp import TimestampNow
 from piccolo.columns.defaults.timestamptz import TimestamptzNow
+from piccolo.columns.reference import LazyTableReference
 from piccolo.table import Table
 
 from reef.db import DB
@@ -502,6 +503,9 @@ class EngramAccess(Table, tablename="engram_access", db=DB):
     writes an engram. Appearing in a search result or in the index is not use
     and is not recorded.
 
+    A row names exactly one of an engram, a file or an artifact, by a raw
+    constraint. The table keeps the name it had when it held engrams only.
+
     Strictly per person. One member's reading habits in a shared space are
     not another member's business, so a person sees their own rows and
     nobody else's. See :func:`reef.rls.usage_statements`.
@@ -513,9 +517,18 @@ class EngramAccess(Table, tablename="engram_access", db=DB):
     """
 
     id = UUID(primary_key=True, default=uuid4)
-    # Both NOT NULL in the migrated schema; see Space.owner_person_id.
+    # NOT NULL in the migrated schema; see Space.owner_person_id.
     person_id = ForeignKey(Person, null=False)
-    engram_id = ForeignKey(Engram, null=False)
+    engram_id = ForeignKey(Engram, null=True, default=None)
+    attachment_id = ForeignKey(
+        Attachment, null=True, default=None, on_delete=OnDelete.cascade
+    )
+    artifact_id = ForeignKey(
+        LazyTableReference("Artifact", module_path="reef.models"),
+        null=True,
+        default=None,
+        on_delete=OnDelete.cascade,
+    )
     via = Varchar(choices=AccessKind, default=AccessKind.READ)
     weight = Real(default=1.0)
     session_id = Varchar(null=True, default=None)
@@ -993,7 +1006,6 @@ TABLES = [
     SpaceAppearance,
     Job,
     Link,
-    EngramAccess,
     EngramHeat,
     SearchLog,
     Onboarding,
@@ -1009,6 +1021,8 @@ TABLES = [
     DreamAction,
     GatherProvenance,
     Artifact,
+    # After what it refers to.
+    EngramAccess,
     ArtifactVersion,
     ArtifactSource,
     ArtifactShare,

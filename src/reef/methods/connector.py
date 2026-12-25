@@ -241,6 +241,7 @@ async def _file(principal: Principal, id: str, space: str, key: str) -> dict | N
     attachment = await get_attachment(principal, space, key)
     if attachment is None:
         return None
+    await usage.record(principal, attachment.id, AccessKind.READ, kind="file")
     from reef.folders import folder_paths
 
     paths = await folder_paths([attachment.space_id])

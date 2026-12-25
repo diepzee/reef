@@ -802,3 +802,82 @@ async def test_artifact_folder_migration_keeps_artifacts_both_ways(drilled):
     finally:
         await transaction.rollback()
         await connection.close()
+
+
+async def test_usage_migration_keeps_engram_use_both_ways(drilled):
+    """Old rows stay as they were; a rollback forgets only the new kinds."""
+    from uuid import uuid4
+
+    from reef.piccolo_migrations.reef_2026_12_25t14_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    owner, space, engram, file, artifact = (uuid4() for _ in range(5))
+    connection = await asyncpg.connect(
+        _admin_dsn(DRILL_DATABASE), statement_cache_size=0
+    )
+    transaction = connection.transaction()
+    await transaction.start()
+    try:
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        for statement, *values in (
+            (
+                "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
+                owner,
+                f"{owner}@example.test",
+            ),
+            (
+                "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,'used','shared',$2)",
+                space,
+                owner,
+            ),
+            (
+                "INSERT INTO engrams(id,space_id,path,title,body) VALUES($1,$2,'a.md','A','a')",
+                engram,
+                space,
+            ),
+            (
+                "INSERT INTO attachments(id,space_id,object_key,mime,byte_size,description) VALUES($1,$2,'k','text/plain',1,'f')",
+                file,
+                space,
+            ),
+            (
+                "INSERT INTO artifacts(id,space_id,title,kind,description,version) VALUES($1,$2,'Kept','markdown','Kept',1)",
+                artifact,
+                space,
+            ),
+            (
+                "INSERT INTO engram_access(id,person_id,engram_id,via,weight) VALUES(gen_random_uuid(),$1,$2,'read',1)",
+                owner,
+                engram,
+            ),
+        ):
+            await connection.execute(statement, *values)
+        old = dict(await connection.fetchrow("SELECT * FROM engram_access"))
+        # Twice: a deploy that is retried runs it again.
+        for statement in STATEMENTS * 2:
+            await connection.execute(statement)
+        assert dict(await connection.fetchrow("SELECT * FROM engram_access")) == {
+            **old,
+            "attachment_id": None,
+            "artifact_id": None,
+        }
+        add = (
+            "INSERT INTO engram_access(id,person_id,engram_id,attachment_id,artifact_id,via,weight) "
+            "VALUES(gen_random_uuid(),$1,$2,$3,$4,'read',1)"
+        )
+        await connection.execute(add, owner, None, file, None)
+        await connection.execute(add, owner, None, None, artifact)
+        for wrong in ((None, None, None), (engram, file, None)):
+            with pytest.raises(asyncpg.CheckViolationError):
+                async with connection.transaction():
+                    await connection.execute(add, owner, *wrong)
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        rows = await connection.fetch("SELECT * FROM engram_access")
+        assert [dict(row) for row in rows] == [old]
+    finally:
+        await transaction.rollback()
+        await connection.close()

@@ -722,6 +722,7 @@ async def _get_artifact(request: Request, principal: Principal) -> Response | di
         request.path_params["artifact"],
         None,
         None,
+        via=AccessKind.WEB,
     )
     if found:
         from reef.artifact_data import metadata
@@ -1126,12 +1127,28 @@ async def _delete_space(request: Request, principal: Principal) -> Response:
     return JSONResponse(outcome, background=BackgroundTask(erase_objects, keys))
 
 
-async def _get_file(request: Request, principal: Principal) -> Response:
+async def _open_file(request: Request, principal: Principal) -> Response:
+    """Send the browser to a file that the person opens or downloads.
+
+    :param request: the incoming request, as :func:`_get_file` takes it
+    :param principal: the authenticated person
+    :returns: what :func:`_get_file` returns
+    """
+    return await _get_file(request, principal, opened=True)
+
+
+async def _get_file(
+    request: Request, principal: Principal, *, opened: bool = False
+) -> Response:
     """Redirect to a signed URL for a stored file, after checking visibility.
+
+    By itself this serves the pictures inside an engram. Showing one is part
+    of reading that engram, not a use of the file.
 
     :param request: the incoming request, carrying ``space`` and ``key``
         path params
     :param principal: the authenticated person
+    :param opened: record that the person used the file
     :returns: a 302 redirect to the signed URL, or 404 if not visible
     """
     space = request.path_params["space"]
@@ -1139,6 +1156,8 @@ async def _get_file(request: Request, principal: Principal) -> Response:
     attachment = await get_attachment(principal, space, key)
     if attachment is None:
         return JSONResponse({"error": "not_found"}, status_code=404)
+    if opened:
+        await usage.record(principal, attachment.id, AccessKind.WEB, kind="file")
     settings = get_settings()
     url = await S3ObjectStore().signed_url(
         key,
@@ -1630,7 +1649,7 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/files/move", methods=["POST"])(
         api(_move_files, retry_on_deadlock=True)
     )
-    mcp.custom_route("/api/files/{space}/{key:path}", methods=["GET"])(api(_get_file))
+    mcp.custom_route("/api/files/{space}/{key:path}", methods=["GET"])(api(_open_file))
     # Existing rendered Markdown points here; keep it as a compatibility alias.
     mcp.custom_route("/api/images/{space}/{key:path}", methods=["GET"])(api(_get_file))
     # POST rather than GET: both return the caller's content in bulk, and a

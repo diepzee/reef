@@ -5,7 +5,8 @@ methods that open, correct, undo and forget.
 :func:`reef.methods.find.open` and by :mod:`reef.methods.maintain`, because a
 person says "change it" or "go back" whatever the thing is.
 
-**Not memory.** Nothing here records a use, makes a vector or queues a job.
+**Not memory.** Nothing here makes a vector or queues a job. Opening or saving
+one is logged as this person's use, see :mod:`reef.usage`.
 
 **Privacy.** Nothing an artifact says is logged. Its title appears only in
 the reply to the caller.
@@ -14,6 +15,7 @@ the reply to the caller.
 from datetime import datetime
 from uuid import UUID
 
+from reef import usage
 from reef.access import Principal, resolve_writable_space
 from reef.artifacts import (
     ArtifactRefused,
@@ -35,7 +37,7 @@ from reef.engrams import PrivateContentLeak
 from reef.methods import Caller, MethodError, forgetting, method
 from reef.methods.artifact_sharing import replace_shared, share_id
 from reef.methods.refusals import refusals
-from reef.models import Artifact, ArtifactVersion
+from reef.models import AccessKind, Artifact, ArtifactVersion
 from reef.shares import live_shares
 
 #: How many linking engrams the question before a deletion names.
@@ -203,8 +205,9 @@ async def read_artifact(
     as_of: str | None,
     *,
     links: bool = True,
+    via: AccessKind = AccessKind.READ,
 ) -> dict | None:
-    """Read one artifact with its complete source.
+    """Read one artifact with its complete source, and record that when it is read as it is now.
 
     :param principal: the caller, inside a transaction
     :param space: the caller's name for the space
@@ -212,6 +215,7 @@ async def read_artifact(
     :param moment: read it as it stood then, or None for now
     :param as_of: that moment as the caller wrote it
     :param links: also find the engrams that link to it
+    :param via: how the person reads it
     :returns: the artifact, or None when there is none, or none yet. Now, and
         not in the past, with ``linked_from``: the engrams that link to it,
         and ``folder`` unless it is in Unsorted
@@ -227,6 +231,8 @@ async def read_artifact(
     )
     if version is None:
         return None
+    if moment is None:
+        await usage.record(principal, current.id, via, kind="artifact")
     based_on = (await sources_of(principal, [version.id])).get(version.id)
     linked = await engrams_linking(current) if links and moment is None else []
     grants = await live_shares(principal, space, artifact) if moment is None else []
@@ -333,6 +339,7 @@ async def correct_artifact(
             message=message,
             artifact=artifact,
             expected_version=current.version,
+            via=AccessKind.CORRECT,
         )
 
 

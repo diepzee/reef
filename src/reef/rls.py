@@ -848,6 +848,12 @@ BEGIN
   DELETE FROM public.engram_access a USING public.engrams e
    WHERE a.engram_id = e.id AND e.space_id = p_space
      AND a.person_id = p_person;
+  DELETE FROM public.engram_access a USING public.attachments f
+   WHERE a.attachment_id = f.id AND f.space_id = p_space
+     AND a.person_id = p_person;
+  DELETE FROM public.engram_access a USING public.artifacts r
+   WHERE a.artifact_id = r.id AND r.space_id = p_space
+     AND a.person_id = p_person;
   DELETE FROM public.engram_heat h USING public.engrams e
    WHERE h.engram_id = e.id AND e.space_id = p_space
      AND h.person_id = p_person;
@@ -866,7 +872,7 @@ END
 """,
             returns="record",
             writes=("memberships", "persons"),
-            reads=("spaces", "engrams"),
+            reads=("spaces", "engrams", "attachments", "artifacts"),
             volatility="VOLATILE",
             language="plpgsql",
         ),
@@ -1595,6 +1601,13 @@ _USAGE_PREDICATE = f"person_id = {PRINCIPAL} AND engram_id IN (SELECT id FROM en
 after someone leaves a space: their old usage rows would otherwise go on
 naming engrams they may no longer see."""
 
+_ACCESS_PREDICATE = (
+    f"person_id = {PRINCIPAL} AND (engram_id IN (SELECT id FROM engrams) "
+    "OR attachment_id IN (SELECT id FROM attachments) "
+    "OR artifact_id IN (SELECT id FROM artifacts))"
+)
+"""The same for the log, which also holds uses of files and artifacts."""
+
 
 def usage_statements() -> list[str]:
     """Return idempotent DDL arming RLS on the usage log and activation.
@@ -1611,10 +1624,12 @@ def usage_statements() -> list[str]:
     rewritten. Deleting is allowed because a person may remove what Reef
     recorded about them.
 
-    Rows about an unreadable engram are hidden. Membership removal and
+    A row in the log is about one engram, one file or one artifact. Rows
+    about something the person cannot read are hidden. Membership removal and
     leaving both call ``reef_remove_member``, which deletes these rows and
     the membership in one function call within one transaction. Account and
-    engram deletion already erase them through foreign keys.
+    deletion of the engram, file or artifact already erase them through
+    foreign keys.
 
     Cleanup cannot see a row that is not committed yet. So whoever writes
     to these tables first locks the person's own membership row
@@ -1638,6 +1653,17 @@ def usage_statements() -> list[str]:
             "ALTER TABLE engram_access ADD CONSTRAINT engram_access_weight_sane "
             "CHECK (weight > 0 AND weight <= 10)"
         ),
+        "ALTER TABLE engram_access DROP CONSTRAINT IF EXISTS engram_access_one_subject",
+        (
+            "ALTER TABLE engram_access ADD CONSTRAINT engram_access_one_subject "
+            "CHECK (num_nonnulls(engram_id, attachment_id, artifact_id) = 1)"
+        ),
+        # The same reads for files and artifacts, and their deletion.
+        *(
+            f"CREATE INDEX IF NOT EXISTS engram_access_{kind} ON engram_access "
+            f"({kind}_id, person_id, accessed_at DESC) WHERE {kind}_id IS NOT NULL"
+            for kind in ("attachment", "artifact")
+        ),
         # What recomputing activation reads: one person's log, newest first
         # per engram.
         (
@@ -1655,11 +1681,11 @@ def usage_statements() -> list[str]:
         "DROP POLICY IF EXISTS engram_access_delete ON engram_access",
         (
             f"CREATE POLICY engram_access_select ON engram_access FOR SELECT "
-            f"USING ({_USAGE_PREDICATE})"
+            f"USING ({_ACCESS_PREDICATE})"
         ),
         (
             f"CREATE POLICY engram_access_insert ON engram_access FOR INSERT "
-            f"WITH CHECK ({_USAGE_PREDICATE})"
+            f"WITH CHECK ({_ACCESS_PREDICATE})"
         ),
         (
             f"CREATE POLICY engram_access_delete ON engram_access FOR DELETE "

@@ -8,8 +8,8 @@ log on since 23 November 2026 (PRs #151, #154).
 
 Almost nothing visible yet. These records exist to measure Reef and to
 let use shape ranking. Since 14 December 2026 search can give a small lift
-to engrams a person used often and recently; that is off by default
-(RUG-155). Each person can download their own rows, and
+to engrams a person used often and recently, and since RUG-216 to files and
+artifacts too. It is off by default and on in production (RUG-155). Each person can download their own rows, and
 deleting the account deletes them. Nobody else, operators included, reads
 another person's rows.
 
@@ -18,8 +18,15 @@ another person's rows.
 ### The usage log and activation (`src/reef/usage.py`)
 
 - **`engram_access`:** one row each time a person, or an assistant for
-  them, **opens or writes** an engram. Appearing in search results or the
-  index is not use and records nothing.
+  them, **opens or writes** an engram, a file or an artifact (RUG-216).
+  Exactly one of `engram_id`, `attachment_id` and `artifact_id` is set.
+  Appearing in search results or the index is not use and records nothing.
+- **For a file** that is: storing it, opening it through an assistant, and
+  opening or downloading it in the app. Its thumbnail, the preview panel
+  and a picture shown inside an engram do not count, nor does a file drop.
+- **For an artifact:** opening it, and saving, correcting or restoring a
+  version. An old version read with `as_of` does not count, and neither does
+  a view through a share by somebody outside the space.
 - **Weights** (`usage.WEIGHTS`): a read, write or web edit counts 1; a
   correction and a `remember` count 3 (PR #193).
 - Each row carries a digest of the assistant's session
@@ -28,6 +35,8 @@ another person's rows.
   base-level formula `ln(Σ weight × age^-0.5)` over the
   `REEF_USAGE_WINDOW` (50) most recent uses. The `refresh_activation` job
   recomputes it `REEF_USAGE_REFRESH_DELAY_SECONDS` (300 s) after a use.
+- **Files and artifacts have no row in `engram_heat`.** Their activation is
+  computed from the log when a search needs it. Dreaming does not count them.
 - **Search can rank by activation; nothing ranks by the stored
   snapshot.** With `REEF_SEARCH_ACTIVATION` on (off by default, not
   measured), `recall` and `search` give a small bounded lift from the
@@ -83,7 +92,7 @@ out, and return no person, query, session or time. Run them inside
 | `REEF_USAGE_WINDOW` | 50 | |
 | `REEF_USAGE_MIN_AGE_HOURS` | 1/60 | |
 | `REEF_USAGE_REFRESH_DELAY_SECONDS` | 300 | |
-| `REEF_SEARCH_ACTIVATION` | off | |
+| `REEF_SEARCH_ACTIVATION` | off | on |
 | `REEF_SEARCH_ACTIVATION_LIFT` | 0.3 | |
 
 Retention (90 days) is a constant in `rls.py`, not a setting: changing it
@@ -96,6 +105,7 @@ would weaken a promise on the privacy page.
 | 17 Nov 2026 | Usage and activation are private per person, also in shared spaces | Wouter | Reading habits are not other members' business |
 | 18 Nov 2026 | Searches are logged for everyone, 90 days, private; only totals across people | Wouter | Measure search on real questions |
 | 26 Nov 2026 | A correction counts three times, like "remember this" | Wouter | Both are explicit signals |
+| 25 Dec 2026 | Files and artifacts count and fade like engrams; dormancy waits for 90 days of log | Wouter (RUG-216) | A file opened every week should not lose to an engram beside it |
 | 28 Nov 2026 | Only opening and writing count as use, strictly | Wouter | Showing is not using |
 
 ## Measurements
