@@ -74,6 +74,12 @@ function show() {
   );
 }
 
+/** Open a menu by the start of its button's name, and pick an item in it. */
+function pick(menu: string, item: string) {
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${menu}`) }));
+  fireEvent.click(within(screen.getByRole("menu")).getByLabelText(item));
+}
+
 beforeEach(() => {
   folderAnswer = { spaces: [] };
   sent = [];
@@ -95,9 +101,9 @@ test("folder picker filters files and supports creating empty subfolders", async
   folders();
   show();
   await screen.findByText("one.txt");
-  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
+  pick("All files", "House (0)");
   await waitFor(() => expect(asked.some((path) => path.includes("folder=house"))).toBe(true));
-  fireEvent.click(screen.getByText("New subfolder"));
+  pick("Folder actions", "New subfolder");
   // Nothing is sent until the name is typed and saved.
   expect(sent).toHaveLength(0);
   fireEvent.change(screen.getByLabelText("New folder in House"), { target: { value: " Receipts " } });
@@ -118,22 +124,22 @@ test("selection moves several files through a keyboard accessible picker", async
 
 test("folder deletion confirms that files go to Unsorted", async () => {
   folders(); show(); await screen.findByText("one.txt");
-  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
-  fireEvent.click(screen.getByText("Delete folder"));
+  pick("All files", "House (0)");
+  pick("Folder actions", "Delete folder");
   const question = screen.getByRole("alertdialog");
   expect(question.textContent).toContain("Unsorted");
   expect(question.textContent).toContain("Nothing in them is deleted");
   // Cancel sends nothing.
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(sent).toHaveLength(0);
-  fireEvent.click(screen.getByText("Delete folder"));
+  pick("Folder actions", "Delete folder");
   fireEvent.click(screen.getByRole("button", { name: "Yes, delete folder" }));
   await waitFor(() => expect(sent[0]?.method).toBe("DELETE"));
 });
 
 test("with one space, a folder can be made without choosing the space first", async () => {
   folders(); show(); await screen.findByText("one.txt");
-  fireEvent.click(screen.getByText("New folder"));
+  pick("Folder actions", "New folder");
   fireEvent.change(screen.getByLabelText("New folder in personal"), { target: { value: "Work" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "personal", name: "Work", parent_id: null } }));
@@ -141,9 +147,8 @@ test("with one space, a folder can be made without choosing the space first", as
 
 test("viewers can browse folders but cannot select or change files", async () => {
   folders(false); show(); await screen.findByText("one.txt");
-  fireEvent.change(screen.getByLabelText("Choose folder"), { target: { value: JSON.stringify(["personal", "house"]) } });
-  expect(screen.queryByText("New subfolder")).toBeNull();
-  expect(screen.queryByText("Delete folder")).toBeNull();
+  pick("All files", "House (0)");
+  expect(screen.queryByRole("button", { name: "Folder actions" })).toBeNull();
   expect(screen.queryByLabelText("Select one.txt")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "one.txt" }));
   expect(screen.queryByText("Move to…")).toBeNull();
@@ -175,8 +180,8 @@ test("an open folder asks for its subfolders too and marks where each file sits"
   );
   const two = await screen.findByText("two.txt");
   expect(asked.some((path) => path.includes("folder=house") && path.includes("subfolders=true"))).toBe(true);
-  expect(two.closest("li")!.querySelector(".files-folder-chip")!.textContent).toBe("Contracts");
-  expect(screen.getByText("one.txt").closest("li")!.querySelector(".files-folder-chip")).toBeNull();
+  expect(two.closest("li")!.querySelector(".files-row-folder")!.textContent).toBe("Contracts");
+  expect(screen.getByText("one.txt").closest("li")!.querySelector(".files-row-folder")).toBeNull();
 });
 
 test("Unsorted does not ask for subfolders", async () => {
@@ -198,7 +203,7 @@ test("the chosen folder comes from the address", async () => {
     </MemoryRouter>,
   );
   await waitFor(() => expect(asked.some((path) => path.includes("folder=contracts") && path.includes("space=personal"))).toBe(true));
-  expect(await screen.findByText("New subfolder")).toBeDefined();
+  expect(await screen.findByRole("button", { name: "Contracts, choose folder" })).toBeDefined();
 });
 
 test("descriptions stay hidden until a row is expanded", async () => {
@@ -219,12 +224,10 @@ test("descriptions stay hidden until a row is expanded", async () => {
   // The name opens the preview panel; it is not a download link.
   const link = await screen.findByText("lease 2026.pdf");
   expect(link.getAttribute("href")).toBeNull();
-  expect(screen.getByText("Lease").getAttribute("href")).toBe(
-    "/s/personal/engram/contracts/lease.md",
-  );
-  expect(screen.getByText("1 kB")).toBeDefined();
-  expect(screen.getAllByText("1 file").length).toBeGreaterThanOrEqual(1);
-  // Description and reading status are kept out of the collapsed row.
+  expect(screen.getByText("1 file")).toBeDefined();
+  // The engram, size, description and reading status are kept out of the row.
+  expect(screen.queryByText("Lease")).toBeNull();
+  expect(screen.queryByText("1 kB")).toBeNull();
   expect(screen.queryByText(/signed apartment lease/)).toBeNull();
   expect(screen.queryByText("Read")).toBeNull();
 
@@ -236,6 +239,8 @@ test("descriptions stay hidden until a row is expanded", async () => {
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByText("The signed apartment lease with rent and notice terms.")).toBeDefined();
   expect(screen.getByText("Read")).toBeDefined();
+  expect(screen.getByText("1 kB")).toBeDefined();
+  expect(screen.getByText("Lease").getAttribute("href")).toBe("/s/personal/engram/contracts/lease.md");
   expect(screen.getByText("Open file").getAttribute("href")).toBe(
     "/api/files/personal/attachments/lease%202026.pdf",
   );
@@ -287,7 +292,7 @@ test("unnamed and path-like filenames never show storage keys or directory paths
   expect(screen.queryByText(/\/Users\/wouter/)).toBeNull();
 });
 
-test("search, space chips, kind chips and sort order go to the server", async () => {
+test("search, space, type and sort order go to the server", async () => {
   answer = () => ({
     total: 2,
     spaces: ["personal", "trip"],
@@ -301,14 +306,9 @@ test("search, space chips, kind chips and sort order go to the server", async ()
   show();
   await screen.findByText("lease.pdf");
 
-  // Multi-space defaults to grouping by space, with space filter chips.
-  const spaceBar = screen.getByRole("group", { name: "Filter by space" });
-  fireEvent.click(within(spaceBar).getByRole("button", { name: /trip/ }));
-
-  const kindBar = screen.getByRole("group", { name: "Filter by type" });
-  fireEvent.click(within(kindBar).getByRole("button", { name: /PDFs/ }));
-
-  fireEvent.change(screen.getByLabelText("Sort files"), { target: { value: "name" } });
+  pick("Space", "trip (1)");
+  pick("Type", "PDFs (1)");
+  pick("View", "Name");
   fireEvent.change(screen.getByLabelText("Search files"), { target: { value: " lease " } });
 
   await waitFor(() => {
@@ -319,9 +319,82 @@ test("search, space chips, kind chips and sort order go to the server", async ()
     expect(last.get("sort")).toBe("name");
     expect(last.get("offset")).toBe("0");
   });
+  // Each filter says in its own button what it does, and is undone there.
+  pick("Space: trip", "All spaces (2)");
+  pick("Type: PDFs", "All types (2)");
+  await waitFor(() => {
+    const last = new URLSearchParams(asked.at(-1)!.split("?")[1]);
+    expect([last.get("space"), last.get("kind"), last.get("q")]).toEqual([null, null, "lease"]);
+  });
 });
 
-test("one space gives no space filter and groups by type", async () => {
+test("a space filter goes together with Unsorted, but leaves an open folder", async () => {
+  folders();
+  folderAnswer.spaces.push({ ...folderAnswer.spaces[0]!, space: "trip", folders: [] });
+  answer = () => ({ total: 1, spaces: ["personal", "trip"], files: [file("one.txt")] });
+  /** The space and folder that were asked for last. */
+  const last = () => {
+    const params = new URLSearchParams(asked.at(-1)!.split("?")[1]);
+    return [params.get("space"), params.get("folder")];
+  };
+  show();
+  await screen.findByText("one.txt");
+  pick("All files", "Unsorted (4)");
+  pick("Space", "trip");
+  await waitFor(() => expect(last()).toEqual(["trip", "unsorted"]));
+  pick("Unsorted", "House (0)");
+  // The folder is in "personal", so the page goes there.
+  pick("House", "House/Contracts (0)");
+  await waitFor(() => expect(last()).toEqual(["personal", "contracts"]));
+  // Leaving a folder lets go of the space that came with it.
+  pick("Contracts", "Unsorted (4)");
+  await waitFor(() => expect(last()).toEqual([null, "unsorted"]));
+});
+
+test("without a chosen space, a new folder says which space it goes in", async () => {
+  folders();
+  folderAnswer.spaces.push({ ...folderAnswer.spaces[0]!, space: "trip", folders: [] });
+  show();
+  await screen.findByText("one.txt");
+  pick("Folder actions", "New folder in trip");
+  fireEvent.change(screen.getByLabelText("New folder in trip"), { target: { value: "Tickets" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/folders", body: { space: "trip", name: "Tickets", parent_id: null } }));
+});
+
+test("a folder moves into another one, or to the top level", async () => {
+  folders();
+  showAt("/files?space=personal&folder=contracts");
+  await screen.findByRole("button", { name: /^Contracts/ });
+  pick("Folder actions", "Move");
+  fireEvent.change(screen.getByLabelText("Move Contracts into"), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Move" }));
+  await waitFor(() => expect(sent).toContainEqual({ method: "PATCH", path: "/api/folders/contracts", body: { parent_id: null } }));
+});
+
+test("a menu works by keyboard, and leaves the keys of the preview alone", async () => {
+  answer = () => ({ total: 2, spaces: ["personal"], files: [file("one.txt"), file("two.txt")] });
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "one.txt" }));
+  const view = screen.getByRole("button", { name: "View" });
+  view.focus();
+  fireEvent.keyDown(view, { key: "ArrowDown" });
+  // It starts at the current choice.
+  expect(document.activeElement?.textContent).toBe("Newest");
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+  expect(document.activeElement?.textContent).toBe("Oldest");
+  fireEvent.keyDown(document.activeElement!, { key: "l" });
+  expect(document.activeElement?.textContent).toBe("Largest");
+  fireEvent.keyDown(document.activeElement!, { key: "End" });
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+  expect(document.activeElement?.textContent).toBe("Newest");
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(document.activeElement).toBe(view);
+  expect(screen.getByRole("complementary", { name: "Preview of one.txt" })).toBeDefined();
+});
+
+test("one space gives no space filter, and groups by type fold", async () => {
   answer = () => ({
     total: 2,
     spaces: ["personal"],
@@ -334,7 +407,8 @@ test("one space gives no space filter and groups by type", async () => {
   });
   show();
   await screen.findByText("lease.pdf");
-  expect(screen.queryByRole("group", { name: "Filter by space" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Space" })).toBeNull();
+  pick("View", "Type");
   // Group headers exist for both PDFs and Images and can be folded.
   const pdfToggle = screen.getByRole("button", { name: "PDFs", expanded: true });
   fireEvent.click(pdfToggle);
@@ -342,7 +416,7 @@ test("one space gives no space filter and groups by type", async () => {
   expect(screen.getByText("photo.png")).toBeDefined();
 });
 
-test("switching grouping between type, date and none reorganizes rows", async () => {
+test("switching grouping between date, space, type and nothing reorganizes rows", async () => {
   answer = () => ({
     total: 2,
     spaces: ["personal", "team"],
@@ -356,27 +430,37 @@ test("switching grouping between type, date and none reorganizes rows", async ()
   show();
   await screen.findByText("lease.pdf");
 
-  // Default multi-space grouping has space section toggles.
+  // By date to begin with, and no heading counts the files that happen to be loaded.
+  expect(screen.getByRole("heading", { level: 2 }).textContent).not.toMatch(/file/);
+  pick("View", "Space");
   expect(screen.getByRole("button", { name: "personal", expanded: true })).toBeDefined();
   expect(screen.getByRole("button", { name: "team", expanded: true })).toBeDefined();
 
-  const groupBar = screen.getByRole("group", { name: "Group files by" });
-  fireEvent.click(within(groupBar).getByRole("button", { name: "Type" }));
+  pick("View", "Type");
   expect(screen.getByRole("button", { name: "PDFs", expanded: true })).toBeDefined();
   expect(screen.getByRole("button", { name: "Text", expanded: true })).toBeDefined();
 
-  // Collapse all folds every group at once; Expand all brings them back.
-  fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+  pick("View", "Fold all");
   expect(screen.queryByText("lease.pdf")).toBeNull();
   expect(screen.queryByText("notes.txt")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+  pick("View", "Unfold all");
   expect(screen.getByText("lease.pdf")).toBeDefined();
   expect(screen.getByText("notes.txt")).toBeDefined();
 
-  fireEvent.click(within(groupBar).getByRole("button", { name: "None" }));
+  pick("View", "Nothing");
   expect(screen.queryByRole("button", { name: "PDFs", expanded: true })).toBeNull();
   expect(screen.getByText("lease.pdf")).toBeDefined();
   expect(screen.getByText("notes.txt")).toBeDefined();
+});
+
+test("sorted by size or name, files are not cut up by date, and size takes the place of age", async () => {
+  answer = () => ({ total: 1, spaces: ["personal"], files: [file("one.txt")] });
+  show();
+  await screen.findByText("one.txt");
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  pick("View", "Largest");
+  expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+  expect(await screen.findByText("1 kB")).toBeDefined();
 });
 
 test("a search says where it found a file when that is not the name", async () => {
@@ -541,7 +625,7 @@ test("a file opens in the preview panel: pictures shown, text read page by page"
 
   // The arrow keys walk the list; a missing thumbnail never loads the original.
   asked = [];
-  fireEvent.keyDown(window, { key: "ArrowDown" });
+  fireEvent.keyDown(window, { key: "ArrowUp" });
   const next = screen.getByRole("complementary", { name: "Preview of boiler.png" });
   expect(within(next).queryByRole("img")).toBeNull();
   expect(within(next).getByText("No preview available.")).toBeDefined();
@@ -607,8 +691,10 @@ test("an open folder lists its artifacts beside its files, and counts both", asy
   expect(link.getAttribute("href")).toBe("/s/personal/artifact/a");
   expect(link.textContent).toContain("Contracts · ");
   expect(await screen.findByText("one.txt")).toBeTruthy();
-  expect(screen.getByLabelText("Choose folder").textContent).toContain("House (1)");
-  expect(screen.getByLabelText("Choose folder").textContent).toContain("Unsorted (3)");
+  expect(screen.getByText("2 files, 1 artifact")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "House, choose folder" }));
+  expect(screen.getByLabelText("House (1)")).toBeTruthy();
+  expect(screen.getByLabelText("Unsorted (3)")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "nothing like it" } });
   expect(screen.queryByText("Rent plan")).toBeNull();
 });
@@ -618,7 +704,7 @@ test("Unsorted lists the artifacts without a folder, and a folder with only arti
   showAt("/files?space=personal&folder=unsorted");
   expect(await screen.findByText("Loose chart")).toBeTruthy();
   expect(screen.queryByText("Rent plan")).toBeNull();
-  await waitFor(() => expect(screen.getByText("0 files")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("0 files, 1 artifact")).toBeTruthy());
   expect(screen.queryByText("No files match.")).toBeNull();
 });
 

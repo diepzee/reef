@@ -300,7 +300,8 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
                 />
               ) : (
                 <ArtifactPreview
-                  key={artifact.version}
+                  // A new answer about saving starts the artifact again, as a new version does.
+                  key={`${artifact.version} ${data.withoutSaving}`}
                   kind={artifact.artifact_kind}
                   source={artifact.source}
                   title={artifact.title}

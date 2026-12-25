@@ -1,7 +1,7 @@
 /** The page with every artifact: search, filter by space, and the empty state. */
 
 import { afterEach, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { wholeApi } from "../testApi";
 
@@ -37,6 +37,12 @@ function show(address = "/artifacts") {
   render(<MemoryRouter initialEntries={[address]}><Artifacts /></MemoryRouter>);
 }
 
+/** Open a menu by the start of its button's name, and pick an item in it. */
+function choose(menu: string, item: string) {
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${menu}`) }));
+  fireEvent.click(within(screen.getByRole("menu")).getByLabelText(item));
+}
+
 function titles() {
   return [...document.querySelectorAll(".page-row-title")].map((title) => title.textContent);
 }
@@ -54,21 +60,45 @@ test("lists each with a link and what kind it is", async () => {
   const link = await screen.findByRole("link", { name: /Costs/ });
   expect(link.getAttribute("href")).toBe("/s/my%20team/artifact/a1");
   expect(link.textContent).toContain("Web page");
-  expect(link.textContent).toContain("my team");
-  // One space needs no filter.
-  expect(screen.queryByRole("group", { name: "Filter by space" })).toBeNull();
+  // One space needs no filter, and one type neither.
+  expect(screen.queryByRole("button", { name: "Space" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Type" })).toBeNull();
 });
 
 test("search and space narrow the list together", async () => {
   artifacts = [made("a", "home", "Costs"), made("b", "trip", "Costs"), made("c", "trip", "Route")];
   show();
-  fireEvent.click(await screen.findByRole("button", { name: /^trip/ }));
+  await screen.findAllByRole("link");
+  choose("Space", "trip (2)");
   expect(titles()).toEqual(["Costs", "Route"]);
   const search = screen.getByRole("searchbox");
   fireEvent.change(search, { target: { value: "day COSTS" } });
   expect(titles()).toEqual(["Costs"]);
   fireEvent.change(search, { target: { value: "nothing" } });
   expect(screen.getByText("No artifact matches this.")).toBeTruthy();
+});
+
+test("type, order and groups arrange the list", async () => {
+  artifacts = [made("a", "trip", "Route", "html"), made("b", "home", "Costs"), made("c", "home", "Budget")];
+  show();
+  await screen.findAllByRole("link");
+  // Newest first, under the month they were made in.
+  expect(titles()).toEqual(["Route", "Costs", "Budget"]);
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  choose("View", "Name");
+  expect(titles()).toEqual(["Budget", "Costs", "Route"]);
+  expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+  choose("View", "Space");
+  const headings = screen.getAllByRole("heading", { level: 2 }).map((each) => each.textContent);
+  expect(headings).toEqual(["home", "trip"]);
+  choose("View", "Fold all");
+  expect(titles()).toEqual([]);
+  choose("View", "Unfold all");
+  choose("Type", "Web page (1)");
+  expect(titles()).toEqual(["Route"]);
+  expect(screen.getByText("1 artifact")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(titles()).toHaveLength(3);
 });
 
 test("without artifacts it says how to get one", async () => {
@@ -120,12 +150,12 @@ test("the folder in the address decides what is listed, subfolders included", as
   show("/artifacts?space=home&folder=trips");
   await waitFor(() => expect(titles()).toEqual(["Packing", "Route"]));
   expect(screen.getByRole("link", { name: /Route/ }).textContent).toContain("Rome · ");
-  const picker = screen.getByLabelText("Choose folder");
+  fireEvent.click(screen.getByRole("button", { name: "Trips, choose folder" }));
   // Counts of artifacts, not of the files beside them.
-  expect([...picker.querySelectorAll("option")].map((option) => option.textContent)).toEqual([
-    "All artifacts", "Everything in home (3)", "Unsorted (1)", "Trips (2)", "Trips/Rome (1)",
+  expect(screen.getAllByRole("menuitemradio").map((item) => item.getAttribute("aria-label"))).toEqual([
+    "All artifacts (3)", "Unsorted (1)", "Trips (2)", "Trips/Rome (1)",
   ]);
-  fireEvent.change(picker, { target: { value: JSON.stringify(["home", "unsorted"]) } });
+  fireEvent.click(screen.getByLabelText("Unsorted (1)"));
   expect(titles()).toEqual(["Budget"]);
 });
 
@@ -154,6 +184,5 @@ test("a viewer sees the folders but selects and changes nothing", async () => {
   show("/artifacts?space=home&folder=trips");
   await waitFor(() => expect(titles()).toEqual(["Packing", "Route"]));
   expect(screen.queryByRole("checkbox")).toBeNull();
-  expect(screen.queryByText("New subfolder")).toBeNull();
-  expect(screen.queryByText("Delete folder")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Folder actions" })).toBeNull();
 });
