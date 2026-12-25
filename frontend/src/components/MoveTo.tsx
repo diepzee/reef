@@ -10,7 +10,7 @@ export function MoveTo({ what, count, spaces, busy, onMove, onCancel }: {
   /** The space everything chosen is in; empty when they are in several. */
   spaces: FolderSpace[];
   busy: boolean;
-  /** Gets the folder's id, or null for Unsorted. */
+  /** Gets the folder's id, or null for no folder. */
   onMove: (folder: string | null) => void;
   onCancel: () => void;
 }) {
@@ -32,7 +32,7 @@ export function MoveTo({ what, count, spaces, busy, onMove, onCancel }: {
           value={destination}
           onChange={(event) => setDestination(event.target.value)}
         >
-          <option value="">Unsorted</option>
+          <option value="">Not in a folder</option>
           {spaces.map((item) => (
             <optgroup key={item.space} label={item.space}>
               {item.folders.map((entry) => (

@@ -45,10 +45,10 @@ mock.module("../api", () => ({
 
 const { SidebarFolders } = await import("./SidebarFolders");
 
-function show(path = "/files") {
+function show(path = "/files", what: "files" | "artifacts" = "files") {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <SidebarFolders />
+      <SidebarFolders what={what} />
     </MemoryRouter>,
   );
 }
@@ -70,7 +70,7 @@ test("each folder links to the Files page showing it", async () => {
   const row = await screen.findByTitle("House/Contracts");
   expect(row.getAttribute("href")).toBe("/files?space=personal&folder=contracts");
   expect(row.closest(".side-folder-line")!.className).toContain("active");
-  expect(screen.getByText("Unsorted").closest("a")!.getAttribute("href")).toBe(
+  expect(screen.getByText("Not in a folder").closest("a")!.getAttribute("href")).toBe(
     "/files?space=personal&folder=unsorted",
   );
 });
@@ -88,9 +88,9 @@ test("dropping files on a folder moves them and reloads the tree", async () => {
   await waitFor(() => expect(asked).toBeGreaterThan(1));
 });
 
-test("dropping on Unsorted takes files out of their folder", async () => {
+test('dropping on "Not in a folder" takes files out of their folder', async () => {
   show();
-  fireEvent.drop((await screen.findByText("Unsorted")).closest("a")!, { dataTransfer: dragged });
+  fireEvent.drop((await screen.findByText("Not in a folder")).closest("a")!, { dataTransfer: dragged });
   await waitFor(() => expect(sent[0]?.body).toEqual({ keys: ["attachments/one.txt"], folder_id: null }));
 });
 
@@ -122,20 +122,56 @@ test("a folder with subfolders folds shut, and stays shut", async () => {
   expect(screen.getByTitle("House/Contracts")).toBeDefined();
 });
 
-test("several spaces share one Unsorted line, and only a space with folders is named", async () => {
+/** Every row of the tree, as its text and where it leads. */
+function rows() {
+  return screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
+}
+
+test("every space is listed with its folders under it, and what is in no folder comes last", async () => {
   household = true;
   show("/files?folder=unsorted");
-  const unsorted = (await screen.findByText("Unsorted")).closest("a")!;
-  expect(screen.getAllByText("Unsorted")).toHaveLength(1);
-  expect(unsorted.getAttribute("href")).toBe("/files?folder=unsorted");
-  expect(unsorted.textContent).toContain("10");
-  expect(unsorted.closest(".side-folder-line")!.className).toContain("active");
-  expect(screen.getByText("personal")).toBeDefined();
-  expect(screen.queryByText("household")).toBeNull();
+  await screen.findByText("household");
+  expect(rows()).toEqual([
+    ["personal3", "/files?space=personal"],
+    ["House2", "/files?space=personal&folder=house"],
+    ["Contracts2", "/files?space=personal&folder=contracts"],
+    ["household5", "/files?space=household"],
+    ["Not in a folder6", "/files?folder=unsorted"],
+  ]);
+  expect(screen.getByText("Not in a folder").closest(".side-folder-line")!.className).toContain("active");
 });
 
-test("a count holds the files and the artifacts, as the page it opens does", async () => {
-  show();
-  expect((await screen.findByTitle("House")).textContent).toBe("House4");
-  expect(screen.getByText("Unsorted").closest("a")!.textContent).toBe("Unsorted5");
+test("the Artifacts tree leads to the Artifacts page and counts artifacts", async () => {
+  household = true;
+  show("/artifacts?space=household", "artifacts");
+  await screen.findByText("household");
+  expect(rows()).toEqual([
+    ["personal6", "/artifacts?space=personal"],
+    ["House2", "/artifacts?space=personal&folder=house"],
+    ["Contracts0", "/artifacts?space=personal&folder=contracts"],
+    ["household0", "/artifacts?space=household"],
+    ["Not in a folder4", "/artifacts?folder=unsorted"],
+  ]);
+  expect(screen.getByText("household").closest(".side-folder-line")!.className).toContain("active");
+});
+
+test("a tree marks nothing while the other page is open", async () => {
+  show("/artifacts?space=personal&folder=house");
+  expect((await screen.findByTitle("House")).closest(".side-folder-line")!.className).not.toContain("active");
+});
+
+test("a dropped artifact moves in the Artifacts tree, and only there", async () => {
+  const artifact = {
+    getData: (type: string) => (type === "application/reef-artifacts" ? JSON.stringify(["a"]) : ""),
+  };
+  show("/files");
+  fireEvent.drop(await screen.findByTitle("House"), { dataTransfer: artifact });
+  cleanup();
+  show("/artifacts", "artifacts");
+  fireEvent.drop(await screen.findByTitle("House"), { dataTransfer: artifact });
+  await waitFor(() =>
+    expect(sent).toEqual([
+      { method: "POST", path: "/api/artifacts/move", body: { artifacts: ["a"], folder_id: "house" } },
+    ]),
+  );
 });

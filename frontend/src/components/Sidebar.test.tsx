@@ -157,6 +157,20 @@ test("Files folds open and shut with its own arrow", () => {
 test("on the Files page the folders are open until you fold them", () => {
   renderSidebar("/files");
   expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
+  expect(screen.queryByRole("group", { name: "Artifact folders" })).toBeNull();
+});
+
+test("Artifacts folds like Files, and each remembers its own choice", () => {
+  renderSidebar("/artifacts");
+  expect(screen.getByRole("group", { name: "Artifact folders" })).toBeDefined();
+  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Artifacts" }));
+  cleanup();
+  renderSidebar("/artifacts");
+  expect(screen.queryByRole("group", { name: "Artifact folders" })).toBeNull();
+  cleanup();
+  renderSidebar("/files");
+  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
 });
 
 test("the arrow on Spaces folds the list away, and this browser remembers it", () => {

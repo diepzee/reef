@@ -702,7 +702,7 @@ function FilePreview({
       </div>
 
       <div className="files-detail-actions files-preview-actions">
-        <span className="files-detail-folder">Folder: {file.folder?.path ?? "Unsorted"}</span>
+        <span className="files-detail-folder">{file.folder ? `Folder: ${file.folder.path}` : "Not in a folder"}</span>
         {onMove && (
           <button type="button" onClick={onMove}>
             Move to…
@@ -888,7 +888,7 @@ export default function Files() {
     setSelected(new Set());
   }
 
-  // "Unsorted" is not a place in one space, so it goes together with a space filter.
+  // "Not in a folder" is not a place in one space, so it goes together with a space filter.
   const inOneFolder = folder !== "" && folder !== "unsorted";
   const spaces = listing?.spaces ?? [];
   const hasMultipleSpaces = spaces.length > 1;
@@ -980,7 +980,7 @@ export default function Files() {
         choose={chooseFolder}
         run={change}
         busy={busy}
-        shown={listing && { files: listing.total, ...(artifactsHere.length > 0 && { artifacts: artifactsHere.length }) }}
+        shown={listing && listing.total}
       />
       {foldersFailed && <div className="notice">Could not load folders.</div>}
       {selected.size > 0 && !moveKeys && (
@@ -1074,7 +1074,9 @@ export default function Files() {
       {folder && artifactsError && <div className="notice">{artifactsError}</div>}
       {artifactsHere.length > 0 && (
         <section className="files-artifacts" aria-label="Artifacts in this folder">
-          <h2>Artifacts</h2>
+          <h2>
+            Artifacts <span className="list-total">{artifactsHere.length}</span>
+          </h2>
           <ArtifactRows
             artifacts={artifactsHere}
             showSpace={space === ""}

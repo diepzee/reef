@@ -40,13 +40,16 @@ export function announceFoldersChanged(): void {
   window.dispatchEvent(new window.Event(FOLDERS_CHANGED));
 }
 
-/** The address of the Files page showing one folder of one space. */
-export function folderHref(space: string, folder: string): string {
+/** A folder holds both kinds; each has its own page and its own tree. */
+export type FolderPage = "files" | "artifacts";
+
+/** The address of a page showing one folder of one space. */
+export function folderHref(page: FolderPage, space: string, folder: string): string {
   const params = new URLSearchParams();
   if (space) params.set("space", space);
   if (folder) params.set("folder", folder);
   const query = params.toString();
-  return query ? `/files?${query}` : "/files";
+  return query ? `/${page}?${query}` : `/${page}`;
 }
 
 /**

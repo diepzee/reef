@@ -47,6 +47,7 @@ function parseLocation(pathname: string): { space: string | null; engram: string
 
 /** Where the reader's own choice to fold a section open or shut is kept. */
 const FILES_FOLD_KEY = "reef.sidebar.filesOpen";
+const ARTIFACTS_FOLD_KEY = "reef.sidebar.artifactsOpen";
 const SPACES_FOLD_KEY = "reef.sidebar.spacesOpen";
 
 /** Read such a choice; null when the reader never made one. */
@@ -102,6 +103,13 @@ export function Sidebar({
   const foldFiles = useCallback((open: boolean) => {
     window.localStorage.setItem(FILES_FOLD_KEY, String(open));
     setFilesFold(open);
+  }, []);
+
+  const [artifactsFold, setArtifactsFold] = useState(() => readFold(ARTIFACTS_FOLD_KEY));
+  const artifactsOpen = artifactsFold ?? location.pathname === "/artifacts";
+  const foldArtifacts = useCallback((open: boolean) => {
+    window.localStorage.setItem(ARTIFACTS_FOLD_KEY, String(open));
+    setArtifactsFold(open);
   }, []);
 
   const [spacesOpen, setSpacesOpen] = useState(() => readFold(SPACES_FOLD_KEY) ?? true);
@@ -349,17 +357,19 @@ export function Sidebar({
           </Link>
         )}
 
+        {/* The heading is the way to all of them; its arrow folds the folders. */}
         <div className="side-label side-label-section">
           <Link
             to="/artifacts"
-            className={location.pathname === "/artifacts" ? "active" : ""}
+            className={location.pathname === "/artifacts" && !location.search ? "active" : ""}
             onClick={onNavigate}
           >
             Artifacts
           </Link>
+          <SectionTwist name="Artifacts" open={artifactsOpen} toggle={() => foldArtifacts(!artifactsOpen)} />
         </div>
+        {artifactsOpen && <SidebarFolders what="artifacts" onNavigate={onNavigate} />}
 
-        {/* The heading is the way to all files; its arrow folds the folders. */}
         <div className="side-label side-label-section">
           <Link
             to="/files"
@@ -370,7 +380,7 @@ export function Sidebar({
           </Link>
           <SectionTwist name="Files" open={filesOpen} toggle={() => foldFiles(!filesOpen)} />
         </div>
-        {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
+        {filesOpen && <SidebarFolders what="files" onNavigate={onNavigate} />}
       </div>
 
       <div className="side-bottom">

@@ -122,12 +122,12 @@ test("selection moves several files through a keyboard accessible picker", async
   await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt", "attachments/two.txt"], folder_id: "contracts" } }));
 });
 
-test("folder deletion confirms that files go to Unsorted", async () => {
+test("folder deletion confirms that files are kept, in no folder", async () => {
   folders(); show(); await screen.findByText("one.txt");
   pick("All files", "House (0)");
   pick("Folder actions", "Delete folder");
   const question = screen.getByRole("alertdialog");
-  expect(question.textContent).toContain("Unsorted");
+  expect(question.textContent).toContain("not in a folder");
   expect(question.textContent).toContain("Nothing in them is deleted");
   // Cancel sends nothing.
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -184,7 +184,7 @@ test("an open folder asks for its subfolders too and marks where each file sits"
   expect(screen.getByText("one.txt").closest("li")!.querySelector(".files-row-folder")).toBeNull();
 });
 
-test("Unsorted does not ask for subfolders", async () => {
+test("what is in no folder does not ask for subfolders", async () => {
   folders();
   render(
     <MemoryRouter initialEntries={["/files?space=personal&folder=unsorted"]}>
@@ -328,7 +328,7 @@ test("search, space, type and sort order go to the server", async () => {
   });
 });
 
-test("a space filter goes together with Unsorted, but leaves an open folder", async () => {
+test("a space filter goes together with no folder, but leaves an open folder", async () => {
   folders();
   folderAnswer.spaces.push({ ...folderAnswer.spaces[0]!, space: "trip", folders: [] });
   answer = () => ({ total: 1, spaces: ["personal", "trip"], files: [file("one.txt")] });
@@ -339,15 +339,15 @@ test("a space filter goes together with Unsorted, but leaves an open folder", as
   };
   show();
   await screen.findByText("one.txt");
-  pick("All files", "Unsorted (4)");
+  pick("All files", "Not in a folder (4)");
   pick("Space", "trip");
   await waitFor(() => expect(last()).toEqual(["trip", "unsorted"]));
-  pick("Unsorted", "House (0)");
+  pick("Not in a folder", "House (0)");
   // The folder is in "personal", so the page goes there.
   pick("House", "House/Contracts (0)");
   await waitFor(() => expect(last()).toEqual(["personal", "contracts"]));
   // Leaving a folder lets go of the space that came with it.
-  pick("Contracts", "Unsorted (4)");
+  pick("Contracts", "Not in a folder (4)");
   await waitFor(() => expect(last()).toEqual([null, "unsorted"]));
 });
 
@@ -656,7 +656,7 @@ test("a file with a thumbnail shows it, also for a PDF, above its text", async (
   expect(await within(panel).findByText("Page one")).toBeDefined();
 });
 
-/** Answer with one artifact in "House/Contracts" and one in Unsorted, beside the given files. */
+/** Answer with one artifact in "House/Contracts" and one in no folder, beside the given files. */
 function withArtifacts(files: object[]) {
   folders();
   folderAnswer.spaces[0]!.unsorted_artifacts = 1;
@@ -683,7 +683,7 @@ function showAt(address: string) {
   );
 }
 
-test("an open folder lists its artifacts beside its files, and counts both", async () => {
+test("an open folder lists its artifacts beside its files, each with its own count", async () => {
   withArtifacts([file("one.txt"), file("two.txt")]);
   showAt("/files?space=personal&folder=house");
   const section = await screen.findByRole("region", { name: "Artifacts in this folder" });
@@ -691,20 +691,21 @@ test("an open folder lists its artifacts beside its files, and counts both", asy
   expect(link.getAttribute("href")).toBe("/s/personal/artifact/a");
   expect(link.textContent).toContain("Contracts · ");
   expect(await screen.findByText("one.txt")).toBeTruthy();
-  expect(screen.getByText("2 files, 1 artifact")).toBeTruthy();
+  expect(screen.getByText("2 files")).toBeTruthy();
+  expect(within(section).getByRole("heading").textContent).toBe("Artifacts 1");
   fireEvent.click(screen.getByRole("button", { name: "House, choose folder" }));
-  expect(screen.getByLabelText("House (1)")).toBeTruthy();
-  expect(screen.getByLabelText("Unsorted (3)")).toBeTruthy();
+  expect(screen.getByLabelText("House (0)")).toBeTruthy();
+  expect(screen.getByLabelText("Not in a folder (2)")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "nothing like it" } });
   expect(screen.queryByText("Rent plan")).toBeNull();
 });
 
-test("Unsorted lists the artifacts without a folder, and a folder with only artifacts is not empty", async () => {
+test("the artifacts in no folder are listed too, and a folder with only artifacts is not empty", async () => {
   withArtifacts([]);
   showAt("/files?space=personal&folder=unsorted");
   expect(await screen.findByText("Loose chart")).toBeTruthy();
   expect(screen.queryByText("Rent plan")).toBeNull();
-  await waitFor(() => expect(screen.getByText("0 files, 1 artifact")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("0 files")).toBeTruthy());
   expect(screen.queryByText("No files match.")).toBeNull();
 });
 

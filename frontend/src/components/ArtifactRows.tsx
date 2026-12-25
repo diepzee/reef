@@ -14,7 +14,7 @@ export function ArtifactRows({ artifacts, showSpace = false, folderMark, pick }:
   showSpace?: boolean;
   /** What to call an artifact's folder here; null to say nothing. */
   folderMark?: (artifact: ArtifactMeta) => string | null;
-  /** Lets the person select rows; `may` says which. */
+  /** Lets the person select rows and drag them to a folder; `may` says which. */
   pick?: {
     selected: Set<string>;
     may: (artifact: ArtifactMeta) => boolean;
@@ -24,7 +24,17 @@ export function ArtifactRows({ artifacts, showSpace = false, folderMark, pick }:
   return (
     <ul className="page-rows">
       {artifacts.map((artifact) => (
-        <li key={artifact.artifact} className={`page-row ${pick ? "page-row-pick" : ""}`}>
+        <li
+          key={artifact.artifact}
+          className={`page-row ${pick ? "page-row-pick" : ""}`}
+          draggable={pick?.may(artifact)}
+          onDragStart={(event) => {
+            if (!pick?.may(artifact)) return;
+            const { selected } = pick;
+            const ids = selected.has(artifact.artifact) ? [...selected] : [artifact.artifact];
+            event.dataTransfer.setData("application/reef-artifacts", JSON.stringify(ids));
+          }}
+        >
           {pick?.may(artifact) && (
             <input
               type="checkbox"

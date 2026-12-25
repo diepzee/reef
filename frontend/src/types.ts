@@ -76,7 +76,7 @@ export interface ArtifactMeta {
   description: string;
   version: number;
   updated_at: string;
-  /** Null for one that is in Unsorted. */
+  /** Null for one that is not in a folder. */
   folder?: { id: string; name: string; path: string } | null;
 }
 
@@ -114,7 +114,7 @@ export interface Artifact {
   updated_at: string;
   /** Non-null when this version keeps data (`html` and `react` only). */
   data?: ArtifactDataState | null;
-  /** The path of its folder; absent when it is in Unsorted. */
+  /** The path of its folder; absent when it is in none. */
   folder?: string;
   /** Absent when no engram links to it. */
   linked_from?: { path: string; title: string }[];

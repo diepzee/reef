@@ -106,7 +106,7 @@ for (const width of [1280, 390]) {
     await page.screenshot({ path: info.outputPath("artifacts.png") });
 
     await page.getByRole("button", { name: "All artifacts, choose folder" }).click();
-    await expect(page.getByRole("menuitemradio", { name: "Unsorted (0)" })).toBeVisible();
+    await expect(page.getByRole("menuitemradio", { name: "Not in a folder (0)" })).toBeVisible();
     await page.getByRole("menuitemradio", { name: "Trips (2)" }).click();
     await expect(page).toHaveURL(/folder=trips/);
     await page.reload();
