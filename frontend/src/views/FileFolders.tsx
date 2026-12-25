@@ -1,18 +1,18 @@
 /**
- * The folder bar above the file list: a picker and the actions on one folder.
+ * The folder bar above the files or the artifacts: a picker and the actions on one folder.
  *
  * The tree itself lives in the sidebar, under "Files". This bar is what
  * remains usable on a phone and when the sidebar is folded away.
  *
- * A folder is a record only: filing, moving or renaming never touches the
- * stored file. The server decides who may change what; `writable` only
+ * A folder is a record only: filing, moving or renaming never touches a
+ * stored file or an artifact. The server decides who may change what; `writable` only
  * hides controls a viewer could not use anyway.
  */
 
 import { useEffect, useState } from "react";
 
 import { apiSend } from "../api";
-import type { FolderSpace } from "../useFolders";
+import type { FileFolder, FolderSpace } from "../useFolders";
 
 /** What the person is typing or confirming right now. */
 type Draft = "create" | "rename" | "delete" | null;
@@ -64,6 +64,7 @@ function NameField({
 
 /** Choose a folder and manage it, at every width. */
 export function FileFolders({
+  what,
   spaces,
   space,
   folder,
@@ -71,6 +72,8 @@ export function FileFolders({
   run,
   busy,
 }: {
+  /** The page it is on: a folder on Files shows and counts both kinds. */
+  what: "files" | "artifacts";
   spaces: FolderSpace[];
   space: string;
   folder: string;
@@ -85,6 +88,13 @@ export function FileFolders({
     spaces.find((item) => item.space === space) ?? (spaces.length === 1 ? spaces[0] : undefined);
   const home = activeSpace?.space ?? space;
   const active = activeSpace?.folders.find((item) => item.id === folder);
+
+  const everything = (item: FolderSpace) =>
+    what === "files" ? item.total_files : item.total_artifacts;
+  const unsorted = (item: FolderSpace) =>
+    item.unsorted_artifacts + (what === "files" ? item.unsorted_files : 0);
+  const inside = (entry: FileFolder) =>
+    entry.total_artifact_count + (what === "files" ? entry.total_file_count : 0);
 
   // A half-typed name belongs to the place it was started in.
   useEffect(() => setDraft(null), [space, folder]);
@@ -106,23 +116,23 @@ export function FileFolders({
             choose(alias, id);
           }}
         >
-          <option value={JSON.stringify(["", ""])}>All files</option>
+          <option value={JSON.stringify(["", ""])}>All {what}</option>
           {spaces.length > 1 && (
             <option value={JSON.stringify(["", "unsorted"])}>
-              Unsorted, all spaces ({spaces.reduce((sum, item) => sum + item.unsorted_files, 0)})
+              Unsorted, all spaces ({spaces.reduce((sum, item) => sum + unsorted(item), 0)})
             </option>
           )}
           {spaces.map((item) => (
             <optgroup key={item.space} label={item.space}>
               <option value={JSON.stringify([item.space, ""])}>
-                Everything in {item.space} ({item.total_files})
+                Everything in {item.space} ({everything(item)})
               </option>
               <option value={JSON.stringify([item.space, "unsorted"])}>
-                Unsorted ({item.unsorted_files})
+                Unsorted ({unsorted(item)})
               </option>
               {item.folders.map((entry) => (
                 <option key={entry.id} value={JSON.stringify([item.space, entry.id])}>
-                  {entry.path} ({entry.total_file_count})
+                  {entry.path} ({inside(entry)})
                 </option>
               ))}
             </optgroup>
@@ -210,8 +220,8 @@ export function FileFolders({
           {draft === "delete" && active && (
             <div className="files-folder-confirm" role="alertdialog" aria-label="Delete folder">
               <p>
-                Delete <strong>{active.path}</strong> and its subfolders? The files in them go to
-                Unsorted. No file is deleted.
+                Delete <strong>{active.path}</strong> and its subfolders? The files and
+                artifacts in them go to Unsorted. Nothing in them is deleted.
               </p>
               <div className="files-folder-buttons">
                 <button

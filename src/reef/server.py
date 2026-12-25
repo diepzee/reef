@@ -919,6 +919,7 @@ async def keep_artifact(
     artifact: str | None = None,
     expected_version: int | None = None,
     keeps_data: bool | None = None,
+    folder: str | None = None,
 ) -> dict:
     """Keep a chart, diagram, web page or document you made, exactly as written.
 
@@ -958,6 +959,9 @@ async def keep_artifact(
     :param artifact: the id of the artifact to replace; leave out for a new one
     :param expected_version: the version you read; required with artifact
     :param keeps_data: enable html/react storage; omission preserves it
+    :param folder: folder path such as house/contracts, shared with files;
+        missing folders are created. On a replacement, leaving it out keeps
+        the folder and an empty one takes it out
     """
     return await _run(
         artifacts.keep_artifact,
@@ -972,6 +976,7 @@ async def keep_artifact(
         artifact=artifact,
         expected_version=expected_version,
         keeps_data=keeps_data,
+        folder=folder,
     )
 
 

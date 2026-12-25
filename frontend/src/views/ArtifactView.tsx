@@ -26,6 +26,7 @@ import { ArtifactComments } from "../components/ArtifactComments";
 import { ArtifactDataBar, ArtifactDataQuestion } from "../components/ArtifactDataPanel";
 import { ArtifactDownload } from "../components/ArtifactDownload";
 import { ArtifactEditor, UNSAVED_WARNING } from "../components/ArtifactEditor";
+import { ArtifactFolder } from "../components/ArtifactFolder";
 import { ArtifactPreview } from "../components/ArtifactPreview";
 import { CopySourceButton } from "../components/CopySourceButton";
 import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
@@ -185,6 +186,7 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
           })}
         </p>
         <p>{artifact.description}</p>
+        <ArtifactFolder space={space} id={id} folder={artifact.folder ?? ""} />
 
         <div className="artifact-tabs-row">
           <div className="segview artifact-tabs" role="group" aria-label="Show">

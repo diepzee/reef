@@ -22,6 +22,7 @@ from reef.artifacts import (
     artifact_ref,
     delete_artifact,
     engrams_linking,
+    folder_of,
     get_artifact,
     get_version,
     get_version_as_of,
@@ -48,20 +49,23 @@ _PRIVATE = (
 )
 
 
-def _changed(space: str, artifact: Artifact) -> dict:
+async def _changed(space: str, artifact: Artifact) -> dict:
     """Shape what every change to an artifact returns.
 
     :param space: the caller's name for the space
     :param artifact: the artifact as saved
-    :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and ``url``
+    :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and
+        ``url``, and ``folder`` unless it is in Unsorted
     """
     ref = artifact_ref(space, artifact.id)
+    folder = await folder_of(artifact)
     return {
         "space": space,
         "artifact": str(artifact.id),
         "version": artifact.version,
         "ref": ref,
         **artifact_address(ref),
+        **({"folder": folder} if folder else {}),
     }
 
 
@@ -82,7 +86,7 @@ async def _save(caller: Caller, space: str, **arguments) -> dict:
             )
         except PrivateContentLeak:
             raise MethodError("private_content", _PRIVATE) from None
-    return _changed(space, saved)
+    return await _changed(space, saved)
 
 
 def _sources(based_on: list[dict] | None) -> list[Source] | None:
@@ -119,6 +123,7 @@ async def keep_artifact(
     artifact: str | None = None,
     expected_version: int | None = None,
     keeps_data: bool | None = None,
+    folder: str | None = None,
 ) -> dict:
     """Keep something the assistant made, exactly as written.
 
@@ -141,12 +146,16 @@ async def keep_artifact(
     :param artifact: the id of the artifact to replace
     :param expected_version: the version the caller read, with ``artifact``
     :param keeps_data: enable storage for html or react; omission preserves it
-    :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and ``url``
+    :param folder: folder path such as house/contracts, whose missing folders
+        are made. None keeps an artifact where it is; empty means Unsorted
+    :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and
+        ``url``, and ``folder`` unless it is in Unsorted
     :raises MethodError: ``artifact_title``, ``artifact_description``,
         ``artifact_kind``, ``artifact_kind_fixed``, ``artifact_source``,
         ``artifact_too_large``, ``artifact_sources``,
         ``artifact_version_required``, ``version_conflict``,
         ``artifact_not_found``, ``artifact_source_not_found``,
+        ``artifact_folder_shared``, ``invalid_folder``,
         ``unknown_space``, ``read_only`` or ``private_content``
     """
     if artifact and share_id(artifact):
@@ -154,6 +163,8 @@ async def keep_artifact(
             raise MethodError("artifact_target")
         if keeps_data is not None:
             raise MethodError("artifact_data_shared")
+        if folder is not None:
+            raise MethodError("artifact_folder_shared")
         return await replace_shared(
             caller,
             artifact,
@@ -180,6 +191,7 @@ async def keep_artifact(
             artifact=artifact,
             expected_version=expected_version,
             keeps_data=keeps_data,
+            folder=folder,
         )
 
 
@@ -201,7 +213,8 @@ async def read_artifact(
     :param as_of: that moment as the caller wrote it
     :param links: also find the engrams that link to it
     :returns: the artifact, or None when there is none, or none yet. Now, and
-        not in the past, with ``linked_from``: the engrams that link to it
+        not in the past, with ``linked_from``: the engrams that link to it,
+        and ``folder`` unless it is in Unsorted
     :raises reef.access.AccessDenied: when the caller has no space of that name
     """
     current = await get_artifact(principal, space, artifact)
@@ -218,6 +231,7 @@ async def read_artifact(
     linked = await engrams_linking(current) if links and moment is None else []
     grants = await live_shares(principal, space, artifact) if moment is None else []
     comments = await open_comments(principal, artifact, space=space)
+    folder = await folder_of(current) if moment is None else None
     return {
         "kind": "artifact",
         "space": space,
@@ -225,6 +239,7 @@ async def read_artifact(
         "artifact_kind": current.kind,
         **artifact_address(artifact_ref(space, current.id)),
         **comments,
+        **({"folder": folder} if folder else {}),
         "title": version.title,
         "description": version.description,
         "source": version.source,

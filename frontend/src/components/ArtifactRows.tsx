@@ -9,14 +9,31 @@ import type { ArtifactMeta } from "../types";
 
 export { kindName };
 
-export function ArtifactRows({ artifacts, showSpace = false }: {
+export function ArtifactRows({ artifacts, showSpace = false, folderMark, pick }: {
   artifacts: ArtifactMeta[];
   showSpace?: boolean;
+  /** What to call an artifact's folder here; null to say nothing. */
+  folderMark?: (artifact: ArtifactMeta) => string | null;
+  /** Lets the person select rows; `may` says which. */
+  pick?: {
+    selected: Set<string>;
+    may: (artifact: ArtifactMeta) => boolean;
+    toggle: (id: string) => void;
+  };
 }) {
   return (
     <ul className="page-rows">
       {artifacts.map((artifact) => (
-        <li key={artifact.artifact} className="page-row">
+        <li key={artifact.artifact} className={`page-row ${pick ? "page-row-pick" : ""}`}>
+          {pick?.may(artifact) && (
+            <input
+              type="checkbox"
+              className="files-pick"
+              aria-label={`Select ${artifact.title}`}
+              checked={pick.selected.has(artifact.artifact)}
+              onChange={() => pick.toggle(artifact.artifact)}
+            />
+          )}
           <Link to={artifactUrl(artifact.space, artifact.artifact)} className="page-row-link">
             <span className="artifact-kind">{kindName(artifact.artifact_kind)}</span>
             <span className="page-row-text">
@@ -24,6 +41,14 @@ export function ArtifactRows({ artifacts, showSpace = false }: {
               <span className="page-row-desc">{artifact.description}</span>
             </span>
             <span className="page-row-when">
+              {folderMark?.(artifact) && (
+                <>
+                  <span className="artifact-folder-mark" title={artifact.folder?.path}>
+                    {folderMark(artifact)}
+                  </span>
+                  {" · "}
+                </>
+              )}
               {relativeTime(artifact.updated_at)}
               {showSpace && ` · ${artifact.space}`}
             </span>

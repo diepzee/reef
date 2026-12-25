@@ -85,9 +85,9 @@ afterEach(cleanup);
 
 /** Provide a writable or read-only space with a nested folder. */
 function folders(writable = true) {
-  folderAnswer = { spaces: [{ space: "personal", writable, total_files: 2, unsorted_files: 2,
-    folders: [{ id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 0 },
-      { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 0, total_file_count: 0 }] }] };
+  folderAnswer = { spaces: [{ space: "personal", writable, total_files: 2, unsorted_files: 2, total_artifacts: 0, unsorted_artifacts: 0,
+    folders: [{ id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 0, artifact_count: 0, total_artifact_count: 0 },
+      { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 0, total_file_count: 0, artifact_count: 0, total_artifact_count: 0 }] }] };
   answer = () => ({ total: 2, spaces: ["personal"], files: [file("one.txt"), file("two.txt")] });
 }
 
@@ -122,7 +122,7 @@ test("folder deletion confirms that files go to Unsorted", async () => {
   fireEvent.click(screen.getByText("Delete folder"));
   const question = screen.getByRole("alertdialog");
   expect(question.textContent).toContain("Unsorted");
-  expect(question.textContent).toContain("No file is deleted");
+  expect(question.textContent).toContain("Nothing in them is deleted");
   // Cancel sends nothing.
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(sent).toHaveLength(0);
@@ -570,4 +570,61 @@ test("a file with a thumbnail shows it, also for a PDF, above its text", async (
   // The picture links to the file itself, which still opens as a download.
   expect(picture.closest("a")!.getAttribute("href")).toBe("/api/files/personal/attachments/contract.pdf");
   expect(await within(panel).findByText("Page one")).toBeDefined();
+});
+
+/** Answer with one artifact in "House/Contracts" and one in Unsorted, beside the given files. */
+function withArtifacts(files: object[]) {
+  folders();
+  folderAnswer.spaces[0]!.unsorted_artifacts = 1;
+  for (const entry of folderAnswer.spaces[0]!.folders) entry.total_artifact_count = 1;
+  const made = (artifact: string, title: string, folder: object | null) => ({
+    artifact, title, folder, space: "personal", artifact_kind: "html",
+    description: "By day", version: 1, updated_at: "2026-12-24T07:08:29",
+  });
+  answer = (path) =>
+    path === "/api/artifacts"
+      ? { artifacts: [
+          made("a", "Rent plan", { id: "contracts", name: "Contracts", path: "House/Contracts" }),
+          made("b", "Loose chart", null),
+        ] }
+      : { total: files.length, spaces: ["personal"], files };
+}
+
+/** Render the Files view at an address. */
+function showAt(address: string) {
+  render(
+    <MemoryRouter initialEntries={[address]}>
+      <Files />
+    </MemoryRouter>,
+  );
+}
+
+test("an open folder lists its artifacts beside its files, and counts both", async () => {
+  withArtifacts([file("one.txt"), file("two.txt")]);
+  showAt("/files?space=personal&folder=house");
+  const section = await screen.findByRole("region", { name: "Artifacts in this folder" });
+  const link = within(section).getByRole("link");
+  expect(link.getAttribute("href")).toBe("/s/personal/artifact/a");
+  expect(link.textContent).toContain("Contracts · ");
+  expect(await screen.findByText("one.txt")).toBeTruthy();
+  expect(screen.getByLabelText("Choose folder").textContent).toContain("House (1)");
+  expect(screen.getByLabelText("Choose folder").textContent).toContain("Unsorted (3)");
+  fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "nothing like it" } });
+  expect(screen.queryByText("Rent plan")).toBeNull();
+});
+
+test("Unsorted lists the artifacts without a folder, and a folder with only artifacts is not empty", async () => {
+  withArtifacts([]);
+  showAt("/files?space=personal&folder=unsorted");
+  expect(await screen.findByText("Loose chart")).toBeTruthy();
+  expect(screen.queryByText("Rent plan")).toBeNull();
+  await waitFor(() => expect(screen.getByText("0 files")).toBeTruthy());
+  expect(screen.queryByText("No files match.")).toBeNull();
+});
+
+test("without a folder open, Files asks for no artifacts", async () => {
+  withArtifacts([file("one.txt")]);
+  showAt("/files");
+  await screen.findByText("one.txt");
+  expect(asked).not.toContain("/api/artifacts");
 });

@@ -1,8 +1,8 @@
 /**
- * The folders of every space the person can see, shared by the sidebar and
- * the Files page.
+ * The folders of every space the person can see, shared by the sidebar, the
+ * Files page and the Artifacts page. A folder holds both kinds.
  *
- * The two render in different parts of the shell, so a change made in one
+ * These render in different parts of the shell, so a change made in one
  * is announced on `window` and both load again.
  */
 
@@ -18,6 +18,8 @@ export interface FileFolder {
   depth: number;
   file_count: number;
   total_file_count: number;
+  artifact_count: number;
+  total_artifact_count: number;
 }
 
 export interface FolderSpace {
@@ -25,13 +27,15 @@ export interface FolderSpace {
   writable: boolean;
   total_files: number;
   unsorted_files: number;
+  total_artifacts: number;
+  unsorted_artifacts: number;
   folders: FileFolder[];
 }
 
-/** The event that says folders, or the files in them, changed. */
+/** The event that says folders, or what is in them, changed. */
 export const FOLDERS_CHANGED = "reef:folders-changed";
 
-/** Tell every listener that folders, or the files in them, changed. */
+/** Tell every listener that folders, or what is in them, changed. */
 export function announceFoldersChanged(): void {
   window.dispatchEvent(new window.Event(FOLDERS_CHANGED));
 }

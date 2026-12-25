@@ -1,4 +1,4 @@
-"""Row security and constraints for space-owned file folders."""
+"""Row security and constraints for the folders of a space."""
 
 from reef.limits import FOLDER_NAME_CHARS
 from reef.rls import _EXECUTOR_ROLES
@@ -15,12 +15,12 @@ def statements() -> list[str]:
     full ``member`` may create, rename, move or delete folders in it.
 
     Composite foreign keys enforce at the database level that a folder's parent
-    and a file's folder belong to the same space, while ``ON DELETE SET NULL
-    (folder_id)`` returns files to Unsorted whenever a folder (or an ancestor
-    folder that cascades to it) is deleted.
+    and the folder of a file or an artifact belong to the same space, while
+    ``ON DELETE SET NULL (folder_id)`` returns them to Unsorted whenever a
+    folder (or an ancestor folder that cascades to it) is deleted.
 
-    :returns: SQL statements to apply after ``folders`` and
-        ``attachments.folder_id`` exist
+    :returns: SQL statements to apply after ``folders``,
+        ``attachments.folder_id`` and ``artifacts.folder_id`` exist
     """
     read = "space_id IN (SELECT reef_space_ids())"
     write = "space_id IN (SELECT reef_member_space_ids())"
@@ -28,8 +28,10 @@ def statements() -> list[str]:
         "CREATE INDEX IF NOT EXISTS folders_space_id ON folders (space_id)",
         "CREATE INDEX IF NOT EXISTS folders_parent_id ON folders (parent_id)",
         "CREATE INDEX IF NOT EXISTS attachments_folder_id ON attachments (folder_id)",
+        "CREATE INDEX IF NOT EXISTS artifacts_folder_id ON artifacts (folder_id)",
         "ALTER TABLE folders DROP CONSTRAINT IF EXISTS folders_parent_same_space",
         "ALTER TABLE attachments DROP CONSTRAINT IF EXISTS attachments_folder_same_space",
+        "ALTER TABLE artifacts DROP CONSTRAINT IF EXISTS artifacts_folder_same_space",
         "ALTER TABLE folders DROP CONSTRAINT IF EXISTS folders_id_space",
         "ALTER TABLE folders ADD CONSTRAINT folders_id_space UNIQUE (id, space_id)",
         (
@@ -39,6 +41,11 @@ def statements() -> list[str]:
         ),
         (
             "ALTER TABLE attachments ADD CONSTRAINT attachments_folder_same_space "
+            "FOREIGN KEY (folder_id, space_id) REFERENCES folders (id, space_id) "
+            "ON DELETE SET NULL (folder_id) ON UPDATE CASCADE"
+        ),
+        (
+            "ALTER TABLE artifacts ADD CONSTRAINT artifacts_folder_same_space "
             "FOREIGN KEY (folder_id, space_id) REFERENCES folders (id, space_id) "
             "ON DELETE SET NULL (folder_id) ON UPDATE CASCADE"
         ),

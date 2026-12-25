@@ -930,6 +930,11 @@ export class ViewerTestHarness {
       return;
     }
 
+    if (pathname === "/api/folders") {
+      sendJson(res, 200, { spaces: [] });
+      return;
+    }
+
     if (pathname === "/api/appearance") {
       sendJson(res, 200, { spaces: {} });
       return;

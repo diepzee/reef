@@ -1,9 +1,10 @@
-"""Folders for organizing stored files inside a space.
+"""Folders for organizing stored files and artifacts inside a space.
 
-A folder is a database record only. Filing or moving a file, or renaming or
-deleting a folder, never changes the file's object-store key or download
-address. Deleting a folder moves its files and the files of its subfolders to
-Unsorted (``folder_id = NULL``) and never deletes a file or its bytes.
+A folder is a database record only. Filing or moving something, or renaming
+or deleting a folder, never changes a file's object-store key, or the address
+or version of an artifact. Deleting a folder moves what is in it and in its
+subfolders to Unsorted (``folder_id = NULL``) and never deletes a file, its
+bytes or an artifact.
 """
 
 from collections import Counter, defaultdict
@@ -22,6 +23,7 @@ from reef.access import (
 )
 from reef.limits import FOLDER_MAX_DEPTH, FOLDER_NAME_CHARS
 from reef.models import (
+    Artifact,
     Attachment,
     AttachmentStatus,
     Folder,
@@ -29,10 +31,10 @@ from reef.models import (
     Membership,
 )
 
-#: Sentinel query value meaning files with ``folder_id IS NULL``.
+#: Sentinel query value meaning files or artifacts with ``folder_id IS NULL``.
 UNSORTED = "unsorted"
 
-#: Most files moved in a single request.
+#: Most files or artifacts moved in a single request.
 MOVE_MAX = 500
 
 _NIL_UUID = "00000000-0000-0000-0000-000000000000"
@@ -132,14 +134,17 @@ def _build_tree(
     rows: list[dict],
     space_alias: str,
     direct_counts: Counter[UUID | None],
+    artifact_counts: Counter[UUID | None],
 ) -> list[dict]:
     """Turn one space's raw folder rows into an ordered list with paths and counts.
 
     :param rows: dicts with ``id``, ``parent_id``, ``name`` and ``created_at``
     :param space_alias: the caller's alias for this space
     :param direct_counts: count of ready files per ``folder_id`` in this space
+    :param artifact_counts: count of artifacts per ``folder_id`` in this space
     :returns: pre-order depth-first folder dicts with ``path``, ``depth``,
-        ``file_count`` and ``total_file_count``
+        ``file_count``, ``artifact_count`` and the totals of both, which
+        include subfolders
     """
     if not rows:
         return []
@@ -163,9 +168,9 @@ def _build_tree(
     ordered: list[dict] = []
     visited: set[UUID] = set()
 
-    def walk(parent_id: UUID | None, prefix: str, depth: int) -> int:
-        """Emit ``parent_id``'s subtree and return its total ready-file count."""
-        subtotal = 0
+    def walk(parent_id: UUID | None, prefix: str, depth: int) -> tuple[int, int]:
+        """Emit ``parent_id``'s subtree and return its files and its artifacts."""
+        files = artifacts = 0
         for child in children_of.get(parent_id, ()):
             folder_id = child["id"]
             if folder_id in visited:
@@ -181,12 +186,16 @@ def _build_tree(
                 "depth": depth,
                 "file_count": direct_counts[folder_id],
                 "total_file_count": 0,
+                "artifact_count": artifact_counts[folder_id],
+                "total_artifact_count": 0,
             }
             ordered.append(entry)
-            descendants = walk(folder_id, path, depth + 1)
-            entry["total_file_count"] = entry["file_count"] + descendants
-            subtotal += entry["total_file_count"]
-        return subtotal
+            files_below, artifacts_below = walk(folder_id, path, depth + 1)
+            entry["total_file_count"] = entry["file_count"] + files_below
+            entry["total_artifact_count"] = entry["artifact_count"] + artifacts_below
+            files += entry["total_file_count"]
+            artifacts += entry["total_artifact_count"]
+        return files, artifacts
 
     walk(None, "", 1)
     return ordered
@@ -214,7 +223,7 @@ async def folder_paths(space_ids: list[UUID]) -> dict[UUID, dict]:
         by_space[row["space_id"]].append(row)
     resolved: dict[UUID, dict] = {}
     for space_id, space_rows in by_space.items():
-        for entry in _build_tree(space_rows, "", Counter()):
+        for entry in _build_tree(space_rows, "", Counter(), Counter()):
             folder_uuid = UUID(entry["id"])
             resolved[folder_uuid] = {
                 "id": entry["id"],
@@ -345,7 +354,7 @@ async def ensure_folder_path(
 
 
 async def list_folders(principal: Principal, *, space: str | None = None) -> dict:
-    """List the caller's folder tree per space, with file counts.
+    """List the caller's folder tree per space, counting files and artifacts.
 
     :param principal: the authenticated person
     :param space: optional space alias to narrow the response to one space
@@ -378,34 +387,42 @@ async def list_folders(principal: Principal, *, space: str | None = None) -> dic
         Attachment.space_id.is_in(wanted_ids),
         Attachment.status == AttachmentStatus.READY.value,
     )
+    artifact_rows = await Artifact.select(Artifact.space_id, Artifact.folder_id).where(
+        Artifact.space_id.is_in(wanted_ids)
+    )
 
     folders_by_space: dict[UUID, list[dict]] = defaultdict(list)
     for row in folder_rows:
         folders_by_space[row["space_id"]].append(row)
 
     counts_by_space: dict[UUID, Counter[UUID | None]] = defaultdict(Counter)
-    totals_by_space: Counter[UUID] = Counter()
     for row in file_rows:
         counts_by_space[row["space_id"]][row["folder_id"]] += 1
-        totals_by_space[row["space_id"]] += 1
+    artifacts_by_space: dict[UUID, Counter[UUID | None]] = defaultdict(Counter)
+    for row in artifact_rows:
+        artifacts_by_space[row["space_id"]][row["folder_id"]] += 1
 
     known_folders = {row["id"] for row in folder_rows}
     payload_spaces: list[dict] = []
     for found in wanted:
         alias = aliases[found.id]
         counts = counts_by_space[found.id]
-        unsorted = sum(
-            count
-            for folder_id, count in counts.items()
-            if folder_id is None or folder_id not in known_folders
+        artifacts = artifacts_by_space[found.id]
+        unsorted_files, unsorted_artifacts = (
+            sum(n for folder_id, n in kind.items() if folder_id not in known_folders)
+            for kind in (counts, artifacts)
         )
         payload_spaces.append(
             {
                 "space": alias,
                 "writable": roles.get(found.id) == MemberRole.MEMBER.value,
-                "total_files": totals_by_space[found.id],
-                "unsorted_files": unsorted,
-                "folders": _build_tree(folders_by_space[found.id], alias, counts),
+                "total_files": counts.total(),
+                "unsorted_files": unsorted_files,
+                "total_artifacts": artifacts.total(),
+                "unsorted_artifacts": unsorted_artifacts,
+                "folders": _build_tree(
+                    folders_by_space[found.id], alias, counts, artifacts
+                ),
             }
         )
     return {"spaces": payload_spaces}
@@ -429,8 +446,12 @@ async def _describe_folder(space_id: UUID, space_alias: str, folder_id: UUID) ->
         Attachment.space_id == space_id,
         Attachment.status == AttachmentStatus.READY.value,
     )
+    artifact_rows = await Artifact.select(Artifact.folder_id).where(
+        Artifact.space_id == space_id
+    )
     counts: Counter[UUID | None] = Counter(row["folder_id"] for row in file_rows)
-    tree = _build_tree(folder_rows, space_alias, counts)
+    artifacts: Counter[UUID | None] = Counter(row["folder_id"] for row in artifact_rows)
+    tree = _build_tree(folder_rows, space_alias, counts, artifacts)
     wanted = str(folder_id)
     return next(entry for entry in tree if entry["id"] == wanted)
 
@@ -622,15 +643,16 @@ async def update_folder(
 
 
 async def delete_folder(principal: Principal, folder_id: UUID) -> dict:
-    """Delete a folder (and its subfolders), moving their files to Unsorted.
+    """Delete a folder (and its subfolders), moving what they hold to Unsorted.
 
-    Files and their object-store bytes are never deleted or renamed.
+    Files, their object-store bytes and artifacts are never deleted or renamed.
 
     :param principal: the authenticated person
     :param folder_id: UUID of the folder to delete
     :raises AccessDenied: when ``folder_id`` is absent or in an unreachable space
     :raises ReadOnlyMembership: when the caller is a viewer in the space
-    :returns: ``{"deleted": True, "id": ..., "moved_to_unsorted": count}``
+    :returns: ``deleted``, ``id``, ``moved_to_unsorted`` (how many files) and
+        ``artifacts_moved_to_unsorted``
     """
     aliases = await alias_map(principal)
     target = await Folder.objects().where(Folder.id == folder_id).first()
@@ -658,6 +680,14 @@ async def delete_folder(principal: Principal, folder_id: UUID) -> dict:
     moved_ready = sum(
         row["status"] == AttachmentStatus.READY.value for row in moved_rows
     )
+    moved_artifacts = (
+        await Artifact.update({Artifact.folder_id: None})
+        .where(
+            Artifact.space_id == target.space_id,
+            Artifact.folder_id.is_in(subtree_list),
+        )
+        .returning(Artifact.id)
+    )
     await Folder.delete().where(
         Folder.id == folder_id, Folder.space_id == target.space_id
     )
@@ -665,7 +695,45 @@ async def delete_folder(principal: Principal, folder_id: UUID) -> dict:
         "deleted": True,
         "id": str(folder_id),
         "moved_to_unsorted": moved_ready,
+        "artifacts_moved_to_unsorted": len(moved_artifacts),
     }
+
+
+async def _destination(
+    aliases: dict[UUID, str], principal: Principal, folder_id: UUID | None
+) -> Folder | None:
+    """Fetch the folder to move to, and hold its tree until the transaction ends.
+
+    :param aliases: the person's name for each space they can read
+    :param principal: the authenticated person
+    :param folder_id: the folder, or None for Unsorted
+    :raises AccessDenied: when the folder is not reachable
+    :raises ReadOnlyMembership: when its space is read-only
+    :returns: the folder, or None for Unsorted
+    """
+    if folder_id is None:
+        return None
+    folder = await Folder.objects().where(Folder.id == folder_id).first()
+    if folder is None or folder.space_id not in aliases:
+        raise AccessDenied("folder not found")
+    await resolve_writable_space(principal, aliases[folder.space_id])
+    await _lock_tree(folder.space_id)
+    folder = await Folder.objects().where(Folder.id == folder_id).first()
+    if folder is None:
+        raise AccessDenied("folder not found")
+    return folder
+
+
+async def _folder_meta(folder: Folder | None) -> dict | None:
+    """Describe the folder something moved to.
+
+    :param folder: the folder, whose tree the caller holds, or None
+    :returns: its ``id``, ``name`` and ``path``, or None for Unsorted
+    """
+    if folder is None:
+        return None
+    info = (await folder_paths([folder.space_id]))[folder.id]
+    return {"id": info["id"], "name": info["name"], "path": info["path"]}
 
 
 async def move_files(
@@ -697,17 +765,7 @@ async def move_files(
         raise FolderError("Choose listed files to move.")
 
     aliases = await alias_map(principal)
-    dest_folder = None
-    dest_meta = None
-    if folder_id is not None:
-        dest_folder = await Folder.objects().where(Folder.id == folder_id).first()
-        if dest_folder is None or dest_folder.space_id not in aliases:
-            raise AccessDenied("folder not found")
-        await resolve_writable_space(principal, aliases[dest_folder.space_id])
-        await _lock_tree(dest_folder.space_id)
-        dest_folder = await Folder.objects().where(Folder.id == folder_id).first()
-        if dest_folder is None:
-            raise AccessDenied("folder not found")
+    dest_folder = await _destination(aliases, principal, folder_id)
 
     readable = await Attachment.objects().where(
         Attachment.object_key.is_in(unique_keys),
@@ -721,20 +779,10 @@ async def move_files(
             raise AccessDenied("file not found")
         await resolve_writable_space(principal, aliases[space_id])
 
-    if dest_folder is not None:
-        if any(row.space_id != dest_folder.space_id for row in readable):
-            raise FolderError("A file can only move to a folder in its own space.")
-        paths = await folder_paths([dest_folder.space_id])
-        info = paths.get(dest_folder.id)
-        dest_meta = (
-            {"id": info["id"], "name": info["name"], "path": info["path"]}
-            if info
-            else {
-                "id": str(dest_folder.id),
-                "name": dest_folder.name,
-                "path": dest_folder.name,
-            }
-        )
+    if dest_folder is not None and any(
+        row.space_id != dest_folder.space_id for row in readable
+    ):
+        raise FolderError("A file can only move to a folder in its own space.")
 
     updated = (
         await Attachment.update({Attachment.folder_id: folder_id})
@@ -746,4 +794,47 @@ async def move_files(
     )
     if len(updated) != len(unique_keys):
         raise AccessDenied("file not found")
-    return {"moved": len(unique_keys), "folder": dest_meta}
+    return {"moved": len(unique_keys), "folder": await _folder_meta(dest_folder)}
+
+
+async def move_artifacts(
+    principal: Principal, artifact_ids: list[UUID], folder_id: UUID | None
+) -> dict:
+    """Move artifacts to ``folder_id`` or to Unsorted, all or nothing.
+
+    Only the folder changes: not the version, and not the date changed.
+
+    :param principal: the authenticated person
+    :param artifact_ids: the artifacts
+    :param folder_id: destination folder UUID, or None for Unsorted
+    :raises FolderError: for no artifacts, too many, or one that is in another
+        space than the folder
+    :raises AccessDenied: when the folder or any artifact is not reachable
+    :raises ReadOnlyMembership: when any touched space is read-only
+    :returns: ``{"moved": count, "folder": folder_meta_or_none}``
+    """
+    wanted = list(dict.fromkeys(artifact_ids))
+    if not wanted:
+        raise FolderError("Choose at least one artifact to move.")
+    if len(wanted) > MOVE_MAX:
+        raise FolderError(f"Move at most {MOVE_MAX} artifacts at a time.")
+    aliases = await alias_map(principal)
+    folder = await _destination(aliases, principal, folder_id)
+    rows = await Artifact.select(Artifact.id, Artifact.space_id).where(
+        Artifact.id.is_in(wanted), Artifact.space_id.is_in(list(aliases))
+    )
+    if len(rows) != len(wanted):
+        raise AccessDenied("artifact not found")
+    space_ids = {row["space_id"] for row in rows}
+    for space_id in space_ids:
+        await resolve_writable_space(principal, aliases[space_id])
+    if folder is not None and space_ids != {folder.space_id}:
+        raise FolderError("An artifact can only move to a folder in its own space.")
+    updated = (
+        await Artifact.update({Artifact.folder_id: folder_id})
+        .where(Artifact.id.is_in(wanted))
+        .returning(Artifact.id)
+    )
+    if len(updated) != len(wanted):
+        raise AccessDenied("artifact not found")
+    return {"moved": len(wanted), "folder": await _folder_meta(folder)}

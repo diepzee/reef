@@ -1396,7 +1396,7 @@ def _parse_body_uuid(value: str | None, field: str) -> UUID | None:
 
 
 async def _list_folders(request: Request, principal: Principal) -> dict:
-    """List the person's folders per space, with file counts.
+    """List the person's folders per space, counting files and artifacts.
 
     :param request: the incoming request, with optional ``space`` query param
     :param principal: the authenticated person
@@ -1454,13 +1454,31 @@ async def _update_folder(request: Request, principal: Principal) -> dict:
 
 
 async def _delete_folder(request: Request, principal: Principal) -> dict:
-    """Delete a folder and move its files (and subfolder files) to Unsorted.
+    """Delete a folder and move what it and its subfolders hold to Unsorted.
 
     :param request: request carrying ``folder_id`` path param
     :param principal: the authenticated person
     :returns: deletion summary with ``moved_to_unsorted``
     """
     return await folders.delete_folder(principal, _folder_id_param(request))
+
+
+def _move_target(payload: dict) -> UUID | None:
+    """Read which folder to move to from a JSON body.
+
+    :param payload: the body, with ``folder_id``: a folder UUID string,
+        ``"unsorted"`` or null
+    :raises BadRequest: when it is missing or mistyped
+    :returns: the folder, or None for Unsorted
+    """
+    if "folder_id" not in payload:
+        raise BadRequest("'folder_id' is required")
+    raw_folder = _optional_str(payload, "folder_id")
+    if raw_folder is None or raw_folder == folders.UNSORTED:
+        return None
+    if raw_folder == "":
+        raise BadRequest("'folder_id' must be a folder id or null")
+    return _parse_body_uuid(raw_folder, "folder_id")
 
 
 async def _move_files(request: Request, principal: Principal) -> dict:
@@ -1476,16 +1494,27 @@ async def _move_files(request: Request, principal: Principal) -> dict:
     keys = payload.get("keys")
     if not isinstance(keys, list) or not all(isinstance(key, str) for key in keys):
         raise BadRequest("'keys' must be a list of file keys")
-    if "folder_id" not in payload:
-        raise BadRequest("'folder_id' is required")
-    raw_folder = _optional_str(payload, "folder_id")
-    if raw_folder is None or raw_folder == folders.UNSORTED:
-        folder_id = None
-    elif raw_folder == "":
-        raise BadRequest("'folder_id' must be a folder id or null")
-    else:
-        folder_id = _parse_body_uuid(raw_folder, "folder_id")
-    return await folders.move_files(principal, keys, folder_id)
+    return await folders.move_files(principal, keys, _move_target(payload))
+
+
+async def _move_artifacts(request: Request, principal: Principal) -> dict:
+    """Move one or many artifacts to a folder or to Unsorted in one transaction.
+
+    :param request: JSON request with ``artifacts`` (a list of ids) and
+        ``folder_id`` (folder UUID string, ``"unsorted"``, or null)
+    :param principal: the authenticated person
+    :raises BadRequest: when either is missing or mistyped
+    :returns: ``{"moved": count, "folder": folder_or_none}``
+    """
+    payload = await _json_body(request)
+    raw = payload.get("artifacts")
+    if not isinstance(raw, list) or not all(isinstance(item, str) for item in raw):
+        raise BadRequest("'artifacts' must be a list of artifact ids")
+    try:
+        artifact_ids = [UUID(item) for item in raw]
+    except ValueError:
+        raise BadRequest("'artifacts' must be a list of artifact ids") from None
+    return await folders.move_artifacts(principal, artifact_ids, _move_target(payload))
 
 
 async def _dream_journal(request: Request, principal: Principal) -> dict:
@@ -1575,6 +1604,7 @@ def register_api_routes(mcp) -> None:
         api(_get_artifact)
     )
     mcp.custom_route("/api/artifacts", methods=["GET"])(api(_list_artifacts))
+    mcp.custom_route("/api/artifacts/move", methods=["POST"])(api(_move_artifacts))
     mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["DELETE"])(
         api(_delete_artifact)
     )

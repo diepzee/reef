@@ -24,14 +24,14 @@ mock.module("../api", () => ({
           space: "personal",
           writable,
           total_files: 3,
-          unsorted_files: 1,
+          unsorted_files: 1, total_artifacts: 6, unsorted_artifacts: 4,
           folders: [
-            { id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 2 },
-            { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 2, total_file_count: 2 },
+            { id: "house", name: "House", path: "House", parent_id: null, depth: 1, file_count: 0, total_file_count: 2, artifact_count: 1, total_artifact_count: 2 },
+            { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 2, total_file_count: 2, artifact_count: 0, total_artifact_count: 0 },
           ],
         },
         ...(household
-          ? [{ space: "household", writable: true, total_files: 5, unsorted_files: 5, folders: [] }]
+          ? [{ space: "household", writable: true, total_files: 5, unsorted_files: 5, total_artifacts: 0, unsorted_artifacts: 0, folders: [] }]
           : []),
       ],
     });
@@ -128,8 +128,14 @@ test("several spaces share one Unsorted line, and only a space with folders is n
   const unsorted = (await screen.findByText("Unsorted")).closest("a")!;
   expect(screen.getAllByText("Unsorted")).toHaveLength(1);
   expect(unsorted.getAttribute("href")).toBe("/files?folder=unsorted");
-  expect(unsorted.textContent).toContain("6");
+  expect(unsorted.textContent).toContain("10");
   expect(unsorted.closest(".side-folder-line")!.className).toContain("active");
   expect(screen.getByText("personal")).toBeDefined();
   expect(screen.queryByText("household")).toBeNull();
+});
+
+test("a count holds the files and the artifacts, as the page it opens does", async () => {
+  show();
+  expect((await screen.findByTitle("House")).textContent).toBe("House4");
+  expect(screen.getByText("Unsorted").closest("a")!.textContent).toBe("Unsorted5");
 });

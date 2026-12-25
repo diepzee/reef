@@ -11,6 +11,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
+import { ArtifactRows } from "../components/ArtifactRows";
+import { MoveTo } from "../components/MoveTo";
+import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
 import { FileFolders } from "./FileFolders";
 import { FOLDERS_CHANGED, announceFoldersChanged, useFolders } from "../useFolders";
 import { relativeTime } from "../relativeTime";
@@ -786,7 +789,7 @@ function FilePreview({
  * Inside "House", a file in "House/Contracts" is marked "Contracts". A file
  * directly in the open folder gets no mark.
  */
-export function folderSeenFrom(file: LibraryFile, opened: string, openedPath: string): string | null {
+export function folderSeenFrom(file: Pick<LibraryFile, "folder">, opened: string, openedPath: string): string | null {
   if (!file.folder || file.folder.id === opened) return null;
   const path = file.folder.path;
   return openedPath && path.startsWith(`${openedPath}/`) ? path.slice(openedPath.length + 1) : path;
@@ -804,7 +807,6 @@ export default function Files() {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moveKeys, setMoveKeys] = useState<string[] | null>(null);
-  const [destination, setDestination] = useState("");
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<FileKind | "">("");
   const [sort, setSort] = useState<FileSort>("newest");
@@ -901,11 +903,6 @@ export default function Files() {
   /** Move files by their immutable storage keys. */
   async function moveFiles(keys: string[], id: string | null) {
     await change(() => apiSend("POST", "/api/files/move", { keys, folder_id: id }));
-  }
-
-  /** Open the same destination picker for single and multiple files. */
-  function beginMove(keys: string[]) {
-    setDestination(""); setMoveKeys(keys);
   }
 
   /** Load the next page and append unseen rows without duplicating shifted entries. */
@@ -1051,6 +1048,12 @@ export default function Files() {
 
   const openedPath =
     folderSpaces.flatMap((item) => item.folders).find((entry) => entry.id === folder)?.path ?? "";
+  // A folder holds artifacts too. They have no file type, so a type hides them.
+  const { artifacts, error: artifactsError } = useArtifacts(folder !== "");
+  const artifactsHere =
+    folder && !kind
+      ? inFolder(artifacts ?? [], space, folder, openedPath).filter((item) => matchesWords(item, query))
+      : [];
   const showSpaceOnRows = hasMultipleSpaces && space === "" && effectiveGroup !== "space";
 
   return (
@@ -1067,6 +1070,12 @@ export default function Files() {
             <span>
               {listing.total} {listing.total === 1 ? "file" : "files"}
             </span>
+            {artifactsHere.length > 0 && (
+              <span>
+                {" "}
+                · {artifactsHere.length} {artifactsHere.length === 1 ? "artifact" : "artifacts"}
+              </span>
+            )}
             {hasMultipleSpaces && space === "" && (
               <span> · {spaces.length} spaces</span>
             )}
@@ -1074,14 +1083,14 @@ export default function Files() {
         )}
       </div>
 
-      <FileFolders spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} busy={busy} />
+      <FileFolders what="files" spaces={folderSpaces} space={space} folder={folder} choose={chooseFolder} run={change} busy={busy} />
       {foldersFailed && <div className="notice">Could not load folders.</div>}
       {selected.size > 0 && !moveKeys && (
         <div className="files-move">
           <span>
             {selected.size} {selected.size === 1 ? "file" : "files"} selected
           </span>
-          <button type="button" className="primary" disabled={busy} onClick={() => beginMove([...selected])}>
+          <button type="button" className="primary" disabled={busy} onClick={() => setMoveKeys([...selected])}>
             Move to…
           </button>
           <button type="button" onClick={() => setSelected(new Set())}>
@@ -1089,18 +1098,20 @@ export default function Files() {
           </button>
         </div>
       )}
-      {moveKeys && <form className="files-move" aria-label="Move files" onSubmit={(event) => { event.preventDefault(); void moveFiles(moveKeys, destination || null); }}>
-        <label>Move {moveKeys.length} {moveKeys.length === 1 ? "file" : "files"} to
-          <select autoFocus aria-label="Destination folder" value={destination} onChange={(event) => setDestination(event.target.value)}>
-            <option value="">Unsorted</option>
-            {folderSpaces.filter((item) => item.writable && moveKeys.every((key) => listing?.files.find((file) => file.key === key)?.space === item.space)).map((item) => <optgroup key={item.space} label={item.space}>
-              {item.folders.map((entry) => <option key={entry.id} value={entry.id}>{entry.path}</option>)}
-            </optgroup>)}
-          </select>
-        </label>
-        <button disabled={busy} type="submit" className="primary">Move</button>
-        <button disabled={busy} type="button" onClick={() => setMoveKeys(null)}>Cancel</button>
-      </form>}
+      {moveKeys && (
+        <MoveTo
+          what="file"
+          count={moveKeys.length}
+          spaces={folderSpaces.filter(
+            (item) =>
+              item.writable &&
+              moveKeys.every((key) => listing?.files.find((file) => file.key === key)?.space === item.space),
+          )}
+          busy={busy}
+          onMove={(id) => void moveFiles(moveKeys, id)}
+          onCancel={() => setMoveKeys(null)}
+        />
+      )}
       <div className="files-toolbar">
         {hasMultipleSpaces && (
           <div className="files-chips" role="group" aria-label="Filter by space">
@@ -1248,7 +1259,19 @@ export default function Files() {
         </p>
       )}
 
-      {listing && listing.files.length === 0 && (
+      {folder && artifactsError && <div className="notice">{artifactsError}</div>}
+      {artifactsHere.length > 0 && (
+        <section className="files-artifacts" aria-label="Artifacts in this folder">
+          <h2>Artifacts</h2>
+          <ArtifactRows
+            artifacts={artifactsHere}
+            showSpace={space === ""}
+            folderMark={(item) => folderSeenFrom(item, folder, openedPath)}
+          />
+        </section>
+      )}
+
+      {listing && listing.files.length === 0 && artifactsHere.length === 0 && (
         <div className="empty-card files-empty">
           {filtering ? (
             <>
@@ -1349,7 +1372,7 @@ export default function Files() {
           file={previewed}
           onClose={() => setPreviewKey(null)}
           onStep={stepPreview}
-          onMove={folderSpaces.some((item) => item.space === previewed.space && item.writable) && !busy ? () => beginMove([previewed.key]) : undefined}
+          onMove={folderSpaces.some((item) => item.space === previewed.space && item.writable) && !busy ? () => setMoveKeys([previewed.key]) : undefined}
         />
       )}
     </div>
