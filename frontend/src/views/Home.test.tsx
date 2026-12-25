@@ -57,11 +57,12 @@ test("every space is listed", () => {
   expect(screen.getByText("home")).toBeDefined();
 });
 
-test("the shortcuts to the index and export are offered", () => {
+test("it has the name the sidebar gives it, and leaves other pages to the menus", () => {
   renderHome();
-  expect(screen.getByText("Connect").getAttribute("href")).toBe("/connect");
-  expect(screen.getByText("Index").getAttribute("href")).toBe("/index");
-  expect(screen.getByText("Export").getAttribute("href")).toBe("/export");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Home");
+  expect(screen.queryByText("Connect")).toBeNull();
+  expect(screen.queryByText("Index")).toBeNull();
+  expect(screen.queryByText("Export")).toBeNull();
 });
 
 test("the view picker reports which view is selected", () => {
