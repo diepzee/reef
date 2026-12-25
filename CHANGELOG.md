@@ -1,3 +1,18 @@
+## [3.10.0](https://github.com/diepzee/reef/compare/v3.9.0...v3.10.0) (2026-12-25)
+
+### Features
+
+* **app:** call the first page Home, with a shorter top row ([#383](https://github.com/diepzee/reef/issues/383)) ([e58fe24](https://github.com/diepzee/reef/commit/e58fe246f99999599fc9d05618662d9fe6502d01))
+* **artifacts:** artifacts share the folders of files (RUG-212) ([#378](https://github.com/diepzee/reef/issues/378)) ([755d88c](https://github.com/diepzee/reef/commit/755d88c76c8c25d1492b0ce386b8dd282aacb01f))
+* **files:** slimmer Files and Artifacts pages (RUG-215) ([#381](https://github.com/diepzee/reef/issues/381)) ([bb2bb46](https://github.com/diepzee/reef/commit/bb2bb461c6fa1cc842f29fbf6b61b99f3238cc2d))
+* **graph:** find engrams in the graph ([#384](https://github.com/diepzee/reef/issues/384)) ([b538a7c](https://github.com/diepzee/reef/commit/b538a7c051b031b9e32770404696c899e49f59a4))
+* **sidebar:** fold the list of spaces ([#382](https://github.com/diepzee/reef/issues/382)) ([7f5705b](https://github.com/diepzee/reef/commit/7f5705bd46e57e1a26c85507e4afea8f29cdbbb2))
+* **sidebar:** list every space under Files and Artifacts (RUG-215) ([#385](https://github.com/diepzee/reef/issues/385)) ([b0bc558](https://github.com/diepzee/reef/commit/b0bc55850a6159ff8604328698e95f042f34c8f6))
+
+### Bug fixes
+
+* **graph:** show every engram in a space, up to 150 (RUG-214) ([#380](https://github.com/diepzee/reef/issues/380)) ([3a629b8](https://github.com/diepzee/reef/commit/3a629b853e1ce6659371e98fccd91ac41b507593))
+
 ## [3.9.0](https://github.com/diepzee/reef/compare/v3.8.0...v3.9.0) (2026-12-24)
 
 ### Features
