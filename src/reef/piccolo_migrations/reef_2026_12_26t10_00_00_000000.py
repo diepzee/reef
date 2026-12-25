@@ -7,10 +7,15 @@ know the table, and the triggers serve its writes too.
 The rows are copied in the same transaction, after the triggers are in place, so
 nothing written meanwhile is missed. The owner of the tables is subject to row
 security as well and would copy nothing, so it is lifted from the owner for the
-copy. That locks the three tables until the migration commits: reading and
-writing them waits for the copy, which reads only ids. The migration fails, and
-changes nothing, when it does not get a lock within five seconds, or when the
-rows do not match afterwards.
+copy.
+
+Reading and writing the three tables, and writing ``spaces``, waits until the
+migration commits; the copy reads only ids. The three are locked first, and
+completely: a save writes its engram before its space, so taking ``spaces``
+first, or a weaker lock first, could leave the two waiting for each other. The
+migration fails, and changes nothing, when it does not get a lock within five
+seconds, when Postgres still finds a deadlock, or when the rows do not match
+afterwards.
 """
 
 from piccolo.apps.migrations.auto.migration_manager import MigrationManager
@@ -25,6 +30,7 @@ DESCRIPTION = "Items: what engrams, files and artifacts share"
 #: what this migration did.
 STATEMENTS = [
     "SET LOCAL lock_timeout = '5s'",
+    "LOCK TABLE engrams, attachments, artifacts IN ACCESS EXCLUSIVE MODE",
     "CREATE TABLE IF NOT EXISTS items (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), space_id UUID NOT NULL REFERENCES spaces(id) ON DELETE CASCADE ON UPDATE CASCADE, kind VARCHAR(20) NOT NULL DEFAULT '')",
     "ALTER TABLE items DROP CONSTRAINT IF EXISTS items_kind_known",
     "ALTER TABLE items ADD CONSTRAINT items_kind_known CHECK (kind IN ('engram', 'file', 'artifact'))",

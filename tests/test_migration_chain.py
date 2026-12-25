@@ -961,3 +961,56 @@ async def test_item_migration_copies_what_there_is_both_ways(drilled):
     finally:
         await transaction.rollback()
         await connection.close()
+
+
+@pytest.mark.parametrize(
+    ("first", "then"),
+    [
+        ("UPDATE engrams SET title = title", "UPDATE spaces SET version = version"),
+        ("SELECT id FROM engrams", "UPDATE engrams SET title = title"),
+    ],
+    ids=["saves an engram, then its space", "reads engrams, then saves one"],
+)
+async def test_item_migration_lets_a_save_under_way_finish(drilled, first, then):
+    """The migration waits for a save that started first. If it took a lock the
+    save still needs, Postgres would cancel one of the two."""
+    from reef.piccolo_migrations.reef_2026_12_26t10_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    async def migrate(connection: asyncpg.Connection, statements: list[str]) -> None:
+        """Run a migration's statements in one transaction, as the owner.
+
+        :param connection: the connection to run them on
+        :param statements: the statements
+        """
+        async with connection.transaction():
+            await connection.execute("SET LOCAL ROLE reef")
+            for statement in statements:
+                await connection.execute(statement)
+
+    dsn = _admin_dsn(DRILL_DATABASE)
+    saver, migrator, watcher = [
+        await asyncpg.connect(dsn, statement_cache_size=0) for _ in range(3)
+    ]
+    running = None
+    try:
+        await migrate(migrator, BACKWARDS)
+        async with saver.transaction():
+            await saver.execute(first)
+            running = asyncio.create_task(migrate(migrator, STATEMENTS))
+            async with asyncio.timeout(5):
+                while not await watcher.fetchval(
+                    "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE pid = $1 AND NOT granted)",
+                    migrator.get_server_pid(),
+                ):
+                    await asyncio.sleep(0.02)
+            await saver.execute(then)
+        await running
+    finally:
+        if running is not None:
+            await asyncio.wait([running])
+        await migrate(migrator, STATEMENTS)
+        for connection in (saver, migrator, watcher):
+            await connection.close()

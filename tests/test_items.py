@@ -119,7 +119,7 @@ async def test_a_thing_that_moves_takes_its_item_along(household, seed):
 
 
 async def test_deleting_a_space_or_an_account_leaves_no_item(household, graph, seed):
-    """Rows that go through a cascade take their items with them."""
+    """Neither leaves the item of something that is gone."""
     cabin = await graph.shared_space("cabin", household["wouter"])
     for space in (cabin, household["w_personal"], household["p_personal"]):
         await seed_all(seed, space)
@@ -194,10 +194,27 @@ async def test_nobody_writes_an_item_by_hand(household, seed, probe, statement):
     await agree(seed)
 
 
-async def test_a_refused_write_makes_no_item(household, seed, probe):
-    """The trigger has more rights than the person, but runs after the policy."""
-    with pytest.raises(asyncpg.InsufficientPrivilegeError):
-        async with probe.transaction():
-            await arm_raw(probe, household["wouter"])
-            await seed_engram(probe, household["p_personal"], "sneaked.md")
-    assert await agree(seed) == set()
+async def test_a_write_that_reaches_nothing_changes_no_item(
+    household, graph, seed, probe
+):
+    """A policy that hides a row from a write raises nothing, so the
+    transaction commits. The items must not have moved or gone."""
+    viewer = await graph.person("viewer@example.test", "Viewer")
+    await seed.execute(
+        "INSERT INTO memberships (person_id, space_id, role, alias) "
+        "VALUES ($1, $2, 'viewer', 'household')",
+        viewer.id,
+        household["shared"].id,
+    )
+    await seed_all(seed, household["shared"])
+    await seed_all(seed, household["p_personal"])
+    before = await agree(seed)
+    async with probe.transaction():
+        await arm_raw(probe, viewer)
+        for table in ("engrams", "attachments", "artifacts"):
+            for statement in (
+                f"UPDATE {table} SET space_id = space_id",
+                f"DELETE FROM {table}",
+            ):
+                assert (await probe.execute(statement)).endswith(" 0")
+    assert await agree(seed) == before
