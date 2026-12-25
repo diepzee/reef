@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 import { ApiError, apiGet, apiSend } from "../api";
-import { relativeTime } from "../relativeTime";
+import { readTime, relativeTime } from "../relativeTime";
 import { resourceApiUrl } from "../resourceUrls";
 import type {
   ArtifactShare,
@@ -26,7 +26,7 @@ export const SHARE_LEVEL_LABELS: Record<ShareLevel, string> = {
 };
 
 function formatDate(iso: string): string {
-  const date = new Date(iso);
+  const date = readTime(iso);
   if (Number.isNaN(date.getTime())) return iso;
   const two = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
@@ -34,7 +34,7 @@ function formatDate(iso: string): string {
 
 function isEnded(share: ArtifactShare): boolean {
   if (!share.expires_at) return false;
-  const at = Date.parse(share.expires_at);
+  const at = readTime(share.expires_at).getTime();
   return !Number.isNaN(at) && at <= Date.now();
 }
 
