@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>App probe</title>
+  <style>
+    body { font: 14px system-ui; margin: 12px; background: #fff; color: #171717; }
+    button { font: inherit; padding: 6px 12px; }
+    iframe { width: 100%; height: 170px; border: 1px solid #999; margin-top: 12px; }
+  </style>
+  <p id="state">Waiting for the artifact…</p>
+  <button id="call">1. Viewer calls a tool</button>
+  <button id="say">3. Viewer sends a message</button>
+  <p id="log"></p>
+  <div id="slot"></div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    // The artifact's own policy: no request at all, the viewer's address included.
+    const POLICY =
+      "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; form-action 'none'; base-uri 'none'";
+    const waiting = new Map();
+    let next = 1;
+
+    function post(message) {
+      window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+    }
+    function ask(method, params) {
+      const id = `viewer-${next++}`;
+      return new Promise((resolve) => {
+        waiting.set(id, resolve);
+        post({ id, method, params });
+      });
+    }
+    function show(source) {
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.srcdoc = `<meta http-equiv="Content-Security-Policy" content="${POLICY}">${source}`;
+      $("slot").replaceChildren(frame);
+      $("state").textContent = `Artifact received: ${source.length} characters.`;
+      post({ method: "ui/notifications/size-changed", params: { height: document.documentElement.scrollHeight + 20 } });
+    }
+    addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+      const { id, method, params } = event.data ?? {};
+      if (waiting.has(id) && !method) {
+        waiting.get(id)(event.data);
+        waiting.delete(id);
+      } else if (method === "ui/notifications/tool-result") {
+        const source = params?._meta?.["probe/source"];
+        if (source) show(source);
+        else $("state").textContent = `No artifact in the result. Parts: ${Object.keys(params ?? {})}`;
+      } else if (id !== undefined && method) {
+        post({ id, result: {} });
+      }
+    });
+    $("call").onclick = async () => {
+      const answer = await ask("tools/call", { name: "probe_call", arguments: { sender: "viewer" } });
+      $("log").textContent = `Tool: ${JSON.stringify(answer.error ?? answer.result).slice(0, 200)}`;
+    };
+    $("say").onclick = async () => {
+      const text = "PROBE: the viewer sent this message. Please answer with one word: received.";
+      const answer = await ask("ui/message", { role: "user", content: [{ type: "text", text }] });
+      $("log").textContent = `Message: ${JSON.stringify(answer.error ?? answer.result).slice(0, 200)}`;
+    };
+    (async () => {
+      const answer = await ask("ui/initialize", {
+        protocolVersion: "2026-01-26",
+        appInfo: { name: "app-probe", version: "1" },
+        appCapabilities: {},
+      });
+      $("log").textContent = `App allows: ${Object.keys(answer.result?.hostCapabilities ?? {}).join(", ") || "not said"}`;
+      post({ method: "ui/notifications/initialized", params: {} });
+    })();
+  </script>
+</html>

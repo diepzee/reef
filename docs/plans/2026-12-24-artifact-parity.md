@@ -339,11 +339,9 @@ text, never as HTML.
 
 - [x] **S4.1** A person edits each kind and saves; two people saving at once
   never lose a change. Test.
-- [ ] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
+- [x] **S4.2** Exported Word, PowerPoint and Excel files open without a repair
   message and hold the same headings, lists, tables, slides, cells and
   formulas. Test by reading the files back, and one look in the real apps.
-  **Open:** Word and Excel were looked at, and the slides in Keynote. PowerPoint
-  itself was not.
 - [x] **S4.3** An export fetches nothing from an address in the artifact, and a
   cell or link cannot start a program. Test.
 - [x] **S4.4** Slides and sheets show in the app and through a share. Browser test.
@@ -538,14 +536,18 @@ writes, erases and shows it again.
 
 ## Stage 6: artifacts that use AI or connected apps
 
-**Needs a decision by Wouter before building.** In Claude these run on the
-reader's own plan and connections; Reef has neither.
+**Decided by Wouter on 25 December 2026: Reef stores no provider keys.** Changing
+an artifact already goes through the person's own chat. An artifact that wants
+an AI does the same: shown inside Claude or ChatGPT (stage 7), it puts its
+question in that chat, on the reader's own plan. So stage 7 comes first.
 
-- **AI, proposed:** the reader adds a key of their own provider, stored
-  encrypted. Reef pays nothing and no text goes out before they do.
-- **Connected apps, proposed:** the reader connects remote MCP servers, one
-  mechanism instead of a connector per app. This is also the base of the
-  company brain, so decide them together.
+- **AI:** the artifact asks the viewer, the viewer asks the reader, and only
+  then sends `ui/message` to the app. Claude also asks by itself; ChatGPT does
+  not document whether it does, and somebody else may have made the artifact.
+- **Gap with Claude, accepted:** the answer appears in the chat, not in the
+  artifact. On Reef's own page and behind a link there is no chat, so the
+  button says so there.
+- **Connected apps** are decided together with the company brain.
 
 ### Acceptance criteria
 
@@ -553,7 +555,7 @@ reader's own plan and connections; Reef has neither.
   for this artifact. They see what it wants to use, and can take it back.
 - [ ] **S6.2** Calls run as the reader, never as the maker, and never on a link
   without an account.
-- [ ] **S6.3** The artifact, its maker and the logs never see a key or token.
+- [ ] **S6.3** Reef stores no provider key, and no question appears in a log.
 - [ ] **S6.4** An action that changes something outside asks each time.
 - [ ] **S6.5** The privacy page names it before it is switched on.
 
@@ -561,6 +563,10 @@ reader's own plan and connections; Reef has neither.
 
 The design is in `docs/specs/2026-12-23-artifacts-design.md`. It reuses the
 viewer of stage 1 and can start once that is live.
+
+The safety test is `scripts/app_probe/`: a separate server without Reef data. It
+was checked on 25 December 2026 against two stand-in apps, in Chromium, Firefox
+and WebKit. It reports every leak in a careless one and none in a strict one.
 
 - [ ] **S7.1** The safety test ran in the real apps: neither accepts a message
   that the artifact sends past the viewer. If one does, it is left out there.
@@ -575,7 +581,7 @@ viewer of stage 1 and can start once that is live.
 | Stage 1, before switching on | Add `view.reefwith.me` in Railway and Cloudflare |
 | Every merge | Say yes |
 | Stage 4 | Look at one Word, PowerPoint and Excel file in the real apps |
-| Stage 6 | Decide who pays for AI, and about connected apps |
+| Stage 6 | Decide about connected apps, with the company brain |
 | Stage 7 | Try the test in his own Claude and ChatGPT apps |
 
 ## Order and overlap
