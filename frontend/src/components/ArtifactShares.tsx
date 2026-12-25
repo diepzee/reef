@@ -6,7 +6,7 @@
  * the list only.
  */
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { relativeTime } from "../relativeTime";
@@ -129,8 +129,9 @@ export function ArtifactShares({
   }, [created]);
 
   // A new link is shown once, so only the Close button may put it away.
+  // A layout effect, because Escape can come right after the link is drawn.
   const mayDismiss = formOpen && created.length === 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mayDismiss) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onCloseForm();

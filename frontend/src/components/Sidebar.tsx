@@ -45,17 +45,35 @@ function parseLocation(pathname: string): { space: string | null; engram: string
   }
 }
 
-/** Where the reader's own choice to fold "Files" open or shut is kept. */
+/** Where the reader's own choice to fold a section open or shut is kept. */
 const FILES_FOLD_KEY = "reef.sidebar.filesOpen";
+const SPACES_FOLD_KEY = "reef.sidebar.spacesOpen";
 
-/** Read that choice; null when the reader never made one. */
-function readFilesFold(): boolean | null {
+/** Read such a choice; null when the reader never made one. */
+function readFold(key: string): boolean | null {
   try {
-    const stored = window.localStorage.getItem(FILES_FOLD_KEY);
+    const stored = window.localStorage.getItem(key);
     return stored === "true" ? true : stored === "false" ? false : null;
   } catch {
     return null;
   }
+}
+
+/** The arrow on a section's heading. */
+function SectionTwist({ name, open, toggle }: { name: string; open: boolean; toggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className="side-twist"
+      aria-expanded={open}
+      aria-label={`${open ? "Collapse" : "Expand"} ${name}`}
+      onClick={toggle}
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M4.5 2.5 8 6l-3.5 3.5" />
+      </svg>
+    </button>
+  );
 }
 
 export function Sidebar({
@@ -79,11 +97,17 @@ export function Sidebar({
   const [folds, setFolds] = useState(getSpaceFolds);
 
   // Like a space: open while you are on it, unless you folded it yourself.
-  const [filesFold, setFilesFold] = useState(readFilesFold);
+  const [filesFold, setFilesFold] = useState(() => readFold(FILES_FOLD_KEY));
   const filesOpen = filesFold ?? location.pathname === "/files";
   const foldFiles = useCallback((open: boolean) => {
     window.localStorage.setItem(FILES_FOLD_KEY, String(open));
     setFilesFold(open);
+  }, []);
+
+  const [spacesOpen, setSpacesOpen] = useState(() => readFold(SPACES_FOLD_KEY) ?? true);
+  const foldSpaces = useCallback((open: boolean) => {
+    window.localStorage.setItem(SPACES_FOLD_KEY, String(open));
+    setSpacesOpen(open);
   }, []);
 
   const toggleFold = useCallback((alias: string, open: boolean) => {
@@ -159,7 +183,10 @@ export function Sidebar({
             className={`side-rail-item ${activeSpace ? "active" : ""}`}
             aria-label="Spaces"
             title="Spaces"
-            onClick={onExpand}
+            onClick={() => {
+              foldSpaces(true);
+              onExpand?.();
+            }}
           >
             <svg className="side-index-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
@@ -235,9 +262,12 @@ export function Sidebar({
           <span>Dream journal</span>
         </Link>
 
-        <div className="side-label">Spaces</div>
+        <div className="side-label side-label-section">
+          Spaces
+          <SectionTwist name="Spaces" open={spacesOpen} toggle={() => foldSpaces(!spacesOpen)} />
+        </div>
 
-        {index?.spaces.map((space) => {
+        {spacesOpen && index?.spaces.map((space) => {
           const isActive = space.alias === activeSpace;
           const isPersonal = space.alias === "personal";
           const hasEngrams = space.engrams.length > 0;
@@ -313,11 +343,13 @@ export function Sidebar({
           );
         })}
 
-        <Link to="/spaces/new" className="side-newspace" onClick={onNavigate}>
-          + New space
-        </Link>
+        {spacesOpen && (
+          <Link to="/spaces/new" className="side-newspace" onClick={onNavigate}>
+            + New space
+          </Link>
+        )}
 
-        <div className="side-label side-label-files">
+        <div className="side-label side-label-section">
           <Link
             to="/artifacts"
             className={location.pathname === "/artifacts" ? "active" : ""}
@@ -328,7 +360,7 @@ export function Sidebar({
         </div>
 
         {/* The heading is the way to all files; its arrow folds the folders. */}
-        <div className="side-label side-label-files">
+        <div className="side-label side-label-section">
           <Link
             to="/files"
             className={location.pathname === "/files" && !location.search ? "active" : ""}
@@ -336,17 +368,7 @@ export function Sidebar({
           >
             Files
           </Link>
-          <button
-            type="button"
-            className="side-twist"
-            aria-expanded={filesOpen}
-            aria-label={`${filesOpen ? "Collapse" : "Expand"} Files`}
-            onClick={() => foldFiles(!filesOpen)}
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M4.5 2.5 8 6l-3.5 3.5" />
-            </svg>
-          </button>
+          <SectionTwist name="Files" open={filesOpen} toggle={() => foldFiles(!filesOpen)} />
         </div>
         {filesOpen && <SidebarFolders onNavigate={onNavigate} />}
       </div>

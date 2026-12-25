@@ -158,3 +158,27 @@ test("on the Files page the folders are open until you fold them", () => {
   renderSidebar("/files");
   expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
 });
+
+test("the arrow on Spaces folds the list away, and this browser remembers it", () => {
+  renderSidebar();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Spaces" }));
+  expect(screen.queryByText("trip")).toBeNull();
+  expect(screen.queryByText(/New space/)).toBeNull();
+  expect(screen.getByRole("link", { name: "Files" })).toBeDefined();
+  cleanup();
+  renderSidebar("/s/trip");
+  expect(screen.queryByText("trip")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Expand Spaces" }));
+  expect(screen.getByText("trip")).toBeDefined();
+});
+
+test("the Spaces icon in the narrow bar opens a list that was folded away", () => {
+  renderSidebar();
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Spaces" }));
+  cleanup();
+  render(<MemoryRouter><Sidebar collapsed /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Spaces" }));
+  cleanup();
+  renderSidebar();
+  expect(screen.getByText("trip")).toBeDefined();
+});
