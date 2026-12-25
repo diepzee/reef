@@ -29,6 +29,7 @@ import { getSpaceFolds, isSpaceOpen, setSpaceFold } from "../spaceFolds";
 import { useIndex } from "../IndexProvider";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
+import { FoldArrow } from "./FoldArrow";
 import { SidebarFolders } from "./SidebarFolders";
 import { AvatarStack } from "./Avatar";
 
@@ -58,23 +59,6 @@ function readFold(key: string): boolean | null {
   } catch {
     return null;
   }
-}
-
-/** The arrow on a section's heading. */
-function SectionTwist({ name, open, toggle }: { name: string; open: boolean; toggle: () => void }) {
-  return (
-    <button
-      type="button"
-      className="side-twist"
-      aria-expanded={open}
-      aria-label={`${open ? "Collapse" : "Expand"} ${name}`}
-      onClick={toggle}
-    >
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-        <path d="M4.5 2.5 8 6l-3.5 3.5" />
-      </svg>
-    </button>
-  );
 }
 
 export function Sidebar({
@@ -272,7 +256,7 @@ export function Sidebar({
 
         <div className="side-label side-label-section">
           Spaces
-          <SectionTwist name="Spaces" open={spacesOpen} toggle={() => foldSpaces(!spacesOpen)} />
+          <FoldArrow name="Spaces" open={spacesOpen} toggle={() => foldSpaces(!spacesOpen)} />
         </div>
 
         {spacesOpen && index?.spaces.map((space) => {
@@ -285,17 +269,7 @@ export function Sidebar({
             <div key={space.alias}>
               <div className={`side-row ${isActive ? "active" : ""}`}>
                 {hasEngrams ? (
-                  <button
-                    type="button"
-                    className="side-twist"
-                    aria-expanded={isOpen}
-                    aria-label={`${isOpen ? "Collapse" : "Expand"} ${space.alias}`}
-                    onClick={() => toggleFold(space.alias, !isOpen)}
-                  >
-                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M4.5 2.5 8 6l-3.5 3.5" />
-                    </svg>
-                  </button>
+                  <FoldArrow name={space.alias} open={isOpen} toggle={() => toggleFold(space.alias, !isOpen)} />
                 ) : (
                   <span className="side-twist side-twist-blank" aria-hidden="true" />
                 )}
@@ -366,7 +340,7 @@ export function Sidebar({
           >
             Artifacts
           </Link>
-          <SectionTwist name="Artifacts" open={artifactsOpen} toggle={() => foldArtifacts(!artifactsOpen)} />
+          <FoldArrow name="Artifacts" open={artifactsOpen} toggle={() => foldArtifacts(!artifactsOpen)} />
         </div>
         {artifactsOpen && <SidebarFolders what="artifacts" onNavigate={onNavigate} />}
 
@@ -378,7 +352,7 @@ export function Sidebar({
           >
             Files
           </Link>
-          <SectionTwist name="Files" open={filesOpen} toggle={() => foldFiles(!filesOpen)} />
+          <FoldArrow name="Files" open={filesOpen} toggle={() => foldFiles(!filesOpen)} />
         </div>
         {filesOpen && <SidebarFolders what="files" onNavigate={onNavigate} />}
       </div>
