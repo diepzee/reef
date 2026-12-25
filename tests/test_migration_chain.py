@@ -399,6 +399,7 @@ def _declared(pattern: str) -> set[str]:
     from reef.data_schema import data_statements
     from reef.dream_schema import dream_statements
     from reef.folder_schema import statements as folder_statements
+    from reef.item_schema import item_statements
     from reef.jumpstart_schema import statements as jumpstart_statements
     from reef.rls import (
         alias_statements,
@@ -443,6 +444,7 @@ def _declared(pattern: str) -> set[str]:
         + report_statements()
         + comment_statements()
         + data_statements()
+        + item_statements()
     )
     return set(re.findall(pattern, everything))
 
@@ -883,6 +885,78 @@ async def test_usage_migration_keeps_engram_use_both_ways(drilled):
         assert [dict(row) for row in rows] == [old]
         assert await connection.fetchval(
             "SELECT relforcerowsecurity FROM pg_class WHERE relname = 'engram_access'"
+        )
+    finally:
+        await transaction.rollback()
+        await connection.close()
+
+
+async def test_item_migration_copies_what_there_is_both_ways(drilled):
+    """Everything stored before gets its row, also when the owner migrates."""
+    from uuid import uuid4
+
+    from reef.piccolo_migrations.reef_2026_12_26t10_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    owner, space, engram, file, artifact, later = (uuid4() for _ in range(6))
+    add_engram = (
+        "INSERT INTO engrams(id,space_id,path,title,body) VALUES($1,$2,$3,'A','a')"
+    )
+    connection = await asyncpg.connect(
+        _admin_dsn(DRILL_DATABASE), statement_cache_size=0
+    )
+    transaction = connection.transaction()
+    await transaction.start()
+    try:
+        # The owner of the tables migrates, and row security binds it. A
+        # superuser would copy the rows also when the migration could not.
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        assert await connection.fetchval("SELECT to_regclass('items')") is None
+        await connection.execute("RESET ROLE")
+        await connection.execute(
+            "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
+            owner,
+            f"{owner}@example.test",
+        )
+        await connection.execute(
+            "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,'kept','shared',$2)",
+            space,
+            owner,
+        )
+        await connection.execute(add_engram, engram, space, "a.md")
+        await connection.execute(
+            "INSERT INTO attachments(id,space_id,object_key,mime,byte_size,description) VALUES($1,$2,'k','text/plain',1,'f')",
+            file,
+            space,
+        )
+        await connection.execute(
+            "INSERT INTO artifacts(id,space_id,title,kind,description,version) VALUES($1,$2,'Kept','markdown','Kept',1)",
+            artifact,
+            space,
+        )
+        await connection.execute("SET LOCAL ROLE reef")
+        # Twice: a deploy that is retried runs it again.
+        for statement in STATEMENTS * 2:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        await connection.execute(add_engram, later, space, "b.md")
+        rows = await connection.fetch("SELECT id, space_id, kind FROM items")
+        assert {tuple(row) for row in rows} == {
+            (engram, space, "engram"),
+            (later, space, "engram"),
+            (file, space, "file"),
+            (artifact, space, "artifact"),
+        }
+        assert (
+            await connection.fetchval(
+                "SELECT count(*) FROM pg_class WHERE relforcerowsecurity AND "
+                "relname IN ('items', 'engrams', 'attachments', 'artifacts')"
+            )
+            == 4
         )
     finally:
         await transaction.rollback()

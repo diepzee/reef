@@ -889,6 +889,26 @@ class Artifact(Table, tablename="artifacts", db=DB):
     shares_blocked_at = Timestamp(null=True, default=None)
 
 
+class ItemKind(StrEnum):
+    """What can be kept in a space. The kind of a thing never changes."""
+
+    ENGRAM = "engram"
+    FILE = "file"
+    ARTIFACT = "artifact"
+
+
+class Item(Table, tablename="items", db=DB):
+    """What engrams, files and artifacts have in common: one row for each.
+
+    The row has the id of its engram, file or artifact. The database keeps it
+    by itself and the application only reads it, see :mod:`reef.item_schema`.
+    """
+
+    id = UUID(primary_key=True, default=uuid4)
+    space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade, index=True)
+    kind = Varchar(length=20, choices=ItemKind)
+
+
 class ArtifactVersion(Table, tablename="artifact_versions", db=DB):
     """One version of an artifact, complete. Never updated."""
 
@@ -1021,6 +1041,7 @@ TABLES = [
     DreamAction,
     GatherProvenance,
     Artifact,
+    Item,
     # After what it refers to.
     EngramAccess,
     ArtifactVersion,
