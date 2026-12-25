@@ -43,6 +43,7 @@ const {
   formatBadgeOf,
   groupFiles,
   kindOf,
+  markOf,
   readingOf,
   sizeOf,
 } = await import("./Files");
@@ -654,6 +655,40 @@ test("a file with a thumbnail shows it, also for a PDF, above its text", async (
   // The picture links to the file itself, which still opens as a download.
   expect(picture.closest("a")!.getAttribute("href")).toBe("/api/files/personal/attachments/contract.pdf");
   expect(await within(panel).findByText("Page one")).toBeDefined();
+});
+
+test("a row starts with the image itself, or an icon that says its type when pointed at", async () => {
+  answer = () => ({
+    total: 3,
+    spaces: ["personal"],
+    files: [
+      file("beach.png", { mime: "image/png", kind: "image", thumbnail: true }),
+      file("logo.psd", { mime: "image/vnd.adobe.photoshop", kind: "image" }),
+      file("contract.pdf", { mime: "application/pdf", kind: "pdf", thumbnail: true }),
+    ],
+  });
+  show();
+  await screen.findByRole("button", { name: "beach.png" });
+  const marks = [...document.querySelectorAll(".files-row .files-mark")];
+  expect(marks.map((mark) => mark.getAttribute("title"))).toEqual(["PNG", "PSD", "PDF"]);
+  expect(marks.map((mark) => mark.firstElementChild!.tagName.toLowerCase())).toEqual(["img", "svg", "svg"]);
+  const picture = marks[0]!.querySelector("img")!;
+  expect(picture.getAttribute("src")).toBe(
+    "/api/files/thumbnail?space=personal&key=attachments%2Fbeach.png",
+  );
+  // Only what is on screen is fetched, and a picture that fails leaves the icon.
+  expect(picture.getAttribute("loading")).toBe("lazy");
+  fireEvent.error(picture);
+  expect(marks[0]!.firstElementChild!.tagName.toLowerCase()).toBe("svg");
+});
+
+test("sheets and slides have an icon of their own among the documents", () => {
+  const marks = ["a.pdf", "a.jpg", "a.docx", "a.xlsx", "a.csv", "a.pptx", "a.md", "a.zip"].map((name) =>
+    markOf(file(name, { mime: "application/octet-stream" })),
+  );
+  expect(marks).toEqual(["pdf", "image", "document", "sheet", "sheet", "slides", "text", "other"]);
+  // Without a name, the media type decides.
+  expect(markOf(file("", { mime: "application/vnd.ms-excel" }))).toBe("sheet");
 });
 
 /** Answer with one artifact in "House/Contracts" and one in no folder, beside the given files. */

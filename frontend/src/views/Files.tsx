@@ -12,6 +12,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { ArtifactRows } from "../components/ArtifactRows";
+import { FileMark, type FileMarkType } from "../components/FileMark";
 import { ListGroup, ListToolbar } from "../components/ListToolbar";
 import { MoveTo } from "../components/MoveTo";
 import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
@@ -212,6 +213,9 @@ const KIND_FALLBACK_BADGE: Record<FileKind, string> = {
   other: "FILE",
 };
 
+const SHEETS = new Set(["XLS", "XLSX", "CSV", "TSV", "ODS"]);
+const SLIDES = new Set(["PPT", "PPTX", "ODP"]);
+
 /** Say a byte count the way a person would. */
 export function sizeOf(bytes: number): string {
   if (bytes < 1000) return `${bytes} bytes`;
@@ -313,6 +317,14 @@ export function formatBadgeOf(
   const media = (file.mime || "").split(";")[0]!.trim().toLowerCase();
   if (MIME_BADGES[media]) return MIME_BADGES[media]!;
   return KIND_FALLBACK_BADGE[kindOf(file)];
+}
+
+/** Which icon stands for a file. */
+export function markOf(file: Pick<LibraryFile, "filename" | "key" | "kind" | "mime">): FileMarkType {
+  const format = formatBadgeOf(file);
+  if (SHEETS.has(format)) return "sheet";
+  if (SLIDES.has(format)) return "slides";
+  return kindOf(file);
 }
 
 /**
@@ -495,9 +507,11 @@ function FileRow({
           onChange={onSelect}
         />
       )}
-      <span className="files-type" aria-hidden="true">
-        {formatBadgeOf(file)}
-      </span>
+      <FileMark
+        type={markOf(file)}
+        label={formatBadgeOf(file)}
+        picture={file.thumbnail && kindOf(file) === "image" ? thumbnailOf(file) : null}
+      />
       <button
         type="button"
         title={name.text}
@@ -615,9 +629,7 @@ function FilePreview({
   return (
     <aside id="file-preview" className="files-preview" aria-label={`Preview of ${name.text}`}>
       <div className="files-preview-head">
-        <span className="files-type" aria-hidden="true">
-          {formatBadgeOf(file)}
-        </span>
+        <FileMark type={markOf(file)} label={formatBadgeOf(file)} picture={null} />
         <h2 className="files-preview-name" title={name.text}>
           {name.text}
         </h2>
