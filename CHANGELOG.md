@@ -1,3 +1,25 @@
+## [3.11.0](https://github.com/diepzee/reef/compare/v3.10.0...v3.11.0) (2026-12-26)
+
+### Features
+
+* **app:** show, search and set tags (RUG-217) ([#396](https://github.com/diepzee/reef/issues/396)) ([98c8f6f](https://github.com/diepzee/reef/commit/98c8f6fba288162295da6f276b83d1eda9acb00f))
+* **files:** show pictures and icons in place of type letters ([#392](https://github.com/diepzee/reef/issues/392)) ([a64a989](https://github.com/diepzee/reef/commit/a64a98960809014c6d1777e80a5c2cd9b758beb3))
+* **items:** one row for every engram, file and artifact (RUG-217) ([#393](https://github.com/diepzee/reef/issues/393)) ([f99d4d9](https://github.com/diepzee/reef/commit/f99d4d92a041e6a86bdc09fd49ca8f3cad4a3446))
+* **search:** find engrams, files and artifacts by tag (RUG-217) ([#394](https://github.com/diepzee/reef/issues/394)) ([2ca9fb3](https://github.com/diepzee/reef/commit/2ca9fb318e8e0a540c8d2f5273035190f825ef02))
+* **site:** show files and artifacts beside memory on the home page ([#390](https://github.com/diepzee/reef/issues/390)) ([504ee69](https://github.com/diepzee/reef/commit/504ee69e2615f6baf29aee74deafc7a579014473))
+* **tags:** set tags on engrams, files and artifacts (RUG-217) ([#395](https://github.com/diepzee/reef/issues/395)) ([a8a2eb3](https://github.com/diepzee/reef/commit/a8a2eb3291055e93045f5da232369ad56fed4e5b))
+* **usage:** files and artifacts are used and fade like engrams (RUG-216) ([#389](https://github.com/diepzee/reef/issues/389)) ([a4f4765](https://github.com/diepzee/reef/commit/a4f47655edb76f283649a9ba11b8125c1d47e7fa))
+
+### Bug fixes
+
+* **app:** read the server's times as UTC ([#388](https://github.com/diepzee/reef/issues/388)) ([af19c47](https://github.com/diepzee/reef/commit/af19c47d0f7b83b473e7811a0a84315766af109b))
+* **sidebar:** one row design for spaces in every section ([#391](https://github.com/diepzee/reef/issues/391)) ([0e80724](https://github.com/diepzee/reef/commit/0e807246a1d4d6f93724ea2361bc93d3a0b5fdf8))
+
+### Tests
+
+* **app:** wait for a tag form to close without printing the page ([#397](https://github.com/diepzee/reef/issues/397)) ([1e54cb6](https://github.com/diepzee/reef/commit/1e54cb6c443aa3ad6b747befeaa0ea4e35935876))
+* **artifacts:** wait for the new version before reading its frame ([#386](https://github.com/diepzee/reef/issues/386)) ([64bff03](https://github.com/diepzee/reef/commit/64bff033d78127689aac0d9c89b24841631f3ade))
+
 ## [3.10.0](https://github.com/diepzee/reef/compare/v3.9.0...v3.10.0) (2026-12-25)
 
 ### Features

@@ -1,6 +1,44 @@
 {
   "entries": [
     {
+      "version": "3.11.0",
+      "date": "2026-12-26",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Search reads tags. A word finds what has it as a tag, and `#insurance` finds only what has exactly that tag."
+        },
+        {
+          "kind": "added",
+          "text": "Ask your assistant to tag files, artifacts and engrams, several at once, or to take tags off. Then search for `#insurance` to find only what has that tag."
+        },
+        {
+          "kind": "added",
+          "text": "Tags in the app. Files, artifacts and engrams show their tags, and a click on one brings up everything that has it. Tag a file in its preview, an artifact on its own page, or several at once from the list. While you type, Reef offers the tags that space already uses."
+        },
+        {
+          "kind": "added",
+          "text": "Files and artifacts you use often now come up sooner when you search, as engrams already did. The effect fades when you leave them alone, and nothing is ever deleted. Only you can see what you opened."
+        },
+        {
+          "kind": "changed",
+          "text": "The Files page shows a small picture of each image, and an icon for every other kind of file, instead of the type in letters."
+        },
+        {
+          "kind": "changed",
+          "text": "Your spaces now look the same under Spaces, Artifacts and Files in the sidebar. \"Not in a folder\" sits inside its own space, and only shows when that space has folders."
+        },
+        {
+          "kind": "changed",
+          "text": "The home page now shows all that reef keeps for you: your files and what your assistants make, beside your memory."
+        },
+        {
+          "kind": "fixed",
+          "text": "\"Changed 5 min ago\" is right wherever you are. Times were off by your distance from UTC, so in Belgium everything looked an hour or two older."
+        }
+      ]
+    },
+    {
       "version": "3.10.0",
       "date": "2026-12-25",
       "changes": [
