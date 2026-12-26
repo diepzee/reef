@@ -218,3 +218,59 @@ async def test_a_write_that_reaches_nothing_changes_no_item(
             ):
                 assert (await probe.execute(statement)).endswith(" 0")
     assert await agree(seed) == before
+
+
+async def tags_of(connection: asyncpg.Connection, thing) -> list[str]:
+    """Read the tags on an item.
+
+    :param connection: the connection
+    :param thing: the id
+    :returns: its tags
+    """
+    return await connection.fetchval("SELECT tags FROM items WHERE id = $1", thing)
+
+
+async def test_the_tags_of_an_engram_are_on_its_item(household, seed):
+    """When it is made, when they change, and also when somebody else's code
+    changes them: the database copies them."""
+    person = caller_for(household["wouter"]).principal
+    async with transaction_scope():
+        engram = await save_engram(
+            person, "household", "a.md", "x", tags=["one"], message="x"
+        )
+    assert await tags_of(seed, engram.id) == ["one"]
+    await seed.execute("UPDATE engrams SET tags = '{two,three}'")
+    assert await tags_of(seed, engram.id) == ["two", "three"]
+    await seed.execute("UPDATE engrams SET tags = '{}'")
+    assert await tags_of(seed, engram.id) == []
+
+
+async def test_who_may_write_in_the_space_tags_files_and_artifacts(
+    household, graph, seed, probe
+):
+    """With production's rights: an editor can, a viewer and an outsider change
+    nothing, and nobody sets the tags of an engram past its history."""
+    viewer = await graph.person("viewer@example.test", "Viewer")
+    await seed.execute(
+        "INSERT INTO memberships (person_id, space_id, role, alias) "
+        "VALUES ($1, $2, 'viewer', 'household')",
+        viewer.id,
+        household["shared"].id,
+    )
+    ids = await seed_all(seed, household["shared"])
+    await seed_all(seed, household["p_personal"])
+    for person, count in ((viewer, 0), (household["wouter"], 2)):
+        async with probe.transaction():
+            await arm_raw(probe, person)
+            done = await probe.execute("UPDATE items SET tags = '{bills}'")
+        assert done == f"UPDATE {count}"
+    tagged = await seed.fetch("SELECT id FROM items WHERE tags <> '{}'")
+    assert {row["id"] for row in tagged} == {ids["file"], ids["artifact"]}
+
+
+async def test_tags_stay_when_a_thing_moves(household, seed):
+    """They belong to the thing, not to its place."""
+    ids = await seed_all(seed, household["w_personal"])
+    await seed.execute("UPDATE items SET tags = '{bills}' WHERE id = $1", ids["file"])
+    await seed.execute("UPDATE attachments SET space_id = $1", household["shared"].id)
+    assert await tags_of(seed, ids["file"]) == ["bills"]

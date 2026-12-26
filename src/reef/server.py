@@ -619,13 +619,16 @@ async def recall(
     inside a file names its page, and its ref ends in #page=N.
     An overview written by dreaming may be added after the ordinary results;
     its linked sources are the evidence, and limit counts only ordinary results.
-    At most three artifacts may come last: found by title and description, or
-    made from an engram in the answer.
+    At most three artifacts may come last: found by title, description or
+    tags, or made from an engram in the answer.
     A result that moved up may say why. For engrams, engram_chars is the full
     body length in characters. passage_is_partial=true means text is omitted.
     Use the supplied read_more open call for relevant partial results before
     saying a detail is missing, or giving a complete list or comparison that
     the passages do not establish. Missing text does not mean missing facts.
+
+    Tags count as words. #tag in a question keeps only what has exactly that
+    tag; alone it lists everything with it, newest first.
 
     :param question: one question, or use questions instead
     :param questions: 1 to 5 questions. Results interleave by rank and list

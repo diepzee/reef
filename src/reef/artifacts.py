@@ -43,8 +43,9 @@ from reef.models import (
     Space,
     SpaceKind,
 )
-from reef.search import _QUERY_SQL, _RANK_NORMALIZATION
+from reef.search import _QUERY_SQL, _RANK_NORMALIZATION, words_of
 from reef.spaces import display_names
+from reef.tags import TAG_FILTER, TAGGED, read_query, without_common_words
 
 #: What stands between the space and the id in an artifact's reference.
 ARTIFACT_PREFIX = "artifact/"
@@ -529,50 +530,25 @@ async def artifacts_from(
     return dict(found)
 
 
-#: Artifacts whose title or description matches a question, read as engrams
-#: are: in English and Dutch, any word counts and every word counts more.
+#: What a search by words reads of an artifact.
+_TEXT = f"({words_of('artifacts')})"
+
+#: Artifacts whose title, description or tags match a question, read as engrams
+#: are: in English and Dutch, any word counts and every word counts more. The
+#: first condition is true for a question of tags alone, which finds them all.
 _MATCHES_SQL = f"""
     {_QUERY_SQL.rstrip().rstrip(",")}
     SELECT artifacts.id,
-        search_vector @@ (query.english || query.dutch) AS every_word,
-        ts_rank(search_vector, query.english_any || query.dutch_any,
+        {_TEXT} @@ (query.english || query.dutch) AS every_word,
+        ts_rank({_TEXT}, query.english_any || query.dutch_any,
             {_RANK_NORMALIZATION}) AS rank,
         updated_at
-    FROM artifacts, query
-    WHERE search_vector @@ (query.english_any || query.dutch_any)
-        AND space_id = ANY({{}})
+    FROM artifacts {TAGGED.format(table="artifacts")} CROSS JOIN query
+    WHERE ({{}} OR {_TEXT} @@ (query.english_any || query.dutch_any))
+        AND space_id = ANY({{}}){TAG_FILTER}
     ORDER BY every_word DESC, rank DESC, updated_at DESC, artifacts.id
     LIMIT {{}}
 """
-
-
-#: The words that either language leaves out of a search. Both languages read
-#: every text, so "the" counts as a word in Dutch and "de" in English. Ranking
-#: by meaning makes up for that among engrams; here nothing would.
-_COMMON_SQL = (
-    "SELECT word FROM unnest({}::text[]) AS word "
-    "WHERE ts_lexize('english_stem', word) = '{{}}' "
-    "OR ts_lexize('dutch_stem', word) = '{{}}'"
-)
-
-_WORD = re.compile(r"\w+")
-
-
-async def _without_common_words(questions: list[str]) -> list[str]:
-    """Take the common words of both languages out of questions.
-
-    :param questions: the questions as asked
-    :returns: each with only the words that can point at an artifact, and
-        with its quotes and minus signs
-    """
-    questions = [question.replace("\0", " ") for question in questions]
-    words = {word.lower() for question in questions for word in _WORD.findall(question)}
-    rows = await Artifact.raw(_COMMON_SQL, sorted(words))
-    common = {row["word"] for row in rows}
-    return [
-        _WORD.sub(lambda m: "" if m[0].lower() in common else m[0], question)
-        for question in questions
-    ]
 
 
 async def search_artifacts(
@@ -584,10 +560,11 @@ async def search_artifacts(
 ) -> list[dict]:
     """Find the artifacts to show after the ordinary results of a search.
 
-    First those whose own title or description matches, best first. With
+    First those whose own title, description or tags match, best first. With
     ``REEF_SEARCH_ACTIVATION`` on, the reader's own use lifts a match as it
     does an engram, but never past one that holds more of the words. Places
-    left go to artifacts based on the engrams that were found.
+    left go to artifacts based on the engrams that were found, except for a
+    question with a ``#tag``: that one only finds what has the tag itself.
 
     :param principal: who asks
     :param questions: what they ask; an artifact counts once, by its best match
@@ -605,16 +582,30 @@ async def search_artifacts(
         space_ids = {alias: space_ids[alias]} if alias in space_ids else {}
     if not space_ids:
         return []
-    asked: dict[str, list[int]] = defaultdict(list)
-    for index, question in enumerate(await _without_common_words(questions)):
-        asked[question].append(index)
+    split = [await read_query(question) for question in questions]
+    plain = {index for index, (_, tags) in enumerate(split) if not tags}
+    beside = [
+        {**engram, "question_indexes": indexes}
+        for engram in beside
+        if (indexes := [i for i in engram.get("question_indexes", [0]) if i in plain])
+    ]
+    asked: dict[tuple[str, tuple[str, ...]], list[int]] = defaultdict(list)
+    words = await without_common_words([words for words, _ in split])
+    for index, (question, (_, tags)) in enumerate(zip(words, split, strict=True)):
+        asked[question.strip(), tuple(tags)].append(index)
     settings = get_settings().search
     depth = max(limit, lifting.CANDIDATES) if settings.activation else limit
     ranks: dict[UUID, tuple] = {}
     found_for: dict[UUID, set[int]] = defaultdict(set)
-    for question, indexes in asked.items():
+    for (question, tags), indexes in asked.items():
         rows = await Artifact.raw(
-            _MATCHES_SQL, question, question, list(space_ids.values()), depth
+            _MATCHES_SQL,
+            question,
+            question,
+            bool(tags) and not question,
+            list(space_ids.values()),
+            list(tags),
+            depth,
         )
         used = (
             await usage.current_activations(

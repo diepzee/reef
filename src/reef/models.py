@@ -901,12 +901,18 @@ class Item(Table, tablename="items", db=DB):
     """What engrams, files and artifacts have in common: one row for each.
 
     The row has the id of its engram, file or artifact. The database keeps it
-    by itself and the application only reads it, see :mod:`reef.item_schema`.
+    by itself, see :mod:`reef.item_schema`. The application may change one
+    thing: the ``tags`` of a file or an artifact. Those of an engram are changed
+    on the engram, which has a history, and the database copies them here.
+
+    A ``search_vector`` of the tags, which Piccolo does not know, is kept by a
+    trigger.
     """
 
     id = UUID(primary_key=True, default=uuid4)
     space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade, index=True)
     kind = Varchar(length=20, choices=ItemKind)
+    tags = Array(base_column=Varchar(), default=list)
 
 
 class ArtifactVersion(Table, tablename="artifact_versions", db=DB):

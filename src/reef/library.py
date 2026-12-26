@@ -14,6 +14,7 @@ from reef import folders
 from reef.access import Principal, accessible_spaces, alias_map
 from reef.attachments import get_attachment, key_of
 from reef.models import Attachment, AttachmentStatus, Engram, FilePage
+from reef.tags import TAG_FILTER, TAGGED, read_query
 
 #: Most files one request returns.
 PAGE_MAX = 200
@@ -215,20 +216,21 @@ def display_name(filename: str, object_key: str = "", mime: str = "") -> str:
 #: so the name is split on punctuation here: "boiler manual" then finds
 #: it. That part is not indexed, which is fine for one person's spaces.
 #: ``page`` is the first page a match was read on, or NULL when the file's
-#: own name or description matched. Row-level security applies as always.
-_MATCH_SQL = """
+#: own name, description or tags matched. Without words, every file with the
+#: tags is found. Row-level security applies as always.
+_MATCH_SQL = f"""
     WITH query AS (
-        SELECT websearch_to_tsquery('english', {}) || websearch_to_tsquery('dutch', {})
+        SELECT websearch_to_tsquery('english', {{}}) || websearch_to_tsquery('dutch', {{}})
             AS words
     ), base AS (
         -- Only the name a reader sees is searched, never the path before it.
-        SELECT attachments.id, attachments.search_vector,
+        SELECT attachments.id, attachments.search_vector, tagged.tag_words,
             regexp_replace(attachments.filename, '^.*[/\\\\]', '') AS name
-        FROM attachments
-        WHERE attachments.space_id = ANY({}) AND attachments.status = {}
+        FROM attachments {TAGGED.format(table="attachments")}
+        WHERE attachments.space_id = ANY({{}}) AND attachments.status = {{}}{TAG_FILTER}
     ), named AS (
-        SELECT base.id, base.search_vector,
-            base.name ILIKE {} AS typed,
+        SELECT base.id, base.search_vector, base.tag_words,
+            base.name ILIKE {{}} AS typed,
             to_tsvector('english', regexp_replace(base.name, '[^[:alnum:]]+', ' ', 'g'))
             || to_tsvector('dutch', regexp_replace(base.name, '[^[:alnum:]]+', ' ', 'g'))
                 AS name_words
@@ -237,6 +239,8 @@ _MATCH_SQL = """
         SELECT named.id, named.typed,
             named.name_words @@ query.words AS named,
             (named.name_words || named.search_vector) @@ query.words AS own,
+            (named.name_words || named.search_vector || named.tag_words)
+                @@ query.words AS tagged,
             (
                 SELECT min(file_pages.number) FROM file_pages
                 WHERE file_pages.attachment_id = named.id
@@ -244,8 +248,8 @@ _MATCH_SQL = """
             ) AS page
         FROM named, query
     )
-    SELECT id, typed, named, own, page FROM found
-    WHERE typed OR own OR page IS NOT NULL
+    SELECT id, typed, named, own, tagged, page FROM found
+    WHERE typed OR tagged OR page IS NOT NULL
 """
 
 
@@ -254,18 +258,29 @@ async def _matches(spaces: list[UUID], query: str) -> dict[UUID, dict]:
 
     :param spaces: the spaces the caller can see
     :param query: what the person typed, not empty
-    :returns: file id to ``match`` (``"name"``, ``"description"`` or
+    :returns: file id to ``match`` (``"name"``, ``"description"``, ``"tag"`` or
         ``"text"``) and ``page``, the page the text was read on, if any
     """
+    words, tags = await read_query(query)
     rows = await Attachment.raw(
-        _MATCH_SQL, query, query, spaces, AttachmentStatus.READY.value, _like(query)
+        _MATCH_SQL,
+        words,
+        words,
+        spaces,
+        AttachmentStatus.READY.value,
+        tags,
+        _like(words),
     )
+    if not words:
+        return {row["id"]: {"match": "tag", "page": None} for row in rows}
     found: dict[UUID, dict] = {}
     for row in rows:
         if row["typed"] or row["named"]:
             found[row["id"]] = {"match": "name", "page": None}
         elif row["own"]:
             found[row["id"]] = {"match": "description", "page": None}
+        elif row["tagged"]:
+            found[row["id"]] = {"match": "tag", "page": None}
         else:
             found[row["id"]] = {"match": "text", "page": row["page"]}
     return found
@@ -311,8 +326,8 @@ async def list_files(
 
     :param principal: the authenticated person
     :param space: the caller's name for one space, or None for all
-    :param query: words to find in a file's name, its description or the
-        text read from it
+    :param query: words to find in a file's name, its description, its tags or
+        the text read from it; ``#tag`` keeps only files with exactly that tag
     :param kind: one of :data:`KINDS`, or None for all kinds
     :param folder: a folder UUID string, ``"unsorted"``, or None for all
     :param subfolders: when ``folder`` is a UUID, include files in descendant
@@ -465,7 +480,7 @@ async def list_files(
                 # Removing a drop deletes its files, so any file that still
                 # names a drop came from one that exists.
                 "dropped": row.jumpstart_batch is not None,
-                # Where a search found the file: "name", "description" or
+                # Where a search found the file: "name", "description", "tag" or
                 # "text" (with the page it was read on). None without a search.
                 # True when a small picture of the file can be asked for.
                 "thumbnail": row.thumbnail_status == "ready",
