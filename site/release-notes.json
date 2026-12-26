@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "version": "3.12.0",
+      "date": "2026-12-26",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Home shows what you used lately: the engrams, files and artifacts that you and your assistant open most, in one row. Only you see yours."
+        },
+        {
+          "kind": "changed",
+          "text": "The sidebar puts your spaces first. Each one opens to its own engrams, artifacts and files, instead of every kind listing all your spaces again. Above them are the pages that cover everything. The Index is now called Engrams."
+        }
+      ]
+    },
+    {
       "version": "3.11.0",
       "date": "2026-12-26",
       "changes": [

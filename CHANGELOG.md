@@ -1,3 +1,10 @@
+## [3.12.0](https://github.com/diepzee/reef/compare/v3.11.0...v3.12.0) (2026-12-26)
+
+### Features
+
+* **home:** show what you used lately ([#400](https://github.com/diepzee/reef/issues/400)) ([392e45b](https://github.com/diepzee/reef/commit/392e45b83b96781cabca14e4187600bb18457c05))
+* **sidebar:** put spaces first, with their kinds inside ([#398](https://github.com/diepzee/reef/issues/398)) ([45fbe92](https://github.com/diepzee/reef/commit/45fbe92033d470591ebef261f110f7d1848479fc))
+
 ## [3.11.0](https://github.com/diepzee/reef/compare/v3.10.0...v3.11.0) (2026-12-26)
 
 ### Features
