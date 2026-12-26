@@ -585,6 +585,16 @@ a.topbar-crumb:hover {
   cursor: default;
 }
 
+/* What is in a space, and in one kind of thing inside it. */
+.side-inside {
+  padding-inline-start: 12px;
+}
+
+.side-row .side-kind {
+  padding-block: 4px;
+  font-size: var(--text-sm);
+}
+
 .side-item-right {
   margin-left: auto;
 }

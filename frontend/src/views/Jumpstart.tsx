@@ -1,6 +1,7 @@
 /** Personal file drop and its progress, shown as a step on Connect. */
 import { useEffect, useRef, useState } from "react";
 import { apiGet, apiSend, ApiError } from "../api";
+import { announceFoldersChanged } from "../useFolders";
 
 type DroppedFile = { name: string; mime: string; size: number; item: number; state: string; reason: string; ref: string | null; retryable: boolean; initial_embedding_spent: boolean };
 export type Batch = { id: string; label: string; files: DroppedFile[] };
@@ -175,6 +176,7 @@ export default function Jumpstart({ onProgress, onAttention }: { onProgress?: (p
           await uploadFile(batch, item, file);
         } catch (problem) { addError(`${file.name} was not uploaded. ${problemText(problem)}`); }
       }
+      announceFoldersChanged();
       setProgress(await apiGet<Progress>("/api/jumpstart"));
     } catch (problem) { addError(problemText(problem)); }
     finally { setBusy(false); }
@@ -201,6 +203,7 @@ export default function Jumpstart({ onProgress, onAttention }: { onProgress?: (p
     setBusy(true);
     try {
       await uploadFile(batch, slot.item, file);
+      announceFoldersChanged();
       setProgress(await apiGet<Progress>("/api/jumpstart"));
     } catch (problem) { addError(`${slot.name} was not uploaded. ${problemText(problem)}`); }
     finally { setBusy(false); }
@@ -215,6 +218,7 @@ export default function Jumpstart({ onProgress, onAttention }: { onProgress?: (p
         method: "DELETE", credentials: "same-origin", headers: { "X-Reef-Csrf": "1", "X-Reef-Confirm": batch.id },
       });
       if (!response.ok) throw new Error("The files were not removed. Try again.");
+      announceFoldersChanged();
       setProgress(await apiGet<Progress>("/api/jumpstart"));
     } catch (problem) { addError(problemText(problem)); }
   }

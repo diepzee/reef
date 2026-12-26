@@ -11,7 +11,6 @@ import { wholeApi } from "../testApi";
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let asked = 0;
 let writable = true;
-let household = false;
 
 mock.module("../api", () => ({
   ...wholeApi,
@@ -30,9 +29,6 @@ mock.module("../api", () => ({
             { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, file_count: 2, total_file_count: 2, artifact_count: 0, total_artifact_count: 0 },
           ],
         },
-        ...(household
-          ? [{ space: "household", writable: true, total_files: 5, unsorted_files: 5, total_artifacts: 0, unsorted_artifacts: 0, folders: [] }]
-          : []),
       ],
     });
   },
@@ -44,11 +40,20 @@ mock.module("../api", () => ({
 }));
 
 const { SidebarFolders } = await import("./SidebarFolders");
+const { useFolders } = await import("../useFolders");
+
+/** The trees of every space with folders, loaded as the sidebar loads them. */
+function Trees({ what }: { what: "files" | "artifacts" }) {
+  const { spaces } = useFolders(true);
+  return spaces
+    .filter((item) => item.folders.length > 0)
+    .map((item) => <SidebarFolders key={item.space} what={what} item={item} />);
+}
 
 function show(path = "/files", what: "files" | "artifacts" = "files") {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <SidebarFolders what={what} />
+      <Trees what={what} />
     </MemoryRouter>,
   );
 }
@@ -60,7 +65,6 @@ beforeEach(() => {
   sent = [];
   asked = 0;
   writable = true;
-  household = false;
 });
 
 afterEach(cleanup);
@@ -127,55 +131,25 @@ function rows() {
   return screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
 }
 
-test("what is in no folder is a line inside its own space, not a group beside the spaces", async () => {
-  household = true;
+test("what is in no folder is the last line of the tree", async () => {
   show("/files?space=personal&folder=unsorted");
-  await screen.findByText("household");
+  await screen.findByTitle("House");
   expect(rows()).toEqual([
-    ["personal3", "/files?space=personal"],
     ["House2", "/files?space=personal&folder=house"],
     ["Contracts2", "/files?space=personal&folder=contracts"],
     ["Not in a folder1", "/files?space=personal&folder=unsorted"],
-    // No folders here, so no line that would repeat the 5.
-    ["household5", "/files?space=household"],
   ]);
   expect(screen.getByText("Not in a folder").closest(".side-folder-line")!.className).toContain("active");
 });
 
 test("the Artifacts tree leads to the Artifacts page and counts artifacts", async () => {
-  household = true;
-  show("/artifacts?space=household", "artifacts");
-  await screen.findByText("household");
+  show("/artifacts", "artifacts");
+  await screen.findByTitle("House");
   expect(rows()).toEqual([
-    ["personal6", "/artifacts?space=personal"],
     ["House2", "/artifacts?space=personal&folder=house"],
     ["Contracts0", "/artifacts?space=personal&folder=contracts"],
     ["Not in a folder4", "/artifacts?space=personal&folder=unsorted"],
-    ["household0", "/artifacts?space=household"],
   ]);
-  expect(screen.getByText("household").closest(".side-row")!.className).toContain("active");
-});
-
-test("the only space is listed too, in the row a space has under Spaces", async () => {
-  show();
-  const link = (await screen.findByText("personal")).closest("a")!;
-  expect(link.className).toBe("side-item");
-  expect(link.parentElement!.className).toContain("side-row");
-});
-
-test("a space folds its folders away, and one without folders has no arrow", async () => {
-  household = true;
-  show();
-  await screen.findByText("household");
-  expect(screen.queryByRole("button", { name: "Collapse household" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Collapse personal" }));
-  expect(rows().map(([text]) => text)).toEqual(["personal3", "household5"]);
-  cleanup();
-  show();
-  await screen.findByText("household");
-  expect(screen.queryByTitle("House")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Expand personal" }));
-  expect(screen.getByTitle("House")).toBeDefined();
 });
 
 test("a tree marks nothing while the other page is open", async () => {

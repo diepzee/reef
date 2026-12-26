@@ -9,7 +9,7 @@
 
 import { beforeEach, expect, test } from "bun:test";
 
-import { getSpaceFolds, isSpaceOpen, setSpaceFold } from "./spaceFolds";
+import { getSpaceFolds, isFoldOpen, setSpaceFold } from "./spaceFolds";
 
 const KEY = "reef.sidebar.openSpaces";
 
@@ -34,24 +34,20 @@ test("recording one space leaves the others alone", () => {
 });
 
 test("an untouched space opens only when it is the active one", () => {
-  expect(isSpaceOpen({}, "household", true, true)).toBe(true);
-  expect(isSpaceOpen({}, "household", false, true)).toBe(false);
+  expect(isFoldOpen({}, "household", true)).toBe(true);
+  expect(isFoldOpen({}, "household", false)).toBe(false);
 });
 
 test("closing the space you are standing in sticks", () => {
   // The regression this guards: falling back to `isActive` whenever the map
   // has no entry would re-open it on the very next render.
   const folds = setSpaceFold({}, "household", false);
-  expect(isSpaceOpen(folds, "household", true, true)).toBe(false);
+  expect(isFoldOpen(folds, "household", true)).toBe(false);
 });
 
 test("opening a space you are not in sticks", () => {
   const folds = setSpaceFold({}, "personal", true);
-  expect(isSpaceOpen(folds, "personal", false, true)).toBe(true);
-});
-
-test("a space with no engrams never opens", () => {
-  expect(isSpaceOpen({ test: true }, "test", true, false)).toBe(false);
+  expect(isFoldOpen(folds, "personal", false)).toBe(true);
 });
 
 test("ignores a corrupt stored value", () => {

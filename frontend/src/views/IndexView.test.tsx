@@ -20,9 +20,9 @@ mock.module("../IndexProvider", () => ({
 
 const { default: IndexView } = await import("./IndexView");
 
-function renderIndex() {
+function renderIndex(path = "/index") {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <IndexView />
     </MemoryRouter>,
   );
@@ -52,6 +52,20 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+test("a space in the address is the only one shown, and open", () => {
+  const { spaces } = index as { spaces: object[] };
+  index = { spaces: [...spaces, { ...spaces[0], alias: "home" }] };
+  renderIndex("/index?space=trip");
+  expect(screen.queryByText("home")).toBeNull();
+  expect(screen.getByText("trip").closest("details")!.open).toBe(true);
+  expect(screen.getByText("Show all spaces").getAttribute("href")).toBe("/index");
+});
+
+test("a space that is not there is named", () => {
+  renderIndex("/index?space=typo");
+  expect(screen.getByText("You have no space called typo.")).toBeDefined();
+});
 
 test("each space links to itself and lists its engrams", () => {
   renderIndex();

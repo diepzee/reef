@@ -247,8 +247,14 @@ test("deleting asks first and then returns to the list", async () => {
   show();
   fireEvent.click(await screen.findByRole("button", { name: "Delete this artifact…" }));
   expect(sent).toEqual([]);
+  // The sidebar counts artifacts, so it has to hear of this.
+  let told = 0;
+  const hear = () => (told += 1);
+  window.addEventListener("reef:folders-changed", hear);
   fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
   await waitFor(() => expect(navigated).toEqual(["/artifacts"]));
+  window.removeEventListener("reef:folders-changed", hear);
+  expect(told).toBe(1);
   expect(sent).toEqual([["DELETE", `/api/artifacts/my%20team/${ID}`]]);
 });
 

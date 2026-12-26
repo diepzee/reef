@@ -2,8 +2,8 @@
 
 import { ResourceLink } from "../components/ResourceLink";
 import { TagLinks } from "../components/Tags";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { useIndex } from "../IndexProvider";
 
@@ -11,7 +11,12 @@ export default function IndexView() {
   const { rawIndex: index, error } = useIndex();
   const [openSpaces, setOpenSpaces] = useState<Set<string>>(() => new Set());
 
-  const spaces = index?.spaces ?? [];
+  // One space is asked for in the address, as on the Files page. It is then open.
+  const only = useSearchParams()[0].get("space");
+  const spaces = (index?.spaces ?? []).filter((space) => !only || space.alias === only);
+  useEffect(() => {
+    if (only) setOpenSpaces((shown) => new Set(shown).add(only));
+  }, [only]);
   const engramCount = spaces.reduce((total, space) => total + space.engrams.length, 0);
   const allOpen = spaces.length > 0 && spaces.every((space) => openSpaces.has(space.alias));
 
@@ -36,7 +41,7 @@ export default function IndexView() {
     <div>
       <div className="index-head">
         <div>
-          <h1>Index</h1>
+          <h1>Engrams</h1>
           {index && (
             <p className="muted">
               {spaces.length} {spaces.length === 1 ? "space" : "spaces"} ·{" "}
@@ -50,14 +55,15 @@ export default function IndexView() {
               {allOpen ? "Collapse all" : "Expand all"}
             </button>
           )}
-          <Link to="/" className="index-back">
-            View spaces
+          <Link to={only ? "/index" : "/"} className="index-back">
+            {only ? "Show all spaces" : "View spaces"}
           </Link>
         </div>
       </div>
 
       {error && <div className="notice">{error}</div>}
       {!error && index === null && <p className="muted">Loading…</p>}
+      {only && index && spaces.length === 0 && <div className="notice">You have no space called {only}.</div>}
 
       {spaces.map((space) => {
         const isOpen = openSpaces.has(space.alias);

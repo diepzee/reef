@@ -226,6 +226,7 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                     api_path,
                     "/api/me",
                     "/api/index",
+                    "/api/folders",
                     f"/api/spaces/{encoded_space}/members",
                     f"/api/spaces/{encoded_space}/settings",
                     "/api/release-notes",
@@ -259,6 +260,7 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                 } <= {
                     "/api/me",
                     "/api/index",
+                    "/api/folders",
                     "/api/release-notes",
                     f"/api/spaces/{encoded_space}/members",
                 }
@@ -269,6 +271,7 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
             assert {urlsplit(url).path for _, url in requests if "/api/" in url} <= {
                 "/api/me",
                 "/api/index",
+                "/api/folders",
                 "/api/release-notes",
             }
 

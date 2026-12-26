@@ -52,39 +52,62 @@ export function folderHref(page: FolderPage, space: string, folder: string): str
   return query ? `/${page}?${query}` : `/${page}`;
 }
 
+interface Loaded {
+  spaces: FolderSpace[];
+  failed: boolean;
+}
+
+/** An answer this young is used again, so opening one page asks once. */
+const FRESH_MS = 5000;
+
+const NOTHING: Loaded = { spaces: [], failed: false };
+let loaded = NOTHING;
+let askedAt = -Infinity;
+let latest = 0;
+const listeners = new Set<(loaded: Loaded) => void>();
+
+/** Load the trees for every place that shows them. Only the newest answer counts. */
+function load(): void {
+  const mine = ++latest;
+  askedAt = Date.now();
+  const settle = (next: Loaded) => {
+    if (mine !== latest) return;
+    loaded = next;
+    for (const listener of listeners) listener(loaded);
+  };
+  apiGet<{ spaces: FolderSpace[] }>("/api/folders")
+    .then((found) => settle({ spaces: found.spaces, failed: false }))
+    .catch(() => {
+      settle({ spaces: loaded.spaces, failed: true });
+      if (mine === latest) askedAt = -Infinity;
+    });
+}
+
 /**
- * Load the folder trees, and load them again after every change.
+ * The folder trees, shared by every place that shows them, and loaded again
+ * after every change. The answer is dropped when no place shows it.
  *
  * @param enabled false skips loading, for places that show no folders now
  * @returns the trees per space, and whether loading failed
  */
-export function useFolders(enabled: boolean): { spaces: FolderSpace[]; failed: boolean } {
-  const [spaces, setSpaces] = useState<FolderSpace[]>([]);
-  const [failed, setFailed] = useState(false);
-  const [revision, setRevision] = useState(0);
-
-  useEffect(() => {
-    const bump = () => setRevision((value) => value + 1);
-    window.addEventListener(FOLDERS_CHANGED, bump);
-    return () => window.removeEventListener(FOLDERS_CHANGED, bump);
-  }, []);
+export function useFolders(enabled: boolean): Loaded {
+  const [shown, setShown] = useState(loaded);
 
   useEffect(() => {
     if (!enabled) return;
-    let stale = false;
-    apiGet<{ spaces: FolderSpace[] }>("/api/folders")
-      .then((found) => {
-        if (stale) return;
-        setSpaces(found.spaces);
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!stale) setFailed(true);
-      });
+    if (listeners.size === 0) window.addEventListener(FOLDERS_CHANGED, load);
+    listeners.add(setShown);
+    setShown(loaded);
+    if (Date.now() - askedAt > FRESH_MS) load();
     return () => {
-      stale = true;
+      listeners.delete(setShown);
+      if (listeners.size > 0) return;
+      window.removeEventListener(FOLDERS_CHANGED, load);
+      loaded = NOTHING;
+      askedAt = -Infinity;
+      latest += 1;
     };
-  }, [enabled, revision]);
+  }, [enabled]);
 
-  return { spaces, failed };
+  return shown;
 }

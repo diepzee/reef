@@ -61,7 +61,7 @@ test("it has the name the sidebar gives it, and leaves other pages to the menus"
   renderHome();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Home");
   expect(screen.queryByText("Connect")).toBeNull();
-  expect(screen.queryByText("Index")).toBeNull();
+  expect(screen.queryByText("Engrams")).toBeNull();
   expect(screen.queryByText("Export")).toBeNull();
 });
 

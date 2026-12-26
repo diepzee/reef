@@ -35,7 +35,7 @@ mock.module("../api", () => ({
   apiGet: (path: string) => {
     gets.push(path);
     const handler = responses[path];
-    if (!handler) return Promise.resolve({});
+    if (!handler) return Promise.resolve(path === "/api/folders" ? { spaces: [] } : {});
     try {
       return Promise.resolve(handler());
     } catch (error) {

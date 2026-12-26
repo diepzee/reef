@@ -36,6 +36,7 @@ import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
 import { useArtifactData } from "../useArtifactData";
+import { announceFoldersChanged } from "../useFolders";
 import { useMe } from "../useMe";
 import { usePassageSelection } from "../usePassageSelection";
 import { useUnsavedGuard } from "../useUnsavedGuard";
@@ -527,6 +528,7 @@ function DeleteArtifact({ space, id, title }: { space: string; id: string; title
     setError(null);
     try {
       await apiSend("DELETE", resourceApiUrl("artifacts", space, id));
+      announceFoldersChanged();
       navigate("/artifacts");
     } catch (failure) {
       setDeleting(false);
