@@ -171,7 +171,7 @@ test("after a file loses a tag, a list that was searched loads again", async () 
     fireEvent.click(screen.getByText("Tag…"));
     fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "car" } });
     fireEvent.click(screen.getByRole("button", { name: "Remove tag" }));
-    await waitFor(() => expect(screen.queryByLabelText("Tag")).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText("Tag") === null).toBe(true));
   };
   show("/files?q=%23car");
   await untag();
