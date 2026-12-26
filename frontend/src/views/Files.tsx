@@ -876,9 +876,19 @@ export default function Files() {
     await change(() => apiSend("POST", "/api/files/move", { keys, folder_id: id }));
   }
 
-  /** Put changed tags in the list as it stands, so no file moves or goes. */
+  /**
+   * Put changed tags in the list as it stands, so no file moves or goes.
+   *
+   * A file that lost a tag may no longer match a search. The next page is
+   * counted from the files that do, so then the list loads again.
+   */
   function showTags(tagged: Tagged[]) {
     const now = new Map(tagged.map((each) => [each.ref, each.tags]));
+    const lost = listing?.files.some((file) => {
+      const tags = now.get(refOf(file));
+      return tags && file.tags?.some((tag) => !tags.includes(tag));
+    });
+    if (lost && query.trim()) setRevision((value) => value + 1);
     setListing(
       (shown) =>
         shown && {
@@ -900,7 +910,8 @@ export default function Files() {
       // next page can repeat a row already shown.
       const shown = new Set(listing.files.map(rowKeyOf));
       const fresh = next.files.filter((file) => !shown.has(rowKeyOf(file)));
-      setListing({ ...next, files: [...listing.files, ...fresh] });
+      // The rows as they are now: their tags may have changed meanwhile.
+      setListing((now) => ({ ...next, files: [...(now?.files ?? []), ...fresh] }));
       setError(null);
     } catch (problem) {
       setError(problem instanceof ApiError ? problem.message : "Could not load more files.");
@@ -981,6 +992,10 @@ export default function Files() {
     effectiveGroup !== "none" && collapsedGroups.has(group.id) ? [] : group.files,
   );
   const chosen = (listing?.files ?? []).filter((file) => selected.has(file.key));
+  const nothingChosen = chosen.length === 0;
+  useEffect(() => {
+    if (nothingChosen) setTagging(false);
+  }, [nothingChosen]);
   const mayChange = (file: LibraryFile) =>
     folderSpaces.some((item) => item.space === file.space && item.writable);
   const previewed = shownFiles.find((file) => rowKeyOf(file) === previewKey) ?? null;
@@ -1233,7 +1248,7 @@ export default function Files() {
           file={previewed}
           onClose={() => setPreviewKey(null)}
           onStep={stepPreview}
-          onMove={mayChange(previewed) && !busy ? () => setMoveKeys([previewed.key]) : undefined}
+          onMove={mayChange(previewed) && !busy ? () => { setTagging(false); setMoveKeys([previewed.key]); } : undefined}
           mayWrite={mayChange(previewed)}
           onTags={(tags) => showTags([{ ref: refOf(previewed), tags }])}
         />

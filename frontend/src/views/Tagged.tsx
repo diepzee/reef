@@ -24,7 +24,8 @@ export default function Tagged() {
 }
 
 function TaggedPage({ tag }: { tag: string }) {
-  const { index, error } = useIndex();
+  // The raw index, since engrams under meta/ show their tags as well.
+  const { rawIndex: index, error, refresh } = useIndex();
   const { artifacts: all, error: artifactsError } = useArtifacts();
   const [listing, setListing] = useState<{ total: number; files: LibraryFile[] } | null>(null);
   const [filesError, setFilesError] = useState(false);
@@ -40,6 +41,9 @@ function TaggedPage({ tag }: { tag: string }) {
       stale = true;
     };
   }, [tag]);
+
+  // The index loads once for the whole app; an assistant may have tagged since.
+  useEffect(() => void refresh(), [refresh]);
 
   const engrams = (index?.spaces ?? []).flatMap((space) =>
     space.engrams

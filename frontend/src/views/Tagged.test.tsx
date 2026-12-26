@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { wholeApi } from "../testApi";
 
 let asked: string[] = [];
+let refreshed = 0;
 let files: unknown = { total: 0, files: [] };
 
 const engram = (path: string, tags: string[]) => ({
@@ -39,8 +40,12 @@ const index = {
     },
   ],
 };
+const refresh = () => {
+  refreshed += 1;
+  return Promise.resolve();
+};
 mock.module("../IndexProvider", () => ({
-  useIndex: () => ({ index, rawIndex: index, error: null, refresh: () => Promise.resolve() }),
+  useIndex: () => ({ index, rawIndex: index, error: null, refresh }),
 }));
 
 const { default: Tagged } = await import("./Tagged");
@@ -72,6 +77,8 @@ test("shows the engrams, files and artifacts that have it", async () => {
   expect(screen.getByRole("link", { name: /Costs/ })).toBeTruthy();
   expect(screen.queryByRole("link", { name: /Route/ })).toBeNull();
   expect(asked).toContain("/api/files?q=%23%22home+insurance%22&limit=50");
+  // The index in memory may be older than the tag that was clicked.
+  expect(refreshed).toBe(1);
   // The rest is on the page of the files, with the same search.
   const rest = screen.getByRole("link", { name: "Show all 60 in Files" });
   expect(rest.getAttribute("href")).toBe("/files?q=%23%22home+insurance%22");

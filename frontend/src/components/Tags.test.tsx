@@ -63,7 +63,7 @@ test("adds and removes a tag, and shows what the server kept", async () => {
   render(<Editing />);
   answer = () => Promise.resolve({ tagged: [{ ref: "team/file/k", tags: ["car", "insurance"] }] });
   const field = screen.getByLabelText<HTMLInputElement>("Add a tag");
-  fireEvent.change(field, { target: { value: "#insurance" } });
+  fireEvent.change(field, { target: { value: "#insurance,house" } });
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   expect(await screen.findByRole("link", { name: "insurance" })).toBeTruthy();
   expect(field.value).toBe("");
@@ -71,7 +71,7 @@ test("adds and removes a tag, and shows what the server kept", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Remove tag car" }));
   await waitFor(() => expect(screen.queryByRole("link", { name: "car" })).toBeNull());
   expect(sent).toEqual([
-    { method: "POST", path: "/api/tags", body: { refs: ["team/file/k"], add: ["#insurance"] } },
+    { method: "POST", path: "/api/tags", body: { refs: ["team/file/k"], add: ["#insurance", "house"] } },
     { method: "POST", path: "/api/tags", body: { refs: ["team/file/k"], remove: ["car"] } },
   ]);
 });

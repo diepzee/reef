@@ -1,6 +1,6 @@
 /** Every artifact from every space, plus those shared with you; laid out as the Files page. */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { apiSend } from "../api";
@@ -111,6 +111,11 @@ export default function Artifacts() {
   const writable = new Set(folderSpaces.filter((item) => item.writable).map((item) => item.space));
   // Only what is on screen can be moved: a search must not hide a choice.
   const chosen = shown.filter((item) => selected.has(item.artifact));
+
+  const nothingChosen = chosen.length === 0;
+  useEffect(() => {
+    if (nothingChosen) setDoing(null);
+  }, [nothingChosen]);
 
   /** Show one folder, or everything, and drop the selection. */
   function choose(alias: string, id: string) {

@@ -161,6 +161,38 @@ test("a file is tagged in its preview, by those who may change it", async () => 
   expect(screen.queryByLabelText("Add a tag")).toBeNull();
 });
 
+test("after a file loses a tag, a list that was searched loads again", async () => {
+  folders();
+  answer = () => ({ total: 1, spaces: ["personal"], files: [file("one.txt", { tags: ["car"] })] });
+  const loads = () => asked.filter((path) => path.startsWith("/api/files?")).length;
+  /** Take the tag off through the tick boxes. */
+  const untag = async () => {
+    fireEvent.click(await screen.findByLabelText("Select one.txt"));
+    fireEvent.click(screen.getByText("Tag…"));
+    fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "car" } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove tag" }));
+    await waitFor(() => expect(screen.queryByLabelText("Tag")).toBeNull());
+  };
+  show("/files?q=%23car");
+  await untag();
+  await waitFor(() => expect(loads()).toBe(2));
+  cleanup();
+  asked = [];
+  show();
+  await untag();
+  expect(loads()).toBe(1);
+});
+
+test("unticking everything puts the tag form away", async () => {
+  folders(); show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByText("Tag…"));
+  fireEvent.click(screen.getByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  expect(screen.queryByLabelText("Tag")).toBeNull();
+  expect(screen.getByText("Move to…")).toBeDefined();
+});
+
 test("an address can hold the search", async () => {
   show("/files?q=%23car");
   await waitFor(() => expect(asked.some((path) => path.includes("q=%23car"))).toBe(true));

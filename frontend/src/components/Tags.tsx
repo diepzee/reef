@@ -115,7 +115,7 @@ export function TagEditor({ thing, space, tags = [], mayWrite, onChange }: {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (draft.trim() && !busy) void change({ add: [draft] });
+          if (draft.trim() && !busy) void change({ add: draft.split(",") });
         }}
       >
         <input
@@ -164,7 +164,7 @@ export function TagMany({ what, things, spaces, onDone, onCancel }: {
     setBusy(true);
     setError(null);
     try {
-      onDone(await changeTags(things, { [which]: [draft] }));
+      onDone(await changeTags(things, { [which]: draft.split(",") }));
     } catch (failure) {
       setError(reasonOf(failure));
       setBusy(false);
