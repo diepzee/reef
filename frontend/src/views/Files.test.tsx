@@ -466,10 +466,11 @@ test("sorted by size or name, files are not cut up by date, and size takes the p
 
 test("a search says where it found a file when that is not the name", async () => {
   answer = () => ({
-    total: 2,
+    total: 3,
     spaces: ["personal"],
     files: [
       file("scan.png", { mime: "image/png", kind: "image", description: "Boiler serial 832", match: "description" }),
+      file("invoice.pdf", { match: "tag" }),
       file("contract.pdf", { match: "text", match_page: 7 }),
     ],
   });
@@ -477,6 +478,7 @@ test("a search says where it found a file when that is not the name", async () =
   await screen.findByText("scan.png");
   fireEvent.change(screen.getByLabelText("Search files"), { target: { value: "boiler" } });
   expect(await screen.findByText("Matched in description")).toBeDefined();
+  expect(screen.getByText("Matched in tags")).toBeDefined();
   expect(screen.getByText("Found in the file's text, page 7")).toBeDefined();
   // The full description itself stays hidden until expanded.
   expect(screen.queryByText("Boiler serial 832")).toBeNull();

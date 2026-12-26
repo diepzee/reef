@@ -41,7 +41,7 @@ export interface LibraryFile {
   /** Where a search found the file; absent or null without a search. */
   /** True when the server holds a small picture of the file. */
   thumbnail?: boolean;
-  match?: "name" | "description" | "text" | null;
+  match?: "name" | "description" | "tag" | "text" | null;
   match_page?: number | null;
 }
 
@@ -346,6 +346,7 @@ export function describes(file: LibraryFile): boolean {
 /** Say where a search found a file, when that is not its visible name. */
 function matchHint(file: LibraryFile): string | null {
   if (file.match === "description") return "Matched in description";
+  if (file.match === "tag") return "Matched in tags";
   if (file.match !== "text") return null;
   return file.match_page ? `Found in the file's text, page ${file.match_page}` : "Found in the file's text";
 }

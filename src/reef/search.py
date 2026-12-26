@@ -69,6 +69,7 @@ from reef.library import display_name
 from reef.links import replacements
 from reef.memory_settings import MemorySettings, for_search
 from reef.models import AttachmentStatus, Engram
+from reef.tags import TAG_FILTER, TAGGED, read_query
 
 log = logging.getLogger(__name__)
 
@@ -214,6 +215,30 @@ def _page_headline(text: str) -> str:
     return f"replace({_headline(open_text(text))}, '< ', '<')"
 
 
+def words_of(table: str) -> str:
+    """Return what a search by words reads of a row: its text, then its tags.
+
+    Joining the two copies the row's whole vector, which for 5,000 engrams took
+    three times as long as the rest of the search. So it is done only where it can
+    change the answer: a tag holds a word of the query, or the query rules a word
+    out, which may be the tag's. Needs :data:`reef.tags.TAGGED` and ``query``.
+
+    :param table: the table with the row's own ``search_vector``
+    :returns: a ``tsvector`` expression
+    """
+    return (
+        "CASE WHEN query.excludes "
+        "OR tagged.tag_words @@ (query.english_any || query.dutch_any) "
+        f"THEN {table}.search_vector || tagged.tag_words "
+        f"ELSE {table}.search_vector END"
+    )
+
+
+_ENGRAM_WORDS = f"({words_of('engrams')})"
+_FILE_WORDS = f"({words_of('attachments')})"
+_ENGRAM_TAGS = TAGGED.format(table="engrams")
+_FILE_TAGS = TAGGED.format(table="attachments")
+
 #: How ``ts_rank`` weighs an engram's length: 1 divides the rank by one plus
 #: the logarithm of the length. Without it a long engram outranks a short one
 #: merely for repeating a common word. Chosen by measurement on the
@@ -251,7 +276,8 @@ _QUERY_SQL = """
             END AS english_any,
             CASE WHEN dutch::text LIKE '%!%' THEN dutch
                 ELSE replace(dutch::text, ' & ', ' | ')::tsquery
-            END AS dutch_any
+            END AS dutch_any,
+            english::text LIKE '%!%' OR dutch::text LIKE '%!%' AS excludes
         FROM strict
     ),
 """
@@ -275,12 +301,12 @@ def _hits_sql(page: str, files: str, per_kind: bool = False) -> str:
         left to fill in
     """
     engrams = f"""        SELECT 'page' AS kind, engrams.id, engrams.space_id,
-            search_vector @@ (query.english || query.dutch) AS every_word,
-            ts_rank(search_vector, query.english_any || query.dutch_any,
+            {_ENGRAM_WORDS} @@ (query.english || query.dutch) AS every_word,
+            ts_rank({_ENGRAM_WORDS}, query.english_any || query.dutch_any,
                 {_RANK_NORMALIZATION}) AS rank,
             updated_at AS at{page}
-        FROM engrams, query
-        WHERE search_vector @@ (query.english_any || query.dutch_any){{engram_filter}}"""
+        FROM engrams {_ENGRAM_TAGS} CROSS JOIN query
+        WHERE {_ENGRAM_WORDS} @@ (query.english_any || query.dutch_any){{engram_filter}}"""
     order = "ORDER BY every_word DESC, rank DESC, at DESC"
     if per_kind:
         return f"""
@@ -311,26 +337,26 @@ def _hits_sql(page: str, files: str, per_kind: bool = False) -> str:
 
 #: Files by their filename and description, as before files had text.
 _FILE_HITS = f"""        SELECT 'file' AS kind, attachments.id, attachments.space_id,
-            search_vector @@ (query.english || query.dutch) AS every_word,
-            ts_rank(search_vector, query.english_any || query.dutch_any,
+            {_FILE_WORDS} @@ (query.english || query.dutch) AS every_word,
+            ts_rank({_FILE_WORDS}, query.english_any || query.dutch_any,
                 {_RANK_NORMALIZATION}) AS rank,
             created_at AS at
-        FROM attachments, query
-        WHERE search_vector @@ (query.english_any || query.dutch_any)
+        FROM attachments {_FILE_TAGS} CROSS JOIN query
+        WHERE {_FILE_WORDS} @@ (query.english_any || query.dutch_any)
           AND status = {{{{}}}}{{file_filter}}"""
 
 #: One file's best match by words: its own row (filename and description,
 #: no page) or one of its pages, whichever holds every word of the query,
 #: then ranks higher. On a tie the file's own row wins, then the first page.
-#: Needs ``attachments`` and ``query`` in scope. Both the keyword ranking and
+#: Needs ``attachments``, ``tagged`` and ``query`` in scope. Both the keyword ranking and
 #: the rows the fusion chose use it, so both name the same page.
 _FILE_MATCH_SQL = f"""
-            SELECT attachments.search_vector @@ (query.english || query.dutch)
+            SELECT {_FILE_WORDS} @@ (query.english || query.dutch)
                     AS every_word,
-                ts_rank(attachments.search_vector,
+                ts_rank({_FILE_WORDS},
                     query.english_any || query.dutch_any, {_RANK_NORMALIZATION}) AS rank,
                 NULL::int AS page
-            WHERE attachments.search_vector @@ (query.english_any || query.dutch_any)
+            WHERE {_FILE_WORDS} @@ (query.english_any || query.dutch_any)
             UNION ALL
             SELECT file_pages.search_vector @@ (query.english || query.dutch),
                 ts_rank(file_pages.search_vector,
@@ -347,7 +373,7 @@ _FILE_MATCH_SQL = f"""
 #: match. A page is weight B, like a body, so it ranks below a filename.
 _FILE_PAGE_HITS = f"""        SELECT 'file' AS kind, attachments.id, attachments.space_id,
             best.every_word, best.rank, created_at AS at, best.page
-        FROM attachments
+        FROM attachments {_FILE_TAGS}
         CROSS JOIN query
         CROSS JOIN LATERAL ({_FILE_MATCH_SQL}) best
         WHERE status = {{{{}}}}{{file_filter}}"""
@@ -466,11 +492,13 @@ _RANKING_CODES_SQL = f"""
     SELECT hits.kind, hits.id,
         {_SURE},
         CASE WHEN hits.kind = 'page' THEN EXISTS (
-            SELECT 1 FROM engrams c
-            WHERE c.id = hits.id AND c.search_vector @@ typed.codes
+            SELECT 1 FROM engrams c JOIN items ON items.id = c.id
+            WHERE c.id = hits.id
+              AND (c.search_vector || items.search_vector) @@ typed.codes
         ) ELSE EXISTS (
-            SELECT 1 FROM attachments c
-            WHERE c.id = hits.id AND c.search_vector @@ typed.codes
+            SELECT 1 FROM attachments c JOIN items ON items.id = c.id
+            WHERE c.id = hits.id
+              AND (c.search_vector || items.search_vector) @@ typed.codes
         ) OR EXISTS (
             SELECT 1 FROM file_pages c
             WHERE c.attachment_id = hits.id AND c.search_vector @@ typed.codes
@@ -508,11 +536,26 @@ _CHOSEN_PAGES_SQL = f"""
         CROSS JOIN query
         LEFT JOIN attachments ON chosen.kind = 'file' AND NOT chosen.closest
             AND attachments.id = chosen.id
+        LEFT {_FILE_TAGS}
         LEFT JOIN LATERAL ({_FILE_MATCH_SQL}) best ON true
     )
 """
 
 _CHOSEN_PAGE_RESULTS_SQL = _results_sql("hits.ord", pages=True)
+
+#: What has the tags of a search that holds nothing else, newest first. Takes
+#: the space and the tags, the status, those values again, the limit.
+_TAGGED_SQL = f"""
+    SELECT found.kind, found.id FROM (
+        SELECT 'page' AS kind, engrams.id, updated_at AS at
+        FROM engrams {_ENGRAM_TAGS} WHERE true{{engram_filter}}
+        UNION ALL
+        SELECT 'file', attachments.id, created_at
+        FROM attachments {_FILE_TAGS} WHERE status = {{{{}}}}{{file_filter}}
+    ) found
+    ORDER BY found.at DESC, found.id
+    LIMIT {{{{}}}}
+"""
 
 #: The keyword ranking alone, for a search that has no ranking by meaning
 #: but will be read again by the reranker.
@@ -2386,6 +2429,80 @@ async def _lift_order(
     return ordered, notes
 
 
+async def _search_tagged(
+    principal: Principal,
+    query: str,
+    words: str,
+    tags: list[str],
+    space: str | None,
+    limit: int,
+    *,
+    log: bool,
+    passages: bool,
+    files: bool,
+    exclude_overviews: bool,
+    file_text: bool,
+) -> list[dict]:
+    """Search among the engrams and files that have certain tags.
+
+    Such a search says exactly what a result must hold, as a quoted phrase
+    does. So it stays with the words: no ranking by meaning, no reranker, no
+    lift, and no replacement brought in that lacks the tag.
+
+    :param principal: the reader, whose transaction this must run in
+    :param query: the search as typed, for the search log
+    :param words: the search without its tags; empty lists all, newest first
+    :param tags: the tags, in lower case, which must all be there
+    :param space: one space by the reader's name for it, or None for all
+    :param limit: the most results
+    :param log: record the search
+    :param passages: give each hit a passage
+    :param files: False leaves files out
+    :param exclude_overviews: leave current machine-written overviews out
+    :param file_text: read the text of files too
+    :raises AccessDenied: when ``space`` names no space of the reader's
+    :returns: one dict per hit, as :func:`search_engrams`
+    """
+    aliases = await alias_map(principal)
+    space_ids = [(await resolve_space(principal, space)).id] if space else []
+    scope = (_SPACE_FILTER if space_ids else "") + TAG_FILTER
+    values = [*space_ids, tags]
+    filters = {
+        "engram_filter": scope + (_ORDINARY if exclude_overviews else ""),
+        "file_filter": scope if files else scope + _NO_FILES,
+    }
+    if words:
+        hits_sql = _PAGE_HITS_SQL if file_text else _HITS_SQL
+        found = await Engram.raw(
+            _QUERY_SQL + hits_sql.format(**filters) + _KEYWORD_RANKING_SQL,
+            *_hits_params(words, values, limit, file_text),
+        )
+    else:
+        found = await Engram.raw(
+            _TAGGED_SQL.format(**filters),
+            *values,
+            AttachmentStatus.READY.value,
+            *values,
+            limit,
+        )
+    hits = [(row["kind"], row["id"]) for row in found]
+    ranking, notes = await _replacement_order(hits, space_ids, aliases)
+    ranking = [hit for hit in ranking if hit in hits]
+    if file_text:
+        ranking = spread(ranking, _is_file_hit, get_settings().search.files_in_five)
+    ranking, overviews = await _gather_order(ranking[:limit], aliases)
+    rows = await _chosen_rows(words, ranking, file_text, {}) if ranking else []
+    for row in rows:
+        if row["id"] in overviews:
+            row["dreaming"] = overviews[row["id"]]
+        if row["kind"] == "page" and row["id"] in notes:
+            row.update(notes[row["id"]])
+    await _record(log, principal, query, rows)
+    engram_ids = [row["id"] for row in rows if row["kind"] == "page"]
+    texts = await _read_engrams(engram_ids) if passages else []
+    return await _payloads(rows, aliases, passages, {}, texts, query=words)
+
+
 async def _search_engrams(
     principal: Principal,
     query: str,
@@ -2429,6 +2546,9 @@ async def _search_engrams(
 
     A query with a quoted phrase or an exclusion is neither merged, read
     again nor lifted: it stays exact.
+
+    **Tags.** A word also finds what has it in a tag. ``#tag`` keeps only what
+    has exactly that tag, see :func:`_search_tagged`.
 
     **Room for engrams.** With reading on, engrams and files are taken as
     candidates each on their own, by words and by meaning, so files that
@@ -2533,6 +2653,24 @@ async def _search_engrams(
     limit = max(1, min(limit, settings.search.max_results))
     exact = _EXACT.search(query) is not None
     preferences = await for_search(principal)
+    if "#" in query:
+        async with transaction_scope():
+            await arm(principal)
+            words, tags = await read_query(query)
+            if tags:
+                return await _search_tagged(
+                    principal,
+                    query,
+                    words,
+                    tags,
+                    space,
+                    limit,
+                    log=log,
+                    passages=passages,
+                    files=files,
+                    exclude_overviews=exclude_overviews,
+                    file_text=preferences.file_text,
+                )
     lift_on = not exact and (
         preferences.priming
         or preferences.spreading

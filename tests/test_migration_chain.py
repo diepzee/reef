@@ -899,6 +899,9 @@ async def test_item_migration_copies_what_there_is_both_ways(drilled):
         BACKWARDS,
         STATEMENTS,
     )
+    from reef.piccolo_migrations.reef_2026_12_26t14_00_00_000000 import (
+        BACKWARDS as TAGS_BACKWARDS,
+    )
 
     owner, space, engram, file, artifact, later = (uuid4() for _ in range(6))
     add_engram = (
@@ -913,7 +916,7 @@ async def test_item_migration_copies_what_there_is_both_ways(drilled):
         # The owner of the tables migrates, and row security binds it. A
         # superuser would copy the rows also when the migration could not.
         await connection.execute("SET LOCAL ROLE reef")
-        for statement in BACKWARDS:
+        for statement in TAGS_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         assert await connection.fetchval("SELECT to_regclass('items')") is None
         await connection.execute("RESET ROLE")
@@ -978,6 +981,12 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, first, then)
         BACKWARDS,
         STATEMENTS,
     )
+    from reef.piccolo_migrations.reef_2026_12_26t14_00_00_000000 import (
+        BACKWARDS as TAGS_BACKWARDS,
+    )
+    from reef.piccolo_migrations.reef_2026_12_26t14_00_00_000000 import (
+        STATEMENTS as TAGS_STATEMENTS,
+    )
 
     async def migrate(connection: asyncpg.Connection, statements: list[str]) -> None:
         """Run a migration's statements in one transaction, as the owner.
@@ -996,7 +1005,7 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, first, then)
     ]
     running = None
     try:
-        await migrate(migrator, BACKWARDS)
+        await migrate(migrator, TAGS_BACKWARDS + BACKWARDS)
         async with saver.transaction():
             await saver.execute(first)
             running = asyncio.create_task(migrate(migrator, STATEMENTS))
@@ -1011,6 +1020,73 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, first, then)
     finally:
         if running is not None:
             await asyncio.wait([running])
-        await migrate(migrator, STATEMENTS)
+        await migrate(migrator, STATEMENTS + TAGS_STATEMENTS)
         for connection in (saver, migrator, watcher):
             await connection.close()
+
+
+async def test_tag_migration_copies_the_tags_of_engrams_both_ways(drilled):
+    """Every engram stored before gets its tags on its item, and is found by
+    them, also when the owner of the tables migrates."""
+    from uuid import uuid4
+
+    from reef.piccolo_migrations.reef_2026_12_26t14_00_00_000000 import (
+        BACKWARDS,
+        STATEMENTS,
+    )
+
+    owner, space, tagged, plain, later = (uuid4() for _ in range(5))
+    add_engram = (
+        "INSERT INTO engrams(id,space_id,path,title,body,tags) "
+        "VALUES($1,$2,$3,'A','a',$4)"
+    )
+    connection = await asyncpg.connect(
+        _admin_dsn(DRILL_DATABASE), statement_cache_size=0
+    )
+    transaction = connection.transaction()
+    await transaction.start()
+    try:
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in BACKWARDS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        await connection.execute(
+            "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
+            owner,
+            f"{owner}@example.test",
+        )
+        await connection.execute(
+            "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,'kept','shared',$2)",
+            space,
+            owner,
+        )
+        await connection.execute(add_engram, tagged, space, "a.md", ["bills", "log"])
+        await connection.execute(add_engram, plain, space, "b.md", [])
+        await connection.execute("SET LOCAL ROLE reef")
+        # Twice: a deploy that is retried runs it again.
+        for statement in STATEMENTS * 2:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        await connection.execute(add_engram, later, space, "c.md", ["bills"])
+        rows = await connection.fetch("SELECT id, tags FROM items")
+        assert {row["id"]: row["tags"] for row in rows} == {
+            tagged: ["bills", "log"],
+            plain: [],
+            later: ["bills"],
+        }
+        for word, found in (("bill", {tagged, later}), ("log", set())):
+            rows = await connection.fetch(
+                "SELECT id FROM items WHERE search_vector @@ to_tsquery('english', $1)",
+                word,
+            )
+            assert {row["id"] for row in rows} == found
+        assert (
+            await connection.fetchval(
+                "SELECT count(*) FROM pg_class WHERE relforcerowsecurity AND "
+                "relname IN ('items', 'engrams')"
+            )
+            == 2
+        )
+    finally:
+        await transaction.rollback()
+        await connection.close()
