@@ -4,7 +4,7 @@
  *
  * A space comes first and the kind of thing second, since a space decides who
  * sees what is in it, and a folder belongs to one space. Artifacts and files
- * only show in a space that has them.
+ * only show in a space that has them, or when you are on their page.
  *
  * Active state comes from the address rather than local state. `Sidebar`
  * renders alongside `<Routes>` in `AppShell`, not inside one, so `useParams`
@@ -16,7 +16,7 @@
  */
 
 import { ResourceLink } from "./ResourceLink";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { getSpaceFolds, isFoldOpen, setSpaceFold } from "../spaceFolds";
@@ -61,8 +61,14 @@ function placeOf(pathname: string, search: string): Place {
 /** How long something is held over a closed row before the row opens. */
 const LINGER_MS = 500;
 
-/** Where the reader's own choice to fold the list of spaces is kept. */
-const SPACES_FOLD_KEY = "reef.sidebar.spacesOpen";
+/** A row that heard nothing for this long was left. Firefox speaks every 350 ms. */
+const LEFT_MS = 450;
+
+/**
+ * Where the reader's own choice to fold the list of spaces is kept. The older
+ * `spacesOpen` is not read: folding that list did not hide the folders.
+ */
+const SPACES_FOLD_KEY = "reef.sidebar.spacesShown";
 
 /** Read such a choice; null when the reader never made one. */
 function readFold(key: string): boolean | null {
@@ -106,12 +112,15 @@ export function Sidebar({
   }, []);
 
   // A folder in a closed space is no place to drop on, so a row opens when
-  // something is held over it.
-  const held = useRef({ key: "", since: 0 });
-  function openWhenHeld(key: string) {
+  // something that belongs in there is held over it.
+  const held = useRef({ key: "", since: 0, last: 0 });
+  function openWhenHeld(event: DragEvent, key: string, kinds: Kind[]) {
+    if (!kinds.some((what) => event.dataTransfer.types.includes(`application/reef-${what}`))) return;
     const now = Date.now();
-    if (held.current.key !== key) held.current = { key, since: now };
-    else if (now - held.current.since > LINGER_MS) toggleFold(key, true);
+    const { since, last } = held.current;
+    const stayed = held.current.key === key && now - last < LEFT_MS;
+    held.current = { key, since: stayed ? since : now, last: now };
+    if (stayed && now - since > LINGER_MS) toggleFold(key, true);
   }
 
   if (collapsed) {
@@ -132,7 +141,7 @@ export function Sidebar({
 
           <Link
             to="/index"
-            className={`side-rail-item ${location.pathname === "/index" ? "active" : ""}`}
+            className={`side-rail-item ${location.pathname === "/index" && !place.space ? "active" : ""}`}
             aria-label="Engrams"
             title="Engrams"
           >
@@ -143,7 +152,7 @@ export function Sidebar({
 
           <Link
             to="/artifacts"
-            className={`side-rail-item ${location.pathname === "/artifacts" ? "active" : ""}`}
+            className={`side-rail-item ${location.pathname === "/artifacts" && !place.space ? "active" : ""}`}
             aria-label="Artifacts"
             title="Artifacts"
           >
@@ -154,7 +163,7 @@ export function Sidebar({
 
           <Link
             to="/files"
-            className={`side-rail-item ${location.pathname === "/files" ? "active" : ""}`}
+            className={`side-rail-item ${location.pathname === "/files" && !place.space ? "active" : ""}`}
             aria-label="Files"
             title="Files"
           >
@@ -282,12 +291,16 @@ export function Sidebar({
             const key = `${alias}/${what}`;
             const isViewed = isHere && place.kind === what && !onSpacePage;
             const kindOpen = inside !== null && isFoldOpen(folds, key, isHere && place.kind === what);
-            const showsPart = place.engram !== null || new URLSearchParams(location.search).has("folder");
+            // Something listed below this row carries the mark instead of it.
+            const folder = new URLSearchParams(location.search).get("folder");
+            const showsPart = what === "engrams"
+              ? space.engrams.some((engram) => engram.path === place.engram)
+              : folder === "unsorted" || holds?.folders.some((entry) => entry.id === folder);
             return (
               <>
                 <div
                   className={`side-row ${isViewed && !(kindOpen && showsPart) ? "active" : ""}`}
-                  onDragOver={inside !== null && !kindOpen ? () => openWhenHeld(key) : undefined}
+                  onDragOver={inside !== null && !kindOpen ? (event) => openWhenHeld(event, key, [what]) : undefined}
                 >
                   {inside !== null ? (
                     <FoldArrow name={`${name} in ${alias}`} open={kindOpen} toggle={() => toggleFold(key, !kindOpen)} />
@@ -308,7 +321,7 @@ export function Sidebar({
             <div key={alias}>
               <div
                 className={`side-row ${isHere && (onSpacePage || !isOpen) ? "active" : ""}`}
-                onDragOver={isOpen ? undefined : () => openWhenHeld(alias)}
+                onDragOver={isOpen ? undefined : (event) => openWhenHeld(event, alias, ["artifacts", "files"])}
               >
                 <FoldArrow name={alias} open={isOpen} toggle={() => toggleFold(alias, !isOpen)} />
                 <Link to={`/s/${encodeURIComponent(alias)}`} className="side-item" onClick={onNavigate}>
@@ -339,7 +352,7 @@ export function Sidebar({
               </div>
 
               {isOpen && (
-                <div className="side-inside">
+                <div className="side-inside" role="group" aria-label={`In ${alias}`}>
                   {kind(
                     "engrams",
                     "Engrams",
@@ -361,14 +374,14 @@ export function Sidebar({
                       </Link>
                     </>,
                   )}
-                  {holds && holds.total_artifacts > 0 && kind(
+                  {holds && (holds.total_artifacts > 0 || (isHere && place.kind === "artifacts")) && kind(
                     "artifacts",
                     "Artifacts",
                     folderHref("artifacts", alias, ""),
                     holds.total_artifacts,
                     holds.folders.length > 0 ? <SidebarFolders what="artifacts" item={holds} onNavigate={onNavigate} /> : null,
                   )}
-                  {holds && holds.total_files > 0 && kind(
+                  {holds && (holds.total_files > 0 || (isHere && place.kind === "files")) && kind(
                     "files",
                     "Files",
                     folderHref("files", alias, ""),

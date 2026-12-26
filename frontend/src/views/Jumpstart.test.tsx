@@ -96,6 +96,18 @@ test("hidden system files of a folder are left out", async () => {
   expect(screen.queryByText(/DS_Store/)).toBeNull();
 });
 
+test("the sidebar hears that files were added", async () => {
+  let told = 0;
+  const hear = () => (told += 1);
+  globalThis.fetch = (async () => Response.json({})) as unknown as typeof fetch;
+  render(<Jumpstart />);
+  await screen.findByText("Choose files");
+  window.addEventListener("reef:folders-changed", hear);
+  fireEvent.change(screen.getByLabelText("Choose files"), { target: { files: [new File(["a"], "a.txt")] } });
+  await waitFor(() => expect(told).toBe(1));
+  window.removeEventListener("reef:folders-changed", hear);
+});
+
 test("files dropped anywhere on the page are uploaded", async () => {
   render(<Jumpstart />);
   await screen.findByText("Choose files");

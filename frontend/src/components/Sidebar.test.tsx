@@ -212,24 +212,78 @@ test("the space and the kind you are in are open, until you fold them", async ()
   expect(document.querySelector(".side-row.active")!.textContent).toBe("trip");
 });
 
-test("a closed space opens when something is held over it, not when it passes", async () => {
+/** Hold something over `row` for as long as the steps add up to, in milliseconds. */
+function hold(row: Element, steps: number[], type = "application/reef-files") {
+  for (const step of steps) {
+    clock += step;
+    fireEvent.dragOver(row, { dataTransfer: { types: [type] } });
+  }
+}
+let clock = 1000;
+
+test("a closed row opens when a file is held over it, not when it passes", async () => {
   filled();
-  renderSidebar("/files");
-  const row = (await screen.findByText("trip")).closest(".side-row")!;
   const now = Date.now;
+  Date.now = () => clock;
   try {
-    let time = 1000;
-    Date.now = () => time;
-    fireEvent.dragOver(row);
-    time += 200;
-    fireEvent.dragOver(row);
+    renderSidebar("/files");
+    await screen.findByText("7");
+    const row = screen.getByText("trip").closest(".side-row")!;
+    hold(row, [0, 200]);
+    // Away for a while, and over it again: that is a new start.
+    hold(row, [5000, 200]);
     expect(kinds()).toEqual([]);
-    time += 400;
-    fireEvent.dragOver(row);
+    hold(row, [200, 200]);
     expect(kinds()).toHaveLength(3);
+    // Files go in the folders under Files, and nowhere under the other two.
+    for (const link of document.querySelectorAll(".side-kind")) hold(link.closest(".side-row")!, [5000, 300, 300]);
+    expect(screen.getAllByTitle("Rome")).toHaveLength(1);
+    expect(screen.queryByText("route.md")).toBeNull();
   } finally {
     Date.now = now;
   }
+});
+
+test("a dragged link opens nothing", async () => {
+  filled();
+  const now = Date.now;
+  Date.now = () => clock;
+  try {
+    renderSidebar("/files");
+    await screen.findByText("7");
+    hold(screen.getByText("trip").closest(".side-row")!, [0, 300, 300], "text/uri-list");
+    expect(kinds()).toEqual([]);
+  } finally {
+    Date.now = now;
+  }
+});
+
+test("what the sidebar does not list is marked by the row that would hold it", async () => {
+  filled();
+  renderSidebar("/s/trip/engram/meta/persona.md");
+  expect(document.querySelector(".side-row.active")!.textContent).toBe("Engrams2");
+  cleanup();
+  renderSidebar("/files?space=trip&folder=gone");
+  await screen.findByTitle("Rome");
+  expect(document.querySelector(".side-row.active")!.textContent).toBe("Files7");
+});
+
+test("the page you are on has its row, also when the space has none of that kind", async () => {
+  filled();
+  renderSidebar("/files?space=home");
+  await screen.findByText("7");
+  expect(document.querySelector(".side-row.active")!.textContent).toBe("Files0");
+});
+
+test("the narrow bar marks one place", () => {
+  render(<MemoryRouter initialEntries={["/files?space=trip"]}><Sidebar collapsed /></MemoryRouter>);
+  expect([...document.querySelectorAll(".side-rail-item.active")].map((item) => item.getAttribute("aria-label"))).toEqual(["Spaces"]);
+});
+
+test("a list of spaces folded away before it held the folders is shown again", () => {
+  window.localStorage.setItem("reef.sidebar.spacesOpen", "false");
+  renderSidebar();
+  expect(screen.getByText("trip")).toBeDefined();
 });
 
 test("the arrow on Spaces folds the list away, and this browser remembers it", () => {

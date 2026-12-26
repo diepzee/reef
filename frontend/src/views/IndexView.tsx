@@ -63,6 +63,7 @@ export default function IndexView() {
 
       {error && <div className="notice">{error}</div>}
       {!error && index === null && <p className="muted">Loading…</p>}
+      {only && index && spaces.length === 0 && <div className="notice">You have no space called {only}.</div>}
 
       {spaces.map((space) => {
         const isOpen = openSpaces.has(space.alias);
