@@ -841,7 +841,7 @@ export default function Files() {
     };
   }, [query, space, kind, sort, folder, revision]);
 
-  // A file dropped on a folder in the sidebar changes this list too.
+  // A file dropped on a folder above the list changes this list too.
   useEffect(() => {
     const reload = () => setRevision((value) => value + 1);
     window.addEventListener(FOLDERS_CHANGED, reload);

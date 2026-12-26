@@ -1,4 +1,4 @@
-/** The one row of controls above the files or the artifacts, and the heading of a group. */
+/** The one row of controls above the engrams, the files or the artifacts, and the heading of a group. */
 
 import type { ReactNode } from "react";
 
@@ -45,7 +45,7 @@ function Filter({ name, of }: { name: string; of: Choosing }) {
 }
 
 export function ListToolbar({ what, query, search, type, space, sort, group, folding, clear }: {
-  what: "files" | "artifacts";
+  what: "engrams" | "files" | "artifacts";
   query: string;
   search: (query: string) => void;
   /** Absent when there is only one type, or one space. */

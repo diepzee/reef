@@ -581,16 +581,12 @@ a.topbar-crumb:hover {
   color: var(--ink);
 }
 
-.side-twist-blank {
-  cursor: default;
-}
-
-/* What is in a space, and in one kind of thing inside it. */
+/* The kinds of things in a space. Their names start where its own name does. */
 .side-inside {
-  padding-inline-start: 12px;
+  padding-inline-start: 14px;
 }
 
-.side-row .side-kind {
+.side-kind {
   padding-block: 4px;
   font-size: var(--text-sm);
 }
@@ -616,38 +612,6 @@ a.topbar-crumb:hover {
   flex-shrink: 0;
 }
 
-.side-page {
-  display: block;
-  padding: 4px 8px 4px 26px;
-  border-radius: var(--r-sm);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.side-page:hover {
-  color: var(--ink);
-  background: var(--subtle);
-}
-
-.side-page.active {
-  color: var(--ink);
-  font-weight: 500;
-  background: var(--subtle);
-}
-
-.side-newpage {
-  display: block;
-  padding: 4px 8px 6px 26px;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.side-newpage:hover,
 .side-newspace:hover {
   color: var(--ink);
 }
@@ -1598,6 +1562,11 @@ a.topbar-crumb:hover {
 
 .files-page .page-row-pick > .tag-links {
   padding-left: 110px;
+}
+
+/* An engram's row has no kind in front, so its tags start under its title. */
+.files-page .page-row-link:not(:has(> .artifact-kind)) + .tag-links {
+  padding-left: 4px;
 }
 
 /* On a phone the words take the whole width; kind and age go below them. */
@@ -3325,38 +3294,6 @@ input.ed-tag-input:focus {
   color: var(--muted);
 }
 
-/* ============================================================================
- * IndexView
- * ============================================================================ */
-
-.index-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.index-head h1 {
-  margin: 0 0 4px;
-  font-size: var(--text-xl);
-}
-
-.index-head p {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.index-head-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .index-back {
   display: inline-flex;
   align-items: center;
@@ -3373,214 +3310,6 @@ input.ed-tag-input:focus {
 
 .index-back:hover {
   background: var(--subtle);
-}
-
-.index-space {
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  margin-bottom: 10px;
-  overflow: hidden;
-  background: var(--panel);
-}
-
-.index-space-head {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--ground);
-  cursor: pointer;
-  user-select: none;
-  transition: background var(--t-fast) var(--ease);
-}
-
-.index-space-head::-webkit-details-marker {
-  display: none;
-}
-
-.index-space-head:hover {
-  background: var(--subtle);
-}
-
-.index-space[open] > .index-space-head {
-  border-bottom: 1px solid var(--hairline);
-}
-
-.index-space-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.index-space-chevron {
-  flex: none;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--t-fast) var(--ease);
-}
-
-.index-space[open] > .index-space-head .index-space-chevron {
-  transform: rotate(90deg);
-}
-
-.index-space-head h2 {
-  margin: 0;
-  font-size: var(--text-md);
-}
-
-.index-space-head h2 a {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.index-space-head h2 a:hover {
-  color: var(--accent);
-}
-
-.index-space-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.index-pages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.index-page {
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.index-page:last-child {
-  border-bottom: 0;
-}
-
-.index-page-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.index-page-titleline {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.index-page-title {
-  font-weight: 500;
-  font-size: var(--text-base);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.index-page-title:hover {
-  color: var(--accent);
-}
-
-.index-page-titleline code {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.index-page-sub {
-  margin-top: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.index-page-desc {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.index-page-meta,
-.index-references {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.index-references a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.index-references a:hover {
-  text-decoration: underline;
-}
-
-.index-empty {
-  margin: 0;
-  padding: 14px 16px;
-  font-size: var(--text-sm);
-}
-
-.index-attachments {
-  padding: 10px 16px;
-  background: var(--ground);
-  border-top: 1px solid var(--hairline);
-  font-size: var(--text-sm);
-}
-
-.index-attachments summary {
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--ink-secondary);
-}
-
-.index-attachments ul {
-  margin: 8px 0 0;
-  padding-left: 18px;
-}
-
-.raw-index {
-  margin-top: 20px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  padding: 10px 14px;
-  background: var(--ground);
-}
-
-.raw-index summary {
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--ink-secondary);
-}
-
-.raw-index pre {
-  margin: 12px 0 0;
-  padding: 12px;
-  border-radius: var(--r-sm);
-  background: var(--code-bg);
-  color: var(--code-ink);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  overflow-x: auto;
 }
 
 /* ============================================================================
@@ -5199,6 +4928,15 @@ button.jumpstart-remove:hover:not(:disabled) {
   margin: 0 0 0 -9px;
 }
 
+/* A title that is no picker has the same size, and nothing that sticks out. */
+.list-title .list-title-plain {
+  margin: 0 6px 0 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 40px;
+}
+
 .list-title h1 .menu-button {
   min-height: 40px;
   gap: 7px;
@@ -5206,6 +4944,54 @@ button.jumpstart-remove:hover:not(:disabled) {
   font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: -0.025em;
+}
+
+.list-title-end {
+  margin-left: auto;
+}
+
+.list-title-end .menu-button {
+  border-color: var(--hairline);
+}
+
+/* The folders at the place that is open. */
+.folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.folder-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 260px;
+  padding: 5px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.folder-chip:hover,
+.folder-chip[aria-current] {
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+
+.folder-chip.folder-chip-over {
+  border-color: var(--accent);
+  background: var(--accent-ring);
+}
+
+.folder-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .list-total {
@@ -5642,20 +5428,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   margin-top: 8px;
 }
 
-/* The spaces and their folders under "Files" or "Artifacts" in the sidebar. */
-.side-folders {
-  display: grid;
-  /* As far apart as the spaces under "Spaces". */
-  gap: 2px;
-}
-
-.side-folder-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .page-row-pick {
   display: flex;
   flex-wrap: wrap;
@@ -5797,55 +5569,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 }
 
-/* One folder in the sidebar: fold arrow, icon, name, count. Its icon starts
-   where the name of an engram starts under a space. */
-.side-folder-line {
-  display: flex;
-  align-items: center;
-  padding-inline-start: 5px;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
-}
-
-.side-folder-line:hover,
-.side-folder-line.active {
-  background: var(--subtle);
-}
-
-.side-folder-line.side-folder-over {
-  border-color: var(--accent);
-  background: var(--accent-ring);
-}
-
-.side-folder-line .side-twist {
-  width: 18px;
-  height: 24px;
-}
-
-.side-folder-link {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 4px 8px 4px 2px;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.side-folder-line:hover .side-folder-link,
-.side-folder-line.active .side-folder-link {
-  color: var(--ink);
-}
-
-.side-folder-line.active .side-folder-link {
-  font-weight: 500;
-}
-
-/* "Files" keeps its icon in line with Home and Index: the fold arrow sits
-   after the name, not in front of it. */
 /* A heading that is a link, or has the arrow that folds its section. */
 .side-label-section {
   display: flex;

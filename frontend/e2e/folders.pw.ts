@@ -140,3 +140,13 @@ test("a tick box waits for the pointer, the keyboard, or another tick", async ({
   await page.keyboard.press("Space");
   await expect(second).toHaveCSS("opacity", "1");
 });
+
+test("an artifact is dragged onto a folder above the list", async ({ page }) => {
+  await serve(page);
+  await page.goto(`${harness.appOrigin}/app/artifacts?space=personal`);
+  const trips = page.getByRole("navigation", { name: "Folders of personal" }).getByTitle("Trips", { exact: true });
+  await expect(trips).toContainText("0");
+  await page.getByRole("listitem").filter({ hasText: "Travel budget" }).dragTo(trips);
+  await expect(trips).toContainText("1");
+  await noOverflow(page);
+});

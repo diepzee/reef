@@ -8,7 +8,7 @@ import Editor from "./views/Editor";
 import ExportView from "./views/ExportView";
 import Files from "./views/Files";
 import Home from "./views/Home";
-import IndexView from "./views/IndexView";
+import Engrams from "./views/Engrams";
 import { ConnectPage as Connect } from "./views/Connect";
 import Invited from "./views/Invited";
 import InviteToReef from "./views/InviteToReef";
@@ -30,7 +30,7 @@ function AuthedApp() {
       <AppShell>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/index" element={<IndexView />} />
+          <Route path="/index" element={<Engrams />} />
           <Route path="/artifacts" element={<Artifacts />} />
           <Route path="/shared/:shareId" element={<SharedArtifactView />} />
           <Route path="/files" element={<Files />} />

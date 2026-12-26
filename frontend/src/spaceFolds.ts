@@ -1,6 +1,5 @@
 /**
- * Which spaces the reader has folded open or shut in the sidebar, by alias,
- * and which kinds of thing inside them, by `alias/kind`. No alias has a slash.
+ * Which spaces the reader has folded open or shut in the sidebar, by alias.
  *
  * Only deliberate choices are stored. A space the reader has never touched is
  * absent from the map and falls back to "open if it is the space they are in",
@@ -62,10 +61,10 @@ export function setSpaceFold(folds: SpaceFolds, alias: string, open: boolean): S
 }
 
 /**
- * Whether a space, or a kind inside one, shows what is in it.
+ * Whether a space shows what is in it.
  *
  * :param folds: the reader's recorded choices
- * :param key: the space's alias, or `alias/kind`
+ * :param key: the space's alias
  * :param isActive: whether the reader is looking at something in it
  */
 export function isFoldOpen(folds: SpaceFolds, key: string, isActive: boolean): boolean {

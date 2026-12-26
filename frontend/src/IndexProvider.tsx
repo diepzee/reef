@@ -41,7 +41,7 @@ import type { IndexPayload } from "./types";
 interface IndexContextValue {
   /** Content-facing index with protected meta engrams removed. */
   index: IndexPayload | null;
-  /** Exact `/api/index` payload, for the dedicated index viewer. */
+  /** Exact `/api/index` payload, with the engrams under `meta/`, for the page of all engrams and that of a tag. */
   rawIndex: IndexPayload | null;
   error: string | null;
   refresh(): Promise<void>;

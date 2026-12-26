@@ -227,6 +227,7 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                     "/api/me",
                     "/api/index",
                     "/api/folders",
+                    "/api/artifacts",
                     f"/api/spaces/{encoded_space}/members",
                     f"/api/spaces/{encoded_space}/settings",
                     "/api/release-notes",
@@ -275,15 +276,13 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                 "/api/release-notes",
             }
 
-            # The file view is the index's download link; its actual request reaches
-            # the real attachment lookup, then the local signed-URL stand-in.
-            await page.goto(f"{origin}/app/index")
-            await page.get_by_role("button", name="Expand all").click()
-            await page.locator(".index-attachments summary").click()
+            # The Files page opens a file; its actual request reaches the real
+            # attachment lookup, then the local signed-URL stand-in.
+            await page.goto(f"{origin}/app/files")
+            await page.get_by_role("button", name="local file.txt", exact=True).click()
+            requests.clear()
             async with context.expect_page() as opened:
-                await page.get_by_role(
-                    "link", name="local file.txt", exact=True
-                ).click()
+                await page.get_by_role("link", name="Open file", exact=True).click()
             download = await opened.value
             await expect(download.locator("body")).to_have_text("Local file bytes.")
             file_urls = [urlsplit(url) for _, url in requests if "/api/files/" in url]
