@@ -50,7 +50,7 @@ test("it shows one level: the folders here, the way up, and what is in none", ()
   expect(chips()).toEqual(["Contracts2", "Not in a folder1"]);
   cleanup();
   show("contracts");
-  expect(chips()).toEqual(["House2", "Not in a folder1"]);
+  expect(chips()).toEqual(["Up to House2", "Not in a folder1"]);
   cleanup();
   show("unsorted", "artifacts");
   expect(chips()).toEqual(["House2", "Not in a folder4"]);

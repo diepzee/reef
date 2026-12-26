@@ -47,7 +47,7 @@ export function FolderRow({ what, item, folder }: {
       .then(announceFoldersChanged);
   }
 
-  const place = (id: string, name: string, icon: string, count: number, title = name) => (
+  const place = (id: string, name: string, icon: string, count: number, title = name, up = false) => (
     <Link
       key={id}
       to={folderHref(what, item.space, id)}
@@ -66,7 +66,10 @@ export function FolderRow({ what, item, folder }: {
       <svg className="side-index-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
         <path d={icon} />
       </svg>
-      <span className="folder-chip-name">{name}</span>
+      <span className="folder-chip-name">
+        {up && <span className="sr-only">Up to </span>}
+        {name}
+      </span>
       <span className="side-count">{count}</span>
     </Link>
   );
@@ -75,7 +78,7 @@ export function FolderRow({ what, item, folder }: {
 
   return (
     <nav className="folder-row" aria-label={`Folders of ${item.space}`}>
-      {above && place(above.id, above.name, UP, count(above), `Up to ${above.path}`)}
+      {above && place(above.id, above.name, UP, count(above), `Up to ${above.path}`, true)}
       {inside.map((entry) => place(entry.id, entry.name, FOLDER, count(entry), entry.path))}
       {place("unsorted", "Not in a folder", TRAY, what === "files" ? item.unsorted_files : item.unsorted_artifacts)}
     </nav>

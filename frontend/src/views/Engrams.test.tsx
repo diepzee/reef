@@ -93,6 +93,32 @@ test("Reef's own engrams stand apart, folded and not counted", () => {
   expect(screen.getByText("Persona").closest("a")!.getAttribute("href")).toBe("/s/my%20home/engram/meta/persona.md");
 });
 
+test("a search that finds only Reef's own shows them, and does not say there is nothing", () => {
+  show();
+  find("persona");
+  expect(titles()).toEqual(["Persona"]);
+  expect(screen.queryByText("No engram matches this.")).toBeNull();
+});
+
+test("what a search found by its path shows that path", () => {
+  show();
+  find("packing.md");
+  expect(document.querySelector(".page-row-desc")!.textContent).toBe("packing.md");
+  find("packing");
+  expect(document.querySelector(".page-row-desc")!.textContent).toBe("What goes in the bag");
+});
+
+test("a long list starts with a part of it, and a search looks at all", () => {
+  raw.spaces[0].engrams = Array.from({ length: 250 }, (_, at) => engram(`${at}.md`, `Note ${at}.`, "2026-08-13T10:00:00"));
+  show("/index?space=trip");
+  expect(titles()).toHaveLength(100);
+  expect(document.querySelector(".list-total")!.textContent).toBe("250");
+  fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+  expect(titles()).toHaveLength(200);
+  find("Note 249.");
+  expect(titles()).toEqual(["Note 249."]);
+});
+
 test("a space that is not there, an empty one and a failure each say so", () => {
   show("/index?space=typo");
   expect(screen.getByText("You have no space called typo.")).toBeDefined();

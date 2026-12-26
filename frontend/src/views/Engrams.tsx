@@ -6,7 +6,7 @@
  * looks at titles, descriptions, tags and paths.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ListGroup, ListToolbar } from "../components/ListToolbar";
@@ -28,6 +28,9 @@ const SORTS: ReadonlyArray<{ value: Sort; label: string }> = [
   { value: "oldest", label: "Oldest" },
   { value: "name", label: "Name" },
 ];
+
+/** How many engrams the list starts with, and how many more each time. */
+const PAGE = 100;
 
 /** The heading over engrams under `meta/`, which steer the assistant. */
 const OWN = "Reef's own";
@@ -51,13 +54,21 @@ function grouped(engrams: Listed[], group: Group): [string, Listed[]][] {
   const groups = new Map<string, Listed[]>();
   for (const engram of engrams) {
     const label = group === "space" ? engram.space : dateBucketOf(engram.updated).label;
-    groups.set(label, [...(groups.get(label) ?? []), engram]);
+    const found = groups.get(label);
+    if (found) found.push(engram);
+    else groups.set(label, [engram]);
   }
   const found = [...groups];
   return group === "space" ? found.sort(([a], [b]) => a.localeCompare(b)) : found;
 }
 
-function Rows({ engrams, showSpace }: { engrams: Listed[]; showSpace: boolean }) {
+/** What stands under the title: the path instead, when a search found only that. */
+function explained(engram: Listed, search: string): string {
+  const words = { ...engram, title: nameOf(engram) };
+  return matchesWords(words, search) ? engram.description : engram.path;
+}
+
+function Rows({ engrams, showSpace, search }: { engrams: Listed[]; showSpace: boolean; search: string }) {
   return (
     <ul className="page-rows">
       {engrams.map((engram) => (
@@ -65,7 +76,7 @@ function Rows({ engrams, showSpace }: { engrams: Listed[]; showSpace: boolean })
           <ResourceLink space={engram.space} path={engram.path} className="page-row-link">
             <span className="page-row-text">
               <span className="page-row-title">{nameOf(engram)}</span>
-              <span className="page-row-desc">{engram.description}</span>
+              <span className="page-row-desc">{explained(engram, search)}</span>
             </span>
             <span className="page-row-when">
               {showSpace && `${engram.space} · `}
@@ -99,11 +110,16 @@ export default function Engrams() {
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [sort, setSort] = useState<Sort>("newest");
   const [groupChoice, setGroupChoice] = useState<Group | null>(null);
-  // Reef's own start folded: they are not what somebody comes to look for.
-  const [folded, setFolded] = useState<Set<string>>(new Set([OWN]));
+  const [folded, setFolded] = useState<Set<string>>(new Set());
+  // Reef's own are not what somebody comes to look for, unless they search.
+  const [ownChoice, setOwnChoice] = useState<boolean | null>(null);
+  const [most, setMost] = useState(PAGE);
 
   // The index loads once for the whole app; an assistant may have written since.
-  useEffect(() => void refresh(), [refresh]);
+  const arrivedLoaded = useRef(rawIndex !== null);
+  useEffect(() => {
+    if (arrivedLoaded.current) void refresh();
+  }, [refresh]);
 
   const spaces = (index?.spaces ?? []).map((space) => space.alias);
   const space = params.get("space") ?? "";
@@ -121,7 +137,8 @@ export default function Engrams() {
     groupChoice === null || (groupChoice === "space" && !canGroupBySpace)
       ? sort === "name" ? "none" : "date"
       : groupChoice;
-  const groups = shown.length > 0 ? grouped(shown, group) : [];
+  const groups = shown.length > 0 ? grouped(shown.slice(0, most), group) : [];
+  const ownOpen = ownChoice ?? search.trim() !== "";
   const allFolded = groups.length > 1 && groups.every(([label]) => folded.has(label));
   const filtering = search.trim() !== "" || space !== "";
   const showSpace = canGroupBySpace && group !== "space";
@@ -183,7 +200,7 @@ export default function Engrams() {
             groups.length > 1
               ? {
                   folded: allFolded,
-                  toggle: () => setFolded(new Set([OWN, ...(allFolded ? [] : groups.map(([label]) => label))])),
+                  toggle: () => setFolded(new Set(allFolded ? [] : groups.map(([label]) => label))),
                 }
               : undefined
           }
@@ -191,7 +208,7 @@ export default function Engrams() {
             filtering
               ? () => {
                   setSearch("");
-                  setParams({});
+                  if (space) setParams({});
                 }
               : undefined
           }
@@ -199,16 +216,33 @@ export default function Engrams() {
       )}
 
       {groups.map(([label, engrams]) => (
-        <ListGroup key={label} label={label} folded={folded.has(label)} toggle={() => toggle(label)}>
-          <Rows engrams={engrams} showSpace={showSpace} />
+        <ListGroup
+          key={label}
+          label={label}
+          folded={folded.has(label)}
+          toggle={() => toggle(label)}
+          aside={
+            group === "space" && (
+              <Link to={`/s/${encodeURIComponent(label)}`} className="list-group-link">
+                Open space
+              </Link>
+            )
+          }
+        >
+          <Rows engrams={engrams} showSpace={showSpace} search={search} />
         </ListGroup>
       ))}
-      {index && !unknown && shown.length === 0 && (
+      {shown.length > most && (
+        <button type="button" onClick={() => setMost(most + PAGE)}>
+          Show more
+        </button>
+      )}
+      {index && !unknown && shown.length === 0 && (own.length === 0 || !search.trim()) && (
         <p className="muted">{search.trim() ? "No engram matches this." : "No engrams yet."}</p>
       )}
       {own.length > 0 && (
-        <ListGroup label={OWN} folded={folded.has(OWN)} toggle={() => toggle(OWN)}>
-          <Rows engrams={own} showSpace={canGroupBySpace} />
+        <ListGroup label={OWN} folded={!ownOpen} toggle={() => setOwnChoice(!ownOpen)}>
+          <Rows engrams={own} showSpace={canGroupBySpace} search={search} />
         </ListGroup>
       )}
     </div>
