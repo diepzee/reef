@@ -13,10 +13,18 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
+import { wholeApi } from "../testApi";
 import type { Me } from "../types";
 import { ReleaseNotesContext } from "../useReleaseNotes";
 
 let index: unknown = null;
+let folders: unknown[] = [];
+
+mock.module("../api", () => ({
+  ...wholeApi,
+  ApiError: class extends Error {},
+  apiGet: () => Promise.resolve({ spaces: folders }),
+}));
 
 mock.module("../IndexProvider", () => ({
   useIndex: () => ({ index, error: null, refresh: () => Promise.resolve() }),
@@ -65,6 +73,7 @@ function space(alias: string) {
 beforeEach(() => {
   window.localStorage.clear();
   index = { spaces: [space("trip"), space("home")] };
+  folders = [];
 });
 
 afterEach(cleanup);
@@ -76,18 +85,15 @@ test("every space is linked", () => {
   );
 });
 
-test("the index, new space, and invite are all reachable", () => {
+test("the pages for everything, new space, and invite are all reachable", () => {
   renderSidebar();
-  expect(screen.getByText("Index").closest("a")!.getAttribute("href")).toBe(
+  expect(screen.getByText("Engrams").closest("a")!.getAttribute("href")).toBe(
     "/index",
   );
-  // The heading itself leads to all files: no row repeats it.
   expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
-  expect(screen.queryByText("All files")).toBeNull();
   expect(screen.getByRole("link", { name: "Artifacts" }).getAttribute("href")).toBe("/artifacts");
-  // Artifacts and Files are sections of their own, below the spaces.
   const labels = [...document.querySelectorAll(".side-label")].map((label) => label.textContent);
-  expect(labels).toEqual(["Workspace", "Spaces", "Artifacts", "Files"]);
+  expect(labels).toEqual(["Everything", "Spaces"]);
   expect(screen.getByText(/New space/).getAttribute("href")).toBe("/spaces/new");
   expect(screen.getByText(/Invite someone/).getAttribute("href")).toBe(
     "/invite",
@@ -104,9 +110,9 @@ test("actions that are not spaces do not wear a space's dot", () => {
   expect(invite.querySelector(".side-dot")).toBeNull();
 });
 
-test("the index row is marked active when you are on it", () => {
+test("the engrams row is marked active when you are on it", () => {
   renderSidebar("/index");
-  expect(screen.getByText("Index").closest("a")!.className).toContain("active");
+  expect(screen.getByText("Engrams").closest("a")!.className).toContain("active");
 });
 
 test("a reef with no spaces yet still renders its actions", () => {
@@ -128,7 +134,7 @@ test("collapsed icon rail renders accessible links and expands spaces on click",
     </ReleaseNotesContext.Provider>,
   );
   expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
-  expect(screen.getByRole("link", { name: "Index" }).getAttribute("href")).toBe("/index");
+  expect(screen.getByRole("link", { name: "Engrams" }).getAttribute("href")).toBe("/index");
   expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
   expect(screen.getByRole("link", { name: "Dream journal" }).getAttribute("href")).toBe("/dreams");
   expect(screen.getByRole("link", { name: "New space" }).getAttribute("href")).toBe("/spaces/new");
@@ -138,39 +144,92 @@ test("collapsed icon rail renders accessible links and expands spaces on click",
   expect(expanded).toBe(true);
 });
 
-test("Files folds open and shut with its own arrow", () => {
-  // Shut by default away from the Files page, and it says it can open.
-  renderSidebar("/");
-  const arrow = screen.getByRole("button", { name: "Expand Files" });
-  expect(arrow.getAttribute("aria-expanded")).toBe("false");
-  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
-  fireEvent.click(arrow);
-  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Collapse Files" }));
-  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
-  // The choice outlives the page, also on the Files page itself.
-  cleanup();
-  renderSidebar("/files");
-  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
+/** What `/api/folders` says of a space. */
+function holding(space: string, files: number, artifacts: number, names: string[] = []) {
+  return {
+    space, writable: true, total_files: files, unsorted_files: files, total_artifacts: artifacts, unsorted_artifacts: artifacts,
+    folders: names.map((name) => ({
+      id: name, name, path: name, parent_id: null, depth: 1,
+      file_count: 0, total_file_count: 0, artifact_count: 0, total_artifact_count: 0,
+    })),
+  };
+}
+
+/** Two spaces: one with everything, one with only an engram. */
+function filled() {
+  const engram = (path: string) => ({ path, title: path, tags: [], description: "", references: [] });
+  index = {
+    spaces: [
+      { ...space("trip"), engrams: [engram("route.md"), engram("budget.md")] },
+      { ...space("home"), engrams: [engram("bins.md")] },
+    ],
+  };
+  folders = [holding("trip", 7, 3, ["Rome"]), holding("home", 0, 0)];
+}
+
+/** The rows of the kinds, as their text and where they lead. */
+function kinds() {
+  return [...document.querySelectorAll(".side-kind")].map((link) => [link.textContent, link.getAttribute("href")]);
+}
+
+test("a space unfolds into its engrams, artifacts and files, and leaves out what it lacks", async () => {
+  filled();
+  renderSidebar();
+  // The pages that cover every space add them up.
+  expect((await screen.findByText("7")).closest("a")!.getAttribute("href")).toBe("/files");
+  expect(kinds()).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "Expand trip" }));
+  expect(kinds()).toEqual([
+    ["Engrams2", "/index?space=trip"],
+    ["Artifacts3", "/artifacts?space=trip"],
+    ["Files7", "/files?space=trip"],
+  ]);
+  fireEvent.click(screen.getByRole("button", { name: "Collapse trip" }));
+  fireEvent.click(screen.getByRole("button", { name: "Expand home" }));
+  expect(kinds()).toEqual([["Engrams1", "/index?space=home"]]);
 });
 
-test("on the Files page the folders are open until you fold them", () => {
-  renderSidebar("/files");
-  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
-  expect(screen.queryByRole("group", { name: "Artifact folders" })).toBeNull();
+test("the space and the kind you are in are open, until you fold them", async () => {
+  filled();
+  renderSidebar("/files?space=trip&folder=Rome");
+  expect((await screen.findByTitle("Rome")).closest(".side-folder-line")!.className).toContain("active");
+  // Only the kind on screen: the engrams stay folded.
+  expect(screen.queryByText("route.md")).toBeNull();
+  // The page of all files is another page, so only the folder is marked.
+  expect(document.querySelectorAll(".side-item.active, .side-row.active")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Collapse Files in trip" }));
+  expect(screen.queryByTitle("Rome")).toBeNull();
+  // What is folded away is marked by the row that holds it.
+  expect(document.querySelector(".side-row.active")!.textContent).toBe("Files7");
+  cleanup();
+  renderSidebar("/files?space=trip&folder=Rome");
+  await screen.findByRole("button", { name: "Expand Files in trip" });
+  cleanup();
+  renderSidebar("/s/trip/engram/route.md");
+  expect(screen.getByText("route.md").className).toContain("active");
+  expect(document.querySelectorAll(".side-row.active")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Collapse trip" }));
+  expect(document.querySelector(".side-row.active")!.textContent).toBe("trip");
 });
 
-test("Artifacts folds like Files, and each remembers its own choice", () => {
-  renderSidebar("/artifacts");
-  expect(screen.getByRole("group", { name: "Artifact folders" })).toBeDefined();
-  expect(screen.queryByRole("group", { name: "File folders" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Collapse Artifacts" }));
-  cleanup();
-  renderSidebar("/artifacts");
-  expect(screen.queryByRole("group", { name: "Artifact folders" })).toBeNull();
-  cleanup();
+test("a closed space opens when something is held over it, not when it passes", async () => {
+  filled();
   renderSidebar("/files");
-  expect(screen.getByRole("group", { name: "File folders" })).toBeDefined();
+  const row = (await screen.findByText("trip")).closest(".side-row")!;
+  const now = Date.now;
+  try {
+    let time = 1000;
+    Date.now = () => time;
+    fireEvent.dragOver(row);
+    time += 200;
+    fireEvent.dragOver(row);
+    expect(kinds()).toEqual([]);
+    time += 400;
+    fireEvent.dragOver(row);
+    expect(kinds()).toHaveLength(3);
+  } finally {
+    Date.now = now;
+  }
 });
 
 test("the arrow on Spaces folds the list away, and this browser remembers it", () => {

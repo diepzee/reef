@@ -179,7 +179,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       // Malformed percent-encoding in hand-typed URLs falls back to raw pathname.
     }
     if (p === "/") return [{ label: "Home" }];
-    if (p === "/index") return [{ label: "Index" }];
+    if (p === "/index") return [{ label: "Engrams" }];
     if (p === "/artifacts") return [{ label: "Artifacts" }];
     if (p.startsWith("/shared/")) {
       return [
