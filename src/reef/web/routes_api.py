@@ -74,6 +74,7 @@ from reef.invitations import (
     invite_to_reef,
     invites_left,
 )
+from reef.limits import TAG_BATCH_WEB
 from reef.links import RelationRefused
 from reef.methods import MESSAGES, Caller, MethodError
 from reef.methods.artifacts import read_artifact, undo_artifact
@@ -196,7 +197,7 @@ _FOR_PEOPLE = {
     "nothing_to_undo": "This is already the current version.",
     "no_such_version": "This version does not exist.",
     "tag_log": "Reef sets the tag log itself. You cannot add or remove it here.",
-    "tag_refs": f"Choose 1 to {folders.MOVE_MAX} things to tag.",
+    "tag_refs": f"Choose 1 to {TAG_BATCH_WEB} things to tag.",
     "protected_path": "This engram belongs to Reef, so it cannot be tagged.",
     "use_instruct": "This engram belongs to Reef, so it cannot be tagged.",
     "version_conflict": "This was just changed. Reload the page and try again.",
@@ -1562,7 +1563,7 @@ async def _change_tags(request: Request, principal: Principal) -> dict:
         _optional_tags(payload, "refs") or [],
         _optional_tags(payload, "add") or [],
         _optional_tags(payload, "remove") or [],
-        folders.MOVE_MAX,
+        TAG_BATCH_WEB,
     )
 
 

@@ -81,10 +81,14 @@ def clean_tag(tag: str) -> str:
     """
     shown = (
         " " if char == '"' or category(char) in {"Cc", "Zl", "Zp"} else char
-        for char in normalize("NFC", tag)
+        for char in tag
         if category(char) not in {"Cf", "Cs"}
     )
-    name = " ".join("".join(shown).split()).lstrip("# ").rstrip(".,;:!?) ")
+    name = (
+        " ".join(normalize("NFC", "".join(shown)).split())
+        .lstrip("# ")
+        .rstrip(".,;:!?) ")
+    )
     return LOG_TAG if name.lower() == LOG_TAG else name
 
 

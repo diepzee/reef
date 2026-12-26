@@ -219,6 +219,7 @@ async def test_open_on_a_file_is_as_today_with_the_switch_off(household, store):
         "folder",
         "mime",
         "size",
+        "tags",
         "description",
         "url",
         "expires_in",

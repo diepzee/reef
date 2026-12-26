@@ -32,7 +32,7 @@ from reef.models import (
     Revision,
     Space,
 )
-from reef.tags import clean_tag
+from reef.tags import TagsRefused, clean_tag, clean_tags
 
 KINDS = frozenset({"create", "rewrite", "link", "unlink"})
 # A deliberately conservative lexical check, not an entity recogniser. Keep
@@ -476,6 +476,10 @@ async def _apply_one(
             from reef.dream_gather_checks import check_plan
 
             await check_plan(plan, current, reader, dream)
+        try:
+            tags = clean_tags(plan.tags) if plan.tags is not None else None
+        except TagsRefused:
+            raise DreamRefused("invalid_tags") from None
         saved = await save_engram(
             principal,
             plan.space,
@@ -483,7 +487,7 @@ async def _apply_one(
             plan.body,
             message="Dream",
             title=plan.title,
-            tags=plan.tags,
+            tags=tags,
             expected_version=current.version if current else 0,
             channel="dream",
             via=None,
@@ -653,7 +657,7 @@ async def structural_checks(dream: Dream) -> None:
             had, has = (
                 {clean_tag(tag).lower() for tag in tags} for tags in (before.tags, kept)
             )
-            if not had <= has:
+            if not had - {""} <= has:
                 raise DreamRefused("facts_lost")
             old_text = before.title + "\n" + before.body
             new_text = after.title + "\n" + after.body

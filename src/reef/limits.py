@@ -6,6 +6,10 @@ MAX_BATCH = 20
 #: The most things tagged in one tool call.
 TAG_BATCH = 20
 
+#: The most things tagged at once on the website. Each engram among them makes a
+#: version, and holds up other saves in its space meanwhile.
+TAG_BATCH_WEB = 100
+
 #: The longest tag in characters. The longest in use had 22 (December 2026).
 TAG_CHARS = 60
 

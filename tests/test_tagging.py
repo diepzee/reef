@@ -26,11 +26,13 @@ from test_artifact_shares import (  # noqa: F401
 from test_folders import HEADERS, store
 
 from reef import export
+from reef.access import arm
 from reef.db import transaction_scope
 from reef.limits import TAG_BATCH, TAG_CHARS, TAGS_MAX
 from reef.methods import capture
 from reef.methods.maintain import undo
 from reef.methods.tagging import tag
+from reef.models import Engram
 from reef.search import search_engrams
 from reef.tags import TagsRefused, clean_tags
 
@@ -91,6 +93,7 @@ async def reader(world, graph):
         (["Log"], ["log"]),
         (["cafe\u0301", "caf\u00e9"], ["caf\u00e9"]),
         (["\u200bcar\ud800"], ["car"]),
+        (["e\u200d\u0301"], ["\u00e9"]),
         (["x" * TAG_CHARS], ["x" * TAG_CHARS]),
     ],
 )
@@ -308,6 +311,45 @@ async def test_two_changes_at_once_both_stay(world, seed):
         await wait_for_a_lock(seed)
     await second
     assert await tags_now(alice, kept) == ["one", "two"]
+
+
+async def test_tagging_several_things_does_not_block_a_save_of_one(world, seed):
+    """All are held before the first is saved, which holds the whole space."""
+    alice, bob, _ = world
+    for path in ("a.md", "b.md"):
+        await save_as(caller_for(alice), "team", path, "old")
+    async with transaction_scope():
+        await arm(caller_for(alice).principal)
+        await Engram.objects().where(Engram.path == "b.md").lock_rows()
+        second = asyncio.create_task(
+            change(bob, "team/a.md", "team/b.md", add=["car"]),
+            context=contextvars.Context(),
+        )
+        await wait_for_a_lock(seed)
+        await save_as(caller_for(alice), "team", "b.md", "new")
+    await second
+    found = await read(alice, "team/b.md")
+    assert (found["body"], found["tags"]) == ("new", ["car"])
+
+
+async def test_one_thing_named_twice_is_changed_once(world):
+    """A long file has a reference for every page."""
+    alice, _, _ = world
+    file = f"team/file/{(await store(alice, 'team')).object_key}"
+    answer = await change(alice, file, f"{file}#page=2", add=["car"], remove=["old"])
+    assert [line["tags"] for line in answer] == [["car"], ["car"]]
+    await save_as(caller_for(alice), "team", "a.md", "x")
+    [answer] = await change(alice, "team/a.md", "team/a.md", add=["car"])
+    assert answer["version"] == 2
+
+
+async def test_an_old_tag_comes_off_as_it_would_be_written_now(world, seed):
+    """Tags from before they were cleaned may still hold a hash."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "a.md", "x")
+    await seed.execute("UPDATE engrams SET tags = ARRAY['#car', $1]", "y" * 80)
+    [answer] = await change(alice, "team/a.md", remove=["car", "y" * 80])
+    assert answer["tags"] == []
 
 
 async def test_the_website_tags_many_things_at_once(api, world, seed):
