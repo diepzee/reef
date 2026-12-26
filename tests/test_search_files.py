@@ -1015,9 +1015,10 @@ async def test_with_reading_off_the_statements_are_as_before(
 
 def test_the_reading_off_statements_keep_their_text():
     """``_HITS_SQL`` and ``_SEMANTIC_SQL`` are byte for byte what they were
-    before files were spread: their SHA-256, taken before the change."""
+    before files were spread: their SHA-256, taken before the change. That of
+    ``_HITS_SQL`` was taken again when words began to match tags (RUG-217)."""
     assert hashlib.sha256(search._HITS_SQL.encode()).hexdigest() == (
-        "1c12883bf5e763ade0a556dc076da74a10e562c6f36b45160e9ace4cf1ac806b"
+        "ef78004874a1e2d8954a900e15aeae044ba7403401181b8eefae89f4efb84330"
     )
     assert hashlib.sha256(search._SEMANTIC_SQL.encode()).hexdigest() == (
         "51d5db5dfd71c0ce7403915562ebf1aed63d00a9cccb392ed7843446f3a69b4b"
