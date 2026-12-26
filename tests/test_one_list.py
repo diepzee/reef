@@ -201,7 +201,7 @@ async def test_names_sort_whatever_their_capitals(api, world):
 
 
 async def test_the_best_match_comes_first_whatever_the_kind(api, world):
-    """Name, then tag, then description, then text."""
+    """Name, then tag, then description, then path, then text."""
     alice, _, _ = world
     read = await file(alice, "scan.txt", "A letter")
     async with transaction_scope():
@@ -213,6 +213,7 @@ async def test_the_best_match_comes_first_whatever_the_kind(api, world):
     await artifact(alice, "Energy use", "What the boiler burns")
     await engram(alice, "tagged.md", "Call them.", title="Installer", tags=["boiler"])
     await engram(alice, "named.md", "Every October.", title="Boiler service")
+    await engram(alice, "boiler/costs.md", "Per year.", title="Costs")
     await engram(alice, "other.md", "The roof.", title="Roof")
     await file(alice, "boiler-manual.txt", "From the shop")
     _login(api, alice)
@@ -224,6 +225,7 @@ async def test_the_best_match_comes_first_whatever_the_kind(api, world):
     assert [(name_of(item), item["match"], item["page"]) for item in found[2:]] == [
         ("Installer", "tag", None),
         ("Energy use", "description", None),
+        ("Costs", "path", None),
         ("scan.txt", "text", 2),
     ]
 
@@ -329,10 +331,10 @@ async def test_reefs_own_engrams_only_show_in_a_search(api, world):
 
 
 async def test_the_sidebar_learns_how_many_people_are_in_a_space(api, world):
-    """With one request for all spaces."""
+    """With the index, so it needs no request of its own."""
     _login(api, world[0])
-    spaces = (await api.get("/api/folders")).json()["spaces"]
-    assert {item["space"]: item["people"] for item in spaces} == {
+    spaces = (await api.get("/api/index")).json()["spaces"]
+    assert {item["alias"]: item["people"] for item in spaces} == {
         "personal": 1,
         "team": 2,
     }

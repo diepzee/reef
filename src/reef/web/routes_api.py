@@ -11,6 +11,7 @@ table, and renews the session cookie on success.
 import base64
 import binascii
 import json
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -664,9 +665,20 @@ async def _index(request: Request, principal: Principal) -> dict:
 
     :param request: the incoming request, unused
     :param principal: the authenticated person
-    :returns: the index payload, as a plain dict
+    :returns: the index payload, as a plain dict, with how many ``people`` are
+        in each space
     """
-    return asdict(await build_index(principal))
+    payload = asdict(await build_index(principal))
+    aliases = await alias_map(principal)
+    people = Counter(
+        aliases[row["space_id"]]
+        for row in await Membership.select(Membership.space_id).where(
+            Membership.space_id.is_in(list(aliases))
+        )
+    )
+    for space in payload["spaces"]:
+        space["people"] = people[space["alias"]]
+    return payload
 
 
 async def _engram_payload(space: str, engram: Engram) -> dict:

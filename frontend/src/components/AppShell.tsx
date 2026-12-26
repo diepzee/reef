@@ -179,16 +179,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       // Malformed percent-encoding in hand-typed URLs falls back to raw pathname.
     }
     if (p === "/") return [{ label: "Home" }];
-    if (p === "/index") return [{ label: "Engrams" }];
-    if (p === "/artifacts") return [{ label: "Artifacts" }];
+    if (p === "/graph") return [{ label: "Graph" }];
     if (p.startsWith("/shared/")) {
       return [
-        { label: "Artifacts", to: "/artifacts" },
+        { label: "Home", to: "/" },
         { label: "Shared artifact" },
       ];
     }
-    if (p === "/files") return [{ label: "Files" }];
-    if (p === "/tags") return [{ label: "Tag" }];
     if (p === "/dreams") return [{ label: "Dream journal" }];
     if (p === "/memory") return [{ label: "Memory settings" }];
     if (p === "/profile") return [{ label: "Profile" }];
@@ -223,7 +220,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return [];
   }, [location.pathname]);
 
-  const isWideView = location.pathname === "/";
+  const isWideView = location.pathname === "/graph";
   const sidebarExpanded = isDesktop ? !desktopCollapsed : drawerOpen;
   const showRail = (isDesktop && desktopCollapsed) || (!isDesktop && isMedium);
 

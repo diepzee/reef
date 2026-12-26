@@ -1,13 +1,4 @@
-/**
- * A space's own engram, and the two different ways out of it.
- *
- * Which exit is offered depends on whether anyone else is here, and the two
- * are not interchangeable: leaving is survivable, deleting takes the space's
- * engrams, files, and history permanently. Offering the wrong one — or
- * describing it wrongly — is how somebody destroys a shared space believing
- * they were stepping out of it. The wording is part of the contract, so it
- * is asserted alongside the requests.
- */
+/** The page of one space: who sees it, its folders, and what one can make or change there. */
 
 import { createContext } from "react";
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
@@ -17,9 +8,11 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { wholeApi } from "../testApi";
+import type { FolderSpace } from "../useFolders";
 
 class FakeApiError extends Error {
   status: number;
@@ -36,7 +29,9 @@ class FakeApiError extends Error {
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let response: () => unknown = () => ({});
 let navigated: string[] = [];
-let artifacts: unknown[] = [];
+let asked: string[] = [];
+let folders: FolderSpace[] = [];
+let opened: string[] = [];
 let members: { members: Array<{ display_name: string }>; is_owner: boolean } | null;
 
 mock.module("../api", () => ({
@@ -46,20 +41,24 @@ mock.module("../api", () => ({
     sent.push({ method, path, body });
     return Promise.resolve(response());
   },
-  apiGet: () => Promise.resolve({ artifacts }),
+  apiGet: (path: string) => {
+    if (path === "/api/folders") return Promise.resolve({ spaces: folders });
+    asked.push(path);
+    return Promise.resolve({ total: 0, kind_counts: { engram: 0, artifact: 0, file: 0 }, items: [] });
+  },
   apiDownload: () => Promise.resolve(),
 }));
 
+const index = {
+  spaces: [
+    { alias: "trip", engrams: [] },
+    { alias: "personal", engrams: [{ path: "meta/persona.md", title: "Persona" }, { path: "plan.md", title: "Plan" }] },
+  ],
+};
 mock.module("../IndexProvider", () => ({
   useIndex: () => ({
-    // "personal" too: the engram list, and the appearance section under it,
-    // only render for a space the index actually holds.
-    index: {
-      spaces: [
-        { alias: "trip", engrams: [] },
-        { alias: "personal", engrams: [] },
-      ],
-    },
+    index,
+    rawIndex: index,
     error: null,
     refresh: () => Promise.resolve(),
   }),
@@ -71,7 +70,7 @@ mock.module("../useMembers", () => ({
 // missing it breaks that file at import time (see NewEngram.test.tsx).
 mock.module("../useMembersSheet", () => ({
   MembersSheetContext: createContext<unknown>(null),
-  useMembersSheet: () => ({ openMembers: () => {} }),
+  useMembersSheet: () => ({ openMembers: (space: string) => opened.push(space) }),
 }));
 mock.module("react-router-dom", () => ({
   ...require("react-router-dom"),
@@ -80,10 +79,10 @@ mock.module("react-router-dom", () => ({
 
 const { default: SpaceView } = await import("./SpaceView");
 
-/** Render the space engram for `space`. */
-function renderSpace(space = "trip") {
+/** Render the page of `space`, perhaps with a folder open. */
+function renderSpace(space = "trip", search = "") {
   render(
-    <MemoryRouter initialEntries={[`/s/${space}`]}>
+    <MemoryRouter initialEntries={[`/s/${space}${search}`]}>
       <Routes>
         <Route path="/s/:space" element={<SpaceView />} />
       </Routes>
@@ -99,10 +98,42 @@ function roster(n: number, is_owner = true) {
   };
 }
 
+/** A space with "House" and in it "House/Contracts". */
+function holding(space: string, writable = true): FolderSpace {
+  const counts = { file_count: 1, total_file_count: 2, artifact_count: 0, total_artifact_count: 1 };
+  return {
+    space, writable, total_files: 5, unsorted_files: 3, total_artifacts: 2, unsorted_artifacts: 1,
+    folders: [
+      { id: "house", name: "House", path: "House", parent_id: null, depth: 1, ...counts },
+      { id: "contracts", name: "Contracts", path: "House/Contracts", parent_id: "house", depth: 2, ...counts },
+    ],
+  };
+}
+
+/** Open a menu and pick an item in it. */
+function pick(menu: string, item: string) {
+  fireEvent.click(screen.getByRole("button", { name: menu }));
+  fireEvent.click(within(screen.getByRole("menu")).getByText(item));
+}
+
+/** What the menu called `menu` offers. */
+function offers(menu: string) {
+  fireEvent.click(screen.getByRole("button", { name: menu }));
+  const items = within(screen.getByRole("menu")).getAllByRole("menuitem").map((item) => item.textContent);
+  fireEvent.click(screen.getByRole("button", { name: menu }));
+  return items;
+}
+
+/** The folder chips, as their text and where they lead. */
+const chips = () =>
+  [...document.querySelectorAll(".folder-chip")].map((chip) => [chip.textContent, chip.getAttribute("href")]);
+
 beforeEach(() => {
   sent = [];
   navigated = [];
-  artifacts = [];
+  asked = [];
+  opened = [];
+  folders = [holding("trip"), holding("personal")];
   response = () => ({});
   members = roster(3);
 });
@@ -112,7 +143,7 @@ afterEach(cleanup);
 test("no space is left or deleted from this screen", () => {
   // Leaving and deleting moved into the members sheet's danger zone — see
   // MembersSheet.test.tsx, which holds the guards. What matters here is that
-  // a permanent delete no longer sits one scroll under the engram list.
+  // a permanent delete no longer sits one scroll under the list.
   renderSpace();
   expect(screen.queryByText(/Leave this space/)).toBeNull();
   expect(screen.queryByText(/Delete this space/)).toBeNull();
@@ -128,14 +159,138 @@ test("no colour or sea-creature picker is shown on personal or shared spaces", (
   expect(screen.queryByText("Icon")).toBeNull();
 });
 
-test("a space lists its own artifacts, and only those", async () => {
-  const made = { artifact_kind: "svg", description: "", version: 1, updated_at: "2026-12-24T07:08:29" };
-  artifacts = [
-    { ...made, artifact: "a1", space: "trip", title: "Route" },
-    { ...made, artifact: "a2", space: "personal", title: "Costs" },
-  ];
+test("it says who sees the space, and opens the members of a shared one", () => {
+  renderSpace("personal");
+  expect(screen.getByText("only you")).toBeTruthy();
+  cleanup();
   renderSpace("trip");
-  const link = await screen.findByRole("link", { name: /Route/ });
-  expect(link.getAttribute("href")).toBe("/s/trip/artifact/a1");
-  expect(screen.queryByText("Costs")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /3 people/ }));
+  expect(opened).toEqual(["trip"]);
+});
+
+test("the list is of this space, with its folders above it until one searches", async () => {
+  renderSpace("trip");
+  await waitFor(() =>
+    expect(chips()).toEqual([["House 3", "/s/trip?folder=house"], ["Not in a folder 4", "/s/trip?folder=unsorted"]]),
+  );
+  expect(asked[0]).toContain("space=trip");
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search trip" }), { target: { value: "tent" } });
+  await waitFor(() => expect(chips()).toEqual([]));
+});
+
+test("a folder opens in the same page, with the way back above it", async () => {
+  renderSpace("trip", "?folder=contracts");
+  expect(await screen.findByRole("heading", { level: 1, name: "Contracts" })).toBeTruthy();
+  const back = within(screen.getByRole("navigation", { name: "Back to" })).getAllByRole("link");
+  expect(back.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+    ["← trip", "/s/trip"],
+    ["House", "/s/trip?folder=house"],
+  ]);
+  expect(asked[0]).toContain("folder=contracts");
+  expect(chips()).toEqual([]);
+  cleanup();
+  renderSpace("trip", "?folder=house");
+  await waitFor(() => expect(chips()).toEqual([["Contracts 3", "/s/trip?folder=contracts"]]));
+  cleanup();
+  renderSpace("trip", "?folder=gone");
+  expect(await screen.findByRole("heading", { name: "This folder is gone" })).toBeTruthy();
+});
+
+test("New offers what can be made where one is", async () => {
+  renderSpace("personal");
+  await screen.findByRole("button", { name: "New" });
+  expect(offers("New")).toEqual(["Engram", "Folder", "Files…"]);
+  pick("New", "Engram");
+  expect(navigated).toEqual(["/s/personal/new"]);
+  cleanup();
+  renderSpace("trip");
+  await screen.findByRole("button", { name: "New" });
+  expect(offers("New")).toEqual(["Engram", "Folder"]);
+  cleanup();
+  renderSpace("trip", "?folder=house");
+  await screen.findByRole("button", { name: "New" });
+  expect(offers("New")).toEqual(["Subfolder"]);
+});
+
+test("a folder is made here, and only when its name is saved", async () => {
+  renderSpace("trip", "?folder=house");
+  await screen.findByRole("button", { name: "New" });
+  pick("New", "Subfolder");
+  expect(sent).toEqual([]);
+  fireEvent.change(screen.getByLabelText("New folder in House"), { target: { value: " Receipts " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() =>
+    expect(sent).toEqual([{ method: "POST", path: "/api/folders", body: { space: "trip", name: "Receipts", parent_id: "house" } }]),
+  );
+});
+
+test("the open folder is renamed, or moved to the top level", async () => {
+  renderSpace("trip", "?folder=contracts");
+  await screen.findByRole("button", { name: "Change this folder" });
+  pick("Change this folder", "Rename");
+  fireEvent.change(screen.getByLabelText("New name for Contracts"), { target: { value: "Leases" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(screen.queryByLabelText("New name for Contracts") === null).toBe(true));
+  pick("Change this folder", "Move");
+  fireEvent.change(screen.getByLabelText("Move Contracts into"), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Move" }));
+  await waitFor(() =>
+    expect(sent).toEqual([
+      { method: "PATCH", path: "/api/folders/contracts", body: { name: "Leases" } },
+      { method: "PATCH", path: "/api/folders/contracts", body: { parent_id: null } },
+    ]),
+  );
+});
+
+test("deleting a folder says that nothing in it is deleted, and goes one up", async () => {
+  renderSpace("trip", "?folder=contracts");
+  await screen.findByRole("button", { name: "Change this folder" });
+  pick("Change this folder", "Delete folder");
+  expect(screen.getByRole("alertdialog").textContent).toContain("Nothing in them is deleted");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(sent).toEqual([]);
+  pick("Change this folder", "Delete folder");
+  fireEvent.click(screen.getByRole("button", { name: "Yes, delete folder" }));
+  await waitFor(() => expect(navigated).toEqual(["/s/trip?folder=house"]));
+  expect(sent.map(({ method, path }) => [method, path])).toEqual([["DELETE", "/api/folders/contracts"]]);
+});
+
+test("what is dropped on a folder moves there, and on the tray out of any folder", async () => {
+  renderSpace("trip");
+  const drop = (name: RegExp, data: string) =>
+    fireEvent.drop(screen.getByRole("link", { name }), { dataTransfer: { getData: () => data } });
+  await screen.findByRole("link", { name: /House/ });
+  drop(/House/, JSON.stringify({ files: ["f1"], artifacts: ["a1"] }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  drop(/Not in a folder/, JSON.stringify({ files: ["f2"], artifacts: [] }));
+  await waitFor(() => expect(sent).toHaveLength(3));
+  // Something else than a row of the list.
+  drop(/House/, "https://example.com");
+  expect(sent.map(({ path, body }) => [path, body])).toEqual([
+    ["/api/files/move", { keys: ["f1"], folder_id: "house" }],
+    ["/api/artifacts/move", { artifacts: ["a1"], folder_id: "house" }],
+    ["/api/files/move", { keys: ["f2"], folder_id: null }],
+  ]);
+});
+
+test("who may only read sees the folders and can change nothing", async () => {
+  folders = [holding("trip", false)];
+  renderSpace("trip", "?folder=house");
+  await screen.findByRole("heading", { name: "House" });
+  expect(screen.queryByRole("button", { name: "New" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Change this folder" })).toBeNull();
+});
+
+test("the engrams that steer the assistant stand apart, and stay reachable", () => {
+  renderSpace("personal");
+  expect(screen.getByText("What steers your assistant (1)")).toBeTruthy();
+  expect(screen.getByText("Persona").closest("a")!.getAttribute("href")).toBe("/s/personal/engram/meta/persona.md");
+  cleanup();
+  renderSpace("trip");
+  expect(screen.queryByText(/What steers/)).toBeNull();
+});
+
+test("a space one does not have says so", () => {
+  renderSpace("other");
+  expect(screen.getByText("You have no space called other.")).toBeTruthy();
 });

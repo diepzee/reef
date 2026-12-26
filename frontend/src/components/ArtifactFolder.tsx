@@ -20,7 +20,7 @@ export function ArtifactFolder({ space, id, folder }: {
   const home = spaces.find((item) => item.space === space);
   if (!home) return null;
   if (!home.writable) return path ? <p className="muted">Folder: {path}</p> : null;
-  // Without a folder there is nothing to choose; Artifacts and Files make them.
+  // Without a folder there is nothing to choose; the page of the space makes them.
   if (home.folders.length === 0) return null;
 
   async function move(next: string) {

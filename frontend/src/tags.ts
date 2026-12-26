@@ -2,9 +2,9 @@
 
 import { apiSend } from "./api";
 
-/** The page with everything that has a tag. */
+/** Home, searching for everything that has a tag. */
 export function tagHref(tag: string): string {
-  return `/tags?${new URLSearchParams({ tag })}`;
+  return `/?${new URLSearchParams({ q: tagSearch(tag) })}`;
 }
 
 /** What to type in a search to find exactly this tag. */

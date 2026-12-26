@@ -5,10 +5,10 @@ and Home searches all of them. Both ask :func:`list_items`.
 
 **A search is by words**, so it can run while somebody types. One rule holds for
 all kinds, so that none is ahead of another: a match in the name comes first,
-then one in a tag, in the description, and in the text. Among equals the better
-match by ``ts_rank`` comes first. A name, a description and the path of an engram
-also match on part of a word. An assistant's search, which reads by meaning as
-well, is :mod:`reef.search`.
+then one in a tag, in the description, in the path of an engram, and in the text.
+Among equals the better match by ``ts_rank`` comes first. A name, a description
+and a path also match on part of a word. An assistant's search, which reads by
+meaning as well, is :mod:`reef.search`.
 
 Read only, and never the content: no body, no source and no text of a file.
 """
@@ -88,12 +88,13 @@ _FOUND_SQL = f"""
             CASE
                 WHEN name ILIKE ALL (parts) OR name_words @@ query.words THEN 1
                 WHEN tag_words @@ query.words THEN 2
-                WHEN concat_ws(' ', note, path) ILIKE ALL (parts)
+                WHEN note ILIKE ALL (parts)
                     OR to_tsvector('english', note) @@ query.words
                     OR to_tsvector('dutch', note) @@ query.words THEN 3
+                WHEN concat_ws(' ', note, path) ILIKE ALL (parts) THEN 4
                 WHEN (name_words || tag_words || vector) @@ query.words
                     OR concat_ws(' ', name, note, path) ILIKE ALL (parts)
-                    OR read.page IS NOT NULL THEN 4
+                    OR read.page IS NOT NULL THEN 5
             END AS place,
             greatest(
                 ts_rank(setweight(name_words, 'A') || tag_words || vector, query.words, 1),
@@ -105,8 +106,8 @@ _FOUND_SQL = f"""
             OR (name_words || tag_words || vector) @@ query.words
     )
     SELECT id, kind, folder_id,
-        (ARRAY['name', 'tag', 'description', 'text'])[place] AS match,
-        CASE place WHEN 4 THEN page END AS page
+        (ARRAY['name', 'tag', 'description', 'path', 'text'])[place] AS match,
+        CASE place WHEN 5 THEN page END AS page
     FROM found WHERE place IS NOT NULL
     ORDER BY place, rank DESC, at DESC, id
 """
@@ -155,7 +156,7 @@ async def list_items(
     :returns: ``total``; ``kind_counts``, which leave the kind asked for out of
         account; and ``items``, each with its ``kind``, the thing itself under
         the name of that kind, and where a search found it: ``match`` (``name``,
-        ``tag``, ``description``, ``text`` or None) and ``page``, of a file
+        ``tag``, ``description``, ``path``, ``text`` or None) and ``page``, of a file
     """
     folder_id = UUID(folder) if folder and folder != folders.UNSORTED else None
     aliases = await alias_map(principal)

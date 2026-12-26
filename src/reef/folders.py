@@ -373,12 +373,6 @@ async def list_folders(principal: Principal, *, space: str | None = None) -> dic
         return {"spaces": []}
 
     wanted_ids = [found.id for found in wanted]
-    people = Counter(
-        row["space_id"]
-        for row in await Membership.select(Membership.space_id).where(
-            Membership.space_id.is_in(wanted_ids)
-        )
-    )
     folder_rows = await Folder.select(
         Folder.id,
         Folder.space_id,
@@ -422,7 +416,6 @@ async def list_folders(principal: Principal, *, space: str | None = None) -> dic
             {
                 "space": alias,
                 "writable": roles.get(found.id) == MemberRole.MEMBER.value,
-                "people": people[found.id],
                 "total_files": counts.total(),
                 "unsorted_files": unsorted_files,
                 "total_artifacts": artifacts.total(),

@@ -1,9 +1,9 @@
 /**
- * The folders of every space the person can see, shared by the sidebar, the
- * Files page and the Artifacts page. A folder holds both kinds.
+ * The folders of every space the person can see. A folder holds files and
+ * artifacts.
  *
- * These render in different parts of the shell, so a change made in one
- * is announced on `window` and both load again.
+ * Several parts of a page show them, so a change made in one is announced on
+ * `window` and all load again.
  */
 
 import { useEffect, useState } from "react";
@@ -40,16 +40,26 @@ export function announceFoldersChanged(): void {
   window.dispatchEvent(new window.Event(FOLDERS_CHANGED));
 }
 
-/** A folder holds both kinds; each has its own page and its own tree. */
-export type FolderPage = "files" | "artifacts";
+/** The address of a space's page with one folder open; without one, the page itself. */
+export function folderHref(space: string, folder: string): string {
+  const page = `/s/${encodeURIComponent(space)}`;
+  return folder ? `${page}?${new URLSearchParams({ folder })}` : page;
+}
 
-/** The address of a page showing one folder of one space. */
-export function folderHref(page: FolderPage, space: string, folder: string): string {
-  const params = new URLSearchParams();
-  if (space) params.set("space", space);
-  if (folder) params.set("folder", folder);
-  const query = params.toString();
-  return query ? `/${page}?${query}` : `/${page}`;
+/**
+ * Name the folder something is in, as seen from the folder that is open.
+ *
+ * Inside "House", what is in "House/Contracts" is marked "Contracts". What is
+ * directly in the open folder gets no mark.
+ */
+export function folderSeenFrom(
+  thing: { folder?: { id: string; path: string } | null },
+  opened: string,
+  openedPath: string,
+): string | null {
+  if (!thing.folder || thing.folder.id === opened) return null;
+  const { path } = thing.folder;
+  return openedPath && path.startsWith(`${openedPath}/`) ? path.slice(openedPath.length + 1) : path;
 }
 
 interface Loaded {

@@ -26,7 +26,7 @@ import { Link } from "react-router-dom";
 
 import { spaceConnections } from "../spaceGraph";
 import type { EngramMeta, SpaceIndex } from "../types";
-import { matchesWords } from "../useArtifacts";
+import { matchesWords } from "../matchesWords";
 
 export interface EngramNode {
   id: string;

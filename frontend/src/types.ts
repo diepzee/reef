@@ -41,6 +41,8 @@ export interface AttachmentMeta {
 /** The map of one space: engram metadata and described files, no bodies. */
 export interface SpaceIndex {
   alias: string;
+  /** How many people are in it. */
+  people?: number;
   version: number;
   engrams: EngramMeta[];
   attachments: AttachmentMeta[];
@@ -67,7 +69,7 @@ export interface Engram {
   artifacts?: { title: string; artifact: string }[];
 }
 
-/** One artifact in `GET /api/artifacts`, without its source. */
+/** One artifact in `GET /api/items`, without its source. */
 export interface ArtifactMeta {
   space: string;
   artifact: string;
