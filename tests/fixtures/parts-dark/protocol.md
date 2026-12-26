@@ -32,7 +32,7 @@ on from page N.
 
 **Artifacts** are charts, diagrams and documents that assistants made and the
 person kept. `load_index` lists the latest. `recall` adds up to three after the
-passages: by title and description, or made from an engram in the answer. They
+passages: by title, description or tag, or made from an engram found. They
 show what was made, not what is true: facts come from engrams.
 
 ## Pick the tool for the request
@@ -49,6 +49,7 @@ show what was made, not what is true: facts come from engrams.
 | A change reverted | `undo` |
 | A document or an image kept | `store_file` |
 | A chart, diagram or document you made, kept | `keep_artifact` |
+| Things tagged | `tag` |
 
 **Answer with `recall`.** It finds any engram, listed in the index or not.
 Answer from the passages it returns and name where each claim comes from.

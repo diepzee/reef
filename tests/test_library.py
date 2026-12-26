@@ -115,7 +115,7 @@ async def test_a_file_carries_its_engram_and_its_facts(api, world):
     assert file["folder"] is None
     assert file["dropped"] is False
     assert set(file) == {
-        "space", "key", "filename", "kind", "mime", "size", "description", "added",
+        "space", "key", "filename", "kind", "mime", "size", "description", "tags", "added",
         "text_status", "pages", "engram", "folder", "dropped",
             "match", "match_page", "thumbnail",
     }  # fmt: skip

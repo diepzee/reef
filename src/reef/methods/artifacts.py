@@ -39,6 +39,7 @@ from reef.methods.artifact_sharing import replace_shared, share_id
 from reef.methods.refusals import refusals
 from reef.models import AccessKind, Artifact, ArtifactVersion
 from reef.shares import live_shares
+from reef.tags import tags_of
 
 #: How many linking engrams the question before a deletion names.
 _NAMED = 5
@@ -57,10 +58,11 @@ async def _changed(space: str, artifact: Artifact) -> dict:
     :param space: the caller's name for the space
     :param artifact: the artifact as saved
     :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and
-        ``url``, and ``folder`` unless it is in Unsorted
+        ``url``, ``folder`` unless it is in Unsorted, and ``tags`` if any
     """
     ref = artifact_ref(space, artifact.id)
     folder = await folder_of(artifact)
+    tags = (await tags_of([artifact.id])).get(artifact.id)
     return {
         "space": space,
         "artifact": str(artifact.id),
@@ -68,6 +70,7 @@ async def _changed(space: str, artifact: Artifact) -> dict:
         "ref": ref,
         **artifact_address(ref),
         **({"folder": folder} if folder else {}),
+        **({"tags": tags} if tags else {}),
     }
 
 
@@ -126,6 +129,7 @@ async def keep_artifact(
     expected_version: int | None = None,
     keeps_data: bool | None = None,
     folder: str | None = None,
+    tags: list[str] | None = None,
 ) -> dict:
     """Keep something the assistant made, exactly as written.
 
@@ -150,14 +154,16 @@ async def keep_artifact(
     :param keeps_data: enable storage for html or react; omission preserves it
     :param folder: folder path such as house/contracts, whose missing folders
         are made. None keeps an artifact where it is; empty means Unsorted
+    :param tags: its tags. None keeps those it has; an empty list clears them
     :returns: ``space``, ``artifact`` (its id), ``version``, ``ref`` and
-        ``url``, and ``folder`` unless it is in Unsorted
+        ``url``, ``folder`` unless it is in Unsorted, and ``tags`` if any
     :raises MethodError: ``artifact_title``, ``artifact_description``,
         ``artifact_kind``, ``artifact_kind_fixed``, ``artifact_source``,
         ``artifact_too_large``, ``artifact_sources``,
         ``artifact_version_required``, ``version_conflict``,
         ``artifact_not_found``, ``artifact_source_not_found``,
-        ``artifact_folder_shared``, ``invalid_folder``,
+        ``artifact_folder_shared``, ``artifact_tags_shared``,
+        ``invalid_folder``, ``tag_too_long``, ``too_many_tags``,
         ``unknown_space``, ``read_only`` or ``private_content``
     """
     if artifact and share_id(artifact):
@@ -167,6 +173,8 @@ async def keep_artifact(
             raise MethodError("artifact_data_shared")
         if folder is not None:
             raise MethodError("artifact_folder_shared")
+        if tags is not None:
+            raise MethodError("artifact_tags_shared")
         return await replace_shared(
             caller,
             artifact,
@@ -194,6 +202,7 @@ async def keep_artifact(
             expected_version=expected_version,
             keeps_data=keeps_data,
             folder=folder,
+            tags=tags,
         )
 
 
@@ -218,7 +227,7 @@ async def read_artifact(
     :param via: how the person reads it
     :returns: the artifact, or None when there is none, or none yet. Now, and
         not in the past, with ``linked_from``: the engrams that link to it,
-        and ``folder`` unless it is in Unsorted
+        ``folder`` unless it is in Unsorted, and ``tags`` if any
     :raises reef.access.AccessDenied: when the caller has no space of that name
     """
     current = await get_artifact(principal, space, artifact)
@@ -238,6 +247,7 @@ async def read_artifact(
     grants = await live_shares(principal, space, artifact) if moment is None else []
     comments = await open_comments(principal, artifact, space=space)
     folder = await folder_of(current) if moment is None else None
+    tags = (await tags_of([current.id])).get(current.id) if moment is None else None
     return {
         "kind": "artifact",
         "space": space,
@@ -246,6 +256,7 @@ async def read_artifact(
         **artifact_address(artifact_ref(space, current.id)),
         **comments,
         **({"folder": folder} if folder else {}),
+        **({"tags": tags} if tags else {}),
         "title": version.title,
         "description": version.description,
         "source": version.source,

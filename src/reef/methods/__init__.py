@@ -38,6 +38,9 @@ from reef.limits import (
     ARTIFACT_SOURCE_CHARS,
     ARTIFACT_TITLE_CHARS,
     FILENAME_CHARS,
+    TAG_BATCH,
+    TAG_CHARS,
+    TAGS_MAX,
 )
 from reef.rls import CALL_LOG_MAX_REASON, WRITER_KINDS
 
@@ -224,12 +227,27 @@ MESSAGES = {
     "artifact_description": (
         "An artifact needs a description of at most "
         f"{ARTIFACT_DESCRIPTION_CHARS:,} characters: later conversations find it "
-        "by its title and description only. Say concretely what it shows."
+        "by its title, description and tags only. Say concretely what it shows."
     ),
     "artifact_kind": "The kind of an artifact is html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React needs one JSX or TSX file with a default export.",
     "artifact_data_kind": "Only html and react artifacts can keep data; use a boolean keeps_data.",
     "artifact_folder_shared": (
         "An artifact shared with you stays in its owner's folder. Leave folder out."
+    ),
+    "artifact_tags_shared": (
+        "An artifact shared with you keeps its owner's tags. Leave tags out."
+    ),
+    "tag_too_long": f"A tag has at most {TAG_CHARS} characters. Use a shorter one.",
+    "too_many_tags": f"One thing holds at most {TAGS_MAX} tags. Use fewer.",
+    "tags_needed": "Give at least one tag to add or to remove.",
+    "tag_log": (
+        "Reef gives the tag log to engrams that grow by entries. It cannot be "
+        "added or removed here; to start a log, use log."
+    ),
+    "tag_refs": (
+        f"Give 1 to {TAG_BATCH} refs as recall gives them: <space>/<path>, "
+        "<space>/file/<key> or <space>/artifact/<id>. Something shared with "
+        "the person as share:<id> cannot be tagged."
     ),
     "artifact_data_shared": "Editing through a share cannot change whether an artifact keeps data.",
     "artifact_kind_fixed": (

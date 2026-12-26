@@ -22,6 +22,7 @@ from reef.config import get_settings
 from reef.db import transaction_scope
 from reef.models import AccessKind, Attachment, AttachmentStatus, Engram
 from reef.reading.kinds import HEAD_BYTES
+from reef.tags import clean_tags, set_tags
 
 logger = logging.getLogger(__name__)
 
@@ -238,6 +239,7 @@ async def add_attachment(
     store: ObjectStore,
     engram_path: str | None = None,
     folder: str | None = None,
+    tags: list[str] | None = None,
     jumpstart_batch: UUID | None = None,
     jumpstart_item: int | None = None,
     via: AccessKind | None = AccessKind.WRITE,
@@ -266,9 +268,11 @@ async def add_attachment(
     :param store: object store to write to
     :param engram_path: engram in the same space to associate with, if any
     :param folder: optional folder path; missing folders are created
+    :param tags: its tags, if any
     :param jumpstart_batch: private drop, only supplied by the Jumpstart upload
     :param jumpstart_item: immutable manifest slot within that drop
     :param via: how to record this as use, or None when no person did it
+    :raises reef.tags.TagsRefused: for a tag that is too long, or too many
     :returns: the stored attachment, status READY
     """
     retired_keys = []
@@ -321,6 +325,8 @@ async def add_attachment(
             **timestamp,
         )
         await attachment.save()
+        if tags:
+            await set_tags(attachment.id, clean_tags(tags))
 
     await erase_objects(retired_keys, store)
     try:

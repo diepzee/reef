@@ -412,6 +412,7 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     store.add_argument("file", type=Path)
     store.add_argument("--mime")
     store.add_argument("--folder", help="destination folder, such as house/contracts")
+    store.add_argument("--tag", action="append", help="a tag; repeat for more")
     store.add_argument("--description", required=True)
     store.add_argument("--engram", help="path of the engram the file belongs to")
     keep = tool(
@@ -437,6 +438,17 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     keep.add_argument("--artifact", help="id of the artifact to replace")
     keep.add_argument(
         "--expected-version", type=int, help="the version you read, with --artifact"
+    )
+    keep.add_argument(
+        "--tag",
+        action="append",
+        help="a tag; repeat for more. Leave out to keep those of the artifact",
+    )
+    tag = tool("tag", "add tags to engrams, files and artifacts, or take them off")
+    tag.add_argument("refs", nargs="+", help="refs as recall gives them")
+    tag.add_argument("--add", action="append", help="a tag to add; repeat for more")
+    tag.add_argument(
+        "--remove", action="append", help="a tag to take off; repeat for more"
     )
     correct = tool("correct", "replace one exact passage of an engram or artifact")
     correct.add_argument("space", nargs="?", help="omit with --artifact share:<id>")
@@ -545,6 +557,7 @@ def _file_arguments(args: argparse.Namespace) -> dict[str, Any]:
         "mime": mime or "application/octet-stream",
         "description": args.description,
         "engram": args.engram,
+        **({"tags": args.tag} if args.tag else {}),
     }
 
 
@@ -574,6 +587,7 @@ def _artifact_arguments(args: argparse.Namespace) -> dict[str, Any]:
         "based_on": based_on,
         "artifact": args.artifact,
         "expected_version": args.expected_version,
+        **({"tags": args.tag} if args.tag else {}),
     }
 
 
@@ -653,6 +667,10 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
         return _file_arguments(args)
     if tool == "keep_artifact":
         return _artifact_arguments(args)
+    if tool == "tag":
+        if not args.add and not args.remove:
+            raise CLIError("tag needs --add or --remove")
+        return {"refs": args.refs, "add": args.add, "remove": args.remove}
     if tool == "comment_artifact":
         return {
             key: (

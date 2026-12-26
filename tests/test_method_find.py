@@ -711,6 +711,7 @@ async def test_open_engram_and_file(household, store):
         "folder": None,
         "mime": "application/pdf",
         "size": 4,
+        "tags": [],
         "description": "The house insurance policy.",
         "url": f"https://files.example/{key}?ttl={ttl}",
         "expires_in": ttl,

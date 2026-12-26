@@ -1864,6 +1864,7 @@ members are managed on the website, not through a tool.
 | `write` | Create an engram or rewrite one completely. |
 | `store_file` | Keep a document or an image. |
 | `keep_artifact` | Keep a chart, diagram, web page, document, slides or sheet the assistant made, exactly as written. |
+| `tag` | Add tags to engrams, files and artifacts, or take them off. |
 | `comment_artifact` | List, add, answer, resolve or reopen comments on an artifact. |
 | `correct` | Replace one exact passage of an engram or artifact. |
 | `undo` | Revert a change. |

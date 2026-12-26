@@ -144,6 +144,14 @@ async def test_number_loss_rolls_back_whole_batch(world):
         ).reason_code == "facts_lost"
 
 
+async def test_tags_that_cannot_be_stored_refuse_the_plan(world):
+    """With a reason of their own, as for any other plan that is not usable."""
+    caller, _ = await setup_note(world)
+    plan = PlannedAction("create", "personal", path="new", body="x", tags=["y" * 99])
+    result = await apply(caller.principal, [plan])
+    assert (result["status"], result["reason_code"]) == ("refused", "invalid_tags")
+
+
 async def test_restore_exact_revision_and_channel(world):
     """Undo copies body, title, tags and path while retaining both revisions."""
     caller, note = await setup_note(world)

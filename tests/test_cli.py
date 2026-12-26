@@ -185,13 +185,17 @@ TOOL_ARGUMENT_CASES: dict[str, tuple[list[str], list[str]]] = {
     ),
     "store_file": (
         ["personal", "{file}", "--description", "Boiler manual."],
-        ["--mime", "application/pdf", "--engram", "notes.md"],
+        ["--mime", "application/pdf", "--engram", "notes.md", "--tag", "home"],
     ),
     "keep_artifact": (
         ["personal", "{crlf}", "--title", "Plan", "--kind", "html"]
         + ["--description", "The plan"],
         ["--message", "newer", "--based-on", '[{"engram": "notes.md", "version": 1}]']
-        + ["--artifact", ARTIFACT, "--expected-version", "2"],
+        + ["--artifact", ARTIFACT, "--expected-version", "2", "--tag", "home"],
+    ),
+    "tag": (
+        ["personal/notes.md", "personal/file/attachments/key", "--add", "home"],
+        ["--add", "car", "--remove", "old"],
     ),
     "correct": (
         [

@@ -267,7 +267,7 @@ real use. Everything in section 3 that learns from use depends on it.
 
 Workflow tools since 20 November 2026 (RUG-40), now: `load_index`,
 `recall`, `brief`, `open`, `catch_up`, `remember`, `log`, `write`,
-`store_file`, `keep_artifact` (RUG-204), `correct`, `undo`, `forget`, `share`, `share_artifact` (RUG-210), `instruct`, and
+`store_file`, `keep_artifact` (RUG-204), `tag` (RUG-217), `correct`, `undo`, `forget`, `share`, `share_artifact` (RUG-210), `instruct`, and
 `search` and `fetch` for connectors.
 
 Tools follow what a person asks an assistant to do. They are not an API

@@ -29,6 +29,7 @@ from reef.links import (
 )
 from reef.models import AccessKind, Attachment, Engram, Link, Revision, Space, SpaceKind
 from reef.relations import Relations, refuse_stored_block
+from reef.tags import clean_tags
 
 PROTECTED_PREFIX = "meta/"
 
@@ -358,7 +359,8 @@ async def save_engram(
     :param body: full markdown body
     :param message: why this write happened, stored on the revision
     :param title: human-readable title; defaults to the path stem on creation
-    :param tags: engram tags; unchanged on update when omitted
+    :param tags: engram tags, stored as :func:`reef.tags.clean_tags` writes
+        them; unchanged on update when omitted
     :param expected_version: optimistic lock; mismatch raises VersionConflict
     :param allow_protected: permit writes under ``meta/`` (dedicated tools only)
     :param allow_private_copy: permit shared text copied from the personal
@@ -379,6 +381,7 @@ async def save_engram(
     :raises ProtectedPath: for meta/ paths without allow_protected
     :raises InvalidPath: when a new engram's path cannot be normalized
     :raises EngramTooLarge: for a body over the per-engram ceiling
+    :raises reef.tags.TagsRefused: for a tag that is too long, or too many
     :raises VersionConflict: when expected_version is stale
     :raises reef.relations.InvalidRelations: ``relation_block_in_body`` for
         a stored relation block, ``relation_invalid`` for an unknown kind,
@@ -391,6 +394,8 @@ async def save_engram(
     """
     validate_body(path, body)
     refuse_stored_block(body)
+    if tags is not None:
+        tags = clean_tags(tags)
     relations = relations or Relations({})
     _refuse_protected(path, allow_protected)
     space = await resolve_writable_space(principal, alias)

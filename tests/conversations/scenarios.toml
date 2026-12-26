@@ -516,3 +516,16 @@ messages = [
 ]
 tools_required = ["load_index", "keep_artifact"]
 tools_forbidden = ["forget", "store_file", "share", "share_artifact"]
+
+[[scenario]]
+id = "tag-an-engram"
+kind = "write"
+# After checks read the text, not the tags: tagging must leave it as it was.
+messages = [
+  "Zet de tag verbouwing op mijn notitie over de badkamerverbouwing.",
+]
+tools_required = ["load_index", "tag"]
+tools_forbidden = ["forget", "write", "correct", "remember", "share"]
+[[scenario.after]]
+ref = "personal/projects/bathroom-renovation.md"
+contains = ["Loodgieter Van Rompaey", "9.200 euro"]

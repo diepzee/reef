@@ -14,7 +14,7 @@ from reef import folders
 from reef.access import Principal, accessible_spaces, alias_map
 from reef.attachments import get_attachment, key_of
 from reef.models import Attachment, AttachmentStatus, Engram, FilePage
-from reef.tags import TAG_FILTER, TAGGED, read_query
+from reef.tags import TAG_FILTER, TAGGED, read_query, tags_of
 
 #: Most files one request returns.
 PAGE_MAX = 200
@@ -442,6 +442,7 @@ async def list_files(
         Attachment.id.is_in([item["id"] for item in page])
     )
     by_id = {row.id: row for row in rows}
+    tags = await tags_of(by_id)
     engrams = await _engrams({row.engram_id for row in rows if row.engram_id})
     if paths is None:
         paths = (
@@ -463,6 +464,7 @@ async def list_files(
                 "mime": row.mime,
                 "size": row.byte_size,
                 "description": row.description,
+                "tags": tags.get(row.id, []),
                 "added": row.created_at.isoformat(),
                 "text_status": row.text_status,
                 "pages": row.pages,

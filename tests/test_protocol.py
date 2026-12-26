@@ -90,6 +90,7 @@ TOOLS = {
     "write",
     "store_file",
     "keep_artifact",
+    "tag",
     "correct",
     "undo",
     "forget",

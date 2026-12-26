@@ -76,6 +76,7 @@ export interface ArtifactMeta {
   description: string;
   version: number;
   updated_at: string;
+  tags?: string[];
   /** Null for one that is not in a folder. */
   folder?: { id: string; name: string; path: string } | null;
 }

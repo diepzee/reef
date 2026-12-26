@@ -50,6 +50,7 @@ from reef.methods.staged import consume
 from reef.models import AccessKind, Engram
 from reef.relations import Relations, refuse_stored_block, take_block
 from reef.sections import HEADING_CHARS
+from reef.tags import tags_of
 
 #: The engram :func:`remember` adds facts to, in each space.
 INBOX = "inbox.md"
@@ -689,7 +690,7 @@ async def write(
         ``batch_too_large``, ``malformed_item``, ``unknown_space``,
         ``read_only``, ``version_conflict``, ``protected_path``,
         ``invalid_path``, ``engram_too_large``, ``private_content``,
-        ``stale_token``, ``used_token``, ``relation_invalid``,
+        ``tag_too_long``, ``too_many_tags``, ``stale_token``, ``used_token``, ``relation_invalid``,
         ``relation_block_in_body``,
         ``relation_too_many``, ``relation_target_missing``,
         ``relation_into_personal``, ``relation_to_itself``,
@@ -825,6 +826,7 @@ async def store_file(
     description: str,
     engram: str | None = None,
     folder: str | None = None,
+    tags: list[str] | None = None,
 ) -> dict:
     """Keep a document or an image, with a description to find it by.
 
@@ -841,14 +843,15 @@ async def store_file(
     :param engram: the path of an engram in the same space the file belongs
         to; a path that names no engram attaches it to none
     :param folder: folder path such as house/contracts; missing folders are created
+    :param tags: its tags, if any
     :returns: ``space``, ``key``, ``ref`` (what :func:`reef.methods.find.open`
-        takes), ``filename``, ``mime``, ``size`` and ``status``; with reading
+        takes), ``filename``, ``mime``, ``size`` and ``status``, and ``tags`` if any; with reading
         of files switched on, also ``text``: ``waiting`` when Reef will read
         the text inside the file, ``not_read`` when it does not read that
         kind
     :raises MethodError: ``invalid_filename``, ``invalid_mime``,
         ``description_required``, ``invalid_base64``, ``file_too_large``,
-        ``unknown_space`` or ``read_only``
+        ``tag_too_long``, ``too_many_tags``, ``unknown_space`` or ``read_only``
     """
     filename = filename.strip()
     if not filename or len(filename) > FILENAME_CHARS:
@@ -882,6 +885,7 @@ async def store_file(
             store=S3ObjectStore(),
             engram_path=engram,
             folder=folder,
+            tags=tags,
         )
     key = attachment.object_key
     from reef.folders import folder_paths
@@ -889,6 +893,7 @@ async def store_file(
     async with transaction_scope():
         await arm(caller.principal)
         paths = await folder_paths([attachment.space_id])
+        kept = await tags_of([attachment.id])
     stored = {
         "space": space,
         "key": key,
@@ -898,6 +903,7 @@ async def store_file(
         "mime": attachment.mime,
         "size": attachment.byte_size,
         "status": attachment.status,
+        **({"tags": kept[attachment.id]} if kept else {}),
     }
     if get_settings().reading.enabled and attachment.text_status is not None:
         stored["text"] = attachment.text_status

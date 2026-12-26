@@ -27,7 +27,8 @@ interface can reuse it.
 | `log` | `capture.py` | Add one entry to a journal or log |
 | `write` | `capture.py` | Create or rewrite engrams; may carry typed links |
 | `store_file` | `capture.py` | Keep a document or image |
-| `keep_artifact` | `artifacts.py` | Keep a chart, diagram, web page or document the assistant made, or replace a kept one. Not memory: only its title and description are for search |
+| `keep_artifact` | `artifacts.py` | Keep a chart, diagram, web page or document the assistant made, or replace a kept one. Not memory: only its title, description and tags are for search |
+| `tag` | `tagging.py` | Add tags to engrams, files and artifacts, or take them off. All or nothing |
 | `correct` | `maintain.py` | Replace one exact passage of an engram or artifact |
 | `undo` | `maintain.py` | Restore an earlier version of an engram or artifact, or undo a dream |
 | `forget` | `maintain.py` | Delete an engram, artifact or file for good. Staged |

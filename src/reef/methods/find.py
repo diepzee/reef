@@ -63,6 +63,7 @@ from reef.protocol import build_instructions
 from reef.search import search_engrams
 from reef.shares import shared_index
 from reef.spaces import member_names, space_owner
+from reef.tags import tags_of
 
 logger = logging.getLogger(__name__)
 
@@ -1015,6 +1016,7 @@ async def _read_file(
         "key": key,
         "filename": display_name(attachment.filename, key, attachment.mime),
         "folder": paths.get(attachment.folder_id, {}).get("path"),
+        "tags": (await tags_of([attachment.id])).get(attachment.id, []),
         "mime": attachment.mime,
         "size": attachment.byte_size,
         "description": attachment.description,
