@@ -25,22 +25,53 @@ TAG_FILTER = (
 )
 
 #: A hash that starts a word: ``#car``, or ``#"home insurance"`` for a tag with
-#: a space. The ``#`` in ``C#`` is not one.
-_TYPED = re.compile(r'(?<!\S)#(?:"([^"]+)"|([^\s"#]+))')
+#: a space. The ``#`` in ``C#`` is not one. A quoted phrase is matched as well,
+#: without a group, so a hash inside it is passed over.
+_TYPED = re.compile(r'(?<!\S)#(?:"([^"]+)"|([^\s"#]+))|"[^"]*"')
 
 _USED_SQL = (
     "SELECT DISTINCT lower(tag) AS tag FROM items, unnest(items.tags) AS tag "
     "WHERE lower(tag) = ANY({}::text[])"
 )
 
+#: The words that either language leaves out of a search. Both languages read
+#: every text, so "the" counts as a word in Dutch and "de" in English. Ranking
+#: by meaning makes up for that among engrams; elsewhere nothing would.
+_COMMON_SQL = (
+    "SELECT word FROM unnest({}::text[]) AS word "
+    "WHERE ts_lexize('english_stem', word) = '{{}}' "
+    "OR ts_lexize('dutch_stem', word) = '{{}}'"
+)
+
+#: A word, or a whole quoted phrase, which loses none of its words.
+_WORD = re.compile(r'"[^"]*"|\w+')
+
+
+async def without_common_words(questions: list[str]) -> list[str]:
+    """Take the common words of both languages out of questions.
+
+    :param questions: the questions as asked
+    :returns: each with only the words that can point at something, and with
+        its quoted phrases and minus signs
+    """
+    questions = [question.replace("\0", " ") for question in questions]
+    words = {word.lower() for question in questions for word in _WORD.findall(question)}
+    rows = await Item.raw(_COMMON_SQL, sorted(words))
+    common = {row["word"] for row in rows}
+    return [
+        _WORD.sub(lambda m: "" if m[0].lower() in common else m[0], question)
+        for question in questions
+    ]
+
 
 def _name(typed: re.Match[str]) -> str:
     """Return the tag that was typed.
 
     :param typed: a match of :data:`_TYPED`
-    :returns: the tag in lower case, without the punctuation of a sentence
+    :returns: the tag in lower case, without the punctuation of a sentence;
+        empty for a quoted phrase
     """
-    return (typed[1] or typed[2].rstrip(".,;:!?)")).lower()
+    return (typed[1] or (typed[2] or "").rstrip(".,;:!?)")).lower()
 
 
 async def read_query(query: str) -> tuple[str, list[str]]:
@@ -49,10 +80,14 @@ async def read_query(query: str) -> tuple[str, list[str]]:
     A hash only asks for a tag that something the reader can see has. Any other
     stays a word: somebody who types ``#345`` mostly means a number.
 
+    Beside a tag every word that is left must be found, so common words are
+    taken out: "what do we have on #insurance" asks for all of it.
+
     Must run in a transaction that is armed for the reader.
 
     :param query: the search as typed
-    :returns: the words that are left, and the tags in lower case
+    :returns: the words that are left, empty when none can be searched for, and
+        the tags in lower case; the query as typed when it has no tags
     """
     typed = {_name(match) for match in _TYPED.finditer(query)} - {""}
     if not typed:
@@ -60,5 +95,6 @@ async def read_query(query: str) -> tuple[str, list[str]]:
     used = {row["tag"] for row in await Item.raw(_USED_SQL, sorted(typed))}
     if not used:
         return query, []
-    words = _TYPED.sub(lambda match: "" if _name(match) in used else match[0], query)
-    return " ".join(words.split()), sorted(used)
+    rest = _TYPED.sub(lambda match: "" if _name(match) in used else match[0], query)
+    [words] = await without_common_words([rest])
+    return " ".join(words.split()) if re.search(r"\w", words) else "", sorted(used)

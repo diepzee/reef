@@ -967,14 +967,23 @@ async def test_item_migration_copies_what_there_is_both_ways(drilled):
 
 
 @pytest.mark.parametrize(
-    ("first", "then"),
+    ("step", "first", "then"),
     [
-        ("UPDATE engrams SET title = title", "UPDATE spaces SET version = version"),
-        ("SELECT id FROM engrams", "UPDATE engrams SET title = title"),
+        (
+            "items",
+            "UPDATE engrams SET title = title",
+            "UPDATE spaces SET version = version",
+        ),
+        ("items", "SELECT id FROM engrams", "UPDATE engrams SET title = title"),
+        ("tags", "UPDATE engrams SET title = title", "UPDATE items SET kind = kind"),
     ],
-    ids=["saves an engram, then its space", "reads engrams, then saves one"],
+    ids=[
+        "saves an engram, then its space",
+        "reads engrams, then saves one",
+        "saves an engram, then its item",
+    ],
 )
-async def test_item_migration_lets_a_save_under_way_finish(drilled, first, then):
+async def test_item_migration_lets_a_save_under_way_finish(drilled, step, first, then):
     """The migration waits for a save that started first. If it took a lock the
     save still needs, Postgres would cancel one of the two."""
     from reef.piccolo_migrations.reef_2026_12_26t10_00_00_000000 import (
@@ -1005,10 +1014,14 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, first, then)
     ]
     running = None
     try:
-        await migrate(migrator, TAGS_BACKWARDS + BACKWARDS)
+        await migrate(migrator, TAGS_BACKWARDS)
+        if step == "items":
+            await migrate(migrator, BACKWARDS)
         async with saver.transaction():
             await saver.execute(first)
-            running = asyncio.create_task(migrate(migrator, STATEMENTS))
+            running = asyncio.create_task(
+                migrate(migrator, STATEMENTS if step == "items" else TAGS_STATEMENTS)
+            )
             async with asyncio.timeout(5):
                 while not await watcher.fetchval(
                     "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE pid = $1 AND NOT granted)",

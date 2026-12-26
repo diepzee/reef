@@ -10,9 +10,11 @@ serve its writes too.
 The owner of the tables is subject to row security and would copy nothing, so
 it is lifted from the owner for the copy. Reading and writing ``engrams`` and
 ``items`` waits until the migration commits. Both are locked first, in the order
-in which a save uses them, so a save under way finishes. The migration fails,
-and changes nothing, when it does not get a lock within five seconds or when
-the tags do not match afterwards.
+in which saving an engram uses them, so such a save under way finishes. Saving
+an artifact can use them the other way round; Postgres then cancels one of the
+two. The migration fails, and changes nothing, when it is the one, when it does
+not get a lock within five seconds, or when the tags do not match afterwards.
+It can be run again.
 """
 
 from piccolo.apps.migrations.auto.migration_manager import MigrationManager

@@ -45,7 +45,7 @@ from reef.models import (
 )
 from reef.search import _QUERY_SQL, _RANK_NORMALIZATION, words_of
 from reef.spaces import display_names
-from reef.tags import TAG_FILTER, TAGGED, read_query
+from reef.tags import TAG_FILTER, TAGGED, read_query, without_common_words
 
 #: What stands between the space and the id in an artifact's reference.
 ARTIFACT_PREFIX = "artifact/"
@@ -551,35 +551,6 @@ _MATCHES_SQL = f"""
 """
 
 
-#: The words that either language leaves out of a search. Both languages read
-#: every text, so "the" counts as a word in Dutch and "de" in English. Ranking
-#: by meaning makes up for that among engrams; here nothing would.
-_COMMON_SQL = (
-    "SELECT word FROM unnest({}::text[]) AS word "
-    "WHERE ts_lexize('english_stem', word) = '{{}}' "
-    "OR ts_lexize('dutch_stem', word) = '{{}}'"
-)
-
-_WORD = re.compile(r"\w+")
-
-
-async def _without_common_words(questions: list[str]) -> list[str]:
-    """Take the common words of both languages out of questions.
-
-    :param questions: the questions as asked
-    :returns: each with only the words that can point at an artifact, and
-        with its quotes and minus signs
-    """
-    questions = [question.replace("\0", " ") for question in questions]
-    words = {word.lower() for question in questions for word in _WORD.findall(question)}
-    rows = await Artifact.raw(_COMMON_SQL, sorted(words))
-    common = {row["word"] for row in rows}
-    return [
-        _WORD.sub(lambda m: "" if m[0].lower() in common else m[0], question)
-        for question in questions
-    ]
-
-
 async def search_artifacts(
     principal: Principal,
     questions: list[str],
@@ -619,7 +590,7 @@ async def search_artifacts(
         if (indexes := [i for i in engram.get("question_indexes", [0]) if i in plain])
     ]
     asked: dict[tuple[str, tuple[str, ...]], list[int]] = defaultdict(list)
-    words = await _without_common_words([words for words, _ in split])
+    words = await without_common_words([words for words, _ in split])
     for index, (question, (_, tags)) in enumerate(zip(words, split, strict=True)):
         asked[question.strip(), tuple(tags)].append(index)
     settings = get_settings().search

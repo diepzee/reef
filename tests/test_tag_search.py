@@ -10,11 +10,19 @@ import pytest
 from conftest import caller_for
 
 from reef.access import Principal, arm
-from reef.artifacts import save_artifact, search_artifacts
+from reef.artifacts import get_version, save_artifact, search_artifacts
+from reef.config import get_settings
 from reef.engrams import save_engram
 from reef.library import list_files
 from reef.methods import find
-from reef.models import Attachment, AttachmentStatus, Item
+from reef.models import (
+    ArtifactSource,
+    Attachment,
+    AttachmentStatus,
+    Engram,
+    FilePage,
+    Item,
+)
 from reef.search import search_engrams
 
 
@@ -163,6 +171,69 @@ async def test_a_hash_and_words_must_both_hold(tx, me):
     assert await search_engrams(me, "#insurance bicycle") == []
 
 
+@pytest.mark.parametrize(
+    "typed",
+    [
+        "#insurance and #current",
+        "#insurance & #current",
+        "#insurance en #current",
+        "What do we have on #insurance, #current?",
+        "#insurance #current what about the car",
+    ],
+)
+async def test_filler_beside_a_hash_asks_for_nothing(tx, household, me, typed):
+    """A common word of either language, or a sign, is in no engram to find."""
+    tags = ("insurance", "current")
+    await engram(me, "car.md", "Car.", *tags)
+    await engram(me, "house.md", "The house and what we have on it.", "insurance")
+    await file(me, household["shared"], "car papers.pdf", *tags)
+    kept = await artifact(me, "Car", *tags)
+    assert set(names(await search_engrams(me, typed))) == {"car.md", "car papers.pdf"}
+    listed = await list_files(me, query=typed)
+    assert [row["filename"] for row in listed["files"]] == ["car papers.pdf"]
+    hits = await search_artifacts(me, [typed], None, [])
+    assert [hit["artifact"] for hit in hits] == [str(kept)]
+
+
+async def test_a_quoted_phrase_beside_a_hash_stays_whole(tx, me):
+    """Also the common words in it."""
+    await engram(me, "art.md", "This is state of the art.", "work")
+    await engram(me, "other.md", "The state buys art.", "work")
+    found = await search_engrams(me, '#work "state of the art"')
+    assert names(found) == ["art.md"]
+
+
+async def test_a_hash_inside_a_quoted_phrase_is_part_of_the_phrase(tx, me):
+    """The phrase says exactly what must be there."""
+    await engram(me, "a.md", "See policy #current terms.")
+    await engram(me, "b.md", "The policy terms.", "current")
+    assert names(await search_engrams(me, '"policy #current terms"')) == ["a.md"]
+
+
+async def test_a_dutch_tag_is_found_by_its_stem(tx, me):
+    """Both languages read a tag, as they read a title."""
+    await engram(me, "a.md", "Papieren.", "verzekeringen")
+    assert names(await search_engrams(me, "verzekering")) == ["a.md"]
+
+
+@pytest.mark.parametrize("typed", ["insurance", "#insurance", "#insurance page"])
+async def test_tags_work_with_the_text_of_files_on(
+    tx, household, me, monkeypatch, typed
+):
+    """Production reads the text of files, through statements of its own."""
+    monkeypatch.setattr(get_settings().reading, "enabled", True)
+    await engram(me, "a.md", "A page.", "insurance")
+    await engram(me, "b.md", "A page.")
+    tagged = await file(me, household["shared"], "scan.pdf", "insurance")
+    other = await file(me, household["shared"], "other.pdf")
+    for thing in (tagged, other):
+        await FilePage(
+            attachment_id=thing, number=1, text="A page.", reader="pdf-text"
+        ).save()
+    assert sorted(names(await search_engrams(me, typed))) == ["a.md", "scan.pdf"]
+    assert names(await search_engrams(me, typed, "personal")) == []
+
+
 async def test_a_tag_of_two_words_is_typed_in_quotes(tx, me):
     """Old tags may hold a space."""
     await engram(me, "a.md", "Papers.", "home insurance")
@@ -250,3 +321,21 @@ async def test_recall_answers_a_tag_with_all_three_kinds(household, me):
         "engram",
         "file",
     ]
+
+
+async def test_only_the_question_with_a_hash_is_held_to_the_tag(tx, me):
+    """The artifact made from an engram still comes with the other question."""
+    await engram(me, "car.md", "The car.")
+    made = await artifact(me, "Chart")
+    source = await get_version(made, 1)
+    row = await Engram.select(Engram.id).where(Engram.path == "car.md").first()
+    await ArtifactSource(
+        artifact_version_id=source.id, engram_id=row["id"], engram_version=1
+    ).save()
+    tagged = await artifact(me, "Table", "insurance")
+    beside = [{"space": "household", "path": "car.md", "question_indexes": [0, 1]}]
+    hits = await search_artifacts(me, ["#insurance", "car"], None, beside)
+    assert {hit["artifact"]: hit["question_indexes"] for hit in hits} == {
+        str(tagged): [0],
+        str(made): [1],
+    }
