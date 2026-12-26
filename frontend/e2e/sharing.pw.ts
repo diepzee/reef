@@ -323,7 +323,7 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
     await page.locator(".share-form").getByRole("button", { name: "Share" }).click();
 
     await expect(page.getByText(/Reef sends no e-mail/)).toBeVisible();
-    await expect(page.locator(".share-created code").first()).toContainText("/app/artifacts");
+    await expect(page.locator(".share-created code").first()).toContainText("/app/");
     expect(harness.shareCreateBodies[1]).toEqual({
       email: "colleague@example.com",
       level: "edit",
@@ -387,7 +387,7 @@ test.describe("Stage 2 app flows — share dialog, list, Shared with you, and 40
       level: "edit",
     });
 
-    await page.goto(`${harness.appOrigin}/app/artifacts`);
+    await page.goto(`${harness.appOrigin}/app/`);
     await expect(page.getByRole("heading", { name: "Shared with you" })).toBeVisible();
     await page.getByRole("link", { name: /Shared budget/ }).click();
     await expect(page).toHaveURL(/\/app\/shared\/sh-edit-1$/);

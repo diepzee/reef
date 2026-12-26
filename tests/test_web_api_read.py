@@ -77,7 +77,7 @@ class _NullStore:
 async def test_index_uses_the_web_vocabulary_throughout(api, world):
     """The index speaks ``spaces`` / ``engrams`` / ``engram_path`` only.
 
-    ``build_index`` emits these keys itself and the web edge passes them on.
+    ``build_index`` emits these keys itself; the web edge only adds ``people``.
     This pins every one, so a typo there cannot slip past hand-written
     frontend fixtures.
     """
@@ -105,7 +105,7 @@ async def test_index_uses_the_web_vocabulary_throughout(api, world):
 
     assert set(body) == {"version", "spaces"}
     team = next(space for space in body["spaces"] if space["alias"] == "team")
-    assert set(team) == {"alias", "version", "engrams", "attachments"}
+    assert set(team) == {"alias", "version", "engrams", "attachments", "people"}
     by_path = {engram["path"]: engram for engram in team["engrams"]}
     assert set(by_path) == {"a.md", "b.md"}
     assert by_path["a.md"]["references"] == [{"space": "team", "path": "b.md"}]

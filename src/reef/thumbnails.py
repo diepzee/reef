@@ -1,4 +1,4 @@
-"""Small pictures of stored files, for the Files page.
+"""Small pictures of stored files, for the website.
 
 The app makes one after a PDF or an image is stored: the PDF's first
 page, or the image itself, at most :data:`SIDE` pixels on its longer side.

@@ -3,9 +3,8 @@
  * `900px`, a right-side panel at or above it (see `useMediaQuery`, moved
  * out of `AppShell` so this module can share it). `AppShell` mounts the
  * single app-wide instance and hands out `openMembers(space)` via
- * `useMembersSheet`; every trigger (space header stack, "Manage", sidebar
- * stack, and — from Task 6 — the page header stack) calls that instead of
- * owning its own sheet.
+ * `useMembersSheet`; every trigger calls that instead of owning its own
+ * sheet.
  *
  * `AppShell` renders this keyed by `space` (`key={space}`), so navigating
  * from one shared space's sheet straight to another's remounts fresh: all
@@ -35,7 +34,7 @@
  *
  * Every successful invite/remove calls `refresh()` (from `useMembers`,
  * whose module-scope cache is shared with every other mounted consumer —
- * notably the sidebar's avatar stack) so the change is visible everywhere
+ * notably the header of a space's page) so the change is visible everywhere
  * without a remount, plus `useIndex().refresh()` since the index is the
  * other piece of shared state a membership change could affect.
  */

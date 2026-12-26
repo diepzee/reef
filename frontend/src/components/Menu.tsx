@@ -6,32 +6,27 @@
  */
 
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode, RefObject } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 /** Closes the menu an item is in and returns the focus to its button. */
 const CloseMenu = createContext<() => void>(() => {});
 
-export function Menu({ name, label, active = false, align = "left", className = "", trigger, children }: {
+export function Menu({ name, label, align = "left", className = "", children }: {
   /** What a screen reader says; it contains the text on the button. */
   name: string;
   label: ReactNode;
-  /** True while a choice in this menu narrows the list. */
-  active?: boolean;
   align?: "left" | "right";
   className?: string;
-  /** Gets the button, for a caller that must return the focus to it later. */
-  trigger?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const own = useRef<HTMLButtonElement | null>(null);
-  const button = trigger ?? own;
+  const button = useRef<HTMLButtonElement | null>(null);
   const wrapper = useRef<HTMLDivElement | null>(null);
   const menu = useRef<HTMLDivElement | null>(null);
   const id = useId();
 
   const items = () =>
-    [...(menu.current?.querySelectorAll<HTMLElement>("[role^=menuitem]:not(:disabled)") ?? [])];
+    [...(menu.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])];
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +69,7 @@ export function Menu({ name, label, active = false, align = "left", className = 
       <button
         ref={button}
         type="button"
-        className={`menu-button ${active ? "menu-button-active" : ""}`}
+        className="menu-button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -114,27 +109,11 @@ export function MenuCaret() {
   );
 }
 
-/** Items that belong together, under a heading. */
-export function MenuGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={label}>
-      <div className="menu-heading" aria-hidden="true">{label}</div>
-      {children}
-    </div>
-  );
-}
-
 /** One thing to do, or with `checked`, one of several to choose from. */
-export function MenuItem({ label, name = label, checked, count, depth = 0, danger = false, disabled, onSelect }: {
+export function MenuItem({ label, checked, danger = false, onSelect }: {
   label: string;
-  /** The full name, when the label is only the last part of it. */
-  name?: string;
   checked?: boolean;
-  count?: number;
-  /** How far to indent it. */
-  depth?: number;
   danger?: boolean;
-  disabled?: boolean;
   onSelect: () => void;
 }) {
   const close = useContext(CloseMenu);
@@ -143,19 +122,15 @@ export function MenuItem({ label, name = label, checked, count, depth = 0, dange
       type="button"
       role={checked === undefined ? "menuitem" : "menuitemradio"}
       aria-checked={checked}
-      aria-label={count === undefined ? name : `${name} (${count})`}
-      title={name === label ? undefined : name}
+      aria-label={label}
       tabIndex={-1}
-      disabled={disabled}
       className={`menu-item ${danger ? "menu-item-danger" : ""}`}
-      style={depth ? { paddingLeft: 9 + depth * 14 } : undefined}
       onClick={() => {
         close();
         onSelect();
       }}
     >
       <span className="menu-item-label">{label}</span>
-      {count !== undefined && <span className="menu-item-count">{count}</span>}
     </button>
   );
 }

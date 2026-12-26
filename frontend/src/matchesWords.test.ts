@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { matchesWords } from "./useArtifacts";
+import { matchesWords } from "./matchesWords";
 
 const chart = { title: "Budget", description: "Spending per month", tags: ["Insurance", "home insurance"] };
 

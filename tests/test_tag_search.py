@@ -13,7 +13,7 @@ from reef.access import Principal, arm
 from reef.artifacts import get_version, save_artifact, search_artifacts
 from reef.config import get_settings
 from reef.engrams import save_engram
-from reef.library import list_files
+from reef.items import list_items
 from reef.methods import find
 from reef.models import (
     ArtifactSource,
@@ -189,8 +189,8 @@ async def test_filler_beside_a_hash_asks_for_nothing(tx, household, me, typed):
     await file(me, household["shared"], "car papers.pdf", *tags)
     kept = await artifact(me, "Car", *tags)
     assert set(names(await search_engrams(me, typed))) == {"car.md", "car papers.pdf"}
-    listed = await list_files(me, query=typed)
-    assert [row["filename"] for row in listed["files"]] == ["car papers.pdf"]
+    listed = await list_items(me, query=typed)
+    assert listed["kind_counts"] == {"engram": 1, "file": 1, "artifact": 1}
     hits = await search_artifacts(me, [typed], None, [])
     assert [hit["artifact"] for hit in hits] == [str(kept)]
 
@@ -264,23 +264,23 @@ async def test_a_hash_stays_inside_the_space_asked_for(tx, me):
     assert names(await search_engrams(me, "#insurance", "personal")) == ["own.md"]
 
 
-async def test_the_file_library_finds_tags_the_same_way(tx, household, me):
+async def test_the_website_finds_tags_the_same_way(tx, household, me):
     """By the word, by the exact tag, and with both."""
     space = household["shared"]
     await file(me, space, "scan.pdf", "insurance")
     await file(me, space, "insurance.pdf")
 
     async def found(query: str) -> dict:
-        """Search the library.
+        """Search the files.
 
         :param query: what is typed
         :returns: filename to where it matched
         """
-        listed = await list_files(me, query=query)
-        return {row["filename"]: row["match"] for row in listed["files"]}
+        listed = await list_items(me, query=query, kind="file")
+        return {row["file"]["filename"]: row["match"] for row in listed["items"]}
 
     assert await found("insurance") == {"scan.pdf": "tag", "insurance.pdf": "name"}
-    assert await found("#insurance") == {"scan.pdf": "tag"}
+    assert await found("#insurance") == {"scan.pdf": None}
     assert await found("#insurance scan") == {"scan.pdf": "name"}
     assert await found("#insurance bicycle") == {}
 

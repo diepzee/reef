@@ -20,7 +20,7 @@ mock.module("./api", () => ({
 const { announceFoldersChanged, useFolders } = await import("./useFolders");
 
 function Count({ name }: { name: string }) {
-  return <p>{name} {useFolders(true).spaces[0]?.total_files ?? "none"}</p>;
+  return <p>{name} {useFolders().spaces[0]?.total_files ?? "none"}</p>;
 }
 
 beforeEach(() => {

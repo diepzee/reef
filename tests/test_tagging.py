@@ -14,7 +14,14 @@ import json
 import zipfile
 
 import pytest
-from conftest import MemoryStore, _login, caller_for, save_as, wait_for_a_lock
+from conftest import (
+    MemoryStore,
+    _login,
+    caller_for,
+    save_as,
+    things_of,
+    wait_for_a_lock,
+)
 from test_artifact_methods import keep, read, refused
 from test_artifact_shares import (  # noqa: F401
     app_role,
@@ -373,9 +380,9 @@ async def test_the_website_tags_many_things_at_once(api, world, seed):
     changed = await post(refs=refs, add=["car"], remove=["old"])
     assert changed.status_code == 200
     assert [line["tags"] for line in changed.json()["tagged"]] == [["car"]] * 3
-    [listed] = (await api.get("/api/files")).json()["files"]
+    [listed] = await things_of(api, "file")
     assert listed["tags"] == ["car"]
-    [listed] = (await api.get("/api/artifacts")).json()["artifacts"]
+    [listed] = await things_of(api, "artifact")
     assert listed["tags"] == ["car"]
     newest = "SELECT channel FROM revisions ORDER BY created_at DESC LIMIT 1"
     assert await seed.fetchval(newest) == "person"

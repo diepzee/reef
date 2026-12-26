@@ -88,7 +88,6 @@ button:disabled {
 a.button,
 button.primary,
 .ed-save,
-.page-new,
 .export-download,
 .export-dump-button,
 .mbs-invite button[type="submit"] {
@@ -100,7 +99,6 @@ button.primary,
 a.button:hover,
 button.primary:hover:not(:disabled),
 .ed-save:hover:not(:disabled),
-.page-new:hover,
 .export-download:hover:not(:disabled),
 .export-dump-button:hover:not(:disabled),
 .mbs-invite button[type="submit"]:hover:not(:disabled) {
@@ -508,103 +506,10 @@ a.topbar-crumb:hover {
   box-shadow: var(--lift);
 }
 
-.side-row {
-  display: flex;
-  align-items: center;
-  border-radius: var(--r-sm);
-  border: 1px solid transparent;
-}
-
-.side-row:hover {
-  background: var(--subtle);
-}
-
-.side-row.active {
-  background: var(--elevated);
-  border-color: var(--hairline);
-  box-shadow: var(--lift);
-}
-
-.side-row .side-item {
-  flex: 1;
-  min-width: 0;
-  padding-left: 2px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.side-row.active .side-item {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .side-space-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.side-twist {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: auto;
-  min-height: auto;
-  width: 20px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  box-shadow: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.side-twist svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--t-fast) var(--ease);
-}
-
-.side-twist[aria-expanded="true"] svg {
-  transform: rotate(90deg);
-}
-
-.side-twist:hover:not(:disabled) {
-  background: none;
-  border-color: transparent;
-  color: var(--ink);
-}
-
-.side-twist-blank {
-  cursor: default;
-}
-
-/* What is in a space, and in one kind of thing inside it. */
-.side-inside {
-  padding-inline-start: 12px;
-}
-
-.side-row .side-kind {
-  padding-block: 4px;
-  font-size: var(--text-sm);
-}
-
-.side-item-right {
-  margin-left: auto;
-}
-
-.side-count {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .side-index-icon {
@@ -616,46 +521,13 @@ a.topbar-crumb:hover {
   flex-shrink: 0;
 }
 
-.side-page {
-  display: block;
-  padding: 4px 8px 4px 26px;
-  border-radius: var(--r-sm);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.side-page:hover {
-  color: var(--ink);
-  background: var(--subtle);
-}
-
-.side-page.active {
-  color: var(--ink);
-  font-weight: 500;
-  background: var(--subtle);
-}
-
-.side-newpage {
-  display: block;
-  padding: 4px 8px 6px 26px;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.side-newpage:hover,
 .side-newspace:hover {
   color: var(--ink);
 }
 
 .side-newspace {
   display: block;
-  /* Starts where a space's name starts, past the fold arrow's column. */
-  padding: 7px 8px 7px 23px;
+  padding: 7px 8px;
   font-size: var(--text-base);
   color: var(--muted);
   text-decoration: none;
@@ -966,84 +838,6 @@ a.topbar-crumb:hover {
   font-size: 9px;
 }
 
-/* ============================================================================
- * Home — Spaces & Default G3 Memory Graph
- * ============================================================================ */
-
-.spaces-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.spaces-head h1 {
-  margin: 0 auto 0 0;
-  font-size: var(--text-xl);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.spaces-meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-.segview {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  background: var(--ground);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-sm);
-}
-
-.seg {
-  min-height: 26px;
-  min-width: auto;
-  padding: 0 9px;
-  border: 1px solid transparent;
-  border-radius: var(--r-xs);
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-.seg:hover:not(:disabled) {
-  color: var(--ink);
-  background: transparent;
-  border-color: transparent;
-}
-
-.seg-active,
-.seg-active:hover:not(:disabled) {
-  background: var(--elevated);
-  border-color: var(--hairline);
-  color: var(--ink);
-  box-shadow: var(--lift);
-}
-
-/* Spaces List view */
-.card-list {
-  list-style: none;
-  margin: 0 0 18px;
-  padding: 0;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  overflow: hidden;
-  background: var(--panel);
-}
-
-.card-list > li + li {
-  border-top: 1px solid var(--hairline);
-}
-
 .card {
   display: block;
   padding: 12px 16px;
@@ -1055,31 +849,6 @@ a.topbar-crumb:hover {
 
 .card:hover {
   background: var(--ground);
-}
-
-.space-card-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.space-card-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
-}
-
-.space-card-alias {
-  font-weight: 600;
-  font-size: var(--text-md);
-  color: var(--ink);
-}
-
-.space-card-sub {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
 }
 
 /* Used lately, on Home: one row, which scrolls where it does not fit */
@@ -1150,56 +919,6 @@ a.topbar-crumb:hover {
 .used-where {
   font-size: var(--text-sm);
   color: var(--muted);
-}
-
-/* Spaces Grid view */
-.tile-grid {
-  list-style: none;
-  margin: 0 0 18px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 12px;
-}
-
-.space-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  background: var(--panel);
-  text-decoration: none;
-  color: inherit;
-  min-height: 112px;
-  transition:
-    border-color var(--t-fast) var(--ease),
-    background var(--t-fast) var(--ease);
-}
-
-.space-tile:hover {
-  border-color: var(--hairline-strong);
-  background: var(--ground);
-}
-
-.space-tile-new {
-  border-style: dashed;
-  justify-content: center;
-  align-items: center;
-  color: var(--muted);
-  font-size: var(--text-base);
-  font-weight: 500;
-}
-
-.space-tile-new:hover {
-  color: var(--ink);
-}
-
-.space-tile-plus {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  line-height: 1;
 }
 
 /* G3 Memory Graph view */
@@ -1520,48 +1239,6 @@ a.topbar-crumb:hover {
   font-size: var(--text-sm);
 }
 
-/* ============================================================================
- * SpaceView
- * ============================================================================ */
-
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.hero-title {
-  margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.whobar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 16px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--hairline);
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-.whobar-lbl {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.whobar-manage {
-  margin-left: auto;
-  min-height: 28px;
-  padding: 0 10px;
-}
-
 .section-label {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1590,26 +1267,6 @@ a.topbar-crumb:hover {
   border-top: 0;
 }
 
-.page-rows-empty {
-  padding: 16px;
-  font-size: var(--text-base);
-}
-
-.page-row-link {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 11px 14px;
-  text-decoration: none;
-  color: inherit;
-  transition: background var(--t-fast) var(--ease);
-}
-
-.page-row-link:hover {
-  background: var(--ground);
-}
-
 .page-row-text {
   display: flex;
   flex-direction: column;
@@ -1622,10 +1279,6 @@ a.topbar-crumb:hover {
   font-weight: 500;
   font-size: var(--text-md);
   color: var(--ink);
-}
-
-.page-row-link:hover .page-row-title {
-  color: var(--accent);
 }
 
 .page-row-desc {
@@ -1642,57 +1295,6 @@ a.topbar-crumb:hover {
   font-size: 11.5px;
   color: var(--muted);
   white-space: nowrap;
-}
-
-/* Artifacts: the kind in a row, and the page of one artifact. */
-.artifact-kind {
-  flex: none;
-  width: 72px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-/* Under the words of an artifact, which are one link and cannot hold others. */
-.page-row > .tag-links {
-  padding: 0 14px 10px 100px;
-}
-
-.files-page .page-row > .tag-links {
-  padding: 0 8px 8px 86px;
-}
-
-.page-row-pick > .tag-links {
-  flex-basis: 100%;
-}
-
-.files-page .page-row-pick > .tag-links {
-  padding-left: 110px;
-}
-
-/* On a phone the words take the whole width; kind and age go below them. */
-@media (max-width: 560px) {
-  .page-row-link:has(> .artifact-kind) {
-    flex-wrap: wrap;
-    gap: 6px 14px;
-  }
-
-  .artifact-kind + .page-row-text {
-    order: -1;
-    flex-basis: 100%;
-  }
-
-  .page-row > .tag-links {
-    padding-left: 14px;
-  }
-
-  .files-page .page-row > .tag-links {
-    padding-left: 4px;
-  }
-
-  .files-page .page-row-pick > .tag-links {
-    padding-left: 28px;
-  }
 }
 
 .artifact-tabs-row {
@@ -2147,8 +1749,7 @@ a.topbar-crumb:hover {
 }
 
 .artifact-shares h2,
-.artifact-comments h2,
-.shared-with-you h2 {
+.artifact-comments h2 {
   font-size: var(--text-md);
   margin: 0 0 12px;
 }
@@ -2373,10 +1974,6 @@ a.topbar-crumb:hover {
   margin-top: 12px;
 }
 
-.shared-with-you {
-  margin-top: 28px;
-}
-
 .share-form {
   display: flex;
   flex-direction: column;
@@ -2551,18 +2148,6 @@ a.topbar-crumb:hover {
 .report-actions {
   display: flex;
   gap: 8px;
-}
-
-.page-new {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--primary);
-  border-radius: var(--r-sm);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-decoration: none;
 }
 
 /* Outside AI access card */
@@ -2867,26 +2452,6 @@ a.reading-tag {
 a.reading-tag:hover {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-/* Beside a long file name the tags give way as well. */
-.files-row > .tag-links {
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-.files-row > .tag-links > a {
-  min-width: 0;
-}
-
-a.files-name {
-  text-decoration: none;
-}
-
-.tagged-title {
-  margin: 0 0 12px;
-  padding: 0 4px;
-  overflow-wrap: anywhere;
 }
 
 .reading-tag {
@@ -3395,38 +2960,6 @@ input.ed-tag-input:focus {
   color: var(--muted);
 }
 
-/* ============================================================================
- * IndexView
- * ============================================================================ */
-
-.index-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.index-head h1 {
-  margin: 0 0 4px;
-  font-size: var(--text-xl);
-}
-
-.index-head p {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.index-head-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .index-back {
   display: inline-flex;
   align-items: center;
@@ -3443,214 +2976,6 @@ input.ed-tag-input:focus {
 
 .index-back:hover {
   background: var(--subtle);
-}
-
-.index-space {
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  margin-bottom: 10px;
-  overflow: hidden;
-  background: var(--panel);
-}
-
-.index-space-head {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--ground);
-  cursor: pointer;
-  user-select: none;
-  transition: background var(--t-fast) var(--ease);
-}
-
-.index-space-head::-webkit-details-marker {
-  display: none;
-}
-
-.index-space-head:hover {
-  background: var(--subtle);
-}
-
-.index-space[open] > .index-space-head {
-  border-bottom: 1px solid var(--hairline);
-}
-
-.index-space-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.index-space-chevron {
-  flex: none;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--t-fast) var(--ease);
-}
-
-.index-space[open] > .index-space-head .index-space-chevron {
-  transform: rotate(90deg);
-}
-
-.index-space-head h2 {
-  margin: 0;
-  font-size: var(--text-md);
-}
-
-.index-space-head h2 a {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.index-space-head h2 a:hover {
-  color: var(--accent);
-}
-
-.index-space-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.index-pages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.index-page {
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.index-page:last-child {
-  border-bottom: 0;
-}
-
-.index-page-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.index-page-titleline {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.index-page-title {
-  font-weight: 500;
-  font-size: var(--text-base);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.index-page-title:hover {
-  color: var(--accent);
-}
-
-.index-page-titleline code {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.index-page-sub {
-  margin-top: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.index-page-desc {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.index-page-meta,
-.index-references {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.index-references a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.index-references a:hover {
-  text-decoration: underline;
-}
-
-.index-empty {
-  margin: 0;
-  padding: 14px 16px;
-  font-size: var(--text-sm);
-}
-
-.index-attachments {
-  padding: 10px 16px;
-  background: var(--ground);
-  border-top: 1px solid var(--hairline);
-  font-size: var(--text-sm);
-}
-
-.index-attachments summary {
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--ink-secondary);
-}
-
-.index-attachments ul {
-  margin: 8px 0 0;
-  padding-left: 18px;
-}
-
-.raw-index {
-  margin-top: 20px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  padding: 10px 14px;
-  background: var(--ground);
-}
-
-.raw-index summary {
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--ink-secondary);
-}
-
-.raw-index pre {
-  margin: 12px 0 0;
-  padding: 12px;
-  border-radius: var(--r-sm);
-  background: var(--code-bg);
-  color: var(--code-ink);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  overflow-x: auto;
 }
 
 /* ============================================================================
@@ -5146,17 +4471,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   color: var(--ink);
 }
 
-.menu-button-active {
-  background: var(--subtle);
-  color: var(--ink);
-}
-
-.menu-button-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .menu-caret {
   flex: none;
   fill: none;
@@ -5192,12 +4506,6 @@ button.jumpstart-remove:hover:not(:disabled) {
 
 .menu-list-right {
   right: 0;
-}
-
-.menu-heading {
-  padding: 8px 9px 3px;
-  font-size: var(--text-xs);
-  color: var(--muted);
 }
 
 .menu-item {
@@ -5239,201 +4547,36 @@ button.jumpstart-remove:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-.menu-item-count {
-  flex: none;
-  font-weight: 400;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The Files and Artifacts pages: a title, one row of controls, plain rows. */
-.app-stack:has(.files-page) {
-  max-width: 58rem;
-}
-
-.list-head {
-  margin-bottom: 10px;
-}
-
-.list-title {
-  position: relative;
+.folder-chip {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-}
-
-/* The words of the title line up with the rows; its hover colour sticks out. */
-.list-title h1 {
-  min-width: 0;
-  margin: 0 0 0 -9px;
-}
-
-.list-title h1 .menu-button {
-  min-height: 40px;
-  gap: 7px;
-  color: var(--ink);
-  font-size: var(--text-xl);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.list-total {
-  color: var(--muted);
-  font-size: var(--text-md);
-  font-variant-numeric: tabular-nums;
-}
-
-.list-more {
-  margin-left: auto;
-}
-
-.list-more .menu-list {
-  right: 0;
-  left: auto;
-}
-
-.list-toolbar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.list-search {
-  position: relative;
-  flex: 1 1 180px;
-  min-width: 0;
-}
-
-.list-search svg {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-
-/* Deep enough to outweigh the app-wide rule for text fields. */
-.list-toolbar .list-search input[type="search"] {
-  padding: 6px 4px 6px 24px;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.list-toolbar .list-search input[type="search"]:focus-visible {
-  outline: 2px solid var(--accent);
-}
-
-.list-menus {
-  display: flex;
-  flex: none;
-  gap: 2px;
-}
-
-.list-group {
-  margin-bottom: 12px;
-}
-
-.list-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.list-group-head h2 {
-  min-width: 0;
-  margin: 0;
-}
-
-.list-group-head button {
-  min-height: 30px;
-  padding: 0 6px 0 3px;
-  gap: 9px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
+  max-width: 260px;
+  padding: 5px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--ink-secondary);
   font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.list-group-head button:hover:not(:disabled) {
-  background: transparent;
-  color: var(--ink);
-}
-
-.list-group-link {
-  padding: 2px 6px;
-  color: var(--muted);
-  font-size: var(--text-xs);
   text-decoration: none;
 }
 
-.list-group-link:hover {
-  color: var(--accent);
+.folder-chip:hover,
+.folder-chip[aria-current] {
+  border-color: var(--hairline-strong);
+  color: var(--ink);
 }
 
-.list-chevron {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--t-fast) var(--ease);
+.folder-chip.folder-chip-over {
+  border-color: var(--accent);
+  background: var(--accent-ring);
 }
 
-[aria-expanded="true"] > .list-chevron {
-  transform: rotate(90deg);
-}
-
-.files-empty {
-  padding: 24px 0;
-  color: var(--ink-secondary);
-}
-
-.files-empty p {
-  margin: 0;
-}
-
-.files-body {
-  transition: opacity var(--t-fast) var(--ease);
-}
-
-.files-body-loading {
-  opacity: 0.65;
-}
-
-.files-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.files-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 6px 8px 6px 4px;
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-
-.files-row:hover,
-.files-row-open {
-  background: var(--subtle);
+.folder-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A tick box waits until the person points at its row, tabs to it, or has
@@ -5450,8 +4593,7 @@ button.jumpstart-remove:hover:not(:disabled) {
     opacity: 0;
   }
 
-  .files-row:hover .files-pick,
-  .page-row:hover .files-pick,
+  .item:hover .files-pick,
   .files-picking .files-pick,
   .files-pick:focus-visible {
     opacity: 1;
@@ -5485,115 +4627,12 @@ button.jumpstart-remove:hover:not(:disabled) {
   border-radius: 4px;
 }
 
-.files-name {
-  display: block;
-  flex: 0 1 auto;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--ink);
-  font-size: var(--text-md);
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.files-name:hover:not(:disabled) {
-  background: transparent;
-}
-
-.files-name-untitled {
-  color: var(--ink-secondary);
-  font-style: italic;
-}
-
-.files-row-meta {
-  display: flex;
-  flex: none;
-  max-width: 60%;
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.files-row-meta > * + *::before {
-  content: "·";
-  margin: 0 6px;
-  color: var(--muted);
-}
-
-.files-row-folder {
-  min-width: 0;
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .files-attention-warn {
   color: var(--warn-ink);
 }
 
 .files-attention-danger {
   color: var(--danger-ink);
-}
-
-/* Artifacts as rows of the same kind. */
-.files-page .page-rows {
-  margin: 0;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-}
-
-.files-page .page-row {
-  border: 0;
-  border-radius: var(--r-sm);
-}
-
-.files-page .page-row:hover {
-  background: var(--subtle);
-}
-
-.files-page .page-row-link {
-  gap: 10px;
-  padding: 8px 8px 8px 4px;
-}
-
-.files-page .page-row-link:hover {
-  background: transparent;
-}
-
-.files-page .page-row-link:hover .page-row-title {
-  color: var(--ink);
-}
-
-.files-page .page-row-when {
-  font-family: inherit;
-  font-size: 12.5px;
-}
-
-.files-page .page-row-pick {
-  align-items: flex-start;
-}
-
-.files-page .page-row-pick > .files-pick {
-  margin: 13px 6px 0 4px;
-}
-
-.files-page .shared-with-you h2,
-.files-artifacts h2 {
-  margin: 0;
-  padding: 6px 4px;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0;
 }
 
 .files-detail-label {
@@ -5712,48 +4751,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   margin-top: 8px;
 }
 
-/* The spaces and their folders under "Files" or "Artifacts" in the sidebar. */
-.side-folders {
-  display: grid;
-  /* As far apart as the spaces under "Spaces". */
-  gap: 2px;
-}
-
-.side-folder-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.page-row-pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.page-row-pick > .page-row-link {
-  flex: 1;
-  min-width: 0;
-}
-
-.page-row-pick > .files-pick {
-  margin: 0 0 0 14px;
-}
-
-/* A path can be long; the whole of it is in the tooltip. */
-.artifact-folder-mark {
-  display: inline-block;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
-}
-
-.files-artifacts {
-  margin-bottom: 20px;
-}
-
 .artifact-folder {
   display: flex;
   align-items: center;
@@ -5802,142 +4799,371 @@ button.jumpstart-remove:hover:not(:disabled) {
   color: var(--ink-secondary);
 }
 
-@media (max-width: 700px) {
-  .list-toolbar {
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
-  .list-search {
-    flex-basis: 100%;
-  }
-
-  .list-menus {
-    max-width: 100%;
-    margin-left: -9px;
-  }
-
-  /* A menu hangs from the whole bar, so it cannot stick out of the screen. */
-  .list-toolbar .menu,
-  .list-title .menu {
-    position: static;
-  }
-
-  .list-menus .menu {
-    display: flex;
-  }
-
-  .list-toolbar .menu-list {
-    right: auto;
-    left: 0;
-  }
-
-  .files-row {
-    flex-wrap: wrap;
-    gap: 0 10px;
-    padding: 8px 4px;
-  }
-
-  .files-name {
-    flex: 1 1 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  /* The second line starts under the name. */
-  .files-row-meta {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    max-width: none;
-    margin-left: 38px;
-  }
-
-  .files-pick ~ .files-row-meta {
-    margin-left: 62px;
-  }
-
-  .files-row > .tag-links {
-    flex: 1 1 100%;
-    order: 1;
-    margin: 4px 0 0 38px;
-  }
-
-  .files-row > .files-pick ~ .tag-links {
-    margin-left: 62px;
-  }
+/* ============================================================================
+ * One place: its name, a search box, the kinds and one list
+ * ============================================================================ */
+.app-stack:has(.items) {
+  max-width: 58rem;
 }
 
-/* One folder in the sidebar: fold arrow, icon, name, count. Its icon starts
-   where the name of an engram starts under a space. */
-.side-folder-line {
+.space-head {
   display: flex;
   align-items: center;
-  padding-inline-start: 5px;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 12px;
 }
 
-.side-folder-line:hover,
-.side-folder-line.active {
-  background: var(--subtle);
-}
-
-.side-folder-line.side-folder-over {
-  border-color: var(--accent);
-  background: var(--accent-ring);
-}
-
-.side-folder-line .side-twist {
-  width: 18px;
-  height: 24px;
-}
-
-.side-folder-link {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 6px;
+.space-head h1 {
   min-width: 0;
-  padding: 4px 8px 4px 2px;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  text-decoration: none;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.side-folder-line:hover .side-folder-link,
-.side-folder-line.active .side-folder-link {
+/* Who sees the space: words, or for a shared one the button to its members. */
+.space-people {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+button.space-people:hover:not(:disabled) {
+  background: none;
   color: var(--ink);
 }
 
-.side-folder-line.active .side-folder-link {
-  font-weight: 500;
-}
-
-/* "Files" keeps its icon in line with Home and Index: the fold arrow sits
-   after the name, not in front of it. */
-/* A heading that is a link, or has the arrow that folds its section. */
-.side-label-section {
+.space-do {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-right: 0;
-  padding-bottom: 0;
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
 }
 
-.side-label-section a {
-  color: inherit;
+.home-graph {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.space-new .menu-button {
+  border-color: var(--hairline);
+  color: var(--ink);
+}
+
+.space-up {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.space-up a {
+  color: var(--muted);
   text-decoration: none;
 }
 
-.side-label-section a:hover,
-.side-label-section a.active {
+.space-up a:hover {
   color: var(--ink);
 }
 
-.side-label-section .side-twist {
-  width: 26px;
-  height: 22px;
+.space-up a + a::before {
+  content: "/";
+  margin: 0 6px;
+  color: var(--muted);
+}
+
+.items-search {
+  position: relative;
+}
+
+.items-search svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Deep enough to outweigh the app-wide rule for text fields. */
+.items .items-search input[type="search"] {
+  width: 100%;
+  padding: 8px 10px 8px 33px;
+}
+
+.items-kinds,
+.folder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.items-kind {
+  min-height: 28px;
+  padding: 0 11px;
+  gap: 6px;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.items-kind[aria-pressed="true"],
+.items-kind[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.items-count {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.items-kind[aria-pressed="true"] .items-count {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.items .files-move {
+  margin: 14px 0 0;
+}
+
+/* The words of the menu line up with the rows; its hover colour sticks out. */
+.items-order {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.items-order .menu-button {
+  flex: none;
+  margin-left: -6px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.items-empty {
+  padding: 28px 0;
+  color: var(--ink-secondary);
+}
+
+.items-loading .items-list {
+  opacity: 0.65;
+}
+
+.items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.item:hover,
+.item-open {
+  background: var(--subtle);
+}
+
+.item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.item-name {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-name:hover:not(:disabled) {
+  background: none;
+}
+
+/* The whole row opens the thing, except where something else can be pressed. */
+.item-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.item-name:focus-visible {
+  outline: none;
+}
+
+.item-name:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.item .tag-links {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+/* Tick boxes stand in the margin, so every row starts at the same place. */
+.item > .files-pick {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 7px);
+  left: -22px;
+}
+
+/* Where the margin is too small for them, all rows make room together. */
+@media (max-width: 700px), (hover: none) {
+  .items-list:has(.files-pick) .item {
+    padding-left: 24px;
+  }
+
+  .item > .files-pick {
+    left: 0;
+  }
+}
+
+.item-about {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-meta {
+  display: flex;
+  flex: none;
+  max-width: 45%;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-meta > * + *::before {
+  content: "·";
+  margin: 0 6px;
+}
+
+.item-folder {
+  min-width: 0;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shared-with-you {
+  margin-top: 18px;
+}
+
+.shared-with-you h2 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.items .used {
+  margin: 18px 0 0;
+}
+
+.reefs-own {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.reefs-own ul {
+  margin: 6px 0 0;
+}
+
+.side-people {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+@media (max-width: 700px) {
+  .item {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .item-text {
+    /* The rest of the first line, whatever stands before it. */
+    flex: 1 1 60%;
+  }
+
+  .item-name {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .item-line {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  /* The last line starts under the name. */
+  .item-meta {
+    flex-basis: 100%;
+    max-width: none;
+    padding-left: 38px;
+  }
+
 }
 
 /* The file preview panel: a file's picture or read text, beside the list. */

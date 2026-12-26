@@ -737,28 +737,23 @@ async def latest_artifacts(
     return found
 
 
-async def list_artifacts(principal: Principal) -> list[dict]:
-    """List every artifact a person may read, for the website.
+async def describe_artifacts(
+    ids: list[UUID], aliases: dict[UUID, str], paths: dict[UUID, dict]
+) -> dict[UUID, dict]:
+    """Say what the website shows of some artifacts, without their source.
 
-    :param principal: the reader
-    :returns: per artifact its ``space``, ``artifact`` (the id),
-        ``artifact_kind``, ``title``, ``description``, ``version``,
-        ``updated_at``, ``tags`` and ``folder`` (``id``, ``name`` and ``path``,
-        or None for Unsorted), most recently changed first; never its source
+    :param ids: the artifacts, in a transaction armed for the reader
+    :param aliases: the reader's name for each of their spaces
+    :param paths: the folders, as :func:`reef.folders.folder_paths` returns them
+    :returns: per artifact what :func:`reef.items.list_items` puts under
+        ``artifact``
     """
-    aliases = await alias_map(principal)
-    if not aliases:
-        return []
-    rows = (
-        await Artifact.select()
-        .where(Artifact.space_id.is_in(list(aliases)))
-        .order_by(Artifact.updated_at, ascending=False)
-        .order_by(Artifact.id)
-    )
-    paths = await folder_paths(list(aliases))
-    tags = await tags_of([row["id"] for row in rows])
-    return [
-        {
+    rows = await Artifact.select().where(Artifact.id.is_in(ids))
+    tags = await tags_of(ids)
+    described = {}
+    for row in rows:
+        folder = paths.get(row["folder_id"])
+        described[row["id"]] = {
             "space": aliases[row["space_id"]],
             "artifact": str(row["id"]),
             "artifact_kind": row["kind"],
@@ -767,14 +762,9 @@ async def list_artifacts(principal: Principal) -> list[dict]:
             "version": row["version"],
             "updated_at": row["updated_at"].isoformat(),
             "tags": tags.get(row["id"], []),
-            "folder": (
-                {key: found[key] for key in ("id", "name", "path")}
-                if (found := paths.get(row["folder_id"]))
-                else None
-            ),
+            "folder": folder and {key: folder[key] for key in ("id", "name", "path")},
         }
-        for row in rows
-    ]
+    return described
 
 
 async def versions_of(artifact: Artifact) -> list[dict]:

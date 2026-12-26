@@ -7,7 +7,15 @@ from uuid import UUID
 from zipfile import ZipFile
 
 import pytest
-from conftest import MemoryStore, _login, caller_for, save_as, store_as, wait_for_a_lock
+from conftest import (
+    MemoryStore,
+    _login,
+    caller_for,
+    save_as,
+    store_as,
+    things_of,
+    wait_for_a_lock,
+)
 
 from reef import searchlog, usage
 from reef.access import arm
@@ -164,7 +172,7 @@ async def test_storing_and_opening_a_file_are_recorded(api, world, seed):
     assert await log(seed, alice) == counted
 
     await find.recall(caller_for(alice), "", "tram")
-    await api.get("/api/files")
+    await things_of(api, "file", q="tram")
     params = {"space": "team", "key": file.object_key}
     await api.get("/api/files/text", params=params)
     await api.get("/api/files/thumbnail", params=params)
@@ -198,7 +206,7 @@ async def test_saving_and_opening_an_artifact_are_recorded(api, world, seed):
     assert await log(seed, alice) == counted
 
     await find.recall(caller_for(alice), "", "tram")
-    await api.get("/api/artifacts")
+    await things_of(api, "artifact", q="tram")
     await api.get(f"/api/artifacts/team/{artifact}/versions")
     await find.open(caller_for(alice), "", [ref], as_of="2099-01-01T00:00:00")
     assert await log(seed, alice) == counted
