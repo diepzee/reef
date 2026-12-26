@@ -44,6 +44,14 @@ _USED_SQL = (
     "WHERE lower(tag) = ANY({}::text[])"
 )
 
+#: The tags in use per space, most used first. A tag that is written in two ways
+#: is given once, in the usual one. ``log`` is Reef's own to give.
+_IN_USE_SQL = (
+    "SELECT space_id, mode() WITHIN GROUP (ORDER BY tag) AS tag "
+    "FROM items, unnest(items.tags) AS tag WHERE lower(tag) <> {} "
+    "GROUP BY space_id, lower(tag) ORDER BY count(*) DESC, lower(tag)"
+)
+
 #: The words that either language leaves out of a search. Both languages read
 #: every text, so "the" counts as a word in Dutch and "de" in English. Ranking
 #: by meaning makes up for that among engrams; elsewhere nothing would.
@@ -121,6 +129,19 @@ async def tags_of(things: Collection[UUID]) -> dict[UUID, list[str]]:
         return {}
     rows = await Item.select(Item.id, Item.tags).where(Item.id.is_in(list(things)))
     return {row["id"]: row["tags"] for row in rows if row["tags"]}
+
+
+async def tags_in_use() -> dict[UUID, list[str]]:
+    """List the tags each space uses, on things of any kind.
+
+    Must run in a transaction that is armed for the reader.
+
+    :returns: per space that has any, its tags with the most used first
+    """
+    used: dict[UUID, list[str]] = {}
+    for row in await Item.raw(_IN_USE_SQL, LOG_TAG):
+        used.setdefault(row["space_id"], []).append(row["tag"])
+    return used
 
 
 async def set_tags(thing: UUID, tags: list[str]) -> None:

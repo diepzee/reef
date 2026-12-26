@@ -31,6 +31,7 @@ import { ArtifactPreview } from "../components/ArtifactPreview";
 import { CopySourceButton } from "../components/CopySourceButton";
 import { ArtifactShares, useArtifactShares } from "../components/ArtifactShares";
 import { engramMetaSentence } from "../components/engramMeta";
+import { TagEditor } from "../components/Tags";
 import { relativeTime } from "../relativeTime";
 import { encodeSpace, engramUrl, resourceApiUrl } from "../resourceUrls";
 import type { Artifact, ArtifactVersion } from "../types";
@@ -187,6 +188,13 @@ function ArtifactPage({ space, id }: { space: string; id: string }) {
         </p>
         <p>{artifact.description}</p>
         <ArtifactFolder space={space} id={id} folder={artifact.folder ?? ""} />
+        <TagEditor
+          thing={`${space}/artifact/${id}`}
+          space={space}
+          tags={artifact.tags}
+          mayWrite={mayWrite}
+          onChange={(tags) => setArtifact((shown) => shown && { ...shown, tags })}
+        />
 
         <div className="artifact-tabs-row">
           <div className="segview artifact-tabs" role="group" aria-label="Show">

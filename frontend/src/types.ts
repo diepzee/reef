@@ -117,6 +117,8 @@ export interface Artifact {
   data?: ArtifactDataState | null;
   /** The path of its folder; absent when it is in none. */
   folder?: string;
+  /** Absent when it has none. */
+  tags?: string[];
   /** Absent when no engram links to it. */
   linked_from?: { path: string; title: string }[];
   /** Absent when it names no sources. */

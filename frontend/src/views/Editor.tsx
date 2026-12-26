@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
 import { engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
+import { useTagOffers } from "../components/Tags";
 import { useIndex } from "../IndexProvider";
 import { APP_BASE, renderMarkdown, wikiLinkClickTarget } from "../markdown";
 import { indexDescription } from "../summary";
@@ -115,6 +116,7 @@ export function EngramEditor({
     ),
   );
   const [tagDraft, setTagDraft] = useState("");
+  const offers = useTagOffers([space], tags);
   const [body, setBody] = useState(initialBody);
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState(false);
@@ -278,10 +280,13 @@ export function EngramEditor({
               value={tagDraft}
               onChange={(event) => handleTagInputChange(event.target.value)}
               onKeyDown={handleTagKeyDown}
+              list={offers.id}
+              onFocus={offers.load}
               onBlur={() => commitTagDraft(tagDraft)}
               placeholder={tags.length === 0 ? "Add a tag and press Enter" : "Add tag…"}
               autoComplete="off"
             />
+            {offers.list}
           </div>
         </div>
 

@@ -26,6 +26,7 @@ import {
   useEngramReading,
 } from "../components/EngramOutline";
 import { engramMetaSentence } from "../components/engramMeta";
+import { TagLinks } from "../components/Tags";
 import { OUTLINE_MIN_HEADINGS } from "../engramOutline";
 import { useIndex } from "../IndexProvider";
 import type { Engram } from "../types";
@@ -139,11 +140,7 @@ export default function EngramView() {
       )}
       {engram.tags.length > 0 && (
         <div className="reading-tags">
-          {engram.tags.map((tag) => (
-            <span key={tag} className="reading-tag">
-              {tag}
-            </span>
-          ))}
+          <TagLinks tags={engram.tags} />
         </div>
       )}
     </div>

@@ -30,6 +30,10 @@ mock.module("../api", () => ({
   },
   apiSend: (method: string, path: string, body: unknown) => {
     sent.push({ method, path, body });
+    if (path === "/api/tags") {
+      const { refs, add = [] } = body as { refs: string[]; add?: string[] };
+      return Promise.resolve({ tagged: refs.map((ref) => ({ ref, tags: add })) });
+    }
     return Promise.resolve({});
   },
   apiDownload: () => Promise.resolve(),
@@ -67,9 +71,9 @@ function file(name: string, extra: object = {}) {
 }
 
 /** Render the Files view inside a router. */
-function show() {
+function show(address = "/files") {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[address]}>
       <Files />
     </MemoryRouter>,
   );
@@ -121,6 +125,78 @@ test("selection moves several files through a keyboard accessible picker", async
   fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "contracts" } });
   fireEvent.click(screen.getByRole("button", { name: "Move" }));
   await waitFor(() => expect(sent).toContainEqual({ method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt", "attachments/two.txt"], folder_id: "contracts" } }));
+});
+
+test("several files are tagged at once, and the list shows it without loading again", async () => {
+  folders(); show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  fireEvent.click(screen.getByText("Tag…"));
+  fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "car" } });
+  const loaded = asked.filter((path) => path.startsWith("/api/files?")).length;
+  fireEvent.click(screen.getByRole("button", { name: "Add tag" }));
+  expect(await screen.findAllByRole("link", { name: "car" })).toHaveLength(2);
+  expect(sent).toEqual([
+    { method: "POST", path: "/api/tags", body: { refs: ["personal/file/attachments/one.txt", "personal/file/attachments/two.txt"], add: ["car"] } },
+  ]);
+  expect(asked.filter((path) => path.startsWith("/api/files?"))).toHaveLength(loaded);
+  expect(screen.queryByText("2 files selected")).toBeNull();
+});
+
+test("a file is tagged in its preview, by those who may change it", async () => {
+  /** The list, and for the preview a file without text. */
+  const quiet = () => {
+    const list = answer;
+    answer = (path) => (path.startsWith("/api/files/text") ? { page: 1, pages: 0, text: "" } : list(path));
+  };
+  folders(); quiet(); show();
+  fireEvent.click(await screen.findByRole("button", { name: "one.txt" }));
+  fireEvent.change(screen.getByLabelText("Add a tag"), { target: { value: "car" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  // In the preview and in its row.
+  expect(await screen.findAllByRole("link", { name: "car" })).toHaveLength(2);
+  cleanup();
+  folders(false); quiet(); show();
+  fireEvent.click(await screen.findByRole("button", { name: "one.txt" }));
+  expect(screen.queryByLabelText("Add a tag")).toBeNull();
+});
+
+test("after a file loses a tag, a list that was searched loads again", async () => {
+  folders();
+  answer = () => ({ total: 1, spaces: ["personal"], files: [file("one.txt", { tags: ["car"] })] });
+  const loads = () => asked.filter((path) => path.startsWith("/api/files?")).length;
+  /** Take the tag off through the tick boxes. */
+  const untag = async () => {
+    fireEvent.click(await screen.findByLabelText("Select one.txt"));
+    fireEvent.click(screen.getByText("Tag…"));
+    fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "car" } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove tag" }));
+    await waitFor(() => expect(screen.queryByLabelText("Tag")).toBeNull());
+  };
+  show("/files?q=%23car");
+  await untag();
+  await waitFor(() => expect(loads()).toBe(2));
+  cleanup();
+  asked = [];
+  show();
+  await untag();
+  expect(loads()).toBe(1);
+});
+
+test("unticking everything puts the tag form away", async () => {
+  folders(); show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByText("Tag…"));
+  fireEvent.click(screen.getByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByLabelText("Select two.txt"));
+  expect(screen.queryByLabelText("Tag")).toBeNull();
+  expect(screen.getByText("Move to…")).toBeDefined();
+});
+
+test("an address can hold the search", async () => {
+  show("/files?q=%23car");
+  await waitFor(() => expect(asked.some((path) => path.includes("q=%23car"))).toBe(true));
+  expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("#car");
 });
 
 test("folder deletion confirms that files are kept, in no folder", async () => {

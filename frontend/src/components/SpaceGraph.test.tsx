@@ -540,6 +540,21 @@ test("a search lights the engrams it finds, names them, and says how many", () =
   expect(screen.getByRole("status").textContent).toBe("");
 });
 
+test("a hash in the search finds only that tag", () => {
+  const team = space("team", 3);
+  const engrams = team.engrams.map((engram, at) => ({
+    ...engram,
+    tags: at === 1 ? ["Car"] : [],
+    description: at === 2 ? "about a car" : "",
+  }));
+  renderGraph([{ ...team, engrams }]);
+  const field = screen.getByRole("searchbox", { name: "Find engrams" });
+  fireEvent.change(field, { target: { value: "#car" } });
+  expect(screen.getByRole("status").textContent).toBe("1 engram found");
+  fireEvent.change(field, { target: { value: "car" } });
+  expect(screen.getByRole("status").textContent).toBe("2 engrams found");
+});
+
 test("Enter in the search goes to the best-connected engram it found", () => {
   renderGraph([hub("personal", 60)]);
   const field = screen.getByRole("searchbox", { name: "Find engrams" });

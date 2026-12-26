@@ -1573,6 +1573,23 @@ a.topbar-crumb:hover {
   color: var(--muted);
 }
 
+/* Under the words of an artifact, which are one link and cannot hold others. */
+.page-row > .tag-links {
+  padding: 0 14px 10px 100px;
+}
+
+.files-page .page-row > .tag-links {
+  padding: 0 8px 8px 86px;
+}
+
+.page-row-pick > .tag-links {
+  flex-basis: 100%;
+}
+
+.files-page .page-row-pick > .tag-links {
+  padding-left: 110px;
+}
+
 /* On a phone the words take the whole width; kind and age go below them. */
 @media (max-width: 560px) {
   .page-row-link:has(> .artifact-kind) {
@@ -1583,6 +1600,18 @@ a.topbar-crumb:hover {
   .artifact-kind + .page-row-text {
     order: -1;
     flex-basis: 100%;
+  }
+
+  .page-row > .tag-links {
+    padding-left: 14px;
+  }
+
+  .files-page .page-row > .tag-links {
+    padding-left: 4px;
+  }
+
+  .files-page .page-row-pick > .tag-links {
+    padding-left: 28px;
   }
 }
 
@@ -2717,8 +2746,70 @@ a.topbar-crumb:hover {
   border-top: 1px solid var(--hairline);
 }
 
-.reading-tag,
-.index-tag {
+.tag-links,
+.tag-editor,
+.tag-editor form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag-links {
+  font-size: var(--text-xs);
+}
+
+.tag-editor {
+  margin-bottom: 14px;
+}
+
+.tag-editor .notice {
+  flex-basis: 100%;
+}
+
+.tag-editor .ed-tag-chip a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tag-editor .ed-tag-chip a:hover {
+  color: var(--accent);
+}
+
+a.reading-tag {
+  max-width: 180px;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.reading-tag:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Beside a long file name the tags give way as well. */
+.files-row > .tag-links {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.files-row > .tag-links > a {
+  min-width: 0;
+}
+
+a.files-name {
+  text-decoration: none;
+}
+
+.tagged-title {
+  margin: 0 0 12px;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.reading-tag {
   font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 19px;
@@ -5557,6 +5648,7 @@ button.jumpstart-remove:hover:not(:disabled) {
 
 .page-row-pick {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 }
 
@@ -5618,7 +5710,8 @@ button.jumpstart-remove:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-.files-move select {
+.files-move select,
+.files-move input {
   flex: 1;
   min-width: 0;
 }
@@ -5680,6 +5773,16 @@ button.jumpstart-remove:hover:not(:disabled) {
   }
 
   .files-pick ~ .files-row-meta {
+    margin-left: 62px;
+  }
+
+  .files-row > .tag-links {
+    flex: 1 1 100%;
+    order: 1;
+    margin: 4px 0 0 38px;
+  }
+
+  .files-row > .files-pick ~ .tag-links {
     margin-left: 62px;
   }
 }

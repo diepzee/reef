@@ -448,3 +448,30 @@ async def test_an_editor_by_share_cannot_set_tags(world):
         tags=["x"],
     )
     assert await refused(call) == "artifact_tags_shared"
+
+
+async def test_the_website_offers_the_tags_a_space_uses(api, world, reader):
+    """Those of all three kinds, most used first, and only of one's own spaces."""
+    alice, _, _ = world
+    await save_as(caller_for(alice), "team", "a.md", "x", tags=["car", "Zoo"])
+    await save_as(caller_for(alice), "team", "log.md", "x", tags=["log"])
+    file = f"team/file/{(await store(alice, 'team')).object_key}"
+    await change(alice, file, add=["Insurance", "car"])
+    await keep(alice, tags=["insurance", "Car"])
+    await keep(alice, tags=["insurance"])
+    await keep(alice, "personal", tags=["mine"])
+
+    async def offered(person) -> dict:
+        """Ask for the tags.
+
+        :param person: who is signed in
+        :returns: the tags per space
+        """
+        _login(api, person)
+        answer = await api.get("/api/tags")
+        assert answer.status_code == 200
+        return answer.json()["tags"]
+
+    team = ["car", "insurance", "Zoo"]
+    assert await offered(alice) == {"team": team, "personal": ["mine"]}
+    assert await offered(reader) == {"team": team}
