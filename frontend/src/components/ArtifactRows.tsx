@@ -6,6 +6,7 @@ import { kindName } from "../artifactSvg";
 import { relativeTime } from "../relativeTime";
 import { artifactUrl } from "../resourceUrls";
 import type { ArtifactMeta } from "../types";
+import { TagLinks } from "./Tags";
 
 export { kindName };
 
@@ -63,6 +64,7 @@ export function ArtifactRows({ artifacts, showSpace = false, folderMark, pick }:
               {relativeTime(artifact.updated_at)}
             </span>
           </Link>
+          <TagLinks tags={artifact.tags} most={4} />
         </li>
       ))}
     </ul>

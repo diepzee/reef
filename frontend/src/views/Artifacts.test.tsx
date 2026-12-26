@@ -203,3 +203,20 @@ test("a viewer sees the folders but selects and changes nothing", async () => {
   expect(document.querySelector("[draggable=true]")).toBeNull();
   expect(screen.queryByRole("button", { name: "Folder actions" })).toBeNull();
 });
+
+test("several artifacts are tagged at once, and an address can hold the search", async () => {
+  artifacts = [{ ...made("a", "home", "Costs"), tags: ["car"] }, { ...made("b", "home", "Route"), tags: ["car"] }, made("c", "home", "Car")];
+  spaces = [{ space: "home", writable: true, total_files: 0, unsorted_files: 0, total_artifacts: 3, unsorted_artifacts: 3, folders: [] }];
+  show("/artifacts?q=%23car");
+  expect(await screen.findAllByRole("link", { name: "car" })).toHaveLength(2);
+  expect(titles()).toEqual(["Costs", "Route"]);
+  fireEvent.click(await screen.findByLabelText("Select Costs"));
+  fireEvent.click(screen.getByLabelText("Select Route"));
+  fireEvent.click(screen.getByText("Tag…"));
+  fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "bills" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add tag" }));
+  await waitFor(() => expect(screen.queryByLabelText("Tag")).toBeNull());
+  expect(sent).toEqual([
+    ["POST", "/api/tags", { refs: ["home/artifact/a", "home/artifact/b"], add: ["bills"] }],
+  ]);
+});

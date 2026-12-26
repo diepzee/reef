@@ -26,6 +26,7 @@ import { Link } from "react-router-dom";
 
 import { spaceConnections } from "../spaceGraph";
 import type { EngramMeta, SpaceIndex } from "../types";
+import { matchesWords } from "../useArtifacts";
 
 export interface EngramNode {
   id: string;
@@ -935,18 +936,14 @@ function computeEngramLabels(
   return result;
 }
 
-/** The ids of the engrams with every word of a search in their name, text, tags or space. */
+/** The ids of the engrams with every word of a search in their name, text, tags or space; `#car` asks for a tag. */
 function findEngrams(spaces: SpaceIndex[], search: string): Set<string> {
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   return new Set(
     spaces.flatMap((space) =>
       space.engrams
-        .filter((engram) => {
-          const text = [space.alias, engram.path, engram.title, engram.description, ...engram.tags]
-            .join(" ")
-            .toLowerCase();
-          return words.every((word) => text.includes(word));
-        })
+        .filter((engram) =>
+          matchesWords({ ...engram, title: `${space.alias} ${engram.path} ${engram.title}` }, search),
+        )
         .map((engram) => nodeKey(space.alias, engram.path)),
     ),
   );

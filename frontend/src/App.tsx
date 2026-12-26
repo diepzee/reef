@@ -21,6 +21,7 @@ import DreamJournal from "./views/DreamJournal";
 import SharedArtifactView from "./views/SharedArtifactView";
 import SignedOut from "./views/SignedOut";
 import SpaceView from "./views/SpaceView";
+import Tagged from "./views/Tagged";
 
 /** Everything that requires a session: shell chrome plus the inner routes. */
 function AuthedApp() {
@@ -33,6 +34,7 @@ function AuthedApp() {
           <Route path="/artifacts" element={<Artifacts />} />
           <Route path="/shared/:shareId" element={<SharedArtifactView />} />
           <Route path="/files" element={<Files />} />
+          <Route path="/tags" element={<Tagged />} />
           <Route path="/export" element={<ExportView />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/memory" element={<Memory />} />

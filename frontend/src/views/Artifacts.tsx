@@ -9,6 +9,7 @@ import { ArtifactRows } from "../components/ArtifactRows";
 import { SHARE_LEVEL_LABELS } from "../components/ArtifactShares";
 import { ListGroup, ListToolbar } from "../components/ListToolbar";
 import { MoveTo } from "../components/MoveTo";
+import { TagMany } from "../components/Tags";
 import { relativeTime } from "../relativeTime";
 import type { ArtifactMeta } from "../types";
 import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
@@ -60,18 +61,18 @@ function counts(names: string[]): { value: string; label: string; count: number 
 export default function Artifacts() {
   const { artifacts, error } = useArtifacts();
   const { shared, error: sharedError } = useSharedArtifacts();
-  const [search, setSearch] = useState("");
   const [kind, setKind] = useState("");
   const [sort, setSort] = useState<Sort>("newest");
   const [groupChoice, setGroupChoice] = useState<Group | null>(null);
   const [folded, setFolded] = useState<Set<string>>(new Set());
   // In the address, as on the Files page, so a link and the back button work.
   const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") ?? "");
   const space = params.get("space") ?? "";
   const folder = params.get("folder") ?? "";
   const { spaces: folderSpaces, failed: foldersFailed } = useFolders(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [moving, setMoving] = useState(false);
+  const [doing, setDoing] = useState<"move" | "tag" | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -119,7 +120,7 @@ export default function Artifacts() {
 
   function clearSelection() {
     setSelected(new Set());
-    setMoving(false);
+    setDoing(null);
   }
 
   function toggle(id: string) {
@@ -191,20 +192,35 @@ export default function Artifacts() {
               {problem}
             </div>
           )}
-          {chosen.length > 0 && !moving && (
+          {chosen.length > 0 && !doing && (
             <div className="files-move">
               <span>
                 {chosen.length} {chosen.length === 1 ? "artifact" : "artifacts"} selected
               </span>
-              <button type="button" className="primary" disabled={busy} onClick={() => setMoving(true)}>
+              <button type="button" className="primary" disabled={busy} onClick={() => setDoing("move")}>
                 Move to…
+              </button>
+              <button type="button" disabled={busy} onClick={() => setDoing("tag")}>
+                Tag…
               </button>
               <button type="button" onClick={clearSelection}>
                 Clear
               </button>
             </div>
           )}
-          {chosen.length > 0 && moving && (
+          {chosen.length > 0 && doing === "tag" && (
+            <TagMany
+              what="artifact"
+              things={chosen.map((item) => `${item.space}/artifact/${item.artifact}`)}
+              spaces={[...new Set(chosen.map((item) => item.space))]}
+              onDone={() => {
+                clearSelection();
+                announceFoldersChanged();
+              }}
+              onCancel={() => setDoing(null)}
+            />
+          )}
+          {chosen.length > 0 && doing === "move" && (
             <MoveTo
               what="artifact"
               count={chosen.length}
@@ -218,7 +234,7 @@ export default function Artifacts() {
                   }),
                 )
               }
-              onCancel={() => setMoving(false)}
+              onCancel={() => setDoing(null)}
             />
           )}
           <ListToolbar

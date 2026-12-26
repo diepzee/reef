@@ -1,6 +1,7 @@
 /** Human-readable access to the same body-free index the assistant uses. */
 
 import { ResourceLink } from "../components/ResourceLink";
+import { TagLinks } from "../components/Tags";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -117,11 +118,7 @@ export default function IndexView() {
                         <code>{engram.path}</code>
                       </div>
                       <div className="index-page-meta muted">
-                        {engram.tags.map((tag) => (
-                          <span key={tag} className="index-tag">
-                            {tag}
-                          </span>
-                        ))}
+                        <TagLinks tags={engram.tags} />
                         <span>v{engram.version}</span>
                         <span>{engram.size.toLocaleString()} chars</span>
                       </div>

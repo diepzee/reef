@@ -15,6 +15,8 @@ import { ArtifactRows } from "../components/ArtifactRows";
 import { FileMark, type FileMarkType } from "../components/FileMark";
 import { ListGroup, ListToolbar } from "../components/ListToolbar";
 import { MoveTo } from "../components/MoveTo";
+import { TagEditor, TagLinks, TagMany } from "../components/Tags";
+import type { Tagged } from "../tags";
 import { inFolder, matchesWords, useArtifacts } from "../useArtifacts";
 import { FileFolders } from "./FileFolders";
 import { FOLDERS_CHANGED, announceFoldersChanged, useFolders } from "../useFolders";
@@ -38,6 +40,7 @@ export interface LibraryFile {
   engram: { path: string; title: string } | null;
   dropped: boolean;
   folder?: { id: string; path: string; name: string } | null;
+  tags?: string[];
   /** Where a search found the file; absent or null without a search. */
   /** True when the server holds a small picture of the file. */
   thumbnail?: boolean;
@@ -452,6 +455,11 @@ export function groupFiles(
   return Array.from(byDate.values());
 }
 
+/** How the server names a file when its tags change. */
+function refOf(file: LibraryFile): string {
+  return `${file.space}/file/${file.key}`;
+}
+
 /** Unique React key and DOM identifier suffix for a single file row. */
 function rowKeyOf(file: LibraryFile): string {
   return `${file.space}/${file.key}`;
@@ -523,6 +531,7 @@ function FileRow({
       >
         {name.text}
       </button>
+      <TagLinks tags={file.tags} most={2} />
       <div className="files-row-meta">
         {noteMatch && <span>{noteMatch}</span>}
         {attention && <span className={`files-attention-${attention.tone}`}>{attention.label}</span>}
@@ -612,12 +621,17 @@ function FilePreview({
   onClose,
   onStep,
   onMove,
+  mayWrite,
+  onTags,
 }: {
   file: LibraryFile;
   onClose: () => void;
   /** Go to the file above (-1) or below (1) in the list. */
   onStep: (by: number) => void;
   onMove?: () => void;
+  mayWrite: boolean;
+  /** The file's tags after a change. */
+  onTags: (tags: string[]) => void;
 }) {
   const kind = kindOf(file);
   const name = displayNameOf(file);
@@ -673,6 +687,15 @@ function FilePreview({
           {file.dropped ? "Added from a file drop." : "No description."}
         </p>
       )}
+
+      <TagEditor
+        key={refOf(file)}
+        thing={refOf(file)}
+        space={file.space}
+        tags={file.tags}
+        mayWrite={mayWrite}
+        onChange={onTags}
+      />
 
       <dl className="files-detail-facts">
         <div>
@@ -753,7 +776,8 @@ export default function Files() {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moveKeys, setMoveKeys] = useState<string[] | null>(null);
-  const [query, setQuery] = useState("");
+  const [tagging, setTagging] = useState(false);
+  const [query, setQuery] = useState(params.get("q") ?? "");
   const [kind, setKind] = useState<FileKind | "">("");
   const [sort, setSort] = useState<FileSort>("newest");
   const [groupChoice, setGroupChoice] = useState<FileGroup | null>(null);
@@ -791,6 +815,7 @@ export default function Files() {
     search.current += 1;
     setSelected(new Set());
     setMoveKeys(null);
+    setTagging(false);
     const queryChanged = prevQuery.current !== query;
     prevQuery.current = query;
     setLoading(true);
@@ -849,6 +874,18 @@ export default function Files() {
   /** Move files by their immutable storage keys. */
   async function moveFiles(keys: string[], id: string | null) {
     await change(() => apiSend("POST", "/api/files/move", { keys, folder_id: id }));
+  }
+
+  /** Put changed tags in the list as it stands, so no file moves or goes. */
+  function showTags(tagged: Tagged[]) {
+    const now = new Map(tagged.map((each) => [each.ref, each.tags]));
+    setListing(
+      (shown) =>
+        shown && {
+          ...shown,
+          files: shown.files.map((file) => ({ ...file, tags: now.get(refOf(file)) ?? file.tags })),
+        },
+    );
   }
 
   /** Load the next page and append unseen rows without duplicating shifted entries. */
@@ -943,6 +980,9 @@ export default function Files() {
   const shownFiles = groups.flatMap((group) =>
     effectiveGroup !== "none" && collapsedGroups.has(group.id) ? [] : group.files,
   );
+  const chosen = (listing?.files ?? []).filter((file) => selected.has(file.key));
+  const mayChange = (file: LibraryFile) =>
+    folderSpaces.some((item) => item.space === file.space && item.writable);
   const previewed = shownFiles.find((file) => rowKeyOf(file) === previewKey) ?? null;
 
   /** Preview the file above or below the one that is open. */
@@ -996,13 +1036,29 @@ export default function Files() {
         shown={listing && listing.total}
       />
       {foldersFailed && <div className="notice">Could not load folders.</div>}
-      {selected.size > 0 && !moveKeys && (
+      {tagging && chosen.length > 0 && (
+        <TagMany
+          what="file"
+          things={chosen.map(refOf)}
+          spaces={[...new Set(chosen.map((file) => file.space))]}
+          onDone={(tagged) => {
+            showTags(tagged);
+            setSelected(new Set());
+            setTagging(false);
+          }}
+          onCancel={() => setTagging(false)}
+        />
+      )}
+      {selected.size > 0 && !moveKeys && !tagging && (
         <div className="files-move">
           <span>
             {selected.size} {selected.size === 1 ? "file" : "files"} selected
           </span>
           <button type="button" className="primary" disabled={busy} onClick={() => setMoveKeys([...selected])}>
             Move to…
+          </button>
+          <button type="button" disabled={busy} onClick={() => setTagging(true)}>
+            Tag…
           </button>
           <button type="button" onClick={() => setSelected(new Set())}>
             Clear
@@ -1145,7 +1201,7 @@ export default function Files() {
                         noteMatch={matchHint(file)}
                         onToggle={() => toggleRow(key)}
                         selected={selected.has(file.key)}
-                        onSelect={folderSpaces.some((item) => item.space === file.space && item.writable) && !busy ? () => setSelected((previous) => {
+                        onSelect={mayChange(file) && !busy ? () => setSelected((previous) => {
                           const next = new Set(previous);
                           if (next.has(file.key)) next.delete(file.key); else next.add(file.key);
                           return next;
@@ -1177,7 +1233,9 @@ export default function Files() {
           file={previewed}
           onClose={() => setPreviewKey(null)}
           onStep={stepPreview}
-          onMove={folderSpaces.some((item) => item.space === previewed.space && item.writable) && !busy ? () => setMoveKeys([previewed.key]) : undefined}
+          onMove={mayChange(previewed) && !busy ? () => setMoveKeys([previewed.key]) : undefined}
+          mayWrite={mayChange(previewed)}
+          onTags={(tags) => showTags([{ ref: refOf(previewed), tags }])}
         />
       )}
     </div>

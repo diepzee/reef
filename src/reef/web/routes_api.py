@@ -35,6 +35,7 @@ from reef.access import (
     AccessDenied,
     Principal,
     ReadOnlyMembership,
+    alias_map,
     arm,
     resolve_space,
 )
@@ -94,7 +95,7 @@ from reef.spaces import (
     rename_space,
     space_owner,
 )
-from reef.tags import TagsRefused
+from reef.tags import TagsRefused, tags_in_use
 from reef.web.requests import (
     CsrfRejected,
     Unauthenticated,
@@ -1548,6 +1549,18 @@ async def _move_artifacts(request: Request, principal: Principal) -> dict:
     return await folders.move_artifacts(principal, artifact_ids, _move_target(payload))
 
 
+async def _list_tags(request: Request, principal: Principal) -> dict:
+    """List the tags in use, to offer them to somebody who types one.
+
+    :param request: the incoming request, unused
+    :param principal: the authenticated person
+    :returns: ``tags``: per space that has any, its tags with the most used first
+    """
+    aliases = await alias_map(principal)
+    used = await tags_in_use()
+    return {"tags": {aliases[space]: used[space] for space in used if space in aliases}}
+
+
 async def _change_tags(request: Request, principal: Principal) -> dict:
     """Add tags to engrams, files and artifacts, and take tags off, all or nothing.
 
@@ -1674,6 +1687,7 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/folders/{folder_id}", methods=["DELETE"])(
         api(_delete_folder, retry_on_deadlock=True)
     )
+    mcp.custom_route("/api/tags", methods=["GET"])(api(_list_tags))
     mcp.custom_route("/api/tags", methods=["POST"])(
         api(_change_tags, retry_on_deadlock=True)
     )
