@@ -6,13 +6,12 @@
  * Fetches the signed-in person once on mount and shows them in the top
  * right corner, at every width, through `AccountMenu`.
  *
- * Also owns the single shared `MembersSheet` instance: the space header
- * (`SpaceView`'s whobar), the sidebar's active-space avatar stack, and
- * (from Task 6) the page header all need to open "the" members sheet for
+ * Also owns the single shared `MembersSheet` instance: the page of a space and
+ * the header of an engram both need to open "the" members sheet for
  * whatever space they're showing, and there must only ever be one sheet
  * mounted at a time. `MembersSheetContext` (its own module — see
- * `useMembersSheet.ts` — so `Sidebar.tsx` can import the hook without an
- * `AppShell` <-> `Sidebar` circular import) hands every descendant an
+ * `useMembersSheet.ts`, so a page can import the hook without importing
+ * `AppShell`) hands every descendant an
  * `openMembers(space)` callback; the sheet itself renders here, keyed by
  * the space it's showing so switching spaces resets its local state (the
  * v1 stale-disclosure lesson — see `MembersSheet`'s docstring). Closing

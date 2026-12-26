@@ -240,6 +240,24 @@ async def test_every_word_must_be_found_in_any_order(api, world):
     assert await names(api, q="october dishwasher") == []
 
 
+async def test_a_file_is_found_by_its_name_and_a_page_together(api, world):
+    """As an engram is by its title and body, and a word to leave out counts too."""
+    alice, _, _ = world
+    read = await file(alice, "boiler-manual.txt", "From the shop")
+    async with transaction_scope():
+        await arm(caller_for(alice).principal)
+        for number, text in ((1, "For the kitchen."), (2, "Serviced in October.")):
+            await FilePage(
+                attachment_id=read.id, number=number, text=text, reader="plain"
+            ).save()
+    _login(api, alice)
+    [found] = (await listed(api, q="boiler october"))["items"]
+    assert (found["match"], found["page"]) == ("text", 2)
+    assert await names(api, q="boiler november") == []
+    assert await names(api, q="october -kitchen") == ["boiler-manual.txt"]
+    assert await names(api, q="october -manual") == []
+
+
 async def test_part_of_a_word_is_enough_in_a_name(api, world):
     """Somebody who is still typing sees the list narrow, and signs are literal."""
     alice, _, _ = world

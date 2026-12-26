@@ -39,7 +39,7 @@ mock.module("../api", () => ({
   ApiError: FakeApiError,
   apiSend: (method: string, path: string, body?: unknown) => {
     sent.push({ method, path, body });
-    return Promise.resolve(response());
+    return new Promise((resolve) => resolve(response()));
   },
   apiGet: (path: string) => {
     if (path === "/api/folders") return Promise.resolve({ spaces: folders });
@@ -271,6 +271,22 @@ test("what is dropped on a folder moves there, and on the tray out of any folder
     ["/api/artifacts/move", { artifacts: ["a1"], folder_id: "house" }],
     ["/api/files/move", { keys: ["f2"], folder_id: null }],
   ]);
+});
+
+test("a drop that is refused says why", async () => {
+  response = () => {
+    throw new FakeApiError(404, "not_found", "that artifact is gone");
+  };
+  renderSpace("trip");
+  fireEvent.drop(await screen.findByRole("link", { name: /House/ }), {
+    dataTransfer: { getData: () => JSON.stringify({ files: [], artifacts: ["a1"] }) },
+  });
+  expect((await screen.findByRole("alert")).textContent).toContain("that artifact is gone");
+});
+
+test("beside what is in no folder stand the folders to drop it on", async () => {
+  renderSpace("trip", "?folder=unsorted");
+  await waitFor(() => expect(chips()).toEqual([["House 3", "/s/trip?folder=house"]]));
 });
 
 test("who may only read sees the folders and can change nothing", async () => {

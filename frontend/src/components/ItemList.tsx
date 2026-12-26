@@ -86,7 +86,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
   const [typed, type, query] = useTyped();
   const [sort, setSort] = useState<ItemSort>("newest");
   const { listing, error, loading, showMore, showTags } = useItems({ space, folder, kind, query, sort });
-  const { spaces: folderSpaces } = useFolders(true);
+  const { spaces: folderSpaces } = useFolders();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [doing, setDoing] = useState<"move" | "tag" | null>(null);
@@ -103,7 +103,11 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
     setSelected(new Set());
     setDoing(null);
   }
-  useEffect(clearSelection, [space, folder, kind, query]);
+  useEffect(() => {
+    clearSelection();
+    setProblem(null);
+    setPreviewRef(null);
+  }, [space, folder, kind, query]);
 
   const nothingChosen = chosen.length === 0;
   useEffect(() => {
@@ -177,6 +181,8 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
 
   const counts = listing?.kind_counts;
   const everything = counts && counts.engram + counts.artifact + counts.file;
+  // Home shows what others shared apart from this list, so a miss is about one's own spaces.
+  const here = space ? "here" : "in your spaces";
   const narrowed = query !== "" || kind !== "";
 
   return (
@@ -258,10 +264,10 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
         </p>
       )}
       <p role="status" className="sr-only">
-        {listing && query && !loading ? `${listing.total} found` : ""}
+        {listing && query && !loading ? `${listing.total} found ${here}` : ""}
       </p>
-      {listing && items.length === 0 && (
-        <div className="items-empty">{narrowed ? <p>Nothing matches this.</p> : empty}</div>
+      {listing && !loading && !error && items.length === 0 && (
+        <div className="items-empty">{narrowed ? <p>Nothing {here} matches this.</p> : empty}</div>
       )}
 
       {items.length > 0 && (
@@ -306,6 +312,9 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
                           picked: selected.has(ref),
                           toggle: () => toggle(ref),
                           drag: (event) => startDrag(event, moving(selected.has(ref) ? chosen : [item])),
+                          dragged: (event) => {
+                            if (event.dataTransfer.dropEffect !== "none") clearSelection();
+                          },
                         }
                       : undefined
                   }

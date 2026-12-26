@@ -20,7 +20,10 @@ export function FolderChips({ item, folder }: {
   folder: string;
 }) {
   const [over, setOver] = useState<string | null>(null);
-  const inside = item.folders.filter((entry) => entry.parent_id === (folder || null));
+  const [problem, setProblem] = useState<string | null>(null);
+  // What is in no folder waits to be filed, so there the highest folders show too.
+  const parent = folder === "unsorted" ? null : folder || null;
+  const inside = item.folders.filter((entry) => entry.parent_id === parent);
   if (inside.length === 0) return null;
 
   function drop(event: React.DragEvent, destination: string | null) {
@@ -28,8 +31,10 @@ export function FolderChips({ item, folder }: {
     setOver(null);
     const moving = dropped(event);
     if (!moving) return;
+    setProblem(null);
     moveTo(destination, moving)
-      .catch(() => undefined) // The page loads again either way and shows where everything is.
+      .catch((failure: unknown) => setProblem(failure instanceof Error ? failure.message : "Could not move this."))
+      // Also after a failure: one kind may have moved before the other did not.
       .then(announceFoldersChanged);
   }
 
@@ -57,11 +62,18 @@ export function FolderChips({ item, folder }: {
   );
 
   return (
-    <nav className="folder-chips" aria-label="Folders">
-      {inside.map((entry) =>
-        place(entry.id, entry.name, FOLDER, entry.total_file_count + entry.total_artifact_count, entry.path),
+    <>
+      <nav className="folder-chips" aria-label="Folders">
+        {inside.map((entry) =>
+          place(entry.id, entry.name, FOLDER, entry.total_file_count + entry.total_artifact_count, entry.path),
+        )}
+        {folder === "" && place("unsorted", "Not in a folder", TRAY, item.unsorted_files + item.unsorted_artifacts)}
+      </nav>
+      {problem && (
+        <div role="alert" className="notice">
+          {problem}
+        </div>
       )}
-      {folder === "" && place("unsorted", "Not in a folder", TRAY, item.unsorted_files + item.unsorted_artifacts)}
-    </nav>
+    </>
   );
 }

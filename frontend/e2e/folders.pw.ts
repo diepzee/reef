@@ -44,6 +44,7 @@ async function serve(page: Page): Promise<void> {
     for (const id of artifacts) place[id] = folder_id;
     return route.fulfill({ json: { moved: artifacts.length, folder: folder(folder_id) } });
   });
+  await page.route("**/api/files/move", (route) => route.fulfill({ json: { moved: 1, folder: null } }));
   await page.route("**/api/items?*", (route) => {
     const asked = new URL(route.request().url()).searchParams;
     const at = asked.get("folder");
@@ -135,12 +136,16 @@ for (const width of [1280, 390]) {
   });
 }
 
-test("a row dragged to a folder moves there", async ({ page }) => {
+test("an artifact and a file are dragged to a folder", async ({ page }) => {
   await serve(page);
   await page.goto(`${harness.appOrigin}/app/s/personal`);
   const folder = page.getByRole("link", { name: /^Trips/ });
   await page.getByRole("link", { name: /Travel budget/ }).dragTo(folder);
   await expect(page.locator(".item", { hasText: "Travel budget" }).locator(".item-meta")).toContainText("Trips");
+  // A file's name is a button, which some browsers do not drag by themselves.
+  const moved = page.waitForRequest("**/api/files/move");
+  await page.getByRole("button", { name: /tickets.pdf/ }).dragTo(page.getByRole("link", { name: /^Not in a folder/ }));
+  expect((await moved).postDataJSON()).toEqual({ keys: ["attachments/tickets"], folder_id: null });
 });
 
 test("a tick box waits for the pointer, the keyboard, or another tick", async ({ page, browserName }) => {

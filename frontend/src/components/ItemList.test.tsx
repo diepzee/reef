@@ -222,7 +222,7 @@ test("nothing at all, nothing found and a failure each say so", async () => {
   show();
   expect(await screen.findByText("Nothing here yet.")).toBeTruthy();
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
-  expect(await screen.findByText("Nothing matches this.")).toBeTruthy();
+  expect(await screen.findByText("Nothing in your spaces matches this.")).toBeTruthy();
   cleanup();
   answer = () => {
     throw new FakeApiError("server_error");
@@ -326,6 +326,11 @@ test("a dragged row carries itself, or everything ticked", async () => {
     ["application/reef-items", { files: ["attachments/one.txt"], artifacts: ["a1"] }],
   ]);
   expect(row("Plan").getAttribute("draggable")).toBe("false");
+  // Dropped nowhere, the choice stays; dropped on a folder, it is done.
+  fireEvent.dragEnd(row("one.txt"), { dataTransfer: { dropEffect: "none" } });
+  expect(screen.getByText("2 selected")).toBeTruthy();
+  fireEvent.dragEnd(row("one.txt"), { dataTransfer: { dropEffect: "move" } });
+  expect(screen.queryByText("2 selected")).toBeNull();
 });
 
 test("who may only read opens things but ticks, moves and tags nothing", async () => {
@@ -444,4 +449,26 @@ test("a row starts with the image itself, or an icon that says its type when poi
   expect(picture.getAttribute("loading")).toBe("lazy");
   fireEvent.error(picture);
   expect(marks[0]!.firstElementChild!.tagName.toLowerCase()).toBe("svg");
+});
+
+test("another search starts clean: no old problem, no preview, and no word of an empty list too early", async () => {
+  refuse = "/api/files/move";
+  show();
+  fireEvent.click(await screen.findByLabelText("Select one.txt"));
+  fireEvent.click(screen.getByText("Move to…"));
+  fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "house" } });
+  fireEvent.click(screen.getByRole("button", { name: "Move" }));
+  await screen.findByRole("alert");
+  fireEvent.click(screen.getByTitle("two.txt"));
+  answer = () => holding([]);
+  fireEvent.click(screen.getByRole("button", { name: /^Engrams/ }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByRole("complementary")).toBeNull();
+  await screen.findByText("Nothing in your spaces matches this.");
+  let release: (value: unknown) => void = () => {};
+  answer = () => new Promise((resolve) => (release = resolve));
+  fireEvent.click(screen.getByRole("button", { name: /^All/ }));
+  expect(screen.queryByText("Nothing here yet.")).toBeNull();
+  release(holding([file("one.txt")]));
+  expect(await screen.findByTitle("one.txt")).toBeTruthy();
 });

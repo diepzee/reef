@@ -66,11 +66,14 @@ _ALL_SQL = """
 
 #: The stored vector keeps "boiler-manual.pdf" as one word, so the name is split
 #: on punctuation here: "boiler manual" then finds it. That part has no index,
-#: which is fine for one person's spaces.
+#: which is fine for one person's spaces. A page of a file counts together with the
+#: file's name, tags and description; ``any_word`` first picks the pages by index.
 _FOUND_SQL = f"""
     WITH query AS (
         SELECT websearch_to_tsquery('english', {{}}) || websearch_to_tsquery('dutch', {{}})
             AS words, {{}}::text[] AS parts
+    ), any_word AS (
+        SELECT replace(words::text, '&', '|')::tsquery AS words FROM query
     ), things AS MATERIALIZED ({_THINGS}), named AS (
         SELECT things.*,
             to_tsvector('english', regexp_replace(name, '[^[:alnum:]]+', ' ', 'g'))
@@ -78,11 +81,14 @@ _FOUND_SQL = f"""
                 AS name_words
         FROM things
     ), read AS (
-        SELECT file_pages.attachment_id AS id, min(file_pages.number) AS page,
+        SELECT named.id, min(file_pages.number) AS page,
             max(ts_rank(file_pages.search_vector, query.words, 1)) AS rank
-        FROM file_pages CROSS JOIN query
-        WHERE file_pages.search_vector @@ query.words
-        GROUP BY file_pages.attachment_id
+        FROM file_pages CROSS JOIN query CROSS JOIN any_word
+        JOIN named ON named.id = file_pages.attachment_id
+        WHERE file_pages.search_vector @@ any_word.words
+            AND (name_words || tag_words || vector || file_pages.search_vector)
+                @@ query.words
+        GROUP BY named.id
     ), found AS (
         SELECT named.id, kind, folder_id, at, read.page,
             CASE

@@ -97,14 +97,12 @@ function load(): void {
  * The folder trees, shared by every place that shows them, and loaded again
  * after every change. The answer is dropped when no place shows it.
  *
- * @param enabled false skips loading, for places that show no folders now
  * @returns the trees per space, and whether loading failed
  */
-export function useFolders(enabled: boolean): Loaded {
+export function useFolders(): Loaded {
   const [shown, setShown] = useState(loaded);
 
   useEffect(() => {
-    if (!enabled) return;
     if (listeners.size === 0) window.addEventListener(FOLDERS_CHANGED, load);
     listeners.add(setShown);
     setShown(loaded);
@@ -117,7 +115,7 @@ export function useFolders(enabled: boolean): Loaded {
       askedAt = -Infinity;
       latest += 1;
     };
-  }, [enabled]);
+  }, []);
 
   return shown;
 }

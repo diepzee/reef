@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import { wholeApi } from "../testApi";
 
 let feedback = "";
+let indexError: string | null = null;
 let shared: unknown[] = [];
 let engrams: unknown[] = [];
 
@@ -28,6 +29,10 @@ mock.module("../api", () => ({
   },
 }));
 
+mock.module("../IndexProvider", () => ({
+  useIndex: () => ({ index: null, rawIndex: null, error: indexError, refresh: () => Promise.resolve() }),
+}));
+
 const { default: Home } = await import("./Home");
 
 function show(address = "/") {
@@ -36,6 +41,7 @@ function show(address = "/") {
 
 beforeEach(() => {
   feedback = "";
+  indexError = null;
   shared = [{
     share_id: "sh-1", title: "Team roadmap", description: "Milestones", kind: "react", version: 2,
     created_at: "2026-12-24T07:08:29Z", level: "edit",
@@ -94,4 +100,10 @@ test("the first steps are offered while they are not done", async () => {
   feedback = "waiting";
   show();
   expect((await screen.findByText(/first answer/)).closest("a")!.getAttribute("href")).toBe("/connect");
+});
+
+test("spaces that could not be loaded are explained", () => {
+  indexError = "Could not load your spaces.";
+  show();
+  expect(screen.getByText("Could not load your spaces.")).toBeTruthy();
 });

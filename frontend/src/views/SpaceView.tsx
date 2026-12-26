@@ -66,7 +66,7 @@ export default function SpaceView() {
   const folder = useSearchParams()[0].get("folder") ?? "";
   const navigate = useNavigate();
   const { index, error } = useIndex();
-  const { spaces, failed } = useFolders(true);
+  const { spaces, failed } = useFolders();
 
   const home = spaces.find((entry) => entry.space === space);
   const open = home?.folders.find((entry) => entry.id === folder);

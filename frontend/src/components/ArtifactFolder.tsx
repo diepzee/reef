@@ -11,7 +11,7 @@ export function ArtifactFolder({ space, id, folder }: {
   /** The folder's path as the page loaded it; empty when it is in none. */
   folder: string;
 }) {
-  const { spaces } = useFolders(true);
+  const { spaces } = useFolders();
   const [path, setPath] = useState(folder);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

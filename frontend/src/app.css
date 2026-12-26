@@ -4471,11 +4471,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   color: var(--ink);
 }
 
-.menu-button-active {
-  background: var(--subtle);
-  color: var(--ink);
-}
-
 .menu-caret {
   flex: none;
   fill: none;
@@ -4511,12 +4506,6 @@ button.jumpstart-remove:hover:not(:disabled) {
 
 .menu-list-right {
   right: 0;
-}
-
-.menu-heading {
-  padding: 8px 9px 3px;
-  font-size: var(--text-xs);
-  color: var(--muted);
 }
 
 .menu-item {
@@ -4556,13 +4545,6 @@ button.jumpstart-remove:hover:not(:disabled) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.menu-item-count {
-  flex: none;
-  font-weight: 400;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .folder-chip {

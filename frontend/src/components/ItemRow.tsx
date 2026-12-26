@@ -58,7 +58,7 @@ export function ItemRow({ item, showSpace, folder, open, onPreview, pick }: {
   open: boolean;
   onPreview: (file: LibraryFile) => void;
   /** Lets the person tick the row and drag it; absent where they may not. */
-  pick?: { picked: boolean; toggle: () => void; drag: (event: React.DragEvent) => void };
+  pick?: { picked: boolean; toggle: () => void; drag: (event: React.DragEvent) => void; dragged: (event: React.DragEvent) => void };
 }) {
   const thing = thingOf(item);
   const name = nameOf(item);
@@ -72,7 +72,7 @@ export function ItemRow({ item, showSpace, folder, open, onPreview, pick }: {
   );
 
   return (
-    <li className={`item ${open ? "item-open" : ""}`} draggable={Boolean(pick)} onDragStart={pick?.drag}>
+    <li className={`item ${open ? "item-open" : ""}`} draggable={Boolean(pick)} onDragStart={pick?.drag} onDragEnd={pick?.dragged}>
       {pick && (
         <input type="checkbox" className="files-pick" aria-label={`Select ${name}`} checked={pick.picked} onChange={pick.toggle} />
       )}

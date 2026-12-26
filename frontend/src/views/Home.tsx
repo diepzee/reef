@@ -7,8 +7,10 @@ import { apiGet } from "../api";
 import { ItemList } from "../components/ItemList";
 import { SharedWithYou } from "../components/SharedWithYou";
 import { UsedLately } from "../components/UsedLately";
+import { useIndex } from "../IndexProvider";
 
 export default function Home() {
+  const { error } = useIndex();
   const [setup, setSetup] = useState(false);
   useEffect(() => {
     let active = true;
@@ -34,6 +36,9 @@ export default function Home() {
         <strong>Get your first answer from Reef →</strong>
         <span className="muted">Save a fact, connect an assistant and check what it remembers.</span>
       </Link>}
+
+      {/* Without the index the sidebar has no spaces, and this says why. */}
+      {error && <div className="notice">{error}</div>}
 
       <ItemList
         what="everything"
