@@ -4,7 +4,7 @@ import asyncio
 import io
 
 import pytest
-from conftest import MemoryStore, _login, caller_for, store_as
+from conftest import MemoryStore, _login, caller_for, store_as, things_of
 from filefixtures import encrypted_pdf, scan_image, text_pdf
 from PIL import Image
 
@@ -243,13 +243,13 @@ async def test_the_page_gets_the_thumbnail_only_for_who_may_see_the_file(
     ask = {"space": "personal", "key": file.object_key}
 
     _login(api, household["wouter"])
-    listed = (await api.get("/api/files")).json()["files"]
+    listed = await things_of(api, "file")
     assert [entry["thumbnail"] for entry in listed] == [False]
     assert (await api.get("/api/files/thumbnail", params=ask)).status_code == 404
 
     await drain("test")
     await drain("thumbnail:test")
-    listed = (await api.get("/api/files")).json()["files"]
+    listed = await things_of(api, "file")
     assert [entry["thumbnail"] for entry in listed] == [True]
     answer = await api.get("/api/files/thumbnail", params=ask)
     assert answer.status_code == 200
@@ -275,7 +275,7 @@ async def test_files_recovers_an_old_storage_failure(api, household):
             MAKE_THUMBNAIL,
         )
     _login(api, household["wouter"])
-    assert (await api.get("/api/files")).status_code == 200
+    await things_of(api, "file")
     await drain("test")
     assert await _jobs(me.principal) == [[file.id], [file.id]]
     assert await _state(me.principal, file.id) is None

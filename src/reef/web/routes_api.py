@@ -25,6 +25,7 @@ from reef import (
     dreams,
     filetext,
     folders,
+    items,
     library,
     memory_settings,
     onboarding,
@@ -46,7 +47,6 @@ from reef.artifacts import (
     artifacts_from,
     delete_artifact,
     get_artifact,
-    list_artifacts,
     versions_of,
 )
 from reef.attachments import S3ObjectStore, erase_objects, get_attachment
@@ -746,16 +746,6 @@ async def _get_artifact(request: Request, principal: Principal) -> Response | di
     return found or JSONResponse({"error": "not_found"}, status_code=404)
 
 
-async def _list_artifacts(request: Request, principal: Principal) -> dict:
-    """List the artifacts of every space the person may read.
-
-    :param request: the incoming request, unused
-    :param principal: the authenticated person
-    :returns: ``artifacts``, as :func:`reef.artifacts.list_artifacts` shapes them
-    """
-    return {"artifacts": await list_artifacts(principal)}
-
-
 async def _artifact_versions(request: Request, principal: Principal) -> Response | dict:
     """List one artifact's versions, without their sources.
 
@@ -1340,18 +1330,14 @@ async def _delete_account(request: Request, principal: Principal) -> Response:
     return response
 
 
-async def _list_files(request: Request, principal: Principal) -> dict:
-    """Return the file library: stored files the person can see.
+async def _list_items(request: Request, principal: Principal) -> dict:
+    """List engrams, files and artifacts together, or search them.
 
     :param request: the incoming request, with optional ``space``, ``q``,
-        ``kind``, ``folder``, ``subfolders``, ``sort``, ``limit`` and
-        ``offset`` query parameters
+        ``kind``, ``folder``, ``sort``, ``limit`` and ``offset``
     :param principal: the authenticated person
-    :raises BadRequest: when ``limit`` or ``offset`` is not a number,
-        ``offset`` is out of range, or ``kind``, ``folder``, ``subfolders``
-        or ``sort`` is unknown
-    :returns: ``total``, ``files``, ``spaces``, ``space_counts`` and
-        ``kind_counts``
+    :raises BadRequest: when one of them cannot be read
+    :returns: what :func:`reef.items.list_items` returns
     """
     params = request.query_params
     try:
@@ -1359,39 +1345,29 @@ async def _list_files(request: Request, principal: Principal) -> dict:
         offset = int(params.get("offset", "0"))
     except ValueError:
         raise BadRequest("'limit' and 'offset' must be numbers") from None
-    # The database refuses an offset beyond its integer range; no library
-    # is anywhere near this large, so such a number is a mistake.
-    if not 0 <= offset <= 1_000_000:
-        raise BadRequest("'offset' is out of range")
+    if limit < 1 or offset < 0:
+        raise BadRequest("'limit' or 'offset' is out of range")
     kind = params.get("kind") or None
-    if kind is not None and kind not in library.KINDS:
-        raise BadRequest(f"'kind' must be one of {', '.join(library.KINDS)}")
-    folder = (params.get("folder") or "").strip() or None
-    if folder is not None and folder != folders.UNSORTED:
+    if kind is not None and kind not in items.KINDS:
+        raise BadRequest(f"'kind' must be one of {', '.join(items.KINDS)}")
+    sort = params.get("sort") or "newest"
+    if sort not in items.SORTS:
+        raise BadRequest(f"'sort' must be one of {', '.join(items.SORTS)}")
+    folder = params.get("folder") or None
+    if folder not in (None, folders.UNSORTED):
         try:
             UUID(folder)
         except ValueError:
             raise BadRequest("'folder' must be a folder id or 'unsorted'") from None
-    raw_sub = (params.get("subfolders") or "").strip().lower()
-    if raw_sub in {"", "0", "false"}:
-        subfolders = False
-    elif raw_sub in {"1", "true"}:
-        subfolders = True
-    else:
-        raise BadRequest("'subfolders' must be 'true' or 'false'")
-    sort = params.get("sort") or "newest"
-    if sort not in library.SORTS:
-        raise BadRequest(f"'sort' must be one of {', '.join(library.SORTS)}")
-    # People who open Files directly may never load the assistant index.
+    # People who open the website may never load the assistant's index.
     if not offset and await thumbnails.lacking(principal, limit=1):
         await filetext.request_backfill(principal)
-    return await library.list_files(
+    return await items.list_items(
         principal,
         space=params.get("space") or None,
         query=params.get("q", ""),
         kind=kind,
         folder=folder,
-        subfolders=subfolders,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -1574,7 +1550,7 @@ async def _used_lately(request: Request, principal: Principal) -> dict:
         with its kind, its space and what the link to it needs
     """
     aliases = await alias_map(principal)
-    items = []
+    used = []
     for row in await usage.used_lately(principal, USED_LATELY):
         item = {"kind": row["kind"], "space": aliases[row["space_id"]]}
         match row["kind"]:
@@ -1592,8 +1568,8 @@ async def _used_lately(request: Request, principal: Principal) -> dict:
                     "title": row["title"],
                     "artifact_kind": row["artifact_kind"],
                 }
-        items.append(item)
-    return {"items": items}
+        used.append(item)
+    return {"items": used}
 
 
 async def _change_tags(request: Request, principal: Principal) -> dict:
@@ -1701,7 +1677,6 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["GET"])(
         api(_get_artifact)
     )
-    mcp.custom_route("/api/artifacts", methods=["GET"])(api(_list_artifacts))
     mcp.custom_route("/api/artifacts/move", methods=["POST"])(api(_move_artifacts))
     mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["DELETE"])(
         api(_delete_artifact)
@@ -1727,7 +1702,7 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/tags", methods=["POST"])(
         api(_change_tags, retry_on_deadlock=True)
     )
-    mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
+    mcp.custom_route("/api/items", methods=["GET"])(api(_list_items))
     mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))
     mcp.custom_route("/api/files/thumbnail", methods=["GET"])(api(_file_thumbnail))
     mcp.custom_route("/api/files/move", methods=["POST"])(

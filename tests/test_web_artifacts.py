@@ -2,7 +2,7 @@
 
 from uuid import uuid4
 
-from conftest import _login, caller_for, save_as
+from conftest import _login, caller_for, save_as, things_of
 
 from reef.methods.artifacts import keep_artifact
 from reef.methods.maintain import correct
@@ -57,9 +57,8 @@ async def test_the_list_holds_what_a_person_may_read_newest_first(api, world, gr
     await keep(alice, "personal", "Private")
     first, second = await keep(alice, title="First"), await keep(alice, title="Second")
     await change(alice, first)
-    assert (await api.get("/api/artifacts")).status_code == 401
     _login(api, bob)
-    found = (await api.get("/api/artifacts")).json()["artifacts"]
+    found = await things_of(api, "artifact")
     assert [item["artifact"] for item in found] == [first, second]
     updated = found[0].pop("updated_at")
     assert updated and found[0] == {
@@ -73,7 +72,7 @@ async def test_the_list_holds_what_a_person_may_read_newest_first(api, world, gr
         "folder": None,
     }
     _login(api, carol)
-    assert (await api.get("/api/artifacts")).json() == {"artifacts": []}
+    assert await things_of(api, "artifact") == []
 
 
 async def test_history_names_each_version_newest_first(api, world, graph):
@@ -159,7 +158,7 @@ async def test_a_viewer_reads_and_cannot_write(api, world, graph):
     await change(alice, artifact)
     address = f"/api/artifacts/team/{artifact}"
     _login(api, bob)
-    assert len((await api.get("/api/artifacts")).json()["artifacts"]) == 1
+    assert len(await things_of(api, "artifact")) == 1
     assert (await api.get(f"{address}/versions")).status_code == 200
     back = await api.post(f"{address}/restore", json={"version": 1}, headers=CSRF)
     assert (back.status_code, back.json()["error"]) == (403, "read_only")

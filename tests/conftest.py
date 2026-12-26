@@ -914,6 +914,19 @@ class MemoryStore:
         self.objects.pop(key, None)
 
 
+async def things_of(api, kind: str, **params) -> list[dict]:
+    """Read the website's one list, and keep the things of one kind.
+
+    :param api: the web client, signed in
+    :param kind: ``engram``, ``file`` or ``artifact``
+    :param params: further query parameters
+    :returns: what the website shows of each, in order
+    """
+    answer = await api.get("/api/items", params={"kind": kind, **params})
+    assert answer.status_code == 200, answer.text
+    return [item[kind] for item in answer.json()["items"]]
+
+
 async def store_as(
     caller: Caller,
     space: str,
