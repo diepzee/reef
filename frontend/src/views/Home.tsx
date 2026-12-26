@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 
 import { AvatarStack } from "../components/Avatar";
 import { SpaceGraph } from "../components/SpaceGraph";
+import { UsedLately } from "../components/UsedLately";
 import { useIndex } from "../IndexProvider";
 import { useMembers } from "../useMembers";
 import { getSpacesView, setSpacesView, type SpacesView } from "../spacesView";
@@ -151,6 +152,8 @@ export default function Home() {
       {spaces !== null && spaces.length === 0 && (
         <p className="muted">No spaces yet.</p>
       )}
+
+      <UsedLately />
 
       {view === "graph" && spaces && spaces.length > 0 && <SpaceGraph spaces={spaces} />}
 
