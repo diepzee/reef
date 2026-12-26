@@ -189,90 +189,49 @@ test("a space unfolds into its engrams, artifacts and files, and leaves out what
   expect(kinds()).toEqual([["Engrams1", "/index?space=home"]]);
 });
 
-test("the space and the kind you are in are open, until you fold them", async () => {
+test("nothing in a space opens any further", async () => {
   filled();
   renderSidebar("/files?space=trip&folder=Rome");
-  expect((await screen.findByTitle("Rome")).closest(".side-folder-line")!.className).toContain("active");
-  // Only the kind on screen: the engrams stay folded.
+  await screen.findByText("Files", { selector: ".side-kind span" });
+  expect(kinds()).toHaveLength(3);
   expect(screen.queryByText("route.md")).toBeNull();
-  // The page of all files is another page, so only the folder is marked.
-  expect(document.querySelectorAll(".side-item.active, .side-row.active")).toHaveLength(0);
-  fireEvent.click(screen.getByRole("button", { name: "Collapse Files in trip" }));
   expect(screen.queryByTitle("Rome")).toBeNull();
-  // What is folded away is marked by the row that holds it.
-  expect(document.querySelector(".side-row.active")!.textContent).toBe("Files7");
-  cleanup();
-  renderSidebar("/files?space=trip&folder=Rome");
-  await screen.findByRole("button", { name: "Expand Files in trip" });
-  cleanup();
+  const arrows = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+  expect(arrows).toEqual(["Collapse Spaces", "Collapse trip", "Expand home"]);
+});
+
+test("one row is marked, on every page of a space", async () => {
+  for (const [path, marked] of [
+    ["/files?space=trip&folder=Rome", "Files7"],
+    ["/artifacts?space=trip", "Artifacts3"],
+    ["/s/trip/artifact/a1", "Artifacts3"],
+    ["/index?space=trip", "Engrams2"],
+    ["/s/trip/engram/route.md", "Engrams2"],
+    ["/s/trip/new", "Engrams2"],
+    ["/s/trip", "trip"],
+    ["/s/trip/", "trip"],
+  ]) {
+    filled();
+    renderSidebar(path);
+    await screen.findByText("Artifacts", { selector: ".side-kind span" });
+    expect([...document.querySelectorAll(".side-item.active, .side-row.active")].map((row) => row.textContent)).toEqual([marked!]);
+    cleanup();
+  }
+});
+
+test("a space that you fold stays folded, and is then marked itself", () => {
+  filled();
   renderSidebar("/s/trip/engram/route.md");
-  expect(screen.getByText("route.md").className).toContain("active");
-  expect(document.querySelectorAll(".side-row.active")).toHaveLength(0);
   fireEvent.click(screen.getByRole("button", { name: "Collapse trip" }));
+  expect(kinds()).toEqual([]);
   expect(document.querySelector(".side-row.active")!.textContent).toBe("trip");
-});
-
-/** Hold something over `row` for as long as the steps add up to, in milliseconds. */
-function hold(row: Element, steps: number[], type = "application/reef-files") {
-  for (const step of steps) {
-    clock += step;
-    fireEvent.dragOver(row, { dataTransfer: { types: [type] } });
-  }
-}
-let clock = 1000;
-
-test("a closed row opens when a file is held over it, not when it passes", async () => {
-  filled();
-  const now = Date.now;
-  Date.now = () => clock;
-  try {
-    renderSidebar("/files");
-    await screen.findByText("7");
-    const row = screen.getByText("trip").closest(".side-row")!;
-    hold(row, [0, 200]);
-    // Away for a while, and over it again: that is a new start.
-    hold(row, [5000, 200]);
-    expect(kinds()).toEqual([]);
-    hold(row, [200, 200]);
-    expect(kinds()).toHaveLength(3);
-    // Files go in the folders under Files, and nowhere under the other two.
-    for (const link of document.querySelectorAll(".side-kind")) hold(link.closest(".side-row")!, [5000, 300, 300]);
-    expect(screen.getAllByTitle("Rome")).toHaveLength(1);
-    expect(screen.queryByText("route.md")).toBeNull();
-  } finally {
-    Date.now = now;
-  }
-});
-
-test("a dragged link opens nothing", async () => {
-  filled();
-  const now = Date.now;
-  Date.now = () => clock;
-  try {
-    renderSidebar("/files");
-    await screen.findByText("7");
-    hold(screen.getByText("trip").closest(".side-row")!, [0, 300, 300], "text/uri-list");
-    expect(kinds()).toEqual([]);
-  } finally {
-    Date.now = now;
-  }
-});
-
-test("what the sidebar does not list is marked by the row that would hold it", async () => {
-  filled();
-  renderSidebar("/s/trip/engram/meta/persona.md");
-  expect(document.querySelector(".side-row.active")!.textContent).toBe("Engrams2");
-  cleanup();
-  renderSidebar("/files?space=trip&folder=gone");
-  await screen.findByTitle("Rome");
-  expect(document.querySelector(".side-row.active")!.textContent).toBe("Files7");
 });
 
 test("the page you are on has its row, also when the space has none of that kind", async () => {
   filled();
   renderSidebar("/files?space=home");
   await screen.findByText("7");
-  expect(document.querySelector(".side-row.active")!.textContent).toBe("Files0");
+  expect(document.querySelector(".side-kind.active")!.textContent).toBe("Files0");
 });
 
 test("the narrow bar marks one place", () => {

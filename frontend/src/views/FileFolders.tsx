@@ -2,8 +2,8 @@
  * The head of the Files and the Artifacts page: the open folder is the title,
  * the title is the folder picker, and "⋯" holds what can be done with folders.
  *
- * The tree itself also lives in the sidebar, under "Files" and "Artifacts". This one is what
- * remains usable on a phone and when the sidebar is folded away.
+ * The picker has the whole tree. Below the title, `FolderRow` shows the folders
+ * at the place that is open, to go into and to drop things on.
  *
  * A folder is a record only: filing, moving or renaming never touches a
  * stored file or an artifact. The server decides who may change what; `writable` only
@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { apiSend } from "../api";
+import { FolderRow } from "../components/FolderRow";
 import { Menu, MenuCaret, MenuGroup, MenuItem } from "../components/Menu";
 import type { FileFolder, FolderPage, FolderSpace } from "../useFolders";
 
@@ -218,6 +219,8 @@ export function FileFolders({
           </Menu>
         )}
       </div>
+
+      {activeSpace && <FolderRow what={what} item={activeSpace} folder={folder} />}
 
       {draft?.kind === "create" && (
         <NameField
