@@ -279,7 +279,9 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
             # The list of a space opens a file; its actual request reaches the real
             # attachment lookup, then the local signed-URL stand-in.
             await page.goto(f"{origin}/app/s/{encoded_space}")
-            await page.get_by_role("button", name="File: local file.txt", exact=True).click()
+            await page.get_by_role(
+                "button", name="File: local file.txt", exact=True
+            ).click()
             requests.clear()
             async with context.expect_page() as opened:
                 await page.get_by_role("link", name="Open file", exact=True).click()
