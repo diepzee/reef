@@ -215,7 +215,7 @@ test("several artifacts are tagged at once, and an address can hold the search",
   fireEvent.click(screen.getByText("Tag…"));
   fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "bills" } });
   fireEvent.click(screen.getByRole("button", { name: "Add tag" }));
-  await waitFor(() => expect(screen.queryByLabelText("Tag")).toBeNull());
+  await waitFor(() => expect(screen.queryByLabelText("Tag") === null).toBe(true));
   expect(sent).toEqual([
     ["POST", "/api/tags", { refs: ["home/artifact/a", "home/artifact/b"], add: ["bills"] }],
   ]);

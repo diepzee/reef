@@ -69,7 +69,7 @@ test("adds and removes a tag, and shows what the server kept", async () => {
   expect(field.value).toBe("");
   answer = () => Promise.resolve({ tagged: [{ ref: "team/file/k", tags: ["insurance"] }] });
   fireEvent.click(screen.getByRole("button", { name: "Remove tag car" }));
-  await waitFor(() => expect(screen.queryByRole("link", { name: "car" })).toBeNull());
+  await waitFor(() => expect(screen.queryByRole("link", { name: "car" }) === null).toBe(true));
   expect(sent).toEqual([
     { method: "POST", path: "/api/tags", body: { refs: ["team/file/k"], add: ["#insurance", "house"] } },
     { method: "POST", path: "/api/tags", body: { refs: ["team/file/k"], remove: ["car"] } },
