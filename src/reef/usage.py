@@ -70,13 +70,18 @@ _ACTIVATION_SQL = (
 )
 
 
+#: What a use was of, whichever of the three it is.
+_ANY_SUBJECT = "coalesce(engram_id, attachment_id, artifact_id)"
+
+
 def _uses_sql(column: str) -> str:
     """Select one person's uses, each numbered from its subject's latest one.
 
     The SQL takes the person; a caller may add a condition before closing the
     subquery.
 
-    :param column: a column of :data:`SUBJECTS`, never a caller's text
+    :param column: a column of :data:`SUBJECTS` or :data:`_ANY_SUBJECT`, never
+        a caller's text
     :returns: an open subquery with the subject as ``subject_id``
     """
     return (
@@ -274,3 +279,37 @@ async def current_activations(
         subject_ids,
     )
     return {row["subject_id"]: float(row["activation"]) for row in rows}
+
+
+async def used_lately(principal: Principal, limit: int) -> list[dict]:
+    """List what the principal used most and most recently, of all three kinds.
+
+    Leaves out Reef's own engrams, which an assistant reads in every
+    conversation, and files that never arrived.
+
+    :param principal: the person whose use counts
+    :param limit: how many at most
+    :returns: what each is, where it is and what it is called, the most active
+        first
+    """
+    await arm(principal)
+    return await EngramAccess.raw(
+        "SELECT i.kind, i.space_id, i.id, e.path, coalesce(e.title, a.title) AS title, "
+        "a.kind AS artifact_kind, f.object_key, f.filename, f.mime "
+        "FROM (SELECT subject_id, "
+        + _ACTIVATION_SQL
+        + " AS activation FROM "
+        + _uses_sql(_ANY_SUBJECT)
+        + ") AS uses GROUP BY subject_id) AS used "
+        "JOIN items i ON i.id = used.subject_id "
+        "LEFT JOIN engrams e ON e.id = i.id "
+        "LEFT JOIN attachments f ON f.id = i.id "
+        "LEFT JOIN artifacts a ON a.id = i.id "
+        "WHERE e.path NOT LIKE 'meta/%' OR f.status = 'ready' OR a.id IS NOT NULL "
+        "ORDER BY used.activation DESC, i.id LIMIT {}",
+        get_settings().usage.min_age_hours,
+        -get_settings().usage.decay,
+        get_settings().usage.window,
+        principal.person_id,
+        limit,
+    )

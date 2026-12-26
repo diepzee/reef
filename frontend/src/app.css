@@ -1082,6 +1082,76 @@ a.topbar-crumb:hover {
   font-size: var(--text-sm);
 }
 
+/* Used lately, on Home: one row, which scrolls where it does not fit */
+.used {
+  margin-bottom: 18px;
+}
+
+.used h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.used ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.used li {
+  flex: 1 0 168px;
+  max-width: 260px;
+  min-width: 0;
+}
+
+.used-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  color: inherit;
+  text-decoration: none;
+}
+
+.used-item:hover {
+  border-color: var(--hairline-strong);
+  background: var(--ground);
+}
+
+.used-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.used-text {
+  display: grid;
+  min-width: 0;
+}
+
+.used-title,
+.used-where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.used-title {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.used-where {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
 /* Spaces Grid view */
 .tile-grid {
   list-style: none;

@@ -1561,6 +1561,41 @@ async def _list_tags(request: Request, principal: Principal) -> dict:
     return {"tags": {aliases[space]: used[space] for space in used if space in aliases}}
 
 
+#: How many things Home shows as used lately: one row on a wide screen.
+USED_LATELY = 6
+
+
+async def _used_lately(request: Request, principal: Principal) -> dict:
+    """List what the person used lately, for the row on Home.
+
+    :param request: the incoming request, unused
+    :param principal: the authenticated person
+    :returns: ``items``: at most :data:`USED_LATELY`, the most used first, each
+        with its kind, its space and what the link to it needs
+    """
+    aliases = await alias_map(principal)
+    items = []
+    for row in await usage.used_lately(principal, USED_LATELY):
+        item = {"kind": row["kind"], "space": aliases[row["space_id"]]}
+        match row["kind"]:
+            case "engram":
+                item |= {"path": row["path"], "title": row["title"]}
+            case "file":
+                item |= {
+                    "key": row["object_key"],
+                    "filename": row["filename"],
+                    "mime": row["mime"],
+                }
+            case _:
+                item |= {
+                    "id": str(row["id"]),
+                    "title": row["title"],
+                    "artifact_kind": row["artifact_kind"],
+                }
+        items.append(item)
+    return {"items": items}
+
+
 async def _change_tags(request: Request, principal: Principal) -> dict:
     """Add tags to engrams, files and artifacts, and take tags off, all or nothing.
 
@@ -1687,6 +1722,7 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/folders/{folder_id}", methods=["DELETE"])(
         api(_delete_folder, retry_on_deadlock=True)
     )
+    mcp.custom_route("/api/used-lately", methods=["GET"])(api(_used_lately))
     mcp.custom_route("/api/tags", methods=["GET"])(api(_list_tags))
     mcp.custom_route("/api/tags", methods=["POST"])(
         api(_change_tags, retry_on_deadlock=True)
