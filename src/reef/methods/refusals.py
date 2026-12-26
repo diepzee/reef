@@ -22,6 +22,7 @@ from reef.links import RelationRefused
 from reef.methods import MESSAGES, MethodError
 from reef.promotion import PromotionError
 from reef.relations import InvalidRelations
+from reef.tags import TagsRefused
 
 #: The code for each refusal of an engram write.
 ENGRAM_REFUSALS: dict[type[Exception], str] = {
@@ -55,14 +56,14 @@ def refusals(path: str | None = None) -> Iterator[None]:
         raise MethodError("unknown_space") from None
     except (ArtifactRefused, PromotionError) as error:
         raise MethodError(error.code) from None
-    except RelationRefused as error:
-        raise MethodError(
-            error.code, f"{error.target}: {MESSAGES[error.code]}"
-        ) from None
-    except InvalidRelations as error:
+    except (TagsRefused, InvalidRelations) as error:
         message = MESSAGES[error.code]
         raise MethodError(
             error.code, f"{path}: {message}" if path else message
+        ) from None
+    except RelationRefused as error:
+        raise MethodError(
+            error.code, f"{error.target}: {MESSAGES[error.code]}"
         ) from None
     except tuple(ENGRAM_REFUSALS) as error:
         code = ENGRAM_REFUSALS[type(error)]

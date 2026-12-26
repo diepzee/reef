@@ -19,6 +19,7 @@ from datetime import UTC, date, datetime
 from io import BytesIO
 from pathlib import Path
 from typing import Protocol
+from uuid import UUID
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import yaml
@@ -53,6 +54,7 @@ from reef.models import (
 )
 from reef.shares import export_shares, shared_export
 from reef.spaces import display_names, member_names
+from reef.tags import tags_of
 
 _NO_TEXT = (None, "not_read")
 """The ``text_status`` values of a file that holds no pages: never looked at,
@@ -156,13 +158,17 @@ async def _export_rows(
 
 
 def _file_metadata(
-    file: Attachment, engram_paths: dict[object, str], folders: dict[object, dict]
+    file: Attachment,
+    engram_paths: dict[object, str],
+    folders: dict[object, dict],
+    tags: dict[UUID, list[str]],
 ) -> dict:
     """Render portable metadata for one stored file.
 
     :param file: the file
     :param engram_paths: the path of each engram, by id
     :param folders: what :func:`reef.folders.folder_paths` returns
+    :param tags: what :func:`reef.tags.tags_of` returns
     :returns: its metadata; ``folder`` is None for Unsorted
     """
     return {
@@ -173,6 +179,7 @@ def _file_metadata(
         "description": file.description,
         "engram_path": engram_paths.get(file.engram_id),
         "folder": folders.get(file.folder_id, {}).get("path"),
+        "tags": tags.get(file.id, []),
         "status": file.status,
         "text_status": file.text_status,
         "created": file.created_at.isoformat(),
@@ -221,6 +228,7 @@ async def _current_artifacts(
     )
     sources = await sources_of(principal, [row["version_id"] for row in rows])
     folders = await folder_paths(space_ids)
+    tags = await tags_of([row["id"] for row in rows])
     found: dict[object, list[dict]] = {}
     for row in rows:
         found.setdefault(row["space_id"], []).append(
@@ -230,6 +238,7 @@ async def _current_artifacts(
                 "kind": row["kind"],
                 "folder": folders.get(row["folder_id"], {}).get("path"),
                 "description": row["description"],
+                "tags": tags.get(row["id"], []),
                 "based_on": sources.get(row["version_id"], []),
                 "version": row["version"],
                 "source": row["source"],
@@ -273,6 +282,7 @@ async def _dump_artifacts(
             [version.author_id for version in versions if version.author_id]
         )
         space = aliases[artifact.space_id]
+        tags = (await tags_of([artifact.id])).get(artifact.id, [])
         for version in versions:
             path = (
                 f"spaces/{space}/artifacts/{artifact.id}/{version.number}."
@@ -289,6 +299,7 @@ async def _dump_artifacts(
                     "kind": artifact.kind,
                     "folder": folders.get(artifact.folder_id, {}).get("path"),
                     "description": version.description,
+                    "tags": tags,
                     "message": version.message,
                     "author": authors.get(version.author_id),
                     "channel": version.channel,
@@ -387,6 +398,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
         files_by_space[file.space_id].append(file)
     engram_paths = {engram.id: engram.path for engram in engrams}
     folders = await folder_paths([space.id for space in spaces])
+    tags = await tags_of([file.id for file in files])
     artifacts = await _current_artifacts(principal, [space.id for space in spaces])
     grants = await export_shares(principal, [space.id for space in spaces])
     received = await shared_export(principal) if alias is None else []
@@ -413,7 +425,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
                         _engram_payload(engram) for engram in engrams_by_space[space.id]
                     ],
                     "files": [
-                        _file_metadata(file, engram_paths, folders)
+                        _file_metadata(file, engram_paths, folders, tags)
                         for file in files_by_space[space.id]
                     ],
                     **(
@@ -442,6 +454,7 @@ async def build_markdown_archive(
     alias_by_space = aliases
     engram_paths = {engram.id: engram.path for engram in engrams}
     folders = await folder_paths([space.id for space in spaces])
+    tags = await tags_of([file.id for file in files])
     output = BytesIO()
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
         archive.writestr(
@@ -473,7 +486,7 @@ async def build_markdown_archive(
                     [
                         {
                             "space": alias_by_space[file.space_id],
-                            **_file_metadata(file, engram_paths, folders),
+                            **_file_metadata(file, engram_paths, folders, tags),
                         }
                         for file in files
                     ]
@@ -511,6 +524,7 @@ async def build_full_dump(
     engram_by_id = {engram.id: engram for engram in engrams}
     engram_paths = {engram.id: engram.path for engram in engrams}
     folders = await folder_paths([space.id for space in spaces])
+    tags = await tags_of([file.id for file in files])
 
     revisions = (
         await Revision.select(
@@ -623,7 +637,7 @@ async def build_full_dump(
         for file in files:
             metadata = {
                 "space": alias_by_space[file.space_id],
-                **_file_metadata(file, engram_paths, folders),
+                **_file_metadata(file, engram_paths, folders, tags),
             }
             # One file's pages at a time, so the text of every file is never
             # held at once. The principal is armed, so only pages of a

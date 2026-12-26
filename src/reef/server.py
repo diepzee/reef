@@ -55,7 +55,7 @@ from reef import calllog, telemetry
 from reef.auth import current_principal
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.limits import MAX_BATCH, MIN_SECRET_LENGTH
+from reef.limits import MAX_BATCH, MIN_SECRET_LENGTH, TAG_BATCH
 from reef.methods import (
     Caller,
     Method,
@@ -66,6 +66,7 @@ from reef.methods import (
     connector,
     find,
     maintain,
+    tagging,
 )
 from reef.methods import comments as comment_methods
 from reef.methods import share as sharing
@@ -363,9 +364,10 @@ def _register(
         if parts_shell is not None and get_settings().search.parts:
             shell = parts_shell
         assert inspect.iscoroutinefunction(shell), "tool shell must be async"
-        # Expand the shared limit before FastMCP reads the tool description.
+        # Expand the shared limits before FastMCP reads the tool description.
         if shell.__doc__:
-            shell.__doc__ = shell.__doc__.replace("{MAX_BATCH}", str(MAX_BATCH))
+            for word, limit in (("MAX_BATCH", MAX_BATCH), ("TAG_BATCH", TAG_BATCH)):
+                shell.__doc__ = shell.__doc__.replace(f"{{{word}}}", str(limit))
         tool = FunctionTool.from_function(
             shell, name=public_name, annotations=annotations
         )
@@ -830,6 +832,7 @@ async def store_file(
     description: str,
     engram: str | None = None,
     folder: str | None = None,
+    tags: list[str] | None = None,
 ) -> dict:
     """Keep a document or an image, with a description to find it by.
 
@@ -847,6 +850,7 @@ async def store_file(
     :param engram: the path of an engram in the same space that the file
         belongs to
     :param folder: folder path such as house/contracts; missing folders are created
+    :param tags: tags to find it by; prefer tags already in use
     """
     return await _run(
         capture.store_file,
@@ -858,7 +862,30 @@ async def store_file(
         description=description,
         engram=engram,
         folder=folder,
+        tags=tags,
     )
+
+
+@_destructive("Tag")
+async def tag(
+    reason: Reason = "",
+    *,
+    refs: list[str],
+    add: list[str] | None = None,
+    remove: list[str] | None = None,
+) -> dict:
+    """Add tags to engrams, files and artifacts, or take tags off them.
+
+    Use it when the person asks to tag or label things. One call may mix all
+    three kinds, and changes everything or nothing. Text stays as it is.
+    recall finds a tag as a word, and #tag finds only what has it. Prefer
+    tags already in use to new ones, and short ones.
+
+    :param refs: up to {TAG_BATCH} refs as recall gives them; not a share:<id>
+    :param add: tags to add, without #
+    :param remove: tags to take off
+    """
+    return await _run(tagging.tag, reason, refs=refs, add=add, remove=remove)
 
 
 @_destructive("Comment on artifact")
@@ -923,12 +950,13 @@ async def keep_artifact(
     expected_version: int | None = None,
     keeps_data: bool | None = None,
     folder: str | None = None,
+    tags: list[str] | None = None,
 ) -> dict:
     """Keep a chart, diagram, web page or document you made, exactly as written.
 
     Use it when the person asks to keep one, so that any assistant of theirs
-    can open it later. Describe it concretely: only the title and the
-    description are searched, never the source. Ask before putting one in a
+    can open it later. Describe it concretely: only the title, the
+    description and the tags are searched, never the source. Ask before putting one in a
     shared space. For a small change to a kept one use correct; to replace it
     whole, give artifact and expected_version.
 
@@ -965,6 +993,8 @@ async def keep_artifact(
     :param folder: folder path such as house/contracts, shared with files;
         missing folders are created. On a replacement, leaving it out keeps
         the folder and an empty one takes it out
+    :param tags: tags to find it by; prefer tags already in use. On a
+        replacement, leaving them out keeps them and an empty list clears them
     """
     return await _run(
         artifacts.keep_artifact,
@@ -980,6 +1010,7 @@ async def keep_artifact(
         expected_version=expected_version,
         keeps_data=keeps_data,
         folder=folder,
+        tags=tags,
     )
 
 

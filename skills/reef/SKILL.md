@@ -236,6 +236,16 @@ share:<id> ...` or `reef keep-artifact <file> --artifact share:<id>
 
 Link to it from an engram in the same space with `[Moving plan](artifact/<id>)`.
 
+### Tags
+
+Tag engrams, files and artifacts in one call, with the refs `recall` gives.
+Prefer tags already in use. `reef recall '#car'` finds only what has the tag car.
+
+```bash
+reef tag personal/car.md personal/artifact/<id> --add car --remove old \
+  --reason 'asked to tag what is about the car'
+```
+
 ### Comments
 
 `open` includes at most 100 open comments, with `comments_omitted` when more

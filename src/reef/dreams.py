@@ -32,6 +32,7 @@ from reef.models import (
     Revision,
     Space,
 )
+from reef.tags import clean_tag
 
 KINDS = frozenset({"create", "rewrite", "link", "unlink"})
 # A deliberately conservative lexical check, not an entity recogniser. Keep
@@ -647,9 +648,12 @@ async def structural_checks(dream: Dream) -> None:
                 )
             ):
                 raise DreamRefused("merge_missing")
-            if not set(before.tags).issubset(
-                set(after.tags) | (set(merged.tags) if merged else set())
-            ):
+            kept = [*after.tags, *(merged.tags if merged else [])]
+            # Compared as cleaned, because a save cleans the tags it is given.
+            had, has = (
+                {clean_tag(tag).lower() for tag in tags} for tags in (before.tags, kept)
+            )
+            if not had <= has:
                 raise DreamRefused("facts_lost")
             old_text = before.title + "\n" + before.body
             new_text = after.title + "\n" + after.body

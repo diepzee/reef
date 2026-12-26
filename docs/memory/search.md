@@ -28,6 +28,9 @@ One function serves every caller: `search.search_engrams`
    (`_QUERY_SQL`, `_hits_sql`). Any word may match; engrams that hold every
    word come first. Files match on name and description, and with reading
    on, on any of their pages.
+   Tags count as words of the title. A typed `#tag` keeps only what has
+   exactly that tag, and then words alone decide the order. Every tag is
+   cleaned in one place, `tags.clean_tags`, when stored and when typed.
 4. **Meaning.** `_closest` compares the question's vector with the stored
    vectors of every engram piece: one piece for the whole engram and one
    per level 2 or 3 heading, each embedded with title, description and

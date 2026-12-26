@@ -32,7 +32,7 @@ on from page N.
 
 **Artifacts** are charts, diagrams and documents that assistants made and the
 person kept. `load_index` lists the latest. `recall` adds up to three after the
-passages: by title and description, or made from an engram in the answer. They
+passages: by title, description and tags, or made from an engram in the answer. They
 show what was made, not what is true: facts come from engrams.
 
 ## Pick the tool for the request
@@ -49,6 +49,7 @@ show what was made, not what is true: facts come from engrams.
 | A change reverted | `undo` |
 | A document or an image kept | `store_file` |
 | A chart, diagram or document you made, kept | `keep_artifact` |
+| Things tagged, or tags taken off | `tag` |
 
 **Answer with `recall`.** It finds any engram, listed in the index or not.
 Answer from the passages it returns and name where each claim comes from.
@@ -124,6 +125,10 @@ offers the same choices.
 
 **Tag stable, important engrams `core`.** The tag marks importance; it does
 not guarantee a place in the index.
+
+**Tag to find together.** `tag` adds or removes tags on engrams, files and
+artifacts. Prefer tags already in use. In `recall`, `#car` finds only what has
+the tag car.
 
 **Keep files with `store_file`.** Write a concrete description yourself:
 later conversations find and understand the file through it.

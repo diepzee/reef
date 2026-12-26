@@ -45,7 +45,15 @@ from reef.models import (
 )
 from reef.search import _QUERY_SQL, _RANK_NORMALIZATION, words_of
 from reef.spaces import display_names
-from reef.tags import TAG_FILTER, TAGGED, read_query, without_common_words
+from reef.tags import (
+    TAG_FILTER,
+    TAGGED,
+    clean_tags,
+    read_query,
+    set_tags,
+    tags_of,
+    without_common_words,
+)
 
 #: What stands between the space and the id in an artifact's reference.
 ARTIFACT_PREFIX = "artifact/"
@@ -323,6 +331,7 @@ async def save_artifact(
     sources_from: UUID | None = None,
     keeps_data: bool | None = None,
     folder: str | None = None,
+    tags: list[str] | None = None,
     via: AccessKind = AccessKind.WRITE,
 ) -> Artifact:
     """Keep a new artifact, or a further version of one.
@@ -345,9 +354,11 @@ async def save_artifact(
         take over, instead of ``based_on`` or those of the previous version
     :param folder: the path of its folder, whose missing parts are made; empty
         means Unsorted. None leaves an existing artifact where it is
+    :param tags: its tags; None leaves those of an existing artifact
     :param via: how the save counts as a use by this person
     :raises ArtifactRefused: when it cannot be stored as asked
     :raises reef.folders.FolderError: for a folder path that is not one
+    :raises reef.tags.TagsRefused: for a tag that is too long, or too many
     :raises reef.engrams.PrivateContentLeak: for personal text in a shared space
     :raises reef.access.AccessDenied: for a space they cannot reach or write
     :returns: the artifact as it now stands
@@ -407,6 +418,8 @@ async def save_artifact(
     if folder is not None:
         saved.folder_id = folder_id
     await saved.save()
+    if tags is not None:
+        await set_tags(saved.id, clean_tags(tags))
     version = ArtifactVersion(
         id=uuid4(),
         artifact_id=saved.id,
@@ -730,8 +743,8 @@ async def list_artifacts(principal: Principal) -> list[dict]:
     :param principal: the reader
     :returns: per artifact its ``space``, ``artifact`` (the id),
         ``artifact_kind``, ``title``, ``description``, ``version``,
-        ``updated_at`` and ``folder`` (``id``, ``name`` and ``path``, or None
-        for Unsorted), most recently changed first; never its source
+        ``updated_at``, ``tags`` and ``folder`` (``id``, ``name`` and ``path``,
+        or None for Unsorted), most recently changed first; never its source
     """
     aliases = await alias_map(principal)
     if not aliases:
@@ -743,6 +756,7 @@ async def list_artifacts(principal: Principal) -> list[dict]:
         .order_by(Artifact.id)
     )
     paths = await folder_paths(list(aliases))
+    tags = await tags_of([row["id"] for row in rows])
     return [
         {
             "space": aliases[row["space_id"]],
@@ -752,6 +766,7 @@ async def list_artifacts(principal: Principal) -> list[dict]:
             "description": row["description"],
             "version": row["version"],
             "updated_at": row["updated_at"].isoformat(),
+            "tags": tags.get(row["id"], []),
             "folder": (
                 {key: found[key] for key in ("id", "name", "path")}
                 if (found := paths.get(row["folder_id"]))

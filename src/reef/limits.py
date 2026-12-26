@@ -3,6 +3,15 @@
 #: The most engrams written in one call.
 MAX_BATCH = 20
 
+#: The most things tagged in one tool call.
+TAG_BATCH = 20
+
+#: The longest tag in characters. The longest in use had 22 (December 2026).
+TAG_CHARS = 60
+
+#: The most tags on one thing.
+TAGS_MAX = 30
+
 #: File name column width in characters; changing it needs a migration.
 FILENAME_CHARS = 512
 

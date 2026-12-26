@@ -61,8 +61,30 @@ test("search, continuation and staged writes", () => {
   ]);
 });
 
+test("tags repeat, and go with a file or an artifact", (t) => {
+  assert.deepEqual(call("tag", "home/a.md", "home/file/k", "--add", "car", "--add", "insurance", "--remove", "old"), [
+    "tag",
+    { reason: "", refs: ["home/a.md", "home/file/k"], add: ["car", "insurance"], remove: ["old"] },
+  ]);
+  const dir = mkdtempSync(join(tmpdir(), "reef-tag-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "a.txt");
+  writeFileSync(file, "x");
+  const words = ["--description", "d", "--tag", "car", "--tag", "home"];
+  for (const argv of [
+    ["store-file", "home", file, ...words],
+    ["keep-artifact", "home", file, "--title", "t", "--kind", "markdown", ...words],
+  ]) {
+    const [, args] = call(...argv);
+    assert.deepEqual(args.tags, ["car", "home"]);
+    assert.equal(args.tag, undefined);
+  }
+});
+
 test("reject malformed calls before login", () => {
   for (const argv of [
+    ["tag", "home/a.md"],
+    ["tag", "--add", "car"],
     ["recall"],
     ["recall", "1", "2", "3", "4", "5", "6"],
     ["load-index", "--cursor", "next", "--question", "a"],

@@ -28,9 +28,7 @@ from reef.db import transaction_scope
 from reef.methods import Caller
 from reef.models import Engram
 from reef.sections import headings
-
-#: The tag that makes an engram a log.
-LOG_TAG = "log"
+from reef.tags import LOG_TAG
 
 #: A trailing part number in a stem, such as the ``-2`` of ``climbing-log-2``.
 _PART_SUFFIX = re.compile(r"-([1-9]\d*)$")

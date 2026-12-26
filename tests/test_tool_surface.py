@@ -49,6 +49,7 @@ WORKFLOW_TOOLS = {
     "write",
     "store_file",
     "keep_artifact",
+    "tag",
     "correct",
     "undo",
     "forget",
@@ -168,6 +169,7 @@ READ_ONLY = {"load_index", "recall", "brief", "open", "catch_up", "search", "fet
 DESTRUCTIVE = {
     "write",
     "keep_artifact",
+    "tag",
     "correct",
     "undo",
     "forget",

@@ -77,6 +77,7 @@ from reef.invitations import (
 from reef.links import RelationRefused
 from reef.methods import MESSAGES, Caller, MethodError
 from reef.methods.artifacts import read_artifact, undo_artifact
+from reef.methods.tagging import change_tags
 from reef.models import AccessKind, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
@@ -92,6 +93,7 @@ from reef.spaces import (
     rename_space,
     space_owner,
 )
+from reef.tags import TagsRefused
 from reef.web.requests import (
     CsrfRejected,
     Unauthenticated,
@@ -171,18 +173,19 @@ def _optional_str(payload: dict, key: str) -> str | None:
     return value
 
 
-def _optional_tags(payload: dict) -> list[str] | None:
-    """Fetch the optional, nullable ``tags`` field from an engram-save body.
+def _optional_tags(payload: dict, key: str = "tags") -> list[str] | None:
+    """Fetch an optional, nullable list of tags from a parsed JSON body.
 
     :param payload: the parsed request body
+    :param key: the field name
     :raises BadRequest: if present and not a list of strings
     :returns: the tag list, or None if absent or null
     """
-    tags = payload.get("tags")
+    tags = payload.get(key)
     if tags is not None and (
         not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags)
     ):
-        raise BadRequest("'tags' must be a list of strings or null")
+        raise BadRequest(f"{key!r} must be a list of strings or null")
     return tags
 
 
@@ -192,6 +195,10 @@ _FOR_PEOPLE = {
     "read_only": "You can read this space, but not change it.",
     "nothing_to_undo": "This is already the current version.",
     "no_such_version": "This version does not exist.",
+    "tag_log": "Reef sets the tag log itself. You cannot add or remove it here.",
+    "tag_refs": f"Choose 1 to {folders.MOVE_MAX} things to tag.",
+    "protected_path": "This engram belongs to Reef, so it cannot be tagged.",
+    "use_instruct": "This engram belongs to Reef, so it cannot be tagged.",
     "version_conflict": "This was just changed. Reload the page and try again.",
     "private_content": (
         "That version holds text from your personal space, so it cannot come "
@@ -320,11 +327,15 @@ def api(
             return JSONResponse(
                 {"error": error.code, "detail": detail}, status_code=400
             )
+        except TagsRefused as error:
+            return JSONResponse(
+                {"error": error.code, "detail": MESSAGES[error.code]}, status_code=400
+            )
         except ArtifactRefused:
             # Only a deletion raises it here, for an artifact that is not there.
             return JSONResponse({"error": "not_found"}, status_code=404)
         except MethodError as error:
-            if error.code in ("artifact_not_found", "unknown_space"):
+            if error.code in ("artifact_not_found", "not_found", "unknown_space"):
                 return JSONResponse({"error": "not_found"}, status_code=404)
             status = {"read_only": 403, "version_conflict": 409, "private_content": 409}
             return JSONResponse(
@@ -1536,6 +1547,25 @@ async def _move_artifacts(request: Request, principal: Principal) -> dict:
     return await folders.move_artifacts(principal, artifact_ids, _move_target(payload))
 
 
+async def _change_tags(request: Request, principal: Principal) -> dict:
+    """Add tags to engrams, files and artifacts, and take tags off, all or nothing.
+
+    :param request: JSON request with ``refs`` (as the assistant's tools give
+        them), and ``add`` and ``remove`` (lists of tags, each optional)
+    :param principal: the authenticated person
+    :raises BadRequest: when one of them is mistyped
+    :returns: what :func:`reef.methods.tagging.change_tags` returns
+    """
+    payload = await _json_body(request)
+    return await change_tags(
+        Caller(principal=principal, writer="person", session_id=None),
+        _optional_tags(payload, "refs") or [],
+        _optional_tags(payload, "add") or [],
+        _optional_tags(payload, "remove") or [],
+        folders.MOVE_MAX,
+    )
+
+
 async def _dream_journal(request: Request, principal: Principal) -> dict:
     """Return this person's visible dream journal, without engram text.
 
@@ -1642,6 +1672,9 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/folders/{folder_id}", methods=["DELETE"])(
         api(_delete_folder, retry_on_deadlock=True)
+    )
+    mcp.custom_route("/api/tags", methods=["POST"])(
+        api(_change_tags, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/files", methods=["GET"])(api(_list_files))
     mcp.custom_route("/api/files/text", methods=["GET"])(api(_file_text))

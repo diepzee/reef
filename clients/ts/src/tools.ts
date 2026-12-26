@@ -20,15 +20,16 @@ const tools = new Map<string, [string, string, string]>([
   ["remember", ["fact", "space", "Save a fact in the inbox"]],
   ["log", ["space engram", "heading! entry entry-file", "Append a log entry"]],
   ["write", ["space engrams", "message! confirm", "Write a JSON array of engrams atomically"]],
-  ["store-file", ["space file", "description! mime engram folder", "Upload a file with its description"]],
+  ["store-file", ["space file", "description! mime engram folder tag", "Upload a file with its description"]],
   [
     "keep-artifact",
     [
       "space? file",
-      "title! kind! description! message based-on artifact expected-version keeps-data",
+      "title! kind! description! message based-on artifact expected-version keeps-data tag",
       "Keep a chart, diagram, web page or document exactly as written. Kinds: html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     ],
   ],
+  ["tag", ["refs+", "add remove", "Add tags to engrams, files and artifacts, or take them off; repeat --add or --remove for more"]],
   [
     "correct",
     [
@@ -105,7 +106,7 @@ export function namedCall(name: string, args: string[]) {
   const specs = Object.fromEntries(
     options.map((flag) => {
       const key = flag.replace(/!$/, "");
-      return [key, { type: "string" as const, multiple: key === "question" }];
+      return [key, { type: "string" as const, multiple: ["question", "add", "remove", "tag"].includes(key) }];
     }),
   );
   let parsed;
@@ -161,7 +162,14 @@ export function namedCall(name: string, args: string[]) {
     if (shared === Boolean(out.space))
       throw new UsageError("give a space, or --artifact share:<id> without a space");
   }
+  if ("tag" in out) {
+    out.tags = out.tag;
+    delete out.tag;
+  }
   switch (name) {
+    case "tag":
+      if (!("add" in out) && !("remove" in out)) throw new UsageError("tag needs --add or --remove");
+      break;
     case "load-index":
     case "recall": {
       const questions = out.question as string[] | undefined;
