@@ -19,9 +19,9 @@ export function KindShape({ kind, r, className }: { kind: ItemKind; r: number; c
   return <path d={d} className={name} />;
 }
 
-export function KindMark({ kind }: { kind: ItemKind }) {
+export function KindMark({ kind, size = 14 }: { kind: ItemKind; size?: number }) {
   return (
-    <svg className="graph-mark" width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true">
+    <svg className="graph-mark" width={size} height={size} viewBox="-8 -8 16 16" aria-hidden="true">
       <KindShape kind={kind} r={5.5} className="graph-node-dot" />
     </svg>
   );

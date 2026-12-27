@@ -16,8 +16,10 @@ from conftest import (
     things_of,
     wait_for_a_lock,
 )
+from fastmcp import Client
+from mcp.types import Implementation
 
-from reef import searchlog, usage
+from reef import searchlog, server, usage
 from reef.access import arm
 from reef.attachments import S3ObjectStore, delete_attachment
 from reef.config import get_settings
@@ -484,3 +486,37 @@ async def test_opening_what_is_being_deleted_does_not_fail(world, seed, kind):
     await deleting.commit()
     assert await reading == 1
     assert await log(seed, bob) == []
+
+
+@pytest.mark.parametrize("key", ["openai/session", "threadId"])
+async def test_a_use_names_the_assistant_and_the_chat(world, seed, monkeypatch, key):
+    """Returning to a chat makes a new connection, but it is the same chat."""
+    alice, _, _ = world
+
+    async def principal():
+        """Act as Alice."""
+        return caller_for(alice).principal
+
+    monkeypatch.setattr(server, "current_principal", principal)
+    for number, (chat, name) in enumerate(
+        [("one", "unknown"), ("one", "openai-mcp"), ("two", "Claude")]
+    ):
+        info = Implementation(name=name, version="1")
+        async with Client(server.mcp, client_info=info) as client:
+            await client.call_tool(
+                "write",
+                {
+                    "space": "team",
+                    "engrams": [{"path": f"{number}.md", "body": "# A\n\nx"}],
+                    "message": "x",
+                },
+                meta={key: chat},
+            )
+    rows = await seed.fetch(
+        "SELECT client, session_id FROM engram_access ORDER BY accessed_at"
+    )
+    assert [row["client"] for row in rows] == [None, "chatgpt", "claude"]
+    first, again, other = [row["session_id"] for row in rows]
+    assert first == again != other
+    assert len(first) == 32
+    assert first.startswith(usage.CHAT_LABEL)

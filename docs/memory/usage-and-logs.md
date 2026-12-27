@@ -6,8 +6,9 @@ log on since 23 November 2026 (PRs #151, #154).
 
 ## What it does for a person
 
-Almost nothing visible yet. These records exist to measure Reef and to
-let use shape ranking. Since 14 December 2026 search can give a small lift
+Home shows a person their own use (RUG-222): what they use most, and which
+conversations opened or changed what. The records also measure Reef and let use
+shape ranking. Since 14 December 2026 search can give a small lift
 to engrams a person used often and recently, and since RUG-216 to files and
 artifacts too. It is off by default and on in production (RUG-155). Each person can download their own rows, and
 deleting the account deletes them. Nobody else, operators included, reads
@@ -29,8 +30,16 @@ another person's rows.
   a view through a share by somebody outside the space.
 - **Weights** (`usage.WEIGHTS`): a read, write or web edit counts 1; a
   correction and a `remember` count 3 (PR #193).
-- Each row carries a digest of the assistant's session
-  (`current_session_id`).
+- Each row carries a digest of the conversation (`current_session_id`): the
+  app's own chat id where it sends one, otherwise the connection's session.
+- Each row names the assistant (`client`), where Reef knows it. Rows from before
+  28 December 2026 do not.
+- **Conversations on Home** (`home.group`): one app chat id is one conversation,
+  however long the pauses. Uses with only a connection's label belong together
+  when the same assistant leaves less than 30 minutes between them, or when they
+  share that label. Use on the website is not a conversation.
+- **How often on Home:** uses of one thing less than 30 minutes apart count as one
+  time, because an assistant opens a long file piece by piece.
 - **`engram_heat`:** activation per person and engram, the ACT-R
   base-level formula `ln(Σ weight × age^-0.5)` over the
   `REEF_USAGE_WINDOW` (50) most recent uses. The `refresh_activation` job

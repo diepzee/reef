@@ -731,6 +731,7 @@ async def build_full_dump(
                 "via": row["via"],
                 "weight": row["weight"],
                 "session": row["session_id"],
+                "assistant": row["client"],
                 "at": row["accessed_at"],
             }
             for row in await EngramAccess.select()

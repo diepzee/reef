@@ -14,6 +14,7 @@ import json
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, urlencode
 from uuid import UUID
@@ -69,6 +70,7 @@ from reef.engrams import (
 from reef.export import build_full_dump, build_json_export, build_markdown_archive
 from reef.gather_provenance import markings
 from reef.graph import graph_things
+from reef.home import home
 from reef.identity import person_by_email, person_session_epoch
 from reef.invitations import (
     INVITE_BUDGET,
@@ -1347,7 +1349,7 @@ async def _list_items(request: Request, principal: Principal) -> dict:
     """List engrams, files and artifacts together, or search them.
 
     :param request: the incoming request, with optional ``space``, ``q``,
-        ``kind``, ``folder``, ``sort``, ``limit`` and ``offset``
+        ``kind``, ``folder``, ``only``, ``sort``, ``limit`` and ``offset``
     :param principal: the authenticated person
     :raises BadRequest: when one of them cannot be read
     :returns: what :func:`reef.items.list_items` returns
@@ -1366,6 +1368,9 @@ async def _list_items(request: Request, principal: Principal) -> dict:
     sort = params.get("sort") or "newest"
     if sort not in items.SORTS:
         raise BadRequest(f"'sort' must be one of {', '.join(items.SORTS)}")
+    only = params.get("only") or None
+    if only is not None and only not in items.ONLY:
+        raise BadRequest(f"'only' must be one of {', '.join(items.ONLY)}")
     folder = params.get("folder") or None
     if folder not in (None, folders.UNSORTED):
         try:
@@ -1381,6 +1386,7 @@ async def _list_items(request: Request, principal: Principal) -> dict:
         query=params.get("q", ""),
         kind=kind,
         folder=folder,
+        only=only,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -1550,39 +1556,24 @@ async def _list_tags(request: Request, principal: Principal) -> dict:
     return {"tags": {aliases[space]: used[space] for space in used if space in aliases}}
 
 
-#: How many things Home shows as used lately: one row on a wide screen.
-USED_LATELY = 6
+async def _home(request: Request, principal: Principal) -> dict:
+    """Gather what Home shows.
 
-
-async def _used_lately(request: Request, principal: Principal) -> dict:
-    """List what the person used lately, for the row on Home.
-
-    :param request: the incoming request, unused
+    :param request: the incoming request, with ``since``: when yesterday began
+        for the reader, whose time zone the server does not know
     :param principal: the authenticated person
-    :returns: ``items``: at most :data:`USED_LATELY`, the most used first, each
-        with its kind, its space and what the link to it needs
+    :raises BadRequest: when ``since`` is not a time with a zone
+    :returns: what :func:`reef.home.home` returns
     """
-    aliases = await alias_map(principal)
-    used = []
-    for row in await usage.used_lately(principal, USED_LATELY):
-        item = {"kind": row["kind"], "space": aliases[row["space_id"]]}
-        match row["kind"]:
-            case "engram":
-                item |= {"path": row["path"], "title": row["title"]}
-            case "file":
-                item |= {
-                    "key": row["object_key"],
-                    "filename": row["filename"],
-                    "mime": row["mime"],
-                }
-            case _:
-                item |= {
-                    "id": str(row["id"]),
-                    "title": row["title"],
-                    "artifact_kind": row["artifact_kind"],
-                }
-        used.append(item)
-    return {"items": used}
+    try:
+        since = datetime.fromisoformat(request.query_params.get("since", ""))
+        if since.tzinfo is None:
+            raise ValueError("no time zone")
+        # The database keeps local time.
+        since = since.astimezone().replace(tzinfo=None)
+    except (ValueError, OverflowError):
+        raise BadRequest("'since' must be an ISO 8601 time with a zone") from None
+    return await home(principal, since)
 
 
 async def _graph(request: Request, principal: Principal) -> dict:
@@ -1720,7 +1711,7 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/folders/{folder_id}", methods=["DELETE"])(
         api(_delete_folder, retry_on_deadlock=True)
     )
-    mcp.custom_route("/api/used-lately", methods=["GET"])(api(_used_lately))
+    mcp.custom_route("/api/home", methods=["GET"])(api(_home))
     mcp.custom_route("/api/graph", methods=["GET"])(api(_graph))
     mcp.custom_route("/api/tags", methods=["GET"])(api(_list_tags))
     mcp.custom_route("/api/tags", methods=["POST"])(

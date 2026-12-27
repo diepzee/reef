@@ -486,6 +486,7 @@ async def test_a_session_is_stored_as_a_digest_never_as_the_id(
 
     class _Context:
         session_id = "the-real-transport-session-id"
+        request_context = None
 
     monkeypatch.setattr(dependencies, "get_context", lambda: _Context())
     me = principal_for(household["wouter"])

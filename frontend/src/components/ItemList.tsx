@@ -13,7 +13,7 @@ import type { LibraryFile } from "../libraryFile";
 import { fileRef } from "../libraryFile";
 import { moveTo, startDrag, type Moving } from "../moves";
 import { announceFoldersChanged, folderSeenFrom, useFolders } from "../useFolders";
-import { refOf, thingOf, useItems, type Item, type ItemKind, type ItemSort } from "../useItems";
+import { refOf, thingOf, useItems, type Item, type ItemKind, type ItemOnly, type ItemSort } from "../useItems";
 import { FilePreview } from "./FilePreview";
 import { ItemRow } from "./ItemRow";
 import { Menu, MenuCaret, MenuItem } from "./Menu";
@@ -32,15 +32,25 @@ const SORTS: ReadonlyArray<{ value: ItemSort; label: string }> = [
   { value: "name", label: "By name" },
 ];
 
+/** What `?list=` in the address can ask for, on a page that starts with something else. */
+export type ListName = "all" | ItemOnly;
+const LISTS: readonly ListName[] = ["all", "new", "unused"];
+
 /** Typing pauses this long before the list is asked for again. */
 const PAUSE_MS = 200;
 
-/** The words in the box and those in the address, which follow after a pause. */
-function useTyped(): [typed: string, type: (words: string) => void, asked: string] {
+/**
+ * The words in the box and those in the address, which follow after a pause.
+ *
+ * @param starts whether the page has something else to start with
+ */
+function useTyped(starts: boolean): [typed: string, type: (words: string) => void, asked: string] {
   const [params, setParams] = useSearchParams();
   const asked = params.get("q") ?? "";
   const [typed, setTyped] = useState(asked);
   const sent = useRef(asked);
+  // The first words replace what the page starts with, so Back returns to that.
+  const leaving = starts && !["q", "kind", "list"].some((name) => params.get(name));
 
   // A link or the back button changed the address; what was typed did not.
   useEffect(() => {
@@ -59,15 +69,15 @@ function useTyped(): [typed: string, type: (words: string) => void, asked: strin
         if (words) next.set("q", words);
         else next.delete("q");
         return next;
-      }, { replace: true });
+      }, { replace: !leaving });
     }, PAUSE_MS);
     return () => clearTimeout(timer);
-  }, [typed, setParams]);
+  }, [typed, setParams, leaving]);
 
   return [typed, setTyped, asked.trim()];
 }
 
-export function ItemList({ space = "", folder = "", openedPath = "", what, above, empty }: {
+export function ItemList({ space = "", folder = "", openedPath = "", what, start, above, empty }: {
   /** Empty for every space. */
   space?: string;
   /** A folder's id, `unsorted`, or empty. */
@@ -76,16 +86,23 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
   openedPath?: string;
   /** What the search box searches, for its label. */
   what: string;
+  /** What stands below the search box until somebody searches or chooses a list. */
+  start?: ReactNode;
   /** What stands between the kinds and the list. */
-  above?: (shown: { query: string; kind: ItemKind | "" }) => ReactNode;
+  above?: (shown: { query: string; kind: ItemKind | ""; list: ListName | "" }) => ReactNode;
   /** What to say where there is nothing at all. */
   empty: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find((each) => each.value === params.get("kind"))?.value ?? "";
-  const [typed, type, query] = useTyped();
+  const [typed, type, query] = useTyped(start !== undefined);
   const [sort, setSort] = useState<ItemSort>("newest");
-  const { listing, error, loading, showMore, showTags } = useItems({ space, folder, kind, query, sort });
+  const list = (start !== undefined && LISTS.find((each) => each === params.get("list"))) || "";
+  const only = list === "all" ? "" : list;
+  const starting = start !== undefined && !query && !kind && !list;
+  const { listing, error, loading, showMore, showTags } = useItems({
+    space, folder, kind, only, query, sort, wanted: !starting,
+  });
   const { spaces: folderSpaces } = useFolders();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -107,7 +124,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
     clearSelection();
     setProblem(null);
     setPreviewRef(null);
-  }, [space, folder, kind, query]);
+  }, [space, folder, kind, only, query]);
 
   const nothingChosen = chosen.length === 0;
   useEffect(() => {
@@ -119,6 +136,8 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
       const changed = new URLSearchParams(now);
       if (next) changed.set("kind", next);
       else changed.delete("kind");
+      // Without this the page would go back to what it starts with.
+      if (start !== undefined && !next && !query && !list) changed.set("list", "all");
       return changed;
     }, { replace: true });
   }
@@ -183,23 +202,28 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
   const everything = counts && counts.engram + counts.artifact + counts.file;
   // Home shows what others shared apart from this list, so a miss is about one's own spaces.
   const here = space ? "here" : "in your spaces";
-  const narrowed = query !== "" || kind !== "";
+  const narrowed = query !== "" || kind !== "" || only !== "";
+
+  const search = (
+    <div className="items-search">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.75" />
+        <path d="m10.75 10.75 3 3" />
+      </svg>
+      <input
+        type="search"
+        aria-label={`Search ${what}`}
+        placeholder={`Search ${what}`}
+        value={typed}
+        onChange={(event) => type(event.target.value)}
+      />
+    </div>
+  );
+  if (starting) return <div className="items">{search}{start}</div>;
 
   return (
     <div className={`items ${previewing ? "files-previewing" : ""} ${chosen.length > 0 ? "files-picking" : ""}`}>
-      <div className="items-search">
-        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="7" cy="7" r="4.75" />
-          <path d="m10.75 10.75 3 3" />
-        </svg>
-        <input
-          type="search"
-          aria-label={`Search ${what}`}
-          placeholder={`Search ${what}`}
-          value={typed}
-          onChange={(event) => type(event.target.value)}
-        />
-      </div>
+      {search}
       <div className="items-kinds" role="group" aria-label="Kind">
         {[{ value: "" as const, label: "All" }, ...KINDS].map((each) => (
           <button
@@ -215,7 +239,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, above
         ))}
       </div>
 
-      {above?.({ query, kind })}
+      {above?.({ query, kind, list })}
 
       {(problem ?? error) && (
         <div role="alert" className="notice">
