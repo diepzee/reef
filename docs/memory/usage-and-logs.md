@@ -29,8 +29,10 @@ another person's rows.
   a view through a share by somebody outside the space.
 - **Weights** (`usage.WEIGHTS`): a read, write or web edit counts 1; a
   correction and a `remember` count 3 (PR #193).
-- Each row carries a digest of the assistant's session
-  (`current_session_id`).
+- Each row carries a digest of the conversation (`current_session_id`): the
+  app's own chat id where it sends one, otherwise the connection's session.
+- Each row names the assistant (`client`), where Reef knows it. Rows from before
+  28 December 2026 do not.
 - **`engram_heat`:** activation per person and engram, the ACT-R
   base-level formula `ln(Σ weight × age^-0.5)` over the
   `REEF_USAGE_WINDOW` (50) most recent uses. The `refresh_activation` job

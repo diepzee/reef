@@ -510,9 +510,10 @@ class EngramAccess(Table, tablename="engram_access", db=DB):
     not another member's business, so a person sees their own rows and
     nobody else's. See :func:`reef.rls.usage_statements`.
 
-    ``session_id`` groups the uses of one conversation. It is a digest of
-    the transport's session id, never the id itself, and is null where the
-    transport has no session. ``weight`` is how much the use counts toward
+    ``session_id`` groups the uses of one conversation. It is a digest of the
+    app's id for the chat, or of the transport's session id, never the id
+    itself, and is null where there is no session. ``client`` is the assistant,
+    where Reef knows it. ``weight`` is how much the use counts toward
     activation.
     """
 
@@ -532,6 +533,7 @@ class EngramAccess(Table, tablename="engram_access", db=DB):
     via = Varchar(choices=AccessKind, default=AccessKind.READ)
     weight = Real(default=1.0)
     session_id = Varchar(null=True, default=None)
+    client = Varchar(length=20, null=True, default=None)
     accessed_at = Timestamp(default=TimestampNow())
 
 

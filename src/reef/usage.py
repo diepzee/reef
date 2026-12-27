@@ -41,6 +41,7 @@ from reef.config import get_settings
 from reef.db import DB
 from reef.jobs import REFRESH_ACTIVATION, enqueue
 from reef.models import AccessKind, EngramAccess
+from reef.onboarding import client_family
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +54,10 @@ WEIGHTS: dict[AccessKind, float] = {
     AccessKind.WEB: 1.0,
     AccessKind.REMEMBER: 3.0,
 }
+
+#: Where an app puts its own id for the chat in what it sends with a call:
+#: ChatGPT and Codex.
+_CHAT_IDS = ("openai/session", "threadId")
 
 #: What a use can be of: its column in the log and its table.
 SUBJECTS: dict[str, tuple[str, str]] = {
@@ -92,11 +97,16 @@ def _uses_sql(column: str) -> str:
 
 
 def current_session_id() -> str | None:
-    """Return a stable label for the current assistant session, if there is one.
+    """Return a stable label for the current conversation, if there is one.
 
-    A digest of the transport's session id rather than the id itself: the
-    id is what a client presents to continue a session, and there is no
-    reason to keep it in a table.
+    The app's own id for the chat when it sends one with the call, because
+    somebody who returns to a chat gets a new transport session. Otherwise
+    the transport's session id.
+
+    A digest rather than the id itself: the transport's id is what a client
+    presents to continue a session, and there is no reason to keep either in
+    a table. An app could send any chat id, but it only ever groups the rows
+    of the person it is signed in for.
 
     The digest is cut to 32 characters to keep the column short. That is a
     label for grouping, not a security measure.
@@ -107,7 +117,11 @@ def current_session_id() -> str | None:
     try:
         from fastmcp.server.dependencies import get_context
 
-        raw = get_context().session_id
+        context = get_context()
+        request = context.request_context
+        sent = (request.meta and request.meta.model_extra) if request else None
+        chats = [sent[key] for key in _CHAT_IDS if sent and sent.get(key)]
+        raw = str(chats[0]) if chats else context.session_id
     except RuntimeError:
         return None
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
@@ -157,8 +171,8 @@ async def record(
             "WITH member AS MATERIALIZED ("
             f"SELECT 1 FROM memberships m JOIN {table} e ON e.space_id = m.space_id "
             "WHERE e.id = {} AND m.person_id = {} FOR KEY SHARE OF m SKIP LOCKED) "
-            f"INSERT INTO engram_access (id, person_id, {column}, via, weight, session_id) "
-            "SELECT {}, {}, {}, {}, {}, {} "
+            f"INSERT INTO engram_access (id, person_id, {column}, via, weight, session_id, client) "
+            "SELECT {}, {}, {}, {}, {}, {}, {} "
             "WHERE EXISTS (SELECT 1 FROM member) RETURNING id",
             subject_id,
             principal.person_id,
@@ -168,6 +182,7 @@ async def record(
             via.value,
             WEIGHTS[via] if weight is None else weight,
             current_session_id(),
+            client_family(),
         )
     # Broad on purpose: whatever went wrong, the read or write must go on.
     except Exception as error:  # noqa: BLE001
