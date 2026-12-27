@@ -105,7 +105,7 @@ def client_family() -> str | None:
     for family in ("claude", "chatgpt", "codex", "cursor", "gemini", "copilot"):
         if family in name:
             return family
-    return None
+    return "chatgpt" if "openai" in name else None
 
 
 async def successful_call(principal: Principal, hit: bool) -> None:

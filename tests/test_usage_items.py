@@ -499,7 +499,7 @@ async def test_a_use_names_the_assistant_and_the_chat(world, seed, monkeypatch, 
 
     monkeypatch.setattr(server, "current_principal", principal)
     for number, (chat, name) in enumerate(
-        [("one", "unknown"), ("one", "unknown"), ("two", "Claude")]
+        [("one", "unknown"), ("one", "openai-mcp"), ("two", "Claude")]
     ):
         info = Implementation(name=name, version="1")
         async with Client(server.mcp, client_info=info) as client:
@@ -515,7 +515,8 @@ async def test_a_use_names_the_assistant_and_the_chat(world, seed, monkeypatch, 
     rows = await seed.fetch(
         "SELECT client, session_id FROM engram_access ORDER BY accessed_at"
     )
-    assert [row["client"] for row in rows] == [None, None, "claude"]
+    assert [row["client"] for row in rows] == [None, "chatgpt", "claude"]
     first, again, other = [row["session_id"] for row in rows]
     assert first == again != other
     assert len(first) == 32
+    assert first.startswith(usage.CHAT_LABEL)

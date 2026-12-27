@@ -59,6 +59,10 @@ WEIGHTS: dict[AccessKind, float] = {
 #: ChatGPT and Codex.
 _CHAT_IDS = ("openai/session", "threadId")
 
+#: What the label of a conversation starts with when it comes from such an id.
+#: Any other label is of a connection, and an app can open one for every call.
+CHAT_LABEL = "chat-"
+
 #: What a use can be of: its column in the log and its table.
 SUBJECTS: dict[str, tuple[str, str]] = {
     "engram": ("engram_id", "engrams"),
@@ -111,7 +115,8 @@ def current_session_id() -> str | None:
     The digest is cut to 32 characters to keep the column short. That is a
     label for grouping, not a security measure.
 
-    :returns: 32 hexadecimal characters, or None outside an assistant
+    :returns: 32 characters, starting with :data:`CHAT_LABEL` when the app
+        named the chat, or None outside an assistant
         session -- the web interface, the worker, a test
     """
     try:
@@ -124,7 +129,8 @@ def current_session_id() -> str | None:
         raw = str(chats[0]) if chats else context.session_id
     except RuntimeError:
         return None
-    return hashlib.sha256(raw.encode()).hexdigest()[:32]
+    label = hashlib.sha256(raw.encode()).hexdigest()
+    return (CHAT_LABEL + label if chats else label)[:32]
 
 
 async def record(
