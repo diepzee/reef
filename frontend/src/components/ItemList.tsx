@@ -39,12 +39,18 @@ const LISTS: readonly ListName[] = ["all", "new", "unused"];
 /** Typing pauses this long before the list is asked for again. */
 const PAUSE_MS = 200;
 
-/** The words in the box and those in the address, which follow after a pause. */
-function useTyped(): [typed: string, type: (words: string) => void, asked: string] {
+/**
+ * The words in the box and those in the address, which follow after a pause.
+ *
+ * @param starts whether the page has something else to start with
+ */
+function useTyped(starts: boolean): [typed: string, type: (words: string) => void, asked: string] {
   const [params, setParams] = useSearchParams();
   const asked = params.get("q") ?? "";
   const [typed, setTyped] = useState(asked);
   const sent = useRef(asked);
+  // The first words replace what the page starts with, so Back returns to that.
+  const leaving = starts && !["q", "kind", "list"].some((name) => params.get(name));
 
   // A link or the back button changed the address; what was typed did not.
   useEffect(() => {
@@ -63,10 +69,10 @@ function useTyped(): [typed: string, type: (words: string) => void, asked: strin
         if (words) next.set("q", words);
         else next.delete("q");
         return next;
-      }, { replace: true });
+      }, { replace: !leaving });
     }, PAUSE_MS);
     return () => clearTimeout(timer);
-  }, [typed, setParams]);
+  }, [typed, setParams, leaving]);
 
   return [typed, setTyped, asked.trim()];
 }
@@ -89,7 +95,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, start
 }) {
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find((each) => each.value === params.get("kind"))?.value ?? "";
-  const [typed, type, query] = useTyped();
+  const [typed, type, query] = useTyped(start !== undefined);
   const [sort, setSort] = useState<ItemSort>("newest");
   const list = (start !== undefined && LISTS.find((each) => each === params.get("list"))) || "";
   const only = list === "all" ? "" : list;

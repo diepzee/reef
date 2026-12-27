@@ -9,7 +9,7 @@ from test_one_list import artifact, engram, file, names
 
 from reef.home import group
 
-NOON = datetime(2026, 12, 27, 12)
+NOON = datetime(2026, 12, 27, 12, tzinfo=UTC).replace(tzinfo=None)
 
 
 @pytest.fixture
@@ -281,6 +281,39 @@ async def test_a_changed_artifact_has_the_version_of_then(
     ]
 
 
+async def test_a_version_made_just_after_belongs_to_another(
+    api, world, seed, log, forget
+):
+    """Two chats can save versions of one artifact in the same minute."""
+    alice, _, _ = world
+    chart = UUID(await artifact(alice, "Chart"))
+    await forget()
+    await seed.execute("UPDATE artifacts SET created_at = '2026-01-01'")
+    await seed.execute(
+        "UPDATE artifact_versions "
+        "SET created_at = LOCALTIMESTAMP - interval '3600 seconds'"
+    )
+    await seed.execute(
+        "INSERT INTO artifact_versions (id, artifact_id, number, title, "
+        "description, source, message, created_at) VALUES ($1, $2, 2, 'Chart', "
+        "'-', 'x', 'm', LOCALTIMESTAMP - interval '3560 seconds')",
+        uuid4(),
+        chart,
+    )
+    await log(alice, chart, "a", via="write", ago="3600 seconds", column="artifact_id")
+    [thread] = (await shown(api, alice))["threads"]
+    assert thread["items"][0]["change"] == "version 1"
+
+
+async def test_use_on_the_website_is_not_a_conversation(api, world, log, forget):
+    """Even when it has a session."""
+    alice, _, _ = world
+    made = await engram(alice, "a.md", title="A")
+    await forget()
+    await log(alice, made.id, "browser", via="web", client=None)
+    assert (await shown(api, alice))["threads"] == []
+
+
 async def test_reefs_own_engrams_are_not_a_conversation(api, world, log, forget):
     """An assistant reads the persona in every one of them."""
     alice, _, _ = world
@@ -305,13 +338,29 @@ async def test_the_most_used_things_have_plain_counts(api, world, log, forget):
         if number == 1:
             await forget()
             once = made
-        await log(alice, made.id, via="web", session=None, times=number - 1)
-    await log(alice, once.id, ago="31 days", times=9)
+        for hours in range(1, number):
+            await log(alice, made.id, via="web", session=None, ago=f"{hours} hours")
+    for days in range(31, 40):
+        await log(alice, once.id, ago=f"{days} days")
     often = (await shown(api, alice))["often"]
     # Storing the others also counts as a use of each.
     assert [(thing["title"], thing["uses"]) for thing in often] == [
         (f"Used {number}", number) for number in (7, 6, 5, 4, 3)
     ]
+
+
+async def test_reading_something_in_pieces_is_one_time(api, world, log, forget):
+    """An assistant opens a long file page by page; the person came back once."""
+    alice, _, _ = world
+    long = await engram(alice, "long.md", title="Long")
+    again = await engram(alice, "again.md", title="Again")
+    await forget()
+    for minute in range(60, 110, 10):
+        await log(alice, long.id, ago=f"{minute} minutes")
+        await log(alice, again.id, ago=f"{minute} minutes")
+    await log(alice, again.id, ago="2 days")
+    often = (await shown(api, alice))["often"]
+    assert [(thing["title"], thing["uses"]) for thing in often] == [("Again", 2)]
 
 
 # --- news -----------------------------------------------------------------------
@@ -374,7 +423,7 @@ async def test_dreams_are_told_by_what_they_did(api, world, seed):
         ("rewrite", team.id, None),
         ("link", team.id, None),
         ("link", team.id, None),
-        ("create", team.id, datetime.now()),
+        ("create", team.id, datetime.now().astimezone().replace(tzinfo=None)),
         ("create", personal, None),
     )
     for position, (kind, space, undone) in enumerate(actions):
@@ -439,7 +488,8 @@ async def test_what_is_out_of_reach_is_gone(api, world, seed, log):
     """Also when the person used it a lot."""
     alice, bob, team = world
     tram = await engram(alice, "tram.md")
-    await log(bob, tram.id, times=3)
+    for ago in ("1 hour", "2 hours"):
+        await log(bob, tram.id, ago=ago)
     assert (await shown(api, bob))["often"]
     await seed.execute(
         "DELETE FROM memberships WHERE person_id = $1 AND space_id = $2",

@@ -1,7 +1,7 @@
 /** What Home starts with: news, what is used most, the conversations and two numbers. */
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import {
   assistantOf, captionOf, counted, dreamtOf, keyOf, nameOf, whenOf, type HomeData, type Thing, type Thread,
@@ -109,13 +109,30 @@ function Often({ things }: { things: HomeData["often"] }) {
   );
 }
 
+/**
+ * What somebody opened on Home. The browser keeps it with the page, so it is
+ * still open after Back.
+ *
+ * @returns whether it is open, whether that was just now, and how to open it
+ */
+function useOpened(what: string): [open: boolean, justNow: boolean, show: () => void] {
+  const { state } = useLocation();
+  const [, setParams] = useSearchParams();
+  const clicked = useRef(false);
+  const opened: string[] = state?.opened ?? [];
+  return [opened.includes(what), clicked.current, () => {
+    clicked.current = true;
+    setParams((now) => now, { replace: true, state: { opened: [...opened, what] } });
+  }];
+}
+
 function Conversation({ thread, id }: { thread: Thread; id: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, justNow, show] = useOpened(thread.at);
   const list = useRef<HTMLUListElement>(null);
   // The button is gone then, so what it opened gets the keys.
   useEffect(() => {
-    if (open) list.current?.querySelectorAll("a")[ITEMS]?.focus();
-  }, [open]);
+    if (open && justNow) list.current?.querySelectorAll("a")[ITEMS]?.focus();
+  }, [open, justNow]);
   const more = thread.items.length - ITEMS;
   const who = assistantOf(thread);
   const when = whenOf(thread.at);
@@ -130,7 +147,7 @@ function Conversation({ thread, id }: { thread: Thread; id: string }) {
           ))}
           {!open && more > 0 && (
             <li>
-              <button type="button" className="home-more" aria-label={`+${more} more from ${who}, ${when}`} onClick={() => setOpen(true)}>
+              <button type="button" className="home-more" aria-label={`+${more} more from ${who}, ${when}`} onClick={show}>
                 +{more} more
               </button>
             </li>
@@ -142,11 +159,11 @@ function Conversation({ thread, id }: { thread: Thread; id: string }) {
 }
 
 function Threads({ threads }: { threads: Thread[] }) {
-  const [all, setAll] = useState(false);
+  const [all, justNow, show] = useOpened("earlier");
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
-    if (all) list.current?.children[THREADS]?.querySelector("a")?.focus();
-  }, [all]);
+    if (all && justNow) list.current?.children[THREADS]?.querySelector("a")?.focus();
+  }, [all, justNow]);
   if (threads.length === 0) return null;
   return (
     <section className="home-threads" aria-labelledby="home-threads">
@@ -158,7 +175,7 @@ function Threads({ threads }: { threads: Thread[] }) {
       </ul>
       {!all && threads.length > THREADS && (
         <p className="home-earlier">
-          <button type="button" className="home-more" onClick={() => setAll(true)}>Earlier conversations</button>
+          <button type="button" className="home-more" onClick={show}>Earlier conversations</button>
         </p>
       )}
     </section>

@@ -24,14 +24,19 @@ OFTEN = 5
 THREADS = 30
 
 #: After this long without a use, an assistant's next one is another conversation,
-#: unless its app says which chat it is.
+#: unless its app says which chat it is. The next use of one thing is then also
+#: another time: an assistant opens a long file piece by piece.
 PAUSE = timedelta(minutes=30)
 
 #: Most sentences about what other people changed.
 NEWS = 3
 
-#: Between storing something and recording that, at most this much time passes.
+#: Between storing something and recording that, at most this much time passes: a
+#: file has to arrive in between.
 _SLACK = timedelta(minutes=1)
+
+#: The same for a version of an artifact, which is recorded at once.
+_VERSION_SLACK = timedelta(seconds=5)
 
 #: What was used, and what its link needs. Reef's own engrams, which an
 #: assistant reads in every conversation, and files that never arrived stay out.
@@ -60,9 +65,17 @@ _USES_SQL = f"""
 """
 
 _OFTEN_SQL = f"""
-    SELECT {_SUBJECT} AS subject_id, count(*) AS uses FROM engram_access
-    WHERE person_id = {{}} AND accessed_at > LOCALTIMESTAMP - interval '30 days'
-    GROUP BY {_SUBJECT} HAVING count(*) > 1
+    WITH uses AS (
+        SELECT {_SUBJECT} AS subject_id, accessed_at,
+            accessed_at - lag(accessed_at) OVER (
+                PARTITION BY {_SUBJECT} ORDER BY accessed_at
+            ) AS pause
+        FROM engram_access
+        WHERE person_id = {{}} AND accessed_at > LOCALTIMESTAMP - interval '30 days'
+    )
+    SELECT subject_id, count(*) AS uses FROM uses
+    WHERE pause IS NULL OR pause >= {{}}
+    GROUP BY subject_id HAVING count(*) > 1
     ORDER BY uses DESC, max(accessed_at) DESC
 """
 
@@ -257,7 +270,7 @@ async def _often(principal: Principal, aliases: dict[UUID, str]) -> list[dict]:
     :param aliases: their name for each of their spaces
     :returns: at most :data:`OFTEN` things, each with its number of ``uses``
     """
-    rows = await EngramAccess.raw(_OFTEN_SQL, principal.person_id)
+    rows = await EngramAccess.raw(_OFTEN_SQL, principal.person_id, PAUSE)
     things = await _things([row["subject_id"] for row in rows], aliases)
     return [
         _shown(things[row["subject_id"]]) | {"uses": row["uses"]}
@@ -305,7 +318,7 @@ async def _threads(principal: Principal, aliases: dict[UUID, str]) -> list[dict]
             version["number"]
             for version in versions
             if version["artifact_id"] == use["subject_id"]
-            and version["created_at"] < use["changed_at"] + _SLACK
+            and version["created_at"] < use["changed_at"] + _VERSION_SLACK
         ]
         return f"version {max(made)}" if made else "changed"
 

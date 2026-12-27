@@ -1,7 +1,7 @@
 /** The landing page: a search over everything, and what a person needs to go on. */
 
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { apiGet } from "../api";
 import { HomeStart } from "../components/HomeStart";
@@ -17,18 +17,37 @@ export default function Home() {
   const [setup, setSetup] = useState(false);
   const [data, setData] = useState<HomeData | null>(null);
   const [failed, setFailed] = useState(false);
+  const [params] = useSearchParams();
+  const list = params.get("list");
+  const listed = ["q", "kind", "list"].some((name) => params.get(name));
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The link that opened the list is gone then, so the list gets the keys.
+  useEffect(() => { if (list) heading.current?.focus(); }, [list]);
   useEffect(() => {
     let active = true;
     apiGet<{ feedback?: string }>("/api/connect").then(
       result => { if (active) setSetup(Boolean(result?.feedback)); },
       () => {}, // The permanent Connect link still works when tracking is off.
     );
-    apiGet<HomeData>(`/api/home?since=${startOfYesterday().toISOString()}`).then(
-      result => { if (active) setData(result); },
-      () => { if (active) setFailed(true); },
-    );
     return () => { active = false; };
   }, []);
+
+  // Again when somebody comes back to it, from a list or from another tab.
+  useEffect(() => {
+    if (listed) return;
+    let latest = 0;
+    function load() {
+      if (document.visibilityState === "hidden") return;
+      const mine = ++latest;
+      apiGet<HomeData>(`/api/home?since=${startOfYesterday().toISOString()}`).then(
+        result => { if (mine === latest) { setData(result); setFailed(false); } },
+        () => { if (mine === latest) setFailed(true); },
+      );
+    }
+    load();
+    document.addEventListener("visibilitychange", load);
+    return () => { latest = -1; document.removeEventListener("visibilitychange", load); };
+  }, [listed]);
 
   const empty = (
     <p>
@@ -65,7 +84,7 @@ export default function Home() {
           <>
             {(list || !query) && (
               <div className="home home-list">
-                <h2>{LIST_NAMES[list]}</h2>
+                <h2 ref={heading} tabIndex={-1}>{LIST_NAMES[list]}</h2>
                 <Link to="/">Back to Home</Link>
               </div>
             )}

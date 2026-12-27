@@ -1,8 +1,8 @@
 /** Home: a search over everything, and what a person needs to go on. */
 
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 
 import type { HomeData, Thing, Thread } from "../home";
 import { wholeApi } from "../testApi";
@@ -13,6 +13,8 @@ let shared: unknown[] = [];
 let engrams: unknown[] = [];
 let home: HomeData | null = null;
 let asked: string[] = [];
+/** When set, a request for a list waits. */
+let hold: Promise<void> | null = null;
 
 const engram = (title: string, space = "trip"): Thing => ({ kind: "engram", space, path: `${title}.md`, title });
 const chart: Thing = { kind: "artifact", space: "trip", id: "a1", title: "Chart", artifact_kind: "html" };
@@ -35,11 +37,12 @@ mock.module("../api", () => ({
     if (path === "/api/folders") return Promise.resolve({ spaces: [] });
     if (path.startsWith("/api/home?")) return home ? Promise.resolve(home) : Promise.reject(new Error("no"));
     asked.push(path);
-    return Promise.resolve({
+    const found = {
       total: engrams.length,
       kind_counts: { engram: engrams.length, artifact: 0, file: 0 },
       items: engrams,
-    });
+    };
+    return hold ? hold.then(() => found) : Promise.resolve(found);
   },
 }));
 
@@ -50,11 +53,14 @@ mock.module("../IndexProvider", () => ({
 const { default: Home } = await import("./Home");
 
 function show(address = "/") {
-  render(<MemoryRouter initialEntries={[address]}><Home /></MemoryRouter>);
+  const router = createMemoryRouter([{ path: "*", element: <Home /> }], { initialEntries: [address] });
+  render(<RouterProvider router={router} />);
+  return router;
 }
 
 beforeEach(() => {
   asked = [];
+  hold = null;
   home = {
     news: { changes: [], more: 0, dreams: null },
     often: [],
@@ -206,4 +212,54 @@ test("spaces that could not be loaded are explained", () => {
   indexError = "Could not load your spaces.";
   show();
   expect(screen.getByText("Could not load your spaces.")).toBeTruthy();
+});
+
+test("one list never stands under the name of another", async () => {
+  home!.counts = { total: 9, new: 1, unused: 2 };
+  show();
+  fireEvent.click(await screen.findByRole("link", { name: "1 new thing" }));
+  await screen.findByTitle("Tent");
+  fireEvent.click(screen.getByRole("link", { name: "Back to Home" }));
+  hold = new Promise(() => {});
+  fireEvent.click(await screen.findByRole("link", { name: "2 engrams" }));
+  const heading = await screen.findByRole("heading", { name: "Not opened for a month" });
+  expect(screen.queryByTitle("Tent") === null).toBe(true);
+  // The link that was clicked is gone, so the list gets the keys.
+  expect(document.activeElement === heading).toBe(true);
+});
+
+test("Back returns to Home after a search", async () => {
+  const router = show();
+  await screen.findByRole("link", { name: "See everything" });
+  for (const words of ["te", "tent"]) {
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: words } });
+    await waitFor(() => expect(asked.some((path) => path.includes(`q=${words}`) && path.endsWith(words))).toBe(true));
+  }
+  await act(() => router.navigate(-1));
+  expect(await screen.findByRole("link", { name: "See everything" })).toBeTruthy();
+  expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
+});
+
+test("what was opened on Home is still open after Back", async () => {
+  home!.threads = [conversation(6)];
+  const router = show();
+  fireEvent.click(await screen.findByRole("button", { name: /^\+2 more/ }));
+  await screen.findByText("claude 6");
+  fireEvent.click(screen.getByRole("link", { name: "See everything" }));
+  await screen.findByTitle("Tent");
+  await act(() => router.navigate(-1));
+  expect(await screen.findByText("claude 6")).toBeTruthy();
+});
+
+test("Home is fresh when somebody returns to it", async () => {
+  show();
+  await screen.findByRole("link", { name: "See everything" });
+  home = { ...home!, counts: { total: 9, new: 3, unused: 0 } };
+  fireEvent(document, new window.Event("visibilitychange"));
+  expect(await screen.findByRole("link", { name: "3 new things" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: "See everything" }));
+  await screen.findByTitle("Tent");
+  home = { ...home!, counts: { total: 9, new: 4, unused: 0 } };
+  fireEvent.click(screen.getByRole("link", { name: "Back to Home" }));
+  expect(await screen.findByRole("link", { name: "4 new things" })).toBeTruthy();
 });

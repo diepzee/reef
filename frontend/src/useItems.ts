@@ -112,7 +112,12 @@ export function useItems({ space, folder, kind, only = "", query, sort, wanted =
   }
 
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted) {
+      // The next list has another name, under which this one must not stand.
+      setListing(null);
+      setError(null);
+      return;
+    }
     // After a change the list keeps its length, so the reader keeps their place.
     const again = revision !== reloading.current;
     reloading.current = revision;

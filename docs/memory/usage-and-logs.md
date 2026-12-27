@@ -38,6 +38,8 @@ another person's rows.
   however long the pauses. Uses with only a connection's label belong together
   when the same assistant leaves less than 30 minutes between them, or when they
   share that label. Use on the website is not a conversation.
+- **How often on Home:** uses of one thing less than 30 minutes apart count as one
+  time, because an assistant opens a long file piece by piece.
 - **`engram_heat`:** activation per person and engram, the ACT-R
   base-level formula `ln(Σ weight × age^-0.5)` over the
   `REEF_USAGE_WINDOW` (50) most recent uses. The `refresh_activation` job
