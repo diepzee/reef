@@ -40,6 +40,8 @@ SORTS: dict[str, str] = {
 #: Smaller lists, which Home counts and links to: what was made in the last seven
 #: days, and the engrams of over a month old that the person has not used for a
 #: month. Only engrams, because use of files and artifacts is not recorded as long.
+#: An engram that only came back in an answer from search was not used, so the page
+#: says "not opened".
 ONLY: tuple[str, ...] = ("new", "unused")
 
 #: Everything a person can see, and in which of :data:`ONLY` it is.

@@ -79,6 +79,7 @@ test("it starts without the list, which one link opens", async () => {
   show();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Home");
   const all = await screen.findByRole("link", { name: "See everything" });
+  await screen.findByRole("heading", { name: "Shared with you" });
   expect(screen.queryByText(/Since yesterday/) === null).toBe(true);
   expect(screen.queryAllByRole("heading", { level: 2 }).map((each) => each.textContent)).toEqual(["Shared with you"]);
   expect(asked).toEqual([]);
@@ -144,7 +145,7 @@ test("each number opens the list it counts", async () => {
   show();
   expect((await screen.findByRole("link", { name: "1 new thing" })).getAttribute("href")).toBe("/?list=new");
   fireEvent.click(screen.getByRole("link", { name: "26 engrams" }));
-  expect(await screen.findByRole("heading", { name: "Not used for a month" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Not opened for a month" })).toBeTruthy();
   await screen.findByTitle("Tent");
   expect(asked.map((path) => new URLSearchParams(path.split("?")[1]).get("only"))).toEqual(["unused"]);
   expect(screen.queryByText("Team roadmap") === null).toBe(true);
@@ -178,6 +179,7 @@ test("when Home cannot be loaded, the list still can", async () => {
   home = null;
   show();
   expect((await screen.findByRole("alert")).textContent).toContain("Home could not be loaded");
+  expect(await screen.findByText("Team roadmap")).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: "see everything" }));
   expect(await screen.findByTitle("Tent")).toBeTruthy();
 });

@@ -9,7 +9,7 @@ import type { ArtifactMeta, EngramMeta } from "./types";
 import { FOLDERS_CHANGED } from "./useFolders";
 
 export type ItemKind = "engram" | "artifact" | "file";
-/** A smaller list: made this week, or an engram not used for a month. */
+/** A smaller list: made this week, or an engram not opened for a month. */
 export type ItemOnly = "new" | "unused";
 export type ItemSort = "newest" | "oldest" | "name";
 

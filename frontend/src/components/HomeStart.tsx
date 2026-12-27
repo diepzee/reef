@@ -187,7 +187,7 @@ export function HomeStart({ data, shared, empty }: {
             )}
             {counts.unused > 0 && (
               <span>
-                <Link to="/?list=unused">{counts.unused} {counts.unused === 1 ? "engram" : "engrams"}</Link> not used for a month.
+                <Link to="/?list=unused">{counts.unused} {counts.unused === 1 ? "engram" : "engrams"}</Link> not opened for a month.
               </span>
             )}
           </p>

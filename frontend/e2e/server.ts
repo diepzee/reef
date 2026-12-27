@@ -945,6 +945,24 @@ export class ViewerTestHarness {
       return;
     }
 
+    if (pathname === "/api/home") {
+      const things = Array.from(this.artifacts.values()).map((a) => ({
+        kind: "artifact",
+        space: a.space,
+        id: a.id,
+        title: a.title,
+        artifact_kind: a.artifact_kind,
+        change: null,
+      }));
+      sendJson(res, 200, {
+        news: { changes: [], more: 0, dreams: null },
+        often: [],
+        threads: things.length ? [{ client: "claude", at: "2026-12-24T10:00:00", items: things }] : [],
+        counts: { total: things.length, new: 0, unused: 0 },
+      });
+      return;
+    }
+
     if (pathname === "/api/items") {
       const items = Array.from(this.artifacts.values()).map((a) => ({
         kind: "artifact",

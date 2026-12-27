@@ -10,7 +10,7 @@ import { SharedWithYou } from "../components/SharedWithYou";
 import { startOfYesterday, type HomeData } from "../home";
 import { useIndex } from "../IndexProvider";
 
-const LIST_NAMES = { "": "Everything", all: "Everything", new: "New this week", unused: "Not used for a month" };
+const LIST_NAMES = { "": "Everything", all: "Everything", new: "New this week", unused: "Not opened for a month" };
 
 export default function Home() {
   const { error } = useIndex();
@@ -53,9 +53,12 @@ export default function Home() {
         start={
           data ? <HomeStart data={data} shared={<SharedWithYou query="" />} empty={empty} />
           : failed ? (
-            <div role="alert" className="notice">
-              Home could not be loaded. You can still search, or <Link to="/?list=all">see everything</Link>.
-            </div>
+            <>
+              <div role="alert" className="notice">
+                Home could not be loaded. You can still search, or <Link to="/?list=all">see everything</Link>.
+              </div>
+              <SharedWithYou query="" />
+            </>
           ) : <p role="status" className="muted">Loading…</p>
         }
         above={({ query, kind, list }) => (
