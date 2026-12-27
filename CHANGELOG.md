@@ -1,3 +1,11 @@
+## [3.12.0](https://github.com/diepzee/reef/compare/v3.11.0...v3.12.0) (2026-12-27)
+
+### Features
+
+* **app:** one page per space with everything in one list (RUG-220) ([#402](https://github.com/diepzee/reef/issues/402)) ([452f7b1](https://github.com/diepzee/reef/commit/452f7b1ec86ef6ff4cde040c0edcbe94d7bbc3e9))
+* **home:** show what you used lately ([#400](https://github.com/diepzee/reef/issues/400)) ([392e45b](https://github.com/diepzee/reef/commit/392e45b83b96781cabca14e4187600bb18457c05))
+* **sidebar:** put spaces first, with their kinds inside ([#398](https://github.com/diepzee/reef/issues/398)) ([45fbe92](https://github.com/diepzee/reef/commit/45fbe92033d470591ebef261f110f7d1848479fc))
+
 ## [3.11.0](https://github.com/diepzee/reef/compare/v3.10.0...v3.11.0) (2026-12-26)
 
 ### Features
