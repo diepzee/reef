@@ -490,11 +490,14 @@ const suggest = (space: string, offers: () => LinkOffer[]) => (context: Completi
 
 /* --- the toolbar and the keys ---------------------------------------------- */
 
-/** Put marks around the selection, or take them away. */
+/** Put marks around the selection, or take them away. Marks next to a space do not count. */
 function wrap(view: EditorView, sign: string): boolean {
   const size = sign.length;
   view.dispatch(view.state.changeByRange((range) => {
-    const { from, to } = range;
+    const chosen = view.state.sliceDoc(range.from, range.to);
+    const blank = !chosen.trim();
+    const from = blank ? range.from : range.from + chosen.length - chosen.trimStart().length;
+    const to = blank ? range.to : range.to - chosen.length + chosen.trimEnd().length;
     if (view.state.sliceDoc(from - size, from) === sign && view.state.sliceDoc(to, to + size) === sign) {
       return {
         changes: [{ from: from - size, to: from }, { from: to, to: to + size }],

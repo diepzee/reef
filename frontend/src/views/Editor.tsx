@@ -19,6 +19,7 @@ import { OUTLINE_MIN_HEADINGS } from "../engramOutline";
 import { renderMarkdownBlocks } from "../markdown";
 import { indexDescription } from "../summary";
 import type { Engram } from "../types";
+import { useSeenFrom } from "../useSeenFrom";
 import { useUnsavedGuard } from "../useUnsavedGuard";
 
 export default function Editor() {
@@ -131,6 +132,7 @@ export function EngramEditor({
   const tagInputRef = useRef<HTMLInputElement | null>(null);
 
   const [started] = useState({ title, tags, body });
+  useSeenFrom();
   useUnsavedGuard(
     title !== started.title || body !== started.body || tagDraft.trim() !== "" ||
       tags.join() !== started.tags.join(),

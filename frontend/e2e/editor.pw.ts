@@ -220,3 +220,32 @@ test("without the editor there is a plain text box", async ({ page }) => {
   await save(page);
   expect(saved[0]!.body).toBe("Still possible\n");
 });
+
+test("bold leaves out the space a phone selects after a word", async ({ page }) => {
+  const saved = await open(page, "One two three\n");
+  await text(page).getByText("One two").click();
+  await page.keyboard.press("Home");
+  for (let step = 0; step < 4; step += 1) await page.keyboard.press("Shift+ArrowRight");
+  await page.getByRole("button", { name: "Bold" }).click();
+  await save(page);
+  expect(saved[0]!.body).toBe("**One** two three\n");
+});
+
+test("on a phone nothing makes Safari zoom in, and the buttons stay in view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await open(page, `${"A line of text.\n\n".repeat(60)}The end\n`);
+  for (const field of [text(page), page.getByLabel("Why this change? (optional)"), page.locator(".ed-title"), page.locator(".ed-tag-input")]) {
+    const size = await field.evaluate((each) => parseFloat(getComputedStyle(each).fontSize));
+    expect(size).toBeGreaterThanOrEqual(16);
+  }
+  // A keyboard that opens slides the page up without scrolling it.
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, value: 200 });
+    window.visualViewport!.dispatchEvent(new Event("scroll"));
+    window.scrollTo(0, 400);
+  });
+  await expect.poll(async () => Math.round((await page.getByRole("button", { name: "Save", exact: true }).boundingBox())!.y)).toBeGreaterThanOrEqual(200);
+  const bold = (await page.getByRole("button", { name: "Bold" }).boundingBox())!;
+  expect(bold.y).toBeGreaterThan(240);
+  expect(bold.y).toBeLessThan(270);
+});
