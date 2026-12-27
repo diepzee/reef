@@ -25,6 +25,14 @@ function spaceOf(pathname: string): string | null {
 }
 
 const HOME = <><path d="M3 10.5 12 3l9 7.5" /><path d="M5.5 9.5V20h13V9.5" /></>;
+const GRAPH = (
+  <>
+    <circle cx="6" cy="7" r="2.5" />
+    <circle cx="18" cy="6" r="2.5" />
+    <circle cx="13" cy="18" r="2.5" />
+    <path d="m8.5 6.8 7-.6M7.1 9.2l4.8 6.6M17.1 8.4l-3.2 7.2" />
+  </>
+);
 const DREAMS = <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />;
 const SPACES = <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />;
 const ADD = <path d="M12 5v14M5 12h14" />;
@@ -76,6 +84,7 @@ export function Sidebar({
       <nav className="side side-rail" aria-label="Workspace navigation">
         <div className="side-rail-group">
           {rail("/", "Home", HOME)}
+          {rail("/graph", "Graph", GRAPH)}
           {rail("/dreams", "Dream journal", DREAMS)}
           <div className="side-rail-sep" aria-hidden="true" />
           <button
@@ -110,6 +119,7 @@ export function Sidebar({
     <nav className="side" aria-label="Workspace navigation">
       <div className="side-scroll">
         {page("/", "Home", HOME)}
+        {page("/graph", "Graph", GRAPH)}
         {page("/dreams", "Dream journal", DREAMS)}
         <div className="side-label">Spaces</div>
         {index?.spaces.map((space) => (
