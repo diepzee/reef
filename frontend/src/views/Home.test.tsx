@@ -1,15 +1,30 @@
-/** Home: a search over everything, what was used lately, and what others shared. */
+/** Home: a search over everything, and what a person needs to go on. */
 
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
+import type { HomeData, Thing, Thread } from "../home";
 import { wholeApi } from "../testApi";
 
 let feedback = "";
 let indexError: string | null = null;
 let shared: unknown[] = [];
 let engrams: unknown[] = [];
+let home: HomeData | null = null;
+let asked: string[] = [];
+
+const engram = (title: string, space = "trip"): Thing => ({ kind: "engram", space, path: `${title}.md`, title });
+const chart: Thing = { kind: "artifact", space: "trip", id: "a1", title: "Chart", artifact_kind: "html" };
+const pdf: Thing = { kind: "file", space: "trip", key: "attachments/f1", filename: "ticket.pdf", mime: "application/pdf" };
+
+function conversation(size: number, client = "claude"): Thread {
+  return {
+    client,
+    at: new Date().toISOString(),
+    items: Array.from({ length: size }, (_, at) => ({ ...engram(`${client} ${at + 1}`), change: at === 0 ? "new" : null })),
+  };
+}
 
 mock.module("../api", () => ({
   ...wholeApi,
@@ -18,9 +33,8 @@ mock.module("../api", () => ({
     if (path === "/api/connect") return Promise.resolve({ feedback });
     if (path === "/api/shared") return Promise.resolve({ shared });
     if (path === "/api/folders") return Promise.resolve({ spaces: [] });
-    if (path === "/api/used-lately") {
-      return Promise.resolve({ items: [{ kind: "engram", space: "trip", path: "route.md", title: "Route" }] });
-    }
+    if (path.startsWith("/api/home?")) return home ? Promise.resolve(home) : Promise.reject(new Error("no"));
+    asked.push(path);
     return Promise.resolve({
       total: engrams.length,
       kind_counts: { engram: engrams.length, artifact: 0, file: 0 },
@@ -40,6 +54,13 @@ function show(address = "/") {
 }
 
 beforeEach(() => {
+  asked = [];
+  home = {
+    news: { changes: [], more: 0, dreams: null },
+    often: [],
+    threads: [],
+    counts: { total: 9, new: 0, unused: 0 },
+  };
   feedback = "";
   indexError = null;
   shared = [{
@@ -54,38 +75,115 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-test("it shows what was used lately, what was shared, and then everything", async () => {
+test("it starts without the list, which one link opens", async () => {
   show();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Home");
-  expect(await screen.findByRole("heading", { name: "Used lately" })).toBeTruthy();
-  const link = await screen.findByRole("link", { name: "Team roadmap" });
-  expect(link.getAttribute("href")).toBe("/shared/sh-1");
-  expect(link.closest("li")!.textContent).toContain("Interactive · Milestones");
+  const all = await screen.findByRole("link", { name: "See everything" });
+  expect(screen.queryByText(/Since yesterday/) === null).toBe(true);
+  expect(screen.queryAllByRole("heading", { level: 2 }).map((each) => each.textContent)).toEqual(["Shared with you"]);
+  expect(asked).toEqual([]);
+  fireEvent.click(all);
   expect((await screen.findByTitle("Tent")).closest("li")!.textContent).toContain("trip");
-  expect(screen.getByRole("link", { name: "Graph" }).getAttribute("href")).toBe("/graph");
+  fireEvent.click(screen.getByRole("link", { name: "Back to Home" }));
+  expect(await screen.findByRole("link", { name: "See everything" })).toBeTruthy();
 });
 
-test("a search puts away what was used lately, and searches what was shared too", async () => {
+test("news tells who changed what and where, and what a dream did", async () => {
+  home!.news = {
+    changes: [
+      { author: "Sam", space: "trip", things: [chart, engram("Route")], more: 3 },
+      { author: null, space: "club", things: [engram("x".repeat(90), "club")], more: 0 },
+    ],
+    more: 4,
+    dreams: { count: 1, changes: { link: 2 } },
+  };
   show();
-  await screen.findByRole("heading", { name: "Used lately" });
-  fireEvent.change(screen.getByRole("searchbox", { name: "Search everything" }), { target: { value: "roadmap" } });
-  await waitFor(() => expect(screen.queryByText("Used lately") === null).toBe(true));
-  expect(screen.getByText("Team roadmap")).toBeTruthy();
+  const news = (await screen.findByText(/Since yesterday/)).textContent;
+  expect(news).toBe(
+    `Since yesterday, Sam changed Chart, Route and 3 more in trip. Somebody changed ${"x".repeat(45)}… in club. `
+    + "Four other things changed too. A dream added two links.",
+  );
+  expect(screen.getByRole("link", { name: "Chart" }).getAttribute("href")).toBe("/s/trip/artifact/a1");
+  expect(screen.getByRole("link", { name: "trip" }).getAttribute("href")).toBe("/s/trip");
+  expect(screen.getByRole("link", { name: "added two links" }).getAttribute("href")).toBe("/dreams");
+});
+
+test("what is used most says its kind and how often", async () => {
+  home!.often = [{ ...pdf, uses: 8 }, { ...engram("Route"), uses: 2 }];
+  show();
+  const often = within(await screen.findByRole("region", { name: "You keep coming back to" }));
+  expect(often.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    "File: ticket.pdf, 8 times in 30 days", "Engram: Route, 2 times in 30 days",
+  ]);
+  expect(often.getAllByRole("link")[0]!.getAttribute("target")).toBe("_blank");
+});
+
+test("a long conversation opens in place, and the keys go on where it opened", async () => {
+  home!.threads = [conversation(6)];
+  show();
+  expect((await screen.findByRole("heading", { level: 3 })).textContent).toStartWith("Claude Today, ");
+  expect(screen.getByText("In trip: changed one thing, read five.")).toBeTruthy();
+  const list = within(screen.getByRole("list", { name: /^Claude Today/ }));
+  expect(list.getAllByRole("link").length).toBe(4);
+  expect(list.getAllByRole("link")[0]!.textContent).toBe("Engram: claude 1, new");
+  fireEvent.click(list.getByRole("button", { name: /^\+2 more from Claude, Today/ }));
+  expect(list.getAllByRole("link").length).toBe(6);
+  expect(document.activeElement?.textContent).toBe("Engram: claude 5");
+});
+
+test("earlier conversations come after six", async () => {
+  home!.threads = Array.from({ length: 8 }, () => conversation(1, "codex"));
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Earlier conversations" }));
+  expect(screen.getAllByRole("heading", { level: 3 }).length).toBe(8);
+  expect(screen.queryByRole("button", { name: "Earlier conversations" }) === null).toBe(true);
+});
+
+test("each number opens the list it counts", async () => {
+  home!.counts = { total: 9, new: 1, unused: 26 };
+  show();
+  expect((await screen.findByRole("link", { name: "1 new thing" })).getAttribute("href")).toBe("/?list=new");
+  fireEvent.click(screen.getByRole("link", { name: "26 engrams" }));
+  expect(await screen.findByRole("heading", { name: "Not used for a month" })).toBeTruthy();
+  await screen.findByTitle("Tent");
+  expect(asked.map((path) => new URLSearchParams(path.split("?")[1]).get("only"))).toEqual(["unused"]);
+  expect(screen.queryByText("Team roadmap") === null).toBe(true);
+});
+
+test("a search takes the place of the rest, also of what was shared", async () => {
+  show();
+  await screen.findByRole("link", { name: "See everything" });
+  const box = screen.getByRole("searchbox", { name: "Search everything" });
+  box.focus();
+  fireEvent.change(box, { target: { value: "roadmap" } });
+  await waitFor(() => expect(screen.queryByText("See everything") === null).toBe(true));
+  expect(document.activeElement === screen.getByRole("searchbox")).toBe(true);
+  expect((await screen.findByRole("link", { name: "Team roadmap" })).getAttribute("href")).toBe("/shared/sh-1");
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "tent" } });
   await waitFor(() => expect(screen.queryByText("Team roadmap") === null).toBe(true));
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+  expect(await screen.findByRole("link", { name: "See everything" })).toBeTruthy();
 });
 
 test("among engrams or files only, no shared artifact is shown", async () => {
   show("/?kind=file");
   await screen.findByTitle("Tent");
-  expect(screen.queryByText("Team roadmap")).toBeNull();
-  cleanup();
-  show("/?kind=artifact");
+  expect(screen.queryByText("Team roadmap") === null).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: /^All/ }));
   expect(await screen.findByText("Team roadmap")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Everything" })).toBeTruthy();
+});
+
+test("when Home cannot be loaded, the list still can", async () => {
+  home = null;
+  show();
+  expect((await screen.findByRole("alert")).textContent).toContain("Home could not be loaded");
+  fireEvent.click(screen.getByRole("link", { name: "see everything" }));
+  expect(await screen.findByTitle("Tent")).toBeTruthy();
 });
 
 test("an empty reef points to where things come from", async () => {
-  engrams = [];
+  home!.counts.total = 0;
   shared = [];
   show();
   const link = await screen.findByRole("link", { name: "Connect an assistant" });
@@ -94,8 +192,8 @@ test("an empty reef points to where things come from", async () => {
 
 test("the first steps are offered while they are not done", async () => {
   show();
-  await screen.findByTitle("Tent");
-  expect(screen.queryByText(/first answer/)).toBeNull();
+  await screen.findByRole("link", { name: "See everything" });
+  expect(screen.queryByText(/first answer/) === null).toBe(true);
   cleanup();
   feedback = "waiting";
   show();

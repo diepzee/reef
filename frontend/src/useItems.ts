@@ -9,6 +9,8 @@ import type { ArtifactMeta, EngramMeta } from "./types";
 import { FOLDERS_CHANGED } from "./useFolders";
 
 export type ItemKind = "engram" | "artifact" | "file";
+/** A smaller list: made this week, or an engram not used for a month. */
+export type ItemOnly = "new" | "unused";
 export type ItemSort = "newest" | "oldest" | "name";
 
 type ListedEngram = { space: string } & Pick<EngramMeta, "path" | "title" | "description" | "tags" | "updated">;
@@ -58,8 +60,11 @@ export interface Asked {
   /** A folder's id, `unsorted`, or empty. */
   folder: string;
   kind: ItemKind | "";
+  only?: ItemOnly | "";
   query: string;
   sort: ItemSort;
+  /** False while nobody looks at the list; then it is not loaded. */
+  wanted?: boolean;
 }
 
 /**
@@ -67,7 +72,7 @@ export interface Asked {
  *
  * @returns the last answer, which stays while the next one loads
  */
-export function useItems({ space, folder, kind, query, sort }: Asked) {
+export function useItems({ space, folder, kind, only = "", query, sort, wanted = true }: Asked) {
   const [listing, setListing] = useState<Listing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -84,6 +89,7 @@ export function useItems({ space, folder, kind, query, sort }: Asked) {
     if (space) params.set("space", space);
     if (folder) params.set("folder", folder);
     if (kind) params.set("kind", kind);
+    if (only) params.set("only", only);
     return apiGet<Listing>(`/api/items?${params}`);
   }
 
@@ -106,6 +112,7 @@ export function useItems({ space, folder, kind, query, sort }: Asked) {
   }
 
   useEffect(() => {
+    if (!wanted) return;
     // After a change the list keeps its length, so the reader keeps their place.
     const again = revision !== reloading.current;
     reloading.current = revision;
@@ -113,7 +120,7 @@ export function useItems({ space, folder, kind, query, sort }: Asked) {
     return () => {
       latest.current += 1;
     };
-  }, [space, folder, kind, query, sort, revision]);
+  }, [space, folder, kind, only, query, sort, wanted, revision]);
 
   const reload = () => setRevision((value) => value + 1);
   useEffect(() => {

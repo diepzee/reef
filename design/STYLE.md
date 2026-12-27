@@ -84,6 +84,14 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 - **Theme choice:** `System`, `Light` and `Dark` sit as three rows under a mono uppercase `Theme` label in the account menu, with a check mark on the one in force. `System` follows the device. Picking one applies at once and leaves the menu open. *One place per person-level setting, and no settings page until there is more to put on it.*
 - **Icons:** `1.65px` stroke geometric line icons (`14px`–`16px`), inline SVG with `aria-hidden="true"`. *Zero external icon dependency and consistent weight with Geist.*
 
+## Home
+
+- **Order:** search, news in one sentence or a few, what you use most, your conversations, what others shared, two numbers. A part without anything to say is absent. The full list stands behind "See everything", a search or a number. *Home is for going on; the list is for finding.*
+- **Only recorded facts:** who changed what, which assistant opened or changed what, how often. No guess about what a conversation was about, and no praise. *A guess that is wrong once costs the trust in all the rest.*
+- **News:** `--text-xl` in `--muted`, with only what you can open in `--ink`. *The only large text on the page is about what you do not know yet.*
+- **What you use most:** the shapes of the graph, whose surface follows the number of uses, with that number in words below. *Shape and size help to scan; the text carries the meaning.*
+- **Conversations:** one row each: the assistant and the time, one sentence, and up to four things joined by a thin line, the changed ones first. On a phone the line runs down and each thing is a `44px` row. *You recognise a conversation by what it touched.*
+
 ## Memory Graph (G3)
 
 - **Its own page:** the graph lives at `/app/graph`. *It shows how things hang together; the lists are for finding one thing.*

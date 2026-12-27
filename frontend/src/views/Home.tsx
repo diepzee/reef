@@ -1,36 +1,44 @@
-/** The landing page: a search over everything, what was used lately, and the newest things. */
+/** The landing page: a search over everything, and what a person needs to go on. */
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { apiGet } from "../api";
+import { HomeStart } from "../components/HomeStart";
 import { ItemList } from "../components/ItemList";
 import { SharedWithYou } from "../components/SharedWithYou";
-import { UsedLately } from "../components/UsedLately";
+import { startOfYesterday, type HomeData } from "../home";
 import { useIndex } from "../IndexProvider";
+
+const LIST_NAMES = { "": "Everything", all: "Everything", new: "New this week", unused: "Not used for a month" };
 
 export default function Home() {
   const { error } = useIndex();
   const [setup, setSetup] = useState(false);
+  const [data, setData] = useState<HomeData | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
     apiGet<{ feedback?: string }>("/api/connect").then(
       result => { if (active) setSetup(Boolean(result?.feedback)); },
       () => {}, // The permanent Connect link still works when tracking is off.
     );
+    apiGet<HomeData>(`/api/home?since=${startOfYesterday().toISOString()}`).then(
+      result => { if (active) setData(result); },
+      () => { if (active) setFailed(true); },
+    );
     return () => { active = false; };
   }, []);
 
+  const empty = (
+    <p>
+      Nothing here yet. <Link to="/connect">Connect an assistant</Link> or add your first files.
+    </p>
+  );
+
   return (
     <div>
-      <div className="space-head">
-        <h1>Home</h1>
-        <div className="space-do">
-          <Link to="/graph" className="home-graph">
-            Graph
-          </Link>
-        </div>
-      </div>
+      <h1 className="sr-only">Home</h1>
 
       {setup && <Link className="card setup-invite" to="/connect">
         <strong>Get your first answer from Reef →</strong>
@@ -42,17 +50,26 @@ export default function Home() {
 
       <ItemList
         what="everything"
-        above={({ query, kind }) => (
+        start={
+          data ? <HomeStart data={data} shared={<SharedWithYou query="" />} empty={empty} />
+          : failed ? (
+            <div role="alert" className="notice">
+              Home could not be loaded. You can still search, or <Link to="/?list=all">see everything</Link>.
+            </div>
+          ) : <p role="status" className="muted">Loading…</p>
+        }
+        above={({ query, kind, list }) => (
           <>
-            {!query && !kind && <UsedLately />}
-            {(!kind || kind === "artifact") && <SharedWithYou query={query} />}
+            {(list || !query) && (
+              <div className="home home-list">
+                <h2>{LIST_NAMES[list]}</h2>
+                <Link to="/">Back to Home</Link>
+              </div>
+            )}
+            {(!kind || kind === "artifact") && (!list || list === "all") && <SharedWithYou query={query} />}
           </>
         )}
-        empty={
-          <p>
-            Nothing here yet. <Link to="/connect">Connect an assistant</Link> or add your first files.
-          </p>
-        }
+        empty={empty}
       />
     </div>
   );

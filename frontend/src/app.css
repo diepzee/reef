@@ -851,74 +851,314 @@ a.topbar-crumb:hover {
   background: var(--ground);
 }
 
-/* Used lately, on Home: one row, which scrolls where it does not fit */
-.used {
-  margin-bottom: 18px;
+/* ============================================================================
+ * Home: what changed, what is used most, and the conversations
+ * ============================================================================ */
+.home h2 {
+  margin: 0 0 12px;
+  font-size: var(--text-base);
+  letter-spacing: 0;
 }
 
-.used h2 {
-  margin: 0 0 8px;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--muted);
+.home-start .shared-with-you h2 {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
-.used ul {
-  list-style: none;
+.home ul {
   margin: 0;
   padding: 0;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
+  list-style: none;
 }
 
-.used li {
-  flex: 1 0 168px;
-  max-width: 260px;
-  min-width: 0;
+.home-news {
+  max-width: 33em;
+  margin: 26px 0 30px;
+  color: var(--muted);
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
-.used-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 10px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
-  background: var(--panel);
+.home-news a,
+.home-foot a,
+.home-list a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--graph-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.home-news a {
+  font-weight: 500;
+}
+
+.home-news a:hover,
+.home-foot a:hover,
+.home-list a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.home-often,
+.home-threads,
+.home-start .shared-with-you {
+  margin: 26px 0 34px;
+}
+
+.home-often ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.home-thing {
   color: inherit;
   text-decoration: none;
 }
 
-.used-item:hover {
-  border-color: var(--hairline-strong);
-  background: var(--ground);
-}
-
-.used-item:focus-visible {
-  outline-offset: -2px;
-}
-
-.used-text {
+.home-often .home-thing {
   display: grid;
+  grid-template-rows: 34px auto auto;
+  align-content: start;
+}
+
+.home-mark {
+  display: flex;
+  align-items: center;
+}
+
+/* A mark has room around its shape; without it the shape starts where the name does. */
+.home-mark svg {
+  transform: translateX(-14%);
+}
+
+.home .graph-node-dot {
+  vector-effect: non-scaling-stroke;
+}
+
+.home-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.home-thing:hover .home-name {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.home-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-thread {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 0 18px;
+  padding: 15px 0 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.home-thread h3 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.home-thread h3 .home-note {
+  display: block;
+  font-weight: 400;
+}
+
+.home-caption {
+  margin: 0 0 11px;
+  color: var(--muted);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.home-line {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 64px;
+  gap: 14px 0;
+}
+
+.home-line.open {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-line li {
+  position: relative;
   min-width: 0;
 }
 
-.used-title,
-.used-where {
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* The line that joins what one conversation used, between the marks. */
+.home-line:not(.open) li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  left: 22px;
+  border-top: 1.5px solid var(--hairline);
+}
+
+.home-line .home-thing {
+  display: grid;
+  gap: 7px;
+  padding-right: 14px;
+}
+
+.home-more {
+  min-height: 24px;
+  margin-top: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   white-space: nowrap;
 }
 
-.used-title {
-  font-size: var(--text-base);
-  font-weight: 500;
+.home-more:hover:not(:disabled) {
+  background: none;
+  color: var(--ink);
 }
 
-.used-where {
-  font-size: var(--text-sm);
+.home-earlier {
+  margin: 0;
+}
+
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
   color: var(--muted);
+  font-size: var(--text-base);
+}
+
+.home-foot p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+/* Above a list that Home opened. */
+.home-list {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: var(--text-base);
+}
+
+.home-list h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 640px) {
+  .home-news {
+    margin: 20px 0 24px;
+    font-size: 19px;
+  }
+
+  .home-often ul,
+  .home-line,
+  .home-line.open {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .home-often .home-thing,
+  .home-line .home-thing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .home-mark svg {
+    transform: none;
+  }
+
+  .home-often .home-mark {
+    flex: none;
+    justify-content: center;
+    width: 30px;
+  }
+
+  .home-name {
+    flex: 1;
+    -webkit-line-clamp: 1;
+  }
+
+  .home-note {
+    white-space: nowrap;
+  }
+
+  .home-text {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .home-thread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .home-thread h3 .home-note {
+    display: inline;
+  }
+
+  .home-caption {
+    margin-bottom: 4px;
+  }
+
+  .home-line:not(.open) li:not(:last-child)::before {
+    top: 31px;
+    right: auto;
+    left: 8px;
+    height: 26px;
+    border-top: 0;
+    border-left: 1.5px solid var(--hairline);
+  }
+
+  .home-more,
+  .home-foot a,
+  .home-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .home-line .home-more {
+    margin: 0 0 0 30px;
+  }
 }
 
 /* G3 Memory Graph view */
@@ -4930,11 +5170,6 @@ button.space-people:hover:not(:disabled) {
   margin-left: auto;
 }
 
-.home-graph {
-  color: var(--ink-secondary);
-  font-size: var(--text-sm);
-}
-
 .space-new .menu-button {
   border-color: var(--hairline);
   color: var(--ink);
@@ -5189,10 +5424,6 @@ button.space-people:hover:not(:disabled) {
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 500;
-}
-
-.items .used {
-  margin: 18px 0 0;
 }
 
 .reefs-own {
