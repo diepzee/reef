@@ -522,8 +522,8 @@ test.describe("S4.1 — hand editing, grid editing, conflicts, and unsaved guard
       updated_at: "2026-12-24T10:00:00Z",
     });
 
-    // Navigate from /app/artifacts so browser Back has a real previous history entry.
-    await page.goto(`${harness.appOrigin}/app/artifacts`);
+    // Navigate from Home so browser Back has a real previous history entry.
+    await page.goto(`${harness.appOrigin}/app/`);
     await page.getByRole("link", { name: /Keyboard Sheet/ }).click();
     await expect(page).toHaveURL(/\/artifact\/sheet-keys$/);
     await page.getByRole("button", { name: "Edit", exact: true }).click();

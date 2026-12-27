@@ -146,8 +146,7 @@ export function TagEditor({ thing, space, tags = [], mayWrite, onChange }: {
 }
 
 /** The form that tags everything that was selected in a list. */
-export function TagMany({ what, things, spaces, onDone, onCancel }: {
-  what: "file" | "artifact";
+export function TagMany({ things, spaces, onDone, onCancel }: {
   /** The references of what was selected. */
   things: string[];
   /** The spaces they are in, whose tags are offered. */
@@ -175,14 +174,14 @@ export function TagMany({ what, things, spaces, onDone, onCancel }: {
   return (
     <form
       className="files-move"
-      aria-label={`Tag ${what}s`}
+      aria-label="Tag the selected items"
       onSubmit={(event) => {
         event.preventDefault();
         if (ready) void change("add");
       }}
     >
       <label>
-        Tag {things.length} {things.length === 1 ? what : `${what}s`}
+        Tag {things.length} {things.length === 1 ? "item" : "items"}
         <input
           autoFocus
           aria-label="Tag"

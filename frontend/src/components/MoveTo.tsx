@@ -1,11 +1,10 @@
-/** The form that moves chosen files or artifacts to a folder of their space. */
+/** The form that moves chosen files and artifacts to a folder of their space. */
 
 import { useState } from "react";
 
 import type { FolderSpace } from "../useFolders";
 
-export function MoveTo({ what, count, spaces, busy, onMove, onCancel }: {
-  what: "file" | "artifact";
+export function MoveTo({ count, spaces, busy, onMove, onCancel }: {
   count: number;
   /** The space everything chosen is in; empty when they are in several. */
   spaces: FolderSpace[];
@@ -18,14 +17,14 @@ export function MoveTo({ what, count, spaces, busy, onMove, onCancel }: {
   return (
     <form
       className="files-move"
-      aria-label={`Move ${what}s`}
+      aria-label="Move the selected items"
       onSubmit={(event) => {
         event.preventDefault();
         onMove(destination || null);
       }}
     >
       <label>
-        Move {count} {count === 1 ? what : `${what}s`} to
+        Move {count} {count === 1 ? "item" : "items"} to
         <select
           autoFocus
           aria-label="Destination folder"

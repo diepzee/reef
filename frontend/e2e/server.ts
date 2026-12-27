@@ -925,7 +925,7 @@ export class ViewerTestHarness {
     if (pathname === "/api/index") {
       sendJson(res, 200, {
         version: "1",
-        spaces: [{ alias: "personal", version: 1, engrams: [], attachments: [] }],
+        spaces: [{ alias: "personal", version: 1, engrams: [], attachments: [], people: 1 }],
       });
       return;
     }
@@ -945,9 +945,12 @@ export class ViewerTestHarness {
       return;
     }
 
-    if (pathname === "/api/artifacts") {
-      sendJson(res, 200, {
-        artifacts: Array.from(this.artifacts.values()).map((a) => ({
+    if (pathname === "/api/items") {
+      const items = Array.from(this.artifacts.values()).map((a) => ({
+        kind: "artifact",
+        match: null,
+        page: null,
+        artifact: {
           space: a.space,
           artifact: a.id,
           artifact_kind: a.artifact_kind,
@@ -955,7 +958,12 @@ export class ViewerTestHarness {
           description: a.description,
           version: a.version,
           updated_at: a.updated_at,
-        })),
+        },
+      }));
+      sendJson(res, 200, {
+        total: items.length,
+        kind_counts: { engram: 0, artifact: items.length, file: 0 },
+        items,
       });
       return;
     }

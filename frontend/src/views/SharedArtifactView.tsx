@@ -130,8 +130,8 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
     return (
       <div>
         <div className="page-bar">
-          <Link to="/artifacts" className="page-bar-crumb">
-            ‹ <b>Artifacts</b>
+          <Link to="/" className="page-bar-crumb">
+            ‹ <b>Home</b>
           </Link>
         </div>
         <div className="notice">
@@ -152,8 +152,8 @@ function SharedArtifactPage({ shareId }: { shareId: string }) {
   return (
     <div>
       <div className="page-bar">
-        <Link to="/artifacts" className="page-bar-crumb">
-          ‹ <b>Artifacts</b>
+        <Link to="/" className="page-bar-crumb">
+          ‹ <b>Home</b>
         </Link>
         <span className="page-bar-cover" />
         <CopySourceButton source={artifact.source} />
@@ -370,7 +370,7 @@ function RemoveShare({ address, title }: { address: string; title: string }) {
     setError(null);
     try {
       await apiSend("DELETE", address);
-      navigate("/artifacts");
+      navigate("/");
     } catch {
       setRemoving(false);
       setError("Could not remove this. Try again.");

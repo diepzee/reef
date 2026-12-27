@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { readTime, relativeTime } from "./relativeTime";
-import { dateBucketOf } from "./views/Files";
 
 // Tests run in UTC, where a time read in the wrong zone looks right.
 const zone = process.env.TZ;
@@ -23,9 +22,4 @@ test("a time with a zone keeps it", () => {
 test("something changed 13 minutes ago says so outside UTC", () => {
   const naive = new Date(Date.now() - 13 * 60_000).toISOString().slice(0, -1);
   expect(relativeTime(naive)).toBe("13 min ago");
-});
-
-test("a file added just after local midnight is from today", () => {
-  const now = new Date("2026-12-25T08:00:00Z");
-  expect(dateBucketOf("2026-12-24T23:30:00", now).id).toBe("today");
 });

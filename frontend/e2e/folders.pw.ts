@@ -1,4 +1,4 @@
-/** Artifacts in the folders of their space, on the pages that show and move them. */
+/** Files and artifacts in the folders of their space, on the page that shows and moves them. */
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -17,7 +17,7 @@ test.afterAll(async () => {
 
 const PATHS: Record<string, string> = { trips: "Trips", rome: "Trips/Rome with the whole family and the neighbours in May" };
 
-/** Serve one space whose artifacts really move, and one file in "Trips/Rome". */
+/** Serve one space with an engram, artifacts that really move, and one file in "Trips/Rome". */
 async function serve(page: Page): Promise<void> {
   const place: Record<string, string | null> = { route: null, budget: null };
   const folder = (id: string | null) =>
@@ -39,46 +39,57 @@ async function serve(page: Page): Promise<void> {
       },
     }),
   );
-  await page.route("**/api/artifacts", (route) =>
-    route.fulfill({
-      json: {
-        artifacts: Object.entries(place).map(([id, at]) => ({
-          space: "personal", artifact: id, artifact_kind: "markdown", version: 1,
-          title: id === "route" ? "Route through Rome" : "Travel budget",
-          description: "For the trip in May", updated_at: "2026-12-24T07:08:29", folder: folder(at),
-        })),
-      },
-    }),
-  );
   await page.route("**/api/artifacts/move", (route) => {
     const { artifacts, folder_id } = route.request().postDataJSON();
     for (const id of artifacts) place[id] = folder_id;
     return route.fulfill({ json: { moved: artifacts.length, folder: folder(folder_id) } });
   });
-  await page.route("**/api/files?*", (route) =>
-    route.fulfill({
-      json: {
-        total: 1, spaces: ["personal"], files: [{
-          space: "personal", key: "attachments/tickets", filename: "tickets.pdf", mime: "application/pdf",
-          size: 1200, description: "", added: "2026-12-16T10:00:00", text_status: "read", pages: 1,
-          engram: null, dropped: false, folder: folder("rome"),
-        }],
+  await page.route("**/api/files/move", (route) => route.fulfill({ json: { moved: 1, folder: null } }));
+  await page.route("**/api/items?*", (route) => {
+    const asked = new URL(route.request().url()).searchParams;
+    const at = asked.get("folder");
+    const inside = (folder: string | null) => !at || (folder !== null && PATHS[folder]!.startsWith(PATHS[at]!));
+    const artifacts = Object.entries(place).filter(([, folder]) => inside(folder)).map(([id, folder_id]) => ({
+      kind: "artifact", match: null, page: null,
+      artifact: {
+        space: "personal", artifact: id, artifact_kind: "markdown", version: 1,
+        title: id === "route" ? "Route through Rome" : "Travel budget",
+        description: "For the trip in May", updated_at: "2026-12-24T07:08:29", folder: folder(folder_id),
       },
-    }),
-  );
+    }));
+    const tickets = {
+      kind: "file", match: null, page: null,
+      file: {
+        space: "personal", key: "attachments/tickets", filename: "tickets.pdf", mime: "application/pdf",
+        size: 1200, description: "", added: "2026-12-16T10:00:00", text_status: "read", pages: 1,
+        engram: null, dropped: false, folder: folder("rome"),
+      },
+    };
+    const note = {
+      kind: "engram", match: null, page: null,
+      engram: {
+        space: "personal", path: "travel/rome.md", title: "What to see in Rome", tags: ["travel", "rome"],
+        description: "Everything people told us about Rome, from the best ice cream to the quiet museums",
+        updated: "2026-12-10T10:00:00",
+      },
+    };
+    const items = [...artifacts, tickets, ...(at ? [] : [note])];
+    const kind_counts = { engram: at ? 0 : 1, artifact: artifacts.length, file: 1 };
+    return route.fulfill({ json: { total: items.length, kind_counts, items } });
+  });
 }
 
 /** Nothing sticks out sideways, however long a folder's name is. */
 async function noOverflow(page: Page): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  for (const row of await page.locator(".page-row, .files-row").all()) {
+  for (const row of await page.locator(".item").all()) {
     expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
 }
 
 /** Open every menu in turn; each must fit on the screen. */
 async function menusFit(page: Page): Promise<void> {
-  for (const button of await page.locator(".files-page .menu-button[aria-haspopup]").all()) {
+  for (const button of await page.locator("main .menu-button[aria-haspopup]").all()) {
     await button.click();
     const box = (await page.getByRole("menu").boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
@@ -89,50 +100,65 @@ async function menusFit(page: Page): Promise<void> {
 }
 
 for (const width of [1280, 390]) {
-  test(`artifacts move together and show beside the files of the folder, ${width} wide`, async ({ page }, info) => {
+  test(`things move together and show in their folder, ${width} wide`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await serve(page);
-    await page.goto(`${harness.appOrigin}/app/artifacts`);
+    await page.goto(`${harness.appOrigin}/app/s/personal`);
+    await expect(page.getByRole("link", { name: /What to see in Rome/ })).toBeVisible();
     await page.getByLabel("Select Route through Rome").check();
     await page.getByLabel("Select Travel budget").check();
     await page.getByRole("button", { name: "Move to…" }).click();
     await page.getByLabel("Destination folder").selectOption({ label: PATHS.rome! });
     await page.getByRole("button", { name: "Move", exact: true }).click();
-    await expect(page.locator(".page-row-when").first()).toContainText("Trips/Rome");
+    await expect(page.locator(".item-meta").first()).toContainText("Trips/Rome");
     await noOverflow(page);
     await menusFit(page);
-    const title = page.locator("h1 .menu-button-text");
-    expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.screenshot({ path: info.outputPath("artifacts.png") });
+    await page.screenshot({ path: info.outputPath("space.png") });
 
-    await page.getByRole("button", { name: "All artifacts, choose folder" }).click();
-    await expect(page.getByRole("menuitemradio", { name: "Not in a folder (0)" })).toBeVisible();
-    await page.getByRole("menuitemradio", { name: "Trips (2)" }).click();
+    const folders = page.getByRole("navigation", { name: "Folders" });
+    await expect(folders.getByRole("link", { name: "Not in a folder 0" })).toBeVisible();
+    await folders.getByRole("link", { name: "Trips 3" }).click();
     await expect(page).toHaveURL(/folder=trips/);
     await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Trips" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Travel budget/ })).toBeVisible();
-
-    await page.goto(`${harness.appOrigin}/app/files?space=personal&folder=trips`);
-    const section = page.getByRole("region", { name: "Artifacts in this folder" });
-    await expect(section.getByRole("link")).toHaveCount(2);
-    await expect(page.getByText("tickets.pdf").first()).toBeVisible();
-    await page.screenshot({ path: info.outputPath("files.png") });
+    await expect(page.getByRole("button", { name: /tickets.pdf/ })).toBeVisible();
+    await expect(page.getByText("What to see in Rome")).toHaveCount(0);
+    await folders.getByRole("link").click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Rome with the whole family");
     await noOverflow(page);
     await menusFit(page);
+    await page.screenshot({ path: info.outputPath("folder.png") });
+
+    // An address from before there was one list.
+    await page.goto(`${harness.appOrigin}/app/files?space=personal&folder=trips`);
+    await expect(page).toHaveURL(/\/app\/s\/personal\?folder=trips$/);
   });
 }
 
+test("an artifact and a file are dragged to a folder", async ({ page }) => {
+  await serve(page);
+  await page.goto(`${harness.appOrigin}/app/s/personal`);
+  const folder = page.getByRole("link", { name: /^Trips/ });
+  await page.getByRole("link", { name: /Travel budget/ }).dragTo(folder);
+  await expect(page.locator(".item", { hasText: "Travel budget" }).locator(".item-meta")).toContainText("Trips");
+  // A file's name is a button, which some browsers do not drag by themselves.
+  const moved = page.waitForRequest("**/api/files/move");
+  await page.getByRole("button", { name: /tickets.pdf/ }).dragTo(page.getByRole("link", { name: /^Not in a folder/ }));
+  expect((await moved).postDataJSON()).toEqual({ keys: ["attachments/tickets"], folder_id: null });
+});
+
 test("a tick box waits for the pointer, the keyboard, or another tick", async ({ page, browserName }) => {
   await serve(page);
-  await page.goto(`${harness.appOrigin}/app/artifacts`);
+  await page.goto(`${harness.appOrigin}/app/s/personal`);
   const [first, second] = [page.getByLabel("Select Route through Rome"), page.getByLabel("Select Travel budget")];
   await expect(first).toHaveCSS("opacity", "0");
   await page.getByRole("link", { name: /Route through Rome/ }).hover();
   await expect(first).toHaveCSS("opacity", "1");
   await page.mouse.move(0, 0);
   await expect(first).toHaveCSS("opacity", "0");
-  // From the last control before the list, Tab reaches the fold button and then the box.
-  await page.locator(".list-group-head button").first().focus();
+  // The order of the list is the last control before the box.
+  await page.getByRole("button", { name: /^Newest first/ }).focus();
   // Safari only stops at tick boxes with Option held, unless its settings say otherwise.
   await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   await expect(first).toBeFocused();

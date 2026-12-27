@@ -6,7 +6,7 @@
  * `SpaceView`'s effects, so an unmounted provider never calls `setState`).
  * Mutating views (`NewSpace`, `Editor`, `NewEngram`) call `refresh()` after a
  * successful create/save so the index — and anything rendered from it,
- * like `Home`'s space list or `SpaceView`'s engram list — is current before
+ * like the sidebar's list of spaces or the graph — is current before
  * the caller navigates away.
  *
  * A 401 during either fetch means `apiGet` is already redirecting to the
@@ -41,7 +41,7 @@ import type { IndexPayload } from "./types";
 interface IndexContextValue {
   /** Content-facing index with protected meta engrams removed. */
   index: IndexPayload | null;
-  /** Exact `/api/index` payload, for the dedicated index viewer. */
+  /** Exact `/api/index` payload, for the page of a space, which lists those apart. */
   rawIndex: IndexPayload | null;
   error: string | null;
   refresh(): Promise<void>;

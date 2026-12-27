@@ -517,7 +517,7 @@ export default function Connect({ initial, refresh, account = "" }: { account?: 
       {open === "done" && <Panel title="You are set up" shown>
         <p>
           Your setup guide is complete.
-          What it saves appears under <Link to="/index">Engrams</Link>.
+          What it saves appears on <Link to="/">Home</Link>.
         </p>
         <p className="muted">
           {hasFiles && `${summaryOfAll(batches)}. `}

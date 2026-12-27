@@ -303,7 +303,7 @@ export default function Counter() {
     await inner.locator("#save").click();
     // Navigate away immediately while the POST is in flight.
     await page.waitForTimeout(30);
-    await page.goto(`${harness.appOrigin}/app/artifacts`);
+    await page.goto(`${harness.appOrigin}/app/`);
     await expect
       .poll(() => harness.personalData.get("personal/leave-save")?.get("parting"))
       .toBe("kept-on-leave");

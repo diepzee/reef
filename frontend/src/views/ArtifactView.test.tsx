@@ -243,16 +243,16 @@ test("history goes back to an earlier version and shows the result", async () =>
   expect(sent).toEqual([["POST", `/api/artifacts/my%20team/${ID}/restore`, { version: 2 }]]);
 });
 
-test("deleting asks first and then returns to the list", async () => {
+test("deleting asks first and then returns to its space", async () => {
   show();
   fireEvent.click(await screen.findByRole("button", { name: "Delete this artifact…" }));
   expect(sent).toEqual([]);
-  // The sidebar counts artifacts, so it has to hear of this.
+  // Folders count artifacts, so whoever shows them has to hear of this.
   let told = 0;
   const hear = () => (told += 1);
   window.addEventListener("reef:folders-changed", hear);
   fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
-  await waitFor(() => expect(navigated).toEqual(["/artifacts"]));
+  await waitFor(() => expect(navigated).toEqual(["/s/my%20team"]));
   window.removeEventListener("reef:folders-changed", hear);
   expect(told).toBe(1);
   expect(sent).toEqual([["DELETE", `/api/artifacts/my%20team/${ID}`]]);

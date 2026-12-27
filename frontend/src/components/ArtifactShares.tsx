@@ -161,7 +161,7 @@ export function ArtifactShares({
   const effectiveLevel: ShareLevel = target === "link" ? "view" : level;
   const fixedVersionAllowed = effectiveLevel !== "edit" && effectiveLevel !== "contribute";
   const address = `${resourceApiUrl("artifacts", space, id)}/shares`;
-  const artifactsPageUrl = `${window.location.origin}/app/artifacts`;
+  const homeUrl = `${window.location.origin}/app/`;
 
   async function create(event: FormEvent) {
     event.preventDefault();
@@ -476,14 +476,14 @@ export function ArtifactShares({
             ) : (
               <>
                 <p>
-                  Reef sends no e-mail. Pass on the address of the Artifacts page so{" "}
+                  Reef sends no e-mail. Pass on the address of your Reef so{" "}
                   <b>{made.email}</b> can open it under Shared with you:
                 </p>
                 <div className="share-created-row">
-                  <code>{artifactsPageUrl}</code>
+                  <code>{homeUrl}</code>
                   <button
                     type="button"
-                    onClick={() => copyValue(artifactsPageUrl, made.id)}
+                    onClick={() => copyValue(homeUrl, made.id)}
                   >
                     {copiedText === made.id ? "Copied" : "Copy address"}
                   </button>

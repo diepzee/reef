@@ -15,25 +15,12 @@ for (const path of ["folder//note.md", "/leading.md", "folder/literal%2Fname.md"
   });
 }
 
-test("unsafe stored note and file names remain visible without a request URL", () => {
+test("unsafe stored names remain visible without a request URL", () => {
   render(<MemoryRouter>
     <ResourceLink space="team" path="a/../note.md">Legacy note</ResourceLink>
-    <ResourceLink kind="files" space="team" path="a/./file.txt">Legacy file</ResourceLink>
   </MemoryRouter>);
-  for (const label of ["Legacy note", "Legacy file"]) {
-    const link = screen.getByText(label);
-    expect(link.getAttribute("href")).toBeNull();
-    expect(link.getAttribute("aria-disabled")).toBe("true");
-    expect(link.textContent).toContain("dot segments");
-  }
-});
-
-test("file download URLs preserve literal names after browser parsing", () => {
-  const path = "folder/vraag?#:%2F\\.txt";
-  render(<ResourceLink kind="files" space="team" path={path}>Local file</ResourceLink>);
-  const link = screen.getByRole("link", { name: "Local file" }) as HTMLAnchorElement;
-  const url = new URL(link.href);
-  expect(decodeURIComponent(url.pathname)).toBe(`/api/files/team/${path}`);
-  expect(url.search).toBe("");
-  expect(url.hash).toBe("");
+  const link = screen.getByText("Legacy note");
+  expect(link.getAttribute("href")).toBeNull();
+  expect(link.getAttribute("aria-disabled")).toBe("true");
+  expect(link.textContent).toContain("dot segments");
 });

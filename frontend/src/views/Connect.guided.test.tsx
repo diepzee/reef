@@ -134,7 +134,7 @@ test("when every step is done, the last slide says so and a step can be reopened
   status = { tracked: true, connected: true, started: true };
   show();
   await waitFor(() => expect(openStep()).toBe("You are set up"));
-  expect(screen.getByText("Engrams").getAttribute("href")).toBe("/index");
+  expect(screen.getByText("Home").getAttribute("href")).toBe("/");
   fireEvent.click(screen.getByRole("button", { name: /^Connect/ }));
   expect(openStep()).toBe("Connect your assistant");
   expect(screen.getByText(`${window.location.origin}/mcp`)).toBeDefined();

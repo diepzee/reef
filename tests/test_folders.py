@@ -4,7 +4,7 @@ import base64
 from uuid import UUID
 
 import pytest
-from conftest import Store, _login, caller_for
+from conftest import Store, _login, caller_for, things_of
 
 from reef.access import arm
 from reef.attachments import add_attachment
@@ -198,12 +198,7 @@ async def test_moves_and_delete_keep_files_and_addresses(api, world, monkeypatch
     )
     assert moved.status_code == 200, moved.text
     assert moved.json()["folder"]["path"] == "House/Contracts"
-    assert (await api.get("/api/files", params={"folder": root["id"]})).json()[
-        "total"
-    ] == 0
-    assert (
-        await api.get("/api/files", params={"folder": root["id"], "subfolders": "true"})
-    ).json()["total"] == 1
+    assert len(await things_of(api, "file", folder=root["id"])) == 1
     after = await api.get(
         f"/api/files/personal/{file.object_key}", follow_redirects=False
     )
@@ -214,12 +209,11 @@ async def test_moves_and_delete_keep_files_and_addresses(api, world, monkeypatch
         f"/api/folders/{root['id']}", headers=HEADERS, json={"name": "Home"}
     )
     assert renamed.status_code == 200
-    assert (await api.get("/api/files")).json()["files"][0]["folder"][
-        "path"
-    ] == "Home/Contracts"
+    [listed] = await things_of(api, "file")
+    assert listed["folder"]["path"] == "Home/Contracts"
     deleted = await api.delete(f"/api/folders/{root['id']}", headers=HEADERS)
     assert deleted.json()["moved_to_unsorted"] == 1
-    listed = (await api.get("/api/files?folder=unsorted")).json()["files"]
+    listed = await things_of(api, "file", folder="unsorted")
     assert [entry["key"] for entry in listed] == [file.object_key]
     assert listed[0]["folder"] is None
     final = await api.get(
@@ -246,9 +240,8 @@ async def test_private_folders_and_atomic_cross_space_moves(api, world):
         },
     )
     assert failed.status_code == 400
-    assert all(
-        file["folder"] is None for file in (await api.get("/api/files")).json()["files"]
-    )
+    files = await things_of(api, "file")
+    assert [file["folder"] for file in files] == [None, None]
     assert (
         await api.patch(
             f"/api/folders/{root['id']}",

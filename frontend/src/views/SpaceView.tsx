@@ -1,135 +1,146 @@
 /**
- * A single space: its engrams, and — for a shared space — a "whobar" summarizing
- * who can see it, whose avatar stack and "Manage" link open the shared
- * `MembersSheet` (owned by `AppShell`, reached via `useMembersSheet`).
- *
- * The personal space has no membership to administer, so the members
- * fetch is skipped entirely for it (`useMembers` already treats "personal"
- * as no-space) and the whobar shows a plain "only you" instead.
+ * The page of one space: everything in it, in one list. A folder of the space
+ * opens in the same page, by `?folder=` in the address.
  *
  * Leaving and deleting a space live in `MembersSheet`'s danger zone, with the
  * rest of what one does *to* a space rather than *in* it.
  */
 
-import { ResourceLink } from "../components/ResourceLink";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import { ArtifactRows } from "../components/ArtifactRows";
 import { AvatarStack } from "../components/Avatar";
+import { useFolderActions } from "../components/FolderActions";
+import { FolderChips } from "../components/FolderChips";
+import { ItemList } from "../components/ItemList";
+import { Menu, MenuCaret, MenuItem } from "../components/Menu";
 import { OutsideModelSetting } from "../components/OutsideModelSetting";
+import { ResourceLink } from "../components/ResourceLink";
 import { useIndex } from "../IndexProvider";
-import { relativeTime } from "../relativeTime";
-import { useArtifacts } from "../useArtifacts";
+import { folderHref, useFolders, type FileFolder } from "../useFolders";
 import { useMembers } from "../useMembers";
 import { useMembersSheet } from "../useMembersSheet";
 
+/** Who sees this space; for a shared one a button that opens the list of members. */
+function People({ space }: { space: string }) {
+  const { members, error } = useMembers(space);
+  const { openMembers } = useMembersSheet();
+  if (space === "personal") return <span className="space-people">only you</span>;
+  if (error) return <span className="space-people">{error}</span>;
+  if (!members) return null;
+  const count = members.members.length;
+  return (
+    <button type="button" className="space-people" onClick={() => openMembers(space)} title="Everyone here sees everything in this space">
+      <AvatarStack people={members.members.map((member) => ({ name: member.display_name, src: member.avatar }))} size="sm" />
+      {count} {count === 1 ? "person" : "people"}
+      <span className="sr-only">, members of {space}</span>
+    </button>
+  );
+}
+
+/** The engrams that steer the assistant. They are no content, so they stand apart. */
+function ReefsOwn({ space }: { space: string }) {
+  const { rawIndex } = useIndex();
+  const own =
+    rawIndex?.spaces
+      .find((entry) => entry.alias === space)
+      ?.engrams.filter((engram) => engram.path.startsWith("meta/")) ?? [];
+  if (own.length === 0) return null;
+  return (
+    <details className="reefs-own">
+      <summary>What steers your assistant ({own.length})</summary>
+      <ul>
+        {own.map((engram) => (
+          <li key={engram.path}>
+            <ResourceLink space={space} path={engram.path}>
+              {engram.title || engram.path}
+            </ResourceLink>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export default function SpaceView() {
   const { space = "" } = useParams<{ space: string }>();
-  const isPersonal = space === "personal";
+  const folder = useSearchParams()[0].get("folder") ?? "";
+  const navigate = useNavigate();
+  const { index, error } = useIndex();
+  const { spaces, failed } = useFolders();
 
-  const { index, error: indexError } = useIndex();
-  const { members, error: membersError } = useMembers(space);
-  const { artifacts, error: artifactsError } = useArtifacts();
-  const { openMembers } = useMembersSheet();
+  const home = spaces.find((entry) => entry.space === space);
+  const open = home?.folders.find((entry) => entry.id === folder);
+  const { create, change, form } = useFolderActions(home, open);
 
-  const thisSpace = index?.spaces.find((entry) => entry.alias === space);
+  if (index && !index.spaces.some((entry) => entry.alias === space)) {
+    return <div className="notice">You have no space called {space}.</div>;
+  }
 
-  const made = artifacts?.filter((artifact) => artifact.space === space) ?? [];
+  /** The folders above the open one, the highest first. */
+  const above: FileFolder[] = [];
+  for (let id = open?.parent_id; id; ) {
+    const next: FileFolder | undefined = home?.folders.find((entry) => entry.id === id);
+    if (!next) break;
+    above.unshift(next);
+    id = next.parent_id;
+  }
+  const title = !folder ? space : folder === "unsorted" ? "Not in a folder" : (open?.name ?? (home ? "This folder is gone" : "…"));
 
   return (
     <div>
-      <div className="hero">
-        <h1 className="hero-title">{space}</h1>
-        {thisSpace && (
-          <Link to={`/s/${encodeURIComponent(space)}/new`} className="page-new">
-            + New engram
-          </Link>
-        )}
-      </div>
-
-      <p className="muted">
-        <Link to={`/files?space=${encodeURIComponent(space ?? "")}`}>Files in this space</Link>
-      </p>
-
-      {indexError && <div className="notice">{indexError}</div>}
-      {!indexError && index === null && <p className="muted">Loading…</p>}
-
-      {isPersonal ? (
-        <div className="whobar">
-          <span className="whobar-lbl">only you</span>
-        </div>
-      ) : (
-        <div className="whobar">
-          {membersError && <span className="notice">{membersError}</span>}
-          {!membersError && members === null && (
-            <span className="muted">Loading…</span>
+      {folder && (
+        <nav className="space-up" aria-label="Back to">
+          <Link to={folderHref(space, "")}>← {space}</Link>
+          {above.map((entry) => (
+            <Link key={entry.id} to={folderHref(space, entry.id)}>
+              {entry.name}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="space-head">
+        <h1 title={open?.path}>{title}</h1>
+        {!folder && <People space={space} />}
+        <div className="space-do">
+          {change && (
+            <Menu name="Change this folder" label="⋯" align="right">
+              {change}
+            </Menu>
           )}
-          {members && (
-            <>
-              <AvatarStack
-                people={members.members.map((member) => ({
-                  name: member.display_name,
-                  src: member.avatar,
-                }))}
-                onClick={() => openMembers(space)}
-                ariaLabel={`Members of ${space}`}
-              />
-              <span className="whobar-lbl">
-                {members.members.length}{" "}
-                {members.members.length === 1
-                  ? "member sees everything"
-                  : "members see everything"}
-              </span>
-              {members.is_owner && (
-                <button
-                  type="button"
-                  className="whobar-manage"
-                  onClick={() => openMembers(space)}
-                >
-                  Manage
-                </button>
+          {create && folder !== "unsorted" && (
+            <Menu name="New" label={<>New<MenuCaret /></>} align="right" className="space-new">
+              {/* An engram cannot be in a folder yet, so inside one it is not offered. */}
+              {!folder && (
+                <MenuItem label="Engram" onSelect={() => void navigate(`/s/${encodeURIComponent(space)}/new`)} />
               )}
-            </>
+              {create}
+              {!folder && space === "personal" && (
+                <MenuItem label="Files…" onSelect={() => void navigate("/connect")} />
+              )}
+            </Menu>
           )}
         </div>
-      )}
+      </div>
+      {form}
+      {error && <div className="notice">{error}</div>}
+      {failed && <div className="notice">Could not load the folders.</div>}
 
-      {thisSpace && (
+      <ItemList
+        key={space}
+        space={space}
+        folder={folder}
+        openedPath={open?.path ?? ""}
+        what={title}
+        above={({ query }) => home && !query && <FolderChips item={home} folder={folder} />}
+        empty={<p>{folder ? "Nothing in this folder yet." : "Nothing here yet."}</p>}
+      />
+
+      {!folder && (
         <>
-          <div className="section-label">Engrams</div>
-          <ul className="page-rows">
-            {thisSpace.engrams.length === 0 && (
-              <li className="muted page-rows-empty">No engrams yet.</li>
-            )}
-            {thisSpace.engrams.map((engram) => (
-              <li key={engram.path} className="page-row">
-                <ResourceLink space={space} path={engram.path} className="page-row-link">
-                  <span className="page-row-text">
-                    <span className="page-row-title">{engram.title || engram.path}</span>
-                    {engram.description && (
-                      <span className="page-row-desc">{engram.description}</span>
-                    )}
-                  </span>
-                  <span className="page-row-when">
-                    {relativeTime(engram.updated)}
-                    {engram.last_editor && ` · ${engram.last_editor}`}
-                  </span>
-                </ResourceLink>
-              </li>
-            ))}
-          </ul>
+          <ReefsOwn space={space} />
+          <OutsideModelSetting key={space} alias={space} />
         </>
       )}
-
-      {artifactsError && <div className="notice">{artifactsError}</div>}
-      {made.length > 0 && (
-        <>
-          <div className="section-label">Artifacts</div>
-          <ArtifactRows artifacts={made} />
-        </>
-      )}
-
-      <OutsideModelSetting key={space} alias={space} />
     </div>
   );
 }

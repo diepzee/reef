@@ -5,9 +5,10 @@ import { Link } from "react-router-dom";
 
 import { apiGet } from "../api";
 import { kindName } from "../artifactSvg";
+import { displayNameOf, formatBadgeOf, markOf } from "../libraryFile";
 import { artifactUrl, resourceApiUrl } from "../resourceUrls";
-import { displayNameOf, formatBadgeOf, markOf } from "../views/Files";
 import { FileMark } from "./FileMark";
+import { KindIcon } from "./KindIcon";
 import { ResourceLink } from "./ResourceLink";
 
 type Used = { space: string } & (
@@ -15,19 +16,6 @@ type Used = { space: string } & (
   | { kind: "file"; key: string; filename: string; mime: string }
   | { kind: "artifact"; id: string; title: string; artifact_kind: string }
 );
-
-/** The sidebar's icons of an engram and an artifact. */
-const ICONS = { engram: "M4 6h16M4 12h16M4 18h10", artifact: "M4 4v16h16M9 16v-5M14 16V7M19 16v-3" };
-
-function Mark({ of }: { of: keyof typeof ICONS }) {
-  return (
-    <span className="files-mark" aria-hidden="true">
-      <svg className="side-index-icon" width="16" height="16" viewBox="0 0 24 24">
-        <path d={ICONS[of]} />
-      </svg>
-    </span>
-  );
-}
 
 function Tile({ item }: { item: Used }) {
   const text = (title: string, kind: string) => (
@@ -40,19 +28,19 @@ function Tile({ item }: { item: Used }) {
     case "engram":
       return (
         <ResourceLink space={item.space} path={item.path} className="used-item">
-          <Mark of="engram" />
+          <KindIcon of="engram" />
           {text(item.title || item.path, "Engram")}
         </ResourceLink>
       );
     case "artifact":
       return (
         <Link to={artifactUrl(item.space, item.id)} className="used-item">
-          <Mark of="artifact" />
+          <KindIcon of="artifact" />
           {text(item.title, kindName(item.artifact_kind))}
         </Link>
       );
     case "file": {
-      // On the Files page `kind` is the type of a file, so it stays behind.
+      // The `kind` of a stored file is its type, so this one stays behind.
       const file = { filename: item.filename, key: item.key, mime: item.mime };
       const format = formatBadgeOf(file);
       return (

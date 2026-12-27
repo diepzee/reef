@@ -10,7 +10,7 @@ import zipfile
 
 import pytest
 from asyncpg import ForeignKeyViolationError
-from conftest import _login, caller_for, wait_for_a_lock
+from conftest import _login, caller_for, things_of, wait_for_a_lock
 from test_artifact_methods import keep, read
 from test_artifact_shares import (  # noqa: F401
     app_role,
@@ -53,8 +53,7 @@ async def listed(api) -> dict[str, dict]:
     :param api: authenticated client
     :returns: each artifact by its id
     """
-    found = (await api.get("/api/artifacts")).json()["artifacts"]
-    return {item["artifact"]: item for item in found}
+    return {item["artifact"]: item for item in await things_of(api, "artifact")}
 
 
 async def test_one_folder_holds_files_and_artifacts(api, world):

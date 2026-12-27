@@ -50,7 +50,7 @@ function Editing({ mayWrite = true }: { mayWrite?: boolean }) {
 test("a tag links to everything that has it", () => {
   render(<MemoryRouter><TagLinks tags={["home & car", "a", "b"]} most={2} /></MemoryRouter>);
   const links = screen.getAllByRole("link");
-  expect(links.map((link) => link.getAttribute("href"))).toEqual(["/tags?tag=home+%26+car", "/tags?tag=a"]);
+  expect(links.map((link) => link.getAttribute("href"))).toEqual(["/?q=%23%22home+%26+car%22", "/?q=%23a"]);
   expect(screen.getByText("+1").title).toBe("b");
 });
 
@@ -104,7 +104,7 @@ test("several are tagged, or lose a tag, in one request", async () => {
   used = { team: ["insurance"], personal: ["insurance", "mine"] };
   const done = mock(() => {});
   render(
-    <TagMany what="file" things={["team/file/a", "personal/file/b"]} spaces={["team", "personal"]} onDone={done} onCancel={() => {}} />,
+    <TagMany things={["team/file/a", "personal/file/b"]} spaces={["team", "personal"]} onDone={done} onCancel={() => {}} />,
   );
   await waitFor(() => expect(offered()).toEqual(["insurance", "mine"]));
   const add = screen.getByRole<HTMLButtonElement>("button", { name: "Add tag" });
@@ -114,7 +114,7 @@ test("several are tagged, or lose a tag, in one request", async () => {
   fireEvent.click(add);
   await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
   cleanup();
-  render(<TagMany what="file" things={["team/file/a"]} spaces={["team"]} onDone={done} onCancel={() => {}} />);
+  render(<TagMany things={["team/file/a"]} spaces={["team"]} onDone={done} onCancel={() => {}} />);
   fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "old" } });
   fireEvent.click(screen.getByRole("button", { name: "Remove tag" }));
   await waitFor(() => expect(done).toHaveBeenCalledTimes(2));

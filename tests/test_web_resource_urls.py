@@ -207,7 +207,7 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                 # Generated links from the space list preserve the same resource.
                 await page.goto(f"{origin}/app/s/{encoded_space}")
                 await page.locator(
-                    f'.page-row-link[href="/app/s/{encoded_space}/engram/{route_path}"]'
+                    f'.item-name[href="/app/s/{encoded_space}/engram/{route_path}"]'
                 ).click()
                 await expect(page.locator(".reading-body")).to_have_text(
                     f"Edited fixture {number}."
@@ -227,6 +227,7 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                     "/api/me",
                     "/api/index",
                     "/api/folders",
+                    "/api/items",
                     f"/api/spaces/{encoded_space}/members",
                     f"/api/spaces/{encoded_space}/settings",
                     "/api/release-notes",
@@ -275,15 +276,15 @@ async def test_browser_reads_stored_literal_note(api, world, seed, monkeypatch, 
                 "/api/release-notes",
             }
 
-            # The file view is the index's download link; its actual request reaches
-            # the real attachment lookup, then the local signed-URL stand-in.
-            await page.goto(f"{origin}/app/index")
-            await page.get_by_role("button", name="Expand all").click()
-            await page.locator(".index-attachments summary").click()
+            # The list of a space opens a file; its actual request reaches the real
+            # attachment lookup, then the local signed-URL stand-in.
+            await page.goto(f"{origin}/app/s/{encoded_space}")
+            await page.get_by_role(
+                "button", name="File: local file.txt", exact=True
+            ).click()
+            requests.clear()
             async with context.expect_page() as opened:
-                await page.get_by_role(
-                    "link", name="local file.txt", exact=True
-                ).click()
+                await page.get_by_role("link", name="Open file", exact=True).click()
             download = await opened.value
             await expect(download.locator("body")).to_have_text("Local file bytes.")
             file_urls = [urlsplit(url) for _, url in requests if "/api/files/" in url]

@@ -1,0 +1,360 @@
+/**
+ * Everything in one place, whatever its kind: a search box, the kinds, and one
+ * list. The page of a space shows its own things with it, and Home everything.
+ *
+ * What is searched for and which kind is chosen stand in the address, so the
+ * back button and a shared link lead to the same list.
+ */
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
+
+import type { LibraryFile } from "../libraryFile";
+import { fileRef } from "../libraryFile";
+import { moveTo, startDrag, type Moving } from "../moves";
+import { announceFoldersChanged, folderSeenFrom, useFolders } from "../useFolders";
+import { refOf, thingOf, useItems, type Item, type ItemKind, type ItemSort } from "../useItems";
+import { FilePreview } from "./FilePreview";
+import { ItemRow } from "./ItemRow";
+import { Menu, MenuCaret, MenuItem } from "./Menu";
+import { MoveTo } from "./MoveTo";
+import { TagMany } from "./Tags";
+
+const KINDS: ReadonlyArray<{ value: ItemKind; label: string }> = [
+  { value: "engram", label: "Engrams" },
+  { value: "artifact", label: "Artifacts" },
+  { value: "file", label: "Files" },
+];
+
+const SORTS: ReadonlyArray<{ value: ItemSort; label: string }> = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "name", label: "By name" },
+];
+
+/** Typing pauses this long before the list is asked for again. */
+const PAUSE_MS = 200;
+
+/** The words in the box and those in the address, which follow after a pause. */
+function useTyped(): [typed: string, type: (words: string) => void, asked: string] {
+  const [params, setParams] = useSearchParams();
+  const asked = params.get("q") ?? "";
+  const [typed, setTyped] = useState(asked);
+  const sent = useRef(asked);
+
+  // A link or the back button changed the address; what was typed did not.
+  useEffect(() => {
+    if (asked === sent.current) return;
+    sent.current = asked;
+    setTyped(asked);
+  }, [asked]);
+
+  useEffect(() => {
+    const words = typed.trim();
+    if (words === sent.current.trim()) return;
+    const timer = setTimeout(() => {
+      sent.current = words;
+      setParams((now) => {
+        const next = new URLSearchParams(now);
+        if (words) next.set("q", words);
+        else next.delete("q");
+        return next;
+      }, { replace: true });
+    }, PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [typed, setParams]);
+
+  return [typed, setTyped, asked.trim()];
+}
+
+export function ItemList({ space = "", folder = "", openedPath = "", what, above, empty }: {
+  /** Empty for every space. */
+  space?: string;
+  /** A folder's id, `unsorted`, or empty. */
+  folder?: string;
+  /** The path of that folder. */
+  openedPath?: string;
+  /** What the search box searches, for its label. */
+  what: string;
+  /** What stands between the kinds and the list. */
+  above?: (shown: { query: string; kind: ItemKind | "" }) => ReactNode;
+  /** What to say where there is nothing at all. */
+  empty: ReactNode;
+}) {
+  const [params, setParams] = useSearchParams();
+  const kind = KINDS.find((each) => each.value === params.get("kind"))?.value ?? "";
+  const [typed, type, query] = useTyped();
+  const [sort, setSort] = useState<ItemSort>("newest");
+  const { listing, error, loading, showMore, showTags } = useItems({ space, folder, kind, query, sort });
+  const { spaces: folderSpaces } = useFolders();
+
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [doing, setDoing] = useState<"move" | "tag" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [previewRef, setPreviewRef] = useState<string | null>(null);
+
+  const items = listing?.items ?? [];
+  const writable = new Set(folderSpaces.filter((each) => each.writable).map((each) => each.space));
+  // Only what is on screen can be changed: a search must not hide a choice.
+  const chosen = items.filter((item) => selected.has(refOf(item)));
+
+  function clearSelection() {
+    setSelected(new Set());
+    setDoing(null);
+  }
+  useEffect(() => {
+    clearSelection();
+    setProblem(null);
+    setPreviewRef(null);
+  }, [space, folder, kind, query]);
+
+  const nothingChosen = chosen.length === 0;
+  useEffect(() => {
+    if (nothingChosen) setDoing(null);
+  }, [nothingChosen]);
+
+  function choose(next: ItemKind | "") {
+    setParams((now) => {
+      const changed = new URLSearchParams(now);
+      if (next) changed.set("kind", next);
+      else changed.delete("kind");
+      return changed;
+    }, { replace: true });
+  }
+
+  function toggle(ref: string) {
+    setSelected((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(ref)) next.add(ref);
+      return next;
+    });
+  }
+
+  /** What moves with these rows; engrams cannot be in a folder yet. */
+  const moving = (rows: Item[]): Moving => ({
+    files: rows.flatMap((item) => (item.kind === "file" ? [item.file.key] : [])),
+    artifacts: rows.flatMap((item) => (item.kind === "artifact" ? [item.artifact.artifact] : [])),
+  });
+
+  async function move(destination: string | null) {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await moveTo(destination, moving(chosen));
+      clearSelection();
+    } catch (failure) {
+      setProblem(failure instanceof Error ? failure.message : "Could not move this.");
+    } finally {
+      setBusy(false);
+      // Also after a failure: one kind may have moved before the other did not.
+      announceFoldersChanged();
+    }
+  }
+
+  const files = items.flatMap((item) => (item.kind === "file" ? [item] : []));
+  const at = files.findIndex((item) => refOf(item) === previewRef);
+  const previewed = files[at];
+  const step = (by: number) => {
+    const next = files[at + by];
+    if (next) setPreviewRef(refOf(next));
+  };
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const previewing = previewed !== undefined;
+
+  useEffect(() => {
+    if (!previewing) return;
+    /** Arrow keys walk the files and Escape closes, unless a field has the keys. */
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as Partial<HTMLElement> | null;
+      if (target?.closest?.("input, select, textarea, .files-preview-text")) return;
+      if (event.key === "Escape") setPreviewRef(null);
+      else if (event.key === "ArrowDown") stepRef.current(1);
+      else if (event.key === "ArrowUp") stepRef.current(-1);
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [previewing]);
+
+  const counts = listing?.kind_counts;
+  const everything = counts && counts.engram + counts.artifact + counts.file;
+  // Home shows what others shared apart from this list, so a miss is about one's own spaces.
+  const here = space ? "here" : "in your spaces";
+  const narrowed = query !== "" || kind !== "";
+
+  return (
+    <div className={`items ${previewing ? "files-previewing" : ""} ${chosen.length > 0 ? "files-picking" : ""}`}>
+      <div className="items-search">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75" />
+          <path d="m10.75 10.75 3 3" />
+        </svg>
+        <input
+          type="search"
+          aria-label={`Search ${what}`}
+          placeholder={`Search ${what}`}
+          value={typed}
+          onChange={(event) => type(event.target.value)}
+        />
+      </div>
+      <div className="items-kinds" role="group" aria-label="Kind">
+        {[{ value: "" as const, label: "All" }, ...KINDS].map((each) => (
+          <button
+            key={each.value}
+            type="button"
+            className="items-kind"
+            aria-pressed={kind === each.value}
+            onClick={() => choose(each.value)}
+          >
+            {each.label}{" "}
+            {counts && <span className="items-count">{each.value ? counts[each.value] : everything}</span>}
+          </button>
+        ))}
+      </div>
+
+      {above?.({ query, kind })}
+
+      {(problem ?? error) && (
+        <div role="alert" className="notice">
+          {problem ?? error}
+        </div>
+      )}
+
+      {chosen.length > 0 && !doing && (
+        <div className="files-move">
+          <span>{chosen.length} selected</span>
+          <button type="button" className="primary" disabled={busy} onClick={() => setDoing("move")}>
+            Move to…
+          </button>
+          <button type="button" disabled={busy} onClick={() => setDoing("tag")}>
+            Tag…
+          </button>
+          <button type="button" onClick={clearSelection}>
+            Clear
+          </button>
+        </div>
+      )}
+      {chosen.length > 0 && doing === "tag" && (
+        <TagMany
+          things={chosen.map(refOf)}
+          spaces={[...new Set(chosen.map((item) => thingOf(item).space))]}
+          onDone={(tagged) => {
+            showTags(tagged);
+            clearSelection();
+          }}
+          onCancel={() => setDoing(null)}
+        />
+      )}
+      {chosen.length > 0 && doing === "move" && (
+        <MoveTo
+          count={chosen.length}
+          spaces={folderSpaces.filter((each) => chosen.every((item) => thingOf(item).space === each.space))}
+          busy={busy}
+          onMove={(destination) => void move(destination)}
+          onCancel={() => setDoing(null)}
+        />
+      )}
+
+      {!listing && loading && (
+        <p role="status" className="muted">
+          Loading…
+        </p>
+      )}
+      <p role="status" className="sr-only">
+        {listing && query && !loading ? `${listing.total} found ${here}` : ""}
+      </p>
+      {listing && !loading && !error && items.length === 0 && (
+        <div className="items-empty">{narrowed ? <p>Nothing {here} matches this.</p> : empty}</div>
+      )}
+
+      {items.length > 0 && (
+        <section className={loading ? "items-loading" : ""} aria-busy={loading} aria-label="Everything here">
+          <div className="items-order">
+            {query ? (
+              <span>Best match first</span>
+            ) : (
+              <Menu
+                name={`${SORTS.find((each) => each.value === sort)!.label}, choose order`}
+                label={<>{SORTS.find((each) => each.value === sort)!.label}<MenuCaret /></>}
+              >
+                {SORTS.map((each) => (
+                  <MenuItem
+                    key={each.value}
+                    label={each.label}
+                    checked={sort === each.value}
+                    onSelect={() => setSort(each.value)}
+                  />
+                ))}
+              </Menu>
+            )}
+          </div>
+          <ul className="items-list">
+            {items.map((item) => {
+              const ref = refOf(item);
+              const thing = thingOf(item);
+              return (
+                <ItemRow
+                  key={ref}
+                  item={item}
+                  showSpace={space === ""}
+                  folder={"folder" in thing ? folderSeenFrom(thing, folder, openedPath) : null}
+                  open={ref === previewRef}
+                  onPreview={(file: LibraryFile) => {
+                    const next = fileRef(file);
+                    setPreviewRef((now) => (now === next ? null : next));
+                  }}
+                  pick={
+                    item.kind !== "engram" && writable.has(thing.space) && !busy
+                      ? {
+                          picked: selected.has(ref),
+                          toggle: () => toggle(ref),
+                          drag: (event) => startDrag(event, moving(selected.has(ref) ? chosen : [item])),
+                          dragged: (event) => {
+                            if (event.dataTransfer.dropEffect !== "none") clearSelection();
+                          },
+                        }
+                      : undefined
+                  }
+                />
+              );
+            })}
+          </ul>
+          {items.length < listing!.total && (
+            <div className="files-foot">
+              <span className="files-foot-count muted">
+                Showing {items.length} of {listing!.total}
+              </span>
+              <button type="button" onClick={showMore} disabled={loading}>
+                {loading ? "Loading…" : "Show more"}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {previewed && (
+        <FilePreview
+          file={previewed.file}
+          page={previewed.page}
+          onClose={() => setPreviewRef(null)}
+          onStep={step}
+          onMove={
+            writable.has(previewed.file.space) && !busy
+              ? () => {
+                  // On a phone the preview covers the form.
+                  setPreviewRef(null);
+                  setSelected(new Set([refOf(previewed)]));
+                  setDoing("move");
+                }
+              : undefined
+          }
+          mayWrite={writable.has(previewed.file.space)}
+          onTags={(tags) => showTags([{ ref: refOf(previewed), tags }])}
+        />
+      )}
+    </div>
+  );
+}

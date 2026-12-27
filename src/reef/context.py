@@ -7,6 +7,8 @@ Entry points assume they run inside :func:`reef.db.transaction_scope`;
 from dataclasses import dataclass
 from uuid import UUID
 
+from piccolo.columns.combination import Where
+
 from reef import embedding, filetext
 from reef.access import Principal, accessible_spaces, alias_map
 from reef.gather_provenance import STALE_NOTICE, markings, read_request
@@ -69,8 +71,8 @@ _INDEX_COLUMNS = (
 )
 
 
-async def _indexed_engrams(space_ids: list[UUID]) -> list[dict]:
-    """Return index rows for the engrams in ``space_ids``, without their bodies.
+async def _indexed_engrams(which: Where) -> list[dict]:
+    """Return the index rows of some engrams, without their bodies.
 
     An engram whose stored fields are current costs nothing beyond its row. Any
     other engram -- written before the fields existed, or by a writer that did
@@ -80,11 +82,11 @@ async def _indexed_engrams(space_ids: list[UUID]) -> list[dict]:
     ``indexed_version`` is left as it was read, so a caller can still tell
     which rows had to be derived.
 
-    :param space_ids: the spaces to read
+    :param which: the condition that picks them
     :returns: one dict per engram, with current ``description``, ``size`` and
         ``reference_targets``
     """
-    rows = await Engram.select(*_INDEX_COLUMNS).where(Engram.space_id.is_in(space_ids))
+    rows = await Engram.select(*_INDEX_COLUMNS).where(which)
     stale = [row["id"] for row in rows if row["indexed_version"] != row["version"]]
     if stale:
         bodies = {
@@ -97,6 +99,43 @@ async def _indexed_engrams(space_ids: list[UUID]) -> list[dict]:
             if row["id"] in bodies:
                 row.update(index_fields(bodies[row["id"]]))
     return rows
+
+
+def _shown(engram: dict, marked: dict[UUID, dict]) -> dict:
+    """Return the title and the description of an engram as a list shows them.
+
+    :param engram: its index row
+    :param marked: what :func:`reef.gather_provenance.markings` returned
+    :returns: ``title`` and ``description``; for an overview whose sources have
+        changed since, only that it is out of date
+    """
+    if marked.get(engram["id"], {}).get("out_of_date"):
+        return {"title": "Out-of-date overview", "description": STALE_NOTICE}
+    return {key: engram[key] for key in ("title", "description")}
+
+
+async def describe_engrams(
+    ids: list[UUID], aliases: dict[UUID, str], paths: dict[UUID, dict]
+) -> dict[UUID, dict]:
+    """Say what the website shows of some engrams in a list, without their text.
+
+    :param ids: the engrams, in a transaction armed for the reader
+    :param aliases: the reader's name for each of their spaces
+    :param paths: the folders; engrams are in none yet
+    :returns: per engram what :func:`reef.items.list_items` puts under ``engram``
+    """
+    rows = await _indexed_engrams(Engram.id.is_in(ids))
+    marked = await markings(rows, aliases)
+    return {
+        row["id"]: {
+            "space": aliases[row["space_id"]],
+            "path": row["path"],
+            **_shown(row, marked),
+            "tags": list(row["tags"]),
+            "updated": row["updated_at"].isoformat(),
+        }
+        for row in rows
+    }
 
 
 async def _queue_backfills(principal: Principal, engrams: list[dict]) -> None:
@@ -238,7 +277,7 @@ async def build_index(principal: Principal) -> IndexPayload:
     from reef.folders import folder_paths
 
     paths = await folder_paths(space_ids)
-    engrams = await _indexed_engrams(space_ids)
+    engrams = await _indexed_engrams(Engram.space_id.is_in(space_ids))
     await _queue_backfills(principal, engrams)
     inbound = await inbound_counts([engram["id"] for engram in engrams])
     replaced = await replacements([engram["id"] for engram in engrams])
@@ -285,13 +324,8 @@ async def build_index(principal: Principal) -> IndexPayload:
         by_space[engram["space_id"]].engrams.append(
             {
                 "path": engram["path"],
-                "title": "Out-of-date overview"
-                if marked.get(engram["id"], {}).get("out_of_date")
-                else engram["title"],
+                **_shown(engram, marked),
                 "tags": list(engram["tags"]),
-                "description": STALE_NOTICE
-                if marked.get(engram["id"], {}).get("out_of_date")
-                else engram["description"],
                 **(
                     {"dreaming": marked[engram["id"]]} if engram["id"] in marked else {}
                 ),

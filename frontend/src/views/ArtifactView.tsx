@@ -529,7 +529,7 @@ function DeleteArtifact({ space, id, title }: { space: string; id: string; title
     try {
       await apiSend("DELETE", resourceApiUrl("artifacts", space, id));
       announceFoldersChanged();
-      navigate("/artifacts");
+      navigate(`/s/${encodeURIComponent(space)}`);
     } catch (failure) {
       setDeleting(false);
       setError(reasonOf(failure, "could not delete that artifact"));

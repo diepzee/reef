@@ -8,8 +8,7 @@
  * hides and what a jump has to unfold.
  *
  * Folds are remembered per engram in localStorage, reached through
- * `window.localStorage` and wrapped in try/catch — same discipline as
- * `spaceFolds`. Without storage the folds still work; they just do not
+ * `window.localStorage` and wrapped in try/catch. Without storage the folds still work; they just do not
  * survive a reload.
  */
 

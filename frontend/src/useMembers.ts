@@ -1,8 +1,7 @@
 /**
  * A space's member roster, shared across every mounted consumer.
  *
- * `Sidebar` (the active space's avatar stack) and `SpaceView` (the members
- * panel) both need the same `GET /api/spaces/{space}/members` response when
+ * The header of a space's page and `MembersSheet` both need the same `GET /api/spaces/{space}/members` response when
  * a shared space is open — without coordination that's two identical
  * requests per navigation. A module-scope cache keyed by space alias plus
  * an in-flight-promise map fix that: concurrent calls for the same key
@@ -10,9 +9,8 @@
  * synchronously to any hook instance that mounts afterward.
  *
  * A listener set per key rebroadcasts a fresh roster to every mounted
- * consumer of that space, so an invite/removal in `SpaceView` is reflected
- * in `Sidebar`'s avatar stack (and vice versa) without either needing to
- * remount. The cancelled-flag + generation-counter guard mirrors
+ * consumer of that space, so an invite or removal in the sheet shows in the
+ * header without either needing to remount. The cancelled-flag + generation-counter guard mirrors
  * `IndexProvider`: a generation captured before an await is only applied if
  * it is still current, so a slow response for a space the hook has since
  * moved on from can never clobber newer state.
