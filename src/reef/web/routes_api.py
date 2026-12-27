@@ -68,6 +68,7 @@ from reef.engrams import (
 )
 from reef.export import build_full_dump, build_json_export, build_markdown_archive
 from reef.gather_provenance import markings
+from reef.graph import graph_things
 from reef.identity import person_by_email, person_session_epoch
 from reef.invitations import (
     INVITE_BUDGET,
@@ -1584,6 +1585,16 @@ async def _used_lately(request: Request, principal: Principal) -> dict:
     return {"items": used}
 
 
+async def _graph(request: Request, principal: Principal) -> dict:
+    """List what the graph shows besides the engrams in the index.
+
+    :param request: the incoming request, unused
+    :param principal: the authenticated person
+    :returns: what :func:`reef.graph.graph_things` returns
+    """
+    return await graph_things(principal)
+
+
 async def _change_tags(request: Request, principal: Principal) -> dict:
     """Add tags to engrams, files and artifacts, and take tags off, all or nothing.
 
@@ -1710,6 +1721,7 @@ def register_api_routes(mcp) -> None:
         api(_delete_folder, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/used-lately", methods=["GET"])(api(_used_lately))
+    mcp.custom_route("/api/graph", methods=["GET"])(api(_graph))
     mcp.custom_route("/api/tags", methods=["GET"])(api(_list_tags))
     mcp.custom_route("/api/tags", methods=["POST"])(
         api(_change_tags, retry_on_deadlock=True)

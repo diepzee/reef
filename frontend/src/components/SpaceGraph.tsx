@@ -1,40 +1,52 @@
 /**
- * Precision Grid Memory Graph (G3 — Space + Engram Network).
+ * Precision Grid Memory Graph (G3 — Space Network).
  *
- * Pure deterministic SVG using strict circular nodes and straight lines,
- * echoing the Single Fold logo.
+ * Pure deterministic SVG using simple shapes and straight lines, echoing the
+ * Single Fold logo: a circle is an engram, a diamond an artifact, a page a file.
  *
  * Layout & interaction:
  * - Spaces are ordered around the canvas to minimize cross-space chord crossings
  *   and total edge length, with non-overlapping cluster radii at any space count.
- * - Engrams inside each space are oriented toward the spaces they link to: on
+ * - Things inside each space are oriented toward the spaces they link to: on
  *   concentric rings up to 24, and on an even spiral in a crowded space, where
- *   linked engrams sit near each other and only the best-connected are named.
- * - Cluster labels sit outward from the graph center; engram labels pick from
+ *   linked things sit near each other and only the best-connected are named.
+ * - Cluster labels sit outward from the graph center; thing labels pick from
  *   8 candidate slots around each node to avoid crossing lines, other nodes,
  *   and other labels.
- * - Engram nodes stay inside their space ring; pushing a node against the wall
- *   nudges the space ring along. Clicking without dragging opens the engram.
+ * - Dots stay inside their space ring; pushing one against the wall nudges the
+ *   ring along. The first click chooses a thing, the second opens it.
  * - Zoom and pan change the SVG viewBox only, so "Fit" is the original
  *   `0 0 WIDTH HEIGHT` view. Labels, dots and strokes are counter-scaled by a
  *   damped factor so zooming in makes room instead of bigger blobs.
  */
 
-import { ResourceLink } from "./ResourceLink";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type AnchorHTMLAttributes } from "react";
 import { Link } from "react-router-dom";
 
+import {
+  KINDS,
+  graphSpaces,
+  keptSpaces,
+  matching,
+  thingRef,
+  type GraphExtras,
+  type GraphFilters,
+  type GraphSpace,
+  type GraphThing,
+} from "../graphThings";
+import { artifactUrl, resourceApiUrl } from "../resourceUrls";
 import { spaceConnections } from "../spaceGraph";
-import type { EngramMeta, SpaceIndex } from "../types";
-import { matchesWords } from "../matchesWords";
+import type { SpaceIndex } from "../types";
+import type { ItemKind } from "../useItems";
+import { GraphFilterBar, KindMark, KindShape } from "./GraphFilterBar";
+import { ResourceLink } from "./ResourceLink";
 
-export interface EngramNode {
+export interface GraphNode {
   id: string;
   space: string;
-  engram: EngramMeta;
+  thing: GraphThing;
   x: number;
   y: number;
-  hasCrossLink: boolean;
   degree: number;
 }
 
@@ -43,10 +55,12 @@ export interface GraphEdge {
   from: string;
   to: string;
   cross: boolean;
+  /** Made from it or attached to it: no text has this link. */
+  made: boolean;
 }
 
 export interface SpaceCluster {
-  space: SpaceIndex;
+  space: GraphSpace;
   cx: number;
   cy: number;
   radius: number;
@@ -64,7 +78,7 @@ interface LabelPlacement {
   y: number;
   anchor: "start" | "middle" | "end";
   rect: Rect;
-  /** The best slot still sits on another label or another engram's dot. */
+  /** The best slot still sits on another label or another thing's dot. */
   overlaps: boolean;
   /** One of the few names a crowded space always shows. */
   named: boolean;
@@ -134,7 +148,7 @@ type DragState =
 
 const WIDTH = 1040;
 const HEIGHT = 640;
-/** Up to this many engrams, a space uses rings and has room for every name. */
+/** Up to this many things, a space uses rings and has room for every name. */
 const RING_NODES = 24;
 /** More dots than this in one ring cannot be told apart. */
 export const MAX_NODES_PER_SPACE = 150;
@@ -142,6 +156,9 @@ export const MAX_NODES_PER_SPACE = 150;
 const NAMES_WHEN_CROWDED = 8;
 const DRAG_THRESHOLD = 4;
 const RING_WALL_PAD = 14;
+/** How far a dot stays from a line that is not its own, and from another dot. */
+const LINE_CLEARANCE = 16;
+const DOT_CLEARANCE = 24;
 
 /** The whole graph: the view the graph opens with, and what "Fit" returns to. */
 export const FIT_VIEW: GraphView = { k: 1, x: 0, y: 0 };
@@ -150,8 +167,9 @@ const ZOOM_STEP = 1.5;
 const KEY_PAN_FRACTION = 0.15;
 const ZOOM_ANIMATION_MS = 160;
 
-function nodeKey(space: string, path: string): string {
-  return `${space}\u0000${path}`;
+/** How big a dot is before zooming: bigger with more links, up to six. */
+function dotRadius(links: number): number {
+  return 4.8 + Math.min(links, 6) * 0.6;
 }
 
 function shortLabel(text: string, limit = 20): string {
@@ -166,7 +184,7 @@ function clamp(value: number, min: number, max: number): number {
  * Order spaces around the circle to minimize cross-space chord crossings and
  * total weighted chord length.
  */
-export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex[] {
+export function orderSpacesForMinimalCrossings(spaces: GraphSpace[]): GraphSpace[] {
   const n = spaces.length;
   if (n <= 3) return spaces;
 
@@ -176,8 +194,8 @@ export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex
 
   for (const s of spaces) {
     const a = indexOf.get(s.alias)!;
-    for (const engram of s.engrams) {
-      for (const ref of engram.references ?? []) {
+    for (const thing of s.things) {
+      for (const ref of thing.references ?? []) {
         const b = indexOf.get(ref.space);
         if (b === undefined || b === a) continue;
         const lo = Math.min(a, b);
@@ -265,18 +283,18 @@ export function orderSpacesForMinimalCrossings(spaces: SpaceIndex[]): SpaceIndex
   return order.map((idx) => spaces[idx]!);
 }
 
-/** How far a space's ring grows for its engrams: 0 up to 24 of them, 1 at the most drawn. */
-function crowding(space: SpaceIndex): number {
-  return clamp((space.engrams.length - RING_NODES) / (MAX_NODES_PER_SPACE - RING_NODES), 0, 1);
+/** How far a space's ring grows for its things: 0 up to 24 of them, 1 at the most drawn. */
+function crowding(space: GraphSpace): number {
+  return clamp((space.things.length - RING_NODES) / (MAX_NODES_PER_SPACE - RING_NODES), 0, 1);
 }
 
 /** Deterministic cluster centres guaranteed never to overlap at any space count. */
-export function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
+export function layoutClusters(spaces: GraphSpace[]): SpaceCluster[] {
   const ordered = orderSpacesForMinimalCrossings(spaces);
   const count = ordered.length;
   if (count === 0) return [];
   if (count === 1) {
-    return [{ space: ordered[0]!, cx: WIDTH / 2, cy: HEIGHT / 2, radius: 158 + 92 * crowding(ordered[0]!) }];
+    return [{ space: ordered[0]!, cx: WIDTH / 2, cy: HEIGHT / 2, radius: 220 + 30 * crowding(ordered[0]!) }];
   }
   if (count === 2) {
     return [
@@ -294,7 +312,7 @@ export function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
       space,
       cx: coords[i]!.cx,
       cy: coords[i]!.cy,
-      radius: 98 + Math.min(18, Math.sqrt(space.engrams.length) * 4) + 34 * crowding(space),
+      radius: 98 + Math.min(18, Math.sqrt(space.things.length) * 4) + 34 * crowding(space),
     }));
   }
   if (count === 4) {
@@ -308,7 +326,7 @@ export function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
       space,
       cx: coords[i]!.cx,
       cy: coords[i]!.cy,
-      radius: Math.min(112, 92 + Math.min(16, Math.sqrt(space.engrams.length) * 4)),
+      radius: Math.min(112, 92 + Math.min(16, Math.sqrt(space.things.length) * 4)),
     }));
   }
 
@@ -335,7 +353,7 @@ export function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
   const baseRadius = Math.min(count <= 6 ? 86 : 70, maxSafeRadius - 8);
 
   return ordered.map((space, index) => {
-    const sizeBoost = Math.min(12, Math.sqrt(space.engrams.length) * 3);
+    const sizeBoost = Math.min(12, Math.sqrt(space.things.length) * 3);
     return {
       space,
       cx: centers[index]!.cx,
@@ -346,28 +364,16 @@ export function layoutClusters(spaces: SpaceIndex[]): SpaceCluster[] {
 }
 
 /**
- * Choose the engrams to draw: all of them, or in a very large space the ones
+ * Choose the things to draw: all of them, or in a very large space the ones
  * with the most links, in or out. Ties keep the order of the index.
  */
-export function drawnEngrams(spaces: SpaceIndex[]): Map<string, EngramMeta[]> {
-  const links = new Map<string, number>();
-  const count = (id: string) => links.set(id, (links.get(id) ?? 0) + 1);
-  for (const space of spaces) {
-    for (const engram of space.engrams) {
-      const from = nodeKey(space.alias, engram.path);
-      for (const ref of engram.references ?? []) {
-        count(from);
-        count(nodeKey(ref.space, ref.path));
-      }
-    }
-  }
+export function drawnThings(spaces: GraphSpace[]): Map<string, GraphThing[]> {
   return new Map(
     spaces.map((space) => {
-      if (space.engrams.length <= MAX_NODES_PER_SPACE) return [space.alias, space.engrams];
-      const linksOf = (engram: EngramMeta) => links.get(nodeKey(space.alias, engram.path)) ?? 0;
+      if (space.things.length <= MAX_NODES_PER_SPACE) return [space.alias, space.things];
       return [
         space.alias,
-        [...space.engrams].sort((a, b) => linksOf(b) - linksOf(a)).slice(0, MAX_NODES_PER_SPACE),
+        [...space.things].sort((a, b) => b.links - a.links).slice(0, MAX_NODES_PER_SPACE),
       ];
     }),
   );
@@ -380,21 +386,21 @@ function dotSpacing(radius: number, count: number): number {
 
 /** How much the dots of a space shrink to stay apart; 1 when there is room. */
 function dotScaleOf(cluster: SpaceCluster): number {
-  const count = Math.min(cluster.space.engrams.length, MAX_NODES_PER_SPACE);
+  const count = Math.min(cluster.space.things.length, MAX_NODES_PER_SPACE);
   return count <= RING_NODES ? 1 : Math.min(1, dotSpacing(cluster.radius, count) / 18);
 }
 
 /**
- * Give each engram of a crowded space a place on an even (sunflower) spiral.
+ * Give each thing of a crowded space a place on an even (sunflower) spiral.
  *
  * The next one placed is always the one with the most neighbours already
  * there, and it takes the free place nearest to them. That keeps lines short.
- * Engrams that link to another space lean towards it, and those without links
+ * Things that link to another space lean towards it, and those without links
  * fill what is left.
  */
 function crowdedPlaces(
   cluster: SpaceCluster,
-  items: Array<{ id: string; engram: EngramMeta; desiredAngle: number | null }>,
+  items: Array<{ id: string; thing: GraphThing; desiredAngle: number | null }>,
 ): Map<string, { x: number; y: number }> {
   const reach = Math.max(8, cluster.radius - RING_WALL_PAD);
   const free = items.map((_, i) => {
@@ -405,8 +411,8 @@ function crowdedPlaces(
 
   const neighbours = new Map<string, Set<string>>(items.map((item) => [item.id, new Set()]));
   for (const item of items) {
-    for (const ref of item.engram.references ?? []) {
-      const other = nodeKey(ref.space, ref.path);
+    for (const ref of item.thing.references ?? []) {
+      const other = thingRef(ref.space, ref.path);
       if (other === item.id || !neighbours.has(other)) continue;
       neighbours.get(item.id)!.add(other);
       neighbours.get(other)!.add(item.id);
@@ -450,16 +456,56 @@ function crowdedPlaces(
 }
 
 /**
- * Place engrams on distinct concentric rings inside each space cluster, orienting
- * cross-linked engrams toward the external clusters they connect to.
+ * Move dots off lines that are not theirs: a line through a dot reads as two links.
+ *
+ * Each pass pushes such a dot straight away from the line, inside its ring.
+ * Crowded spaces are left as they are: there is no room to do this in them.
  */
-export function layoutEngrams(clusters: SpaceCluster[]): {
-  nodes: EngramNode[];
+function clearLines(clusters: SpaceCluster[], nodes: GraphNode[], edges: GraphEdge[], nodeMap: Map<string, GraphNode>): void {
+  const roomy = new Map(
+    clusters.filter((c) => c.space.things.length <= RING_NODES).map((c) => [c.space.alias, c]),
+  );
+  for (let pass = 0; pass < 24; pass++) {
+    let moved = false;
+    for (const node of nodes) {
+      const cluster = roomy.get(node.space);
+      if (!cluster) continue;
+      for (const edge of edges) {
+        if (edge.from === node.id || edge.to === node.id) continue;
+        const from = nodeMap.get(edge.from)!;
+        const to = nodeMap.get(edge.to)!;
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const length = Math.hypot(dx, dy) || 1;
+        const along = ((node.x - from.x) * dx + (node.y - from.y) * dy) / length ** 2;
+        if (along <= 0 || along >= 1) continue;
+        const side = ((node.x - from.x) * dy - (node.y - from.y) * dx) / length;
+        if (Math.abs(side) >= LINE_CLEARANCE) continue;
+        const push = (side < 0 ? -1 : 1) * (LINE_CLEARANCE + 1) - side;
+        const x = node.x + (dy / length) * push;
+        const y = node.y - (dx / length) * push;
+        if (Math.hypot(x - cluster.cx, y - cluster.cy) > cluster.radius - RING_WALL_PAD) continue;
+        if (nodes.some((other) => other !== node && Math.hypot(other.x - x, other.y - y) < DOT_CLEARANCE)) continue;
+        node.x = x;
+        node.y = y;
+        moved = true;
+      }
+    }
+    if (!moved) return;
+  }
+}
+
+/**
+ * Place things on distinct concentric rings inside each space cluster, orienting
+ * cross-linked things toward the external clusters they connect to.
+ */
+export function layoutThings(clusters: SpaceCluster[]): {
+  nodes: GraphNode[];
   edges: GraphEdge[];
-  nodeMap: Map<string, EngramNode>;
+  nodeMap: Map<string, GraphNode>;
 } {
   const clusterByAlias = new Map(clusters.map((c) => [c.space.alias, c]));
-  const drawn = drawnEngrams(clusters.map((c) => c.space));
+  const drawn = drawnThings(clusters.map((c) => c.space));
 
   const pullVectors = new Map<string, { vx: number; vy: number; count: number }>();
   const addPull = (id: string, dx: number, dy: number) => {
@@ -473,15 +519,15 @@ export function layoutEngrams(clusters: SpaceCluster[]): {
 
   for (const cluster of clusters) {
     const shown = drawn.get(cluster.space.alias)!;
-    for (const engram of shown) {
-      const fromId = nodeKey(cluster.space.alias, engram.path);
-      for (const ref of engram.references ?? []) {
+    for (const thing of shown) {
+      const fromId = thingRef(cluster.space.alias, thing.path);
+      for (const ref of thing.references ?? []) {
         if (ref.space === cluster.space.alias) continue;
         const targetCluster = clusterByAlias.get(ref.space);
         if (!targetCluster) continue;
         addPull(fromId, targetCluster.cx - cluster.cx, targetCluster.cy - cluster.cy);
         addPull(
-          nodeKey(ref.space, ref.path),
+          thingRef(ref.space, ref.path),
           cluster.cx - targetCluster.cx,
           cluster.cy - targetCluster.cy,
         );
@@ -489,33 +535,32 @@ export function layoutEngrams(clusters: SpaceCluster[]): {
     }
   }
 
-  const nodes: EngramNode[] = [];
-  const nodeMap = new Map<string, EngramNode>();
+  const nodes: GraphNode[] = [];
+  const nodeMap = new Map<string, GraphNode>();
 
   for (const cluster of clusters) {
     const shown = drawn.get(cluster.space.alias)!;
     const n = shown.length;
     if (n === 0) continue;
 
-    const enriched = shown.map((engram) => {
-      const id = nodeKey(cluster.space.alias, engram.path);
+    const enriched = shown.map((thing) => {
+      const id = thingRef(cluster.space.alias, thing.path);
       const pull = pullVectors.get(id);
       const desiredAngle =
         pull && (Math.abs(pull.vx) > 0.01 || Math.abs(pull.vy) > 0.01)
           ? Math.atan2(pull.vy, pull.vx)
           : null;
-      return { engram, id, desiredAngle, pullCount: pull?.count ?? 0 };
+      return { thing, id, desiredAngle, pullCount: pull?.count ?? 0 };
     });
 
     if (n > RING_NODES) {
       const places = crowdedPlaces(cluster, enriched);
-      for (const { id, engram } of enriched) {
-        const node: EngramNode = {
+      for (const { id, thing } of enriched) {
+        const node: GraphNode = {
           id,
           space: cluster.space.alias,
-          engram,
+          thing,
           ...places.get(id)!,
-          hasCrossLink: false,
           degree: 0,
         };
         nodes.push(node);
@@ -540,13 +585,12 @@ export function layoutEngrams(clusters: SpaceCluster[]): {
     const orderedRing = [...pulled, ...unpulled];
 
     if (centerItem) {
-      const node: EngramNode = {
+      const node: GraphNode = {
         id: centerItem.id,
         space: cluster.space.alias,
-        engram: centerItem.engram,
+        thing: centerItem.thing,
         x: cluster.cx,
         y: cluster.cy,
-        hasCrossLink: false,
         degree: 0,
       };
       nodes.push(node);
@@ -557,13 +601,12 @@ export function layoutEngrams(clusters: SpaceCluster[]): {
     if (ringCount === 1) {
       const only = orderedRing[0]!;
       const r = only.desiredAngle !== null ? cluster.radius * 0.22 : 0;
-      const node: EngramNode = {
+      const node: GraphNode = {
         id: only.id,
         space: cluster.space.alias,
-        engram: only.engram,
+        thing: only.thing,
         x: cluster.cx + (only.desiredAngle !== null ? Math.cos(only.desiredAngle) * r : 0),
         y: cluster.cy + (only.desiredAngle !== null ? Math.sin(only.desiredAngle) * r : 0),
-        hasCrossLink: false,
         degree: 0,
       };
       nodes.push(node);
@@ -621,13 +664,12 @@ export function layoutEngrams(clusters: SpaceCluster[]): {
         const r = Math.min(usableRadius, cluster.radius * ringDef.radiusFactor);
         items.forEach((item, idx) => {
           const angle = bestOffsetAngle + (idx * Math.PI * 2) / items.length;
-          const node: EngramNode = {
+          const node: GraphNode = {
             id: item.id,
             space: cluster.space.alias,
-            engram: item.engram,
+            thing: item.thing,
             x: cluster.cx + Math.cos(angle) * r,
             y: cluster.cy + Math.sin(angle) * r,
-            hasCrossLink: false,
             degree: 0,
           };
           nodes.push(node);
@@ -640,24 +682,21 @@ export function layoutEngrams(clusters: SpaceCluster[]): {
   const seenEdges = new Set<string>();
   const edges: GraphEdge[] = [];
   for (const node of nodes) {
-    for (const ref of node.engram.references ?? []) {
-      const targetId = nodeKey(ref.space, ref.path);
+    for (const ref of node.thing.references ?? []) {
+      const targetId = thingRef(ref.space, ref.path);
       const target = nodeMap.get(targetId);
       if (!target || targetId === node.id) continue;
       const edgeKey = node.id < targetId ? `${node.id}|${targetId}` : `${targetId}|${node.id}`;
       if (seenEdges.has(edgeKey)) continue;
       seenEdges.add(edgeKey);
       const cross = ref.space !== node.space;
-      edges.push({ id: edgeKey, from: node.id, to: targetId, cross });
+      edges.push({ id: edgeKey, from: node.id, to: targetId, cross, made: Boolean(ref.made) });
       node.degree += 1;
       target.degree += 1;
-      if (cross) {
-        node.hasCrossLink = true;
-        target.hasCrossLink = true;
-      }
     }
   }
 
+  clearLines(clusters, nodes, edges, nodeMap);
   return { nodes, edges, nodeMap };
 }
 
@@ -735,16 +774,16 @@ function computeClusterLabel(cluster: SpaceCluster, totalClusters: number, scale
  * candidate slots, penalizing edge crossings, node overlaps, and label overlaps.
  *
  * `scale` is the counter-scale of the labels and dots (1 when the whole graph
- * is shown). Below 1 a label that still overlaps is not drawn by default, so
- * it does not reserve room either.
+ * is shown). A label that still overlaps is not drawn by default, so it does
+ * not reserve room either.
  *
  * In a crowded space a name may lie over dots but never over another name.
- * The best-connected engrams choose first; `names` is how many each space gets.
+ * The best-connected things choose first; `names` is how many each space gets.
  */
-function computeEngramLabels(
-  nodes: EngramNode[],
+function computeLabels(
+  nodes: GraphNode[],
   edges: GraphEdge[],
-  nodeMap: Map<string, EngramNode>,
+  nodeMap: Map<string, GraphNode>,
   clusterLabelRects: Rect[],
   scale: number,
   dotScales: Map<string, number>,
@@ -760,10 +799,10 @@ function computeEngramLabels(
 
   for (const node of order) {
     const isCrowded = crowded.has(node.space);
-    const label = shortLabel(node.engram.title || node.engram.path, 20);
+    const label = shortLabel(node.thing.title, 20);
     const width = label.length * 6.3 + 6;
     const height = 14;
-    const r = Math.min(7.5, 4.8 + Math.min(node.degree, 4) * 0.6);
+    const r = dotRadius(node.thing.links);
 
     const candidates: Array<{
       x: number;
@@ -922,7 +961,7 @@ function computeEngramLabels(
     const left = namesLeft.get(node.space) ?? 0;
     const named = left > 0 && !bestClash;
     if (named) namesLeft.set(node.space, left - 1);
-    if (named || !bestOverlaps || (scale === 1 && !isCrowded)) placed.push(best.rect);
+    if (named || !bestOverlaps) placed.push(best.rect);
     result.set(node.id, {
       x: best.x,
       y: best.y,
@@ -934,19 +973,6 @@ function computeEngramLabels(
   }
 
   return result;
-}
-
-/** The ids of the engrams with every word of a search in their name, text, tags or space; `#car` asks for a tag. */
-function findEngrams(spaces: SpaceIndex[], search: string): Set<string> {
-  return new Set(
-    spaces.flatMap((space) =>
-      space.engrams
-        .filter((engram) =>
-          matchesWords({ ...engram, title: `${space.alias} ${engram.path} ${engram.title}` }, search),
-        )
-        .map((engram) => nodeKey(space.alias, engram.path)),
-    ),
-  );
 }
 
 /**
@@ -1117,6 +1143,30 @@ function pixelsPerUnit(svg: SVGSVGElement, k: number): number {
   return (fitScale(rect.width, rect.height) || 1) * k;
 }
 
+/** A link to the page of an engram or an artifact, or to a file itself. */
+function ThingLink({
+  space,
+  thing,
+  svg,
+  ...props
+}: { space: string; thing: GraphThing; svg?: boolean } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  if (thing.kind === "engram") return <ResourceLink {...props} svg={svg} space={space} path={thing.path} />;
+  const id = thing.path.slice(thing.path.indexOf("/") + 1);
+  if (thing.kind === "artifact") return <Link {...props} to={artifactUrl(space, id)} />;
+  return <a {...props} href={resourceApiUrl("files", space, id)} target="_blank" rel="noreferrer" />;
+}
+
+/** Say how many of each kind there are, without the kinds that are absent. */
+function contentsOf(space: GraphSpace): string {
+  const said = KINDS.flatMap((kind) => {
+    const count = space.things.filter((thing) => thing.kind === kind).length;
+    return count ? [`${count} ${count === 1 ? kind : `${kind}s`}`] : [];
+  });
+  return said.join(" · ") || "Nothing to draw";
+}
+
+const linksText = (links: number) => `${links} ${links === 1 ? "link" : "links"}`;
+
 /** Convert client pointer coordinates into SVG viewBox coordinates. */
 function clientToSvg(
   svg: SVGSVGElement,
@@ -1134,14 +1184,35 @@ function clientToSvg(
   return pointerToGraph(svg, view, clientX, clientY);
 }
 
-export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
+const NO_FILTERS = { search: "", space: "", minLinks: 0, usedLately: false };
+const EVERY_KIND: ReadonlySet<ItemKind> = new Set(KINDS);
+const ONLY_ENGRAMS: ReadonlySet<ItemKind> = new Set(["engram"]);
+
+export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extras?: GraphExtras | null }) {
+  const everything = useMemo(() => graphSpaces(index, extras), [index, extras]);
+  // Where not everything fits, engrams go first: the rest starts switched off.
+  const usualKinds = useMemo(
+    () => (everything.some((space) => space.things.length > MAX_NODES_PER_SPACE) ? ONLY_ENGRAMS : EVERY_KIND),
+    [everything],
+  );
+  const [chosenFilters, setFilters] = useState<Omit<GraphFilters, "kinds"> & { kinds: GraphFilters["kinds"] | null }>({
+    ...NO_FILTERS,
+    kinds: null,
+  });
+  const filters: GraphFilters = { ...chosenFilters, kinds: chosenFilters.kinds ?? usualKinds };
+  const { search, kinds, space: onlySpace, minLinks, usedLately } = filters;
+  const spaces = useMemo(
+    () => keptSpaces(everything, { ...NO_FILTERS, kinds, space: onlySpace, minLinks }),
+    [everything, kinds, onlySpace, minLinks],
+  );
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
 
-  const connections = useMemo(() => spaceConnections(spaces), [spaces]);
+  const connections = useMemo(() => spaceConnections(index), [index]);
   const baseClusters = useMemo(() => layoutClusters(spaces), [spaces]);
-  const baseGraph = useMemo(() => layoutEngrams(baseClusters), [baseClusters]);
+  const baseGraph = useMemo(() => layoutThings(baseClusters), [baseClusters]);
 
   const baseClusterByAlias = useMemo(
     () => new Map(baseClusters.map((c) => [c.space.alias, c])),
@@ -1155,7 +1226,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const crowded = useMemo(
     () =>
       new Set(
-        spaces.filter((space) => space.engrams.length > RING_NODES).map((space) => space.alias),
+        spaces.filter((space) => space.things.length > RING_NODES).map((space) => space.alias),
       ),
     [spaces],
   );
@@ -1172,18 +1243,20 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const [view, setView] = useState<GraphView>(FIT_VIEW);
   const viewRef = useRef<GraphView>(FIT_VIEW);
   const [panning, setPanning] = useState(false);
-  const [search, setSearch] = useState("");
+  // Screen pixels per graph unit at rest. On a small screen names grow to stay readable.
+  const [fit, setFit] = useState(1);
   const touchPointsRef = useRef(new Map<number, { x: number; y: number }>());
   const animationRef = useRef<{ frame: number; target: GraphView } | null>(null);
-  const labelScale = counterScale(view.k);
+  const textBoost = fit < 0.95 ? Math.min(1.7, 1 / fit) : 1;
+  const zoomScale = counterScale(view.k);
+  const labelScale = zoomScale * textBoost;
   const labelStep = labelZoomStep(view.k);
-  const slotScale = counterScale(labelStep);
+  const slotScale = counterScale(labelStep) * textBoost;
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredSpace, setHoveredSpace] = useState<string | null>(null);
-  // Pinned inspection keeps inspector bar links reachable after pointer leaves the SVG.
-  const [pinnedNodeId, setPinnedNodeId] = useState<string | null>(null);
-  const [pinnedSpace, setPinnedSpace] = useState<string | null>(null);
+  // What somebody chose stays lit, so its links and the bar below stay in reach.
+  const [chosenId, setChosenId] = useState<string | null>(null);
 
   const hasCustomLayout =
     Object.keys(nodeOffsets).length > 0 || Object.keys(clusterOffsets).length > 0;
@@ -1203,8 +1276,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   );
 
   const { nodes, nodeMap } = useMemo(() => {
-    const list: EngramNode[] = [];
-    const map = new Map<string, EngramNode>();
+    const list: GraphNode[] = [];
+    const map = new Map<string, GraphNode>();
     for (const n of baseGraph.nodes) {
       const baseC = baseClusterByAlias.get(n.space);
       const cOff = clusterOffsets[n.space];
@@ -1225,7 +1298,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           y = cy + (dy / d) * innerR;
         }
       }
-      const positioned: EngramNode = { ...n, x, y };
+      const positioned: GraphNode = { ...n, x, y };
       list.push(positioned);
       map.set(positioned.id, positioned);
     }
@@ -1245,7 +1318,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   // Freeze slot choices while dragging so stationary labels never jitter,
   // while applying each node's cached relative offset so dragged nodes' labels glide live.
   const cachedRelLabelsRef = useRef<Map<string, RelativeLabelPlacement>>(new Map());
-  const engramLabels = useMemo(() => {
+  const labels = useMemo(() => {
     if (draggingId !== null && cachedRelLabelsRef.current.size > 0) {
       const live = new Map<string, LabelPlacement>();
       for (const node of nodes) {
@@ -1264,7 +1337,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
       }
       return live;
     }
-    const next = computeEngramLabels(
+    const next = computeLabels(
       nodes,
       edges,
       nodeMap,
@@ -1293,32 +1366,27 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const activeNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) ?? null : null;
   const activeSpace = activeNode?.space ?? hoveredSpace;
 
-  const inspectedNode =
-    (hoveredNodeId ? nodeMap.get(hoveredNodeId) : null) ??
-    (pinnedNodeId ? nodeMap.get(pinnedNodeId) : null) ??
-    null;
-  const inspectedSpaceAlias = activeSpace ?? pinnedSpace;
-  const inspectedSpace = inspectedSpaceAlias
-    ? spaces.find((s) => s.alias === inspectedSpaceAlias) ?? null
-    : null;
+  const litNode = activeNode ?? (chosenId ? nodeMap.get(chosenId) ?? null : null);
+  const litId = litNode?.id ?? null;
+  const inspectedSpace = litNode ? null : (spaces.find((space) => space.alias === hoveredSpace) ?? null);
 
   const connectedNodeIds = useMemo(() => {
-    if (!hoveredNodeId) return null;
-    const set = new Set<string>([hoveredNodeId]);
+    if (!litId) return null;
+    const set = new Set<string>([litId]);
     for (const edge of edges) {
-      if (edge.from === hoveredNodeId) set.add(edge.to);
-      if (edge.to === hoveredNodeId) set.add(edge.from);
+      if (edge.from === litId) set.add(edge.to);
+      if (edge.to === litId) set.add(edge.from);
     }
     return set;
-  }, [hoveredNodeId, edges]);
+  }, [litId, edges]);
 
-  // Pointing at an engram in a crowded space names what it links to, and makes
+  // Pointing at a thing in a crowded space names what it links to, and makes
   // room for that by hiding the other names.
   const pointedLabels = useMemo(() => {
-    if (!connectedNodeIds || draggingId !== null || !hoveredNodeId) return null;
+    if (!connectedNodeIds || draggingId !== null || !litId) return null;
     if (![...connectedNodeIds].some((id) => crowded.has(nodeMap.get(id)?.space ?? ""))) return null;
-    const linked = new Set([...connectedNodeIds].filter((id) => id !== hoveredNodeId));
-    return computeEngramLabels(
+    const linked = new Set([...connectedNodeIds].filter((id) => id !== litId));
+    return computeLabels(
       nodes,
       edges,
       nodeMap,
@@ -1329,21 +1397,21 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
       Infinity,
       linked,
     );
-  }, [connectedNodeIds, hoveredNodeId, draggingId, nodes, edges, nodeMap, clusters, slotScale, dotScales, crowded]);
+  }, [connectedNodeIds, litId, draggingId, nodes, edges, nodeMap, clusters, slotScale, dotScales, crowded]);
 
   // What a search found stays bright and gets its name; without a search, null.
-  const found = useMemo(() => (search.trim() ? findEngrams(spaces, search) : null), [spaces, search]);
+  const found = useMemo(() => matching(spaces, { ...NO_FILTERS, kinds, search, usedLately }, extras?.used ?? []), [spaces, kinds, search, usedLately, extras]);
   const foundLabels = useMemo(
     () =>
       found &&
-      computeEngramLabels(
+      computeLabels(
         nodes,
         edges,
         nodeMap,
         clusters.map((c) => computeClusterLabel(c, clusters.length, slotScale).rect),
         slotScale,
         dotScales,
-        // Names of found engrams never lie over each other, in any space.
+        // Names of found things never lie over each other, in any space.
         new Set(clusters.map((c) => c.space.alias)),
         Infinity,
         found,
@@ -1353,11 +1421,51 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const foundNodes = found ? nodes.filter((node) => found.has(node.id)) : [];
   const notDrawn = (found?.size ?? 0) - foundNodes.length;
 
-  /** Escape empties the search; Enter goes to the best-connected engram it found. */
+  const total = everything.reduce((sum, space) => sum + space.things.length, 0);
+  const engrams = index.reduce((sum, space) => sum + space.engrams.length, 0);
+  // Also those whose only link is with an engram that is not in the index.
+  const loose = extras ? extras.loose + extras.artifacts.length + extras.files.length - (total - engrams) : 0;
+  const kept = spaces.reduce((sum, space) => sum + space.things.length, 0);
+  const crowdedOut = kept - nodes.length;
+  const status = found
+    ? `${foundNodes.length} of ${nodes.length} match${notDrawn > 0 ? `, ${notDrawn} not in the graph` : ""}`
+    : `${nodes.length}${nodes.length < total ? ` of ${total}` : ""} shown${
+        crowdedOut > 0 ? `, the ones with the most links` : ""
+      }`;
+  const filtered = Boolean(search || onlySpace || minLinks || usedLately || chosenFilters.kinds);
+  const counts = Object.fromEntries(
+    KINDS.map((kind) => [
+      kind,
+      everything
+        .filter((space) => !onlySpace || space.alias === onlySpace)
+        .reduce((sum, space) => sum + space.things.filter((thing) => thing.kind === kind).length, 0),
+    ]),
+  ) as Record<ItemKind, number>;
+
+  function changeFilters(changed: Partial<GraphFilters>) {
+    setFilters((now) => ({ ...now, ...changed }));
+    setChosenId(null);
+    if ("space" in changed || "kinds" in changed || "minLinks" in changed) startOver();
+  }
+
+  /** Another selection is another picture: show it whole, and with nothing moved. */
+  function startOver() {
+    moveView(FIT_VIEW);
+    resetLayout();
+  }
+
+  function clearFilters() {
+    setFilters({ ...NO_FILTERS, kinds: null });
+    setChosenId(null);
+    startOver();
+    wrapRef.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus();
+  }
+
+  /** Escape empties the search; Enter goes to the best-connected thing it found. */
   function handleSearchKey(event: React.KeyboardEvent) {
-    if (event.key === "Escape") setSearch("");
+    if (event.key === "Escape") changeFilters({ search: "" });
     if (event.key !== "Enter") return;
-    const best = foundNodes.reduce<EngramNode | null>(
+    const best = foundNodes.reduce<GraphNode | null>(
       (most, node) => (most && most.degree >= node.degree ? most : node),
       null,
     );
@@ -1415,6 +1523,23 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
 
   useEffect(() => stopAnimation, [stopAnimation]);
 
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(() => {
+      const { width, height } = svg.getBoundingClientRect();
+      setFit(fitScale(width, height) || 1);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+
+  // On a narrow screen the picture is wider than its box; one space stands in its middle.
+  useEffect(() => {
+    const box = svgRef.current?.parentElement;
+    if (box && spaces.length === 1) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+  }, [spaces.length, onlySpace]);
+
   /** The graph point in the middle of what is visible (the box can be narrower than the graph). */
   const visibleCentre = useCallback((v: GraphView): { x: number; y: number } => {
     const svg = svgRef.current;
@@ -1438,6 +1563,11 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "Escape") {
+        setChosenId(null);
+        setHoveredNodeId(null);
+        setHoveredSpace(null);
+      }
       const v = animationRef.current?.target ?? viewRef.current;
       const stepX = (WIDTH / v.k) * KEY_PAN_FRACTION;
       const stepY = (HEIGHT / v.k) * KEY_PAN_FRACTION;
@@ -1535,13 +1665,16 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   /** Runs before any node or ring handler, to notice a second finger. */
   const trackTouchPoint = useCallback(
     (event: React.PointerEvent) => {
-      if (event.pointerType !== "touch") return;
+      if (event.pointerType !== "touch") {
+        suppressClickRef.current = false;
+        return;
+      }
       const points = touchPointsRef.current;
       if (points.size === 0) suppressClickRef.current = false;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (points.size < 2) return;
       // Two fingers always pinch: drop whatever the first finger had started,
-      // and do not open an engram when the fingers lift.
+      // and do not open a thing when the fingers lift.
       stopAnimation();
       dragRef.current = null;
       setDraggingId(null);
@@ -1551,7 +1684,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     [stopAnimation],
   );
 
-  const startNodeDrag = useCallback((event: React.PointerEvent, node: EngramNode) => {
+  const startNodeDrag = useCallback((event: React.PointerEvent, node: GraphNode) => {
     if (event.button !== 0 || !svgRef.current) return;
     event.stopPropagation();
     if (touchPointsRef.current.size > 1) return;
@@ -1570,8 +1703,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     suppressClickRef.current = false;
     setHoveredNodeId(node.id);
     setHoveredSpace(node.space);
-    setPinnedNodeId(node.id);
-    setPinnedSpace(node.space);
   }, []);
 
   const startClusterDrag = useCallback((event: React.PointerEvent, spaceAlias: string) => {
@@ -1596,8 +1727,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     };
     suppressClickRef.current = false;
     setHoveredSpace(spaceAlias);
-    setPinnedSpace(spaceAlias);
-    setPinnedNodeId(null);
   }, [startPan]);
 
   const handlePointerMove = useCallback(
@@ -1724,11 +1853,19 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
   const endDrag = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     touchPointsRef.current.delete(event.pointerId);
     const drag = dragRef.current;
+    // A click on an empty place, also inside a ring, lets go of what was chosen.
+    const onLink = (event.target as Element).closest(".graph-node-link") !== null;
+    if (event.type === "pointerup" && !onLink && !drag?.moved && !suppressClickRef.current) setChosenId(null);
     if (!drag) return;
     const wasMoved = drag.moved;
     dragRef.current = null;
     setDraggingId(null);
     setPanning(false);
+    // A finger that lifts points at nothing any more, and no event says so.
+    if (event.pointerType === "touch") {
+      setHoveredNodeId(null);
+      setHoveredSpace(null);
+    }
     if (wasMoved && svgRef.current) {
       try {
         svgRef.current.releasePointerCapture(event.pointerId);
@@ -1745,44 +1882,49 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
     }
   }, []);
 
+  /**
+   * The first click chooses a thing, the next one opens it. Enter opens at once:
+   * it comes without a click count, and focus already shows the links.
+   */
+  function handleThingClick(event: React.MouseEvent, node: GraphNode) {
+    handleLinkClick(event);
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.detail === 0 || chosenId === node.id) return;
+    event.preventDefault();
+    setChosenId(node.id);
+  }
+
   const resetLayout = useCallback(() => {
     setNodeOffsets({});
     setClusterOffsets({});
   }, []);
 
-  // Pointing at one engram comes first, then a search, then pointing at a space.
-  const isNodeDimmed = (node: EngramNode): boolean =>
-    hoveredNodeId !== null
+  // Pointing at one thing comes first, then a search, then pointing at a space.
+  const isNodeDimmed = (node: GraphNode): boolean =>
+    litId !== null
       ? !connectedNodeIds?.has(node.id)
       : found
         ? !found.has(node.id)
         : activeSpace !== null && activeSpace !== node.space;
   const isSpaceDimmed = (alias: string): boolean =>
-    activeSpace !== null && activeSpace !== alias && !(found && hoveredNodeId === null);
+    litId === null && activeSpace !== null && activeSpace !== alias && !found;
 
   const activePillLabel = activeNode
-    ? shortLabel(activeNode.engram.title || activeNode.engram.path, 20)
+    ? shortLabel(activeNode.thing.title || activeNode.thing.path, 20)
     : null;
 
   return (
-    <div className="graph-wrap">
-      <div className="graph-find">
-        <input
-          type="search"
-          aria-label="Find engrams"
-          placeholder="Find engrams"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          onKeyDown={handleSearchKey}
-        />
-        <span role="status">
-          {found &&
-            (found.size === 0
-              ? "No engrams found"
-              : `${found.size} ${found.size === 1 ? "engram" : "engrams"} found`) +
-              (notDrawn > 0 ? `, ${notDrawn} not in the graph` : "")}
-        </span>
-      </div>
+    <div className="graph-wrap" ref={wrapRef}>
+      <GraphFilterBar
+        filters={filters}
+        counts={counts}
+        spaces={everything.map((space) => space.alias)}
+        status={status}
+        onChange={changeFilters}
+        onClear={filtered ? clearFilters : null}
+        onSearchKey={handleSearchKey}
+      />
+      <div className="graph-stage">
       <div className="graph-scroll" onKeyDown={handleKeyDown}>
         <svg
           ref={svgRef}
@@ -1807,9 +1949,10 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
         >
           <title id="space-graph-title">Memory graph</title>
           <desc id="space-graph-desc">
-            Spaces are dashed clusters containing their engrams as circular nodes.
-            Straight lines show wiki references within and across spaces. Drag any
-            engram inside its space ring or push the ring to rearrange. Press plus
+            Spaces are dashed rings with their engrams as circles, artifacts as
+            diamonds and files as pages. Lines are links: solid for a link in a
+            text, dashed for what something was made from or attached to. Drag
+            anything inside its ring or push the ring to rearrange. Press plus
             or minus to zoom, 0 to fit the whole graph, and the arrow keys to move
             around when zoomed in.
           </desc>
@@ -1825,8 +1968,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 onMouseEnter={() => {
                   if (!dragRef.current) {
                     setHoveredSpace(cluster.space.alias);
-                    setPinnedSpace(cluster.space.alias);
-                    setPinnedNodeId(null);
                   }
                 }}
                 onMouseLeave={() => {
@@ -1851,8 +1992,8 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
               const to = nodeMap.get(edge.to);
               if (!from || !to) return null;
               const isHighlighted =
-                hoveredNodeId !== null
-                  ? edge.from === hoveredNodeId || edge.to === hoveredNodeId
+                litId !== null
+                  ? edge.from === litId || edge.to === litId
                   : found
                     ? found.has(edge.from) || found.has(edge.to)
                   : activeSpace !== null
@@ -1865,9 +2006,9 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   y1={from.y}
                   x2={to.x}
                   y2={to.y}
-                  className={`${edge.cross ? "graph-edge-cross" : "graph-edge-internal"} ${
+                  className={`${edge.cross ? "graph-edge-cross" : "graph-edge-internal"} ${edge.made ? "graph-edge-made" : ""} ${
                     isHighlighted ? "" : "graph-dimmed"
-                  } ${hoveredNodeId !== null && isHighlighted ? "graph-edge-lit" : ""}`}
+                  } ${litId !== null && isHighlighted ? "graph-edge-lit" : ""}`}
                 />
               );
             })}
@@ -1878,11 +2019,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
             const isClusterActive = activeSpace === cluster.space.alias;
             const isDimmed = isSpaceDimmed(cluster.space.alias);
             const pos = clusterLabels.get(cluster.space.alias)!;
-            const total = cluster.space.engrams.length;
-            const subtitle =
-              total > MAX_NODES_PER_SPACE
-                ? `${MAX_NODES_PER_SPACE} best-connected of ${total} engrams`
-                : `${total} ${total === 1 ? "engram" : "engrams"}`;
+            const total = cluster.space.things.length;
 
             return (
               <Link
@@ -1893,8 +2030,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 onMouseEnter={() => {
                   if (!dragRef.current) {
                     setHoveredSpace(cluster.space.alias);
-                    setPinnedSpace(cluster.space.alias);
-                    setPinnedNodeId(null);
                   }
                 }}
                 onMouseLeave={() => {
@@ -1902,8 +2037,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 }}
                 onFocus={() => {
                   setHoveredSpace(cluster.space.alias);
-                  setPinnedSpace(cluster.space.alias);
-                  setPinnedNodeId(null);
                 }}
                 onBlur={() => setHoveredSpace(null)}
               >
@@ -1915,41 +2048,43 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 >
                   {cluster.space.alias}
                 </text>
-                <text
-                  x={pos.x}
-                  y={pos.y + 13 * labelScale}
-                  textAnchor="middle"
-                  className="graph-cluster-label graph-cluster-sub"
-                >
-                  {subtitle}
-                </text>
+                {total > MAX_NODES_PER_SPACE && (
+                  <text
+                    x={pos.x}
+                    y={pos.y + 13 * labelScale}
+                    textAnchor="middle"
+                    className="graph-cluster-label graph-cluster-sub"
+                  >
+                    {MAX_NODES_PER_SPACE} best-connected of {total}
+                  </text>
+                )}
               </Link>
             );
           })}
 
           {/* 4. Engram nodes + collision-avoiding labels */}
           {nodes.map((node) => {
-            const isSelected = hoveredNodeId === node.id;
-            const isInActiveSpace = activeSpace === node.space;
+            const isSelected = litId === node.id;
             const isDimmed = isNodeDimmed(node);
-            const dotScale = labelScale * dotScales.get(node.space)!;
-            const r = Math.min(7.5, 4.8 + Math.min(node.degree, 4) * 0.6) * dotScale;
+            const dotScale = zoomScale * dotScales.get(node.space)!;
+            const r = dotRadius(node.thing.links) * dotScale;
 
             return (
-              <ResourceLink svg
+              <ThingLink
+                svg
                 key={node.id}
-                space={node.space} path={node.engram.path}
+                space={node.space}
+                thing={node.thing}
                 className={`graph-node-link graph-draggable ${isDimmed ? "graph-dimmed" : ""}`}
-                aria-label={`${node.engram.title || node.engram.path}, ${node.space}`}
+                aria-label={`${node.thing.title}, ${node.thing.kind} in ${node.space}, ${linksText(node.thing.links)}`}
+                aria-current={chosenId === node.id ? "true" : undefined}
                 draggable={false}
                 onPointerDown={(e) => startNodeDrag(e, node)}
-                onClick={handleLinkClick}
+                onClick={(e) => handleThingClick(e, node)}
                 onMouseEnter={() => {
                   if (!dragRef.current) {
                     setHoveredNodeId(node.id);
                     setHoveredSpace(node.space);
-                    setPinnedNodeId(node.id);
-                    setPinnedSpace(node.space);
                   }
                 }}
                 onMouseLeave={() => {
@@ -1961,8 +2096,6 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                 onFocus={() => {
                   setHoveredNodeId(node.id);
                   setHoveredSpace(node.space);
-                  setPinnedNodeId(node.id);
-                  setPinnedSpace(node.space);
                 }}
                 onBlur={() => {
                   setHoveredNodeId(null);
@@ -1971,41 +2104,25 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
               >
                 <g transform={`translate(${node.x} ${node.y})`}>
                   <title>
-                    {node.space}/{node.engram.path}
+                    {node.thing.kind === "engram" ? node.id : `${node.space}/${node.thing.title}`}
                   </title>
-                  <circle r={14 * dotScale} fill="transparent" />
-                  {isSelected && <circle r={13 * dotScale} className="graph-node-halo" />}
-                  <circle
-                    r={r}
-                    className={`graph-node-dot ${
-                      isSelected
-                        ? "selected"
-                        : isInActiveSpace
-                          ? "focused"
-                          : node.hasCrossLink
-                            ? "cross"
-                            : ""
-                    }`}
-                  />
+                  <circle r={14 * dotScale * (crowded.has(node.space) ? 1 : textBoost)} fill="transparent" />
+                  {isSelected && <circle r={r + 5 * dotScale} className="graph-node-halo" />}
+                  <KindShape kind={node.thing.kind} r={r} className="graph-node-dot" />
                 </g>
-              </ResourceLink>
+              </ThingLink>
             );
           })}
 
           {/* 5. Names, above every dot so that no dot covers a name */}
           <g aria-hidden="true">
             {nodes.map((node) => {
-              const searching = found !== null && hoveredNodeId === null;
-              const placed = (searching ? foundLabels : (pointedLabels ?? engramLabels))?.get(node.id);
-              if (!placed || hoveredNodeId === node.id) return null;
-              // Zoomed in, every label that found a free spot is shown.
-              const foundRoom = labelStep > 1 && !placed.overlaps;
-              const showLabel = searching || crowded.has(node.space)
-                ? placed.named || foundRoom
-                : connectedNodeIds?.has(node.id) ||
-                  activeSpace === node.space ||
-                  nodes.length <= 18 ||
-                  foundRoom;
+              const searching = found !== null && litId === null;
+              const placed = (searching ? foundLabels : (pointedLabels ?? labels))?.get(node.id);
+              if (!placed || activeNode?.id === node.id) return null;
+              // A name that found a free spot is shown. A crowded space keeps to a few until one zooms in.
+              const foundRoom = !placed.overlaps && (labelStep > 1 || !crowded.has(node.space));
+              const showLabel = placed.named || foundRoom || (!searching && connectedNodeIds?.has(node.id));
               if (!showLabel) return null;
               // Slots were picked for labelStep; in between, labels close in on their node.
               const labelFit = labelScale / slotScale;
@@ -2017,7 +2134,7 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
                   textAnchor={placed.anchor}
                   className={`graph-node-label ${isNodeDimmed(node) ? "graph-dimmed" : ""}`}
                 >
-                  {shortLabel(node.engram.title || node.engram.path, 20)}
+                  {shortLabel(node.thing.title, 20)}
                 </text>
               );
             })}
@@ -2055,6 +2172,13 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
           )}
         </svg>
       </div>
+      {nodes.length === 0 && filtered && (
+        <div className="graph-none">
+          Nothing matches these filters.
+          <button type="button" onClick={clearFilters}>Clear filters</button>
+        </div>
+      )}
+      </div>
 
       {spaces.length > 0 && (
         <div className="graph-zoom">
@@ -2090,85 +2214,64 @@ export function SpaceGraph({ spaces }: { spaces: SpaceIndex[] }) {
 
       {spaces.length > 0 && (
         <div className="graph-inspector">
-          {inspectedSpace ? (
-            <>
-              <div className="graph-inspector-left">
-                <span className="graph-inspector-space">{inspectedSpace.alias}</span>
-                {inspectedNode && inspectedNode.space === inspectedSpace.alias ? (
-                  <>
-                    <span className="graph-inspector-title">
-                      {inspectedNode.engram.title || inspectedNode.engram.path}
-                    </span>
-                    <span className="graph-inspector-meta">
-                      v{inspectedNode.engram.version} · {inspectedNode.degree}{" "}
-                      {inspectedNode.degree === 1 ? "link" : "links"}
-                    </span>
-                  </>
-                ) : (
-                  <span className="graph-inspector-meta">
-                    {inspectedSpace.engrams.length}{" "}
-                    {inspectedSpace.engrams.length === 1 ? "engram" : "engrams"} ·{" "}
-                    {inspectedSpace.attachments.length}{" "}
-                    {inspectedSpace.attachments.length === 1 ? "file" : "files"}
-                  </span>
-                )}
-              </div>
-              <div className="graph-inspector-actions">
-                {hasCustomLayout && (
-                  <button type="button" onClick={resetLayout}>
-                    Reset layout
-                  </button>
-                )}
-                <Link to={`/s/${encodeURIComponent(inspectedSpace.alias)}`} className="index-back">
-                  Open space
-                </Link>
-                {inspectedNode && inspectedNode.space === inspectedSpace.alias && (
-                  <ResourceLink
-                    space={inspectedNode.space} path={inspectedNode.engram.path}
-                    className="button"
-                  >
-                    Open engram
-                  </ResourceLink>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="graph-inspector-left">
+          <div className="graph-inspector-left">
+            {litNode ? (
+              <>
+                <KindMark kind={litNode.thing.kind} />
+                <span className="graph-inspector-title">{litNode.thing.title}</span>
                 <span className="graph-inspector-meta">
-                  Drag any engram inside its space ring, or push the ring to move it. Click to open.
+                  {litNode.thing.kind} in {litNode.space}, {linksText(litNode.thing.links)}
                 </span>
-              </div>
-              {hasCustomLayout && (
-                <div className="graph-inspector-actions">
-                  <button type="button" onClick={resetLayout}>
-                    Reset layout
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+              </>
+            ) : inspectedSpace ? (
+              <>
+                <span className="graph-inspector-title">{inspectedSpace.alias}</span>
+                <span className="graph-inspector-meta">{contentsOf(inspectedSpace)}</span>
+              </>
+            ) : (
+              <span className="graph-inspector-meta">Choose something to see what it is linked to.</span>
+            )}
+          </div>
+          <div className="graph-inspector-actions">
+            {hasCustomLayout && (
+              <button type="button" onClick={resetLayout}>
+                Reset layout
+              </button>
+            )}
+            {litNode && (
+              <ThingLink space={litNode.space} thing={litNode.thing} className="button">
+                Open {litNode.thing.kind}
+              </ThingLink>
+            )}
+          </div>
         </div>
       )}
 
-      <div className="graph-key muted" aria-label="Graph legend">
+      <div className="graph-key muted" aria-label="Legend">
         <span className="graph-key-item">
-          <span className="graph-key-swatch graph-key-swatch-internal" aria-hidden="true" />
-          Same space <code>[[note.md]]</code>
+          <span className="graph-key-swatch" aria-hidden="true" />
+          Link in the text
+        </span>
+        <span className="graph-key-item">
+          <span className="graph-key-swatch graph-key-swatch-made" aria-hidden="true" />
+          Made from, or attached to
         </span>
         <span className="graph-key-item">
           <span className="graph-key-swatch graph-key-swatch-cross" aria-hidden="true" />
-          Across spaces <code>[[space:note.md]]</code>
+          Link to another space
         </span>
-        <span className="graph-key-item">
-          <span className="graph-key-ring" aria-hidden="true" />
-          Engram with a link to another space
-        </span>
+        <span className="graph-key-item">Bigger means more links</span>
       </div>
 
-      {connections.length === 0 ? (
-        <p className="graph-empty muted">No cross-space references yet.</p>
-      ) : (
+      {loose > 0 && (
+        <p className="graph-empty muted">
+          {loose === 1
+            ? "1 file or artifact has no links, so it isn't drawn."
+            : `${loose} files and artifacts have no links, so they aren't drawn.`}
+        </p>
+      )}
+
+      {connections.length > 0 && (
         <ul className="sr-only">
           {connections.map((connection) => (
             <li key={`${connection.source}-${connection.target}`}>
