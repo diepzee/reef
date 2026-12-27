@@ -39,6 +39,7 @@ test("every space is a link that says who sees it", () => {
   const links = [...document.querySelectorAll(".side-item")].map((link) => [link.textContent, link.getAttribute("href")]);
   expect(links).toEqual([
     ["Home", "/"],
+    ["Graph", "/graph"],
     ["Dream journal", "/dreams"],
     ["personalonly you", "/s/personal"],
     ["trip2 people", "/s/trip"],
@@ -71,6 +72,7 @@ test("without spaces, and before they are loaded, the actions are there", () => 
 test("the place one is in is marked, also inside a folder or an engram of it", () => {
   for (const [path, place] of [
     ["/", "Home"],
+    ["/graph", "Graph"],
     ["/dreams", "Dream journal"],
     ["/s/trip", "trip2 people"],
     ["/s/trip?folder=rome", "trip2 people"],
@@ -82,7 +84,7 @@ test("the place one is in is marked, also inside a folder or an engram of it", (
     expect(document.querySelectorAll("[aria-current=page]")).toHaveLength(1);
     cleanup();
   }
-  renderSidebar("/graph");
+  renderSidebar("/invite");
   expect(active()).toEqual([]);
 });
 
@@ -100,6 +102,7 @@ test("the narrow bar has the same places, and its Spaces button opens the list",
   const links = screen.getAllByRole("link").map((link) => [link.getAttribute("aria-label"), link.getAttribute("href")]);
   expect(links).toEqual([
     ["Home", "/"],
+    ["Graph", "/graph"],
     ["Dream journal", "/dreams"],
     ["New space", "/spaces/new"],
     ["Invite someone to reef", "/invite"],
