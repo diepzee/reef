@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Bold, Heading, Italic, Link as LinkIcon, List, ListChecks } from "lucide-react";
 
+import { onlyWindowsEndings } from "../lineEndings";
 import type { EditorAction, LinkOffer, LiveEditor, ReadingPlace } from "../liveEditor";
 
 const TOOLS: ReadonlyArray<{ action: EditorAction; label: string; Icon: typeof Bold }> = [
@@ -59,6 +60,7 @@ export function BodyEditor({ space, body, offers, place, describedBy, onChange, 
   const plain = useRef<HTMLTextAreaElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   // The editor lives longer than one render, and asks for the latest of these.
+  const [windowsEndings] = useState(() => onlyWindowsEndings(body));
   const latest = useRef({ offers, onChange });
   latest.current = { offers, onChange };
 
@@ -75,6 +77,7 @@ export function BodyEditor({ space, body, offers, place, describedBy, onChange, 
           label: "Body",
           describedBy,
           offers: () => latest.current.offers,
+          covered: () => document.querySelector(".ed-tools")?.getBoundingClientRect().bottom ?? 0,
           onChange: (text) => latest.current.onChange(text),
         });
         setState("ready");
@@ -114,7 +117,8 @@ export function BodyEditor({ space, body, offers, place, describedBy, onChange, 
             aria-describedby={describedBy}
             className="ed-input editor-textarea"
             value={body}
-            onChange={(event) => onChange(event.target.value)}
+            // A text box gives every line ending back as `\n`.
+            onChange={({ target: { value } }) => onChange(windowsEndings ? value.replaceAll("\n", "\r\n") : value)}
           />
         </>
       )}

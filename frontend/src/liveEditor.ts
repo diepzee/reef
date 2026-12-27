@@ -11,7 +11,7 @@
  */
 
 import { autocompletion, startCompletion, type Completion, type CompletionContext } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, invertedEffects } from "@codemirror/commands";
 import { defineLanguageFacet, ensureSyntaxTree, Language, languageDataProp, syntaxTree } from "@codemirror/language";
 import {
   EditorSelection, EditorState, StateEffect, StateField, type Extension, type Range,
@@ -21,6 +21,7 @@ import {
 } from "@codemirror/view";
 import { GFM, parser, type MarkdownConfig } from "@lezer/markdown";
 
+import { onlyWindowsEndings } from "./lineEndings";
 import { parseWikiLink, renderMarkdown } from "./markdown";
 
 /** An engram that a link can point to. */
@@ -52,6 +53,8 @@ export interface LiveEditor {
 
 const WIKI_LINK = /^\[\[([^[\]\n]+)\]\]/;
 
+const ADDRESS = /^<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+)>/i;
+
 /** `[[links]]`, and HTML as plain text, as the reading page has them. */
 const reefMarkdown: MarkdownConfig = {
   defineNodes: ["WikiLink"],
@@ -62,6 +65,18 @@ const reefMarkdown: MarkdownConfig = {
       if (next !== 91 || cx.char(pos + 1) !== 91) return -1;
       const found = WIKI_LINK.exec(cx.slice(pos, cx.end));
       return found ? cx.addElement(cx.elt("WikiLink", pos, pos + found[0].length)) : -1;
+    },
+  }, {
+    // `<https://…>`: the parser takes it for a kind of HTML, which is gone.
+    name: "Address",
+    before: "Link",
+    parse(cx, next, pos) {
+      const found = next === 60 ? ADDRESS.exec(cx.slice(pos, cx.end)) : null;
+      if (!found) return -1;
+      const to = pos + found[0].length;
+      return cx.addElement(cx.elt("Autolink", pos, to, [
+        cx.elt("LinkMark", pos, pos + 1), cx.elt("URL", pos + 1, to - 1), cx.elt("LinkMark", to - 1, to),
+      ]));
     },
   }],
   remove: ["HTMLBlock", "HTMLTag"],
@@ -123,12 +138,14 @@ class Drawn extends WidgetType {
       view.focus();
       view.dispatch({ selection: { anchor: view.posAtDOM(holder) } });
     });
-    // A link in a table would leave the page, and the draft with it.
+    // A link in a table opens in a new tab, so the draft stays. A click with
+    // the mouse is for editing; the keyboard has no other use for a link.
+    for (const anchor of holder.querySelectorAll("a")) anchor.target = "_blank";
     holder.addEventListener("click", (event) => {
       const anchor = (event.target as Element).closest("a");
       if (!anchor) return;
       event.preventDefault();
-      if (event.metaKey || event.ctrlKey) window.open(anchor.href, "_blank", "noopener");
+      if (event.metaKey || event.ctrlKey || event.detail === 0) window.open(anchor.href, "_blank", "noopener");
     });
     return holder;
   }
@@ -151,17 +168,22 @@ class Checkbox extends WidgetType {
     const box = document.createElement("input");
     box.type = "checkbox";
     box.className = "task-box";
-    box.checked = this.checked;
-    box.setAttribute("aria-label", this.label || "Checkbox");
+    this.updateDOM(box);
     box.addEventListener("mousedown", (event) => event.preventDefault());
     box.addEventListener("click", (event) => {
-      // The text decides whether it is ticked; this draws it again.
-      event.preventDefault();
       const at = view.posAtDOM(box);
-      if (!/^\[[ xX]\]$/.test(view.state.sliceDoc(at, at + 3))) return;
-      view.dispatch({ changes: { from: at + 1, to: at + 2, insert: this.checked ? " " : "x" } });
+      const mark = view.state.sliceDoc(at, at + 3);
+      if (!/^\[[ xX]\]$/.test(mark)) return event.preventDefault();
+      view.dispatch({ changes: { from: at + 1, to: at + 2, insert: mark === "[ ]" ? "x" : " " } });
     });
     return box;
+  }
+
+  /** Change the box in place, so it keeps the focus. */
+  override updateDOM(box: HTMLElement) {
+    (box as HTMLInputElement).checked = this.checked;
+    box.setAttribute("aria-label", this.label || "Checkbox");
+    return true;
   }
 
   override ignoreEvent() {
@@ -354,6 +376,10 @@ function drawMarks(view: EditorView, space: string): DecorationSet {
             mark(close.from, to, shown);
             break;
           }
+          case "Autolink":
+            mark(from, from + 1, touches(state, from, to));
+            mark(to - 1, to, touches(state, from, to));
+            break;
           case "URL":
             if (!/^(?:Link|Image|LinkReference)$/.test(node.node.parent?.name ?? "")) {
               const address = doc.sliceString(from, to);
@@ -423,6 +449,26 @@ class WikiName extends WidgetType {
   }
 }
 
+/**
+ * The marks of checklist items, which stay hidden. The cursor steps over each
+ * in one go, and Backspace takes one away as a whole.
+ */
+const wholeMarks = EditorView.atomicRanges.of((view) => {
+  const { state } = view;
+  const found: Range<Decoration>[] = [];
+  for (const { from, to } of view.visibleRanges) {
+    treeOf(state).iterate({
+      from,
+      to,
+      enter(node) {
+        const list = node.name === "TaskMarker" ? node.node.parent?.parent?.getChild("ListMark") : null;
+        if (list) found.push(hidden.range(list.from, Math.min(node.to + 1, state.doc.lineAt(node.to).to)));
+      },
+    });
+  }
+  return Decoration.set(found, true);
+});
+
 const marks = (space: string) =>
   ViewPlugin.fromClass(class {
     decorations: DecorationSet;
@@ -479,9 +525,11 @@ const suggest = (space: string, offers: () => LinkOffer[]) => (context: Completi
         label: offer.title || offer.path,
         detail: offer.space,
         apply(view, _, from, to) {
-          const end = view.state.sliceDoc(to, to + 2) === "]]" ? to + 2 : to;
-          const insert = `${target}]]`;
-          view.dispatch({ changes: { from, to: end, insert }, selection: { anchor: from + insert.length } });
+          // What is left of the link that was here goes, but its name stays.
+          const line = view.state.doc.lineAt(to);
+          const [rest = "", end = ""] = /^[^[\]|]*(\]\]|\|[^[\]]*\]\])/.exec(line.text.slice(to - line.from)) ?? [];
+          const insert = `${target}${end || "]]"}`;
+          view.dispatch({ changes: { from, to: to + rest.length, insert }, selection: { anchor: from + insert.length } });
         },
       }];
     }),
@@ -489,6 +537,17 @@ const suggest = (space: string, offers: () => LinkOffer[]) => (context: Completi
 };
 
 /* --- the toolbar and the keys ---------------------------------------------- */
+
+/**
+ * Whether a piece of text is bold (`**`) or italic (`*`) by the asterisks on
+ * both sides of it: three of them are both.
+ */
+function hasSign(state: EditorState, from: number, to: number, sign: string): boolean {
+  const before = /\**$/.exec(state.sliceDoc(from - 3, from))![0].length;
+  const after = /^\**/.exec(state.sliceDoc(to, to + 3))![0].length;
+  const both = Math.min(before, after);
+  return sign === "**" ? both >= 2 : both % 2 === 1;
+}
 
 /** Put marks around the selection, or take them away. Marks next to a space do not count. */
 function wrap(view: EditorView, sign: string): boolean {
@@ -498,7 +557,7 @@ function wrap(view: EditorView, sign: string): boolean {
     const blank = !chosen.trim();
     const from = blank ? range.from : range.from + chosen.length - chosen.trimStart().length;
     const to = blank ? range.to : range.to - chosen.length + chosen.trimEnd().length;
-    if (view.state.sliceDoc(from - size, from) === sign && view.state.sliceDoc(to, to + size) === sign) {
+    if (hasSign(view.state, from, to, sign)) {
       return {
         changes: [{ from: from - size, to: from }, { from: to, to: to + size }],
         range: EditorSelection.range(from - size, to - size),
@@ -523,12 +582,12 @@ function startLines(view: EditorView, sign: string, has: RegExp) {
     .filter((each) => first === last || each.text.trim());
   const found = lines.map((each) => LEAD.exec(each.text)!);
   const off = found.every((lead) => has.test(lead[2] ?? ""));
-  view.dispatch({
-    changes: lines.map((each, at) => {
-      const [whole, indent] = found[at]! as unknown as [string, string];
-      return { from: each.from + indent.length, to: each.from + whole.length, insert: off ? "" : sign };
-    }),
-  });
+  const changes = view.state.changes(lines.map((each, at) => {
+    const [whole, indent] = found[at]! as unknown as [string, string];
+    return { from: each.from + indent.length, to: each.from + whole.length, insert: off ? "" : sign };
+  }));
+  // Behind the new mark, where the typing goes on.
+  view.dispatch({ changes, selection: selection.map(changes, 1) });
 }
 
 /** Go on with a list on the next line, and leave it on an empty item. */
@@ -557,7 +616,12 @@ const ACTIONS: Record<EditorAction, (view: EditorView) => void> = {
   list: (view) => startLines(view, "- ", /^[-*+] $/),
   checklist: (view) => startLines(view, "- [ ] ", /\[/),
   link: (view) => {
-    view.dispatch(view.state.replaceSelection("[["));
+    const { from, to } = view.state.selection.main;
+    const chosen = view.state.sliceDoc(from, to);
+    // Selected words become the name of the link; what cannot be one stays as it is.
+    const name = chosen.trim() && !/[[\]|\n]/.test(chosen) ? `|${chosen}]]` : "";
+    const at = name ? from : to;
+    view.dispatch({ changes: { from: at, to, insert: `[[${name}` }, selection: { anchor: at + 2 } });
     startCompletion(view);
   },
 };
@@ -580,6 +644,8 @@ export interface LiveEditorOptions {
   describedBy?: string;
   /** The engrams a link can point to, asked again each time. */
   offers: () => LinkOffer[];
+  /** How much of the top of the window has something over it. */
+  covered: () => number;
   onChange: (body: string) => void;
 }
 
@@ -594,7 +660,23 @@ const windows = Decoration.mark({});
  */
 const windowsEndings = StateField.define<DecorationSet>({
   create: () => Decoration.none,
-  update: (value, change) => value.map(change.changes),
+  update(value, change) {
+    const back = change.effects.filter((effect) => effect.is(bringBack)).map(({ value: at }) => windows.range(at, at + 1));
+    return value.map(change.changes).update({ add: back, sort: true });
+  },
+});
+
+/** Where undo has to make an ending a Windows one again. */
+const bringBack = StateEffect.define<number>({ map: (at, change) => change.mapPos(at) });
+
+const undoEndings = invertedEffects.of((change) => {
+  const lost: StateEffect<number>[] = [];
+  change.changes.iterChangedRanges((from, to) => {
+    change.startState.field(windowsEndings).between(from, to, (at, end) => {
+      if (at >= from && end <= to) lost.push(bringBack.of(at));
+    });
+  });
+  return lost;
 });
 
 function endingsOf(body: string): DecorationSet {
@@ -621,19 +703,22 @@ function textOf(state: EditorState, allWindows: boolean): string {
 }
 
 export function createLiveEditor({
-  parent, body, space, label, describedBy, offers, onChange,
+  parent, body, space, label, describedBy, offers, covered, onChange,
 }: LiveEditorOptions): LiveEditor {
   // Where all are Windows ones, new lines get them too.
-  const allWindows = body.includes("\r\n") && !/(?:^|[^\r])\n/.test(body);
+  const allWindows = onlyWindowsEndings(body);
   const extensions: Extension[] = [
     EditorState.lineSeparator.of("\n"),
     windowsEndings.init(() => endingsOf(body)),
+    undoEndings,
     EditorView.clipboardInputFilter.of((text) => text.replace(/\r\n?/g, "\n")),
     markdown,
     begun,
     EditorView.focusChangeEffect.of((_, focusing) => (focusing ? begin.of(null) : null)),
     tables(space),
     marks(space),
+    wholeMarks,
+    EditorView.scrollMargins.of(() => ({ top: covered() + 8 })),
     follow(space),
     history(),
     EditorView.lineWrapping,

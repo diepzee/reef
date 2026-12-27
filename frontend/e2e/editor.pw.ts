@@ -102,6 +102,9 @@ for (const [name, body] of [
     await text(page).click();
     // Go through all of it, so every mark shows and hides again.
     for (let down = 0; down < 40; down += 1) await page.keyboard.press("ArrowDown");
+    // Only a change makes the editor hand over its text.
+    await page.keyboard.type("x");
+    await page.keyboard.press("Backspace");
     await save(page);
     expect(saved[0]!.body).toBe(body);
     expect(saved[0]!.expected_version).toBe(3);
@@ -215,10 +218,11 @@ test("Edit keeps the reader's place", async ({ page }) => {
 
 test("without the editor there is a plain text box", async ({ page }) => {
   await page.route("**/liveEditor-*.js", (route) => route.abort());
-  const saved = await open(page, "Start\n");
-  await text(page).fill("Still possible\n");
+  const saved = await open(page, "Start\r\nEnd\r\n");
+  await expect(page.getByText("The editor could not be loaded")).toBeVisible();
+  await page.locator("textarea").fill("Still\npossible\n");
   await save(page);
-  expect(saved[0]!.body).toBe("Still possible\n");
+  expect(saved[0]!.body).toBe("Still\r\npossible\r\n");
 });
 
 test("bold leaves out the space a phone selects after a word", async ({ page }) => {
@@ -248,4 +252,118 @@ test("on a phone nothing makes Safari zoom in, and the buttons stay in view", as
   const bold = (await page.getByRole("button", { name: "Bold" }).boundingBox())!;
   expect(bold.y).toBeGreaterThan(240);
   expect(bold.y).toBeLessThan(270);
+});
+
+/** Press a button of the toolbar. */
+const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+
+for (const [name, sign] of [["Heading", "## "], ["List", "- "], ["Checklist", "- [ ] "]] as const) {
+  test(`after ${name} you type behind the mark`, async ({ page }) => {
+    const saved = await open(page, "Start\n");
+    await text(page).getByText("Start").click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await press(page, name);
+    await page.keyboard.type("milk");
+    await save(page);
+    expect(saved[0]!.body).toBe(`Start\n${sign}milk\n`);
+  });
+}
+
+test("bold and italic go together, and come off one by one", async ({ page }) => {
+  const saved = await open(page, "word\n");
+  await text(page).getByText("word").dblclick();
+  for (const [button, body] of [
+    ["Bold", "**word**\n"], ["Italic", "***word***\n"], ["Bold", "*word*\n"], ["Italic", "word\n"],
+  ] as const) {
+    await press(page, button);
+    await expect(text(page)).toContainText(body.trim());
+  }
+  await save(page);
+  expect(saved[0]!.body).toBe("word\n");
+});
+
+test("a link keeps the words you selected as its name", async ({ page }) => {
+  const saved = await open(page, "the plan\n");
+  await text(page).getByText("the plan").click();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  await press(page, "Link to an engram");
+  await page.keyboard.type("prec");
+  await page.getByRole("option", { name: /Precision Grid/ }).click();
+  await page.keyboard.type("!");
+  await save(page);
+  expect(saved[0]!.body).toBe("[[grid.md|the plan]]!\n");
+});
+
+test("another engram takes the place of the whole link", async ({ page }) => {
+  const saved = await open(page, "[[grid.md]] after\n");
+  await text(page).getByText("after").click();
+  await page.keyboard.press("Home");
+  for (let step = 0; step < 2; step += 1) await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("inc");
+  await page.getByRole("option", { name: /Incident triage/ }).click();
+  await save(page);
+  expect(saved[0]!.body).toBe("[[team:ops/triage.md]] after\n");
+});
+
+test("the cursor never stands in the hidden mark of a checklist", async ({ page }) => {
+  const saved = await open(page, "- [ ] milk\n");
+  await text(page).getByText("milk").click();
+  await page.keyboard.press("End");
+  // One step past the "m" jumps over the whole mark, and back.
+  for (let step = 0; step < 5; step += 1) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("x");
+  await expect(text(page)).toContainText("x- [ ] milk");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Backspace");
+  await save(page);
+  expect(saved[0]!.body).toBe("milk\n");
+});
+
+test("a box ticked from the keyboard keeps the focus", async ({ page }) => {
+  const saved = await open(page, "- [ ] milk\n");
+  const box = page.getByRole("checkbox", { name: "milk" });
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(box).toBeChecked();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(box).not.toBeChecked();
+  await page.keyboard.press("Space");
+  await save(page);
+  expect(saved[0]!.body).toBe("- [x] milk\n");
+});
+
+test("undo brings mixed line endings back", async ({ page }) => {
+  const saved = await open(page, "one\r\ntwo\nthree\r\n");
+  await text(page).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await expect(text(page)).not.toContainText("two");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(text(page)).toContainText("two");
+  await save(page);
+  expect(saved[0]!.body).toBe("one\r\ntwo\nthree\r\n");
+});
+
+test("the cursor stays below the bar on the way up", async ({ page }) => {
+  await open(page, Array.from({ length: 80 }, (_, at) => `Line ${at + 1}.\n`).join("\n"));
+  await text(page).getByText("Line 1.", { exact: true }).click();
+  for (let down = 0; down < 120; down += 1) await page.keyboard.press("ArrowDown");
+  for (let up = 0; up < 60; up += 1) await page.keyboard.press("ArrowUp");
+  const bar = (await page.getByRole("group", { name: "Formatting" }).boundingBox())!;
+  const caret = await page.evaluate(() => {
+    const at = getSelection()!.getRangeAt(0);
+    return ((at.startContainer instanceof Element ? at.startContainer : at.startContainer.parentElement)!).getBoundingClientRect().top;
+  });
+  expect(caret).toBeGreaterThanOrEqual(bar.y + bar.height);
+});
+
+test("an address between < and > is one link, whatever is in it", async ({ page }) => {
+  await open(page, "Start\n\n<https://example.com/![x](https://example.com/p.png)>\n\n<https://example.com/plain>\n");
+  await expect(text(page).locator("img:not(.cm-widgetBuffer)")).toHaveCount(0);
+  await expect(text(page)).not.toContainText("<https://example.com/plain>");
+  await expect(text(page)).toContainText("https://example.com/plain");
 });
