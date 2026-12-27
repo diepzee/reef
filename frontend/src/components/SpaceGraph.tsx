@@ -1422,6 +1422,9 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
   const notDrawn = (found?.size ?? 0) - foundNodes.length;
 
   const total = everything.reduce((sum, space) => sum + space.things.length, 0);
+  const engrams = index.reduce((sum, space) => sum + space.engrams.length, 0);
+  // Also those whose only link is with an engram that is not in the index.
+  const loose = extras ? extras.loose + extras.artifacts.length + extras.files.length - (total - engrams) : 0;
   const kept = spaces.reduce((sum, space) => sum + space.things.length, 0);
   const crowdedOut = kept - nodes.length;
   const status = found
@@ -1441,13 +1444,20 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
 
   function changeFilters(changed: Partial<GraphFilters>) {
     setFilters((now) => ({ ...now, ...changed }));
-    // Another selection is another picture, so it starts whole.
-    if ("space" in changed || "kinds" in changed || "minLinks" in changed) moveView(FIT_VIEW);
+    setChosenId(null);
+    if ("space" in changed || "kinds" in changed || "minLinks" in changed) startOver();
+  }
+
+  /** Another selection is another picture: show it whole, and with nothing moved. */
+  function startOver() {
+    moveView(FIT_VIEW);
+    resetLayout();
   }
 
   function clearFilters() {
     setFilters({ ...NO_FILTERS, kinds: null });
-    moveView(FIT_VIEW);
+    setChosenId(null);
+    startOver();
     wrapRef.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus();
   }
 
@@ -1553,7 +1563,11 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "Escape") setChosenId(null);
+      if (event.key === "Escape") {
+        setChosenId(null);
+        setHoveredNodeId(null);
+        setHoveredSpace(null);
+      }
       const v = animationRef.current?.target ?? viewRef.current;
       const stepX = (WIDTH / v.k) * KEY_PAN_FRACTION;
       const stepY = (HEIGHT / v.k) * KEY_PAN_FRACTION;
@@ -1651,7 +1665,10 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
   /** Runs before any node or ring handler, to notice a second finger. */
   const trackTouchPoint = useCallback(
     (event: React.PointerEvent) => {
-      if (event.pointerType !== "touch") return;
+      if (event.pointerType !== "touch") {
+        suppressClickRef.current = false;
+        return;
+      }
       const points = touchPointsRef.current;
       if (points.size === 0) suppressClickRef.current = false;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -1836,6 +1853,9 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
   const endDrag = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     touchPointsRef.current.delete(event.pointerId);
     const drag = dragRef.current;
+    // A click on an empty place, also inside a ring, lets go of what was chosen.
+    const onLink = (event.target as Element).closest(".graph-node-link") !== null;
+    if (event.type === "pointerup" && !onLink && !drag?.moved && !suppressClickRef.current) setChosenId(null);
     if (!drag) return;
     const wasMoved = drag.moved;
     dragRef.current = null;
@@ -1862,11 +1882,14 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
     }
   }, []);
 
-  /** The first click chooses a thing, the next one opens it. */
+  /**
+   * The first click chooses a thing, the next one opens it. Enter opens at once:
+   * it comes without a click count, and focus already shows the links.
+   */
   function handleThingClick(event: React.MouseEvent, node: GraphNode) {
     handleLinkClick(event);
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    if (chosenId === node.id) return;
+    if (event.detail === 0 || chosenId === node.id) return;
     event.preventDefault();
     setChosenId(node.id);
   }
@@ -1918,7 +1941,6 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
           onPointerDownCapture={trackTouchPoint}
           onPointerDown={(e) => {
             // The empty background moves the view; nodes and rings handle their own drags.
-            if (e.target === e.currentTarget) setChosenId(null);
             if (e.target === e.currentTarget && viewRef.current.k > 1) startPan(e);
           }}
           onPointerMove={handlePointerMove}
@@ -2241,11 +2263,11 @@ export function SpaceGraph({ index, extras = null }: { index: SpaceIndex[]; extr
         <span className="graph-key-item">Bigger means more links</span>
       </div>
 
-      {extras !== null && extras.loose > 0 && (
+      {loose > 0 && (
         <p className="graph-empty muted">
-          {extras.loose === 1
+          {loose === 1
             ? "1 file or artifact has no links, so it isn't drawn."
-            : `${extras.loose} files and artifacts have no links, so they aren't drawn.`}
+            : `${loose} files and artifacts have no links, so they aren't drawn.`}
         </p>
       )}
 

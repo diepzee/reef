@@ -177,6 +177,8 @@ async def test_it_names_what_the_reader_used_lately(api, world):
     assert "team/boiler.md" in used
     assert f"team/artifact/{kept}" in used
     assert all(ref.startswith("team/") for ref in used)
-    assert f"team/{stored.object_key}" not in used
+    assert f"team/file/{stored.object_key}" not in used
+    await api.get(f"/api/files/team/{stored.object_key}", follow_redirects=False)
+    assert f"team/file/{stored.object_key}" in (await graph(api))["used"]
     _login(api, bob)
     assert (await graph(api))["used"] == []

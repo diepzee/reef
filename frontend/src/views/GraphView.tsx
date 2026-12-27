@@ -1,6 +1,6 @@
 /** Every engram, what is connected to it, and the links between them, drawn as a graph. */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { apiGet } from "../api";
 import { SpaceGraph } from "../components/SpaceGraph";
@@ -8,7 +8,7 @@ import type { GraphExtras } from "../graphThings";
 import { useIndex } from "../IndexProvider";
 
 export default function GraphView() {
-  const { index, error } = useIndex();
+  const { index, error, refresh } = useIndex();
   // Undefined while it loads, null when it failed: then the engrams are still there.
   const [extras, setExtras] = useState<GraphExtras | null | undefined>(undefined);
   useEffect(() => {
@@ -21,6 +21,12 @@ export default function GraphView() {
       stale = true;
     };
   }, []);
+
+  // An assistant may have written since the app was opened: take both as they are now.
+  const hadIndex = useRef(index !== null);
+  useEffect(() => {
+    if (hadIndex.current) void refresh();
+  }, [refresh]);
 
   return (
     <div>

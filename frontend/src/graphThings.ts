@@ -119,7 +119,12 @@ export function graphSpaces(spaces: SpaceIndex[], extras: GraphExtras | null): G
   for (const { alias, things } of all) {
     for (const thing of things) thing.links = neighbours.get(thingRef(alias, thing.path))!.size;
   }
-  return all;
+  // The index can miss an engram, such as one that steers the assistant. What
+  // is only linked with that has no line to show.
+  return all.map(({ alias, things }) => ({
+    alias,
+    things: things.filter((thing) => thing.kind === "engram" || thing.links > 0),
+  }));
 }
 
 /** Leave out what the kinds, the space and the number of links hide. */

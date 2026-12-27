@@ -210,7 +210,7 @@ test("a click chooses a thing, so that its links and the bar stay; the next clic
   fireEvent.mouseLeave(node);
   expect(screen.queryByRole("link", { name: "Open engram" })).toBeNull();
 
-  expect(fireEvent.click(node)).toBe(false); // Stays on the page.
+  expect(fireEvent.click(node, { detail: 1 })).toBe(false); // Stays on the page.
   expect(node.getAttribute("aria-current")).toBe("true");
   expect(screen.getByRole("link", { name: "Open engram" }).getAttribute("href")).toBe("/s/trip/engram/p0.md");
   expect(screen.getByText("engram in trip, 1 link")).toBeTruthy();
@@ -220,13 +220,13 @@ test("a click chooses a thing, so that its links and the bar stay; the next clic
   fireEvent.keyDown(node, { key: "Escape" });
   expect(container.querySelectorAll(".graph-draggable.graph-dimmed")).toHaveLength(0);
 
-  fireEvent.click(node);
+  fireEvent.click(node, { detail: 1 });
   let left = false;
   const seen = (event: Event) => {
     left = event.defaultPrevented; // The router took it, so it goes to the page.
   };
   document.addEventListener("click", seen);
-  fireEvent.click(node);
+  fireEvent.click(node, { detail: 1 });
   document.removeEventListener("click", seen);
   expect(left).toBe(true);
   expect(where()).toBe("/s/trip/engram/p0.md");
@@ -732,4 +732,78 @@ test("a thing with more links is bigger, also when a filter hides them", () => {
   const before = sizeOf("home/p0.md");
   press(/^Files/);
   expect(sizeOf("home/p0.md")).toBe(before);
+});
+
+/** Click as a mouse or a finger does; Enter and screen readers send no count. */
+const choose = (node: Element) => fireEvent.click(node, { detail: 1 });
+const thing = (name: RegExp) => screen.getByRole("link", { name });
+const bright = () => titles(".graph-draggable:not(.graph-dimmed) title");
+const placeOf = (name: RegExp) => thing(name).querySelector("g")!.getAttribute("transform");
+const chosen = () => document.querySelector(".graph-draggable[aria-current]");
+
+test("a search or another filter takes over from what was chosen", () => {
+  renderGraph([space("home", 3)], EXTRAS);
+  choose(thing(/^P2, engram/));
+  expect(bright()).toEqual(["home/p2.md"]);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "p1" } });
+  expect(bright()).toEqual(["home/p1.md"]);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+  expect(chosen()).toBeNull();
+
+  choose(thing(/^warranty/));
+  press(/^Files/);
+  press(/^Files/);
+  expect(chosen()).toBeNull();
+});
+
+test("moving the view keeps what was chosen; a click on an empty place, also in a ring, lets go", () => {
+  const { container } = renderGraph([space("home", 3)], EXTRAS);
+  const svg = screen.getByRole("img");
+  const ring = container.querySelector(".graph-cluster-ring")!;
+  fireEvent.keyDown(svg, { key: "+" });
+  for (const place of [svg, ring]) {
+    choose(thing(/^P2, engram/));
+    fireEvent.pointerDown(place, { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(svg, { clientX: 240, clientY: 270, pointerId: 1 });
+    fireEvent.pointerUp(svg, { clientX: 240, clientY: 270, pointerId: 1 });
+    expect(chosen()).not.toBeNull();
+    fireEvent.pointerDown(place, { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.pointerUp(place, { clientX: 300, clientY: 300, pointerId: 1 });
+    expect(chosen()).toBeNull();
+  }
+});
+
+test("leaving things out lays the graph out again, and forgets what was dragged", () => {
+  renderGraph([space("home", 3), space("work", 2)], EXTRAS);
+  const start = placeOf(/^P0, engram in home/);
+  const drag = () => {
+    fireEvent.pointerDown(thing(/^P0, engram in home/), { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(screen.getByRole("img"), { clientX: 330, clientY: 320, pointerId: 1 });
+    fireEvent.pointerUp(screen.getByRole("img"), { clientX: 330, clientY: 320, pointerId: 1 });
+  };
+  drag();
+  expect(placeOf(/^P0, engram in home/)).not.toBe(start);
+  fireEvent.change(screen.getByRole("combobox", { name: "Space" }), { target: { value: "home" } });
+  expect(placeOf(/^P0, engram in home/)).not.toBe(start);
+  expect(screen.queryByRole("button", { name: "Reset layout" })).toBeNull();
+  press(/^Clear filters/);
+  expect(placeOf(/^P0, engram in home/)).toBe(start);
+});
+
+test("Enter opens at once, because focus already shows the links, and Escape stops showing them", () => {
+  renderGraph([space("home", 3)], EXTRAS);
+  const node = thing(/^P2, engram/);
+  fireEvent.focus(node);
+  expect(bright()).toEqual(["home/p2.md"]);
+  fireEvent.keyDown(node, { key: "Escape" });
+  expect(bright()).toHaveLength(5);
+  fireEvent.click(node, { detail: 0 });
+  expect(where()).toBe("/s/home/engram/p2.md");
+});
+
+test("a file whose only link is not in the graph is counted, not drawn", () => {
+  const file = { ...EXTRAS.files[0]!, key: "attachments/f2", filename: "hidden.pdf", links: [{ path: "meta/persona.md", how: "text" }] };
+  renderGraph([space("home", 3)], { ...EXTRAS, files: [...EXTRAS.files, file] });
+  expect(titles()).not.toContain("home/hidden.pdf");
+  expect(screen.getByText("7 files and artifacts have no links, so they aren't drawn.")).toBeTruthy();
 });
