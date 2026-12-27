@@ -4,7 +4,9 @@ from conftest import _login, caller_for
 from test_one_list import artifact, engram, file
 
 from reef.access import arm
+from reef.attachments import S3ObjectStore
 from reef.db import transaction_scope
+from reef.methods import find
 from reef.methods.artifacts import keep_artifact
 from reef.models import Attachment
 
@@ -164,8 +166,15 @@ async def test_nobody_sees_what_is_in_a_space_they_are_not_in(api, world):
     assert found["loose"] == 0
 
 
-async def test_it_names_what_the_reader_used_lately(api, world):
+async def test_it_names_what_the_reader_used_lately(api, world, monkeypatch):
     """Of all kinds, by the names the website uses, and only their own use."""
+
+    async def signed_url(self, key: str, expires_in: int, **more) -> str:
+        """Give a made-up address, without a real object store."""
+        return f"https://files.test/{key}"
+
+    monkeypatch.setattr(S3ObjectStore, "__init__", lambda self: None)
+    monkeypatch.setattr(S3ObjectStore, "signed_url", signed_url)
     alice, bob, _ = world
     await engram(alice, "boiler.md")
     stored = await file(bob, "warranty.txt")
@@ -178,7 +187,7 @@ async def test_it_names_what_the_reader_used_lately(api, world):
     assert f"team/artifact/{kept}" in used
     assert all(ref.startswith("team/") for ref in used)
     assert f"team/file/{stored.object_key}" not in used
-    await api.get(f"/api/files/team/{stored.object_key}", follow_redirects=False)
+    await find.open(caller_for(alice), "", [f"team/file/{stored.object_key}"])
     assert f"team/file/{stored.object_key}" in (await graph(api))["used"]
     _login(api, bob)
     # Storing it is using it, and what Alice did is not Bob's.
