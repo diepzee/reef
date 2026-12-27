@@ -8,7 +8,7 @@
 
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 import {
   FIT_VIEW,
@@ -21,7 +21,7 @@ import {
   interpolateView,
   labelZoomStep,
   layoutClusters,
-  layoutEngrams,
+  layoutThings,
   orderSpacesForMinimalCrossings,
   panView,
   pinchScale,
@@ -30,12 +30,20 @@ import {
   wheelZoomFactor,
   zoomAboutPoint,
 } from "./SpaceGraph";
+import { graphSpaces } from "../graphThings";
+
+/** Says which page the router is on. */
+function Where() {
+  return <span data-testid="where">{useLocation().pathname}</span>;
+}
+const where = () => screen.getByTestId("where").textContent;
 
 /** Render the graph for `spaces`, under the contexts it expects. */
-function renderGraph(spaces: unknown[]) {
+function renderGraph(spaces: unknown[], extras: unknown = null) {
   return render(
     <MemoryRouter>
-      <SpaceGraph spaces={spaces as never} />
+      <SpaceGraph index={spaces as never} extras={extras as never} />
+      <Where />
     </MemoryRouter>,
   );
 }
@@ -56,6 +64,9 @@ function space(alias: string, engrams = 2) {
     attachments: [],
   };
 }
+
+/** The status line, which says how much is shown. */
+const status = () => screen.getByRole("status").textContent;
 
 afterEach(cleanup);
 
@@ -101,12 +112,12 @@ test("reorders spaces around the circle to untangle crossing links", () => {
   });
 
   // In input order [a, b, c, d], edges (a,c) and (b,d) cross in the middle.
-  const ordered = orderSpacesForMinimalCrossings([
+  const ordered = orderSpacesForMinimalCrossings(graphSpaces([
     mk("a", "c"),
     mk("b", "d"),
     mk("c", "a"),
     mk("d", "b"),
-  ]);
+  ] as never, null));
   const pos = (name: string) => ordered.findIndex((s) => s.alias === name);
   const stepDist = (x: number, y: number) => {
     const d = Math.abs(x - y);
@@ -144,7 +155,7 @@ test("dragging a node past its ring wall keeps it inside and pushes the ring", (
 
 test("space rings never overlap even with 12 spaces", () => {
   const many = Array.from({ length: 12 }, (_, i) => space(`s${i}`, 6));
-  const clusters = layoutClusters(many as never);
+  const clusters = layoutClusters(graphSpaces(many as never, null));
   for (let i = 0; i < clusters.length; i++) {
     for (let j = i + 1; j < clusters.length; j++) {
       const dist = Math.hypot(
@@ -157,8 +168,8 @@ test("space rings never overlap even with 12 spaces", () => {
 });
 
 test("24 engrams in one space stay separated without stacking", () => {
-  const clusters = layoutClusters([space("dense", 24)] as never);
-  const { nodes } = layoutEngrams(clusters);
+  const clusters = layoutClusters(graphSpaces([space("dense", 24)] as never, null));
+  const { nodes } = layoutThings(clusters);
   expect(nodes).toHaveLength(24);
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
@@ -168,13 +179,57 @@ test("24 engrams in one space stay separated without stacking", () => {
   }
 });
 
-test("inspector bar keeps the last hovered node pinned so its links are reachable", () => {
-  const { container } = renderGraph([space("trip", 2)]);
-  const nodeLink = container.querySelector(".graph-draggable") as SVGElement;
-  fireEvent.mouseEnter(nodeLink);
-  fireEvent.mouseLeave(nodeLink);
-  expect(screen.getByText("Open space")).toBeDefined();
-  expect(screen.getByText("Open engram")).toBeDefined();
+test("a dot never sits on a line between two others, which would look like links it does not have", () => {
+  const row = space("ops", 5);
+  const link = (from: number, to: number) => row.engrams[from]!.references.push({ space: "ops", path: `p${to}.md` } as never);
+  // P0 goes in the middle; P1-P3 and P2-P4 would run straight through it.
+  for (const [from, to] of [[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [2, 4]] as const) link(from, to);
+  for (const spaces of [[row], [row, space("a", 3), space("b", 3), space("c", 1)]]) {
+    const { nodes, edges, nodeMap } = layoutThings(layoutClusters(graphSpaces(spaces as never, null)));
+    expect(edges.filter((edge) => !edge.cross)).toHaveLength(6);
+    for (const edge of edges) {
+      const from = nodeMap.get(edge.from)!;
+      const to = nodeMap.get(edge.to)!;
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      for (const node of nodes) {
+        if (node === from || node === to) continue;
+        const along = ((node.x - from.x) * (to.x - from.x) + (node.y - from.y) * (to.y - from.y)) / length ** 2;
+        if (along <= 0 || along >= 1) continue;
+        const away = Math.abs((node.x - from.x) * (to.y - from.y) - (node.y - from.y) * (to.x - from.x)) / length;
+        expect(away).toBeGreaterThan(12);
+      }
+    }
+  }
+});
+
+test("a click chooses a thing, so that its links and the bar stay; the next click opens it", () => {
+  const { container } = renderGraph([hub("trip", 4)]);
+  const node = container.querySelector(".graph-draggable")!;
+  fireEvent.mouseEnter(node);
+  expect(screen.getByRole("link", { name: "Open engram" })).toBeTruthy();
+  fireEvent.mouseLeave(node);
+  expect(screen.queryByRole("link", { name: "Open engram" })).toBeNull();
+
+  expect(fireEvent.click(node)).toBe(false); // Stays on the page.
+  expect(node.getAttribute("aria-current")).toBe("true");
+  expect(screen.getByRole("link", { name: "Open engram" }).getAttribute("href")).toBe("/s/trip/engram/p0.md");
+  expect(screen.getByText("engram in trip, 1 link")).toBeTruthy();
+  // Itself and what it links to stay lit.
+  expect(container.querySelectorAll(".graph-draggable:not(.graph-dimmed)")).toHaveLength(2);
+
+  fireEvent.keyDown(node, { key: "Escape" });
+  expect(container.querySelectorAll(".graph-draggable.graph-dimmed")).toHaveLength(0);
+
+  fireEvent.click(node);
+  let left = false;
+  const seen = (event: Event) => {
+    left = event.defaultPrevented; // The router took it, so it goes to the page.
+  };
+  document.addEventListener("click", seen);
+  fireEvent.click(node);
+  document.removeEventListener("click", seen);
+  expect(left).toBe(true);
+  expect(where()).toBe("/s/trip/engram/p0.md");
 });
 
 // --- Zoom and pan ----------------------------------------------------------
@@ -433,14 +488,22 @@ test("two fingers pinch the graph, and lifting them opens nothing", () => {
   expect(fireEvent.click(nodeLink)).toBe(false);
 });
 
-test("zooming in shows labels that have room, in a dense graph", () => {
-  const { container } = renderGraph([space("a", 12), space("b", 12)]);
+test("a name shows when it has room, and zooming in makes room for more", () => {
+  const { container } = renderGraph(
+    ["a", "b", "c", "d"].map((alias) => {
+      const made = space(alias, 24);
+      return { ...made, engrams: made.engrams.map((each) => ({ ...each, title: `A longer name ${each.title}` })) };
+    }),
+  );
   const svg = screen.getByRole("img");
-  expect(container.querySelectorAll(".graph-node-label")).toHaveLength(0);
+  const names = () => container.querySelectorAll(".graph-node-label").length;
+  const before = names();
+  expect(before).toBeGreaterThan(0);
+  expect(before).toBeLessThan(96);
   for (let i = 0; i < 4; i++) fireEvent.keyDown(svg, { key: "+" });
-  expect(container.querySelectorAll(".graph-node-label").length).toBeGreaterThan(0);
+  expect(names()).toBeGreaterThan(before);
   fireEvent.keyDown(svg, { key: "0" });
-  expect(container.querySelectorAll(".graph-node-label")).toHaveLength(0);
+  expect(names()).toBe(before);
 });
 
 // --- Crowded spaces --------------------------------------------------------
@@ -459,15 +522,15 @@ function hub(alias: string, count: number, far?: string) {
 
 test("a space of 32 draws every engram and every link, and says 32", () => {
   const { container } = renderGraph([hub("personal", 32)]);
-  expect(container.querySelectorAll(".graph-node-dot")).toHaveLength(32);
+  expect(container.querySelectorAll(".graph-draggable .graph-node-dot")).toHaveLength(32);
   expect(container.querySelectorAll(".graph-edge-internal")).toHaveLength(31);
-  expect(screen.getByText("32 engrams")).toBeTruthy();
+  expect(status()).toBe("32 shown");
 });
 
 test("dots stay apart and inside their ring, also with many spaces", () => {
   for (const sizes of [[25], [150], [400], [150, 40], [150, 150, 150], [150, 60, 5, 30], Array(8).fill(150)]) {
     const spaces = sizes.map((count: number, i: number) => hub(`s${i}`, count, `s${(i + 1) % sizes.length}`));
-    const clusters = layoutClusters(spaces as never);
+    const clusters = layoutClusters(graphSpaces(spaces as never, null));
     clusters.forEach((a, i) =>
       clusters.slice(i + 1).forEach((b) =>
         expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(a.radius + b.radius),
@@ -491,8 +554,8 @@ test("dots stay apart and inside their ring, also with many spaces", () => {
 
 test("a very large space keeps the best-connected engrams, wherever their path sorts", () => {
   const { container } = renderGraph([hub("work", 400)]);
-  expect(screen.getByText("150 best-connected of 400 engrams")).toBeTruthy();
-  expect(container.querySelectorAll(".graph-node-dot")).toHaveLength(150);
+  expect(screen.getByText("150 best-connected of 400")).toBeTruthy();
+  expect(container.querySelectorAll(".graph-draggable .graph-node-dot")).toHaveLength(150);
   // p399 is last in the index and linked by all others.
   expect(screen.getByText("work/p399.md")).toBeTruthy();
 });
@@ -515,29 +578,29 @@ test("a search lights the engrams it finds, names them, and says how many", () =
   const lit = () =>
     [...container.querySelectorAll(".graph-draggable:not(.graph-dimmed) title")].map((title) => title.textContent);
   const names = () => [...container.querySelectorAll(".graph-node-label")].map((label) => label.textContent);
-  const field = screen.getByRole("searchbox", { name: "Find engrams" });
+  const field = screen.getByRole("searchbox", { name: "Find in the graph" });
   const before = names();
 
   fireEvent.change(field, { target: { value: "p12" } });
   expect(lit()).toEqual(["personal/p12.md", "home/p12.md"]);
   expect(names().sort()).toEqual(["P12", "P12"]);
-  expect(screen.getByRole("status").textContent).toBe("2 engrams found");
+  expect(screen.getByRole("status").textContent).toBe("2 of 80 match");
   // The link of a found engram stays bright, so its place in the whole shows.
   expect(container.querySelectorAll(".graph-edge-internal:not(.graph-dimmed)")).toHaveLength(1);
 
   // Every word must be there, in any order; the name of the space counts too.
   fireEvent.change(field, { target: { value: "HOME p12" } });
   expect(lit()).toEqual(["home/p12.md"]);
-  expect(screen.getByRole("status").textContent).toBe("1 engram found");
+  expect(status()).toBe("1 of 80 match");
 
   fireEvent.change(field, { target: { value: "nowhere" } });
   expect(lit()).toEqual([]);
-  expect(screen.getByRole("status").textContent).toBe("No engrams found");
+  expect(screen.getByRole("status").textContent).toBe("0 of 80 match");
 
   fireEvent.keyDown(field, { key: "Escape" });
   expect(lit()).toHaveLength(80);
   expect(names()).toEqual(before);
-  expect(screen.getByRole("status").textContent).toBe("");
+  expect(status()).toBe("80 shown");
 });
 
 test("a hash in the search finds only that tag", () => {
@@ -548,16 +611,16 @@ test("a hash in the search finds only that tag", () => {
     description: at === 2 ? "about a car" : "",
   }));
   renderGraph([{ ...team, engrams }]);
-  const field = screen.getByRole("searchbox", { name: "Find engrams" });
+  const field = screen.getByRole("searchbox", { name: "Find in the graph" });
   fireEvent.change(field, { target: { value: "#car" } });
-  expect(screen.getByRole("status").textContent).toBe("1 engram found");
+  expect(status()).toBe("1 of 3 match");
   fireEvent.change(field, { target: { value: "car" } });
-  expect(screen.getByRole("status").textContent).toBe("2 engrams found");
+  expect(status()).toBe("2 of 3 match");
 });
 
 test("Enter in the search goes to the best-connected engram it found", () => {
   renderGraph([hub("personal", 60)]);
-  const field = screen.getByRole("searchbox", { name: "Find engrams" });
+  const field = screen.getByRole("searchbox", { name: "Find in the graph" });
   fireEvent.change(field, { target: { value: "p5" } });
   fireEvent.keyDown(field, { key: "Enter" });
   // p5 and p50 to p59 match; all others link to p59.
@@ -566,10 +629,107 @@ test("Enter in the search goes to the best-connected engram it found", () => {
 
 test("a search says when an engram it found is too many to draw", () => {
   renderGraph([hub("work", 400)]);
-  fireEvent.change(screen.getByRole("searchbox", { name: "Find engrams" }), { target: { value: "p399" } });
-  expect(screen.getByRole("status").textContent).toBe("1 engram found");
+  fireEvent.change(screen.getByRole("searchbox", { name: "Find in the graph" }), { target: { value: "p399" } });
+  expect(status()).toBe("1 of 150 match");
   const hidden = Array.from({ length: 400 }, (_, i) => `work/p${i}.md`).find((name) => !screen.queryByText(name))!;
   const word = hidden.slice(5);
-  fireEvent.change(screen.getByRole("searchbox", { name: "Find engrams" }), { target: { value: word } });
+  fireEvent.change(screen.getByRole("searchbox", { name: "Find in the graph" }), { target: { value: word } });
   expect(screen.getByRole("status").textContent).toMatch(/not in the graph/);
+});
+
+// --- Files, artifacts and filters ------------------------------------------
+
+/** One artifact made from p0 and linked by p1, and one file attached to p0, in "home". */
+const EXTRAS = {
+  artifacts: [
+    {
+      space: "home", artifact: "a1", title: "Energy per month", description: "", tags: [],
+      links: [{ path: "p0.md", how: "made" }, { path: "p1.md", how: "text" }],
+    },
+  ],
+  files: [
+    {
+      space: "home", key: "attachments/f1", filename: "warranty.pdf", mime: "application/pdf",
+      description: "", tags: [], links: [{ path: "p0.md", how: "made" }],
+    },
+  ],
+  loose: 6,
+  used: ["home/p0.md", "home/artifact/a1"],
+};
+const titles = (selector = ".graph-draggable title") =>
+  [...document.querySelectorAll(selector)].map((title) => title.textContent);
+const press = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+
+test("an artifact and a file have their own shape, line and page", () => {
+  const { container } = renderGraph([space("home", 3)], EXTRAS);
+  for (const kind of ["engram", "artifact", "file"]) {
+    expect(container.querySelectorAll(`.graph-draggable .graph-node-dot-${kind}`)).toHaveLength(kind === "engram" ? 3 : 1);
+  }
+  expect(container.querySelectorAll(".graph-edges line")).toHaveLength(3);
+  expect(container.querySelectorAll(".graph-edge-made")).toHaveLength(2);
+  const link = (name: string) => screen.getByRole("link", { name });
+  expect(link("Energy per month, artifact in home, 2 links").getAttribute("href")).toBe("/s/home/artifact/a1");
+  const file = link("warranty.pdf, file in home, 1 link");
+  expect(file.getAttribute("href")).toBe("/api/files/home/attachments/f1");
+  expect(file.getAttribute("target")).toBe("_blank");
+  expect(screen.getByText("6 files and artifacts have no links, so they aren't drawn.")).toBeTruthy();
+});
+
+test("a kind, a space and a number of links leave the rest out, and one button brings it back", () => {
+  renderGraph([space("home", 3), space("work", 2)], EXTRAS);
+  expect(status()).toBe("7 shown");
+  expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+
+  press(/^Files/);
+  expect(titles()).not.toContain("home/warranty.pdf");
+  expect(status()).toBe("6 of 7 shown");
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Space" }), { target: { value: "home" } });
+  expect(status()).toBe("4 of 7 shown");
+  expect(screen.getByRole("button", { name: "Engrams 3" })).toBeTruthy();
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Number of links" }), { target: { value: "2" } });
+  expect(titles()).toEqual(["home/p0.md", "home/Energy per month"]);
+
+  press(/^Clear filters/);
+  expect(status()).toBe("7 shown");
+  expect(document.activeElement).toBe(screen.getByRole("searchbox"));
+});
+
+test("Used lately fades the rest and moves nothing", () => {
+  renderGraph([space("home", 3)], EXTRAS);
+  const places = () => [...document.querySelectorAll(".graph-draggable > g")].map((group) => group.getAttribute("transform"));
+  const before = places();
+  press(/^Used lately/);
+  expect(titles(".graph-draggable:not(.graph-dimmed) title")).toEqual(["home/p0.md", "home/Energy per month"]);
+  expect(places()).toEqual(before);
+  expect(status()).toBe("2 of 5 match");
+});
+
+test("filters that leave nothing say so", () => {
+  renderGraph([space("home", 3)], EXTRAS);
+  fireEvent.change(screen.getByRole("combobox", { name: "Number of links" }), { target: { value: "5" } });
+  expect(screen.getByText("Nothing matches these filters.")).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[1]!);
+  expect(status()).toBe("5 shown");
+});
+
+test("in a very large space engrams go first, and files can be asked for", () => {
+  renderGraph([space("home", 149)], EXTRAS);
+  const pressed = (name: RegExp) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
+  expect([pressed(/^Engrams/), pressed(/^Artifacts/), pressed(/^Files/)]).toEqual(["true", "false", "false"]);
+  expect(status()).toBe("149 of 151 shown");
+  press(/^Files/);
+  press(/^Engrams/);
+  expect(titles()).toEqual(["home/warranty.pdf"]);
+});
+
+test("a thing with more links is bigger, also when a filter hides them", () => {
+  renderGraph([hub("home", 10)], EXTRAS);
+  const sizeOf = (name: string) =>
+    Number(screen.getByText(name).closest(".graph-draggable")!.querySelector(".graph-node-dot")!.getAttribute("r"));
+  expect(sizeOf("home/p9.md")).toBeGreaterThan(sizeOf("home/p5.md"));
+  const before = sizeOf("home/p0.md");
+  press(/^Files/);
+  expect(sizeOf("home/p0.md")).toBe(before);
 });

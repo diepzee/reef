@@ -1027,6 +1027,11 @@ a.topbar-crumb:hover {
   transition: opacity var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
 }
 
+.graph-edge-made {
+  stroke-dasharray: calc(4px * var(--graph-s, 1)) calc(3px * var(--graph-s, 1));
+}
+
+.graph-edge-internal.graph-edge-lit,
 .graph-edge-cross.graph-edge-lit {
   stroke-width: calc(1.6px * var(--graph-s, 1));
   opacity: 1;
@@ -1034,7 +1039,8 @@ a.topbar-crumb:hover {
 
 .graph-node-dot {
   fill: var(--panel);
-  stroke: var(--muted);
+  stroke: var(--ink-secondary);
+  stroke-linejoin: round;
   stroke-width: calc(1.5px * var(--graph-s, 1));
   transition:
     fill var(--t-fast) var(--ease),
@@ -1042,22 +1048,18 @@ a.topbar-crumb:hover {
     opacity var(--t-fast) var(--ease);
 }
 
-.graph-node-dot.cross {
+.graph-node-dot-engram {
   stroke: var(--accent);
 }
 
-.graph-node-dot.focused {
-  fill: var(--ink);
-  stroke: var(--ink);
-}
-
-.graph-node-dot.selected {
-  fill: var(--accent);
-  stroke: var(--accent);
+.graph-node-dot-artifact {
+  fill: var(--ink-secondary);
 }
 
 .graph-node-halo {
-  fill: var(--accent-soft);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: calc(1.5px * var(--graph-s, 1));
 }
 
 .graph-node-label {
@@ -1099,18 +1101,119 @@ a.topbar-crumb:hover {
 .graph-find {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .graph-wrap .graph-find input[type="search"] {
-  width: 280px;
-  max-width: 100%;
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+  max-width: 260px;
 }
 
-.graph-find span {
+.graph-find select {
+  width: auto;
+  max-width: 160px;
+}
+
+.graph-kinds {
+  display: flex;
+  gap: 4px;
+}
+
+.graph-toggle {
+  white-space: nowrap;
+}
+
+.graph-toggle[aria-pressed="true"] {
+  background: var(--subtle);
+  border-color: var(--graph-line);
+}
+
+.graph-kinds .graph-toggle[aria-pressed="false"] {
+  border-style: dashed;
+  border-color: var(--hairline-strong);
+  color: var(--muted);
+}
+
+.graph-kinds .graph-toggle[aria-pressed="false"] .graph-mark {
+  opacity: 0.45;
+}
+
+.graph-mark {
+  flex: none;
+}
+
+.graph-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* As high with its button as without, so the picture stays where it is. */
+.graph-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  margin-top: 6px;
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+.graph-clear {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.graph-stage {
+  position: relative;
+}
+
+.graph-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 560px) {
+  .graph-wrap .graph-find input[type="search"] {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .graph-kinds {
+    width: 100%;
+  }
+
+  .graph-kinds .graph-toggle {
+    flex: 1;
+    padding: 0 6px;
+  }
+
+  .graph-find select,
+  .graph-used {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .graph-find input[type="search"],
+  .graph-find select,
+  .graph-toggle {
+    min-height: 44px;
+  }
 }
 
 .graph-zoom {
@@ -1162,23 +1265,14 @@ a.topbar-crumb:hover {
   min-width: 0;
 }
 
-.graph-inspector-space {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 1px 7px;
-  border-radius: var(--r-xs);
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
 .graph-inspector-title {
+  overflow-wrap: anywhere;
   font-weight: 600;
   font-size: var(--text-base);
   color: var(--ink);
 }
 
 .graph-inspector-meta {
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -1205,33 +1299,16 @@ a.topbar-crumb:hover {
 }
 
 .graph-key-swatch {
-  display: inline-block;
-  width: 18px;
-  height: 2px;
-  border-radius: 1px;
+  width: 20px;
+  border-top: 2px solid var(--graph-line);
 }
 
-.graph-key-swatch-internal {
-  background: var(--graph-line);
+.graph-key-swatch-made {
+  border-top-style: dashed;
 }
 
 .graph-key-swatch-cross {
-  background: var(--accent);
-}
-
-.graph-key-ring {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  box-sizing: border-box;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  background: var(--panel);
-}
-
-.graph-key code {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  border-top-color: var(--accent);
 }
 
 .graph-empty {
