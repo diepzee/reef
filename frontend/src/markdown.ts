@@ -306,6 +306,28 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   return defaultLinkRule(tokens, idx, options, env, self);
 };
 
+/*
+ * Checklists. `- [ ] text` is a list item with a box, which only shows whether
+ * it is ticked: the editor is where it can be changed.
+ */
+md.core.ruler.after("inline", "checklist", (state) => {
+  state.tokens.forEach((token, at) => {
+    const first = token.children?.[0];
+    if (token.type !== "inline" || first?.type !== "text") return;
+    const item = state.tokens[at - 2];
+    if (item?.type !== "list_item_open" || state.tokens[at - 1]?.type !== "paragraph_open") return;
+    const box = /^\[([ xX])\](?:\s+|$)/.exec(first.content);
+    if (!box) return;
+    first.content = first.content.slice(box[0].length);
+    item.attrJoin("class", "task-item");
+    const drawn = new state.Token("task_box", "input", 0);
+    drawn.attrs = [["type", "checkbox"], ["class", "task-box"], ["disabled", ""]];
+    if (box[1] !== " ") drawn.attrs.push(["checked", ""]);
+    drawn.attrs.push(["aria-label", box[1] === " " ? "To do" : "Done"]);
+    token.children!.unshift(drawn);
+  });
+});
+
 /** One top-level piece of a rendered engram body. */
 export type MarkdownBlock =
   | {

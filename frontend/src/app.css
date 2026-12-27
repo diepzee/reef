@@ -2508,6 +2508,16 @@ a.topbar-crumb:hover {
   border-bottom: 1px solid var(--hairline);
 }
 
+/* On a long engram, Edit stays within reach. */
+.page-bar-sticky {
+  position: sticky;
+  top: 46px;
+  z-index: 10;
+  margin-top: -8px;
+  padding: 8px 0;
+  background: var(--panel);
+}
+
 .page-bar-crumb {
   font-size: var(--text-base);
   color: var(--muted);
@@ -2789,8 +2799,8 @@ a.reading-tag:hover {
   /* A heading that wraps keeps its later lines clear of the control. */
   display: flex;
   align-items: flex-start;
-  /* Clears the sticky 46px topbar when a jump scrolls a heading to the top. */
-  scroll-margin-top: 62px;
+  /* Clears the topbar and the page's own bar when a jump scrolls a heading to the top. */
+  scroll-margin-top: 110px;
 }
 
 .fold-heading > span {
@@ -2866,7 +2876,8 @@ a.reading-tag:hover {
  * the reading layout is wide enough for both. The layout is measured rather
  * than the screen, because the sidebar's state changes how much room there
  * is at the same screen width. */
-.app-stack:has(.reading-layout) {
+.app-stack:has(.reading-layout),
+.app-stack:has(.ed-wide) {
   max-width: calc(48rem + 232px);
 }
 
@@ -2986,8 +2997,8 @@ a.reading-tag:hover {
     order: 2;
     flex: 0 0 200px;
     position: sticky;
-    top: 62px;
-    max-height: calc(100vh - 78px);
+    top: 110px;
+    max-height: calc(100vh - 126px);
     overflow-y: auto;
     margin: 0;
     border: 0;
@@ -3206,12 +3217,383 @@ input.ed-tag-input:focus {
   background: var(--field);
 }
 
-.editor-preview {
-  min-height: 220px;
-  padding: 14px 16px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-sm);
+/* The bar stays in view, so Save and the marks are never far away. */
+.ed-bar {
+  position: sticky;
+  top: 46px;
+  z-index: 10;
+  margin: -8px 0 22px;
   background: var(--panel);
+}
+
+.ed-bar .page-bar {
+  margin: 0;
+  padding: 8px 0;
+}
+
+.ed-cancel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ed-cancel:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
+.ed-bar-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ed-tools {
+  display: flex;
+  gap: 2px;
+}
+
+.ed-tools .icon-button {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-secondary);
+}
+
+.ed-tools .icon-button:hover:not(:disabled) {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
+.ed-bar-tools .ed-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ed-tags input.ed-tag-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  width: auto;
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The title of the reading page, to type in. */
+input.ed-title:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+}
+
+input.ed-title:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus {
+  outline: none;
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+.ed-tags {
+  margin: 20px 0 14px;
+}
+
+/*
+ * The text while it is edited: `liveEditor.ts` gives the classes. Each follows
+ * what `.page-body` does with the same thing on the reading page. Space around
+ * a line is padding, because the editor measures lines without their margins.
+ */
+.live-editor .cm-editor {
+  min-height: 220px;
+}
+
+.live-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.live-editor .cm-scroller {
+  overflow: visible;
+  font-family: inherit;
+  line-height: inherit;
+}
+
+.live-editor .cm-content {
+  min-height: 220px;
+  padding: 0;
+  caret-color: var(--accent);
+}
+
+.live-editor .cm-line {
+  padding: 0;
+}
+
+.live-editor .cm-placeholder {
+  color: var(--muted);
+}
+
+/* What the editor puts beside hidden marks is an image, but not a picture. */
+.live-editor img.cm-widgetBuffer {
+  border: 0;
+  border-radius: 0;
+}
+
+.live-editor .live-gap {
+  line-height: 14px;
+}
+
+.live-h {
+  padding-top: 10px !important;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.live-h1 {
+  font-size: 2em;
+}
+
+.live-h2 {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.live-h3 {
+  font-size: 1.17em;
+}
+
+.live-strong {
+  font-weight: 700;
+}
+
+.live-em {
+  font-style: italic;
+}
+
+.live-strike {
+  text-decoration: line-through;
+}
+
+.live-code {
+  padding: 1px 5px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.live-mark {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.live-link {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.live-wiki {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline dotted 1px var(--faint);
+}
+
+.live-wiki.live-open {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.live-editor .live-item {
+  padding: 0 0 5px calc(var(--depth) * 40px);
+}
+
+.live-bullet,
+.live-number {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: -18px;
+}
+
+.live-number {
+  min-width: 24px;
+  margin-left: -24px;
+  padding-right: 4px;
+  text-align: right;
+}
+
+.live-bullet {
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+/* The box of a checklist, on the reading page and in the editor. */
+input.task-box {
+  appearance: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  margin: 0 8px 0 -22px;
+  padding: 0;
+  border: 1.5px solid var(--faint);
+  border-radius: var(--r-xs);
+  background: none;
+  vertical-align: -2px;
+}
+
+input.task-box:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--panel);
+}
+
+input.task-box:disabled {
+  opacity: 1;
+}
+
+.live-editor input.task-box {
+  cursor: pointer;
+}
+
+.page-body li.task-item {
+  list-style: none;
+}
+
+.live-editor .live-quote {
+  padding: 0 14px;
+  border-left: 3px solid var(--hairline-strong);
+  background: var(--ground);
+}
+
+.live-editor .live-pre {
+  padding: 0 14px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.live-pre .live-mark {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.live-fence {
+  line-height: 14px;
+}
+
+:not(.live-pre) + .live-fence,
+.live-fence:first-child {
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+
+.live-pre + .live-fence {
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+
+.live-source {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.live-rule {
+  display: inline-block;
+  width: 100%;
+  border-top: 1px solid var(--hairline-strong);
+  vertical-align: middle;
+}
+
+.live-table {
+  white-space: normal;
+}
+
+.live-table .markdown-table-scroll {
+  margin: 0;
+}
+
+.live-editor .cm-tooltip {
+  overflow: hidden;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.live-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+  min-width: min(300px, 80vw);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+}
+
+.live-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 7px 11px;
+}
+
+.live-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
+.live-editor .cm-completionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-editor .cm-completionMatchedText {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.live-editor .cm-completionDetail {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-style: normal;
+}
+
+@media (max-width: 640px) {
+  .ed-bar-tools {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .ed-tools {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+
+  .ed-tools .icon-button,
+  .ed-cancel,
+  .ed-bar .ed-save {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .live-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+    padding: 12px;
+  }
 }
 
 .compare-textarea {

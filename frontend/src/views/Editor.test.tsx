@@ -19,6 +19,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { wholeApi } from "../testApi";
+import { bodyEditor, writeBody } from "../testEditor";
 
 class FakeApiError extends Error {
   status: number;
@@ -57,7 +58,7 @@ mock.module("../api", () => ({
 }));
 
 mock.module("../IndexProvider", () => ({
-  useIndex: () => ({ refresh: () => Promise.resolve() }),
+  useIndex: () => ({ index: null, refresh: () => Promise.resolve() }),
 }));
 
 mock.module("react-router-dom", () => ({
@@ -81,11 +82,6 @@ function renderEditor(version: number | null = 3, path = "packing.md", space = "
       />
     </MemoryRouter>,
   );
-}
-
-/** The body textarea. */
-function bodyBox(): HTMLTextAreaElement {
-  return screen.getByLabelText("Body") as HTMLTextAreaElement;
 }
 
 /** The most recent PUT the editor made. */
@@ -131,7 +127,7 @@ afterEach(cleanup);
 
 test("saving sends the draft with the version it started from", async () => {
   renderEditor(3);
-  fireEvent.change(bodyBox(), { target: { value: "my edit" } });
+  await writeBody("my edit");
   fireEvent.click(screen.getByText("Save"));
   await waitFor(() => expect(navigated).toEqual(["/s/trip/engram/packing.md"]));
   expect(lastSave()!.body).toMatchObject({
@@ -171,11 +167,11 @@ test("a conflict keeps the author's text and shows theirs beside it", async () =
     throw new FakeApiError(409, "version_conflict");
   };
   renderEditor(3);
-  fireEvent.change(bodyBox(), { target: { value: "my unsaved paragraph" } });
+  await writeBody("my unsaved paragraph");
   fireEvent.click(screen.getByText("Save"));
 
   await waitFor(() => expect(screen.getByText(/Someone saved this engram/)).toBeDefined());
-  expect(bodyBox().value).toBe("my unsaved paragraph");
+  expect((await bodyEditor()).state.doc.toString()).toBe("my unsaved paragraph");
   expect(screen.getByText(/now v7/)).toBeDefined();
   // Their version is shown for comparison, not merged in.
   expect(screen.getByText("their text")).toBeDefined();
@@ -228,7 +224,7 @@ test("a refusal that is not a conflict is shown with its reason", async () => {
   );
 });
 
-test("a wiki link in the preview opens in a new tab, so the draft survives", async () => {
+test("a link opens in a new tab with Ctrl, so the draft survives", async () => {
   const opened: unknown[][] = [];
   const original = window.open;
   window.open = ((...args: unknown[]) => {
@@ -237,16 +233,36 @@ test("a wiki link in the preview opens in a new tab, so the draft survives", asy
   }) as typeof window.open;
   try {
     renderEditor();
-    fireEvent.change(bodyBox(), { target: { value: "See [[family:plan.md]]." } });
-    fireEvent.click(screen.getByText("Preview"));
-    const link = screen.getByText("plan").closest("a")!;
-    expect(link.getAttribute("href")).toBe("/app/s/family/engram/plan.md");
-    expect(fireEvent.click(link)).toBe(false);
+    await writeBody("See [[family:plan.md]].");
+    const link = screen.getByTitle("family:plan.md");
+    expect(link.textContent).toBe("family plan");
+    fireEvent.mouseDown(link, { ctrlKey: true });
     expect(opened).toEqual([["/app/s/family/engram/plan.md", "_blank", "noopener"]]);
     expect(navigated).toEqual([]);
-    fireEvent.click(screen.getByText("Edit"));
-    expect(bodyBox().value).toBe("See [[family:plan.md]].");
+    expect((await bodyEditor()).state.doc.toString()).toBe("See [[family:plan.md]].");
   } finally {
     window.open = original;
   }
+});
+
+test("a link that could run code is not followed", async () => {
+  const opened: unknown[] = [];
+  const original = window.open;
+  window.open = ((url: unknown) => { opened.push(url); return null; }) as typeof window.open;
+  try {
+    renderEditor();
+    await writeBody("[here](javascript:alert(1))");
+    fireEvent.mouseDown(screen.getByText("here"), { ctrlKey: true });
+    expect(opened).toEqual([]);
+  } finally {
+    window.open = original;
+  }
+});
+
+test("an engram that cannot be linked is not offered", async () => {
+  const { writeLink } = await import("../liveEditor");
+  const offer = (path: string, space = "trip") => writeLink({ space, path, title: "" }, "trip");
+  expect(offer("folder/plan.md")).toBe("folder/plan.md");
+  expect(offer("plan.md", "family")).toBe("family:plan.md");
+  for (const path of ["a#b.md", "a|b.md", "a]].md", "a:b.md", "no-ending"]) expect(offer(path)).toBeNull();
 });

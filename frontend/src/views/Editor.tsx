@@ -6,19 +6,24 @@
  * one editing UI and one save/conflict code path for both create and edit.
  */
 
-import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ApiError, apiGet, apiSend } from "../api";
-import { engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
+import { encodeSpace, engramAddress, engramUrl, resourceApiUrl } from "../resourceUrls";
+import { BodyEditor, BodyTools } from "../components/BodyEditor";
 import { useTagOffers } from "../components/Tags";
 import { useIndex } from "../IndexProvider";
-import { APP_BASE, renderMarkdown, wikiLinkClickTarget } from "../markdown";
+import type { LinkOffer, LiveEditor, ReadingPlace } from "../liveEditor";
+import { OUTLINE_MIN_HEADINGS } from "../engramOutline";
+import { renderMarkdownBlocks } from "../markdown";
 import { indexDescription } from "../summary";
 import type { Engram } from "../types";
+import { useUnsavedGuard } from "../useUnsavedGuard";
 
 export default function Editor() {
-  const { space, path, error: addressError } = engramAddress(useLocation().pathname);
+  const { pathname, state } = useLocation();
+  const { space, path, error: addressError } = engramAddress(pathname);
 
   const [engram, setEngram] = useState<Engram | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +64,9 @@ export default function Editor() {
       initialTags={engram.tags}
       initialBody={engram.body}
       initialVersion={engram.version}
+      place={state?.place}
     />
   );
-}
-
-/** Grow a textarea to fit its content, so the body field never scrolls internally. */
-function autoGrow(el: HTMLTextAreaElement | null) {
-  if (!el) return;
-  el.style.height = "auto";
-  el.style.height = `${el.scrollHeight}px`;
 }
 
 /** Props for {@link EngramEditor}. */
@@ -80,6 +79,8 @@ interface EngramEditorProps {
   initialBody: string;
   /** The engram's current version in edit mode; `0` requires creation. */
   initialVersion: number | null;
+  /** Where the reader was on the reading page. */
+  place?: ReadingPlace;
 }
 
 /** What the server holds once a save has raced ahead of this draft. */
@@ -105,9 +106,10 @@ export function EngramEditor({
   initialTags,
   initialBody,
   initialVersion,
+  place,
 }: EngramEditorProps) {
   const navigate = useNavigate();
-  const { refresh } = useIndex();
+  const { index, refresh } = useIndex();
 
   const [title, setTitle] = useState(initialTitle);
   const [tags, setTags] = useState<string[]>(() =>
@@ -119,7 +121,7 @@ export function EngramEditor({
   const offers = useTagOffers([space], tags);
   const [body, setBody] = useState(initialBody);
   const [message, setMessage] = useState("");
-  const [preview, setPreview] = useState(false);
+  const [editor, setEditor] = useState<LiveEditor | null>(null);
   const [expectedVersion, setExpectedVersion] = useState<number | null>(initialVersion);
 
   const [saving, setSaving] = useState(false);
@@ -127,10 +129,23 @@ export function EngramEditor({
   const [conflict, setConflict] = useState<Conflict | null>(null);
 
   const tagInputRef = useRef<HTMLInputElement | null>(null);
-  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
-  useEffect(() => {
-    autoGrow(bodyRef.current);
-  }, [body, preview]);
+
+  const [started] = useState({ title, tags, body });
+  useUnsavedGuard(
+    title !== started.title || body !== started.body || tagDraft.trim() !== "" ||
+      tags.join() !== started.tags.join(),
+  );
+
+  // A shared space must not point into somebody's personal one: the others
+  // cannot follow that, and the server does not keep such a link.
+  const linkable = useMemo<LinkOffer[]>(
+    () => (index?.spaces ?? [])
+      .filter((each) => space === "personal" || each.alias !== "personal")
+      .flatMap((each) => each.engrams
+        .filter((engram) => each.alias !== space || engram.path !== path)
+        .map((engram) => ({ space: each.alias, path: engram.path, title: engram.title }))),
+    [index, space, path],
+  );
 
   function mergeTagList(existing: string[], raw: string): string[] {
     const next = [...existing];
@@ -220,117 +235,108 @@ export function EngramEditor({
     }
   }
 
+  // As wide as the reading page with its table of contents, so nothing moves.
+  const [wide] = useState(
+    () => renderMarkdownBlocks(initialBody, space).filter((block) => block.kind === "heading").length >= OUTLINE_MIN_HEADINGS,
+  );
+
+  const back = mode === "create" ? `/s/${encodeSpace(space)}` : engramUrl(space, path);
+
   return (
-    <div>
-      <div className="ed-head">
-        <h1>{mode === "create" ? "New engram" : `Edit ${path}`}</h1>
-        <span className="ed-head-path">{space}/{path}</span>
-      </div>
-
-      {saveError && <div className="notice">{saveError}</div>}
-      {conflict && (
-        <div className="ed-conflict">
-          Someone saved this engram while you were editing (now v{conflict.version}).
-          Your text is kept below; the latest version is shown for comparison.
+    <form onSubmit={handleSave} className={wide ? "ed-wide" : undefined}>
+      <div className="ed-bar">
+        <div className="page-bar">
+          <Link to={`/s/${encodeSpace(space)}`} className="page-bar-crumb">
+            ‹ <b>{space === "personal" ? "Personal" : space}</b>
+          </Link>
+          <span className="page-bar-cover" />
+          <Link to={back} className="ed-cancel">Cancel</Link>
+          <button type="submit" className="ed-save" disabled={saving || !body}>
+            {saving ? "Saving…" : "Save"}
+          </button>
         </div>
-      )}
-
-      <form onSubmit={handleSave}>
-        <div className="ed-field">
-          <label htmlFor="editor-title" className="ed-label">
-            Title
-          </label>
+        <div className="ed-bar-tools">
+          <BodyTools editor={editor} />
           <input
-            id="editor-title"
             className="ed-input"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            aria-label="Why this change? (optional)"
+            placeholder="Why this change? (optional)"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
             autoComplete="off"
           />
         </div>
+      </div>
 
-        <div className="ed-field">
-          <label htmlFor="editor-tags" className="ed-label">
-            Tags
-          </label>
-          <div
-            className="ed-tag-box"
-            onClick={() => tagInputRef.current?.focus()}
-          >
-            {tags.map((tag) => (
-              <span key={tag} className="ed-tag-chip">
-                <span>{tag}</span>
-                <button
-                  type="button"
-                  className="ed-tag-remove"
-                  aria-label={`Remove tag ${tag}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    removeTag(tag);
-                  }}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-            <input
-              ref={tagInputRef}
-              id="editor-tags"
-              className="ed-tag-input"
-              value={tagDraft}
-              onChange={(event) => handleTagInputChange(event.target.value)}
-              onKeyDown={handleTagKeyDown}
-              list={offers.id}
-              onFocus={offers.load}
-              onBlur={() => commitTagDraft(tagDraft)}
-              placeholder={tags.length === 0 ? "Add a tag and press Enter" : "Add tag…"}
-              autoComplete="off"
-            />
-            {offers.list}
-          </div>
+      {saveError && <div role="alert" className="notice">{saveError}</div>}
+      {conflict && (
+        <div role="alert" className="ed-conflict">
+          Someone saved this engram while you were editing (now v{conflict.version}).
+          Your text is kept; the latest version is below it, for comparison.
         </div>
+      )}
 
-        <div className="ed-field">
-          <div className="ed-label-row">
-            <label htmlFor="editor-body" className="ed-label">
-              Body
-            </label>
-            <button
-              type="button"
-              className="ed-toggle"
-              onClick={() => setPreview((value) => !value)}
-            >
-              {preview ? "Edit" : "Preview"}
-            </button>
-          </div>
-          {preview ? (
-            <div
-              className="page-body ed-input editor-preview"
-              // A wiki link opens in a new tab here: following it in this
-              // tab would throw away the draft.
-              onClick={(event) => {
-                const to = wikiLinkClickTarget(event);
-                if (to === null) return;
-                event.preventDefault();
-                window.open(APP_BASE + to, "_blank", "noopener");
-              }}
-              // Safe: renderMarkdown always runs its output through DOMPurify.
-              dangerouslySetInnerHTML={{ __html: renderMarkdown(body, space) }}
-            />
-          ) : (
-            <textarea
-              id="editor-body"
-              ref={bodyRef}
-              className="ed-input editor-textarea"
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              spellCheck={false}
-              required
-            />
+      <div className="reading">
+        <h1 className="sr-only">{mode === "create" ? "New engram" : `Edit ${path}`}</h1>
+        <input
+          className="reading-title ed-title"
+          aria-label="Title"
+          placeholder="Title"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          autoComplete="off"
+        />
+        <p className="reading-meta">
+          {space}/{path}
+          {mode === "edit" && expectedVersion !== null && (
+            <> · v{expectedVersion} · saves as v{expectedVersion + 1}</>
           )}
+        </p>
+
+        <BodyEditor
+          space={space}
+          body={body}
+          offers={linkable}
+          place={place}
+          describedBy="editor-index-line"
+          onChange={setBody}
+          onReady={setEditor}
+        />
+
+        <div className="ed-tag-box ed-tags" onClick={() => tagInputRef.current?.focus()}>
+          {tags.map((tag) => (
+            <span key={tag} className="ed-tag-chip">
+              <span>{tag}</span>
+              <button
+                type="button"
+                className="ed-tag-remove"
+                aria-label={`Remove tag ${tag}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  removeTag(tag);
+                }}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+          <input
+            ref={tagInputRef}
+            aria-label="Tags"
+            className="ed-tag-input"
+            value={tagDraft}
+            onChange={(event) => handleTagInputChange(event.target.value)}
+            onKeyDown={handleTagKeyDown}
+            list={offers.id}
+            onFocus={offers.load}
+            onBlur={() => commitTagDraft(tagDraft)}
+            placeholder={tags.length === 0 ? "Add a tag and press Enter" : "Add tag…"}
+            autoComplete="off"
+          />
+          {offers.list}
         </div>
 
-        <div className="ed-hint">
+        <div className="ed-hint" id="editor-index-line">
           <b>Index line:</b> {indexDescription(body) || "(none yet)"}
         </div>
         <p className="muted ed-note">
@@ -350,31 +356,7 @@ export function EngramEditor({
             />
           </div>
         )}
-
-        <div className="ed-field">
-          <label htmlFor="editor-message" className="ed-label">
-            Why this change? (optional)
-          </label>
-          <input
-            id="editor-message"
-            className="ed-input"
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            autoComplete="off"
-          />
-        </div>
-
-        <div className="ed-toolbar">
-          <button type="submit" className="ed-save" disabled={saving || !body}>
-            {saving ? "Saving…" : "Save"}
-          </button>
-          {mode === "edit" && expectedVersion !== null && (
-            <span className="ed-version-caption">
-              v{expectedVersion} · saves as v{expectedVersion + 1}
-            </span>
-          )}
-        </div>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }

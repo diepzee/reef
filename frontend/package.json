@@ -4,12 +4,18 @@
   "type": "module",
   "scripts": {
     "dev": "bun run dev.ts",
-    "build": "bun build ./index.html --outdir dist --production && cp public/reef.svg public/reef-icon.png public/reef-touch-icon.png dist/ && bun run scripts/build-viewer.ts && bun run scripts/build-share.ts",
+    "build": "bun build ./index.html --outdir dist --production --splitting && cp public/reef.svg public/reef-icon.png public/reef-touch-icon.png dist/ && bun run scripts/build-viewer.ts && bun run scripts/build-share.ts",
     "build:viewer": "bun run scripts/build-viewer.ts",
     "build:share": "bun run scripts/build-share.ts",
     "test": "bun test"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/markdown": "1.8.3",
     "@tailwindcss/browser": "4.3.5",
     "dompurify": "^3",
     "lucide-react": "1.96.0",

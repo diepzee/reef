@@ -37,14 +37,15 @@ import {
   visibleBlocks,
   type OutlineEntry,
 } from "../engramOutline";
+import type { ReadingPlace } from "../liveEditor";
 import { renderMarkdownBlocks, wikiLinkClickTarget } from "../markdown";
 
 /**
- * How far down the viewport a heading counts as reached: the 46px topbar,
- * the headings' 16px scroll margin (see `.fold-heading` in app.css), and
+ * How far down the viewport a heading counts as reached: the headings' 110px
+ * scroll margin, which clears both bars (see `.fold-heading` in app.css), and
  * some slack so a heading that was just jumped to is the current one.
  */
-const READING_LINE = 80;
+const READING_LINE = 128;
 
 /** A block of the body, ready to render. */
 type ReadingBlock =
@@ -60,6 +61,8 @@ export interface EngramReading {
   activeId: string | null;
   /** Attach to the body's element; headings are looked up inside it. */
   bodyRef: RefObject<HTMLDivElement | null>;
+  /** Where the reader is now, for the editor. */
+  place: () => ReadingPlace | undefined;
   toggle: (id: string) => void;
   /** Unfold everything if anything is folded, otherwise fold everything. */
   toggleAll: () => void;
@@ -186,6 +189,18 @@ export function useEngramReading(
     folded,
     activeId,
     bodyRef,
+    place() {
+      // At the top there is nothing to go back to.
+      if (window.scrollY === 0) return undefined;
+      const near = headingElements()
+        .map((element) => ({
+          heading: outline.findIndex((entry) => entry.id === element.id),
+          top: element.getBoundingClientRect().top,
+        }))
+        .sort((one, other) => Math.abs(one.top - READING_LINE) - Math.abs(other.top - READING_LINE))[0];
+      const start = document.querySelector(".reading-body")?.getBoundingClientRect().top ?? 0;
+      return near ?? { heading: -1, top: start };
+    },
     toggle: (id) => setFolded(toggleFold(folded, id)),
     toggleAll: () =>
       setFolded(folded.size > 0 ? new Set() : new Set(outline.map((entry) => entry.id))),
