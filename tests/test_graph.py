@@ -168,7 +168,7 @@ async def test_it_names_what_the_reader_used_lately(api, world):
     """Of all kinds, by the names the website uses, and only their own use."""
     alice, bob, _ = world
     await engram(alice, "boiler.md")
-    stored = await file(alice, "warranty.txt")
+    stored = await file(bob, "warranty.txt")
     kept = await artifact(alice, "Chart")
     _login(api, alice)
     await api.get("/api/engrams/team/boiler.md")
@@ -181,4 +181,5 @@ async def test_it_names_what_the_reader_used_lately(api, world):
     await api.get(f"/api/files/team/{stored.object_key}", follow_redirects=False)
     assert f"team/file/{stored.object_key}" in (await graph(api))["used"]
     _login(api, bob)
-    assert (await graph(api))["used"] == []
+    # Storing it is using it, and what Alice did is not Bob's.
+    assert (await graph(api))["used"] == [f"team/file/{stored.object_key}"]
