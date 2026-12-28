@@ -1264,7 +1264,7 @@ async def _export(request: Request, principal: Principal) -> Response:
     ``Lax`` session cookie is sent on exactly that kind of top-level
     navigation. And a GET puts space names, which are the user's own words,
     into request lines that proxies and access logs keep. As a POST the
-    route needs the ``X-Rif-Csrf`` header, which no cross-origin navigation
+    route needs the ``X-Reef-Csrf`` header, which no cross-origin navigation
     or form can set.
 
     :param request: the incoming request; ``scope`` and ``format`` come from

@@ -45,7 +45,6 @@ from reef.piccolo_migrations.reef_2026_12_19t20_00_00_000000 import (
 )
 from reef.rls import (
     AUTHZ_ROLE,
-    FORMER_AUTHZ_ROLE,
     alias_statements,
     appearance_statements,
     avatar_statements,
@@ -205,10 +204,8 @@ fresh volume. On a cluster that predates it, create it once as the superuser:
 def _restore_environment():
     """Leave the process environment as each test found it.
 
-    Building the settings copies legacy ``RIF_`` variables onto their
-    ``REEF_`` names straight into the environment, where monkeypatch cannot
-    undo it. A copied ``REEF_DEV_INSECURE`` would put every later test in
-    insecure mode.
+    A test that writes to it directly, past monkeypatch, could otherwise put
+    every later test in insecure mode.
     """
     saved = dict(os.environ)
     yield
@@ -262,13 +259,9 @@ async def schema():
     # Before anything else: every statement below changes the database.
     current = await DB._run_in_new_connection("SELECT current_database() AS name")
     refuse_unless_test_database(current[0]["name"], get_settings().database.test_url)
-    # Either name counts. Renaming this role is an operator step run out of
-    # band, so a cluster is legitimately on either side of it -- the DDL
-    # resolves whichever exists, and so does this guard. What must not pass
-    # is a cluster with neither, which would test a shape production has not.
+    # Without this role the tests would run on a shape production does not have.
     if not await DB._run_in_new_connection(
-        f"SELECT 1 FROM pg_roles WHERE rolname IN "
-        f"('{AUTHZ_ROLE}', '{FORMER_AUTHZ_ROLE}')"
+        f"SELECT 1 FROM pg_roles WHERE rolname = '{AUTHZ_ROLE}'"
     ):
         raise RuntimeError(_MISSING_AUTHZ_ROLE)
     if not await DB._run_in_new_connection(

@@ -48,20 +48,19 @@ def digest(path: Path) -> str:
 
 def configure() -> None:
     """Bind the only permitted database before importing any Reef module."""
-    for key in ("DATABASE_URL", "REEF_DATABASE_URL", "RIF_DATABASE_URL"):
+    for key in ("DATABASE_URL", "REEF_DATABASE_URL"):
         if os.environ.get(key) and os.environ[key] != DSN:
             raise ValueError(
                 "Only the fixed topics baseline application DSN is allowed"
             )
     if any(k.startswith("RAILWAY_") for k in os.environ) or any(
-        os.environ.get(k)
-        for k in ("REEF_MIGRATION_DATABASE_URL", "RIF_MIGRATION_DATABASE_URL")
+        os.environ.get(k) for k in ("REEF_MIGRATION_DATABASE_URL",)
     ):
         raise ValueError("Deployment and migration overrides are refused")
     # Eliminate inherited tuning, auth and remote service configuration. The
     # baseline has product defaults, with only the declared overrides below.
     for key in list(os.environ):
-        if key.startswith(("REEF_", "RIF_", "WORKOS_", "GEMINI_", "GOOGLE_")):
+        if key.startswith(("REEF_", "WORKOS_", "GEMINI_", "GOOGLE_")):
             del os.environ[key]
     os.environ.update(
         DATABASE_URL=DSN,

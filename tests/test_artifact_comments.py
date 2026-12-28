@@ -6,6 +6,7 @@ from uuid import UUID
 
 import pytest
 from conftest import _login, caller_for
+from former_names import without_former_names
 from test_artifact_shares import app_role, make, shared_world  # noqa: F401
 
 CSRF = {"X-Reef-Csrf": "1"}
@@ -527,7 +528,8 @@ def test_frozen_comment_migration_matches_live_rules():
     from reef.comment_schema import comment_statements
     from reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000 import STATEMENTS
 
-    assert all(statement in STATEMENTS for statement in comment_statements())
+    frozen = without_former_names(STATEMENTS)
+    assert all(statement in frozen for statement in comment_statements())
 
 
 @pytest.mark.parametrize("blocked", [False, True])

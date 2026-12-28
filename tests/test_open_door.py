@@ -329,7 +329,7 @@ async def test_the_button_admits_and_opens_a_session(monkeypatch, door, seed):
     _open(monkeypatch)
     await _walk_to_the_wall(client)
 
-    response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
+    response = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
     assert response.status_code == 200
     assert response.json()["ok"] is True
     assert "__Host-reef_session" in response.cookies
@@ -363,7 +363,7 @@ async def test_joining_without_the_sealed_claims_is_refused(monkeypatch, door, s
     """Posting straight at the route admits nobody: the claims are the proof."""
     client, _ = door
     _open(monkeypatch)
-    response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
+    response = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
     assert response.status_code == 403
     assert await _row(seed, "stranger@example.test") is None
 
@@ -378,7 +378,7 @@ async def test_tampered_claims_are_refused(monkeypatch, door, seed):
         "__Host-reef_join", "eyJlbSI6ICJhZG1pbkBleGFtcGxlLnRlc3QifQ.forged"
     )
 
-    response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
+    response = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
     assert response.status_code == 403
     assert await _row(seed, "admin@example.test") is None
 
@@ -394,7 +394,7 @@ async def test_a_door_that_shuts_between_page_and_click_refuses(monkeypatch, doo
     await _walk_to_the_wall(client)
     _env(monkeypatch, None, None)
 
-    response = await client.post("/api/auth/join", headers={"X-Rif-Csrf": "1"})
+    response = await client.post("/api/auth/join", headers={"X-Reef-Csrf": "1"})
     assert response.status_code == 403
 
 

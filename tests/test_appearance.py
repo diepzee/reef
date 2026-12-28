@@ -2,7 +2,7 @@
 
 from conftest import _login
 
-CSRF = {"X-Rif-Csrf": "1"}
+CSRF = {"X-Reef-Csrf": "1"}
 
 
 async def test_nothing_chosen_is_an_empty_map(api, world):

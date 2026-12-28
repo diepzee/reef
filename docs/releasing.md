@@ -145,7 +145,7 @@ new repository).
    to squash by hand.
 3. **PyPI trusted publishing for `reef-cli`.** On PyPI, under the project's
    Publishing settings, add a GitHub publisher: owner `diepzee`, repository
-   `rif`, workflow `ci.yml`, environment left blank. These must match the
+   `reef`, workflow `ci.yml`, environment left blank. These must match the
    OIDC token's claims exactly; a mismatch fails with `invalid-publisher`,
    "valid token, but no corresponding publisher".
 4. **npm trusted publishing for `@haai/reef-cli`.** On npmjs.com, under the

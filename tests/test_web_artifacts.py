@@ -7,7 +7,7 @@ from conftest import _login, caller_for, save_as, things_of
 from reef.methods.artifacts import keep_artifact
 from reef.methods.maintain import correct
 
-CSRF = {"X-Rif-Csrf": "1"}
+CSRF = {"X-Reef-Csrf": "1"}
 
 
 async def keep(person, space: str = "team", title: str = "Chart", **more) -> str:

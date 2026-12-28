@@ -110,10 +110,7 @@ ENV PYTHONPATH=/app/src
 # read. The backup cron is a separate Railway service with its own variables,
 # and the restore runbook pulls the credential from the Railway control
 # plane, so neither is affected. The backup URL is scrubbed too in
-# case it is ever set here; `env -u` on an unset name is a no-op. Both
-# spellings are unset: the REEF_ names and the RIF_ ones the deployment
-# may still be using, because scrubbing only the new name would leave the
-# credential readable under the old one.
+# case it is ever set here; `env -u` on an unset name is a no-op.
 #
 # What that exec puts at PID 1 is tini, an init process, with the server
 # under it. `uv` as PID 1 never collects a process whose parent has ended,
@@ -124,4 +121,4 @@ ENV PYTHONPATH=/app/src
 # And Railway replaces an image's ENTRYPOINT when a service sets its own
 # start command, so it would not reach those services anyway: their start
 # command names tini itself, `tini -- uv run ...` (see docs/runbook.md).
-CMD ["sh", "-c", "uv run --frozen --no-dev python scripts/migrate.py && exec env -u REEF_MIGRATION_DATABASE_URL -u REEF_BACKUP_DATABASE_URL -u RIF_MIGRATION_DATABASE_URL -u RIF_BACKUP_DATABASE_URL tini -- uv run --frozen --no-dev python -m reef.server"]
+CMD ["sh", "-c", "uv run --frozen --no-dev python scripts/migrate.py && exec env -u REEF_MIGRATION_DATABASE_URL -u REEF_BACKUP_DATABASE_URL tini -- uv run --frozen --no-dev python -m reef.server"]

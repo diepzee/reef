@@ -12,7 +12,7 @@ runs `late_check` as the dream's person in its own transaction. Check failures
 retry without rolling back vectors or their charge. With no embedding service, the future
 dream caller must call `late_check` directly; search replay is not built yet.
 
-rif went live on **6 Aug 2026**. This document is now two things: a record of
+Reef went live on **6 Aug 2026**. This document is now two things: a record of
 how it got there, and the list of what is still open. Each phase explains what
 it does, why it exists, and what "done" looks like. The completed phases keep
 their instructions rather than being deleted — they are what you would follow
@@ -174,7 +174,7 @@ determines when it can happen — not by priority.
       not the environment/default application's client id — the AuthKit
       domain's `/oauth2/authorize` only resolves Connect applications, and
       anything else 302s to `oauth2/error?error=application_not_found`. The
-      redirect URI lives on that Connect app (Connect → Applications → Rif
+      redirect URI lives on that Connect app (Connect → Applications → Reef
       Web → Sign-in callback).
 
 **Waiting on a dashboard** (Railway's CLI cannot do these — verified, not
@@ -218,10 +218,10 @@ assumed: it has no command for cron schedules or start commands)
 - [ ] **`promotions` RLS is done, but check the pattern elsewhere.** The
       table shipped unprotected and was caught on 7 Aug. Worth a sweep for
       other tables added later without a policy.
-- [ ] **Local dev database cannot migrate.** `rif` (local, port 5433) has the
+- [ ] **Local dev database cannot migrate.** `reef` (local, port 5433) has the
       schema but zero rows in `migration`, so `scripts/migrate.py` tries to
       re-run the first migration and fails on `relation "persons" already
-      exists`. Tests are unaffected — `conftest` builds `rif_test` directly.
+      exists`. Tests are unaffected — `conftest` builds `reef_test` directly.
 - [x] **R2 lifecycle rule for `backups/`.** Verified 24 Nov 2026:
       `reef-backups` deletes `backups/` after 45 days, later than its 30-day
       lock, as it must be or the delete will not happen. See `docs/restore.md`.
@@ -443,7 +443,7 @@ someone, and enter their email and name. (Assistants cannot invite: the
 tools have no administration.)
 
 Then the person signs in to AuthKit with that exact address. On that first
-sign-in `rif` binds their provider subject, creates their own personal space,
+sign-in Reef binds their provider subject, creates their own personal space,
 and seeds `meta/persona.md` there for them. Nothing else is needed — no
 migration, no restart. (The operating protocol is not seeded: since 9 Aug
 2026 it ships with the product in `src/reef/protocol.md`, versioned with the
@@ -457,7 +457,7 @@ space's stale `school` slug was renamed to `household` — backup first, via
 Two things to get right:
 
 - **The address must match exactly**, including which Gmail if they have more
-  than one, and the provider must report it verified. `rif` binds to the
+  than one, and the provider must report it verified. Reef binds to the
   provider's subject on first login, so changing their account afterwards means
   clearing their `subject` column by hand.
 - **Say out loud what an invite grants** before you send it. Inviting happens
@@ -496,7 +496,7 @@ Two consequences worth internalising:
   rebuilds and redeploys the live service. Check that it *builds*, not just
   that the diff reads well.
 - The setting lives in the Railway dashboard, not in this repo, so nothing in
-  the codebase reveals it. Railway → `rif-app` → Settings → Source shows the
+  the codebase reveals it. Railway → `reef-app` → Settings → Source shows the
   connected branch and lets you disconnect or disable it.
 
 The `railway up` commands throughout this runbook are the *manual* path —
@@ -666,7 +666,7 @@ fire — and neither could RLS.
 ### The privileged-act trail (12 Aug 2026)
 
 Four operations reach past the row policies, inside `SECURITY DEFINER`
-functions owned by `rif_authz`: minting an invitation, admitting a member,
+functions owned by `reef_authz`: minting an invitation, admitting a member,
 removing one, transferring a space, and erasing an account. No row policy can
 express those without permitting a great deal more, so what they carry is
 **accountability, not prevention** — and `src/reef/audit.py` is the
@@ -677,7 +677,7 @@ Each one emits a Logfire record naming the actor, the space, and the effect.
 trail carrying those would be a second copy of the corpus in a third party's
 database, which is the exposure the row-level-security work exists to shrink.
 
-To read it, filter `service_name = rif` and `action` starting `invite.` or
+To read it, filter `service_name = reef` and `action` starting `invite.` or
 `space.` or `account.`. To answer "what happened to my invitation", the actor
 and invitee ids are there; the address is deliberately not, and has to come
 from the database.
@@ -693,10 +693,10 @@ The property bought is narrower and still worth having: administrative acts
 leave a mark outside the database, promptly, on a service the application
 cannot rewrite — so erasing them takes a second and different kind of access.
 
-### A third role: `rif_authz` (12 Aug 2026)
+### A third role: `reef_authz` (12 Aug 2026)
 
 There is now a **third** role, and it is not a credential — nothing can log in
-as it. `rif_authz` owns the `SECURITY DEFINER` helper functions that every RLS
+as it. `reef_authz` owns the `SECURITY DEFINER` helper functions that every RLS
 policy calls (`reef_space_ids()`, `reef_member_space_ids()`), and it holds
 `BYPASSRLS` because nothing else can.
 
@@ -717,8 +717,8 @@ non-superuser admin role.
 it touches nothing but this role:
 
 ```bash
-railway link          # interactive: pick rif / production / rif-app
-railway run --service rif-app -- sh -c \
+railway link          # interactive: pick reef / production / reef-app
+railway run --service reef-app -- sh -c \
   'psql "$REEF_MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 \
      -f scripts/provision_authz_role.sql'
 ```
@@ -729,12 +729,12 @@ re-asserts the attributes if the role already exists, and raises if the end
 state is wrong.
 
 **Do not** reach for `scripts/provision_app_role.py` here. It does the same
-thing plus more, but it also runs `ALTER ROLE rif_app ... PASSWORD`, so
+thing plus more, but it also runs `ALTER ROLE reef_app ... PASSWORD`, so
 running it with a fresh password rotates the credential `DATABASE_URL` still
 holds and the app stops being able to connect. That script is for standing up
 a *new* environment.
 
-Either path grants `rif_authz` to the migration role (Postgres requires the
+Either path grants `reef_authz` to the migration role (Postgres requires the
 executing role to be a *member* of a role it hands function ownership to) and
 grants it `CREATE ON SCHEMA public` (required of the **new** owner whenever a
 function's ownership is reassigned — without it every
@@ -745,7 +745,7 @@ public*).
 rather than installing policies that would recurse on the first request. If a
 deploy fails with that error, run the provisioning script and redeploy.
 
-Granting `CREATE` to `rif_authz` is not the widening it looks like: the role
+Granting `CREATE` to `reef_authz` is not the widening it looks like: the role
 cannot log in, so the privilege is reachable only through a definer function
 this repo wrote and owns.
 
@@ -759,7 +759,7 @@ of which alone meant no backup:**
   Railway upgrades the server** — the failure is a hard abort, not a
   degraded dump.
 - **The credential must not be `DATABASE_URL`.** That is the constrained
-  `rif_app` role, and `pg_dump` fails against it. `scripts/backup.py` reads
+  `reef_app` role, and `pg_dump` fails against it. `scripts/backup.py` reads
   `REEF_BACKUP_DATABASE_URL` or `REEF_MIGRATION_DATABASE_URL` and refuses to
   start without one.
 
@@ -780,7 +780,7 @@ of which alone meant no backup:**
    and stored byte count, not restorability.
 
    The exact live command and schedule were not reverified. To recreate the
-   prescribed configuration, do not use a root `railway.json`: `rif-app`
+   prescribed configuration, do not use a root `railway.json`: `reef-app`
    would pick it up and turn the live server into a cron job. In the dashboard
    choose **New Service → deploy from this repo**, then Settings →
    - Start command: `uv run python scripts/backup.py`
@@ -788,7 +788,7 @@ of which alone meant no backup:**
    - Variables: `REEF_MIGRATION_DATABASE_URL`, `REEF_S3_ENDPOINT`,
      `REEF_S3_BUCKET`, `REEF_S3_ACCESS_KEY`, `REEF_S3_SECRET_KEY`
 
-   It needs no `PORT` — and must not have one, or `rif.server` would boot a
+   It needs no `PORT` — and must not have one, or `reef.server` would boot a
    second instance. The current variable inventory was not verified in the
    10 Sep review.
 4. ✅ **The drill — passed 7 Aug 2026.** One real backup taken
@@ -845,7 +845,7 @@ On an alert:
 2. Read `railway logs --service reef-app`: `<tool> failed (<class>)`.
 3. `InsufficientPrivilegeError` means that the app's database role lacks a
    right on a table. Check the newest migration's grants: production connects
-   as `rif_app`, not `reef_app`.
+   as `reef_app`.
 4. If it started with a deploy and a fix takes long, redeploy the previous
    version in Railway. First check that its code works with the migrated
    database.
@@ -1002,7 +1002,7 @@ they sit inside the same row security boundary. That needs the `vector`
 extension.
 
 **Provisioning is a one-time manual step**, for the same reason as
-`rif_authz` above: the extension is not marked "trusted", so creating it
+`reef_authz` above: the extension is not marked "trusted", so creating it
 needs superuser, and neither the app role nor the migration role is one.
 Migrations assume the extension exists and never try to create it.
 
@@ -1049,7 +1049,7 @@ real table of the same name. So the right goes.
 For any other role Postgres prints a warning and changes nothing.
 
 In production the database is owned by `postgres`. The app connects as
-`rif_app`, which does not own it and holds the right only through `PUBLIC`
+`reef_app`, which does not own it and holds the right only through `PUBLIC`
 (read from the catalogue on 13 Dec 2026). So the operator runs the script
 with the `postgres` superuser credential, as for pgvector above. Neither
 the app's credential nor a deploy can do it.
@@ -1085,7 +1085,7 @@ and is safe to run again.
 SELECT r.rolname,
        has_database_privilege(r.rolname, current_database(), 'TEMPORARY') AS may_make_temporary_tables
 FROM pg_roles r
-WHERE r.rolname IN ('reef_app', 'rif_app', 'reef_authz', 'rif_authz')
+WHERE r.rolname IN ('reef_app', 'reef_authz')
 ORDER BY 1;
 ```
 
@@ -1537,7 +1537,7 @@ own static Connect app:
 
 1. **Connect application.** WorkOS → Production → Connect → Applications →
    Create application → OAuth application, "Managed by you" (no consent
-   screen), **Use PKCE** checked (rif's web login is a public client — no
+   screen), **Use PKCE** checked (Reef's web login is a public client — no
    secret). Ours is "Reef Web", `client_01KZK71Z2R7PYWWS9WBNG9BEBD`.
 2. **Redirect URI.** On that Connect app → Sign-in callback → add
    `{REEF_BASE_URL}/api/auth/callback`.
@@ -1555,7 +1555,7 @@ own static Connect app:
    a strong session secret, so the signed session cookie can be forged. It is
    for local testing only. Never set it in production.
 
-**Sign-out:** clearing rif's own cookie is not enough — the SPA bounces any
+**Sign-out:** clearing Reef's own cookie is not enough — the SPA bounces any
 unauthenticated visit into `/api/auth/login`, and a live AuthKit session
 silently re-issues a code, signing the user straight back in. So the
 callback stores the access token's `sid` claim in the sealed session, and
@@ -1714,7 +1714,7 @@ curl -sS https://reefwith.me/.well-known/glama.json
 
 ## reef as the authorization server
 
-`rif.server._build_auth()` picks one of three worlds by what is set in the
+`reef.server._build_auth()` picks one of three worlds by what is set in the
 environment. None of this is forced — the OAuth-proxy world is opt-in
 behind the four vars in the table above, and unsetting two of them falls
 straight back to how reef has run since go-live.
@@ -1779,7 +1779,7 @@ to re-register.
    redirect URI, `https://reefwith.me/auth/callback`. Web login is
    unaffected — it keeps `/api/auth/callback` on the separate "Reef Web"
    app: different app, different path.
-2. `railway volume add --mount-path /data` on `rif-app`. Attaching a
+2. `railway volume add --mount-path /data` on `reef-app`. Attaching a
    volume redeploys the service; harmless to do before the four vars
    below exist.
 3. Set the four vars from the table above with
@@ -1841,7 +1841,7 @@ and the flag is what keeps them countable and distinguishable from the
 founding person, who also has no inviter.
 
 **What the visitor sees.** The landing page renders its own copy from this
-state (`_door_rendered` in `rif/web/static.py`), so the promise on the page
+state (`_door_rendered` in `reef/web/static.py`), so the promise on the page
 and the door itself cannot drift: open, it offers a place; shut, it says
 there is no sign-up. Sign-in itself is unchanged either way — the AuthKit
 screen still carries its own "Sign up" link, which lands on the same door
@@ -2704,7 +2704,7 @@ that step, do not merge it.
 | `REEF_JWT_SIGNING_KEY` | 64-char hex (generate like `REEF_SESSION_SECRET`). Signs reef-issued JWTs and keys the OAuth store's encryption. Rotating it = every connector re-registers |
 | `REEF_OAUTH_STORE_DIR` | OAuth state directory; must live on the volume (`/data/oauth`) or every deploy wipes every connector registration |
 | `REEF_ALLOWED_CLIENT_REDIRECTS` | Optional comma-separated redirect-URI patterns; default allows Claude, ChatGPT, and loopback CLIs |
-| `DATABASE_URL` | The **constrained** `rif_app` role — no DDL, subject to RLS. Do not point this back at Railway's injected `${{Postgres.DATABASE_URL}}`: that is the superuser, and it turns every policy off |
+| `DATABASE_URL` | The **constrained** `reef_app` role — no DDL, subject to RLS. Do not point this back at Railway's injected `${{Postgres.DATABASE_URL}}`: that is the superuser, and it turns every policy off |
 | `REEF_MIGRATION_DATABASE_URL` | The admin role. Used by `scripts/migrate.py` for DDL on boot, and by the backup cron for `pg_dump`. Never read by the server — and since the `env -u` scrub in the Dockerfile CMD, not even *present* in the server's environment: the boot shell execs the server through `env -u`, so after migration finishes no process in the container holds this credential (`/proc/*/environ` included). The variable still lives on the Railway service — that is what re-arms the next boot and what the restore runbook reads via the control plane |
 | `REEF_S3_ENDPOINT` / `REEF_S3_BUCKET` / `REEF_S3_ACCESS_KEY` / `REEF_S3_SECRET_KEY` | R2 for images + backups |
 | `REEF_OPEN_SEATS` / `REEF_OPEN_UNTIL` | The launch door (see "Opening the door for the launch"). **Both** must be set or it stays shut; seats is an integer, until is `YYYY-MM-DD` and inclusive. Unset either one to close it immediately. Default (unset) = invite-only, which is the steady state |
@@ -2850,7 +2850,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
   in `spike/NOTES.md` (needs a Google Cloud OAuth app).
 - Connectors unusable on her tier/mobile → surface decision reopens (PWA);
   store and tools unaffected.
-- rif dies someday → `python -m rif.export` renders every space back to
+- Reef dies someday → `python -m reef.export` renders every space back to
   portable markdown; plus the R2 dumps; plus Railway managed backups.
 
 **Where things live:** code+plan on `diepzee/reef`, `main` (the `build-v1` and
@@ -2869,87 +2869,19 @@ dashboard setting, no CI). `railway up` is the manual override. See
 
 ## Renaming the database roles
 
-The last thing still called `rif`. The application already works with either
-spelling, so this is purely an operator step and can happen whenever suits —
-nothing is waiting on it, and nothing breaks while it is undone.
+Done in production on 23 December 2026 (RUG-209). The app logs in as
+`reef_app`, the helper functions belong to `reef_authz`, and no `rif` role is
+left. The code and new migrations name only the `reef` roles. The steps and the
+way back are in the history of this file, before 28 December 2026.
 
-The roles split into two kinds, and only one of them is delicate.
+Two places still know the old names, on purpose:
 
-**`rif_authz` is NOLOGIN.** Nothing connects as it; it exists to own the RLS
-helper functions and hold `BYPASSRLS`. No connection string names it, so
-renaming it cannot lock anybody out. Function ownership follows the rename
-automatically — ownership is recorded by role OID, which a rename preserves.
+- Migrations up to 23 December 2026 grant to both. They are history and do
+  nothing for a role that does not exist.
+- The restore drill accepts dumps that grant to `rif_app`. The last of those is
+  deleted by 7 February 2027.
 
-```sql
-ALTER ROLE rif_authz RENAME TO reef_authz;
-```
-
-Needs a connection that may alter roles. The migration credential cannot:
-that is why the role was created out of band in the first place, as the
-12 August migration records.
-
-**`rif_app` logs in, and its name is inside `DATABASE_URL`** on `reef-app` and
-`reef-worker`. **Done in production on 23 December 2026 (RUG-209): no `rif`
-role is left there.** The steps stay here for the way back. The switch keeps
-both names working until both services use the new one, so nobody is locked
-out. It was rehearsed on a restored backup, both ways back included. Deploy
-nothing else until step 4 is done.
-
-1. As `postgres`, in one transaction, rename the role and add the old name back
-   as a temporary login with the same password. The stored password never
-   leaves the database:
-
-   ```sql
-   BEGIN;
-   SET LOCAL lock_timeout = '5s';
-   DO $do$
-   DECLARE verifier text;
-   BEGIN
-       SELECT rolpassword INTO STRICT verifier FROM pg_authid WHERE rolname = 'rif_app';
-       IF verifier NOT LIKE 'SCRAM-SHA-256$%' THEN
-           RAISE EXCEPTION 'the password would not survive a rename';
-       END IF;
-       ALTER ROLE rif_app RENAME TO reef_app;
-       EXECUTE format(
-           'CREATE ROLE rif_app LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L IN ROLE reef_app',
-           verifier);
-   END $do$;
-   COMMIT;
-   ```
-
-2. Change the user name in `DATABASE_URL` on both services from `rif_app` to
-   `reef_app`, and redeploy both. The rest of the value stays the same.
-3. Check that no connection uses the old name, and test the app:
-
-   ```sql
-   SELECT usename, count(*) FROM pg_stat_activity GROUP BY 1;
-   ```
-
-4. `DROP ROLE rif_app;`
-
-**Way back before step 4:** put the old name back in both variables, redeploy,
-then `BEGIN; DROP ROLE rif_app; ALTER ROLE reef_app RENAME TO rif_app; COMMIT;`.
-**After step 4:** repeat step 1 with the two names swapped, then put the
-variables back.
-
-Locally, `rif` and `rif_probe` are created by `docker/initdb`, which only
-runs on an empty volume. Renaming them on an existing local cluster is the
-same `ALTER ROLE`, run as the superuser on port 5433.
-
-**Verify afterwards**, with something that exercises the boundary rather than
-just the connection:
-
-```bash
-psql "$DATABASE_URL" -Atc "SELECT count(*) FROM pg_proc p
-  JOIN pg_namespace n ON n.oid = p.pronamespace
-  JOIN pg_roles r ON r.oid = p.proowner
-  WHERE n.nspname = 'public' AND r.rolname LIKE 'reef%' AND r.rolbypassrls"
-```
-
-A count matching the helper functions means the functions are owned by a
-bypassing role under its new name. A count of zero means the policies are
-about to recurse, and that is the failure worth catching in the window rather
-than from a user.
+A local cluster from before the rename gets its new roles from `just db-roles`.
 
 ## Publishing the MCP registry record
 

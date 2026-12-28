@@ -53,14 +53,14 @@ HINT:  To disable the policy for the table's owner, use ALTER TABLE NO
 FORCE ROW LEVEL SECURITY.
 ```
 
-Reproduced locally: `pg_dump` against the `rif` role (the app's own,
+Reproduced locally: `pg_dump` against the `reef` role (the app's own,
 FORCE-RLS-bound role, matching how the app connects in production per
 `docker/initdb/01-create-app-role-and-databases.sql`'s stated intent) fails
 this way. `pg_dump` against the `postgres` bootstrap superuser succeeds and
 produces a complete, restorable dump.
 
 **Consequence:** `scripts/backup.py`'s `DATABASE_URL` must NOT be the same
-connection string the `rif.server` app service runs with. The app's
+connection string the `reef.server` app service runs with. The app's
 connection is deliberately RLS-constrained — that is the entire point of
 Task 2's design.
 
@@ -76,13 +76,13 @@ superuser, so this separation did not exist — see the header comment in
 The alternative, if you ever rebuild this: a dedicated role created with
 `BYPASSRLS` (not full
 `SUPERUSER`) reserved for backups only, analogous to how local dev keeps
-`postgres` (bootstrap, superuser) separate from `rif` (app, RLS-bound). A
+`postgres` (bootstrap, superuser) separate from `reef` (app, RLS-bound). A
 role with plain `BYPASSRLS` is preferable to superuser for this: it is
 enough to make `pg_dump` work and nothing more.
 
 Locally this repo's `docker-compose.yml` already keeps these separate:
 `postgres` (bootstrap superuser, used only for migrations/backups/admin)
-vs. `rif` (the app's own role, created without `SUPERUSER` or `BYPASSRLS`
+vs. `reef` (the app's own role, created without `SUPERUSER` or `BYPASSRLS`
 specifically so RLS is enforced against it the way it will be on Railway).
 The backup cron's `DATABASE_URL` should be built the same way: a role
 distinct from the app's.
@@ -91,19 +91,19 @@ distinct from the app's.
 
 ```bash
 # 1. Dump — must run as a role that bypasses RLS (see above). Locally:
-docker compose exec db pg_dump --format=custom -U postgres -d rif > rif-<stamp>.dump
+docker compose exec db pg_dump --format=custom -U postgres -d reef > reef-<stamp>.dump
 # In production this is scripts/backup.py, whose upload lands in R2 at
 # backups/reef-<stamp>.dump — download that object first.
 
-# 2. Target database, owned by rif — not created by rif. The rif role has
+# 2. Target database, owned by reef — not created by reef. The reef role has
 #    no CREATEDB privilege (deliberately: it is the RLS-constrained app
 #    role, not an admin role), so this must run as the bypass-RLS role,
 #    and the -O/OWNER matters: Postgres 15+ no longer grants CREATE on the
 #    public schema to non-owners by default, so a database left owned by
 #    whoever ran createdb (postgres) would make every CREATE TABLE in the
 #    restore fail with "permission denied for schema public" once pg_restore
-#    connects as rif.
-docker compose exec db createdb -U postgres -O rif rif_restore
+#    connects as reef.
+docker compose exec db createdb -U postgres -O reef reef_restore
 
 # 3. Restore — run through the same Postgres major version as the server
 #    (here, via docker exec, so it uses the container's own pg_restore). A
@@ -114,10 +114,10 @@ docker compose exec db createdb -U postgres -O rif rif_restore
 #    install/use postgresql@17 specifically, or just run pg_restore inside
 #    the container as below.
 docker compose exec db pg_restore --clean --if-exists \
-  -U rif -d rif_restore rif-<stamp>.dump
+  -U reef -d reef_restore reef-<stamp>.dump
 
 # 4. Verify — the numbers that actually matter
-docker compose exec db psql -U postgres -d rif_restore -c \
+docker compose exec db psql -U postgres -d reef_restore -c \
   "select (select count(*) from pages) pages, \
           (select count(*) from revisions) revisions, \
           (select count(*) from memberships) memberships;"
@@ -207,7 +207,7 @@ no lock configured still has working object keys. Locks protect against
 
 ## Exports are portability, not a backup
 
-The scoped Markdown export and the original `python -m rif.export` command
+The scoped Markdown export and the original `python -m reef.export` command
 write the current page version with YAML frontmatter (`src/reef/export.py`,
 import-compatible with `scripts/import_mark.py`'s `parse_markdown`). The JSON
 option similarly carries current bodies and metadata.

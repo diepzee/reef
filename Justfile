@@ -7,7 +7,7 @@
 # row-level security, and RLS is only enforced against an *ordinary* role: a
 # superuser, or any role holding BYPASSRLS, ignores every policy. The local
 # cluster therefore has three roles with different jobs — `reef` owns the
-# databases, `rif_authz` owns the policy helper functions and nothing else,
+# databases, `reef_authz` owns the policy helper functions and nothing else,
 # and `reef_probe` is a non-owner stand-in that the test suite uses to assert
 # privileges honestly. They are created once, at first cluster bootstrap, by
 # docker/initdb — which only runs on an empty volume. `just db-roles` repairs
@@ -124,18 +124,7 @@ db-reset-test:
     -- the cascade took the extension with it.
     CREATE EXTENSION IF NOT EXISTS vector;
     GRANT USAGE ON SCHEMA public TO reef_probe;
-    -- Both spellings of the authz role: it was renamed once, and a cluster
-    -- may carry either. Granting only the old one leaves the new one unable
-    -- to create its helper functions, which fails as "permission denied for
-    -- schema public" long after the reset that caused it.
-    DO $$ BEGIN
-      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'reef_authz') THEN
-        GRANT USAGE, CREATE ON SCHEMA public TO reef_authz;
-      END IF;
-      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rif_authz') THEN
-        GRANT USAGE, CREATE ON SCHEMA public TO rif_authz;
-      END IF;
-    END $$;
+    GRANT USAGE, CREATE ON SCHEMA public TO reef_authz;
     SQL
     echo "reef_test schema reset; the next test run rebuilds it"
 

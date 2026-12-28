@@ -9,7 +9,7 @@ from reef.access import Principal, arm
 from reef.config import get_settings
 from reef.models import Person
 
-CSRF = {"X-Rif-Csrf": "1"}
+CSRF = {"X-Reef-Csrf": "1"}
 
 FEED = {
     "entries": [
