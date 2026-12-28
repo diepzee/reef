@@ -1,3 +1,16 @@
+## [3.13.0](https://github.com/diepzee/reef/compare/v3.12.0...v3.13.0) (2026-12-28)
+
+### Features
+
+* **editor:** edit an engram in the text as it reads (RUG-223) ([#411](https://github.com/diepzee/reef/issues/411)) ([2f419d5](https://github.com/diepzee/reef/commit/2f419d5340f92fb49de48320dd1fb7ce5df6779c))
+* **graph:** show files and artifacts, with filters (RUG-221) ([#406](https://github.com/diepzee/reef/issues/406)) ([07e6437](https://github.com/diepzee/reef/commit/07e6437d8ddbbf09fcc4e584a8ab4e719de51cb8))
+* **home:** show where you left off (RUG-222) ([#407](https://github.com/diepzee/reef/issues/407)) ([b7ce018](https://github.com/diepzee/reef/commit/b7ce018c18a070e1e8f9d7a586f88d89b881640f))
+* **sidebar:** put the graph one click away from every page ([#403](https://github.com/diepzee/reef/issues/403)) ([89cc1f3](https://github.com/diepzee/reef/commit/89cc1f324897b980c0058f084876107271df619a))
+
+### Chores
+
+* add the Impeccable design skill and product description ([#404](https://github.com/diepzee/reef/issues/404)) ([ec905f7](https://github.com/diepzee/reef/commit/ec905f7671dea735937bf87903289234cfc7a71c))
+
 ## [3.12.0](https://github.com/diepzee/reef/compare/v3.11.0...v3.12.0) (2026-12-27)
 
 ### Features
