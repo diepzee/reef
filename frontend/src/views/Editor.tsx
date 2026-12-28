@@ -193,26 +193,35 @@ export function EngramEditor({
     setTags((prev) => prev.filter((t) => t !== tagToRemove));
   }
 
+  /** What a save sends, with a tag that is not finished yet. */
+  const draft = useRef({ body, title, tags });
+  draft.current = { body, title, tags: mergeTagList(tags, tagDraft) };
+
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
     setSaveError(null);
+    let version = expectedVersion;
     try {
-      const finalTags = mergeTagList(tags, tagDraft);
-      setTags(finalTags);
+      let sent;
+      setTags(draft.current.tags);
       setTagDraft("");
-      await apiSend<Engram>("PUT", resourceApiUrl("engrams", space, path), {
-        body,
-        title,
-        tags: finalTags,
-        message,
-        expected_version: expectedVersion,
-      });
-      await refresh();
+      // Writing goes on while a save runs, so save again until nothing is left.
+      do {
+        sent = draft.current;
+        const saved = await apiSend<Engram>("PUT", resourceApiUrl("engrams", space, path), {
+          ...sent,
+          message,
+          expected_version: version,
+        });
+        version = saved.version;
+        setExpectedVersion(version);
+        await refresh();
+      } while (JSON.stringify(sent) !== JSON.stringify(draft.current));
       navigate(engramUrl(space, path));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        if (mode === "create") {
+        if (mode === "create" && !version) {
           setSaveError("an engram with this name already exists");
           return;
         }

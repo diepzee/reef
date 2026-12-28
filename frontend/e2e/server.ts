@@ -955,7 +955,7 @@ export class ViewerTestHarness {
         change: null,
       }));
       sendJson(res, 200, {
-        news: { changes: [], more: 0, dreams: null },
+        news: { changes: [], more: 0, dreams: null, week: true },
         often: [],
         threads: things.length ? [{ client: "claude", at: "2026-12-24T10:00:00", items: things }] : [],
         counts: { total: things.length, new: 0, unused: 0 },

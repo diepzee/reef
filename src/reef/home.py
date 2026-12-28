@@ -28,6 +28,9 @@ THREADS = 30
 #: another time: an assistant opens a long file piece by piece.
 PAUSE = timedelta(minutes=30)
 
+#: How much further back news goes when there is none since yesterday.
+WEEK = timedelta(days=6)
+
 #: Most sentences about what other people changed.
 NEWS = 3
 
@@ -341,11 +344,16 @@ async def home(principal: Principal, since: datetime) -> dict:
     :param principal: the authenticated person
     :param since: from when something is news, in the server's local time
     :returns: ``news``, ``often``, ``threads``, and ``counts`` as
-        :func:`reef.items.counts` gives them
+        :func:`reef.items.counts` gives them. News says in ``week`` whether it
+        is of the whole week, because there was none since ``since``.
     """
     aliases = await alias_map(principal)
+    news = await _news(principal, aliases, since)
+    week = not (news["changes"] or news["dreams"])
+    if week:
+        news = await _news(principal, aliases, since - WEEK)
     return {
-        "news": await _news(principal, aliases, since),
+        "news": {**news, "week": week},
         "often": await _often(principal, aliases),
         "threads": await _threads(principal, aliases),
         "counts": await items.counts(principal),

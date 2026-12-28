@@ -88,7 +88,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 
 - **Order:** search, news in one sentence or a few, what you use most, your conversations, what others shared, two numbers. A part without anything to say is absent. The full list stands behind "See everything", a search or a number. *Home is for going on; the list is for finding.*
 - **Only recorded facts:** who changed what, which assistant opened or changed what, how often. No guess about what a conversation was about, and no praise. *A guess that is wrong once costs the trust in all the rest.*
-- **News:** `--text-xl` in `--muted`, with only what you can open in `--ink`. *The only large text on the page is about what you do not know yet.*
+- **News:** `--text-xl` in `--muted`, with only what you can open in `--ink`. Since yesterday, or of the past week when that is empty. *The only large text on the page is about what you do not know yet.*
 - **What you use most:** the shapes of the graph, whose surface follows the number of uses, with that number in words below. *Shape and size help to scan; the text carries the meaning.*
 - **Conversations:** one row each: the assistant and the time, one sentence, and up to four things joined by a thin line, the changed ones first. On a phone the line runs down and each thing is a `44px` row. *You recognise a conversation by what it touched.*
 
