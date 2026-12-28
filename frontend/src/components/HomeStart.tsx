@@ -79,7 +79,7 @@ function News({ news }: { news: HomeData["news"] }) {
   if (sentences.length === 0) return null;
   return (
     <p className="home-news">
-      Since yesterday,
+      {news.week ? "This week," : "Since yesterday,"}
       {sentences.map(([subject, rest], at) => (
         <Fragment key={at}> {at > 0 ? subject.charAt(0).toUpperCase() + subject.slice(1) : subject}{rest}</Fragment>
       ))}

@@ -379,9 +379,30 @@ async def test_news_is_what_other_people_changed(api, world):
     assert (change["author"], change["space"]) == ("Bob", "team")
     assert titles(change["things"]) == ["Chart", "Note 4"]
     assert change["more"] == 3
-    assert (news["more"], news["dreams"]) == (0, None)
-    later = await shown(api, alice, datetime.now(UTC) + timedelta(minutes=1))
-    assert later["news"] == {"changes": [], "more": 0, "dreams": None}
+    assert (news["more"], news["dreams"], news["week"]) == (0, None, False)
+    later = await shown(api, alice, datetime.now(UTC) + timedelta(days=7))
+    assert later["news"] == {"changes": [], "more": 0, "dreams": None, "week": True}
+
+
+async def test_without_news_since_yesterday_the_week_is_told(api, world, seed):
+    """A change of today hides the older ones; nothing older than a week counts."""
+    alice, bob, _ = world
+    await engram(bob, "older.md", title="Older")
+    await seed.execute(
+        "UPDATE revisions SET created_at = created_at - interval '5 days'"
+    )
+    await engram(alice, "own.md", title="Own")
+    news = (await shown(api, alice))["news"]
+    assert news["week"] is True
+    assert titles(news["changes"][0]["things"]) == ["Older"]
+    await engram(bob, "new.md", title="New")
+    news = (await shown(api, alice))["news"]
+    assert news["week"] is False
+    assert titles(news["changes"][0]["things"]) == ["New"]
+    await seed.execute(
+        "UPDATE revisions SET created_at = created_at - interval '8 days'"
+    )
+    assert (await shown(api, alice))["news"]["changes"] == []
 
 
 async def test_two_people_with_one_name_are_two(api, graph, world):

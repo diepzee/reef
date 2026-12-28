@@ -62,7 +62,7 @@ beforeEach(() => {
   asked = [];
   hold = null;
   home = {
-    news: { changes: [], more: 0, dreams: null },
+    news: { changes: [], more: 0, dreams: null, week: false },
     often: [],
     threads: [],
     counts: { total: 9, new: 0, unused: 0 },
@@ -103,6 +103,7 @@ test("news tells who changed what and where, and what a dream did", async () => 
     ],
     more: 4,
     dreams: { count: 1, changes: { link: 2 } },
+    week: false,
   };
   show();
   const news = (await screen.findByText(/Since yesterday/)).textContent;
@@ -113,6 +114,12 @@ test("news tells who changed what and where, and what a dream did", async () => 
   expect(screen.getByRole("link", { name: "Chart" }).getAttribute("href")).toBe("/s/trip/artifact/a1");
   expect(screen.getByRole("link", { name: "trip" }).getAttribute("href")).toBe("/s/trip");
   expect(screen.getByRole("link", { name: "added two links" }).getAttribute("href")).toBe("/dreams");
+});
+
+test("news of the week says so", async () => {
+  home!.news = { changes: [{ author: "Sam", space: "trip", things: [chart], more: 0 }], more: 0, dreams: null, week: true };
+  show();
+  expect((await screen.findByText(/This week/)).textContent).toBe("This week, Sam changed Chart in trip.");
 });
 
 test("what is used most says its kind and how often", async () => {

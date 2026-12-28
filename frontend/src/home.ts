@@ -22,6 +22,8 @@ export interface HomeData {
     changes: { author: string | null; space: string; things: Thing[]; more: number }[];
     more: number;
     dreams: { count: number; changes: Record<string, number> } | null;
+    /** Of the past week, because there was none since yesterday. */
+    week: boolean;
   };
   often: (Thing & { uses: number })[];
   threads: Thread[];

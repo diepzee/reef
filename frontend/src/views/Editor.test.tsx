@@ -137,6 +137,48 @@ test("saving sends the draft with the version it started from", async () => {
   });
 });
 
+test("what is written while a save runs is saved too", async () => {
+  let finish: (saved: unknown) => void = () => {};
+  let saves = 0;
+  saveResponse = () => {
+    saves += 1;
+    return saves === 1 ? new Promise((done) => { finish = done; }) : { version: 5 };
+  };
+  renderEditor(3);
+  await writeBody("first");
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() => expect(saves).toBe(1));
+  await writeBody("first and more");
+  fireEvent.change(screen.getByLabelText("Tags"), { target: { value: "late" } });
+  finish({ version: 4 });
+  await waitFor(() => expect(navigated).toEqual(["/s/trip/engram/packing.md"]));
+  expect(saves).toBe(2);
+  expect(lastSave()!.body).toMatchObject({ body: "first and more", expected_version: 4 });
+  expect((lastSave()!.body as { tags: string[] }).tags).toContain("late");
+});
+
+test("a second save that fails keeps the text and the new version", async () => {
+  let finish: (saved: unknown) => void = () => {};
+  let saves = 0;
+  saveResponse = () => {
+    saves += 1;
+    if (saves === 1) return new Promise((done) => { finish = done; });
+    if (saves === 2) throw new FakeApiError(500, "error", "try again");
+    return { version: 5 };
+  };
+  renderEditor(null);
+  await writeBody("first");
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() => expect(saves).toBe(1));
+  await writeBody("first and more");
+  finish({ version: 1 });
+  await waitFor(() => expect(screen.getByText("try again")).toBeDefined());
+  expect(navigated).toEqual([]);
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() => expect(navigated).toHaveLength(1));
+  expect(lastSave()!.body).toMatchObject({ body: "first and more", expected_version: 1 });
+});
+
 test("tags are split and trimmed, and blanks dropped", async () => {
   renderEditor();
   fireEvent.change(screen.getByLabelText("Tags"), {
