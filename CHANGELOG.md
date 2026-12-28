@@ -1,3 +1,14 @@
+## [3.13.1](https://github.com/diepzee/reef/compare/v3.13.0...v3.13.1) (2026-12-28)
+
+### Bug fixes
+
+* tell the news of the week, and save what is written during a save (RUG-222, RUG-223) ([#412](https://github.com/diepzee/reef/issues/412)) ([0c6282d](https://github.com/diepzee/reef/commit/0c6282d506c611a962f00e138c8795fc3312d067))
+
+### Chores
+
+* record the restore drill and drop the old-copy code (RUG-203) ([#414](https://github.com/diepzee/reef/issues/414)) ([0621171](https://github.com/diepzee/reef/commit/0621171406df49db2716a46190c17ace714c824b))
+* remove the last rif names (RUG-209) ([#415](https://github.com/diepzee/reef/issues/415)) ([66ff54e](https://github.com/diepzee/reef/commit/66ff54e6a910486acdef258a654ca1fb1e1510dc))
+
 ## [3.13.0](https://github.com/diepzee/reef/compare/v3.12.0...v3.13.0) (2026-12-28)
 
 ### Features
