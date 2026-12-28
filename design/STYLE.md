@@ -75,7 +75,7 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 ## Components
 
 - **Buttons:** Solid `--primary` for the single primary action per view; white/elevated `--hairline`-bordered secondary buttons; red text ghost or danger-bordered buttons for destructive actions. *Clear visual weight stops actions from competing.*
-- **Inputs:** Crisp `32px` bordered fields (`4px` radius) with cobalt focus ring; monospace `textarea` for Markdown editing. *Immediately distinguishable from static labels.*
+- **Inputs:** Crisp `32px` bordered fields (`4px` radius) with cobalt focus ring; `16px` text on a phone, because Safari zooms in on anything smaller. *Immediately distinguishable from static labels.*
 - **Tags (C1 bordered):** Square `3px`-radius `1px solid var(--hairline)` monospace chips (`10.5px`). *Tightens visual rhythm to match Precision Grid.*
 - **List rows (C2 balanced):** Full-bleed `1px` dividers, `10px 14px` padding, 3 lines (title + version, one-line summary, updated/editor + tag), `2px` solid `--primary` active left bar. *Lets users scan a space without opening every engram.*
 - **Empty states:** Structured horizontal `--ground` card with a bordered geometric icon, one plain sentence, and one clear action button. *Helpful without decorative illustrations.*
@@ -91,6 +91,13 @@ Settled with Wouter across Rounds 1–5 (RUG-59). This document is the single de
 - **News:** `--text-xl` in `--muted`, with only what you can open in `--ink`. *The only large text on the page is about what you do not know yet.*
 - **What you use most:** the shapes of the graph, whose surface follows the number of uses, with that number in words below. *Shape and size help to scan; the text carries the meaning.*
 - **Conversations:** one row each: the assistant and the time, one sentence, and up to four things joined by a thin line, the changed ones first. On a phone the line runs down and each thing is a `44px` row. *You recognise a conversation by what it touched.*
+
+## Editing an engram
+
+- **One surface:** you edit the text as it reads: same width, letters and spacing as the reading page. No separate preview. *You see the result while you type.*
+- **Marks:** the Markdown marks show in `--muted`, only in the piece where the cursor is, and only after you put it there. *The text stays quiet, and nothing is hidden from who needs it.*
+- **The text is the source:** the editor only draws; it never rewrites. Opening and saving gives the same characters back. *Assistants read and write these texts too.*
+- **Bar:** Cancel, Save and the buttons stay at the top, also when a phone opens its keyboard. On a phone every button is `44px`. *You never scroll to save.*
 
 ## Memory Graph (G3)
 

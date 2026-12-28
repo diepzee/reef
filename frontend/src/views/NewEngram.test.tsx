@@ -26,6 +26,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { wholeApi } from "../testApi";
+import { bodyEditor, writeBody } from "../testEditor";
 
 let sent: Array<{ method: string; path: string; body?: unknown }> = [];
 let rejectSave = false;
@@ -51,7 +52,7 @@ mock.module("../api", () => ({
 }));
 
 mock.module("../IndexProvider", () => ({
-  useIndex: () => ({ refresh: () => Promise.resolve() }),
+  useIndex: () => ({ index: null, refresh: () => Promise.resolve() }),
 }));
 
 const { default: NewEngram } = await import("./NewEngram");
@@ -115,11 +116,11 @@ test("a bad path never reaches the editor", () => {
   expect(screen.queryByLabelText("Body")).toBeNull();
 });
 
-test("continuing opens the editor for the chosen path", () => {
+test("continuing opens the editor for the chosen path", async () => {
   renderNewEngram();
   type("packing list");
   fireEvent.click(submit());
-  expect(screen.getByLabelText("Body")).toBeDefined();
+  expect(await screen.findByLabelText("Body")).toBeDefined();
 });
 
 test("the engram is saved under the normalized path, not what was typed", async () => {
@@ -128,7 +129,7 @@ test("the engram is saved under the normalized path, not what was typed", async 
   renderNewEngram();
   type("packing list");
   fireEvent.click(submit());
-  fireEvent.change(screen.getByLabelText("Body"), { target: { value: "hi" } });
+  await writeBody("hi");
   fireEvent.click(screen.getByText("Save"));
   await waitFor(() => expect(sent.length).toBeGreaterThan(0));
   expect(sent[0]!.path).toBe("/api/engrams/trip/packing-list.md");
@@ -141,17 +142,13 @@ test("a taken name keeps the draft and every retry asks only for creation", asyn
   renderNewEngram();
   type("Boiler.md");
   fireEvent.click(submit());
-  fireEvent.change(screen.getByLabelText("Body"), {
-    target: { value: "my unsaved text" },
-  });
+  await writeBody("my unsaved text");
   fireEvent.click(screen.getByText("Save"));
 
   await waitFor(() =>
     expect(screen.getByText("an engram with this name already exists")).toBeDefined(),
   );
-  expect((screen.getByLabelText("Body") as HTMLTextAreaElement).value).toBe(
-    "my unsaved text",
-  );
+  expect((await bodyEditor()).state.doc.toString()).toBe("my unsaved text");
   expect(screen.queryByLabelText("Latest version (read-only)")).toBeNull();
 
   fireEvent.click(screen.getByText("Save"));

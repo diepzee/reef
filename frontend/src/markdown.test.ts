@@ -368,3 +368,17 @@ test("wiki links render in headings and content of the split body too", () => {
     },
   ]);
 });
+
+test("a checklist has boxes that show what is done", () => {
+  const html = renderMarkdown("- [x] Pack *tent*\n- [ ] Book\n- [link](https://a.example)\n\n[ ] no list", "trip");
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  const boxes = [...holder.querySelectorAll("input")];
+  expect(boxes.map((box) => [box.checked, box.disabled, box.getAttribute("aria-label")])).toEqual([
+    [true, true, "Done"],
+    [false, true, "To do"],
+  ]);
+  expect(holder.querySelector("li")!.textContent).toBe("Pack tent");
+  expect(holder.querySelectorAll("li.task-item").length).toBe(2);
+  expect(holder.querySelector("p:last-child")!.textContent).toBe("[ ] no list");
+});

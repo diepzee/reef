@@ -148,7 +148,7 @@ export default function EngramView() {
 
   return (
     <div>
-      <div className="page-bar">
+      <div className="page-bar page-bar-sticky">
         <Link to={`/s/${encodeSpace(space)}`} className="page-bar-crumb">
           ‹ <b>{isPersonal ? "Personal" : space}</b>
         </Link>
@@ -165,7 +165,16 @@ export default function EngramView() {
         )}
         <FoldAllButton reading={reading} />
         {!isProtected && (
-          <Link to={engramUrl(space, engram.path, "e")} className="page-bar-edit">
+          <Link
+            to={engramUrl(space, engram.path, "e")}
+            className="page-bar-edit"
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              // The editor opens at what was being read.
+              event.preventDefault();
+              navigate(engramUrl(space, engram.path, "e"), { state: { place: reading.place() } });
+            }}
+          >
             Edit
           </Link>
         )}
