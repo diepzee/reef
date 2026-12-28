@@ -1,6 +1,28 @@
 {
   "entries": [
     {
+      "version": "3.13.0",
+      "date": "2026-12-28",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Edit an engram in the text itself. Headings, lists, links, tables and pictures look the way they read, and the Markdown marks show only where your cursor is, so there is no separate preview any more. Type `[[` to link to another engram, tick checkboxes with a click, and use the buttons for headings, bold text and lists. Checklists now also show their boxes on the reading page, and the Edit button stays in view on a long engram."
+        },
+        {
+          "kind": "changed",
+          "text": "The graph is in the sidebar now, so it is one click away from every page."
+        },
+        {
+          "kind": "changed",
+          "text": "The graph now also shows the files and artifacts that belong with your engrams, each with its own shape. Filter it by kind, space, number of links or what you used lately. Click something to see its links, and click again to open it."
+        },
+        {
+          "kind": "changed",
+          "text": "Home now shows where you left off. You see what others and dreams changed since yesterday, what you use most, and which engrams, files and artifacts each recent conversation with your assistant opened or changed. The full list is one click away, under \"See everything\"."
+        }
+      ]
+    },
+    {
       "version": "3.12.0",
       "date": "2026-12-27",
       "changes": [
