@@ -14,6 +14,7 @@ from zipfile import ZipFile
 import asyncpg
 import pytest
 from conftest import caller_for, probe_dsn, save_as, wait_for_a_lock
+from former_names import without_former_names
 from test_artifact_storage import PRIVATE, arm_raw, seed_artifact
 
 from reef.db import DB, transaction_scope
@@ -710,7 +711,8 @@ def test_frozen_migration_contains_the_current_share_policy():
     from reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000 import STATEMENTS
     from reef.share_schema import share_statements
 
-    assert all(statement in STATEMENTS for statement in share_statements())
+    frozen = without_former_names(STATEMENTS)
+    assert all(statement in frozen for statement in share_statements())
     listing = next(
         sql
         for sql in STATEMENTS

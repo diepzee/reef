@@ -104,7 +104,7 @@ async def test_web_preserves_ordinary_key_text(api, world) -> None:
     response = await api.put(
         "/api/engrams/team/new.md",
         json={"body": ORDINARY, "message": "save"},
-        headers={"X-Rif-Csrf": "1"},
+        headers={"X-Reef-Csrf": "1"},
     )
     assert response.status_code == 200
     assert response.json()["body"] == ORDINARY
@@ -126,7 +126,7 @@ async def test_quoted_relation_saves_through_both_readers(
         response = await api.put(
             "/api/engrams/team/new.md",
             json={"body": body, "message": "save"},
-            headers={"X-Rif-Csrf": "1"},
+            headers={"X-Reef-Csrf": "1"},
         )
         assert response.status_code == 200
     async with transaction_scope():
@@ -155,7 +155,7 @@ async def test_write_checks_size_before_reading_block(household, monkeypatch) ->
 async def test_web_checks_size_before_reading_block(api, world, monkeypatch) -> None:
     """The web editor applies the same raw body size limit."""
     _login(api, world[0])
-    headers = {"X-Rif-Csrf": "1"}
+    headers = {"X-Reef-Csrf": "1"}
     await api.put(
         "/api/engrams/team/old.md",
         json={"body": "old", "message": "save"},
@@ -282,7 +282,7 @@ async def test_refused_plant_cannot_become_a_link_on_web_save(api, world, seed) 
     response = await api.put(
         "/api/engrams/team/new.md",
         json={"body": original, "message": "save"},
-        headers={"X-Rif-Csrf": "1"},
+        headers={"X-Reef-Csrf": "1"},
     )
     assert response.status_code == 200
     assert (
@@ -306,7 +306,7 @@ async def test_non_lf_inside_an_ordinary_line_stays_inert(
     response = await api.put(
         "/api/engrams/team/new.md",
         json={"body": body, "message": "save"},
-        headers={"X-Rif-Csrf": "1"},
+        headers={"X-Reef-Csrf": "1"},
     )
     assert response.status_code == 200
     assert response.json()["body"] == body

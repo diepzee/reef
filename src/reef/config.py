@@ -13,45 +13,8 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-#: What settings are spelled with now.
+#: What the names of settings start with.
 PREFIX = "REEF_"
-
-#: What they were spelled with when the module was called reef. Kept working
-#: because twelve of them are set on Railway production -- the signing key
-#: and the open-door pair among them -- and a variable renamed in code but
-#: not in the deployment does not read as "renamed", it reads as absent.
-#: reef treats absent config as a reason to refuse to boot, correctly, so
-#: the rename has to land in code before the environment, not with it.
-LEGACY_PREFIX = "RIF_"
-
-
-def legacy_environment_names() -> list[str]:
-    """Return the ``RIF_``-prefixed variables still doing work, sorted.
-
-    Empty means every setting arrives under the new name and the fallback
-    below can be deleted. That is the evidence for removing it; without this
-    the decision is a guess about what Railway holds.
-
-    :returns: legacy variable names with no ``REEF_`` equivalent set
-    """
-    return sorted(
-        name
-        for name in os.environ
-        if name.startswith(LEGACY_PREFIX)
-        and f"{PREFIX}{name[len(LEGACY_PREFIX) :]}" not in os.environ
-    )
-
-
-def adopt_legacy_environment() -> None:
-    """Copy any legacy variable onto its new name, where the new one is unset.
-
-    Done before :class:`Settings` reads the environment, each time the
-    settings are built, because the groups read ``REEF_`` names only and
-    the alternative is declaring a second alias on every field. It writes
-    into the process environment, which tests must restore.
-    """
-    for name in legacy_environment_names():
-        os.environ[f"{PREFIX}{name[len(LEGACY_PREFIX) :]}"] = os.environ[name]
 
 
 def _group(prefix: str) -> SettingsConfigDict:
@@ -885,5 +848,4 @@ def get_settings() -> Settings:
 
     :returns: cached settings instance
     """
-    adopt_legacy_environment()
     return Settings()

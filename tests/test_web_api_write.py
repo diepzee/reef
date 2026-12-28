@@ -11,7 +11,7 @@ from reef.models import Revision
 # Fixtures `api` and `world` live in tests/conftest.py, shared with
 # test_web_api_read.py.
 
-CSRF = {"X-Rif-Csrf": "1"}
+CSRF = {"X-Reef-Csrf": "1"}
 
 
 async def test_web_relations_write_at_once_and_refuse_missing_targets(

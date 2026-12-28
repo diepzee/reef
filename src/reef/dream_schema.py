@@ -190,7 +190,7 @@ def dream_statements() -> list[str]:
             language="plpgsql",
         ),
     ]
-    for role in ("reef_app", "reef", "reef_probe", "rif_app", "rif", "rif_probe"):
+    for role in ("reef_app", "reef", "reef_probe"):
         statements.append(
             f"DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') THEN "
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON dreams TO {role}; "

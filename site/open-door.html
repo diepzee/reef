@@ -128,7 +128,7 @@ document.getElementById("join").addEventListener("click", async function () {
   try {
     const response = await fetch("/api/auth/join", {
       method: "POST",
-      headers: {"X-Rif-Csrf": "1"},
+      headers: {"X-Reef-Csrf": "1"},
     });
     if (response.ok) {
       window.location.href = "/app";

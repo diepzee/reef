@@ -1,6 +1,7 @@
 """Expired confirmation records leave through the worker's private purge."""
 
 import pytest
+from former_names import without_former_names
 
 from reef.worker import purge_old_logs
 
@@ -40,7 +41,7 @@ def test_frozen_migration_matches_current_token_rules() -> None:
         ]
 
     current = write_token_statements()
-    assert around(STATEMENTS[1:]) == around(current)
+    assert around(without_former_names(STATEMENTS[1:])) == around(current)
     assert [sql for sql in current if sql.startswith(create)] == [
         sql for sql in LATEST if "reef_purge_write_tokens()" in sql
     ]

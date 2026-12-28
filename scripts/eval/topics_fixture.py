@@ -21,7 +21,7 @@ SECONDS = 4 * 3600
 
 def configure() -> None:
     """Reject alternate connections before importing any product module."""
-    for key in ("DATABASE_URL", "REEF_DATABASE_URL", "RIF_DATABASE_URL"):
+    for key in ("DATABASE_URL", "REEF_DATABASE_URL"):
         value = os.environ.get(key)
         if value:
             parsed = urlsplit(value)
@@ -35,10 +35,9 @@ def configure() -> None:
                 or parsed.fragment
             ):
                 raise scale.PilotError("Only the topics fiction database is allowed")
-    if any(
-        os.environ.get(k)
-        for k in ("REEF_MIGRATION_DATABASE_URL", "RIF_MIGRATION_DATABASE_URL")
-    ) or any(k.startswith("RAILWAY_") for k in os.environ):
+    if any(os.environ.get(k) for k in ("REEF_MIGRATION_DATABASE_URL",)) or any(
+        k.startswith("RAILWAY_") for k in os.environ
+    ):
         raise scale.PilotError("Deployment or migration overrides refused")
     os.environ["DATABASE_URL"] = os.environ.get("DATABASE_URL", DSN)
     os.environ["REEF_DATABASE_URL"] = os.environ["DATABASE_URL"]

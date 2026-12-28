@@ -145,7 +145,7 @@ async def test_http_retries_and_explains_a_second_deadlock(
     monkeypatch.setattr(audit, "record", record)
     _login(api, world[0])
     response = await api.request(
-        method, path, headers={"X-Rif-Csrf": "1"}, json=payload
+        method, path, headers={"X-Reef-Csrf": "1"}, json=payload
     )
     assert len(transactions) == 2
     assert transactions[0] is not transactions[1]

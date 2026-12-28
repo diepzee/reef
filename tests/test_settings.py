@@ -134,23 +134,16 @@ def _fields():
     list(_fields()),
     ids=[variable for _, _, variable, _ in _fields()],
 )
-@pytest.mark.parametrize("legacy", [False, True], ids=["REEF", "RIF"])
 def test_every_variable_reaches_its_setting(
-    monkeypatch, group, name, variable, default, legacy
+    monkeypatch, group, name, variable, default
 ):
-    """Set it for real and read it back, under both prefixes."""
-    if legacy and not variable.startswith(config.PREFIX):
-        pytest.skip("not a reef name, so it has no legacy spelling")
+    """Set it for real and read it back."""
     raw, expected = _sample(default)
     if variable == "REEF_DREAM_THINKING":
         raw = expected = "HIGH"
     if variable == "REEF_VIEW_ORIGIN":
         raw = expected = "https://view.example"
-    spelled = (
-        config.LEGACY_PREFIX + variable[len(config.PREFIX) :] if legacy else variable
-    )
-    monkeypatch.delenv(variable, raising=False)
-    monkeypatch.setenv(spelled, raw)
+    monkeypatch.setenv(variable, raw)
     assert getattr(getattr(config.get_settings(), group), name) == expected
 
 
@@ -186,7 +179,6 @@ def test_a_variable_reaches_its_setting(monkeypatch, variable, value, read):
 def test_file_text_is_off_by_default(monkeypatch):
     """Reef reads no file's text until the operator switches it on."""
     monkeypatch.delenv("REEF_FILE_TEXT", raising=False)
-    monkeypatch.delenv("RIF_FILE_TEXT", raising=False)
     assert config.get_settings().reading.enabled is False
 
 
@@ -217,13 +209,6 @@ def test_new_name_wins_over_old(monkeypatch):
     settings = config.get_settings()
     assert settings.engrams.max_chars == 90000
     assert settings.rerank.min_engrams == 34
-
-
-def test_the_old_names_arrive_through_the_legacy_prefix_too(monkeypatch):
-    monkeypatch.delenv("REEF_ENGRAM_MAX_CHARS", raising=False)
-    monkeypatch.delenv("REEF_PAGE_MAX_CHARS", raising=False)
-    monkeypatch.setenv("RIF_ENGRAM_MAX_CHARS", "80000")
-    assert config.get_settings().engrams.max_chars == 80000
 
 
 def test_a_variable_named_like_a_group_cannot_stop_the_app(monkeypatch):
@@ -309,8 +294,7 @@ def test_a_page_may_not_pass_200000_characters(monkeypatch):
 def test_search_lifts_start_off_at_point_three(monkeypatch):
     """New ranking signals wait for a measured choice before being enabled."""
     for name in ("PRIMING", "SPREADING", "PRIMING_LIFT", "SPREADING_LIFT"):
-        for prefix in ("REEF", "RIF"):
-            monkeypatch.delenv(f"{prefix}_SEARCH_{name}", raising=False)
+        monkeypatch.delenv(f"REEF_SEARCH_{name}", raising=False)
     settings = config.get_settings().search
     assert (settings.priming, settings.spreading) == (False, False)
     assert (settings.priming_lift, settings.spreading_lift) == (0.3, 0.3)

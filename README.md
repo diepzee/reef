@@ -116,7 +116,7 @@ A query with a forgotten filter returns **nothing** rather than somebody else's
 data. Getting it wrong fails closed.
 
 This works only because the app connects as an ordinary database role. A
-superuser ignores every policy, so reef runs as `rif_app` — which can read and
+superuser ignores every policy, so reef runs as `reef_app` — which can read and
 write rows but cannot change the schema. Migrations and backups use a separate,
 more privileged credential. See
 [`scripts/provision_app_role.py`](scripts/provision_app_role.py).
@@ -212,7 +212,7 @@ just dev     # serve the app locally
 ```bash
 docker compose up -d              # PostgreSQL on port 5433
 uv sync && (cd frontend && bun install)
-uv run pytest                     # builds its own schema in rif_test
+uv run pytest                     # builds its own schema in reef_test
 ```
 
 A cluster created before the test roles existed is missing them, and the suite
@@ -272,19 +272,16 @@ Copyright is held by Haai BV.
 The product is **reef**, and so is the Python module. `rif` was the working
 name, and it survived far longer than intended.
 
-Most of what a running system remembers has since been renamed too: the
-migration key, the SQL helper functions, the environment variables, the
-Railway project and services, and the WorkOS and Google sign-in setup. The code still accepts the old
-spelling wherever a deployment may still hold it, and says so next to each
-fallback (`LEGACY_PREFIX`, `FORMER_*`).
+Everything a running system remembers has been renamed too: the database roles,
+the migration key, the SQL helper functions, the environment variables, the
+Railway project and services, and the WorkOS and Google sign-in setup.
 
-What is still called `rif`, as of 9 Dec 2026:
+What still says `rif`, as of 28 Dec 2026:
 
-| Still `rif` | What it is | What renaming it takes |
+| Still `rif` | What it is | When it goes |
 |---|---|---|
-| `rif`, `rif_app`, `rif_authz`, `rif_probe` | database roles | An operator window: the role and `DATABASE_URL` move together. See "Renaming the database roles" in [`docs/runbook.md`](docs/runbook.md) |
-| `rif_session` | the former session cookie | Nothing: it is read until every session has been reissued as `reef_session`, then the fallback can go |
-| `rif-app-production.up.railway.app`, `rif-app.railway.internal` | Railway's generated hostnames | Removing them in the Railway dashboard, once nothing calls them |
-| `rif-release-bot` | the GitHub App that opens release PRs | Renaming the app in GitHub; the workflows refer to it by app id |
+| `rif_session`, `x-rif-csrf` | the former session cookie and request header | From 31 Dec 2026, with the other old session names |
+| `rif-release-bot` | the GitHub App that opens release PRs | When the app is renamed in GitHub; the workflows refer to it by app id |
+| Old migrations, plans and reviews | history | Never |
 
 The rule, if you are adding something: it is `reef`.

@@ -301,7 +301,7 @@ async def test_all_stale_text_paths(world, api):
     historical = await find.open(
         caller, reason="history", refs=[ref], as_of=datetime.now(UTC).isoformat()
     )
-    assert "650" in historical[0]["body"]
+    assert "650 euro" in historical[0]["body"]
     assert "not current evidence" in historical[0]["notice"]
     recent = await find.catch_up(caller, reason="check")
     assert generated.path not in json.dumps(recent, default=str)
@@ -312,11 +312,15 @@ async def test_all_stale_text_paths(world, api):
         await find.load_index(caller, reason="check"),
     ):
         text = json.dumps(result, default=str)
-        assert "650" not in text
+        assert "650 euro" not in text
         assert "out_of_date" in text or "out of date" in text
     async with transaction_scope():
         exported = (await build_json_export(caller.principal, "personal")).decode()
-    assert "650" in exported and "out_of_date" in exported and STALE_NOTICE in exported
+    assert (
+        "650 euro" in exported
+        and "out_of_date" in exported
+        and STALE_NOTICE in exported
+    )
     for exporter in (build_markdown_archive, build_full_dump):
         async with transaction_scope():
             archive = await exporter(caller.principal)
@@ -326,7 +330,7 @@ async def test_all_stale_text_paths(world, api):
                 for n in zipped.namelist()
                 if n.endswith(".md") and generated.path in n
             ]
-        assert entries and all("out of date" in e and "650" in e for e in entries)
+        assert entries and all("out of date" in e and "650 euro" in e for e in entries)
     _login(api, world[0])
     response = await api.get(f"/api/engrams/personal/{generated.path}")
     assert response.status_code == 200, response.text

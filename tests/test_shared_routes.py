@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pytest
 from conftest import _login
+from former_names import without_former_names
 from starlette.requests import Request
 from test_artifact_shares import app_role, make, shared_world  # noqa: F401
 
@@ -424,7 +425,7 @@ def test_reporting_helper_is_frozen_in_a_migration():
     from reef.piccolo_migrations.reef_2026_12_24t20_00_00_000000 import STATEMENTS
     from reef.share_schema import report_statements
 
-    assert STATEMENTS[1:] == report_statements()
+    assert without_former_names(STATEMENTS[1:]) == report_statements()
 
 
 async def test_fixed_and_latest_after_edit_over_http_and_mcp(

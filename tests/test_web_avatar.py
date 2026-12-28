@@ -6,7 +6,7 @@ from conftest import _login
 
 from reef.web.routes_api import AVATAR_MAX_BYTES
 
-CSRF = {"X-Rif-Csrf": "1"}
+CSRF = {"X-Reef-Csrf": "1"}
 
 #: The smallest thing that is really a PNG, so the tests exercise bytes
 #: rather than a placeholder string.

@@ -29,7 +29,7 @@ from reef.jobs import (
     retry_delay,
 )
 from reef.models import Engram, Job
-from reef.rls import AUTHZ_ROLE, FORMER_AUTHZ_ROLE, JOB_LEASE_SECONDS, JOB_MAX_ATTEMPTS
+from reef.rls import AUTHZ_ROLE, JOB_LEASE_SECONDS, JOB_MAX_ATTEMPTS
 from reef.worker import drain, run_job, serve
 
 WORKER = "test-worker"
@@ -193,7 +193,7 @@ async def test_the_claim_function_can_return_nothing_but_ids():
     )
     assert row["prosecdef"] is True
     assert "search_path=pg_catalog, pg_temp" in row["proconfig"]
-    assert row["owner"] in (AUTHZ_ROLE, FORMER_AUTHZ_ROLE)
+    assert row["owner"] == AUTHZ_ROLE
 
 
 async def test_the_claim_function_is_closed_to_public():

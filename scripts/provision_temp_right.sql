@@ -51,7 +51,7 @@ BEGIN
   END IF;
   FOR holder IN
     SELECT rolname FROM pg_roles
-    WHERE rolname IN ('reef_app', 'rif_app', 'reef_probe', 'rif_probe')
+    WHERE rolname IN ('reef_app', 'reef_probe')
       AND has_database_privilege(rolname, current_database(), 'TEMPORARY')
   LOOP
     RAISE EXCEPTION '% can still make temporary tables in %: it owns the database, is a superuser, or holds a grant of its own',

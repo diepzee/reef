@@ -24,7 +24,7 @@ def statements() -> list[str]:
         "ALTER TABLE jumpstart_batches DROP CONSTRAINT IF EXISTS jumpstart_bonus_sane",
         "ALTER TABLE jumpstart_batches ADD CONSTRAINT jumpstart_bonus_sane CHECK (bonus_pages BETWEEN 0 AND 10000)",
     ]
-    for role in ("reef_app", "reef", "reef_probe", "rif_app", "rif", "rif_probe"):
+    for role in ("reef_app", "reef", "reef_probe"):
         result.append(
             f"DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') THEN "
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON jumpstart_batches TO {role}; "

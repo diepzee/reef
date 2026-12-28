@@ -193,7 +193,7 @@ async def test_deletion_flows_commit_before_retrying_bytes(
         response = await api.request(
             "DELETE" if flow == "space" else "POST",
             "/api/spaces/disposable" if flow == "space" else "/api/account/delete",
-            headers={"X-Rif-Csrf": "1"},
+            headers={"X-Reef-Csrf": "1"},
             json={"confirmation": "disposable"}
             if flow == "space"
             else {"confirmation": "DELETE", "acknowledge_shared": True},

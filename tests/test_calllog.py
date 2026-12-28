@@ -531,7 +531,7 @@ async def test_a_write_through_the_website_api_records_person(api, world, seed):
     response = await api.put(
         "/api/engrams/team/notes/a.md",
         json={"body": "Text.\n", "message": "create"},
-        headers={"X-Rif-Csrf": "1"},
+        headers={"X-Reef-Csrf": "1"},
     )
     assert response.status_code == 200
     assert await seed.fetchval("SELECT channel FROM revisions") == "person"

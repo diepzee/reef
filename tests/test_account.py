@@ -190,7 +190,7 @@ async def test_delete_account_promotes_a_viewer_who_inherits_ownership(graph, se
 async def test_delete_api_requires_both_guards_and_clears_session(api, world, seed):
     alice, bob, team = world
     _login(api, alice)
-    headers = {"X-Rif-Csrf": "1"}
+    headers = {"X-Reef-Csrf": "1"}
 
     for incomplete_guard in (
         {"acknowledge_shared": False, "confirmation": "DELETE"},

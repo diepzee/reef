@@ -360,7 +360,7 @@ def configure(*, jumpstart: bool = False) -> None:
     # Ignore ambient product configuration; the run uses defaults except for
     # local reading/embeddings. This does not change any product limit.
     for key in list(os.environ):
-        if key.startswith(("REEF_", "RIF_")):
+        if key.startswith("REEF_"):
             del os.environ[key]
     os.environ.update(
         DATABASE_URL=dsn,
