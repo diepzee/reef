@@ -48,9 +48,6 @@ anyway.
 
 _DOWNLOAD_MIME = "application/octet-stream"
 
-OLD_COPIES = "recovery/"
-"""Where uploads kept a same-bucket second copy before RUG-203."""
-
 _DELETE_ATTEMPTS = 3
 """How often deletion tries to remove each file's bytes after its row is gone."""
 
@@ -218,14 +215,7 @@ class S3ObjectStore:
         await asyncio.to_thread(self._delete, key)
 
     def _delete(self, key):
-        try:
-            self._client.delete_object(Bucket=self._bucket, Key=key)
-        finally:
-            # Uploads from 22 Dec 2026 until RUG-203 left a second object in
-            # this bucket. Keep forgetting it with its file until the purge in
-            # scripts/recover_file.py has run in production; then drop this.
-            if key.startswith("attachments/"):
-                self._client.delete_object(Bucket=self._bucket, Key=OLD_COPIES + key)
+        self._client.delete_object(Bucket=self._bucket, Key=key)
 
 
 async def add_attachment(

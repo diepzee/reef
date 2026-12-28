@@ -948,36 +948,18 @@ copies and still reports verified.
 Everything is still in one Cloudflare account. Loss of the account needs a
 copy at a second provider, which does not exist.
 
-**Rollout, in this order. Not done yet on 22 Dec 2026.** Do steps 1 and 2
-before this release deploys: from the deploy on, a new upload has no second
-copy until the nightly job makes one. The old job ignores the new variables.
+**In use since 23 Dec 2026.** `files/` in `reef-backups` has a 30-day lock and no
+lifecycle rule, which would delete copies of live files. `reef-backup` reads
+`reef` with its own read-only key, in `REEF_FILES_S3_BUCKET`,
+`REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`. To put the lock back:
 
-1. Lock the copies. Do not add a lifecycle rule for `files/`: it would delete
-   copies of live files.
-   ```bash
-   npx wrangler r2 bucket lock add reef-backups lock-files-30d files/ --retention-days 30 -J eu
-   npx wrangler r2 bucket lock list reef-backups -J eu
-   ```
-2. Create the Cloudflare token `reef-backup-files` with "Object Read only" on
-   `reef`. On Railway's `reef-backup`, set `REEF_FILES_S3_BUCKET=reef`,
-   `REEF_FILES_S3_ACCESS_KEY` and `REEF_FILES_S3_SECRET_KEY`. Confirm the
-   existing `reef-backup` token may delete in `reef-backups`.
-3. "Run now" on `reef-backup`. The log line `file copies: N ready files, …`
-   must show no `failed`. This first run copies every existing file, so it is
-   the backfill. It also proves the no-overwrite write (`IfNoneMatch`) on R2,
-   which was tested on MinIO and a fake only.
-4. Drill: pick a synthetic file, delete its object from `reef` by hand, and
-   restore it as below. Record the result here.
-5. Only then delete the old same-bucket copies, with the app's file settings
-   in an operator process:
-   `uv run python scripts/recover_file.py --purge-old-copies`.
-6. Afterwards, remove the `OLD_COPIES` delete from `S3ObjectStore._delete`.
+```bash
+npx wrangler r2 bucket lock add reef-backups lock-files-30d files/ --retention-days 30 -J eu
+npx wrangler r2 bucket lock list reef-backups -J eu
+```
 
-Uploads between 22 Dec 2026 and this release wrote a second object under
-`recovery/attachments/` in `reef`. Nothing writes there any more. Deleting a
-file still removes that object, until step 6. The bucket sweep in RUG-116 must
-skip `files/` and `pending-delete/` in `reef-backups`, and may treat
-`recovery/` in `reef` as removable after step 5.
+The bucket sweep in RUG-116 must skip `files/` and `pending-delete/` in
+`reef-backups`.
 
 **Restoring one file.** Confirm a current ready row. In an operator process
 with the app's file settings, a migration DSN, and `REEF_BACKUP_S3_BUCKET`,
@@ -990,10 +972,17 @@ Investigate these separately. Never repair from stale restored rows. To bring
 back a wrongly deleted file, first restore its row from a dump, then run the
 command. Do not give the running server or worker these permissions.
 
-On 22 Dec a local test with PostgreSQL and in-memory buckets copied a synthetic
-file, removed its object, recovered and verified the bytes, then forgot the
-file and confirmed its copy went after the grace period
-(`tests/test_file_recovery.py`). No production drill has run yet.
+**28 Dec 2026 drill.** All 543 ready files had a copy of the right size, and
+none lacked its original. One of them (a PDF of 1.5 MB) was restored from its
+copy in `reef-backups` with `reef.recovery.repair`, into an empty local bucket,
+in 0.4 seconds. Its bytes were the same as the original's, and a second run
+changed nothing. Production was only read: no original was deleted for the
+drill, so writing a restored file into `reef` itself is not proven there. The
+key's rights and the no-overwrite write are the same as for an upload and for
+the nightly copy. `reef` held no old copies under `recovery/`.
+
+`tests/test_file_recovery.py` covers the whole cycle, including that a forgotten
+file's copy goes after the grace period.
 
 ### pgvector (17 Nov 2026)
 
