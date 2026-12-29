@@ -51,7 +51,7 @@ export default function Home() {
 
   const empty = (
     <p>
-      Nothing here yet. <Link to="/connect">Connect an assistant</Link> or add your first files.
+      Nothing here yet. <Link to="/connect">Connect an assistant</Link> or <Link to="/add">add your first files</Link>.
     </p>
   );
 
@@ -69,6 +69,22 @@ export default function Home() {
 
       <ItemList
         what="everything"
+        actions={
+          <nav className="home-actions" aria-label="Add to Reef">
+            <Link className="button" to="/add">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 10V2m-3 3 3-3 3 3M3 10v3h10v-3" />
+              </svg>
+              Add files
+            </Link>
+            <Link className="button home-action-secondary" to="/new">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M9 2H3v12h10V8M7 9l1-3 4-4 2 2-4 4-3 1Z" />
+              </svg>
+              New engram
+            </Link>
+          </nav>
+        }
         start={
           data ? <HomeStart data={data} shared={<SharedWithYou query="" />} empty={empty} />
           : failed ? (

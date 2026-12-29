@@ -35,7 +35,15 @@ scan page with no words, or only low-confidence noise, is stored empty.
 
 ### The flow
 
-1. `store_file` saves the bytes to R2. `filetext.queue_reading` queues a
+0. A file arrives in one of three ways, and all end in `capture.keep_file`.
+   A person adds it from Home's **Add files** button, choosing a writable space
+   (Personal by default), or from a space or folder's **New → Files** menu.
+   Both use `POST /api/spaces/{space}/files`, a form with the bytes.
+   An assistant sends it with `store_file`, as the `reef` command
+   does. Or the assistant leaves the bytes out, because it would have to type
+   them, and gets a link to `/app/add` for the person. The link's details
+   stand after the `#`, so no server logs them, and it gives no access.
+1. `keep_file` saves the bytes to R2. `filetext.queue_reading` queues a
    `read_file` job. Files stored before the switch are queued by
    `request_backfill` when the person loads their index (`backfill_files`).
 2. The worker (`worker._read_file`, `filetext.read_file`) fetches the bytes

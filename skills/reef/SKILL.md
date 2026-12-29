@@ -167,7 +167,9 @@ reef share profile.md family --confirm TOKEN        # after the user's yes
 
 ## Files
 
-Upload local bytes without encoding them yourself:
+Upload local bytes without encoding them yourself. Use this command even when
+Reef's MCP tools are connected too: a tool call would need the whole file typed
+out as text.
 
 ```bash
 reef store-file personal ./document.pdf \
@@ -176,6 +178,11 @@ reef store-file personal ./document.pdf \
 
 Write a concrete description: later retrieval finds the file through it, and
 it is all Reef has for a file it cannot read.
+
+When the file is not on this machine, run
+`reef call store_file '{"reason":"...","space":"personal","description":"..."}'`.
+It stores nothing and returns `upload_url`: give the user that link, and they
+choose the file in Reef.
 
 Reef reads the text inside PDFs, scans and photos, Word, Excel and PowerPoint
 files, web pages and text files. So `recall` also answers from inside a file,

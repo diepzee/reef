@@ -2,7 +2,7 @@
 
 import { expect, test } from "bun:test";
 
-import { cleanFilename, displayNameOf, formatBadgeOf, kindOf, markOf, readingOf, sizeOf } from "./libraryFile";
+import { cleanFilename, describes, displayNameOf, formatBadgeOf, kindOf, markOf, readingOf, sizeOf } from "./libraryFile";
 
 /** Build a library file fixture with sensible defaults. */
 function file(name: string, extra: object = {}) {
@@ -61,4 +61,9 @@ test("sheets and slides have an icon of their own among the documents", () => {
   expect(marks).toEqual(["pdf", "image", "document", "sheet", "sheet", "slides", "text", "other"]);
   // Without a name, the media type decides.
   expect(markOf(file("", { mime: "application/vnd.ms-excel" }))).toBe("sheet");
+});
+
+test("a description that only repeats the name is not shown", () => {
+  expect(describes(file("policy.pdf", { description: "policy.pdf" }))).toBe(false);
+  expect(describes(file("policy.pdf", { description: "Car insurance" }))).toBe(true);
 });

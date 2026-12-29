@@ -103,6 +103,25 @@ export async function apiSend<T>(
 }
 
 /**
+ * Send a form with a file. The browser sets the content type itself, with the
+ * boundary between the fields.
+ *
+ * :param path: the API path
+ * :param form: the fields and the file
+ * :returns: the parsed JSON body
+ */
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "X-Reef-Csrf": "1" },
+    body: form,
+  });
+  if (!response.ok) return handleError(response);
+  return (await response.json()) as T;
+}
+
+/**
  * Read the filename out of a `Content-Disposition` header.
  *
  * :param header: the raw header value, or null when absent

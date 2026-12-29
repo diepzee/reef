@@ -826,9 +826,9 @@ async def store_file(
     reason: Reason = "",
     *,
     space: str,
-    filename: str,
-    data_base64: str,
-    mime: str,
+    filename: str = "",
+    data_base64: str | None = None,
+    mime: str = "",
     description: str,
     engram: str | None = None,
     folder: str | None = None,
@@ -838,14 +838,24 @@ async def store_file(
 
     Use it when the person gives you a file to keep. Write the description
     yourself, concretely: later conversations find and understand the file
-    through it. When this Reef reads the text inside files, the answer's
-    text says waiting while it reads this one, or not_read for a kind it
-    does not read.
+    through it. Never type out a file's bytes yourself: one wrong character
+    ruins the file. Choose the first way that works:
+
+    1. You can run commands, the file is on that machine and the reef
+       command is there: run reef store-file, which sends it from disk.
+    2. Otherwise leave out data_base64. Nothing is stored yet: the answer
+       holds upload_url. Give the person that link. It opens Reef with your
+       details filled in, and they choose the file there.
+
+    Send data_base64 only when code encodes the bytes and passes them on.
+    When this Reef reads the text inside files, the answer's text says
+    waiting while it reads this one, or not_read for a kind it does not read.
 
     :param space: the space's name from load_index
-    :param filename: the file's own name, with its extension
-    :param data_base64: the file's bytes, base64-encoded
-    :param mime: its content type, such as application/pdf
+    :param filename: the file's own name, with its extension; with data_base64
+    :param data_base64: the file's bytes, base64-encoded by code; leave out to
+        get a link
+    :param mime: its content type, such as application/pdf; with data_base64
     :param description: what is in the file, concretely
     :param engram: the path of an engram in the same space that the file
         belongs to

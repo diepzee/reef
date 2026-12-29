@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "./components/AppShell";
 import { IndexProvider } from "./IndexProvider";
+import AddFile from "./views/AddFile";
 import ArtifactView from "./views/ArtifactView";
 import Editor from "./views/Editor";
 import ExportView from "./views/ExportView";
@@ -38,6 +39,8 @@ function AuthedApp() {
           <Route path="/invite" element={<InviteToReef />} />
           <Route path="/invited/:spaceId" element={<Invited />} />
           <Route path="/connect" element={<Connect />} />
+          <Route path="/add" element={<AddFile />} />
+          <Route path="/new" element={<NewEngram />} />
           <Route path="/s/:space" element={<SpaceView />} />
           <Route path="/s/:space/new" element={<NewEngram />} />
           <Route path="/s/:space/engram/*" element={<EngramView />} />

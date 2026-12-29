@@ -192,6 +192,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (p === "/invite") return [{ label: "Invite" }];
     if (p.startsWith("/invited/")) return [{ label: "Invitation" }];
     if (p === "/connect") return [{ label: "Connect" }];
+    if (p === "/add") return [{ label: "Home", to: "/" }, { label: "Add files" }];
+    if (p === "/new") return [{ label: "Home", to: "/" }, { label: "New engram" }];
     if (p === "/spaces/new") return [{ label: "New space" }];
     const engramMatch = p.match(/^\/s\/([^/]+)\/(?:engram|e)\/(.+)$/);
     if (engramMatch) {

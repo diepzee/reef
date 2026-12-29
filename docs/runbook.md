@@ -1851,7 +1851,7 @@ members are managed on the website, not through a tool.
 | `remember` | Keep a short fact in the space's inbox for later filing. |
 | `log` | Add one entry to a journal, training log or meeting notes. |
 | `write` | Create an engram or rewrite one completely. |
-| `store_file` | Keep a document or an image. |
+| `store_file` | Keep a document or an image, or give a link where the person adds it. |
 | `keep_artifact` | Keep a chart, diagram, web page, document, slides or sheet the assistant made, exactly as written. |
 | `tag` | Add tags to engrams, files and artifacts, or take them off. |
 | `comment_artifact` | List, add, answer, resolve or reopen comments on an artifact. |

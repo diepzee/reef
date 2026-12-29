@@ -77,7 +77,7 @@ function useTyped(starts: boolean): [typed: string, type: (words: string) => voi
   return [typed, setTyped, asked.trim()];
 }
 
-export function ItemList({ space = "", folder = "", openedPath = "", what, start, above, empty }: {
+export function ItemList({ space = "", folder = "", openedPath = "", what, actions, start, above, empty }: {
   /** Empty for every space. */
   space?: string;
   /** A folder's id, `unsorted`, or empty. */
@@ -86,6 +86,8 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, start
   openedPath?: string;
   /** What the search box searches, for its label. */
   what: string;
+  /** Everyday actions, just below search, including while results load. */
+  actions?: ReactNode;
   /** What stands below the search box until somebody searches or chooses a list. */
   start?: ReactNode;
   /** What stands between the kinds and the list. */
@@ -219,11 +221,12 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, start
       />
     </div>
   );
-  if (starting) return <div className="items">{search}{start}</div>;
+  if (starting) return <div className="items">{search}{actions}{start}</div>;
 
   return (
     <div className={`items ${previewing ? "files-previewing" : ""} ${chosen.length > 0 ? "files-picking" : ""}`}>
       {search}
+      {actions}
       <div className="items-kinds" role="group" aria-label="Kind">
         {[{ value: "" as const, label: "All" }, ...KINDS].map((each) => (
           <button

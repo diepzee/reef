@@ -64,13 +64,15 @@ export function folderSeenFrom(
 
 interface Loaded {
   spaces: FolderSpace[];
+  /** The most bytes one file may have; null until it is known. */
+  maxFileBytes: number | null;
   failed: boolean;
 }
 
 /** An answer this young is used again, so opening one page asks once. */
 const FRESH_MS = 5000;
 
-const NOTHING: Loaded = { spaces: [], failed: false };
+const NOTHING: Loaded = { spaces: [], maxFileBytes: null, failed: false };
 let loaded = NOTHING;
 let askedAt = -Infinity;
 let latest = 0;
@@ -85,10 +87,10 @@ function load(): void {
     loaded = next;
     for (const listener of listeners) listener(loaded);
   };
-  apiGet<{ spaces: FolderSpace[] }>("/api/folders")
-    .then((found) => settle({ spaces: found.spaces, failed: false }))
+  apiGet<{ spaces: FolderSpace[]; max_file_bytes?: number }>("/api/folders")
+    .then((found) => settle({ spaces: found.spaces, maxFileBytes: found.max_file_bytes ?? null, failed: false }))
     .catch(() => {
-      settle({ spaces: loaded.spaces, failed: true });
+      settle({ ...loaded, failed: true });
       if (mine === latest) askedAt = -Infinity;
     });
 }

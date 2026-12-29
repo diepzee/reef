@@ -5,17 +5,31 @@
  * editor that follows has no way to rename an engram, only to save its body.
  */
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 
 import { normalizeEngramPath, engramPathProblem } from "../engramPath";
+import { useWriteSpace, WriteSpace } from "../components/WriteSpace";
 import { EngramEditor } from "./Editor";
 
 export default function NewEngram() {
   const { space = "" } = useParams<{ space: string }>();
+  return space ? <Form key={space} space={space} /> : <FromHome />;
+}
 
+function FromHome() {
+  const destination = useWriteSpace();
+  return (
+    <Form
+      space={destination.available ? destination.space : ""}
+      destination={<WriteSpace {...destination} />}
+    />
+  );
+}
+
+function Form({ space, destination }: { space: string; destination?: ReactNode }) {
   const [path, setPath] = useState("");
-  const [confirmedPath, setConfirmedPath] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<{ path: string; space: string } | null>(null);
 
   // Both derived from what is in the box right now, so the form answers
   // while they type rather than waiting for a rejected submit.
@@ -25,15 +39,15 @@ export default function NewEngram() {
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!normalized || problem) return;
-    setConfirmedPath(normalized);
+    if (!space || !normalized || problem) return;
+    setConfirmed({ path: normalized, space });
   }
 
-  if (confirmedPath) {
+  if (confirmed) {
     return (
       <EngramEditor
-        space={space}
-        path={confirmedPath}
+        space={confirmed.space}
+        path={confirmed.path}
         mode="create"
         initialTitle=""
         initialTags={[]}
@@ -50,6 +64,7 @@ export default function NewEngram() {
         {space && <span className="ed-head-path">{space}</span>}
       </div>
       <form onSubmit={handleSubmit}>
+        {destination}
         <div className="ed-field">
           <label htmlFor="new-page-path" className="ed-label">
             Path
@@ -85,7 +100,7 @@ export default function NewEngram() {
           <button
             type="submit"
             className="ed-save"
-            disabled={!normalized || problem !== null}
+            disabled={!space || !normalized || problem !== null}
           >
             Continue
           </button>

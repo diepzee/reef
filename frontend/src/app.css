@@ -860,6 +860,43 @@ a.topbar-crumb:hover {
   letter-spacing: 0;
 }
 
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-6);
+}
+
+.home-actions a.button {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font-size: var(--text-md);
+  box-shadow: none;
+}
+
+.home-actions svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-actions a.home-action-secondary {
+  background: var(--elevated);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+
+.home-actions a.home-action-secondary:hover {
+  background: var(--subtle);
+}
+
+.home-actions a:active {
+  filter: brightness(0.9);
+}
+
 .home-start .shared-with-you h2 {
   color: var(--ink);
   font-size: var(--text-base);
@@ -6046,3 +6083,216 @@ button.space-people:hover:not(:disabled) {
 .guide-slide { overflow-wrap: anywhere; }
 .guide-command { white-space: pre-wrap; }
 .guide-slide .guide-actions { flex-wrap: wrap; }
+
+/* Adding files: the panel on a space's page, and the page behind an assistant's link. */
+.add-files {
+  margin: 0 0 16px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  background: var(--panel);
+}
+
+.add-files h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.add-files h2:focus {
+  outline: none;
+}
+
+.add-files-who {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-base);
+}
+
+.add-files ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add-files li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.add-files-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-files-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.add-files-name {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-files-size {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.add-files label {
+  display: grid;
+  gap: 4px;
+  max-width: 560px;
+  margin-top: 8px;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
+.add-files-optional {
+  color: var(--muted);
+}
+
+.add-files textarea {
+  display: block;
+  resize: vertical;
+  /* As high as the text; a browser without this shows the rows asked for. */
+  field-sizing: content;
+}
+
+.add-files-outcome {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-base);
+}
+
+.add-files-ok {
+  color: var(--ok-ink);
+}
+
+.add-files-bad {
+  color: var(--danger);
+}
+
+button.add-files-drop {
+  flex: none;
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.add-files-drop path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+}
+
+.add-files-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.add-file {
+  max-width: 640px;
+}
+
+.write-space {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 400px;
+  margin: var(--sp-5) 0 var(--sp-6);
+}
+
+.write-space label {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.write-space select {
+  min-width: 0;
+  min-height: 44px;
+}
+
+.write-space p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.add-file h1 {
+  margin: 0 0 8px;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.add-file > p {
+  max-width: 60ch;
+  color: var(--ink-secondary);
+  font-size: var(--text-md);
+}
+
+.add-file-facts {
+  margin: 16px 0 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.add-file-facts > div {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-md);
+}
+
+.add-file-facts dt {
+  flex: 0 0 90px;
+  color: var(--muted);
+}
+
+.add-file-facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  /* Under 16px, Safari on a phone zooms in on a field that gets the focus. */
+  .add-files textarea,
+  .write-space select {
+    font-size: 16px;
+  }
+
+  .add-files-buttons button,
+  .add-file > button {
+    min-height: 44px;
+  }
+
+  .add-files-buttons .primary {
+    flex: 1 1 100%;
+  }
+
+  button.add-files-drop {
+    width: 44px;
+    min-height: 44px;
+    margin: -10px -12px 0 0;
+  }
+}

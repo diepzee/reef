@@ -181,6 +181,10 @@ MESSAGES = {
         "The file's data is not valid base64. Encode the file's bytes as "
         "base64 and send them again."
     ),
+    "file_bytes_required": (
+        "This Reef has no web address, so it cannot give a link to add the "
+        "file. Send the file's bytes in data_base64."
+    ),
     "file_too_large": (
         "This file is larger than Reef keeps. Send a smaller file, or only "
         "the part that matters."

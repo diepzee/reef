@@ -214,6 +214,7 @@ NOT_TOOLS = {
 NOT_TOOLS_OUTSIDE_PROTOCOL = (
     NOT_TOOLS
     | {
+        "upload_url",
         "body",
         "message",
         "operating_protocol",
