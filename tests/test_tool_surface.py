@@ -369,6 +369,9 @@ async def test_input_schema_is_the_methods_own_arguments(client):
         if name == "correct":
             # An artifact can take the engram's place; the method then gets None.
             required.discard("engram")
+        if name == "store_file":
+            # The method checks it itself: it follows arguments a link leaves out.
+            required.add("description")
         if name in {"correct", "keep_artifact"}:
             required.discard("space")  # A share ref carries no space.
         assert list(tool.inputSchema["properties"]) == names, name

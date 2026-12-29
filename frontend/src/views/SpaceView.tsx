@@ -8,6 +8,7 @@
 
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
+import { useAddFiles } from "../components/AddFiles";
 import { AvatarStack } from "../components/Avatar";
 import { useFolderActions } from "../components/FolderActions";
 import { FolderChips } from "../components/FolderChips";
@@ -72,6 +73,8 @@ export default function SpaceView() {
   const open = home?.folders.find((entry) => entry.id === folder);
   const { create, change, form } = useFolderActions(home, open);
 
+  const adding = useAddFiles({ space, folder: open?.path }, home?.writable ?? false);
+
   if (index && !index.spaces.some((entry) => entry.alias === space)) {
     return <div className="notice">You have no space called {space}.</div>;
   }
@@ -113,15 +116,14 @@ export default function SpaceView() {
               {!folder && (
                 <MenuItem label="Engram" onSelect={() => void navigate(`/s/${encodeURIComponent(space)}/new`)} />
               )}
+              <MenuItem label="Files…" onSelect={adding.choose} />
               {create}
-              {!folder && space === "personal" && (
-                <MenuItem label="Files…" onSelect={() => void navigate("/connect")} />
-              )}
             </Menu>
           )}
         </div>
       </div>
       {form}
+      {adding.panel}
       {error && <div className="notice">{error}</div>}
       {failed && <div className="notice">Could not load the folders.</div>}
 

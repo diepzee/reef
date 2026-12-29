@@ -24,12 +24,14 @@ interface GuardState {
   active: number;
   currentIdx: number;
   reverting: boolean;
+  warning: string;
 }
 
 const guard: GuardState = {
   active: 0,
   currentIdx: 0,
   reverting: false,
+  warning: UNSAVED_WARNING,
 };
 
 function onWindowPopState(event: PopStateEvent): void {
@@ -41,7 +43,7 @@ function onWindowPopState(event: PopStateEvent): void {
   if (guard.active <= 0) return;
   const nextIdx = historyIdx();
   if (nextIdx === guard.currentIdx) return;
-  if (window.confirm(UNSAVED_WARNING)) {
+  if (window.confirm(guard.warning)) {
     guard.currentIdx = nextIdx;
     return;
   }
@@ -54,7 +56,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("popstate", onWindowPopState, true);
 }
 
-export function useUnsavedGuard(dirty: boolean): void {
+export function useUnsavedGuard(dirty: boolean, warning = UNSAVED_WARNING): void {
   useEffect(() => {
     if (!dirty) return;
     if (guard.active === 0) {
@@ -62,6 +64,7 @@ export function useUnsavedGuard(dirty: boolean): void {
       guard.reverting = false;
     }
     guard.active += 1;
+    guard.warning = warning;
 
     function onBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault();
@@ -87,7 +90,7 @@ export function useUnsavedGuard(dirty: boolean): void {
       if (anchor.target && anchor.target !== "_self") return;
       const href = anchor.getAttribute("href") ?? "";
       if (!href || href.startsWith("#")) return;
-      if (!window.confirm(UNSAVED_WARNING)) {
+      if (!window.confirm(warning)) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -100,5 +103,5 @@ export function useUnsavedGuard(dirty: boolean): void {
       window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onDocumentClick, true);
     };
-  }, [dirty]);
+  }, [dirty, warning]);
 }

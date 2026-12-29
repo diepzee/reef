@@ -12,7 +12,7 @@ import base64
 import binascii
 import json
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +20,8 @@ from urllib.parse import quote, urlencode
 from uuid import UUID
 
 from starlette.background import BackgroundTask
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
@@ -41,6 +43,7 @@ from reef.access import (
     alias_map,
     arm,
     resolve_space,
+    resolve_writable_space,
 )
 from reef.account import delete_account_rows
 from reef.appearance import AppearanceError, get_appearances, set_appearance
@@ -79,10 +82,11 @@ from reef.invitations import (
     invite_to_reef,
     invites_left,
 )
-from reef.limits import TAG_BATCH_WEB
+from reef.limits import FILENAME_CHARS, TAG_BATCH_WEB
 from reef.links import RelationRefused
 from reef.methods import MESSAGES, Caller, MethodError
 from reef.methods.artifacts import read_artifact, undo_artifact
+from reef.methods.capture import keep_file
 from reef.methods.tagging import change_tags
 from reef.models import AccessKind, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
@@ -198,6 +202,9 @@ def _optional_tags(payload: dict, key: str = "tags") -> list[str] | None:
 #: Refusals of a method in words for a person. The method's own messages speak
 #: to an assistant, about "the person" and about tools.
 _FOR_PEOPLE = {
+    "invalid_filename": f"The file name is empty or longer than {FILENAME_CHARS} characters.",
+    "invalid_mime": "Reef does not recognise this type of file.",
+    "file_too_large": "This file is larger than Reef keeps.",
     "read_only": "You can read this space, but not change it.",
     "nothing_to_undo": "This is already the current version.",
     "no_such_version": "This version does not exist.",
@@ -211,6 +218,10 @@ _FOR_PEOPLE = {
         "back in a shared one."
     ),
 }
+
+
+#: Bytes a form may hold besides its file: the other fields and the boundaries.
+_FORM_ROOM = 100_000
 
 
 def _optional_int(payload: dict, key: str) -> int | None:
@@ -1427,10 +1438,12 @@ async def _list_folders(request: Request, principal: Principal) -> dict:
 
     :param request: the incoming request, with optional ``space`` query param
     :param principal: the authenticated person
-    :returns: ``{"spaces": [...]}``
+    :returns: ``{"spaces": [...], "max_file_bytes": ...}``; the app refuses
+        a larger file before it sends it
     """
     space = request.query_params.get("space") or None
-    return await folders.list_folders(principal, space=space)
+    listed = await folders.list_folders(principal, space=space)
+    return {**listed, "max_file_bytes": get_settings().files.max_bytes}
 
 
 async def _create_folder(request: Request, principal: Principal) -> dict:
@@ -1506,6 +1519,73 @@ def _move_target(payload: dict) -> UUID | None:
     if raw_folder == "":
         raise BadRequest("'folder_id' must be a folder id or null")
     return _parse_body_uuid(raw_folder, "folder_id")
+
+
+async def _bounded(request: Request, maximum: int) -> AsyncIterator[bytes]:
+    """Pass a request's body on, and stop once it is too large.
+
+    :param request: the incoming request, with or without a stated length
+    :param maximum: the most bytes to accept
+    :returns: the body, piece by piece
+    :raises BadRequest: as soon as more has arrived
+    """
+    seen = 0
+    async for chunk in request.stream():
+        seen += len(chunk)
+        if seen > maximum:
+            limit = get_settings().files.max_bytes
+            raise BadRequest(f"Reef keeps files of at most {limit:,} bytes.")
+        yield chunk
+
+
+async def _add_file(request: Request, principal: Principal) -> dict:
+    """Keep one file a person chose, in one of their spaces.
+
+    :param request: a form with ``file`` and optional ``description``,
+        ``folder`` (a path), ``engram`` (a path) and ``tags``
+    :param principal: the authenticated person
+    :returns: what :func:`reef.methods.capture.keep_file` returns
+    :raises BadRequest: when no file was sent, or more than Reef keeps
+    """
+    space = request.path_params["space"]
+    # Before the bytes: who may not write here need not send them.
+    async with transaction_scope():
+        await resolve_writable_space(principal, space)
+    body = _bounded(request, get_settings().files.max_bytes + _FORM_ROOM)
+    try:
+        form = await MultiPartParser(
+            request.headers, body, max_files=1, max_fields=100
+        ).parse()
+    except (MultiPartException, ValueError, KeyError):
+        raise BadRequest("Send a form with one file.") from None
+    try:
+        file = form.get("file")
+        if not isinstance(file, UploadFile):
+            raise BadRequest("Send a form with one file.")
+        name = file.filename or ""
+
+        def text(field: str) -> str:
+            """Read one text field.
+
+            :param field: its name
+            :returns: its text without outer spaces, or nothing
+            """
+            value = form.get(field)
+            return value.strip() if isinstance(value, str) else ""
+
+        return await keep_file(
+            principal,
+            space,
+            await file.read(),
+            filename=name,
+            mime=file.content_type or "application/octet-stream",
+            description=text("description") or name,
+            engram=text("engram") or None,
+            folder=text("folder") or None,
+            tags=[tag for tag in form.getlist("tags") if isinstance(tag, str)],
+        )
+    finally:
+        await form.close()
 
 
 async def _move_files(request: Request, principal: Principal) -> dict:
@@ -1752,6 +1832,9 @@ def register_api_routes(mcp) -> None:
     mcp.custom_route("/api/spaces/{space}/name", methods=["POST"])(api(_rename_space))
     mcp.custom_route("/api/spaces/{space}/settings", methods=["GET", "PUT"])(
         api(_space_settings)
+    )
+    mcp.custom_route("/api/spaces/{space}/files", methods=["POST"])(
+        api(_add_file, own_transactions=True)
     )
     mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(
         api(_leave_space, retry_on_deadlock=True)

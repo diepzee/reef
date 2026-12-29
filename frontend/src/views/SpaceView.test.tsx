@@ -199,17 +199,17 @@ test("a folder opens in the same page, with the way back above it", async () => 
 test("New offers what can be made where one is", async () => {
   renderSpace("personal");
   await screen.findByRole("button", { name: "New" });
-  expect(offers("New")).toEqual(["Engram", "Folder", "Files…"]);
+  expect(offers("New")).toEqual(["Engram", "Files…", "Folder"]);
   pick("New", "Engram");
   expect(navigated).toEqual(["/s/personal/new"]);
   cleanup();
   renderSpace("trip");
   await screen.findByRole("button", { name: "New" });
-  expect(offers("New")).toEqual(["Engram", "Folder"]);
+  expect(offers("New")).toEqual(["Engram", "Files…", "Folder"]);
   cleanup();
   renderSpace("trip", "?folder=house");
   await screen.findByRole("button", { name: "New" });
-  expect(offers("New")).toEqual(["Subfolder"]);
+  expect(offers("New")).toEqual(["Files…", "Subfolder"]);
 });
 
 test("a folder is made here, and only when its name is saved", async () => {

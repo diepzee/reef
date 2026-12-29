@@ -275,12 +275,12 @@ export function markOf(file: Pick<LibraryFile, "filename" | "key" | "kind" | "mi
 /**
  * Whether a file's description says more than its name.
  *
- * Files dropped on the Connect page get a description that only repeats
- * the file name; showing it adds nothing.
+ * A file added without a description gets its name for one, and files dropped
+ * on the Connect page something close to it; showing that adds nothing.
  */
 export function describes(file: LibraryFile): boolean {
   const text = (file.description || "").trim();
-  if (!text) return false;
+  if (!text || text === file.filename) return false;
   if (file.dropped) {
     if (text.startsWith("Jumpstart source file:")) return false;
     if (file.filename && text.endsWith(file.filename)) return false;

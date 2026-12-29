@@ -21,6 +21,7 @@ import base64
 import binascii
 import re
 from datetime import UTC, datetime
+from urllib.parse import quote, urlencode
 
 from asyncpg import UniqueViolationError
 
@@ -820,10 +821,10 @@ async def store_file(
     caller: Caller,
     reason: str,
     space: str,
-    filename: str,
-    data_base64: str,
-    mime: str,
-    description: str,
+    filename: str = "",
+    data_base64: str | None = None,
+    mime: str = "",
+    description: str = "",
     engram: str | None = None,
     folder: str | None = None,
     tags: list[str] | None = None,
@@ -831,13 +832,14 @@ async def store_file(
     """Keep a document or an image, with a description to find it by.
 
     The description is what later conversations see and search, so it is
-    required.
+    required. An assistant that cannot send the bytes leaves them out:
+    nothing is stored, and it gets a link where the person adds the file.
 
     :param caller: who is calling
     :param reason: why, in the caller's words
     :param space: the caller's name for the space
     :param filename: the file's own name, with its extension
-    :param data_base64: the file's bytes, base64-encoded
+    :param data_base64: the file's bytes, base64-encoded; None asks for a link
     :param mime: its content type, such as ``application/pdf``
     :param description: what is in the file, concretely
     :param engram: the path of an engram in the same space the file belongs
@@ -848,10 +850,101 @@ async def store_file(
         takes), ``filename``, ``mime``, ``size`` and ``status``, and ``tags`` if any; with reading
         of files switched on, also ``text``: ``waiting`` when Reef will read
         the text inside the file, ``not_read`` when it does not read that
-        kind
+        kind. Without bytes: ``space``, ``status`` (``needs_upload``) and
+        ``upload_url``
+    :raises MethodError: ``description_required``, ``invalid_base64``,
+        ``file_bytes_required``, or what :func:`keep_file` refuses
+    """
+    if not description.strip():
+        raise MethodError("description_required")
+    if data_base64 is None:
+        async with transaction_scope():
+            await arm(caller.principal)
+            with refusals():
+                await resolve_writable_space(caller.principal, space)
+        return {
+            "space": space,
+            "status": "needs_upload",
+            "upload_url": _upload_url(space, description, engram, folder, tags),
+        }
+    try:
+        data = base64.b64decode(data_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise MethodError("invalid_base64") from None
+    return await keep_file(
+        caller.principal,
+        space,
+        data,
+        filename=filename,
+        mime=mime,
+        description=description,
+        engram=engram,
+        folder=folder,
+        tags=tags,
+    )
+
+
+def _upload_url(
+    space: str,
+    description: str,
+    engram: str | None,
+    folder: str | None,
+    tags: list[str] | None,
+) -> str:
+    """Build the address where the person adds the file, with its details.
+
+    The details follow the ``#``, which a browser never sends: a description
+    says what is in a private file, and addresses end up in server logs. The
+    link gives no access. The page only fills in a form.
+
+    :param space: the person's name for the space
+    :param description: what is in the file
+    :param engram: the path of the engram it belongs to
+    :param folder: the folder it goes in
+    :param tags: its tags
+    :returns: the address
+    :raises MethodError: ``file_bytes_required`` on a Reef without an address
+    """
+    base = get_settings().web.base_url.rstrip("/")
+    if not base:
+        raise MethodError("file_bytes_required")
+    details = [("space", space), ("description", description.strip())]
+    details += [
+        (name, value)
+        for name, value in (("engram", engram), ("folder", folder))
+        if value
+    ]
+    details += [("tag", tag) for tag in tags or []]
+    return f"{base}/app/add#{urlencode(details, quote_via=quote)}"
+
+
+async def keep_file(
+    principal: Principal,
+    space: str,
+    data: bytes,
+    *,
+    filename: str,
+    mime: str,
+    description: str,
+    engram: str | None = None,
+    folder: str | None = None,
+    tags: list[str] | None = None,
+) -> dict:
+    """Check a file and store it, for an assistant or for the web app.
+
+    :param principal: who keeps it
+    :param space: their name for the space
+    :param data: the file's bytes
+    :param filename: the file's own name, with its extension
+    :param mime: its content type
+    :param description: what is in the file
+    :param engram: the path of an engram in the same space it belongs to
+    :param folder: folder path; missing folders are created
+    :param tags: its tags, if any
+    :returns: what :func:`store_file` returns for a stored file
     :raises MethodError: ``invalid_filename``, ``invalid_mime``,
-        ``description_required``, ``invalid_base64``, ``file_too_large``,
-        ``tag_too_long``, ``too_many_tags``, ``unknown_space`` or ``read_only``
+        ``file_too_large``, ``invalid_folder``, ``tag_too_long``,
+        ``too_many_tags``, ``unknown_space`` or ``read_only``
     """
     filename = filename.strip()
     if not filename or len(filename) > FILENAME_CHARS:
@@ -861,12 +954,6 @@ async def store_file(
     # as the content type, and signed into a download URL.
     if len(mime) > MIME_CHARS or not MIME_RE.fullmatch(mime):
         raise MethodError("invalid_mime")
-    if not description.strip():
-        raise MethodError("description_required")
-    try:
-        data = base64.b64decode(data_base64, validate=True)
-    except (binascii.Error, ValueError):
-        raise MethodError("invalid_base64") from None
     limit = get_settings().files.max_bytes
     if len(data) > limit:
         raise MethodError(
@@ -876,7 +963,7 @@ async def store_file(
         )
     with refusals():
         attachment = await add_attachment(
-            caller.principal,
+            principal,
             space,
             data,
             mime,
@@ -891,7 +978,7 @@ async def store_file(
     from reef.folders import folder_paths
 
     async with transaction_scope():
-        await arm(caller.principal)
+        await arm(principal)
         paths = await folder_paths([attachment.space_id])
         kept = await tags_of([attachment.id])
     stored = {

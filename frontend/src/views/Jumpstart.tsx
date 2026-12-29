@@ -1,6 +1,7 @@
 /** Personal file drop and its progress, shown as a step on Connect. */
 import { useEffect, useRef, useState } from "react";
 import { apiGet, apiSend, ApiError } from "../api";
+import { droppedFiles } from "../droppedFiles";
 import { announceFoldersChanged } from "../useFolders";
 
 type DroppedFile = { name: string; mime: string; size: number; item: number; state: string; reason: string; ref: string | null; retryable: boolean; initial_embedding_spent: boolean };
@@ -53,29 +54,6 @@ export function messageFor(batches: Batch[]): string {
 /** Count the files of all batches per outcome, in one line. */
 export function summaryOfAll(batches: Batch[]): string {
   return summaryOf({ id: "", label: "", files: batches.flatMap(batch => batch.files) });
-}
-
-/** Read every file of a dropped folder, including its subfolders. */
-async function filesOf(entry: FileSystemEntry): Promise<File[]> {
-  if (entry.isFile) {
-    return [await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject))];
-  }
-  const reader = (entry as FileSystemDirectoryEntry).createReader();
-  const found: File[] = [];
-  // A folder is read in portions; an empty portion means it is done.
-  for (;;) {
-    const portion = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
-    if (!portion.length) return found;
-    for (const child of portion) found.push(...await filesOf(child));
-  }
-}
-
-/** Collect what was dragged in: loose files and the contents of folders. */
-async function droppedFiles(transfer: DataTransfer): Promise<File[]> {
-  // Entries must be taken before the first await; the browser clears them after.
-  const entries = Array.from(transfer.items ?? []).map(item => item.webkitGetAsEntry?.()).filter(entry => entry != null);
-  if (!entries.length) return Array.from(transfer.files);
-  return (await Promise.all(entries.map(filesOf))).flat();
 }
 
 /**
