@@ -4,13 +4,16 @@ removal).
 
 Every route goes through :func:`api`, which opens the request's single
 transaction, resolves the principal (including the dev fallback), enforces
-CSRF on mutations, maps domain exceptions onto the Global Constraints error
-table, and renews the session cookie on success.
+CSRF on browser mutations, maps domain exceptions onto the Global Constraints
+error table, and renews browser sessions on success. Binary CLI uploads use
+verified bearer credentials instead of cookies.
 """
 
+import asyncio
 import base64
 import binascii
 import json
+import time
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from dataclasses import asdict
@@ -26,6 +29,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
 from reef import (
+    calllog,
     dreams,
     filetext,
     folders,
@@ -84,7 +88,7 @@ from reef.invitations import (
 )
 from reef.limits import FILENAME_CHARS, TAG_BATCH_WEB
 from reef.links import RelationRefused
-from reef.methods import MESSAGES, Caller, MethodError
+from reef.methods import MESSAGES, Caller, MethodError, outcome_of
 from reef.methods.artifacts import read_artifact, undo_artifact
 from reef.methods.capture import keep_file
 from reef.methods.tagging import change_tags
@@ -206,7 +210,6 @@ def _optional_tags(payload: dict, key: str = "tags") -> list[str] | None:
 _FOR_PEOPLE = {
     "invalid_filename": f"The file name is empty or longer than {FILENAME_CHARS} characters.",
     "invalid_mime": "Reef does not recognise this type of file.",
-    "file_too_large": "This file is larger than Reef keeps.",
     "read_only": "You can read this space, but not change it.",
     "nothing_to_undo": "This is already the current version.",
     "no_such_version": "This version does not exist.",
@@ -1679,6 +1682,7 @@ async def _add_file(request: Request, principal: Principal) -> dict:
             value = form.get(field)
             return value.strip() if isinstance(value, str) else ""
 
+        request.state.upload_reason = text("reason")
         return await keep_file(
             principal,
             space,
@@ -1695,6 +1699,41 @@ async def _add_file(request: Request, principal: Principal) -> dict:
         )
     finally:
         await form.close()
+
+
+async def _upload_file(request: Request, principal: Principal) -> dict:
+    """Keep the CLI's private call history when bytes arrive outside MCP.
+
+    :param request: a binary form from an authenticated CLI
+    :param principal: the provider-verified identity
+    :returns: the stored file, with the same shape as store_file
+    """
+    started = time.perf_counter()
+    outcome, returned = "ok", 0
+    cancelled = False
+    try:
+        result = await _add_file(request, principal)
+        returned = 1
+    except asyncio.CancelledError:
+        cancelled = True
+        raise
+    except Exception as error:
+        outcome = outcome_of(error)
+        raise
+    finally:
+        if not cancelled:
+            await calllog.record(
+                principal,
+                session_id=None,
+                writer="assistant",
+                method="store_file",
+                reason=getattr(request.state, "upload_reason", ""),
+                duration_ms=round((time.perf_counter() - started) * 1000),
+                returned=returned,
+                outcome=outcome,
+            )
+    await onboarding.successful_call(principal, False)
+    return result
 
 
 async def _move_items(request: Request, principal: Principal) -> dict:
@@ -1968,7 +2007,7 @@ def register_api_routes(mcp) -> None:
         api(_add_file, own_transactions=True)
     )
     mcp.custom_route("/api/uploads/{space}", methods=["POST"])(
-        api(_add_file, own_transactions=True, bearer_only=True)
+        api(_upload_file, own_transactions=True, bearer_only=True)
     )
     mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(
         api(_leave_space, retry_on_deadlock=True)

@@ -53,9 +53,9 @@ test("a failed upload is not retried automatically", async (t) => {
   const file = join(dir, "original.bin");
   writeFileSync(file, "original bytes");
   let calls = 0;
-  const fetcher: typeof fetch = async () => { calls++; return new Response("", { status: 413 }); };
+  const fetcher: typeof fetch = async () => { calls++; return Response.json({ detail: "Reef keeps files of at most 100,000,000 bytes." }, { status: 400 }); };
   await assert.rejects(uploadFile("https://example.test/mcp", "token", file, {
     space: "personal", mime: "application/octet-stream", description: "An original",
-  }, fetcher), /HTTP 413/);
+  }, fetcher), /100,000,000 bytes.*HTTP 400/);
   assert.equal(calls, 1);
 });

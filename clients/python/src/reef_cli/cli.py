@@ -998,6 +998,13 @@ async def upload_file(
             f"Upload did not complete ({type(error).__name__}). Check Reef before retrying."
         ) from error
     if response.status_code != 200:
+        try:
+            refusal = response.json()
+        except ValueError:
+            refusal = {}
+        detail = refusal.get("detail") if isinstance(refusal, dict) else None
+        if isinstance(detail, str):
+            raise CLIError(f"{detail[:500]} (HTTP {response.status_code})")
         raise CLIError(
             f"Upload refused (HTTP {response.status_code}). Use Reef's Add files page or check the server version."
         )

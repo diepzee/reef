@@ -22,8 +22,12 @@ export async function uploadFile(
   } catch {
     throw new Error("Upload did not complete. Check Reef before retrying.");
   }
-  if (response.status !== 200)
+  if (response.status !== 200) {
+    const refusal = await response.json().catch(() => null);
+    if (typeof refusal?.detail === "string")
+      throw new Error(`${refusal.detail.slice(0, 500)} (HTTP ${response.status})`);
     throw new Error(`Upload refused (HTTP ${response.status}). Use Reef's Add files page or check the server version.`);
+  }
   const data = await response.json();
   return {
     content: [{ type: "text", text: JSON.stringify(data) }],

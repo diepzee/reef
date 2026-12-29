@@ -47,16 +47,20 @@ async def upload_api(graph):
 
 
 async def test_binary_upload_keeps_100_mb_and_metadata_without_browser_session(
-    upload_api, stored, seed
+    upload_api, stored, seed, monkeypatch
 ):
     """The actual HTTP route accepts the full ceiling using a verified token."""
     api, _owner = upload_api
+    from reef.config import get_settings
+
+    monkeypatch.setattr(get_settings().calls, "log", True)
     data = b"binary-original\x00".ljust(100_000_000, b"x")
     response = await api.post(
         "/api/uploads/personal",
         files={"file": ("original.bin", data, "application/octet-stream")},
         data={
             "description": "A whole original",
+            "reason": "keep the original intact",
             "folder": "Work/Originals",
             "tags": ["original", "work"],
         },
@@ -70,6 +74,13 @@ async def test_binary_upload_keeps_100_mb_and_metadata_without_browser_session(
     assert stored[kept["key"]] == data
     assert "set-cookie" not in response.headers
     assert await seed.fetchval("SELECT count(*) FROM browser_sessions") == 0
+    logged = await seed.fetchrow("SELECT method, writer, reason, outcome FROM call_log")
+    assert dict(logged) == {
+        "method": "store_file",
+        "writer": "assistant",
+        "reason": "keep the original intact",
+        "outcome": "ok",
+    }
 
 
 @pytest.mark.parametrize("token", [None, "wrong-token"])

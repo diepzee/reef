@@ -97,7 +97,8 @@ async def test_large_file_uses_binary_http_with_existing_token(
     assert json.loads(capsys.readouterr().out)["data"]["size"] == 25_000_001
 
 
-async def test_large_upload_never_follows_a_redirect_or_retries(monkeypatch, tmp_path):
+@pytest.mark.parametrize("status", [307, 400])
+async def test_large_upload_never_follows_a_redirect_or_retries(tmp_path, status):
     """A different URL must never receive the credential or file automatically."""
     from reef_cli.cli import upload_file
 
@@ -110,10 +111,18 @@ async def test_large_upload_never_follows_a_redirect_or_retries(monkeypatch, tmp
 
     def redirect(request):
         calls.append(request)
-        return httpx.Response(307, headers={"location": "https://other.example/upload"})
+        return httpx.Response(
+            status,
+            headers={"location": "https://other.example/upload"},
+            json={"detail": "Reef keeps files of at most 100,000,000 bytes."}
+            if status == 400
+            else {},
+        )
 
-    with pytest.raises(CLIError, match="HTTP 307"):
+    with pytest.raises(CLIError, match=f"HTTP {status}") as refusal:
         await upload_file(args, "secret", transport=httpx.MockTransport(redirect))
+    if status == 400:
+        assert "100,000,000 bytes" in str(refusal.value)
     assert len(calls) == 1
 
 
