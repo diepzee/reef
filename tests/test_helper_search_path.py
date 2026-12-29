@@ -170,9 +170,9 @@ def test_no_helper_names_a_table_without_its_schema() -> None:
         r"(?s)(CREATE OR REPLACE FUNCTION public\.reef_\w+\(.*?\$reef\$.*?\$reef\$)"
     )
     assert (
-        len(helpers) == 75
-    )  # Includes storage helpers, folder mirrors and the engram-tag guard.
-    assert sum(" RETURNS trigger" in statement for statement in helpers) == 18
+        len(helpers) == 82
+    )  # Includes the seven quota helpers, four of which are triggers.
+    assert sum(" RETURNS trigger" in statement for statement in helpers) == 22
     tables = "|".join(sorted(table._meta.tablename for table in TABLES))
     bare = re.compile(rf"(?<![\w.])(?:{tables}|reef_\w+\s*\()(?!\w)")
     found = {}

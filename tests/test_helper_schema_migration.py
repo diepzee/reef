@@ -49,6 +49,10 @@ DATA = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_25t02_00_00_000000"
 )
 USE = importlib.import_module("reef.piccolo_migrations.reef_2026_12_25t14_00_00_000000")
+STORAGE = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_29t22_00_00_000000"
+)
+
 DATABASE = "reef_helper_schema_drill"
 PREVIOUS = "2026-12-13T10:00:00:000000"
 OLD_PATH = ["search_path=pg_catalog, public, pg_temp"]
@@ -204,6 +208,14 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         )
         assert previous_helpers <= deployed
         deployed = (deployed - previous_helpers) | current_helpers
+    # The one-use backfill helper is dropped in this same migration.
+    deployed |= {
+        statement
+        for statement in STORAGE.STATEMENTS
+        if statement.startswith("CREATE OR REPLACE FUNCTION")
+        and " RETURNS trigger" not in statement
+        and "reef_storage_backfill()" not in statement
+    }
     assert deployed == declared
 
 
