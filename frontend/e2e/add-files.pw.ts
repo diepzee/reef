@@ -38,6 +38,47 @@ async function serve(page: Page): Promise<string[]> {
 }
 
 for (const width of [1280, 390]) {
+  test(`Home gives direct access to uploads and new engrams, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const sent = await serve(page);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`${harness.appOrigin}/app`);
+    const actions = page.getByRole("navigation", { name: "Add to Reef" });
+    await expect(actions).toBeInViewport();
+    const search = await page.getByRole("searchbox", { name: "Search everything" }).boundingBox();
+    expect((await actions.boundingBox())!.y).toBeGreaterThan(search!.y);
+    await actions.getByRole("link", { name: "Add files" }).click();
+    await expect(page.getByRole("combobox", { name: "Space" })).toHaveValue("personal");
+    const opening = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Choose files", exact: true }).click();
+    await (await opening).setFiles(PDF);
+    await expect(page.getByRole("combobox", { name: "Space" })).toBeDisabled();
+    expect(sent).toEqual([]);
+    await page.getByRole("button", { name: "Add 1 file" }).click();
+    await expect(page.getByRole("heading", { name: "1 file added to personal" })).toBeVisible();
+    await page.getByRole("link", { name: "back to Home", exact: true }).click();
+    await actions.getByRole("link", { name: "New engram" }).click();
+    await expect(page.getByRole("combobox", { name: "Space" })).toHaveValue("personal");
+    await page.getByRole("textbox", { name: "Path", exact: true }).fill("insurance notes");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "Body", exact: true })).toBeVisible();
+    await page.getByRole("textbox", { name: "Body", exact: true }).fill("Check the policy before the next trip.");
+    let saved: unknown;
+    await page.route("**/api/engrams/personal/insurance-notes.md", (route) => {
+      if (route.request().method() === "PUT") saved = route.request().postDataJSON();
+      return route.fulfill({ json: {
+        space: "personal", path: "insurance-notes.md", title: "Insurance notes", tags: [], version: 1,
+        body: "Check the policy before the next trip.", updated: "2026-12-29T10:00:00", last_editor: null,
+      } });
+    });
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page).toHaveURL(`${harness.appOrigin}/app/s/personal/engram/insurance-notes.md`);
+    expect(saved).toMatchObject({ body: "Check the policy before the next trip.", expected_version: 0 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test(`files are chosen, described and sent, ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await serve(page);

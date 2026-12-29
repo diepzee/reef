@@ -10,6 +10,7 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { useAddFiles, type Place } from "../components/AddFiles";
+import { useWriteSpace, WriteSpace } from "../components/WriteSpace";
 import { useIndex } from "../IndexProvider";
 import { folderHref, useFolders } from "../useFolders";
 
@@ -38,7 +39,29 @@ export default function AddFile() {
     }
   }, []);
   // Another link is another form.
-  return <Form key={details} details={new URLSearchParams(details)} />;
+  return details ? <Form key={details} details={new URLSearchParams(details)} /> : <FromHome />;
+}
+
+/** The same upload panel, with a destination chosen by the person. */
+function FromHome() {
+  const destination = useWriteSpace();
+  const adding = useAddFiles({ space: destination.space }, destination.available);
+  return (
+    <div className="add-file">
+      <h1>Add files</h1>
+      <p>Keep documents, photos and other files in Reef.</p>
+      <WriteSpace {...destination} disabled={adding.busy} />
+      {destination.available && !adding.busy && (
+        <button type="button" className="primary" onClick={adding.choose}>Choose files</button>
+      )}
+      {adding.panel}
+      {adding.done && (
+        <p className="add-file-next">
+          <Link to={folderHref(destination.space, "")}>Open {destination.space}</Link> or <Link to="/">back to Home</Link>.
+        </p>
+      )}
+    </div>
+  );
 }
 
 function Form({ details }: { details: URLSearchParams }) {

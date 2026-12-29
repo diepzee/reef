@@ -860,6 +860,43 @@ a.topbar-crumb:hover {
   letter-spacing: 0;
 }
 
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-6);
+}
+
+.home-actions a.button {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font-size: var(--text-md);
+  box-shadow: none;
+}
+
+.home-actions svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-actions a.home-action-secondary {
+  background: var(--elevated);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+
+.home-actions a.home-action-secondary:hover {
+  background: var(--subtle);
+}
+
+.home-actions a:active {
+  filter: brightness(0.9);
+}
+
 .home-start .shared-with-you h2 {
   color: var(--ink);
   font-size: var(--text-base);
@@ -6178,6 +6215,28 @@ button.add-files-drop {
   max-width: 640px;
 }
 
+.write-space {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 400px;
+  margin: var(--sp-5) 0 var(--sp-6);
+}
+
+.write-space label {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.write-space select {
+  min-width: 0;
+  min-height: 44px;
+}
+
+.write-space p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .add-file h1 {
   margin: 0 0 8px;
   font-size: var(--text-xl);
@@ -6217,7 +6276,8 @@ button.add-files-drop {
 
 @media (max-width: 640px) {
   /* Under 16px, Safari on a phone zooms in on a field that gets the focus. */
-  .add-files textarea {
+  .add-files textarea,
+  .write-space select {
     font-size: 16px;
   }
 

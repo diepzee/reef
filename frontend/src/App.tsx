@@ -40,6 +40,7 @@ function AuthedApp() {
           <Route path="/invited/:spaceId" element={<Invited />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/add" element={<AddFile />} />
+          <Route path="/new" element={<NewEngram />} />
           <Route path="/s/:space" element={<SpaceView />} />
           <Route path="/s/:space/new" element={<NewEngram />} />
           <Route path="/s/:space/engram/*" element={<EngramView />} />

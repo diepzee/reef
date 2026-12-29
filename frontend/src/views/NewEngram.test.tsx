@@ -40,6 +40,14 @@ mock.module("../api", () => ({
   ...wholeApi,
   ApiError: FakeApiError,
   apiGet: (path: string) => {
+    if (path === "/api/folders") return Promise.resolve({
+      max_file_bytes: 1000,
+      spaces: [
+        { space: "personal", writable: true, folders: [] },
+        { space: "trip", writable: true, folders: [] },
+        { space: "club", writable: false, folders: [] },
+      ],
+    });
     sent.push({ method: "GET", path });
     return Promise.resolve({ version: 7, body: "saved text" });
   },
@@ -57,11 +65,12 @@ mock.module("../IndexProvider", () => ({
 
 const { default: NewEngram } = await import("./NewEngram");
 
-function renderNewEngram() {
+function renderNewEngram(address = "/s/trip/new") {
   render(
-    <MemoryRouter initialEntries={["/s/trip/new"]}>
+    <MemoryRouter initialEntries={[address]}>
       <Routes>
         <Route path="/s/:space/new" element={<NewEngram />} />
+        <Route path="/new" element={<NewEngram />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -80,6 +89,22 @@ function submit(): HTMLButtonElement {
 beforeEach(() => {
   sent = [];
   rejectSave = false;
+});
+
+test("Home can create in a chosen writable space, preserving the path when switching", async () => {
+  renderNewEngram("/new");
+  const destination = await screen.findByRole("combobox", { name: "Space" });
+  expect((destination as HTMLSelectElement).value).toBe("personal");
+  expect(screen.queryByRole("option", { name: "club" })).toBeNull();
+  type("packing list");
+  fireEvent.change(destination, { target: { value: "trip" } });
+  expect(screen.getByText("Everyone in trip can see what you add here.")).toBeTruthy();
+  fireEvent.click(submit());
+  expect(screen.queryByRole("combobox", { name: "Space" })).toBeNull();
+  await writeBody("my packing list");
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() => expect(sent.length).toBeGreaterThan(0));
+  expect(sent[0]!.path).toBe("/api/engrams/trip/packing-list.md");
 });
 
 afterEach(cleanup);
