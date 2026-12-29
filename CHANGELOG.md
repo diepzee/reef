@@ -1,3 +1,11 @@
+## [3.14.0](https://github.com/diepzee/reef/compare/v3.13.1...v3.14.0) (2026-12-29)
+
+### Features
+
+* add files from the app, and through a link from an assistant (RUG-224) ([#416](https://github.com/diepzee/reef/issues/416)) ([d21beb9](https://github.com/diepzee/reef/commit/d21beb90b22f037056d0e3352e017f521e73c22d))
+* remember trusted browsers and revoke device access ([#419](https://github.com/diepzee/reef/issues/419)) ([f8de064](https://github.com/diepzee/reef/commit/f8de06474744337702d1e654092846d39d8862ea))
+* shared folders and folder choice from Home ([#418](https://github.com/diepzee/reef/issues/418)) ([fe86ac6](https://github.com/diepzee/reef/commit/fe86ac66450312de925a816a6753783cd94c2c40))
+
 ## [3.13.1](https://github.com/diepzee/reef/compare/v3.13.0...v3.13.1) (2026-12-28)
 
 ### Bug fixes
