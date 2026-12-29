@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { apiGet, apiSend } from "../api";
+import StorageSettings from "../components/StorageSettings";
 
 type Device = {
   id: string;
@@ -113,6 +114,7 @@ export default function Settings() {
         <Link to="/profile">Profile</Link><Link to="/memory">Memory</Link>
         <Link to="/connect">Assistants</Link><Link to="/export">Export your data</Link>
       </nav>
+      <StorageSettings />
       <section aria-labelledby="devices-title">
         <h2 id="devices-title" tabIndex={-1} ref={heading}>Device access</h2>
         <p className="muted">Each browser or installed app has its own sign-in. Remember the ones you trust, and sign out any you no longer use.</p>

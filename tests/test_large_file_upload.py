@@ -7,6 +7,7 @@ import os
 import shutil
 import socket
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -21,6 +22,20 @@ from reef.methods import capture
 from reef.web.routes_api import register_api_routes
 
 SERVER = FastMCP("binary-upload-test", auth=_StubAuth("large-file-owner"))
+
+
+class EmbeddedServer(uvicorn.Server):
+    """The test owns one listener, not pytest's process signal handlers.
+
+    SSE's shutdown watcher discovers Uvicorn through SIGTERM's handler.
+    Letting this embedded server install it makes later ASGI tests inherit
+    its global stopped state after this listener closes.
+    """
+
+    @contextmanager
+    def capture_signals(self):
+        """Leave process signals to the test runner; stop via should_exit."""
+        yield
 
 
 @pytest.fixture
@@ -166,7 +181,7 @@ async def test_real_cli_uploads_a_hundred_mb_over_http(
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
     port = listener.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(SERVER.http_app(), log_level="error"))
+    server = EmbeddedServer(uvicorn.Config(SERVER.http_app(), log_level="error"))
     serving = asyncio.create_task(server.serve(sockets=[listener]))
     process = None
     try:

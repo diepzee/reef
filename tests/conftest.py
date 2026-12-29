@@ -69,6 +69,7 @@ from reef.rls import (
 )
 from reef.search import search_statements
 from reef.share_schema import drop_share_functions, report_statements, share_statements
+from reef.storage_schema import storage_statements
 
 
 @pytest.fixture
@@ -384,6 +385,7 @@ async def schema():
         + comment_statements()
         + data_statements()
         + item_statements()
+        + storage_statements()
         + ONBOARDING_STATEMENTS[2:]
     ):
         await DB._run_in_new_connection(statement)

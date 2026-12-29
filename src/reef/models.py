@@ -148,6 +148,15 @@ class Person(Table, tablename="persons", db=DB):
     jumpstart_first_batch = UUID(null=True, default=None)
 
 
+class AccountStorage(Table, tablename="account_storage", db=DB):
+    """Owner-only usage; counters and allowance are writable only by the database."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, unique=True, on_delete=OnDelete.cascade)
+    used_bytes = BigInt(default=0)
+    limit_bytes = BigInt(default=5_000_000_000)
+
+
 class BrowserSession(Table, tablename="browser_sessions", db=DB):
     """One revocable browser sign-in, owned by exactly one person."""
 
@@ -182,6 +191,7 @@ class Space(Table, tablename="spaces", db=DB):
     # tests/test_migration_chain.py compares the two and fails on any new
     # instance of it.
     owner_person_id = ForeignKey(Person, null=False, on_delete=OnDelete.no_action)
+    storage_bytes = BigInt(default=0)
     allow_outside_model = Boolean(default=False)
     version = Integer(default=0)
 
@@ -924,6 +934,7 @@ class Item(Table, tablename="items", db=DB):
 
     id = UUID(primary_key=True, default=uuid4)
     space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade, index=True)
+    storage_bytes = BigInt(default=0)
     kind = Varchar(length=20, choices=ItemKind)
     tags = Array(base_column=Varchar(), default=list)
     folder_id = ForeignKey(
@@ -1037,6 +1048,7 @@ class ArtifactDataRate(Table, tablename="artifact_data_rates", db=DB):
 TABLES = [
     Person,
     BrowserSession,
+    AccountStorage,
     Space,
     Membership,
     Engram,

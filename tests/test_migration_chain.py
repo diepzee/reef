@@ -40,6 +40,12 @@ from reef.piccolo_migrations.reef_2026_12_29t16_00_00_000000 import (
 from reef.piccolo_migrations.reef_2026_12_29t16_00_00_000000 import (
     STATEMENTS as FOLDERS_STATEMENTS,
 )
+from reef.piccolo_migrations.reef_2026_12_29t22_00_00_000000 import (
+    BACKWARDS as STORAGE_BACKWARDS,
+)
+from reef.piccolo_migrations.reef_2026_12_29t22_00_00_000000 import (
+    STATEMENTS as STORAGE_STATEMENTS,
+)
 from reef.rls import HELPER_SEARCH_PATH
 
 #: Built and dropped per run. Named so a leftover after a hard kill is
@@ -50,6 +56,7 @@ DRILL_DATABASE = "reef_migration_drill"
 #: what ``scripts/provision_authz_role.sql`` gives production. The chain is
 #: entitled to assume this much and no more; anything else it needs, it must
 #: create for itself.
+
 _PROVISION = (
     "ALTER SCHEMA public OWNER TO reef",
     "GRANT CREATE ON SCHEMA public TO reef_authz",
@@ -425,6 +432,7 @@ def _declared(pattern: str) -> set[str]:
         write_token_statements,
     )
     from reef.share_schema import report_statements, share_statements
+    from reef.storage_schema import storage_statements
 
     everything = " ".join(
         enable_statements()
@@ -451,6 +459,7 @@ def _declared(pattern: str) -> set[str]:
         + comment_statements()
         + data_statements()
         + item_statements()
+        + storage_statements()
     )
     return set(re.findall(pattern, everything))
 
@@ -672,7 +681,7 @@ async def test_comment_migration_backfills_existing_grants_and_restores_rights(d
     transaction = connection.transaction()
     await transaction.start()
     try:
-        for statement in BACKWARDS:
+        for statement in STORAGE_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         for person in (owner, recipient):
             await connection.execute(
@@ -764,7 +773,7 @@ async def test_artifact_folder_migration_keeps_artifacts_both_ways(drilled):
     transaction = connection.transaction()
     await transaction.start()
     try:
-        for statement in FOLDERS_BACKWARDS + BACKWARDS:
+        for statement in STORAGE_BACKWARDS + FOLDERS_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         await connection.execute(
             "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
@@ -922,7 +931,9 @@ async def test_item_migration_copies_what_there_is_both_ways(drilled):
         # The owner of the tables migrates, and row security binds it. A
         # superuser would copy the rows also when the migration could not.
         await connection.execute("SET LOCAL ROLE reef")
-        for statement in FOLDERS_BACKWARDS + TAGS_BACKWARDS + BACKWARDS:
+        for statement in (
+            STORAGE_BACKWARDS + FOLDERS_BACKWARDS + TAGS_BACKWARDS + BACKWARDS
+        ):
             await connection.execute(statement)
         assert await connection.fetchval("SELECT to_regclass('items')") is None
         await connection.execute("RESET ROLE")
@@ -1020,7 +1031,7 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, step, first,
     ]
     running = None
     try:
-        await migrate(migrator, FOLDERS_BACKWARDS + TAGS_BACKWARDS)
+        await migrate(migrator, STORAGE_BACKWARDS + FOLDERS_BACKWARDS + TAGS_BACKWARDS)
         if step == "items":
             await migrate(migrator, BACKWARDS)
         async with saver.transaction():
@@ -1039,7 +1050,10 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, step, first,
     finally:
         if running is not None:
             await asyncio.wait([running])
-        await migrate(migrator, STATEMENTS + TAGS_STATEMENTS + FOLDERS_STATEMENTS)
+        await migrate(
+            migrator,
+            STATEMENTS + TAGS_STATEMENTS + FOLDERS_STATEMENTS + STORAGE_STATEMENTS,
+        )
         for connection in (saver, migrator, watcher):
             await connection.close()
 
@@ -1066,7 +1080,7 @@ async def test_tag_migration_copies_the_tags_of_engrams_both_ways(drilled):
     await transaction.start()
     try:
         await connection.execute("SET LOCAL ROLE reef")
-        for statement in FOLDERS_BACKWARDS + BACKWARDS:
+        for statement in STORAGE_BACKWARDS + FOLDERS_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         await connection.execute("RESET ROLE")
         await connection.execute(
@@ -1123,7 +1137,7 @@ async def test_shared_folder_migration_preserves_filing_and_guards_rollback(dril
     await transaction.start()
     try:
         await connection.execute("SET LOCAL ROLE reef")
-        for statement in FOLDERS_BACKWARDS:
+        for statement in STORAGE_BACKWARDS + FOLDERS_BACKWARDS:
             await connection.execute(statement)
         await connection.execute("RESET ROLE")
         await connection.execute(
@@ -1208,6 +1222,93 @@ async def test_shared_folder_migration_preserves_filing_and_guards_rollback(dril
                 "SELECT count(*) FROM engrams WHERE id=$1", engram
             )
             == 1
+        )
+    finally:
+        await transaction.rollback()
+        await connection.close()
+
+
+async def test_storage_migration_backfills_large_existing_accounts_and_rolls_back(
+    drilled,
+):
+    """Existing content survives both directions, including more than 5 GB."""
+    from uuid import uuid4
+
+    from reef.piccolo_migrations.reef_2026_12_29t22_00_00_000000 import STATEMENTS
+
+    connection = await asyncpg.connect(
+        _admin_dsn(DRILL_DATABASE), statement_cache_size=0
+    )
+    transaction = connection.transaction()
+    await transaction.start()
+    owner, space, note = (uuid4() for _ in range(3))
+    try:
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in STORAGE_BACKWARDS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        await connection.execute(
+            "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
+            owner,
+            f"{owner}@example.test",
+        )
+        await connection.execute(
+            "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,'large','personal',$2)",
+            space,
+            owner,
+        )
+        await connection.execute(
+            "INSERT INTO memberships(person_id,space_id,role,alias) VALUES($1,$2,'member','personal')",
+            owner,
+            space,
+        )
+        await connection.execute(
+            "INSERT INTO engrams(id,space_id,path,title,body) VALUES($1,$2,'note.md','Note','éé')",
+            note,
+            space,
+        )
+        for _ in range(3):
+            await connection.execute(
+                "INSERT INTO attachments(id,space_id,object_key,filename,mime,byte_size,description,status) VALUES($1,$2,$3,'old.bin','application/octet-stream',2000000000,'Old file','ready')",
+                uuid4(),
+                space,
+                str(uuid4()),
+            )
+        # The migration itself runs with the real schema owner's rights.
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in STATEMENTS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        row = await connection.fetchrow(
+            "SELECT used_bytes,limit_bytes FROM account_storage WHERE person_id=$1",
+            owner,
+        )
+        assert tuple(row) == (6_000_000_004, 5_000_000_000)
+        assert (
+            await connection.fetchval("SELECT body FROM engrams WHERE id=$1", note)
+            == "éé"
+        )
+        await connection.execute("UPDATE engrams SET body='é' WHERE id=$1", note)
+        assert (
+            await connection.fetchval(
+                "SELECT used_bytes FROM account_storage WHERE person_id=$1", owner
+            )
+            == 6_000_000_002
+        )
+        # Counters are 64-bit, and a rollback removes only quota machinery.
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in STORAGE_BACKWARDS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        assert (
+            await connection.fetchval(
+                "SELECT count(*) FROM attachments WHERE space_id=$1", space
+            )
+            == 3
+        )
+        assert (
+            await connection.fetchval("SELECT body FROM engrams WHERE id=$1", note)
+            == "é"
         )
     finally:
         await transaction.rollback()

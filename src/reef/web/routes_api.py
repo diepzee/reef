@@ -61,7 +61,12 @@ from reef.artifacts import (
 from reef.attachments import S3ObjectStore, erase_objects, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
-from reef.db import TransactionBusy, retry_deadlock, transaction_scope
+from reef.db import (
+    StorageLimitExceeded,
+    TransactionBusy,
+    retry_deadlock,
+    transaction_scope,
+)
 from reef.engrams import (
     EngramNotFound,
     EngramTooLarge,
@@ -92,7 +97,15 @@ from reef.methods import MESSAGES, Caller, MethodError, outcome_of
 from reef.methods.artifacts import read_artifact, undo_artifact
 from reef.methods.capture import keep_file
 from reef.methods.tagging import change_tags
-from reef.models import AccessKind, BrowserSession, CallLog, Engram, Membership, Person
+from reef.models import (
+    AccessKind,
+    BrowserSession,
+    CallLog,
+    Engram,
+    Membership,
+    Person,
+    Space,
+)
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
 from reef.spaces import (
@@ -387,10 +400,19 @@ def api(
         except ArtifactRefused:
             # Only a deletion raises it here, for an artifact that is not there.
             return JSONResponse({"error": "not_found"}, status_code=404)
+        except StorageLimitExceeded as error:
+            return JSONResponse(
+                {"error": "storage_limit", "detail": str(error)}, status_code=409
+            )
         except MethodError as error:
             if error.code in ("artifact_not_found", "not_found", "unknown_space"):
                 return JSONResponse({"error": "not_found"}, status_code=404)
-            status = {"read_only": 403, "version_conflict": 409, "private_content": 409}
+            status = {
+                "storage_limit": 409,
+                "read_only": 403,
+                "version_conflict": 409,
+                "private_content": 409,
+            }
             return JSONResponse(
                 {
                     "error": error.code,
@@ -521,6 +543,13 @@ def _device_signed_out(request: Request) -> dict:
         )
         result["logout_url"] = f"{WORKOS_LOGOUT_URL}?{query}"
     return result
+
+
+async def _storage(request: Request, principal: Principal) -> dict:
+    """Show only this person's own storage totals, never another owner's."""
+    from reef.storage import account_usage
+
+    return await account_usage(principal)
 
 
 async def _me(request: Request, principal: Principal) -> dict:
@@ -1549,7 +1578,23 @@ async def _list_folders(request: Request, principal: Principal) -> dict:
     """
     space = request.query_params.get("space") or None
     listed = await folders.list_folders(principal, space=space)
-    return {**listed, "max_file_bytes": get_settings().files.max_bytes}
+    from reef.storage import account_usage
+
+    aliases = await alias_map(principal)
+    owned = await Space.select(Space.id).where(
+        Space.owner_person_id == principal.person_id
+    )
+    usage = await account_usage(principal)
+    return {
+        **listed,
+        "max_file_bytes": get_settings().files.max_bytes,
+        "storage": {
+            **usage,
+            "owned_spaces": [
+                aliases[row["id"]] for row in owned if row["id"] in aliases
+            ],
+        },
+    }
 
 
 async def _create_folder(request: Request, principal: Principal) -> dict:
@@ -1898,6 +1943,7 @@ def register_api_routes(mcp) -> None:
     register_jumpstart_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
+    mcp.custom_route("/api/me/storage", methods=["GET"])(api(_storage))
     mcp.custom_route("/api/me/devices", methods=["GET"])(api(_devices))
     mcp.custom_route("/api/me/devices/current", methods=["PATCH"])(
         api(_remember_device)

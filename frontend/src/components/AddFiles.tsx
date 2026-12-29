@@ -84,7 +84,7 @@ export function useAddFiles(place: Place, mayAdd: boolean): {
   done: boolean;
   panel: ReactNode;
 } {
-  const { maxFileBytes } = useFolders();
+  const { maxFileBytes, storage } = useFolders();
   const [rows, setRows] = useState<Row[]>([]);
   // The place the panel was opened for; walking on must not redirect the files.
   const [target, setTarget] = useState(place);
@@ -272,6 +272,9 @@ export function useAddFiles(place: Place, mayAdd: boolean): {
           <h2 id="add-files-title" ref={heading} tabIndex={-1}>
             {done ? `${count(kept)} added to ${where}` : `Add to ${where}`}
           </h2>
+          {!done && storage && <p className="muted">{storage.owned_spaces.includes(target.space)
+            ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(storage.remaining_bytes / 1_000_000_000)} GB available in your account.`
+            : "This uses the space owner’s storage allowance."}</p>}
           {!done && target.space !== "personal" && (
             <p className="add-files-who">Everyone in {target.space} can see what you add here.</p>
           )}
