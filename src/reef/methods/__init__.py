@@ -186,8 +186,8 @@ MESSAGES = {
         "file. Send the file's bytes in data_base64."
     ),
     "file_too_large": (
-        "This file is larger than Reef keeps. Send a smaller file, or only "
-        "the part that matters."
+        "This file is larger than Reef keeps. Keep the original intact; "
+        "do not split it into parts to bypass the limit."
     ),
     "not_found": (
         "Reef has nothing there that this person can read. Check the path or "

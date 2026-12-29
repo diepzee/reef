@@ -249,12 +249,15 @@ def api(
     *,
     retry_on_deadlock: bool = False,
     own_transactions: bool = False,
+    bearer_only: bool = False,
 ) -> Callable:
     """Wrap a handler with transaction, auth, CSRF, errors, and renewal.
 
     :param handler: async ``(request, principal) -> Response | dict``
     :param retry_on_deadlock: retry the complete request transaction once
     :param own_transactions: let file storage commit its own two transactions
+    :param bearer_only: require the serving provider's verified bearer token,
+        ignoring browser cookies and never creating or renewing a browser session
     :returns: a Starlette-compatible endpoint
     """
 
@@ -264,11 +267,20 @@ def api(
         :param request: the incoming request
         :returns: the mapped response
         """
-        try:
-            require_csrf(request)
-        except CsrfRejected:
-            return JSONResponse({"error": "csrf"}, status_code=403)
-        session = session_from_request(request)
+        bearer = None
+        if bearer_only:
+            from reef.web.routes_test_account import principal_from_bearer
+
+            try:
+                bearer = await principal_from_bearer(request)
+            except AccessDenied:
+                return JSONResponse({"error": "unauthenticated"}, status_code=401)
+        else:
+            try:
+                require_csrf(request)
+            except CsrfRejected:
+                return JSONResponse({"error": "csrf"}, status_code=403)
+        session = None if bearer_only else session_from_request(request)
 
         async def run() -> tuple[Principal, int, Response | dict]:
             """Resolve identity and run the handler in a fresh transaction.
@@ -278,7 +290,7 @@ def api(
             epoch = 0
             async with transaction_scope():
                 try:
-                    principal = principal_from_request(request)
+                    principal = bearer or principal_from_request(request)
                 except _DevFallback as fallback:
                     identity = await person_by_email(fallback.email)
                     if identity is None:
@@ -296,20 +308,26 @@ def api(
                     # (revoked since sealing). One lookup answers both: None
                     # means the row is gone, and a moved-on epoch means every
                     # token sealed before the bump is finished.
-                    current = await person_session_epoch(principal.person_id)
-                    if current is None or session is None or current != session.epoch:
-                        raise Unauthenticated from None
-                    epoch = current
+                    if not bearer_only:
+                        current = await person_session_epoch(principal.person_id)
+                        if (
+                            current is None
+                            or session is None
+                            or current != session.epoch
+                        ):
+                            raise Unauthenticated from None
+                        epoch = current
                 # Armed before the handler rather than inside it, so a handler
                 # that reads an identity table sees the same principal every
                 # other query does. Handlers that call resolve_space re-arm
                 # with the identical value, which is a no-op.
                 await arm(principal)
-                request.state.device = (
-                    await devices.resolve_device(principal, request, session)
-                    if session
-                    else await devices.create_device(principal, request, epoch)
-                )
+                if not bearer_only:
+                    request.state.device = (
+                        await devices.resolve_device(principal, request, session)
+                        if session
+                        else await devices.create_device(principal, request, epoch)
+                    )
                 if not own_transactions:
                     result = await handler(request, principal)
             if own_transactions:
@@ -416,6 +434,8 @@ def api(
                 {"error": "space_error", "detail": str(error)}, status_code=400
             )
         response = result if isinstance(result, Response) else JSONResponse(result)
+        if bearer_only:
+            return response
         if response.headers.get(_ACCOUNT_DELETED_HEADER) == "1":
             del response.headers[_ACCOUNT_DELETED_HEADER]
             clear_session_cookie(response)
@@ -1610,14 +1630,15 @@ async def _bounded(request: Request, maximum: int) -> AsyncIterator[bytes]:
     :param request: the incoming request, with or without a stated length
     :param maximum: the most bytes to accept
     :returns: the body, piece by piece
-    :raises BadRequest: as soon as more has arrived
+    :raises MultiPartException: as soon as more has arrived, so the parser
+        closes any temporary files before the error becomes a 400 response
     """
     seen = 0
     async for chunk in request.stream():
         seen += len(chunk)
         if seen > maximum:
             limit = get_settings().files.max_bytes
-            raise BadRequest(f"Reef keeps files of at most {limit:,} bytes.")
+            raise MultiPartException(f"Reef keeps files of at most {limit:,} bytes.")
         yield chunk
 
 
@@ -1639,7 +1660,9 @@ async def _add_file(request: Request, principal: Principal) -> dict:
         form = await MultiPartParser(
             request.headers, body, max_files=1, max_fields=100
         ).parse()
-    except (MultiPartException, ValueError, KeyError):
+    except MultiPartException as error:
+        raise BadRequest(error.message) from None
+    except (ValueError, KeyError):
         raise BadRequest("Send a form with one file.") from None
     try:
         file = form.get("file")
@@ -1943,6 +1966,9 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/spaces/{space}/files", methods=["POST"])(
         api(_add_file, own_transactions=True)
+    )
+    mcp.custom_route("/api/uploads/{space}", methods=["POST"])(
+        api(_add_file, own_transactions=True, bearer_only=True)
     )
     mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(
         api(_leave_space, retry_on_deadlock=True)

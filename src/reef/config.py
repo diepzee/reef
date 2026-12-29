@@ -90,7 +90,7 @@ class FileSettings(BaseSettings):
     access_key: str = Field("", description="The bucket's access key. Secret.")
     secret_key: str = Field("", description="The bucket's secret key. Secret.")
     max_bytes: int = Field(
-        25_000_000,
+        100_000_000,
         ge=1,
         validation_alias=f"{PREFIX}FILE_MAX_BYTES",
         description="The largest file that may be stored.",

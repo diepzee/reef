@@ -1517,7 +1517,7 @@ def _lift_transport_body_limit() -> None:
 
     The MCP SDK's session manager 413s any request body over 4 MiB before
     reef sees it, silently capping uploads far below ``file_max_bytes`` —
-    a 25MB file arrives as ~34MB of base64-encoded JSON and never reaches
+    a 100MB file arrives as ~134MB of base64-encoded JSON and never reaches
     the tool. FastMCP constructs the manager itself and offers no way to
     pass ``max_request_body_size`` through, so the default is injected at
     the SDK base class; ``setdefault`` keeps any explicitly passed value

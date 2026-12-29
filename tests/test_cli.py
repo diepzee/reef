@@ -46,6 +46,77 @@ class FakeClient:
         type(self).calls.append(("ping",))
 
 
+async def test_large_file_uses_binary_http_with_existing_token(
+    monkeypatch, tmp_path, capsys
+):
+    """Large originals are streamed without base64, keeping the CLI result shape."""
+    monkeypatch.setenv("REEF_ACCESS_TOKEN", "upload-token")
+    monkeypatch.setenv("REEF_CONFIG_DIR", str(tmp_path / "config"))
+    path = tmp_path / "large.bin"
+    with path.open("wb") as file:
+        file.write(b"original marker")
+        file.truncate(25_000_001)
+    FakeClient.calls = []
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        assert str(request.url) == "https://example.test/api/uploads/personal"
+        assert request.headers["authorization"] == "Bearer upload-token"
+        assert request.headers["content-type"].startswith("multipart/form-data;")
+        assert b"original marker" in request.content
+        assert b"data_base64" not in request.content
+        assert b'filename="large.bin"' in request.content
+        assert b"Work/Originals" in request.content
+        assert b"archive" in request.content
+        return httpx.Response(
+            200, json={"status": "ready", "size": path.stat().st_size}
+        )
+
+    args = build_parser().parse_args(
+        [
+            "--url",
+            "https://example.test/mcp",
+            "store-file",
+            "personal",
+            str(path),
+            "--description",
+            "An original",
+            "--folder",
+            "Work/Originals",
+            "--tag",
+            "archive",
+        ]
+    )
+    assert (
+        await run(args, client_class=FakeClient, transport=httpx.MockTransport(handle))
+        == 0
+    )
+    assert len(requests) == 1
+    assert [call[0] for call in FakeClient.calls] == ["connect"]
+    assert json.loads(capsys.readouterr().out)["data"]["size"] == 25_000_001
+
+
+async def test_large_upload_never_follows_a_redirect_or_retries(monkeypatch, tmp_path):
+    """A different URL must never receive the credential or file automatically."""
+    from reef_cli.cli import upload_file
+
+    path = tmp_path / "a.bin"
+    path.write_bytes(b"private bytes")
+    args = build_parser().parse_args(
+        ["store-file", "personal", str(path), "--description", "original"]
+    )
+    calls = []
+
+    def redirect(request):
+        calls.append(request)
+        return httpx.Response(307, headers={"location": "https://other.example/upload"})
+
+    with pytest.raises(CLIError, match="HTTP 307"):
+        await upload_file(args, "secret", transport=httpx.MockTransport(redirect))
+    assert len(calls) == 1
+
+
 def _parser_commands(parser):
     action = next(
         action

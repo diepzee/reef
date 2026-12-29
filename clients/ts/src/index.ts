@@ -2,6 +2,7 @@
 /** reef — thin authenticated client over the remote MCP endpoint. */
 import { Help, jsonSource } from "./tools.js";
 import { resetTestAccount } from "./reset.js";
+import { uploadFile } from "./upload.js";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -69,7 +70,7 @@ async function main(): Promise<number> {
   const token = command.kind === "login" ? undefined : process.env.REEF_ACCESS_TOKEN;
   let client: Client | undefined;
   try {
-    if (command.kind === "reset-test-account") {
+    if (command.kind === "reset-test-account" || command.kind === "upload") {
       let bearer = token;
       if (!bearer) {
         const cached = await oauth.cachedToken(60);
@@ -81,7 +82,9 @@ async function main(): Promise<number> {
         }
       }
       const result = bearer
-        ? await resetTestAccount(parsed.url, bearer, command.timeout)
+        ? command.kind === "upload"
+          ? await uploadFile(parsed.url, bearer, command.file, command.fields)
+          : await resetTestAccount(parsed.url, bearer, command.timeout)
         : { error: "server_error" };
       printJson(result, parsed.compact);
       return "error" in result ? 1 : 0;

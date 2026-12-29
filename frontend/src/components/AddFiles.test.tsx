@@ -95,6 +95,22 @@ test("a file over the limit is named before it is sent, and does not hold up the
   expect(sent.map(({ form }) => (form.get("file") as File).name)).toEqual(["lease.pdf"]);
 });
 
+test("the server's 100 MB ceiling admits a whole original and refuses one byte over", async () => {
+  limit = 100_000_000;
+  render(<Page place={{ space: "personal" }} />);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // File-picker metadata suffices here; backend tests send all 100 MB.
+  const original = named("original.mp4");
+  const oversized = named("oversized.mp4");
+  Object.defineProperty(original, "size", { value: limit });
+  Object.defineProperty(oversized, "size", { value: limit + 1 });
+  choose(original, oversized);
+  expect(text()).toContain("Too large: Reef keeps files up to 100 MB");
+  fireEvent.click(screen.getByRole("button", { name: "Add 1 file" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect((sent[0]!.form.get("file") as File).name).toBe("original.mp4");
+});
+
 test("one failure does not stop the next file, and can be tried again", async () => {
   answer = (form) => {
     if ((form.get("file") as File).name === "a.pdf") throw new TypeError("Failed to fetch");

@@ -8,6 +8,7 @@ export type Command =
   | { kind: "tools" }
   | { kind: "token"; refreshWithin: number }
   | { kind: "reset-test-account"; timeout: number }
+  | { kind: "upload"; file: string; fields: Record<string, unknown> }
   | { kind: "call"; tool: string; args: string; named?: boolean };
 
 export interface Parsed {
@@ -82,8 +83,10 @@ export function parseArgs(argv: string[], env: Record<string, string | undefined
       if (!tail.length || tail.length > 2) throw new UsageError("usage: reef call <tool> [json]");
       command = { kind: name, tool: tail[0], args: tail[1] ?? "{}" };
       break;
-    default:
-      command = { ...namedCall(name, tail), named: true };
+    default: {
+      const named = namedCall(name, tail);
+      command = named.kind === "call" ? { ...named, named: true } : named;
+    }
   }
   return { url, compact, command };
 }

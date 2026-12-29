@@ -17,6 +17,22 @@ company sees the file or its text.
 
 ## How it works
 
+Files may be up to **100 MB** (100,000,000 bytes), configurable with
+`REEF_FILE_MAX_BYTES`. The app fetches this limit before choosing files;
+the server enforces it for app uploads, binary CLI uploads and `store_file`.
+The Python and Node clients send files over 25 MB as binary multipart to
+`POST /api/uploads/{space}`, using their existing OAuth token. That route
+accepts only the serving provider's verified bearer identity, never a browser
+cookie, and creates no browser session. Smaller files retain the MCP path.
+The binary path avoids base64's extra third of request size at the public
+proxy. MCP's own allowance still accounts for base64, but a proxy can reject
+a large tool payload before Reef sees it; use an updated CLI or Add files.
+Files are kept whole:
+do not split a larger original into archive parts to bypass the limit.
+Video and other unsupported reading formats are still stored and found by
+their name and description. The reading page, time and memory limits remain
+unchanged. Uploads are single requests; an interrupted upload must be retried.
+
 ### What is read, and how
 
 | Kind (from the bytes, `reading/kinds.py`) | Read by | Notes |

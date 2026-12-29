@@ -162,6 +162,88 @@ async def test_the_app_learns_the_limit_before_it_sends(api, world):
     assert answer["max_file_bytes"] == get_settings().files.max_bytes
 
 
+async def test_rejected_stream_closes_its_spooled_file(api, world, monkeypatch, stored):
+    """An upload stopped mid-stream must release the temporary disk file."""
+    import starlette.formparsers as forms
+
+    opened = []
+    original = forms.SpooledTemporaryFile
+
+    def track(*args, **kwargs):
+        file = original(*args, **kwargs)
+        opened.append(file)
+        return file
+
+    monkeypatch.setattr(forms, "SpooledTemporaryFile", track)
+    monkeypatch.setattr(get_settings().files, "max_bytes", 2_000_000)
+    _login(api, world[0])
+
+    async def body():
+        yield b'--x\r\nContent-Disposition: form-data; name="file"; filename="large.bin"\r\n\r\n'
+        for _ in range(4):
+            yield b"x" * 750_000
+
+    response = await api.post(
+        "/api/spaces/personal/files",
+        content=body(),
+        headers={**CSRF, "Content-Type": "multipart/form-data; boundary=x"},
+    )
+    assert response.status_code == 400
+    assert "2,000,000 bytes" in response.json()["detail"]
+    assert len(opened) == 1 and opened[0].closed
+    assert not stored
+
+
+@pytest.mark.parametrize("route", ["app", "assistant"])
+async def test_a_hundred_mb_file_is_kept_whole(api, world, stored, route):
+    """Both upload routes accept the advertised ceiling without splitting bytes."""
+    import base64
+
+    data = b"large-file-fixture\x00".ljust(100_000_000, b"x")
+    if route == "app":
+        _login(api, world[0])
+        limits = (await api.get("/api/folders")).json()
+        assert limits["max_file_bytes"] == len(data)
+        response = await api.post(
+            "/api/spaces/personal/files",
+            files={"file": ("original.bin", data, "application/octet-stream")},
+            headers=CSRF,
+        )
+        assert response.status_code == 200, response.text
+        file = response.json()
+    else:
+        file = await capture.store_file(
+            caller_for(world[0]),
+            "keep the original whole",
+            "personal",
+            filename="original.bin",
+            mime="application/octet-stream",
+            description="A synthetic large file.",
+            data_base64=base64.b64encode(data).decode("ascii"),
+        )
+    assert file["size"] == len(data)
+    assert file["filename"] == "original.bin"
+    assert file["status"] == "ready"
+    assert len(stored) == 1
+    assert stored[file["key"]] == data
+
+
+async def test_over_a_hundred_mb_is_refused_without_storing(world, stored, seed):
+    """One byte above the new ceiling cannot create a row or object."""
+    with pytest.raises(MethodError, match="100,000,000 bytes") as refused:
+        await capture.keep_file(
+            caller_for(world[0]).principal,
+            "personal",
+            b"x" * 100_000_001,
+            filename="too-large.bin",
+            mime="application/octet-stream",
+            description="An oversized synthetic file.",
+        )
+    assert refused.value.code == "file_too_large"
+    assert not stored
+    assert await seed.fetchval("SELECT count(*) FROM attachments") == 0
+
+
 # --- the link --------------------------------------------------------------------
 
 

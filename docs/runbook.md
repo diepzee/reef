@@ -2765,7 +2765,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | files | `REEF_S3_BUCKET` | (none) | The bucket's name. |
 | files | `REEF_S3_ACCESS_KEY` | (none) | The bucket's access key. Secret. |
 | files | `REEF_S3_SECRET_KEY` | (none) | The bucket's secret key. Secret. |
-| files | `REEF_FILE_MAX_BYTES` | `25000000` | The largest file that may be stored. |
+| files | `REEF_FILE_MAX_BYTES` | `100000000` | The largest file that may be stored. |
 | files | `REEF_SIGNED_URL_TTL_SECONDS` | `300` | How long a link to a stored file works. |
 | jumpstart | `REEF_JUMPSTART` | `0` | Show personal Jumpstart drops and enable their one-time allowances. |
 | jumpstart | `REEF_JUMPSTART_MAX_FILES` | `50` | Maximum files declared in one Jumpstart drop. |

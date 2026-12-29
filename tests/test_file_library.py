@@ -251,10 +251,12 @@ async def test_long_pdf_stops_at_real_page_limit(household, reading, tmp_path):
     assert not any("THIMBLESTAR-907" in page["text"] for page in pages)
 
 
-async def test_generated_boundaries_use_real_upload_limit(household, reading, tmp_path):
-    """25 MB minus one is stored and read; plus one is refused without an object."""
+async def test_generated_boundaries_use_configured_upload_limit(
+    household, reading, tmp_path, monkeypatch
+):
+    """The fixed 25 MB benchmark fixtures exercise an explicit custom ceiling."""
     me = caller_for(household["wouter"])
-    assert get_settings().files.max_bytes == 25_000_000
+    monkeypatch.setattr(get_settings().files, "max_bytes", 25_000_000)
     records = await library.load_library(
         me, "personal", ids=["near-limit", "over-limit"], store_root=tmp_path
     )
