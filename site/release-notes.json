@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "version": "3.14.0",
+      "date": "2026-12-29",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Add files or create an engram straight from Home, with a choice of space; you can also add files from any space or folder through New → Files or by dropping them on the page. When your assistant cannot send a file on itself, it now gives you a link that opens Reef with the details filled in, so you only choose the file."
+        },
+        {
+          "kind": "added",
+          "text": "Keep Reef signed in on a trusted device with “Remember this device” in Settings. See your signed-in browsers and sign out one device or all of them."
+        },
+        {
+          "kind": "added",
+          "text": "Keep engrams, files and artifacts together in folders, and move a mixed selection in one go. Home’s Add files and New engram forms now let you choose a folder. Filing an engram keeps its address, links and history unchanged."
+        }
+      ]
+    },
+    {
       "version": "3.13.1",
       "date": "2026-12-28",
       "changes": [
