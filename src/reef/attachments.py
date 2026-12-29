@@ -229,6 +229,7 @@ async def add_attachment(
     store: ObjectStore,
     engram_path: str | None = None,
     folder: str | None = None,
+    folder_id: UUID | None = None,
     tags: list[str] | None = None,
     jumpstart_batch: UUID | None = None,
     jumpstart_item: int | None = None,
@@ -258,6 +259,7 @@ async def add_attachment(
     :param store: object store to write to
     :param engram_path: engram in the same space to associate with, if any
     :param folder: optional folder path; missing folders are created
+    :param folder_id: an existing folder selected in the app; takes precedence
     :param tags: its tags, if any
     :param jumpstart_batch: private drop, only supplied by the Jumpstart upload
     :param jumpstart_item: immutable manifest slot within that drop
@@ -280,9 +282,12 @@ async def add_attachment(
             # Jumpstart expiry reads this same database clock, not the host timezone.
             timestamp = (await Attachment.raw("SELECT LOCALTIMESTAMP AS created_at"))[0]
         space = await resolve_writable_space(principal, alias)
-        from reef.folders import ensure_folder_path
+        from reef.folders import ensure_folder_path, existing_destination
 
-        folder_id, _ = await ensure_folder_path(principal, space.id, folder)
+        if folder_id is not None:
+            folder_id = await existing_destination(principal, space.id, folder_id)
+        else:
+            folder_id, _ = await ensure_folder_path(principal, space.id, folder)
         engram_id = None
         if engram_path is not None:
             engram = (

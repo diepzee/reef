@@ -20,6 +20,7 @@ from reef.models import (
     Attachment,
     AttachmentStatus,
     Engram,
+    Item,
     MemberRole,
     Membership,
     Revision,
@@ -121,10 +122,14 @@ async def describe_engrams(
 
     :param ids: the engrams, in a transaction armed for the reader
     :param aliases: the reader's name for each of their spaces
-    :param paths: the folders; engrams are in none yet
+    :param paths: visible folders, keyed by their ids
     :returns: per engram what :func:`reef.items.list_items` puts under ``engram``
     """
     rows = await _indexed_engrams(Engram.id.is_in(ids))
+    filed = {
+        row["id"]: paths.get(row["folder_id"])
+        for row in await Item.select(Item.id, Item.folder_id).where(Item.id.is_in(ids))
+    }
     marked = await markings(rows, aliases)
     return {
         row["id"]: {
@@ -133,6 +138,11 @@ async def describe_engrams(
             **_shown(row, marked),
             "tags": list(row["tags"]),
             "updated": row["updated_at"].isoformat(),
+            "folder": (
+                {key: filed[row["id"]][key] for key in ("id", "name", "path")}
+                if filed.get(row["id"])
+                else None
+            ),
         }
         for row in rows
     }

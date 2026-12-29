@@ -6,15 +6,31 @@
  */
 
 import { useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { normalizeEngramPath, engramPathProblem } from "../engramPath";
 import { useWriteSpace, WriteSpace } from "../components/WriteSpace";
+import { folderHref, useFolders } from "../useFolders";
 import { EngramEditor } from "./Editor";
 
 export default function NewEngram() {
   const { space = "" } = useParams<{ space: string }>();
-  return space ? <Form key={space} space={space} /> : <FromHome />;
+  const folder = useSearchParams()[0].get("folder") || undefined;
+  return space ? <InSpace key={`${space}/${folder ?? ""}`} space={space} folder={folder} /> : <FromHome />;
+}
+
+function InSpace({ space, folder }: { space: string; folder?: string }) {
+  const { spaces, failed, maxFileBytes } = useFolders();
+  const home = spaces.find((entry) => entry.space === space);
+  const selected = home?.folders.find((entry) => entry.id === folder);
+  let destination: ReactNode;
+  if (folder && failed) destination = <p role="alert">Could not load this folder. Reload the page to try again.</p>;
+  else if (folder && !home && maxFileBytes === null) destination = <p role="status">Loading this folder…</p>;
+  else if (folder && (!selected || !home?.writable)) destination = <p role="alert">This folder is no longer available for adding things. <Link to={folderHref(space, "")}>Open {space}</Link> to choose another.</p>;
+  else if (selected) destination = <p>Folder: <strong>{selected.path}</strong></p>;
+  const available = !folder || (!failed && selected && home?.writable);
+  // Keep the form mounted: a reload or removed folder must not erase a draft.
+  return <Form space={available ? space : ""} folder={folder} destination={destination} />;
 }
 
 function FromHome() {
@@ -22,14 +38,15 @@ function FromHome() {
   return (
     <Form
       space={destination.available ? destination.space : ""}
+      folder={destination.folder?.id}
       destination={<WriteSpace {...destination} />}
     />
   );
 }
 
-function Form({ space, destination }: { space: string; destination?: ReactNode }) {
+function Form({ space, folder, destination }: { space: string; folder?: string; destination?: ReactNode }) {
   const [path, setPath] = useState("");
-  const [confirmed, setConfirmed] = useState<{ path: string; space: string } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ path: string; space: string; folder?: string } | null>(null);
 
   // Both derived from what is in the box right now, so the form answers
   // while they type rather than waiting for a rejected submit.
@@ -40,7 +57,7 @@ function Form({ space, destination }: { space: string; destination?: ReactNode }
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!space || !normalized || problem) return;
-    setConfirmed({ path: normalized, space });
+    setConfirmed({ path: normalized, space, folder });
   }
 
   if (confirmed) {
@@ -53,6 +70,7 @@ function Form({ space, destination }: { space: string; destination?: ReactNode }
         initialTags={[]}
         initialBody=""
         initialVersion={0}
+        initialFolder={confirmed.folder}
       />
     );
   }

@@ -32,7 +32,7 @@ from reef.config import get_settings
 from reef.context import build_index
 from reef.engrams import list_engrams
 from reef.filetext import read_by, render_text, stored_pages
-from reef.folders import folder_paths
+from reef.folders import folder_paths, item_folders
 from reef.gather_provenance import STALE_NOTICE, markings, read_request
 from reef.models import (
     Artifact,
@@ -186,7 +186,7 @@ def _file_metadata(
     }
 
 
-def _engram_payload(engram: Engram) -> dict:
+def _engram_payload(engram: Engram, folder: str | None = None) -> dict:
     """Render one complete current engram for JSON export."""
     return {
         **(
@@ -195,6 +195,7 @@ def _engram_payload(engram: Engram) -> dict:
             else {}
         ),
         "path": engram.path,
+        "folder": folder,
         "title": engram.title,
         "tags": list(engram.tags),
         "body": engram.body,
@@ -398,6 +399,7 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
         files_by_space[file.space_id].append(file)
     engram_paths = {engram.id: engram.path for engram in engrams}
     folders = await folder_paths([space.id for space in spaces])
+    filed = await item_folders([engram.id for engram in engrams])
     tags = await tags_of([file.id for file in files])
     artifacts = await _current_artifacts(principal, [space.id for space in spaces])
     grants = await export_shares(principal, [space.id for space in spaces])
@@ -422,7 +424,10 @@ async def build_json_export(principal: Principal, alias: str | None = None) -> b
                     "alias": aliases[space.id],
                     "version": space.version,
                     "engrams": [
-                        _engram_payload(engram) for engram in engrams_by_space[space.id]
+                        _engram_payload(
+                            engram, folders.get(filed.get(engram.id), {}).get("path")
+                        )
+                        for engram in engrams_by_space[space.id]
                     ],
                     "files": [
                         _file_metadata(file, engram_paths, folders, tags)

@@ -20,6 +20,8 @@ const PATHS: Record<string, string> = { trips: "Trips", rome: "Trips/Rome with t
 /** Serve one space with an engram, artifacts that really move, and one file in "Trips/Rome". */
 async function serve(page: Page): Promise<void> {
   const place: Record<string, string | null> = { route: null, budget: null };
+  let noteAt: string | null = null;
+  let ticketAt: string | null = "rome";
   const folder = (id: string | null) =>
     id && { id, path: PATHS[id], name: PATHS[id]!.split("/").at(-1) };
   const within = (id: string) =>
@@ -28,27 +30,32 @@ async function serve(page: Page): Promise<void> {
     route.fulfill({
       json: {
         spaces: [{
-          space: "personal", writable: true, total_files: 1, unsorted_files: 0, total_artifacts: 2,
+          space: "personal", writable: true, total_files: 1, unsorted_files: ticketAt === null ? 1 : 0, total_artifacts: 2,
+          total_engrams: 1, unsorted_engrams: noteAt === null ? 1 : 0,
           unsorted_artifacts: Object.values(place).filter((at) => at === null).length,
           folders: Object.keys(PATHS).map((id) => ({
             ...folder(id), parent_id: id === "rome" ? "trips" : null, depth: id === "rome" ? 2 : 1,
-            file_count: id === "rome" ? 1 : 0, total_file_count: 1,
+            file_count: ticketAt === id ? 1 : 0, total_file_count: ticketAt && PATHS[ticketAt]!.startsWith(PATHS[id]!) ? 1 : 0,
+            engram_count: noteAt === id ? 1 : 0, total_engram_count: noteAt && PATHS[noteAt]!.startsWith(PATHS[id]!) ? 1 : 0,
             artifact_count: 0, total_artifact_count: within(id),
           })),
         }],
       },
     }),
   );
-  await page.route("**/api/artifacts/move", (route) => {
-    const { artifacts, folder_id } = route.request().postDataJSON();
-    for (const id of artifacts) place[id] = folder_id;
-    return route.fulfill({ json: { moved: artifacts.length, folder: folder(folder_id) } });
+  await page.route("**/api/items/move", (route) => {
+    const { refs, folder_id } = route.request().postDataJSON();
+    for (const ref of refs) {
+      if (ref.includes("/artifact/")) place[ref.split("/artifact/")[1]] = folder_id;
+      if (ref === "personal/travel/rome.md") noteAt = folder_id;
+      if (ref === "personal/file/attachments/tickets") ticketAt = folder_id;
+    }
+    return route.fulfill({ json: { moved: refs.length, folder: folder(folder_id) } });
   });
-  await page.route("**/api/files/move", (route) => route.fulfill({ json: { moved: 1, folder: null } }));
   await page.route("**/api/items?*", (route) => {
     const asked = new URL(route.request().url()).searchParams;
     const at = asked.get("folder");
-    const inside = (folder: string | null) => !at || (folder !== null && PATHS[folder]!.startsWith(PATHS[at]!));
+    const inside = (folder: string | null) => !at || (at === "unsorted" ? folder === null : folder !== null && PATHS[folder]!.startsWith(PATHS[at]!));
     const artifacts = Object.entries(place).filter(([, folder]) => inside(folder)).map(([id, folder_id]) => ({
       kind: "artifact", match: null, page: null,
       artifact: {
@@ -62,7 +69,7 @@ async function serve(page: Page): Promise<void> {
       file: {
         space: "personal", key: "attachments/tickets", filename: "tickets.pdf", mime: "application/pdf",
         size: 1200, description: "", added: "2026-12-16T10:00:00", text_status: "read", pages: 1,
-        engram: null, dropped: false, folder: folder("rome"),
+        engram: null, dropped: false, folder: folder(ticketAt),
       },
     };
     const note = {
@@ -70,11 +77,11 @@ async function serve(page: Page): Promise<void> {
       engram: {
         space: "personal", path: "travel/rome.md", title: "What to see in Rome", tags: ["travel", "rome"],
         description: "Everything people told us about Rome, from the best ice cream to the quiet museums",
-        updated: "2026-12-10T10:00:00",
+        updated: "2026-12-10T10:00:00", folder: folder(noteAt),
       },
     };
-    const items = [...artifacts, tickets, ...(at ? [] : [note])];
-    const kind_counts = { engram: at ? 0 : 1, artifact: artifacts.length, file: 1 };
+    const items = [...artifacts, ...(inside(ticketAt) ? [tickets] : []), ...(inside(noteAt) ? [note] : [])];
+    const kind_counts = { engram: inside(noteAt) ? 1 : 0, artifact: artifacts.length, file: inside(ticketAt) ? 1 : 0 };
     return route.fulfill({ json: { total: items.length, kind_counts, items } });
   });
 }
@@ -107,6 +114,8 @@ for (const width of [1280, 390]) {
     await expect(page.getByRole("link", { name: /What to see in Rome/ })).toBeVisible();
     await page.getByLabel("Select Route through Rome").check();
     await page.getByLabel("Select Travel budget").check();
+    await page.getByLabel("Select What to see in Rome").check();
+    await page.getByLabel("Select tickets.pdf").check();
     await page.getByRole("button", { name: "Move to…" }).click();
     await page.getByLabel("Destination folder").selectOption({ label: PATHS.rome! });
     await page.getByRole("button", { name: "Move", exact: true }).click();
@@ -117,13 +126,13 @@ for (const width of [1280, 390]) {
 
     const folders = page.getByRole("navigation", { name: "Folders" });
     await expect(folders.getByRole("link", { name: "Not in a folder 0" })).toBeVisible();
-    await folders.getByRole("link", { name: "Trips 3" }).click();
+    await folders.getByRole("link", { name: "Trips 4" }).click();
     await expect(page).toHaveURL(/folder=trips/);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Trips" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Travel budget/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /tickets.pdf/ })).toBeVisible();
-    await expect(page.getByText("What to see in Rome")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /What to see in Rome/ })).toHaveAttribute("href", "/app/s/personal/engram/travel/rome.md");
     await folders.getByRole("link").click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Rome with the whole family");
     await noOverflow(page);
@@ -143,9 +152,9 @@ test("an artifact and a file are dragged to a folder", async ({ page }) => {
   await page.getByRole("link", { name: /Travel budget/ }).dragTo(folder);
   await expect(page.locator(".item", { hasText: "Travel budget" }).locator(".item-meta")).toContainText("Trips");
   // A file's name is a button, which some browsers do not drag by themselves.
-  const moved = page.waitForRequest("**/api/files/move");
+  const moved = page.waitForRequest("**/api/items/move");
   await page.getByRole("button", { name: /tickets.pdf/ }).dragTo(page.getByRole("link", { name: /^Not in a folder/ }));
-  expect((await moved).postDataJSON()).toEqual({ keys: ["attachments/tickets"], folder_id: null });
+  expect((await moved).postDataJSON()).toEqual({ refs: ["personal/file/attachments/tickets"], folder_id: null });
 });
 
 test("a tick box waits for the pointer, the keyboard, or another tick", async ({ page, browserName }) => {

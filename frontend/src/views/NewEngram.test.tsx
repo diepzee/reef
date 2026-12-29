@@ -44,7 +44,7 @@ mock.module("../api", () => ({
       max_file_bytes: 1000,
       spaces: [
         { space: "personal", writable: true, folders: [] },
-        { space: "trip", writable: true, folders: [] },
+        { space: "trip", writable: true, folders: [{ id: "papers", path: "Papers", name: "Papers" }] },
         { space: "club", writable: false, folders: [] },
       ],
     });
@@ -192,4 +192,22 @@ test("a taken name keeps the draft and every retry asks only for creation", asyn
     },
     sent[0]!,
   ]);
+});
+
+
+test("creating inside a folder passes it with the first save", async () => {
+  renderNewEngram("/s/trip/new?folder=papers");
+  await screen.findByText("Papers");
+  type("packing list");
+  fireEvent.click(submit());
+  await writeBody("Tickets and passports");
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() => expect(sent.some((request) => request.method === "PUT")).toBe(true));
+  expect(sent.find((request) => request.method === "PUT")!.body).toMatchObject({ folder_id: "papers", expected_version: 0 });
+});
+
+test("a deleted folder in the address cannot become creation at the space root", async () => {
+  renderNewEngram("/s/trip/new?folder=gone");
+  await screen.findByRole("alert");
+  expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
 });

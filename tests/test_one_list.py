@@ -114,6 +114,7 @@ async def test_all_kinds_come_in_one_list_newest_first(api, world):
         "engram": {
             "space": "team",
             "path": "tram.md",
+            "folder": None,
             "title": "Trams",
             "description": "Line 1 goes north.",
             "tags": ["city"],
@@ -310,7 +311,7 @@ async def test_a_tag_finds_exactly_what_has_it(api, world):
 
 
 async def test_a_folder_holds_what_is_below_it_too(api, world):
-    """And "not in a folder" leaves out engrams, which cannot be in one yet."""
+    """Subfolders count, and Unsorted includes every kind."""
     alice, _, _ = world
     _login(api, alice)
     top = await create(api, "House", "team")
@@ -328,7 +329,7 @@ async def test_a_folder_holds_what_is_below_it_too(api, world):
     assert {name_of(item) for item in found["items"]} == {"lease.txt", "Costs"}
     assert found["kind_counts"] == {"engram": 0, "file": 1, "artifact": 1}
     assert await names(api, folder=str(below["id"])) == ["lease.txt"]
-    assert await names(api, folder="unsorted") == ["loose.txt"]
+    assert set(await names(api, folder="unsorted")) == {"loose.txt", "A"}
     assert await names(api, folder=str(stored.id)) == []
 
 

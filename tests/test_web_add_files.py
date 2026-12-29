@@ -236,3 +236,51 @@ async def test_empty_bytes_are_a_file_and_no_request_for_a_link(household, store
         "An empty file.",
     )
     assert answer["status"] == "ready"
+
+
+async def test_selected_folder_uses_its_id_and_never_recreates_a_deleted_path(
+    api, world, stored, seed
+):
+    from test_folders import create
+
+    _login(api, world[0])
+    folder = await create(api, "Before")
+    await api.patch(
+        f"/api/folders/{folder['id']}", headers=CSRF, json={"name": "After"}
+    )
+    result = await api.post(
+        "/api/spaces/personal/files",
+        files={"file": PDF},
+        data={"folder_id": folder["id"]},
+        headers=CSRF,
+    )
+    assert result.status_code == 200, result.text
+    assert result.json()["folder"] == "After"
+    await api.delete(f"/api/folders/{folder['id']}", headers=CSRF)
+    refused = await api.post(
+        "/api/spaces/personal/files",
+        files={"file": PDF},
+        data={"folder_id": folder["id"]},
+        headers=CSRF,
+    )
+    assert refused.status_code == 404
+    assert await seed.fetchval("SELECT count(*) FROM attachments") == 1
+    assert await seed.fetchval("SELECT count(*) FROM folders") == 0
+
+
+async def test_selected_folder_cannot_send_a_personal_file_to_a_shared_space(
+    api, world, stored, seed
+):
+    from test_folders import create
+
+    _login(api, world[0])
+    shared = await create(api, "Team", "team")
+    refused = await api.post(
+        "/api/spaces/personal/files",
+        files={"file": PDF},
+        data={"folder_id": shared["id"]},
+        headers=CSRF,
+    )
+    assert refused.status_code == 400
+    assert not stored
+    assert await seed.fetchval("SELECT count(*) FROM attachments") == 0

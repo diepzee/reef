@@ -71,9 +71,10 @@ export default function SpaceView() {
 
   const home = spaces.find((entry) => entry.space === space);
   const open = home?.folders.find((entry) => entry.id === folder);
-  const { create, change, form } = useFolderActions(home, open);
+  const available = !failed && Boolean(home) && (!folder || folder === "unsorted" || Boolean(open));
+  const { create, change, form } = useFolderActions(available ? home : undefined, open);
 
-  const adding = useAddFiles({ space, folder: open?.path }, home?.writable ?? false);
+  const adding = useAddFiles({ space, folder: open?.path, folderId: folder && folder !== "unsorted" ? folder : undefined }, available && (home?.writable ?? false));
 
   if (index && !index.spaces.some((entry) => entry.alias === space)) {
     return <div className="notice">You have no space called {space}.</div>;
@@ -112,10 +113,7 @@ export default function SpaceView() {
           )}
           {create && folder !== "unsorted" && (
             <Menu name="New" label={<>New<MenuCaret /></>} align="right" className="space-new">
-              {/* An engram cannot be in a folder yet, so inside one it is not offered. */}
-              {!folder && (
-                <MenuItem label="Engram" onSelect={() => void navigate(`/s/${encodeURIComponent(space)}/new`)} />
-              )}
+              <MenuItem label="Engram" onSelect={() => void navigate(`/s/${encodeURIComponent(space)}/new${open ? `?folder=${encodeURIComponent(open.id)}` : ""}`)} />
               <MenuItem label="Files…" onSelect={adding.choose} />
               {create}
             </Menu>

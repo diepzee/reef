@@ -21,6 +21,8 @@ export interface Place {
   space: string;
   /** The path of a folder; without one, the files are in no folder. */
   folder?: string;
+  /** Stable destination chosen in the app; links from assistants use a path. */
+  folderId?: string;
   /** The path of the engram they belong to. */
   engram?: string;
   /** What is in the first file. */
@@ -67,7 +69,7 @@ function outcomeOf(row: Row): { text: string; tone: "" | "ok" | "bad" } {
 /** Say why sending failed, and what to do about it. */
 function problemOf(failure: unknown): string {
   if (failure instanceof ApiError) {
-    if (failure.status === 404) return "This space is no longer there.";
+    if (failure.status === 404) return "This space or folder is no longer available. Close this panel and choose again.";
     return failure.detail ?? "Reef could not keep this file. Try again.";
   }
   return "The upload did not arrive. Check your connection and try again.";
@@ -104,7 +106,7 @@ export function useAddFiles(place: Place, mayAdd: boolean): {
     setRows((now) => now.map((row) => (row.id === id ? { ...row, ...change } : row)));
 
   // Files that wait for a yes belong to the page they were chosen on.
-  const at = placeOf(place);
+  const at = JSON.stringify([place.space, place.folderId ?? place.folder ?? ""]);
   const pending = rows.some((row) => row.state === "sending" || row.state === "failed");
   const keepOpen = useRef(pending);
   keepOpen.current = pending;
@@ -191,7 +193,8 @@ export function useAddFiles(place: Place, mayAdd: boolean): {
       const form = new FormData();
       form.set("file", row.file, row.file.name);
       form.set("description", row.description.trim());
-      if (target.folder) form.set("folder", target.folder);
+      if (target.folderId) form.set("folder_id", target.folderId);
+      else if (target.folder) form.set("folder", target.folder);
       if (target.engram) form.set("engram", target.engram);
       for (const tag of target.tags ?? []) form.append("tags", tag);
       try {

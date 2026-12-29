@@ -857,6 +857,11 @@ async def _put_engram(request: Request, principal: Principal) -> dict:
         channel="person",
         relations=relations,
     )
+    if "folder_id" in payload:
+        # In this request's transaction: a bad destination rolls the save back.
+        await folders.move_items(
+            principal, [f"{space}/{engram.path}"], _move_target(payload)
+        )
     return await _engram_payload(space, engram)
 
 
@@ -1582,10 +1587,22 @@ async def _add_file(request: Request, principal: Principal) -> dict:
             description=text("description") or name,
             engram=text("engram") or None,
             folder=text("folder") or None,
+            folder_id=_move_target({"folder_id": text("folder_id")})
+            if text("folder_id")
+            else None,
             tags=[tag for tag in form.getlist("tags") if isinstance(tag, str)],
         )
     finally:
         await form.close()
+
+
+async def _move_items(request: Request, principal: Principal) -> dict:
+    """Move a mixed selection in one transaction."""
+    payload = await _json_body(request)
+    refs = payload.get("refs")
+    if not isinstance(refs, list) or not all(isinstance(ref, str) for ref in refs):
+        raise BadRequest("'refs' must be a list of item references")
+    return await folders.move_items(principal, refs, _move_target(payload))
 
 
 async def _move_files(request: Request, principal: Principal) -> dict:
@@ -1763,7 +1780,7 @@ def register_api_routes(mcp) -> None:
         api(_get_engram)
     )
     mcp.custom_route("/api/engrams/{space}/{path:path}", methods=["PUT"])(
-        api(_put_engram)
+        api(_put_engram, retry_on_deadlock=True)
     )
     mcp.custom_route("/api/engrams/{space}/{path:path}", methods=["DELETE"])(
         api(_delete_engram)
@@ -1772,6 +1789,9 @@ def register_api_routes(mcp) -> None:
         api(_get_artifact)
     )
     mcp.custom_route("/api/artifacts/move", methods=["POST"])(api(_move_artifacts))
+    mcp.custom_route("/api/items/move", methods=["POST"])(
+        api(_move_items, retry_on_deadlock=True)
+    )
     mcp.custom_route("/api/artifacts/{space}/{artifact}", methods=["DELETE"])(
         api(_delete_artifact)
     )

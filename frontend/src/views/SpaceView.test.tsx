@@ -209,7 +209,9 @@ test("New offers what can be made where one is", async () => {
   cleanup();
   renderSpace("trip", "?folder=house");
   await screen.findByRole("button", { name: "New" });
-  expect(offers("New")).toEqual(["Files…", "Subfolder"]);
+  expect(offers("New")).toEqual(["Engram", "Files…", "Subfolder"]);
+  pick("New", "Engram");
+  expect(navigated).toContain("/s/trip/new?folder=house");
 });
 
 test("a folder is made here, and only when its name is saved", async () => {
@@ -260,16 +262,15 @@ test("what is dropped on a folder moves there, and on the tray out of any folder
   const drop = (name: RegExp, data: string) =>
     fireEvent.drop(screen.getByRole("link", { name }), { dataTransfer: { getData: () => data } });
   await screen.findByRole("link", { name: /House/ });
-  drop(/House/, JSON.stringify({ files: ["f1"], artifacts: ["a1"] }));
+  drop(/House/, JSON.stringify({ refs: ["trip/file/f1", "trip/artifact/a1"] }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  drop(/Not in a folder/, JSON.stringify({ refs: ["trip/file/f2"] }));
   await waitFor(() => expect(sent).toHaveLength(2));
-  drop(/Not in a folder/, JSON.stringify({ files: ["f2"], artifacts: [] }));
-  await waitFor(() => expect(sent).toHaveLength(3));
   // Something else than a row of the list.
   drop(/House/, "https://example.com");
   expect(sent.map(({ path, body }) => [path, body])).toEqual([
-    ["/api/files/move", { keys: ["f1"], folder_id: "house" }],
-    ["/api/artifacts/move", { artifacts: ["a1"], folder_id: "house" }],
-    ["/api/files/move", { keys: ["f2"], folder_id: null }],
+    ["/api/items/move", { refs: ["trip/file/f1", "trip/artifact/a1"], folder_id: "house" }],
+    ["/api/items/move", { refs: ["trip/file/f2"], folder_id: null }],
   ]);
 });
 
@@ -279,7 +280,7 @@ test("a drop that is refused says why", async () => {
   };
   renderSpace("trip");
   fireEvent.drop(await screen.findByRole("link", { name: /House/ }), {
-    dataTransfer: { getData: () => JSON.stringify({ files: [], artifacts: ["a1"] }) },
+    dataTransfer: { getData: () => JSON.stringify({ refs: ["trip/artifact/a1"] }) },
   });
   expect((await screen.findByRole("alert")).textContent).toContain("that artifact is gone");
 });
@@ -309,4 +310,10 @@ test("the engrams that steer the assistant stand apart, and stay reachable", () 
 test("a space one does not have says so", () => {
   renderSpace("other");
   expect(screen.getByText("You have no space called other.")).toBeTruthy();
+});
+
+test("a missing folder offers no creation at the space root", async () => {
+  renderSpace("trip", "?folder=gone");
+  await screen.findByRole("heading", { name: "This folder is gone" });
+  expect(screen.queryByRole("button", { name: "New" })).toBeNull();
 });

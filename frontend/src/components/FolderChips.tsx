@@ -65,9 +65,9 @@ export function FolderChips({ item, folder }: {
     <>
       <nav className="folder-chips" aria-label="Folders">
         {inside.map((entry) =>
-          place(entry.id, entry.name, FOLDER, entry.total_file_count + entry.total_artifact_count, entry.path),
+          place(entry.id, entry.name, FOLDER, entry.total_file_count + entry.total_artifact_count + (entry.total_engram_count ?? 0), entry.path),
         )}
-        {folder === "" && place("unsorted", "Not in a folder", TRAY, item.unsorted_files + item.unsorted_artifacts)}
+        {folder === "" && place("unsorted", "Not in a folder", TRAY, item.unsorted_files + item.unsorted_artifacts + (item.unsorted_engrams ?? 0))}
       </nav>
       {problem && (
         <div role="alert" className="notice">

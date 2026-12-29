@@ -184,7 +184,7 @@ export function useFolderActions(
       {draft === "delete" && open && (
         <div className="files-folder-confirm" role="alertdialog" aria-label="Delete folder">
           <p>
-            Delete <strong>{open.path}</strong> and its subfolders? Nothing in them is deleted: the files and
+            Delete <strong>{open.path}</strong> and its subfolders? Nothing in them is deleted: the engrams, files and
             artifacts are then not in a folder.
           </p>
           <div className="files-folder-buttons">

@@ -21,7 +21,7 @@ const PDF = { name: "policy 2027.pdf", mimeType: "application/pdf", buffer: Buff
 async function serve(page: Page): Promise<string[]> {
   const sent: string[] = [];
   const space = (name: string) => ({
-    space: name, writable: true, total_files: 0, unsorted_files: 0, total_artifacts: 0, unsorted_artifacts: 0, folders: [],
+    space: name, writable: true, total_files: 0, unsorted_files: 0, total_artifacts: 0, unsorted_artifacts: 0, folders: [{ id: "papers", name: "Papers", path: "House/Papers", parent_id: null, depth: 1, file_count: 0, total_file_count: 0, artifact_count: 0, total_artifact_count: 0, engram_count: 0, total_engram_count: 0 }],
   });
   await page.route("**/api/folders", (route) =>
     route.fulfill({ json: { spaces: [space("personal")], max_file_bytes: 1_000_000 } }),
@@ -50,16 +50,20 @@ for (const width of [1280, 390]) {
     expect((await actions.boundingBox())!.y).toBeGreaterThan(search!.y);
     await actions.getByRole("link", { name: "Add files" }).click();
     await expect(page.getByRole("combobox", { name: "Space" })).toHaveValue("personal");
+    await page.getByRole("combobox", { name: "Folder" }).selectOption("papers");
     const opening = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Choose files", exact: true }).click();
     await (await opening).setFiles(PDF);
     await expect(page.getByRole("combobox", { name: "Space" })).toBeDisabled();
     expect(sent).toEqual([]);
     await page.getByRole("button", { name: "Add 1 file" }).click();
-    await expect(page.getByRole("heading", { name: "1 file added to personal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "1 file added to personal / House/Papers" })).toBeVisible();
     await page.getByRole("link", { name: "back to Home", exact: true }).click();
     await actions.getByRole("link", { name: "New engram" }).click();
     await expect(page.getByRole("combobox", { name: "Space" })).toHaveValue("personal");
+    expect(sent[0]).toContain('name="folder_id"');
+    expect(sent[0]).toContain("papers");
+    await page.getByRole("combobox", { name: "Folder" }).selectOption("papers");
     await page.getByRole("textbox", { name: "Path", exact: true }).fill("insurance notes");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "Body", exact: true })).toBeVisible();
@@ -74,7 +78,7 @@ for (const width of [1280, 390]) {
     });
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page).toHaveURL(`${harness.appOrigin}/app/s/personal/engram/insurance-notes.md`);
-    expect(saved).toMatchObject({ body: "Check the policy before the next trip.", expected_version: 0 });
+    expect(saved).toMatchObject({ body: "Check the policy before the next trip.", expected_version: 0, folder_id: "papers" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

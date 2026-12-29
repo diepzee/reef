@@ -3104,3 +3104,20 @@ removes personal data and consents; shared values keep no writer identity.
 Artifact deletion cascades to its data. Test-account reset clears personal data,
 consents and counters everywhere. Rolling back this migration discards saved data
 and consent, and stops contribute grants before removing that level.
+
+
+### Shared-folder migration (RUG-219)
+
+Migration `2026-12-29T16:00:00:000000` copies existing file/artifact filing to
+`items.folder_id` and installs bidirectional compatibility triggers. It locks
+the content tables and shared items, with a five-second lock timeout. If a
+busy writer causes a timeout or deadlock, the transaction changes nothing;
+retry after the writer finishes. Row security is lifted only for the table
+owner during the copy, inside that locked transaction, then restored.
+
+An application rollback can use the new schema: old folder columns continue
+to work. A schema rollback preserves file/artifact filing in those columns,
+but deliberately refuses while any engram is filed, to prevent losing its
+folder. Prefer application rollback. Before a necessary schema rollback,
+export the filing plan and explicitly unfile the engrams; keep that plan to
+restore their filing after reapplying the migration. Do not remove the guard.

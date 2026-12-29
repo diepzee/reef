@@ -32,6 +32,7 @@ def statements() -> list[str]:
         "ALTER TABLE folders DROP CONSTRAINT IF EXISTS folders_parent_same_space",
         "ALTER TABLE attachments DROP CONSTRAINT IF EXISTS attachments_folder_same_space",
         "ALTER TABLE artifacts DROP CONSTRAINT IF EXISTS artifacts_folder_same_space",
+        "ALTER TABLE items DROP CONSTRAINT IF EXISTS items_folder_same_space",
         "ALTER TABLE folders DROP CONSTRAINT IF EXISTS folders_id_space",
         "ALTER TABLE folders ADD CONSTRAINT folders_id_space UNIQUE (id, space_id)",
         (

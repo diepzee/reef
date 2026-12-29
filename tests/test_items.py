@@ -262,7 +262,9 @@ async def test_who_may_write_in_the_space_tags_files_and_artifacts(
     for person, count in ((viewer, 0), (household["wouter"], 2)):
         async with probe.transaction():
             await arm_raw(probe, person)
-            done = await probe.execute("UPDATE items SET tags = '{bills}'")
+            done = await probe.execute(
+                "UPDATE items SET tags = '{bills}' WHERE kind <> 'engram'"
+            )
         assert done == f"UPDATE {count}"
     tagged = await seed.fetch("SELECT id FROM items WHERE tags <> '{}'")
     assert {row["id"] for row in tagged} == {ids["file"], ids["artifact"]}
@@ -274,3 +276,14 @@ async def test_tags_stay_when_a_thing_moves(household, seed):
     await seed.execute("UPDATE items SET tags = '{bills}' WHERE id = $1", ids["file"])
     await seed.execute("UPDATE attachments SET space_id = $1", household["shared"].id)
     assert await tags_of(seed, ids["file"]) == ["bills"]
+
+
+async def test_engram_tags_cannot_bypass_history(household, seed, probe):
+    await seed_engram(seed, household["shared"], "a.md")
+    with pytest.raises(asyncpg.InsufficientPrivilegeError):
+        async with probe.transaction():
+            await arm_raw(probe, household["wouter"])
+            await probe.execute(
+                "UPDATE items SET tags = '{unversioned}' WHERE kind = 'engram'"
+            )
+    assert await seed.fetchval("SELECT tags FROM items WHERE kind = 'engram'") == []

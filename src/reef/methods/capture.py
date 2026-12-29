@@ -22,6 +22,7 @@ import binascii
 import re
 from datetime import UTC, datetime
 from urllib.parse import quote, urlencode
+from uuid import UUID
 
 from asyncpg import UniqueViolationError
 
@@ -928,6 +929,7 @@ async def keep_file(
     description: str,
     engram: str | None = None,
     folder: str | None = None,
+    folder_id: UUID | None = None,
     tags: list[str] | None = None,
 ) -> dict:
     """Check a file and store it, for an assistant or for the web app.
@@ -940,6 +942,7 @@ async def keep_file(
     :param description: what is in the file
     :param engram: the path of an engram in the same space it belongs to
     :param folder: folder path; missing folders are created
+    :param folder_id: existing destination selected in the app
     :param tags: its tags, if any
     :returns: what :func:`store_file` returns for a stored file
     :raises MethodError: ``invalid_filename``, ``invalid_mime``,
@@ -972,6 +975,7 @@ async def keep_file(
             store=S3ObjectStore(),
             engram_path=engram,
             folder=folder,
+            folder_id=folder_id,
             tags=tags,
         )
     key = attachment.object_key
