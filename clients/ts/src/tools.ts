@@ -1,5 +1,5 @@
 /** Translate named commands to MCP arguments without opening a connection. */
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { lookup } from "mime-types";
@@ -229,6 +229,8 @@ export function namedCall(name: string, args: string[]) {
       delete out.file;
       out.filename = basename(path);
       out.mime = out.mime || lookup(path) || "application/octet-stream";
+      if (statSync(path).size > 25_000_000)
+        return { kind: "upload" as const, file: path, fields: out };
       out.data_base64 = readFileSync(path).toString("base64");
       break;
     }

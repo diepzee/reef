@@ -6328,3 +6328,12 @@ button.add-files-drop {
   .device-list li { align-items: flex-start; gap: 12px; }
   .device-settings .memory-control { padding: 14px 12px; gap: 12px; }
 }
+
+/* Account usage follows the existing settings hierarchy. */
+.storage-settings { margin-bottom: 36px; }
+.storage-total { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.storage-meter { appearance: none; -webkit-appearance: none; background: var(--subtle); border: 0; border-radius: var(--r-sm); display: block; width: 100%; max-width: 420px; height: 12px; margin: 0 0 20px; accent-color: var(--accent); }
+.storage-meter::-webkit-meter-bar { background: var(--subtle); border: 0; }
+.storage-meter::-webkit-meter-optimum-value { background: var(--accent); }
+.storage-meter::-moz-meter-bar { background: var(--accent); }
+.device-settings .storage-settings > .muted { margin-bottom: 10px; }

@@ -127,7 +127,7 @@ async def test_manifest_bound_size_rejection_and_immutable_slot(api, world, enab
     assert response.status_code == 400 and "50" in response.json()["detail"]
     response = await api.post(
         "/api/jumpstart",
-        json={"files": [file, {**file, "size": 25_000_001}]},
+        json={"files": [file, {**file, "size": get_settings().files.max_bytes + 1}]},
         headers=CSRF,
     )
     batch = response.json()
@@ -149,7 +149,7 @@ async def test_manifest_bound_size_rejection_and_immutable_slot(api, world, enab
     ).status_code == 400
     assert (await api.get("/api/jumpstart")).json()["batches"][0]["files"][1][
         "reason"
-    ] == "Larger than 25 MB"
+    ] == f"Larger than {get_settings().files.max_bytes / 1_000_000:g} MB"
 
 
 async def test_first_drop_uses_bonus_second_uses_daily_and_removal_cannot_reset(

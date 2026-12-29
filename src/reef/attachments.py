@@ -326,7 +326,7 @@ async def add_attachment(
     await erase_objects(retired_keys, store)
     try:
         await store.put(key, data, mime)
-    except Exception:
+    except (Exception, asyncio.CancelledError):
         # The row is committed and the bytes are not coming. Left PENDING it
         # is indistinguishable from an upload still in flight, so it sits
         # there forever: invisible to every reader, counted by nothing,
@@ -372,11 +372,15 @@ async def add_attachment(
                 await usage.record(principal, attachment.id, via, kind="file")
             await onboarding.saved(principal)
     except (Exception, asyncio.CancelledError):
-        if jumpstart_batch is not None:
+        # No ready row committed: release the reservation and remove the
+        # object even for ordinary uploads. The caller still gets the error.
+        try:
             async with transaction_scope():
                 await arm(principal)
                 await Attachment.delete().where(Attachment.id == attachment.id)
             await erase_objects([key], store)
+        except Exception:  # noqa: BLE001 -- preserve the original failure
+            logger.warning("could not clean up an unfinished upload")
         raise
     return attachment
 

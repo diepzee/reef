@@ -4,13 +4,16 @@ removal).
 
 Every route goes through :func:`api`, which opens the request's single
 transaction, resolves the principal (including the dev fallback), enforces
-CSRF on mutations, maps domain exceptions onto the Global Constraints error
-table, and renews the session cookie on success.
+CSRF on browser mutations, maps domain exceptions onto the Global Constraints
+error table, and renews browser sessions on success. Binary CLI uploads use
+verified bearer credentials instead of cookies.
 """
 
+import asyncio
 import base64
 import binascii
 import json
+import time
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from dataclasses import asdict
@@ -26,6 +29,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
 from reef import (
+    calllog,
     dreams,
     filetext,
     folders,
@@ -57,7 +61,12 @@ from reef.artifacts import (
 from reef.attachments import S3ObjectStore, erase_objects, get_attachment
 from reef.config import get_settings
 from reef.context import build_index, latest_editors
-from reef.db import TransactionBusy, retry_deadlock, transaction_scope
+from reef.db import (
+    StorageLimitExceeded,
+    TransactionBusy,
+    retry_deadlock,
+    transaction_scope,
+)
 from reef.engrams import (
     EngramNotFound,
     EngramTooLarge,
@@ -84,11 +93,19 @@ from reef.invitations import (
 )
 from reef.limits import FILENAME_CHARS, TAG_BATCH_WEB
 from reef.links import RelationRefused
-from reef.methods import MESSAGES, Caller, MethodError
+from reef.methods import MESSAGES, Caller, MethodError, outcome_of
 from reef.methods.artifacts import read_artifact, undo_artifact
 from reef.methods.capture import keep_file
 from reef.methods.tagging import change_tags
-from reef.models import AccessKind, BrowserSession, CallLog, Engram, Membership, Person
+from reef.models import (
+    AccessKind,
+    BrowserSession,
+    CallLog,
+    Engram,
+    Membership,
+    Person,
+    Space,
+)
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
 from reef.spaces import (
@@ -206,7 +223,6 @@ def _optional_tags(payload: dict, key: str = "tags") -> list[str] | None:
 _FOR_PEOPLE = {
     "invalid_filename": f"The file name is empty or longer than {FILENAME_CHARS} characters.",
     "invalid_mime": "Reef does not recognise this type of file.",
-    "file_too_large": "This file is larger than Reef keeps.",
     "read_only": "You can read this space, but not change it.",
     "nothing_to_undo": "This is already the current version.",
     "no_such_version": "This version does not exist.",
@@ -249,12 +265,15 @@ def api(
     *,
     retry_on_deadlock: bool = False,
     own_transactions: bool = False,
+    bearer_only: bool = False,
 ) -> Callable:
     """Wrap a handler with transaction, auth, CSRF, errors, and renewal.
 
     :param handler: async ``(request, principal) -> Response | dict``
     :param retry_on_deadlock: retry the complete request transaction once
     :param own_transactions: let file storage commit its own two transactions
+    :param bearer_only: require the serving provider's verified bearer token,
+        ignoring browser cookies and never creating or renewing a browser session
     :returns: a Starlette-compatible endpoint
     """
 
@@ -264,11 +283,20 @@ def api(
         :param request: the incoming request
         :returns: the mapped response
         """
-        try:
-            require_csrf(request)
-        except CsrfRejected:
-            return JSONResponse({"error": "csrf"}, status_code=403)
-        session = session_from_request(request)
+        bearer = None
+        if bearer_only:
+            from reef.web.routes_test_account import principal_from_bearer
+
+            try:
+                bearer = await principal_from_bearer(request)
+            except AccessDenied:
+                return JSONResponse({"error": "unauthenticated"}, status_code=401)
+        else:
+            try:
+                require_csrf(request)
+            except CsrfRejected:
+                return JSONResponse({"error": "csrf"}, status_code=403)
+        session = None if bearer_only else session_from_request(request)
 
         async def run() -> tuple[Principal, int, Response | dict]:
             """Resolve identity and run the handler in a fresh transaction.
@@ -278,7 +306,7 @@ def api(
             epoch = 0
             async with transaction_scope():
                 try:
-                    principal = principal_from_request(request)
+                    principal = bearer or principal_from_request(request)
                 except _DevFallback as fallback:
                     identity = await person_by_email(fallback.email)
                     if identity is None:
@@ -296,20 +324,26 @@ def api(
                     # (revoked since sealing). One lookup answers both: None
                     # means the row is gone, and a moved-on epoch means every
                     # token sealed before the bump is finished.
-                    current = await person_session_epoch(principal.person_id)
-                    if current is None or session is None or current != session.epoch:
-                        raise Unauthenticated from None
-                    epoch = current
+                    if not bearer_only:
+                        current = await person_session_epoch(principal.person_id)
+                        if (
+                            current is None
+                            or session is None
+                            or current != session.epoch
+                        ):
+                            raise Unauthenticated from None
+                        epoch = current
                 # Armed before the handler rather than inside it, so a handler
                 # that reads an identity table sees the same principal every
                 # other query does. Handlers that call resolve_space re-arm
                 # with the identical value, which is a no-op.
                 await arm(principal)
-                request.state.device = (
-                    await devices.resolve_device(principal, request, session)
-                    if session
-                    else await devices.create_device(principal, request, epoch)
-                )
+                if not bearer_only:
+                    request.state.device = (
+                        await devices.resolve_device(principal, request, session)
+                        if session
+                        else await devices.create_device(principal, request, epoch)
+                    )
                 if not own_transactions:
                     result = await handler(request, principal)
             if own_transactions:
@@ -366,10 +400,19 @@ def api(
         except ArtifactRefused:
             # Only a deletion raises it here, for an artifact that is not there.
             return JSONResponse({"error": "not_found"}, status_code=404)
+        except StorageLimitExceeded as error:
+            return JSONResponse(
+                {"error": "storage_limit", "detail": str(error)}, status_code=409
+            )
         except MethodError as error:
             if error.code in ("artifact_not_found", "not_found", "unknown_space"):
                 return JSONResponse({"error": "not_found"}, status_code=404)
-            status = {"read_only": 403, "version_conflict": 409, "private_content": 409}
+            status = {
+                "storage_limit": 409,
+                "read_only": 403,
+                "version_conflict": 409,
+                "private_content": 409,
+            }
             return JSONResponse(
                 {
                     "error": error.code,
@@ -416,6 +459,8 @@ def api(
                 {"error": "space_error", "detail": str(error)}, status_code=400
             )
         response = result if isinstance(result, Response) else JSONResponse(result)
+        if bearer_only:
+            return response
         if response.headers.get(_ACCOUNT_DELETED_HEADER) == "1":
             del response.headers[_ACCOUNT_DELETED_HEADER]
             clear_session_cookie(response)
@@ -498,6 +543,13 @@ def _device_signed_out(request: Request) -> dict:
         )
         result["logout_url"] = f"{WORKOS_LOGOUT_URL}?{query}"
     return result
+
+
+async def _storage(request: Request, principal: Principal) -> dict:
+    """Show only this person's own storage totals, never another owner's."""
+    from reef.storage import account_usage
+
+    return await account_usage(principal)
 
 
 async def _me(request: Request, principal: Principal) -> dict:
@@ -1526,7 +1578,23 @@ async def _list_folders(request: Request, principal: Principal) -> dict:
     """
     space = request.query_params.get("space") or None
     listed = await folders.list_folders(principal, space=space)
-    return {**listed, "max_file_bytes": get_settings().files.max_bytes}
+    from reef.storage import account_usage
+
+    aliases = await alias_map(principal)
+    owned = await Space.select(Space.id).where(
+        Space.owner_person_id == principal.person_id
+    )
+    usage = await account_usage(principal)
+    return {
+        **listed,
+        "max_file_bytes": get_settings().files.max_bytes,
+        "storage": {
+            **usage,
+            "owned_spaces": [
+                aliases[row["id"]] for row in owned if row["id"] in aliases
+            ],
+        },
+    }
 
 
 async def _create_folder(request: Request, principal: Principal) -> dict:
@@ -1610,14 +1678,15 @@ async def _bounded(request: Request, maximum: int) -> AsyncIterator[bytes]:
     :param request: the incoming request, with or without a stated length
     :param maximum: the most bytes to accept
     :returns: the body, piece by piece
-    :raises BadRequest: as soon as more has arrived
+    :raises MultiPartException: as soon as more has arrived, so the parser
+        closes any temporary files before the error becomes a 400 response
     """
     seen = 0
     async for chunk in request.stream():
         seen += len(chunk)
         if seen > maximum:
             limit = get_settings().files.max_bytes
-            raise BadRequest(f"Reef keeps files of at most {limit:,} bytes.")
+            raise MultiPartException(f"Reef keeps files of at most {limit:,} bytes.")
         yield chunk
 
 
@@ -1639,7 +1708,9 @@ async def _add_file(request: Request, principal: Principal) -> dict:
         form = await MultiPartParser(
             request.headers, body, max_files=1, max_fields=100
         ).parse()
-    except (MultiPartException, ValueError, KeyError):
+    except MultiPartException as error:
+        raise BadRequest(error.message) from None
+    except (ValueError, KeyError):
         raise BadRequest("Send a form with one file.") from None
     try:
         file = form.get("file")
@@ -1656,6 +1727,7 @@ async def _add_file(request: Request, principal: Principal) -> dict:
             value = form.get(field)
             return value.strip() if isinstance(value, str) else ""
 
+        request.state.upload_reason = text("reason")
         return await keep_file(
             principal,
             space,
@@ -1672,6 +1744,41 @@ async def _add_file(request: Request, principal: Principal) -> dict:
         )
     finally:
         await form.close()
+
+
+async def _upload_file(request: Request, principal: Principal) -> dict:
+    """Keep the CLI's private call history when bytes arrive outside MCP.
+
+    :param request: a binary form from an authenticated CLI
+    :param principal: the provider-verified identity
+    :returns: the stored file, with the same shape as store_file
+    """
+    started = time.perf_counter()
+    outcome, returned = "ok", 0
+    cancelled = False
+    try:
+        result = await _add_file(request, principal)
+        returned = 1
+    except asyncio.CancelledError:
+        cancelled = True
+        raise
+    except Exception as error:
+        outcome = outcome_of(error)
+        raise
+    finally:
+        if not cancelled:
+            await calllog.record(
+                principal,
+                session_id=None,
+                writer="assistant",
+                method="store_file",
+                reason=getattr(request.state, "upload_reason", ""),
+                duration_ms=round((time.perf_counter() - started) * 1000),
+                returned=returned,
+                outcome=outcome,
+            )
+    await onboarding.successful_call(principal, False)
+    return result
 
 
 async def _move_items(request: Request, principal: Principal) -> dict:
@@ -1836,6 +1943,7 @@ def register_api_routes(mcp) -> None:
     register_jumpstart_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
+    mcp.custom_route("/api/me/storage", methods=["GET"])(api(_storage))
     mcp.custom_route("/api/me/devices", methods=["GET"])(api(_devices))
     mcp.custom_route("/api/me/devices/current", methods=["PATCH"])(
         api(_remember_device)
@@ -1943,6 +2051,9 @@ def register_api_routes(mcp) -> None:
     )
     mcp.custom_route("/api/spaces/{space}/files", methods=["POST"])(
         api(_add_file, own_transactions=True)
+    )
+    mcp.custom_route("/api/uploads/{space}", methods=["POST"])(
+        api(_upload_file, own_transactions=True, bearer_only=True)
     )
     mcp.custom_route("/api/spaces/{space}/leave", methods=["POST"])(
         api(_leave_space, retry_on_deadlock=True)

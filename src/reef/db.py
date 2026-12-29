@@ -23,7 +23,7 @@ from contextlib import asynccontextmanager
 from contextvars import ContextVar
 
 import logfire
-from asyncpg import DeadlockDetectedError
+from asyncpg import CheckViolationError, DeadlockDetectedError
 from piccolo.engine.postgres import PostgresEngine
 
 from reef.config import get_settings
@@ -33,6 +33,16 @@ DB = PostgresEngine(config={"dsn": get_settings().dsn})
 _commit_callbacks: ContextVar[list[Callable[[], None]] | None] = ContextVar(
     "reef_commit_callbacks", default=None
 )
+
+
+class StorageLimitExceeded(Exception):
+    """The space owner's allowance cannot accommodate this addition."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The account that owns this space has no room for this addition. "
+            "Free some storage, then try again. Existing content is still available."
+        )
 
 
 class TransactionBusy(Exception):
@@ -90,8 +100,13 @@ async def transaction_scope() -> AsyncIterator[None]:
     :returns: an async context manager over the transaction
     """
     if DB.current_transaction.get() is not None:
-        async with DB.transaction():
-            yield
+        try:
+            async with DB.transaction():
+                yield
+        except CheckViolationError as error:
+            if error.constraint_name == "reef_storage_limit":
+                raise StorageLimitExceeded from None
+            raise
         return
 
     callbacks: list[Callable[[], None]] = []
@@ -99,6 +114,10 @@ async def transaction_scope() -> AsyncIterator[None]:
     try:
         async with DB.transaction() as transaction:
             yield
+    except CheckViolationError as error:
+        if error.constraint_name == "reef_storage_limit":
+            raise StorageLimitExceeded from None
+        raise
     finally:
         _commit_callbacks.reset(token)
     # Piccolo also permits an explicit rollback followed by a clean exit.

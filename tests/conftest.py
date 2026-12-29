@@ -69,6 +69,7 @@ from reef.rls import (
 )
 from reef.search import search_statements
 from reef.share_schema import drop_share_functions, report_statements, share_statements
+from reef.storage_schema import drop_storage_functions, storage_statements
 
 
 @pytest.fixture
@@ -384,6 +385,7 @@ async def schema():
         + comment_statements()
         + data_statements()
         + item_statements()
+        + storage_statements()
         + ONBOARDING_STATEMENTS[2:]
     ):
         await DB._run_in_new_connection(statement)
@@ -395,10 +397,11 @@ async def schema():
         # know to drop them and compare their schema against their migration chain.
         await DB._run_in_new_connection("DROP TABLE IF EXISTS gather_provenance")
         await DB._run_in_new_connection(
-            "DROP TABLE IF EXISTS items, engram_access, artifact_data_rates, artifact_data_consents, artifact_data, artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
+            "DROP TABLE IF EXISTS account_storage, items, engram_access, artifact_data_rates, artifact_data_consents, artifact_data, artifact_comments, artifact_shares, artifact_sources, artifact_versions, artifacts"
         )
         for statement in (
-            drop_item_triggers()
+            drop_storage_functions()
+            + drop_item_triggers()
             + drop_data_functions()
             + drop_comment_functions()
             + drop_share_functions()

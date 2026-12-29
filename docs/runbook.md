@@ -585,6 +585,25 @@ Each service reads four variables: `REEF_S3_ENDPOINT`, `REEF_S3_BUCKET`,
 token with the same limits, set the two key variables on that one service,
 redeploy it, then delete the old token.
 
+**Account allowance (RUG-227).** The default is 5,000,000,000 decimal bytes
+per account, stored in `account_storage.limit_bytes`. Only the migration/operator
+role can change this value; the application can read only the signed-in owner's
+row and cannot change counters or allowances. To make an explicit account
+exception, use a parameterized operator query updating `limit_bytes` by
+`person_id`; do not edit `used_bytes`, `spaces.storage_bytes`, or
+`items.storage_bytes`. These counters are maintained by database triggers.
+Lowering a limit never deletes content. It prevents growth until usage fits;
+reads, deletion and shrinking edits continue to work. A transfer of shared-space
+ownership requires enough capacity in the receiving account (including transfers
+made during account deletion).
+
+The migration backfills current content under the same transaction as the
+schema changes, without enforcing the ceiling on existing content. It uses
+64-bit counters. Rolling it back removes accounting only, preserving content.
+The hourly worker purge releases pending upload reservations older than 24 hours;
+late completion rechecks capacity. Object-store orphans and internal backups are
+not billed as live content. See `docs/memory/files.md` for exact byte accounting.
+
 **Storage variables are plain values.** Set all four on each service as plain
 text, never as a reference to another service (`${{reef-app.NAME}}`). Before
 you remove any variable from a service:
@@ -2765,7 +2784,7 @@ are set, the new one wins. Rename them in the deployment when convenient.
 | files | `REEF_S3_BUCKET` | (none) | The bucket's name. |
 | files | `REEF_S3_ACCESS_KEY` | (none) | The bucket's access key. Secret. |
 | files | `REEF_S3_SECRET_KEY` | (none) | The bucket's secret key. Secret. |
-| files | `REEF_FILE_MAX_BYTES` | `25000000` | The largest file that may be stored. |
+| files | `REEF_FILE_MAX_BYTES` | `100000000` | The largest file that may be stored. |
 | files | `REEF_SIGNED_URL_TTL_SECONDS` | `300` | How long a link to a stored file works. |
 | jumpstart | `REEF_JUMPSTART` | `0` | Show personal Jumpstart drops and enable their one-time allowances. |
 | jumpstart | `REEF_JUMPSTART_MAX_FILES` | `50` | Maximum files declared in one Jumpstart drop. |

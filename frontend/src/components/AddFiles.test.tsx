@@ -8,13 +8,14 @@ import { wholeApi } from "../testApi";
 let sent: Array<{ path: string; form: FormData }> = [];
 let answer: (form: FormData) => unknown = () => ({ key: "k1", text: "not_read" });
 let limit: number | undefined = 1000;
+let storage: { used_bytes: number; limit_bytes: number; remaining_bytes: number; owned_spaces: string[] } | undefined;
 
 mock.module("../api", () => ({
   ...wholeApi,
   apiGet: (path: string) =>
     Promise.resolve(
       path === "/api/folders"
-        ? { spaces: [], max_file_bytes: limit }
+        ? { spaces: [], max_file_bytes: limit, storage }
         : { total: 0, kind_counts: { engram: 0, artifact: 0, file: 0 }, items: [] },
     ),
   apiUpload: async (path: string, form: FormData) => {
@@ -59,6 +60,7 @@ const fields = (form: FormData) =>
 beforeEach(() => {
   sent = [];
   limit = 1000;
+  storage = undefined;
   answer = () => ({ key: "k1", text: "not_read" });
 });
 afterEach(cleanup);
@@ -93,6 +95,22 @@ test("a file over the limit is named before it is sent, and does not hold up the
   fireEvent.click(screen.getByRole("button", { name: "Add 1 file" }));
   await waitFor(() => expect(text()).toContain("It can be found by its name"));
   expect(sent.map(({ form }) => (form.get("file") as File).name)).toEqual(["lease.pdf"]);
+});
+
+test("the server's 100 MB ceiling admits a whole original and refuses one byte over", async () => {
+  limit = 100_000_000;
+  render(<Page place={{ space: "personal" }} />);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // File-picker metadata suffices here; backend tests send all 100 MB.
+  const original = named("original.mp4");
+  const oversized = named("oversized.mp4");
+  Object.defineProperty(original, "size", { value: limit });
+  Object.defineProperty(oversized, "size", { value: limit + 1 });
+  choose(original, oversized);
+  expect(text()).toContain("Too large: Reef keeps files up to 100 MB");
+  fireEvent.click(screen.getByRole("button", { name: "Add 1 file" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect((sent[0]!.form.get("file") as File).name).toBe("original.mp4");
 });
 
 test("one failure does not stop the next file, and can be tried again", async () => {
@@ -192,4 +210,16 @@ test("leaving while a file is being sent asks first", async () => {
   await waitFor(() => expect(leaves()).toBe(false));
   arrive({ key: "k1", text: "read" });
   await waitFor(() => expect(leaves()).toBe(true));
+});
+
+
+test("uploads show remaining capacity only for spaces the account owns", async () => {
+  storage = { used_bytes: 660_000_000, limit_bytes: 5_000_000_000, remaining_bytes: 4_340_000_000, owned_spaces: ["personal"] };
+  const page = render(<Page place={{ space: "personal" }} />);
+  choose(named("lease.pdf"));
+  await screen.findByText("4.34 GB available in your account.");
+  page.rerender(<Page place={{ space: "trip" }} />);
+  choose(named("shared.pdf"));
+  await screen.findByText("This uses the space owner’s storage allowance.");
+  expect(text()).not.toContain("4.34 GB");
 });

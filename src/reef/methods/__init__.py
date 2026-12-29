@@ -32,6 +32,7 @@ from typing import Concatenate, Literal
 
 from reef import calllog, onboarding
 from reef.access import Principal
+from reef.db import StorageLimitExceeded
 from reef.gather_provenance import read_scope
 from reef.limits import (
     ARTIFACT_DESCRIPTION_CHARS,
@@ -186,8 +187,8 @@ MESSAGES = {
         "file. Send the file's bytes in data_base64."
     ),
     "file_too_large": (
-        "This file is larger than Reef keeps. Send a smaller file, or only "
-        "the part that matters."
+        "This file is larger than Reef keeps. Keep the original intact; "
+        "do not split it into parts to bypass the limit."
     ),
     "not_found": (
         "Reef has nothing there that this person can read. Check the path or "
@@ -382,6 +383,9 @@ def method[**P, R: dict | list](
             try:
                 async with read_scope():
                     result = await fn(caller, reason, *args, **kwargs)
+            except StorageLimitExceeded as error:
+                await _record(caller, name, reason, started, 0, "storage_limit")
+                raise MethodError("storage_limit", str(error)) from None
             except Exception as error:
                 await _record(caller, name, reason, started, 0, outcome_of(error))
                 raise

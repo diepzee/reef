@@ -17,6 +17,49 @@ company sees the file or its text.
 
 ## How it works
 
+Files may be up to **100 MB** (100,000,000 bytes), configurable with
+`REEF_FILE_MAX_BYTES`. The app fetches this limit before choosing files;
+the server enforces it for app uploads, binary CLI uploads and `store_file`.
+The Python and Node clients send files over 25 MB as binary multipart to
+`POST /api/uploads/{space}`, using their existing OAuth token. That route
+accepts only the serving provider's verified bearer identity, never a browser
+cookie, and creates no browser session. Smaller files retain the MCP path.
+The binary path avoids base64's extra third of request size at the public
+proxy. MCP's own allowance still accounts for base64, but a proxy can reject
+a large tool payload before Reef sees it; use an updated CLI or Add files.
+Files are kept whole:
+do not split a larger original into archive parts to bypass the limit.
+Video and other unsupported reading formats are still stored and found by
+their name and description. The reading page, time and memory limits remain
+unchanged. Uploads are single requests; an interrupted upload must be retried.
+
+### Account storage
+
+Each account has **5 GB (5,000,000,000 bytes)** across all spaces it owns,
+including shared spaces. A member's upload uses the owner's allowance once.
+Settings shows the signed-in owner's total; upload panels show their remaining
+capacity only for spaces they own. Other members never receive that total.
+
+The charge is the original file's byte size, the UTF-8 bytes of the current
+engram body, and the current artifact source plus its saved data (keys and
+values) and comments (text and quotes). Retained versions, metadata, thumbnails,
+extracted text, indexes and internal backups are service overhead and excluded.
+Copies deliberately kept as separate files each count; automatic copies do not.
+
+Database triggers keep item, space and account counters in the content
+transaction. The account counter is locked and checked atomically, so all
+writers and concurrent uploads share one allowance. Space ownership changes
+and moves transfer the charge; an owner without enough room cannot receive it.
+Pending uploads reserve bytes before the object-store write. Failure or
+cancellation releases them; the worker expires abandoned reservations after
+24 hours. A late completion must fit the allowance again.
+
+At capacity, additions fail with `storage_limit`; existing content remains
+readable and deletable, and shrinking edits are allowed. The migration counts
+existing content even when it exceeds 5 GB, without deleting or hiding it.
+The 100 MB request ceiling remains a transport constraint, separate from the
+account allowance. Resumable or larger-than-100-MB uploads are not implemented.
+
 ### What is read, and how
 
 | Kind (from the bytes, `reading/kinds.py`) | Read by | Notes |

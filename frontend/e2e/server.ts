@@ -904,6 +904,10 @@ export class ViewerTestHarness {
       return;
     }
 
+    if (pathname === "/api/me/storage") {
+      sendJson(res, 200, { used_bytes: 660_000_000, limit_bytes: 5_000_000_000, remaining_bytes: 4_340_000_000 });
+      return;
+    }
     if (pathname === "/api/me") {
       sendJson(
         res,

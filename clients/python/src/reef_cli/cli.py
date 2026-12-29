@@ -20,7 +20,7 @@ from dataclasses import asdict, is_dataclass
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any, SupportsFloat
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 from fastmcp import Client
@@ -29,6 +29,7 @@ from fastmcp.client.auth import OAuth
 DEFAULT_MCP_URL = "https://reefwith.me/mcp"
 DEFAULT_RESET_TIMEOUT = 300.0
 READY_POLL_SECONDS = 2.0
+MCP_FILE_BYTES = 25_000_000
 DEFAULT_CONFIG_DIR = Path.home() / ".config" / "reef"
 #: ``reef token`` refreshes a token that runs out within this many seconds.
 DEFAULT_TOKEN_MARGIN = 60.0
@@ -427,7 +428,11 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
         required=True,
         help="html, svg, mermaid, markdown, react, slides or sheet. Slides: Markdown with --- on its own line between slides. Sheet: CSV with formulas as written, never computed results. React: one JSX or TSX file with a default export; the viewer provides react, recharts, lucide-react and Tailwind classes",
     )
-    keep.add_argument("--keeps-data", choices=("true", "false"), help="enable html/react window.storage; disables outside libraries")
+    keep.add_argument(
+        "--keeps-data",
+        choices=("true", "false"),
+        help="enable html/react window.storage; disables outside libraries",
+    )
     keep.add_argument("--description", required=True, help="what it shows")
     keep.add_argument("--message", help="what changed and why")
     keep.add_argument(
@@ -514,8 +519,14 @@ def _build_tool_parsers(sub: argparse._SubParsersAction) -> None:
     artifact_share.add_argument(
         "--email", help="one recipient; omit for a view-only link"
     )
-    artifact_share.add_argument("--level", choices=("view", "comment", "edit", "contribute"))
-    artifact_share.add_argument("--shows-data", choices=("true", "false"), help="expose saved shared data to anyone with the link")
+    artifact_share.add_argument(
+        "--level", choices=("view", "comment", "edit", "contribute")
+    )
+    artifact_share.add_argument(
+        "--shows-data",
+        choices=("true", "false"),
+        help="expose saved shared data to anyone with the link",
+    )
     artifact_share.add_argument(
         "--version", type=int, help="fixed version; omit for latest"
     )
@@ -695,7 +706,9 @@ def _arguments(args: argparse.Namespace) -> dict[str, Any]:
             )
         }
     if tool == "share_artifact":
-        return {"shows_data": None if args.shows_data is None else args.shows_data == "true"} | {
+        return {
+            "shows_data": None if args.shows_data is None else args.shows_data == "true"
+        } | {
             key: getattr(args, key)
             for key in (
                 "space",
@@ -940,6 +953,71 @@ async def access_token(
     return fresh.access_token, None
 
 
+async def upload_file(
+    args: argparse.Namespace,
+    token: str,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> dict:
+    """Send a large file as binary multipart, without base64 expansion.
+
+    :param args: the store-file command and server URL
+    :param token: the same verified OAuth credential used for MCP
+    :param transport: optional test transport
+    :returns: the named-command result envelope
+    :raises CLIError: for an unreadable file or unsuccessful upload
+    """
+    origin = urlsplit(args.url)
+    url = f"{origin.scheme}://{origin.netloc}/api/uploads/{quote(args.space, safe='')}"
+    fields = {"description": args.description, "reason": args.reason}
+    for name in ("folder", "engram"):
+        if getattr(args, name):
+            fields[name] = getattr(args, name)
+    if args.tag:
+        fields["tags"] = args.tag
+    mime = (
+        args.mime
+        or mimetypes.guess_type(args.file.name)[0]
+        or "application/octet-stream"
+    )
+    try:
+        with args.file.open("rb") as source:
+            async with httpx.AsyncClient(
+                transport=transport,
+                timeout=httpx.Timeout(300, connect=30),
+                follow_redirects=False,
+            ) as http:
+                response = await http.post(
+                    url,
+                    headers={"Authorization": f"Bearer {token}"},
+                    files={"file": (args.file.name, source, mime)},
+                    data=fields,
+                )
+    except (OSError, httpx.HTTPError) as error:
+        raise CLIError(
+            f"Upload did not complete ({type(error).__name__}). Check Reef before retrying."
+        ) from error
+    if response.status_code != 200:
+        try:
+            refusal = response.json()
+        except ValueError:
+            refusal = {}
+        detail = refusal.get("detail") if isinstance(refusal, dict) else None
+        if isinstance(detail, str):
+            raise CLIError(f"{detail[:500]} (HTTP {response.status_code})")
+        raise CLIError(
+            f"Upload refused (HTTP {response.status_code}). Use Reef's Add files page or check the server version."
+        )
+    data = response.json()
+    return {
+        "content": [{"type": "text", "text": json.dumps(data)}],
+        "structured_content": data,
+        "meta": None,
+        "data": data,
+        "is_error": False,
+    }
+
+
 async def run(
     args: argparse.Namespace,
     *,
@@ -999,6 +1077,14 @@ async def run(
             if not isinstance(arguments, dict):
                 raise CLIError("call arguments must be a JSON object")
             result = await client.call_tool(args.tool_name, arguments)
+        elif args.command == "store-file" and args.file.stat().st_size > MCP_FILE_BYTES:
+            bearer = token
+            if not bearer:
+                saved = await auth.token_storage_adapter.get_tokens()
+                bearer = saved.access_token if saved else None
+            if not bearer:
+                raise CLIError("No upload credential; sign in with reef login.")
+            result = await upload_file(args, bearer, transport=transport)
         else:
             name, arguments = tool_call(args)
             result = await client.call_tool(name, arguments)
