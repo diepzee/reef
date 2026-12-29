@@ -46,6 +46,9 @@ ITEMS = importlib.import_module(
 TAGS = importlib.import_module(
     "reef.piccolo_migrations.reef_2026_12_26t14_00_00_000000"
 )
+FOLDERS = importlib.import_module(
+    "reef.piccolo_migrations.reef_2026_12_29t16_00_00_000000"
+)
 DATABASE = "reef_trigger_schema_drill"
 PREVIOUS = "2026-12-13T16:00:00:000000"
 NEW_PATH = ["search_path=pg_catalog, pg_temp"]
@@ -256,9 +259,10 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         if statement.startswith("CREATE OR REPLACE FUNCTION")
         and " RETURNS trigger" in statement
     }
+    # Later migrations replace earlier declarations of the same function.
     item_functions = {
-        statement
-        for statement in ITEMS.STATEMENTS + TAGS.STATEMENTS
+        statement.partition(" RETURNS ")[0]: statement
+        for statement in ITEMS.STATEMENTS + TAGS.STATEMENTS + FOLDERS.STATEMENTS
         if statement.startswith("CREATE OR REPLACE FUNCTION")
         and " RETURNS trigger" in statement
     }
@@ -266,7 +270,7 @@ def test_fixed_text_matches_every_current_declaration() -> None:
         set(MIGRATION.STATEMENTS[1:])
         | share_triggers
         | comment_functions
-        | item_functions
+        | set(item_functions.values())
     )
     previous_data_triggers = {
         statement
