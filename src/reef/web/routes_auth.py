@@ -232,8 +232,7 @@ def register_auth_routes(
     async def login(request: Request) -> Response:
         """Redirect to AuthKit with a fresh PKCE challenge and CSRF state.
 
-        One optional query parameter, and it is not authority. ``return_to``
-        is the app path to land on afterwards; anything but a path under
+        ``return_to`` is the app path to land on afterwards; anything but a path under
         ``/app`` is replaced by ``/app``. ``reauth=1`` marks an explicit
         Sign in click after an existing session ended; it grants no access
         and is not passed on to the provider. Who the person is, and what
@@ -260,10 +259,12 @@ def register_auth_routes(
                 # needs none: every request is the dev person already. Send
                 # the browser back into the app, so "Sign in" after a local
                 # sign-out works.
-                return RedirectResponse(
+                response = RedirectResponse(
                     safe_return_path(request.query_params.get("return_to")),
                     status_code=302,
                 )
+                clear_session_cookie(response)
+                return response
             return JSONResponse({"error": "auth_unconfigured"}, status_code=503)
         state = secrets.token_hex(32)
         verifier, challenge = pkce_pair()

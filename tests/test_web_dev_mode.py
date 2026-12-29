@@ -49,3 +49,17 @@ async def test_sign_in_without_a_provider_returns_to_the_app(monkeypatch):
     assert (plain.status_code, plain.headers["location"]) == (302, "/app")
     assert asked.headers["location"] == "/app/connect"
     assert outside.headers["location"] == "/app"
+
+
+async def test_dev_sign_in_can_replace_a_revoked_cookie(api, world, monkeypatch):
+    """Explicit local sign-in clears the old row's cookie before dev fallback."""
+    _dev_person(monkeypatch, world[0].email)
+    response = await api.get("/api/me")
+    old = response.cookies["reef_session"]
+    assert (await api.delete("/api/me/devices", headers=CSRF)).status_code == 200
+    api.cookies.clear()
+    api.cookies.set("reef_session", old, domain="reef.example", path="/")
+    assert (await api.get("/api/me")).status_code == 401
+    login = await api.get("/api/auth/login?reauth=1")
+    assert login.status_code == 302
+    assert (await api.get("/api/me")).status_code == 200
