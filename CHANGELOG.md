@@ -1,3 +1,13 @@
+## [3.15.0](https://github.com/diepzee/reef/compare/v3.14.0...v3.15.0) (2026-12-29)
+
+### Features
+
+* keep larger originals within a 5 GB account allowance ([#420](https://github.com/diepzee/reef/issues/420)) ([82613f2](https://github.com/diepzee/reef/commit/82613f24d53de7b5a657c98f8ff289e5505e3a9f))
+
+### Bug fixes
+
+* **release:** validate changelog fragments before merge ([#421](https://github.com/diepzee/reef/issues/421)) ([50b6d14](https://github.com/diepzee/reef/commit/50b6d140a3c35db03bc8d1294e1cc3bd4e0f0493))
+
 ## [3.14.0](https://github.com/diepzee/reef/compare/v3.13.1...v3.14.0) (2026-12-29)
 
 ### Features
