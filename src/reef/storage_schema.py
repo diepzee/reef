@@ -179,3 +179,19 @@ def storage_statements() -> list[str]:
             f"DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='{role}') THEN REVOKE ALL ON account_storage FROM {role}; GRANT SELECT ON account_storage TO {role}; END IF; END $$"
         ]
     return statements
+
+
+def drop_storage_functions() -> list[str]:
+    """Remove quota helpers from the shared test database between worktrees."""
+    return [
+        f"DROP FUNCTION IF EXISTS public.{signature} CASCADE"
+        for signature in (
+            "reef_storage_content()",
+            "reef_storage_item()",
+            "reef_storage_space()",
+            "reef_storage_guard()",
+            "reef_storage_charge(uuid, bigint)",
+            "reef_storage_size(uuid, text)",
+            "reef_expire_upload_reservations()",
+        )
+    ]

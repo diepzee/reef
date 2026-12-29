@@ -5,7 +5,7 @@ let harness: ViewerTestHarness;
 test.beforeAll(async () => { harness = new ViewerTestHarness(); await harness.start(); });
 test.afterAll(async () => { await harness.stop(); });
 for (const width of [390, 1280]) {
-  test(`storage usage and retry, ${width}px`, async ({ page }) => {
+  test(`storage usage and retry, ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.route("**/api/me/devices", (route) => route.fulfill({ json: { devices: [] } }));
     let fail = true;
@@ -20,7 +20,7 @@ for (const width of [390, 1280]) {
     await expect(storage).toContainText("0.66 GB of 5 GB used");
     await expect(storage.getByRole("meter")).toHaveAttribute("value", "660000000");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    await page.screenshot({ path: `/private/tmp/reef-storage-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`storage-${width}.png`), fullPage: true });
   });
 }
 test("full and over-limit accounts keep device settings available", async ({ page }) => {
