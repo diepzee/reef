@@ -45,6 +45,18 @@ jobs:
         with:
           fetch-depth: 0 # the diff below needs the base commit
 
+      # Use the release reader itself: a file that merely exists can still
+      # prevent the next release. Validate even with no-changelog, since
+      # that label only excuses adding a new fragment.
+      - name: Validate fragment format
+        run: |
+          PYTHONPATH=src python3 - <<'PY'
+          from pathlib import Path
+          from reef.releasenotes import read_fragments
+
+          read_fragments(Path("changes"))
+          PY
+
       - name: Require a fragment or the no-changelog label
         env:
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
