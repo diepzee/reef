@@ -16,6 +16,7 @@ import NewSpace from "./views/NewSpace";
 import EngramView from "./views/EngramView";
 import OldAddress from "./views/OldAddress";
 import Profile from "./views/Profile";
+import Settings from "./views/Settings";
 import Memory from "./views/Memory";
 import DreamJournal from "./views/DreamJournal";
 import SharedArtifactView from "./views/SharedArtifactView";
@@ -33,6 +34,7 @@ function AuthedApp() {
           <Route path="/shared/:shareId" element={<SharedArtifactView />} />
           <Route path="/export" element={<ExportView />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/memory" element={<Memory />} />
           <Route path="/dreams" element={<DreamJournal />} />
           <Route path="/spaces/new" element={<NewSpace />} />

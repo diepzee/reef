@@ -135,6 +135,7 @@ export function AccountMenu({
 
       {open && (
         <div className="acct-menu" role="menu">
+          <Link to="/settings" role="menuitem" className="acct-item" onClick={handlePick}>Settings</Link>
           <Link to="/dreams" role="menuitem" className="acct-item" onClick={handlePick}>Dream journal</Link>
           <Link
             to="/profile"

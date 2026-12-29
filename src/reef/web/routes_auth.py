@@ -22,11 +22,11 @@ from reef.access import AccessDenied, Principal, arm
 from reef.auth import principal_from_claims
 from reef.config import get_settings
 from reef.db import transaction_scope
-from reef.identity import person_session_epoch, revoke_sessions
+from reef.identity import person_session_epoch
 from reef.models import Person
 from reef.opendoor import admit, door_policy
 from reef.spaces import ensure_personal_space
-from reef.web import oidc
+from reef.web import devices, oidc
 from reef.web.oidc import (
     OAUTH_COOKIE_TTL_SECONDS,
     AuthKitOIDC,
@@ -44,6 +44,7 @@ from reef.web.oidc import (
 )
 from reef.web.requests import (
     CsrfRejected,
+    Unauthenticated,
     clear_cookie,
     clear_session_cookie,
     cookie_from_request,
@@ -341,6 +342,8 @@ def register_auth_routes(
                 # zero: a person who has revoked before is past zero, and a
                 # cookie carrying the wrong epoch would be dead on arrival.
                 epoch = await person_session_epoch(principal.person_id) or 0
+                await arm(principal)
+                device = await devices.create_device(principal, request, epoch)
         except AccessDenied:
             # principal_from_claims is deliberately untouched by the launch
             # exception: its rule stays "unknown subject, no allowlist row,
@@ -361,37 +364,18 @@ def register_auth_routes(
             secure=cookie_secure(),
             sid=token_sid(access_token),
             epoch=epoch,
+            device_id=device["id"],
         )
         clear_cookie(response, OAUTH_COOKIE)
         clear_cookie(response, onboarding.COOKIE)
         return response
 
     async def logout(request: Request) -> Response:
-        """End every session this person holds, and hand back the upstream URL.
+        """End this browser's session and hand back the upstream logout URL.
 
-        Deleting the cookie is not logging out. The cookie is a signed
-        bearer token: a copy taken beforehand keeps working, renewing itself
-        on every request, and the person who pressed the button has no way
-        to stop it. So logout moves the person's ``session_epoch`` on, which
-        invalidates every token sealed before this moment.
-
-        That makes logout global rather than per-device, which is a real
-        cost -- signing out on a laptop signs out the phone. It is the right
-        trade here: the thing being protected is the whole of somebody's
-        private memory, the cost of being too aggressive is signing in
-        again, and the cost of being too weak is silent, permanent access by
-        whoever holds a copy. Anyone wanting per-device logout needs a stored
-        session per device, which is a different design, not a smaller one.
-
-        Revocation is deliberately best-effort about the rest: if the epoch
-        bump fails the cookie is still cleared and the upstream URL still
-        returned, because a logout that reports failure teaches people to
-        ignore it.
-
-        :param request: the incoming request; must carry the CSRF header
-        :returns: ``{"ok": true}`` plus, when the session carries a sid,
-            a ``logout_url`` the browser must navigate to so the AuthKit
-            session ends too; 403 if the CSRF header is missing
+        Legacy sessions are adopted under the same stable identity used on
+        API requests, so their old copied cookies cannot resurrect access.
+        The explicit Settings action handles signing out everywhere.
         """
         try:
             require_csrf(request)
@@ -403,7 +387,16 @@ def register_auth_routes(
             async with transaction_scope():
                 principal = Principal(person_id=session.person_id, email=session.email)
                 await arm(principal)
-                await revoke_sessions(session.person_id)
+                epoch = await person_session_epoch(session.person_id)
+                if epoch == session.epoch:
+                    try:
+                        device = await devices.resolve_device(
+                            principal, request, session
+                        )
+                    except Unauthenticated:
+                        pass
+                    else:
+                        await devices.revoke_device(principal, device["id"])
         sid = session_sid(request)
         if sid:
             query = urlencode(
@@ -460,9 +453,16 @@ def register_auth_routes(
             await onboarding.identify(principal, _signup_attempt(request), new=True)
             audit.record(audit.OPEN_DOOR_ADMITTED, actor=identity.person_id)
             epoch = await person_session_epoch(identity.person_id) or 0
+            device = await devices.create_device(principal, request, epoch)
 
         response = JSONResponse({"ok": True})
-        set_session_cookie(response, principal, secure=cookie_secure(), epoch=epoch)
+        set_session_cookie(
+            response,
+            principal,
+            secure=cookie_secure(),
+            epoch=epoch,
+            device_id=device["id"],
+        )
         # The claims have been spent. Leaving the cookie would let a second
         # POST run the whole admission again, which the unique index on
         # email would refuse -- as a 403 rather than anything worse, but a
