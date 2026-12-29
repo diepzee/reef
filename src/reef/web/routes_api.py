@@ -74,7 +74,7 @@ from reef.export import build_full_dump, build_json_export, build_markdown_archi
 from reef.gather_provenance import markings
 from reef.graph import graph_things
 from reef.home import home
-from reef.identity import person_by_email, person_session_epoch
+from reef.identity import person_by_email, person_session_epoch, revoke_sessions
 from reef.invitations import (
     INVITE_BUDGET,
     INVITE_WINDOW_DAYS,
@@ -88,7 +88,7 @@ from reef.methods import MESSAGES, Caller, MethodError
 from reef.methods.artifacts import read_artifact, undo_artifact
 from reef.methods.capture import keep_file
 from reef.methods.tagging import change_tags
-from reef.models import AccessKind, CallLog, Engram, Membership, Person
+from reef.models import AccessKind, BrowserSession, CallLog, Engram, Membership, Person
 from reef.relations import InvalidRelations, take_block
 from reef.releasenotes import feed_as_json, is_unread, load_feed
 from reef.spaces import (
@@ -104,12 +104,14 @@ from reef.spaces import (
     space_owner,
 )
 from reef.tags import TagsRefused, tags_in_use
+from reef.web import devices
 from reef.web.requests import (
     CsrfRejected,
     Unauthenticated,
     _DevFallback,
     clear_session_cookie,
     cookie_secure,
+    has_session_cookie,
     principal_from_request,
     require_csrf,
     session_from_request,
@@ -303,6 +305,11 @@ def api(
                 # other query does. Handlers that call resolve_space re-arm
                 # with the identical value, which is a no-op.
                 await arm(principal)
+                request.state.device = (
+                    await devices.resolve_device(principal, request, session)
+                    if session
+                    else await devices.create_device(principal, request, epoch)
+                )
                 if not own_transactions:
                     result = await handler(request, principal)
             if own_transactions:
@@ -318,7 +325,15 @@ def api(
                 {"error": "busy", "detail": str(error)}, status_code=409
             )
         except Unauthenticated:
-            return JSONResponse({"error": "unauthenticated"}, status_code=401)
+            # A revoked browser must stop at Sign in, not silently exchange
+            # its still-live provider session for fresh Reef access.
+            return JSONResponse(
+                {"error": "unauthenticated"},
+                status_code=401,
+                headers={"X-Reef-Session-Ended": "1"}
+                if has_session_cookie(request)
+                else {},
+            )
         except BadRequest as error:
             # The message names the one thing the caller can act on -- the
             # size ceiling, the types accepted, the field that was missing.
@@ -404,6 +419,8 @@ def api(
         if response.headers.get(_ACCOUNT_DELETED_HEADER) == "1":
             del response.headers[_ACCOUNT_DELETED_HEADER]
             clear_session_cookie(response)
+        elif getattr(request.state, "end_session", False):
+            clear_session_cookie(response)
         else:
             # issued_at is carried from the incoming cookie, never reset: a
             # renewal that restarts it makes the absolute ceiling unreachable
@@ -416,10 +433,71 @@ def api(
                 sid=session.sid if session else None,
                 issued_at=session.issued_at if session else None,
                 epoch=epoch,
+                device_id=request.state.device["id"],
+                ttl_seconds=devices.cookie_lifetime(request.state.device),
             )
         return response
 
     return endpoint
+
+
+async def _devices(request: Request, principal: Principal) -> dict:
+    """List this person's active browser sessions."""
+    return await devices.list_devices(principal, request.state.device)
+
+
+async def _remember_device(request: Request, principal: Principal) -> dict:
+    """Change persistence for this browser only, after explicit consent."""
+    payload = await _json_body(request)
+    if type(payload.get("remembered")) is not bool:
+        raise BadRequest("Choose whether to remember this device.")
+    row = request.state.device
+    remembered = payload["remembered"]
+    await BrowserSession.update({BrowserSession.remembered: remembered}).where(
+        (BrowserSession.id == row["id"])
+        & (BrowserSession.person_id == principal.person_id)
+    )
+    row["remembered"] = remembered
+    # Turning it off after day 30 ends this sign-in immediately.
+    if devices.cookie_lifetime(row) == 0:
+        await devices.revoke_device(principal, row["id"])
+        request.state.end_session = True
+        return _device_signed_out(request)
+    return await devices.list_devices(principal, row)
+
+
+async def _revoke_device(request: Request, principal: Principal) -> dict:
+    """Revoke one owned browser. Missing and foreign IDs reveal nothing."""
+    try:
+        key = UUID(request.path_params["device_id"])
+    except ValueError:
+        raise BadRequest("That device could not be found.") from None
+    await devices.revoke_device(principal, key)
+    current = key == request.state.device["id"]
+    request.state.end_session = current
+    return _device_signed_out(request) if current else {"ok": True, "signed_out": False}
+
+
+async def _revoke_all_devices(request: Request, principal: Principal) -> dict:
+    """End all browser sign-ins, including legacy cookies not yet seen."""
+    await revoke_sessions(principal.person_id)
+    request.state.end_session = True
+    return _device_signed_out(request)
+
+
+def _device_signed_out(request: Request) -> dict:
+    """Clear the provider's current session too when leaving this browser."""
+    result: dict = {"ok": True, "signed_out": True}
+    sid = session_sid(request)
+    if sid:
+        query = urlencode(
+            {
+                "session_id": sid,
+                "return_to": f"{get_settings().web.base_url}/app/signed-out",
+            }
+        )
+        result["logout_url"] = f"{WORKOS_LOGOUT_URL}?{query}"
+    return result
 
 
 async def _me(request: Request, principal: Principal) -> dict:
@@ -1758,6 +1836,16 @@ def register_api_routes(mcp) -> None:
     register_jumpstart_routes(mcp)
 
     mcp.custom_route("/api/me", methods=["GET"])(api(_me))
+    mcp.custom_route("/api/me/devices", methods=["GET"])(api(_devices))
+    mcp.custom_route("/api/me/devices/current", methods=["PATCH"])(
+        api(_remember_device)
+    )
+    mcp.custom_route("/api/me/devices", methods=["DELETE"])(
+        api(_revoke_all_devices, retry_on_deadlock=True)
+    )
+    mcp.custom_route("/api/me/devices/{device_id}", methods=["DELETE"])(
+        api(_revoke_device, retry_on_deadlock=True)
+    )
     mcp.custom_route("/api/connect", methods=["GET"])(api(_connect_status))
     mcp.custom_route("/api/connect/feedback", methods=["POST"])(api(_connect_feedback))
     mcp.custom_route("/api/me/memory", methods=["GET"])(api(_memory_settings))

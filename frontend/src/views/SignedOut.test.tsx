@@ -30,7 +30,7 @@ test("an ordinary sign-out offers the way back in", () => {
   renderAt("");
   expect(screen.getByText("Signed out")).toBeDefined();
   expect(screen.getByText("Sign in").getAttribute("href")).toBe(
-    "/api/auth/login",
+    "/api/auth/login?reauth=1",
   );
 });
 
@@ -52,4 +52,12 @@ test("a deletion says plainly what survives it", () => {
 test("only deleted=1 counts as a deletion", () => {
   renderAt("?deleted=0");
   expect(screen.getByText("Signed out")).toBeDefined();
+});
+
+
+test("explicit reauthentication keeps the requested app page", () => {
+  renderAt("?return_to=%2Fapp%2Fsettings");
+  expect(screen.getByText("Sign in").getAttribute("href")).toBe(
+    "/api/auth/login?reauth=1&return_to=%2Fapp%2Fsettings",
+  );
 });

@@ -187,6 +187,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     if (p === "/dreams") return [{ label: "Dream journal" }];
     if (p === "/memory") return [{ label: "Memory settings" }];
+    if (p === "/settings") return [{ label: "Settings" }];
     if (p === "/profile") return [{ label: "Profile" }];
     if (p === "/export") return [{ label: "Export" }];
     if (p === "/invite") return [{ label: "Invite" }];

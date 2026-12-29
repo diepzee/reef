@@ -1,5 +1,7 @@
 """Request-level auth for the web surface: cookie to principal, CSRF."""
 
+from uuid import UUID
+
 from starlette.requests import Request
 from starlette.responses import Response
 
@@ -46,6 +48,14 @@ def session_from_request(request: Request) -> SessionData | None:
     if not token:
         return None
     return unseal(token, secret=get_settings().web.session_secret)
+
+
+def has_session_cookie(request: Request) -> bool:
+    """Whether this browser presented a session, including an expired one."""
+    return (
+        cookie_from_request(request, SESSION_COOKIE) is not None
+        or FORMER_SESSION_COOKIE in request.cookies
+    )
 
 
 def principal_from_request(request: Request) -> Principal:
@@ -168,8 +178,10 @@ def set_session_cookie(
     sid: str | None = None,
     issued_at: float | None = None,
     epoch: int = 0,
+    device_id: UUID | None = None,
+    ttl_seconds: int = SESSION_TTL_SECONDS,
 ) -> None:
-    """Seal a fresh 7-day session onto the response — the sliding renewal.
+    """Renew the cookie up to its stored browser session’s deadline.
 
     ``issued_at`` is the load-bearing argument. Renewing a session means
     sealing a new token, and a new token's ``iat`` defaults to now — so a
@@ -184,6 +196,8 @@ def set_session_cookie(
     :param sid: the upstream AuthKit session id to carry, when known
     :param issued_at: when this renewal chain began; None starts a new one
     :param epoch: the person's current ``session_epoch``
+    :param device_id: the stored browser session, absent for legacy cookies
+    :param ttl_seconds: remaining lifetime permitted by the stored session
     """
     token = seal(
         principal.person_id,
@@ -192,11 +206,13 @@ def set_session_cookie(
         sid=sid,
         issued_at=issued_at,
         epoch=epoch,
+        device_id=device_id,
+        ttl_seconds=ttl_seconds,
     )
     response.set_cookie(
         cookie_name(SESSION_COOKIE, secure=secure),
         token,
-        max_age=SESSION_TTL_SECONDS,
+        max_age=ttl_seconds,
         httponly=True,
         samesite="lax",
         secure=secure,

@@ -121,10 +121,8 @@ class Person(Table, tablename="persons", db=DB):
         "self", null=True, default=None, on_delete=OnDelete.set_null
     )
     created_at = Timestamp(default=TimestampNow())
-    # Bumped to end every session this person holds. reef issues its own
-    # session cookie, which is signed rather than stored, so there is no row
-    # to delete when one has to be revoked -- this counter is what a sealed
-    # token is checked against instead. See reef.web.session.
+    # Bumped to end all browser sessions, including legacy cookies which
+    # have not yet been adopted into browser_sessions. See reef.web.session.
     session_epoch = Integer(default=0)
     # Set only by the launch exception in reef.opendoor. A row admitted that
     # way has no inviter, which on its own is indistinguishable from the
@@ -148,6 +146,19 @@ class Person(Table, tablename="persons", db=DB):
     search_file_text = Boolean(null=True, default=None)
     search_codes_first = Boolean(null=True, default=None)
     jumpstart_first_batch = UUID(null=True, default=None)
+
+
+class BrowserSession(Table, tablename="browser_sessions", db=DB):
+    """One revocable browser sign-in, owned by exactly one person."""
+
+    id = UUID(primary_key=True, default=uuid4)
+    person_id = ForeignKey(Person, null=False, on_delete=OnDelete.cascade)
+    epoch = Integer(default=0)
+    label = Varchar(length=100)
+    remembered = Boolean(default=False)
+    created_at = Timestamp(default=TimestampNow())
+    last_seen_at = Timestamp(default=TimestampNow())
+    revoked_at = Timestamp(null=True, default=None)
 
 
 class Space(Table, tablename="spaces", db=DB):
@@ -1025,6 +1036,7 @@ class ArtifactDataRate(Table, tablename="artifact_data_rates", db=DB):
 
 TABLES = [
     Person,
+    BrowserSession,
     Space,
     Membership,
     Engram,

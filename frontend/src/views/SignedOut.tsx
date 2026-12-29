@@ -10,7 +10,11 @@ import { FrondGlyph } from "../components/ReefMark";
 
 export default function SignedOut() {
   const location = useLocation();
-  const deleted = new URLSearchParams(location.search).get("deleted") === "1";
+  const params = new URLSearchParams(location.search);
+  const deleted = params.get("deleted") === "1";
+  const signIn = new URLSearchParams({ reauth: "1" });
+  const returnTo = params.get("return_to");
+  if (returnTo) signIn.set("return_to", returnTo);
 
   return (
     <main className="signed-out">
@@ -24,7 +28,7 @@ export default function SignedOut() {
           ? "Your reef account and private data are gone. Shared spaces remain with their other members."
           : "Your session has ended on this device."}
       </p>
-      <a className="button" href={deleted ? "/" : "/api/auth/login"}>
+      <a className="button" href={deleted ? "/" : `/api/auth/login?${signIn}`}>
         {deleted ? "Return home" : "Sign in"}
       </a>
     </main>

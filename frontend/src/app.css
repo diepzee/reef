@@ -6296,3 +6296,35 @@ button.add-files-drop {
     margin: -10px -12px 0 0;
   }
 }
+
+/* Device access inherits the account settings controls. */
+.device-settings { max-width: 760px; }
+.device-settings h1 { margin: 0; font-size: var(--text-xl); }
+.settings-links { display: flex; flex-wrap: wrap; column-gap: 22px; margin-bottom: 28px; }
+.settings-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.device-settings h2 { font-size: var(--text-lg); margin: 0 0 8px; }
+.device-settings h3 { font-size: var(--text-md); margin: 24px 0 8px; }
+.device-settings section > .muted { max-width: 68ch; margin: 0 0 22px; }
+.device-settings .memory-switch { width: 44px; height: 44px; min-height: 44px; }
+.device-settings .memory-switch::before { inset: 11px 3px; }
+.device-settings .memory-switch::after { top: 14px; left: 6px; }
+.device-list { list-style: none; margin: 0; padding: 0; }
+.device-list li { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
+.device-details { flex: 1; min-width: 0; }
+.device-name { font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; overflow-wrap: anywhere; }
+.device-current { color: var(--muted); font-weight: 400; font-size: var(--text-sm); }
+.device-details p { margin: 4px 0 0; font-size: var(--text-sm); }
+.device-list button, .device-confirm button, .device-all button { min-height: 44px; flex-shrink: 0; }
+.device-settings .device-legacy-note { font-size: var(--text-sm); margin: 14px 0 26px; }
+.device-confirm { border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--panel); padding: 18px; margin: 20px 0; }
+.device-confirm h3 { margin: 0 0 8px; }
+.device-confirm p { margin: 0 0 18px; }
+.device-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.device-all { border-top: 1px solid var(--hairline); padding-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.device-all h3 { margin: 0 0 6px; }
+.device-all p { margin: 0; font-size: var(--text-sm); }
+.device-status { min-height: 1.5em; font-size: var(--text-sm); }
+@media (max-width: 480px) {
+  .device-list li { align-items: flex-start; gap: 12px; }
+  .device-settings .memory-control { padding: 14px 12px; gap: 12px; }
+}

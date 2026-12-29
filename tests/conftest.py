@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import ClassVar
 from urllib.parse import urlsplit
 
+from reef.browser_session_schema import statements as browser_session_statements
 from reef.config import get_settings
 
 os.environ["DATABASE_URL"] = get_settings().database.test_url
@@ -367,6 +368,7 @@ async def schema():
         + embedding_statements()
         + file_text_statements()
         + session_epoch_statements()
+        + browser_session_statements()
         + alias_statements()
         + open_door_statements()
         + avatar_statements()

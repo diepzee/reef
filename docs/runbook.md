@@ -1556,6 +1556,39 @@ sid; those sign out locally and land on `/app/signed-out` directly. If the
 WorkOS hop ever refuses the `return_to`, configure the sign-out /
 homepage URI on the WorkOS side to allow it.
 
+**Remembered devices (RUG-225).** Settings → Device access opts the current
+browser/PWA into a 90-day inactivity limit and 365-day absolute limit. Off
+retains 7/30 days. Both are enforced by the stored `browser_sessions` row;
+cookie renewal and preference changes never reset the original sign-in.
+These longer limits are an explicit convenience choice for trusted personal
+devices, paired with server-side revocation, following the [OWASP session
+management guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+Every API request checks the person epoch and the browser row before reading
+or writing protected data. The account menu's Sign out and a device's Sign out
+revoke that browser only. Settings' Sign out everywhere bumps the person epoch,
+including for legacy browsers not yet seen. These controls do not revoke MCP
+or CLI credentials. An ended session stops on the signed-out screen; the
+login endpoint also stops cached clients from silently reusing provider SSO.
+The Sign in link explicitly starts a fresh authentication. The current browser also follows the AuthKit logout URL
+when a `sid` is available. Remote revocation ends Reef access; it does not
+remove the person's identity-provider account or prevent a new sign-in there.
+
+New sign-ins get a random row ID sealed in the HttpOnly, Secure, host-only
+cookie. Existing cookies are adopted on use, using a stable identifier derived
+from their signed person/epoch/issued-at fields, so a pre-adoption copy meets
+the same revoked row. Legacy browsers appear in Settings only after their
+next request. Device rows keep only coarse browser/platform labels and
+sign-in/activity timestamps, never raw user agents or IP addresses. Revoked
+rows are retained to reject old copies; account deletion cascades them.
+Clearing browser data or removing its cookies still ends remembered access.
+
+**Rollback:** old application code cannot enforce individual device revocations.
+Do not roll the app back past this feature while retaining live cookies. The
+schema rollback increments every person's session epoch before dropping the
+table, deliberately requiring everyone to sign in again; perform that rollback
+before restoring old app code. A normal deploy does not sign people out.
+
 **Custom domain: `reefwith.me`**
 
 The branded domain serves the marketing page at `/`, the app at `/app`,
