@@ -915,6 +915,9 @@ class Item(Table, tablename="items", db=DB):
     space_id = ForeignKey(Space, null=False, on_delete=OnDelete.cascade, index=True)
     kind = Varchar(length=20, choices=ItemKind)
     tags = Array(base_column=Varchar(), default=list)
+    folder_id = ForeignKey(
+        Folder, null=True, default=None, on_delete=OnDelete.set_null, index=True
+    )
 
 
 class ArtifactVersion(Table, tablename="artifact_versions", db=DB):

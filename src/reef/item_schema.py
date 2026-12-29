@@ -7,8 +7,8 @@ whatever applies to all of them can hang off one table and one set of rules.
 **The database keeps it, not the code.** Triggers add, move and delete the row
 together with its thing, also when a cascade deletes the thing. They run with
 the rights of the helpers' owner, after the policies of the thing's own table
-have allowed the write. The application's role can read, and change one column:
-the tags of a file or an artifact, in a space where the person may write.
+have allowed the write. The application's role can read and change filing in writable spaces,
+and the tags of files and artifacts.
 
 **Tags of an engram** stay on the engram, whose history holds them, and a trigger
 copies them here. So every search for tags reads one table.
@@ -33,7 +33,9 @@ _KEEP = """
             IF TG_OP = 'DELETE' THEN
                 DELETE FROM public.items WHERE id = OLD.id;
             ELSIF TG_OP = 'UPDATE' THEN
-                UPDATE public.items SET id = NEW.id, space_id = NEW.space_id WHERE id = OLD.id;
+                UPDATE public.items SET id = NEW.id,
+                    folder_id = CASE WHEN space_id <> NEW.space_id THEN NULL ELSE folder_id END,
+                    space_id = NEW.space_id WHERE id = OLD.id;
             ELSE
                 INSERT INTO public.items (id, space_id, kind) VALUES (NEW.id, NEW.space_id, TG_ARGV[0]);
             END IF;
@@ -100,8 +102,8 @@ def item_statements() -> list[str]:
         "CREATE POLICY items_select ON items FOR SELECT USING (space_id IN (SELECT reef_space_ids()))",
         "DROP POLICY IF EXISTS items_update ON items",
         (
-            "CREATE POLICY items_update ON items FOR UPDATE USING (kind <> 'engram' "
-            "AND space_id IN (SELECT reef_member_space_ids()))"
+            "CREATE POLICY items_update ON items FOR UPDATE USING ("
+            "space_id IN (SELECT reef_member_space_ids()))"
         ),
         "DROP POLICY IF EXISTS items_dream ON items",
         (
@@ -114,10 +116,72 @@ def item_statements() -> list[str]:
     ]
     statements += [
         f"DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{role}') "
-        f"THEN GRANT SELECT, UPDATE (tags) ON items TO {role}; END IF; END $do$"
+        f"THEN GRANT SELECT, UPDATE (tags, folder_id) ON items TO {role}; END IF; END $do$"
         for role in _EXECUTOR_ROLES
     ]
-    return statements
+    return statements + item_folder_statements()
+
+
+def item_folder_statements() -> list[str]:
+    """Keep one folder per item, with old columns mirrored during rollout.
+
+    The compatibility copies let the previous release read and write folders.
+    Engram tags still only change through a versioned engram write.
+    """
+    result = [
+        _for_authz("GRANT UPDATE (folder_id) ON attachments, artifacts TO %I"),
+        "CREATE INDEX IF NOT EXISTS items_folder_id ON items (folder_id)",
+        "ALTER TABLE items DROP CONSTRAINT IF EXISTS items_folder_same_space",
+        "ALTER TABLE items ADD CONSTRAINT items_folder_same_space FOREIGN KEY (folder_id, space_id) REFERENCES folders (id, space_id) ON DELETE SET NULL (folder_id) ON UPDATE CASCADE",
+        *_trigger(
+            "reef_guard_engram_tags",
+            """
+        BEGIN
+            IF NEW.kind = 'engram' AND NEW.tags IS DISTINCT FROM OLD.tags
+                AND NOT EXISTS (SELECT 1 FROM public.engrams WHERE id = NEW.id AND tags = NEW.tags) THEN
+                RAISE EXCEPTION 'Engram tags require a versioned write' USING ERRCODE = '42501';
+            END IF;
+            RETURN NEW;
+        END
+        """,
+            definer=False,
+        ),
+        "DROP TRIGGER IF EXISTS guard_engram_tags ON items",
+        "CREATE TRIGGER guard_engram_tags BEFORE UPDATE OF tags ON items FOR EACH ROW EXECUTE FUNCTION reef_guard_engram_tags()",
+        *_trigger(
+            "reef_copy_folder_to_item",
+            """
+        BEGIN
+            UPDATE public.items SET folder_id = NEW.folder_id
+            WHERE id = NEW.id AND folder_id IS DISTINCT FROM NEW.folder_id;
+            RETURN NULL;
+        END
+        """,
+        ),
+        *_trigger(
+            "reef_copy_folder_from_item",
+            """
+        BEGIN
+            IF NEW.kind = 'file' THEN
+                UPDATE public.attachments SET folder_id = NEW.folder_id
+                WHERE id = NEW.id AND folder_id IS DISTINCT FROM NEW.folder_id;
+            ELSIF NEW.kind = 'artifact' THEN
+                UPDATE public.artifacts SET folder_id = NEW.folder_id
+                WHERE id = NEW.id AND folder_id IS DISTINCT FROM NEW.folder_id;
+            END IF;
+            RETURN NULL;
+        END
+        """,
+        ),
+        "DROP TRIGGER IF EXISTS copy_folder_from_item ON items",
+        "CREATE TRIGGER copy_folder_from_item AFTER UPDATE OF folder_id ON items FOR EACH ROW EXECUTE FUNCTION reef_copy_folder_from_item()",
+    ]
+    for table in ("attachments", "artifacts"):
+        result += [
+            f"DROP TRIGGER IF EXISTS keep_item_folder ON {table}",
+            f"CREATE TRIGGER keep_item_folder AFTER INSERT OR UPDATE OF folder_id ON {table} FOR EACH ROW EXECUTE FUNCTION reef_copy_folder_to_item()",
+        ]
+    return result
 
 
 def drop_item_triggers() -> list[str]:
@@ -127,5 +191,12 @@ def drop_item_triggers() -> list[str]:
     """
     return [
         f"DROP FUNCTION IF EXISTS {name}() CASCADE"
-        for name in ("reef_keep_item", "reef_copy_tags", "reef_index_tags")
+        for name in (
+            "reef_keep_item",
+            "reef_copy_tags",
+            "reef_index_tags",
+            "reef_guard_engram_tags",
+            "reef_copy_folder_to_item",
+            "reef_copy_folder_from_item",
+        )
     ]

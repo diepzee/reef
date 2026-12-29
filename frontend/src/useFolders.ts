@@ -20,6 +20,8 @@ export interface FileFolder {
   total_file_count: number;
   artifact_count: number;
   total_artifact_count: number;
+  engram_count?: number;
+  total_engram_count?: number;
 }
 
 export interface FolderSpace {
@@ -29,6 +31,8 @@ export interface FolderSpace {
   unsorted_files: number;
   total_artifacts: number;
   unsorted_artifacts: number;
+  total_engrams?: number;
+  unsorted_engrams?: number;
   folders: FileFolder[];
 }
 

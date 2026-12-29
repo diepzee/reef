@@ -4,10 +4,11 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
+import type { FileFolder } from "../useFolders";
 import { wholeApi } from "../testApi";
 
 let sent: Array<{ path: string; form: FormData }> = [];
-let spaces: Array<{ space: string; writable: boolean; folders: never[] }> = [];
+let spaces: Array<{ space: string; writable: boolean; folders: FileFolder[] }> = [];
 let failed = false;
 
 mock.module("../api", () => ({
@@ -138,4 +139,41 @@ test("a space one cannot add to says so, and offers no button", async () => {
   visit("#space=nowhere&description=x");
   expect(text()).toContain("You have no space called nowhere.");
   expect(screen.queryByRole("button", { name: "Choose file" }) === null).toBe(true);
+});
+
+
+test("Home files keep the selected folder and switching space clears it", async () => {
+  spaces[0]!.folders = [{ id: "papers", name: "Papers", path: "House/Papers", parent_id: null, depth: 1, file_count: 0, total_file_count: 0, artifact_count: 0, total_artifact_count: 0 }];
+  visit("");
+  const space = await screen.findByRole("combobox", { name: "Space" });
+  const folder = screen.getByRole("combobox", { name: "Folder" }) as HTMLSelectElement;
+  fireEvent.change(folder, { target: { value: "papers" } });
+  fireEvent.change(space, { target: { value: "trip" } });
+  expect(folder.value).toBe("");
+  expect(screen.queryByRole("option", { name: "House/Papers" })).toBeNull();
+  fireEvent.change(space, { target: { value: "personal" } });
+  expect(folder.value).toBe("");
+  fireEvent.change(folder, { target: { value: "papers" } });
+  fireEvent.click(screen.getByRole("button", { name: "Choose files" }));
+  fireEvent.change(screen.getByLabelText("Choose files"), { target: { files: [new File(["x"], "note.txt")] } });
+  expect(folder.disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Add 1 file" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]!.form.get("folder_id")).toBe("papers");
+});
+
+test("a removed destination stays visible and keeps files waiting for upload", async () => {
+  spaces[0]!.folders = [{ id: "papers", name: "Papers", path: "House/Papers", parent_id: null, depth: 1, file_count: 0, total_file_count: 0, artifact_count: 0, total_artifact_count: 0 }];
+  visit("");
+  const folder = await screen.findByRole("combobox", { name: "Folder" }) as HTMLSelectElement;
+  fireEvent.change(folder, { target: { value: "papers" } });
+  fireEvent.click(screen.getByRole("button", { name: "Choose files" }));
+  fireEvent.change(screen.getByLabelText("Choose files"), { target: { files: [new File(["x"], "note.txt")] } });
+  spaces[0]!.folders = [];
+  window.dispatchEvent(new window.Event("reef:folders-changed"));
+  await screen.findByText("This folder is no longer available. Choose another folder.");
+  expect(folder.value).toBe("papers");
+  expect(screen.getByRole("heading", { name: "Add to personal / House/Papers" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add 1 file" })).toBeTruthy();
+  expect(sent).toEqual([]);
 });

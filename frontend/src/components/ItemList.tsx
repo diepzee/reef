@@ -152,11 +152,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
     });
   }
 
-  /** What moves with these rows; engrams cannot be in a folder yet. */
-  const moving = (rows: Item[]): Moving => ({
-    files: rows.flatMap((item) => (item.kind === "file" ? [item.file.key] : [])),
-    artifacts: rows.flatMap((item) => (item.kind === "artifact" ? [item.artifact.artifact] : [])),
-  });
+  const moving = (rows: Item[]): Moving => ({ refs: rows.map(refOf) });
 
   async function move(destination: string | null) {
     setBusy(true);
@@ -168,7 +164,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
       setProblem(failure instanceof Error ? failure.message : "Could not move this.");
     } finally {
       setBusy(false);
-      // Also after a failure: one kind may have moved before the other did not.
+      // Refresh after a refusal too: another writer may have changed the selection.
       announceFoldersChanged();
     }
   }
@@ -334,7 +330,7 @@ export function ItemList({ space = "", folder = "", openedPath = "", what, actio
                     setPreviewRef((now) => (now === next ? null : next));
                   }}
                   pick={
-                    item.kind !== "engram" && writable.has(thing.space) && !busy
+                    (item.kind !== "engram" || !item.engram.path.startsWith("meta/")) && writable.has(thing.space) && !busy
                       ? {
                           picked: selected.has(ref),
                           toggle: () => toggle(ref),

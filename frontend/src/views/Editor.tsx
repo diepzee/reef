@@ -80,6 +80,7 @@ interface EngramEditorProps {
   initialBody: string;
   /** The engram's current version in edit mode; `0` requires creation. */
   initialVersion: number | null;
+  initialFolder?: string;
   /** Where the reader was on the reading page. */
   place?: ReadingPlace;
 }
@@ -107,6 +108,7 @@ export function EngramEditor({
   initialTags,
   initialBody,
   initialVersion,
+  initialFolder,
   place,
 }: EngramEditorProps) {
   const navigate = useNavigate();
@@ -213,6 +215,7 @@ export function EngramEditor({
           ...sent,
           message,
           expected_version: version,
+          ...(mode === "create" && version === 0 && initialFolder ? { folder_id: initialFolder } : {}),
         });
         version = saved.version;
         setExpectedVersion(version);

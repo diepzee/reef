@@ -74,7 +74,7 @@ _THINGS = f"""
         coalesce(e.description, f.description, a.description, '') AS note,
         coalesce(e.updated_at, f.created_at, a.updated_at) AS at,
         coalesce(e.search_vector, f.search_vector, a.search_vector) AS vector,
-        coalesce(f.folder_id, a.folder_id) AS folder_id
+        items.folder_id
     FROM items {TAGGED.format(table="items")}
     LEFT JOIN engrams e ON e.id = items.id
     LEFT JOIN attachments f ON f.id = items.id
@@ -196,7 +196,7 @@ async def list_items(
     :param query: words to find; ``#tag`` keeps only what has exactly that tag
     :param kind: one of :data:`KINDS`, or None for all
     :param folder: a folder's id, which includes the folders below it;
-        :data:`reef.folders.UNSORTED` for files and artifacts in no folder; or None
+        :data:`reef.folders.UNSORTED` for items in no folder; or None
     :param only: one of :data:`ONLY`, or None for all
     :param sort: one of :data:`SORTS`; a search for words ignores it
     :param limit: how many to return, at most :data:`PAGE_MAX`
@@ -224,11 +224,7 @@ async def list_items(
         inside = await folders.subtree_ids(spaces, folder_id)
         rows = [row for row in rows if row["folder_id"] in inside]
     elif folder:
-        rows = [
-            row
-            for row in rows
-            if row["folder_id"] is None and row["kind"] != ItemKind.ENGRAM.value
-        ]
+        rows = [row for row in rows if row["folder_id"] is None]
     if only:
         marked = await Item.raw(_ONLY_SQL, principal.person_id, spaces)
         inside = {row["id"] for row in marked if row[only]}

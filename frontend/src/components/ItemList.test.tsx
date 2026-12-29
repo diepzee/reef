@@ -231,26 +231,25 @@ test("nothing at all, nothing found and a failure each say so", async () => {
   expect(await screen.findByText("server_error")).toBeTruthy();
 });
 
-test("files and artifacts are ticked and moved together; an engram has no box", async () => {
+test("engrams, files and artifacts move in one atomic selection", async () => {
   show();
   fireEvent.click(await screen.findByLabelText("Select one.txt"));
   fireEvent.click(screen.getByLabelText("Select Costs"));
-  expect(screen.queryByLabelText("Select Plan")).toBeNull();
-  expect(screen.getByText("2 selected")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Select Plan"));
+  expect(screen.getByText("3 selected")).toBeTruthy();
   fireEvent.click(screen.getByText("Move to…"));
   fireEvent.change(screen.getByLabelText("Destination folder"), { target: { value: "contracts" } });
   const loads = asked.length;
   fireEvent.click(screen.getByRole("button", { name: "Move" }));
-  await waitFor(() => expect(screen.queryByText("2 selected") === null).toBe(true));
+  await waitFor(() => expect(screen.queryByText("3 selected") === null).toBe(true));
   expect(sent).toEqual([
-    { method: "POST", path: "/api/files/move", body: { keys: ["attachments/one.txt"], folder_id: "contracts" } },
-    { method: "POST", path: "/api/artifacts/move", body: { artifacts: ["a1"], folder_id: "contracts" } },
+    { method: "POST", path: "/api/items/move", body: { refs: ["personal/file/attachments/one.txt", "personal/plan.md", "personal/artifact/a1"], folder_id: "contracts" } },
   ]);
   await waitFor(() => expect(asked).toHaveLength(loads + 1));
 });
 
 test("a move that is refused says why, keeps the choice and loads what did move", async () => {
-  refuse = "/api/artifacts/move";
+  refuse = "/api/items/move";
   show();
   fireEvent.click(await screen.findByLabelText("Select one.txt"));
   fireEvent.click(screen.getByLabelText("Select Costs"));
@@ -322,10 +321,10 @@ test("a dragged row carries itself, or everything ticked", async () => {
   fireEvent.click(screen.getByLabelText("Select Costs"));
   fireEvent.dragStart(row("one.txt"), { dataTransfer });
   expect(carried).toEqual([
-    ["application/reef-items", { files: ["attachments/one.txt"], artifacts: [] }],
-    ["application/reef-items", { files: ["attachments/one.txt"], artifacts: ["a1"] }],
+    ["application/reef-items", { refs: ["personal/file/attachments/one.txt"] }],
+    ["application/reef-items", { refs: ["personal/file/attachments/one.txt", "personal/artifact/a1"] }],
   ]);
-  expect(row("Plan").getAttribute("draggable")).toBe("false");
+  expect(row("Plan").getAttribute("draggable")).toBe("true");
   // Dropped nowhere, the choice stays; dropped on a folder, it is done.
   fireEvent.dragEnd(row("one.txt"), { dataTransfer: { dropEffect: "none" } });
   expect(screen.getByText("2 selected")).toBeTruthy();
@@ -452,7 +451,7 @@ test("a row starts with the image itself, or an icon that says its type when poi
 });
 
 test("another search starts clean: no old problem, no preview, and no word of an empty list too early", async () => {
-  refuse = "/api/files/move";
+  refuse = "/api/items/move";
   show();
   fireEvent.click(await screen.findByLabelText("Select one.txt"));
   fireEvent.click(screen.getByText("Move to…"));

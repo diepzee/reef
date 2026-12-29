@@ -45,7 +45,7 @@ export default function AddFile() {
 /** The same upload panel, with a destination chosen by the person. */
 function FromHome() {
   const destination = useWriteSpace();
-  const adding = useAddFiles({ space: destination.space }, destination.available);
+  const adding = useAddFiles({ space: destination.space, folder: destination.folder?.path, folderId: destination.folder?.id }, destination.available);
   return (
     <div className="add-file">
       <h1>Add files</h1>
@@ -57,7 +57,7 @@ function FromHome() {
       {adding.panel}
       {adding.done && (
         <p className="add-file-next">
-          <Link to={folderHref(destination.space, "")}>Open {destination.space}</Link> or <Link to="/">back to Home</Link>.
+          <Link to={folderHref(destination.space, destination.folder?.id ?? "")}>Open {destination.space}</Link> or <Link to="/">back to Home</Link>.
         </p>
       )}
     </div>

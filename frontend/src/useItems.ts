@@ -13,7 +13,7 @@ export type ItemKind = "engram" | "artifact" | "file";
 export type ItemOnly = "new" | "unused";
 export type ItemSort = "newest" | "oldest" | "name";
 
-type ListedEngram = { space: string } & Pick<EngramMeta, "path" | "title" | "description" | "tags" | "updated">;
+type ListedEngram = { space: string; folder?: { id: string; name: string; path: string } | null } & Pick<EngramMeta, "path" | "title" | "description" | "tags" | "updated">;
 
 /** One thing in the list, under the name of its kind, and where a search found it. */
 export type Item = {

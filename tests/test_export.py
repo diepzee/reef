@@ -122,6 +122,7 @@ async def test_schema_2_round_trips_through_the_private_loader(tx, household):
     for key, saved in saved_engrams.items():
         assert exported[key] == {
             "path": saved.path,
+            "folder": None,
             "title": saved.title,
             "body": saved.body,
             "tags": list(saved.tags),

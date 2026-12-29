@@ -34,6 +34,12 @@ import pytest_asyncio
 from conftest import seed_dsn
 
 from reef.config import get_settings
+from reef.piccolo_migrations.reef_2026_12_29t16_00_00_000000 import (
+    BACKWARDS as FOLDERS_BACKWARDS,
+)
+from reef.piccolo_migrations.reef_2026_12_29t16_00_00_000000 import (
+    STATEMENTS as FOLDERS_STATEMENTS,
+)
 from reef.rls import HELPER_SEARCH_PATH
 
 #: Built and dropped per run. Named so a leftover after a hard kill is
@@ -758,7 +764,7 @@ async def test_artifact_folder_migration_keeps_artifacts_both_ways(drilled):
     transaction = connection.transaction()
     await transaction.start()
     try:
-        for statement in BACKWARDS:
+        for statement in FOLDERS_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         await connection.execute(
             "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
@@ -916,7 +922,7 @@ async def test_item_migration_copies_what_there_is_both_ways(drilled):
         # The owner of the tables migrates, and row security binds it. A
         # superuser would copy the rows also when the migration could not.
         await connection.execute("SET LOCAL ROLE reef")
-        for statement in TAGS_BACKWARDS + BACKWARDS:
+        for statement in FOLDERS_BACKWARDS + TAGS_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         assert await connection.fetchval("SELECT to_regclass('items')") is None
         await connection.execute("RESET ROLE")
@@ -1014,7 +1020,7 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, step, first,
     ]
     running = None
     try:
-        await migrate(migrator, TAGS_BACKWARDS)
+        await migrate(migrator, FOLDERS_BACKWARDS + TAGS_BACKWARDS)
         if step == "items":
             await migrate(migrator, BACKWARDS)
         async with saver.transaction():
@@ -1033,7 +1039,7 @@ async def test_item_migration_lets_a_save_under_way_finish(drilled, step, first,
     finally:
         if running is not None:
             await asyncio.wait([running])
-        await migrate(migrator, STATEMENTS + TAGS_STATEMENTS)
+        await migrate(migrator, STATEMENTS + TAGS_STATEMENTS + FOLDERS_STATEMENTS)
         for connection in (saver, migrator, watcher):
             await connection.close()
 
@@ -1060,7 +1066,7 @@ async def test_tag_migration_copies_the_tags_of_engrams_both_ways(drilled):
     await transaction.start()
     try:
         await connection.execute("SET LOCAL ROLE reef")
-        for statement in BACKWARDS:
+        for statement in FOLDERS_BACKWARDS + BACKWARDS:
             await connection.execute(statement)
         await connection.execute("RESET ROLE")
         await connection.execute(
@@ -1099,6 +1105,109 @@ async def test_tag_migration_copies_the_tags_of_engrams_both_ways(drilled):
                 "relname IN ('items', 'engrams')"
             )
             == 2
+        )
+    finally:
+        await transaction.rollback()
+        await connection.close()
+
+
+async def test_shared_folder_migration_preserves_filing_and_guards_rollback(drilled):
+    """Owner migration copies existing filing, serves old writers and loses no new filing."""
+    from uuid import uuid4
+
+    owner, space, folder, engram, file, artifact = (uuid4() for _ in range(6))
+    connection = await asyncpg.connect(
+        _admin_dsn(DRILL_DATABASE), statement_cache_size=0
+    )
+    transaction = connection.transaction()
+    await transaction.start()
+    try:
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in FOLDERS_BACKWARDS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        await connection.execute(
+            "INSERT INTO persons(id,email,display_name) VALUES($1,$2,'Owner')",
+            owner,
+            f"{owner}@example.test",
+        )
+        await connection.execute(
+            "INSERT INTO spaces(id,slug,kind,owner_person_id) VALUES($1,'filing','personal',$2)",
+            space,
+            owner,
+        )
+        await connection.execute(
+            "INSERT INTO folders(id,space_id,name) VALUES($1,$2,'Papers')",
+            folder,
+            space,
+        )
+        await connection.execute(
+            "INSERT INTO engrams(id,space_id,path,title,body) VALUES($1,$2,'note.md','Note','Text')",
+            engram,
+            space,
+        )
+        await connection.execute(
+            "INSERT INTO attachments(id,space_id,object_key,mime,byte_size,description,folder_id) VALUES($1,$2,$3,'text/plain',1,'File',$4)",
+            file,
+            space,
+            str(file),
+            folder,
+        )
+        await connection.execute(
+            "INSERT INTO artifacts(id,space_id,title,kind,description,version,folder_id) VALUES($1,$2,'Artifact','markdown','Kept',1,$3)",
+            artifact,
+            space,
+            folder,
+        )
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in FOLDERS_STATEMENTS * 2:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        assert {
+            row["id"]: row["folder_id"]
+            for row in await connection.fetch("SELECT id,folder_id FROM items")
+        } == {engram: None, file: folder, artifact: folder}
+        await connection.execute(
+            "UPDATE attachments SET folder_id=NULL WHERE id=$1", file
+        )
+        assert (
+            await connection.fetchval("SELECT folder_id FROM items WHERE id=$1", file)
+            is None
+        )
+        await connection.execute(
+            "UPDATE items SET folder_id=$1 WHERE id=$2", folder, engram
+        )
+        with pytest.raises(asyncpg.RaiseError, match="Unfile engrams"):
+            async with connection.transaction():
+                await connection.execute("SET LOCAL ROLE reef")
+                for statement in FOLDERS_BACKWARDS:
+                    await connection.execute(statement)
+        assert (
+            await connection.fetchval("SELECT folder_id FROM items WHERE id=$1", engram)
+            == folder
+        )
+        await connection.execute("UPDATE items SET folder_id=NULL WHERE id=$1", engram)
+        await connection.execute("SET LOCAL ROLE reef")
+        for statement in FOLDERS_BACKWARDS:
+            await connection.execute(statement)
+        await connection.execute("RESET ROLE")
+        assert (
+            await connection.fetchval(
+                "SELECT folder_id FROM artifacts WHERE id=$1", artifact
+            )
+            == folder
+        )
+        assert (
+            await connection.fetchval(
+                "SELECT folder_id FROM attachments WHERE id=$1", file
+            )
+            is None
+        )
+        assert (
+            await connection.fetchval(
+                "SELECT count(*) FROM engrams WHERE id=$1", engram
+            )
+            == 1
         )
     finally:
         await transaction.rollback()

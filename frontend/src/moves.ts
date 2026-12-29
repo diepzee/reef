@@ -1,11 +1,10 @@
-/** Moving files and artifacts to a folder together, by hand or by dragging. */
+/** Moving engrams, files and artifacts to a folder together, by hand or by dragging. */
 
 import { apiSend } from "./api";
 
-/** What moves: files by their storage key, artifacts by their id. */
+/** What moves: the stable reference of each selected item. */
 export interface Moving {
-  files: string[];
-  artifacts: string[];
+  refs: string[];
 }
 
 /** The type of what is dragged from the list to a folder. */
@@ -19,7 +18,7 @@ export function startDrag(event: React.DragEvent, moving: Moving): void {
 export function dropped(event: React.DragEvent): Moving | null {
   try {
     const found = JSON.parse(event.dataTransfer.getData(DRAGGED));
-    return Array.isArray(found.files) && Array.isArray(found.artifacts) ? found : null;
+    return Array.isArray(found.refs) && found.refs.every((ref: unknown) => typeof ref === "string") ? found : null;
   } catch {
     return null;
   }
@@ -28,9 +27,8 @@ export function dropped(event: React.DragEvent): Moving | null {
 /**
  * Move things to a folder of their space, or with null out of any folder.
  *
- * Each kind moves whole or not at all; the server refuses what may not move.
+ * The whole selection moves or nothing does; the server refuses what may not move.
  */
-export async function moveTo(folder: string | null, { files, artifacts }: Moving): Promise<void> {
-  if (files.length > 0) await apiSend("POST", "/api/files/move", { keys: files, folder_id: folder });
-  if (artifacts.length > 0) await apiSend("POST", "/api/artifacts/move", { artifacts, folder_id: folder });
+export async function moveTo(folder: string | null, { refs }: Moving): Promise<void> {
+  if (refs.length > 0) await apiSend("POST", "/api/items/move", { refs, folder_id: folder });
 }

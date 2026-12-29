@@ -36,8 +36,8 @@ scan page with no words, or only low-confidence noise, is stored empty.
 ### The flow
 
 0. A file arrives in one of three ways, and all end in `capture.keep_file`.
-   A person adds it from Home's **Add files** button, choosing a writable space
-   (Personal by default), or from a space or folder's **New → Files** menu.
+   A person adds it from Home's **Add files** button, choosing a writable space and folder
+   (Personal, not in a folder, by default), or from a space or folder's **New → Files** menu.
    Both use `POST /api/spaces/{space}/files`, a form with the bytes.
    An assistant sends it with `store_file`, as the `reef` command
    does. Or the assistant leaves the bytes out, because it would have to type
@@ -213,3 +213,26 @@ questions and their rebuild script stay in `~/.reef-eval-private`.
 - Runbook: "Reading files (RUG-37)".
 - PRs: #153, #163, #167, #168, #170, #171, #177, #235. Tickets: RUG-37,
   RUG-60, RUG-61, RUG-64, RUG-71, RUG-77.
+
+
+### Filing across kinds
+
+Engrams, files and artifacts share `items.folder_id`. Filing changes neither an
+engram path nor its history, a file key, or an artifact address/version. The UI
+lists and counts all three kinds in a folder (including descendants), and
+`POST /api/items/move` moves a mixed list of stable `refs` atomically. Legacy
+file and artifact move routes delegate to the same operation. The database
+requires the folder and item to belong to the same space. Deleting a folder
+keeps its contents, unfiled.
+
+Home's creation forms offer existing folders in the selected writable space.
+App uploads send a folder ID; a rename is followed and a deleted destination
+is refused without recreating it. Assistant upload links still use folder
+paths and may create them. A new engram can include `folder_id` in its first
+PUT; filing and saving happen in one transaction. Normal edits omit it.
+Engram filing is included in JSON exports and the full dump's `data/current.json`.
+
+For deployment compatibility, `attachments.folder_id` and `artifacts.folder_id`
+remain synchronized mirrors of `items.folder_id`. Both old and new writers
+work during rollout or application rollback. Removing these mirrors is a
+later migration, once the previous app release is no longer needed.
