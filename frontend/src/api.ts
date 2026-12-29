@@ -4,8 +4,8 @@
  * Requests always send same-origin cookies (session auth); mutations carry
  * the CSRF header the backend requires (`X-Reef-Csrf: 1`, see
  * `src/reef/web/requests.py:require_csrf`). A 401 anywhere means the session
- * is gone, so it redirects to the login route rather than surfacing an
- * error the caller would have to special-case. The redirect names the page
+ * is gone. An ended session stops at the signed-out screen so provider SSO
+ * cannot silently undo device revocation; an anonymous visit starts login. The redirect names the page
  * the person was on, so signing in brings them back to it.
  */
 
@@ -35,7 +35,9 @@ export class ApiError extends Error {
  */
 async function handleError(response: Response): Promise<never> {
   if (response.status === 401) {
-    window.location.href = loginUrl(window.location);
+    window.location.href = response.headers.get("x-reef-session-ended") === "1"
+      ? `/app/signed-out?${new URLSearchParams({ return_to: window.location.pathname + window.location.search })}`
+      : loginUrl(window.location);
     // Redirect is async from the caller's perspective; throw so nothing
     // downstream runs on an unauthenticated response while it happens.
     throw new ApiError(401, "unauthenticated");

@@ -105,3 +105,18 @@ test("Settings is reachable from the account menu", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Device access" })).toBeVisible();
 });
+
+test("an ended session waits for an explicit sign-in instead of auto-login", async ({ page }) => {
+  let loginRequests = 0;
+  await page.route("**/api/auth/login*", (route) => { loginRequests++; return route.fulfill({ status: 200, body: "Sign in" }); });
+  for (const endpoint of ["me", "index", "me/devices"]) {
+    await page.route(`**/api/${endpoint}`, (route) => route.fulfill({ status: 401, headers: { "x-reef-session-ended": "1" }, json: { error: "unauthenticated" } }));
+  }
+  await page.goto(`${harness.appOrigin}/app/settings`);
+  await expect(page.getByRole("heading", { name: "Signed out", exact: true })).toBeVisible();
+  expect(loginRequests).toBe(0);
+  const link = page.getByRole("link", { name: "Sign in", exact: true });
+  await expect(link).toHaveAttribute("href", "/api/auth/login?reauth=1&return_to=%2Fapp%2Fsettings");
+  await link.click();
+  expect(loginRequests).toBe(1);
+});

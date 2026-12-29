@@ -111,6 +111,7 @@ from reef.web.requests import (
     _DevFallback,
     clear_session_cookie,
     cookie_secure,
+    has_session_cookie,
     principal_from_request,
     require_csrf,
     session_from_request,
@@ -324,7 +325,15 @@ def api(
                 {"error": "busy", "detail": str(error)}, status_code=409
             )
         except Unauthenticated:
-            return JSONResponse({"error": "unauthenticated"}, status_code=401)
+            # A revoked browser must stop at Sign in, not silently exchange
+            # its still-live provider session for fresh Reef access.
+            return JSONResponse(
+                {"error": "unauthenticated"},
+                status_code=401,
+                headers={"X-Reef-Session-Ended": "1"}
+                if has_session_cookie(request)
+                else {},
+            )
         except BadRequest as error:
             # The message names the one thing the caller can act on -- the
             # size ceiling, the types accepted, the field that was missing.

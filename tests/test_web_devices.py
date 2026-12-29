@@ -270,3 +270,29 @@ async def test_provider_logout_is_returned_for_current_device(api, world):
     result = (await api.delete(f"/api/me/devices/{row['id']}", headers=CSRF)).json()
     assert result["signed_out"]
     assert "session_id=ses_test" in result["logout_url"]
+
+
+async def test_revoked_browser_cannot_silently_sign_in_again(api, world):
+    """New clients stop on 401; cached clients cannot auto-login via the provider."""
+    row, cookie = await browser(api, world[0])
+    await api.delete(f"/api/me/devices/{row['id']}", headers=CSRF)
+    use_cookie(api, cookie)
+    denied = await api.get("/api/me")
+    assert denied.status_code == 401
+    assert denied.headers["x-reef-session-ended"] == "1"
+    login = await api.get("/api/auth/login?return_to=/app/settings")
+    assert login.status_code == 302
+    assert login.headers["location"] == "/app/signed-out?return_to=%2Fapp%2Fsettings"
+
+
+async def test_expired_cookie_also_stops_automatic_sign_in(api, world):
+    """Expiry does not turn the revoked-cookie guard into an automatic login."""
+    use_cookie(api, seal(world[0].id, world[0].email, secret="test-secret", now=1000))
+    denied = await api.get("/api/me")
+    assert denied.status_code == 401
+    assert denied.headers["x-reef-session-ended"] == "1"
+    assert (
+        (await api.get("/api/auth/login"))
+        .headers["location"]
+        .startswith("/app/signed-out?")
+    )

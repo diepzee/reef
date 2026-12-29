@@ -1568,7 +1568,9 @@ Every API request checks the person epoch and the browser row before reading
 or writing protected data. The account menu's Sign out and a device's Sign out
 revoke that browser only. Settings' Sign out everywhere bumps the person epoch,
 including for legacy browsers not yet seen. These controls do not revoke MCP
-or CLI credentials. The current browser also follows the AuthKit logout URL
+or CLI credentials. An ended session stops on the signed-out screen; the
+login endpoint also stops cached clients from silently reusing provider SSO.
+The Sign in link explicitly starts a fresh authentication. The current browser also follows the AuthKit logout URL
 when a `sid` is available. Remote revocation ends Reef access; it does not
 remove the person's identity-provider account or prevent a new sign-in there.
 

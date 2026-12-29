@@ -360,7 +360,7 @@ async def _sign_in(client: httpx.AsyncClient) -> httpx.Response:
     :param client: the HTTP client from the ``web`` fixture
     :returns: the callback response
     """
-    login = await client.get("/api/auth/login")
+    login = await client.get("/api/auth/login?reauth=1")
     state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
     return await client.get(
         "/api/auth/callback", params={"code": "code_abc", "state": state}
@@ -455,7 +455,7 @@ async def test_signup_retries_and_returning_signin(web, seed, monkeypatch):
     monkeypatch.setattr(get_settings().calls, "onboarding", True)
     await client.get("/api/auth/login")
     for _ in range(2):
-        login = await client.get("/api/auth/login")
+        login = await client.get("/api/auth/login?reauth=1")
         state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
         response = await client.get(
             "/api/auth/callback", params={"code": "abc", "state": state}
@@ -505,3 +505,28 @@ async def test_login_cookie_family_flags_and_clearing(web, monkeypatch, secure):
             header.startswith(name + "=") and "Max-Age=0" in header
             for header in callback.headers.get_list("set-cookie")
         )
+
+
+async def test_explicit_sign_in_replaces_an_ended_session(web):
+    """The signed-out screen's link permits a fresh provider authentication."""
+    client, _fake, person = web
+    client.cookies.set(
+        "__Host-reef_session",
+        seal(person.id, person.email, secret="test-secret", now=1000),
+    )
+    blocked = await client.get("/api/auth/login?return_to=/app/settings")
+    assert blocked.headers["location"] == "/app/signed-out?return_to=%2Fapp%2Fsettings"
+    login = await client.get("/api/auth/login?reauth=1&return_to=/app/settings")
+    assert login.status_code == 302
+    url = urlparse(login.headers["location"])
+    assert url.hostname == "fake.authkit.app"
+    state = parse_qs(url.query)["state"][0]
+    response = await client.get(
+        "/api/auth/callback", params={"code": "fresh_code", "state": state}
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/app/settings"
+    assert (
+        unseal(response.cookies["__Host-reef_session"], secret="test-secret").device_id
+        is not None
+    )

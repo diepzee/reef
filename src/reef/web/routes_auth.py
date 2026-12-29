@@ -50,6 +50,7 @@ from reef.web.requests import (
     cookie_from_request,
     cookie_name,
     cookie_secure,
+    has_session_cookie,
     require_csrf,
     session_from_request,
     session_sid,
@@ -233,14 +234,22 @@ def register_auth_routes(
 
         One optional query parameter, and it is not authority. ``return_to``
         is the app path to land on afterwards; anything but a path under
-        ``/app`` is replaced by ``/app``. Nothing else from the query string
-        is read or passed on to the provider. Who the person is, and what
+        ``/app`` is replaced by ``/app``. ``reauth=1`` marks an explicit
+        Sign in click after an existing session ended; it grants no access
+        and is not passed on to the provider. Who the person is, and what
         they may see, is decided only by the address the provider verifies.
 
         :param request: the incoming request
         :returns: a 302 redirect, or 503 if auth is unconfigured; in local
             development without a provider, a 302 straight back into the app
         """
+        # Also covers cached clients which still redirect every 401 here.
+        # Only the explicit Sign in link may replace an existing session.
+        if has_session_cookie(request) and request.query_params.get("reauth") != "1":
+            query = urlencode(
+                {"return_to": safe_return_path(request.query_params.get("return_to"))}
+            )
+            return RedirectResponse(f"/app/signed-out?{query}", status_code=302)
         domain = authkit_domain()
         client_id = get_settings().auth.workos_client_id
         base_url = get_settings().web.base_url

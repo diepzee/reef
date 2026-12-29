@@ -50,6 +50,14 @@ def session_from_request(request: Request) -> SessionData | None:
     return unseal(token, secret=get_settings().web.session_secret)
 
 
+def has_session_cookie(request: Request) -> bool:
+    """Whether this browser presented a session, including an expired one."""
+    return (
+        cookie_from_request(request, SESSION_COOKIE) is not None
+        or FORMER_SESSION_COOKIE in request.cookies
+    )
+
+
 def principal_from_request(request: Request) -> Principal:
     """Resolve the principal from the session cookie.
 
