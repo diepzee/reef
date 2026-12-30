@@ -11,6 +11,7 @@ import GraphView from "./views/GraphView";
 import Home from "./views/Home";
 import { ConnectPage as Connect } from "./views/Connect";
 import Invited from "./views/Invited";
+import InvitedNote from "./views/InvitedNote";
 import InviteToReef from "./views/InviteToReef";
 import NewEngram from "./views/NewEngram";
 import NewSpace from "./views/NewSpace";
@@ -46,6 +47,7 @@ function AuthedApp() {
           <Route path="/dreams" element={<DreamJournal />} />
           <Route path="/spaces/new" element={<NewSpace />} />
           <Route path="/invite" element={<InviteToReef />} />
+          <Route path="/invited/:spaceId/note/:noteId" element={<InvitedNote />} />
           <Route path="/invited/:spaceId" element={<Invited />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/add" element={<AddFile />} />
