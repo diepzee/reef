@@ -1,6 +1,8 @@
 # RUG-243: synthetic trip example and private copy
 
-Local implementation for review only. The separate `WouterDurnez/plg-trip-example` branch starts at PR #428 head `2c662160afceace15689e48b357a6620578fbae3`, which includes first-wave base `a2d322d688e303a8d76a312bac1109a26be2c057`. Both PR branches remain unchanged. No push, new PR, publication, rollout or Linear write was made. Root owns integration and release.
+Implementation prepared for a separate stacked review PR. The `WouterDurnez/plg-trip-example` branch starts at PR #428's `WouterDurnez/plg-publishing` head `2c662160afceace15689e48b357a6620578fbae3`, which includes first-wave base `a2d322d688e303a8d76a312bac1109a26be2c057`. Runtime implementation is commit `5ebe535c0f03811edf3ce162230467d1b6071d11`; the review follow-up changes documentation only. PRs #427/#428/#429 remain unchanged. Root owns Linear, combined integration, retargeting and release; this PR does not authorize deployment or change collection/signup settings.
+
+**Later combined integration:** #429 adds source-note sharing to Connect. `TripCopy` supplies the owned trip note to the existing `Connect` component through its initial source. Preserve #429's optional source-sharing controls and carry the owned note through that source contract when combining branches; public example text must never become an invitation or implicit share. Sharing remains optional and separately confirmed. This PR neither incorporates #429 nor requires its UI to read or copy the example.
 
 ## Existing capabilities audited
 
