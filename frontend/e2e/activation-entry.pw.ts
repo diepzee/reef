@@ -87,10 +87,15 @@ for (const width of [1280, 390]) {
     await page.goto(`${harness.appOrigin}/app?entry=guide-pdf`);
     await expect(page).toHaveURL(/\/app\/add\?entry=guide-pdf$/);
     const file = { name: "Synthetic trip.txt", mimeType: "text/plain", buffer: Buffer.from("Our synthetic trip starts on 8 May.") };
-    await page.getByLabel("Choose files", { exact: true }).setInputFiles(file);
+    const chooseFile = async () => {
+      const chooser = page.waitForEvent("filechooser");
+      await page.getByRole("button", { name: "Choose files", exact: true }).click();
+      await (await chooser).setFiles(file);
+    };
+    await chooseFile();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     expect(uploaded).toBe(false);
-    await page.getByLabel("Choose files", { exact: true }).setInputFiles(file);
+    await chooseFile();
     await page.getByRole("button", { name: "Add 1 file" }).click();
     await page.getByRole("link", { name: "Ask about your file" }).click();
     await expect(page.getByText(/No readable file in Personal yet/)).toBeVisible();
