@@ -266,6 +266,7 @@ def api(
     retry_on_deadlock: bool = False,
     own_transactions: bool = False,
     bearer_only: bool = False,
+    native_kind: str | None = None,
 ) -> Callable:
     """Wrap a handler with transaction, auth, CSRF, errors, and renewal.
 
@@ -274,8 +275,11 @@ def api(
     :param own_transactions: let file storage commit its own two transactions
     :param bearer_only: require the serving provider's verified bearer token,
         ignoring browser cookies and never creating or renewing a browser session
+    :param native_kind: native access or refresh credential; no cookie fallback
     :returns: a Starlette-compatible endpoint
     """
+
+    assert not (bearer_only and native_kind)
 
     async def endpoint(request: Request) -> Response:
         """Run ``handler`` inside the standard request pipeline.
@@ -291,12 +295,16 @@ def api(
                 bearer = await principal_from_bearer(request)
             except AccessDenied:
                 return JSONResponse({"error": "unauthenticated"}, status_code=401)
-        else:
+        elif not native_kind:
             try:
                 require_csrf(request)
             except CsrfRejected:
                 return JSONResponse({"error": "csrf"}, status_code=403)
-        session = None if bearer_only else session_from_request(request)
+        session = None if bearer_only or native_kind else session_from_request(request)
+        if native_kind:
+            from reef.web.native_session import from_request
+
+            session = from_request(request, native_kind)
 
         async def run() -> tuple[Principal, int, Response | dict]:
             """Resolve identity and run the handler in a fresh transaction.
@@ -306,7 +314,14 @@ def api(
             epoch = 0
             async with transaction_scope():
                 try:
-                    principal = bearer or principal_from_request(request)
+                    if native_kind:
+                        if session is None:
+                            raise Unauthenticated
+                        principal = Principal(
+                            person_id=session.person_id, email=session.email
+                        )
+                    else:
+                        principal = bearer or principal_from_request(request)
                 except _DevFallback as fallback:
                     identity = await person_by_email(fallback.email)
                     if identity is None:
@@ -365,7 +380,7 @@ def api(
                 {"error": "unauthenticated"},
                 status_code=401,
                 headers={"X-Reef-Session-Ended": "1"}
-                if has_session_cookie(request)
+                if has_session_cookie(request) and not native_kind
                 else {},
             )
         except BadRequest as error:
@@ -459,6 +474,9 @@ def api(
                 {"error": "space_error", "detail": str(error)}, status_code=400
             )
         response = result if isinstance(result, Response) else JSONResponse(result)
+        if native_kind:
+            response.headers["Cache-Control"] = "no-store"
+            return response
         if bearer_only:
             return response
         if response.headers.get(_ACCOUNT_DELETED_HEADER) == "1":

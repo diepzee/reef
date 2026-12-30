@@ -1,0 +1,1228 @@
+openapi: 3.1.0
+info:
+  title: Reef native HTTP API
+  version: 1.0.0
+servers:
+- url: https://reefwith.me
+paths:
+  /api/native/v1/sign-in:
+    post:
+      operationId: post_sign-in
+      summary: Begin a ten-minute browser handoff without credentials in URLs
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Start'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+  /api/native/v1/token:
+    post:
+      operationId: post_token
+      summary: Consume the approved handoff once, using the retained verifier
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Exchange'
+  /api/native/v1/refresh:
+    post:
+      operationId: post_refresh
+      summary: Renew without resetting the original device lifetime
+      security:
+      - NativeRefresh: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/native/v1/logout:
+    post:
+      operationId: post_logout
+      summary: Revoke this device; other devices remain usable
+      security:
+      - NativeRefresh: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/native/v1/me:
+    get:
+      operationId: get_me
+      summary: Current identity
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/native/v1/me/storage:
+    get:
+      operationId: get_me_storage
+      summary: Owned-space usage, counted once
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Storage'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/native/v1/me/devices:
+    get:
+      operationId: get_me_devices
+      summary: Active devices belonging to this person
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Devices'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/native/v1/me/devices/{device_id}:
+    delete:
+      operationId: delete_me_devices_device_id
+      summary: Revoke an owned device
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema: &id001
+          type: string
+  /api/native/v1/index:
+    get:
+      operationId: get_index
+      summary: Spaces and content this person may access
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Index'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/native/v1/folders:
+    get:
+      operationId: get_folders
+      summary: Folder structure and account storage
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Folders'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: space
+        in: query
+        schema: *id001
+  /api/native/v1/items:
+    get:
+      operationId: get_items
+      summary: List or search accessible content
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Items'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: space
+        in: query
+        schema: *id001
+      - name: q
+        in: query
+        schema: *id001
+      - name: kind
+        in: query
+        schema: *id001
+      - name: folder
+        in: query
+        schema: *id001
+      - name: scope
+        in: query
+        schema: *id001
+      - name: only
+        in: query
+        schema: *id001
+      - name: sort
+        in: query
+        schema: *id001
+      - name: limit
+        in: query
+        schema: &id002
+          type: integer
+          minimum: 0
+      - name: offset
+        in: query
+        schema: *id002
+  /api/native/v1/engrams/{space}/{path}:
+    get:
+      operationId: get_engrams_space_path
+      summary: Read exact stored name
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Engram'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters: &id003
+      - name: space
+        in: path
+        required: true
+        schema: *id001
+      - name: path
+        in: path
+        required: true
+        schema: *id001
+    put:
+      operationId: put_engrams_space_path
+      summary: Version-checked save; stale version returns 409
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Engram'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveEngram'
+      parameters: *id003
+  /api/native/v1/spaces/{space}/files:
+    post:
+      operationId: post_spaces_space_files
+      summary: Upload one original; each call creates a file, with no retry deduplication
+      security:
+      - NativeAccess: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/File'
+        '400':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: See error codes and retry rules in README.md
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: space
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                description: *id001
+                engram: *id001
+                folder: *id001
+                folder_id: *id001
+                tags:
+                  type: array
+                  items: *id001
+              required:
+              - file
+              additionalProperties: true
+  /api/native/v1/files/{space}/{key}:
+    get:
+      operationId: downloadFile
+      summary: Read an accessible original
+      security:
+      - NativeAccess: []
+      parameters:
+      - name: space
+        in: path
+        required: true
+        schema: *id001
+      - name: key
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '401':
+          description: Device access ended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '302':
+          description: Short-lived signed object URL. Fetch without Reef Authorization;
+            do not log.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              required: true
+components:
+  securitySchemes:
+    NativeAccess:
+      type: http
+      scheme: bearer
+      description: Native access credential, never a browser cookie or MCP bearer.
+    NativeRefresh:
+      type: http
+      scheme: bearer
+      description: Native renewal credential. Only refresh and logout accept it.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: *id001
+        detail: *id001
+      required:
+      - error
+      additionalProperties: true
+    Person:
+      type: object
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        email: *id001
+        display_name: *id001
+      required:
+      - person_id
+      - email
+      - display_name
+      additionalProperties: true
+    Token:
+      type: object
+      properties:
+        access_token: *id001
+        refresh_token: *id001
+        token_type:
+          const: Bearer
+        expires_in:
+          type: integer
+          minimum: 1
+          maximum: 900
+        refresh_expires_in:
+          type: integer
+          minimum: 1
+          maximum: 7776000
+        device_id:
+          type: string
+          format: uuid
+      required:
+      - access_token
+      - refresh_token
+      - token_type
+      - expires_in
+      - refresh_expires_in
+      - device_id
+      additionalProperties: true
+    StartRequest:
+      type: object
+      properties:
+        challenge:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{43}$
+        state:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{43,128}$
+      required:
+      - challenge
+      - state
+      additionalProperties: true
+    Start:
+      type: object
+      properties:
+        request: *id001
+        authorization_url:
+          type: string
+          format: uri
+        expires_in:
+          const: 600
+      required:
+      - request
+      - authorization_url
+      - expires_in
+      additionalProperties: true
+    Exchange:
+      type: object
+      properties:
+        request: *id001
+        verifier:
+          type: string
+          minLength: 43
+          maxLength: 128
+      required:
+      - request
+      - verifier
+      additionalProperties: true
+    Storage:
+      type: object
+      properties:
+        used_bytes: *id002
+        limit_bytes: *id002
+        remaining_bytes: *id002
+      required:
+      - used_bytes
+      - limit_bytes
+      - remaining_bytes
+      additionalProperties: true
+    Device:
+      type: object
+      properties:
+        id: *id001
+        label: *id001
+        current:
+          type: boolean
+        remembered:
+          type: boolean
+        created_at: *id001
+        last_seen_at: *id001
+        expires_at: *id001
+      required:
+      - id
+      - label
+      - current
+      - remembered
+      - created_at
+      - last_seen_at
+      - expires_at
+      additionalProperties: true
+    Devices:
+      type: object
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+      required:
+      - devices
+      additionalProperties: true
+    Index:
+      type: object
+      properties:
+        spaces:
+          type: array
+          items:
+            type: object
+            properties:
+              alias: *id001
+              role: *id001
+            required:
+            - alias
+            additionalProperties: true
+      required:
+      - spaces
+      additionalProperties: true
+    Folders:
+      type: object
+      properties:
+        spaces:
+          type: array
+          items:
+            type: object
+        max_file_bytes: *id002
+        storage:
+          $ref: '#/components/schemas/Storage'
+      required:
+      - spaces
+      - max_file_bytes
+      - storage
+      additionalProperties: true
+    Items:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+        total: *id002
+      required:
+      - items
+      - total
+      additionalProperties: true
+    Engram:
+      type: object
+      properties:
+        space: *id001
+        path: *id001
+        title: *id001
+        tags:
+          type: array
+          items: *id001
+        body: *id001
+        version: *id002
+        updated: *id001
+      required:
+      - space
+      - path
+      - title
+      - tags
+      - body
+      - version
+      - updated
+      additionalProperties: true
+    SaveEngram:
+      type: object
+      properties:
+        body: *id001
+        message: *id001
+        expected_version: *id002
+        title:
+          type:
+          - string
+          - 'null'
+        tags:
+          type: array
+          items: *id001
+      required:
+      - body
+      - message
+      - expected_version
+      additionalProperties: true
+    File:
+      type: object
+      properties:
+        key: *id001
+        filename: *id001
+        mime: *id001
+      required:
+      - key
+      - filename
+      - mime
+      additionalProperties: true
+    OK:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+      additionalProperties: true

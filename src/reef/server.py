@@ -78,6 +78,7 @@ from reef.web.routes_artifact_data import register_data_routes
 from reef.web.routes_artifact_exports import register_artifact_export_routes
 from reef.web.routes_auth import register_auth_routes
 from reef.web.routes_comments import register_comment_routes
+from reef.web.routes_native import register_native_routes
 from reef.web.routes_shares import register_share_routes
 from reef.web.routes_test_account import register_test_account_routes
 from reef.web.static import register_static_routes
@@ -305,6 +306,7 @@ mcp = ReefMCP(
 
 register_auth_routes(mcp)
 register_api_routes(mcp)
+register_native_routes(mcp)
 register_share_routes(mcp)
 register_comment_routes(mcp)
 register_data_routes(mcp)
