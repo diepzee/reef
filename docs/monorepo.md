@@ -89,7 +89,8 @@ code, not a claim that production protection/settings have changed. This avoids
 requiring a check that has not yet been proved or altering deployment while the
 foundation PR is still a draft.
 
-The exact watch-path change can be reviewed without writing anything:
+The helper supplies explicit JSON on stdin because Railway CLI 5.78 ignores
+service-config flags when stdin is not a terminal. The exact watch-path change can be reviewed without writing anything:
 
 ```sh
 python3 scripts/ci/watch_paths.py
