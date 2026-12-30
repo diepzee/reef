@@ -285,3 +285,9 @@ What still says `rif`, as of 28 Dec 2026:
 | Old migrations, plans and reviews | history | Never |
 
 The rule, if you are adding something: it is `reef`.
+
+### Native iPhone app
+
+The SwiftUI app and Share extension are being built in this repository under
+[`apps/ios`](apps/ios/README.md). That guide covers simulator builds, tests and
+current limitations. The existing Python, web and CLI setup needs no Xcode.

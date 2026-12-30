@@ -247,3 +247,18 @@ build-frontend:
 # Run the MCP server over stdio, as a local assistant would.
 stdio email="wouter@example.test":
     REEF_DEV_PRINCIPAL_EMAIL={{email}} {{python}} -m reef.server
+
+# --- native iPhone app ------------------------------------------------------
+
+# Regenerate the committed Xcode project after editing its specification.
+ios-generate:
+    test "$(xcodegen --version)" = 'Version: 2.46.0'
+    xcodegen generate --spec apps/ios/project.yml
+
+# Shared app/extension package; no server or account required.
+ios-core-test:
+    swift test --package-path apps/ios/Packages/ReefCore
+
+# Native package, app, embedded extension and launch checks on a simulator.
+ios-test destination="platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5": ios-core-test
+    xcodebuild -project apps/ios/Reef.xcodeproj -scheme Reef -destination '{{destination}}' -derivedDataPath apps/ios/build CODE_SIGNING_ALLOWED=NO test

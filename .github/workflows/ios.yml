@@ -1,0 +1,28 @@
+name: iOS foundation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ios:
+    name: iOS (package, app and extension)
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm selected toolchain
+        run: xcodebuild -version
+      - name: Test shared Swift package
+        run: swift test --package-path apps/ios/Packages/ReefCore
+      - name: Test app and embedded extension
+        run: >-
+          xcodebuild -project apps/ios/Reef.xcodeproj -scheme Reef
+          -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'
+          -derivedDataPath apps/ios/build CODE_SIGNING_ALLOWED=NO test
