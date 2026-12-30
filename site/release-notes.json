@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "3.15.0",
+      "date": "2026-12-29",
+      "changes": [
+        {
+          "kind": "added",
+          "text": "Keep original files up to 100 MB through the app or command-line client, with 5 GB of storage across the spaces you own. See your usage in Settings; existing content stays available when storage is full."
+        }
+      ]
+    },
+    {
       "version": "3.14.0",
       "date": "2026-12-29",
       "changes": [
