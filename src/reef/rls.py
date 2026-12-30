@@ -1137,7 +1137,14 @@ def open_door_statements() -> list[str]:
         "CREATE TABLE IF NOT EXISTS open_door_admissions (admitted_at timestamp NOT NULL)",
         "ALTER TABLE open_door_admissions ENABLE ROW LEVEL SECURITY",
         "ALTER TABLE open_door_admissions FORCE ROW LEVEL SECURITY",
-        "DROP FUNCTION IF EXISTS reef_open_door_admit(text, text, text, int)",
+        # A rolling deploy or app-only rollback can still call the old signature.
+        # It must refuse admission without raising or bypassing the new limits.
+        *_function_ddl(
+            "reef_open_door_admit(p_email text, p_subject text, "
+            "p_display_name text, p_seats int)",
+            "SELECT NULL::uuid, NULL::text, NULL::text WHERE false",
+            returns=_PERSON_ROW,
+        ),
         *_function_ddl(
             "reef_open_door_admit(p_email text, p_subject text, "
             "p_display_name text, p_seats int, p_per_hour int)",

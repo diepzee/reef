@@ -12,7 +12,13 @@ STATEMENTS = [
     """CREATE TABLE IF NOT EXISTS open_door_admissions (admitted_at timestamp NOT NULL)""",
     """ALTER TABLE open_door_admissions ENABLE ROW LEVEL SECURITY""",
     """ALTER TABLE open_door_admissions FORCE ROW LEVEL SECURITY""",
-    """DROP FUNCTION IF EXISTS reef_open_door_admit(text, text, text, int)""",
+    # Old builds fail closed during rolling deploys and app-only rollback.
+    "CREATE OR REPLACE FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int) RETURNS TABLE(person_id uuid, person_email text, person_display_name text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $reef$SELECT NULL::uuid, NULL::text, NULL::text WHERE false$reef$",
+    "ALTER FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int) OWNER TO reef_authz",
+    "REVOKE ALL ON FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int) FROM PUBLIC",
+    "DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'reef_app') THEN EXECUTE 'GRANT EXECUTE ON FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int) TO reef_app'; END IF; END $do$",
+    "DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'reef') THEN EXECUTE 'GRANT EXECUTE ON FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int) TO reef'; END IF; END $do$",
+    "DO $do$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'reef_probe') THEN EXECUTE 'GRANT EXECUTE ON FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int) TO reef_probe'; END IF; END $do$",
     """CREATE OR REPLACE FUNCTION public.reef_open_door_admit(p_email text, p_subject text, p_display_name text, p_seats int, p_per_hour int) RETURNS TABLE(person_id uuid, person_email text, person_display_name text) LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $reef$
 DECLARE
   bound_id uuid;
@@ -173,7 +179,7 @@ $reef$""",
 
 
 async def forwards() -> MigrationManager:
-    """Replace admission atomically, retaining rollback to the old signature."""
+    """Bound admission atomically; retain a fail-closed old-call signature."""
     manager = MigrationManager(
         migration_id=ID, app_name="reef", description=DESCRIPTION
     )

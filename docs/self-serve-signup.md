@@ -110,10 +110,27 @@ seats and duplicate identities, invalid claims, spent/revoked consent, cancellat
 expiry, validated destinations, wrong-address and revoked invitations, transaction
 rollback, measurement and the frozen migration's upgrade/rollback/reapplication.
 
-The migration is `2026-12-30T16:10:00:000000`. It replaces the four-argument
-admission function with a five-argument function and preserves its restricted
-definer ownership and grants. Apply it with the matching application build;
-rollback restores the old signature and drops the anonymous hourly ledger.
+The migration is `2026-12-30T16:10:00:000000`. It adds the bounded five-argument
+admission function and replaces the four-argument body with a restricted function
+that always returns zero rows. Both retain Reef definer ownership, fixed search
+paths and grants to the app roles only.
+
+The Dockerfile runs `scripts/migrate.py` before starting the new server. The
+migration lock serializes migrations, not requests from a previous app container;
+`migrate.py` explicitly anticipates overlapping rolling deployments. Closed defaults
+and the rollout-off instruction are not proof that every running old build has its
+legacy settings unset. No live production configuration was queried for this work.
+The old-call overload therefore makes a previous app's join request refuse normally,
+without a missing-function error or a route around the new hourly/cohort controls.
+
+An **app-only rollback** keeps that fail-closed overload: old builds cannot admit
+new users, while normal existing-account sign-in remains available. A **coordinated
+schema rollback** explicitly restores the former four-argument admission behavior
+and drops the hourly ledger; it removes the new limits. Close admission on all app
+instances first (zero the legacy seat setting or clear the closing date), then
+coordinate the matching app/schema rollback. Do not rely on new cohort/hourly flags
+to close an old build that does not read them. Rolling forward reinstalls both the
+safe compatibility function and the bounded current function.
 No model or shared fixture change is needed; admission test fixtures reset their
 own ledger. The migration takes no production rollout action. Browser checks use a rendered consent page with local stub responses;
 they do not exercise real AuthKit or production. The complete combined migration chain was also rebuilt in the dedicated
