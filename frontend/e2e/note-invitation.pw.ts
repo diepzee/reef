@@ -12,7 +12,7 @@ async function setup(page: Page) {
   await page.route("**/api/jumpstart", route => route.fulfill({ status: 404, json: { error: "not_found" } }));
 }
 for (const width of [1280, 390]) {
-  test(`preview, cancellation and explicit note invitation at ${width}`, async ({ page }) => {
+  test(`preview, cancellation and explicit note invitation at ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 }); await setup(page);
     await page.route("**/api/engrams/personal/launch.md", route => route.fulfill({ json: { ...source, space: "personal", tags: [], updated_at: "2026-12-30T12:00:00Z", links: [], artifacts: [] } }));
     await page.route("**/api/note-invitations/options", route => route.fulfill({ json: { spaces: ["team"] } }));
@@ -28,7 +28,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText("The original becomes a pointer to team/launch.md.")).toBeVisible();
     await expect(page.getByText(/including future additions/)).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: `/private/tmp/reef-note-invitation-preview-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`reef-note-invitation-preview-${width}.png`), fullPage: true });
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     expect(calls).toHaveLength(1); expect(calls[0].confirm).toBeUndefined();
     await page.getByRole("button", { name: "Invite a colleague from this note" }).click();
@@ -39,7 +39,7 @@ for (const width of [1280, 390]) {
     expect(calls[2]).toEqual({ ...calls[1], confirm: "consent" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
-  test(`recipient inspects, connects, compares and loses revoked access at ${width}`, async ({ page }) => {
+  test(`recipient inspects, connects, compares and loses revoked access at ${width}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 }); await setup(page);
     let accepts = 0, revoked = false;
     await page.route("**/api/invited/space/note/note**", route => {
@@ -70,7 +70,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/Thanks for checking the source/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: `/private/tmp/reef-shared-source-answer-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`reef-shared-source-answer-${width}.png`), fullPage: true });
     revoked = true; await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(page.getByText("This shared note is unavailable for this account")).toBeVisible();
     await expect(page.getByText(source.body, { exact: true })).toHaveCount(0);

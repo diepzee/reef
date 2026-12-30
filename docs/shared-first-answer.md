@@ -42,3 +42,38 @@ TypeScript and the production build pass. The first sandboxed browser attempt
 could not bind its local port; the rerun used the existing isolated ephemeral-port
 harness with permission. No backend, migration, production or live-provider
 exercise was added; the trip `Source.note` integration remains a separate task.
+
+## Hosted test isolation — follow-up
+
+Bun 1.3.3 keeps `mock.module` replacements across test files. The recipient test
+replaced `useMe` globally with Bob's identity, so later Profile, Invited and
+artifact Page tests ignored their own account/avatar/view-origin providers.
+The hosted Linux file order exposed this; the default local order did not.
+This was a test-fixture leak introduced by the sharing tests, not evidence that
+the failures were inherited or that production account isolation was broken.
+
+The fixture now uses the real `MeContext.Provider`, scoped to each render. A
+regression mounts two different account contexts sequentially and checks that
+the second refusal displays only its own account, with no private source data.
+No assertion or timeout was removed or relaxed, and runtime code is unchanged.
+
+Reproduction with Bun 1.3.3 (same version/build as hosted CI):
+
+```sh
+cd frontend
+bun test ./src/components/AppShell.test.tsx ./src/views/InvitedNote.test.tsx ./src/views/Profile.test.tsx ./src/views/Invited.test.tsx ./src/views/ArtifactView.test.tsx
+```
+
+Before the fix this reproduces the exact 13 hosted failures (66 pass); after the
+fix all 80 cases pass. Replaying all 70 files in the exact order extracted from
+GitHub job `163444964907` likewise changes 651 pass / 13 fail to 665 pass / 0 fail.
+TypeScript passes. The normal full-suite order is also checked separately.
+
+Sharing screenshots now use Playwright's per-test `testInfo.outputPath`, removing
+the Linux `ENOENT` errors from the former `/private/tmp` paths and separating
+artifacts by browser/test run. All 30 sharing journeys pass across Chromium,
+Firefox and WebKit at desktop/mobile sizes. These remain synthetic browser
+checks, not provider evidence. The 18 equivalent activation screenshot failures
+are owned by the first-wave PR; its correction must propagate through root's
+base integration before the entire hosted browser check can pass. Neither that
+base update nor the trip `Source.note` integration is included here.

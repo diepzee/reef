@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { wholeApi } from "../testApi";
+import { MeContext } from "../useMe";
+import type { Me } from "../types";
 class FakeApiError extends Error { constructor(public status: number) { super("denied"); } }
 const source = { space: "team", path: "launch.md", title: "Synthetic launch", contributor: "Alice", version: 1, body: "Launch on 8 May." };
 let revoked = false;
@@ -18,7 +20,9 @@ const get = mock(async (path: string) => {
 });
 const send = mock(async (_method: string, _path: string, _body: unknown) => { if (revoked) throw new FakeApiError(404); return source; });
 mock.module("../api", () => ({ ...wholeApi, ApiError: FakeApiError, apiGet: get, apiSend: send }));
-mock.module("../useMe", () => ({ useMe: () => ({ me: { email: "bob@example.test" } }) }));
+// Use the real provider: mock.module persists across Bun test files and would
+// replace other views' account/avatar/view-origin context in hosted file order.
+const person: Me = { person_id: "recipient", email: "bob@example.test", display_name: "Bob", avatar: null, view_origin: null };
 const { default: InvitedNote } = await import("./InvitedNote");
 beforeEach(() => {
   revoked = false; deferReads = false; pending.length = 0; source.version = 1;
@@ -30,7 +34,7 @@ afterEach(() => {
   if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
   else Reflect.deleteProperty(navigator, "clipboard");
 });
-function show() { return render(<MemoryRouter initialEntries={["/invited/team/note/launch"]}><Routes><Route path="/invited/:spaceId/note/:noteId" element={<InvitedNote />} /></Routes></MemoryRouter>); }
+function show(me: Me = person) { return render(<MeContext.Provider value={{ me, setAvatar: () => {} }}><MemoryRouter initialEntries={["/invited/team/note/launch"]}><Routes><Route path="/invited/:spaceId/note/:noteId" element={<InvitedNote />} /></Routes></MemoryRouter></MeContext.Provider>); }
 test("viewing is not acceptance, and the source comes before assistant setup", async () => {
   show(); await screen.findByText("Open shared note");
   expect(screen.queryByText(source.body)).toBeNull(); expect(send).toHaveBeenCalledTimes(0);
@@ -175,4 +179,17 @@ test("unmount invalidates pending copy revalidation before a clipboard write", a
   view.unmount();
   await act(async () => pending[0]!.resolve({ ...source }));
   expect(clipboard).toHaveBeenCalledTimes(0);
+});
+
+
+test("account identity belongs to each provider rather than a global hook fixture", async () => {
+  revoked = true;
+  const first = show();
+  await screen.findByText("bob@example.test");
+  first.unmount();
+  show({ ...person, person_id: "other-recipient", email: "other@example.test" });
+  await screen.findByText("other@example.test");
+  expect(screen.queryByText("bob@example.test")).toBeNull();
+  expect(screen.queryByText(source.title)).toBeNull();
+  expect(screen.queryByText(source.body)).toBeNull();
 });
