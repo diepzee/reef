@@ -46,6 +46,7 @@ def enabled(monkeypatch):
         ("/app?entry=", "unknown"),
         ("/app?entry=HOME", "unknown"),
         ("/app?entry=direct", "unknown"),
+        ("/app?entry=unknown", "unknown"),
         ("/app?entry=%2568ome", "unknown"),
         ("https://example.test/app?entry=home", "unknown"),
         ("//example.test/app?entry=home", "unknown"),

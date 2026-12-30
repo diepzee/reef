@@ -20,6 +20,7 @@ from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Re
 
 from reef import audit, onboarding
 from reef.access import AccessDenied, Principal, arm
+from reef.acquisition import entry_from_return_path
 from reef.auth import principal_from_claims, verified_email
 from reef.config import get_settings
 from reef.db import transaction_scope
@@ -322,7 +323,10 @@ def register_auth_routes(
             secure=cookie_secure(),
         )
         if onboarding.enabled():
-            key = await onboarding.start(_signup_attempt(request))
+            key = await onboarding.start(
+                _signup_attempt(request),
+                entry=entry_from_return_path(request.query_params.get("return_to")),
+            )
             signature = _sign(
                 f"signup:{key}".encode(), get_settings().web.session_secret
             )

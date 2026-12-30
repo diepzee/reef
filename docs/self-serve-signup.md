@@ -69,8 +69,8 @@ when it shares the same email domain. Removing a team invitation is not a global
 account ban: the address may create a personal account if the cohort permits it.
 
 The existing signup-start/verified measurement and admission audit event remain.
-The coordinator integrates B's optional entry parser into the one existing
-`onboarding.start` call; this branch deliberately leaves that invocation intact.
+The integrated auth route passes the strict acquisition entry parser into the
+existing `onboarding.start` call, preserving first touch and unknown/direct distinctions.
 
 ## Rollout evidence reviewed on 30 December 2026
 
@@ -116,5 +116,8 @@ definer ownership and grants. Apply it with the matching application build;
 rollback restores the old signature and drops the anonymous hourly ledger.
 No model or shared fixture change is needed; admission test fixtures reset their
 own ledger. The migration takes no production rollout action. Browser checks use a rendered consent page with local stub responses;
-they do not exercise real AuthKit or production. Full-chain migration testing is
-left to integration CI because the existing chain fixture uses a shared drill DB.
+they do not exercise real AuthKit or production. The complete combined migration chain was also rebuilt in the dedicated
+`reef_plg_measure_test` database. Integrated backend tests exercise real local
+admission, sessions, source writes, PDF extraction, retrieval and attribution.
+OIDC and object storage are test doubles; external WorkOS, real assistant answers
+and uncoached real-user trials remain outside this validation.

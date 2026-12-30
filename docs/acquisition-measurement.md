@@ -74,9 +74,9 @@ Review the first full post-rollout UTC signup week on the Monday three weeks aft
 
 For zero traffic, a defensible decision is “continue measurement; insufficient traffic,” not “the entry failed.” Tiny differences are descriptive, not statistical evidence. Do not choose a winning entry from incomplete windows, incomparable rollout coverage or a handful of starts. Confirmed / verified is a supplementary denominator; preserve the primary starts denominator in the saved report.
 
-## Root integration
+## Integrated auth and export
 
-After integrating the auth worker, import `entry_from_return_path` from `reef.acquisition` and change only the existing start call:
+The auth route imports `entry_from_return_path` from `reef.acquisition` and supplies it to the existing start call:
 
 ```python
 key = await onboarding.start(
@@ -87,4 +87,6 @@ key = await onboarding.start(
 
 Pass the original return path before redirect fallback normalization where available; the helper validates it independently. Continue using the auth worker's validated full return path for redirects. Repeated `entry` keys must reach the helper intact, not a flattened query dictionary. Do not infer the invitation label from a raw invitation identifier.
 
-The export's explicit column list in `src/reef/export.py` also needs `Onboarding.entry` and `Onboarding.returned_recall`. Those two lines belong to root integration under this worker's file ownership. Apply the migration before code invokes the new columns and SQL overload. Do not enable collection as part of this patch.
+The personal export includes `Onboarding.entry` and `Onboarding.returned_recall`, including null when there has been no later recall, and omits internal attempt/person identifiers. The new migration uses only current Reef roles. Apply the migration before code invokes the new columns and SQL overload. Do not enable collection or admission as part of this patch.
+
+The full combined migration chain was rebuilt in `reef_plg_measure_test`. Combined integration tests exercise actual signup routes, sessions, private source writes, PDF text extraction, retrieval and confirmation through PostgreSQL; only OIDC and object storage are replaced. They verify direct/unknown attribution, cancellation/expiry retries, first touch and returning accounts. The synthetic week-two check moves the fixture start time; it is not observed user retention. External WorkOS, a real assistant answer and the ten uncoached real-user trials remain untested.
