@@ -34,13 +34,14 @@ test.afterAll(async () => {
 });
 
 for (const width of [1280, 390]) {
-  test(`public guides support search, keyboard and safe handoff at ${width}`, async ({ page }) => {
+  test(`public guides support search, keyboard and safe handoff at ${width}`, async ({ page, browserName }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(`${origin}/guides`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reef guides");
-    await page.keyboard.press("Tab");
+    // WebKit's default traversal uses Option+Tab to include links.
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();

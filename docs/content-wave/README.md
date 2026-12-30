@@ -34,7 +34,9 @@ All clips begin with an explicit local/synthetic notice. Keep that notice and th
 
 The `evidence/*.json` files are sanitized observations and capture inventories, not raw request logs. They may name additional captures from the full run; only the selected reusable files in `assets/manifest.json` are checked in. Full run output remains in `/private/tmp/reef-content-final`. No cookies, provider credentials or real user content are included.
 
-## Integration
+## Original content handoff
+
+For the subsequent stacked publishing review, commit mapping, additional checks and updated ticket descriptions, see [Publishing review handoff](../publishing-review.md). The following records the original draft/evidence handoff before that integration.
 
 Keep RUG-239 commit `80076d58` separately recoverable. The exact combined backend was validated in a separate archive; no PR #427 commits were cherry-picked into this branch and no new work was added to that PR. The content commits depend on the RUG-239 publisher and fixed RUG-237 entry contract already present in the integration chain.
 

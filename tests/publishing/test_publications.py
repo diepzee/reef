@@ -187,6 +187,30 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(path=path):
                 self.assertEqual((await self.client.get(path)).status_code, 404)
 
+    async def test_practical_drafts_and_local_evidence_assets_are_not_served(self):
+        records = json.loads((ROOT / "content/publications/pages.json").read_text())
+        paths = []
+        for page in records:
+            if page["status"] == "draft":
+                paths.extend(
+                    [
+                        f"/{page['section']}/{page['slug']}",
+                        f"/site/publications/{page['section']}/{page['slug']}.html",
+                        f"/content/publications/{page['body']}",
+                    ]
+                )
+        for folder in ("assets", "fixtures", "evidence"):
+            for file in (ROOT / "docs/content-wave" / folder).iterdir():
+                paths.extend(
+                    [
+                        f"/docs/content-wave/{folder}/{file.name}",
+                        f"/site/docs/content-wave/{folder}/{file.name}",
+                    ]
+                )
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual((await self.client.get(path)).status_code, 404)
+
     async def test_unlisted_files_and_poisoned_manifest_fail_closed(self):
         (self.site / "publications/guides/draft.html").write_text("Never public")
         self.assertEqual((await self.client.get("/guides/draft")).status_code, 404)

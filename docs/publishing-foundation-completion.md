@@ -1,5 +1,7 @@
 # RUG-239 — A searchable home for guides and comparisons
 
+This is the original foundation completion report. The later [publishing review handoff](publishing-review.md) records stacked integration, additional validation and updated ticket descriptions.
+
 Added a small publishing foundation around the existing static HTML site. Markdown bodies and reviewed JSON metadata live outside the public directory; one builder generates readable article HTML, navigation/search text, an allowlisted route inventory and canonical sitemap entries. Required metadata covers audience/problem, the result to inspect, author/reviewer, verification date and scope, client/plan limits, sources and a fixed-token activation action. Drafts remain unserved and unindexed; withdrawn output is removed. Build checks reject stale output, missing metadata, broken internal links/anchors, unknown activation values and images without alt text.
 
 New public routes are `/guides`, `/comparisons`, `/guides/check-an-answer` and `/comparisons/evaluate-memory-tools`. The two articles are useful vendor-neutral methods with explicit evidence limits, not placeholder client guides or competitor rankings. Home, Docs and the AI-readable page list link into the hubs. The pages reuse the existing docs visual direction, work without JavaScript and offer local body-text search without logging queries. Canonical and trailing-slash aliases redirect; unknown or unlisted publication files, editorial sources and symlink escapes return 404. Existing private-app noindex and access controls are unchanged.

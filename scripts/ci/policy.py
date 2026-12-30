@@ -26,6 +26,12 @@ def select(paths: list[str], event: str) -> dict[str, bool]:
         elif path.startswith("frontend/"):
             # Python tests also assert web/API and bundled-resource contracts.
             chosen |= WEB
+        elif path.startswith(("content/", "site/publications")) or path == (
+            "scripts/build_publications.py"
+        ):
+            # Pytest checks generated output and real static routes; Playwright
+            # checks the rendered pages, including CSS/JS-only changes.
+            chosen |= WEB
         elif path.startswith(
             (
                 "src/",

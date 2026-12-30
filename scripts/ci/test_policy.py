@@ -29,6 +29,22 @@ class SelectionTests(unittest.TestCase):
     def test_contract_selects_server_and_all_consumers(self):
         self.assertEqual(self.chosen(["contracts/http/openapi.yaml"]), ALL)
 
+    def test_publishing_sources_outputs_and_assets_select_routes_and_browser(self):
+        for path in [
+            "content/publications/pages.json",
+            "content/publications/new-guide.md",
+            "content/templates/publication.html",
+            "scripts/build_publications.py",
+            "site/publications.css",
+            "site/publications.js",
+            "site/publications/guides/check-an-answer.html",
+            "site/publications/routes.json",
+        ]:
+            with self.subTest(path=path):
+                self.assertEqual(
+                    self.chosen([path]), {"backend", "frontend", "viewer", "image"}
+                )
+
     def test_cli_changes_select_parity_tests(self):
         self.assertIn("backend", self.chosen(["clients/ts/src/cli.ts"]))
         self.assertEqual(
