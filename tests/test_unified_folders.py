@@ -198,3 +198,57 @@ async def test_json_export_preserves_engram_filing(api, world):
         if e["path"] == "notes.md"
     )
     assert entry["folder"] == "Papers"
+
+
+async def test_direct_browsing_pages_only_immediate_mixed_members(api, world):
+    """Expanded branches must not repeat descendants or lose items to pagination."""
+    alice, _, _ = world
+    _login(api, alice)
+    parent = await create(api)
+    child = await create(api, name="Contracts", parent=parent["id"])
+    await put(api, "loose.md")
+    await put(api, "house.md", folder_id=parent["id"])
+    await put(api, "lease.md", folder_id=child["id"])
+    file = await store(alice)
+    artifact = await keep(alice, "personal")
+    await move(api, [f"personal/file/{file.object_key}", artifact["ref"]], parent["id"])
+    root = (
+        await api.get("/api/items", params={"space": "personal", "scope": "direct"})
+    ).json()
+    assert root["total"] == 1
+    assert root["items"][0]["engram"]["path"] == "loose.md"
+    params = {"space": "personal", "folder": parent["id"]}
+    recursive = (await api.get("/api/items", params=params)).json()
+    assert recursive["total"] == 4
+    direct = {**params, "scope": "direct", "limit": 1}
+    pages = [
+        (await api.get("/api/items", params={**direct, "offset": offset})).json()
+        for offset in range(3)
+    ]
+    assert all(page["total"] == 3 for page in pages)
+    assert pages[0]["kind_counts"] == {"engram": 1, "file": 1, "artifact": 1}
+    assert {page["items"][0]["kind"] for page in pages} == {
+        "engram",
+        "file",
+        "artifact",
+    }
+    search = (await api.get("/api/items", params={**params, "q": "lease"})).json()
+    assert search["total"] == 1
+    assert search["items"][0]["engram"]["folder"]["id"] == child["id"]
+
+
+async def test_direct_browsing_rejects_bad_scope_and_cannot_reveal_other_accounts(
+    api, world
+):
+    """Direct scope retains the same caller and space boundaries as recursive lists."""
+    alice, bob, _ = world
+    _login(api, alice)
+    folder = await create(api)
+    await put(api, "private.md", folder_id=folder["id"])
+    assert (await api.get("/api/items?scope=unknown")).status_code == 400
+    _login(api, bob)
+    result = await api.get(
+        "/api/items", params={"scope": "direct", "folder": folder["id"]}
+    )
+    assert result.status_code == 200
+    assert result.json()["total"] == 0

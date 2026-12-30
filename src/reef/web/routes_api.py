@@ -1495,7 +1495,7 @@ async def _list_items(request: Request, principal: Principal) -> dict:
     """List engrams, files and artifacts together, or search them.
 
     :param request: the incoming request, with optional ``space``, ``q``,
-        ``kind``, ``folder``, ``only``, ``sort``, ``limit`` and ``offset``
+        ``kind``, ``folder``, ``scope``, ``only``, ``sort``, ``limit`` and ``offset``
     :param principal: the authenticated person
     :raises BadRequest: when one of them cannot be read
     :returns: what :func:`reef.items.list_items` returns
@@ -1523,6 +1523,9 @@ async def _list_items(request: Request, principal: Principal) -> dict:
             UUID(folder)
         except ValueError:
             raise BadRequest("'folder' must be a folder id or 'unsorted'") from None
+    scope = params.get("scope", "subtree")
+    if scope not in ("subtree", "direct"):
+        raise BadRequest("'scope' must be 'subtree' or 'direct'")
     # People who open the website may never load the assistant's index.
     if not offset and await thumbnails.lacking(principal, limit=1):
         await filetext.request_backfill(principal)
@@ -1532,6 +1535,7 @@ async def _list_items(request: Request, principal: Principal) -> dict:
         query=params.get("q", ""),
         kind=kind,
         folder=folder,
+        direct=scope == "direct",
         only=only,
         sort=sort,
         limit=limit,
