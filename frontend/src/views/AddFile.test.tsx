@@ -55,6 +55,22 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+test("the PDF entry survives choosing, cancelling and retrying an upload", async () => {
+  visit("?entry=guide-pdf");
+  await screen.findByRole("button", { name: "Choose files" });
+  const choose = () => fireEvent.change(screen.getByLabelText("Choose files"), {
+    target: { files: [new File(["Synthetic plan"], "synthetic.txt", { type: "text/plain" })] },
+  });
+  choose();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(sent).toEqual([]);
+  expect(screen.getByText("Use an existing file or save a fact instead").getAttribute("href")).toBe("/connect?entry=guide-pdf");
+  choose();
+  fireEvent.click(screen.getByRole("button", { name: "Add 1 file" }));
+  await screen.findByRole("heading", { name: "1 file added to personal" });
+  expect(screen.getByText("Ask about your file").getAttribute("href")).toBe("/connect?entry=guide-pdf");
+});
+
 test("what the assistant filled in goes along with the chosen file", async () => {
   visit(LINK);
   fireEvent.click(await screen.findByRole("button", { name: "Choose file" }));

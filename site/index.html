@@ -572,14 +572,15 @@ footer a:hover { color: var(--ink); }
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg>
       </button>
     </div>
-    <h1>Preserve what you grow.</h1>
-    <p class="lead"><span class="reef-name">reef</span> keeps what you know, the files you need and what your assistants make. One place for you, your people and every assistant you use. <span class="promise">Nurture it. Share it. Never start over.</span></p>
+    <h1>Tell one assistant. Ask another.</h1>
+    <p class="lead">Save notes, files and decisions in <span class="reef-name">reef</span>, then ask an assistant you connect to find them. Start with one assistant and check its answer against your source. <span class="promise">Your knowledge, ready for the next conversation.</span></p>
     <div class="hero-actions">
-      <a class="btn" href="#add">Connect your assistant</a>
-      <a class="btn btn-secondary" href="/docs">Read the docs</a>
+      <a class="btn" href="/app/connect?entry=home">Check your first answer</a>
+      <a class="btn btn-secondary" href="/app/add?entry=guide-pdf">Ask about a file</a>
     </div>
 
-    <p class="hero-works">Works with <b>Claude</b>, <b>ChatGPT</b>, <b>Codex</b> and <b>your terminal</b>.</p>
+    <p class="hero-works">Works with <b>Claude</b>, <b>ChatGPT</b>, <b>Codex</b> and <b>your terminal</b>. Reef reads what you save or share with it; it does not automatically read private chats or an assistant’s built-in memory.</p>
+    <p class="hero-works">Sign in to continue. New accounts depend on current access availability; an invitation may be needed.</p>
     <a class="hero-more" href="#examples">See how it works <span aria-hidden="true">↓</span></a>
   </div>
 </header>
@@ -779,7 +780,8 @@ footer a:hover { color: var(--ink); }
     </div>
 
     <div class="setup-panel" data-client="claude">
-      <p class="sub">Two minutes, once. After this every conversation — desktop, web, or the phone app — starts already knowing.</p>
+      <p class="sub">Connect Claude, save something in Reef and check an answer in a fresh conversation.</p>
+      <p><a class="btn" href="/app/connect?entry=guide-claude">Start with Claude</a></p>
       <div class="steps">
         <div class="step">
           <span class="step-num">01</span>
@@ -804,6 +806,7 @@ footer a:hover { color: var(--ink); }
     </div>
 
     <div class="setup-panel" data-client="chatgpt" hidden>
+      <p><a class="btn" href="/app/connect?entry=guide-chatgpt">Start with ChatGPT</a></p>
       <p class="sub">Connect <span class="reef-name">reef</span> in the ChatGPT desktop app. The same MCP setup is then available to Codex on this computer.</p>
       <div class="steps">
         <div class="step">
@@ -901,7 +904,7 @@ footer a:hover { color: var(--ink); }
   <div class="wrap">
     <h2>Take your memory back.</h2>
     __DOOR__
-    <a class="btn" href="/api/auth/login">Sign in</a>
+    <a class="btn" href="/app/connect?entry=home">Check your first answer</a>
     <!-- Said before anyone signs in, rather than discovered later: a product
          asking to be trusted with a household's memory cannot spring a price
          on people. Deliberately a statement of intent, not a promise about

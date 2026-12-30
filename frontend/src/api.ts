@@ -10,6 +10,7 @@
  */
 
 import { loginUrl } from "./loginUrl";
+import { activationReturnPath } from "./activationEntry";
 
 /** An error response from the API, carrying the parsed `{error, detail}` body. */
 export class ApiError extends Error {
@@ -36,7 +37,7 @@ export class ApiError extends Error {
 async function handleError(response: Response): Promise<never> {
   if (response.status === 401) {
     window.location.href = response.headers.get("x-reef-session-ended") === "1"
-      ? `/app/signed-out?${new URLSearchParams({ return_to: window.location.pathname + window.location.search })}`
+      ? `/app/signed-out?${new URLSearchParams({ return_to: activationReturnPath(window.location) })}`
       : loginUrl(window.location);
     // Redirect is async from the caller's perspective; throw so nothing
     // downstream runs on an unauthenticated response while it happens.

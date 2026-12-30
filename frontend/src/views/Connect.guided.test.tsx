@@ -65,6 +65,44 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+test("an entry chooses an assistant and preserves the person's change on retry", async () => {
+  const visit = () => render(<MemoryRouter><Connect entry="guide-chatgpt" account="synthetic" /></MemoryRouter>);
+  visit();
+  await waitFor(() => expect(openStep()).toBe("Give Reef something to remember"));
+  fireEvent.click(screen.getByText("Skip for now"));
+  expect((screen.getByLabelText("Choose your assistant") as HTMLSelectElement).value).toBe("ChatGPT");
+  fireEvent.change(screen.getByLabelText("Choose your assistant"), { target: { value: "Codex" } });
+  cleanup();
+  visit();
+  await waitFor(() => expect(openStep()).toBe("Give Reef something to remember"));
+  fireEvent.click(screen.getByText("Skip for now"));
+  expect((screen.getByLabelText("Choose your assistant") as HTMLSelectElement).value).toBe("Codex");
+});
+
+test("an existing connection does not skip the assistant chosen by an entry", async () => {
+  status = { tracked: true, connected: true, started: true };
+  render(<MemoryRouter><Connect entry="guide-chatgpt" initial={{ label: "Synthetic fact", href: "/app/s/personal/engram/synthetic.md", question: "When is the trip?" }} /></MemoryRouter>);
+  await waitFor(() => expect(openStep()).toBe("Connect your assistant"));
+  expect((screen.getByLabelText("Choose your assistant") as HTMLSelectElement).value).toBe("ChatGPT");
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(openStep()).toBe("Check your first answer");
+  expect(screen.getByText("When is the trip?")).toBeDefined();
+});
+
+test("a PDF entry reuses a readable Add files source without Jumpstart", async () => {
+  render(<MemoryRouter><Connect entry="guide-pdf" uploaded={[
+    { label: "Synthetic trip.pdf", href: "/api/files/personal/synthetic", question: "What day is our synthetic trip?" },
+  ]} /></MemoryRouter>);
+  await waitFor(() => expect(openStep()).toBe("Give Reef something to remember"));
+  expect(screen.getByText("Synthetic trip.pdf").getAttribute("href")).toBe("/api/files/personal/synthetic");
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  expect(screen.getByText("What day is our synthetic trip?")).toBeDefined();
+  expect(screen.getByText("Open original · Synthetic trip.pdf").getAttribute("href")).toBe("/api/files/personal/synthetic");
+  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+  await screen.findByText("Connect another assistant");
+});
+
 test("the fact path works without Jumpstart", async () => {
   show();
   await waitFor(() => expect(openStep()).toBe("Give Reef something to remember"));

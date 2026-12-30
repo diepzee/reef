@@ -13,6 +13,7 @@ import { useAddFiles, type Place } from "../components/AddFiles";
 import { useWriteSpace, WriteSpace } from "../components/WriteSpace";
 import { useIndex } from "../IndexProvider";
 import { folderHref, useFolders } from "../useFolders";
+import { entryPath, readEntry } from "../activationEntry";
 
 const WAITING = "reef.addFile";
 
@@ -44,17 +45,22 @@ export default function AddFile() {
 
 /** The same upload panel, with a destination chosen by the person. */
 function FromHome() {
+  const entry = readEntry(useLocation().search);
   const destination = useWriteSpace();
   const adding = useAddFiles({ space: destination.space, folder: destination.folder?.path, folderId: destination.folder?.id }, destination.available);
   return (
     <div className="add-file">
       <h1>Add files</h1>
       <p>Keep documents, photos and other files in Reef.</p>
+      {entry === "guide-pdf" && <p>Add a file to Personal to check your first answer. Choose a shared space only if its members should see it.</p>}
       <WriteSpace {...destination} disabled={adding.busy} />
       {destination.available && !adding.busy && (
         <button type="button" className="primary" onClick={adding.choose}>Choose files</button>
       )}
       {adding.panel}
+      {entry === "guide-pdf" && <p><Link to={entryPath(entry, "/connect")}>
+        {adding.done && destination.space === "personal" ? "Ask about your file" : "Use an existing file or save a fact instead"}
+      </Link></p>}
       {adding.done && (
         <p className="add-file-next">
           <Link to={folderHref(destination.space, destination.folder?.id ?? "")}>Open {destination.space}</Link> or <Link to="/">back to Home</Link>.
