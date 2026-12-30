@@ -1,1 +1,4 @@
-Signup measurement now groups retained-user cohorts by a fixed first-entry label, preserving it during bounded sign-in retries. The existing report distinguishes confirmed usefulness, later recall and broad return proxies; shows sample sizes and incomplete windows; and marks visits and shared-use measurements unavailable when they are not instrumented. It retains the existing privacy controls, deletion and retention limits.
+---
+kind: changed
+---
+When signup measurement is enabled, your personal data export includes your signup entry label and later recall time. This measurement keeps your prompts, answers, filenames and email address out of its records.
