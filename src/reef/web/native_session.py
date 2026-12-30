@@ -24,6 +24,8 @@ def secret(kind: str) -> str:
 
 def from_request(request: Request, kind: str = "access") -> SessionData | None:
     """Accept only the explicit Authorization header; never cookies or URLs."""
+    if not get_settings().web.session_secret:
+        return None
     header = request.headers.get("authorization", "")
     prefix = f"Bearer {PREFIX}"
     if not header.startswith(prefix) or len(header) > 4096:

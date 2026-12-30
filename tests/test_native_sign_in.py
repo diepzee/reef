@@ -21,6 +21,9 @@ STATE = "s" * 43
 
 @pytest.fixture(autouse=True)
 def grants(monkeypatch, tmp_path):
+    from reef.config import get_settings
+
+    monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example")
     store = build_oauth_store(str(tmp_path), "synthetic-grant-key-only-for-tests")
     monkeypatch.setattr(routes_native, "grant_store", lambda: store)
     return store
@@ -393,3 +396,49 @@ async def test_native_upload_records_person_and_keeps_quota_authority(
         files={"file": ("extra.txt", b"abc", "text/plain")},
     )
     assert quota.status_code == 409 and quota.json()["error"] == "storage_limit"
+
+
+async def test_production_oauth_middleware_keeps_native_and_mcp_separate(
+    api, world, monkeypatch, tmp_path
+):
+    import httpx
+    from fastmcp import FastMCP
+
+    from reef.config import get_settings
+    from reef.server import _build_auth
+
+    settings = get_settings()
+    monkeypatch.setattr(
+        settings.auth, "workos_authkit_domain", "https://fake.authkit.test"
+    )
+    monkeypatch.setattr(settings.web, "base_url", "https://reef.example")
+    monkeypatch.setattr(settings.auth, "workos_mcp_client_id", "client_synthetic")
+    monkeypatch.setattr(settings.auth, "workos_mcp_client_secret", "synthetic-only")
+    monkeypatch.setattr(settings.auth, "jwt_signing_key", "ab" * 32)
+    monkeypatch.setattr(settings.auth, "oauth_store_dir", str(tmp_path / "oauth"))
+    native, _ = await sign_in(api, world[0])
+    server = FastMCP("native-provider-test", auth=_build_auth())
+    routes_native.register_native_routes(server)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=server.http_app()),
+        base_url="https://reef.example",
+    ) as protected:
+        headers = authorization(native["access_token"])
+        me = await protected.get(ROOT + "/me", headers=headers)
+        assert me.status_code == 200 and me.json()["email"] == world[0].email
+        assert (await protected.get("/mcp", headers=headers)).status_code == 401
+        assert (
+            await protected.get(
+                ROOT + "/me", headers=authorization("synthetic-unverified")
+            )
+        ).status_code == 401
+
+
+async def test_native_sign_in_refuses_missing_secure_configuration(api, monkeypatch):
+    from reef.config import get_settings
+
+    monkeypatch.setattr(get_settings().web, "base_url", "http://reef.example")
+    assert (await api.post(ROOT + "/sign-in", json={})).status_code == 503
+    monkeypatch.setattr(get_settings().web, "base_url", "https://reef.example")
+    monkeypatch.setattr(get_settings().web, "session_secret", "")
+    assert (await api.post(ROOT + "/sign-in", json={})).status_code == 503

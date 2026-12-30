@@ -15,7 +15,7 @@ import json
 import re
 from functools import lru_cache
 from html import escape
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -79,8 +79,21 @@ def public_request(value):
 async def begin(request: Request):
     """Create a stateless request; unauthenticated callers allocate no storage."""
     try:
+        settings = get_settings()
+        origin = urlsplit(settings.web.base_url)
+        if (
+            not settings.web.session_secret
+            or origin.scheme != "https"
+            or not origin.hostname
+            or origin.username is not None
+            or origin.password is not None
+            or origin.query
+            or origin.fragment
+            or origin.path not in ("", "/")
+        ):
+            raise RuntimeError("Native sign-in needs a configured HTTPS origin")
         grant_store()
-    except RuntimeError:
+    except (RuntimeError, ValueError):
         return JSONResponse({"error": "auth_unconfigured"}, status_code=503)
     try:
         data = await body(request)
